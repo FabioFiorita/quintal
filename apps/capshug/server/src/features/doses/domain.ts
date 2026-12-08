@@ -44,6 +44,7 @@ export interface PlanChanges {
 export interface DoseStore {
   applyPlan(changes: PlanChanges[], now: string): Promise<void>;
   moveToday(medicineId: string, changes: TodaysMove, now: string): Promise<void>;
+  seriesStarted(seriesIds: string[]): Promise<Record<string, string>>;
   dosesById(accountId: string, ids: string[]): Promise<DoseRecord[]>;
   dosesDue(accountId: string, from: string, until: string): Promise<DoseRecord[]>;
   recentDoses(medicineId: string, now: string, limit: number): Promise<DoseRecord[]>;
@@ -150,7 +151,8 @@ async function moveTodaysDoses(context: DosesContext, medicineId: string, series
   const state = await context.store.medicine(context.accountId, medicineId, dosesSince(now));
   if (!state) return;
   const changed = state.schedules.filter(({ seriesId }) => seriesIds.includes(seriesId));
-  const changes = todaysMove(planInput(state, now, now, now), changed);
+  const started = await context.doses.seriesStarted(seriesIds);
+  const changes = todaysMove(planInput(state, now, now, now), changed, started);
   if (changes.move.length + changes.insert.length + changes.remove.length === 0) return;
   await context.doses.moveToday(medicineId, changes, now);
 }

@@ -450,6 +450,19 @@ test("08:00 and 12:00 changed to 12:00 and 16:00 at 09:00: the 12:00 dose stays,
   ]);
 });
 
+test("a medicine added at 10:06 whose 20:00 moves to 12:30 at 20:54 shows 12:30 late and no 08:00", async () => {
+  clock.now = "2026-12-04T13:06:00.000Z";
+  const token = await signUp();
+  const schedule = daily(["08:00", "20:00"]);
+  const made = await create(token, { schedules: [schedule] });
+  clock.now = "2026-12-04T23:54:00.000Z";
+  const [open] = pendingOf(await readToday(token));
+  await retime(token, made, schedule, ["08:00", "12:30"]);
+  expect(
+    pendingOf(await readToday(token)).map(({ id, localDue, status }) => [id, localDue, status]),
+  ).toEqual([[open!.id, "2026-12-04T12:30", "late"]]);
+});
+
 test("changing only 20:00 keeps the 08:00 dose's snooze and reminder", async () => {
   const token = await signUp();
   const schedule = daily(["08:00", "20:00"]);

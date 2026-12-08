@@ -563,6 +563,16 @@ function inMemoryDatabase(newId: () => string) {
       });
       await doseStore.applyPlan([{ medicineId, insert, remove: [] }], now);
     },
+    seriesStarted: async (seriesIds) =>
+      Object.fromEntries(
+        seriesIds.map((seriesId) => [
+          seriesId,
+          schedules
+            .filter((revision) => revision.seriesId === seriesId)
+            .map(({ effectiveFrom }) => effectiveFrom)
+            .sort()[0]!,
+        ]),
+      ),
     dosesById: async (_accountId, ids) =>
       doses
         .filter(({ id }) => ids.includes(id))

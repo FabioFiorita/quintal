@@ -413,11 +413,19 @@ function weekly(weekdays: number[], time: string): ScheduleRule {
 
 const atEditTime = "2026-12-04T23:54:00.000Z";
 
-function edited(from: ScheduleRule, to: ScheduleRule, doses: DoseRecord[]) {
+const seriesStarted = { series: "2026-11-30T03:00:00.000Z" };
+
+function edited(
+  from: ScheduleRule,
+  to: ScheduleRule,
+  doses: DoseRecord[],
+  started: Record<string, string> = seriesStarted,
+) {
   const changed = revision("r2", to, atEditTime);
   return todaysMove(
     input({ now: atEditTime, revisions: [changed], rules: { r1: from, r2: to }, doses }),
     [changed],
+    started,
   );
 }
 
@@ -522,6 +530,36 @@ test("a new time at the hour of a dose taken today isn't made a second time", ()
   expect(change).toEqual({ move: [], insert: [], remove: [] });
 });
 
+test("a medicine added at 10:06 today doesn't get an 08:00 dose when its 20:00 moves to 12:30", () => {
+  const open = dose({
+    localDue: "2026-12-04T20:00",
+    dueAt: "2026-12-04T23:00:00.000Z",
+    missedAfter: "2026-12-05T11:00:00.000Z",
+  });
+  const change = edited(daily(["08:00", "20:00"]), daily(["08:00", "12:30"]), [open], {
+    series: "2026-12-04T13:06:00.000Z",
+  });
+  expect(moves(change).map(([from, to]) => [from, to])).toEqual([
+    ["2026-12-04T20:00", "2026-12-04T12:30"],
+  ]);
+  expect([change.insert, change.remove]).toEqual([[], []]);
+});
+
+test("a medicine added at 10:06 today, moved again from 12:30 to 22:30, waits for 22:30", () => {
+  const open = dose({
+    localDue: "2026-12-04T12:30",
+    dueAt: "2026-12-04T15:30:00.000Z",
+    missedAfter: "2026-12-05T11:00:00.000Z",
+  });
+  const change = edited(daily(["08:00", "12:30"]), daily(["08:00", "22:30"]), [open], {
+    series: "2026-12-04T13:06:00.000Z",
+  });
+  expect(moves(change).map(([from, to]) => [from, to])).toEqual([
+    ["2026-12-04T12:30", "2026-12-04T22:30"],
+  ]);
+  expect([change.insert, change.remove]).toEqual([[], []]);
+});
+
 test("a weekday change that drops today removes today's open dose", () => {
   const open = evening();
   const change = edited(weekly([5], "18:30"), weekly([1], "18:30"), [open]);
@@ -573,6 +611,7 @@ test("a paused medicine's open dose isn't moved into the pause", () => {
       },
     }),
     [changed],
+    seriesStarted,
   );
   expect(change).toEqual({ move: [], insert: [], remove: [open.id] });
 });

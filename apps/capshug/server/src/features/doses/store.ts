@@ -141,6 +141,14 @@ export function doseStore(binding: D1Database): DoseStore {
       const [first, ...rest] = statements;
       if (first) await db.batch([first, ...rest]);
     },
+    async seriesStarted(seriesIds) {
+      const rows = await db
+        .select({ seriesId: schedules.seriesId, at: sql<string>`min(${schedules.effectiveFrom})` })
+        .from(schedules)
+        .where(inArray(schedules.seriesId, seriesIds))
+        .groupBy(schedules.seriesId);
+      return Object.fromEntries(rows.map(({ seriesId, at }) => [seriesId, at]));
+    },
     async dosesById(accountId, ids) {
       const found = await Promise.all(
         chunks(ids, boundParametersPerQuery - 1).map((part) =>

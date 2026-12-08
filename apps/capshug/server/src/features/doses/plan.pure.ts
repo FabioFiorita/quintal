@@ -227,7 +227,11 @@ function dealtWith(dose: DoseRecord, now: string) {
   return dose.status !== "pending" || (dose.missedAfter !== null && dose.missedAfter <= now);
 }
 
-export function todaysMove(input: PlanInput, changed: PlanRevision[]): TodaysMove {
+export function todaysMove(
+  input: PlanInput,
+  changed: PlanRevision[],
+  seriesStarted: Record<string, string>,
+): TodaysMove {
   const { timeZone, now } = input;
   const today = localDateOf(now, timeZone);
   const result: TodaysMove = { move: [], insert: [], remove: [] };
@@ -241,10 +245,12 @@ export function todaysMove(input: PlanInput, changed: PlanRevision[]): TodaysMov
         dose.scheduleId !== revision.id &&
         dose.localDue.startsWith(today),
     );
+    const started = seriesStarted[revision.seriesId] ?? revision.effectiveFrom;
+    const dayStart = startOfDay(today, timeZone);
     const free = occurrencesBetween(
       rule,
       timeZone,
-      startOfDay(today, timeZone),
+      started > dayStart ? started : dayStart,
       startOfDay(addDays(today, 1), timeZone),
     ).map((occurrence): PlannedDose => ({
       scheduleId: revision.id,
