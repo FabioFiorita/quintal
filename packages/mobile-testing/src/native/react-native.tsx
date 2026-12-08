@@ -441,13 +441,6 @@ export function emitKeyboard(event: KeyboardEventName) {
   for (const listener of keyboardListeners.get(event) ?? []) listener();
 }
 
-export const AccessibilityInfo = {
-  isReduceMotionEnabled: async () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-  addEventListener: (_event: "reduceMotionChanged", _listener: (reduced: boolean) => void) => ({
-    remove: () => {},
-  }),
-};
-
 export const AppState = {
   currentState: "active",
   addEventListener: () => ({ remove: () => {} }),

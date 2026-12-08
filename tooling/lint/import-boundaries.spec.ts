@@ -26,6 +26,23 @@ const rejected = {
     'import { KeyboardStickyView } from "react-native-keyboard-controller";',
     "packages/ui/src/mobile/keyboard-screen.tsx",
   ],
+  "mobile/src/ui/heart.tsx": [
+    'import Animated, { useSharedValue } from "react-native-reanimated";',
+    "packages/ui/src/mobile/motion.tsx",
+  ],
+  "mobile/src/features/onboarding/welcome.tsx": [
+    'import * as Reanimated from "react-native-reanimated";',
+    "packages/ui/src/mobile/motion.tsx",
+  ],
+  "mobile/src/ui/worklet.ts": [
+    'import { scheduleOnRN } from "react-native-worklets";',
+    "packages/ui/src/mobile/motion.tsx",
+  ],
+  "mobile/src/ui/fade.tsx": ['import { Animated } from "react-native";', "ignore reduced motion"],
+  "mobile/src/features/list/row.tsx": [
+    'import { LayoutAnimation as Layout } from "react-native";',
+    "ignore reduced motion",
+  ],
   "mobile/src/ui/form.tsx": [
     'import { KeyboardAvoidingView as Avoiding } from "react-native";',
     "animates after the keyboard",
@@ -532,6 +549,7 @@ const exemptions: Record<string, string[]> = {
   "the shared window background hook may import expo-system-ui": [
     "packages/ui/src/ui/hooks/use-window-background.ts",
   ],
+  "only the shared motion module may import Reanimated": ["packages/ui/src/mobile/motion.tsx"],
   "only the shared keyboard module may import react-native-keyboard-controller": [
     "packages/ui/src/mobile/keyboard-screen.tsx",
   ],
@@ -621,6 +639,14 @@ const rejectedInPackages = {
   "src/mobile/app-root.tsx": [
     'import { KeyboardProvider } from "react-native-keyboard-controller";',
     "packages/ui/src/mobile/keyboard-screen.tsx",
+  ],
+  "src/mobile/sheet-motion.tsx": [
+    'export { useSharedValue } from "react-native-reanimated";',
+    "packages/ui/src/mobile/motion.tsx",
+  ],
+  "src/mobile/keyboard-screen.tsx": [
+    'import type { SharedValue } from "react-native-reanimated";',
+    "packages/ui/src/mobile/motion.tsx",
   ],
   "src/mobile/sheet.tsx": [
     'import "@ui-sdk/react/dialog";',

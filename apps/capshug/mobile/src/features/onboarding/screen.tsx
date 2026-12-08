@@ -2,7 +2,7 @@ import { useRefreshSubscription, useSession } from "@capshug/client";
 import { OnboardingFlow, type AccountProps, type PaywallProps } from "@quintal/onboarding/mobile";
 import { Stack, useRouter } from "expo-router";
 import { useIntegrations } from "../../integrations/provider.ts";
-import { Loading, LoadingWhile, useLanguage } from "../../ui/index.ts";
+import { CapsuleHeart, Loading, LoadingWhile, useLanguage } from "../../ui/index.ts";
 import { useEntry } from "../paywall/entry-gate.tsx";
 import { AccountHeader, PaywallScreen } from "../paywall/screen.tsx";
 import { CreateAccountForm } from "../sign-in/screen.tsx";
@@ -55,6 +55,7 @@ export function OnboardingScreen() {
       <OnboardingFlow
         flow={firstRunFlow}
         copy={onboardingCopy(t)}
+        Promise={CapsuleHeart}
         Demo={DemoPack}
         Reveal={RevealRoutine}
         Account={SavePlan}
