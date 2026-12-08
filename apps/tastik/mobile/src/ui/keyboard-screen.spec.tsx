@@ -1,3 +1,4 @@
+import { setRouterHistory } from "@quintal/mobile-testing/expo-router";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
 import {
   emitKeyboard,
@@ -9,6 +10,7 @@ import { HeaderHeightContext } from "expo-router/react-navigation";
 import { describe, expect, test } from "vitest";
 import { View } from "react-native";
 import { page } from "vitest/browser";
+import { ActionScreen } from "@quintal/ui/mobile";
 import { FormScreen, Text } from "./index.ts";
 import { ListScreen, ReorderScreen } from "./list-screen.tsx";
 
@@ -35,6 +37,62 @@ describe("keyboard on the phone", () => {
     setPlatform("ios", "18.6");
     showList(header);
     await expect.element(avoiding()).toHaveAttribute("data-keyboard-offset", String(header));
+  });
+
+  test("the quick-add bar rides on the keyboard on its own, outside the list's room for it", async () => {
+    setPlatform("ios", "26.1");
+    showList(header);
+    await expect
+      .element(page.getByTestId("keyboard-sticky").getByText("Add an item"))
+      .toBeInTheDocument();
+    await expect.element(avoiding().getByText("Add an item")).not.toBeInTheDocument();
+    await expect.element(avoiding().getByText("Milk")).toBeInTheDocument();
+  });
+
+  test("a list under another screen leaves that screen's keyboard alone", async () => {
+    setPlatform("ios", "26.1");
+    setRouterHistory({ focused: false });
+    showList(header);
+    await expect.element(avoiding()).toHaveAttribute("data-keyboard-avoiding", "false");
+    await expect
+      .element(page.getByTestId("keyboard-sticky"))
+      .toHaveAttribute("data-keyboard-sticky", "false");
+  });
+
+  test("a list in front makes room for its keyboard", async () => {
+    setPlatform("ios", "26.1");
+    showList(header);
+    await expect.element(avoiding()).toHaveAttribute("data-keyboard-avoiding", "true");
+    await expect
+      .element(page.getByTestId("keyboard-sticky"))
+      .toHaveAttribute("data-keyboard-sticky", "true");
+  });
+
+  test("a screen with a pinned action under another screen leaves that screen's keyboard alone", async () => {
+    setPlatform("ios", "26.1");
+    setRouterHistory({ focused: false });
+    render(
+      <ActionScreen>
+        <Text>Name</Text>
+      </ActionScreen>,
+    );
+    await expect
+      .element(page.getByTestId("keyboard-aware-scroll"))
+      .toHaveAttribute("data-keyboard-aware", "false");
+    await expect
+      .element(page.getByTestId("keyboard-sticky"))
+      .toHaveAttribute("data-keyboard-sticky", "false");
+  });
+
+  test("on Android a form under another screen leaves that screen's keyboard alone", async () => {
+    setPlatform("android");
+    setRouterHistory({ focused: false });
+    render(
+      <FormScreen>
+        <Text>Name</Text>
+      </FormScreen>,
+    );
+    await expect.element(avoiding()).toHaveAttribute("data-keyboard-avoiding", "false");
   });
 
   test("under the Liquid Glass bar, the screen already starts at the top, so nothing is added", async () => {

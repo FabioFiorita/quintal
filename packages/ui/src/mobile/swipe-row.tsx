@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Pressable, Text as NativeText, View } from "react-native";
 import ReanimatedSwipeable from "react-native-gesture-handler/ReanimatedSwipeable";
 
@@ -8,6 +8,8 @@ export interface SwipeAction {
   readonly onPress: () => void;
 }
 
+const rightwardDragsGoToSwipeBack = Number.MAX_SAFE_INTEGER;
+
 export function SwipeRow({
   actions,
   children,
@@ -15,8 +17,12 @@ export function SwipeRow({
   actions: readonly SwipeAction[];
   children: ReactNode;
 }) {
+  const [open, setOpen] = useState(false);
   return (
     <ReanimatedSwipeable
+      dragOffsetFromLeft={open ? undefined : rightwardDragsGoToSwipeBack}
+      onSwipeableWillOpen={() => setOpen(true)}
+      onSwipeableWillClose={() => setOpen(false)}
       friction={2}
       rightThreshold={40}
       overshootRight={false}
