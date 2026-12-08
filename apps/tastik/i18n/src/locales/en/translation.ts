@@ -522,6 +522,8 @@ export default {
   "signIn.error.invalid_name": "Use a name with 1 to 60 characters.",
   "signIn.error.sign_in_method_taken":
     "That way to sign in already belongs to another Tastik account.",
+  "signIn.appleUnfinished":
+    "Sign in with Apple didn't finish. Check that this device is signed in to an Apple Account in Settings, then try again.",
   "signInMethods.title": "Ways to sign in",
   "signInMethods.apple": "Apple",
   "signInMethods.google": "Google",

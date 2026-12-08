@@ -12,6 +12,7 @@ import {
 } from "../contracts/schemas.ts";
 import type { NativeSignIn } from "../native-sign-in/native-sign-in.ts";
 import type { AccountScreenProduct } from "./wording.ts";
+import { nativeSignInProblem } from "./native-problem.ts";
 
 export interface AccountSignInMethods {
   methods: readonly SignInMethod[] | undefined;
@@ -58,7 +59,7 @@ export function SignInMethodsRows({
     const credential = await nativeSignIn
       .credential(provider)
       .catch((error: unknown) => {
-        setProblem(product.failure(error).message);
+        setProblem(nativeSignInProblem(product, error));
         return null;
       })
       .finally(() => setAsking(false));

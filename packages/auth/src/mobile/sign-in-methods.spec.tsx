@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { localIdToken, localPassword } from "../client/adapters/local.ts";
 import { createLocalNativeSignIn } from "../native-sign-in/local.ts";
+import { AppleSignInUnfinished } from "../native-sign-in/native-sign-in.ts";
 import { useAccountTestScreen } from "./testing/screen.tsx";
 
 const google = { subject: "100000000000000000001", email: "local.person@gmail.com" };
@@ -25,6 +26,27 @@ describe("ways to sign in on the phone", () => {
     await expect.element(button("Add Google")).not.toBeInTheDocument();
     expect(await client.signInMethods()).toEqual(["google", "password"]);
     expect((await client.session())?.account.email).toBe("you@example.com");
+  });
+
+  test("says to check the Apple Account when adding Apple doesn't finish, in Portuguese", async () => {
+    const { client } = await showAccount({
+      locale: "pt-BR",
+      nativeSignIn: {
+        providers: ["apple"],
+        credential: async () => {
+          throw new AppleSignInUnfinished();
+        },
+      },
+    });
+    await button("Adicionar Apple").click();
+    await expect
+      .element(
+        page.getByText(
+          "A entrada com a Apple não terminou. Confira se este aparelho tem uma Conta Apple em Ajustes e tente de novo.",
+        ),
+      )
+      .toBeVisible();
+    expect(await client.signInMethods()).toEqual(["password"]);
   });
 
   test("offers only the sheets this phone has", async () => {

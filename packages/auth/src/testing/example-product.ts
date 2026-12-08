@@ -55,6 +55,8 @@ const wording: Record<ExampleLocale, Record<ExampleKey, string>> = {
     "signOutEverywhere.action": "Sign out everywhere",
     "signOutEverywhere.confirm": "Sign out on every device?",
     "signOutEverywhere.detail": "Example signs {{email}} out here and on every other device.",
+    "signIn.appleUnfinished":
+      "Sign in with Apple didn't finish. Check that this device is signed in to an Apple Account in Settings, then try again.",
     "signInMethods.title": "Ways to sign in",
     "signInMethods.apple": "Apple",
     "signInMethods.google": "Google",
@@ -152,6 +154,8 @@ const wording: Record<ExampleLocale, Record<ExampleKey, string>> = {
     "signOutEverywhere.confirm": "Sair em todos os aparelhos?",
     "signOutEverywhere.detail":
       "O Example desconecta {{email}} aqui e em todos os outros aparelhos.",
+    "signIn.appleUnfinished":
+      "A entrada com a Apple não terminou. Confira se este aparelho tem uma Conta Apple em Ajustes e tente de novo.",
     "signInMethods.title": "Formas de entrar",
     "signInMethods.apple": "Apple",
     "signInMethods.google": "Google",

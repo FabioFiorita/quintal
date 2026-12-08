@@ -98,6 +98,8 @@ export default {
   "signIn.error.too_many_requests":
     "Muitas tentativas de uma vez. Espere um minuto e tente de novo.",
   "signIn.error.sign_in_method_taken": "Essa forma de entrar já pertence a outra conta do Capshug.",
+  "signIn.appleUnfinished":
+    "A entrada com a Apple não terminou. Confira se este aparelho tem uma Conta Apple em Ajustes e tente de novo.",
   "signInMethods.title": "Formas de entrar",
   "signInMethods.apple": "Apple",
   "signInMethods.google": "Google",

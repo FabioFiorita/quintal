@@ -532,6 +532,8 @@ export default {
   "signIn.error.sign_in_expired": "Demorou demais. Entre de novo.",
   "signIn.error.invalid_name": "Use um nome com 1 a 60 caracteres.",
   "signIn.error.sign_in_method_taken": "Essa forma de entrar já pertence a outra conta do Tastik.",
+  "signIn.appleUnfinished":
+    "A entrada com a Apple não terminou. Confira se este aparelho tem uma Conta Apple em Ajustes e tente de novo.",
   "signInMethods.title": "Formas de entrar",
   "signInMethods.apple": "Apple",
   "signInMethods.google": "Google",

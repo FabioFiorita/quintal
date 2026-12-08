@@ -20,6 +20,7 @@ export type AccountScreenKey =
   | "forgot.sent"
   | "forgot.submit"
   | "forgot.title"
+  | "signIn.appleUnfinished"
   | "signIn.email"
   | "signIn.emailPlaceholder"
   | "signIn.error.invalid_email"
