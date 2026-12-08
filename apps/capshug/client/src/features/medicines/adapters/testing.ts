@@ -547,7 +547,11 @@ export function testCapshugMedicines(
     });
 
     test("SYS-1: the widget lists the doses through tomorrow earliest first, and one taken leaves it", async () => {
-      expect(await client.widgetSnapshot()).toEqual({ timeZone: null, doses: [] });
+      expect(await client.widgetSnapshot()).toEqual({
+        timeZone: null,
+        doses: [],
+        subscriptionRequired: false,
+      });
       await client.createMedicine(
         medicine({ schedules: [daily(client.newId(), ["08:00", "20:00"])] }),
       );

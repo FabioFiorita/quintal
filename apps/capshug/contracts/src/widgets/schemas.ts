@@ -29,6 +29,11 @@ export const widgetSnapshotSchema = z.object({
     .describe(
       "Doses still to take that Take accepts, earliest first: late ones that aren't missed yet, then every dose through the end of tomorrow on the person's wall clock. The widget moves to the next one as time passes, without asking again.",
     ),
+  subscriptionRequired: z
+    .boolean()
+    .describe(
+      "True when the server confirmed the account has no active subscription, so Take would be refused with subscription_required; the widget asks the person to subscribe instead of offering Take. False when the check couldn't be made, so Take's refusal stays the fallback.",
+    ),
 });
 
 export type WidgetDose = z.infer<typeof widgetDoseSchema>;

@@ -8,8 +8,6 @@ struct CapshugWidgets: WidgetBundle {
   }
 }
 
-let plantedCompileError: Int = "planted"
-
 struct NextMedicineWidget: Widget {
   var body: some WidgetConfiguration {
     StaticConfiguration(kind: NextMedicine.kind, provider: NextMedicineProvider()) { entry in
@@ -54,22 +52,26 @@ struct NextMedicineView: View {
       message("widget.nothingToTake")
     case let .dose(dose, more, tomorrow, timeZone, problem):
       VStack(alignment: .leading, spacing: 4) {
-        if tomorrow {
-          Text("widget.tomorrow")
-            .font(.caption)
-            .foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 4) {
+          if tomorrow {
+            Text("widget.tomorrow")
+              .font(.caption)
+              .foregroundStyle(.secondary)
+          }
+          Text(dose.dueAt, format: Date.FormatStyle(date: .omitted, time: .shortened, timeZone: timeZone))
+            .font(.title2.bold())
+          Text(dose.name)
+            .font(.headline)
+            .lineLimit(problem == nil ? 2 : 1)
+          if more > 0, problem == nil {
+            Text(String(format: String(localized: "widget.more"), String(more)))
+              .font(.caption)
+              .foregroundStyle(.secondary)
+          }
         }
-        Text(dose.dueAt, format: Date.FormatStyle(date: .omitted, time: .shortened, timeZone: timeZone))
-          .font(.title2.bold())
-        Text(dose.name)
-          .font(.headline)
-          .lineLimit(problem == nil ? 2 : 1)
-        if more > 0, problem == nil {
-          Text(String(format: String(localized: "widget.more"), String(more)))
-            .font(.caption)
-            .foregroundStyle(.secondary)
-        }
-        Spacer(minLength: 0)
+        // The dose fills the height above the button rather than a Spacer pushing the button
+        // down: VoiceOver placed Take under an unstretched Spacer, 90 pt above where it's drawn.
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         if let problem {
           Text(problemText(problem))
             .font(.caption2)

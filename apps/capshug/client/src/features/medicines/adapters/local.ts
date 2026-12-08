@@ -989,7 +989,10 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     async widgetSnapshot(signal?: AbortSignal) {
       stopIfAborted(signal);
       await begin("widgetSnapshot");
-      return checked(widgetSnapshotSchema, await refusing(() => readUpcoming(context)));
+      return checked(widgetSnapshotSchema, {
+        ...(await refusing(() => readUpcoming(context))),
+        subscriptionRequired: !subscription.active(),
+      });
     },
     async takeDoses(input: TakeDoses) {
       await beginChange("takeDoses");

@@ -15,6 +15,7 @@ struct WidgetDose: Codable, Hashable, Sendable {
 struct WidgetSnapshot: Codable, Sendable {
   let timeZone: String?
   let doses: [WidgetDose]
+  let subscriptionRequired: Bool
 }
 
 enum TakeProblem: String, Codable, Sendable {
@@ -76,7 +77,15 @@ enum NextMedicine {
     guard let next = open.first else { return .nothingToTake }
     let more = open.filter { $0.dueAt == next.dueAt }.count - 1
     let tomorrow = calendar.startOfDay(for: next.dueAt) > calendar.startOfDay(for: date)
-    let problem = noted?.doseId == next.id ? noted?.problem : nil
+    // A lapsed plan shows the subscribe sentence from the start; a refused Take is the fallback.
+    let problem: TakeProblem? =
+      if snapshot.subscriptionRequired {
+        .subscribe
+      } else if noted?.doseId == next.id {
+        noted?.problem
+      } else {
+        nil
+      }
     return .dose(
       next, more: more, tomorrow: tomorrow, timeZone: calendar.timeZone, problem: problem)
   }
@@ -122,7 +131,8 @@ enum NextMedicine {
       if await refresh(with: client) { return }
       let left = WidgetSnapshot(
         timeZone: saved.snapshot.timeZone,
-        doses: saved.snapshot.doses.filter { $0.id != doseId })
+        doses: saved.snapshot.doses.filter { $0.id != doseId },
+        subscriptionRequired: false)
       if let data = try? ServerJSON.encoder.encode(left) {
         SnapshotShelf.write(snapshot: data, server: client.server, appGroup: Capshug.appGroup)
       }

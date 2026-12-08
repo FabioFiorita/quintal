@@ -66,7 +66,10 @@ function savedDoses(widgets: ReturnType<typeof createLocalWidgetShelf>) {
 test("SYS-1: the widget gets the server and the doses at launch, again when the app returns, and after each change", async () => {
   const { client, queryClient, widgets, errors, keeping, returnToApp } = setUp();
   await vi.waitFor(() => expect(widgets.reloads()).toBe(1));
-  expect(widgets.saved()).toEqual({ server, snapshot: { timeZone: null, doses: [] } });
+  expect(widgets.saved()).toEqual({
+    server,
+    snapshot: { timeZone: null, doses: [], subscriptionRequired: false },
+  });
 
   await addMedicine(client);
   returnToApp();

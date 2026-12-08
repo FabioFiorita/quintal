@@ -166,7 +166,9 @@ test("SYS-3: without a subscription the widget still reads, and its Take is refu
   server.store.subscribers.delete(accountId);
   clock.now = "2026-12-04T11:05:00.000Z";
 
-  const [dose] = (await snapshot(token)).doses;
+  const read = await snapshot(token);
+  expect(read.subscriptionRequired).toBe(true);
+  const [dose] = read.doses;
   if (!dose) throw new Error("Expected a dose to take.");
   const refused = await call(token, "POST", "/doses/take", {
     doses: [{ id: dose.id, version: dose.version }],
@@ -177,7 +179,7 @@ test("SYS-3: without a subscription the widget still reads, and its Take is refu
 
 test("a new account's widget has nothing to show, and a signed-out widget is asked to sign in", async () => {
   const token = await signUp();
-  expect(await snapshot(token)).toEqual({ timeZone: null, doses: [] });
+  expect(await snapshot(token)).toEqual({ timeZone: null, doses: [], subscriptionRequired: false });
 
   const signedOut = await server.fetch(`${testOrigin}/api/widgets/snapshot`);
   expect(signedOut.status).toBe(401);

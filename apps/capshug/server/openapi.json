@@ -11784,7 +11784,7 @@
       "get": {
         "responses": {
           "200": {
-            "description": "What the home screen widget shows: the doses still to take through the end of tomorrow, with their medicine names. The app saves it for the widget after each change; the widget asks again after its Take. Works without a subscription.",
+            "description": "What the home screen widget shows: the doses still to take through the end of tomorrow, with their medicine names, and whether Take needs a subscription first. The app saves it for the widget after each change; the widget asks again after its Take. Works without a subscription.",
             "content": {
               "application/json": {
                 "schema": {
@@ -11842,9 +11842,13 @@
                         ]
                       },
                       "description": "Doses still to take that Take accepts, earliest first: late ones that aren't missed yet, then every dose through the end of tomorrow on the person's wall clock. The widget moves to the next one as time passes, without asking again."
+                    },
+                    "subscriptionRequired": {
+                      "type": "boolean",
+                      "description": "True when the server confirmed the account has no active subscription, so Take would be refused with subscription_required; the widget asks the person to subscribe instead of offering Take. False when the check couldn't be made, so Take's refusal stays the fallback."
                     }
                   },
-                  "required": ["timeZone", "doses"]
+                  "required": ["timeZone", "doses", "subscriptionRequired"]
                 }
               }
             }
