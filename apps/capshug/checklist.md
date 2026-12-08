@@ -204,8 +204,10 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 ### ADD-10 Editing keeps past records
 
 - Does: Changing a time, a frequency or an amount closes the old schedule and starts a new one, so past doses and reports stay as they were.
+- Does: After a change, today looks as if the new schedule had been in force all day. Each dose not yet taken or skipped takes its new time: late or missed if that time has passed, reminded at it if it is ahead. Taken and skipped doses stay as they are.
 - Surfaces: ios, server
 - Check: server: create a medicine, take a dose, move 08:00 to 09:00 → the past dose still says 08:00 and tomorrow's says 09:00.
+- Check: phone: after 18:30, move an untaken 18:30 dose to 12:30 → Today shows it late at 12:30; move it to 22:00 → it waits for 22:00.
 
 ### ADD-11 Delete a medicine
 
