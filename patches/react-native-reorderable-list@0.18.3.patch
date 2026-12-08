@@ -16,7 +16,7 @@ index 009f1a70408cc2c27ca4d9efd303b10312ab8254..d561cb314accc8b848135f8989446320
       * Whether the active item should be updated. Enables usage of `useIsActive` hook. Default: `false`.
       */
 diff --git a/src/components/ReorderableListCore.tsx b/src/components/ReorderableListCore.tsx
-index 1ed661b30013aa0d1dc676de41c39271591b412f..6d076e704dcbd58de86aa1d59ab8d9b3bdfbb6c0 100644
+index 1ed661b30013aa0d1dc676de41c39271591b412f..5d308368adeb98c470eb243c7a5a405b7662197b 100644
 --- a/src/components/ReorderableListCore.tsx
 +++ b/src/components/ReorderableListCore.tsx
 @@ -15,6 +15,7 @@ import {
@@ -35,7 +35,7 @@ index 1ed661b30013aa0d1dc676de41c39271591b412f..6d076e704dcbd58de86aa1d59ab8d9b3
      shouldUpdateActiveItem,
      itemLayoutAnimation,
      panGesture,
-@@ -170,6 +172,24 @@ const ReorderableListCore = <T,>(
+@@ -170,6 +172,45 @@ const ReorderableListCore = <T,>(
      autoscrollActivationDelta,
    );
    const dragEnabledProp = usePropAsSharedValue(dragEnabled ?? true);
@@ -44,23 +44,44 @@ index 1ed661b30013aa0d1dc676de41c39271591b412f..6d076e704dcbd58de86aa1d59ab8d9b3
 +  // anywhere, and the item's offset when the drag started.
 +  const dragRangeXY = useSharedValue<readonly [number, number] | null>(null);
 +  const draggedStartOffsetXY = useSharedValue(0);
++  // What covers the list's edges, such as a header drawn over it.
++  const hiddenStartXY = Math.max(
++    0,
++    autoscrollThresholdOffset?.start || autoscrollThresholdOffset?.top || 0,
++  );
++  const hiddenEndXY = Math.max(
++    0,
++    autoscrollThresholdOffset?.end || autoscrollThresholdOffset?.bottom || 0,
++  );
++  // Keeps the dragged item on screen and inside its range.
 +  const boundDragXY = useCallback(
 +    (value: number) => {
 +      'worklet';
++      const from = draggedStartOffsetXY.value;
++      const shown = flatListScrollOffsetXY.value;
++      let start = shown + hiddenStartXY - from;
++      let end = shown + flatListSize.value - hiddenEndXY - draggedSize.value - from;
 +      const range = dragRangeXY.value;
-+      if (range === null) {
-+        return value;
++      if (range !== null) {
++        start = Math.max(start, range[0] - from);
++        end = Math.min(end, range[1] - draggedSize.value - from);
 +      }
-+      const start = range[0] - draggedStartOffsetXY.value;
-+      const end = range[1] - draggedSize.value - draggedStartOffsetXY.value;
 +      return Math.min(Math.max(value, start), end);
 +    },
-+    [dragRangeXY, draggedStartOffsetXY, draggedSize],
++    [
++      dragRangeXY,
++      draggedStartOffsetXY,
++      draggedSize,
++      flatListScrollOffsetXY,
++      flatListSize,
++      hiddenStartXY,
++      hiddenEndXY,
++    ],
 +  );
    const horizontalProp = usePropAsSharedValue(!!rest.horizontal);
  
    // Position of the list relative to the scroll container
-@@ -373,10 +393,11 @@ const ReorderableListCore = <T,>(
+@@ -373,10 +414,11 @@ const ReorderableListCore = <T,>(
  
              currentXY.value = startXY.value + translationXY;
              currentTranslationXY.value = translationXY;
@@ -75,7 +96,7 @@ index 1ed661b30013aa0d1dc676de41c39271591b412f..6d076e704dcbd58de86aa1d59ab8d9b3
              gestureState.value = e.state;
            }
          })
-@@ -403,6 +424,7 @@ const ReorderableListCore = <T,>(
+@@ -403,6 +445,7 @@ const ReorderableListCore = <T,>(
        setDragDirection,
        setCurrentItemDragCenterXY,
        horizontalProp,
@@ -83,7 +104,7 @@ index 1ed661b30013aa0d1dc676de41c39271591b412f..6d076e704dcbd58de86aa1d59ab8d9b3
      ],
    );
  
-@@ -466,6 +488,7 @@ const ReorderableListCore = <T,>(
+@@ -466,6 +509,7 @@ const ReorderableListCore = <T,>(
  
      state.value = ReorderableListState.IDLE;
      draggedIndex.value = -1;
@@ -91,7 +112,7 @@ index 1ed661b30013aa0d1dc676de41c39271591b412f..6d076e704dcbd58de86aa1d59ab8d9b3
      dragXY.value = 0;
      dragScrollTranslationXY.value = 0;
      scrollViewDragScrollTranslationXY.value = 0;
-@@ -561,11 +584,13 @@ const ReorderableListCore = <T,>(
+@@ -561,11 +605,13 @@ const ReorderableListCore = <T,>(
      const currentSize = itemSize.value[currentIndex.value];
      const currentCenter = currentOffset + currentSize * 0.5;
  
@@ -108,7 +129,7 @@ index 1ed661b30013aa0d1dc676de41c39271591b412f..6d076e704dcbd58de86aa1d59ab8d9b3
  
      if (currentIndex.value !== possibleIndex) {
        let possibleOffset = itemOffset.value[possibleIndex];
-@@ -590,6 +615,8 @@ const ReorderableListCore = <T,>(
+@@ -590,6 +636,8 @@ const ReorderableListCore = <T,>(
    }, [
      currentIndex,
      currentItemDragCenterXY,
@@ -117,31 +138,27 @@ index 1ed661b30013aa0d1dc676de41c39271591b412f..6d076e704dcbd58de86aa1d59ab8d9b3
      itemCount,
      itemOffset,
      itemSize,
-@@ -917,7 +944,30 @@ const ReorderableListCore = <T,>(
+@@ -917,7 +965,26 @@ const ReorderableListCore = <T,>(
              listRef =
                scrollViewContainerRef as unknown as AnimatedRef<Animated.ScrollView>;
            }
 -          const scrollToValue = scrollOffset + autoscrollIncrement;
 +          let scrollToValue = scrollOffset + autoscrollIncrement;
 +
-+          // Stop once the edge of the dragged item's range is on screen.
-+          const range = dragRangeXY.value;
-+          if (range !== null && scrollOffset === flatListScrollOffsetXY.value) {
-+            const hiddenStart = Math.max(
++          // Stop once the edge of the dragged item's range, or of the list, is on screen.
++          if (scrollOffset === flatListScrollOffsetXY.value) {
++            const last = itemCount.value - 1;
++            const [start, end] = dragRangeXY.value ?? [
 +              0,
-+              autoscrollThresholdOffset?.start || autoscrollThresholdOffset?.top || 0,
-+            );
-+            const hiddenEnd = Math.max(
-+              0,
-+              autoscrollThresholdOffset?.end || autoscrollThresholdOffset?.bottom || 0,
-+            );
++              itemOffset.value[last] + itemSize.value[last],
++            ];
 +            scrollToValue =
 +              autoscrollIncrement > 0
 +                ? Math.min(
 +                    scrollToValue,
-+                    Math.max(scrollOffset, range[1] - flatListSize.value + hiddenEnd),
++                    Math.max(scrollOffset, end - flatListSize.value + hiddenEndXY),
 +                  )
-+                : Math.max(scrollToValue, Math.min(scrollOffset, range[0] - hiddenStart));
++                : Math.max(scrollToValue, Math.min(scrollOffset, start - hiddenStartXY));
 +            if (scrollToValue === scrollOffset) {
 +              return;
 +            }
@@ -149,7 +166,7 @@ index 1ed661b30013aa0d1dc676de41c39271591b412f..6d076e704dcbd58de86aa1d59ab8d9b3
  
            scrollTo(
              listRef,
-@@ -951,10 +1001,11 @@ const ReorderableListCore = <T,>(
+@@ -951,10 +1018,11 @@ const ReorderableListCore = <T,>(
        // See issue #68 for details.
        setCurrentIndex();
  
@@ -164,7 +181,7 @@ index 1ed661b30013aa0d1dc676de41c39271591b412f..6d076e704dcbd58de86aa1d59ab8d9b3
  
        lastAutoscrollTrigger.value = autoscrollTrigger.value;
        autoscrollTrigger.value = withDelay(
-@@ -984,9 +1035,10 @@ const ReorderableListCore = <T,>(
+@@ -984,9 +1052,10 @@ const ReorderableListCore = <T,>(
            // See issue #68 for details.
            setCurrentIndex();
  
@@ -177,7 +194,7 @@ index 1ed661b30013aa0d1dc676de41c39271591b412f..6d076e704dcbd58de86aa1d59ab8d9b3
  
            lastAutoscrollTrigger.value = autoscrollTrigger.value;
            autoscrollTrigger.value = withDelay(
-@@ -1023,6 +1075,15 @@ const ReorderableListCore = <T,>(
+@@ -1023,6 +1092,15 @@ const ReorderableListCore = <T,>(
          draggedSize.value = itemSize.value[index];
          dropIndicatorTranslationXY.value = itemOffset.value[index];
          draggedIndex.value = index;
@@ -193,7 +210,7 @@ index 1ed661b30013aa0d1dc676de41c39271591b412f..6d076e704dcbd58de86aa1d59ab8d9b3
          currentIndex.value = index;
          state.value = ReorderableListState.DRAGGED;
  
-@@ -1139,24 +1200,34 @@ const ReorderableListCore = <T,>(
+@@ -1139,24 +1217,34 @@ const ReorderableListCore = <T,>(
      ),
    );
  

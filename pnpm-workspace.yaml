@@ -144,4 +144,8 @@ patchedDependencies:
   # autoscroll all stop at the edge of its tag. The library has no way to keep a drag inside a range of
   # rows. The pull request that added it has the text offered upstream. Drop this part once a release
   # can bound a drag.
+  # The patch also stops autoscroll at the list's real ends and keeps the lifted row out from under a
+  # header drawn over the list. On iOS, React Native's scrollTo won't go above offset 0, but under a
+  # large title the list's top is a header height above that. The list sets scrollToOverflowEnabled, and
+  # the library stops the scroll itself.
   react-native-reorderable-list@0.18.3: patches/react-native-reorderable-list@0.18.3.patch

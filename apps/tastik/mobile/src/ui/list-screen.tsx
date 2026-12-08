@@ -112,6 +112,7 @@ export function ReorderScreen<Entry>({
         data={rows}
         dragBounds={bounds}
         autoscrollThresholdOffset={{ top: hiddenTop }}
+        scrollToOverflowEnabled
         keyExtractor={(row) => (row.kind === "heading" ? row.key : keyOf(row.entry))}
         onReorder={({ from, to }) => {
           const row = rows[from];
@@ -154,9 +155,13 @@ function ReorderCell({
 }) {
   return (
     <View
-      className={`border-x border-border bg-card ${first ? "rounded-tl-2xl rounded-tr-2xl border-t" : ""} ${last ? "rounded-br-2xl rounded-bl-2xl border-b" : ""} overflow-hidden`}
+      className={`overflow-hidden bg-card ${first ? "rounded-t-2xl" : ""} ${last ? "rounded-b-2xl" : ""}`}
     >
       <View className={last ? "-mb-px" : undefined}>{children}</View>
+      <View
+        pointerEvents="none"
+        className={`absolute inset-x-0 border border-border ${first ? "top-0 rounded-t-2xl" : "-top-4"} ${last ? "bottom-0 rounded-b-2xl" : "-bottom-4"}`}
+      />
     </View>
   );
 }
