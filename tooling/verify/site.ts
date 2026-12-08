@@ -1,10 +1,10 @@
 import { execFile } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
-import { copyFile, cp, mkdir, symlink } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { copyFile } from "node:fs/promises";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { BrowserDriver, type ReadRun } from "./browser.ts";
+import { heavyStep, runCapped } from "./machine.ts";
 import { featuresCommand, VerifyCli, type VerifyCommand, type VerifyRun } from "./verify-cli.ts";
 
 export interface SiteApp {
@@ -22,11 +22,36 @@ const root = fileURLToPath(new URL("../../", import.meta.url));
 const exec = promisify(execFile);
 const browser = new BrowserDriver();
 
+/** A site build takes under 2 GB; the cap stops one that runs away, as a copied site once did past 21 GB. */
+export const siteBuild = { needMiB: 3072, capMiB: 3072 };
+
+/**
+ * Builds the site where it lives, as deploy does, into `outDir` on the same disk. A copy of the
+ * site under .verify/ made Tailwind's class scanner ignore .gitignore and follow the workspace
+ * links inside node_modules in circles, past 21 GB.
+ */
+export function buildSite(app: SiteApp, outDir: string, operation = "the site build") {
+  return heavyStep(operation, siteBuild.needMiB, () =>
+    runCapped(
+      operation,
+      join(app.directory, "node_modules/.bin/astro"),
+      ["build", "--outDir", outDir],
+      {
+        cwd: app.directory,
+        env: { ...process.env, ASTRO_TELEMETRY_DISABLED: "1", ...app.buildEnv },
+        capMiB: siteBuild.capMiB,
+      },
+    ),
+  );
+}
+
 export class VerifySite extends VerifyCli {
+  readonly #name: string;
   readonly #app: SiteApp;
 
   constructor(name: string, app: SiteApp) {
     super(join(root, ".verify", `${name}-site`));
+    this.#name = name;
     this.#app = app;
   }
 
@@ -51,30 +76,8 @@ export class VerifySite extends VerifyCli {
 
   protected async launch(run: VerifyRun) {
     const site = this.#app.directory;
-    const manifest = JSON.parse(readFileSync(join(site, "package.json"), "utf8")) as {
-      dependencies?: Record<string, string>;
-      devDependencies?: Record<string, string>;
-    };
-    const packages = Object.keys({ ...manifest.dependencies, ...manifest.devDependencies });
-    const modules = join(run.directory, "node_modules");
-    const scopes = new Set(packages.map((name) => dirname(name)).filter((scope) => scope !== "."));
-    await Promise.all([...scopes].map((scope) => mkdir(join(modules, scope), { recursive: true })));
-    await Promise.all([
-      copyFile(join(site, "wrangler.jsonc"), join(run.directory, "wrangler.jsonc")),
-      copyFile(join(site, "astro.config.ts"), join(run.directory, "astro.config.ts")),
-      copyFile(join(site, "tsconfig.json"), join(run.directory, "tsconfig.json")),
-      cp(join(site, "src"), join(run.directory, "src"), { recursive: true }),
-      ...packages.map((name) =>
-        symlink(join(site, "node_modules", name), join(modules, name), "dir"),
-      ),
-    ]);
-    if (existsSync(join(site, "public"))) {
-      await cp(join(site, "public"), join(run.directory, "public"), { recursive: true });
-    }
-    await exec(this.#astro, ["build"], {
-      cwd: run.directory,
-      env: { ...process.env, ASTRO_TELEMETRY_DISABLED: "1", ...this.#app.buildEnv },
-    });
+    await copyFile(join(site, "wrangler.jsonc"), join(run.directory, "wrangler.jsonc"));
+    await buildSite(this.#app, join(run.directory, "dist"), `the ${this.#name} site build`);
     return {
       file: this.#wrangler,
       args: [
