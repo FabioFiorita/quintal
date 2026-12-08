@@ -280,6 +280,7 @@ describe("Capshug's first run on the phone", () => {
         { event: "purchase_started", properties: { period: "yearly" } },
         { event: "purchase_completed", properties: { period: "yearly", free_trial: true } },
         { event: "onboarding_completed", properties: { flow } },
+        { event: "medicine_added", properties: { created_via: "manual" } },
       ]);
     const sent = JSON.stringify(analytics.readAll());
     expect(sent).not.toMatch(/Omeprazol|08:00|ana@example\.com/);
