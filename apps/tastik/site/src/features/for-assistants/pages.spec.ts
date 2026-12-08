@@ -40,7 +40,6 @@ describe("the pages for AI assistants", () => {
       "- Anual: R$\u00a059,90 por ano. Sai a R$\u00a04,99 por mês. 7 dias grátis.",
     );
     expect(pt).toContain("- Mensal: R$\u00a014,90 por mês. Sem semana grátis.");
-    expect(pt).toContain("[App para Mac](https://tastik.fabiofiorita.com/pt-BR/download)");
   });
 
   it("writes amounts and totals the way each language does", () => {

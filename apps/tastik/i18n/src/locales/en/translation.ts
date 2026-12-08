@@ -129,12 +129,11 @@ export default {
   "price.day5": "Day 5",
   "price.day5.what": "We email you, before any charge.",
   "price.day7": "Day 7",
-  "price.day7.what": "The yearly plan starts. Cancel before then and you pay nothing.",
+  "price.day7.what": "The yearly plan starts. Cancel at least a day before and you pay nothing.",
   "price.cancel": "Cancel any time",
   "landing.start": "Start your free week",
   "landing.trialNote": "7 days free on the yearly plan · Cancel any time",
   "landing.appStore": "Download on the App Store",
-  "landing.mac": "Mac app",
   "kinds.title": "Five kinds of list, for everything you keep.",
   "kinds.lead": "Pick a kind when you make a list. Each one moves the way its things do.",
   "kinds.simple.line": "For packing, errands and anything you check off.",
@@ -159,10 +158,10 @@ export default {
   "faq.title": "Questions",
   "faq.afterTrial": "What happens after the free week?",
   "faq.afterTrial.answer":
-    "On day 5 we email you to say when it ends. On day 7 the yearly plan starts, at {{price}} a year. Cancel before then and you pay nothing.",
+    "On day 5 we email you to say when it ends. On day 7 the yearly plan starts, at {{price}} a year. Cancel at least a day before it ends and you pay nothing.",
   "faq.devices": "Does it work on iPhone and on my computer?",
   "faq.devices.answer":
-    "Yes. There's an app for iPhone and iPad, an app for Macs with Apple silicon, and Tastik on the web, which opens on any computer. On Android and Windows, use it in the browser. Your lists are the same everywhere, and one subscription covers them all.",
+    "Yes. There's an app for iPhone and iPad, and Tastik on the web, which opens on any computer. On Android, use it in the browser. Your lists are the same everywhere, and one subscription covers them all.",
   "faq.shared": "Do I have to pay to edit a shared list?",
   "faq.shared.answer":
     "No. People you invite only need an account to tick, count and edit. The list runs on the subscription of the person who made it.",

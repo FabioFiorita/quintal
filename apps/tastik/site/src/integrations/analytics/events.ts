@@ -4,7 +4,7 @@ import { locales } from "@tastik/i18n/locales";
 import { z } from "zod";
 import { listChoices } from "../../features/try-a-list/examples.ts";
 
-export const callsToAction = ["start", "app_store", "mac"] as const;
+export const callsToAction = ["start", "app_store"] as const;
 
 export const eventSchemas = {
   page_viewed: z.object({ page: z.enum(sitePages), locale: z.enum(locales) }),
