@@ -586,6 +586,17 @@ test("STK-4 and STK-5: a refill adds to the stock with its price and currency, o
   expect(await errorOf(noCurrency)).toEqual({ status: 400, error: "invalid_input" });
 });
 
+test("on an account that never imported, a pack of 30 corrected down to 25 is still a pack of 30", async () => {
+  const token = await signUp();
+  const made = await create(token, medicine({ stock: 0 }));
+  const stock = (body: Record<string, unknown>) =>
+    call(token, "POST", `/medicines/${made.id}/stock`, { id: crypto.randomUUID(), ...body });
+  await stock({ kind: "refill", quantity: 30 });
+  await stock({ kind: "adjust", count: 28 });
+  const corrected = await stock({ kind: "adjust", count: 25 });
+  expect(await corrected.json()).toMatchObject({ stock: 25, packSize: 30 });
+});
+
 test("STK-6: correcting 15 to 12 records a −3 adjustment", async () => {
   const token = await signUp();
   const made = await create(token, medicine({ stock: 15 }));

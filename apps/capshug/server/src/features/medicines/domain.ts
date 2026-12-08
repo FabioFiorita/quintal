@@ -131,7 +131,9 @@ export interface Pause {
 
 export interface StockMark {
   kind: "refill" | "adjust";
+  quantity: number;
   totalAfter: number;
+  importCorrection: boolean;
   priceCents: number | null;
   currency: string | null;
 }
@@ -416,7 +418,13 @@ export function packSizeOf(state: Pick<MedicineState, "medicine" | "stockTotal" 
   if (stock === null) return null;
   const latestRefill = state.stockMarks.findLastIndex(({ kind }) => kind === "refill");
   const sinceRefill = state.stockMarks.slice(Math.max(latestRefill, 0));
-  const highest = Math.max(stock, ...sinceRefill.map(({ totalAfter }) => totalAfter));
+  let importCorrectionsAfter = 0;
+  const totals = sinceRefill.toReversed().map(({ totalAfter, quantity, importCorrection }) => {
+    const total = totalAfter + importCorrectionsAfter;
+    if (importCorrection) importCorrectionsAfter += quantity;
+    return total;
+  });
+  const highest = Math.max(stock, ...totals);
   return Math.round(highest * 1000) / 1000;
 }
 

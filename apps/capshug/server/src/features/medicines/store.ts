@@ -25,6 +25,7 @@ import type {
 } from "./domain.ts";
 import { boundParametersPerQuery, chunks, doseColumns, doseRecordOf } from "../doses/store.ts";
 import { doses } from "../doses/tables.ts";
+import { legacyImports } from "../imports/tables.ts";
 import { medicines, pauses, people, schedules, stockMovements } from "./tables.ts";
 
 type ScheduleRow = typeof schedules.$inferSelect;
@@ -185,7 +186,9 @@ export function medicineStore(binding: D1Database): MedicineStore {
             kind: stockMovements.kind,
             priceCents: stockMovements.priceCents,
             currency: stockMovements.currency,
+            quantity: stockMovements.quantity,
             totalAfter: sql<number>`(select coalesce(sum(earlier.quantity), 0) from stock_movements as earlier where earlier.medicine_id = stock_movements.medicine_id and earlier.sequence <= stock_movements.sequence)`,
+            importCorrection: sql<number>`${stockMovements.kind} = 'adjust' and exists (select 1 from ${legacyImports} where ${legacyImports.accountId} = ${accountId} and ${legacyImports.importedAt} = ${stockMovements.createdAt})`,
           })
           .from(stockMovements)
           .where(and(inArray(stockMovements.medicineId, owned), ne(stockMovements.kind, "dose")))
@@ -258,9 +261,11 @@ export function medicineStore(binding: D1Database): MedicineStore {
         stockTotal: totals.find((total) => total.medicineId === medicine.id)?.total ?? 0,
         stockMarks: markRows
           .filter((mark) => mark.medicineId === medicine.id)
-          .map(({ kind, totalAfter, priceCents, currency }) => ({
+          .map(({ kind, quantity, totalAfter, importCorrection, priceCents, currency }) => ({
             kind: kind === "refill" ? ("refill" as const) : ("adjust" as const),
+            quantity,
             totalAfter,
+            importCorrection: importCorrection === 1,
             priceCents,
             currency,
           })),

@@ -193,6 +193,7 @@ interface StoredMovement {
   readonly currency: string | null;
   readonly doseId: string | null;
   readonly occurredAt: string;
+  readonly createdAt?: string;
 }
 
 type StoredDose = Omit<DoseRecord, "label">;
@@ -272,8 +273,16 @@ function inMemoryDatabase(newId: () => string) {
     for (const movement of movements.filter(({ medicineId }) => medicineId === medicine.id)) {
       stockTotal += movement.quantity;
       if (movement.kind !== "dose") {
-        const { kind, priceCents, currency } = movement;
-        stockMarks.push({ kind, totalAfter: stockTotal, priceCents, currency });
+        const { kind, quantity, priceCents, currency, createdAt } = movement;
+        stockMarks.push({
+          kind,
+          quantity,
+          totalAfter: stockTotal,
+          importCorrection:
+            kind === "adjust" && createdAt !== undefined && createdAt === receipt?.importedAt,
+          priceCents,
+          currency,
+        });
       }
     }
     const latestPause = pauses
@@ -698,7 +707,11 @@ function inMemoryDatabase(newId: () => string) {
         doses = [...doses, ...records];
         movements = [
           ...movements,
-          ...moved.map((movement) => ({ ...movement, medicineId: medicine.id })),
+          ...moved.map((movement) => ({
+            ...movement,
+            medicineId: medicine.id,
+            createdAt: imported.importedAt,
+          })),
         ];
       }
       const known = new Set(earned.map(({ badge }) => badge));
