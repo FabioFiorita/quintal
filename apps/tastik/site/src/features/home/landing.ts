@@ -16,7 +16,6 @@ export function landing(locale: Locale) {
   };
   const elsewhere: LandingAction<CallToAction>[] = [
     { label: t("landing.appStore"), href: appStoreUrl, action: "app_store" },
-    { label: t("landing.mac"), href: sitePath(locale, "download"), action: "mac" },
   ];
   const plans: PlansCopy = {
     title: t("price.title"),

@@ -130,12 +130,11 @@ export default {
   "price.day5": "Dia 5",
   "price.day5.what": "Avisamos por e-mail, antes de qualquer cobrança.",
   "price.day7": "Dia 7",
-  "price.day7.what": "Começa o plano anual. Se cancelar antes, nada é cobrado.",
+  "price.day7.what": "Começa o plano anual. Se cancelar até um dia antes, nada é cobrado.",
   "price.cancel": "Cancele quando quiser",
   "landing.start": "Comece sua semana grátis",
   "landing.trialNote": "7 dias grátis no plano anual · Cancele quando quiser",
   "landing.appStore": "Baixar na App Store",
-  "landing.mac": "App para Mac",
   "kinds.title": "Cinco tipos de lista, para tudo que você guarda.",
   "kinds.lead": "Escolha o tipo quando criar a lista. Cada um se move do jeito das coisas dele.",
   "kinds.simple.line": "Para a mala, as tarefas da rua e tudo que você confere.",
@@ -143,7 +142,7 @@ export default {
   "kinds.calculator.line": "Cada linha é um valor, e a lista soma tudo.",
   "kinds.kanban.line": "Os cartões passam por A fazer, Fazendo e Feito.",
   "kinds.multi.line": "Marcar, contar, somar e avançar na mesma lista.",
-  "share.title": "Divida uma lista. Todo mundo vê cada mudança.",
+  "share.title": "Compartilhe uma lista. Todo mundo vê cada mudança.",
   "share.strong": "Quem você convida edita de graça.",
   "share.lead":
     "Só quem cria a lista assina. A família ou os amigos entram com uma conta e marcam, contam e adicionam junto com você.",
@@ -160,10 +159,10 @@ export default {
   "faq.title": "Perguntas",
   "faq.afterTrial": "O que acontece depois da semana grátis?",
   "faq.afterTrial.answer":
-    "No dia 5, mandamos um e-mail avisando quando ela termina. No dia 7, começa o plano anual, de {{price}} por ano. Se cancelar antes, nada é cobrado.",
+    "No dia 5, mandamos um e-mail avisando quando ela termina. No dia 7, começa o plano anual, de {{price}} por ano. Se cancelar até um dia antes do fim, nada é cobrado.",
   "faq.devices": "Funciona no iPhone e no computador?",
   "faq.devices.answer":
-    "Sim. Tem app para iPhone e iPad, app para Mac com chip da Apple e o Tastik na web, que abre em qualquer computador. No Android e no Windows, use pelo navegador. As listas são as mesmas em todos, e uma assinatura vale em todos.",
+    "Sim. Tem app para iPhone e iPad e o Tastik na web, que abre em qualquer computador. No Android, use pelo navegador. As listas são as mesmas em todos, e uma assinatura vale em todos.",
   "faq.shared": "Preciso pagar para editar uma lista compartilhada?",
   "faq.shared.answer":
     "Não. Quem você convida só precisa de uma conta para marcar, contar e editar. A lista usa a assinatura de quem a criou.",
