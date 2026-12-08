@@ -540,6 +540,61 @@ describe("Capshug's first run on the phone", () => {
       .not.toBeInTheDocument();
   });
 
+  const stockReplies = [
+    "A heads-up before it runs out",
+    "Count what's left and Capshug warns you before it runs out",
+    "Capshug keeps count of what's left",
+    "Count what's left and Capshug keeps track",
+  ];
+
+  test.each([
+    [
+      "on a schedule, counted",
+      keptOmeprazol,
+      30,
+      "A heads-up before it runs out",
+      "30 left, with a heads-up before it runs out",
+    ],
+    [
+      "on a schedule, with nothing counted",
+      keptOmeprazol,
+      null,
+      "Count what's left and Capshug warns you before it runs out",
+      "Count what's left and Capshug warns you before it runs out",
+    ],
+    ["when needed, counted", keptWhenNeeded, 20, "Capshug keeps count of what's left", "20 left"],
+    [
+      "when needed, with nothing counted",
+      keptWhenNeeded,
+      null,
+      "Count what's left and Capshug keeps track",
+      "Count what's left and Capshug keeps track",
+    ],
+  ])(
+    "ONB-1: running out, for a medicine %s, is answered on its step and shown back on the reveal without a promise it can't keep",
+    async (_, medicine, stock, onStep, onReveal) => {
+      await show(<OnboardingRoute />, {
+        ...signedOut,
+        onboardingLeftAt: { step: "trouble", answers: { for_whom: ["me"] } },
+        firstMedicineKept: { ...medicine, stock },
+      });
+      await checkbox("Running out").click();
+      await expect.element(page.getByText(onStep, { exact: true })).toBeVisible();
+      for (const other of stockReplies.filter((reply) => reply !== onStep)) {
+        await expect.element(page.getByText(other, { exact: true })).not.toBeInTheDocument();
+      }
+      await button("Continue").click();
+      await button("YouTube").click();
+      await button("Continue").click();
+      await vi.advanceTimersByTimeAsync(2400);
+      await button("Continue").click();
+      await expect.element(page.getByText(onReveal, { exact: true })).toBeVisible();
+      for (const other of stockReplies.filter((reply) => reply !== onReveal)) {
+        await expect.element(page.getByText(other, { exact: true })).not.toBeInTheDocument();
+      }
+    },
+  );
+
   test("a device that quit after the medicine with nothing kept goes back to the medicine", async () => {
     await show(<OnboardingRoute />, {
       ...signedOut,

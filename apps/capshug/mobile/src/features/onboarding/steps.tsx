@@ -41,6 +41,7 @@ import {
   TodayCard,
   TodayLoop,
 } from "./scenes.tsx";
+import { revealReplies } from "./replies.ts";
 import { useShowing } from "./showing.ts";
 
 export function firstRunScene({ step, answers }: SceneProps<FirstRunFlow>) {
@@ -168,8 +169,6 @@ export function TakeNudge({ checked }: DemoProps) {
   ) : null;
 }
 
-const answeredBySetTimes: ReadonlySet<string> = new Set(["forgetting", "times"]);
-
 export function FirstRunReveal({ answers }: RevealProps<FirstRunFlow>) {
   const { t } = useLanguage();
   const showing = useShowing();
@@ -188,13 +187,10 @@ export function FirstRunReveal({ answers }: RevealProps<FirstRunFlow>) {
           },
         ]
       : []),
-    ...answers.trouble
-      .filter(
-        (trouble) =>
-          trouble !== "stock" &&
-          (showing.repetition !== "when_needed" || !answeredBySetTimes.has(trouble)),
-      )
-      .map((trouble) => ({ key: trouble, label: t(`onboarding.troubleReply.${trouble}`) })),
+    ...revealReplies(t, answers.trouble, {
+      repetition: showing.repetition,
+      counted: showing.stock !== null,
+    }),
   ];
   return (
     <View className="gap-4">

@@ -3,6 +3,7 @@ import type { Translate } from "@capshug/i18n";
 import type { OnboardingCopy } from "@quintal/onboarding/mobile";
 import type { Repetition } from "../medicine-form/draft.ts";
 import type { FirstRunFlow } from "./flow.ts";
+import { troubleReplies } from "./replies.ts";
 
 export interface CopyFacts {
   readonly repetition: Repetition;
@@ -87,22 +88,7 @@ export function onboardingCopy(t: Translate, facts: CopyFacts): OnboardingCopy<F
           times: t("onboarding.trouble.times"),
           caring: t("onboarding.trouble.caring"),
         },
-        replies:
-          facts.repetition === "when_needed"
-            ? {
-                forgetting: t("onboarding.troubleReplyWhenNeeded.forgetting"),
-                unsure: t("onboarding.troubleReply.unsure"),
-                stock: t("onboarding.troubleReplyWhenNeeded.stock"),
-                times: t("onboarding.troubleReplyWhenNeeded.times"),
-                caring: t("onboarding.troubleReply.caring"),
-              }
-            : {
-                forgetting: t("onboarding.troubleReply.forgetting"),
-                unsure: t("onboarding.troubleReply.unsure"),
-                stock: t("onboarding.troubleReply.stock"),
-                times: t("onboarding.troubleReply.times"),
-                caring: t("onboarding.troubleReply.caring"),
-              },
+        replies: troubleReplies(t, facts),
       },
       found_us: {
         title: t("onboarding.foundUs"),
