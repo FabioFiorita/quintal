@@ -607,3 +607,42 @@ test("ACC-6: deleting the account deletes its import, so a new account can impor
     ),
   ).toMatchObject({ alreadyImported: false, medicinesCount: 4 });
 });
+
+test("an imported pack whose old history counted 146 after the refill but showed 10 left is a pack of 10, and a correction by hand later that day keeps it", async () => {
+  const ana = await signUp();
+  await json<LegacyImportResult>(
+    await call(ana.token, "POST", "/imports/legacy", {
+      sourceVersion: "5.x",
+      timeZone: saoPaulo,
+      medicines: [
+        {
+          name: "Omeprazol",
+          form: "capsule",
+          status: "active",
+          stock: 10,
+          schedules: [{ id: ids.dipirona, kind: "as_needed", startsOn: "2026-11-01" }],
+          doses: [],
+          refills: [{ quantity: 146, occurredAt: "2026-12-03T15:00:00.000Z" }],
+          createdAt: "2026-11-01T12:00:00.000Z",
+        },
+      ],
+      badges: [],
+    } satisfies LegacyImportPayload),
+    201,
+  );
+  const [imported] = await json<Medicine[]>(await call(ana.token, "GET", "/medicines"));
+  expect(imported).toMatchObject({ unit: "count", stock: 10, packSize: 10 });
+
+  clock.now = "2026-12-04T23:00:00.000Z";
+  const taken = await call(ana.token, "POST", `/medicines/${imported!.id}/doses`, {
+    id: crypto.randomUUID(),
+    amount: 1,
+  });
+  expect(taken.status).toBe(201);
+  const corrected = await call(ana.token, "POST", `/medicines/${imported!.id}/stock`, {
+    id: crypto.randomUUID(),
+    kind: "adjust",
+    count: 7,
+  });
+  expect(await corrected.json()).toMatchObject({ stock: 7, packSize: 10 });
+});
