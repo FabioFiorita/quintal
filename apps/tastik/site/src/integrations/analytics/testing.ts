@@ -7,16 +7,18 @@ interface Recorder {
 }
 
 export function testAnalytics(create: () => Recorder | Promise<Recorder>) {
-  test("records page views and the kind of list people choose", async () => {
+  test("records page views, the chips people choose and the calls to action they press", async () => {
     const { analytics, read } = await create();
     analytics.pageViewed({ page: "privacy", locale: "pt-BR" });
-    analytics.kindChosen("kanban");
-    analytics.kindChosen("stepper");
+    analytics.heroChoiceChosen("project");
+    analytics.callToActionClicked({ place: "hero", action: "start" });
+    analytics.callToActionClicked({ place: "sticky", action: "app_store" });
 
     await expect.poll(read).toEqual([
       { event: "page_viewed", properties: { page: "privacy", locale: "pt-BR" } },
-      { event: "list_kind_chosen", properties: { kind: "kanban" } },
-      { event: "list_kind_chosen", properties: { kind: "stepper" } },
+      { event: "hero_choice_chosen", properties: { choice: "project" } },
+      { event: "call_to_action_clicked", properties: { place: "hero", action: "start" } },
+      { event: "call_to_action_clicked", properties: { place: "sticky", action: "app_store" } },
     ]);
   });
 }

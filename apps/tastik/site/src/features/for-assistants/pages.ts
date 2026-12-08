@@ -1,7 +1,8 @@
 import { sitePath } from "@tastik/i18n/site";
-import { translator, type Locale, numbers, pricing } from "@tastik/i18n";
+import { translator, type Locale, numbers } from "@tastik/i18n";
 import { otherLocale } from "../../site.ts";
-import { examples } from "../try-a-list/examples.ts";
+import { landing } from "../home/landing.ts";
+import { choiceKinds, examples, listChoices } from "../try-a-list/examples.ts";
 import { listTypes, openList, total, type Item, type List } from "../try-a-list/list.ts";
 
 export function markdownPath(locale: Locale): string {
@@ -22,11 +23,11 @@ function row(entry: Item, locale: Locale): string {
   }
 }
 
-function example(list: List, locale: Locale): string[] {
+function example(heading: string, list: List, locale: Locale): string[] {
   const t = translator(locale);
   const number = numbers(locale);
   return [
-    `### ${t(`try.kind.${list.type}`)}`,
+    `### ${heading} (${t(`try.kind.${list.type}`)})`,
     "",
     list.note,
     "",
@@ -40,9 +41,12 @@ function example(list: List, locale: Locale): string[] {
 
 export function homeMarkdown(locale: Locale, site: URL): string {
   const t = translator(locale);
-  const price = pricing(locale);
   const seeds = examples(t);
   const other = otherLocale(locale);
+  const page = landing(locale);
+  const { plans } = page;
+  const link = ({ label, href }: { label: string; href: string }) =>
+    `[${label}](${new URL(href, site).href})`;
   return [
     `# ${t("meta.title")}`,
     "",
@@ -52,9 +56,47 @@ export function homeMarkdown(locale: Locale, site: URL): string {
     "",
     t("hero.lead"),
     "",
-    `## ${t("md.kinds")}`,
+    [page.start, ...page.elsewhere].map(link).join(" · "),
     "",
-    ...listTypes.flatMap((type) => example(openList(type, seeds[type]), locale)),
+    page.note,
+    "",
+    `## ${t("try.choices")}`,
+    "",
+    ...listChoices.flatMap((choice) =>
+      example(t(`try.${choice}`), openList(choiceKinds[choice], seeds[choice]), locale),
+    ),
+    `## ${t("kinds.title")}`,
+    "",
+    t("kinds.lead"),
+    "",
+    ...listTypes.map((type) => `- ${t(`try.kind.${type}`)}: ${t(`kinds.${type}.line`)}`),
+    "",
+    `## ${t("share.title")}`,
+    "",
+    `${t("share.strong")} ${t("share.lead")}`,
+    "",
+    `## ${t("smart.title")}`,
+    "",
+    t("smart.lead"),
+    "",
+    `## ${plans.title}`,
+    "",
+    `- ${plans.yearly.name}: ${plans.yearly.price}. ${plans.yearly.perMonth}. ${plans.yearly.badge}.`,
+    `- ${plans.monthly.name}: ${plans.monthly.price}. ${plans.monthly.note}.`,
+    "",
+    plans.includes.title,
+    "",
+    ...plans.includes.features.map((feature) => `- ${feature}`),
+    "",
+    `### ${plans.trial.title}`,
+    "",
+    ...plans.trial.steps.map((step) => `- ${step.when}: ${step.what}`),
+    "",
+    plans.where,
+    "",
+    `## ${t("faq.title")}`,
+    "",
+    ...page.questions.flatMap((entry) => [`### ${entry.question}`, "", entry.answer, ""]),
     `## ${t("assistant.title")}`,
     "",
     t("assistant.lead"),
@@ -65,20 +107,6 @@ export function homeMarkdown(locale: Locale, site: URL): string {
     `- ${t("assistant.can.find")}`,
     "",
     t("assistant.promise"),
-    "",
-    `## ${t("price.title")}`,
-    "",
-    t("price.yearly", { price: price.yearly }),
-    t("price.monthly", { price: price.monthly }),
-    "",
-    `- ${t("price.feature.kinds")}`,
-    `- ${t("price.feature.widgets")}`,
-    `- ${t("price.feature.siri")}`,
-    `- ${t("price.feature.devices")}`,
-    `- ${t("price.feature.share")}`,
-    `- ${t("price.feature.assistant")}`,
-    "",
-    t("price.where"),
     "",
     `## ${t("md.links")}`,
     "",

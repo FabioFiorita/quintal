@@ -57,10 +57,6 @@ export const allowedCopies: readonly { path: string; reason: string }[] = [
     path: "server/src/features/accounts/email.spec.ts",
     reason: "Checks each product's own account email wording, sender and colour.",
   },
-  {
-    path: "site/src/integrations/analytics/events.ts",
-    reason: "Declares the events the product's site sends.",
-  },
 ];
 
 export function normalizedLines(source: string, products: readonly string[]) {
