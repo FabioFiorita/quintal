@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import AccountRoute from "../../app/account/index.tsx";
 import OnboardingRoute from "../../app/onboarding.tsx";
+import VerifyEmailRoute from "../../app/verify-email.tsx";
 import { EntryGate } from "../paywall/entry-gate.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
 
@@ -85,6 +86,26 @@ function OnboardingOrElsewhere() {
               onPress={() => signIn.mutate({ email: "you@example.com", password: localPassword })}
             />
           </>
+        ) : (
+          <Text>{`Opened ${firstScreen}`}</Text>
+        )
+      }
+    </EntryGate>
+  );
+}
+
+function OnboardingOrCheckEmail() {
+  const session = useSession();
+  return (
+    <EntryGate
+      account={session.data?.account.id}
+      verified={session.data?.account.emailVerified === true}
+    >
+      {({ welcomes, firstScreen }) =>
+        welcomes ? (
+          <OnboardingRoute />
+        ) : firstScreen === "/verify-email" ? (
+          <VerifyEmailRoute />
         ) : (
           <Text>{`Opened ${firstScreen}`}</Text>
         )
@@ -505,6 +526,23 @@ describe("Capshug's first run on the phone", () => {
     await expect.poll(() => client.session()).toBeNull();
     expect(await onboarding.saved()).toBeNull();
     expect(await firstMedicine.saved()).toBeNull();
+  });
+
+  test("ACC-5: Use a different email on Check your email goes back to the account step, keeping the answers and the medicine", async () => {
+    const { client, onboarding, firstMedicine } = await show(<OnboardingOrCheckEmail />, {
+      subscribed: false,
+      before: (client) => client.signUp({ email: "ana@exmaple.com", password: localPassword }),
+      onboardingLeftAt: { ...atAccount, step: "paywall" },
+      firstMedicineKept: keptOmeprazol,
+    });
+    await expect.element(page.getByText(/ana@exmaple\.com/)).toBeVisible();
+    await page.getByRole("link", { name: "Use a different email" }).click();
+    await expect.poll(() => client.session()).toBeNull();
+    await expect.element(title("Create your account to save your plan")).toBeVisible();
+    expect(await onboarding.saved()).toMatchObject({ answers });
+    expect(await firstMedicine.saved()).toEqual(keptOmeprazol);
+    await button("Back").click();
+    await expect.element(page.getByText("Omeprazol", { exact: true }).first()).toBeVisible();
   });
 
   test("ACC-5: signing out over the first run's paywall opens the welcome for the next person", async () => {

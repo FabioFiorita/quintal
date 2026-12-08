@@ -2000,6 +2000,9 @@ importers:
 
   packages/onboarding:
     dependencies:
+      '@quintal/auth':
+        specifier: workspace:*
+        version: link:../auth
       '@quintal/ui':
         specifier: workspace:*
         version: link:../ui
