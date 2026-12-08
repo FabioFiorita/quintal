@@ -356,10 +356,14 @@ describe("Capshug's first run on the phone", () => {
     await button("Continue").click();
 
     await expect.element(title("Tap Use")).toBeVisible();
+    await expect.element(page.getByText("Use", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("Take", { exact: true })).not.toBeInTheDocument();
     await button("Continue").click();
     await expect.element(page.getByRole("alert")).toHaveTextContent("Tap Use to see how it works.");
     await button("Use Lacrifilm").click();
     await expect.element(page.getByText(/^Used at 8:00\sAM$/)).toBeVisible();
+    await expect.element(page.getByText("Used", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("Taken", { exact: true })).not.toBeInTheDocument();
     await expect.element(page.getByLabelText("199 drops left")).toBeInTheDocument();
     await expect.element(page.getByText(/pill/i)).not.toBeInTheDocument();
 

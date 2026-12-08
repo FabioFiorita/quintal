@@ -1,4 +1,4 @@
-import { doseVerb } from "@capshug/contracts";
+import { doseVerb, type DoseVerb } from "@capshug/contracts";
 import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import {
@@ -24,23 +24,22 @@ function Panel({ children }: { children: ReactNode }) {
   return <View className="gap-4 rounded-3xl bg-selected/10 px-4 py-5">{children}</View>;
 }
 
-function TakenBadge() {
+function TakenBadge({ verb }: { verb: DoseVerb }) {
   const { t } = useLanguage();
   return (
     <View className="min-h-9 flex-row items-center gap-1.5 rounded-full bg-medicine-green/15 px-3">
       <View className="size-5 items-center justify-center rounded-full bg-medicine-green">
         <Icon name="check" size={12} bold tone="onTick" />
       </View>
-      <Text variant="label">{t("onboarding.taken")}</Text>
+      <Text variant="label">{t("onboarding.taken", { context: verb })}</Text>
     </View>
   );
 }
 
-function TakeLook() {
-  const { t } = useLanguage();
+function TakeLook({ label }: { label: string }) {
   return (
     <View className="min-h-9 items-center justify-center rounded-full bg-primary px-4">
-      <Text variant="action">{t("today.take", { context: doseVerb() })}</Text>
+      <Text variant="action">{label}</Text>
     </View>
   );
 }
@@ -88,10 +87,10 @@ function TodayRound() {
             </View>
             {index < done ? (
               <Enter from="small" spring>
-                <TakenBadge />
+                <TakenBadge verb={doseVerb()} />
               </Enter>
             ) : (
-              <TakeLook />
+              <TakeLook label={t("today.take", { context: doseVerb() })} />
             )}
           </View>
         ))}
@@ -297,7 +296,7 @@ export function TakeScene() {
           right={
             taken ? (
               <Enter from="small" spring>
-                <TakenBadge />
+                <TakenBadge verb={doseVerb(draft.form)} />
               </Enter>
             ) : (
               <Pressable
@@ -306,7 +305,7 @@ export function TakeScene() {
                 onPress={take}
                 className="active:opacity-80"
               >
-                <TakeLook />
+                <TakeLook label={takeLabel} />
               </Pressable>
             )
           }
@@ -326,7 +325,7 @@ export function TakeScene() {
             <Text variant="section">
               {showing.next
                 ? t("today.takenAt", { time, context: doseVerb(draft.form) })
-                : t("onboarding.taken")}
+                : t("onboarding.taken", { context: doseVerb(draft.form) })}
             </Text>
           </Enter>
         ) : (
