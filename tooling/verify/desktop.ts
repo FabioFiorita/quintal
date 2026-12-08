@@ -5,6 +5,7 @@ import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BrowserDriver, type ReadRun } from "./browser.ts";
 import { featuresCommand, VerifyCli, type VerifyCommand, type VerifyRun } from "./verify-cli.ts";
+import { heavyStep } from "./machine.ts";
 
 export interface DesktopApp {
   /** The Electron app's folder, like apps/tastik/desktop. */
@@ -48,6 +49,9 @@ async function freePort() {
 }
 
 type DesktopBuild = "development" | "packaged" | "server";
+
+/** A development build of the web app plus Electron's main and preload bundles. */
+const desktopBuildMemoryMiB = 3072;
 
 export class VerifyDesktop extends VerifyCli {
   readonly #app: DesktopApp;
@@ -111,7 +115,9 @@ export class VerifyDesktop extends VerifyCli {
     const serverPort = this.#build === "server" ? await freePort() : undefined;
     const server =
       serverPort === undefined ? undefined : (`http://127.0.0.1:${serverPort}` as const);
-    await this.#app.build(app, server);
+    await heavyStep("the desktop build", { memoryMiB: desktopBuildMemoryMiB }, () =>
+      this.#app.build(app, server),
+    );
     const { mode } = await this.#app.sandboxMode(app);
     await writeFile(
       join(run.directory, "desktop.json"),
