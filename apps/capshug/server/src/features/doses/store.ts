@@ -105,21 +105,14 @@ export function doseStore(binding: D1Database): DoseStore {
       if (first) await db.batch([first, ...rest]);
     },
     async moveToday(medicineId, { move, insert, remove }, now) {
+      const open = inArray(doses.status, ["pending", "missed"]);
       const statements: BatchItem<"sqlite">[] = [
-        ...remove.map((id) =>
-          db.delete(doses).where(and(eq(doses.id, id), eq(doses.status, "pending"))),
-        ),
+        ...remove.map((id) => db.delete(doses).where(and(eq(doses.id, id), open))),
         ...move.map(({ dose }) =>
           db
             .update(doses)
             .set({ localDue: `moving:${dose.id}`, version: dose.version + 1 })
-            .where(
-              and(
-                eq(doses.id, dose.id),
-                eq(doses.version, dose.version),
-                eq(doses.status, "pending"),
-              ),
-            ),
+            .where(and(eq(doses.id, dose.id), eq(doses.version, dose.version), open)),
         ),
         ...move.map(({ dose, to }) =>
           db
@@ -130,6 +123,7 @@ export function doseStore(binding: D1Database): DoseStore {
               dueAt: to.dueAt,
               amount: to.amount,
               missedAfter: to.missedAfter,
+              status: "pending",
               ...(to.dueAt === dose.dueAt
                 ? {}
                 : { nextNotifyAt: nextNotifyAfterUndo(to.dueAt, now), snoozedUntil: null }),
@@ -140,7 +134,10 @@ export function doseStore(binding: D1Database): DoseStore {
         ...insert.map((planned) =>
           db
             .insert(doses)
-            .values(plannedRow(medicineId, planned, now))
+            .values({
+              ...plannedRow(medicineId, planned, now),
+              nextNotifyAt: nextNotifyAfterUndo(planned.dueAt, now),
+            })
             .onConflictDoNothing(),
         ),
       ];

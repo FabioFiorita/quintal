@@ -230,10 +230,6 @@ export interface TodaysMove {
   remove: string[];
 }
 
-function dealtWith(dose: DoseRecord, now: string) {
-  return dose.status !== "pending" || (dose.missedAfter !== null && dose.missedAfter <= now);
-}
-
 export function todaysMove(
   input: PlanInput,
   changed: PlanRevision[],
@@ -242,6 +238,7 @@ export function todaysMove(
   const { timeZone, now } = input;
   const today = localDateOf(now, timeZone);
   const result: TodaysMove = { move: [], insert: [], remove: [] };
+  const settled = (dose: DoseRecord) => dose.status === "taken" || dose.status === "skipped";
   const open = (planned: PlannedDose) =>
     planned.missedAfter > now && !stopped(input.stops, planned.dueAt);
   for (const revision of changed) {
@@ -260,17 +257,15 @@ export function todaysMove(
       startOfDay(today, timeZone),
       startOfDay(addDays(today, 1), timeZone),
     ).map((occurrence) => plannedAt(revision, timeZone, occurrence));
-    const moves = wanted.flatMap((planned, slot) => {
+    const moved = wanted.flatMap((planned, slot) => {
       const dose = bySlot.get(slot);
-      return dose && !dealtWith(dose, now) && open(planned) ? [{ dose, to: planned }] : [];
+      return dose && !settled(dose) ? [{ dose, to: planned }] : [];
     });
-    const leaving = new Set(moves.map(({ dose }) => dose.id));
     const removed = earlier.filter(
-      (dose) => !dealtWith(dose, now) && doseSlot(input, dose) >= wanted.length,
+      (dose) => !settled(dose) && doseSlot(input, dose) >= wanted.length,
     );
-    for (const { id } of removed) leaving.add(id);
-    const held = new Set(earlier.filter(({ id }) => !leaving.has(id)).map((dose) => dose.localDue));
-    const moved = [...moves];
+    const leaving = new Set([...moved.map(({ dose }) => dose), ...removed]);
+    const held = new Set(earlier.filter((dose) => !leaving.has(dose)).map((dose) => dose.localDue));
     const blocked = () => moved.findIndex(({ to }) => held.has(to.localDue));
     for (let at = blocked(); at >= 0; at = blocked()) {
       held.add(moved.splice(at, 1)[0]!.dose.localDue);

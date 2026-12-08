@@ -545,10 +545,11 @@ function inMemoryDatabase(newId: () => string) {
     },
     async moveToday(medicineId, { move, insert, remove }, now) {
       const removed = new Set(remove);
-      doses = doses.filter(({ id, status }) => !(removed.has(id) && status === "pending"));
+      const open = (status: string) => status === "pending" || status === "missed";
+      doses = doses.filter(({ id, status }) => !(removed.has(id) && open(status)));
       doses = doses.map((dose) => {
         const moved = move.find((entry) => entry.dose.id === dose.id);
-        if (!moved || dose.version !== moved.dose.version || dose.status !== "pending") return dose;
+        if (!moved || dose.version !== moved.dose.version || !open(dose.status)) return dose;
         const { to } = moved;
         return {
           ...dose,
@@ -557,6 +558,7 @@ function inMemoryDatabase(newId: () => string) {
           dueAt: to.dueAt,
           amount: to.amount,
           missedAfter: to.missedAfter,
+          status: "pending",
           snoozedUntil: to.dueAt === dose.dueAt ? dose.snoozedUntil : null,
           version: dose.version + 1,
         };
