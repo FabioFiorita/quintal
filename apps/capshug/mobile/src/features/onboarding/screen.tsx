@@ -57,7 +57,6 @@ function FirstRunJourney({ saved }: { saved: SavedJourney | null }) {
       OptionMark={AnswerOption}
       Form={FirstRunForm}
       stepDone={run.done}
-      clearForm={() => run.change({ ...run.draft, stock: "" })}
       leftOut={showing.repetition === "when_needed" ? ["times"] : []}
       Demo={TakeNudge}
       Reveal={FirstRunReveal}

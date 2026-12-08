@@ -13,7 +13,7 @@ const flow = defineOnboarding({
     { kind: "promise", id: "promise" },
     { kind: "form", id: "name" },
     { kind: "form", id: "times" },
-    { kind: "form", id: "count", optional: true },
+    { kind: "form", id: "count" },
     { kind: "demo", id: "take" },
     { kind: "question", id: "worries", choice: "many", options: ["forgetting", "running_out"] },
     { kind: "account", id: "save" },
@@ -33,7 +33,7 @@ const copy: OnboardingCopy<Flow> = {
     promise: { title: "Never miss a pill" },
     name: { title: "Which pill?" },
     times: { title: "When?" },
-    count: { title: "How many are left?", skip: "Skip for now" },
+    count: { title: "How many are left?" },
     take: { title: "Take it" },
     worries: {
       title: "What gets in the way?",
@@ -53,7 +53,7 @@ interface Pill {
 const button = (name: string) => page.getByRole("button", { name, exact: true });
 const heading = () => page.getByRole("heading");
 
-function Harness({ events, cleared }: { events: OnboardingEvent[]; cleared: string[] }) {
+function Harness({ events }: { events: OnboardingEvent[] }) {
   const [pill, setPill] = useState<Pill>({ name: "", whenNeeded: false, count: "" });
 
   function Form({ step, checked }: FormProps<Flow>) {
@@ -99,10 +99,6 @@ function Harness({ events, cleared }: { events: OnboardingEvent[]; cleared: stri
       Demo={() => <Text>{`Take ${pill.name}`}</Text>}
       Form={Form}
       stepDone={(step) => step !== "name" || pill.name !== ""}
-      clearForm={(step) => {
-        cleared.push(step);
-        setPill({ ...pill, count: "" });
-      }}
       leftOut={pill.whenNeeded ? ["times"] : []}
       scene={scene}
       Account={() => null}
@@ -122,10 +118,9 @@ describe("form steps on the phone", () => {
 
   afterEach(() => setReducedMotion(false));
 
-  test("holds on a form until the product's fields are done, steps over what it leaves out, and skips an optional step after clearing it", async () => {
+  test("holds on a form until the product's fields are done, and steps over what it leaves out", async () => {
     const events: OnboardingEvent[] = [];
-    const cleared: string[] = [];
-    render(<Harness events={events} cleared={cleared} />);
+    render(<Harness events={events} />);
     await button("Get started").click();
 
     await expect.element(heading()).toHaveTextContent("Which pill?");
@@ -143,15 +138,14 @@ describe("form steps on the phone", () => {
     await button("Continue").click();
 
     await expect.element(heading()).toHaveTextContent("How many are left?");
-    await page.getByRole("textbox", { name: "Left" }).fill("abc");
-    await page.getByRole("link", { name: "Skip for now" }).click();
-    expect(cleared).toEqual(["count"]);
+    await page.getByRole("textbox", { name: "Left" }).fill("12");
+    await button("Continue").click();
 
     await expect.element(heading()).toHaveTextContent("Take it");
     await expect.element(page.getByText("Take Losartan")).toBeVisible();
     await button("Back").click();
     await expect.element(heading()).toHaveTextContent("How many are left?");
-    await expect.element(page.getByRole("textbox", { name: "Left" })).toHaveValue("");
+    await expect.element(page.getByRole("textbox", { name: "Left" })).toHaveValue("12");
     await button("Back").click();
     await expect.element(heading()).toHaveTextContent("Which pill?");
 
@@ -171,12 +165,12 @@ describe("form steps on the phone", () => {
   });
 
   test("shows the line for a picked option under it, and only for that option", async () => {
-    render(<Harness events={[]} cleared={[]} />);
+    render(<Harness events={[]} />);
     await button("Get started").click();
     await page.getByRole("textbox", { name: "Name" }).fill("Losartan");
     await button("Continue").click();
     await button("Continue").click();
-    await page.getByRole("link", { name: "Skip for now" }).click();
+    await button("Continue").click();
     await button("Continue").click();
 
     await expect.element(heading()).toHaveTextContent("What gets in the way?");
@@ -191,7 +185,7 @@ describe("form steps on the phone", () => {
   });
 
   test("brings a product's picture, title and fields in one after another, and all at once for people who asked for reduced motion", async () => {
-    render(<Harness events={[]} cleared={[]} />);
+    render(<Harness events={[]} />);
     await button("Get started").click();
     await expect.element(heading()).toHaveTextContent("Which pill?");
     const entering = () =>

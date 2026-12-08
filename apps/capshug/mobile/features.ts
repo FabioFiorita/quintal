@@ -42,7 +42,6 @@ export function features() {
               times: t("onboarding.times"),
               timesFirst: t("onboarding.timesFirst"),
               stock: t("onboarding.stock"),
-              stockSkip: t("onboarding.stockSkip"),
               take: t("onboarding.take"),
               takeButton: t("today.take", { context: doseVerb() }),
               trouble: t("onboarding.trouble"),

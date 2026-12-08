@@ -59,7 +59,6 @@ export function onboardingCopy(t: Translate, facts: CopyFacts): OnboardingCopy<F
       stock: {
         title: t("onboarding.stock"),
         lead: t("onboarding.stockLead"),
-        skip: t("onboarding.stockSkip"),
       },
       take: facts.taken
         ? {

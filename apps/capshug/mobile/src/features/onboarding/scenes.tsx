@@ -228,7 +228,6 @@ function Notice({ when, delay = 0 }: { when: string; delay?: number }) {
   const { t } = useLanguage();
   const { draft } = useFirstRun();
   const showing = useShowing();
-  const time = showing.next ? showing.writeTime(showing.next) : "";
   return (
     <View className="gap-1.5 rounded-2xl bg-card px-3.5 py-3">
       <View className="flex-row items-center gap-2">
@@ -243,7 +242,7 @@ function Notice({ when, delay = 0 }: { when: string; delay?: number }) {
       <Text variant="label">
         {t("reminders.dueOne", { name: showing.name, context: doseVerb(draft.form) })}
       </Text>
-      <Text variant="quiet">{`${showing.detail} · ${t("onboarding.noticeAt", { time })}`}</Text>
+      <Text variant="quiet">{showing.detail}</Text>
     </View>
   );
 }

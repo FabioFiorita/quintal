@@ -254,7 +254,7 @@ describe("form steps the product fills in", () => {
       { kind: "promise", id: "promise" },
       { kind: "form", id: "name" },
       { kind: "form", id: "times" },
-      { kind: "form", id: "stock", optional: true },
+      { kind: "form", id: "stock" },
       { kind: "demo", id: "take" },
       { kind: "question", id: "worries", choice: "many", options: ["a", "b"] },
       { kind: "account", id: "save" },

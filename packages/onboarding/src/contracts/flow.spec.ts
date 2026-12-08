@@ -53,7 +53,7 @@ describe("an onboarding flow", () => {
         promise,
         { kind: "question", id: "for_whom", choice: "one", options: ["me", "someone"] },
         { kind: "form", id: "medicine" },
-        { kind: "form", id: "stock", optional: true },
+        { kind: "form", id: "stock" },
         { kind: "demo", id: "take" },
         goal,
         { kind: "reveal", id: "review" },

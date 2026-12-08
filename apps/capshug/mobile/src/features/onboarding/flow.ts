@@ -8,7 +8,7 @@ export const firstRunFlow = defineOnboarding({
     { kind: "form", id: "medicine" },
     { kind: "form", id: "how_often" },
     { kind: "form", id: "times" },
-    { kind: "form", id: "stock", optional: true },
+    { kind: "form", id: "stock" },
     { kind: "demo", id: "take" },
     {
       kind: "question",

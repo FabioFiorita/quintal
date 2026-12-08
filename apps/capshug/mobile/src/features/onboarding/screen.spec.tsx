@@ -340,7 +340,7 @@ describe("Capshug's first run on the phone", () => {
       .toMatchObject([{ kind: "interval", everyHours: 6, first: { time: "08:00", amount: 1 } }]);
   });
 
-  test("ONB-1: when needed leaves out the times, and its stock can be skipped", async () => {
+  test("ONB-1: when needed leaves out the times, and Continue with the count left empty keeps no stock", async () => {
     const { firstMedicine } = await show(<OnboardingRoute />, {
       ...signedOut,
       onboardingLeftAt: { step: "how_often", answers: { for_whom: ["me"] } },
@@ -352,8 +352,12 @@ describe("Capshug's first run on the phone", () => {
     await expect
       .element(page.getByRole("progressbar"))
       .toHaveAttribute("aria-valuetext", "Step 5 of 11");
+    await expect
+      .element(page.getByText("Leave it empty if you don't want to count."))
+      .toBeVisible();
     await page.getByRole("textbox", { name: "How many do you have? (optional)" }).fill("12");
-    await page.getByRole("link", { name: "Skip for now" }).click();
+    await page.getByRole("textbox", { name: "How many do you have? (optional)" }).fill("");
+    await button("Continue").click();
     await expect.element(title("Tap Take")).toBeVisible();
     await expect
       .poll(() => firstMedicine.saved())
@@ -370,6 +374,8 @@ describe("Capshug's first run on the phone", () => {
       firstMedicineKept: keptWhenNeeded,
     });
     await expect.element(title("All set for when it's needed")).toBeVisible();
+    await expect.element(page.getByText("When needed", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("As needed", { exact: true })).not.toBeInTheDocument();
     await expect
       .element(page.getByText("A reminder on time, even with the app closed"))
       .toBeVisible();
@@ -518,7 +524,7 @@ describe("Capshug's first run on the phone", () => {
     await expect.element(button("Todo dia")).toHaveAttribute("aria-selected", "true");
     await button("Continuar").click();
     await button("Continuar").click();
-    await page.getByRole("link", { name: "Pular por agora" }).click();
+    await button("Continuar").click();
     await button("Tomar Losartana").click();
     await expect.element(page.getByText("Tomado às 08:00")).toBeVisible();
   });

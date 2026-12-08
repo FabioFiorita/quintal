@@ -376,11 +376,13 @@ export function StockField({
   unit,
   problem,
   onChange,
+  hideLabel = false,
 }: {
   value: string;
   unit: DoseUnit;
   problem: ProblemText;
   onChange: (value: string) => void;
+  hideLabel?: boolean;
 }) {
   const { t } = useLanguage();
   return (
@@ -393,6 +395,7 @@ export function StockField({
         value={value}
         onChange={onChange}
         keyboard="decimal"
+        hideLabel={hideLabel}
         error={problem("stock")}
       />
       <Text variant="quiet">{t("medicineForm.stockHint")}</Text>

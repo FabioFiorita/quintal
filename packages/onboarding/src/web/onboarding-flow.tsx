@@ -247,7 +247,6 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
   const words = wordsFor(copy, step.id, journey.answers);
   const shown = place(flow, journey.position, leftOut);
   const welcome = step.kind === "promise";
-  const moveOn = (ready: boolean) => apply(next(flow, journey, Date.now(), { leftOut, ready }));
   const goBack = canGoBack(flow, journey, leftOut) ? (
     <IconButton
       label={copy.back}
@@ -266,7 +265,8 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    moveOn(step.kind === "form" || step.kind === "demo" ? stepDone(step.id) : true);
+    const ready = step.kind === "form" || step.kind === "demo" ? stepDone(step.id) : true;
+    apply(next(flow, journey, Date.now(), { leftOut, ready }));
   }
 
   function body() {
@@ -401,19 +401,6 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
             {copy.signIn.link}
           </Button>
         </p>
-      ) : null}
-      {step.kind === "form" && step.optional && words.skip ? (
-        <Button
-          type="button"
-          variant="link"
-          className="self-start px-0"
-          onClick={() => {
-            slots.clearForm?.(step.id);
-            moveOn(true);
-          }}
-        >
-          {words.skip}
-        </Button>
       ) : null}
       {flow.skippable && copy.skip && journey.position < flow.steps.length - 2 ? (
         <Button

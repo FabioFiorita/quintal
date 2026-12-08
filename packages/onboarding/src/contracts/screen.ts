@@ -28,9 +28,7 @@ type StepWords<Step> = Step extends {
     }
   : Step extends { kind: "progress" }
     ? Words & { readonly lines: readonly string[] }
-    : Step extends { kind: "form"; optional: true }
-      ? Words & { readonly skip: string }
-      : Words;
+    : Words;
 
 export type OnboardingCopy<Of extends Flow> = {
   readonly start: string;
@@ -113,7 +111,6 @@ type Slots<Of extends Flow> = {
     ? {
         Form: ComponentType<FormProps<Of>>;
         stepDone: (step: HeldId<Of>) => boolean;
-        clearForm?: (step: FormId<Of>) => void;
       }
     : unknown) & {
     scene?: (props: SceneProps<Of>) => ReactNode;
@@ -136,7 +133,6 @@ export interface StepCopy extends Words {
   readonly options?: Readonly<Record<string, string>>;
   readonly replies?: Readonly<Partial<Record<string, string>>>;
   readonly lines?: readonly string[];
-  readonly skip?: string;
 }
 
 export interface Copy {
@@ -160,7 +156,6 @@ export interface AnySlots {
   Reveal?: ComponentType<{ answers: Answers }>;
   Form?: ComponentType<{ step: string; answers: Answers; checked: boolean }>;
   stepDone?: (step: string) => boolean;
-  clearForm?: (step: string) => void;
   scene?: (props: { step: string; answers: Answers }) => ReactNode;
   OptionMark?: ComponentType<{ step: string; option: string; picked: boolean }>;
   leftOut?: readonly string[];

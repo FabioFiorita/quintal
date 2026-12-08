@@ -140,13 +140,13 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
   const welcome = step.kind === "promise";
   const moves = slots.scene !== undefined;
   const picture = slots.scene?.({ step: step.id, answers: journey.answers });
-  const moveOn = (ready: boolean) => apply(next(flow, journey, Date.now(), { leftOut, ready }));
   const continueButton = (
     <MainAction
       label={welcome ? copy.start : (words.action ?? copy.continue)}
-      onPress={() =>
-        moveOn(step.kind === "form" || step.kind === "demo" ? stepDone(step.id) : true)
-      }
+      onPress={() => {
+        const ready = step.kind === "form" || step.kind === "demo" ? stepDone(step.id) : true;
+        apply(next(flow, journey, Date.now(), { leftOut, ready }));
+      }}
     />
   );
 
@@ -288,15 +288,6 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
         <Text variant="error">{copy.problem(journey.problem, answerLimits(step))}</Text>
       ) : null}
       {action()}
-      {step.kind === "form" && step.optional && words.skip ? (
-        <TextLink
-          label={words.skip}
-          onPress={() => {
-            slots.clearForm?.(step.id);
-            moveOn(true);
-          }}
-        />
-      ) : null}
       {welcome ? (
         <View className="flex-row flex-wrap items-center justify-center gap-x-1">
           <Text variant="quiet">{copy.signIn.prompt}</Text>

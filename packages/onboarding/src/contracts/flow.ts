@@ -63,7 +63,6 @@ export const formStepSchema = z
   .strictObject({
     kind: z.literal("form"),
     id: codeSchema,
-    optional: z.boolean().optional(),
   })
   .readonly();
 export type FormStep = z.infer<typeof formStepSchema>;

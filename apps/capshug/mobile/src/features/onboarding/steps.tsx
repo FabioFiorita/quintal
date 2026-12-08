@@ -137,6 +137,7 @@ export function FirstRunForm({ step, answers, checked }: FormProps<FirstRunFlow>
     case "stock":
       return (
         <StockField
+          hideLabel
           value={run.draft.stock}
           unit={run.draft.unit}
           problem={problem}
@@ -156,14 +157,8 @@ export function FirstRunReveal({ answers }: RevealProps<FirstRunFlow>) {
   const { t } = useLanguage();
   const showing = useShowing();
   const rows: ReviewRow[] = [
-    ...(showing.summary
-      ? [
-          {
-            key: "schedule",
-            label: showing.summary,
-            mark: showing.repetition === "when_needed" ? undefined : <ReminderGlyph />,
-          },
-        ]
+    ...(showing.summary && showing.repetition !== "when_needed"
+      ? [{ key: "schedule", label: showing.summary, mark: <ReminderGlyph /> }]
       : []),
     ...(showing.left
       ? [{ key: "stock", label: t("onboarding.revealStock", { left: showing.left }) }]
@@ -175,7 +170,7 @@ export function FirstRunReveal({ answers }: RevealProps<FirstRunFlow>) {
   return (
     <View className="gap-4">
       <TodayCard />
-      <ReviewList rows={rows} />
+      {rows.length > 0 ? <ReviewList rows={rows} /> : null}
     </View>
   );
 }
