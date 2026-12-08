@@ -69,8 +69,6 @@ struct NextMedicineView: View {
               .foregroundStyle(.secondary)
           }
         }
-        // The dose fills the height above the button rather than a Spacer pushing the button
-        // down: VoiceOver placed Take under an unstretched Spacer, 90 pt above where it's drawn.
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         if let problem {
           Text(problemText(problem))
