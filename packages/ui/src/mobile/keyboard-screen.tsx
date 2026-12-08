@@ -1,6 +1,6 @@
 import { HeaderHeightContext } from "expo-router/react-navigation";
 import { use, useState, type ReactNode, type RefObject } from "react";
-import { Platform, View, type ScrollViewInstance } from "react-native";
+import { View, type ScrollViewInstance } from "react-native";
 import {
   KeyboardAvoidingView,
   KeyboardAwareScrollView,
@@ -9,7 +9,8 @@ import {
 } from "react-native-keyboard-controller";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
-import { keyboardOffset } from "./navigation.ts";
+import type { FormSizes } from "../ui/hooks/use-reveal-problems.ts";
+import { headerOverlap, keyboardOffset } from "./navigation.ts";
 import { currentDevice } from "./stack-options.tsx";
 
 const KeyboardArea = withUniwind(KeyboardAvoidingView);
@@ -21,24 +22,21 @@ export function KeyboardTracking({ children }: { children: ReactNode }) {
   return <KeyboardProvider>{children}</KeyboardProvider>;
 }
 
-export function KeyboardScreen({
-  children,
-  scrollAdjustsOnIos = false,
-}: {
-  children: ReactNode;
-  scrollAdjustsOnIos?: boolean;
-}) {
+export function KeyboardScreen({ children }: { children: ReactNode }) {
   const headerHeight = use(HeaderHeightContext);
   return (
     <KeyboardArea
       behavior="padding"
-      enabled={!(scrollAdjustsOnIos && Platform.OS === "ios")}
       keyboardVerticalOffset={keyboardOffset({ device: currentDevice(), headerHeight })}
       className="flex-1 bg-background"
     >
       {children}
     </KeyboardArea>
   );
+}
+
+export function useHeaderOverlap() {
+  return headerOverlap({ device: currentDevice(), headerHeight: use(HeaderHeightContext) });
 }
 
 export function KeyboardSheetArea({ children }: { children: ReactNode }) {
@@ -59,11 +57,13 @@ function FixedHeader({ children }: { children?: ReactNode }) {
 
 export function KeyboardFooterScreen({
   scrollRef,
+  sizesRef,
   header,
   children,
   footer,
 }: {
   scrollRef: RefObject<ScrollViewInstance | null>;
+  sizesRef: RefObject<FormSizes>;
   header?: ReactNode;
   children: ReactNode;
   footer: ReactNode;
@@ -82,6 +82,12 @@ export function KeyboardFooterScreen({
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
         bottomOffset={footerHeight + footerGap}
+        onLayout={({ nativeEvent }) => {
+          sizesRef.current = { ...sizesRef.current, viewport: nativeEvent.layout.height };
+        }}
+        onContentSizeChange={(_width, height) => {
+          sizesRef.current = { ...sizesRef.current, content: height };
+        }}
       >
         {children}
       </KeyboardAwareScroll>

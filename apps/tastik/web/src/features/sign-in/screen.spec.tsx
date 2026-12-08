@@ -1,6 +1,7 @@
 import { TastikApiError } from "@tastik/client";
 import { localPassword } from "@quintal/auth/client/local";
 import type { SocialSignInLink } from "@quintal/auth/contracts";
+import type { BrowserSignIn, BrowserSignInOutcome } from "@quintal/auth/web";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { openAccountMenu, useTestApp } from "../../testing.tsx";
@@ -224,7 +225,52 @@ describe("signing in with Apple and Google", () => {
     ).toBeTruthy();
   });
 
-  test("the desktop app keeps to email and password, since it can't follow the provider's page", async () => {
+  function browserOnTheMac() {
+    const started: string[] = [];
+    let settle: (outcome: BrowserSignInOutcome) => void = () => undefined;
+    const signIn: BrowserSignIn = {
+      start: (provider) => {
+        started.push(provider);
+        return new Promise((resolve) => (settle = resolve));
+      },
+      cancel: () => settle("cancelled"),
+    };
+    return { signIn, started, finish: (outcome: BrowserSignInOutcome) => settle(outcome) };
+  }
+
+  test("the Mac app signs in through the person's browser, then opens the list that was asked for", async () => {
+    const browser = browserOnTheMac();
+    open("/lists/kitchen", { signedOut: true, desktop: true, signInInBrowser: browser.signIn });
+    await page.getByRole("button", { name: "Continue with Apple" }).click();
+    await expect.element(page.getByRole("status")).toHaveTextContent("Continue in your browser.");
+    expect(browser.started).toEqual(["apple"]);
+    expect(state.left).toEqual([]);
+    browser.finish("signed_in");
+    await expect.poll(() => state.left).toEqual([`${import.meta.env.BASE_URL}lists/kitchen`]);
+  });
+
+  test("on the Mac, Cancel and a sign-in that didn't finish both bring the buttons back, in Portuguese", async () => {
+    const browser = browserOnTheMac();
+    open("/sign-in", {
+      signedOut: true,
+      desktop: true,
+      signInInBrowser: browser.signIn,
+      locale: "pt-BR",
+    });
+    const google = page.getByRole("button", { name: "Continuar com o Google" });
+    await google.click();
+    await expect.element(page.getByRole("status")).toHaveTextContent("Continue no seu navegador.");
+    await page.getByRole("button", { name: "Cancelar" }).click();
+    await expect.element(google).toBeEnabled();
+    await google.click();
+    browser.finish("failed");
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent("Não deu para entrar. Tente de novo.");
+    expect(state.left).toEqual([]);
+  });
+
+  test("a desktop build with no server keeps to email and password", async () => {
     open("/sign-in", { signedOut: true, desktop: true });
     await expect.element(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
     expect(page.getByRole("button", { name: /Continue with/ }).elements()).toHaveLength(0);

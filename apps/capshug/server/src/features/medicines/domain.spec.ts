@@ -3,6 +3,7 @@ import { expect, test } from "vitest";
 import {
   adjustment,
   isFinished,
+  packSizeOf,
   pauseInForce,
   reviseSchedules,
   ruleOf,
@@ -10,6 +11,7 @@ import {
   type MedicineState,
   type ScheduleInput,
   type ScheduleRevision,
+  type StockMark,
 } from "./domain.ts";
 
 const at = "2026-12-04T13:00:00.000Z";
@@ -191,4 +193,69 @@ test("MED-5: the list puts due medicines by time, then as-needed, paused, finish
     "b finished",
     "archived",
   ]);
+});
+
+type Movement = { refill: number } | { adjust: number; byImport?: true } | { taken: number };
+
+function packAfter(movements: Movement[], countsStock = true) {
+  let total = 0;
+  const stockMarks: StockMark[] = [];
+  for (const movement of movements) {
+    if ("taken" in movement) {
+      total -= movement.taken;
+      continue;
+    }
+    const refill = "refill" in movement;
+    const quantity = refill ? movement.refill : movement.adjust;
+    total += quantity;
+    stockMarks.push({
+      kind: refill ? "refill" : "adjust",
+      quantity,
+      totalAfter: total,
+      importCorrection: !refill && movement.byImport === true,
+      priceCents: null,
+      currency: null,
+    });
+  }
+  return packSizeOf({ ...state({ countsStock }, total), stockMarks });
+}
+
+test("the import's correction re-bases the totals before it, so a pack of 146 corrected to 10 is a pack of 10", () => {
+  expect(
+    packAfter([
+      { adjust: 13, byImport: true },
+      { refill: 133 },
+      { adjust: -136, byImport: true },
+      { taken: 1 },
+    ]),
+  ).toBe(10);
+});
+
+test("a correction by hand keeps the pack it was made in, down or up", () => {
+  expect(packAfter([{ refill: 30 }, { taken: 2 }, { adjust: -3 }])).toBe(30);
+  expect(packAfter([{ refill: 30 }, { taken: 2 }, { adjust: 5 }])).toBe(33);
+});
+
+test("after one refill, only the import's correction re-bases, however many corrections follow", () => {
+  expect(
+    packAfter([{ refill: 146 }, { adjust: -136, byImport: true }, { taken: 1 }, { adjust: -2 }]),
+  ).toBe(10);
+  expect(packAfter([{ refill: 30 }, { adjust: -3 }, { taken: 1 }, { adjust: 2 }])).toBe(30);
+});
+
+test("with no refill ever, the pack counts from the opening amount", () => {
+  expect(
+    packAfter([{ adjust: 20, byImport: true }, { taken: 3 }, { adjust: -10, byImport: true }]),
+  ).toBe(10);
+  expect(packAfter([{ adjust: 20 }, { taken: 3 }, { adjust: -10 }])).toBe(20);
+});
+
+test("a correction before the latest refill leaves that refill's pack alone", () => {
+  expect(
+    packAfter([{ refill: 100 }, { adjust: -90, byImport: true }, { refill: 30 }, { taken: 2 }]),
+  ).toBe(40);
+});
+
+test("a medicine that doesn't count its stock has no pack", () => {
+  expect(packAfter([{ refill: 30 }, { adjust: -3, byImport: true }], false)).toBeNull();
 });

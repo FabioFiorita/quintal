@@ -37,6 +37,15 @@ export function writeDay(date: string, locale: string) {
   );
 }
 
+export function writeWeekday(date: string, locale: string) {
+  return new Intl.DateTimeFormat(locale, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  }).format(Date.parse(`${date}T00:00:00Z`));
+}
+
 export function laterTime(time: string, hours: number) {
   const [hour = 0, minutes = 0] = time.split(":").map(Number);
   const later = (hour + hours) % 24;

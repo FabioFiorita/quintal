@@ -5,6 +5,12 @@ export const twoFactorCookieHeader = "two-factor-cookie";
 export const tokenSessionHeader = "token-session";
 export const appOriginHeader = "expo-origin";
 
+export const accountRecoveryPaths = [
+  "/api/auth/sign-out",
+  "/api/auth/revoke-sessions",
+  "/api/auth/delete-user",
+] as const;
+
 export const passwordLength = { min: 8, max: 128 } as const;
 
 export const accountErrorCodes = [
@@ -18,6 +24,7 @@ export const accountErrorCodes = [
   "sign_in_expired",
   "too_many_requests",
   "invalid_name",
+  "sign_in_method_taken",
 ] as const;
 
 export type AccountErrorCode = (typeof accountErrorCodes)[number];
@@ -56,6 +63,18 @@ export const signInResultSchema = z.union([
 
 export const socialProviders = ["apple", "google"] as const;
 export const socialProviderSchema = z.enum(socialProviders);
+
+export const signInMethods = [...socialProviders, "password"] as const;
+export const signInMethodSchema = z.enum(signInMethods);
+export const signInMethodsSchema = z
+  .array(signInMethodSchema)
+  .describe("The ways this account can sign in, in a fixed order.");
+
+const appleRelayDomain = "@privaterelay.appleid.com";
+
+export function isAppleRelayEmail(email: string) {
+  return email.toLowerCase().endsWith(appleRelayDomain);
+}
 
 export const idTokenSignInSchema = z.object({
   provider: socialProviderSchema,
@@ -101,6 +120,7 @@ export type ResetPassword = z.input<typeof resetPasswordSchema>;
 export type Session = z.infer<typeof sessionSchema>;
 export type SignInResult = z.infer<typeof signInResultSchema>;
 export type SocialProvider = z.infer<typeof socialProviderSchema>;
+export type SignInMethod = z.infer<typeof signInMethodSchema>;
 export type IdTokenSignIn = z.input<typeof idTokenSignInSchema>;
 export type SocialSignInLink = z.input<typeof socialSignInLinkSchema>;
 export type TwoFactorCode = z.input<typeof twoFactorCodeSchema>;

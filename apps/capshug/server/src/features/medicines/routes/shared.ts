@@ -2,6 +2,7 @@ import type { ServerErrorReporting } from "@quintal/integrations/server";
 import {
   apiErrorSchema,
   type Badge,
+  deleteReopens,
   doseTiming,
   doseVerb,
   doseWindows,
@@ -104,6 +105,7 @@ export async function medicinesContext(
       newMedicineDefaults,
       doseWindows,
       doseTiming,
+      deleteReopens,
       inListOrder,
       doseVerb,
     },

@@ -1,6 +1,8 @@
 import { createLocalErrorReporting } from "@quintal/integrations/error-reporting/local";
 import { errorContextSchema } from "@quintal/integrations/mobile";
+import { unpromptedImportEvents } from "@quintal/import/contracts";
 import { createLocalAnalytics } from "@quintal/integrations/mobile/local";
+import { screenAnalytics } from "@quintal/mobile-testing/analytics";
 import { createLocalStoreReview } from "@quintal/integrations/review/local";
 import { createLocalSpeech, type LocalSpeechOptions } from "@quintal/integrations/speech/local";
 import {
@@ -92,7 +94,10 @@ export function useTestScreen() {
     const client = createLocalTastikClient({ ...options, signedIn: true });
     await before?.(client);
     if (signedOut) await client.signOut();
-    const analytics = createLocalAnalytics(createAnalytics);
+    const analytics = screenAnalytics(
+      createLocalAnalytics(createAnalytics),
+      unpromptedImportEvents,
+    );
     const purchases = createLocalPurchases({
       labels: localPaywallLabels(locale),
       onBought: client.subscribe,

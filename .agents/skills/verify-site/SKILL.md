@@ -37,8 +37,9 @@ v errors
 v stop
 ```
 
-`start` copies the site's source into the run, builds it with Astro using the local
-integrations, and serves it with `wrangler dev`. `features` prints what the site's code
+`start` builds the site with Astro into the run, using the local integrations, and
+serves it with `wrangler dev`. The build waits its turn behind other verify builds, needs
+3 GB free and stops at a 3 GB cap. `features` prints what the site's code
 defines: each language's pages and Markdown page, the headline, the prices, the analytics
 events and the error report fields. Check each page at 1280 px and at 390 or 320 px, in
 light and dark. `v inspect` should show the page width equal to the viewport width.
@@ -49,8 +50,8 @@ Islands hydrate when they scroll into view, so `hydrated` grows as you scroll. C
 video, and `throw` raises an uncaught error on the page. A viewport taller than the
 screen, such as `v viewport 1280 3400`, captures the whole page in one screenshot.
 
-Use a distinct run ID for concurrent reviews. The run directory holds a copy of
-the source, Astro's build, Wrangler state and the browser profile, and `stop`
+Use a distinct run ID for concurrent reviews. The run directory holds Astro's
+build, Wrangler state and the browser profile, and `stop`
 removes it. Use `status` and `logs` to diagnose startup failures.
 
 ## Sites

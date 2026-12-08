@@ -1,5 +1,6 @@
 import {
-  canImportNow,
+  foundOldData,
+  noOldDatabase,
   oldStores,
   type FoundOldData,
   type OldMoveFlags,
@@ -78,7 +79,10 @@ export async function findOldTastik(
 ): Promise<FoundOldTastik> {
   const files = await data.read(oldTastikFiles);
   const database = files[oldTastikDatabase];
-  if (!database) return { kind: "none" };
+  const olderStoreHasData = Object.values(files[oldTastik3Store] ?? {}).some(
+    (rows) => rows.length > 0,
+  );
+  if (!database) return noOldDatabase(olderStoreHasData);
   const sharedWithMe = new Set(
     (files[oldTastikSyncFile]?.sqlitedata_icloud_metadata ?? [])
       .filter((row) => row.recordType === "lists" && row.ownerName !== ownOwner)
@@ -96,9 +100,13 @@ export async function findOldTastik(
   const stores = oldStores(
     await data.settings(Object.values(oldTastikFlags)),
     oldTastikFlags,
-    Object.values(files[oldTastik3Store] ?? {}).some((rows) => rows.length > 0),
+    olderStoreHasData,
   );
-  if (!canImportNow(stores)) return { kind: "waiting", stores, summary };
-  if (summary.lists === 0 && report.leftBehind === 0) return { kind: "none" };
-  return { kind: "ready", payload, summary, report };
+  return foundOldData(stores, {
+    payload,
+    summary,
+    report,
+    empty: summary.lists === 0 && report.leftBehind === 0,
+    olderStoreHasData,
+  });
 }

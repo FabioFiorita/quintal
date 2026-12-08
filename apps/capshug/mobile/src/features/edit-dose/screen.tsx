@@ -7,7 +7,7 @@ import {
   useIsOffline,
   useMedicines,
 } from "@capshug/client";
-import { doseVerb, limits, type Dose, type Medicine } from "@capshug/contracts";
+import { deleteReopens, doseVerb, limits, type Dose, type Medicine } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert } from "react-native";
@@ -163,7 +163,7 @@ function EditDoseForm({
   }
 
   function confirmDelete() {
-    const reopens = scheduled && dose.localDue.slice(0, 10) >= today;
+    const reopens = deleteReopens(dose, today);
     const givesStock = dose.status === "taken" && medicine.stock !== null;
     Alert.alert(
       t("editDose.deleteConfirm", { name: medicine.name }),

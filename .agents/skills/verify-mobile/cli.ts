@@ -3,6 +3,10 @@ import { VerifyPhone } from "../../../tooling/verify/phone.ts";
 import { capshug } from "./capshug.ts";
 import { tastik } from "./tastik.ts";
 
-process.exitCode = await runForApp("verify-mobile", { tastik, capshug }, (app, args) =>
-  new VerifyPhone(app).run(args),
-);
+export const apps = { tastik, capshug };
+
+if (import.meta.main) {
+  process.exitCode = await runForApp("verify-mobile", apps, (app, args) =>
+    new VerifyPhone(app).run(args),
+  );
+}

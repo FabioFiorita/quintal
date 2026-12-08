@@ -160,7 +160,9 @@ describe("adding a medicine by hand on the phone", () => {
     const { client } = await show(addByHand);
     await textbox("Name").fill("Metotrexato");
     await button("week").click();
-    for (const day of ["Mon", "Wed", "Fri"]) await button(day).click();
+    for (const day of ["Mon", "Wed", "Fri"]) {
+      await page.getByRole("checkbox", { name: day, exact: true }).click();
+    }
     await pick(pickerField("Time 1"), "09:00");
     await button("Add another schedule").click();
     await button("As needed").nth(1).click();
@@ -322,10 +324,10 @@ describe("adding a medicine by hand on the phone", () => {
     expect((await client.listMedicines())[0]).toMatchObject({ unit: "iu", stock: 300 });
   });
 
-  test("in Portuguese, an ointment's schedules ask when to use it", async () => {
+  test("in Portuguese, a cream's schedules ask when to use it", async () => {
     await show(addByHand, { locale: "pt-BR" });
     await expect.element(page.getByText("Quando tomar", { exact: true })).toBeVisible();
-    await button("Pomada").click();
+    await button("Creme").click();
     await expect.element(page.getByText("Quando usar", { exact: true })).toBeVisible();
     await expect.element(page.getByText("Quando tomar", { exact: true })).not.toBeInTheDocument();
     await page.getByRole("switch", { name: "Fazer pausas" }).click();

@@ -6,7 +6,11 @@ import {
 import { AppleAuthenticationScope, signInAsync } from "expo-apple-authentication";
 import { CryptoDigestAlgorithm, digestStringAsync, getRandomBytes } from "expo-crypto";
 import type { SocialProvider } from "../contracts/schemas.ts";
-import type { NativeSignIn, SocialCredential } from "./native-sign-in.ts";
+import {
+  AppleSignInUnfinished,
+  type NativeSignIn,
+  type SocialCredential,
+} from "./native-sign-in.ts";
 
 export interface NativeSignInOptions {
   platform: string;
@@ -37,6 +41,7 @@ async function appleCredential(): Promise<SocialCredential | null> {
     };
   } catch (error) {
     if (hasCode(error, "ERR_REQUEST_CANCELED")) return null;
+    if (hasCode(error, "ERR_REQUEST_UNKNOWN")) throw new AppleSignInUnfinished();
     throw error;
   }
 }

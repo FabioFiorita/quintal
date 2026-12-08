@@ -7,6 +7,7 @@ import {
   wallClock,
   writeDay,
   writeTime,
+  writeWeekday,
 } from "./dates.ts";
 
 test("counts days across months and years", () => {
@@ -17,6 +18,11 @@ test("counts days across months and years", () => {
 test("writes a day the way each language reads it", () => {
   expect(writeDay("2026-12-04", "en")).toBe("Dec 4, 2026");
   expect(writeDay("2026-12-04", "pt-BR")).toBe("4 de dez. de 2026");
+});
+
+test("writes a weekday with its day and month, without the year, the way each language reads it", () => {
+  expect(writeWeekday("2026-12-04", "en")).toBe("Friday, December 4");
+  expect(writeWeekday("2026-12-04", "pt-BR")).toBe("sexta-feira, 4 de dezembro");
 });
 
 test("writes a time the way each language reads it, unless the phone says otherwise", () => {

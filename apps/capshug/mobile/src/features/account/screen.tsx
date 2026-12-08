@@ -1,7 +1,14 @@
 import { AiFeaturesRows } from "@quintal/ai/mobile";
 import { AccountScreen as SharedAccountScreen } from "@quintal/auth/mobile";
 import { SubscriptionSection } from "@quintal/subscriptions/mobile";
-import { useDeleteAccount, useMedicines, useSession } from "@capshug/client";
+import {
+  useAddSignInMethod,
+  useDeleteAccount,
+  useMedicines,
+  useRequestPasswordReset,
+  useSession,
+  useSignInMethods,
+} from "@capshug/client";
 import { useRouter } from "expo-router";
 import { Linking, Share } from "react-native";
 import { LinkRow, Rows, useLanguage } from "../../ui/index.ts";
@@ -13,6 +20,7 @@ import { ImportSection } from "../import/screen.tsx";
 import { useManageSubscription } from "../paywall/manage-subscription.ts";
 import { useSignOutEverywhereHere, useSignOutHere } from "../reminders/device.ts";
 import { RemindersSection } from "../reminders/settings.tsx";
+import { useDeleteChoices } from "./delete-choices.ts";
 import { useAccountScreenProduct } from "./product.ts";
 
 function ArchivedMedicinesSection() {
@@ -63,7 +71,7 @@ function HelpSections() {
 
 export function AccountScreen() {
   const subscription = useManageSubscription();
-  const { devTools, importDevTools, aiChoice } = useIntegrations();
+  const { devTools, importDevTools, aiChoice, nativeSignIn } = useIntegrations();
   const { t } = useLanguage();
   const router = useRouter();
   return (
@@ -74,6 +82,12 @@ export function AccountScreen() {
       signOutEverywhere={useSignOutEverywhereHere()}
       deleteAccount={useDeleteAccount()}
       openTwoStep={() => router.navigate("/account/two-step")}
+      signInMethods={{
+        methods: useSignInMethods().data,
+        nativeSignIn,
+        add: useAddSignInMethod(),
+        addPassword: useRequestPasswordReset(),
+      }}
       settings={
         <>
           <SubscriptionSection
@@ -93,12 +107,7 @@ export function AccountScreen() {
           {importDevTools ? <importDevTools.Section /> : null}
         </>
       }
-      deleteNotice={subscription.renewal}
-      deleteAlternative={
-        subscription.offerBeforeDeleting && subscription.open
-          ? { label: subscription.words.manage, onPress: subscription.open }
-          : undefined
-      }
+      {...useDeleteChoices()}
     />
   );
 }

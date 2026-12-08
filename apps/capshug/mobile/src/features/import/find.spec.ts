@@ -17,7 +17,9 @@ import {
   capshug4EmptyStore,
   capshug4StillOnDevice,
   oldCapshugPhones,
+  skippedMoveNothingYet,
   untidyMedicines,
+  weeklyPhone,
   type OldCapshugPhone,
 } from "./fixtures.ts";
 import { capshug4StoreSchema, capshug500Schema, capshug501Schema } from "./testing.ts";
@@ -220,6 +222,29 @@ describe.each(Object.entries(phones))("reading %s", (_, phoneWith) => {
     expect(second?.strength).toBeNull();
   });
 
+  test("a weekly plan names its weekday, in the person's time zone, one schedule per old plan", async () => {
+    const found = await findOldCapshug(phoneWith(weeklyPhone), options());
+    const weekly = (startsOn: string, weekday: number, time: string, amount: number) => ({
+      kind: "times",
+      every: 1,
+      unit: "week",
+      weekdays: [weekday],
+      startsOn,
+      times: [{ time, amount }],
+    });
+    expect(named(found, "Vitamina D").schedules).toEqual([
+      expect.objectContaining(weekly("2026-10-05", 1, "08:00", 1)),
+    ]);
+    expect(named(found, "Metotrexato").schedules).toEqual([
+      expect.objectContaining(weekly("2026-10-05", 1, "07:00", 4)),
+      expect.objectContaining(weekly("2026-10-08", 4, "07:00", 4)),
+    ]);
+    expect(named(found, "Ômega 3").schedules).toEqual([
+      expect.objectContaining(weekly("2026-10-05", 1, "23:30", 1)),
+    ]);
+    asServerSees(found);
+  });
+
   test("a long name is cut between characters, never through an emoji", async () => {
     const [unnamed, long] = untidyMedicines.medications;
     const emojiAtTheLimit = {
@@ -235,29 +260,88 @@ describe.each(Object.entries(phones))("reading %s", (_, phoneWith) => {
     expect(ready(found).payload.medicines[1]?.name).toBe("x".repeat(119));
   });
 
-  test("people who skipped the move of their 4.x medicines wait, and nothing is sent", async () => {
+  test("people who skipped the move of their 4.x medicines get their 5.x medicines now, and the older ones later", async () => {
     expect(await findOldCapshug(phoneWith("skippedMove"), options())).toMatchObject({
-      kind: "waiting",
-      stores: "current-and-older",
+      kind: "ready",
+      olderLater: true,
       summary: { medicines: 5 },
     });
   });
 
-  test("waits when 4.x medicines are still on the device and 5.x never moved them, as after a swiped-away move or a restore", async () => {
-    expect(await findOldCapshug(phoneWith(capshug4StillOnDevice), options())).toMatchObject({
+  test("people who skipped the move and have no 5.x medicines yet wait", async () => {
+    expect(await findOldCapshug(phoneWith(skippedMoveNothingYet), options())).toMatchObject({
       kind: "waiting",
       stores: "current-and-older",
+    });
+  });
+
+  test("offers the 5.x medicines now when 4.x medicines are still on the device and 5.x never moved them, as after a swiped-away move or a restore", async () => {
+    expect(await findOldCapshug(phoneWith(capshug4StillOnDevice), options())).toMatchObject({
+      kind: "ready",
+      olderLater: true,
     });
   });
 
   test("goes ahead when the 4.x store 5.x opened on its first run is empty", async () => {
     expect(await findOldCapshug(phoneWith(capshug4EmptyStore), options())).toMatchObject({
       kind: "ready",
+      olderLater: false,
     });
   });
 
   test("a phone without the medication app has nothing to offer", async () => {
-    expect(await findOldCapshug(phoneWith("none"), options())).toEqual({ kind: "none" });
+    expect(await findOldCapshug(phoneWith("none"), options())).toMatchObject({ kind: "none" });
+  });
+
+  test("says in fixed codes what the check found on each kind of phone", async () => {
+    const checked = async (phone: OldCapshugPhone | OldAppFixture) =>
+      (await findOldCapshug(phoneWith(phone), options())).checked;
+    const only4 = {
+      files: { [oldCapshug4Store]: capshug4StillOnDevice.files[oldCapshug4Store] ?? {} },
+      settings: {},
+    };
+    expect(await checked("none")).toEqual({
+      result: "no_file",
+      currentStore: "missing",
+      olderStore: "none",
+      stores: "not_read",
+    });
+    expect(await checked(only4)).toEqual({
+      result: "no_file",
+      currentStore: "missing",
+      olderStore: "has_data",
+      stores: "not_read",
+    });
+    expect(await checked({ files: { [oldCapshugDatabase]: {} }, settings: {} })).toEqual({
+      result: "empty",
+      currentStore: "empty",
+      olderStore: "none",
+      stores: "current",
+    });
+    expect(await checked("everyday")).toEqual({
+      result: "ready",
+      currentStore: "has_data",
+      olderStore: "none",
+      stores: "current",
+    });
+    expect(await checked(capshug4StillOnDevice)).toEqual({
+      result: "ready",
+      currentStore: "has_data",
+      olderStore: "has_data",
+      stores: "current-and-older",
+    });
+    expect(await checked(skippedMoveNothingYet)).toEqual({
+      result: "waiting",
+      currentStore: "empty",
+      olderStore: "none",
+      stores: "current-and-older",
+    });
+    expect(await checked({ ...oldCapshugPhones.everyday, settings: null })).toEqual({
+      result: "waiting",
+      currentStore: "has_data",
+      olderStore: "none",
+      stores: "unknown",
+    });
   });
 });
 

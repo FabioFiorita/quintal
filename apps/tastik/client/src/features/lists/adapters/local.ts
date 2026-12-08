@@ -14,6 +14,7 @@ import {
   itemFromDraft,
   noteAsItem,
   smartAddAnswerSchema,
+  firstSmartAddDrafts,
   smartAddResultSchema,
   smartAddSchema,
   type DescribeList,
@@ -1093,11 +1094,12 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       const { note } = parse(smartAddSchema, input);
       if (list.records.length >= itemsPerList) fail(409, "item_limit_reached");
       const answer = generate(me, smartAddAnswerSchema);
+      const first = answer ? firstSmartAddDrafts(answer.items) : undefined;
       const { next, created } = withNewItems(
         me,
         list,
-        answer
-          ? answer.items.map((draft) =>
+        first
+          ? first.drafts.map((draft) =>
               itemFromDraft(
                 list.kind,
                 draft,
@@ -1107,7 +1109,11 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
           : [noteAsItem(list.kind, note)],
       );
       replaceList(next);
-      return checked(smartAddResultSchema, { items: created, fallback: answer === undefined });
+      return checked(smartAddResultSchema, {
+        items: created,
+        fallback: first === undefined,
+        cut: first?.cut ?? false,
+      });
     },
     async describeList(input: DescribeList) {
       const me = await beginSubscribed("describeList");

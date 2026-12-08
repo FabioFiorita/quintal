@@ -110,6 +110,7 @@ export function createExpoFileTransport(): FileTransport {
       const answer = await file.upload(url, {
         httpMethod: method === "POST" || method === "PATCH" ? method : "PUT",
         headers: plainHeaders(headers),
+        sessionType: "foreground",
       });
       return new Response(answer.body, { status: answer.status, headers: answer.headers });
     },

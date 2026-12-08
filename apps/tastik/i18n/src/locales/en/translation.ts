@@ -135,7 +135,7 @@ export default {
     "On the web, a cookie keeps you signed in. It's the only cookie Tastik itself sets, and the website sets none. If you subscribe on the web, the payment form from Stripe may set its own cookies.",
   "privacy.collect.title": "Visits and errors",
   "privacy.collect.1":
-    "The website and the apps count screens opened and record errors through PostHog, which never gets your account or email. To count visits from the same device together, the phone app keeps a random number on your phone, the web app keeps one in your browser and the desktop app keeps one on your computer. The website keeps nothing.",
+    "The website and the apps count screens opened and record errors through PostHog, which never gets your account or email. For the move from the old app, the phone app records only whether its data was found on this phone and whether it came in. To count visits from the same device together, the phone app keeps a random number on your phone, the web app keeps one in your browser and the desktop app keeps one on your computer. The website keeps nothing.",
   "privacy.collect.2":
     "For a visit: the page or screen you opened, its language, and each kind of list you tried or made.",
   "privacy.collect.3":
@@ -218,6 +218,11 @@ export default {
   "app.notFoundDetail":
     "This address doesn't lead to a list. It may have been deleted, or the link has a typo.",
   "app.signOut": "Sign out",
+  "update.title": "Update Tastik",
+  "update.detail": "This version is too old to sync your lists.",
+  "update.appStore": "Open the App Store",
+  "update.cannotOpen": "Open the App Store app and search for Tastik.",
+  "update.download": "Download the new version",
   "signIn.title": "Sign in",
   "signIn.email": "Email",
   "signIn.emailPlaceholder": "you@example.com",
@@ -401,6 +406,9 @@ export default {
   "signIn.toSignUp": "New to Tastik? Create an account",
   "signIn.withApple": "Continue with Apple",
   "signIn.withGoogle": "Continue with Google",
+  "signIn.inBrowser": "Continue in your browser.",
+  "signIn.inBrowserCancel": "Cancel",
+  "signIn.inBrowserFailed": "Signing in didn't finish. Try again.",
   "signIn.or": "or",
   "signIn.error.invalid_password": "Use at least 8 characters for the password.",
   "signIn.error.email_taken": "There's already an account with that email. Sign in instead.",
@@ -458,6 +466,13 @@ export default {
   "emailConfirmed.lead": "You can go back to Tastik now.",
   "emailExpired.title": "This link has expired",
   "emailExpired.lead": "Go back to Tastik and request a new one.",
+  "desktopSignIn.signedIn.title": "You're signed in",
+  "desktopSignIn.signedIn.lead": "Go back to Tastik. You can close this tab.",
+  "desktopSignIn.open": "Open Tastik",
+  "desktopSignIn.failed.title": "Sign-in didn't finish",
+  "desktopSignIn.failed.lead": "Go back to Tastik and try again.",
+  "desktopSignIn.expired.title": "This sign-in has expired",
+  "desktopSignIn.expired.lead": "Go back to Tastik and try again.",
   "displayName.title": "Your name",
   "displayName.label": "Name",
   "displayName.detail": "People you share lists with see this name.",
@@ -490,6 +505,9 @@ export default {
   "list.addHint": "Enter adds the item. Shift+Enter opens it with more details.",
   "smartAdd.hint": "Smart Add turns what you type into items",
   "smartAdd.placeholder": "Describe your items…",
+  "smartAdd.tooLong":
+    "Smart Add takes up to {{number}} characters at a time. Shorten the text or add it in parts.",
+  "smartAdd.cut": "Only the first {{number}} items were added.",
   "list.addShortcut": "Add (Enter)",
   "account.devices": "Signed-in devices",
   "account.everything": "Your account and lists",
@@ -502,6 +520,32 @@ export default {
   "signIn.error.wrong_code": "That code isn't right. Check the app and try again.",
   "signIn.error.sign_in_expired": "That took too long. Sign in again.",
   "signIn.error.invalid_name": "Use a name with 1 to 60 characters.",
+  "signIn.error.sign_in_method_taken":
+    "That way to sign in already belongs to another Tastik account.",
+  "signIn.appleUnfinished":
+    "Sign in with Apple didn't finish. Check that this device is signed in to an Apple Account in Settings, then try again.",
+  "signInMethods.title": "Ways to sign in",
+  "signInMethods.apple": "Apple",
+  "signInMethods.google": "Google",
+  "signInMethods.password": "Password",
+  "signInMethods.add": "Add",
+  "signInMethods.added": "Added",
+  "signInMethods.passwordAdded": "Added",
+  "signInMethods.addApple": "Add Apple",
+  "signInMethods.addGoogle": "Add Google",
+  "signInMethods.addPassword": "Add a password",
+  "signInMethods.passwordConfirm": "Add a password?",
+  "signInMethods.passwordDetail":
+    "We'll email a link to {{email}}. After you choose the password, sign in again on each of your devices.",
+  "signInMethods.passwordSend": "Send the link",
+  "signInMethods.passwordSent": "We sent the link to {{email}}.",
+  "signInMethods.passwordDetailApple":
+    "We'll email a link to the address you use with Apple. After you choose the password, sign in again on each of your devices.",
+  "signInMethods.passwordSentApple": "We sent the link to the address you use with Apple.",
+  "signInMethods.inUseApple":
+    "This Apple account already has its own Tastik account. To use it here, sign in with Apple, delete that account in Account, then come back and add it.",
+  "signInMethods.inUseGoogle":
+    "This Google account already has its own Tastik account. To use it here, sign in with Google, delete that account in Account, then come back and add it.",
   "twoStep.title": "Two-step sign-in",
   "twoStep.codeLead":
     "Enter the 6-digit code from your authenticator app, or one of your backup codes.",
@@ -867,6 +911,7 @@ export default {
   "import.leftBehindOne": "1 list, item or tag went past Tastik's limits and wasn't brought in.",
   "import.leftBehind":
     "{{number}} lists, items or tags went past Tastik's limits and weren't brought in.",
+  "import.olderLater": "Older lists that haven't been moved yet come in with a coming update.",
   "import.sharedNote":
     "Lists other people shared with you stay with them. Ask them to share again.",
   "import.lists": "Lists",

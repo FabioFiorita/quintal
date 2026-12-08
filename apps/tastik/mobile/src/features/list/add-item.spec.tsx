@@ -27,6 +27,8 @@ const limitReached = new TastikApiError(429, {
 });
 const list = <FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />;
 
+const noteOf = (length: number) => "milk, eggs, ".repeat(400).slice(0, length);
+
 describe("quick add on the phone", () => {
   const { show } = useTestScreen();
   const field = (name: string) => page.getByRole("textbox", { name });
@@ -122,6 +124,54 @@ describe("quick add on the phone", () => {
     await button("Add").click();
     await expect.element(page.getByText("paint the fence", { exact: true })).toBeVisible();
     await expect.element(field("Add an item")).toHaveValue("");
+  });
+
+  test("Smart Add takes a note of 4,000 characters", async () => {
+    const { client } = await show(list, {
+      lists: [groceries],
+      before: async (local) => local.ai.answer({ items: [draft({ name: "Milk" })] }),
+    });
+    await button("Smart Add").click();
+    await field("Add an item").fill(noteOf(4_000));
+    await button("Add").click();
+    await expect.element(page.getByText("Milk", { exact: true })).toBeVisible();
+    await expect.element(field("Add an item")).toHaveValue("");
+    expect(await itemNames(client)).toEqual(["Bread", "Milk"]);
+  });
+
+  test("Smart Add says in Portuguese when only the first 50 items were added", async () => {
+    const { client } = await show(list, {
+      locale: "pt-BR",
+      lists: [groceries],
+      before: async (local) =>
+        local.ai.answer({
+          items: Array.from({ length: 51 }, (_, index) => draft({ name: `Coisa ${index + 1}` })),
+        }),
+    });
+    await button("Adição inteligente").click();
+    await field("Adicione um item").fill("uma lista bem longa");
+    await button("Adicionar").click();
+    await expect
+      .element(page.getByText("Só os primeiros 50 itens foram adicionados."))
+      .toBeVisible();
+    expect(await itemNames(client)).toHaveLength(51);
+  });
+
+  test("Smart Add says when a note is over its 4,000 characters, keeps it, and adds nothing", async () => {
+    const { client } = await show(list, { lists: [groceries] });
+    const long = noteOf(4_001);
+    await button("Smart Add").click();
+    await field("Add an item").fill(long);
+    await button("Add").click();
+    await expect
+      .element(
+        page.getByText(
+          "Smart Add takes up to 4,000 characters at a time. Shorten the text or add it in parts.",
+        ),
+      )
+      .toBeVisible();
+    await expect.element(field("Add an item")).toHaveValue(long);
+    expect(await itemNames(client)).toEqual(["Bread"]);
   });
 
   test("Smart Add names the day the monthly limit resets and keeps the note", async () => {

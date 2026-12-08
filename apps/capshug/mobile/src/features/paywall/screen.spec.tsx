@@ -1,4 +1,8 @@
-import { routerNavigations, setRouterHistory } from "@quintal/mobile-testing/expo-router";
+import {
+  routerNavigations,
+  routerReplacements,
+  setRouterHistory,
+} from "@quintal/mobile-testing/expo-router";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import SubscribeRoute from "../../app/subscribe.tsx";
@@ -86,6 +90,29 @@ describe("Capshug's paywall on the phone", () => {
     await show(<SubscribeRoute />, { subscribed: false });
     await expect.element(page.getByRole("button", { name: "$3.99 a month" })).toBeVisible();
     await expect.element(page.getByRole("button", { name: "Account" })).not.toBeInTheDocument();
+  });
+
+  test("bought from the paywall over Account, both sheets close and Today shows", async () => {
+    setRouterHistory({ canGoBack: true, focused: true, below: "account" });
+    const { client } = await show(<SubscribeRoute />, { subscribed: false });
+    await page.getByRole("button", { name: "$3.99 a month" }).click();
+    await expect.poll(async () => (await client.subscription()).active).toBe(true);
+    await expect.poll(() => routerNavigations()).toEqual(["dismiss 2"]);
+    expect(routerReplacements()).toEqual([]);
+  });
+
+  test("someone who already has a plan and lands on the paywall by a link is taken to Today", async () => {
+    await show(<SubscribeRoute />, { subscribed: true });
+    await expect.poll(() => routerReplacements()).toEqual(["/"]);
+  });
+
+  test("with Account open over the paywall, becoming subscribed leaves Account open", async () => {
+    setRouterHistory({ canGoBack: true, focused: false });
+    const { client } = await show(<SubscribeRoute />, { subscribed: false });
+    await page.getByRole("button", { name: "$3.99 a month" }).click();
+    await expect.poll(async () => (await client.subscription()).active).toBe(true);
+    await expect.element(page.getByRole("button", { name: "Restore purchases" })).toBeVisible();
+    expect(routerNavigations()).toEqual([]);
   });
 
   test("speaks Portuguese, in reais", async () => {

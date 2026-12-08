@@ -50,7 +50,7 @@ afterEach(() => {
 describe("when the subscription ends", () => {
   const { show } = useTestScreen();
 
-  test("SUB-12: Today keeps reading, says reminders keep coming, and Take opens the paywall", async () => {
+  test("SUB-12: Today keeps reading, names the day reminders stop, and Take opens the paywall", async () => {
     const { client } = await show(<TodayRoute />, {
       timeZone: () => timeZone,
       before: lapsedWithLosartana,
@@ -59,7 +59,7 @@ describe("when the subscription ends", () => {
     await expect
       .element(
         page.getByText(
-          "Reminders keep coming. Subscribe again to mark doses as taken or change your medicines.",
+          "Reminders stop on January 3. Subscribe again to mark doses as taken or change your medicines.",
         ),
       )
       .toBeVisible();
@@ -71,13 +71,117 @@ describe("when the subscription ends", () => {
     expect(await stock(client)).toBe(10);
   });
 
-  test("SUB-12: Medicines keeps reading, and adding or editing opens the paywall", async () => {
+  test.each([
+    {
+      locale: "en",
+      noPlan: "You don't have a plan yet",
+      noPlanBody: "Reminders keep coming until January 3. Subscribe to keep them after that.",
+      ended: "Your subscription ended",
+      subscribe: "Subscribe",
+    },
+    {
+      locale: "pt-BR",
+      noPlan: "Você ainda não tem um plano",
+      noPlanBody: "Os lembretes continuam até 3 de janeiro. Assine para mantê-los depois disso.",
+      ended: "Sua assinatura terminou",
+      subscribe: "Assinar",
+    },
+  ] as const)(
+    "SUB-12: an account that never had a plan reads that it has none yet, never that one ended ($locale)",
+    async ({ locale, noPlan, noPlanBody, ended, subscribe }) => {
+      await show(<TodayRoute />, {
+        locale,
+        timeZone: () => timeZone,
+        before: async (client) => {
+          await addLosartana(client);
+          client.lapse({ hadPlan: false });
+        },
+      });
+      await expect.element(page.getByText(noPlan)).toBeVisible();
+      await expect.element(page.getByText(noPlanBody)).toBeVisible();
+      await expect.element(page.getByText(ended)).not.toBeInTheDocument();
+      await page.getByRole("button", { name: subscribe, exact: true }).click();
+      expect(routerNavigations()).toEqual(["/subscribe"]);
+    },
+  );
+
+  test.each([
+    {
+      locale: "en",
+      ended: "Your subscription ended",
+      endedBody:
+        "Reminders stop on January 3. Subscribe again to mark doses as taken or change your medicines.",
+      noPlan: "You don't have a plan yet",
+    },
+    {
+      locale: "pt-BR",
+      ended: "Sua assinatura terminou",
+      endedBody:
+        "Os lembretes param em 3 de janeiro. Assine de novo para marcar doses como tomadas ou mudar seus remédios.",
+      noPlan: "Você ainda não tem um plano",
+    },
+  ] as const)(
+    "SUB-12: an account whose plan ended keeps saying it ended ($locale)",
+    async ({ locale, ended, endedBody, noPlan }) => {
+      await show(<TodayRoute />, { locale, timeZone: () => timeZone, before: lapsedWithLosartana });
+      await expect.element(page.getByText(ended)).toBeVisible();
+      await expect.element(page.getByText(endedBody)).toBeVisible();
+      await expect.element(page.getByText(noPlan)).not.toBeInTheDocument();
+    },
+  );
+
+  test("SUB-12: Medicines keeps reading, and adding, editing, pausing or deleting opens the paywall", async () => {
     await show(<MedicinesRoute />, { before: lapsedWithLosartana, locale: "pt-BR" });
     await expect.element(page.getByText("Losartana")).toBeVisible();
     await page.getByRole("button", { name: "Adicionar remédio" }).click();
     await page.getByRole("button", { name: "Ações de Losartana" }).click();
     await page.getByRole("button", { name: "Editar" }).click();
-    expect(routerNavigations()).toEqual(["/subscribe", "/subscribe"]);
+    await page.getByRole("button", { name: "Ações de Losartana" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Pausar" }).click();
+    await page.getByRole("button", { name: "Ações de Losartana" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Apagar" }).click();
+    expect(routerNavigations()).toEqual(["/subscribe", "/subscribe", "/subscribe", "/subscribe"]);
+    await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
+  });
+
+  test("SUB-12: once the stop date has passed, Today says reminders have stopped", async () => {
+    await show(<TodayRoute />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await lapsedWithLosartana(client);
+        vi.setSystemTime(new Date(2027, 0, 4, 9, 0));
+      },
+    });
+    await expect
+      .element(
+        page.getByText(
+          "Reminders have stopped. Subscribe again to get them back, mark doses as taken or change your medicines.",
+        ),
+      )
+      .toBeVisible();
+  });
+
+  test("SUB-12: a Today read before the plan ended makes no claim about reminders", async () => {
+    const { client } = await show(<TodayRoute />, {
+      timeZone: () => timeZone,
+      before: addLosartana,
+    });
+    await expect.element(page.getByRole("button", { name: "Take Losartana" })).toBeVisible();
+    client.lapse();
+    client.holdNext("day");
+    await page.getByRole("button", { name: "Take Losartana" }).click();
+    await expect.poll(routerNavigations).toEqual(["/subscribe"]);
+    await expect.element(page.getByText("Your subscription ended")).toBeVisible();
+    await expect
+      .element(
+        page.getByText("Subscribe again to mark doses as taken or change your medicines.", {
+          exact: true,
+        }),
+      )
+      .toBeVisible();
+    await expect
+      .element(page.getByText(/Reminders (stop on|have stopped)/))
+      .not.toBeInTheDocument();
   });
 
   test("a subscription that ends while Today is open opens the paywall on the next change", async () => {

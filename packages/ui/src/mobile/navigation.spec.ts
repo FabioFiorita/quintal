@@ -1,6 +1,7 @@
 import type { Theme } from "expo-router";
 import { describe, expect, test } from "vitest";
 import {
+  headerOverlap,
   keyboardOffset,
   navigationTheme,
   sheetOptions,
@@ -128,5 +129,20 @@ describe("keyboard offset", () => {
   test("is zero on screens without a header", () => {
     expect(keyboardOffset({ device: olderIPhone, headerHeight: undefined })).toBe(0);
     expect(keyboardOffset({ device: android, headerHeight: undefined })).toBe(0);
+  });
+});
+
+describe("header overlap", () => {
+  test("is the header height under the Liquid Glass bar, which lies over the top of the screen", () => {
+    expect(headerOverlap({ device: iPhone, headerHeight: 98 })).toBe(98);
+  });
+
+  test("is zero under an opaque bar, which sits above the screen", () => {
+    expect(headerOverlap({ device: olderIPhone, headerHeight: 98 })).toBe(0);
+    expect(headerOverlap({ device: android, headerHeight: 64 })).toBe(0);
+  });
+
+  test("is zero on screens without a header", () => {
+    expect(headerOverlap({ device: iPhone, headerHeight: undefined })).toBe(0);
   });
 });

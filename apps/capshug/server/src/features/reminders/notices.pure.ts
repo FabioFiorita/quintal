@@ -1,4 +1,5 @@
-import type { AlertKind, DoseVerb, MedicineForm } from "../medicines/domain.ts";
+import type { AmountWording } from "../medicines/amount.pure.ts";
+import type { AlertKind, DoseUnit, DoseVerb, MedicineForm } from "../medicines/domain.ts";
 import { addDays, localDateOf, localDueOf, wallTimeOn } from "../medicines/occurrences.pure.ts";
 
 export const followUpAfterMinutes = 30;
@@ -14,6 +15,9 @@ export interface DueNotice {
   medicineId: string;
   name: string;
   form: MedicineForm;
+  unit: DoseUnit;
+  amount: number;
+  timeZone: string;
   alert: AlertKind;
   dueAt: string;
   nextNotifyAt: string;
@@ -54,21 +58,36 @@ export interface ReminderValues {
   name: string;
   rest: string;
   last: string;
+  date: string;
+  amount: string;
+  time: string;
 }
 
-export const blankReminderValues: ReminderValues = { name: "", rest: "", last: "" };
+export const blankReminderValues: ReminderValues = {
+  name: "",
+  rest: "",
+  last: "",
+  date: "",
+  amount: "",
+  time: "",
+};
 
 export type Translate = (
   key:
     | "reminders.list"
+    | "reminders.stopsOn"
     | "reminders.dueOne"
     | "reminders.dueMany"
     | "reminders.followUpOne"
     | "reminders.followUpMany"
+    | "reminders.doseOne"
+    | "reminders.wasDue"
+    | "reminders.amountOf"
     | "reminders.lowStockOne"
     | "reminders.lowStockMany"
     | "reminders.courseEnd"
-    | "reminders.courseEndBody",
+    | "reminders.courseEndBody"
+    | AmountWording,
   values?: Partial<ReminderValues> & { context?: DoseVerb },
 ) => string;
 

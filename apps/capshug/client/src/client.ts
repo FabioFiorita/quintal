@@ -35,6 +35,7 @@ import type {
   Today,
   UpdateMedicine,
   UpdateReminderPreferences,
+  WidgetSnapshot,
   PersonTimeZone,
 } from "@capshug/contracts";
 
@@ -58,6 +59,7 @@ export interface CapshugClient extends AccountClient {
   setCourseEnd(medicineId: string, input: CourseEnd): Promise<Medicine>;
   recordStock(medicineId: string, input: StockMovementInput): Promise<Medicine>;
   day(date: string, signal?: AbortSignal): Promise<Today>;
+  widgetSnapshot(signal?: AbortSignal): Promise<WidgetSnapshot>;
   takeDoses(input: TakeDoses): Promise<DoseChanges>;
   skipDoses(input: DoseVersions): Promise<DoseChanges>;
   undoDoses(input: DoseVersions): Promise<DoseChanges>;

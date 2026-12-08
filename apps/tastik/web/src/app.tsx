@@ -7,6 +7,7 @@ import {
   type TastikClient,
 } from "@tastik/client";
 import type { SocialProvider } from "@quintal/auth/contracts";
+import type { BrowserSignIn } from "@quintal/auth/web";
 import { forgetJourneyOnSignOut, type OnboardingOnDevice } from "@quintal/onboarding/client";
 import type { Locale } from "@tastik/i18n";
 import { hashKey, QueryClientProvider, type QueryClient } from "@tanstack/react-query";
@@ -21,6 +22,10 @@ import type { AppUpdateStore } from "./features/app-update/store.ts";
 import { IntegrationsProvider } from "./integrations/index.tsx";
 import type { Integrations } from "./integrations/startup.ts";
 import { LanguageProvider } from "./language.tsx";
+import {
+  UpdateRequiredScreen,
+  type UpdateRequiredServices,
+} from "./features/update-required/screen.tsx";
 import { routeTree } from "./routeTree.gen.ts";
 import { MotionRoot } from "./ui/motion.tsx";
 import { isSignedOutScreen, type Screen } from "./screens.ts";
@@ -44,6 +49,7 @@ export interface TastikServices {
   starterList: StarterListOnDevice;
   leave: (address: string) => void;
   signInProviders: readonly SocialProvider[];
+  signInInBrowser?: BrowserSignIn;
   appUpdates?: AppUpdateStore;
 }
 
@@ -131,12 +137,14 @@ export function TastikWeb({
   locale,
   queryClient,
   router,
+  updateRequired,
 }: {
   client: TastikClient;
   integrations: Integrations;
   locale: Locale;
   queryClient: QueryClient;
   router: TastikRouter;
+  updateRequired?: UpdateRequiredServices;
 }) {
   return (
     <LanguageProvider locale={locale}>
@@ -145,6 +153,7 @@ export function TastikWeb({
           <QueryClientProvider client={queryClient}>
             <MotionRoot>
               <RouterProvider router={router.router} />
+              {updateRequired ? <UpdateRequiredScreen {...updateRequired} /> : null}
             </MotionRoot>
           </QueryClientProvider>
         </TastikClientProvider>

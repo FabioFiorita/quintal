@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { canImportNow, oldStores } from "./stores.ts";
+import { oldStores } from "./stores.ts";
 
 const flags = { moved: "has_migrated_legacy_data", offered: "has_seen_legacy_migration_prompt" };
 
@@ -10,7 +10,6 @@ describe("which of the old app's databases to read", () => {
       flags,
     );
     expect(stores).toBe("current");
-    expect(canImportNow(stores)).toBe(true);
   });
 
   test("with no older data ever offered, the current database is everything", () => {
@@ -25,17 +24,15 @@ describe("which of the old app's databases to read", () => {
     expect(oldStores({ ...unset, has_migrated_legacy_data: true }, flags, true)).toBe("current");
   });
 
-  test("a skipped move leaves data in the older database, so the import waits for it", () => {
+  test("a skipped move leaves data in the older database", () => {
     const stores = oldStores(
       { has_migrated_legacy_data: false, has_seen_legacy_migration_prompt: 1 },
       flags,
     );
     expect(stores).toBe("current-and-older");
-    expect(canImportNow(stores)).toBe(false);
   });
 
   test("settings that can't be read never count as unset flags", () => {
     expect(oldStores(null, flags)).toBe("unknown");
-    expect(canImportNow("unknown")).toBe(false);
   });
 });

@@ -17,6 +17,7 @@ import {
   reportSchema,
   timeZoneHeader,
   todaySchema,
+  widgetSnapshotSchema,
   type CourseEnd,
   type CreateMedicine,
   type AlarmCoverage,
@@ -151,6 +152,12 @@ export function createCapshugClient(baseUrl: string, options: CapshugClientOptio
     },
     async day(date: string, signal?: AbortSignal) {
       return read(await api.today.$get({ query: { date } }, { init: { signal } }), todaySchema);
+    },
+    async widgetSnapshot(signal?: AbortSignal) {
+      return read(
+        await api.widgets.snapshot.$get(undefined, { init: { signal } }),
+        widgetSnapshotSchema,
+      );
     },
     async takeDoses(input: TakeDoses) {
       return read(await doses.take.$post({ json: input }), doseChangesSchema);

@@ -8,6 +8,7 @@ catalog:
   astro: 7.4.13
   "@astrojs/react": 7.1.9
   "@babel/core": 8.1.4
+  "@bacons/apple-targets": 5.0.0
   "@better-auth/expo": 1.7.29
   "@fontsource-variable/figtree": 5.3.0
   "@fontsource-variable/outfit": 5.3.0
@@ -132,3 +133,20 @@ allowBuilds:
   electron-winstaller: false # Its postinstall only stages Squirrel.Windows installer tools, which no app builds.
   "@google/genai": false # Its preinstall only echoes "no-op".
   protobufjs: false # Its postinstall only warns about version ranges in the parent package.
+
+patchedDependencies:
+  # On Android, gesture-handler 3 attaches the list's drag to the scroll view inside the pull-to-refresh
+  # wrapper, so with a refreshControl an item lifts but never follows the finger. The patch puts the drag
+  # outside the wrapper, as gesture-handler 2 did. Upstream: omahili/react-native-reorderable-list#78.
+  # Drop it once a release fixes that issue.
+  # It also adds `dragBounds`: for each row, the first and last index it may be dragged to. The phone
+  # shows a Manual list with tags as one virtualized list with the tag headings as rows, and a dragged
+  # row must stay inside its own tag, as on the web. With it, the row's slot, the lifted row and the
+  # autoscroll all stop at the edge of its tag. The library has no way to keep a drag inside a range of
+  # rows. The pull request that added it has the text offered upstream. Drop this part once a release
+  # can bound a drag.
+  # The patch also stops autoscroll at the list's real ends and keeps the lifted row out from under a
+  # header drawn over the list. On iOS, React Native's scrollTo won't go above offset 0, but under a
+  # large title the list's top is a header height above that. The list sets scrollToOverflowEnabled, and
+  # the library stops the scroll itself.
+  react-native-reorderable-list@0.18.3: patches/react-native-reorderable-list@0.18.3.patch

@@ -186,6 +186,34 @@ export function testLegacyImport(
       ]);
     });
 
+    test("a pack the old history counted at 146 but showed 10 left is a pack of 10, and a correction by hand later keeps it", async () => {
+      await client.importLegacyData({
+        sourceVersion: "5.x",
+        timeZone: saoPaulo,
+        medicines: [
+          {
+            name: "Omeprazol",
+            form: "capsule",
+            status: "active",
+            stock: 10,
+            schedules: [{ id: dipironaSchedule, kind: "as_needed", startsOn: "2026-11-01" }],
+            doses: [],
+            refills: [{ quantity: 146, occurredAt: "2026-12-03T15:00:00.000Z" }],
+            createdAt: "2026-11-01T12:00:00.000Z",
+          },
+        ],
+        badges: [],
+      });
+      const [imported] = await client.listMedicines();
+      expect(imported).toMatchObject({ stock: 10, packSize: 10 });
+
+      await setup.subscribe();
+      clock.now = "2026-12-04T23:00:00.000Z";
+      expect(
+        await client.recordStock(imported!.id, { id: client.newId(), kind: "adjust", count: 7 }),
+      ).toMatchObject({ stock: 7, packSize: 10 });
+    });
+
     test("a second try adds nothing and answers the first receipt", async () => {
       await client.importLegacyData(legacySeed);
       const before = await client.listMedicines();

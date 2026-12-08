@@ -287,3 +287,41 @@ export const capshug4EmptyStore: OldAppFixture = {
   ...capshug4StillOnDevice,
   files: { ...capshug4StillOnDevice.files, [oldCapshug4Store]: {} },
 };
+
+export const skippedMoveNothingYet: OldAppFixture = {
+  ...oldCapshugPhones.skippedMove,
+  files: { [oldCapshugDatabase]: {} },
+};
+
+export const asNeededPhone: OldAppFixture = {
+  files: {
+    [oldCapshugDatabase]: {
+      medications: everydayMedicines.medications.filter(
+        ({ schedule_type }) => schedule_type === "asNeeded",
+      ),
+    },
+  },
+  settings: settled,
+};
+
+export const weeklyPhone: OldAppFixture = {
+  files: {
+    [oldCapshugDatabase]: {
+      medications: [
+        medication(1, { name: "Vitamina D", remaining_quantity: 8 }),
+        medication(2, { name: "Metotrexato", remaining_quantity: 40 }),
+        medication(3, { name: "Ômega 3", remaining_quantity: 20 }),
+      ],
+      schedule_plans: [
+        plan(101, 1, { starts_at: october(5, 11), frequency: "everyWeek" }),
+        plan(102, 2, { starts_at: october(5, 10), frequency: "everyWeek", dosage: 4 }),
+        plan(103, 2, { starts_at: october(8, 10), frequency: "everyWeek", dosage: 4 }),
+        plan(104, 3, { starts_at: october(6, 2, 30), frequency: "everyWeek" }),
+      ],
+      ingestions: [],
+      refills: [],
+      earned_achievements: [],
+    },
+  },
+  settings: oldCapshugPhones.everyday.settings,
+};

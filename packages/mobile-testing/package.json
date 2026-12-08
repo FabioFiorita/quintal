@@ -13,7 +13,8 @@
     "./expo-system-ui": "./src/native/expo-system-ui.ts",
     "./uniwind": "./src/native/uniwind.tsx",
     "./vitest": "./src/vitest.ts",
-    "./posthog": "./src/posthog.ts"
+    "./posthog": "./src/posthog.ts",
+    "./analytics": "./src/analytics.ts"
   },
   "scripts": {
     "typecheck": "tsc",

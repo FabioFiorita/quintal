@@ -1,4 +1,10 @@
-export { appleAppIds, phoneOrigins, phoneSchemes, webCredentialHosts } from "./apps.ts";
+export {
+  appleAppIds,
+  capshugRecoveryPaths,
+  phoneOrigins,
+  phoneSchemes,
+  webCredentialHosts,
+} from "./apps.ts";
 export {
   alertKinds,
   apiErrorSchema,
@@ -79,6 +85,7 @@ export {
   doseGroupSchema,
   doseSchema,
   doseStates,
+  deleteReopens,
   doseTiming,
   doseTimings,
   doseVersionsSchema,
@@ -86,7 +93,9 @@ export {
   takeAsNeededSchema,
   takeDosesSchema,
   todayQuerySchema,
+  remindersStopReasons,
   todaySchema,
+  type RemindersStopReason,
   type Dose,
   type DoseChanges,
   type DoseGroup,
@@ -200,3 +209,9 @@ export {
   type LegacyRefill,
   type LegacySourceVersion,
 } from "./imports/schemas.ts";
+export {
+  widgetDoseSchema,
+  widgetSnapshotSchema,
+  type WidgetDose,
+  type WidgetSnapshot,
+} from "./widgets/schemas.ts";

@@ -9,6 +9,7 @@ const keyUrls: Record<SocialProvider, string> = {
 const appleOrigin = "https://appleid.apple.com";
 const appleTokenUrl = `${appleOrigin}/auth/token`;
 const appleRevokeUrl = `${appleOrigin}/auth/revoke`;
+const googleTokenUrl = "https://oauth2.googleapis.com/token";
 
 export interface AppleRequest {
   url: string;
@@ -55,6 +56,7 @@ export async function testIdentityProviders({ audiences }: TestIdentityProviders
   }
 
   const appleCodes = new Map<string, SocialIdentity>();
+  const googleCodes = new Map<string, SocialIdentity>();
   const appleRequests: AppleRequest[] = [];
   let revokeStatus = 200;
 
@@ -76,10 +78,25 @@ export async function testIdentityProviders({ audiences }: TestIdentityProviders
     });
   }
 
+  async function answerGoogle(form: Record<string, string>) {
+    const identity = googleCodes.get(form.code ?? "");
+    if (!identity || form.grant_type !== "authorization_code") {
+      return Response.json({ error: "invalid_grant" }, { status: 400 });
+    }
+    googleCodes.delete(form.code ?? "");
+    return Response.json({
+      access_token: "google-access-token",
+      token_type: "Bearer",
+      expires_in: 3600,
+      id_token: await sign(idTokenClaims("google", identity, form.client_id ?? "")),
+    });
+  }
+
   return {
-    authorizationCode(identity: SocialIdentity) {
-      const code = `apple-code-${appleCodes.size + 1}-${identity.subject}`;
-      appleCodes.set(code, identity);
+    authorizationCode(identity: SocialIdentity, provider: SocialProvider = "apple") {
+      const codes = provider === "apple" ? appleCodes : googleCodes;
+      const code = `${provider}-code-${codes.size + 1}-${identity.subject}`;
+      codes.set(code, identity);
       return code;
     },
     appleRequests: () => [...appleRequests],
@@ -99,12 +116,13 @@ export async function testIdentityProviders({ audiences }: TestIdentityProviders
       return async (input, init) => {
         const url = input instanceof Request ? input.url : String(input);
         if (Object.values(keyUrls).includes(url)) return Response.json({ keys: [publicKey] });
-        if (!url.startsWith(appleOrigin)) return send(input, init);
+        if (!url.startsWith(appleOrigin) && url !== googleTokenUrl) return send(input, init);
         const body = input instanceof Request ? await input.text() : init?.body;
         if (!(body instanceof URLSearchParams) && typeof body !== "string") {
-          throw new Error(`The test Apple expects a form body for ${url}.`);
+          throw new Error(`The test identity provider expects a form body for ${url}.`);
         }
-        return answerApple(url, Object.fromEntries(new URLSearchParams(body)));
+        const form = Object.fromEntries(new URLSearchParams(body));
+        return url === googleTokenUrl ? answerGoogle(form) : answerApple(url, form);
       };
     },
   };

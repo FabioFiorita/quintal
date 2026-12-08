@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from "react";
 import { View, type HostInstance, type ScrollViewInstance } from "react-native";
-import { useRevealProblems } from "../ui/hooks/use-reveal-problems.ts";
+import { useRevealProblems, type FormSizes } from "../ui/hooks/use-reveal-problems.ts";
 import { ProblemSpotsContext, type ProblemSpots } from "./form-problems.ts";
 import { KeyboardFooterScreen } from "./keyboard-screen.tsx";
 import { createPinnedAction, PinnedActionButton, PinnedActionContext } from "./pinned-action.tsx";
@@ -17,12 +17,14 @@ export function ActionScreen({
 }) {
   const scroll = useRef<ScrollViewInstance>(null);
   const content = useRef<HostInstance>(null);
+  const sizes = useRef<FormSizes>({ content: 0, viewport: 0 });
   const [spots] = useState<ProblemSpots>(() => new Set());
   const [pinned] = useState(createPinnedAction);
-  useRevealProblems(failedSaves, scroll, content, spots);
+  useRevealProblems(failedSaves, scroll, content, spots, sizes);
   return (
     <KeyboardFooterScreen
       scrollRef={scroll}
+      sizesRef={sizes}
       header={header ? <View className={readableWidth}>{header}</View> : undefined}
       footer={
         <View className={readableWidth}>

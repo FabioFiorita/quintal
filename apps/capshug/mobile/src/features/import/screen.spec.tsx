@@ -6,7 +6,7 @@ import AccountRoute from "../../app/account/index.tsx";
 import ImportRoute from "../../app/import.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { findOldCapshug } from "./find.ts";
-import { oldCapshugPhones } from "./fixtures.ts";
+import { asNeededPhone, oldCapshugPhones, skippedMoveNothingYet } from "./fixtures.ts";
 
 const button = (name: string) => page.getByRole("button", { name, exact: true });
 const imports = (entries: readonly { event: string }[]) =>
@@ -59,6 +59,37 @@ describe("bringing the old app's medicines into the account", () => {
       "import_started",
       "import_completed",
     ]);
+  });
+
+  test("ONB-4: medicines that remind on a schedule ask for notifications once, when the person continues", async () => {
+    const { notifications } = await show(<ImportRoute />, { oldApp: oldCapshugPhones.everyday });
+    await button("Bring them in").click();
+    await expect.element(page.getByText("Your medicines are in")).toBeVisible();
+    expect(notifications.permissionRequests()).toBe(0);
+    await button("Continue").click();
+    await expect.poll(() => notifications.permissionRequests()).toBe(1);
+    await expect(notifications.notifications.permission()).resolves.toBe("granted");
+  });
+
+  test("ONB-4: medicines taken only as needed ask nothing", async () => {
+    const { notifications } = await show(<ImportRoute />, { oldApp: asNeededPhone });
+    await button("Bring them in").click();
+    await expect.element(page.getByText("Your medicines are in")).toBeVisible();
+    await button("Continue").click();
+    await expect.poll(routerNavigations).toEqual(["/"]);
+    expect(notifications.permissionRequests()).toBe(0);
+  });
+
+  test("ONB-4: notifications already answered are not asked again", async () => {
+    const { notifications } = await show(<ImportRoute />, {
+      oldApp: oldCapshugPhones.everyday,
+      notifications: { permission: "denied" },
+    });
+    await button("Bring them in").click();
+    await expect.element(page.getByText("Your medicines are in")).toBeVisible();
+    await button("Continue").click();
+    await expect.poll(routerNavigations).toEqual(["/"]);
+    expect(notifications.permissionRequests()).toBe(0);
   });
 
   test("IMP-2: rows that had to change are counted before and after sending", async () => {
@@ -133,13 +164,25 @@ describe("bringing the old app's medicines into the account", () => {
     expect(await client.listMedicines()).toHaveLength(before);
   });
 
-  test("medicines kept where this version can't read yet wait, and nothing is sent", async () => {
+  test("after a skipped move, the current medicines come in now and the older ones are said to come later", async () => {
+    const { client } = await show(<ImportRoute />, { oldApp: oldCapshugPhones.skippedMove });
+    const later = page.getByText(
+      "Older medicines that haven't been moved yet come in with a coming update.",
+    );
+    await expect.element(later).toBeVisible();
+    await button("Bring them in").click();
+    await expect.element(later).toBeVisible();
+    expect(await client.legacyImportReceipt()).not.toBeNull();
+    expect((await client.listMedicines()).length).toBeGreaterThan(0);
+  });
+
+  test("after a skipped move with nothing current yet, the medicines wait and nothing is sent", async () => {
     const { client } = await show(
       <>
         <ImportRoute />
         <AccountRoute />
       </>,
-      { oldApp: oldCapshugPhones.skippedMove },
+      { oldApp: skippedMoveNothingYet },
     );
     await expect
       .element(page.getByText("Your medicines are safe on this device").first())
@@ -159,5 +202,33 @@ describe("bringing the old app's medicines into the account", () => {
     await show(<AccountRoute />);
     await expect.element(page.getByText("Archived medicines")).toBeVisible();
     await expect.element(page.getByText("From before the update")).not.toBeInTheDocument();
+  });
+});
+
+describe("what the check for old data found", () => {
+  const { show } = useTestScreen();
+
+  test("is reported once for the account on this phone, with fixed codes, however many screens look", async () => {
+    const { analytics } = await show(
+      <>
+        <ImportRoute />
+        <AccountRoute />
+      </>,
+      { oldApp: oldCapshugPhones.none },
+    );
+    const checks = () => analytics.readAll().filter(({ event }) => event === "import_checked");
+    await expect.poll(checks).toEqual([
+      {
+        event: "import_checked",
+        properties: {
+          result: "no_file",
+          current_store: "missing",
+          older_store: "none",
+          stores: "not_read",
+        },
+      },
+    ]);
+    await expect.poll(routerNavigations).toEqual(["/"]);
+    expect(checks()).toHaveLength(1);
   });
 });

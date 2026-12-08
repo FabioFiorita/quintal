@@ -3,6 +3,7 @@ import { page } from "vitest/browser";
 import { useExampleOnboarding } from "./testing/example.tsx";
 
 const button = (name: string) => page.getByRole("button", { name, exact: true });
+const checkbox = (name: string) => page.getByRole("checkbox", { name, exact: true });
 const heading = () => page.getByRole("heading");
 const pinned = (name: string) =>
   page.getByTestId("keyboard-sticky").getByRole("button", { name, exact: true });
@@ -69,11 +70,11 @@ describe("onboarding on the phone", () => {
     await button("Continue").click();
 
     await expect.element(heading()).toHaveTextContent("Who shares it with you?");
-    for (const name of ["Partner", "Family", "Friends"]) await button(name).click();
+    for (const name of ["Partner", "Family", "Friends"]) await checkbox(name).click();
     await button("Continue").click();
     await expect.element(page.getByRole("alert")).toHaveTextContent("Pick up to 2.");
-    await button("Friends").click();
-    await expect.element(button("Friends")).toHaveAttribute("aria-checked", "false");
+    await checkbox("Friends").click();
+    await expect.element(checkbox("Friends")).not.toBeChecked();
     await button("Continue").click();
 
     await waitForProgress("packing");

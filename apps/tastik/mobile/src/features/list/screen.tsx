@@ -14,17 +14,20 @@ import {
   useSession,
   useUpdatePreferences,
   visibleItems,
+  useRefreshLists,
 } from "@tastik/client";
 import { Stack, useNavigation, usePreventRemove, useRouter } from "expo-router";
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
 import {
+  AddedRow,
   Choice,
   EmptyState,
   ErrorState,
   IconButton,
   ListScreen,
   Loading,
+  ReorderScreen,
   Rows,
   Text,
   useLanguage,
@@ -63,12 +66,14 @@ export function ListDetailScreen({
   const preferences = usePreferences();
   const updatePreferences = useUpdatePreferences();
   const moveItem = useMoveItem();
+  const refresh = useRefreshLists();
   const [viewing, setViewing] = useState(false);
   const [filterId, setFilterId] = useState(tagId);
   const [menuOpen, setMenuOpen] = useState(false);
   const [smartAdd, setSmartAdd] = useState(false);
   const [menuProblem, setMenuProblem] = useState<string>();
   const [selection, setSelection] = useState<ReadonlySet<string>>();
+  const [added, setAdded] = useState<string>();
   const number = numbers(locale);
 
   useWhenReady(list.data ? listId : undefined, (opened) => {
@@ -176,6 +181,7 @@ export function ListDetailScreen({
           tagId={filter}
           smart={smartAdd}
           onSmartChange={setSmartAdd}
+          onAdded={setAdded}
         />
       )}
     </View>
@@ -199,6 +205,7 @@ export function ListDetailScreen({
         entries={[items]}
         keyOf={() => "board"}
         render={(shown) => (empty ? <>{empty}</> : <Board items={shown} />)}
+        onRefresh={refresh}
         header={header}
         footer={footer}
       />
@@ -207,9 +214,8 @@ export function ListDetailScreen({
   const sections = tagSections(items, detail.tags);
   const grouped = sections.some((section) => section.tag !== null);
   const manual = detail.preferences.itemSort.by === "manual";
-  if (manual && !selection && !grouped) {
-    const reorder = (from: number, to: number) => {
-      const shown = items.map((item) => item.id);
+  if (manual && !selection) {
+    const reorder = (shown: readonly string[], from: number, to: number) => {
       const dragged = shown[from];
       if (dragged === undefined) return;
       const rest = shown.filter((_, index) => index !== from);
@@ -223,18 +229,31 @@ export function ListDetailScreen({
       if (moved) moveItem.mutate({ listId, ...moved });
     };
     return (
-      <ListScreen
-        entries={items}
+      <ReorderScreen
+        groups={sections.map((section) => ({
+          key: section.tag?.id ?? "untagged",
+          title: grouped && !filter ? (section.tag?.name ?? t("tags.none")) : undefined,
+          entries: section.items,
+        }))}
         keyOf={(item) => item.id}
-        onReorder={reorder}
-        render={(item) => (
-          <ItemRow
-            item={item}
-            hideCheckbox={detail.hideCheckboxes}
-            draggable={items.length > 1}
-            addedBy={addedByName(detail, item, me)}
-          />
+        onReorder={(group, from, to) =>
+          reorder(
+            group.entries.map((item) => item.id),
+            from,
+            to,
+          )
+        }
+        render={(item, group) => (
+          <AddedRow added={item.id === added} onShown={() => setAdded(undefined)}>
+            <ItemRow
+              item={item}
+              hideCheckbox={detail.hideCheckboxes}
+              draggable={group.entries.length > 1}
+              addedBy={addedByName(detail, item, me)}
+            />
+          </AddedRow>
         )}
+        onRefresh={refresh}
         header={header}
         footer={footer}
         empty={empty}
@@ -244,6 +263,7 @@ export function ListDetailScreen({
   return (
     <ListScreen
       entries={sections}
+      onRefresh={refresh}
       keyOf={(section) => section.tag?.id ?? "untagged"}
       render={(section) => (
         <View className="gap-2">
@@ -260,12 +280,17 @@ export function ListDetailScreen({
                   onToggle={() => setSelection(toggled(selection, item.id))}
                 />
               ) : (
-                <ItemRow
+                <AddedRow
                   key={item.id}
-                  item={item}
-                  hideCheckbox={detail.hideCheckboxes}
-                  addedBy={addedByName(detail, item, me)}
-                />
+                  added={item.id === added}
+                  onShown={() => setAdded(undefined)}
+                >
+                  <ItemRow
+                    item={item}
+                    hideCheckbox={detail.hideCheckboxes}
+                    addedBy={addedByName(detail, item, me)}
+                  />
+                </AddedRow>
               ),
             )}
           </Rows>

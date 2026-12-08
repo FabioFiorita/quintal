@@ -366,6 +366,52 @@ test("IMP-2: a 5.x import brings in medicines, schedules, doses, refills, pauses
   ]);
 });
 
+test("IMP-2: weekly schedules keep their weekday, so the next doses fall on Monday and Thursday", async () => {
+  const ana = await signUp();
+  const weekly = (startsOn: string, weekday: number, time: string) => ({
+    kind: "times",
+    startsOn,
+    times: [{ time, amount: 4 }],
+    every: 1,
+    unit: "week",
+    weekdays: [weekday],
+  });
+  const medicine = (name: string, schedules: unknown[]) => ({
+    name,
+    form: "pill",
+    status: "active",
+    stock: null,
+    schedules,
+    doses: [],
+    refills: [],
+    createdAt: "2026-10-01T12:00:00.000Z",
+  });
+  await json<LegacyImportResult>(
+    await call(ana.token, "POST", "/imports/legacy", {
+      sourceVersion: "5.x",
+      timeZone: saoPaulo,
+      medicines: [
+        medicine("Metotrexato", [
+          { id: ids.losartana, ...weekly("2026-10-05", 1, "07:00") },
+          { id: ids.dipirona, ...weekly("2026-10-08", 4, "07:00") },
+        ]),
+        medicine("Vitamina D", [{ id: ids.vitamin, ...weekly("2026-10-05", 1, "08:00") }]),
+      ],
+      badges: [],
+    }),
+    201,
+  );
+  const medicines = await json<Medicine[]>(await call(ana.token, "GET", "/medicines"));
+  expect(byName(medicines, "Vitamina D").nextDoseAt).toBe("2026-12-07T11:00:00.000Z");
+  expect(byName(medicines, "Metotrexato").schedules).toEqual([
+    expect.objectContaining({ weekdays: [1] }),
+    expect.objectContaining({ weekdays: [4] }),
+  ]);
+  clock.now = "2026-12-07T12:00:00.000Z";
+  const later = await json<Medicine[]>(await call(ana.token, "GET", "/medicines"));
+  expect(byName(later, "Metotrexato").nextDoseAt).toBe("2026-12-10T10:00:00.000Z");
+});
+
 test("IMP-3: a 4.x import brings in its medicine and doses with matching counts", async () => {
   const ana = await signUp();
   expect(
@@ -560,4 +606,43 @@ test("ACC-6: deleting the account deletes its import, so a new account can impor
       201,
     ),
   ).toMatchObject({ alreadyImported: false, medicinesCount: 4 });
+});
+
+test("an imported pack whose old history counted 146 after the refill but showed 10 left is a pack of 10, and a correction by hand later that day keeps it", async () => {
+  const ana = await signUp();
+  await json<LegacyImportResult>(
+    await call(ana.token, "POST", "/imports/legacy", {
+      sourceVersion: "5.x",
+      timeZone: saoPaulo,
+      medicines: [
+        {
+          name: "Omeprazol",
+          form: "capsule",
+          status: "active",
+          stock: 10,
+          schedules: [{ id: ids.dipirona, kind: "as_needed", startsOn: "2026-11-01" }],
+          doses: [],
+          refills: [{ quantity: 146, occurredAt: "2026-12-03T15:00:00.000Z" }],
+          createdAt: "2026-11-01T12:00:00.000Z",
+        },
+      ],
+      badges: [],
+    } satisfies LegacyImportPayload),
+    201,
+  );
+  const [imported] = await json<Medicine[]>(await call(ana.token, "GET", "/medicines"));
+  expect(imported).toMatchObject({ unit: "count", stock: 10, packSize: 10 });
+
+  clock.now = "2026-12-04T23:00:00.000Z";
+  const taken = await call(ana.token, "POST", `/medicines/${imported!.id}/doses`, {
+    id: crypto.randomUUID(),
+    amount: 1,
+  });
+  expect(taken.status).toBe(201);
+  const corrected = await call(ana.token, "POST", `/medicines/${imported!.id}/stock`, {
+    id: crypto.randomUUID(),
+    kind: "adjust",
+    count: 7,
+  });
+  expect(await corrected.json()).toMatchObject({ stock: 7, packSize: 10 });
 });

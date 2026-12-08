@@ -6,7 +6,7 @@ import ImportRoute from "../../app/import.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { createLocalOldAppData } from "@quintal/import/device/local";
 import { findOldTastik } from "./find.ts";
-import { oldTastikPhones } from "./fixtures.ts";
+import { oldTastikPhones, skippedMoveNothingYet } from "./fixtures.ts";
 
 const button = (name: string) => page.getByRole("button", { name, exact: true });
 const imports = (entries: readonly { event: string }[]) =>
@@ -123,13 +123,25 @@ describe("bringing Tastik 4's lists into the account", () => {
     expect(await client.listLists()).toHaveLength(before);
   });
 
-  test("lists kept where this version can't read yet wait, and nothing is sent", async () => {
+  test("after a skipped move, the current lists come in now and the older ones are said to come later", async () => {
+    const { client } = await show(<ImportRoute />, { oldApp: oldTastikPhones.skippedMove });
+    const later = page.getByText(
+      "Older lists that haven't been moved yet come in with a coming update.",
+    );
+    await expect.element(later).toBeVisible();
+    await button("Bring them in").click();
+    await expect.element(later).toBeVisible();
+    expect(await client.v4ImportReceipt()).not.toBeNull();
+    expect((await client.listLists()).length).toBeGreaterThan(0);
+  });
+
+  test("after a skipped move with nothing current yet, the lists wait and nothing is sent", async () => {
     const { client } = await show(
       <>
         <ImportRoute />
         <AccountRoute />
       </>,
-      { oldApp: oldTastikPhones.skippedMove },
+      { oldApp: skippedMoveNothingYet },
     );
     await expect
       .element(page.getByText("Your lists are safe on this device").first())
@@ -149,5 +161,33 @@ describe("bringing Tastik 4's lists into the account", () => {
     await show(<AccountRoute />);
     await expect.element(page.getByText("Connected assistants")).toBeVisible();
     await expect.element(page.getByText("From before the update")).not.toBeInTheDocument();
+  });
+});
+
+describe("what the check for old data found", () => {
+  const { show } = useTestScreen();
+
+  test("is reported once for the account on this phone, with fixed codes, however many screens look", async () => {
+    const { analytics } = await show(
+      <>
+        <ImportRoute />
+        <AccountRoute />
+      </>,
+      { oldApp: oldTastikPhones.none },
+    );
+    const checks = () => analytics.readAll().filter(({ event }) => event === "import_checked");
+    await expect.poll(checks).toEqual([
+      {
+        event: "import_checked",
+        properties: {
+          result: "no_file",
+          current_store: "missing",
+          older_store: "none",
+          stores: "not_read",
+        },
+      },
+    ]);
+    await expect.poll(routerNavigations).toEqual(["/"]);
+    expect(checks()).toHaveLength(1);
   });
 });

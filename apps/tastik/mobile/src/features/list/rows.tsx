@@ -3,7 +3,7 @@ import { isDone, useMoveItem, useUpdateItem } from "@tastik/client";
 import { limits, stages, type Item, type Stage } from "@tastik/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Linking, View } from "react-native";
+import { Linking, Pressable, View } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
 import {
   Checkbox,
@@ -52,11 +52,7 @@ export function ItemRow({
   return (
     <SwipeRow actions={[{ label: t("item.delete"), danger: true, onPress: askToDelete }]}>
       <View className="bg-card">
-        <Row
-          label={t("list.editItem", { name: item.name })}
-          onPress={edit}
-          onLongPress={() => setMenuOpen(true)}
-        >
+        <Row>
           {item.kind === "kanban" ? (
             hideCheckbox ? null : (
               <View className="size-11" />
@@ -71,25 +67,33 @@ export function ItemRow({
               }}
             />
           )}
-          <View className={`flex-1 py-2 ${hideCheckbox ? "pl-1" : ""}`}>
-            <Text struck={item.kind !== "kanban" && isDone(item)} lines={3}>
-              {item.name}
-            </Text>
-            {item.kind === "kanban" ? (
-              <Text variant="quiet" lines={1}>
-                {t(`try.stage.${item.stage}`)}
+          <View className={`flex-1 self-stretch ${hideCheckbox ? "pl-1" : ""}`}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t("list.editItem", { name: item.name })}
+              onPress={edit}
+              onLongPress={() => setMenuOpen(true)}
+              className="flex-1 justify-center py-2"
+            >
+              <Text struck={item.kind !== "kanban" && isDone(item)} lines={3}>
+                {item.name}
               </Text>
-            ) : null}
-            {firstNote ? (
-              <Text variant="quiet" lines={1}>
-                {firstNote}
-              </Text>
-            ) : null}
-            {addedBy ? (
-              <Text variant="quiet" lines={1}>
-                {t("sharing.addedBy", { name: addedBy })}
-              </Text>
-            ) : null}
+              {item.kind === "kanban" ? (
+                <Text variant="quiet" lines={1}>
+                  {t(`try.stage.${item.stage}`)}
+                </Text>
+              ) : null}
+              {firstNote ? (
+                <Text variant="quiet" lines={1}>
+                  {firstNote}
+                </Text>
+              ) : null}
+              {addedBy ? (
+                <Text variant="quiet" lines={1}>
+                  {t("sharing.addedBy", { name: addedBy })}
+                </Text>
+              ) : null}
+            </Pressable>
             {item.url ? (
               <TextLink
                 label={linkHost(item.url)}
