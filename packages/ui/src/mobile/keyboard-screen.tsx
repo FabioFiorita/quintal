@@ -2,7 +2,7 @@ import { HeaderHeightContext } from "expo-router/react-navigation";
 import { use, type ReactNode } from "react";
 import { KeyboardAvoidingView, KeyboardProvider } from "react-native-keyboard-controller";
 import { withUniwind } from "uniwind";
-import { keyboardOffset } from "./navigation.ts";
+import { headerOverlap, keyboardOffset } from "./navigation.ts";
 import { currentDevice } from "./stack-options.tsx";
 
 const KeyboardArea = withUniwind(KeyboardAvoidingView);
@@ -22,6 +22,10 @@ export function KeyboardScreen({ children }: { children: ReactNode }) {
       {children}
     </KeyboardArea>
   );
+}
+
+export function useHeaderOverlap() {
+  return headerOverlap({ device: currentDevice(), headerHeight: use(HeaderHeightContext) });
 }
 
 export function KeyboardSheetArea({ children }: { children: ReactNode }) {

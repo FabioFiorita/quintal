@@ -369,9 +369,10 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### ITM-14 Reorder items by hand
 
-- Does: Drag items into your own order. Choosing it sets the list's sort to Manual. On the web it uses ui-sdk's reorder behavior; the keyboard can move a row too.
+- Does: Drag items into your own order, also in a list grouped by tags, where each row moves within its tag. Choosing it sets the list's sort to Manual. On the web it uses ui-sdk's reorder behavior; the keyboard can move a row too.
 - Surfaces: web, ios, desktop, server
 - Check: drag the third item to the top → the order holds after a reload and on the other surface; keyboard: move a row up → it moves and is announced.
+  - phone and web: in a list grouped by tags, each row has a handle and moves within its own tag (`list/screen.spec.tsx` in the phone app); a row can't be dragged into another tag.
 
 ### ITM-15 "Changed elsewhere" protection
 

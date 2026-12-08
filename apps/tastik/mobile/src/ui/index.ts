@@ -44,7 +44,7 @@ export { copyText } from "./clipboard.ts";
 export { useCacheFailures } from "./hooks/use-cache-failures.ts";
 export { LanguageProvider, useLanguage } from "./language.ts";
 export { ColorDot, ListMark, type ListMarkColor, type ListMarkIcon } from "./list-mark.tsx";
-export { DragHandle, ListScreen } from "./list-screen.tsx";
+export { DragHandle, ListScreen, ReorderScreen } from "./list-screen.tsx";
 export { ColorPicker, IconPicker } from "./mark-picker.tsx";
 export { Pill } from "./pill.tsx";
 export { Screen } from "./screen.tsx";
