@@ -219,7 +219,7 @@ export default {
   "privacy.collect.1":
     "O site e os apps contam as telas abertas e registram erros pelo PostHog, que nunca recebe a sua conta nem o seu e-mail. Na mudança do app antigo, o app de celular registra só se os dados dele foram encontrados neste celular e se vieram. Para que as visitas do mesmo aparelho sejam contadas juntas, o app de celular guarda um número aleatório no seu celular, o app da web guarda um no seu navegador e o app de computador guarda um no seu computador. O site não guarda nada.",
   "privacy.collect.2":
-    "Numa visita: a página ou tela que você abriu, o idioma e cada tipo de lista que você testou ou criou.",
+    "Numa visita: a página ou tela que você abriu, o idioma, cada tipo de lista que você testou ou criou e, no site, o botão que você tocou para usar o Tastik.",
   "privacy.collect.3":
     "Num erro: a mensagem de erro, a página onde aconteceu e o seu navegador e sistema, com as versões, para que ele seja corrigido.",
   "privacy.collect.4":

@@ -216,7 +216,7 @@ export default {
   "privacy.collect.1":
     "The website and the apps count screens opened and record errors through PostHog, which never gets your account or email. For the move from the old app, the phone app records only whether its data was found on this phone and whether it came in. To count visits from the same device together, the phone app keeps a random number on your phone, the web app keeps one in your browser and the desktop app keeps one on your computer. The website keeps nothing.",
   "privacy.collect.2":
-    "For a visit: the page or screen you opened, its language, and each kind of list you tried or made.",
+    "For a visit: the page or screen you opened, its language, each kind of list you tried or made, and on the website, the button you pressed to get Tastik.",
   "privacy.collect.3":
     "For an error: the error message, the page it happened on, and your browser and operating system with their versions, so it can be fixed.",
   "privacy.collect.4":
