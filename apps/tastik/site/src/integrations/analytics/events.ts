@@ -1,11 +1,14 @@
+import { landingEventSchemas, type CallToActionClick } from "@quintal/landing/contracts";
 import { sitePages } from "@tastik/i18n/site";
 import { locales } from "@tastik/i18n/locales";
 import { z } from "zod";
-import { listTypes } from "../../features/try-a-list/list.ts";
+import { listChoices } from "../../features/try-a-list/examples.ts";
+
+export const callsToAction = ["start", "app_store"] as const;
 
 export const eventSchemas = {
   page_viewed: z.object({ page: z.enum(sitePages), locale: z.enum(locales) }),
-  list_kind_chosen: z.object({ kind: z.enum(listTypes) }),
+  ...landingEventSchemas({ actions: callsToAction, choices: listChoices }),
 };
 
 type EventName = keyof typeof eventSchemas;
@@ -17,7 +20,8 @@ export type AnalyticsEntry = {
 
 export interface Analytics {
   pageViewed(properties: Events["page_viewed"]): void;
-  kindChosen(kind: Events["list_kind_chosen"]["kind"]): void;
+  callToActionClicked(click: CallToActionClick<(typeof callsToAction)[number]>): void;
+  heroChoiceChosen(choice: Events["hero_choice_chosen"]["choice"]): void;
 }
 
 export function createAnalytics(record: (entry: AnalyticsEntry) => void): Analytics {
@@ -27,6 +31,7 @@ export function createAnalytics(record: (entry: AnalyticsEntry) => void): Analyt
 
   return {
     pageViewed: (properties) => emit("page_viewed", properties),
-    kindChosen: (kind) => emit("list_kind_chosen", { kind }),
+    callToActionClicked: (click) => emit("call_to_action_clicked", click),
+    heroChoiceChosen: (choice) => emit("hero_choice_chosen", { choice }),
   };
 }

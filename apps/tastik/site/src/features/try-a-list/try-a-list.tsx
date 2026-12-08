@@ -1,17 +1,24 @@
 "use client";
 
+import { ChoiceChips, type Choice } from "@quintal/landing/web";
 import { translator, type Locale, numbers } from "@tastik/i18n";
 import { useState, type FormEvent } from "react";
-import { RadioChoice } from "../../ui/radio-choice.tsx";
 import { Button } from "@quintal/ui/shadcn/button";
 import { Card, CardContent } from "@quintal/ui/shadcn/card";
 import { Checkbox } from "@quintal/ui/shadcn/checkbox";
 import { Input } from "@quintal/ui/shadcn/input";
 import { Stepper } from "../../ui/stepper.tsx";
 import { RollingNumber } from "../../ui/rolling-number.tsx";
+import {
+  HouseIcon,
+  LuggageIcon,
+  ReceiptTextIcon,
+  ShoppingCartIcon,
+  SquareKanbanIcon,
+} from "../../ui/icons.ts";
 import { around } from "../../text.ts";
 import { analytics } from "../../integrations/startup.ts";
-import { examples } from "./examples.ts";
+import { choiceKinds, examples, listChoices, type ListChoice } from "./examples.ts";
 import { Kanban } from "./kanban.tsx";
 import {
   addItem,
@@ -19,14 +26,12 @@ import {
   arrange,
   check,
   count,
-  listTypes,
   openList,
   progress,
   stages,
   total,
   type Item,
   type List,
-  type ListType,
 } from "./list.ts";
 
 const doneMarker = "\u2060\u2063\u2060";
@@ -40,21 +45,33 @@ const rowDelays = [
   "[animation-delay:225ms]",
 ];
 
+const icons = {
+  groceries: ShoppingCartIcon,
+  trip: LuggageIcon,
+  split: ReceiptTextIcon,
+  project: SquareKanbanIcon,
+  household: HouseIcon,
+};
+
 function openAll(locale: Locale) {
   const seeds = examples(translator(locale));
-  return Object.fromEntries(listTypes.map((type) => [type, openList(type, seeds[type])])) as Record<
-    ListType,
-    List
-  >;
+  return Object.fromEntries(
+    listChoices.map((choice) => [choice, openList(choiceKinds[choice], seeds[choice])]),
+  ) as Record<ListChoice, List>;
 }
 
 export function TryAList({ locale }: { locale: Locale }) {
   const t = translator(locale);
-  const [type, setType] = useState<ListType>("calculator");
+  const choices: Choice<ListChoice>[] = listChoices.map((choice) => ({
+    value: choice,
+    label: t(`try.${choice}`),
+    icon: icons[choice],
+  }));
+  const [choice, setChoice] = useState<ListChoice>("split");
   const [lists, setLists] = useState(() => openAll(locale));
   const [draft, setDraft] = useState("");
   const [fresh, setFresh] = useState<string>();
-  const list = lists[type];
+  const list = lists[choice];
   const done = progress(list);
   const number = numbers(locale);
   const progressParts = around(
@@ -63,7 +80,7 @@ export function TryAList({ locale }: { locale: Locale }) {
   );
 
   function change(next: List) {
-    setLists((current) => ({ ...current, [type]: next }));
+    setLists((current) => ({ ...current, [choice]: next }));
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -137,13 +154,13 @@ export function TryAList({ locale }: { locale: Locale }) {
 
   return (
     <div className="grid animate-rise gap-4 [animation-delay:240ms]">
-      <RadioChoice
-        label={t("try.kinds")}
-        value={type}
-        options={listTypes.map((kind) => ({ value: kind, label: t(`try.kind.${kind}`) }))}
-        onValueChange={(value) => {
-          analytics.kindChosen(value);
-          setType(value);
+      <ChoiceChips
+        label={t("try.choices")}
+        choices={choices}
+        value={choice}
+        onChoose={(value) => {
+          analytics.heroChoiceChosen(value);
+          setChoice(value);
           setFresh(undefined);
         }}
       />
@@ -151,8 +168,14 @@ export function TryAList({ locale }: { locale: Locale }) {
       <Card className="min-h-112">
         <CardContent className="flex flex-1 flex-col gap-3">
           <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-            <h2 className="font-heading text-xl font-semibold tracking-tight">{list.name}</h2>
+            <h2
+              key={choice}
+              className="animate-settle font-heading text-xl font-semibold tracking-tight"
+            >
+              {list.name}
+            </h2>
             <p className="text-sm text-muted-foreground" aria-live="polite">
+              {t(`try.kind.${list.type}`)} ·{" "}
               {progressParts ? (
                 <>
                   {progressParts[0]}
@@ -175,7 +198,7 @@ export function TryAList({ locale }: { locale: Locale }) {
               />
             </div>
           ) : (
-            <ul key={type} className="grid content-start">
+            <ul key={choice} className="grid content-start">
               {list.items.map(row)}
             </ul>
           )}
@@ -199,12 +222,14 @@ export function TryAList({ locale }: { locale: Locale }) {
               placeholder={t("try.addPlaceholder")}
               aria-label={t("try.newItem")}
             />
-            <Button type="submit">{t("try.add")}</Button>
+            <Button type="submit" variant="outline">
+              {t("try.add")}
+            </Button>
           </form>
         </CardContent>
       </Card>
 
-      <p key={type} className="min-h-[3em] animate-arrive text-sm text-muted-foreground">
+      <p key={choice} className="min-h-[3lh] animate-arrive text-sm text-muted-foreground">
         {list.note} {t("try.unsaved")}
       </p>
     </div>

@@ -133,6 +133,22 @@ export class VerifySite extends VerifyCli {
           hydrated: document.querySelectorAll("astro-island:not([ssr])").length,
         })`,
       ]),
+      "call-to-action": browser.command(
+        readRun,
+        "call-to-action <place> <label>",
+        2,
+        ([place, label]) => [
+          "eval",
+          `(() => {
+            const link = Array.from(document.querySelectorAll('[data-call-to-action=${JSON.stringify(place)}]'))
+              .find((element) => element.textContent.trim() === ${JSON.stringify(label)});
+            if (!link) return null;
+            addEventListener("click", (event) => event.preventDefault(), { once: true });
+            link.click();
+            return { place: link.dataset.callToAction, action: link.dataset.action, href: link.href };
+          })()`,
+        ],
+      ),
       ...browser.pageCommands(readRun),
       ...this.#app.commands(browser, readRun),
     };
