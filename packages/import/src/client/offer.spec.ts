@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
-import { importOnDevice } from "./device.ts";
-import { foundOldData, importOffer } from "./offer.ts";
+import type { ImportEvent } from "../contracts/events.ts";
+import { importCheckedEvent, importOnDevice, recordCheckOnce } from "./device.ts";
+import { foundOldData, importOffer, noOldDatabase } from "./offer.ts";
 
 function memory() {
   const values = new Map<string, string>();
@@ -105,6 +106,7 @@ describe("what the old app's data offers", () => {
     payload: "payload",
     summary: "summary",
     report: { adjusted: 0, leftBehind: 0 },
+    olderStoreHasData: false,
   };
 
   test("current data is offered now, and says when older data comes later", () => {
@@ -123,13 +125,102 @@ describe("what the old app's data offers", () => {
       kind: "waiting",
       stores: "current-and-older",
     });
-    expect(foundOldData("current", { ...current, empty: true })).toEqual({ kind: "none" });
+    expect(foundOldData("current", { ...current, empty: true })).toEqual({
+      kind: "none",
+      checked: { result: "empty", currentStore: "empty", olderStore: "none", stores: "current" },
+    });
   });
 
   test("settings that can't be read wait rather than guess", () => {
     expect(foundOldData("unknown", { ...current, empty: false })).toMatchObject({
       kind: "waiting",
       stores: "unknown",
+    });
+  });
+});
+
+describe("what the check for old data found, in fixed codes", () => {
+  const current = {
+    payload: "payload",
+    summary: "summary",
+    report: { adjusted: 0, leftBehind: 0 },
+  };
+
+  test("no old database says whether the older store had anything", () => {
+    expect(noOldDatabase(false).checked).toEqual({
+      result: "no_file",
+      currentStore: "missing",
+      olderStore: "none",
+      stores: "not_read",
+    });
+    expect(noOldDatabase(true).checked).toMatchObject({
+      result: "no_file",
+      olderStore: "has_data",
+    });
+  });
+
+  test("ready and waiting say what each store held and what the old app's flags said", () => {
+    expect(
+      foundOldData("current-and-older", { ...current, empty: false, olderStoreHasData: true })
+        .checked,
+    ).toEqual({
+      result: "ready",
+      currentStore: "has_data",
+      olderStore: "has_data",
+      stores: "current-and-older",
+    });
+    expect(
+      foundOldData("unknown", { ...current, empty: true, olderStoreHasData: false }).checked,
+    ).toEqual({ result: "waiting", currentStore: "empty", olderStore: "none", stores: "unknown" });
+  });
+});
+
+describe("the check for old data, reported once per account on the phone", () => {
+  test("is sent the first time the check finishes for an account, and never again on that phone", async () => {
+    const device = importOnDevice(memory().storage, "app");
+    const sent: ImportEvent[] = [];
+    const record = (event: ImportEvent) => void sent.push(event);
+    const checked = noOldDatabase(false).checked;
+    expect(await recordCheckOnce({ device, accountId: "ana", checked, record })).toBe(true);
+    expect(await recordCheckOnce({ device, accountId: "ana", checked, record })).toBe(false);
+    expect(await recordCheckOnce({ device, accountId: "bia", checked: "failed", record })).toBe(
+      true,
+    );
+    expect(sent).toEqual([
+      {
+        event: "import_checked",
+        properties: {
+          result: "no_file",
+          current_store: "missing",
+          older_store: "none",
+          stores: "not_read",
+        },
+      },
+      {
+        event: "import_checked",
+        properties: {
+          result: "failed",
+          current_store: "unknown",
+          older_store: "unknown",
+          stores: "not_read",
+        },
+      },
+    ]);
+  });
+
+  test("names each finding with the event's codes", () => {
+    expect(
+      importCheckedEvent({
+        result: "waiting",
+        currentStore: "has_data",
+        olderStore: "has_data",
+        stores: "current-and-older",
+      }).properties,
+    ).toEqual({
+      result: "waiting",
+      current_store: "has_data",
+      older_store: "has_data",
+      stores: "current_and_older",
     });
   });
 });

@@ -5,25 +5,74 @@ export interface ImportReport {
   readonly leftBehind: number;
 }
 
+export interface OldDataChecked {
+  readonly result: "no_file" | "empty" | "ready" | "waiting";
+  readonly currentStore: "missing" | "empty" | "has_data";
+  readonly olderStore: "has_data" | "none";
+  readonly stores: OldStores | "not_read";
+}
+
 export type FoundOldData<Payload, Summary> =
-  | { readonly kind: "none" }
-  | { readonly kind: "waiting"; readonly stores: OldStores; readonly summary: Summary }
+  | { readonly kind: "none"; readonly checked: OldDataChecked }
+  | {
+      readonly kind: "waiting";
+      readonly stores: OldStores;
+      readonly summary: Summary;
+      readonly checked: OldDataChecked;
+    }
   | {
       readonly kind: "ready";
       readonly payload: Payload;
       readonly summary: Summary;
       readonly report: ImportReport;
       readonly olderLater: boolean;
+      readonly checked: OldDataChecked;
     };
+
+export function noOldDatabase(olderStoreHasData: boolean): FoundOldData<never, never> {
+  return {
+    kind: "none",
+    checked: {
+      result: "no_file",
+      currentStore: "missing",
+      olderStore: olderStoreHasData ? "has_data" : "none",
+      stores: "not_read",
+    },
+  };
+}
 
 export function foundOldData<Payload, Summary>(
   stores: OldStores,
-  current: { payload: Payload; summary: Summary; report: ImportReport; empty: boolean },
+  current: {
+    payload: Payload;
+    summary: Summary;
+    report: ImportReport;
+    empty: boolean;
+    olderStoreHasData: boolean;
+  },
 ): FoundOldData<Payload, Summary> {
-  const { payload, summary, report, empty } = current;
-  if (stores === "unknown") return { kind: "waiting", stores, summary };
-  if (empty) return stores === "current" ? { kind: "none" } : { kind: "waiting", stores, summary };
-  return { kind: "ready", payload, summary, report, olderLater: stores === "current-and-older" };
+  const { payload, summary, report, empty, olderStoreHasData } = current;
+  const checked = (result: OldDataChecked["result"]): OldDataChecked => ({
+    result,
+    currentStore: empty ? "empty" : "has_data",
+    olderStore: olderStoreHasData ? "has_data" : "none",
+    stores,
+  });
+  if (stores === "unknown")
+    return { kind: "waiting", stores, summary, checked: checked("waiting") };
+  if (empty) {
+    return stores === "current"
+      ? { kind: "none", checked: checked("empty") }
+      : { kind: "waiting", stores, summary, checked: checked("waiting") };
+  }
+  return {
+    kind: "ready",
+    payload,
+    summary,
+    report,
+    olderLater: stores === "current-and-older",
+    checked: checked("ready"),
+  };
 }
 
 export type ImportAnswer = "not-now" | "seen";

@@ -2,7 +2,7 @@ import {
   ForgotPasswordScreen as SharedForgotPasswordScreen,
   SignInForm,
   SignInScreen as SharedSignInScreen,
-  type SignInMethod,
+  type SignInStart,
   TwoStepCodeScreen as SharedTwoStepCodeScreen,
 } from "@quintal/auth/mobile";
 import {
@@ -42,7 +42,7 @@ function SignInFields() {
   );
 }
 
-export function CreateAccountForm({ onStart }: { onStart: (method: SignInMethod) => void }) {
+export function CreateAccountForm({ onStart }: { onStart: (method: SignInStart) => void }) {
   const { analytics, nativeSignIn } = useIntegrations();
   const router = useRouter();
   const signInWithIdToken = useSignInWithIdToken();

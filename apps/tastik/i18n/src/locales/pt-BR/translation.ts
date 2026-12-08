@@ -141,7 +141,7 @@ export default {
     "Na web, um cookie mantém você conectado. É o único cookie que o próprio Tastik usa, e o site não usa nenhum. Se você assinar pela web, o formulário de pagamento do Stripe pode usar cookies próprios.",
   "privacy.collect.title": "Visitas e erros",
   "privacy.collect.1":
-    "O site e os apps contam as telas abertas e registram erros pelo PostHog, que nunca recebe a sua conta nem o seu e-mail. Para que as visitas do mesmo aparelho sejam contadas juntas, o app de celular guarda um número aleatório no seu celular, o app da web guarda um no seu navegador e o app de computador guarda um no seu computador. O site não guarda nada.",
+    "O site e os apps contam as telas abertas e registram erros pelo PostHog, que nunca recebe a sua conta nem o seu e-mail. Na mudança do app antigo, o app de celular registra só se os dados dele foram encontrados neste celular e se vieram. Para que as visitas do mesmo aparelho sejam contadas juntas, o app de celular guarda um número aleatório no seu celular, o app da web guarda um no seu navegador e o app de computador guarda um no seu computador. O site não guarda nada.",
   "privacy.collect.2":
     "Numa visita: a página ou tela que você abriu, o idioma e cada tipo de lista que você testou ou criou.",
   "privacy.collect.3":
@@ -531,6 +531,31 @@ export default {
   "signIn.error.wrong_code": "Esse código não está certo. Confira o app e tente de novo.",
   "signIn.error.sign_in_expired": "Demorou demais. Entre de novo.",
   "signIn.error.invalid_name": "Use um nome com 1 a 60 caracteres.",
+  "signIn.error.sign_in_method_taken": "Essa forma de entrar já pertence a outra conta do Tastik.",
+  "signIn.appleUnfinished":
+    "A entrada com a Apple não terminou. Confira se este aparelho tem uma Conta Apple em Ajustes e tente de novo.",
+  "signInMethods.title": "Formas de entrar",
+  "signInMethods.apple": "Apple",
+  "signInMethods.google": "Google",
+  "signInMethods.password": "Senha",
+  "signInMethods.add": "Adicionar",
+  "signInMethods.added": "Adicionado",
+  "signInMethods.passwordAdded": "Adicionada",
+  "signInMethods.addApple": "Adicionar Apple",
+  "signInMethods.addGoogle": "Adicionar Google",
+  "signInMethods.addPassword": "Criar uma senha",
+  "signInMethods.passwordConfirm": "Criar uma senha?",
+  "signInMethods.passwordDetail":
+    "Vamos enviar um link para {{email}}. Depois de escolher a senha, entre de novo em cada um dos seus aparelhos.",
+  "signInMethods.passwordSend": "Enviar o link",
+  "signInMethods.passwordSent": "Enviamos o link para {{email}}.",
+  "signInMethods.passwordDetailApple":
+    "Vamos enviar um link para o e-mail que você usa com a Apple. Depois de escolher a senha, entre de novo em cada um dos seus aparelhos.",
+  "signInMethods.passwordSentApple": "Enviamos o link para o e-mail que você usa com a Apple.",
+  "signInMethods.inUseApple":
+    "Esta conta Apple já tem sua própria conta no Tastik. Para usá-la aqui, entre com a Apple, apague aquela conta em Conta e depois volte para adicioná-la.",
+  "signInMethods.inUseGoogle":
+    "Esta conta do Google já tem sua própria conta no Tastik. Para usá-la aqui, entre com o Google, apague aquela conta em Conta e depois volte para adicioná-la.",
   "twoStep.title": "Verificação em duas etapas",
   "twoStep.codeLead":
     "Digite o código de 6 dígitos do seu app autenticador ou um dos seus códigos de backup.",

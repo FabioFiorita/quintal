@@ -7,6 +7,7 @@ import type {
   RequestPasswordReset,
   ResetPassword,
   Session,
+  SignInMethod,
   SignInResult,
   SocialSignInLink,
   TwoFactorCode,
@@ -20,6 +21,9 @@ export interface AccountClient {
   signIn(input: Credentials): Promise<SignInResult>;
   signInWithIdToken(input: IdTokenSignIn): Promise<Session>;
   socialSignInLink(input: SocialSignInLink): Promise<string>;
+  signInMethods(): Promise<SignInMethod[]>;
+  addSignInMethod(input: IdTokenSignIn): Promise<SignInMethod[]>;
+  addSignInMethodLink(input: SocialSignInLink): Promise<string>;
   verifyTwoFactor(input: TwoFactorCode): Promise<Session>;
   setUpTwoFactor(input: PasswordCheck): Promise<TwoFactorSetup>;
   confirmTwoFactor(input: TwoFactorCode): Promise<Session>;

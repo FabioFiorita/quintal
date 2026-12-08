@@ -2,7 +2,12 @@ import { describe, expect, test } from "vitest";
 import type { AccountClient } from "../client/account.ts";
 import type { AccountMail, SocialIdentity } from "../client/adapters/local.ts";
 import type { SocialProvider } from "../contracts/schemas.ts";
-import type { AccountHarness, AccountMailbox, RejectsWith } from "./account-client.ts";
+import {
+  resetToken,
+  type AccountHarness,
+  type AccountMailbox,
+  type RejectsWith,
+} from "./account-client.ts";
 
 export interface SocialHarness<Client extends AccountClient> extends AccountHarness<Client> {
   idToken: (provider: SocialProvider, identity: SocialIdentity) => Promise<string>;
@@ -125,6 +130,122 @@ export function testSocialSignIn<Client extends AccountClient>(
         401,
         "wrong_email_or_password",
       );
+    });
+
+    describe("ways to sign in", () => {
+      async function withApple() {
+        const harness = await signedOut();
+        const session = await harness.client.signInWithIdToken({
+          provider: "apple",
+          idToken: await harness.idToken("apple", relay),
+        });
+        return { ...harness, session };
+      }
+
+      test("lists the ways the account signs in", async () => {
+        const { client } = await withApple();
+        expect(await client.signInMethods()).toEqual(["apple"]);
+        await client.signOut();
+        await client.signUp({ email: "ada@example.com", password: "correct horse battery" });
+        expect(await client.signInMethods()).toEqual(["password"]);
+      });
+
+      test("adds Google to a Hide My Email account, which keeps its own email", async () => {
+        const { client, freshDevice, idToken, session } = await withApple();
+        const methods = await client.addSignInMethod({
+          provider: "google",
+          idToken: await idToken("google", google),
+        });
+        expect(methods).toEqual(["apple", "google"]);
+        expect(await client.session()).toEqual(session);
+        const phone = freshDevice();
+        await phone.signOut();
+        const later = await phone.signInWithIdToken({
+          provider: "google",
+          idToken: await idToken("google", google),
+        });
+        expect(later.account).toMatchObject({ id: session.account.id, email: relay.email });
+      });
+
+      test("refuses a Google identity that has its own account, and changes neither", async () => {
+        const { client, freshDevice, idToken } = await withApple();
+        const other = freshDevice();
+        await other.signOut();
+        const second = await other.signInWithIdToken({
+          provider: "google",
+          idToken: await idToken("google", google),
+        });
+        await client.signOut();
+        await client.signInWithIdToken({
+          provider: "apple",
+          idToken: await idToken("apple", relay),
+        });
+        await rejectsWith(
+          client.addSignInMethod({ provider: "google", idToken: await idToken("google", google) }),
+          409,
+          "sign_in_method_taken",
+        );
+        expect(await client.signInMethods()).toEqual(["apple"]);
+        await client.signOut();
+        const again = await client.signInWithIdToken({
+          provider: "google",
+          idToken: await idToken("google", google),
+        });
+        expect(again.account.id).toBe(second.account.id);
+      });
+
+      test("adds a password through the reset link, which signs the account out everywhere", async () => {
+        const { client, idToken, inbox } = await signedOut();
+        await client.signInWithIdToken({
+          provider: "google",
+          idToken: await idToken("google", google),
+        });
+        expect(await client.signInMethods()).toEqual(["google"]);
+        await client.requestPasswordReset({ email: google.email });
+        const link = inbox.findLast((mail) => mail.kind === "reset_password")?.link ?? "";
+        await client.resetPassword({ token: resetToken(link), password: "a brand new password" });
+        expect(await client.session()).toBeNull();
+        await client.signIn({ email: google.email, password: "a brand new password" });
+        expect(await client.signInMethods()).toEqual(["google", "password"]);
+      });
+
+      test("asks for a sign-in before listing or adding one", async () => {
+        const { client, idToken } = await signedOut();
+        await rejectsWith(client.signInMethods(), 401, "not_signed_in");
+        await rejectsWith(
+          client.addSignInMethod({ provider: "google", idToken: await idToken("google", google) }),
+          401,
+          "not_signed_in",
+        );
+        await rejectsWith(
+          client.addSignInMethodLink({ provider: "apple", returnTo: "/account" }),
+          401,
+          "not_signed_in",
+        );
+      });
+
+      test("refuses a token that doesn't check out", async () => {
+        const { client } = await withApple();
+        await rejectsWith(
+          client.addSignInMethod({ provider: "google", idToken: "not-a-token" }),
+          401,
+          "sign_in_expired",
+        );
+        expect(await client.signInMethods()).toEqual(["apple"]);
+      });
+
+      test("starts adding Apple in the browser, returning to Account", async () => {
+        const { client, callbackUrl, idToken } = await signedOut();
+        await client.signInWithIdToken({
+          provider: "google",
+          idToken: await idToken("google", google),
+        });
+        const link = new URL(
+          await client.addSignInMethodLink({ provider: "apple", returnTo: "/account" }),
+        );
+        expect(link.searchParams.get("redirect_uri")).toBe(callbackUrl("apple"));
+        expect(link.searchParams.get("state")).toMatch(/^.+$/);
+      });
     });
 
     test.each(["apple", "google"] as const)(

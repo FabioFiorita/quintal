@@ -37,6 +37,14 @@ export {
 export { sessionQueryOptions, useSession } from "./features/account/session.ts";
 export { signInMutationOptions, useSignIn } from "./features/account/sign-in.ts";
 export {
+  addSignInMethodLinkMutationOptions,
+  addSignInMethodMutationOptions,
+  signInMethodsQueryOptions,
+  useAddSignInMethod,
+  useAddSignInMethodLink,
+  useSignInMethods,
+} from "./features/account/sign-in-methods.ts";
+export {
   signInWithIdTokenMutationOptions,
   socialSignInLinkMutationOptions,
   useSignInWithIdToken,

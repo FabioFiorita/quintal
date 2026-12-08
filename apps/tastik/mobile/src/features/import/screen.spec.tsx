@@ -163,3 +163,31 @@ describe("bringing Tastik 4's lists into the account", () => {
     await expect.element(page.getByText("From before the update")).not.toBeInTheDocument();
   });
 });
+
+describe("what the check for old data found", () => {
+  const { show } = useTestScreen();
+
+  test("is reported once for the account on this phone, with fixed codes, however many screens look", async () => {
+    const { analytics } = await show(
+      <>
+        <ImportRoute />
+        <AccountRoute />
+      </>,
+      { oldApp: oldTastikPhones.none },
+    );
+    const checks = () => analytics.readAll().filter(({ event }) => event === "import_checked");
+    await expect.poll(checks).toEqual([
+      {
+        event: "import_checked",
+        properties: {
+          result: "no_file",
+          current_store: "missing",
+          older_store: "none",
+          stores: "not_read",
+        },
+      },
+    ]);
+    await expect.poll(routerNavigations).toEqual(["/"]);
+    expect(checks()).toHaveLength(1);
+  });
+});

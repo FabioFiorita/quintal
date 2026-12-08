@@ -95,7 +95,11 @@ function Navigator() {
         openedAddMedicine,
       }) => (
         <>
-          <KeepFirstScreenUnder sheets={sheetsOverFirstScreen} firstScreen={firstScreen} />
+          <KeepFirstScreenUnder
+            sheets={sheetsOverFirstScreen}
+            firstScreen={firstScreen}
+            allowed={ready}
+          />
           <Stack screenOptions={screenOptions} screenLayout={screenLayout}>
             <Stack.Protected guard={signsIn} redirectTo={firstScreen}>
               <Stack.Screen

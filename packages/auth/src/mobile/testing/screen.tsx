@@ -5,12 +5,14 @@ import { Text } from "react-native";
 import type { AccountOperation } from "../../client/account.ts";
 import { localAccount, type LocalAccountOptions } from "../../client/adapters/local.ts";
 import {
+  addSignInMethodMutationOptions,
   confirmTwoFactorMutationOptions,
   deleteAccountMutationOptions,
   requestPasswordResetMutationOptions,
   resendVerificationMutationOptions,
   sessionQueryOptions,
   setUpTwoFactorMutationOptions,
+  signInMethodsQueryOptions,
   signInMutationOptions,
   signInWithIdTokenMutationOptions,
   signOutEverywhereMutationOptions,
@@ -20,13 +22,15 @@ import {
   verifyTwoFactorMutationOptions,
 } from "../../client/index.ts";
 import { AccountScreen, type AccountScreenProps } from "../account.tsx";
+import { createLocalNativeSignIn } from "../../native-sign-in/local.ts";
+import type { NativeSignIn } from "../../native-sign-in/native-sign-in.ts";
 import { FormScreen } from "@quintal/ui/mobile";
 import {
   ForgotPasswordScreen,
   SignInForm,
   SignInScreen,
   TwoStepCodeScreen,
-  type SignInMethod,
+  type SignInStart,
   type SignInMode,
   type SignInScreenProps,
   type SocialSignIn,
@@ -67,7 +71,7 @@ function ExampleSignIn({
   brand?: SignInScreenProps["brand"];
   social?: SocialProviders;
   startIn?: SignInMode;
-  onStart: (method: SignInMethod) => void;
+  onStart: (method: SignInStart) => void;
 }) {
   const socialSignIn = useMutation(signInWithIdTokenMutationOptions(client, scope));
   const form = {
@@ -151,11 +155,23 @@ function ExampleAccount({
   client,
   locale,
   onTwoStep,
+  nativeSignIn,
   ...slots
-}: { client: LocalClient; locale: ExampleLocale; onTwoStep: () => void } & Pick<
+}: {
+  client: LocalClient;
+  locale: ExampleLocale;
+  onTwoStep: () => void;
+  nativeSignIn: NativeSignIn;
+} & Pick<
   AccountScreenProps,
   "profile" | "settings" | "help" | "deleteNotice" | "deleteAlternative"
 >) {
+  const signInMethods = {
+    methods: useQuery(signInMethodsQueryOptions(client, scope)).data,
+    nativeSignIn,
+    add: useMutation(addSignInMethodMutationOptions(client, scope)),
+    addPassword: useMutation(requestPasswordResetMutationOptions(client)),
+  };
   return (
     <AccountScreen
       product={exampleProduct<AccountScreenKey>(locale)}
@@ -164,6 +180,7 @@ function ExampleAccount({
       signOutEverywhere={useMutation(signOutEverywhereMutationOptions(client, scope))}
       deleteAccount={useMutation(deleteAccountMutationOptions(client, scope))}
       openTwoStep={onTwoStep}
+      signInMethods={signInMethods}
       {...slots}
     />
   );
@@ -220,7 +237,7 @@ export function useAccountTestScreen() {
     const { client, locale, show } = await start(rest, true);
     const signedIn: string[] = [];
     const steps: SignedOutStep[] = [];
-    const started: SignInMethod[] = [];
+    const started: SignInStart[] = [];
     show(
       <ExampleSignIn
         client={client}
@@ -281,9 +298,17 @@ export function useAccountTestScreen() {
       Pick<
         AccountScreenProps,
         "profile" | "settings" | "help" | "deleteNotice" | "deleteAlternative"
-      > = {},
+      > & { nativeSignIn?: NativeSignIn } = {},
   ) {
-    const { profile, settings, help, deleteNotice, deleteAlternative, ...rest } = options;
+    const {
+      profile,
+      settings,
+      help,
+      deleteNotice,
+      deleteAlternative,
+      nativeSignIn = createLocalNativeSignIn().nativeSignIn,
+      ...rest
+    } = options;
     const { account, client, locale, show } = await start(rest, false);
     const twoStepOpened: string[] = [];
     show(
@@ -291,6 +316,7 @@ export function useAccountTestScreen() {
         client={client}
         locale={locale}
         onTwoStep={() => twoStepOpened.push("two-step")}
+        nativeSignIn={nativeSignIn}
         profile={profile}
         settings={settings}
         help={help}

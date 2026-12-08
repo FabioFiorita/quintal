@@ -28,15 +28,17 @@ export function useCloseWhenSubscribed(subscribed: boolean, alsoClose: string) {
 export function KeepFirstScreenUnder({
   sheets,
   firstScreen,
+  allowed,
 }: {
   sheets: readonly (Href & string)[];
   firstScreen: Href & string;
+  allowed: boolean;
 }) {
   const router = useRouter();
   const pathname = usePathname();
   const canGoBack = useCanGoBack();
   const sheet = sheets.find((path) => path === pathname);
-  const alone = sheet !== undefined && !canGoBack;
+  const alone = allowed && sheet !== undefined && !canGoBack;
   useWhenReady(alone ? `${sheet} over ${firstScreen}` : undefined, () => {
     router.replace(firstScreen);
     router.navigate(sheet!);

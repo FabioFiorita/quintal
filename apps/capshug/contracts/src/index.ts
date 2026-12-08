@@ -85,6 +85,7 @@ export {
   doseGroupSchema,
   doseSchema,
   doseStates,
+  deleteReopens,
   doseTiming,
   doseTimings,
   doseVersionsSchema,

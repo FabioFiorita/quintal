@@ -97,6 +97,30 @@ export default {
   "signIn.error.sign_in_expired": "Demorou demais. Entre de novo.",
   "signIn.error.too_many_requests":
     "Muitas tentativas de uma vez. Espere um minuto e tente de novo.",
+  "signIn.error.sign_in_method_taken": "Essa forma de entrar já pertence a outra conta do Capshug.",
+  "signIn.appleUnfinished":
+    "A entrada com a Apple não terminou. Confira se este aparelho tem uma Conta Apple em Ajustes e tente de novo.",
+  "signInMethods.title": "Formas de entrar",
+  "signInMethods.apple": "Apple",
+  "signInMethods.google": "Google",
+  "signInMethods.password": "Senha",
+  "signInMethods.added": "Adicionado",
+  "signInMethods.passwordAdded": "Adicionada",
+  "signInMethods.addApple": "Adicionar Apple",
+  "signInMethods.addGoogle": "Adicionar Google",
+  "signInMethods.addPassword": "Criar uma senha",
+  "signInMethods.passwordConfirm": "Criar uma senha?",
+  "signInMethods.passwordDetail":
+    "Vamos enviar um link para {{email}}. Depois de escolher a senha, entre de novo em cada um dos seus aparelhos.",
+  "signInMethods.passwordSend": "Enviar o link",
+  "signInMethods.passwordSent": "Enviamos o link para {{email}}.",
+  "signInMethods.passwordDetailApple":
+    "Vamos enviar um link para o e-mail que você usa com a Apple. Depois de escolher a senha, entre de novo em cada um dos seus aparelhos.",
+  "signInMethods.passwordSentApple": "Enviamos o link para o e-mail que você usa com a Apple.",
+  "signInMethods.inUseApple":
+    "Esta conta Apple já tem sua própria conta no Capshug. Para usá-la aqui, entre com a Apple, apague aquela conta em Conta e depois volte para adicioná-la.",
+  "signInMethods.inUseGoogle":
+    "Esta conta do Google já tem sua própria conta no Capshug. Para usá-la aqui, entre com o Google, apague aquela conta em Conta e depois volte para adicioná-la.",
   "signUp.title": "Crie sua conta",
   "signUp.lead": "Use um e-mail que você consegue ler. O Capshug envia um link para confirmá-lo.",
   "signUp.passwordHint": "Pelo menos 8 caracteres.",
@@ -975,7 +999,7 @@ export default {
   "privacy.analytics.1":
     "O Capshug conta quais telas são abertas e quais doses são tomadas, e registra erros, pelo PostHog, para melhorar o app. O PostHog recebe só um número aleatório guardado no seu celular, nunca sua conta ou seu e-mail.",
   "privacy.analytics.2":
-    "Eles nunca levam nomes de remédios, quantidades, horários, suas respostas do início ou outras informações de saúde. Eles registram qual tela ou etapa você abriu, o idioma, o plano escolhido e, para cada dose tomada, só se foi na hora ou com atraso. Um erro registra a mensagem do erro e o sistema do seu celular.",
+    "Eles nunca levam nomes de remédios, quantidades, horários, suas respostas do início ou outras informações de saúde. Eles registram qual tela ou etapa você abriu, o idioma, o plano escolhido e, para cada dose tomada, só se foi na hora ou com atraso, e, na mudança do app antigo, só se os dados dele foram encontrados neste celular e se vieram. Um erro registra a mensagem do erro e o sistema do seu celular.",
   "privacy.analytics.3": "Nenhum perfil seu é montado para publicidade.",
   "privacy.services.title": "Serviços que tratam dados",
   "privacy.services.1":

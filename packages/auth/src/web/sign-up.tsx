@@ -42,10 +42,10 @@ export interface SignUpFormProps {
   signUp: AccountMutation<Credentials, Session>;
   onSignedIn: () => void;
   social?: SocialSignIn;
-  onStart?: (method: SignInMethod) => void;
+  onStart?: (method: SignInStart) => void;
 }
 
-export type SignInMethod = SocialProvider | "email";
+export type SignInStart = SocialProvider | "email";
 
 export function SignUpForm({ product, signUp, onSignedIn, social, onStart }: SignUpFormProps) {
   const t = wordsFor(product);

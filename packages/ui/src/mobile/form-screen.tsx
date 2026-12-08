@@ -6,7 +6,9 @@ import {
   type HostInstance,
   type ScrollViewInstance,
 } from "react-native";
-import { useRevealProblems } from "../ui/hooks/use-reveal-problems.ts";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useRevealProblems, type FormSizes } from "../ui/hooks/use-reveal-problems.ts";
+import { useSettleAfterKeyboard } from "../ui/hooks/use-settle-after-keyboard.ts";
 import { ProblemSpotsContext, type ProblemSpots } from "./form-problems.ts";
 import { KeyboardScreen } from "./keyboard-screen.tsx";
 import { readableWidth } from "./wide-screen.ts";
@@ -20,8 +22,10 @@ export function FormScreen({
 }) {
   const scroll = useRef<ScrollViewInstance>(null);
   const content = useRef<HostInstance>(null);
+  const sizes = useRef<FormSizes>({ content: 0, viewport: 0 });
   const [spots] = useState<ProblemSpots>(() => new Set());
-  useRevealProblems(failedSaves, scroll, content, spots);
+  useRevealProblems(failedSaves, scroll, content, spots, sizes);
+  const settle = useSettleAfterKeyboard(scroll, useSafeAreaInsets().bottom);
   const form = (
     <ScrollView
       ref={scroll}
@@ -29,7 +33,16 @@ export function FormScreen({
       contentContainerClassName="px-5 pt-5 pb-10"
       contentInsetAdjustmentBehavior="automatic"
       automaticallyAdjustKeyboardInsets
+      scrollToOverflowEnabled
+      onScroll={Platform.OS === "ios" ? settle : undefined}
+      scrollEventThrottle={16}
       keyboardShouldPersistTaps="handled"
+      onLayout={({ nativeEvent }) => {
+        sizes.current = { ...sizes.current, viewport: nativeEvent.layout.height };
+      }}
+      onContentSizeChange={(_width, height) => {
+        sizes.current = { ...sizes.current, content: height };
+      }}
     >
       <View ref={content} className={`${readableWidth} gap-5`}>
         <ProblemSpotsContext value={spots}>{children}</ProblemSpotsContext>

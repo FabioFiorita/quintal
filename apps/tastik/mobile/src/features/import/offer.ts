@@ -5,7 +5,7 @@ import { useLanguage } from "../../ui/index.ts";
 import { findOldTastik } from "./find.ts";
 
 export function useTastikImport({ enabled }: { enabled: boolean }) {
-  const { oldAppData, importDevice, reporting } = useIntegrations();
+  const { oldAppData, importDevice, reporting, analytics } = useIntegrations();
   const { t } = useLanguage();
   const client = useTastikClient();
   const session = useSession();
@@ -22,6 +22,7 @@ export function useTastikImport({ enabled }: { enabled: boolean }) {
     device: importDevice,
     receipt: v4ImportReceiptQueryOptions(client),
     imported: (receipt) => receipt !== null,
+    record: (event) => analytics.import(event),
   });
   return { ...offer, checking: offer.checking || (enabled && session.isPending) };
 }

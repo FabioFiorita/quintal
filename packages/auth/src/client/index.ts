@@ -8,6 +8,7 @@ export type {
 export {
   accountFetch,
   accountRequest,
+  addSignInMethodProblem,
   httpAccount,
   type AccountFetchOptions,
   type HttpAccountOptions,
@@ -29,6 +30,12 @@ export {
 } from "./session.ts";
 export { memorySessionStore, type SessionStore } from "./session-store.ts";
 export { signInMutationOptions } from "./sign-in.ts";
+export {
+  addSignInMethodLinkMutationOptions,
+  addSignInMethodMutationOptions,
+  signInMethodsKey,
+  signInMethodsQueryOptions,
+} from "./sign-in-methods.ts";
 export {
   signInWithIdTokenMutationOptions,
   socialSignInLinkMutationOptions,

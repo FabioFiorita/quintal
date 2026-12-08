@@ -290,7 +290,58 @@ describe.each(Object.entries(phones))("reading %s", (_, phoneWith) => {
   });
 
   test("a phone without the medication app has nothing to offer", async () => {
-    expect(await findOldCapshug(phoneWith("none"), options())).toEqual({ kind: "none" });
+    expect(await findOldCapshug(phoneWith("none"), options())).toMatchObject({ kind: "none" });
+  });
+
+  test("says in fixed codes what the check found on each kind of phone", async () => {
+    const checked = async (phone: OldCapshugPhone | OldAppFixture) =>
+      (await findOldCapshug(phoneWith(phone), options())).checked;
+    const only4 = {
+      files: { [oldCapshug4Store]: capshug4StillOnDevice.files[oldCapshug4Store] ?? {} },
+      settings: {},
+    };
+    expect(await checked("none")).toEqual({
+      result: "no_file",
+      currentStore: "missing",
+      olderStore: "none",
+      stores: "not_read",
+    });
+    expect(await checked(only4)).toEqual({
+      result: "no_file",
+      currentStore: "missing",
+      olderStore: "has_data",
+      stores: "not_read",
+    });
+    expect(await checked({ files: { [oldCapshugDatabase]: {} }, settings: {} })).toEqual({
+      result: "empty",
+      currentStore: "empty",
+      olderStore: "none",
+      stores: "current",
+    });
+    expect(await checked("everyday")).toEqual({
+      result: "ready",
+      currentStore: "has_data",
+      olderStore: "none",
+      stores: "current",
+    });
+    expect(await checked(capshug4StillOnDevice)).toEqual({
+      result: "ready",
+      currentStore: "has_data",
+      olderStore: "has_data",
+      stores: "current-and-older",
+    });
+    expect(await checked(skippedMoveNothingYet)).toEqual({
+      result: "waiting",
+      currentStore: "empty",
+      olderStore: "none",
+      stores: "current-and-older",
+    });
+    expect(await checked({ ...oldCapshugPhones.everyday, settings: null })).toEqual({
+      result: "waiting",
+      currentStore: "has_data",
+      olderStore: "none",
+      stores: "unknown",
+    });
   });
 });
 

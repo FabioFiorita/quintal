@@ -131,7 +131,9 @@ export interface Pause {
 
 export interface StockMark {
   kind: "refill" | "adjust";
+  quantity: number;
   totalAfter: number;
+  importCorrection: boolean;
   priceCents: number | null;
   currency: string | null;
 }
@@ -277,6 +279,7 @@ export interface MedicineRules {
     dose: Pick<DoseRecord, "source" | "dueAt">,
     takenAt: string | null,
   ) => DoseTiming | null;
+  deleteReopens: (dose: Pick<DoseRecord, "source" | "localDue">, today: string) => boolean;
 }
 
 export interface RevisionChanges {
@@ -333,6 +336,7 @@ export interface MedicinesContext {
   now(): string;
   newId(): string;
   syncDoses(medicineIds: string[]): Promise<MedicineState[]>;
+  moveTodaysDoses(medicineId: string, seriesIds: string[]): Promise<void>;
 }
 
 const recentDoseHours = 48;
@@ -416,7 +420,13 @@ export function packSizeOf(state: Pick<MedicineState, "medicine" | "stockTotal" 
   if (stock === null) return null;
   const latestRefill = state.stockMarks.findLastIndex(({ kind }) => kind === "refill");
   const sinceRefill = state.stockMarks.slice(Math.max(latestRefill, 0));
-  const highest = Math.max(stock, ...sinceRefill.map(({ totalAfter }) => totalAfter));
+  let importCorrectionsAfter = 0;
+  const totals = sinceRefill.toReversed().map(({ totalAfter, quantity, importCorrection }) => {
+    const total = totalAfter + importCorrectionsAfter;
+    if (importCorrection) importCorrectionsAfter += quantity;
+    return total;
+  });
+  const highest = Math.max(stock, ...totals);
   return Math.round(highest * 1000) / 1000;
 }
 
@@ -746,6 +756,10 @@ export async function updateMedicine(
     updatedAt: now,
   };
   await context.store.updateMedicine(next, revisions, now);
+  const retimed = revisions.started
+    .map(({ seriesId }) => seriesId)
+    .filter((seriesId) => state.schedules.some((revision) => revision.seriesId === seriesId));
+  if (retimed.length > 0) await context.moveTodaysDoses(medicineId, retimed);
   return synced(context, medicineId);
 }
 
