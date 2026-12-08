@@ -756,6 +756,54 @@ describe("Capshug's Today screen", () => {
     expect(routerNavigations().at(-1)).toBe("/medicines/add");
   });
 
+  test.each([
+    {
+      when: "tomorrow, for a daily medicine set up after its time",
+      startsOn: today,
+      says: "tomorrow",
+    },
+    { when: "a weekday later this week", startsOn: "2026-12-08", says: "on Tuesday" },
+    { when: "a date more than a week away", startsOn: "2026-12-20", says: "on Dec 20, 2026" },
+  ])(
+    "TOD-15: with nothing left today, the empty state names the next dose: $when",
+    async ({ startsOn, says }) => {
+      await show(<TodayRoute />, {
+        timeZone: () => timeZone,
+        before: async (client) => {
+          vi.setSystemTime(at(15, 45));
+          await add(client, "Losartana", ["08:00"], {
+            schedules: [{ ...daily(client, ["08:00"]), startsOn }],
+          });
+        },
+      });
+      await expect.element(page.getByText("Nothing to take today")).toBeVisible();
+      await expect.element(page.getByText(`Next dose ${says} at ${clock(8)}`)).toBeVisible();
+    },
+  );
+
+  test.each([
+    { startsOn: "2026-12-05", says: "Próxima dose amanhã às 08:00" },
+    { startsOn: "2026-12-06", says: "Próxima dose no domingo às 08:00" },
+    { startsOn: "2026-12-08", says: "Próxima dose na terça-feira às 08:00" },
+  ])(
+    "TOD-15: in Portuguese, beside medicines taken when needed, the next scheduled dose reads $says",
+    async ({ startsOn, says }) => {
+      setUses24hourClock(true);
+      await show(<TodayRoute />, {
+        locale: "pt-BR",
+        timeZone: () => timeZone,
+        before: async (client) => {
+          await asNeeded(client, "Dipirona");
+          await add(client, "Losartana", ["08:00"], {
+            schedules: [{ ...daily(client, ["08:00"]), startsOn }],
+          });
+        },
+      });
+      await expect.element(page.getByText("Nada para tomar hoje")).toBeVisible();
+      await expect.element(page.getByText(says)).toBeVisible();
+    },
+  );
+
   test("SCH-11: a day with only as-needed medicines has nothing scheduled, and each one offers Take", async () => {
     let dipironaId = "";
     await show(<TodayRoute />, {

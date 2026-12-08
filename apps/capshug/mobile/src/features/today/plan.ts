@@ -1,4 +1,4 @@
-import { doseWindows, type Dose, type Today } from "@capshug/contracts";
+import { doseWindows, type Dose, type Medicine, type Today } from "@capshug/contracts";
 
 const minute = 60_000;
 
@@ -14,6 +14,16 @@ export interface TodayPlan {
   readonly later: readonly LaterGroup[];
   readonly done: readonly Dose[];
   readonly left: number;
+}
+
+export function nextScheduledDose(medicines: readonly Medicine[], now: string) {
+  return (
+    medicines
+      .flatMap(({ nextDoseAt }) =>
+        nextDoseAt !== null && Date.parse(nextDoseAt) > Date.parse(now) ? [nextDoseAt] : [],
+      )
+      .sort((a, b) => Date.parse(a) - Date.parse(b))[0] ?? null
+  );
 }
 
 export function isMissedBy(dose: Dose, now: string) {
