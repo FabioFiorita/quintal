@@ -7,6 +7,9 @@ import SignInRoute from "../../app/sign-in.tsx";
 import TwoStepCodeRoute from "../../app/two-step-code.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
 
+const signedInEvents = (entries: readonly { event: string }[]) =>
+  entries.map(({ event }) => event).filter((event) => event !== "import_checked");
+
 async function turnOnTwoStep(client: {
   setUpTwoFactor: (input: { password: string }) => Promise<unknown>;
   confirmTwoFactor: (input: { code: string }) => Promise<unknown>;
@@ -29,7 +32,7 @@ describe("Capshug's sign-in route", () => {
       .toHaveTextContent("That email and password don't match.");
     await page.getByLabelText("Password").fill(localPassword);
     await page.getByRole("button", { name: "Sign in" }).click();
-    await expect.poll(() => analytics.read().map(({ event }) => event)).toEqual(["signed_in"]);
+    await expect.poll(() => signedInEvents(analytics.read())).toEqual(["signed_in"]);
     expect((await client.session())?.account.email).toBe("you@example.com");
   });
 
@@ -94,7 +97,7 @@ describe("Capshug's sign-in route", () => {
     });
     await page.getByRole("textbox", { name: "Code" }).fill(localAuthenticatorCode);
     await page.getByRole("button", { name: "Continue" }).click();
-    await expect.poll(() => analytics.read().map(({ event }) => event)).toEqual(["signed_in"]);
+    await expect.poll(() => signedInEvents(analytics.read())).toEqual(["signed_in"]);
     expect((await client.session())?.account.twoFactorEnabled).toBe(true);
   });
 
@@ -102,7 +105,7 @@ describe("Capshug's sign-in route", () => {
     test("signs in with Apple and records the sign-in", async () => {
       const { client, analytics } = await show(<SignInRoute />, { signedIn: false });
       await page.getByRole("button", { name: "Continue with Apple" }).click();
-      await expect.poll(() => analytics.read().map(({ event }) => event)).toEqual(["signed_in"]);
+      await expect.poll(() => signedInEvents(analytics.read())).toEqual(["signed_in"]);
       expect((await client.session())?.account.email).toBe("local@privaterelay.appleid.com");
     });
 

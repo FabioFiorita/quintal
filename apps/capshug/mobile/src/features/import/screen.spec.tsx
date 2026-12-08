@@ -10,7 +10,9 @@ import { asNeededPhone, oldCapshugPhones, skippedMoveNothingYet } from "./fixtur
 
 const button = (name: string) => page.getByRole("button", { name, exact: true });
 const imports = (entries: readonly { event: string }[]) =>
-  entries.filter(({ event }) => event.startsWith("import_")).map(({ event }) => event);
+  entries
+    .filter(({ event }) => event.startsWith("import_") && event !== "import_checked")
+    .map(({ event }) => event);
 const oldReminders = [
   "itsmedtime.7a2d9b5f-3b9c-4b68-8e1d-2a3f4e5d6c7b",
   "6f1c8a4e-2a8b-4a57-9d0c-1f2e3d4c5b6a-next-reminder",
@@ -202,5 +204,33 @@ describe("bringing the old app's medicines into the account", () => {
     await show(<AccountRoute />);
     await expect.element(page.getByText("Archived medicines")).toBeVisible();
     await expect.element(page.getByText("From before the update")).not.toBeInTheDocument();
+  });
+});
+
+describe("what the check for old data found", () => {
+  const { show } = useTestScreen();
+
+  test("is reported once for the account on this phone, with fixed codes, however many screens look", async () => {
+    const { analytics } = await show(
+      <>
+        <ImportRoute />
+        <AccountRoute />
+      </>,
+      { oldApp: oldCapshugPhones.none },
+    );
+    const checks = () => analytics.read().filter(({ event }) => event === "import_checked");
+    await expect.poll(checks).toEqual([
+      {
+        event: "import_checked",
+        properties: {
+          result: "no_file",
+          current_store: "missing",
+          older_store: "none",
+          stores: "not_read",
+        },
+      },
+    ]);
+    await expect.poll(routerNavigations).toEqual(["/"]);
+    expect(checks()).toHaveLength(1);
   });
 });

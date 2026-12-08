@@ -6,7 +6,7 @@ import { deviceCurrency } from "../refill/currency.ts";
 import { findOldCapshug } from "./find.ts";
 
 export function useCapshugImport({ enabled }: { enabled: boolean }) {
-  const { oldAppData, importDevice, reporting } = useIntegrations();
+  const { oldAppData, importDevice, reporting, analytics } = useIntegrations();
   const { t } = useLanguage();
   const client = useCapshugClient();
   const session = useSession();
@@ -26,6 +26,7 @@ export function useCapshugImport({ enabled }: { enabled: boolean }) {
     device: importDevice,
     receipt: legacyImportReceiptQueryOptions(client),
     imported: (receipt) => receipt !== null,
+    record: (event) => analytics.import(event),
   });
   return { ...offer, checking: offer.checking || (enabled && session.isPending) };
 }

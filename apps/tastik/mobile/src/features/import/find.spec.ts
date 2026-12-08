@@ -233,14 +233,71 @@ describe.each(Object.entries(phones))("old Tastik lists read from %s", (_, phone
   });
 
   test("finds nothing on a phone without the old Tastik, or with no lists in it", async () => {
-    await expect(findOldTastik(phoneWith(oldTastikPhones.none), options)).resolves.toEqual({
+    await expect(findOldTastik(phoneWith(oldTastikPhones.none), options)).resolves.toMatchObject({
       kind: "none",
     });
     const empty = {
       files: { [oldTastikDatabase]: { lists: [], list_tags: [], items: [] } },
       settings: {},
     };
-    await expect(findOldTastik(phoneWith(empty), options)).resolves.toEqual({ kind: "none" });
+    await expect(findOldTastik(phoneWith(empty), options)).resolves.toMatchObject({
+      kind: "none",
+    });
+  });
+
+  test("says in fixed codes what the check found on each kind of phone", async () => {
+    const checked = async (phone: OldAppFixture) =>
+      (await findOldTastik(phoneWith(phone), options)).checked;
+    const only3 = {
+      files: { [oldTastik3Store]: tastik3StillOnDevice.files[oldTastik3Store] ?? {} },
+      settings: {},
+    };
+    expect(await checked(oldTastikPhones.none)).toEqual({
+      result: "no_file",
+      currentStore: "missing",
+      olderStore: "none",
+      stores: "not_read",
+    });
+    expect(await checked(only3)).toEqual({
+      result: "no_file",
+      currentStore: "missing",
+      olderStore: "has_data",
+      stores: "not_read",
+    });
+    const empty = {
+      files: { [oldTastikDatabase]: { lists: [], list_tags: [], items: [] } },
+      settings: {},
+    };
+    expect(await checked(empty)).toEqual({
+      result: "empty",
+      currentStore: "empty",
+      olderStore: "none",
+      stores: "current",
+    });
+    expect(await checked(oldTastikPhones.everyday)).toEqual({
+      result: "ready",
+      currentStore: "has_data",
+      olderStore: "none",
+      stores: "current",
+    });
+    expect(await checked(tastik3StillOnDevice)).toEqual({
+      result: "ready",
+      currentStore: "has_data",
+      olderStore: "has_data",
+      stores: "current-and-older",
+    });
+    expect(await checked(skippedMoveNothingYet)).toEqual({
+      result: "waiting",
+      currentStore: "empty",
+      olderStore: "none",
+      stores: "current-and-older",
+    });
+    expect(await checked({ ...oldTastikPhones.everyday, settings: null })).toEqual({
+      result: "waiting",
+      currentStore: "has_data",
+      olderStore: "none",
+      stores: "unknown",
+    });
   });
 
   test("with iCloud off there's no sync file, and every list is the person's own", async () => {
