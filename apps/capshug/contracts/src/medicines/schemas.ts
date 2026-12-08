@@ -134,6 +134,7 @@ export const medicineErrorCodes = [
   "not_signed_in",
   "invalid_input",
   "too_many_changes",
+  "too_many_searches",
   "time_zone_required",
   "medicine_not_found",
   "medicine_limit_reached",

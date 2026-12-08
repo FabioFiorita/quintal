@@ -237,7 +237,7 @@ describe("onboarding on the phone", () => {
       await button(w.continue).click();
 
       await expect.element(heading()).toHaveTextContent(w.sharesWith);
-      await page.getByRole("link", { name: w.back }).click();
+      await button(w.back).click();
       await expect.element(button(w.expenses)).toHaveAttribute("aria-selected", "true");
       await button(w.continue).click();
       await expect.element(page.getByText(w.sharesWithLead)).toBeVisible();

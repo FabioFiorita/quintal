@@ -6,8 +6,13 @@ declare module "uniwind" {
   }
 }
 
-export { useDrawnInTurn } from "./drawn-in-turn.ts";
-export { useReducedMotion } from "./reduced-motion.ts";
+export {
+  DrawnStroke,
+  Hug,
+  useReducedMotion,
+  type DrawnStrokeProps,
+  type HugProps,
+} from "./motion.tsx";
 export { useRenderAgainAt } from "../ui/hooks/use-render-again-at.ts";
 export { useReportOnce } from "../ui/hooks/use-report-once.ts";
 export { useSavedChanges } from "../ui/hooks/use-saved-changes.ts";
@@ -19,8 +24,10 @@ export { Choice, MultiChoice } from "./choice.tsx";
 export { EmptyState } from "./empty-state.tsx";
 export { entryDecision, firstAnswerPending, LoadingWhile } from "./entry-decision.tsx";
 export { ErrorState } from "./error-state.tsx";
+export { ActionScreen } from "./action-screen.tsx";
 export { KeepFirstScreenUnder, useCloseWhenSubscribed, useGoBack } from "./first-screen-under.tsx";
 export { FormScreen } from "./form-screen.tsx";
+export { MainAction, type MainActionProps } from "./pinned-action.tsx";
 export { Icon, type IconName } from "./icon.tsx";
 export { IconButton } from "./icon-button.tsx";
 export { createLanguage, pickLocale } from "./language.tsx";

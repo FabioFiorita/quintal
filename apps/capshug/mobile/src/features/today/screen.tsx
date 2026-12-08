@@ -41,6 +41,7 @@ import {
   isLateBy,
   laterOpenAtFirst,
   nextChangeAt,
+  nextScheduledDose,
   snoozedUntil,
   todayPlan,
   type LaterGroup,
@@ -52,6 +53,7 @@ import {
   dueTime,
   laterText,
   leftText,
+  nextDoseText,
   undoText,
   withWillSync,
 } from "./wording.ts";
@@ -199,6 +201,11 @@ function TodayList({
     .filter(takesAsNeeded)
     .sort((a, b) => a.name.localeCompare(b.name, locale, { sensitivity: "base" }));
   const nothingToday = plan.left === 0 && missed.length === 0 && done.length === 0;
+  const nextDoseAt = nothingToday ? nextScheduledDose(medicines, now) : null;
+  const nextDose =
+    nextDoseAt === null
+      ? undefined
+      : nextDoseText(t, locale, clock, day.date, nextDoseAt, day.timeZone ?? undefined);
   const hasMedicines = medicines.some(({ status }) => status !== "archived");
   const openAtFirst = laterOpenAtFirst(plan);
   const isOpen = (dueAt: string) => toggled[dueAt] ?? openAtFirst.has(dueAt);
@@ -216,14 +223,20 @@ function TodayList({
         <RemindersBlocked medicines={medicines} />
         {nothingToday ? (
           whenNeeded.length > 0 ? (
-            <Text variant="quiet">
-              {t("today.nothingToday", { context: doseVerb(...medicines.map(({ form }) => form)) })}
-            </Text>
+            <View>
+              <Text variant="quiet">
+                {t("today.nothingToday", {
+                  context: doseVerb(...medicines.map(({ form }) => form)),
+                })}
+              </Text>
+              {nextDose ? <Text variant="quiet">{nextDose}</Text> : null}
+            </View>
           ) : hasMedicines ? (
             <EmptyState
               title={t("today.nothingToday", {
                 context: doseVerb(...medicines.map(({ form }) => form)),
               })}
+              hint={nextDose}
             />
           ) : (
             <EmptyState title={t("medicines.empty")}>

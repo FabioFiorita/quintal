@@ -1,13 +1,19 @@
-import { catalogMedicinesSchema, catalogSearchSchema, limits } from "@capshug/contracts";
+import {
+  apiErrorSchema,
+  catalogMedicinesSchema,
+  catalogSearchSchema,
+  limits,
+} from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
-import { suggestCatalogMedicines } from "../domain.ts";
-import { errorResponses, medicineRoutes, signedInAccess } from "./shared.ts";
+import { describeErrors } from "@quintal/api/server";
+import { MedicinesError, suggestCatalogMedicines } from "../domain.ts";
+import { medicineRoutes } from "./shared.ts";
 
 const route = createRoute({
   method: "get",
   path: "/catalog/medicines",
   description:
-    "Suggests medicine names from Brazil's Anvisa catalog while a name is typed, each with its active ingredient and catalog code. Works without a subscription.",
+    "Suggests medicine names from Brazil's Anvisa catalog while a name is typed, each with its active ingredient and catalog code. Works before signing in and without a subscription, so the first run can use it; each connection gets a limited number of searches a minute.",
   request: { query: catalogSearchSchema },
   responses: {
     200: {
@@ -15,13 +21,17 @@ const route = createRoute({
         "Up to six registered medicines whose names, or words in them, start with what was typed",
       content: { "application/json": { schema: catalogMedicinesSchema } },
     },
-    400: errorResponses[400],
-    401: errorResponses[401],
+    ...describeErrors(apiErrorSchema, {
+      400: "The name is invalid",
+      429: "Too many searches from this connection in the last minute (too_many_searches); the app shows no suggestions and the name can still be typed",
+    }),
   },
 });
 
 export const suggestCatalogMedicinesRoute = medicineRoutes().openapi(route, async (context) => {
-  await signedInAccess(context, "read");
+  if (!(await context.env.allowSearch(context.req.raw))) {
+    throw new MedicinesError("too_many_searches");
+  }
   const { name } = context.req.valid("query");
   return context.json(await suggestCatalogMedicines(context.env.catalog, name, limits), 200);
 });

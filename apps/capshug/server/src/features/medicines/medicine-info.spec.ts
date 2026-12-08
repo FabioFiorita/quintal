@@ -227,14 +227,29 @@ test("ADD-12: a suggestion leaves out an ingredient too long to save with the me
   expect(made).toMatchObject({ name: "Polivitamínico", catalogCode: "100000003" });
 });
 
-test("ADD-12: suggestions work without a subscription, and signed out answers 401", async () => {
+test("ADD-12: suggestions work without a subscription and before signing in, and a connection that searches too often gets too_many_searches", async () => {
   server.store.subscribeEveryone = false;
   const ana = await signUp();
   expect(await suggestions(ana.token, "losartana")).toHaveLength(1);
+  const signedOut = await server.fetch(`${testOrigin}/api/catalog/medicines?name=losartana`);
+  expect(signedOut.status).toBe(200);
+  expect(catalogMedicinesSchema.parse(await signedOut.json()).medicines).toEqual([
+    {
+      name: losartanaInCatalog.name,
+      activeIngredient: losartanaInCatalog.activeIngredient,
+      catalogCode: losartanaInCatalog.catalogCode,
+    },
+  ]);
+  server.blocked.searches = true;
   expect(await errorOf(await server.fetch(`${testOrigin}/api/catalog/medicines?name=lo`))).toEqual({
-    status: 401,
-    error: "not_signed_in",
+    status: 429,
+    error: "too_many_searches",
   });
+  expect(await errorOf(await call(ana.token, "GET", "/catalog/medicines?name=lo"))).toEqual({
+    status: 429,
+    error: "too_many_searches",
+  });
+  server.blocked.searches = false;
   const tooLong = "a".repeat(limits.nameLength + 1);
   expect(await errorOf(await call(ana.token, "GET", `/catalog/medicines?name=${tooLong}`))).toEqual(
     { status: 400, error: "invalid_input" },

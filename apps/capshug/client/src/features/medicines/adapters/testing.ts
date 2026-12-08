@@ -629,6 +629,15 @@ export function testCapshugCatalog(
       });
     });
 
+    test("ADD-12: suggests names before signing in, as the first run asks before the account", async () => {
+      await client.signOut();
+      expect(await client.catalogMedicines("Lo")).toEqual({
+        medicines: [
+          { name: "Losartana Potássica", activeIngredient: "losartana", catalogCode: "105830828" },
+        ],
+      });
+    });
+
     test("ADD-12: suggests a generic listed by its salt from the start of the medicine's name", async () => {
       expect(await client.catalogMedicines("metf")).toEqual({
         medicines: [

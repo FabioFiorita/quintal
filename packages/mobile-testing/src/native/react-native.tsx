@@ -149,6 +149,7 @@ export function ScrollView({
   onContentSizeChange?: (width: number, height: number) => void;
   onScroll?: (event: { nativeEvent: NativeScroll }) => void;
   scrollEventThrottle?: number;
+  contentInsetAdjustmentBehavior?: "automatic" | "never";
 }) {
   const scroller = (node: HTMLDivElement | null) => {
     if (node !== null) Object.assign(node.style, { maxHeight: "100vh", overflow: "auto" });
@@ -439,13 +440,6 @@ export function keyboardListened(event: KeyboardEventName) {
 export function emitKeyboard(event: KeyboardEventName) {
   for (const listener of keyboardListeners.get(event) ?? []) listener();
 }
-
-export const AccessibilityInfo = {
-  isReduceMotionEnabled: async () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-  addEventListener: (_event: "reduceMotionChanged", _listener: (reduced: boolean) => void) => ({
-    remove: () => {},
-  }),
-};
 
 export const AppState = {
   currentState: "active",

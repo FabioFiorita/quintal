@@ -5,6 +5,8 @@ import { useExampleOnboarding } from "./testing/example.tsx";
 const button = (name: string) => page.getByRole("button", { name, exact: true });
 const checkbox = (name: string) => page.getByRole("checkbox", { name, exact: true });
 const heading = () => page.getByRole("heading");
+const pinned = (name: string) =>
+  page.getByTestId("keyboard-sticky").getByRole("button", { name, exact: true });
 const flow = "example_first_run";
 
 function viewed(step: string, kind: string, position: number) {
@@ -47,16 +49,16 @@ describe("onboarding on the phone", () => {
 
     await expect.element(heading()).toHaveTextContent("Lists that keep up with you");
     await expect.element(progress).not.toBeInTheDocument();
-    await expect.element(link("Back")).not.toBeInTheDocument();
+    await expect.element(button("Back")).not.toBeInTheDocument();
     await expect.element(link("Have an account? Sign in")).toBeVisible();
-    await button("Get started").click();
+    await pinned("Get started").click();
 
     await expect.element(page.getByText("Demo list")).toBeVisible();
     await expect.element(progress).toHaveAttribute("aria-valuetext", "Step 2 of 8");
-    await button("Continue").click();
+    await pinned("Continue").click();
 
     await expect.element(heading()).toHaveTextContent("What's your first list for?");
-    await button("Continue").click();
+    await pinned("Continue").click();
     await expect.element(page.getByRole("alert")).toHaveTextContent("Pick one to go on.");
     await button("Packing").click();
     await expect.element(button("Packing")).toHaveAttribute("aria-selected", "true");
@@ -76,20 +78,25 @@ describe("onboarding on the phone", () => {
     await button("Continue").click();
 
     await waitForProgress("packing");
-    await button("Continue").click();
+    await pinned("Continue").click();
 
     await expect.element(heading()).toHaveTextContent("Your first list is ready");
     await expect.element(page.getByText("packing for partner and family")).toBeVisible();
     await expect.element(button("Continue")).not.toBeInTheDocument();
-    await button("Keep this list").click();
+    await pinned("Keep this list").click();
 
     await expect.element(heading()).toHaveTextContent("Save your list");
     await expect.element(page.getByText("Account for packing")).toBeVisible();
     await expect.element(progress).toHaveAttribute("aria-valuetext", "Step 8 of 8");
+    const scrolling = page.getByTestId("keyboard-aware-scroll");
+    await expect.element(scrolling.getByText("Account for packing")).toBeVisible();
+    await expect.element(scrolling.getByRole("progressbar")).not.toBeInTheDocument();
+    await expect.element(scrolling.getByRole("button", { name: "Back" })).not.toBeInTheDocument();
     await expect.element(button("Continue")).not.toBeInTheDocument();
-    await link("Back").click();
+    await button("Back").click();
     await expect.element(heading()).toHaveTextContent("Your first list is ready");
-    await button("Keep this list").click();
+    await expect.element(page.getByText("packing for partner and family")).toBeVisible();
+    await pinned("Keep this list").click();
     await button("Continue with Apple").click();
     expect(device.saved).toEqual({
       step: "save_list",
@@ -99,7 +106,7 @@ describe("onboarding on the phone", () => {
 
     signIn();
     await expect.element(page.getByText("Paywall for packing")).toBeVisible();
-    await expect.element(link("Back")).not.toBeInTheDocument();
+    await expect.element(button("Back")).not.toBeInTheDocument();
     expect(completions).toEqual([]);
     await button("Subscribe").click();
     await button("Subscribe").click();
@@ -141,9 +148,24 @@ describe("onboarding on the phone", () => {
     await button("Continuar").click();
     await button("Continuar").click();
     await expect.element(page.getByRole("alert")).toHaveTextContent("Escolha uma para continuar.");
-    await link("Voltar").click();
+    await button("Voltar").click();
     await expect.element(heading()).toHaveTextContent("Marque e ela se move");
     await expect.element(link("Pular")).toBeVisible();
+  });
+
+  test("Back returns to the question with its answer still picked", async () => {
+    show();
+    await pinned("Get started").click();
+    await pinned("Continue").click();
+    await button("Packing").click();
+    await pinned("Continue").click();
+    await expect.element(heading()).toHaveTextContent("Good pick");
+
+    await button("Back").click();
+    await expect.element(heading()).toHaveTextContent("What's your first list for?");
+    await expect.element(button("Packing")).toHaveAttribute("aria-selected", "true");
+    await pinned("Continue").click();
+    await expect.element(page.getByText("goal_tip for packing")).toBeVisible();
   });
 
   test("lets people with an account or an invitation leave from the welcome without a question", async () => {

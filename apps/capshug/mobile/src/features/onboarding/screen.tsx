@@ -1,8 +1,8 @@
 import { useRefreshSubscription, useSession } from "@capshug/client";
 import { OnboardingFlow, type AccountProps, type PaywallProps } from "@quintal/onboarding/mobile";
-import { useRouter } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { useIntegrations } from "../../integrations/provider.ts";
-import { Loading, LoadingWhile, useLanguage } from "../../ui/index.ts";
+import { CapsuleHeart, Loading, LoadingWhile, useLanguage } from "../../ui/index.ts";
 import { useEntry } from "../paywall/entry-gate.tsx";
 import { AccountHeader, PaywallScreen } from "../paywall/screen.tsx";
 import { CreateAccountForm } from "../sign-in/screen.tsx";
@@ -38,14 +38,24 @@ export function OnboardingScreen() {
   const saved = useSavedOnboarding();
   const refresh = useRefreshSubscription();
   const { ready } = useEntry();
-  if (saved === undefined) return <Loading label={t("app.title")} />;
   const signedIn = session.data != null;
+  const headerForAccountWhileSignedIn = <Stack.Screen options={{ headerShown: signedIn }} />;
+  if (saved === undefined) {
+    return (
+      <>
+        {headerForAccountWhileSignedIn}
+        <Loading label={t("app.title")} />
+      </>
+    );
+  }
   return (
     <>
+      {headerForAccountWhileSignedIn}
       {signedIn ? <AccountHeader /> : null}
       <OnboardingFlow
         flow={firstRunFlow}
         copy={onboardingCopy(t)}
+        Promise={CapsuleHeart}
         Demo={DemoPack}
         Reveal={RevealRoutine}
         Account={SavePlan}

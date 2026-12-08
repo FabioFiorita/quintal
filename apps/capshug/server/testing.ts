@@ -125,6 +125,7 @@ export async function createTestApp(
       imports: importStore(db),
       push: push.push,
       catalog: catalog.catalog,
+      allowSearch: rateLimits.allowSearch,
       now,
       ai: aiAllowance,
       accountId: auth.accountId,
