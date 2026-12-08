@@ -229,6 +229,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 - Surfaces: ios, server
 - Check: server: a draft for "Losartana Potássica 50 mg" → `active_ingredient: "losartana"` and the fixture catalog code.
   - server: `GET /api/catalog/medicines?name=lo` → one suggestion per name, written as on a box, from an index range; one letter → none, without a query.
+  - server: the same search works before signing in, so the first run can use it; each connection gets 120 searches a minute, then `too_many_searches` (429), which the app shows as no suggestions while the name can still be typed (`medicine-info.spec.ts`, `catalog-medicines.spec.ts`).
   - phone: type "Losa" in Enter by hand → tap Losartana Potássica → saved with its ingredient and catalog code; a name Anvisa doesn't know saves as typed.
   - phone: describe "Losartana Potássica 50 mg" → Confirm → its medicine page links to the leaflet; renaming the draft before Confirm saves it without the match.
 

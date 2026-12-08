@@ -938,7 +938,7 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     },
     async catalogMedicines(name: string, signal?: AbortSignal) {
       stopIfAborted(signal);
-      await begin("catalogMedicines");
+      await controls.runNext("catalogMedicines");
       const search = parse(catalogSearchSchema, { name });
       stopIfAborted(signal);
       return checked(

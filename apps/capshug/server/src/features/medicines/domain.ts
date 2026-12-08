@@ -213,6 +213,7 @@ export type MedicinesErrorCode =
   | "not_signed_in"
   | "invalid_input"
   | "too_many_changes"
+  | "too_many_searches"
   | "time_zone_required"
   | "medicine_not_found"
   | "medicine_limit_reached"
@@ -244,6 +245,7 @@ export const statusFor: Record<MedicinesErrorCode, 400 | 401 | 404 | 409 | 429> 
   not_signed_in: 401,
   invalid_input: 400,
   too_many_changes: 429,
+  too_many_searches: 429,
   time_zone_required: 400,
   medicine_not_found: 404,
   medicine_limit_reached: 409,
