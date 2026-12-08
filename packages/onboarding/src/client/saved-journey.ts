@@ -1,16 +1,15 @@
 import { hashKey, type QueryClient, type QueryKey } from "@tanstack/react-query";
 import { useState, useSyncExternalStore } from "react";
-import type { SavedJourney } from "../contracts/flow.ts";
-import type { OnboardingOnDevice } from "./device.ts";
+import type { KeptOnDevice } from "./device.ts";
 
-export function useSavedJourney(device: OnboardingOnDevice): SavedJourney | null | undefined {
+export function useKeptOnDevice<Value>(device: KeptOnDevice<Value>): Value | null | undefined {
   return useSyncExternalStore(device.subscribe, device.current, device.current);
 }
 
 export function forgetJourneyOnSignOut(
   queryClient: QueryClient,
   sessionKey: QueryKey,
-  device: Pick<OnboardingOnDevice, "forget">,
+  device: Pick<KeptOnDevice<unknown>, "forget">,
 ) {
   const session = hashKey(sessionKey);
   let signedIn = queryClient.getQueryData(sessionKey) != null;

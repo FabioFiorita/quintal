@@ -7,7 +7,13 @@ import { createLocalAnalytics } from "@quintal/integrations/mobile/local";
 import { screenAnalytics } from "@quintal/mobile-testing/analytics";
 import { createLocalStoreReview } from "@quintal/integrations/review/local";
 import { createLocalSpeech, type LocalSpeechOptions } from "@quintal/integrations/speech/local";
-import { CapshugClientProvider, sessionQueryOptions, useSession } from "@capshug/client";
+import {
+  CapshugClientProvider,
+  firstMedicineOnDevice,
+  sessionQueryOptions,
+  useSession,
+} from "@capshug/client";
+import type { CreateMedicine } from "@capshug/contracts";
 import {
   createLocalCapshugClient,
   type LocalCapshugClient,
@@ -72,6 +78,7 @@ export function useTestScreen() {
       before,
       speech: speechOptions,
       onboardingLeftAt,
+      firstMedicineKept,
       aiChoice = { enabled: true, consented: true },
       devTools = false,
       nativeSignIn: nativeSignInOptions,
@@ -81,6 +88,7 @@ export function useTestScreen() {
     }: Partial<LocalCapshugClientOptions> & {
       locale?: Locale;
       onboardingLeftAt?: SavedJourney;
+      firstMedicineKept?: CreateMedicine;
       aiChoice?: AiChoice;
       devTools?: boolean;
       nativeSignIn?: LocalNativeSignInOptions;
@@ -107,6 +115,8 @@ export function useTestScreen() {
     });
     const onboarding = onboardingOnDevice(memoryStorage(), firstRunFlow);
     if (onboardingLeftAt) await onboarding.save(onboardingLeftAt);
+    const firstMedicine = firstMedicineOnDevice(memoryStorage());
+    if (firstMedicineKept) await firstMedicine.save(firstMedicineKept);
     const deviceAiChoice = aiChoiceOnDevice(memoryStorage());
     if (aiChoice.consented) await deviceAiChoice.allow();
     if (!aiChoice.enabled) await deviceAiChoice.setEnabled(false);
@@ -117,6 +127,7 @@ export function useTestScreen() {
     const reporting = errorReporting.reporting;
     const queryClient = createAppQueryClient(client);
     forgetJourneyOnSignOut(queryClient, sessionQueryOptions(client).queryKey, onboarding);
+    forgetJourneyOnSignOut(queryClient, sessionQueryOptions(client).queryKey, firstMedicine);
     const storeReview = createLocalStoreReview();
     const clock = { today: new Date() };
     const prompt = startReviewPrompt(storeReview.review, memoryStorage(), () => clock.today);
@@ -131,6 +142,7 @@ export function useTestScreen() {
       sharing: sharing.sharing,
       purchases: purchases.purchases,
       onboarding,
+      firstMedicine,
       aiChoice: deviceAiChoice,
       notifications: notifications.notifications,
       oldAppData: oldAppData.data,
@@ -175,6 +187,7 @@ export function useTestScreen() {
       shared: sharing.shared,
       purchases,
       onboarding,
+      firstMedicine,
       aiChoice: deviceAiChoice,
       notifications,
       oldAppData,

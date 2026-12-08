@@ -78,6 +78,7 @@ export function developmentIntegrations(): Omit<
   | "sharing"
   | "purchases"
   | "onboarding"
+  | "firstMedicine"
   | "aiChoice"
   | "reviewPrompt"
   | "nativeSignIn"

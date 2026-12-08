@@ -565,6 +565,9 @@ importers:
       '@quintal/auth':
         specifier: workspace:*
         version: link:../../../packages/auth
+      '@quintal/onboarding':
+        specifier: workspace:*
+        version: link:../../../packages/onboarding
       '@quintal/subscriptions':
         specifier: workspace:*
         version: link:../../../packages/subscriptions

@@ -53,6 +53,11 @@ followNetwork();
 const { client, server, keepsData, versionGate } = startClient();
 const queryClient = createAppQueryClient(client);
 forgetJourneyOnSignOut(queryClient, sessionQueryOptions(client).queryKey, integrations.onboarding);
+forgetJourneyOnSignOut(
+  queryClient,
+  sessionQueryOptions(client).queryKey,
+  integrations.firstMedicine,
+);
 const restored = restoreOffline(queryClient, keepsData ? keepOffline : undefined);
 listenForReminders({
   notifications: integrations.notifications,
