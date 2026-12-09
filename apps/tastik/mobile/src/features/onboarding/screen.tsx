@@ -12,19 +12,11 @@ import {
 import { useRouter } from "expo-router";
 import { View } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
-import {
-  Loading,
-  LoadingWhile,
-  TallyDrawing,
-  TextLink,
-  useLanguage,
-  useReportOnce,
-} from "../../ui/index.ts";
+import { Button, Loading, LoadingWhile, useLanguage, useReportOnce } from "../../ui/index.ts";
 import { useEntry } from "../paywall/entry-gate.tsx";
 import { AnswerMark } from "./answer-mark.tsx";
 import { CreateAccountForm } from "../sign-in/screen.tsx";
 import { useSavedOnboarding } from "./device.ts";
-import { HowTastikHelps } from "./helps.tsx";
 import { onboardingScene } from "./scenes.tsx";
 import { StarterListEditor } from "./starter-list.tsx";
 import { TryNudge } from "./try-list.tsx";
@@ -34,7 +26,7 @@ function OnToPaywall({ complete }: PaywallProps<TastikOnboarding>) {
   return null;
 }
 
-function SaveList({ answers, choose }: AccountProps<TastikOnboarding>) {
+function SaveList({ choose }: AccountProps<TastikOnboarding>) {
   const { t } = useLanguage();
   const session = useSession();
   const router = useRouter();
@@ -44,10 +36,10 @@ function SaveList({ answers, choose }: AccountProps<TastikOnboarding>) {
       waiting={session.data?.account.emailVerified === true && !ready}
       label={t("app.title")}
     >
-      <View className="gap-6">
-        <HowTastikHelps answers={answers} />
+      <View className="gap-4">
         <CreateAccountForm onStart={choose} />
-        <TextLink
+        <Button
+          kind="secondary"
           label={t("onboarding.saveList.invitation")}
           onPress={() => router.navigate("/sign-in")}
         />
@@ -71,7 +63,6 @@ function FirstRun({ saved }: { saved: SavedJourney | null }) {
       OptionMark={AnswerMark}
       Demo={TryNudge}
       stepDone={(step, answers) => step !== "demo" || tried(firstListName(answers))}
-      Progress={TallyDrawing}
       Reveal={StarterListEditor}
       Account={SaveList}
       Paywall={OnToPaywall}

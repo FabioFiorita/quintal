@@ -5,6 +5,12 @@ import {
 } from "@quintal/onboarding/contracts";
 import type { ListColor, ListIcon, ListKind } from "@tastik/contracts";
 
+const settingUpMilliseconds = 2400;
+
+export function settingUpBeat(items: number) {
+  return settingUpMilliseconds / (items + 1);
+}
+
 export const tastikOnboarding = defineOnboarding({
   id: "tastik_first_run",
   steps: [
@@ -37,7 +43,7 @@ export const tastikOnboarding = defineOnboarding({
       ],
     },
     foundUsQuestion,
-    { kind: "progress", id: "setting_up", milliseconds: 2400 },
+    { kind: "progress", id: "setting_up", milliseconds: settingUpMilliseconds },
     { kind: "reveal", id: "starter_list" },
     { kind: "account", id: "save_list" },
     { kind: "paywall", id: "paywall" },
@@ -62,8 +68,8 @@ export function helpsWith(
     step.id === "gets_in_way" ? step.options : [],
   );
   const picked = answers.gets_in_way ?? [];
-  const shown = picked.length > 0 ? options.filter((option) => picked.includes(option)) : options;
-  return shown
+  return options
+    .filter((option) => picked.includes(option))
     .slice(0, 3)
     .map((option) => (option === "forgetting" ? forgettingLine(answers) : option));
 }

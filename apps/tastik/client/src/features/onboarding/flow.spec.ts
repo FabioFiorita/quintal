@@ -1,8 +1,8 @@
 import { translator, type Translate } from "@tastik/i18n";
 import { describe, expect, test } from "vitest";
 import { opensOnOnboarding, opensOnPaywall, type AccountAtEntry } from "../subscription/entry.ts";
-import { helpsTitle, helpWords, onboardingCopy, starterListWords } from "./copy.ts";
-import { helpsWith, starterList, tastikOnboarding } from "./flow.ts";
+import { helpWords, onboardingCopy, starterListWords } from "./copy.ts";
+import { helpsWith, starterList, tastikOnboarding, type TastikOnboardingAnswers } from "./flow.ts";
 
 interface Words {
   title: string;
@@ -106,13 +106,10 @@ describe("Tastik's first run", () => {
     });
   });
 
-  test("shows up to three ways Tastik helps, from what gets in the way, or the first three when nothing was picked", () => {
+  test("shows up to three ways Tastik helps, only from what gets in the way", () => {
     const shared = { shares_with: ["household"] } as const;
-    expect(helpsWith({ ...shared, gets_in_way: [] })).toEqual([
-      "scattered",
-      "forgetting_family",
-      "losing_count",
-    ]);
+    expect(helpsWith({ ...shared, gets_in_way: [] })).toEqual([]);
+    expect(helpsWith(shared)).toEqual([]);
     expect(helpsWith({ shares_with: ["just_me"], gets_in_way: ["forgetting"] })).toEqual([
       "forgetting_alone",
     ]);
@@ -131,33 +128,36 @@ describe("Tastik's first run", () => {
     [
       "en",
       "Setting up your Home projects list",
-      [
-        "A board that moves things along",
-        "A few things to start",
-        "Ready to share with friends or your team",
-      ],
+      "How Tastik helps with what you picked",
+      ["Your family ticks things off as they buy them", "Everyone sees each change as it happens"],
+      ["A board that moves things along", "Ready to share with friends or your team"],
       "Tick things off as you go",
     ],
     [
       "pt-BR",
       "Preparando sua lista de Projetos da casa",
-      [
-        "Um quadro que faz as coisas andarem",
-        "Algumas coisas para começar",
-        "Pronta para dividir com amigos ou a equipe",
-      ],
+      "Como o Tastik ajuda no que você escolheu",
+      ["Sua família marca o que já comprou", "Todo mundo vê cada mudança na hora"],
+      ["Um quadro que faz as coisas andarem", "Pronta para dividir com amigos ou a equipe"],
       "Marque conforme compra",
     ],
   ] as const)(
-    "in %s, sets up the list with lines that echo the answers",
-    (locale, title, lines, alone) => {
+    "in %s, sets up the list with how Tastik helps with each pick, or with the list and who shares it when nothing was picked",
+    (locale, title, lead, picked, nonePicked, alone) => {
       const t: Translate = translator(locale);
       const settingUp = onboardingCopy(t).steps.setting_up;
-      const words =
-        typeof settingUp === "function"
-          ? settingUp({ lists_most: ["home"], shares_with: ["friends_or_team"] })
-          : settingUp;
-      expect(words).toEqual({ title, lines });
+      const wordsFor = (answers: Partial<TastikOnboardingAnswers>) =>
+        typeof settingUp === "function" ? settingUp(answers) : settingUp;
+      expect(
+        wordsFor({
+          lists_most: ["home"],
+          shares_with: ["household"],
+          gets_in_way: ["who_does_what", "forgetting"],
+        }),
+      ).toEqual({ title, lead, lines: picked });
+      expect(
+        wordsFor({ lists_most: ["home"], shares_with: ["friends_or_team"], gets_in_way: [] }),
+      ).toEqual({ title, lines: nonePicked });
       expect(helpWords(t).forgetting_alone).toBe(alone);
     },
   );
@@ -174,19 +174,6 @@ describe("Tastik's first run", () => {
           ? starter({ lists_most: ["groceries"], shares_with: ["household"] })
           : starter;
       expect(words).toEqual({ title, lead, action });
-    },
-  );
-
-  test.each([
-    ["en", "How Tastik helps", "How Tastik helps with what you picked"],
-    ["pt-BR", "Como o Tastik ajuda", "Como o Tastik ajuda no que você escolheu"],
-  ] as const)(
-    "in %s, titles the help card by what was picked, never claiming a pick that wasn't made",
-    (locale, general, picked) => {
-      const t: Translate = translator(locale);
-      expect(helpsTitle(t, { gets_in_way: [] })).toBe(general);
-      expect(helpsTitle(t, {})).toBe(general);
-      expect(helpsTitle(t, { gets_in_way: ["losing_count"] })).toBe(picked);
     },
   );
 

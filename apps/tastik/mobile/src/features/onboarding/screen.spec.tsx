@@ -35,7 +35,6 @@ const words = {
     foundUsLead: "Tastik is made by one person, so this really helps.",
     friend: "A friend or family member",
     settingUp: "Setting up your Shared costs list",
-    lines: ["A list that adds it up", "A few things to start", "Ready to share with your family"],
     reveal: "Your Shared costs list",
     revealLead: "Change anything now or later.",
     listName: "List name",
@@ -55,7 +54,7 @@ const words = {
     save: "Save your list",
     saveLead: "Create your account to keep it on your iPhone, iPad, Mac and the web.",
     helps: "How Tastik helps with what you picked",
-    helpLines: ["Tap + and − to keep the count", "The list adds it up as you go"],
+    helpLines: ["In count lists, + and − keep the count", "Shared costs lists add it up as you go"],
     invitation: "I have an invitation",
     email: "Email",
     password: "Password",
@@ -83,11 +82,6 @@ const words = {
     foundUsLead: "O Tastik é feito por uma pessoa só, então isso ajuda muito.",
     friend: "Amigo ou família",
     settingUp: "Preparando sua lista de Contas divididas",
-    lines: [
-      "Uma lista que soma tudo",
-      "Algumas coisas para começar",
-      "Pronta para dividir com a família",
-    ],
     reveal: "Sua lista de Contas divididas",
     revealLead: "Mude o que quiser agora ou depois.",
     listName: "Nome da lista",
@@ -106,7 +100,10 @@ const words = {
     save: "Salve sua lista",
     saveLead: "Crie sua conta para ter a lista no iPhone, iPad, Mac e na web.",
     helps: "Como o Tastik ajuda no que você escolheu",
-    helpLines: ["Toque em + e − para não perder a conta", "A lista soma enquanto você usa"],
+    helpLines: [
+      "Nas listas de contagem, + e − guardam a conta",
+      "Listas de contas divididas somam sozinhas",
+    ],
     invitation: "Tenho um convite",
     email: "E-mail",
     password: "Senha",
@@ -264,9 +261,10 @@ describe("onboarding on the phone", () => {
       await button(w.continue).click();
 
       await expect.element(heading()).toHaveTextContent(w.settingUp);
+      await expect.element(page.getByText(w.helps)).toBeVisible();
       await expect.element(button(w.continue)).not.toBeInTheDocument();
       await vi.advanceTimersByTimeAsync(2400);
-      for (const line of w.lines) await expect.element(page.getByText(line)).toBeVisible();
+      for (const line of w.helpLines) await expect.element(page.getByText(line)).toBeVisible();
       await button(w.continue).click();
 
       await expect.element(heading()).toHaveTextContent(w.reveal);
@@ -294,9 +292,8 @@ describe("onboarding on the phone", () => {
 
       await expect.element(heading()).toHaveTextContent(w.save);
       await expect.element(page.getByText(w.saveLead)).toBeVisible();
-      await expect.element(page.getByText(w.helps)).toBeVisible();
-      for (const line of w.helpLines) await expect.element(page.getByText(line)).toBeVisible();
-      await expect.element(page.getByRole("link", { name: w.invitation })).toBeVisible();
+      await expect.element(page.getByText(w.helps)).not.toBeInTheDocument();
+      await expect.element(button(w.invitation)).toBeVisible();
       await expect.element(button(w.create)).toBeVisible();
       expect(await onboarding.saved()).toEqual({
         step: "save_list",
@@ -404,8 +401,7 @@ describe("onboarding on the phone", () => {
         },
       },
     });
-    await expect.element(page.getByText("Tick things off as you go")).toBeVisible();
-    await page.getByRole("link", { name: "I have an invitation" }).click();
+    await page.getByRole("button", { name: "I have an invitation" }).click();
     expect(routerNavigations()).toEqual(["/sign-in"]);
     expect(await onboarding.saved()).toMatchObject({ step: "save_list" });
   });

@@ -17,11 +17,11 @@ test("the tally appears whole, without drawing, for people who asked for reduced
   vi.spyOn(window, "matchMedia").mockImplementation((query) =>
     query.includes("prefers-reduced-motion") ? reduced(query) : matchMedia(query),
   );
-  const { TallyDrawing } = await import("./tally.tsx");
+  const { Tally } = await import("./tally.tsx");
   const host = document.createElement("div");
   document.body.append(host);
   const root = createRoot(host);
-  await act(async () => root.render(<TallyDrawing />));
+  await act(async () => root.render(<Tally count={5} />));
   const lines = [...host.querySelectorAll("line")];
   expect(lines).toHaveLength(5);
   for (const line of lines) expect(line.getAttribute("stroke-dasharray")).toBeNull();

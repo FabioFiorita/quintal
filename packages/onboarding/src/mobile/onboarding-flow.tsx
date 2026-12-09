@@ -54,9 +54,13 @@ function ProgressLines({
     <>
       <View className="gap-3">
         {lines.slice(0, ticks).map((line) => (
-          <View key={line} className="flex-row items-center gap-3">
-            <Icon name="check" tone="quiet" />
-            <Text>{line}</Text>
+          <View key={line} className="flex-row items-start gap-3">
+            <View className="mt-0.5">
+              <Icon name="check" tone="quiet" />
+            </View>
+            <View className="flex-1">
+              <Text>{line}</Text>
+            </View>
           </View>
         ))}
       </View>
@@ -158,10 +162,6 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
       case "tip": {
         const { Tip } = slots;
         return Tip ? <Tip step={step.id} answers={journey.answers} /> : null;
-      }
-      case "progress": {
-        const { Progress } = slots;
-        return Progress ? <Progress answers={journey.answers} /> : null;
       }
       case "reveal": {
         const { Reveal } = slots;

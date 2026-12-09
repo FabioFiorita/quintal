@@ -1,0 +1,71 @@
+import { ScenePanel } from "@quintal/onboarding/web";
+import { Checkbox } from "@quintal/ui/shadcn/checkbox";
+import {
+  isDone,
+  settingUpBeat,
+  startingItems,
+  starterListWords,
+  starterLists,
+  type StarterListName,
+} from "@tastik/client";
+import { numbers } from "@tastik/i18n";
+import { useLanguage } from "../../language.tsx";
+import { useBeats } from "../../ui/beats.ts";
+import { ListBadge } from "../../ui/list-badge.tsx";
+import { Tally } from "../../ui/tally.tsx";
+import { StageCircle } from "../list/stage-circle.tsx";
+import { struck, tryRow, tryRows } from "./try-list.tsx";
+
+export function SettingUpScene({ name }: { name: StarterListName }) {
+  const { t, locale } = useLanguage();
+  const words = starterListWords(t);
+  const number = numbers(locale);
+  const { icon, color } = starterLists[name];
+  const items = startingItems(name);
+  const shown = useBeats(items.length, settingUpBeat(items.length));
+  return (
+    <div aria-hidden inert>
+      <ScenePanel>
+        <div className="flex min-h-10 items-center gap-3">
+          <ListBadge glyph={icon} tone={color} />
+          <span className="flex-1 truncate font-medium">{words.names[name]}</span>
+          <Tally count={shown} className="h-8" />
+        </div>
+        <ul className={tryRows}>
+          {items.map((item, index) => {
+            const label = words.items[item.item];
+            return (
+              <li
+                key={item.item}
+                data-done={isDone(item) ? "" : undefined}
+                className={`${tryRow} transition-[opacity,translate,visibility] duration-300 ease-out ${index < shown ? "visible opacity-100" : "invisible -translate-x-2 opacity-0"}`}
+              >
+                {item.kind === "kanban" ? (
+                  <StageCircle name={label} stage={item.stage} />
+                ) : (
+                  <Checkbox className="size-5" checked={item.done} />
+                )}
+                <span className="grid min-w-0 flex-1">
+                  <span className="truncate">
+                    <span className={struck}>{label}</span>
+                  </span>
+                  {item.kind === "kanban" ? (
+                    <span className="text-sm text-muted-foreground">
+                      {t(`try.stage.${item.stage}`)}
+                    </span>
+                  ) : null}
+                </span>
+                {item.kind === "stepper" ? (
+                  <span className="tabular-nums">{number(item.count)}</span>
+                ) : null}
+                {item.kind === "calculator" ? (
+                  <span className="tabular-nums">{number(item.amount)}</span>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      </ScenePanel>
+    </div>
+  );
+}

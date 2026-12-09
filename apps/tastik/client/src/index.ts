@@ -226,19 +226,13 @@ export {
   opensOnPaywall,
   type AccountAtEntry,
 } from "./features/subscription/entry.ts";
-export {
-  helpsTitle,
-  helpWords,
-  onboardingCopy,
-  starterListWords,
-} from "./features/onboarding/copy.ts";
+export { onboardingCopy, starterListWords } from "./features/onboarding/copy.ts";
 export {
   firstListName,
-  helpsWith,
+  settingUpBeat,
   starterList,
   starterLists,
   tastikOnboarding,
-  type HelpLine,
   type SharedWith,
   type StarterList,
   type StarterListName,
@@ -246,6 +240,7 @@ export {
   type TastikOnboardingAnswers,
 } from "./features/onboarding/flow.ts";
 export {
+  startingItems,
   TryListProvider,
   useTriedLists,
   useTryList,

@@ -10,11 +10,13 @@ export function StageCircle({
 }: {
   name: string;
   stage: Stage;
-  onAdvance: (next: Stage) => void;
+  onAdvance?: (next: Stage) => void;
 }) {
   const { t } = useLanguage();
   const next = stageAfter(stage);
-  if (next === undefined) return <StepCircle fill={fills[stage]} label={t(`try.stage.${stage}`)} />;
+  if (next === undefined || onAdvance === undefined) {
+    return <StepCircle fill={fills[stage]} label={t(`try.stage.${stage}`)} />;
+  }
   return (
     <StepCircle
       fill={fills[stage]}
