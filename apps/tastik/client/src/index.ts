@@ -130,7 +130,6 @@ export {
   isDone,
   listTotal,
   sortedLists,
-  stageAfter,
   taggedWith,
   tagSections,
   visibleItems,
@@ -221,6 +220,7 @@ export { stopSharingMutationOptions, useStopSharing } from "./features/sharing/s
 export { addedByName, listsInView, listViews, type ListView } from "./features/sharing/shown.ts";
 export { TastikClientProvider, useNewId, useTastikClient } from "./provider.ts";
 export { purchasesUserId, type PurchasesUserId } from "@quintal/subscriptions/client";
+export { usePaywallList } from "./features/subscription/paywall-list.ts";
 export {
   opensOnOnboarding,
   opensOnPaywall,

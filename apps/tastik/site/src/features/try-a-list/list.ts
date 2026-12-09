@@ -1,9 +1,8 @@
+import { stageAfter, stages, type Stage } from "@tastik/contracts";
+
 export const listTypes = ["simple", "stepper", "calculator", "kanban", "multi"] as const;
 export type ListType = (typeof listTypes)[number];
 export type ItemType = Exclude<ListType, "multi">;
-
-export const stages = ["todo", "doing", "done"] as const;
-export type Stage = (typeof stages)[number];
 
 interface Row {
   readonly id: string;
@@ -140,9 +139,7 @@ export function count(list: List, id: string, value: number): List {
 
 export function advance(list: List, id: string): List {
   return update(list, id, (entry) =>
-    entry.type === "kanban"
-      ? { ...entry, stage: stages[(stages.indexOf(entry.stage) + 1) % stages.length] ?? "todo" }
-      : entry,
+    entry.type === "kanban" ? { ...entry, stage: stageAfter(entry.stage) ?? entry.stage } : entry,
   );
 }
 

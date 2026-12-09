@@ -22,6 +22,17 @@ v throw probe
 v integrations
 ```
 
+In A trip, a Multi list, Book the cabin has a stage circle where a tick box would be: half
+filled on Doing, ticked on Done, and on Done it isn't a button. The circle widens its touch
+area, so `click` refuses it; focus it from the field below and press Space:
+
+```sh
+v click button "A trip"
+v fill textbox "New item" ""
+v press Shift+Tab
+v press Space
+```
+
 `drag` presses the mouse on a card and moves it in steps into a column (`todo`,
 `doing` or `done`), the way a person drags. `card` focuses a card for the keyboard
 path. `board` prints each column's cards. The run builds with the local integrations:

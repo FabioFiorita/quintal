@@ -1,5 +1,4 @@
-import { stageAfter } from "@tastik/client";
-import type { Stage } from "@tastik/contracts";
+import { stageAfter, type Stage } from "@tastik/contracts";
 import { useLanguage } from "../../language.tsx";
 import { CheckIcon } from "../../ui/icons.ts";
 

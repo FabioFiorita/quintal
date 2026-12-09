@@ -11,7 +11,7 @@ export default mergeConfig(
     defineConfig({
       base: "/",
       test: {
-        include: ["src/**/*.spec.tsx", "src/integrations/**/revenuecat.spec.ts"],
+        include: ["src/**/*.spec.tsx", "src/integrations/purchases/*.spec.ts"],
         maxWorkers: 1,
         browser: {
           commands: revenueCatTestStore,

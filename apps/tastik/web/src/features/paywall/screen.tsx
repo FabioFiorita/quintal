@@ -1,16 +1,21 @@
-import { purchasesUserId, useRefreshSubscription, useSession } from "@tastik/client";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import {
+  purchasesUserId,
+  usePaywallList,
+  useRefreshSubscription,
+  useSession,
+} from "@tastik/client";
 import { getRouteApi, useRouter } from "@tanstack/react-router";
+import { useState } from "react";
 import { AppPage } from "../../app-page.tsx";
 import { useIntegrations } from "../../integrations/index.tsx";
-import type { Plan } from "../../integrations/purchases/plans.ts";
+import type { CheckoutInBrowser, PaywallInPage } from "../../integrations/purchases/paywall.ts";
 import { useLanguage } from "../../language.tsx";
 import { Alert, AlertAction, AlertDescription } from "@quintal/ui/shadcn/alert";
 import { Button } from "@quintal/ui/shadcn/button";
-import { Skeleton } from "@quintal/ui/shadcn/skeleton";
-import { CheckIcon } from "../../ui/icons.ts";
+import { BusyLabel } from "../../ui/busy-label.tsx";
+import { useMountedIn } from "../../ui/hooks/mounted-in.ts";
+import { CheckIcon, LoaderCircleIcon } from "../../ui/icons.ts";
 import { checkFailure } from "../saving.ts";
-import { planLine } from "./plan-line.ts";
 
 const route = getRouteApi("/_signedIn/subscribe");
 
@@ -21,31 +26,12 @@ const included = [
   "price.feature.assistant",
 ] as const;
 
-export function PaywallScreen() {
+function useOpenListsOnceSubscribed() {
   const { t } = useLanguage();
-  const { analytics, purchases } = useIntegrations();
+  const { analytics } = useIntegrations();
   const { next } = route.useSearch();
   const router = useRouter();
-  const session = useSession().data;
-  const user = session ? purchasesUserId(session) : undefined;
-  const plans = useQuery({
-    queryKey: ["purchases", "plans", user],
-    queryFn: () => (user ? purchases.plans(user) : Promise.resolve([])),
-    enabled: user !== undefined,
-  });
   const refresh = useRefreshSubscription();
-  const buying = useMutation({
-    mutationFn: async (plan: Plan) => {
-      if (!user) throw new Error("A purchase needs a signed-in account.");
-      analytics.purchaseStarted({ period: plan.period });
-      return purchases.buy(user, plan.id);
-    },
-    onSuccess: (outcome, plan) => {
-      if (outcome !== "bought") return;
-      analytics.purchaseCompleted({ period: plan.period, free_trial: plan.freeTrial });
-      openListsOnceSubscribed();
-    },
-  });
 
   function openListsOnceSubscribed(onChecked?: (active: boolean) => void) {
     refresh.mutate(undefined, {
@@ -56,18 +42,134 @@ export function PaywallScreen() {
     });
   }
 
-  function checkAgain() {
-    openListsOnceSubscribed((active) => analytics.subscriptionChecked({ active }));
-  }
-
-  const busy = buying.isPending || refresh.isPending;
-  const problem = buying.isError
-    ? t("paywall.purchaseFailed")
-    : refresh.isError
+  return {
+    openListsOnceSubscribed,
+    checkAgain: () =>
+      openListsOnceSubscribed((active) => analytics.subscriptionChecked({ active })),
+    checking: refresh.isPending,
+    problem: refresh.isError
       ? t(checkFailure(refresh.error))
       : refresh.data?.active === false
         ? t("paywall.notYet")
-        : undefined;
+        : undefined,
+  };
+}
+
+function CheckAgain({ checking, onCheck }: { checking: boolean; onCheck: () => void }) {
+  const { t } = useLanguage();
+  return (
+    <Button
+      variant="ghost"
+      type="button"
+      className="self-center text-muted-foreground"
+      disabled={checking}
+      onClick={onCheck}
+    >
+      <BusyLabel busy={checking}>{t("paywall.checkAgain")}</BusyLabel>
+    </Button>
+  );
+}
+
+function Problem({ children }: { children: string }) {
+  return (
+    <p role="alert" className="text-center text-sm text-destructive">
+      {children}
+    </p>
+  );
+}
+
+function PaywallHere({ purchases }: { purchases: PaywallInPage }) {
+  const { t } = useLanguage();
+  const { analytics } = useIntegrations();
+  const { starterList } = route.useRouteContext();
+  const session = useSession().data;
+  const user = session ? purchasesUserId(session) : undefined;
+  const list = usePaywallList(starterList, t("paywall.yourLists"));
+  const subscription = useOpenListsOnceSubscribed();
+  const [attempt, setAttempt] = useState(0);
+  const [failed, setFailed] = useState(false);
+  const [purchaseFailed, setPurchaseFailed] = useState(false);
+  const problem = purchaseFailed ? t("paywall.purchaseFailed") : subscription.problem;
+  const present =
+    user === undefined || list === undefined || failed
+      ? undefined
+      : (target: HTMLElement) => {
+          purchases
+            .presentPaywall({
+              user,
+              target,
+              list,
+              onPurchaseStarted: (plan) => {
+                setPurchaseFailed(false);
+                analytics.purchaseStarted({ period: plan.period });
+              },
+              onPurchaseFailed: () => setPurchaseFailed(true),
+            })
+            .then(
+              (plan) => {
+                if (plan) {
+                  analytics.purchaseCompleted({ period: plan.period, free_trial: plan.freeTrial });
+                }
+                subscription.openListsOnceSubscribed();
+              },
+              () => setFailed(true),
+            );
+        };
+  const { host, drawn } = useMountedIn(present, `${user}\n${list}\n${attempt}`);
+
+  return (
+    <AppPage title={null} wide stage hideReadOnlyNote>
+      <section
+        aria-labelledby="paywall-title"
+        className="flex w-full max-w-xl flex-col gap-6 justify-self-center"
+      >
+        <h1 id="paywall-title" className="sr-only">
+          {t("paywall.title")}
+        </h1>
+        {failed ? (
+          <Alert variant="destructive">
+            <AlertDescription>{t("paywall.loadFailure")}</AlertDescription>
+            <AlertAction>
+              <Button
+                size="sm"
+                type="button"
+                onClick={() => {
+                  setFailed(false);
+                  setAttempt((count) => count + 1);
+                }}
+              >
+                {t("app.retry")}
+              </Button>
+            </AlertAction>
+          </Alert>
+        ) : (
+          <div className="grid">
+            <div ref={host} className="col-start-1 row-start-1" />
+            {drawn ? null : (
+              <div
+                role="status"
+                className="col-start-1 row-start-1 grid min-h-96 place-items-center"
+              >
+                <LoaderCircleIcon
+                  aria-hidden="true"
+                  className="size-6 animate-spin text-muted-foreground"
+                />
+                <span className="sr-only">{t("paywall.loading")}</span>
+              </div>
+            )}
+          </div>
+        )}
+        {problem ? <Problem>{problem}</Problem> : null}
+        <CheckAgain checking={subscription.checking} onCheck={subscription.checkAgain} />
+      </section>
+    </AppPage>
+  );
+}
+
+function SubscribeInBrowser({ purchases }: { purchases: CheckoutInBrowser }) {
+  const { t } = useLanguage();
+  const subscription = useOpenListsOnceSubscribed();
+  const [opened, setOpened] = useState(false);
 
   return (
     <AppPage title={null} wide stage hideReadOnlyNote>
@@ -92,69 +194,34 @@ export function PaywallScreen() {
             </li>
           ))}
         </ul>
-        {plans.isPending ? (
-          <div role="status" className="grid gap-3">
-            <span className="sr-only">{t("paywall.loading")}</span>
-            <Skeleton className="h-26 rounded-xl sm:h-20" />
-            <Skeleton className="h-26 rounded-xl sm:h-20" />
-          </div>
-        ) : plans.isError ? (
-          <Alert variant="destructive">
-            <AlertDescription>{t("paywall.loadFailure")}</AlertDescription>
-            <AlertAction>
-              <Button size="sm" type="button" onClick={() => void plans.refetch()}>
-                {t("app.retry")}
-              </Button>
-            </AlertAction>
-          </Alert>
-        ) : (
-          <ul className="grid gap-3">
-            {plans.data.map((plan) => {
-              const yearly = plan.period === "yearly";
-              return (
-                <li
-                  key={plan.id}
-                  data-recommended={yearly || undefined}
-                  className="flex flex-col gap-4 rounded-xl border p-4 transition-colors hover:not-data-recommended:border-foreground/20 data-recommended:border-primary/60 data-recommended:bg-primary/5 sm:flex-row sm:items-center sm:justify-between sm:p-5 dark:data-recommended:bg-primary/10"
-                >
-                  <p id={`plan-${plan.id}`} className="text-base font-medium sm:text-lg">
-                    {t(planLine(plan), { price: plan.price })}
-                  </p>
-                  <Button
-                    size="lg"
-                    type="button"
-                    variant={yearly ? "default" : "outline"}
-                    className="w-full sm:w-auto sm:min-w-40"
-                    aria-describedby={`plan-${plan.id}`}
-                    disabled={busy}
-                    onClick={() => buying.mutate(plan)}
-                  >
-                    {t("paywall.subscribe")}
-                  </Button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-        {problem ? (
-          <p role="alert" className="-mt-4 text-sm text-destructive">
-            {problem}
-          </p>
-        ) : buying.data === "continuesInBrowser" ? (
-          <Alert role="status" className="-mt-4">
+        <Button
+          size="lg"
+          type="button"
+          onClick={() => {
+            purchases.openCheckout();
+            setOpened(true);
+          }}
+        >
+          {t("paywall.subscribe")}
+        </Button>
+        {subscription.problem ? (
+          <Problem>{subscription.problem}</Problem>
+        ) : opened ? (
+          <Alert role="status">
             <AlertDescription>{t("paywall.continueInBrowser")}</AlertDescription>
           </Alert>
         ) : null}
-        <Button
-          variant="ghost"
-          type="button"
-          className="self-center text-muted-foreground"
-          disabled={busy}
-          onClick={checkAgain}
-        >
-          {t("paywall.checkAgain")}
-        </Button>
+        <CheckAgain checking={subscription.checking} onCheck={subscription.checkAgain} />
       </section>
     </AppPage>
+  );
+}
+
+export function PaywallScreen() {
+  const { purchases } = useIntegrations();
+  return purchases.checkout === "inPage" ? (
+    <PaywallHere purchases={purchases} />
+  ) : (
+    <SubscribeInBrowser purchases={purchases} />
   );
 }

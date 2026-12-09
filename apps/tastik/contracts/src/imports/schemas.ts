@@ -11,8 +11,8 @@ import {
   type ListColor,
   type ListIcon,
   type ListKind,
-  type Stage,
 } from "../lists/schemas.ts";
+import type { Stage } from "../lists/stages.pure.ts";
 
 const { toThousandths, step, notes, url, amount, stage, timestamp } = itemValueSchemas;
 

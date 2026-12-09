@@ -4,6 +4,91 @@ import type { BrowserCommandContext } from "vitest/node";
 const monthlyPlan = { title: "Monthly", period: "P1M", cents: 299 };
 const yearlyPlan = { title: "Yearly", period: "P1Y", cents: 1499 };
 
+const none = { bottom: 0, leading: 0, top: 0, trailing: 0 };
+const fill = { type: "fill", value: null };
+const fit = { type: "fit", value: null };
+
+function text(id: string) {
+  return {
+    background_color: null,
+    color: {
+      dark: { type: "hex", value: "#fbfaf9ff" },
+      light: { type: "hex", value: "#0c0a09ff" },
+    },
+    font_size: 16,
+    font_weight: "regular",
+    horizontal_alignment: "center",
+    id,
+    margin: none,
+    name: id,
+    padding: none,
+    size: { height: fit, width: fill },
+    text_lid: id,
+    type: "text",
+  };
+}
+
+function paywall(id: string, title: { en_US: string; pt_BR: string }) {
+  return {
+    asset_base_url: "https://assets.pawwalls.com",
+    automatically_scale_font_size: false,
+    components_config: {
+      base: {
+        background: {
+          type: "color",
+          value: {
+            dark: { type: "hex", value: "#141211ff" },
+            light: { type: "hex", value: "#ffffffff" },
+          },
+        },
+        header: null,
+        sticky_footer: null,
+        stack: {
+          background: null,
+          background_color: null,
+          border: null,
+          components: [text("title"), text("list")],
+          dimension: { alignment: "center", distribution: "start", type: "vertical" },
+          id: "root",
+          margin: none,
+          name: "Root",
+          padding: none,
+          shadow: null,
+          shape: null,
+          size: { height: fill, width: fill },
+          spacing: 8,
+          type: "stack",
+        },
+      },
+    },
+    components_localizations: {
+      en_US: { title: title.en_US, list: "{{ custom.list }}" },
+      pt_BR: { title: title.pt_BR, list: "{{ custom.list }}" },
+    },
+    default_locale: "en_US",
+    exit_offers: {},
+    haptic_feedback_enabled: false,
+    id,
+    play_store_product_change_mode: {},
+    revision: 1,
+    state_declarations: {},
+    template_name: "components",
+    zero_decimal_place_countries: {},
+  };
+}
+
+const uiConfig = {
+  app: { colors: {}, fonts: {} },
+  custom_variables: { list: { default_value: "Your lists", type: "string" } },
+  localizations: {},
+  variable_config: { function_compatibility_map: {}, variable_compatibility_map: {} },
+};
+
+const packages = [
+  { identifier: "$rc_monthly", platform_product_identifier: "monthly" },
+  { identifier: "$rc_annual", platform_product_identifier: "yearly" },
+];
+
 function offerings() {
   return {
     current_offering_id: "default",
@@ -13,21 +98,27 @@ function offerings() {
         description: "The standard set of packages",
         identifier: "default",
         metadata: null,
-        packages: [
-          {
-            identifier: "$rc_monthly",
-            platform_product_identifier: "monthly",
-          },
-          {
-            identifier: "$rc_annual",
-            platform_product_identifier: "yearly",
-          },
-        ],
+        packages,
+        paywall_components: paywall("pw_current", {
+          en_US: "The current paywall",
+          pt_BR: "O paywall atual",
+        }),
+      },
+      {
+        description: "A paywall that isn't current yet",
+        identifier: "paywall_a_preview",
+        metadata: null,
+        packages,
+        paywall_components: paywall("pw_preview", {
+          en_US: "The preview paywall",
+          pt_BR: "O paywall em teste",
+        }),
       },
     ],
     placements: {
       fallback_offering_id: "default",
     },
+    ui_config: uiConfig,
   };
 }
 
@@ -73,6 +164,9 @@ declare module "vitest/browser" {
 async function answer(route: Route) {
   const path = new URL(route.request().url()).pathname;
   if (path.endsWith("/offerings")) return route.fulfill({ json: offerings() });
+  if (path.endsWith("/workflows")) {
+    return route.fulfill({ json: { ui_config: uiConfig, workflows: [] } });
+  }
   if (path.includes("/rcbilling/v1/subscribers/") && path.endsWith("/products")) {
     return route.fulfill({ json: products() });
   }

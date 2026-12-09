@@ -6,6 +6,7 @@
   "exports": {
     "./hooks/*": "./src/ui/hooks/*.ts",
     "./mobile": "./src/mobile/index.ts",
+    "./queries": "./src/queries/index.ts",
     "./web/motion.css": "./src/web/motion.css",
     "./shadcn/*": "./src/ui/shadcn/*.tsx",
     "./theme": "./src/mobile/theme.ts",

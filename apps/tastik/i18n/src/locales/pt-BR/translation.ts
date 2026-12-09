@@ -27,7 +27,6 @@ export default {
   "try.fewer": "{{name}}, menos",
   "try.more": "{{name}}, mais",
   "try.moveTo": "{{name}}: {{stage}}. Mover para {{next}}",
-  "try.moveNext": "Mover para {{next}}",
   "try.cardHint": "Arraste, ou aperte Espaço para pegar e as setas para mover.",
   "try.unsaved": "Experimente. Nada aqui fica salvo.",
   "try.announce.grab":
@@ -315,7 +314,6 @@ export default {
     "Muitas tentativas de uma vez. Espere um minuto e tente de novo.",
   "lists.tooManyChanges": "Muitas mudanças de uma vez. Espere um minuto e tente de novo.",
   "paywall.title": "Assine para guardar suas listas",
-  "paywall.yearly": "{{price}} por ano",
   "paywall.yearlyTrial": "{{price}} por ano, primeira semana grátis",
   "paywall.monthly": "{{price}} por mês",
   "paywall.loading": "Carregando os planos…",

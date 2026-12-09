@@ -1000,6 +1000,9 @@ importers:
       '@quintal/subscriptions':
         specifier: workspace:*
         version: link:../../../packages/subscriptions
+      '@quintal/ui':
+        specifier: workspace:*
+        version: link:../../../packages/ui
       '@tanstack/react-query':
         specifier: 'catalog:'
         version: 5.108.4(@types/react@19.3.3)(react@19.3.1)

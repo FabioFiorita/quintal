@@ -22,14 +22,14 @@ describe.each([1280, 320])("the paywall at %i pixels", (width) => {
     await page.getByRole("button", { name: "Create", exact: true }).click();
   };
 
-  test("a new account starts on both plans priced as the site prices them, and opens the lists after buying", async () => {
+  test("a new account sees the paywall in the page, and opens the lists after buying", async () => {
     open("/", { subscribed: false });
     await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
     await expect.element(page.getByText("$14.99 a year, first week free")).toBeVisible();
     await expect.element(page.getByText("$2.99 a month")).toBeVisible();
     expect(document.documentElement.scrollWidth).toBe(width);
-    await expect.element(yearly()).toHaveAccessibleDescription("$14.99 a year, first week free");
-    await expect.element(plan("a month")).toHaveAccessibleDescription("$2.99 a month");
+    await expect.element(page.getByRole("link", { name: "Tastik, your lists" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: /^Your account/ })).toBeVisible();
     await yearly().click();
     await expect.element(heading()).toHaveTextContent("Your lists");
     await expect.element(page.getByText("No lists yet. Make your first one.")).toBeVisible();
@@ -108,18 +108,66 @@ describe.each([1280, 320])("the paywall at %i pixels", (width) => {
     await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
   });
 
-  test("stays put after a cancel, and says when a purchase fails", async () => {
+  test("says when a purchase doesn't go through, and buys on the next try", async () => {
     open("/", { subscribed: false });
-    await expect.element(yearly()).toBeVisible();
-    state.purchases.nextPurchase("cancelled");
-    await yearly().click();
-    await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
-    await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
-    state.purchases.nextPurchase("failed");
+    state.purchases.failNextPurchase();
     await yearly().click();
     await expect
       .element(page.getByRole("alert"))
       .toHaveTextContent("The purchase didn't go through. Try again.");
+    expect(state.purchases.read()).toEqual([]);
+    expect(state.analytics.read()).not.toContainEqual(
+      expect.objectContaining({ event: "purchase_completed" }),
+    );
+    await yearly().click();
+    await expect.element(heading()).toHaveTextContent("Your lists");
+  });
+
+  test("shows the plans loading until the paywall draws", async () => {
+    open("/", { subscribed: false });
+    const draw = state.purchases.holdNextPaywall();
+    await expect.element(page.getByRole("status")).toHaveTextContent("Loading the plans…");
+    await expect.element(yearly()).not.toBeInTheDocument();
+    draw();
+    await expect.element(yearly()).toBeVisible();
+    await expect.element(page.getByText("Loading the plans…")).not.toBeInTheDocument();
+  });
+
+  test("says when the paywall doesn't load, and loads it again", async () => {
+    open("/", { subscribed: false });
+    state.purchases.failNextPaywall();
+    await expect.element(page.getByText("The plans didn't load.")).toBeVisible();
+    await page.getByRole("button", { name: "Try again" }).click();
+    await yearly().click();
+    await expect.element(heading()).toHaveTextContent("Your lists");
+  });
+
+  test("names the list made in the first run", async () => {
+    open("/subscribe", {
+      subscribed: false,
+      starterListLeft: {
+        id: "00000000-0000-4000-8000-0000000000c1",
+        name: "Weekly shop",
+        kind: "simple",
+        icon: "cart",
+        color: "green",
+        items: [{ name: "Milk" }],
+      },
+    });
+    await expect.element(page.getByText("Weekly shop", { exact: true })).toBeVisible();
+  });
+
+  test("names the first of their own lists, newest first, or their lists when they have none", async () => {
+    open("/subscribe", {
+      subscribed: false,
+      lists: [
+        { name: "Packing", kind: "simple" },
+        { name: "Weekend", kind: "simple" },
+      ],
+    });
+    await expect.element(page.getByText("Packing", { exact: true })).toBeVisible();
+    open("/subscribe", { subscribed: false });
+    await expect.element(page.getByText("Your lists", { exact: true })).toBeVisible();
   });
 
   test("checks again for a subscription bought elsewhere", async () => {
@@ -150,16 +198,14 @@ describe.each([1280, 320])("the paywall at %i pixels", (width) => {
   test("on the desktop, subscribes in the browser and opens the lists after checking again", async () => {
     const checkout = "https://dev.tastik.fabiofiorita.com/app/subscribe";
     const client = open("/", { subscribed: false, checkout });
-    await yearly().click();
+    await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
+    await expect.element(page.getByText("a year")).not.toBeInTheDocument();
+    await page.getByRole("button", { name: "Subscribe", exact: true }).click();
     await expect
       .element(page.getByRole("status"))
       .toHaveTextContent("Finish subscribing in your browser, then come back and check again.");
     expect(state.opened).toEqual([checkout]);
     expect(state.purchases.read()).toEqual([]);
-    expect(state.analytics.read()).toContainEqual({
-      event: "purchase_started",
-      properties: { period: "yearly" },
-    });
     expect(state.analytics.read()).not.toContainEqual(
       expect.objectContaining({ event: "purchase_completed" }),
     );
