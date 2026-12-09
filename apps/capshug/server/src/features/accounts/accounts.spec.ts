@@ -163,12 +163,14 @@ async function requestReset(language: string) {
   return server.lastEmail(ana.email, "reset_password");
 }
 
-async function openResetLink(link: string, language: string) {
+async function openResetLink(link: string, language: string, userAgent = computerBrowser) {
   const opened = await server.fetch(link, { redirect: "manual" });
   expect(opened.status).toBe(302);
   const landing = new URL(opened.headers.get("location") ?? "", testOrigin);
   expect(landing.pathname).toBe("/reset-password");
-  const page = await server.fetch(landing, { headers: { "accept-language": language } });
+  const page = await server.fetch(landing, {
+    headers: { "accept-language": language, "user-agent": userAgent },
+  });
   expect(page.status).toBe(200);
   expect(page.headers.get("content-type")).toBe("text/html; charset=utf-8");
   return { landing, html: await page.text() };
@@ -209,6 +211,27 @@ test.each([
     expect(await reused.json()).toMatchObject({ code: "INVALID_TOKEN" });
   },
 );
+
+test.each([
+  { language: "en", open: "Open Capshug" },
+  { language: "pt-BR", open: "Abrir o Capshug" },
+])(
+  "on a phone, the $language reset page's saved password offers to open Capshug",
+  async ({ language, open }) => {
+    const email = await requestReset(language);
+    const { html } = await openResetLink(email?.link ?? "", language, phoneBrowser);
+    const saved = /data-state="done"[^>]*>([\s\S]*?)<\/div>/.exec(html)?.[1] ?? "";
+    expect(saved).toContain(`<a class="button" href="capshug://">${open}</a>`);
+  },
+);
+
+test("on a computer the reset page offers no app to open", async () => {
+  const email = await requestReset("pt-BR");
+  const { html } = await openResetLink(email?.link ?? "", "pt-BR", computerBrowser);
+  expect(html).toContain("<h1>Criar uma senha nova</h1>");
+  expect(html).not.toContain("capshug://");
+  expect(html).not.toContain("Abrir o Capshug");
+});
 
 test.each([
   { language: "en", title: "This link has expired" },

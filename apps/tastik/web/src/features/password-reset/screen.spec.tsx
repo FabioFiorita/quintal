@@ -1,7 +1,14 @@
 import { localPassword } from "@quintal/auth/client/local";
-import { describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { useTestApp } from "../../testing.tsx";
+
+const phoneBrowser =
+  "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1";
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe.each([1280, 320])("resetting the password at %i pixels", (width) => {
   const { state, open } = useTestApp(width);
@@ -31,6 +38,7 @@ describe.each([1280, 320])("resetting the password at %i pixels", (width) => {
     await expect
       .element(page.getByRole("status"))
       .toHaveTextContent("Your new password is saved. Sign in with it.");
+    expect(document.querySelector('a[href^="tastik:"]')).toBeNull();
 
     await state.router.router.navigate({ to: "/sign-in" });
     await state.router.router.navigate({ to: "/reset-password", search: { token } });
@@ -61,6 +69,34 @@ describe.each([1280, 320])("resetting the password at %i pixels", (width) => {
     await page.getByRole("link", { name: "Email me a link" }).click();
     await expect.element(heading()).toHaveTextContent("Reset your password");
   });
+
+  test.each([
+    { locale: "en", open: "Open Tastik", saved: "Your new password is saved. Sign in with it." },
+    {
+      locale: "pt-BR",
+      open: "Abrir o Tastik",
+      saved: "Sua senha nova está salva. Entre com ela.",
+    },
+  ] as const)(
+    "on a phone's browser in $locale, the saved password offers to open the Tastik app",
+    async ({ locale, open: openApp, saved }) => {
+      vi.spyOn(navigator, "userAgent", "get").mockReturnValue(phoneBrowser);
+      const client = open("/forgot-password", { signedOut: true, locale });
+      await page.getByRole("textbox", { name: /^(Email|E-mail)$/ }).fill("you@example.com");
+      await page.getByRole("button", { name: /^(Email me a link|Enviar link)$/ }).click();
+      await expect.element(page.getByRole("status")).toBeVisible();
+      const link = client.lastEmail("you@example.com", "reset_password")?.link ?? "";
+      const token = new URL(link).pathname.split("/").at(-1);
+      await state.router.router.navigate({ to: "/reset-password", search: { token } });
+      await page.getByLabelText(/^(New password|Senha nova)$/).fill("a brand new password");
+      await page.getByRole("button", { name: /^(Save|Salvar)$/ }).click();
+      await expect.element(page.getByRole("status")).toHaveTextContent(saved);
+      await expect
+        .element(page.getByRole("link", { name: openApp }))
+        .toHaveAttribute("href", "tastik://");
+      expect(document.documentElement.scrollWidth).toBe(width);
+    },
+  );
 
   test("speaks Portuguese", async () => {
     open("/forgot-password", { signedOut: true, locale: "pt-BR" });

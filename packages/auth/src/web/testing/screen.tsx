@@ -21,6 +21,7 @@ import {
   exampleProduct,
   type ExampleLocale,
 } from "../../testing/example-product.ts";
+import { exampleUserAgents } from "../../testing/user-agents.ts";
 import type { AccountPageName, AccountPages } from "../pages.ts";
 import { ForgotPasswordScreen, ResetPasswordScreen } from "../password-reset.tsx";
 import { SignInScreen } from "../sign-in.tsx";
@@ -51,6 +52,7 @@ interface ExampleOptions {
   ended?: boolean;
   social?: readonly SocialProvider[];
   inBrowser?: BrowserSignIn;
+  userAgent?: string;
 }
 
 interface Recorded {
@@ -158,7 +160,13 @@ function ExampleAccountPages({
   }
   if (place === "resetPassword") {
     return (
-      <ResetPasswordScreen pages={pages} token={options.token} resetPassword={resetPassword} />
+      <ResetPasswordScreen
+        pages={pages}
+        token={options.token}
+        resetPassword={resetPassword}
+        appLink="example://"
+        userAgent={options.userAgent ?? exampleUserAgents.linux}
+      />
     );
   }
   return (
@@ -176,7 +184,9 @@ function ExampleAccountPages({
 type LocalAccount = ReturnType<typeof localAccount>;
 
 interface ShowOptions
-  extends Omit<LocalAccountOptions, "signedIn">, Partial<Omit<ExampleOptions, "token">> {
+  extends
+    Omit<LocalAccountOptions, "signedIn">,
+    Partial<Omit<ExampleOptions, "token" | "userAgent">> {
   before?: (client: LocalClient) => Promise<void>;
   token?: string | ((account: LocalAccount) => string);
 }
@@ -197,14 +207,27 @@ export function useAccountPagesTest() {
 
   async function show(
     start: ExamplePlace,
-    { before, locale = "en", token, ended, social, inBrowser, ...options }: ShowOptions = {},
+    {
+      before,
+      locale = "en",
+      token,
+      ended,
+      social,
+      inBrowser,
+      userAgent,
+      ...options
+    }: ShowOptions = {},
   ) {
     const failures = new Map<AccountOperation, Error>();
-    const account = localAccount({ ...options, signedIn: true }, exampleAccount, async (op) => {
-      const failure = failures.get(op);
-      failures.delete(op);
-      if (failure) throw failure;
-    });
+    const account = localAccount(
+      { ...options, userAgent, signedIn: true },
+      exampleAccount,
+      async (op) => {
+        const failure = failures.get(op);
+        failures.delete(op);
+        if (failure) throw failure;
+      },
+    );
     await before?.(account.methods);
     if (start !== "verifyEmail") await account.methods.signOut();
     const recorded: Recorded = { places: [], opened: [], started: [] };
@@ -220,6 +243,7 @@ export function useAccountPagesTest() {
             ended,
             social,
             inBrowser,
+            userAgent,
           }}
           recorded={recorded}
         />

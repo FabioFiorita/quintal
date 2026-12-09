@@ -5,6 +5,7 @@ import {
   accountPage,
   accountPageIcon,
   accountPageResponse,
+  openAppButton,
   type AccountPageBrand,
 } from "./page.ts";
 
@@ -19,7 +20,8 @@ export type ResetPasswordWording =
   | "resetPage.doneTitle"
   | "resetPage.doneLead"
   | "emailExpired.title"
-  | "emailExpired.lead";
+  | "emailExpired.lead"
+  | "accountPage.open";
 
 export type TranslateResetPassword = (
   locale: AccountEmailLocale,
@@ -104,9 +106,11 @@ const script = `(() => {
 export function resetPasswordPage({
   translate,
   brand,
+  appLink,
 }: {
   translate: TranslateResetPassword;
   brand: AccountPageBrand;
+  appLink: string;
 }): ResetPasswordPage {
   return (request) => {
     const url = new URL(request.url);
@@ -126,12 +130,17 @@ ${accountPageIcon("expired")}
       return accountPageResponse(accountPage({ locale, brand, title, body: expired(false) }));
     }
     const nonce = crypto.randomUUID();
+    const open = openAppButton({
+      userAgent: request.headers.get("user-agent") ?? "",
+      appLink,
+      label: t("accountPage.open"),
+    });
     return accountPageResponse(
       accountPage({
         locale,
         brand,
         title: t("resetPage.title"),
-        styles,
+        styles: styles + open.styles,
         script: { nonce, source: script },
         body: `<div class="states">
 <div class="card" data-state="choose">
@@ -147,7 +156,7 @@ ${accountPageIcon("expired")}
 <div class="card" data-state="done" role="status" hidden>
 ${accountPageIcon("done")}
 <h1>${t("resetPage.doneTitle")}</h1>
-<p>${t("resetPage.doneLead")}</p>
+<p>${t("resetPage.doneLead")}</p>${open.html}
 </div>
 ${expired(true)}
 </div>`,
