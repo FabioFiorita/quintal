@@ -1,4 +1,4 @@
-import { Button, FormScreen, InfoRow, Loading, Rows, Text } from "@quintal/ui/mobile";
+import { ActionScreen, Button, InfoRow, Loading, MainAction, Rows, Text } from "@quintal/ui/mobile";
 import { useState } from "react";
 import { View } from "react-native";
 import type { ImportReport, ImportScreenState } from "../client/offer.ts";
@@ -141,7 +141,7 @@ export function ImportScreen({
   if (step.kind === "sent") {
     const { sent } = step;
     return (
-      <FormScreen>
+      <ActionScreen>
         {sent.alreadyImported ? (
           <Message title={words.receiptTitle} body={words.receiptBody(sent.importedOn)} />
         ) : (
@@ -151,50 +151,50 @@ export function ImportScreen({
         {sent.alreadyImported ? null : (
           <Notes words={words} report={report} note={note} olderLater={olderLater} />
         )}
-        <Button label={words.continue} onPress={onDone} />
-      </FormScreen>
+        <MainAction label={words.continue} onPress={onDone} />
+      </ActionScreen>
     );
   }
 
   if (step.kind === "failed") {
     return (
-      <FormScreen>
+      <ActionScreen>
         <Message title={words.failedTitle} body={words.failedBody} />
-        <Button label={words.tryAgain} onPress={bringIn} />
+        <MainAction label={words.tryAgain} onPress={bringIn} />
         <Button label={words.notNow} kind="secondary" onPress={onNotNow} />
-      </FormScreen>
+      </ActionScreen>
     );
   }
 
   if (state === "receipt") {
     if (!receipt) return <Loading label={words.receiptTitle} />;
     return (
-      <FormScreen>
+      <ActionScreen>
         <Message title={words.receiptTitle} body={words.receiptBody(receipt.importedOn)} />
         <Counts counts={receipt.counts} />
         <Notes words={words} report={undefined} note={undefined} olderLater={olderLater} />
-        <Button label={words.continue} onPress={onDone} />
-      </FormScreen>
+        <MainAction label={words.continue} onPress={onDone} />
+      </ActionScreen>
     );
   }
 
   if (state === "waiting") {
     return (
-      <FormScreen>
+      <ActionScreen>
         <Message title={words.waitingTitle} body={words.waitingBody} />
         <Counts counts={summary} />
-        <Button label={words.continue} onPress={onDone} />
-      </FormScreen>
+        <MainAction label={words.continue} onPress={onDone} />
+      </ActionScreen>
     );
   }
 
   return (
-    <FormScreen>
+    <ActionScreen>
       <Message title={words.offerTitle} body={words.offerBody} />
       <Counts counts={summary} />
       <Notes words={words} report={report} note={note} olderLater={olderLater} />
-      <Button label={words.bringIn} onPress={bringIn} />
+      <MainAction label={words.bringIn} onPress={bringIn} />
       <Button label={words.notNow} kind="secondary" onPress={onNotNow} />
-    </FormScreen>
+    </ActionScreen>
   );
 }

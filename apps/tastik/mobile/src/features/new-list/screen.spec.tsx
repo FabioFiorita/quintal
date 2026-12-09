@@ -52,6 +52,13 @@ describe("a new list on the phone", () => {
     expect(page.getByRole("button", { name: english.describe }).query()).toBeNull();
   });
 
+  test("Create stays pinned below the fields, where the keyboard can't hide it", async () => {
+    await show(<NewListScreen />);
+    await expect
+      .element(page.getByTestId("keyboard-sticky").getByRole("button", { name: "Create" }))
+      .toBeVisible();
+  });
+
   test("Describe a list opens the list it made, with its items", async () => {
     const { client, analytics } = await show(<NewListScreen />, {
       before: async (local) => local.ai.answer(beachWeekend),
