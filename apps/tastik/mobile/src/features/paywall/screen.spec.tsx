@@ -47,6 +47,11 @@ describe("the paywall on the phone", () => {
         "Tastik doesn't see a subscription on this account yet. If you just subscribed, check again in a moment.",
       );
     expect(analytics.read()).not.toContainEqual({ event: "purchases_restored", properties: {} });
+    purchases.nextRestore("failed");
+    await page.getByRole("button", { name: "Restore purchases" }).click();
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent("Tastik couldn't restore your purchases. Try again.");
     purchases.storeHoldsPurchase();
     await page.getByRole("button", { name: "Restore purchases" }).click();
     await expect.poll(async () => (await client.subscription()).active).toBe(true);

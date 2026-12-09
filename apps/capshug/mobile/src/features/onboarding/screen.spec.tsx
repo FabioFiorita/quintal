@@ -694,6 +694,28 @@ describe("Capshug's first run on the phone", () => {
     expect(routerNavigations()).toEqual([]);
   });
 
+  test("on the first run's paywall, Check again that finds a subscription finishes the first run, even when Today closes it before the reload ends", async () => {
+    const { analytics, client, onboarding } = await show(<OnboardingOrElsewhere />, {
+      subscribed: false,
+      onboardingLeftAt: { ...atAccount, step: "paywall" },
+      firstMedicineKept: keptOmeprazol,
+    });
+    await expect.element(page.getByRole("button", { name: "$3.99 a month" })).toBeVisible();
+    client.subscribe();
+    const release = client.holdNext("listMedicines");
+    await page.getByRole("link", { name: "Already subscribed? Check again" }).click();
+    await expect.element(page.getByText("Opened /")).toBeVisible();
+    release();
+    await expect
+      .poll(() => analytics.read().map((entry) => entry.event))
+      .toContain("onboarding_completed");
+    expect(analytics.read()).toContainEqual({
+      event: "subscription_checked",
+      properties: { active: true },
+    });
+    await expect.poll(() => onboarding.saved()).toBeNull();
+  });
+
   test("signing in with Apple at the account step reports it as Apple and opens the paywall, with no email to confirm", async () => {
     const { analytics, purchases } = await show(<OnboardingRoute />, {
       ...signedOut,
