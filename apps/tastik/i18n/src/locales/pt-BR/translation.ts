@@ -237,7 +237,7 @@ export default {
   "privacy.rights.1":
     "Pela LGPD e pelo GDPR europeu, você pode perguntar quais dados seus existem, pedir uma cópia ou pedir que sejam corrigidos ou apagados. Escreva para {{email}}.",
   "privacy.rights.2":
-    "Para apagar a sua conta, escolha Apagar conta no Tastik: em Conta, na web ou no computador, ou em Ajustes, em Acesso e segurança, no celular ou tablet. Você também pode escrever do endereço com que entra. A conta, todas as listas dela e o registro das suas compras no RevenueCat são apagados.",
+    "Para apagar a sua conta, escolha Apagar conta no Tastik: em Conta, na web ou no computador, ou em Ajustes, em Acesso e segurança, no celular ou tablet. Você também pode escrever do endereço que a sua conta usa ou daquele para onde a Apple encaminha os e-mails. A conta, todas as listas dela e o registro das suas compras no RevenueCat são apagados.",
   "privacy.changes.title": "Mudanças",
   "privacy.changes.1": "Quando esta página mudar, a data no topo muda também.",
   "terms.title": "Termos",

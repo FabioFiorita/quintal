@@ -234,7 +234,7 @@ export default {
   "privacy.rights.1":
     "Under Brazil's LGPD and Europe's GDPR, you can ask what data about you exists, get a copy, or have it corrected or deleted. Write to {{email}}.",
   "privacy.rights.2":
-    "To delete your account, choose Delete account in Tastik: in Account on the web or your computer, or in Settings, under Sign-in and security, on your phone or tablet. You can also write from the address you sign in with. Your account, every list in it and RevenueCat's record of your purchases are deleted.",
+    "To delete your account, choose Delete account in Tastik: in Account on the web or your computer, or in Settings, under Sign-in and security, on your phone or tablet. You can also write from the address your account uses, or from the one Apple forwards to. Your account, every list in it and RevenueCat's record of your purchases are deleted.",
   "privacy.changes.title": "Changes",
   "privacy.changes.1": "When this page changes, the date at the top changes too.",
   "terms.title": "Terms",
