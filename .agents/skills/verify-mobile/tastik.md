@@ -26,6 +26,12 @@ Development builds start subscribed with the sample lists in
   sign out: the app opens on the welcome, whose Get started leads through the questions
   to Save your list and then the paywall.
 
+## Dictation
+
+The mic inside quick add and inside New list's Describe a list uses the local speech
+adapter in development builds: each press hears "Oat milk" and adds it after what was
+typed. The text stays in the field until Add or Create.
+
 ## Lists from before the update
 
 The Developer section's **Old app data** rows stand in for what Tastik 4 left on the

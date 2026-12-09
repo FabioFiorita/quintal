@@ -17,6 +17,7 @@ describe.each([1280, 320])("the paywall at %i pixels", (width) => {
   const sidebar = width >= 768;
   const newList = async (name: string) => {
     await page.getByRole("button", { name: "New list" }).first().click();
+    await page.getByRole("button", { name: "Name it" }).click();
     await page.getByRole("textbox", { name: "Name", exact: true }).fill(name);
     await page.getByRole("button", { name: "Create", exact: true }).click();
   };

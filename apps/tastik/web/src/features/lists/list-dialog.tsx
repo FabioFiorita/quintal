@@ -37,9 +37,10 @@ import { Field, FieldError, FieldLabel, FieldLegend, FieldSet } from "@quintal/u
 import { Input } from "@quintal/ui/shadcn/input";
 import { ToggleGroup, ToggleGroupItem } from "@quintal/ui/shadcn/toggle-group";
 import { useAiConsent, useAiFeatures } from "../ai/consent.tsx";
+import { useDictationField } from "../dictation/field.tsx";
 import { aiFailure, saveFailure } from "../saving.ts";
 
-const ways = ["name", "describe"] as const;
+const ways = ["describe", "name"] as const;
 type Way = (typeof ways)[number];
 
 export function ListDialog({
@@ -150,7 +151,7 @@ function ListForm({
   }
 
   const defaultValues: ListValues = {
-    way: "name",
+    way: "describe",
     description: "",
     name: list?.name ?? "",
     kind: list?.kind ?? "simple",
@@ -175,10 +176,11 @@ function ListForm({
       }
       if (aiFeatures && value.way === "describe") {
         const parsed = describedList(value);
-        if (parsed.success)
-          void consent.afterConsent(() =>
-            describeList.mutate({ id: newId(), ...parsed.data }, { onSuccess: show }),
-          );
+        if (!parsed.success) return;
+        dictation.cancel();
+        void consent.afterConsent(() =>
+          describeList.mutate({ id: newId(), ...parsed.data }, { onSuccess: show }),
+        );
         return;
       }
       const parsed = newList(value);
@@ -186,6 +188,16 @@ function ListForm({
     },
   });
   const way = useStore(form.store, (state) => state.values.way);
+  const description = useStore(form.store, (state) => state.values.description);
+  const dictation = useDictationField({
+    text: description,
+    onText: (heard) => form.setFieldValue("description", heard),
+    onStart: () => {
+      describeList.reset();
+      field.current?.focus();
+    },
+    disabled: pending,
+  });
   const kind = useStore(form.store, (state) => state.values.kind);
   const applies = listSettingsFor(kind);
   const describing = list === undefined && aiFeatures && way === "describe";
@@ -193,7 +205,7 @@ function ListForm({
   const problem = describing
     ? describeList.isError
       ? aiFailure(t, locale, describeList.error, "lists.describeFailed")
-      : undefined
+      : dictation.problem
     : creation.isError
       ? t(saveFailure(creation.error))
       : undefined;
@@ -225,7 +237,10 @@ function ListForm({
                 className="w-full"
                 onValueChange={(next) => {
                   const chosen = ways.find((option) => option === next[0]);
-                  if (chosen) choice.handleChange(chosen);
+                  if (!chosen) return;
+                  dictation.cancel();
+                  dictation.dismiss();
+                  choice.handleChange(chosen);
                 }}
               >
                 {ways.map((option) => (
@@ -239,21 +254,28 @@ function ListForm({
         ) : null}
         {describing ? (
           <form.Field name="description">
-            {(description) => (
-              <Input
-                ref={field}
-                name={description.name}
-                value={description.state.value}
-                readOnly={describeList.isPending}
-                onChange={(event) => {
-                  description.handleChange(event.currentTarget.value);
-                  if (describeList.isError) describeList.reset();
-                }}
-                onBlur={description.handleBlur}
-                aria-label={t("lists.description")}
-                placeholder={t("lists.descriptionPlaceholder")}
-                autoComplete="off"
-              />
+            {(typed) => (
+              <div className="relative">
+                <Input
+                  ref={field}
+                  name={typed.name}
+                  value={typed.state.value}
+                  readOnly={describeList.isPending}
+                  onChange={(event) => {
+                    typed.handleChange(event.currentTarget.value);
+                    dictation.dismiss();
+                    if (describeList.isError) describeList.reset();
+                  }}
+                  onBlur={typed.handleBlur}
+                  aria-label={t("lists.description")}
+                  placeholder={dictation.placeholder(t("lists.descriptionPlaceholder"))}
+                  autoComplete="off"
+                  className={dictation.supported ? "pr-10" : undefined}
+                />
+                {dictation.mic ? (
+                  <div className="absolute top-1/2 right-1 -translate-y-1/2">{dictation.mic}</div>
+                ) : null}
+              </div>
             )}
           </form.Field>
         ) : (

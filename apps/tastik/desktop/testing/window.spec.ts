@@ -32,6 +32,7 @@ const openedInBrowser = () =>
 
 async function newList(name: string) {
   await page.getByRole("button", { name: "New list" }).first().click();
+  await page.getByRole("button", { name: "Name it" }).click();
   await page.getByRole("textbox", { name: "Name", exact: true }).fill(name);
   await page.getByRole("button", { name: "Create", exact: true }).click();
   await expect.poll(() => heading().textContent()).toBe(name);

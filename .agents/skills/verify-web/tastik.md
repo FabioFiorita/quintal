@@ -36,6 +36,7 @@ v fill textbox Email you@example.com
 v fill-label Password a-local-password
 v click button 'Sign in'
 v click button 'New list'
+v click button 'Name it'
 v fill textbox 'Name' Kitchen
 v choose Kanban
 v click button 'Create'
@@ -82,8 +83,8 @@ until the run queues one, so Smart Add keeps the note as one item and Describe a
 list says it couldn't make the list. `ai-answer <json>` queues the model's next
 answer: `{"items":[{"name":"Milk","kind":null,"count":null,"amount":null,"stage":null}]}`
 for Smart Add, or `{"name":"Beach weekend","kind":"simple","icon":"luggage","items":[…]}`
-with 4 to 12 items for Describe a list. The mic in quick add uses the local speech
-adapter, which listens until you press Stop dictating; `speech <transcript>` makes
+with 4 to 12 items for Describe a list. The mic in quick add and in New list's
+Describe it field uses the local speech adapter, which listens until you press Stop dictating; `speech <transcript>` makes
 the next dictation hear that text, and `speech-error <permission_denied|no_speech|failed>`
 makes it fail. The desktop app has no mic button.
 

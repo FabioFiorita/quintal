@@ -8,17 +8,16 @@ import {
   type ListKind,
 } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
-import { useDictation } from "@quintal/integrations/speech/dictation";
 import { useForm, useStore } from "@tanstack/react-form";
 import { useRef, useState } from "react";
-import { useIntegrations } from "../../integrations/index.tsx";
 import { useLanguage } from "../../language.tsx";
-import { LoaderCircleIcon, MicIcon, PlusIcon, SparklesIcon, SquareIcon } from "../../ui/icons.ts";
+import { LoaderCircleIcon, PlusIcon, SparklesIcon } from "../../ui/icons.ts";
 import { MenuSelect } from "../../ui/menu-select.tsx";
 import { useShortcut } from "../../ui/shortcuts.ts";
 import { IconButton } from "@quintal/ui/web";
 import { Input } from "@quintal/ui/shadcn/input";
 import { useAiConsent, useAiFeatures } from "../ai/consent.tsx";
+import { useDictationField } from "../dictation/field.tsx";
 import { aiFailure } from "../saving.ts";
 
 export function AddItemForm({
@@ -33,11 +32,9 @@ export function AddItemForm({
   onDetails: (name: string) => void;
 }) {
   const { t, locale } = useLanguage();
-  const { speech } = useIntegrations();
   const creation = useCreateItem();
   const smartAdd = useSmartAddItems();
   const tagging = useBulkItems();
-  const dictation = useDictation(speech, locale);
   const newId = useNewId();
   const [typedBeforeDictating, setTypedBeforeDictating] = useState("");
   const field = useRef<HTMLInputElement>(null);
@@ -54,6 +51,16 @@ export function AddItemForm({
   });
   const name = useStore(form.store, (state) => state.values.name);
   const setName = (next: string) => form.setFieldValue("name", next);
+  const dictation = useDictationField({
+    text: name,
+    onText: setName,
+    onStart: (typed) => {
+      setTypedBeforeDictating(typed);
+      smartAdd.reset();
+      field.current?.focus();
+    },
+    disabled: smartAdd.isPending,
+  });
 
   function add(value: typeof defaultValues) {
     const parsed = createItemSchema.safeParse({
@@ -93,25 +100,11 @@ export function AddItemForm({
     );
   }
 
-  function dictate() {
-    if (dictation.listening) {
-      dictation.stop();
-      return;
-    }
-    const typed = name.trim();
-    setTypedBeforeDictating(typed);
-    smartAdd.reset();
-    dictation.start((heard) => setName(typed === "" ? heard : `${typed} ${heard}`));
-    field.current?.focus();
-  }
-
   const problem = tooLong
     ? t("smartAdd.tooLong", { number: numbers(locale)(limits.smartAddNoteLength) })
     : smartAdd.isError
       ? aiFailure(t, locale, smartAdd.error)
-      : dictation.problem
-        ? t(`dictation.error.${dictation.problem}`)
-        : undefined;
+      : dictation.problem;
 
   const quiet = "text-muted-foreground hover:text-foreground";
   const empty = name.trim() === "";
@@ -171,12 +164,8 @@ export function AddItemForm({
                     dictation.cancel();
                     setName(typedBeforeDictating);
                   }}
-                  placeholder={t(
-                    dictation.listening
-                      ? "dictation.listening"
-                      : smart
-                        ? "smartAdd.placeholder"
-                        : "try.addPlaceholder",
+                  placeholder={dictation.placeholder(
+                    t(smart ? "smartAdd.placeholder" : "try.addPlaceholder"),
                   )}
                   aria-label={t("try.newItem")}
                   title={t("list.addHint")}
@@ -185,21 +174,7 @@ export function AddItemForm({
               )}
             </form.Field>
             <div className="absolute top-1/2 right-1 flex -translate-y-1/2 items-center">
-              {dictation.supported ? (
-                <IconButton
-                  variant={dictation.listening ? "default" : "ghost"}
-                  className={dictation.listening ? undefined : quiet}
-                  label={t(dictation.listening ? "dictation.stop" : "dictation.start")}
-                  disabled={smartAdd.isPending}
-                  onClick={dictate}
-                >
-                  {dictation.listening ? (
-                    <SquareIcon aria-hidden="true" className="fill-current" />
-                  ) : (
-                    <MicIcon aria-hidden="true" />
-                  )}
-                </IconButton>
-              ) : null}
+              {dictation.mic}
               {aiFeatures ? (
                 <IconButton
                   aria-pressed={smart}

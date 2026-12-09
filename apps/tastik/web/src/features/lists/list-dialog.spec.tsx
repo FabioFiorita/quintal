@@ -5,6 +5,8 @@ import { useTestApp } from "../../testing.tsx";
 const words = {
   en: {
     newList: "New list",
+    byName: "Name it",
+    description: "Description",
     editList: "Edit list",
     menu: "More actions",
     name: "Name",
@@ -25,6 +27,8 @@ const words = {
   },
   "pt-BR": {
     newList: "Nova lista",
+    byName: "Nomear",
+    description: "Descrição",
     editList: "Editar lista",
     menu: "Mais ações",
     name: "Nome",
@@ -55,9 +59,8 @@ describe.each([1280, 320])("one list form for New list and Edit list at %i pixel
       const client = open("/", { locale });
       await page.getByRole("button", { name: w.newList }).first().click();
       const creating = page.getByRole("dialog", { name: w.newList });
-      await expect
-        .element(creating.getByRole("textbox", { name: w.name, exact: true }))
-        .toHaveFocus();
+      await expect.element(creating.getByRole("textbox", { name: w.description })).toHaveFocus();
+      await creating.getByRole("button", { name: w.byName }).click();
       await creating.getByRole("textbox", { name: w.name, exact: true }).fill("Pantry");
       await creating.getByRole("radio", { name: w.stepper }).click();
       await creating.getByRole("button", { name: w.cart }).click();
@@ -122,6 +125,7 @@ describe("the list settings in New list match Edit list", () => {
       const client = open("/", { locale });
       await page.getByRole("button", { name: w.newList }).first().click();
       const creating = page.getByRole("dialog", { name: w.newList });
+      await creating.getByRole("button", { name: w.byName }).click();
       const hide = creating.getByRole("switch", { name: w.hideCheckboxes });
       const total = creating.getByRole("switch", { name: w.showTotal });
       await expect.element(hide).not.toBeChecked();
@@ -158,6 +162,7 @@ describe("the list settings in New list match Edit list", () => {
     const client = open("/");
     await page.getByRole("button", { name: "New list" }).first().click();
     const creating = page.getByRole("dialog", { name: "New list" });
+    await creating.getByRole("button", { name: "Name it" }).click();
     await creating.getByRole("radio", { name: "Calculator" }).click();
     await creating.getByRole("textbox", { name: "Name", exact: true }).fill("Barbecue");
     await creating.getByRole("button", { name: "Create", exact: true }).click();
@@ -180,6 +185,7 @@ describe("the list form's checks", () => {
       const client = open("/", { locale });
       await page.getByRole("button", { name: w.newList }).first().click();
       const creating = page.getByRole("dialog", { name: w.newList });
+      await creating.getByRole("button", { name: w.byName }).click();
       const name = creating.getByRole("textbox", { name: w.name, exact: true });
       await name.fill("   ");
       await creating.getByRole("button", { name: w.create, exact: true }).click();
@@ -203,6 +209,7 @@ describe("the list form's checks", () => {
     open("/");
     await page.getByRole("button", { name: "New list" }).first().click();
     const creating = page.getByRole("dialog", { name: "New list" });
+    await creating.getByRole("button", { name: "Name it" }).click();
     await creating.getByRole("radio", { name: "Stepper" }).click();
     await creating.getByRole("button", { name: "Create", exact: true }).click();
     await expect.element(creating.getByRole("alert")).toBeVisible();
@@ -210,6 +217,7 @@ describe("the list form's checks", () => {
     await expect.element(creating).not.toBeInTheDocument();
 
     await page.getByRole("button", { name: "New list" }).first().click();
+    await creating.getByRole("button", { name: "Name it" }).click();
     await expect
       .element(creating.getByRole("textbox", { name: "Name", exact: true }))
       .toHaveValue("");

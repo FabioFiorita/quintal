@@ -21,6 +21,7 @@ describe.each([1100, 320])("the Mac app asked to update at %i pixels", (width) =
     const gate = askingToUpdate();
     open("/", { desktop: true, versionGate: gate });
     await page.getByRole("button", { name: "New list" }).first().click();
+    await page.getByRole("button", { name: "Name it" }).click();
     await page.getByRole("textbox", { name: "Name", exact: true }).fill("Groceries");
     expect(page.getByText("Update Tastik").query()).toBeNull();
 
