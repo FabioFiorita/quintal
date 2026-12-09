@@ -28,6 +28,7 @@ export interface PaywallFunnel<Plan> {
 
 export interface SubscriptionCheck {
   mutateAsync: (variables: undefined) => Promise<Subscription>;
+  isPending: boolean;
   isError: boolean;
   error: unknown;
   data?: Subscription;
@@ -121,6 +122,7 @@ export function StorePaywall<Plan>({
         ) : null}
         <TextLink
           label={t("checkAgain")}
+          disabled={check.isPending}
           onPress={() =>
             void checkSubscription().then((subscription) => {
               if (subscription) funnel.subscriptionChecked(subscription.active);

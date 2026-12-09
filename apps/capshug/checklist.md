@@ -114,7 +114,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 - Does: Asks the server again, for someone who paid on their other device.
 - Surfaces: ios
-- Check: phone: the local client turns subscribed while the paywall is open → Check again → Today opens. On the first run's paywall, with the medicines still reloading as Today opens, Check again still sends `subscription_checked` and `onboarding_completed` and forgets the first run.
+- Check: phone: the local client turns subscribed while the paywall is open → Check again → Today opens. On the first run's paywall, with the medicines still reloading as Today opens, Check again still sends `subscription_checked` and `onboarding_completed` and forgets the first run. Check again is locked while it asks the server, so a quick second tap sends neither event again.
 
 ### SUB-8 The server owns "subscribed"
 
