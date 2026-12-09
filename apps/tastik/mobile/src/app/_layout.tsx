@@ -88,7 +88,7 @@ function Navigator() {
             <Stack.Protected guard={signsIn} redirectTo={firstScreen}>
               <Stack.Screen
                 name="sign-in"
-                options={{ title: t("signIn.title") }}
+                options={{ title: t("signIn.title"), headerLargeTitle: false }}
                 listeners={{ focus: () => analytics.screenViewed({ screen: "sign-in", locale }) }}
               />
               <Stack.Screen
