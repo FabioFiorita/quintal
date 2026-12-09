@@ -1,11 +1,9 @@
 import {
   ActionScreen,
-  Choice,
   ChoiceCards,
   Icon,
   IconButton,
   MainAction,
-  MultiChoice,
   Rise,
   Text,
   TextLink,
@@ -189,36 +187,17 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
         const picked = journey.answers[step.id] ?? [];
         const choosePicked = (values: readonly string[]) => keep(pick(journey, step.id, values));
         const { OptionMark } = slots;
-        if (OptionMark || options.some((option) => "reply" in option)) {
-          return (
-            <ChoiceCards
-              label={words.title}
-              options={options}
-              picked={picked}
-              many={step.choice === "many"}
-              mark={
-                OptionMark
-                  ? (option, chosen) => (
-                      <OptionMark step={step.id} option={option} picked={chosen} />
-                    )
-                  : undefined
-              }
-              onChange={choosePicked}
-            />
-          );
-        }
-        return step.choice === "one" ? (
-          <Choice
+        return (
+          <ChoiceCards
             label={words.title}
             options={options}
-            value={picked[0] ?? ""}
-            onChange={(value) => choosePicked([value])}
-          />
-        ) : (
-          <MultiChoice
-            label={words.title}
-            options={options}
-            value={picked}
+            picked={picked}
+            many={step.choice === "many"}
+            mark={
+              OptionMark
+                ? (option, chosen) => <OptionMark step={step.id} option={option} picked={chosen} />
+                : undefined
+            }
             onChange={choosePicked}
           />
         );

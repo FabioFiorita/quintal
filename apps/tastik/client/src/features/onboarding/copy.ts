@@ -1,6 +1,7 @@
 import type { OnboardingCopy } from "@quintal/onboarding/contracts";
 import type { Translate } from "@tastik/i18n";
 import {
+  forgettingLine,
   starterLists,
   type HelpLine,
   type SharedWith,
@@ -12,6 +13,7 @@ import {
 
 export function onboardingCopy(t: Translate): OnboardingCopy<TastikOnboarding> {
   const starter = starterListWords(t);
+  const help = helpWords(t);
   const ready: Record<SharedWith, string> = {
     just_me: t("onboarding.settingUp.share.justMe"),
     household: t("onboarding.settingUp.share.household"),
@@ -53,7 +55,7 @@ export function onboardingCopy(t: Translate): OnboardingCopy<TastikOnboarding> {
           friends_or_team: t("onboarding.sharesWith.friendsOrTeam"),
         },
       },
-      gets_in_way: {
+      gets_in_way: (answers) => ({
         title: t("onboarding.getsInWay.title"),
         lead: t("onboarding.getsInWay.lead"),
         options: {
@@ -64,7 +66,15 @@ export function onboardingCopy(t: Translate): OnboardingCopy<TastikOnboarding> {
           nagging_apps: t("onboarding.getsInWay.naggingApps"),
           who_does_what: t("onboarding.getsInWay.whoDoesWhat"),
         },
-      },
+        replies: {
+          scattered: help.scattered,
+          forgetting: help[forgettingLine(answers)],
+          losing_count: help.losing_count,
+          costs_by_hand: help.costs_by_hand,
+          nagging_apps: help.nagging_apps,
+          who_does_what: help.who_does_what,
+        },
+      }),
       found_us: {
         title: t("onboarding.foundUs.title"),
         lead: t("onboarding.foundUs.lead"),

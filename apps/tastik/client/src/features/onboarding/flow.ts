@@ -63,12 +63,17 @@ export function helpsWith(
   );
   const picked = answers.gets_in_way ?? [];
   const shown = picked.length > 0 ? options.filter((option) => picked.includes(option)) : options;
-  return shown.slice(0, 3).map((option) => {
-    if (option !== "forgetting") return option;
-    const sharedWith = answers.shares_with?.[0];
-    if (sharedWith === "just_me") return "forgetting_alone";
-    return sharedWith === "friends_or_team" ? "forgetting_group" : "forgetting_family";
-  });
+  return shown
+    .slice(0, 3)
+    .map((option) => (option === "forgetting" ? forgettingLine(answers) : option));
+}
+
+export function forgettingLine(
+  answers: Partial<Pick<TastikOnboardingAnswers, "shares_with">>,
+): Extract<HelpLine, `forgetting_${string}`> {
+  const sharedWith = answers.shares_with?.[0];
+  if (sharedWith === "just_me") return "forgetting_alone";
+  return sharedWith === "friends_or_team" ? "forgetting_group" : "forgetting_family";
 }
 
 export const starterItems = {

@@ -29,6 +29,7 @@ export { AppRoot } from "./app-root.tsx";
 export { Button } from "./button.tsx";
 export { Choice, MultiChoice } from "./choice.tsx";
 export { ChoiceCards, type ChoiceCard } from "./choice-cards.tsx";
+export { ChoiceMark, type ChoiceGlyph } from "./choice-mark.tsx";
 export { EmptyState } from "./empty-state.tsx";
 export { entryDecision, LoadingWhile } from "./entry-decision.tsx";
 export { ErrorState } from "./error-state.tsx";

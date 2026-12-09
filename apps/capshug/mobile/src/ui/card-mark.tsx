@@ -14,7 +14,7 @@ import {
   Shuffle,
   User,
 } from "lucide-react-native";
-import { View } from "react-native";
+import { ChoiceMark } from "@quintal/ui/mobile";
 import { withUniwind } from "uniwind";
 
 const glyphs = {
@@ -42,18 +42,7 @@ export function isCardGlyph(name: string): name is CardGlyph {
 }
 
 export function CardMark({ name, picked }: { name: CardGlyph; picked: boolean }) {
-  const Glyph = glyphs[name];
-  return (
-    <View
-      className={`size-11 items-center justify-center rounded-full ${picked ? "bg-selected/15" : "bg-muted"}`}
-    >
-      <Glyph
-        size={22}
-        strokeWidth={2}
-        colorClassName={picked ? "accent-selected" : "accent-muted-foreground"}
-      />
-    </View>
-  );
+  return <ChoiceMark glyph={glyphs[name]} picked={picked} />;
 }
 
 export function ReminderGlyph() {
