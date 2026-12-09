@@ -106,14 +106,14 @@ test("starts on the list a tastik link names, and ignores other links", async ()
   }
 });
 
-test("stops a new account from the first run on Check your email inside the window until it's confirmed", async () => {
+test("stops a new account from the first run on Check your email inside the window", async () => {
   const button = (name: string) => page.getByRole("button", { name, exact: true });
   const choose = (role: "radio" | "checkbox", name: string) =>
     page.getByRole(role, { name, exact: true }).click();
   await expect.poll(() => heading().textContent()).toBe("Your lists");
+  await page.clock.install();
   await page.getByRole("button", { name: /^Your account:/ }).click();
   await page.getByRole("menuitem", { name: "Sign out" }).click();
-  await expect.poll(() => heading().textContent()).toBe("Every list in one place");
   await button("Get started").click();
   await choose("radio", "Counts and habits");
   await button("Continue").click();
@@ -125,17 +125,15 @@ test("stops a new account from the first run on Check your email inside the wind
   await button("Continue").click();
   await choose("radio", "Instagram");
   await button("Continue").click();
+  await expect.poll(() => heading().textContent()).toMatch(/^Setting up/);
+  await page.clock.fastForward(2400);
   await button("Continue").click();
   await button("Save my list").click();
-  await expect.poll(() => heading().textContent()).toBe("Save your list");
   await page.getByRole("textbox", { name: "Email" }).fill("ana@example.com");
   await page.getByLabel("Password").fill("correct horse battery");
   await page.getByRole("button", { name: "Create account" }).click();
   await expect.poll(() => heading().textContent()).toBe("Check your email");
   expect(page.url()).toMatch(/^tastik:\/\/app\/verify-email\b/);
-  await page.evaluate('window.__tastikConfirmEmail("ana@example.com")');
-  await page.getByRole("button", { name: "I've confirmed" }).click();
-  await expect.poll(() => heading().textContent()).toBe("Your lists");
   expect(desktop.windows()).toHaveLength(1);
 });
 
@@ -282,7 +280,7 @@ test("drags the Mac window by its top bars and leaves every control on them clic
   await page.getByRole("menuitem", { name: "Sign out" }).click();
   await expect.poll(() => heading().textContent()).toBe("Every list in one place");
   expect(await regions()).toEqual({ strips: ["div", "header"], dragging: [], cutOut: [] });
-  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByRole("button", { name: "I already have an account" }).click();
   await expect.poll(() => heading().textContent()).toBe("Sign in");
   expect(await regions()).toEqual({ strips: ["div", "header"], dragging: [], cutOut: [] });
 });

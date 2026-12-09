@@ -68,6 +68,19 @@ describe.each([1280, 320])("confirming a new account's email at %i pixels", (wid
     await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
   });
 
+  test("opens the list asked for once the email is confirmed", async () => {
+    const client = open("/", { signedOut: true, onboardingLeftAt: atAccount });
+    await createAccount();
+    await state.router.router.navigate({ href: "/lists/kitchen" });
+    await expect.element(heading()).toHaveTextContent("Check your email");
+    await client.openLink(client.lastEmail("ana@example.com", "verify_email")!.link);
+    await confirmed().click();
+    await expect
+      .element(page.getByRole("button", { name: "Show or hide your lists" }))
+      .toBeVisible();
+    expect(state.router.router.state.location.pathname).toBe("/lists/kitchen");
+  });
+
   test("goes on right away when the email was confirmed on another device", async () => {
     const client = open("/", { signedOut: true, subscribed: false, onboardingLeftAt: atAccount });
     await createAccount();
