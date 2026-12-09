@@ -295,7 +295,7 @@ describe("onboarding on the phone", () => {
       await expect.element(heading()).toHaveTextContent(w.save);
       await expect.element(page.getByText(w.saveLead)).toBeVisible();
       await expect.element(page.getByText(w.helps)).not.toBeInTheDocument();
-      await expect.element(button(w.create)).toBeVisible();
+      expect(button(w.create).elements()).toEqual([]);
       expect(await onboarding.saved()).toEqual({
         step: "save_list",
         answers: {

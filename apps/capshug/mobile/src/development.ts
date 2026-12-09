@@ -23,6 +23,8 @@ import { addSampleMedicines } from "./development-medicines.ts";
 import { oldCapshugPhones } from "./features/import/fixtures.ts";
 import { capshugDevTools } from "./development-tools.ts";
 import type { OnboardingOnDevice } from "@quintal/onboarding/client";
+import type { NativeSignIn } from "@quintal/auth/native-sign-in";
+import { developmentNativeSignIn as pretendWhereMissing } from "@quintal/auth/native-sign-in/local";
 import { createLocalNotifications } from "./integrations/notifications/local.ts";
 import { createLocalPhotos } from "./integrations/photo-picker/local.ts";
 import { createLocalPurchases } from "@quintal/subscriptions/mobile/purchases/local";
@@ -149,4 +151,8 @@ export function developmentClient(): CapshugClient {
       dayAfterSamples();
     });
   return client;
+}
+
+export function developmentNativeSignIn(real: NativeSignIn, server?: string): NativeSignIn {
+  return pretendWhereMissing(real, { platform: Platform.OS, server });
 }

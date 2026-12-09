@@ -5,7 +5,8 @@ import { localIdToken } from "../client/adapters/local.ts";
 import { Refused } from "../testing/example-product.ts";
 import { useAccountTestScreen } from "./testing/screen.tsx";
 
-const ana = { email: "ana@example.com", password: "correct horse battery" };
+const ana = { email: "ana-lima@example.com", password: "correct horse battery" };
+const anaOnOneLine = "ana\u2060-\u2060lima\u2060@\u2060example\u2060.\u2060com";
 const signUpAna = (client: { signUp: (input: typeof ana) => Promise<unknown> }) =>
   client.signUp(ana).then(() => undefined);
 
@@ -14,12 +15,13 @@ describe("confirming the email on the phone", () => {
   const confirmed = () => page.getByRole("button", { name: "I've confirmed" });
   const resend = () => page.getByRole("button", { name: "Resend link" });
   const lead = () =>
-    page.getByText("We sent a confirmation link to ana@example.com. Open it to continue.");
+    page.getByText(`We sent a confirmation link to ${anaOnOneLine}. Open it to continue.`);
 
   afterEach(() => focusManager.setFocused(undefined));
 
-  test("names the address and keeps the gate while the email is unconfirmed", async () => {
+  test("names the address, kept on one line, and keeps the gate while the email is unconfirmed", async () => {
     await showVerifyEmail({ before: signUpAna });
+    await expect.element(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
     await expect.element(lead()).toBeVisible();
     await confirmed().click();
     await expect
@@ -99,7 +101,7 @@ describe("confirming the email on the phone", () => {
     await expect
       .element(
         page.getByText(
-          "Enviamos um link de confirmação para ana@example.com. Abra para continuar.",
+          `Enviamos um link de confirmação para ${anaOnOneLine}. Abra para continuar.`,
         ),
       )
       .toBeVisible();

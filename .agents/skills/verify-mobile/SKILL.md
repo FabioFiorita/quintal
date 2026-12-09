@@ -54,6 +54,9 @@ opens a screen through the app's link scheme, such as `v open account`. `tap <la
 analytics events and the error report fields. Check each screen in English and Brazilian
 Portuguese, light and dark. In development the app uses the local client and
 integrations, and `integrations` prints what they recorded, read from the app's log.
+Sign-in offers the store build's buttons, Google on Android and Apple and Google on
+iPhone; with the local client, a build without their client IDs signs in a pretend person.
+A build pointed at a server keeps the real sign-in, which needs the client IDs.
 
 ## Developer section
 
