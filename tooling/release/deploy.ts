@@ -201,10 +201,14 @@ export async function serverSmokeProblem(
     return `${origin}/api/subscription without a session answered ${signedOut.status}, not 401, so the API's routes or sign-in are broken`;
   if (webIndex !== undefined) {
     const script = /<script[^>]+src="([^"]+)"/.exec(webIndex)?.[1];
-    const app = await tools.fetch(`${origin}/app/`);
-    const page = await app.text();
-    if (app.status !== 200 || script === undefined || !page.includes(script))
-      return `${origin}/app/ answered ${app.status} without this build's ${script ?? "script"}, so the web app isn't the one just built`;
+    // The page can reach a location after the API does: Tastik's first production deploy read the previous build's page 2 s after /api/health passed.
+    return settle(tools, async () => {
+      const app = await tools.fetch(`${origin}/app/`);
+      const page = await app.text();
+      return app.status === 200 && script !== undefined && page.includes(script)
+        ? undefined
+        : `${origin}/app/ answered ${app.status} without this build's ${script ?? "script"}, so the web app isn't the one just built`;
+    });
   }
   return undefined;
 }
