@@ -233,6 +233,7 @@ export {
   starterListWords,
 } from "./features/onboarding/copy.ts";
 export {
+  firstListName,
   helpsWith,
   starterList,
   starterLists,
@@ -246,7 +247,7 @@ export {
 } from "./features/onboarding/flow.ts";
 export {
   TryListProvider,
-  useTriedList,
+  useTriedLists,
   useTryList,
   type TryItem,
 } from "./features/onboarding/try-list.ts";

@@ -65,8 +65,9 @@ export interface ProgressProps<Of extends Flow> {
 type FormId<Of extends Flow> = Extract<StepIn<Of>, { kind: "form" }>["id"];
 type HeldId<Of extends Flow> = Extract<StepIn<Of>, { kind: "form" | "demo" }>["id"];
 
-export interface DemoProps {
+export interface DemoProps<Of extends Flow = Flow> {
   checked: boolean;
+  answers: Partial<OnboardingAnswers<Of>>;
 }
 
 export interface FormProps<Of extends Flow> {
@@ -102,14 +103,17 @@ type Slots<Of extends Flow> = {
   Account: ComponentType<AccountProps<Of>>;
 } & (Has<Of, "tip"> extends true ? { Tip?: ComponentType<TipProps<Of>> } : unknown) &
   (Has<Of, "demo"> extends true
-    ? { Demo: ComponentType<DemoProps>; stepDone?: (step: HeldId<Of>) => boolean }
+    ? {
+        Demo: ComponentType<DemoProps<Of>>;
+        stepDone?: (step: HeldId<Of>, answers: Partial<OnboardingAnswers<Of>>) => boolean;
+      }
     : unknown) &
   (Has<Of, "progress"> extends true ? { Progress?: ComponentType<ProgressProps<Of>> } : unknown) &
   (Has<Of, "reveal"> extends true ? { Reveal: ComponentType<RevealProps<Of>> } : unknown) &
   (Has<Of, "form"> extends true
     ? {
         Form: ComponentType<FormProps<Of>>;
-        stepDone: (step: HeldId<Of>) => boolean;
+        stepDone: (step: HeldId<Of>, answers: Partial<OnboardingAnswers<Of>>) => boolean;
       }
     : unknown) & {
     scene?: (props: SceneProps<Of>) => ReactNode;
@@ -149,11 +153,11 @@ export interface AnySlots {
   Paywall: ComponentType<{ answers: Answers; complete: () => void }>;
   Account: ComponentType<{ answers: Answers; choose: (method: AccountMethod) => void }>;
   Tip?: ComponentType<{ step: string; answers: Answers }>;
-  Demo?: ComponentType<DemoProps>;
+  Demo?: ComponentType<{ checked: boolean; answers: Answers }>;
   Progress?: ComponentType<{ answers: Answers }>;
   Reveal?: ComponentType<{ answers: Answers }>;
   Form?: ComponentType<{ step: string; answers: Answers; checked: boolean }>;
-  stepDone?: (step: string) => boolean;
+  stepDone?: (step: string, answers: Answers) => boolean;
   scene?: (props: { step: string; answers: Answers }) => ReactNode;
   OptionMark?: ComponentType<{ step: string; option: string; picked: boolean }>;
   leftOut?: readonly string[];

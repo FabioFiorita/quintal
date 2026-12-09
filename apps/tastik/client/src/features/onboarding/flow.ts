@@ -131,8 +131,14 @@ export const starterLists = {
   { kind: ListKind; icon: ListIcon; color: ListColor; items: readonly StarterItem[] }
 >;
 
+export function firstListName(
+  answers: Partial<Pick<TastikOnboardingAnswers, "lists_most">>,
+): StarterListName {
+  return answers.lists_most?.[0] ?? "groceries";
+}
+
 export function starterList(answers: Pick<TastikOnboardingAnswers, "lists_most" | "shares_with">) {
-  const name = answers.lists_most[0] ?? "groceries";
+  const name = firstListName(answers);
   const sharedWith = answers.shares_with[0] ?? "just_me";
   const { kind, icon, color, items } = starterLists[name];
   return {

@@ -1,22 +1,27 @@
-import { ScenePanel } from "@quintal/onboarding/mobile";
+import { ScenePanel, type DemoProps } from "@quintal/onboarding/mobile";
 import {
+  firstListName,
+  isDone,
   starterListWords,
   starterLists,
-  useTriedList,
+  useTriedLists,
   useTryList,
   type StarterListName,
+  type TastikOnboarding,
 } from "@tastik/client";
-import type { Stage } from "@tastik/contracts";
+import { limits } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
 import { View } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { Checkbox, ListMark, Pill, Row, Rows, Stepper, Text, useLanguage } from "../../ui/index.ts";
 import { StageCircle } from "../list/stage-circle.tsx";
 
-export function TryNudge({ checked }: { checked: boolean }) {
+export function TryNudge({ checked, answers }: DemoProps<TastikOnboarding>) {
   const { t } = useLanguage();
-  const tried = useTriedList();
-  return checked && !tried ? <Text variant="error">{t("onboarding.demo.nudge")}</Text> : null;
+  const tried = useTriedLists();
+  return checked && !tried(firstListName(answers)) ? (
+    <Text variant="error">{t("onboarding.demo.nudge")}</Text>
+  ) : null;
 }
 
 export function TryListScene({ name }: { name: StarterListName }) {
@@ -44,16 +49,15 @@ export function TryListScene({ name }: { name: StarterListName }) {
       <Rows>
         {list.items.map((item, index) => {
           const label = words.items[item.item];
-          const stage: Stage = item.stage ?? "todo";
           return (
             <Row key={item.item}>
-              {kind === "kanban" ? (
+              {item.kind === "kanban" ? (
                 <StageCircle
                   name={label}
-                  stage={stage}
+                  stage={item.stage}
                   onAdvance={(next) => {
                     haptics.tap("tick");
-                    list.change(index, { stage: next });
+                    list.move(index, next);
                   }}
                 />
               ) : (
@@ -62,32 +66,34 @@ export function TryListScene({ name }: { name: StarterListName }) {
                   label={label}
                   onChange={(done) => {
                     haptics.tap("tick");
-                    list.change(index, { done });
+                    list.tick(index, done);
                   }}
                 />
               )}
               <View className="flex-1 py-2">
-                <Text struck={kind === "kanban" ? stage === "done" : item.done} lines={1}>
+                <Text struck={isDone(item)} lines={1}>
                   {label}
                 </Text>
-                {kind === "kanban" ? <Text variant="quiet">{t(`try.stage.${stage}`)}</Text> : null}
+                {item.kind === "kanban" ? (
+                  <Text variant="quiet">{t(`try.stage.${item.stage}`)}</Text>
+                ) : null}
               </View>
-              {item.count !== undefined ? (
+              {item.kind === "stepper" ? (
                 <Stepper
                   value={item.count}
                   display={number(item.count)}
                   step={1}
                   min={0}
-                  max={99}
+                  max={limits.count}
                   fewerLabel={t("try.fewer", { name: label })}
                   moreLabel={t("try.more", { name: label })}
                   onChange={(count) => {
                     haptics.tap("step");
-                    list.change(index, { count });
+                    list.count(index, count);
                   }}
                 />
               ) : null}
-              {item.amount !== undefined ? <Pill label={number(item.amount)} /> : null}
+              {item.kind === "calculator" ? <Pill label={number(item.amount)} /> : null}
             </Row>
           );
         })}

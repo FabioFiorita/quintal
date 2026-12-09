@@ -142,7 +142,8 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
     <MainAction
       label={welcome ? copy.start : (words.action ?? copy.continue)}
       onPress={() => {
-        const ready = step.kind === "form" || step.kind === "demo" ? stepDone(step.id) : true;
+        const ready =
+          step.kind === "form" || step.kind === "demo" ? stepDone(step.id, journey.answers) : true;
         apply(next(flow, journey, Date.now(), { leftOut, ready }));
       }}
     />
@@ -152,7 +153,7 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
     switch (step.kind) {
       case "demo": {
         const { Demo } = slots;
-        return Demo ? <Demo checked={journey.checked} /> : null;
+        return Demo ? <Demo checked={journey.checked} answers={journey.answers} /> : null;
       }
       case "tip": {
         const { Tip } = slots;

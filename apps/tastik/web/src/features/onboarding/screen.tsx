@@ -7,9 +7,10 @@ import { Button } from "@quintal/ui/shadcn/button";
 import {
   onboardingCopy,
   tastikOnboarding,
+  firstListName,
   TryListProvider,
   useSession,
-  useTriedList,
+  useTriedLists,
   useSignIn,
   useSignUp,
   useVerifyTwoFactor,
@@ -109,7 +110,7 @@ function FirstRun({ saved }: { saved: SavedJourney | null }) {
   const { onboarding } = route.useRouteContext();
   const session = useSession();
   const router = useRouter();
-  const tried = useTriedList();
+  const tried = useTriedLists();
 
   return (
     <Page
@@ -124,7 +125,7 @@ function FirstRun({ saved }: { saved: SavedJourney | null }) {
         copy={onboardingCopy(t)}
         scene={onboardingScene}
         Demo={TryNudge}
-        stepDone={(step) => step !== "demo" || tried}
+        stepDone={(step, answers) => step !== "demo" || tried(firstListName(answers))}
         Progress={TallyDrawing}
         Reveal={StarterListEditor}
         Account={SaveList}

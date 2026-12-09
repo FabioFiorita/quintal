@@ -372,6 +372,24 @@ describe("onboarding on the phone", () => {
     expect(await onboarding.saved()).toBeNull();
   });
 
+  test("trying one list doesn't count for the list picked after going back", async () => {
+    await show(<OnboardingScreen />, { subscribed: false, signedOut: true });
+    await button("Get started").click();
+    await button("Counts and habits").click();
+    await button("Continue").click();
+    await page.getByRole("checkbox", { name: "Glasses of water", exact: true }).click();
+    await button("Back").click();
+    await button("Home projects").click();
+    await button("Continue").click();
+    await expect.element(heading()).toHaveTextContent("Try your Home projects list");
+    await button("Continue").click();
+    await expect.element(page.getByRole("alert")).toHaveTextContent("Try it once to continue.");
+    await button("Fix the shelf: Doing. Move to Done").click();
+    await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+    await button("Continue").click();
+    await expect.element(heading()).toHaveTextContent("Who else will use it?");
+  });
+
   test("I have an invitation, at the account step, leaves for sign-in with the answers kept", async () => {
     const { onboarding } = await show(<OnboardingScreen />, {
       signedOut: true,

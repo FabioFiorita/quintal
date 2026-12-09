@@ -356,6 +356,24 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
     });
   });
 
+  test("trying one list doesn't count for the list picked after going back", async () => {
+    open("/", { signedOut: true, subscribed: false });
+    await button("Get started").click();
+    await radio("Counts and habits").click();
+    await button("Continue").click();
+    await page.getByRole("checkbox", { name: "Glasses of water" }).click();
+    await button("Back").click();
+    await radio("Home projects").click();
+    await button("Continue").click();
+    await expect.element(heading()).toHaveTextContent("Try your Home projects list");
+    await button("Continue").click();
+    await expect.element(page.getByRole("alert")).toHaveTextContent("Try it once to continue.");
+    await button("Fix the shelf: Doing. Move to Done").click();
+    await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+    await button("Continue").click();
+    await expect.element(heading()).toHaveTextContent("Who else will use it?");
+  });
+
   test("I have an invitation, at the account step, leaves for sign-in", async () => {
     open("/", { signedOut: true, subscribed: false, onboardingLeftAt: atAccount });
     await expect.element(heading()).toHaveTextContent("Save your list");

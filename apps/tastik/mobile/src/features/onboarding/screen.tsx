@@ -3,9 +3,10 @@ import { OnboardingFlow, type AccountProps, type PaywallProps } from "@quintal/o
 import {
   onboardingCopy,
   tastikOnboarding,
+  firstListName,
   TryListProvider,
   useSession,
-  useTriedList,
+  useTriedLists,
   type TastikOnboarding,
 } from "@tastik/client";
 import { useRouter } from "expo-router";
@@ -60,7 +61,7 @@ function FirstRun({ saved }: { saved: SavedJourney | null }) {
   const { analytics, onboarding } = useIntegrations();
   const router = useRouter();
   const { ready } = useEntry();
-  const tried = useTriedList();
+  const tried = useTriedLists();
 
   return (
     <OnboardingFlow
@@ -69,7 +70,7 @@ function FirstRun({ saved }: { saved: SavedJourney | null }) {
       scene={onboardingScene}
       OptionMark={AnswerMark}
       Demo={TryNudge}
-      stepDone={(step) => step !== "demo" || tried}
+      stepDone={(step, answers) => step !== "demo" || tried(firstListName(answers))}
       Progress={TallyDrawing}
       Reveal={StarterListEditor}
       Account={SaveList}
