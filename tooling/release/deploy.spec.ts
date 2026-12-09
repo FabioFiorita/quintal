@@ -44,10 +44,18 @@ interface Fake {
   /** `wrangler deploy` activates the new version, then fails attaching routes or triggers. */
   deployFailsAfterActivating?: boolean;
   siteStatus?: number;
+  /** How many times /app/ still answers the previous build's page after the deploy. */
+  staleWebApp?: number;
 }
 
 function fakeTools(fake: Fake) {
-  const { health = [commit], healthBefore = 200, failing, siteStatus = 200 } = fake;
+  const {
+    health = [commit],
+    healthBefore = 200,
+    failing,
+    siteStatus = 200,
+    staleWebApp = 0,
+  } = fake;
   // An explicit `live: undefined` is a Worker that never deployed.
   const live = "live" in fake ? fake.live : "version-before";
   const commands: string[] = [];
@@ -55,6 +63,7 @@ function fakeTools(fake: Fake) {
   const outputs: Record<string, string> = {};
   let waited = 0;
   let healthAnswers = 0;
+  let webAppAnswers = 0;
   let deployed = false;
   let current = live;
   const ok = (stdout = ""): Result => ({ status: 0, stdout, stderr: "" });
@@ -91,7 +100,13 @@ function fakeTools(fake: Fake) {
         return { status: 200, text: async () => body };
       }
       if (pathname === "/api/subscription") return { status: 401, text: async () => "" };
-      if (pathname === "/app/") return { status: 200, text: async () => tastik.webIndex ?? "" };
+      if (pathname === "/app/") {
+        const stale = webAppAnswers++ < staleWebApp;
+        const page = stale
+          ? '<script src="/app/assets/index-before.js"></script>'
+          : tastik.webIndex;
+        return { status: 200, text: async () => page ?? "" };
+      }
       return { status: siteStatus, text: async () => "" };
     },
     wait: async (milliseconds) => {
@@ -133,6 +148,21 @@ test("waits for the new version to reach the edge before judging it", async () =
   expect(await deployServer(production, tastik, fake.tools)).toBe(0);
   expect(fake.waited()).toBe(10_000);
   expect(fake.commands.some((line) => line.startsWith("rollback"))).toBe(false);
+});
+
+test("waits for the web app at /app/ to be the one just built, since its page can reach the edge after the API", async () => {
+  const fake = fakeTools({ staleWebApp: 2 });
+  expect(await deployServer(production, tastik, fake.tools)).toBe(0);
+  expect(fake.waited()).toBe(10_000);
+  expect(fake.commands.some((line) => line.startsWith("rollback"))).toBe(false);
+});
+
+test("rolls the Worker back when /app/ never serves the web app just built", async () => {
+  const fake = fakeTools({ staleWebApp: Number.POSITIVE_INFINITY });
+  expect(await deployServer(production, tastik, fake.tools)).toBe(1);
+  expect(fake.waited()).toBe(120_000);
+  expect(fake.commands.some((line) => line.startsWith("rollback version-before "))).toBe(true);
+  expect(fake.summary()).toContain("so the web app isn't the one just built");
 });
 
 test("rolls the Worker back to the version that was live when the new one never answers", async () => {
