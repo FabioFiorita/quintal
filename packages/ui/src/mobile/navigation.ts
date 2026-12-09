@@ -77,17 +77,30 @@ export function sheetVariables(surface: string | undefined): Record<string, stri
   return surface ? { "--background": surface, "--color-background": surface } : {};
 }
 
+export type SheetHeight = "full" | "content";
+
 export function sheetOptions({
   title,
   surface,
   close,
   device,
+  height = "full",
 }: {
   title: string;
   surface: string | undefined;
   close: NativeStackNavigationOptions["headerLeft"];
   device: Device;
+  height?: SheetHeight;
 }): NativeStackNavigationOptions {
+  if (height === "content") {
+    return {
+      title,
+      presentation: "formSheet",
+      sheetAllowedDetents: "fitToContents",
+      headerShown: false,
+      contentStyle: { backgroundColor: surface },
+    };
+  }
   return {
     title,
     presentation: "modal",

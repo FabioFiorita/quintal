@@ -131,7 +131,9 @@ describe.each(["en", "pt-BR"] as const)("adding a medicine with AI on the phone 
     }
     await expect.element(button(words.photo)).toHaveAttribute("aria-selected", "true");
     await expect.element(button(words.describe)).toHaveAttribute("aria-selected", "false");
-    await expect.element(button(words.continue)).toBeVisible();
+    await expect
+      .element(page.getByTestId("keyboard-sticky").getByRole("button", { name: words.continue }))
+      .toBeVisible();
     expect(button(t("aiAdd.takePhoto")).elements()).toHaveLength(0);
     expect(textbox(t("aiAdd.sentence")).elements()).toHaveLength(0);
   });

@@ -55,6 +55,14 @@ function FixedHeader({ children }: { children?: ReactNode }) {
   );
 }
 
+export function BottomBar({ children }: { children: ReactNode }) {
+  return (
+    <BelowTheBars edges={["bottom"]} className="bg-background px-5 pt-3 pb-3">
+      {children}
+    </BelowTheBars>
+  );
+}
+
 export function KeyboardFooterScreen({
   scrollRef,
   sizesRef,
@@ -70,9 +78,10 @@ export function KeyboardFooterScreen({
 }) {
   const insets = useSafeAreaInsets();
   const [footerHeight, setFooterHeight] = useState(0);
+  const underNativeHeader = (use(HeaderHeightContext) ?? 0) > 0;
   return (
     <View className="flex-1 bg-background">
-      <FixedHeader>{header}</FixedHeader>
+      {header === undefined && underNativeHeader ? null : <FixedHeader>{header}</FixedHeader>}
       <KeyboardAwareScroll
         ref={(node) => {
           scrollRef.current = node;
@@ -95,9 +104,7 @@ export function KeyboardFooterScreen({
         offset={{ opened: insets.bottom }}
         onLayout={(event) => setFooterHeight(event.nativeEvent.layout.height)}
       >
-        <BelowTheBars edges={["bottom"]} className="bg-background px-5 pt-3 pb-3">
-          {footer}
-        </BelowTheBars>
+        {footer}
       </KeyboardStickyView>
     </View>
   );

@@ -2,7 +2,7 @@ import { useIsOffline } from "@capshug/client";
 import { View } from "react-native";
 import type { PhotoSource } from "../../integrations/photo-picker/photos.ts";
 import { useIntegrations } from "../../integrations/provider.ts";
-import { Button, FormScreen, OfflineNote, useLanguage } from "../../ui/index.ts";
+import { ActionScreen, Button, MainAction, OfflineNote, useLanguage } from "../../ui/index.ts";
 import { useAiNotice } from "./notice.ts";
 import { isBlocked, ReadingStatus, useDraftReading } from "./reading.tsx";
 
@@ -25,16 +25,21 @@ export function PhotoScreen() {
     }
   }
 
+  const takePhoto = {
+    label: t("aiAdd.takePhoto"),
+    disabled: drafts.reading,
+    onPress: () => void afterNotice(() => void pickPhoto("camera")),
+  };
+
   return (
-    <FormScreen>
+    <ActionScreen>
       {offline ? <OfflineNote>{t("aiAdd.offline")}</OfflineNote> : null}
       <View className="gap-3">
-        <Button
-          kind={isBlocked(drafts.problem) ? "secondary" : "primary"}
-          label={t("aiAdd.takePhoto")}
-          disabled={drafts.reading}
-          onPress={() => void afterNotice(() => void pickPhoto("camera"))}
-        />
+        {isBlocked(drafts.problem) ? (
+          <Button kind="secondary" {...takePhoto} />
+        ) : (
+          <MainAction {...takePhoto} />
+        )}
         <Button
           kind="secondary"
           label={t("aiAdd.choosePhoto")}
@@ -48,6 +53,6 @@ export function PhotoScreen() {
         problem={drafts.problem}
         onRetry={drafts.retry}
       />
-    </FormScreen>
+    </ActionScreen>
   );
 }

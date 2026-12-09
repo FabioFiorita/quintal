@@ -1,4 +1,4 @@
-import { Button, CardMark, ChoiceCards, useLanguage } from "../../ui/index.ts";
+import { CardMark, ChoiceCards, MainAction, useLanguage } from "../../ui/index.ts";
 
 export type Method = "photo" | "describe" | "byHand";
 
@@ -27,7 +27,7 @@ export function MethodChoice({
           { value: "byHand", label: t("aiAdd.addManually"), detail: t("aiAdd.byHandDetail") },
         ]}
       />
-      <Button label={t("aiAdd.continue")} onPress={onContinue} />
+      <MainAction label={t("aiAdd.continue")} onPress={onContinue} />
     </>
   );
 }

@@ -1,6 +1,6 @@
 import type { Dictation } from "@quintal/integrations/speech/dictation";
 import { View } from "react-native";
-import { Button, IconButton, Text, TextField, useLanguage } from "../../ui/index.ts";
+import { Button, IconButton, MainAction, Text, TextField, useLanguage } from "../../ui/index.ts";
 
 export function DescribeStep({
   sentence,
@@ -8,6 +8,7 @@ export function DescribeStep({
   dictation,
   onListen,
   reading,
+  blocked,
   onContinue,
 }: {
   sentence: string;
@@ -15,6 +16,7 @@ export function DescribeStep({
   dictation: Dictation;
   onListen: () => void;
   reading: boolean;
+  blocked: boolean;
   onContinue: (typed: string) => void;
 }) {
   const { t } = useLanguage();
@@ -46,12 +48,20 @@ export function DescribeStep({
         ) : null}
       </View>
       {dictation.listening ? <Text variant="quiet">{t("aiAdd.listening")}</Text> : null}
-      <Button
-        kind={typed === "" ? "secondary" : "primary"}
-        label={t("aiAdd.continue")}
-        disabled={reading || typed === ""}
-        onPress={() => onContinue(typed)}
-      />
+      {blocked ? (
+        <Button
+          kind="secondary"
+          label={t("aiAdd.continue")}
+          disabled={reading || typed === ""}
+          onPress={() => onContinue(typed)}
+        />
+      ) : (
+        <MainAction
+          label={t("aiAdd.continue")}
+          disabled={reading || typed === ""}
+          onPress={() => onContinue(typed)}
+        />
+      )}
     </View>
   );
 }

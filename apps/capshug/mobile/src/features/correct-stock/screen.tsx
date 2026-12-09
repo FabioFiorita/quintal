@@ -2,7 +2,7 @@ import { useNewId, useRecordStock } from "@capshug/client";
 import type { Medicine } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Button, FormScreen, Text, TextField, useLanguage } from "../../ui/index.ts";
+import { ActionScreen, MainAction, Text, TextField, useLanguage } from "../../ui/index.ts";
 import { amountField, readAmount } from "../medicines/amounts.ts";
 import { WithMedicine } from "../medicines/with-medicine.tsx";
 import { problemMessage } from "../medicines/problems.ts";
@@ -44,7 +44,7 @@ function CorrectStockForm({ medicine }: { medicine: Medicine }) {
   }
 
   return (
-    <FormScreen>
+    <ActionScreen>
       <Text variant="name">{medicine.name}</Text>
       <TextField
         label={howMuchLabel(t, medicine.unit, {
@@ -57,7 +57,7 @@ function CorrectStockForm({ medicine }: { medicine: Medicine }) {
         error={problem}
       />
       {savingProblem ? <Text variant="error">{savingProblem}</Text> : null}
-      <Button label={t("correctStock.save")} disabled={recordStock.isPending} onPress={save} />
-    </FormScreen>
+      <MainAction label={t("correctStock.save")} disabled={recordStock.isPending} onPress={save} />
+    </ActionScreen>
   );
 }

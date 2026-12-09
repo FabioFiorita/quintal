@@ -10,8 +10,9 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
   Button,
-  FormScreen,
+  ActionScreen,
   Loading,
+  MainAction,
   OfflineNote,
   Text,
   useLanguage,
@@ -113,7 +114,7 @@ function EditMedicineForm({
   }
 
   return (
-    <FormScreen failedSaves={failedSaves}>
+    <ActionScreen failedSaves={failedSaves}>
       {changedElsewhere ? <Text variant="error">{t("medicines.changed")}</Text> : null}
       {offline ? <OfflineNote>{t("medicineForm.offline")}</OfflineNote> : null}
       <MedicineFields
@@ -124,8 +125,8 @@ function EditMedicineForm({
         today={today}
       />
       {saveProblem ? <Text variant="error">{saveProblem}</Text> : null}
-      <Button label={t("medicineForm.save")} disabled={update.isPending} onPress={save} />
+      <MainAction label={t("medicineForm.save")} disabled={update.isPending} onPress={save} />
       <Button kind="danger" label={t("medicineForm.delete")} onPress={onDelete} />
-    </FormScreen>
+    </ActionScreen>
   );
 }

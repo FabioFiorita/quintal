@@ -49,6 +49,22 @@ const rejected = {
     'import { KeyboardAvoidingView } from "react-native";\nexport const QuickAdd = () => <KeyboardAvoidingView behavior="padding" />;',
     "KeyboardScreen",
   ],
+  "mobile/src/app/stock-options.ts": [
+    'export const options = { title: "Correct stock", presentation: "formSheet", sheetAllowedDetents: "fitToContents" };',
+    'sheet(title, { height: "content" })',
+  ],
+  "mobile/src/features/stock/screen.tsx": [
+    'import { ActionScreen, Button, TextField } from "../../ui/index.ts";\nexport const Stock = ({ save }: { save: () => void }) => <ActionScreen><TextField label="Count" value="" onChange={() => undefined} /><Button label="Save" onPress={save} /></ActionScreen>;',
+    "goes in MainAction",
+  ],
+  "mobile/src/features/notes/screen.tsx": [
+    'import { Button, FormScreen } from "../../ui/index.ts";\nexport const Note = ({ save }: { save: () => void }) => <FormScreen><Button kind={save ? "primary" : "secondary"} label="Save" onPress={save} /></FormScreen>;',
+    "FormScreen is for pages without a main action",
+  ],
+  "mobile/src/features/tags/screen.tsx": [
+    'import { FormScreen, MainAction } from "../../ui/index.ts";\nexport const Tags = ({ save }: { save: () => void }) => <FormScreen><MainAction label="Save" onPress={save} /></FormScreen>;',
+    "FormScreen is for pages without a main action",
+  ],
   "site/src/later.astro": [
     "<script>window.setTimeout(() => console.log('later'), 100);</script>",
     "scheduler",
@@ -107,6 +123,12 @@ const preserved = lint.apps({
     'export const options = (sheet: (title: string) => object) => ({ ...sheet("New list"), presentation: undefined });',
   "mobile/src/ui/quick-add.tsx":
     'import { KeyboardScreen } from "@quintal/ui/mobile";\nexport const QuickAdd = () => <KeyboardScreen>{null}</KeyboardScreen>;',
+  "mobile/src/features/stock/screen.tsx":
+    'import { ActionScreen, Button, MainAction } from "../../ui/index.ts";\nexport const Stock = ({ save, remove }: { save: () => void; remove: () => void }) => <ActionScreen><MainAction label="Save" onPress={save} /><Button kind="danger" label="Delete" onPress={remove} /><Button kind="secondary" label="Same price" onPress={save} /></ActionScreen>;',
+  "mobile/src/features/privacy/screen.tsx":
+    'import { FormScreen, Text } from "../../ui/index.ts";\nexport const Privacy = () => <FormScreen><Text>We keep your doses on your phone.</Text></FormScreen>;',
+  "mobile/src/features/medicines/empty.tsx":
+    'import { Button } from "../../ui/index.ts";\nexport const Empty = ({ add }: { add: () => void }) => <Button label="Add medicine" onPress={add} />;',
   "client/src/features/account/rename.ts":
     'import { settleCachedQuery, type CachedChange } from "@quintal/api/client";\nimport type { QueryClient } from "@tanstack/react-query";\nexport const renamed = (queryClient: QueryClient, change: CachedChange<string>, name: string) => settleCachedQuery(queryClient, ["example", "session"], change, name);',
   "client/src/features/account/rename.spec.ts":

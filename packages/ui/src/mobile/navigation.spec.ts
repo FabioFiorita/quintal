@@ -111,6 +111,26 @@ describe("sheets", () => {
       sheetOptions({ title: "New list", surface: colors.card, close: undefined, device: android }),
     ).toMatchObject({ headerStyle: { backgroundColor: colors.card } });
   });
+
+  test("a short sheet opens at the height of its content, on iPhone and Android alike, and draws its own title", () => {
+    for (const device of [iPhone, android]) {
+      expect(
+        sheetOptions({
+          title: "Correct stock",
+          surface: colors.card,
+          close: undefined,
+          device,
+          height: "content",
+        }),
+      ).toEqual({
+        title: "Correct stock",
+        presentation: "formSheet",
+        sheetAllowedDetents: "fitToContents",
+        headerShown: false,
+        contentStyle: { backgroundColor: colors.card },
+      });
+    }
+  });
 });
 
 describe("keyboard offset", () => {
