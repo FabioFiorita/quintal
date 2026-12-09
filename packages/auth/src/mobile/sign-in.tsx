@@ -118,6 +118,8 @@ function EmailSignIn({
   const [problem, setProblem] = useState<string>();
   const [working, setWorking] = useState<SocialProvider>();
   const [socialProblem, setSocialProblem] = useState<string>();
+  const [emailFocused, setEmailFocused] = useState(false);
+  const [emailTapped, setEmailTapped] = useState(false);
   const busy = working !== undefined || signIn.isPending || signUp?.isPending === true;
 
   function switchTo(next: SignInMode) {
@@ -197,7 +199,7 @@ function EmailSignIn({
   const signingUp = signUp !== undefined && mode === "signUp";
   const providers = socialProviders.filter((provider) => social?.providers.includes(provider));
   const steersToProviders = signingUp && providers.length > 0;
-  const passwordWaits = steersToProviders && email.trim() === "";
+  const passwordWaits = steersToProviders && email.trim() === "" && !emailTapped;
   const passwordField = {
     label: t("signIn.password"),
     value: password,
@@ -209,7 +211,11 @@ function EmailSignIn({
   const passwordPart = (
     <View className="gap-5">
       {signingUp ? (
-        <TextField {...passwordField} keyboard="newPassword" waiting={passwordWaits} />
+        <TextField
+          {...passwordField}
+          keyboard="newPassword"
+          keepRoom={steersToProviders && emailFocused}
+        />
       ) : (
         <TextField
           {...passwordField}
@@ -220,9 +226,7 @@ function EmailSignIn({
           }}
         />
       )}
-      {signingUp && !problem && !passwordWaits ? (
-        <Text variant="quiet">{t("signUp.passwordHint")}</Text>
-      ) : null}
+      {signingUp && !problem ? <Text variant="quiet">{t("signUp.passwordHint")}</Text> : null}
     </View>
   );
   return (
@@ -255,15 +259,20 @@ function EmailSignIn({
         ref={emailInput}
         next={passwordInput}
         error={emailProblem}
+        onFocusChange={(focused) => {
+          setEmailFocused(focused);
+          if (focused) setEmailTapped(true);
+        }}
       />
-      {steersToProviders && !passwordWaits ? <Rise>{passwordPart}</Rise> : passwordPart}
-      <MainAction
-        label={signingUp ? t("signUp.submit") : t("signIn.submit")}
-        onPress={submit}
-        disabled={busy}
-        loading={signIn.isPending || signUp?.isPending === true}
-        waiting={passwordWaits}
-      />
+      {passwordWaits ? null : steersToProviders ? <Rise>{passwordPart}</Rise> : passwordPart}
+      {passwordWaits ? null : (
+        <MainAction
+          label={signingUp ? t("signUp.submit") : t("signIn.submit")}
+          onPress={submit}
+          disabled={busy}
+          loading={signIn.isPending || signUp?.isPending === true}
+        />
+      )}
       {signUp ? (
         <SecondaryAction
           label={signingUp ? t("signUp.toSignIn") : t("signIn.toSignUp")}

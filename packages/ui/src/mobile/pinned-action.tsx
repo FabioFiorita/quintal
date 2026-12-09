@@ -50,28 +50,12 @@ function usePinned(slot: PinnedSlot, props: MainActionProps) {
   return pinned !== null;
 }
 
-function ActionButton({
-  action: { waiting, ...action },
-  kind,
-}: {
-  action: MainActionProps;
-  kind: "primary" | "secondary";
-}) {
-  const button = <Button kind={kind} {...action} />;
-  if (!waiting) return button;
-  return (
-    <View aria-hidden pointerEvents="none" className="opacity-0">
-      {button}
-    </View>
-  );
-}
-
 export function MainAction(props: MainActionProps) {
-  return usePinned("main", props) ? null : <ActionButton action={props} kind="primary" />;
+  return usePinned("main", props) ? null : <Button {...props} />;
 }
 
 export function SecondaryAction(props: MainActionProps) {
-  return usePinned("secondary", props) ? null : <ActionButton action={props} kind="secondary" />;
+  return usePinned("secondary", props) ? null : <Button kind="secondary" {...props} />;
 }
 
 export function PinnedFooter({
@@ -85,8 +69,8 @@ export function PinnedFooter({
   if (main || secondary) {
     return around(
       <View className="gap-3">
-        {main ? <ActionButton action={main} kind="primary" /> : null}
-        {secondary ? <ActionButton action={secondary} kind="secondary" /> : null}
+        {main ? <Button {...main} /> : null}
+        {secondary ? <Button kind="secondary" {...secondary} /> : null}
       </View>,
     );
   }

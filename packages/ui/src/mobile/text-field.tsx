@@ -78,7 +78,8 @@ export type TextFieldProps = {
   trailing?: ReactNode;
   ref?: Ref<TextInputInstance>;
   next?: RefObject<TextInputInstance | null>;
-  waiting?: boolean;
+  keepRoom?: boolean;
+  onFocusChange?: (focused: boolean) => void;
 } & (
   | {
       keyboard: "password";
@@ -112,22 +113,6 @@ function returnKey(
   } as const;
 }
 
-function WaitingField({ label, box }: { label: ReactNode; box: string }) {
-  const [height, setHeight] = useState(0);
-  useKeepRoomAboveKeyboard(height > 0 ? height + fieldGap : 0);
-  return (
-    <View
-      aria-hidden
-      pointerEvents="none"
-      className="gap-1.5 opacity-0"
-      onLayout={(event) => setHeight(event.nativeEvent.layout.height)}
-    >
-      {label}
-      <View className={box} />
-    </View>
-  );
-}
-
 function FieldProblem({ text, focused }: { text: string; focused: boolean }) {
   const [height, setHeight] = useState(0);
   useKeepRoomAboveKeyboard(focused && height > 0 ? height + problemGap : 0);
@@ -153,24 +138,29 @@ export function TextField({
   forgotPassword,
   ref,
   next,
-  waiting = false,
+  keepRoom = false,
+  onFocusChange,
 }: TextFieldProps) {
   const quiet = useCSSVariable("--color-muted-foreground");
   const [focused, setFocused] = useState(false);
-  const labelText = hideLabel ? null : <Text variant="label">{label}</Text>;
+  const [height, setHeight] = useState(0);
+  useKeepRoomAboveKeyboard(keepRoom && height > 0 ? height + fieldGap : 0);
   const box = `min-h-12 border ${lineStyles[lines].shape} bg-input/30 pl-4 ${trailing ? "pr-12" : "pr-4"} font-sans text-[17px] text-foreground ${error ? "border-destructive" : "border-input"}`;
-  if (waiting) return <WaitingField label={labelText} box={box} />;
+  const changeFocus = (now: boolean) => {
+    setFocused(now);
+    onFocusChange?.(now);
+  };
   return (
-    <View className="gap-1.5">
-      {labelText}
+    <View className="gap-1.5" onLayout={(event) => setHeight(event.nativeEvent.layout.height)}>
+      {hideLabel ? null : <Text variant="label">{label}</Text>}
       <View className="justify-center">
         <TextInput
           ref={ref}
           accessibilityLabel={label}
           value={value}
           onChangeText={onChange}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
+          onFocus={() => changeFocus(true)}
+          onBlur={() => changeFocus(false)}
           placeholder={placeholder}
           placeholderTextColor={typeof quiet === "string" ? quiet : undefined}
           {...returnKey(lines, onSubmit, next)}
