@@ -11,6 +11,7 @@ import { useIntegrations } from "../../integrations/index.tsx";
 import type { CheckoutInBrowser, PaywallInPage } from "../../integrations/purchases/paywall.ts";
 import { useLanguage } from "../../language.tsx";
 import { Alert, AlertAction, AlertDescription } from "@quintal/ui/shadcn/alert";
+import { StepRow } from "@quintal/onboarding/web";
 import { Button } from "@quintal/ui/web";
 import { useMountedIn } from "../../ui/hooks/mounted-in.ts";
 import { CheckIcon, LoaderCircleIcon } from "../../ui/icons.ts";
@@ -184,7 +185,7 @@ function SubscribeInBrowser({
       aria-labelledby="paywall-title"
       className="flex w-full max-w-xl flex-col gap-8 justify-self-center sm:rounded-2xl sm:bg-card sm:p-10 sm:text-card-foreground sm:ring-1 sm:ring-foreground/10"
     >
-      {progress ? <div className="grid h-10 items-center">{progress}</div> : null}
+      {progress ? <StepRow>{progress}</StepRow> : null}
       <header className="grid gap-3">
         <h1
           id="paywall-title"

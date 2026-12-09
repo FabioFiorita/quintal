@@ -213,6 +213,15 @@ function ManyChoices({
   );
 }
 
+export function StepRow({ back, children }: { back?: ReactNode; children: ReactNode }) {
+  return (
+    <div className="-ms-2 flex h-10 items-center gap-2">
+      <div className="flex size-10 shrink-0 items-center justify-center">{back}</div>
+      <div className="flex-1">{children}</div>
+    </div>
+  );
+}
+
 const frame =
   "flex w-full max-w-xl flex-col gap-8 justify-self-center sm:min-h-[min(38rem,calc(100dvh-14rem))] sm:rounded-2xl sm:bg-card sm:p-10 sm:text-card-foreground sm:ring-1 sm:ring-foreground/10";
 
@@ -373,12 +382,7 @@ function FlowForOneAccount<const Of extends Flow>(props: WebFlowProps<Of>) {
     }
   }
 
-  const bar = welcome ? null : (
-    <div className="-ms-2 flex h-10 items-center gap-2">
-      <div className="flex size-10 shrink-0 items-center justify-center">{goBack}</div>
-      <div className="flex-1">{stepBar}</div>
-    </div>
-  );
+  const bar = welcome ? null : <StepRow back={goBack}>{stepBar}</StepRow>;
   const header = (
     <header className="grid gap-5">
       {slots.scene?.({ step: step.id, answers: journey.answers }) ?? null}
