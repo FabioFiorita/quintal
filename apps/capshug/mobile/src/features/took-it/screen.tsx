@@ -2,8 +2,10 @@ import { useDay, useIsOffline, useMedicines, useTakeDoses } from "@capshug/clien
 import { doseVerb, type Dose, type Medicine } from "@capshug/contracts";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
+import { View } from "react-native";
 import {
   ErrorState,
+  Facts,
   ActionScreen,
   Loading,
   MainAction,
@@ -13,10 +15,11 @@ import {
   useLanguage,
   useNow,
   useToday,
+  detailList,
 } from "../../ui/index.ts";
 import { takenAtFor, wallTimeOf } from "../today/clock-time.ts";
 import { loadProblem, problemMessage } from "../today/problems.ts";
-import { doseDetail, dueTime } from "../today/wording.ts";
+import { doseFacts, dueTime } from "../today/wording.ts";
 
 export function TookItScreen({ doseId }: { doseId: string }) {
   const { t } = useLanguage();
@@ -91,10 +94,23 @@ function TookItForm({
   return (
     <ActionScreen>
       <Stack.Screen options={{ title: t("tookIt.title", { context }) }} />
-      <Text variant="name">{medicine.name}</Text>
-      <Text variant="quiet">
-        {doseDetail(t, locale, dose, medicine, t("today.missedAt", { time: dueTime(clock, dose) }))}
-      </Text>
+      <View className="gap-0.5">
+        <Text variant="name">{medicine.name}</Text>
+        <Facts
+          facts={[
+            medicine.strength,
+            ...detailList(
+              doseFacts(
+                t,
+                locale,
+                dose,
+                medicine,
+                t("today.missedAt", { time: dueTime(clock, dose) }),
+              ),
+            ),
+          ].filter((fact): fact is string => Boolean(fact))}
+        />
+      </View>
       <TimeField
         label={t("tookIt.when", { context })}
         value={time}

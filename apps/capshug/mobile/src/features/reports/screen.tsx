@@ -271,18 +271,18 @@ function ByMedicine({ report }: { report: Report }) {
                 {entry.name}
               </Text>
             </View>
+            {entry.onTimePercent === null ? null : (
+              <Text variant="quiet">
+                {t("reports.onTimePercent", { percent: entry.onTimePercent })}
+              </Text>
+            )}
           </View>
-          <Text variant="quiet">
-            {[
-              dosesText(t, entry.total),
-              entry.onTimePercent === null
-                ? null
-                : t("reports.onTimePercent", { percent: entry.onTimePercent }),
-              entry.asNeeded > 0 ? asNeededText(t, entry.asNeeded, doseVerb(entry.form)) : null,
-            ]
-              .filter((part) => part !== null)
-              .join(" · ")}
-          </Text>
+          <View className="gap-0.5">
+            <Text variant="quiet">{dosesText(t, entry.total)}</Text>
+            {entry.asNeeded > 0 ? (
+              <Text variant="quiet">{asNeededText(t, entry.asNeeded, doseVerb(entry.form))}</Text>
+            ) : null}
+          </View>
           {entry.total > 0 ? (
             <StackedBar
               parts={outcomeParts(entry)}

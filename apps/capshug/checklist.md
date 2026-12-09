@@ -387,7 +387,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### TOD-4 The rest of the day folded
 
-- Does: Each later time is one line ("20:00 · 2 medicines") that opens to show its doses. With five later doses or fewer, every time starts open; with more, they start closed, except the soonest one when nothing is due now. Tapping a line opens or closes it.
+- Does: Each later time is one line, the time with its count at the end ("20:00" and "2 medicines"), that opens to show its doses. With five later doses or fewer, every time starts open; with more, they start closed, except the soonest one when nothing is due now. Tapping a line opens or closes it.
 - Surfaces: ios
 - Check: phone: four at 08:00 and two at 20:00, before 08:00 → the 08:00 line is open and 20:00 is closed; tap the 20:00 line → it lists the two medicines.
 

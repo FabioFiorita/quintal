@@ -52,7 +52,8 @@ describe.each([1280, 320])("attachments in the item editor at %i pixels", (width
         new ClipboardEvent("paste", { clipboardData: carrying(png("image.png")), bubbles: true }),
       );
     await expect.element(dialog().getByRole("button", { name: "Open image.png" })).toBeVisible();
-    await expect.element(dialog().getByText("68 bytes · Added by you")).toBeVisible();
+    await expect.element(dialog().getByText("68 bytes", { exact: true })).toBeVisible();
+    await expect.element(dialog().getByText("Added by you", { exact: true })).toBeVisible();
     await expect.poll(files).toMatchObject([{ name: "image.png", type: "image/png", size: 68 }]);
     await expect.element(name).toHaveValue("Landing page");
   });
@@ -106,7 +107,7 @@ describe.each([1280, 320])("attachments in the item editor at %i pixels", (width
     });
     input.dispatchEvent(new Event("change", { bubbles: true }));
     await expect.element(dialog().getByText("notes.txt")).toBeVisible();
-    await expect.element(dialog().getByText("9 bytes · Added by you")).toBeVisible();
+    await expect.element(dialog().getByText("9 bytes", { exact: true })).toBeVisible();
     await expect.poll(files).toMatchObject([{ name: "notes.txt", type: "text/plain" }]);
     await dialog().getByRole("button", { name: "Close" }).click();
     await expect.element(page.getByRole("img", { name: "Files: 1", exact: true })).toBeVisible();
@@ -245,6 +246,7 @@ describe("attachments in Portuguese", () => {
     await expect.element(page.getByRole("img", { name: "Arquivos: 1, com imagem" })).toBeVisible();
     await page.getByRole("button", { name: "Editar Página" }).click();
     await expect.element(page.getByRole("heading", { name: "Arquivos" })).toBeVisible();
-    await expect.element(page.getByText("68 bytes · Adicionado por você")).toBeVisible();
+    await expect.element(page.getByText("68 bytes", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("Adicionado por você", { exact: true })).toBeVisible();
   });
 });

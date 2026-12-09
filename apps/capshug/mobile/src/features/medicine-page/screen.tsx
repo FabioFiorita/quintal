@@ -16,6 +16,9 @@ import {
   useClock,
   useLanguage,
   useToday,
+  DetailLines,
+  detailList,
+  type Details,
 } from "../../ui/index.ts";
 import { localDate } from "../../ui/dates.ts";
 import { useWhenSubscribed } from "../paywall/gate.ts";
@@ -28,9 +31,9 @@ import { PackPicture } from "../medicines/medicine-pack.tsx";
 import { WithMedicine } from "../medicines/with-medicine.tsx";
 import { takesAsNeeded } from "../take-as-needed/eligible.ts";
 import { useOpenTakeAsNeeded } from "../take-as-needed/open.ts";
-import { scheduleText, statusText, stockText } from "../medicines/wording.ts";
+import { scheduleText, statusText, stockLines } from "../medicines/wording.ts";
 import { Section } from "../today/dose-line.tsx";
-import { amountText } from "../today/wording.ts";
+import { doseFacts } from "../today/wording.ts";
 
 export function MedicinePageScreen({ medicineId }: { medicineId: string }) {
   const { t } = useLanguage();
@@ -107,9 +110,8 @@ function Summary({ medicine, actions }: { medicine: Medicine; actions: MedicineA
         <Text variant="name" selectable>
           {medicine.name}
         </Text>
-        <Text variant="quiet">
-          {[medicine.strength, t(`form.${medicine.form}`)].filter(Boolean).join(" · ")}
-        </Text>
+        {medicine.strength ? <Text variant="quiet">{medicine.strength}</Text> : null}
+        <Text variant="quiet">{t(`form.${medicine.form}`)}</Text>
         {ingredient ? (
           <Text variant="quiet">{t("medicinePage.ingredient", { ingredient })}</Text>
         ) : null}
@@ -117,7 +119,11 @@ function Summary({ medicine, actions }: { medicine: Medicine; actions: MedicineA
       <View className="gap-3 pt-3">
         <PackPicture medicine={medicine} quiet={quiet} />
         <View className="gap-0.5">
-          <StockText low={low}>{stockText(t, locale, medicine)}</StockText>
+          {stockLines(t, locale, medicine).map((line) => (
+            <StockText key={line} low={low}>
+              {line}
+            </StockText>
+          ))}
           {status ? <StockText>{status}</StockText> : null}
         </View>
         {takesAsNeeded(medicine) ? (
@@ -189,13 +195,13 @@ function RecentActivity({ medicine }: { medicine: Medicine }) {
               <RecentLine
                 key={dose.id}
                 day={formatDay(date, locale)}
-                detail={[
+                facts={doseFacts(
+                  t,
+                  locale,
+                  dose,
+                  medicine,
                   doseStatusText(t, clock, dose, medicine),
-                  amountText(t, locale, dose, medicine),
-                  dose.label,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
+                )}
                 onPress={whenSubscribed(() => router.navigate(`/history/${date}/doses/${dose.id}`))}
               />
             );
@@ -210,7 +216,7 @@ function RecentActivity({ medicine }: { medicine: Medicine }) {
               <RecentLine
                 key={refill.id}
                 day={formatDay(date, locale)}
-                detail={refillText(t, locale, refill, medicine)}
+                facts={{ text: refillText(t, locale, refill, medicine) }}
                 onPress={whenSubscribed(() =>
                   router.navigate(`/history/${date}/refills/${refill.id}`),
                 )}
@@ -223,25 +229,17 @@ function RecentActivity({ medicine }: { medicine: Medicine }) {
   );
 }
 
-function RecentLine({
-  day,
-  detail,
-  onPress,
-}: {
-  day: string;
-  detail: string;
-  onPress: () => void;
-}) {
+function RecentLine({ day, facts, onPress }: { day: string; facts: Details; onPress: () => void }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${day}, ${detail}`}
+      accessibilityLabel={[day, ...detailList(facts)].join(", ")}
       onPress={onPress}
       className="min-h-12 flex-row items-center gap-3 py-1.5 active:opacity-70"
     >
       <View className="flex-1 gap-0.5">
         <Text variant="label">{day}</Text>
-        <Text variant="quiet">{detail}</Text>
+        <DetailLines details={facts} />
       </View>
       <Icon name="next" tone="quiet" />
     </Pressable>

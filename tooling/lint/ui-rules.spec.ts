@@ -68,6 +68,94 @@ test("interface copy passes when it names the result and writes plain sentences"
   expect(result.stdout).toBe("");
 });
 
+const dottedFacts = lint.apps({
+  "i18n/src/locales/en/translation.ts": translations({
+    "today.later": "{{time}} · 1 medicine",
+    "landing.note": "7 days free · Cancel any time",
+  }),
+  "mobile/src/features/today/wording.ts": [
+    'export const detail = (time: string) => [time, "50 mg"].join(" · ");',
+    'export const escaped = "08:00 \\u00b7 50 mg";',
+    "export const templated = (time: string) => `${time} · 1 pill`;",
+  ].join("\n"),
+  "web/src/features/footer.tsx": [
+    "export const Footer = () => (",
+    "  <p>",
+    "    Terms &middot; Privacy",
+    "    <span>Simple &#183; Shared</span>",
+    '    <span title="Name &#xB7; A to Z">Sort</span>',
+    "  </p>",
+    ");",
+  ].join("\n"),
+  "server/src/features/reports/report-pdf.pure.ts":
+    'export const counts = ["On time 6", "Late 2"].join(" · ");',
+  "server/src/features/accounts/page.ts": [
+    "export const page = (title: string, name: string, when: string) =>",
+    "  `<title>${title} · ${name}</title><p>${when} · ${name}</p>`;",
+  ].join("\n"),
+  "site/src/components/legal.astro":
+    "---\nconst title = `Privacy · Tastik`;\n---\n<p>{title}</p>\n",
+});
+
+test("interface copy fails on facts chained with a middle dot, written or escaped, in apps, translations, Astro and the server", () => {
+  const result = dottedFacts();
+  const lines = diagnostics(result.stdout, "no-middle-dots")
+    .map((line) => /\/(?:src\/(?:features\/)?)(.+?:\d+):/.exec(line)?.[1] ?? line)
+    .sort((a, b) => a.localeCompare(b));
+  expect(lines, result.stdout).toEqual([
+    "accounts/page.ts:2",
+    "components/legal.astro:2",
+    "footer.tsx:2",
+    "footer.tsx:4",
+    "footer.tsx:5",
+    "locales/en/translation.ts:2",
+    "locales/en/translation.ts:3",
+    "reports/report-pdf.pure.ts:1",
+    "today/wording.ts:1",
+    "today/wording.ts:2",
+    "today/wording.ts:3",
+  ]);
+  expect(result.stdout).toMatch(/U6\): .*Put each fact in its own slot of the row/);
+});
+
+const placedFacts = lint.apps({
+  "i18n/src/locales/en/translation.ts": translations({
+    "today.laterMany": "{{number}} medicines",
+    "landing.note": "7 days free on the yearly plan. Cancel any time.",
+    "history.boughtFor": "Bought {{amount}} for {{price}}",
+  }),
+  "mobile/src/features/today/wording.ts":
+    'export const facts = (time: string) => [time, "2 at once"].filter(Boolean);\nexport const spoken = (facts: string[]) => facts.join(", ");',
+  "web/src/features/footer.tsx": [
+    "export const Footer = () => (",
+    '  <p className="flex gap-4">',
+    '    <a href="/terms">Terms</a>',
+    '    <a href="/privacy">Privacy</a>',
+    "  </p>",
+    ");",
+  ].join("\n"),
+  "web/src/features/footer.spec.tsx":
+    'import { test } from "vitest";\ntest("joins Terms · Privacy", () => undefined);',
+  "server/src/features/accounts/page.ts": [
+    "export const page = (title: string, name: string) =>",
+    "  `<html><head><title>${title} · ${name}</title></head><body><h1>${title}</h1></body></html>`;",
+    'export const expired = "<title>This link has expired · Capshug</title>";',
+  ].join("\n"),
+  "web/src/features/head.tsx": [
+    "export const Head = ({ page }: { page: string }) => (",
+    "  <head>",
+    "    <title>{`${page} · Tastik`}</title>",
+    "    <title>Privacy · Tastik</title>",
+    "  </head>",
+    ");",
+  ].join("\n"),
+});
+
+test("interface copy passes with each fact in its own place, sentences with commas, dots in the browser tab title, and dots only in tests", () => {
+  const result = placedFacts();
+  expect(diagnostics(result.stdout, "no-middle-dots"), result.stdout).toEqual([]);
+});
+
 const decoratedWebUi = lint.apps({
   "web/src/features/pricing.tsx": [
     "export const Pricing = () => (",

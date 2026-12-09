@@ -14,7 +14,7 @@ import {
 } from "../../ui/index.ts";
 import type { MedicineActions } from "./actions.ts";
 import { packOf } from "./pack.ts";
-import { quantityText, statusText, stockText } from "./wording.ts";
+import { quantityText, statusText, stockLines } from "./wording.ts";
 
 export function PackPicture({ medicine, quiet }: { medicine: Medicine; quiet: boolean }) {
   const { t, locale } = useLanguage();
@@ -58,7 +58,7 @@ export function MedicinePack({
   const today = useToday();
   const low = isRunningLow(medicine);
   const paused = medicine.status === "paused";
-  const stock = stockText(t, locale, medicine);
+  const stock = stockLines(t, locale, medicine);
   const status = statusText(t, locale, uses24hourClock, medicine, today);
   const swipe = [
     ...(actions.canPause(medicine)
@@ -88,7 +88,11 @@ export function MedicinePack({
             </View>
             <PackPicture medicine={medicine} quiet={paused || medicine.finished} />
             <View className="gap-0.5">
-              <StockText low={low}>{stock}</StockText>
+              {stock.map((line) => (
+                <StockText key={line} low={low}>
+                  {line}
+                </StockText>
+              ))}
               {status ? <StockText>{status}</StockText> : null}
             </View>
           </Pressable>

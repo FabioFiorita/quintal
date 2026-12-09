@@ -1,41 +1,49 @@
 import type { Medicine } from "@capshug/contracts";
 import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
-import { LateTime, MedicineMark, Text, useLanguage } from "../../ui/index.ts";
+import {
+  DetailLines,
+  detailList,
+  DoseName,
+  LateTime,
+  MedicineMark,
+  Text,
+  useLanguage,
+  type Details,
+} from "../../ui/index.ts";
 
 export function DoseLine({
   medicine,
-  detail,
+  facts,
   late,
   status,
   onOpen,
   children,
 }: {
   medicine: Medicine;
-  detail: string;
+  facts: Details;
   late?: { label: string; time: string };
   status?: string;
   onOpen?: () => void;
   children?: ReactNode;
 }) {
   const { t } = useLanguage();
+  const onNameLine = !facts.text && !late;
+  const trailing = onNameLine ? (facts.value ?? status) : status;
   const about = (
     <>
       <MedicineMark form={medicine.form} color={medicine.color} />
       <View className="min-w-0 flex-1 gap-0.5">
         <View className="flex-row items-start gap-2">
           <View className="min-w-0 flex-1">
-            <Text variant="label" lines={2}>
-              {medicine.name}
-            </Text>
+            <DoseName name={medicine.name} strength={medicine.strength} />
           </View>
-          {status ? <Text variant="quiet">{status}</Text> : null}
+          {trailing ? <Text variant="quiet">{trailing}</Text> : null}
         </View>
-        {late ? (
-          <LateTime label={late.label} time={late.time} detail={detail} />
-        ) : detail ? (
-          <Text variant="quiet">{detail}</Text>
-        ) : null}
+        <DetailLines
+          details={onNameLine ? { ...facts, value: null } : facts}
+          lead={late ? <LateTime label={late.label} time={late.time} /> : undefined}
+        />
       </View>
     </>
   );
@@ -46,8 +54,9 @@ export function DoseLine({
           accessibilityRole="button"
           accessibilityLabel={[
             t("today.openMedicine", { name: medicine.name }),
+            medicine.strength,
             late?.label,
-            detail,
+            ...detailList(facts),
           ]
             .filter(Boolean)
             .join(", ")}

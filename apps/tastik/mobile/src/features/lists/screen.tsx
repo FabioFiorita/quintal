@@ -39,6 +39,11 @@ import { ListSortSheet } from "./sort-sheet.tsx";
 function ListCard({ list }: { list: List }) {
   const { t } = useLanguage();
   const router = useRouter();
+  const kind = t(`try.kind.${list.kind}`);
+  const progress =
+    list.itemCount === 0
+      ? null
+      : t("try.progress", { done: list.doneCount, total: list.itemCount });
   return (
     <Card
       label={t("lists.open", { name: list.name })}
@@ -50,13 +55,17 @@ function ListCard({ list }: { list: List }) {
           <Text variant="heading" lines={2}>
             {list.name}
           </Text>
-          <Text variant="quiet">
-            {t(`try.kind.${list.kind}`)}
-            {list.shared ? ` · ${t("sharing.shared")}` : null}
-            {list.itemCount === 0
-              ? null
-              : ` · ${t("try.progress", { done: list.doneCount, total: list.itemCount })}`}
-          </Text>
+          <View className="flex-row flex-wrap items-center justify-between gap-x-3">
+            <View className="flex-row items-center gap-2">
+              <Text variant="quiet">{kind}</Text>
+              {list.shared ? (
+                <View accessible accessibilityRole="image" accessibilityLabel={t("sharing.shared")}>
+                  <Icon name="shared" size={16} tone="quiet" />
+                </View>
+              ) : null}
+            </View>
+            {progress ? <Text variant="quiet">{progress}</Text> : null}
+          </View>
         </View>
         <Icon name="next" tone="quiet" />
       </View>

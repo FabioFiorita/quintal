@@ -31,7 +31,7 @@ describe.each([700, 320])("sharing a list on a phone at %i pixels", (width) => {
     await page.getByRole("button", { name: "Accept Groceries" }).click();
 
     const row = page.getByRole("link", { name: "Groceries", exact: true });
-    await expect.element(row).toHaveAccessibleDescription("Simple · Shared · 0 of 1 done");
+    await expect.element(row).toHaveAccessibleDescription("Simple, Shared, 0 of 1 done");
     await expect
       .element(page.getByRole("heading", { name: "Invitations" }))
       .not.toBeInTheDocument();
@@ -50,7 +50,8 @@ describe.each([700, 320])("sharing a list on a phone at %i pixels", (width) => {
     await userEvent.keyboard("{Escape}");
     await page.getByRole("button", { name: "Members" }).click();
     await expect.element(dialog().getByText("Bea (you)", { exact: true })).toBeVisible();
-    await expect.element(dialog().getByText("ana@example.com · Owner")).toBeVisible();
+    await expect.element(dialog().getByText("ana@example.com", { exact: true })).toBeVisible();
+    await expect.element(dialog().getByText("Owner", { exact: true })).toBeVisible();
     await expect
       .element(dialog().getByRole("textbox", { name: "Email address" }))
       .not.toBeInTheDocument();
@@ -197,7 +198,7 @@ describe.each([700, 320])("sharing a list on a phone at %i pixels", (width) => {
       .toBeVisible();
     await expect
       .element(page.getByRole("link", { name: "Groceries", exact: true }))
-      .toHaveAccessibleDescription("Simple · Shared · 0 of 1 done");
+      .toHaveAccessibleDescription("Simple, Shared, 0 of 1 done");
     await expect.element(heading).toHaveTextContent("Your lists");
     await expect.element(page.getByRole("button", { name: "Accept Party" })).toBeVisible();
     await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
@@ -205,7 +206,8 @@ describe.each([700, 320])("sharing a list on a phone at %i pixels", (width) => {
     await page.getByRole("link", { name: "Groceries", exact: true }).click();
     await expect.element(page.getByText("Lemons")).toBeVisible();
     await page.getByRole("button", { name: "Members" }).click();
-    await expect.element(dialog().getByText("ana@example.com · Owner")).toBeVisible();
+    await expect.element(dialog().getByText("ana@example.com", { exact: true })).toBeVisible();
+    await expect.element(dialog().getByText("Owner", { exact: true })).toBeVisible();
     await userEvent.keyboard("{Escape}");
 
     await state.router.router.navigate({ to: "/lists/$listId", params: { listId: camping.id } });

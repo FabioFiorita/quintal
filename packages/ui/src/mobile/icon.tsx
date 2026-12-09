@@ -22,6 +22,7 @@ import {
   SkipForward,
   Sparkles,
   Square,
+  Users,
   X,
 } from "lucide-react-native";
 import { Platform } from "react-native";
@@ -46,6 +47,7 @@ const icons = {
   plus: withUniwind(Plus),
   search: withUniwind(Search),
   share: withUniwind(Share),
+  shared: withUniwind(Users),
   skip: withUniwind(SkipForward),
   smartAdd: withUniwind(Sparkles),
   sort: withUniwind(ArrowUpDown),

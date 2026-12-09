@@ -71,7 +71,10 @@ describe("Capshug's Took it screen", () => {
     expect((await missedDose(client))?.id).toBe(missedId);
     const field = pickerField("What time did you take it?");
     await expect.element(field).toHaveValue("09:15");
-    await expect.element(page.getByText(`Was due at ${clock("en", 8)} · 50 mg`)).toBeVisible();
+    await expect
+      .element(page.getByText(`Was due at ${clock("en", 8)}`, { exact: true }))
+      .toBeVisible();
+    await expect.element(page.getByText("50 mg", { exact: true })).toBeVisible();
     await pick(field, "08:40");
     await page.getByRole("button", { name: `Took it at ${clock("en", 8, 40)}` }).click();
     await expect.poll(() => routerNavigations().at(-1)).toBe("back");

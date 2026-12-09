@@ -4,23 +4,27 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import {
+  DoseName,
   EmptyState,
   ErrorState,
   Icon,
   Loading,
   OfflineNote,
   readableWidth,
-  Text,
   useClock,
   useLanguage,
   useToday,
+  DetailLines,
+  detailList,
+  type Details,
 } from "../../ui/index.ts";
 import { TabHeader } from "../account/tab-header.tsx";
 import { useWhenSubscribed } from "../paywall/gate.ts";
 import { Section } from "../today/dose-line.tsx";
 import { DayBar } from "./day-bar.tsx";
 import { loadProblem } from "./problems.ts";
-import { historyDoseText, refillText } from "./wording.ts";
+import { historyDoseFacts, refillText } from "./wording.ts";
+import { spokenRow } from "../today/wording.ts";
 
 export function HistoryScreen() {
   const today = useToday();
@@ -99,7 +103,7 @@ function DayRecords({
             <RecordLine
               key={dose.id}
               medicine={medicine}
-              detail={historyDoseText(t, locale, clock, dose, medicine)}
+              facts={historyDoseFacts(t, locale, clock, dose, medicine)}
               onPress={whenSubscribed(() =>
                 router.navigate(`/history/${history.date}/doses/${dose.id}`),
               )}
@@ -113,7 +117,7 @@ function DayRecords({
             <RecordLine
               key={refill.id}
               medicine={medicine}
-              detail={refillText(t, locale, refill, medicine)}
+              facts={{ text: refillText(t, locale, refill, medicine) }}
               onPress={whenSubscribed(() =>
                 router.navigate(`/history/${history.date}/refills/${refill.id}`),
               )}
@@ -127,25 +131,23 @@ function DayRecords({
 
 function RecordLine({
   medicine,
-  detail,
+  facts,
   onPress,
 }: {
   medicine: Medicine;
-  detail: string;
+  facts: Details;
   onPress: () => void;
 }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${medicine.name}, ${detail}`}
+      accessibilityLabel={spokenRow(medicine, detailList(facts))}
       onPress={onPress}
       className="min-h-14 flex-row items-center gap-3 py-1.5 active:opacity-70"
     >
       <View className="flex-1 gap-0.5">
-        <Text variant="label" lines={2}>
-          {medicine.name}
-        </Text>
-        <Text variant="quiet">{detail}</Text>
+        <DoseName name={medicine.name} strength={medicine.strength} />
+        <DetailLines details={facts} />
       </View>
       <Icon name="next" tone="quiet" />
     </Pressable>

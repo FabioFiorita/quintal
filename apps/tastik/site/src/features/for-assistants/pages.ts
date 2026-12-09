@@ -58,7 +58,7 @@ export function homeMarkdown(locale: Locale, site: URL): string {
     "",
     t("hero.lead"),
     "",
-    [page.start, ...page.elsewhere].map(link).join(" · "),
+    ...[page.start, ...page.elsewhere].map((entry) => `- ${link(entry)}`),
     "",
     page.note,
     "",

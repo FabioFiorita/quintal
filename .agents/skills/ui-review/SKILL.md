@@ -67,7 +67,7 @@ report and don't flag it.
   stay, edited to one or two plain sentences: what happened, and what to do next.
 - **U5 Design notes.** "(updates in real time)", text about how the screen was built.
   Delete.
-- **U6 Status strings.** Facts chained with "·" or "|". Keep the one people act on.
+- **U6 Status strings.** Facts chained with "·", "•" or "|". Give each fact its own place (a second line, a trailing value, a quieter weight or colour), or keep the one people act on. The browser tab title keeps it ("Privacy · Tastik").
 - **U7 Labelling everything.** A placeholder, helper text or icon that repeats the
   visible label. Keep the label; keep a placeholder only when it shows a format, and
   helper text only for a constraint nobody could guess ("At least 8 characters").

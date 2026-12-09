@@ -12,17 +12,15 @@ import { formatAmount } from "../medicines/amounts.ts";
 import { quantityText } from "../medicines/wording.ts";
 import { wallTimeOf } from "./clock-time.ts";
 import type { LaterGroup } from "./plan.ts";
+import type { Details } from "../../ui/index.ts";
 
 export interface Clock {
   readonly writeTime: (time: string) => string;
 }
 
-export function laterText(t: Translate, clock: Clock, group: LaterGroup) {
-  const time = clock.writeTime(group.time);
+export function laterCount(t: Translate, group: LaterGroup) {
   const count = group.doses.length;
-  return count === 1
-    ? t("today.laterOne", { time })
-    : t("today.laterMany", { time, number: count });
+  return count === 1 ? t("today.laterOne") : t("today.laterMany", { number: count });
 }
 
 export function dueTime(clock: Clock, dose: Dose) {
@@ -58,20 +56,18 @@ export function amountText(t: Translate, locale: Locale, dose: Dose, medicine: M
     : t("today.atOnce", { amount: formatAmount(dose.amount, locale) });
 }
 
-export function doseDetail(
+export function doseFacts(
   t: Translate,
   locale: Locale,
   dose: Dose,
   medicine: Medicine,
   when: string | null,
-) {
-  return [when, medicine.strength, amountText(t, locale, dose, medicine), dose.label]
-    .filter(Boolean)
-    .join(" · ");
+): Details {
+  return { text: when, value: amountText(t, locale, dose, medicine), note: dose.label };
 }
 
-export function withWillSync(t: Translate, text: string, waiting: boolean) {
-  return waiting ? `${text} · ${t("today.willSync")}` : text;
+export function spokenRow(medicine: Medicine, facts: readonly (string | null | undefined)[]) {
+  return [medicine.name, medicine.strength, ...facts].filter(Boolean).join(", ");
 }
 
 export function doneText(t: Translate, clock: Clock, dose: Dose, medicine: Medicine) {

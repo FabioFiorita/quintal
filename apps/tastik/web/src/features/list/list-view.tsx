@@ -29,7 +29,7 @@ export function ListView({
   const wording = sortWording(t, itemSort);
   const sortable = list.kind !== "kanban";
   const tag = list.tags.find((entry) => entry.id === filter);
-  const summary = [sortable ? wording.summary : undefined, tag?.name].filter(Boolean).join(" · ");
+  const summary = [sortable ? wording.summary : undefined, tag?.name].filter(Boolean).join(", ");
 
   if (!sortable && list.tags.length === 0) return null;
 

@@ -52,7 +52,8 @@ describe("the lists screen on the phone", () => {
         { name: "Trip costs", kind: "calculator" },
       ],
     });
-    await expect.element(page.getByText("Simple · 1 of 1 done")).toBeVisible();
+    await expect.element(page.getByText("Simple", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("1 of 1 done", { exact: true })).toBeVisible();
     await expect.element(page.getByText("Calculator", { exact: true })).toBeVisible();
     await expect.element(page.getByText("0 of 0 done")).not.toBeInTheDocument();
   });

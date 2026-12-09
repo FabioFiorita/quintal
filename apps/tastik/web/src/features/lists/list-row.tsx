@@ -15,7 +15,7 @@ import { useLanguage } from "../../language.tsx";
 import { saveFailure } from "../saving.ts";
 import { LeaveList } from "../sharing/members.tsx";
 import { Confirm } from "../../ui/confirm.tsx";
-import { ChevronRightIcon, EllipsisIcon } from "../../ui/icons.ts";
+import { ChevronRightIcon, EllipsisIcon, UsersIcon } from "../../ui/icons.ts";
 import { ListBadge } from "../../ui/list-badge.tsx";
 import { IconButton } from "@quintal/ui/web";
 import {
@@ -24,14 +24,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "../../ui/menu.tsx";
-import {
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemMedia,
-  ItemTitle,
-} from "@quintal/ui/shadcn/item";
+import { Item, ItemActions, ItemContent, ItemMedia, ItemTitle } from "@quintal/ui/shadcn/item";
 
 export function ListRow({ list }: { list: List }) {
   const { t, locale } = useLanguage();
@@ -48,13 +41,12 @@ export function ListRow({ list }: { list: List }) {
   const [readFailure, setReadFailure] = useState<unknown>();
   const progress = useId();
   const failure = readFailure ?? duplication.error ?? removal.error;
-  const details = [
-    t(`try.kind.${list.kind}`),
-    list.shared ? t("sharing.shared") : null,
+  const kind = t(`try.kind.${list.kind}`);
+  const shared = list.shared ? t("sharing.shared") : null;
+  const done =
     list.itemCount === 0
       ? null
-      : t("try.progress", { done: number(list.doneCount), total: number(list.itemCount) }),
-  ].filter((detail) => detail !== null);
+      : t("try.progress", { done: number(list.doneCount), total: number(list.itemCount) });
 
   function copy() {
     const name = t("lists.copyName", { name: list.name }).slice(0, limits.nameLength);
@@ -95,19 +87,19 @@ export function ListRow({ list }: { list: List }) {
           </ItemMedia>
           <ItemContent className="mr-10">
             <ItemTitle className="text-base">{list.name}</ItemTitle>
-            <ItemDescription className="line-clamp-none overflow-hidden">
-              <span id={progress} className="sr-only">
-                {details.join(" · ")}
+            <span id={progress} className="sr-only">
+              {[kind, shared, done].filter((detail) => detail !== null).join(", ")}
+            </span>
+            <div
+              aria-hidden="true"
+              className="flex flex-wrap items-center justify-between gap-x-3 text-sm text-muted-foreground"
+            >
+              <span className="flex items-center gap-2">
+                {kind}
+                {shared ? <UsersIcon className="size-4 shrink-0" /> : null}
               </span>
-              <span aria-hidden="true" className="-ml-3 flex flex-wrap">
-                {details.map((detail) => (
-                  <span key={detail} className="whitespace-nowrap">
-                    <span className="inline-block w-3 text-center">·</span>
-                    {detail}
-                  </span>
-                ))}
-              </span>
-            </ItemDescription>
+              {done ? <span>{done}</span> : null}
+            </div>
           </ItemContent>
           <ItemActions>
             <ChevronRightIcon aria-hidden="true" className="size-4" />

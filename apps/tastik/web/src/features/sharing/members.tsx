@@ -155,8 +155,10 @@ function MemberRow({ list, member }: { list: ListDetail; member: Member }) {
           <span className="truncate">
             {member.id === me ? t("sharing.you", { name: shown }) : shown}
           </span>
+          {member.name ? (
+            <span className="truncate text-sm text-muted-foreground">{member.email}</span>
+          ) : null}
           <span className="truncate text-sm text-muted-foreground">
-            {member.name ? `${member.email} · ` : ""}
             {t(member.role === "owner" ? "sharing.owner" : "sharing.editor")}
           </span>
         </div>

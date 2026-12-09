@@ -90,18 +90,16 @@ export function pausedText(
   return t("medicines.pausedUntilTime", { date, time });
 }
 
-export function stockText(t: Translate, locale: Locale, medicine: Medicine) {
-  if (medicine.stock === null) return t("medicines.notCounting");
+export function stockLines(t: Translate, locale: Locale, medicine: Medicine) {
+  if (medicine.stock === null) return [t("medicines.notCounting")];
   const out = runsOut(medicine);
-  if (out?.kind === "ranOut") return runsOutText(t, out);
+  if (out?.kind === "ranOut") return [runsOutText(t, out)];
   return [
     packOf(medicine).kind === "level" || !out
       ? leftText(t, locale, medicine.stock, medicine.unit)
       : null,
     out ? runsOutText(t, out) : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  ].filter((line) => line !== null);
 }
 
 export function statusText(

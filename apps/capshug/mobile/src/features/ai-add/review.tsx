@@ -5,6 +5,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import {
   Button,
+  Facts,
   IconButton,
   MainAction,
   Text,
@@ -55,7 +56,7 @@ function useSummary() {
       : t("reportPdf.intervalMany", { hours, first });
   }
   return (draft: NewMedicineDraft) =>
-    [draft.strength.trim(), ...draft.schedules.map(scheduleText)].filter(Boolean).join(" · ");
+    [draft.strength.trim(), ...draft.schedules.map(scheduleText)].filter(Boolean);
 }
 
 function ReviewedFields({
@@ -112,7 +113,9 @@ function ReviewedFields({
         <>
           <View className="gap-1">
             {heading}
-            <Text variant="quiet">{summary(medicine.draft)}</Text>
+            <View className="gap-0.5">
+              <Facts facts={summary(medicine.draft)} />
+            </View>
           </View>
           <Button
             kind="secondary"

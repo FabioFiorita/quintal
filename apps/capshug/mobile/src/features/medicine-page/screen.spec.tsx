@@ -125,7 +125,8 @@ describe("Capshug's medicine page", () => {
       before: seeded,
     });
     await expect.element(page.getByRole("heading", { name: "Losartana Potássica" })).toBeVisible();
-    await expect.element(page.getByText("50 mg · Pill")).toBeVisible();
+    await expect.element(page.getByText("50 mg", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("Pill", { exact: true })).toBeVisible();
     await expect.element(page.getByText("Active ingredient: losartana")).toBeVisible();
     await expect.element(page.getByText("Stock runs out in 52 days")).toBeVisible();
     await expect.element(page.getByText("Every day at 8:00 AM (1 pill)")).toBeVisible();
@@ -279,7 +280,8 @@ describe("Capshug's medicine page", () => {
         await client.pauseMedicine(losartanaId, { until: null });
       },
     });
-    await expect.element(page.getByText("50 mg · Comprimido")).toBeVisible();
+    await expect.element(page.getByText("50 mg", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("Comprimido", { exact: true })).toBeVisible();
     await expect.element(page.getByText("Princípio ativo: losartana")).toBeVisible();
     await expect.element(page.getByText("Pausado", { exact: true })).toBeVisible();
     await expect.element(page.getByText("Todos os dias às 08:00 (1 comprimido)")).toBeVisible();
@@ -342,10 +344,10 @@ describe("Capshug's medicine page", () => {
       "Nov 29, Taken at 8:05 AM",
       "Nov 28, Taken at 8:05 AM",
     ]);
-    expect(rowsIn("Recent refills")).toEqual([`Dec 2, Bought 30 · ${price("en", 3000)}`]);
+    expect(rowsIn("Recent refills")).toEqual([`Dec 2, Bought 30 for ${price("en", 3000)}`]);
 
     await button("Dec 1, Taken late, at 9:00 AM").click();
-    await button(`Dec 2, Bought 30 · ${price("en", 3000)}`).click();
+    await button(`Dec 2, Bought 30 for ${price("en", 3000)}`).click();
     const [dose] = await recordOn(client, "2026-12-01", "doses");
     const [refill] = await recordOn(client, "2026-12-02", "refills");
     expect(routerNavigations()).toEqual([
@@ -366,7 +368,7 @@ describe("Capshug's medicine page", () => {
     expect(doses).toHaveLength(7);
     expect(doses).toContain("30 de nov., Não tomado, era às 08:00");
     expect(rowsIn("Reposições recentes")).toEqual([
-      `2 de dez., Compra de 30 · ${price("pt-BR", 3000)}`,
+      `2 de dez., Compra de 30 por ${price("pt-BR", 3000)}`,
     ]);
   });
 
@@ -422,7 +424,7 @@ describe("Capshug's medicine page", () => {
     });
     forgetRouterNavigations();
     await button("Dec 4, Taken at 8:00 AM").click();
-    await button(`Dec 2, Bought 30 · ${price("en", 3000)}`).click();
+    await button(`Dec 2, Bought 30 for ${price("en", 3000)}`).click();
     expect(routerNavigations()).toEqual(["/subscribe", "/subscribe"]);
   });
 });

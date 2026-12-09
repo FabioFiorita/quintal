@@ -29,7 +29,7 @@ describe.each([700, 320])("the lists screen on a phone at %i pixels", (width) =>
         { name: "Trip costs", kind: "calculator" },
       ],
     });
-    await expect.element(row("Lisbon trip")).toHaveAccessibleDescription("Simple · 1 of 2 done");
+    await expect.element(row("Lisbon trip")).toHaveAccessibleDescription("Simple, 1 of 2 done");
     await expect.element(row("Trip costs")).toHaveAccessibleDescription("Calculator");
     await expect.element(page.getByRole("link", { name: "Lisbon trip" })).toBeVisible();
     expect(document.documentElement.scrollWidth).toBe(width);
@@ -63,14 +63,14 @@ describe.each([700, 320])("the lists screen on a phone at %i pixels", (width) =>
     );
   });
 
-  test("never starts a line of a list's details with a dot", async () => {
+  test("keeps a long name on the row's full width, with the kind, sharing and progress on the line below it", async () => {
     const world = createLocalTastikWorld();
     const client = open("/", {
       world,
       locale: "pt-BR",
       lists: [
         {
-          name: "Contador de visitas",
+          name: "Viagem a Lisboa e Porto com a família toda no fim de setembro",
           kind: "stepper",
           items: [1, 2, 3, 4, 5, 6].map((n) => ({ name: `Item ${n}` })),
         },
@@ -79,34 +79,29 @@ describe.each([700, 320])("the lists screen on a phone at %i pixels", (width) =>
     const [list] = await client.listLists();
     await client.invite(list?.id ?? "", { email: "ana@example.com" });
     await page.viewport(width, 800);
-    const details = () =>
-      document.getElementById(
-        row("Contador de visitas").element().getAttribute("aria-describedby") ?? "",
-      )!;
-    await expect.poll(() => details()?.textContent).toContain("Compartilhada");
-    const box = details().parentElement!.getBoundingClientRect();
-    const shown = details().parentElement!.querySelector('[aria-hidden="true"]')!;
-    const walker = document.createTreeWalker(shown, NodeFilter.SHOW_TEXT);
-    const dots: DOMRect[] = [];
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      const text = node.textContent ?? "";
-      for (let at = text.indexOf("·"); at >= 0; at = text.indexOf("·", at + 1)) {
-        const range = document.createRange();
-        range.setStart(node, at);
-        range.setEnd(node, at + 1);
-        dots.push(range.getBoundingClientRect());
-      }
-    }
-    const visible = dots.filter((dot) => dot.right > box.left);
-    expect(visible.length).toBeGreaterThan(0);
-    for (const dot of visible) expect(dot.left - box.left).toBeGreaterThan(4);
-    const lines = new Set(
-      [...shown.children].map((segment) => Math.round(segment.getBoundingClientRect().top)),
-    );
-    expect(visible).toHaveLength(3 - lines.size);
+    const listRow = row("Viagem a Lisboa e Porto com a família toda no fim de setembro");
     await expect
-      .element(row("Contador de visitas"))
-      .toHaveAccessibleDescription("Contador · Compartilhada · 0 de 6 feitos");
+      .element(listRow)
+      .toHaveAccessibleDescription("Contador, Compartilhada, 0 de 6 feitos");
+    const box = (text: string) =>
+      listRow.getByText(text, { exact: true }).element().getBoundingClientRect();
+    const name = listRow
+      .getByText("Viagem a Lisboa e Porto com a família toda no fim de setembro", { exact: true })
+      .element();
+    const title = name.getBoundingClientRect();
+    expect(name.scrollHeight).toBeLessThanOrEqual(name.clientHeight);
+    const wraps = title.height > 1.5 * Number.parseFloat(getComputedStyle(name).lineHeight);
+    expect(wraps).toBe(width < 700);
+    const room = name.parentElement!.getBoundingClientRect().width;
+    expect(Math.round(wraps ? title.width : room)).toBe(Math.round(room));
+    const kind = box("Contador");
+    const progress = box("0 de 6 feitos");
+    const shared = listRow.element().querySelector("svg.lucide-users")!.getBoundingClientRect();
+    for (const fact of [kind, shared, progress])
+      expect(fact.top).toBeGreaterThanOrEqual(title.bottom);
+    expect(progress.top > kind.top).toBe(width < 700);
+    expect(listRow.element().textContent).not.toMatch(/[·•|]/);
+    expect(document.documentElement.scrollWidth).toBe(width);
   });
 
   test("sorts the lists and remembers the order for the account", async () => {
@@ -118,13 +113,13 @@ describe.each([700, 320])("the lists screen on a phone at %i pixels", (width) =>
       ],
     });
     await expect.element(page.getByRole("link", { name: "Bakery" })).toBeVisible();
-    await page.getByRole("button", { name: "Sort lists: Date created · Newest first" }).click();
+    await page.getByRole("button", { name: "Sort lists: Date created, Newest first" }).click();
     await page.getByRole("menuitemradio", { name: "Name" }).click();
     await expect.poll(names).toEqual(["Camping", "Bakery", "Apples"]);
     await page.getByRole("menuitemradio", { name: "A to Z" }).click();
     await userEvent.keyboard("{Escape}");
     await expect
-      .element(page.getByRole("button", { name: "Sort lists: Name · A to Z" }))
+      .element(page.getByRole("button", { name: "Sort lists: Name, A to Z" }))
       .toBeVisible();
     await expect.poll(names).toEqual(["Apples", "Bakery", "Camping"]);
     await expect
@@ -140,7 +135,7 @@ describe.each([700, 320])("the lists screen on a phone at %i pixels", (width) =>
     await page.getByRole("menuitem", { name: "Duplicate" }).click();
     await expect
       .element(row("Lisbon trip copy"))
-      .toHaveAccessibleDescription("Simple · 1 of 1 done");
+      .toHaveAccessibleDescription("Simple, 1 of 1 done");
     expect(page.getByRole("alertdialog").query()).toBeNull();
     expect((await client.listLists()).map((list) => list.name).sort()).toEqual([
       "Lisbon trip",

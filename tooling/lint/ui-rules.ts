@@ -4,11 +4,14 @@ import {
   hasAiVocabulary,
   hasRawColor,
   hasDash,
+  hasMiddleDot,
   hasSemicolon,
+  opensTitle,
   hasTrailingArrow,
   isGenericLabel,
   uiMessages,
   type UiProblem,
+  withoutTitles,
 } from "./ui-patterns.ts";
 
 function isObjectKey(node: Node) {
@@ -100,6 +103,30 @@ function insideElement(node: Node, names: readonly string[]) {
   return false;
 }
 
+// The browser tab title keeps "Privacy · Tastik" (the owner, 9 Dec), so the
+// dot passes where the document title is set and fails everywhere it renders.
+function pageText(node: Node, text: string) {
+  if (insideElement(node, ["title"])) return "";
+  const parent = (node as { parent?: Node }).parent;
+  if (node.type === "TemplateElement" && parent?.type === "TemplateLiteral") {
+    const before = parent.quasis.slice(0, parent.quasis.indexOf(node));
+    if (opensTitle(before.map((quasi) => quasi.value.raw).join("")))
+      text = /<\/title/i.test(text) ? text.slice(text.search(/<\/title/i)) : "";
+  }
+  return withoutTitles(text);
+}
+
+const middleDots: Rule = {
+  create(context) {
+    const check = (node: Node) => {
+      const text = textOf(node);
+      if (text === undefined || isObjectKey(node) || !hasMiddleDot(pageText(node, text))) return;
+      context.report({ node, message: uiMessages.middleDots });
+    };
+    return { Literal: check, TemplateElement: check, JSXText: check };
+  },
+};
+
 const closedByTheirX = ["DialogFooter", "Sheet"];
 
 const dialogCancel: Rule = {
@@ -182,6 +209,7 @@ export default {
   rules: {
     "no-dashes": textRule(hasDash, "dashes"),
     "no-semicolons": textRule(hasSemicolon, "semicolons"),
+    "no-middle-dots": middleDots,
     "no-generic-labels": textRule(isGenericLabel, "genericLabels"),
     "no-ai-vocabulary": textRule(hasAiVocabulary, "aiVocabulary"),
     "no-label-arrows": textRule(hasTrailingArrow, "labelArrows"),

@@ -167,6 +167,29 @@ const color = "#0f5f43";
     expect(problems.map((problem) => problem.line)).toEqual([5, 6, 7, 8, 9, 10, 11, 13]);
   });
 
+  test("reject facts chained with a middle dot in Astro templates, written or escaped, outside the browser tab title", () => {
+    const problems = templateProblems(
+      "apps/tastik/site/src/components/legal.astro",
+      `---\nconst page = "privacy";\n---\n<Layout title={\`\${t("privacy.title")} · Tastik\`}>\n  <h1>{\`\${t("privacy.title")} · Tastik\`}</h1>\n  <p>Terms &middot; Privacy</p>\n  <p>Terms &#183; Privacy</p>\n  <p>Terms and privacy</p>\n</Layout>\n`,
+    );
+    expect(problems).toEqual(
+      [5, 6, 7].map((line) => ({
+        path: "apps/tastik/site/src/components/legal.astro",
+        line,
+        message: uiMessages.middleDots,
+      })),
+    );
+  });
+
+  test("accept a middle dot in the browser tab title, set in <title> or through a page's Layout", () => {
+    expect(
+      templateProblems(
+        "apps/tastik/site/src/components/download.astro",
+        `---\nconst title = "Download";\n---\n<title>{title} · Tastik</title>\n<Layout locale={locale} page="download" title={\`\${t("download.title")} · Tastik\`} description={t("download.description")}>\n<Layout title="Privacy · Tastik">\n`,
+      ),
+    ).toEqual([]);
+  });
+
   test("accept Astro templates styled with theme classes", () => {
     expect(
       templateProblems(

@@ -131,8 +131,10 @@ describe("Capshug's Reports tab", () => {
     await expect
       .element(chart("Losartana: 5 on time, 1 late, 1 missed, 0 skipped"))
       .toBeInTheDocument();
-    await expect.element(page.getByText("6 doses · 83% on time")).toBeVisible();
-    await expect.element(page.getByText("7 doses · 71% on time")).toBeVisible();
+    await expect.element(page.getByText("6 doses", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("83% on time", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("7 doses", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("71% on time", { exact: true })).toBeVisible();
     await expect
       .element(chart("Nov 28: 1 on time, 0 late, 0 missed, 0 skipped"))
       .toBeInTheDocument();
