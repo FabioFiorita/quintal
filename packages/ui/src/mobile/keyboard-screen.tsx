@@ -109,6 +109,20 @@ export function BottomBar({
   );
 }
 
+/** Pins one button at the top left of a screen that draws its own top, level with the store paywall's progress bar. */
+export function TopCorner({ children }: { children: ReactNode }) {
+  const insets = useSafeAreaInsets();
+  return (
+    <View
+      pointerEvents="box-none"
+      className="absolute left-3 size-11 items-center justify-center"
+      style={{ top: insets.top - 3 }}
+    >
+      {children}
+    </View>
+  );
+}
+
 function FixedHeader({ children }: { children?: ReactNode }) {
   return (
     <BelowTheBars edges={["top"]} className="bg-background px-5 pt-2">

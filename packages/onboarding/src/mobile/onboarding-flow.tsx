@@ -7,6 +7,7 @@ import {
   Rise,
   SecondaryAction,
   Text,
+  TopCorner,
   useRenderAgainAt,
   useReportOnce,
 } from "@quintal/ui/mobile";
@@ -86,7 +87,12 @@ function StepBar({ position, count, label }: { position: number; count: number; 
   );
 }
 
-export function OnboardingFlow<const Of extends Flow>(props: OnboardingFlowProps<Of>) {
+type MobileFlowProps<Of extends Flow> = OnboardingFlowProps<Of> & {
+  /** Opens Account from the step row, in Back's place once there is no step to go back to, so a signed-in person reaches it without a header pushing the steps down. */
+  account?: ReactNode;
+};
+
+export function OnboardingFlow<const Of extends Flow>(props: MobileFlowProps<Of>) {
   return <FlowForOneAccount key={useSignOuts(props.accountReady)} {...props} />;
 }
 
@@ -94,7 +100,7 @@ function Part({ moves, order, children }: { moves: boolean; order: number; child
   return moves ? <Rise order={order}>{children}</Rise> : children;
 }
 
-function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>) {
+function FlowForOneAccount<const Of extends Flow>(props: MobileFlowProps<Of>) {
   const { flow, copy, slots, onEvent, onComplete, onSave, accountReady, onSignIn } =
     looseProps(props);
   const leftOut = slots.leftOut ?? [];
@@ -126,14 +132,17 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
   if (step.kind === "paywall") {
     const { Paywall } = slots;
     return (
-      <Paywall
-        answers={journey.answers}
-        complete={() => {
-          const move = finish(flow, journey);
-          apply(move);
-          if (move.events.length > 0) onComplete(journey.answers);
-        }}
-      />
+      <View className="flex-1">
+        <Paywall
+          answers={journey.answers}
+          complete={() => {
+            const move = finish(flow, journey);
+            apply(move);
+            if (move.events.length > 0) onComplete(journey.answers);
+          }}
+        />
+        {props.account ? <TopCorner>{props.account}</TopCorner> : null}
+      </View>
     );
   }
 
@@ -233,7 +242,9 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
                   label={copy.back}
                   onPress={() => apply(back(flow, journey, Date.now(), leftOut))}
                 />
-              ) : null}
+              ) : (
+                props.account
+              )}
             </View>
             <StepBar
               position={bar.position}

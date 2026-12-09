@@ -3,11 +3,12 @@ import { doseVerb } from "@capshug/contracts";
 import { useSignOuts } from "@quintal/onboarding/client";
 import type { SavedJourney } from "@quintal/onboarding/contracts";
 import { OnboardingFlow, type AccountProps, type PaywallProps } from "@quintal/onboarding/mobile";
-import { Stack, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { Loading, LoadingWhile, useLanguage } from "../../ui/index.ts";
 import { useEntry } from "../paywall/entry-gate.tsx";
-import { AccountHeader, PaywallScreen } from "../paywall/screen.tsx";
+import { AccountButton } from "../account/tab-header.tsx";
+import { PaywallScreen } from "../paywall/screen.tsx";
 import { CreateAccountForm } from "../sign-in/screen.tsx";
 import { onboardingCopy } from "./copy.ts";
 import { useSavedOnboarding } from "./device.ts";
@@ -68,6 +69,7 @@ function FirstRunJourney({ saved }: { saved: SavedJourney | null }) {
       saved={saved}
       onSave={(journey) => void onboarding.save(journey)}
       accountReady={ready}
+      account={ready ? <AccountButton /> : undefined}
       onSignIn={() => router.navigate("/sign-in")}
       onEvent={(event) => analytics.onboarding(event)}
       onComplete={() => {
@@ -80,28 +82,14 @@ function FirstRunJourney({ saved }: { saved: SavedJourney | null }) {
 
 export function OnboardingScreen() {
   const { t } = useLanguage();
-  const session = useSession();
   const saved = useSavedOnboarding();
   const kept = useFirstMedicineKept();
   const { ready } = useEntry();
   const signOuts = useSignOuts(ready);
-  const signedIn = session.data != null;
-  const headerForAccountWhileSignedIn = <Stack.Screen options={{ headerShown: signedIn }} />;
-  if (saved === undefined || kept === undefined) {
-    return (
-      <>
-        {headerForAccountWhileSignedIn}
-        <Loading label={t("app.title")} />
-      </>
-    );
-  }
+  if (saved === undefined || kept === undefined) return <Loading label={t("app.title")} />;
   return (
-    <>
-      {headerForAccountWhileSignedIn}
-      {signedIn ? <AccountHeader /> : null}
-      <FirstRunProvider key={signOuts} kept={kept}>
-        <FirstRunJourney saved={saved} />
-      </FirstRunProvider>
-    </>
+    <FirstRunProvider key={signOuts} kept={kept}>
+      <FirstRunJourney saved={saved} />
+    </FirstRunProvider>
   );
 }

@@ -6,15 +6,15 @@ import {
   useSession,
   useSubscription,
 } from "@tastik/client";
-import { Stack, useRouter } from "expo-router";
+import { Stack } from "expo-router";
 import { useIntegrations } from "../../integrations/provider.ts";
 import {
   ErrorState,
-  IconButton,
   Loading,
   useCloseWhenSubscribed,
   useLanguage,
 } from "../../ui/index.ts";
+import { AccountButton } from "../account/button.tsx";
 import { problemMessage } from "../lists/problems.ts";
 
 const wording = {
@@ -25,20 +25,9 @@ const wording = {
 } as const satisfies Record<PaywallText, string>;
 
 export function AccountHeader() {
-  const { t } = useLanguage();
-  const router = useRouter();
   return (
     <Stack.Screen
-      options={{
-        headerLeft: ({ canGoBack }) =>
-          canGoBack ? null : (
-            <IconButton
-              icon="account"
-              label={t("account.title")}
-              onPress={() => router.navigate("/account")}
-            />
-          ),
-      }}
+      options={{ headerLeft: ({ canGoBack }) => (canGoBack ? null : <AccountButton />) }}
     />
   );
 }
