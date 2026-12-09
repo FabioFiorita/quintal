@@ -127,7 +127,7 @@ function Navigator() {
             <Stack.Protected guard={confirmsEmail} redirectTo={firstScreen}>
               <Stack.Screen
                 name="verify-email"
-                options={{ title: t("verifyEmail.title") }}
+                options={{ title: t("verifyEmail.title"), headerShown: false }}
                 listeners={{
                   focus: () => analytics.screenViewed({ screen: "verify-email", locale }),
                 }}
