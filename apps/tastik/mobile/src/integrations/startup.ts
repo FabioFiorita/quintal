@@ -122,7 +122,10 @@ export function startIntegrations(locale: Locale): Integrations {
       ...development().developmentIntegrations(),
       files: createExpoFiles(),
       purchases: startPurchases(locale),
-      nativeSignIn: development().developmentNativeSignIn(startNativeSignIn()),
+      nativeSignIn: development().developmentNativeSignIn(
+        startNativeSignIn(),
+        process.env.EXPO_PUBLIC_TASTIK_SERVER?.trim(),
+      ),
       onboarding,
       starterList: starterListOnDevice(AsyncStorage),
       aiChoice: aiChoiceOnDevice(AsyncStorage),

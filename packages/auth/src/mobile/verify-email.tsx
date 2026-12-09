@@ -13,7 +13,7 @@ import { useVerifyEmail, type SessionCheck } from "../client/verify-email.ts";
 import type { AccountScreenProduct } from "./wording.ts";
 
 function unbrokenAddress(email: string) {
-  return email.replace(/[.@]/g, "\u2060$&\u2060");
+  return email.replace(/[.@-]/g, "\u2060$&\u2060");
 }
 
 export interface VerifyEmailScreenProps {

@@ -196,6 +196,6 @@ export function developmentClient(): TastikClient {
   return localClient;
 }
 
-export function developmentNativeSignIn(real: NativeSignIn): NativeSignIn {
-  return pretendWhereMissing(real, Platform.OS);
+export function developmentNativeSignIn(real: NativeSignIn, server?: string): NativeSignIn {
+  return pretendWhereMissing(real, { platform: Platform.OS, server });
 }

@@ -50,7 +50,11 @@ function storeProviders(platform: string): readonly SocialProvider[] {
   return platform === "ios" ? ["apple", "google"] : ["google"];
 }
 
-export function developmentNativeSignIn(real: NativeSignIn, platform: string): NativeSignIn {
+export function developmentNativeSignIn(
+  real: NativeSignIn,
+  { platform, server }: { platform: string; server?: string },
+): NativeSignIn {
+  if (server) return real;
   const offered = storeProviders(platform);
   if (offered.every((provider) => real.providers.includes(provider))) return real;
   return createLocalNativeSignIn({ providers: offered }).nativeSignIn;

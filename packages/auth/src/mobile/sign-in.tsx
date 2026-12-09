@@ -190,7 +190,7 @@ function EmailSignIn({
   };
   const providers = socialProviders.filter((provider) => social?.providers.includes(provider));
   const steersToProviders = signingUp && providers.length > 0;
-  const passwordWaits = steersToProviders && email.trim() === "";
+  const passwordWaits = steersToProviders && email.trim() === "" && !busy;
   const passwordPart = (
     <View className="gap-5">
       {signingUp ? (

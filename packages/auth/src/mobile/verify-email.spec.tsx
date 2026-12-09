@@ -5,8 +5,8 @@ import { localIdToken } from "../client/adapters/local.ts";
 import { Refused } from "../testing/example-product.ts";
 import { useAccountTestScreen } from "./testing/screen.tsx";
 
-const ana = { email: "ana@example.com", password: "correct horse battery" };
-const anaOnOneLine = "ana\u2060@\u2060example\u2060.\u2060com";
+const ana = { email: "ana-lima@example.com", password: "correct horse battery" };
+const anaOnOneLine = "ana\u2060-\u2060lima\u2060@\u2060example\u2060.\u2060com";
 const signUpAna = (client: { signUp: (input: typeof ana) => Promise<unknown> }) =>
   client.signUp(ana).then(() => undefined);
 
