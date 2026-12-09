@@ -7,10 +7,10 @@ prompts the local integrations recorded.
 ## Subscription and onboarding states
 
 Development builds start subscribed with the sample lists in
-`apps/tastik/mobile/src/development.ts`. The Developer section in Account switches:
+`apps/tastik/mobile/src/development.ts`. The Developer section at the end of Settings switches:
 
 - **Subscription → Free week, Yearly, Monthly**: an App Store subscription in the
-  yearly plan's free week (ending in 7 days), or on the yearly or monthly plan. Account
+  yearly plan's free week (ending in 7 days), or on the yearly or monthly plan. Settings
   shows the plan, the day it renews or the free week ends, and Manage subscription.
 - **Subscription → No end date**: the state the app starts in, like an old Pro purchase.
 - **Subscription → Lapsed**: keeps the lists and ends the subscription. Lists says "Your
@@ -76,7 +76,7 @@ on an iPhone without Tastik 4, holds nothing.
 - **Forget this phone's answer**: brings the offer back at once, so an account that
   already brought its lists in shows that import instead.
 
-Not now leaves a row under From before the update in Account.
+Not now leaves a Bring in your lists row under Preferences in Settings; after an import, a Lists brought in row stays there for 30 days.
 
 ## Preview builds and updates
 

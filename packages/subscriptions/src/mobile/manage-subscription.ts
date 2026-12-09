@@ -36,3 +36,13 @@ export function manageSubscription({
 }
 
 export type ManagedSubscription = ReturnType<typeof manageSubscription>;
+
+export function deleteChoices(subscription: ManagedSubscription) {
+  return {
+    deleteNotice: subscription.renewal,
+    deleteAlternative:
+      subscription.offerBeforeDeleting && subscription.open
+        ? { label: subscription.words.manage, onPress: subscription.open }
+        : undefined,
+  };
+}

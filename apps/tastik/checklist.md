@@ -65,18 +65,18 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### ACC-14 Two-factor sign-in
 
-- Does: A password account can turn on two-factor from Account, with an authenticator app and backup codes. Sign-in then asks for a code. It is optional.
+- Does: A password account can turn on two-factor from Account on the web or Settings → Sign-in and security on the phone, with an authenticator app and backup codes. An account without a password is asked to create one first. Sign-in then asks for a code. It is optional.
 - Surfaces: web, ios, desktop, server
 - Check: server: turn it on → a password sign-in without a code is refused; a valid code signs in; each backup code works once.
   - web: turn it on with a code generated from the shown secret → sign out → sign in asks for the code.
 
 ### ACC-15 Add a way to sign in
 
-- Does: Account → Security lists the ways the account signs in (Apple, Google, password) and adds a missing one from a signed-in session. The account's email stays the same, even when the added Apple or Google account uses another address. An Apple or Google account that already has its own Tastik account is refused with a sentence that says how to get out of it; nothing is merged. "Add a password" sends the reset link (ACC-4) to the account's email; for a Hide My Email account it says the link goes to the address the person uses with Apple. The desktop app shows the ways the account has and offers only a password.
+- Does: Account → Security on the web, and Settings → Sign-in and security on the phone, list the ways the account signs in (Apple, Google, password) and add a missing one from a signed-in session. The account's email stays the same, even when the added Apple or Google account uses another address. An Apple or Google account that already has its own Tastik account is refused with a sentence that says how to get out of it; nothing is merged. "Create a password" sends the reset link (ACC-4) to the account's email; for a Hide My Email account it says the link goes to the address the person uses with Apple. The desktop app shows the ways the account has and offers only a password.
 - Surfaces: web, ios, desktop, server
 - Check: server: signed-out sign-in keeps matching by email exactly as before, and adding needs a session, refuses an identity another account holds, is rate limited, and revokes an added Apple identity on Delete account (`packages/auth/src/server/sign-in-methods.spec.ts`).
   - phone and web: add Google, the refusal sentence, the password through the reset email, a password for Hide My Email worded around Apple, in both languages (`packages/auth/src/mobile/sign-in-methods.spec.tsx`, `apps/tastik/web/src/features/account/sign-in-methods.spec.tsx`).
-  - iOS simulator: Add Apple opens the native sheet and the row turns to Added.
+  - iOS simulator: Connect Apple opens the native sheet and the Apple card turns to Connected.
   - Integration: a real Google account added to an Apple Hide My Email account → both sign in to the same lists.
 
 ### ACC-7 Sign out
@@ -93,13 +93,13 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### ACC-9 Account screen
 
-- Does: Shows "Signed in as {email}", with two-factor, Manage subscription, Sign out, Sign out everywhere and Delete account.
+- Does: On the phone, Settings shows the name and email, Subscription, Assistants, Preferences, Help and Sign out. The name row opens Sign-in and security: Your name, ways to sign in, two-step sign-in, Sign out everywhere and Delete account. The web's Account keeps "Signed in as {email}" with every action.
 - Surfaces: web, ios, desktop
-- Check: open Account → the email and every action are there.
+- Check: open Settings on the phone and Account on the web → every action is there.
 
 ### ACC-11 Display name
 
-- Does: The name collaborators see on the member list and on items they added. It comes from Apple or Google, or the person types it once.
+- Does: The name collaborators see on the member list and on items they added. It comes from Apple or Google, or the person types it once; Settings → Sign-in and security → Your name changes it on the phone.
 - Surfaces: web, ios, desktop, server
 - Check: share a list; the collaborator opens Members → sees the owner's name.
 
@@ -179,7 +179,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### PAY-10 Manage or cancel the subscription
 
-- Does: Account links to the App Store or the Stripe portal, wherever the person subscribed.
+- Does: Account on the web, and Settings on the phone, link to the App Store or the Stripe portal, wherever the person subscribed.
 - Surfaces: web, ios, desktop
 - Check: local adapter subscribed on the web → Account → Manage subscription points to the Stripe portal.
   - Integration: a sandbox account opens the right store page.
@@ -631,7 +631,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### IMP-2 Offer the import
 
-- Does: At first launch when v4 data exists (with "Not now"), and in Settings until it's done.
+- Does: At first launch when v4 data exists (with "Not now"), and in Settings → Preferences until it's done, for 30 days after the phone first opens this version. After the import, Settings says the lists were brought in, for 30 days.
 - Surfaces: ios
 - Check: iOS simulator: a seeded device after sign-in → the import offer shows; Not now → it's still in Settings.
 
@@ -647,7 +647,7 @@ All AI goes through one integration built on TanStack AI. The model vendor isn't
 
 ### AI-1 Connect an AI assistant (site promises this)
 
-- Does: An assistant connects to Tastik's MCP server with OAuth. The consent screen "Connect Tastik" lets the person choose read only, or read and change. The site's Connect an assistant page gives the address and the steps, and How to connect in Account opens it in the person's language.
+- Does: An assistant connects to Tastik's MCP server with OAuth. The consent screen "Connect Tastik" lets the person choose read only, or read and change. The site's Connect an assistant page gives the address and the steps, and How to connect, in Assistants (Settings on the phone, Account on the web), opens it in the person's language.
 - Surfaces: web, ios, desktop, server, site
 - Check: server: an MCP client completes OAuth with read only → reads work and writes are refused; with read and change → writes work.
   - web: the consent screen shows both choices in both languages.
@@ -679,7 +679,7 @@ All AI goes through one integration built on TanStack AI. The model vendor isn't
 
 ### AI-6 Disconnect an assistant
 
-- Does: Account lists connected assistants. Disconnect revokes their access.
+- Does: Settings → Assistants on the phone, and Account on the web, list connected assistants. Disconnect revokes their access.
 - Surfaces: web, ios, desktop, server
 - Check: disconnect → the assistant's next call is refused.
 
@@ -707,7 +707,7 @@ All AI goes through one integration built on TanStack AI. The model vendor isn't
 
 ### AI-10 Ask before AI, and turn it off
 
-- Does: The first Smart Add or Describe a list on a device asks first, naming Google (Gemini), what is sent (what was typed, and for Smart Add the list's name and kind) and that Google doesn't train on it, with a link to the Privacy Policy. Not now sends nothing. Allow sends it and isn't asked again on that device. AI features in Account turns both off: Smart Add and Describe a list disappear, and turning them back on asks again.
+- Does: The first Smart Add or Describe a list on a device asks first, naming Google (Gemini), what is sent (what was typed, and for Smart Add the list's name and kind) and that Google doesn't train on it, with a link to the Privacy Policy. Not now sends nothing. Allow sends it and isn't asked again on that device. AI features (Settings → Preferences on the phone, Account on the web) turns both off: Smart Add and Describe a list disappear, and turning them back on asks again.
 - Surfaces: web, ios, desktop
 - Check: web and phone: with nothing allowed, Smart Add and Describe a list → the question; Not now → no AI request; Allow → the request goes and the next one doesn't ask. AI features off in Account → no Smart Add button and no Describe a list; on again → they return and ask first.
 
@@ -747,13 +747,13 @@ All AI goes through one integration built on TanStack AI. The model vendor isn't
 
 ### SET-1 Settings
 
-- Does: Account, Import (iOS), Rate Tastik, Support, Privacy and Terms.
+- Does: On the phone: the name and email, Subscription, Assistants, Preferences (AI features, and Import on iOS), Help (Contact support, Rate Tastik, Share Tastik, Privacy Policy, Terms of Use) and Sign out.
 - Surfaces: web, ios, desktop
 - Check: open Settings → every row opens its destination.
 
 ### SET-2 Rate Tastik and the review prompt
 
-- Does: A Rate Tastik row, and an automatic review prompt after 10 actions on 7 different days, at most once every 180 days.
+- Does: A Rate Tastik row in Settings → Help, and an automatic review prompt after 10 actions on 7 different days, at most once every 180 days.
 - Surfaces: ios
 - Check: phone: the local review adapter records one prompt after the 10th action on the 7th day, and none again inside 180 days.
 

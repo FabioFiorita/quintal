@@ -14,14 +14,14 @@ export function useImportOffer<Payload, Summary, Receipt, Key extends readonly u
   find,
   device,
   receipt,
-  imported,
+  importedAt,
   record,
 }: {
   accountId: string | undefined;
   find: () => Promise<FoundOldData<Payload, Summary>>;
   device: ImportOnDevice;
   receipt: UseQueryOptions<Receipt, Error, Receipt, Key>;
-  imported: (receipt: Receipt) => boolean;
+  importedAt: (receipt: Receipt) => string | null;
   record: (event: ImportEvent) => void;
 }) {
   const queryClient = useQueryClient();
@@ -30,6 +30,12 @@ export function useImportOffer<Payload, Summary, Receipt, Key extends readonly u
     queryKey: answerKey(accountId),
     queryFn: () => device.answer(accountId ?? ""),
     enabled: signedIn,
+    networkMode: "always",
+    staleTime: Infinity,
+  });
+  const firstOpened = useQuery({
+    queryKey: [...importQueryKey, "firstOpened"],
+    queryFn: () => device.firstOpened(new Date()),
     networkMode: "always",
     staleTime: Infinity,
   });
@@ -70,12 +76,15 @@ export function useImportOffer<Payload, Summary, Receipt, Key extends readonly u
   });
   const offer = importOffer({
     found: kind,
-    imported: server.data === undefined ? undefined : imported(server.data),
+    importedAt: server.data === undefined ? undefined : importedAt(server.data),
     answer: answer.data,
+    firstOpenedAt: firstOpened.data,
+    now: new Date(),
   });
   const checking =
     signedIn &&
     (answer.isPending ||
+      firstOpened.isPending ||
       (answer.data !== undefined && !seen && found.isPending) ||
       (kind !== undefined && kind !== "none" && firstAnswerPending(server)));
   return {

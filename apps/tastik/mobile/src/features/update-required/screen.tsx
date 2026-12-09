@@ -1,9 +1,10 @@
 import { useUpdateRequired, type AppVersionGate } from "@quintal/api/client";
 import { AccountExitLinks, useAccountExit } from "@quintal/auth/mobile";
+import { deleteChoices } from "@quintal/subscriptions/mobile";
 import { useDeleteAccount, useSession, useSignOut } from "@tastik/client";
 import { appStoreUrl } from "@tastik/i18n/site";
 import { UpdateRequired, useLanguage } from "../../ui/index.ts";
-import { useDeleteChoices } from "../account/delete-choices.ts";
+import { useManageSubscription } from "../paywall/manage-subscription.ts";
 import { useAccountScreenProduct } from "../account/product.ts";
 
 export function UpdateRequiredScreen({ gate }: { gate?: AppVersionGate }) {
@@ -15,7 +16,7 @@ export function UpdateRequiredScreen({ gate }: { gate?: AppVersionGate }) {
     email: session?.account.email ?? "",
     signOut: useSignOut(),
     deleteAccount: useDeleteAccount(),
-    ...useDeleteChoices(),
+    ...deleteChoices(useManageSubscription()),
   });
   return (
     <UpdateRequired

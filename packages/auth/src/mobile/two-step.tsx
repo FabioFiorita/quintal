@@ -1,14 +1,16 @@
-import { Button, FormScreen, Text, TextField } from "@quintal/ui/mobile";
+import { ActionScreen, Button, MainAction, Text, TextField } from "@quintal/ui/mobile";
 import { Stack, usePreventRemove } from "expo-router";
 import { useState } from "react";
 import { Linking } from "react-native";
 import type {
   PasswordCheck,
+  RequestPasswordReset,
   Session,
   TwoFactorCode,
   TwoFactorSetup,
 } from "../contracts/schemas.ts";
 import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
+import { useCreatePassword } from "./sign-in-methods.tsx";
 import type { AccountScreenProduct } from "./wording.ts";
 
 type Step = "status" | "password" | "add" | "backup";
@@ -23,8 +25,11 @@ export interface TwoStepScreenProps {
   setUpTwoFactor: AccountMutation<PasswordCheck, TwoFactorSetup>;
   confirmTwoFactor: AccountMutation<TwoFactorCode, Session>;
   turnOffTwoFactor: AccountMutation<PasswordCheck>;
+  password: { has: boolean | undefined; addPassword: AccountMutation<RequestPasswordReset> };
   onDone: () => void;
 }
+
+const previousStep: Partial<Record<Step, Step>> = { password: "status", add: "password" };
 
 export function TwoStepScreen({
   product,
@@ -32,10 +37,16 @@ export function TwoStepScreen({
   setUpTwoFactor,
   confirmTwoFactor,
   turnOffTwoFactor,
+  password: passwordMethod,
   onDone,
 }: TwoStepScreenProps) {
   const t = wordsFor(product);
   const enabled = session?.account.twoFactorEnabled ?? false;
+  const createPassword = useCreatePassword({
+    product,
+    email: session?.account.email ?? "",
+    addPassword: passwordMethod.addPassword,
+  });
   const [step, setStep] = useState<Step>("status");
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
@@ -43,12 +54,23 @@ export function TwoStepScreen({
   const [problem, setProblem] = useState<string>();
   const onError = (error: unknown) => setProblem(product.failure(error).message);
   const showingBackupCodes = step === "backup";
-  usePreventRemove(showingBackupCodes, () => undefined);
+  const allowLeaving = usePreventRemove(step !== "status", () => {
+    const back = previousStep[step];
+    if (!back) return;
+    setProblem(undefined);
+    setStep(back);
+  });
+
+  function leave() {
+    setStep("status");
+    allowLeaving();
+    onDone();
+  }
 
   function submitPassword() {
     setProblem(undefined);
     if (enabled) {
-      turnOffTwoFactor.mutate({ password }, { onSuccess: onDone, onError });
+      turnOffTwoFactor.mutate({ password }, { onSuccess: leave, onError });
       return;
     }
     setUpTwoFactor.mutate(
@@ -82,7 +104,7 @@ export function TwoStepScreen({
             onSubmit={submitPassword}
             error={problem}
           />
-          <Button
+          <MainAction
             label={enabled ? t("twoStep.turnOff") : t("twoStep.continue")}
             onPress={submitPassword}
             loading={setUpTwoFactor.isPending || turnOffTwoFactor.isPending}
@@ -111,7 +133,7 @@ export function TwoStepScreen({
             onSubmit={submitCode}
             error={problem}
           />
-          <Button
+          <MainAction
             label={t("twoStep.confirm")}
             onPress={submitCode}
             loading={confirmTwoFactor.isPending}
@@ -126,13 +148,25 @@ export function TwoStepScreen({
           <Text variant="heading">{t("twoStep.backupTitle")}</Text>
           <Text variant="quiet">{t("twoStep.backupLead")}</Text>
           <Text selectable>{setup.backupCodes.join("\n")}</Text>
-          <Button
-            label={t("twoStep.done")}
-            onPress={() => {
-              setStep("status");
-              onDone();
-            }}
-          />
+          <MainAction label={t("twoStep.done")} onPress={leave} />
+        </>
+      );
+    }
+
+    if (!enabled && passwordMethod.has === false) {
+      return (
+        <>
+          <Text variant="quiet">{t("twoStep.needsPassword")}</Text>
+          {createPassword.sent ? (
+            <Text>{createPassword.sentText}</Text>
+          ) : (
+            <MainAction
+              label={t("signInMethods.addPassword")}
+              onPress={createPassword.confirm}
+              loading={passwordMethod.addPassword.isPending}
+            />
+          )}
+          {createPassword.problem ? <Text variant="error">{createPassword.problem}</Text> : null}
         </>
       );
     }
@@ -140,7 +174,7 @@ export function TwoStepScreen({
     return (
       <>
         <Text variant="quiet">{enabled ? t("twoStep.on") : t("twoStep.off")}</Text>
-        <Button
+        <MainAction
           label={enabled ? t("twoStep.turnOff") : t("twoStep.turnOn")}
           onPress={() => setStep("password")}
         />
@@ -149,11 +183,11 @@ export function TwoStepScreen({
   }
 
   return (
-    <FormScreen>
+    <ActionScreen>
       <Stack.Screen
         options={{ title: t("twoStep.title"), headerBackVisible: !showingBackupCodes }}
       />
       {steps()}
-    </FormScreen>
+    </ActionScreen>
   );
 }

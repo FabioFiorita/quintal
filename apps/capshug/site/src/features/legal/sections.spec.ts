@@ -77,6 +77,6 @@ describe("the privacy, terms and support pages", () => {
     expect(text).toContain(
       "Reminders for the medicines you saved keep coming for 30 days, then stop",
     );
-    expect(text).toContain("You can delete your account at any time in Account");
+    expect(text).toContain("You can delete your account at any time in Settings");
   });
 });

@@ -31,7 +31,15 @@ export function importOnDevice(storage: ImportStorage, app: string) {
       JSON.stringify({ ...(await read(accountId)), ...change }),
     );
   }
+  const firstOpenedKey = `${app}.import.firstOpenedAt`;
   return {
+    firstOpened: async (now: Date) => {
+      const saved = await storage.getItem(firstOpenedKey);
+      if (saved !== null) return saved;
+      const opened = now.toISOString();
+      await storage.setItem(firstOpenedKey, opened);
+      return opened;
+    },
     answer: async (accountId: string) => (await read(accountId)).answer ?? null,
     remember: (accountId: string, answer: ImportAnswer) => write(accountId, { answer }),
     afterImportRan: async (accountId: string) => (await read(accountId)).afterImport === true,

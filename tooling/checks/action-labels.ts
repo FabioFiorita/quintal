@@ -18,6 +18,8 @@ export const longerActions: Readonly<Record<string, Readonly<Record<string, stri
     "signIn.submit": "Sign in is the action's own name.",
     "signUp.submit": "Create account is the action's own name.",
     "twoStep.add": "An instruction paragraph, not a button.",
+    "displayName.add":
+      "Screen-reader name for the Your name row in Sign-in and security while the account has no name.",
   },
   tastik: {
     "forgot.submit": "Says what happens next: an email with a link.",
@@ -27,7 +29,8 @@ export const longerActions: Readonly<Record<string, Readonly<Record<string, stri
     "list.delete":
       "The list menu also offers Delete completed, so it says which one deletes the list.",
     "editItem.create": "Screen-reader name for the add button beside the new item's field.",
-    "displayName.add": "Screen-reader name for the pencil button beside the name.",
+    "displayName.add":
+      "Screen-reader name for the Your name row in Sign-in and security while the account has no name.",
     "tags.add": "Screen-reader name for the tick button beside the New tag field.",
     "attachments.add":
       "Screen-reader name for the + button beside Files, and the title of the sheet it opens.",

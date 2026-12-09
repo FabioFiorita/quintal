@@ -102,7 +102,6 @@
         "**/*.spec.tsx",
         "packages/auth/src/mobile/account-exit.tsx",
         "packages/auth/src/mobile/sign-in.tsx",
-        "packages/auth/src/mobile/two-step.tsx",
         "packages/auth/src/mobile/verify-email.tsx"
       ],
       "rules": {

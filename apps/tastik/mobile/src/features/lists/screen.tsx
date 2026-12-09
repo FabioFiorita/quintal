@@ -104,7 +104,7 @@ export function ListsScreen() {
           headerLeft: () => (
             <IconButton
               icon="account"
-              label={t("account.title")}
+              label={t("settings.title")}
               onPress={() => router.navigate("/account")}
             />
           ),

@@ -4,12 +4,11 @@ import { createLocalTastikClient, createLocalTastikWorld } from "@tastik/client/
 import type React from "react";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
-import DisplayNameRoute from "../../app/account/display-name.tsx";
+import DisplayNameRoute from "../../app/account/name.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { ListMenu } from "../list/list-menu.tsx";
 import { ListDetailScreen } from "../list/screen.tsx";
 import { ListsScreen } from "../lists/screen.tsx";
-import { NameRow } from "./display-name.tsx";
 import { MembersScreen } from "./members.tsx";
 
 describe("sharing a list on the phone", () => {
@@ -192,14 +191,7 @@ describe("sharing a list on the phone", () => {
     await expect.poll(async () => (await client.getList(listId)).shared).toBe(false);
   });
 
-  test("the account says when there's no name yet", async () => {
-    await show(<NameRow />, { account: "bea@example.com" });
-    await expect
-      .element(page.getByText("No name yet. People you share lists with see your email instead."))
-      .toBeVisible();
-  });
-
-  test("Your name saves the name and goes back to Account", async () => {
+  test("Your name saves the name and goes back to Sign-in and security", async () => {
     const { client } = await show(<DisplayNameRoute />, { account: "bea@example.com" });
     await page.getByRole("textbox", { name: "Name" }).fill("Bea");
     expect(page.getByText("Save name").query()).toBeNull();

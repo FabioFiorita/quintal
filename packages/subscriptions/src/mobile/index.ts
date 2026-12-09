@@ -1,4 +1,5 @@
 export {
+  deleteChoices,
   manageSubscription,
   type ManagedSubscription,
   type ManageSubscriptionWords,

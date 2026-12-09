@@ -8,7 +8,7 @@ export function AccountButton() {
   return (
     <IconButton
       icon="account"
-      label={t("account.title")}
+      label={t("settings.title")}
       onPress={() => router.navigate("/account")}
     />
   );

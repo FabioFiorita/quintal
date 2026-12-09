@@ -1,4 +1,5 @@
 import { useSyncExternalStore, type ReactNode } from "react";
+import { useRegistered } from "../ui/hooks/use-registered.ts";
 import { useSetOptions } from "../ui/hooks/use-set-options.ts";
 
 const fonts = {
@@ -81,7 +82,32 @@ function Screen({
 
 export const Stack = { Screen };
 
-export function usePreventRemove() {}
+interface Prevented {
+  data: { action: { type: "GO_BACK" | "POP" } };
+}
+
+let preventedRemove: ((prevented: Prevented) => void) | undefined;
+
+export function usePreventRemove(prevent: boolean, onPrevented: (prevented: Prevented) => void) {
+  useRegistered(prevent ? onPrevented : undefined, (handler) => {
+    preventedRemove = handler;
+    return () => {
+      if (preventedRemove === handler) preventedRemove = undefined;
+    };
+  });
+  return () => {
+    preventedRemove = undefined;
+  };
+}
+
+function remove(navigation: string, type: Prevented["data"]["action"]["type"] = "GO_BACK") {
+  if (preventedRemove) preventedRemove({ data: { action: { type } } });
+  else navigations.push(navigation);
+}
+
+export function systemBack() {
+  remove("back");
+}
 
 const navigations: string[] = [];
 const replacements: string[] = [];
@@ -110,6 +136,7 @@ export function forgetRouterNavigations() {
   replacements.length = 0;
   history = { canGoBack: false, pathname: "/" };
   headerShownByScreens = undefined;
+  preventedRemove = undefined;
 }
 
 export function setRouterHistory(next: Partial<RouterHistory>) {
@@ -140,8 +167,8 @@ export const router = {
     return navigations.push(path);
   },
   dismissTo: (path: string) => navigations.push(path),
-  dismiss: (count = 1) => navigations.push(count === 1 ? "back" : `dismiss ${count}`),
-  back: () => navigations.push("back"),
+  dismiss: (count = 1) => remove(count === 1 ? "back" : `dismiss ${count}`, "POP"),
+  back: () => remove("back"),
   canGoBack: () => history.canGoBack,
 };
 
@@ -150,7 +177,7 @@ export function useRouter() {
 }
 
 const navigation = {
-  goBack: () => navigations.push("navigation.goBack"),
+  goBack: () => remove("navigation.goBack"),
   getState: () =>
     history.canGoBack
       ? { index: 1, routes: [{ name: history.below ?? "index" }, { name: "here" }] }

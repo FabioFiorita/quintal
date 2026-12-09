@@ -21,7 +21,7 @@ export function useTastikImport({ enabled }: { enabled: boolean }) {
       }),
     device: importDevice,
     receipt: v4ImportReceiptQueryOptions(client),
-    imported: (receipt) => receipt !== null,
+    importedAt: (receipt) => receipt?.importedAt ?? null,
     record: (event) => analytics.import(event),
   });
   return { ...offer, checking: offer.checking || (enabled && session.isPending) };

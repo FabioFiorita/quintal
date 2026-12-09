@@ -1,18 +1,24 @@
+import { routerNavigations, systemBack } from "@quintal/mobile-testing/expo-router";
 import { Linking, Pressable, Text } from "react-native";
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import { localAuthenticatorCode, localPassword } from "../client/adapters/local.ts";
+import { localAuthenticatorCode, localIdToken, localPassword } from "../client/adapters/local.ts";
 import { useAccountTestScreen } from "./testing/screen.tsx";
 
-describe("account on the phone", () => {
-  const { showAccount, showTwoStep } = useAccountTestScreen();
+describe("settings on the phone", () => {
+  const { showSettings } = useAccountTestScreen();
+  const showAccount = (options: Parameters<typeof showSettings>[1] = {}) =>
+    showSettings("security", options);
+  const showTwoStep = (options: Parameters<typeof showSettings>[1] = {}) =>
+    showSettings("two-step", options);
+  const done = () => routerNavigations().filter((path) => path === "back");
 
   function alert(title: string) {
     return page.getByRole("alertdialog", { name: title });
   }
 
   test("signs out after asking, and keeps the account", async () => {
-    const { client } = await showAccount();
+    const { client } = await showSettings("settings");
     await expect.element(page.getByText("you@example.com", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Sign out", exact: true }).click();
     const asked = alert("Sign out of you@example.com?");
@@ -81,7 +87,7 @@ describe("account on the phone", () => {
     expect(await client.session()).not.toBeNull();
 
     await page.getByRole("button", { name: "Keep my account" }).click();
-    await expect.element(page.getByRole("button", { name: "Sign out", exact: true })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Two-step sign-in" })).toBeVisible();
     expect(await client.session()).not.toBeNull();
 
     await page.getByRole("button", { name: "Delete account" }).click();
@@ -99,48 +105,143 @@ describe("account on the phone", () => {
     await expect.element(page.getByRole("button", { name: "Excluir de vez" })).toBeVisible();
   });
 
-  test("places the product's rows with the account, before Security, and after it", async () => {
+  test("the top of Settings: the person, the plan, the product's groups, preferences, help, sign out", async () => {
     const opened = vi.fn();
     const productRow = (name: string) => (
       <Pressable accessibilityRole="button" onPress={() => opened(name)}>
         <Text>{name}</Text>
       </Pressable>
     );
-    await showAccount({
-      profile: productRow("Your name"),
-      settings: productRow("Manage subscription"),
-      help: productRow("Support"),
+    await showSettings("settings", {
+      name: "Ada Lovelace",
+      subscription: productRow("Manage subscription"),
+      sections: productRow("Reminders"),
+      preferences: productRow("AI features"),
+      developer: productRow("Lapsed"),
     });
-    await expect.element(page.getByText("you@example.com", { exact: true })).toBeVisible();
+    const person = page.getByRole("button", { name: "Ada Lovelace" });
+    await expect.element(person).toBeVisible();
+    await expect.element(person.getByText("you@example.com")).toBeVisible();
     const order = [
-      page.getByText("you@example.com", { exact: true }),
-      page.getByRole("button", { name: "Your name" }),
+      person,
       page.getByRole("button", { name: "Manage subscription" }),
-      page.getByRole("heading", { name: "Security" }),
-      page.getByRole("button", { name: "Support" }),
+      page.getByRole("button", { name: "Reminders" }),
+      page.getByRole("heading", { name: "Preferences" }),
+      page.getByRole("button", { name: "AI features" }),
+      page.getByRole("button", { name: "Help", exact: true }),
       page.getByRole("button", { name: "Sign out", exact: true }),
-      page.getByRole("button", { name: "Delete account" }),
+      page.getByRole("button", { name: "Lapsed" }),
     ].map((locator) => locator.element());
     for (const [index, element] of order.slice(1).entries()) {
       expect(
         order[index]!.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
     }
-    await page.getByRole("button", { name: "Manage subscription" }).click();
-    expect(opened).toHaveBeenCalledWith("Manage subscription");
+    expect(page.getByRole("button", { name: "Delete account" }).elements()).toEqual([]);
+    await person.click();
+    await page.getByRole("button", { name: "Help", exact: true }).click();
+    expect(routerNavigations()).toEqual(["/account/security", "/account/help"]);
+    await page.getByRole("button", { name: "Reminders" }).click();
+    expect(opened).toHaveBeenCalledWith("Reminders");
+  });
+
+  test("an account without a name shows its email alone on the first row", async () => {
+    await showSettings("settings");
+    const person = page.getByRole("button", { name: "you@example.com" });
+    await expect.element(person).toBeVisible();
+  });
+
+  test("Help opens each of the product's pages, and System Settings where the product has it", async () => {
+    const { opened } = await showSettings("help", { systemSettings: true });
+    for (const name of [
+      "Contact support",
+      "Rate Example",
+      "Share Example",
+      "Privacy Policy",
+      "Terms of Use",
+      "Device settings",
+    ]) {
+      await page.getByRole("button", { name }).click();
+    }
+    expect(opened).toEqual(["support", "rate", "share", "privacy", "terms", "system settings"]);
+  });
+
+  test("Help has no System Settings row when the product doesn't pass one", async () => {
+    await showSettings("help");
+    await expect.element(page.getByRole("button", { name: "Terms of Use" })).toBeVisible();
+    expect(page.getByRole("button", { name: "Device settings" }).elements()).toEqual([]);
+  });
+
+  test("the name opens its own view, which saves a tidied name and goes back", async () => {
+    await showAccount();
+    await page.getByRole("button", { name: "Add your name" }).click();
+    expect(routerNavigations()).toEqual(["/account/name"]);
+    const { client, showAgain } = await showSettings("name", {
+      nameDetail: "People you share lists with see this name.",
+    });
+    await expect
+      .element(page.getByText("People you share lists with see this name."))
+      .toBeVisible();
+    await page.getByRole("textbox", { name: "Name" }).fill("   ");
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent("Use 1 to 60 characters for the name.");
+    await page.getByRole("textbox", { name: "Name" }).fill("  Ada   Lovelace ");
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect.poll(done).toEqual(["back"]);
+    expect((await client.session())?.account.name).toBe("Ada Lovelace");
+    showAgain("security");
+    await expect
+      .element(page.getByRole("button", { name: "Your name" }))
+      .toHaveAttribute("aria-valuetext", "Ada Lovelace");
+  });
+
+  test("names the views in Portuguese", async () => {
+    const { showAgain } = await showSettings("settings", { locale: "pt-BR" });
+    await expect.element(page.getByRole("heading", { name: "Preferências" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Ajuda", exact: true })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Sair", exact: true })).toBeVisible();
+    showAgain("help");
+    await expect.element(page.getByRole("button", { name: "Falar com o suporte" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Termos de Uso" })).toBeVisible();
   });
 
   test("opens two-step sign-in from its row, which says whether it's on", async () => {
-    const { twoStepOpened } = await showAccount();
+    await showAccount();
     const twoStep = page.getByRole("button", { name: "Two-step sign-in", exact: true });
     await expect.element(twoStep).toHaveAttribute("aria-valuetext", "Off");
     await twoStep.click();
-    expect(twoStepOpened).toEqual(["two-step"]);
+    expect(routerNavigations()).toEqual(["/account/two-step"]);
+  });
+
+  test("an account without a password is asked to create one before two-step sign-in", async () => {
+    const google = { subject: "100000000000000000001", email: "local.person@gmail.com" };
+    const { account } = await showTwoStep({
+      before: async (local) => {
+        await local.signOut();
+        await local.signInWithIdToken({
+          provider: "google",
+          idToken: localIdToken("google", google),
+        });
+      },
+    });
+    await expect
+      .element(page.getByText("Two-step sign-in asks for your password. Create a password first."))
+      .toBeVisible();
+    expect(page.getByRole("button", { name: "Turn on two-step sign-in" }).elements()).toEqual([]);
+    await page.getByRole("button", { name: "Create a password" }).click();
+    await page
+      .getByRole("alertdialog", { name: "Create a password?" })
+      .getByRole("button", { name: "Send the link" })
+      .click();
+    await expect.element(page.getByText(`We sent the link to ${google.email}.`)).toBeVisible();
+    expect(account.lastEmail(google.email, "reset_password")).toBeDefined();
   });
 
   test("turns two-step sign-in on and off with the password", async () => {
     const openURL = vi.spyOn(Linking, "openURL");
-    const { client, done, showAgain } = await showTwoStep();
+    const { client, showAgain } = await showTwoStep();
     await expect.element(page.getByRole("heading")).toHaveTextContent("Two-step sign-in");
     await expect.element(page.getByText("It's off.")).toBeVisible();
     await page.getByRole("button", { name: "Turn on two-step sign-in" }).click();
@@ -161,9 +262,9 @@ describe("account on the phone", () => {
     await page.getByRole("button", { name: "Turn on" }).click();
     await expect.element(page.getByText("Save your backup codes")).toBeVisible();
     await expect.element(page.getByText(/local-backup-1/)).toBeVisible();
-    expect(done).toEqual([]);
+    expect(done()).toEqual([]);
     await page.getByRole("button", { name: "Done" }).click();
-    expect(done).toEqual(["done"]);
+    expect(done()).toEqual(["back"]);
     expect((await client.session())?.account.twoFactorEnabled).toBe(true);
 
     showAgain();
@@ -171,8 +272,23 @@ describe("account on the phone", () => {
     await page.getByRole("button", { name: "Turn off two-step sign-in" }).click();
     await page.getByLabelText("Your password").fill(localPassword);
     await page.getByRole("button", { name: "Turn off two-step sign-in" }).click();
-    await expect.poll(() => done).toEqual(["done", "done"]);
+    await expect.poll(done).toEqual(["back", "back"]);
     expect((await client.session())?.account.twoFactorEnabled).toBe(false);
+  });
+
+  test("system back inside two-step sign-in goes one step back, and leaves from the start", async () => {
+    await showTwoStep();
+    await page.getByRole("button", { name: "Turn on two-step sign-in" }).click();
+    await page.getByLabelText("Your password").fill(localPassword);
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect.element(page.getByText(/^Or type this key: \S+$/)).toBeVisible();
+    systemBack();
+    await expect.element(page.getByLabelText("Your password")).toBeVisible();
+    systemBack();
+    await expect.element(page.getByText("It's off.")).toBeVisible();
+    expect(done()).toEqual([]);
+    systemBack();
+    expect(done()).toEqual(["back"]);
   });
 
   test("leaving two-step sign-in partway leaves it off and starts over next time", async () => {
@@ -186,10 +302,9 @@ describe("account on the phone", () => {
     await expect.element(page.getByText("It's off.")).toBeVisible();
   });
 
-  test("shows the account and two-step sign-in in Portuguese", async () => {
+  test("shows sign-in and security in Portuguese", async () => {
     await showAccount({ locale: "pt-BR" });
-    await expect.element(page.getByText("Conectado como", { exact: true })).toBeVisible();
-    await expect.element(page.getByRole("heading", { name: "Segurança" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Adicionar seu nome" })).toBeVisible();
     const twoStep = page.getByRole("button", { name: "Verificação em duas etapas", exact: true });
     await expect.element(twoStep).toHaveAttribute("aria-valuetext", "Desativada");
     await page.getByRole("button", { name: "Excluir conta" }).click();

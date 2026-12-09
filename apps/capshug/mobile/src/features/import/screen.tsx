@@ -130,7 +130,6 @@ export function ImportSection() {
     <ImportRow
       row={offer.row}
       words={{
-        section: t("import.section"),
         offer: t("import.row"),
         offerDetail: t("import.rowDetail"),
         waiting: t("import.rowWaiting"),

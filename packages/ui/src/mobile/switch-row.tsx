@@ -7,10 +7,12 @@ const color = (value: unknown) => (typeof value === "string" ? value : undefined
 export function SwitchRow({
   label,
   value,
+  disabled = false,
   onChange,
 }: {
   label: string;
   value: boolean;
+  disabled?: boolean;
   onChange: (value: boolean) => void;
 }) {
   const [primary, primaryForeground, input, mutedForeground] = useCSSVariable([
@@ -29,6 +31,7 @@ export function SwitchRow({
         <Switch
           accessibilityLabel={label}
           value={value}
+          disabled={disabled}
           onValueChange={onChange}
           trackColor={{ true: primary, false: input }}
           ios_backgroundColor={input}

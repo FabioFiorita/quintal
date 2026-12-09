@@ -10,7 +10,17 @@ import { siteOrigin, sitePath } from "@tastik/i18n/site";
 import { useState } from "react";
 import { Alert, Linking, View } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
-import { Button, copyText, Icon, LinkRow, Row, Rows, Text, useLanguage } from "../../ui/index.ts";
+import {
+  Button,
+  copyText,
+  FormScreen,
+  Icon,
+  LinkRow,
+  Row,
+  Rows,
+  Text,
+  useLanguage,
+} from "../../ui/index.ts";
 import { problemMessage } from "../lists/problems.ts";
 
 export function ConnectedAssistants() {
@@ -50,7 +60,7 @@ export function ConnectedAssistants() {
     ));
   }
   return (
-    <Rows title={t("assistants.title")}>
+    <Rows>
       {content}
       <Row>
         <Note>{t("assistants.connectDetail")}</Note>
@@ -142,5 +152,13 @@ function AssistantRow({ assistant }: { assistant: ConnectedAssistant }) {
         onPress={confirm}
       />
     </Row>
+  );
+}
+
+export function AssistantsScreen() {
+  return (
+    <FormScreen>
+      <ConnectedAssistants />
+    </FormScreen>
   );
 }

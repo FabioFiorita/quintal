@@ -13,17 +13,23 @@ const apple = {
 };
 
 describe("ways to sign in on the phone", () => {
-  const { showAccount } = useAccountTestScreen();
+  const { showSettings } = useAccountTestScreen();
+  const showAccount = (options: Parameters<typeof showSettings>[1] = {}) =>
+    showSettings("security", options);
 
   const button = (name: string) => page.getByRole("button", { name, exact: true });
 
-  test("shows what the account has and adds Google from the phone's sheet", async () => {
+  test("shows a card for Apple and for Google, and connects Google from the phone's sheet", async () => {
     const { client } = await showAccount();
     await expect.element(page.getByText("Ways to sign in")).toBeVisible();
-    await expect.element(button("Add Apple")).toBeVisible();
-    await expect.element(button("Add a password")).not.toBeInTheDocument();
-    await button("Add Google").click();
-    await expect.element(button("Add Google")).not.toBeInTheDocument();
+    await expect.element(button("Connect Apple")).toBeVisible();
+    await expect.element(button("Create a password")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Password")).toBeVisible();
+    expect(page.getByText("Connected").elements()).toEqual([]);
+    await button("Connect Google").click();
+    await expect.element(button("Connect Google")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Connected")).toBeVisible();
+    await expect.element(page.getByText("Google")).toBeVisible();
     expect(await client.signInMethods()).toEqual(["google", "password"]);
     expect((await client.session())?.account.email).toBe("you@example.com");
   });
@@ -38,7 +44,7 @@ describe("ways to sign in on the phone", () => {
         },
       },
     });
-    await button("Adicionar Apple").click();
+    await button("Conectar Apple").click();
     await expect
       .element(
         page.getByText(
@@ -49,11 +55,25 @@ describe("ways to sign in on the phone", () => {
     expect(await client.signInMethods()).toEqual(["password"]);
   });
 
-  test("offers only the sheets this phone has", async () => {
+  test("offers only the sheets this phone has, and still shows a way the account already has", async () => {
     const android = createLocalNativeSignIn({ providers: ["google"] });
     await showAccount({ nativeSignIn: android.nativeSignIn });
-    await expect.element(button("Add Google")).toBeVisible();
-    await expect.element(button("Add Apple")).not.toBeInTheDocument();
+    await expect.element(button("Connect Google")).toBeVisible();
+    expect(page.getByText("Apple").elements()).toEqual([]);
+  });
+
+  test("an Apple account on a phone without Apple's sheet shows Apple as connected", async () => {
+    const android = createLocalNativeSignIn({ providers: ["google"] });
+    await showAccount({
+      nativeSignIn: android.nativeSignIn,
+      before: async (local) => {
+        await local.signOut();
+        await local.signInWithIdToken({ provider: "apple", idToken: localIdToken("apple", apple) });
+      },
+    });
+    await expect.element(page.getByText("Apple")).toBeVisible();
+    await expect.element(page.getByText("Connected")).toBeVisible();
+    await expect.element(button("Connect Google")).toBeVisible();
   });
 
   test("says how to get out when the Google account already has its own account", async () => {
@@ -68,18 +88,18 @@ describe("ways to sign in on the phone", () => {
         await local.signIn({ email: "you@example.com", password: localPassword });
       },
     });
-    await button("Add Google").click();
+    await button("Connect Google").click();
     await expect
       .element(
         page.getByText(
-          "This Google account already has its own Example account. To use it here, sign in with Google, delete that account in Account, then come back and add it.",
+          "This Google account already has its own Example account. To use it here, sign in with Google, delete that account in Settings, then come back and add it.",
         ),
       )
       .toBeVisible();
     expect(await client.signInMethods()).toEqual(["password"]);
   });
 
-  test("adds a password through the reset email, after saying what happens", async () => {
+  test("creates a password through the reset email, after saying what happens", async () => {
     const { account } = await showAccount({
       before: async (local) => {
         await local.signOut();
@@ -89,8 +109,8 @@ describe("ways to sign in on the phone", () => {
         });
       },
     });
-    await button("Add a password").click();
-    const asked = page.getByRole("alertdialog", { name: "Add a password?" });
+    await button("Create a password").click();
+    const asked = page.getByRole("alertdialog", { name: "Create a password?" });
     await expect
       .element(
         asked.getByText(
@@ -103,15 +123,15 @@ describe("ways to sign in on the phone", () => {
     expect(account.lastEmail(google.email, "reset_password")).toBeDefined();
   });
 
-  test("adds a password to a Hide My Email account without printing Apple's address", async () => {
+  test("creates a password for a Hide My Email account without printing Apple's address", async () => {
     const { account } = await showAccount({
       before: async (local) => {
         await local.signOut();
         await local.signInWithIdToken({ provider: "apple", idToken: localIdToken("apple", apple) });
       },
     });
-    await button("Add a password").click();
-    const asked = page.getByRole("alertdialog", { name: "Add a password?" });
+    await button("Create a password").click();
+    const asked = page.getByRole("alertdialog", { name: "Create a password?" });
     await expect
       .element(
         asked.getByText(
@@ -129,6 +149,6 @@ describe("ways to sign in on the phone", () => {
   test("words it in Brazilian Portuguese", async () => {
     await showAccount({ locale: "pt-BR" });
     await expect.element(page.getByText("Formas de entrar")).toBeVisible();
-    await expect.element(button("Adicionar Google")).toBeVisible();
+    await expect.element(button("Conectar Google")).toBeVisible();
   });
 });

@@ -27,10 +27,14 @@ export function features() {
             updateRequired: { title: t("update.title"), update: t("update.appStore") },
             lists: { title: t("lists.title"), empty: t("lists.empty") },
             account: {
-              title: t("account.title"),
+              title: t("settings.title"),
+              signInSecurity: t("settings.signInSecurity"),
+              yourName: t("displayName.title"),
               signOutEverywhere: t("signOutEverywhere.action"),
               deleteAccount: t("deleteAccount.action"),
+              preferences: t("settings.preferences"),
               aiFeatures: t("account.aiFeatures"),
+              assistants: t("account.assistants"),
             },
             aiConsent: {
               title: t("aiConsent.title"),
@@ -39,14 +43,12 @@ export function features() {
               allow: t("aiConsent.allow"),
             },
             help: {
-              title: t("account.help"),
-              rate: t("account.rate"),
-              support: t("nav.support"),
-            },
-            policies: {
-              title: t("account.policies"),
-              privacy: t("nav.privacy"),
-              terms: t("nav.terms"),
+              title: t("settings.help"),
+              support: t("help.support"),
+              rate: t("help.rate"),
+              share: t("help.share"),
+              privacy: t("help.privacy"),
+              terms: t("help.terms"),
             },
             connectedAssistants: {
               title: t("assistants.title"),

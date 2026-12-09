@@ -2,8 +2,9 @@ import { useDeleteAccount, useSession } from "@capshug/client";
 import { appStoreUrl } from "@capshug/i18n/site";
 import { useUpdateRequired, type AppVersionGate } from "@quintal/api/client";
 import { AccountExitLinks, useAccountExit } from "@quintal/auth/mobile";
+import { deleteChoices } from "@quintal/subscriptions/mobile";
 import { UpdateRequired, useLanguage } from "../../ui/index.ts";
-import { useDeleteChoices } from "../account/delete-choices.ts";
+import { useManageSubscription } from "../paywall/manage-subscription.ts";
 import { useAccountScreenProduct } from "../account/product.ts";
 import { useSignOutHere } from "../reminders/device.ts";
 
@@ -16,7 +17,7 @@ export function UpdateRequiredScreen({ gate }: { gate?: AppVersionGate }) {
     email: session?.account.email ?? "",
     signOut: useSignOutHere(),
     deleteAccount: useDeleteAccount(),
-    ...useDeleteChoices(),
+    ...deleteChoices(useManageSubscription()),
   });
   return (
     <UpdateRequired

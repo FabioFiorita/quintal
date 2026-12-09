@@ -26,6 +26,7 @@ export { useSavedChanges } from "../ui/hooks/use-saved-changes.ts";
 export { useWhenReady } from "../ui/hooks/use-when-ready.ts";
 export { refetchWhenAppReturns } from "./app-focus.ts";
 export { AppRoot } from "./app-root.tsx";
+export { AppleLogo, GoogleLogo } from "./brand-logos.tsx";
 export { Button } from "./button.tsx";
 export { Choice, MultiChoice } from "./choice.tsx";
 export { ChoiceCards, type ChoiceCard } from "./choice-cards.tsx";

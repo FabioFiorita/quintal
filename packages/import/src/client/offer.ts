@@ -87,21 +87,44 @@ export interface ImportOffer {
 
 const nothing: ImportOffer = { opens: null, screen: null, row: null };
 
+export const settingsRowDays = 30;
+const dayMs = 24 * 60 * 60 * 1000;
+
+function settingsRowShown(from: string, now: Date) {
+  const since = now.getTime() - Date.parse(from);
+  return Number.isNaN(since) || since < settingsRowDays * dayMs;
+}
+
 export function importOffer({
   found,
-  imported,
+  importedAt,
   answer,
+  firstOpenedAt,
+  now,
 }: {
   found: FoundOldData<unknown, unknown>["kind"] | undefined;
-  imported: boolean | undefined;
+  importedAt: string | null | undefined;
   answer: ImportAnswer | null | undefined;
+  firstOpenedAt: string | undefined;
+  now: Date;
 }): ImportOffer {
-  if (found === undefined || imported === undefined || answer === undefined) return nothing;
-  if (imported) {
-    if (found === "none") return { opens: null, screen: null, row: "imported" };
-    return { opens: answer === null ? "receipt" : null, screen: "receipt", row: "imported" };
+  if (
+    found === undefined ||
+    importedAt === undefined ||
+    answer === undefined ||
+    firstOpenedAt === undefined
+  )
+    return nothing;
+  if (importedAt !== null) {
+    const row = settingsRowShown(importedAt, now) ? "imported" : null;
+    if (found === "none") return { opens: null, screen: null, row };
+    return { opens: answer === null ? "receipt" : null, screen: "receipt", row };
   }
   if (found === "none") return nothing;
   const state = found === "ready" ? "offer" : "waiting";
-  return { opens: answer === null ? state : null, screen: state, row: state };
+  return {
+    opens: answer === null ? state : null,
+    screen: state,
+    row: settingsRowShown(firstOpenedAt, now) ? state : null,
+  };
 }

@@ -160,7 +160,7 @@ describe("Capshug's first run on the phone", () => {
     await expect.element(title("Your medicines on time, without a doubt.")).toBeVisible();
     await expect.element(title("0 of 3 taken")).toBeVisible();
     await expect.element(page.getByRole("progressbar")).not.toBeInTheDocument();
-    await expect.element(page.getByRole("button", { name: "Account" })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "Settings" })).not.toBeInTheDocument();
     await expect
       .element(page.getByRole("link", { name: "Already have an account? Sign in" }))
       .toBeVisible();
@@ -671,7 +671,7 @@ describe("Capshug's first run on the phone", () => {
       firstMedicineKept: keptOmeprazol,
     });
     await expect.element(page.getByRole("button", { name: "$3.99 a month" })).toBeVisible();
-    await page.getByRole("button", { name: "Account" }).click();
+    await page.getByRole("button", { name: "Settings" }).click();
     expect(routerNavigations()).toEqual(["/account"]);
   });
 
@@ -801,7 +801,7 @@ describe("Capshug's first run on the phone", () => {
     await expect.element(button("$3.99 a month")).toBeVisible();
     await button("Sign out from Account").click();
     await expect.element(title("Your medicines on time, without a doubt.")).toBeVisible();
-    await expect.element(button("Account")).not.toBeInTheDocument();
+    await expect.element(button("Settings")).not.toBeInTheDocument();
     await button("Get started").click();
     await button("For me").click();
     await button("Continue").click();

@@ -1,2 +1,2 @@
 export { askOnPhone, type AiConsentWording } from "./ask-on-phone.ts";
-export { AiFeaturesRows } from "./ai-features-rows.tsx";
+export { AiFeaturesRow } from "./ai-features-row.tsx";
