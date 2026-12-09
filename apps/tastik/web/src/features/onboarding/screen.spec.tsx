@@ -359,7 +359,7 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
     });
   });
 
-  test("trying one list doesn't count for the list picked after going back", async () => {
+  test("trying one list doesn't count for the list picked after going back, and setting up shows the picked list as it started", async () => {
     open("/", { signedOut: true, subscribed: false });
     await button("Get started").click();
     await radio("Counts and habits").click();
@@ -375,6 +375,17 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
     await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
     await button("Continue").click();
     await expect.element(heading()).toHaveTextContent("Who else will use it?");
+    await radio("Just me").click();
+    await button("Continue").click();
+    await button("Continue").click();
+    await radio("Google").click();
+    await button("Continue").click();
+    await expect.element(heading()).toHaveTextContent("Setting up your Home projects list");
+    await vi.advanceTimersByTimeAsync(1200);
+    await expect.element(page.getByText("Fix the shelf", { exact: true })).toBeVisible();
+    const shelf = page.getByText("Fix the shelf", { exact: true }).element().closest("li");
+    expect(shelf?.textContent).toBe("Fix the shelfDoing");
+    expect(shelf?.querySelector("button")).toBeNull();
   });
 
   test("I have an invitation, at the account step, leaves for sign-in", async () => {
