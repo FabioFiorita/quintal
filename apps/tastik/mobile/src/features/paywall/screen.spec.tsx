@@ -1,5 +1,6 @@
 import {
   routerNavigations,
+  routerPosition,
   routerReplacements,
   setRouterHistory,
 } from "@quintal/mobile-testing/expo-router";
@@ -7,7 +8,10 @@ import { createLocalTastikClient, createLocalTastikWorld } from "@tastik/client/
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { useTestScreen } from "../../testing/screen.tsx";
+import { paywallRoute } from "../../ui/index.ts";
 import { PaywallScreen, SubscribeScreen } from "./screen.tsx";
+
+const headerBar = () => paywallRoute(routerPosition(), {}).headerShown !== false;
 
 describe("the paywall on the phone", () => {
   const { show } = useTestScreen();
@@ -75,6 +79,39 @@ describe("the paywall on the phone", () => {
       event: "subscription_checked",
       properties: { active: false },
     });
+  });
+
+  test("as the first screen, has no header bar over the plans and opens Settings from its own row, so people can sign out instead of subscribing", async () => {
+    await show(<SubscribeScreen />, { subscribed: false });
+    expect(headerBar()).toBe(false);
+    await page.getByRole("button", { name: "Settings" }).click();
+    expect(routerNavigations()).toEqual(["/account"]);
+  });
+
+  test("reached by signing in, shows Settings in its row once Sign in under it is gone", async () => {
+    setRouterHistory({ canGoBack: true, below: "sign-in" });
+    await show(<SubscribeScreen />, { subscribed: false });
+    await expect.element(page.getByRole("button", { name: "$2.99 a month" })).toBeVisible();
+    expect(headerBar()).toBe(true);
+    expect(page.getByRole("button", { name: "Settings" }).elements()).toEqual([]);
+    setRouterHistory({ canGoBack: false });
+    await expect.element(page.getByRole("button", { name: "Settings" })).toBeVisible();
+    expect(headerBar()).toBe(false);
+  });
+
+  test("as the first screen, keeps its one Settings while Settings is open over it", async () => {
+    setRouterHistory({ above: "account" });
+    await show(<SubscribeScreen />, { subscribed: false });
+    await expect.element(page.getByRole("button", { name: "Settings" })).toBeVisible();
+    expect(headerBar()).toBe(false);
+  });
+
+  test("opened over the app, leaves the top-left corner to the back button", async () => {
+    setRouterHistory({ canGoBack: true });
+    await show(<SubscribeScreen />, { subscribed: false });
+    await expect.element(page.getByRole("button", { name: "$2.99 a month" })).toBeVisible();
+    expect(headerBar()).toBe(true);
+    expect(page.getByRole("button", { name: "Settings" }).elements()).toEqual([]);
   });
 
   test("speaks Portuguese, in reais", async () => {

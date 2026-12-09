@@ -37,7 +37,13 @@ export { EmptyState } from "./empty-state.tsx";
 export { entryDecision, LoadingWhile } from "./entry-decision.tsx";
 export { ErrorState } from "./error-state.tsx";
 export { ActionScreen } from "./action-screen.tsx";
-export { KeepFirstScreenUnder, useCloseWhenSubscribed, useGoBack } from "./first-screen-under.tsx";
+export {
+  KeepFirstScreenUnder,
+  paywallRoute,
+  useCloseWhenSubscribed,
+  useFirstInStack,
+  useGoBack,
+} from "./first-screen-under.tsx";
 export { FormScreen } from "./form-screen.tsx";
 export { MainAction, SecondaryAction, type MainActionProps } from "./pinned-action.tsx";
 export { Icon, type IconName } from "./icon.tsx";
