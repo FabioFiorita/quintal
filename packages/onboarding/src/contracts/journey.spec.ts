@@ -389,9 +389,9 @@ describe("form steps the product fills in", () => {
     expect(
       resume(medicine, left, { account: "none", ...now, stepDone: (step) => step !== "times" }),
     ).toMatchObject({ position: 2 });
-    expect(
-      resume(medicine, left, { account: "none", ...now, stepDone: () => true }),
-    ).toMatchObject({ position: 4 });
+    expect(resume(medicine, left, { account: "none", ...now, stepDone: () => true })).toMatchObject(
+      { position: 4 },
+    );
   });
 
   test("reopens past a step the product now leaves out, and never asks for its fields", () => {

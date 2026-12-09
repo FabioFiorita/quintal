@@ -144,7 +144,9 @@ describe("an onboarding flow", () => {
     expect(problems({ id: "confirms", steps: [promise, goal, account, confirm, paywall] })).toEqual(
       [],
     );
-    expect(problems({ id: "early_confirm", steps: [promise, goal, confirm, account, paywall] })).toEqual([
+    expect(
+      problems({ id: "early_confirm", steps: [promise, goal, confirm, account, paywall] }),
+    ).toEqual([
       "Step save (account) comes after confirm_email (confirm). Keep the order promise → demo, questions, forms and tips → progress → reveal → account → confirm → paywall.",
     ]);
     expect(

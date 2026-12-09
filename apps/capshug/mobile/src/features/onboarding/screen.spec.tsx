@@ -14,7 +14,7 @@ import { onboardingRoute } from "./route.ts";
 import { useTestScreen } from "../../testing/screen.tsx";
 
 const flow = "capshug_first_run";
-const steps = 11;
+const steps = 12;
 const button = (name: string) => page.getByRole("button", { name, exact: true });
 const checkbox = (name: string) => page.getByRole("checkbox", { name, exact: true });
 const textbox = (name: string) => page.getByRole("textbox", { name, exact: true });
@@ -57,17 +57,6 @@ const keptWhenNeeded: CreateMedicine = {
     { id: "00000000-0000-4000-8000-0000000000c2", kind: "as_needed", startsOn: "2026-12-09" },
   ],
 };
-
-function CheckSession() {
-  const session = useSession();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="Check the session"
-      onPress={() => void session.refetch()}
-    />
-  );
-}
 
 function OnboardingOrElsewhere() {
   const session = useSession();
@@ -150,10 +139,7 @@ describe("Capshug's first run on the phone", () => {
 
   test("ONB-1: sets up someone's own medicine, lets them take it once, shows it back and reaches the paywall, reporting each step with how they found Capshug and nothing about the medicine", async () => {
     const { client, analytics, onboarding, firstMedicine, purchases } = await show(
-      <>
-        <OnboardingRoute />
-        <CheckSession />
-      </>,
+      <OnboardingRoute />,
       signedOut,
     );
 
@@ -235,10 +221,21 @@ describe("Capshug's first run on the phone", () => {
     await page.getByRole("textbox", { name: "Email" }).fill("ana@example.com");
     await page.getByLabelText("Password").fill(localPassword);
     await button("Create account").click();
-    await expect.poll(async () => (await client.session())?.account.emailVerified).toBe(false);
+    await expect.element(title("Check your email")).toBeVisible();
+    await expect
+      .element(page.getByRole("progressbar"))
+      .toHaveAttribute("aria-valuetext", "Step 11 of 12");
+    expect(await onboarding.saved()).toMatchObject({ step: "confirm_email", method: "email" });
+    await button("I've confirmed").click();
+    await expect
+      .element(page.getByText("Not confirmed yet. Check your spam folder or resend the link."))
+      .toBeVisible();
     await client.openLink(client.lastEmail("ana@example.com", "verify_email")!.link);
-    await button("Check the session").click();
+    await button("I've confirmed").click();
 
+    await expect
+      .element(page.getByRole("progressbar"))
+      .toHaveAttribute("aria-valuetext", "Step 11 of 11");
     await page.getByRole("button", { name: "$19.99 a year, first week free" }).click();
     await expect.poll(async () => (await client.subscription()).active).toBe(true);
     expect(await onboarding.saved()).toBeNull();
@@ -263,7 +260,8 @@ describe("Capshug's first run on the phone", () => {
           event: "onboarding_account_completed",
           properties: { flow, step: "save_plan", method: "email" },
         },
-        viewed("paywall", "paywall", 11),
+        viewed("confirm_email", "confirm", 11),
+        viewed("paywall", "paywall", 12),
         { event: "purchase_started", properties: { period: "yearly" } },
         { event: "purchase_completed", properties: { period: "yearly", free_trial: true } },
         { event: "onboarding_completed", properties: { flow } },
@@ -429,7 +427,7 @@ describe("Capshug's first run on the phone", () => {
     await expect.element(title("How many are left?")).toBeVisible();
     await expect
       .element(page.getByRole("progressbar"))
-      .toHaveAttribute("aria-valuetext", "Step 4 of 9");
+      .toHaveAttribute("aria-valuetext", "Step 4 of 10");
     await expect.element(page.getByText(/before (it runs|they run) out/)).not.toBeInTheDocument();
     await expect
       .element(page.getByText("Leave it empty if you don't want to count."))
@@ -640,14 +638,17 @@ describe("Capshug's first run on the phone", () => {
     expect(routerNavigations()).toEqual(["/account"]);
   });
 
-  test("signed up but not confirmed yet, the first run keeps its own top, with no header or Settings over the steps", async () => {
+  test("signed up but not confirmed yet, the first run reopens on Check your email as one of its steps, with no header or Settings over it", async () => {
     await show(<OnboardingRoute />, {
       subscribed: false,
       before: (client) => client.signUp({ email: "ana@example.com", password: localPassword }),
       onboardingLeftAt: atAccount,
       firstMedicineKept: keptOmeprazol,
     });
-    await expect.element(title("Create your account to save your medicines")).toBeVisible();
+    await expect.element(title("Check your email")).toBeVisible();
+    await expect
+      .element(page.getByRole("progressbar"))
+      .toHaveAttribute("aria-valuetext", "Step 11 of 12");
     expect(page.getByRole("button", { name: "Settings" }).elements()).toEqual([]);
   });
 
@@ -731,7 +732,7 @@ describe("Capshug's first run on the phone", () => {
       event: "onboarding_account_completed",
       properties: { flow, step: "save_plan", method: "apple" },
     });
-    expect(analytics.read()).toContainEqual(viewed("paywall", "paywall", 11));
+    expect(analytics.read()).toContainEqual(viewed("paywall", "paywall", 12));
     expect(purchases.read()).toEqual([]);
   });
 
@@ -790,7 +791,7 @@ describe("Capshug's first run on the phone", () => {
     await button("Começar").click();
     await expect
       .element(page.getByRole("progressbar"))
-      .toHaveAttribute("aria-valuetext", "Etapa 2 de 10");
+      .toHaveAttribute("aria-valuetext", "Etapa 2 de 11");
     await textbox("Nome do remédio").fill("Losartana");
     await button("Continuar").click();
     await expect.element(button("Todo dia")).toHaveAttribute("aria-selected", "true");

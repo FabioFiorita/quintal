@@ -52,7 +52,7 @@ describe("onboarding on the phone", () => {
     await pinned("Get started").click();
 
     await expect.element(page.getByText("Demo list")).toBeVisible();
-    await expect.element(progress).toHaveAttribute("aria-valuetext", "Step 2 of 8");
+    await expect.element(progress).toHaveAttribute("aria-valuetext", "Step 2 of 9");
     await pinned("Continue").click();
 
     await expect.element(heading()).toHaveTextContent("What's your first list for?");
@@ -85,7 +85,7 @@ describe("onboarding on the phone", () => {
 
     await expect.element(heading()).toHaveTextContent("Save your list");
     await expect.element(page.getByText("Account for packing")).toBeVisible();
-    await expect.element(progress).toHaveAttribute("aria-valuetext", "Step 8 of 8");
+    await expect.element(progress).toHaveAttribute("aria-valuetext", "Step 8 of 9");
     const scrolling = page.getByTestId("keyboard-aware-scroll");
     await expect.element(scrolling.getByText("Account for packing")).toBeVisible();
     await expect.element(scrolling.getByRole("progressbar")).not.toBeInTheDocument();
@@ -104,6 +104,7 @@ describe("onboarding on the phone", () => {
 
     signIn();
     await expect.element(page.getByText("Paywall for packing")).toBeVisible();
+    await expect.element(progress).toHaveAttribute("aria-valuetext", "Step 9 of 9");
     await expect.element(button("Back")).not.toBeInTheDocument();
     expect(completions).toEqual([]);
     await button("Subscribe").click();
@@ -142,7 +143,7 @@ describe("onboarding on the phone", () => {
     await button("Começar").click();
     await expect
       .element(page.getByRole("progressbar"))
-      .toHaveAttribute("aria-valuetext", "Etapa 2 de 8");
+      .toHaveAttribute("aria-valuetext", "Etapa 2 de 9");
     await button("Continuar").click();
     await button("Continuar").click();
     await expect.element(page.getByRole("alert")).toHaveTextContent("Escolha uma para continuar.");

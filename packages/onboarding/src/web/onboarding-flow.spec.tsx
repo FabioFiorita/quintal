@@ -62,7 +62,7 @@ describe("onboarding on the web", () => {
     await button("Get started").click();
 
     await expect.element(page.getByText("Demo list")).toBeVisible();
-    await expect.element(progress).toHaveAttribute("aria-valuetext", "Step 2 of 8");
+    await expect.element(progress).toHaveAttribute("aria-valuetext", "Step 2 of 9");
     await button("Continue").click();
 
     await expect.element(heading()).toHaveTextContent("What's your first list for?");
@@ -86,7 +86,7 @@ describe("onboarding on the web", () => {
     await button("Continue").click();
 
     await waitForProgress("packing");
-    await expect.element(progress).toHaveAttribute("aria-valuetext", "Step 6 of 8");
+    await expect.element(progress).toHaveAttribute("aria-valuetext", "Step 6 of 9");
     await expect.element(button("Back")).toBeInTheDocument();
     await button("Continue").click();
 
@@ -113,7 +113,7 @@ describe("onboarding on the web", () => {
     await expect.element(heading()).toHaveTextContent("Save your list");
     await expect.element(page.getByText("Create your account to keep it.")).toBeVisible();
     await expect.element(page.getByText("Account for groceries")).toBeVisible();
-    await expect.element(progress).toHaveAttribute("aria-valuetext", "Step 8 of 8");
+    await expect.element(progress).toHaveAttribute("aria-valuetext", "Step 8 of 9");
     await expect.element(button("Continue")).not.toBeInTheDocument();
     await button("Continue with Google").click();
     expect(device.saved).toEqual({
@@ -172,7 +172,7 @@ describe("onboarding on the web", () => {
     await button("Começar").click();
     await expect
       .element(page.getByRole("progressbar"))
-      .toHaveAttribute("aria-valuetext", "Etapa 2 de 8");
+      .toHaveAttribute("aria-valuetext", "Etapa 2 de 9");
     await button("Continuar").click();
     await button("Continuar").click();
     await expect.element(page.getByRole("alert")).toHaveTextContent("Escolha uma para continuar.");

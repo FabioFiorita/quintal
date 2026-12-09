@@ -52,7 +52,7 @@ const words = {
     shareLine:
       "Share it with your family or the people you live with, and everyone sees every change.",
     missing: "Pick one to go on.",
-    position: "Step 2 of 9",
+    position: "Step 2 of 10",
     start: "Get started",
     signIn: "I already have an account",
     save: "Save your list",
@@ -97,7 +97,7 @@ const words = {
     rent: "Aluguel",
     shareLine: "Divida com sua família ou quem mora com você, e todo mundo vê cada mudança.",
     missing: "Escolha uma opção para continuar.",
-    position: "Etapa 2 de 9",
+    position: "Etapa 2 de 10",
     start: "Começar",
     signIn: "Já tenho conta",
     save: "Salve sua lista",
