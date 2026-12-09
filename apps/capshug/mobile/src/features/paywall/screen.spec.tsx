@@ -117,6 +117,12 @@ describe("Capshug's paywall on the phone", () => {
     expect(routerNavigations()).toEqual(["/account"]);
   });
 
+  test("as the first screen, keeps Settings in its top row while Settings is open over it, so it is still there once Settings closes", async () => {
+    setRouterHistory({ routeHeaderShown: rootPaywallRoute.headerShown, above: "account" });
+    await show(<SubscribeRoute />, { subscribed: false });
+    await expect.element(page.getByRole("button", { name: "Settings" })).toBeVisible();
+  });
+
   test("opened as a sheet over the app, leaves the top-left corner to the sheet's close button", async () => {
     setRouterHistory({ canGoBack: true });
     await show(<SubscribeRoute />, { subscribed: false });

@@ -3,10 +3,27 @@ import {
   useIsFocused,
   useNavigation,
   usePathname,
+  useRoute,
   useRouter,
   type Href,
 } from "expo-router";
 import { useWhenReady } from "../ui/hooks/use-when-ready.ts";
+
+export interface StackPosition {
+  readonly navigation: {
+    getState(): { readonly routes: readonly { readonly key: string }[] } | undefined;
+  };
+  readonly route: { readonly key?: string };
+}
+
+export function firstInStack({ navigation, route }: StackPosition) {
+  const first = navigation.getState()?.routes[0];
+  return first !== undefined && first.key === route.key;
+}
+
+export function useFirstInStack() {
+  return firstInStack({ navigation: useNavigation(), route: useRoute() });
+}
 
 export function useGoBack() {
   const router = useRouter();

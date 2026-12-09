@@ -6,7 +6,6 @@ import {
   useSubscription,
 } from "@capshug/client";
 import { StorePaywall, type PaywallText, type PlanChoice } from "@quintal/subscriptions/mobile";
-import { useNavigation } from "expo-router";
 import { useIntegrations } from "../../integrations/provider.ts";
 import {
   ErrorState,
@@ -14,6 +13,7 @@ import {
   Loading,
   StepRow,
   useCloseWhenSubscribed,
+  useFirstInStack,
   useLanguage,
 } from "../../ui/index.ts";
 import { problemMessage } from "../account/problems.ts";
@@ -29,7 +29,7 @@ const wording = {
 } as const satisfies Record<PaywallText, string>;
 
 function AccountHeader() {
-  if (useNavigation().canGoBack()) return null;
+  if (!useFirstInStack()) return null;
   return (
     <FloatingHeader>
       <StepRow left={<AccountButton />} />

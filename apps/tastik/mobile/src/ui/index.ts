@@ -45,6 +45,8 @@ export {
   useWideScreen,
   FloatingHeader,
   StepRow,
+  firstInStack,
+  useFirstInStack,
 } from "@quintal/ui/mobile";
 export { Card } from "./card.tsx";
 export { Checkbox, StepCircle } from "./checkbox.tsx";

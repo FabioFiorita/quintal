@@ -86,6 +86,12 @@ describe("the paywall on the phone", () => {
     expect(routerNavigations()).toEqual(["/account"]);
   });
 
+  test("as the first screen, keeps Settings in its top row while Settings is open over it, so it is still there once Settings closes", async () => {
+    setRouterHistory({ routeHeaderShown: rootPaywallRoute.headerShown, above: "account" });
+    await show(<SubscribeScreen />, { subscribed: false });
+    await expect.element(page.getByRole("button", { name: "Settings" })).toBeVisible();
+  });
+
   test("speaks Portuguese, in reais", async () => {
     await show(<PaywallScreen />, { subscribed: false, locale: "pt-BR" });
     await expect
