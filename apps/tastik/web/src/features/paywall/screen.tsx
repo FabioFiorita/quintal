@@ -5,12 +5,13 @@ import {
   useSession,
 } from "@tastik/client";
 import { getRouteApi, useRouteContext, useRouter } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { AppPage } from "../../app-page.tsx";
 import { useIntegrations } from "../../integrations/index.tsx";
 import type { CheckoutInBrowser, PaywallInPage } from "../../integrations/purchases/paywall.ts";
 import { useLanguage } from "../../language.tsx";
 import { Alert, AlertAction, AlertDescription } from "@quintal/ui/shadcn/alert";
+import { StepRow } from "@quintal/onboarding/web";
 import { Button } from "@quintal/ui/web";
 import { useMountedIn } from "../../ui/hooks/mounted-in.ts";
 import { CheckIcon, LoaderCircleIcon } from "../../ui/icons.ts";
@@ -77,9 +78,11 @@ function Problem({ children }: { children: string }) {
 function PaywallHere({
   purchases,
   onSubscribed,
+  progress,
 }: {
   purchases: PaywallInPage;
   onSubscribed: () => void;
+  progress?: ReactNode;
 }) {
   const { t } = useLanguage();
   const { analytics } = useIntegrations();
@@ -124,6 +127,7 @@ function PaywallHere({
       aria-labelledby="paywall-title"
       className="flex w-full max-w-xl flex-col gap-6 justify-self-center"
     >
+      {progress ? <div className="grid h-10 items-center px-6">{progress}</div> : null}
       <h1 id="paywall-title" className="sr-only">
         {t("paywall.title")}
       </h1>
@@ -166,9 +170,11 @@ function PaywallHere({
 function SubscribeInBrowser({
   purchases,
   onSubscribed,
+  progress,
 }: {
   purchases: CheckoutInBrowser;
   onSubscribed: () => void;
+  progress?: ReactNode;
 }) {
   const { t } = useLanguage();
   const subscription = useCheckSubscription(onSubscribed);
@@ -179,6 +185,7 @@ function SubscribeInBrowser({
       aria-labelledby="paywall-title"
       className="flex w-full max-w-xl flex-col gap-8 justify-self-center sm:rounded-2xl sm:bg-card sm:p-10 sm:text-card-foreground sm:ring-1 sm:ring-foreground/10"
     >
+      {progress ? <StepRow>{progress}</StepRow> : null}
       <header className="grid gap-3">
         <h1
           id="paywall-title"
@@ -218,12 +225,18 @@ function SubscribeInBrowser({
   );
 }
 
-export function Paywall({ onSubscribed }: { onSubscribed: () => void }) {
+export function Paywall({
+  onSubscribed,
+  progress,
+}: {
+  onSubscribed: () => void;
+  progress?: ReactNode;
+}) {
   const { purchases } = useIntegrations();
   return purchases.checkout === "inPage" ? (
-    <PaywallHere purchases={purchases} onSubscribed={onSubscribed} />
+    <PaywallHere purchases={purchases} onSubscribed={onSubscribed} progress={progress} />
   ) : (
-    <SubscribeInBrowser purchases={purchases} onSubscribed={onSubscribed} />
+    <SubscribeInBrowser purchases={purchases} onSubscribed={onSubscribed} progress={progress} />
   );
 }
 

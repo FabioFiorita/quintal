@@ -8,8 +8,10 @@ import { answerLimits, type OnboardingFlow as Flow } from "../contracts/index.ts
 import {
   back,
   canGoBack,
+  canSkip,
   choose,
   finish,
+  followAccount,
   next,
   opened,
   pick,
@@ -17,14 +19,19 @@ import {
   progressSchedule,
   resume,
   saved,
-  finishAccount,
   skip,
   stepAt,
   type Journey,
   type Move,
 } from "../contracts/journey.ts";
 import { useSignOuts } from "../client/saved-journey.ts";
-import { looseProps, optionsFor, wordsFor, type OnboardingFlowProps } from "../contracts/screen.ts";
+import {
+  looseProps,
+  optionsFor,
+  wordsFor,
+  type OnboardingFlowProps,
+  type PaywallProps as SharedPaywallProps,
+} from "../contracts/screen.ts";
 
 const subscribeNever = () => () => {};
 
@@ -206,21 +213,35 @@ function ManyChoices({
   );
 }
 
+export function StepRow({ back, children }: { back?: ReactNode; children: ReactNode }) {
+  return (
+    <div className="-ms-2 flex h-10 items-center gap-2">
+      <div className="flex size-10 shrink-0 items-center justify-center">{back}</div>
+      <div className="flex-1">{children}</div>
+    </div>
+  );
+}
+
 const frame =
   "flex w-full max-w-xl flex-col gap-8 justify-self-center sm:min-h-[min(38rem,calc(100dvh-14rem))] sm:rounded-2xl sm:bg-card sm:p-10 sm:text-card-foreground sm:ring-1 sm:ring-foreground/10";
 
-export function OnboardingFlow<const Of extends Flow>(props: OnboardingFlowProps<Of>) {
+export interface PaywallProps<Of extends Flow> extends SharedPaywallProps<Of> {
+  progress: ReactNode;
+}
+
+type WebFlowProps<Of extends Flow> = OnboardingFlowProps<Of, PaywallProps<Of>>;
+
+export function OnboardingFlow<const Of extends Flow>(props: WebFlowProps<Of>) {
   return <FlowForOneAccount key={useSignOuts(props.accountReady)} {...props} />;
 }
 
-function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>) {
-  const { flow, copy, slots, onEvent, onComplete, onSave, accountReady, onSignIn } =
-    looseProps(props);
+function FlowForOneAccount<const Of extends Flow>(props: WebFlowProps<Of>) {
+  const { flow, copy, slots, onEvent, onComplete, onSave, account, onSignIn } = looseProps(props);
   const leftOut = slots.leftOut ?? [];
   const stepDone = slots.stepDone ?? (() => true);
   const [start] = useState(() => ({
     resumed: props.saved != null,
-    journey: resume(flow, props.saved, { accountReady, now: Date.now(), leftOut, stepDone }),
+    journey: resume(flow, props.saved, { account, now: Date.now(), leftOut, stepDone }),
   }));
   const [journey, setJourney] = useState<Journey>(start.journey);
   useReportOnce(flow.id, () => {
@@ -238,15 +259,30 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
   }
 
   const step = stepAt(flow, journey.position);
-  useReportOnce(step.kind === "account" && accountReady, (ready) => {
-    if (ready) apply(finishAccount(flow, journey, Date.now()));
+  useReportOnce(`${step.kind}:${account}`, () => {
+    const move = followAccount(flow, journey, account, Date.now());
+    if (move.journey !== journey) apply(move);
   });
+  const shown = place(flow, journey.position, leftOut);
+  const stepBar = (
+    <StepBar
+      position={shown.position}
+      count={shown.count}
+      label={copy.position(shown.position + 1, shown.count)}
+    />
+  );
+
+  if (step.kind === "confirm") {
+    const { Confirm } = slots;
+    return Confirm ? <Confirm progress={stepBar} /> : null;
+  }
 
   if (step.kind === "paywall") {
     const { Paywall } = slots;
     return (
       <Paywall
         answers={journey.answers}
+        progress={stepBar}
         complete={() => {
           const move = finish(flow, journey);
           apply(move);
@@ -257,7 +293,6 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
   }
 
   const words = wordsFor(copy, step.id, journey.answers);
-  const shown = place(flow, journey.position, leftOut);
   const welcome = step.kind === "promise";
   const goBack = canGoBack(flow, journey, leftOut) ? (
     <IconButton
@@ -278,7 +313,7 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
     <Button type="button" variant="outline" size="lg" onClick={onSignIn}>
       {copy.signIn}
     </Button>
-  ) : flow.skippable && copy.skip && journey.position < flow.steps.length - 2 ? (
+  ) : copy.skip && canSkip(flow, journey) ? (
     <Button
       type="button"
       variant="outline"
@@ -347,18 +382,7 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
     }
   }
 
-  const bar = welcome ? null : (
-    <div className="-ms-2 flex h-10 items-center gap-2">
-      <div className="flex size-10 shrink-0 items-center justify-center">{goBack}</div>
-      <div className="flex-1">
-        <StepBar
-          position={shown.position}
-          count={shown.count}
-          label={copy.position(shown.position + 1, shown.count)}
-        />
-      </div>
-    </div>
-  );
+  const bar = welcome ? null : <StepRow back={goBack}>{stepBar}</StepRow>;
   const header = (
     <header className="grid gap-5">
       {slots.scene?.({ step: step.id, answers: journey.answers }) ?? null}

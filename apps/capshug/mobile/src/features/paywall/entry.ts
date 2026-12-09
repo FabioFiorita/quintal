@@ -17,12 +17,13 @@ export function entry({
   reachedAccount,
   importing,
 }: EntryFacts) {
-  const confirmsEmail = signedIn && !verified;
+  const unconfirmed = signedIn && !verified;
   const ready = signedIn && verified;
   const imports = ready && importing;
   const lapsed = ready && !imports && subscription?.active === false;
   const newcomer = lapsed && medicineCount === 0;
-  const welcomes = !signedIn || (newcomer && reachedAccount);
+  const welcomes = !signedIn || ((newcomer || unconfirmed) && reachedAccount);
+  const confirmsEmail = unconfirmed && !welcomes;
   const firstScreen = welcomes
     ? "/onboarding"
     : confirmsEmail

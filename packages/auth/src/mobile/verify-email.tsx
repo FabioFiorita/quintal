@@ -7,6 +7,7 @@ import {
   StepRow,
   Text,
 } from "@quintal/ui/mobile";
+import type { ReactNode } from "react";
 import { View } from "react-native";
 import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
 import { useVerifyEmail, type SessionCheck } from "../client/verify-email.ts";
@@ -21,6 +22,7 @@ export interface VerifyEmailScreenProps {
   session: SessionCheck;
   resendVerification: AccountMutation<void>;
   signOut: AccountMutation<void>;
+  progress?: ReactNode;
 }
 
 export function VerifyEmailScreen({
@@ -28,6 +30,7 @@ export function VerifyEmailScreen({
   session,
   resendVerification,
   signOut,
+  progress,
 }: VerifyEmailScreenProps) {
   const t = wordsFor(product);
   const { email, notice, checking, resending, check, resend } = useVerifyEmail(
@@ -49,7 +52,9 @@ export function VerifyEmailScreen({
               loading={signOut.isPending}
             />
           }
-        />
+        >
+          {progress}
+        </StepRow>
       }
     >
       <View className="size-16 items-center justify-center rounded-full bg-primary/10">

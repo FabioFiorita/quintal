@@ -1,5 +1,6 @@
 import type { ComponentType, ReactNode } from "react";
 import type { OnboardingEvent } from "./events.ts";
+import type { AccountState } from "./journey.ts";
 import type {
   AccountMethod,
   AnswerProblem,
@@ -38,7 +39,7 @@ export type OnboardingCopy<Of extends Flow> = {
   readonly position: (position: number, count: number) => string;
   readonly problem: (problem: AnswerProblem, limits: { min: number; max: number }) => string;
   readonly steps: {
-    readonly [Step in Exclude<StepIn<Of>, { kind: "paywall" }> as Step["id"]]:
+    readonly [Step in Exclude<StepIn<Of>, { kind: "paywall" | "confirm" }> as Step["id"]]:
       | StepWords<Step>
       | ((answers: Partial<OnboardingAnswers<Of>>) => StepWords<Step>);
   };
@@ -51,6 +52,10 @@ export interface RevealProps<Of extends Flow> {
 export interface PaywallProps<Of extends Flow> {
   answers: Partial<OnboardingAnswers<Of>>;
   complete: () => void;
+}
+
+export interface ConfirmProps {
+  progress: ReactNode;
 }
 
 export interface AccountProps<Of extends Flow> {
@@ -94,8 +99,8 @@ type Has<Of extends Flow, Kind extends string> = [Extract<StepIn<Of>, { kind: Ki
   ? false
   : true;
 
-type Slots<Of extends Flow> = {
-  Paywall: ComponentType<PaywallProps<Of>>;
+type Slots<Of extends Flow, Plans> = {
+  Paywall: ComponentType<Plans>;
   Account: ComponentType<AccountProps<Of>>;
 } & (Has<Of, "tip"> extends true ? { Tip?: ComponentType<TipProps<Of>> } : unknown) &
   (Has<Of, "demo"> extends true
@@ -105,6 +110,12 @@ type Slots<Of extends Flow> = {
       }
     : unknown) &
   (Has<Of, "reveal"> extends true ? { Reveal: ComponentType<RevealProps<Of>> } : unknown) &
+  (Has<Of, "confirm"> extends true
+    ? {
+        Confirm: ComponentType<ConfirmProps>;
+        confirming: boolean;
+      }
+    : unknown) &
   (Has<Of, "form"> extends true
     ? {
         Form: ComponentType<FormProps<Of>>;
@@ -116,7 +127,7 @@ type Slots<Of extends Flow> = {
     leftOut?: readonly StepIn<Of>["id"][];
   };
 
-export type OnboardingFlowProps<Of extends Flow> = {
+export type OnboardingFlowProps<Of extends Flow, Plans = PaywallProps<Of>> = {
   flow: Of;
   copy: OnboardingCopy<Of>;
   onEvent: (event: OnboardingEvent) => void;
@@ -125,7 +136,7 @@ export type OnboardingFlowProps<Of extends Flow> = {
   onSave: (saved: SavedJourney) => void;
   accountReady: boolean;
   onSignIn: () => void;
-} & Slots<Of>;
+} & Slots<Of, Plans>;
 
 export interface StepCopy extends Words {
   readonly options?: Readonly<Record<string, string>>;
@@ -145,11 +156,13 @@ export interface Copy {
 }
 
 export interface AnySlots {
-  Paywall: ComponentType<{ answers: Answers; complete: () => void }>;
+  Paywall: ComponentType<{ answers: Answers; complete: () => void; progress?: ReactNode }>;
   Account: ComponentType<{ answers: Answers; choose: (method: AccountMethod) => void }>;
   Tip?: ComponentType<{ step: string; answers: Answers }>;
   Demo?: ComponentType<{ checked: boolean; answers: Answers }>;
   Reveal?: ComponentType<{ answers: Answers }>;
+  Confirm?: ComponentType<ConfirmProps>;
+  confirming?: boolean;
   Form?: ComponentType<{ step: string; answers: Answers; checked: boolean }>;
   stepDone?: (step: string, answers: Answers) => boolean;
   scene?: (props: { step: string; answers: Answers }) => ReactNode;
@@ -157,16 +170,22 @@ export interface AnySlots {
   leftOut?: readonly string[];
 }
 
-export function looseProps<Of extends Flow>(props: OnboardingFlowProps<Of>) {
+export function looseProps<Of extends Flow, Plans>(props: OnboardingFlowProps<Of, Plans>) {
+  const slots = props as unknown as AnySlots;
+  const account: AccountState = props.accountReady
+    ? "ready"
+    : slots.confirming
+      ? "unconfirmed"
+      : "none";
   return {
     flow: props.flow as Flow,
     copy: props.copy as Copy,
-    slots: props as unknown as AnySlots,
+    slots,
     onEvent: props.onEvent,
     onComplete: props.onComplete as (answers: Answers) => void,
     saved: props.saved,
     onSave: props.onSave,
-    accountReady: props.accountReady,
+    account,
     onSignIn: props.onSignIn,
   };
 }

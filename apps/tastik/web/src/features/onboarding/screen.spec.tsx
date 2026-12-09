@@ -46,7 +46,7 @@ const words = {
     team_line: "Share it with friends or your team, and everyone sees every change.",
     just_me_line: "Just for you, on all your devices.",
     missing: "Pick one to go on.",
-    position: "Step 2 of 9",
+    position: "Step 2 of 10",
     start: "Get started",
     signIn: "I already have an account",
     save: "Save your list",
@@ -96,7 +96,7 @@ const words = {
     team_line: "Divida com amigos ou sua equipe, e todo mundo vê cada mudança.",
     just_me_line: "Só para você, em todos os seus aparelhos.",
     missing: "Escolha uma opção para continuar.",
-    position: "Etapa 2 de 9",
+    position: "Etapa 2 de 10",
     start: "Começar",
     signIn: "Já tenho conta",
     save: "Salve sua lista",
@@ -463,7 +463,7 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
     ["in the page", undefined],
     ["in the browser, on the desktop", "https://dev.tastik.fabiofiorita.com/app/subscribe"],
   ])(
-    "at the paywall step, a subscription found by checking again %s finishes the first run and opens the lists",
+    "at the paywall step, the plans carry the full step bar, and a subscription found by checking again %s finishes the first run and opens the lists",
     async (_, checkout) => {
       const client = open("/", {
         subscribed: false,
@@ -471,6 +471,13 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
         onboardingLeftAt: { ...atAccount, step: "paywall" },
       });
       await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
+      const plans = page.getByRole("region", { name: "Subscribe to keep your lists" });
+      const bar = plans.getByRole("progressbar");
+      await expect.element(bar).toHaveAttribute("aria-valuetext", "Step 10 of 10");
+      expect(
+        bar.element().getBoundingClientRect().width,
+        "the bar spans the plans",
+      ).toBeGreaterThan(plans.element().getBoundingClientRect().width / 2);
       client.subscribe();
       await button("I already subscribed").click();
       await expect.element(heading()).toHaveTextContent("Your lists");

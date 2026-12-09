@@ -33,8 +33,8 @@ import { TryNudge } from "./try-list.tsx";
 
 const route = getRouteApi("/welcome");
 
-function OnboardingPaywall({ complete }: PaywallProps<TastikOnboarding>) {
-  return <Paywall onSubscribed={complete} />;
+function OnboardingPaywall({ complete, progress }: PaywallProps<TastikOnboarding>) {
+  return <Paywall onSubscribed={complete} progress={progress} />;
 }
 
 function SaveList({ choose }: AccountProps<TastikOnboarding>) {

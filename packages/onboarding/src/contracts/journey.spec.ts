@@ -4,6 +4,7 @@ import {
   back,
   begin,
   canGoBack,
+  canSkip,
   choose,
   finish,
   next,
@@ -14,7 +15,7 @@ import {
   reachedAccount,
   resume,
   saved,
-  finishAccount,
+  followAccount,
   skip,
   viewed,
   type Journey,
@@ -151,7 +152,7 @@ describe("the account step", () => {
 
   test("moves to the paywall once an account exists, naming how it was made", () => {
     const chosen = choose(at(4, { goal: ["a"] }), "google");
-    expect(finishAccount(flow, chosen, 80)).toEqual({
+    expect(followAccount(flow, chosen, "ready", 80)).toEqual({
       journey: { ...chosen, position: 5, enteredAt: 80 },
       events: [
         {
@@ -161,11 +162,108 @@ describe("the account step", () => {
         viewed(flow, 5),
       ],
     });
-    expect(finishAccount(flow, at(4), 80).events[0]).toEqual({
+    expect(followAccount(flow, at(4), "ready", 80).events[0]).toEqual({
       event: "onboarding_account_completed",
       properties: { flow: "plan", step: "save" },
     });
-    expect(finishAccount(flow, at(3), 80)).toEqual({ journey: at(3), events: [] });
+    expect(followAccount(flow, at(3), "ready", 80)).toEqual({ journey: at(3), events: [] });
+    expect(followAccount(flow, at(4), "none", 80)).toEqual({ journey: at(4), events: [] });
+  });
+
+  test("without a confirm step, an account whose email waits stays on the account step for the app to confirm elsewhere", () => {
+    expect(followAccount(flow, at(4), "unconfirmed", 80)).toEqual({ journey: at(4), events: [] });
+  });
+
+  test("counts the paywall in the bar, so people see how many pages are left", () => {
+    expect(place(flow, 4)).toEqual({ position: 4, count: 6 });
+    expect(place(flow, 5)).toEqual({ position: 5, count: 6 });
+  });
+});
+
+describe("confirming the email of a new account", () => {
+  const confirming = defineOnboarding({
+    id: "confirming",
+    steps: [
+      { kind: "promise", id: "promise" },
+      { kind: "question", id: "goal", choice: "one", options: ["a", "b"] },
+      { kind: "account", id: "save" },
+      { kind: "confirm", id: "confirm_email" },
+      { kind: "paywall", id: "paywall" },
+    ],
+  });
+  const now = { now: 90 };
+
+  test("an email account moves to the confirm step, counting the account as made", () => {
+    const chosen = choose(at(2, { goal: ["a"] }), "email");
+    expect(followAccount(confirming, chosen, "unconfirmed", 80)).toEqual({
+      journey: { ...chosen, position: 3, enteredAt: 80 },
+      events: [
+        {
+          event: "onboarding_account_completed",
+          properties: { flow: "confirming", step: "save", method: "email" },
+        },
+        viewed(confirming, 3),
+      ],
+    });
+  });
+
+  test("an account that arrives confirmed, as Apple and Google do, goes straight to the paywall", () => {
+    const chosen = choose(at(2), "apple");
+    expect(followAccount(confirming, chosen, "ready", 80).journey.position).toBe(4);
+  });
+
+  test("confirming leaves for the paywall without counting the account twice", () => {
+    expect(followAccount(confirming, at(3), "ready", 80)).toEqual({
+      journey: { ...at(3), position: 4, enteredAt: 80 },
+      events: [viewed(confirming, 4)],
+    });
+    expect(followAccount(confirming, at(3), "unconfirmed", 80)).toEqual({
+      journey: at(3),
+      events: [],
+    });
+  });
+
+  test("signing out on the confirm step, to use another email, goes back to the account step", () => {
+    expect(followAccount(confirming, at(3), "none", 80)).toEqual({
+      journey: { ...at(3), position: 2, enteredAt: 80 },
+      events: [viewed(confirming, 2)],
+    });
+  });
+
+  test("its only way back is signing out: Back and Continue do nothing there", () => {
+    expect(canGoBack(confirming, at(3))).toBe(false);
+    expect(back(confirming, at(3), 80)).toEqual({ journey: at(3), events: [] });
+    expect(next(confirming, at(3), 80)).toEqual({ journey: at(3), events: [] });
+  });
+
+  test("the bar counts the confirm step only while it shows, and never goes backwards", () => {
+    expect(place(confirming, 2)).toEqual({ position: 2, count: 4 });
+    expect(place(confirming, 3)).toEqual({ position: 3, count: 5 });
+    expect(place(confirming, 4)).toEqual({ position: 3, count: 4 });
+    const filled = ({ position, count }: { position: number; count: number }) =>
+      (position + 1) / count;
+    expect(filled(place(confirming, 3))).toBeGreaterThan(filled(place(confirming, 2)));
+    expect(filled(place(confirming, 4))).toBe(1);
+  });
+
+  test("a device that quit while waiting reopens on the confirm step, the account step after signing out, or the plans once the link was opened", () => {
+    const waiting = { step: "confirm_email", answers: { goal: ["a"] }, method: "email" };
+    expect(resume(confirming, waiting, { account: "unconfirmed", ...now }).position).toBe(3);
+    expect(
+      resume(confirming, { ...waiting, step: "save" }, { account: "unconfirmed", ...now }).position,
+    ).toBe(3);
+    expect(resume(confirming, waiting, { account: "none", ...now }).position).toBe(2);
+    const confirmedMeanwhile = resume(confirming, waiting, { account: "ready", ...now });
+    expect(confirmedMeanwhile.position).toBe(4);
+    expect(opened(confirming, confirmedMeanwhile, true)).toEqual([viewed(confirming, 4)]);
+  });
+
+  test("offers the skip link only before the account step", () => {
+    const skippableConfirm = defineOnboarding({ ...confirming, id: "skip", skippable: true });
+    expect(canSkip(skippableConfirm, at(1))).toBe(true);
+    expect(canSkip(skippableConfirm, at(2))).toBe(false);
+    expect(canSkip(skippableConfirm, at(3))).toBe(false);
+    expect(canSkip(confirming, at(1))).toBe(false);
   });
 });
 
@@ -186,7 +284,7 @@ describe("a device that left the flow", () => {
     const back = resume(
       flow,
       { step: "plan", answers: { goal: ["a"] } },
-      { accountReady: false, ...now },
+      { account: "none", ...now },
     );
     expect(back).toEqual({ ...at(3, { goal: ["a"] }), enteredAt: 90 });
     expect(opened(flow, back, true)).toEqual([viewed(flow, 3)]);
@@ -194,19 +292,19 @@ describe("a device that left the flow", () => {
 
   test("reopens on the account step when it reached it, and on the paywall only with an account", () => {
     const atPaywall = { step: "paywall", answers: { goal: ["a"] }, method: "apple" };
-    expect(resume(flow, atPaywall, { accountReady: false, ...now })).toMatchObject({
+    expect(resume(flow, atPaywall, { account: "none", ...now })).toMatchObject({
       position: 4,
       method: "apple",
     });
-    expect(resume(flow, atPaywall, { accountReady: true, ...now })).toMatchObject({ position: 5 });
+    expect(resume(flow, atPaywall, { account: "ready", ...now })).toMatchObject({ position: 5 });
     expect(
-      resume(flow, { step: "save", answers: { goal: ["a"] } }, { accountReady: false, ...now }),
+      resume(flow, { step: "save", answers: { goal: ["a"] } }, { account: "none", ...now }),
     ).toMatchObject({ position: 4 });
   });
 
   test("starts over from nothing, an unknown step or a value an earlier version kept", () => {
     for (const stored of [null, undefined, "finished", { step: "gone", answers: {} }]) {
-      expect(resume(flow, stored, { accountReady: false, ...now })).toEqual(begin());
+      expect(resume(flow, stored, { account: "none", ...now })).toEqual(begin());
     }
   });
 
@@ -215,7 +313,7 @@ describe("a device that left the flow", () => {
       resume(
         flow,
         { step: "save", answers: { goal: ["z"], old: ["x"] } },
-        { accountReady: false, ...now },
+        { account: "none", ...now },
       ),
     ).toEqual({ ...at(1), enteredAt: 90 });
   });
@@ -235,7 +333,7 @@ describe("a device that left the flow", () => {
     expect(moved.position).toBe(2);
     const left = saved(pickAny, { ...moved, position: 3 });
     expect(left.answers).toEqual({ worries: [] });
-    expect(resume(pickAny, left, { accountReady: false, ...now }).position).toBe(3);
+    expect(resume(pickAny, left, { account: "none", ...now }).position).toBe(3);
   });
 
   test("knows when signing in should pick the flow up rather than skip it", () => {
@@ -284,18 +382,18 @@ describe("form steps the product fills in", () => {
     expect(moved.journey.position).toBe(3);
     expect(moved.events).toEqual([viewed(medicine, 3)]);
     expect(back(medicine, moved.journey, 20, leftOut).journey.position).toBe(1);
-    expect(place(medicine, 3, leftOut)).toEqual({ position: 2, count: 6 });
-    expect(place(medicine, 3)).toEqual({ position: 3, count: 7 });
+    expect(place(medicine, 3, leftOut)).toEqual({ position: 2, count: 7 });
+    expect(place(medicine, 3)).toEqual({ position: 3, count: 8 });
   });
 
   test("reopens on the first form step the product no longer has, so the demo never opens without what it shows", () => {
     const left = { step: "take", answers: {} };
     expect(
-      resume(medicine, left, { accountReady: false, ...now, stepDone: (step) => step !== "times" }),
+      resume(medicine, left, { account: "none", ...now, stepDone: (step) => step !== "times" }),
     ).toMatchObject({ position: 2 });
-    expect(
-      resume(medicine, left, { accountReady: false, ...now, stepDone: () => true }),
-    ).toMatchObject({ position: 4 });
+    expect(resume(medicine, left, { account: "none", ...now, stepDone: () => true })).toMatchObject(
+      { position: 4 },
+    );
   });
 
   test("reopens past a step the product now leaves out, and never asks for its fields", () => {
@@ -303,7 +401,7 @@ describe("form steps the product fills in", () => {
       resume(
         medicine,
         { step: "times", answers: {} },
-        { accountReady: false, ...now, leftOut: ["times"], stepDone: (step) => step !== "times" },
+        { account: "none", ...now, leftOut: ["times"], stepDone: (step) => step !== "times" },
       ),
     ).toMatchObject({ position: 3 });
   });

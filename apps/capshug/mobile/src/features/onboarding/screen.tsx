@@ -2,7 +2,12 @@ import { useRefreshSubscription, useSession } from "@capshug/client";
 import { doseVerb } from "@capshug/contracts";
 import { useSignOuts } from "@quintal/onboarding/client";
 import type { SavedJourney } from "@quintal/onboarding/contracts";
-import { OnboardingFlow, type AccountProps, type PaywallProps } from "@quintal/onboarding/mobile";
+import {
+  OnboardingFlow,
+  type AccountProps,
+  type ConfirmProps,
+  type PaywallProps,
+} from "@quintal/onboarding/mobile";
 import { useRouter } from "expo-router";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { Loading, LoadingWhile, useLanguage } from "../../ui/index.ts";
@@ -10,6 +15,7 @@ import { useEntry } from "../paywall/entry-gate.tsx";
 import { AccountButton } from "../account/tab-header.tsx";
 import { PaywallScreen } from "../paywall/screen.tsx";
 import { CreateAccountForm } from "../sign-in/screen.tsx";
+import { VerifyEmailScreen } from "../verify-email/screen.tsx";
 import { onboardingCopy } from "./copy.ts";
 import { useSavedOnboarding } from "./device.ts";
 import { useFirstMedicineKept } from "./first-medicine.ts";
@@ -32,6 +38,10 @@ function SavePlan({ choose }: AccountProps<FirstRunFlow>) {
   );
 }
 
+function ConfirmEmail({ progress }: ConfirmProps) {
+  return <VerifyEmailScreen progress={progress} />;
+}
+
 function OnboardingPaywall({ complete }: PaywallProps<FirstRunFlow>) {
   return <PaywallScreen accountHeader={false} onSubscribed={complete} />;
 }
@@ -41,7 +51,7 @@ function FirstRunJourney({ saved }: { saved: SavedJourney | null }) {
   const { analytics, onboarding } = useIntegrations();
   const router = useRouter();
   const refresh = useRefreshSubscription();
-  const { ready } = useEntry();
+  const { ready, signsIn } = useEntry();
   const run = useFirstRun();
   const showing = useShowing();
   const copy = onboardingCopy(t, {
@@ -65,6 +75,8 @@ function FirstRunJourney({ saved }: { saved: SavedJourney | null }) {
       Demo={TakeNudge}
       Reveal={FirstRunReveal}
       Account={SavePlan}
+      Confirm={ConfirmEmail}
+      confirming={!signsIn && !ready}
       Paywall={OnboardingPaywall}
       saved={saved}
       onSave={(journey) => void onboarding.save(journey)}

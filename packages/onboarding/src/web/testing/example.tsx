@@ -35,9 +35,10 @@ function Account({ answers, choose }: AccountProps<Flow>) {
   );
 }
 
-function Paywall({ answers, complete }: PaywallProps<Flow>) {
+function Paywall({ answers, complete, progress }: PaywallProps<Flow>) {
   return (
     <>
+      {progress}
       <p>{`Paywall for ${answers.goal?.join(",") ?? "nobody"}`}</p>
       <button type="button" onClick={complete}>
         Subscribe

@@ -78,7 +78,7 @@ describe("an onboarding flow", () => {
         ],
       }),
     ).toEqual([
-      "Step late (form) comes after plan (reveal). Keep the order promise → demo, questions, forms and tips → progress → reveal → account → paywall.",
+      "Step late (form) comes after plan (reveal). Keep the order promise → demo, questions, forms and tips → progress → reveal → account → confirm → paywall.",
     ]);
   });
 
@@ -99,7 +99,7 @@ describe("an onboarding flow", () => {
         steps: [goal, promise, account, paywall],
       }),
     ).toEqual([
-      "Step promise (promise) comes after goal (question). Keep the order promise → demo, questions, forms and tips → progress → reveal → account → paywall.",
+      "Step promise (promise) comes after goal (question). Keep the order promise → demo, questions, forms and tips → progress → reveal → account → confirm → paywall.",
       "Start with the promise step: it carries the Sign in link that people with an account or an invitation use to skip the questions. Put a promise step first.",
     ]);
   });
@@ -118,10 +118,10 @@ describe("an onboarding flow", () => {
 
   test("creates the account right before the paywall, exactly once, so the purchase happens signed in", () => {
     expect(problems({ id: "no_account", steps: [promise, goal, paywall] })).toEqual([
-      "Add an account step right before the paywall, so people buy signed in to the account the server checks.",
+      "Add an account step right before the paywall, with at most a confirm step between them, so people buy signed in to the account the server checks.",
     ]);
     expect(problems({ id: "early_account", steps: [promise, account, goal, paywall] })).toEqual([
-      "Step goal (question) comes after save (account). Keep the order promise → demo, questions, forms and tips → progress → reveal → account → paywall.",
+      "Step goal (question) comes after save (account). Keep the order promise → demo, questions, forms and tips → progress → reveal → account → confirm → paywall.",
     ]);
     expect(
       problems({
@@ -129,7 +129,7 @@ describe("an onboarding flow", () => {
         steps: [promise, goal, account, { kind: "reveal", id: "plan" }, paywall],
       }),
     ).toEqual([
-      "Step plan (reveal) comes after save (account). Keep the order promise → demo, questions, forms and tips → progress → reveal → account → paywall.",
+      "Step plan (reveal) comes after save (account). Keep the order promise → demo, questions, forms and tips → progress → reveal → account → confirm → paywall.",
     ]);
     expect(
       problems({
@@ -137,6 +137,24 @@ describe("an onboarding flow", () => {
         steps: [promise, goal, account, { ...account, id: "again" }, paywall],
       }),
     ).toEqual(["Use one account step, not 2."]);
+  });
+
+  test("may confirm a new account's email between the account and the paywall, once", () => {
+    const confirm = { kind: "confirm", id: "confirm_email" } as const;
+    expect(problems({ id: "confirms", steps: [promise, goal, account, confirm, paywall] })).toEqual(
+      [],
+    );
+    expect(
+      problems({ id: "early_confirm", steps: [promise, goal, confirm, account, paywall] }),
+    ).toEqual([
+      "Step save (account) comes after confirm_email (confirm). Keep the order promise → demo, questions, forms and tips → progress → reveal → account → confirm → paywall.",
+    ]);
+    expect(
+      problems({
+        id: "two_confirms",
+        steps: [promise, goal, account, confirm, { ...confirm, id: "again" }, paywall],
+      }),
+    ).toEqual(["Use one confirm step, not 2."]);
   });
 
   test("puts each tip right after the question it answers, as many as the product wants", () => {
@@ -169,7 +187,7 @@ describe("an onboarding flow", () => {
         steps: [promise, goal, { kind: "reveal", id: "plan" }, tip, account, paywall],
       }),
     ).toEqual([
-      "Step goal_tip (tip) comes after plan (reveal). Keep the order promise → demo, questions, forms and tips → progress → reveal → account → paywall.",
+      "Step goal_tip (tip) comes after plan (reveal). Keep the order promise → demo, questions, forms and tips → progress → reveal → account → confirm → paywall.",
       "Tip goal_tip gives something back for an answer, so put it right after a question.",
     ]);
   });

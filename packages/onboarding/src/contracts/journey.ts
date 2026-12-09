@@ -24,6 +24,8 @@ export interface Journey {
 
 export type LeftOut = readonly string[];
 
+export type AccountState = "none" | "unconfirmed" | "ready";
+
 export interface Moving {
   readonly leftOut?: LeftOut;
   readonly ready?: boolean;
@@ -48,6 +50,11 @@ function accountPosition(flow: OnboardingFlow) {
   return flow.steps.findIndex((step) => step.kind === "account");
 }
 
+function confirmPosition(flow: OnboardingFlow) {
+  const position = flow.steps.findIndex((step) => step.kind === "confirm");
+  return position < 0 ? undefined : position;
+}
+
 export function saved(flow: OnboardingFlow, journey: Journey): SavedJourney {
   return {
     step: stepAt(flow, journey.position).id,
@@ -66,12 +73,12 @@ export function resume(
   flow: OnboardingFlow,
   stored: unknown,
   {
-    accountReady,
+    account: state,
     now,
     leftOut = [],
     stepDone = () => true,
   }: {
-    accountReady: boolean;
+    account: AccountState;
     now: number;
     leftOut?: LeftOut;
     stepDone?: (step: string, answers: Answers) => boolean;
@@ -96,8 +103,12 @@ export function resume(
   }
   position = shownFrom(flow, position, leftOut);
   const account = accountPosition(flow);
-  if (!accountReady) position = Math.min(position, account);
-  else if (reachedAccount(flow, stored)) position = Math.max(position, account);
+  const confirm = confirmPosition(flow);
+  const reached = reachedAccount(flow, stored);
+  if (state === "unconfirmed" && reached && confirm !== undefined) position = confirm;
+  else if (state !== "ready") position = Math.min(position, account);
+  else if (reached) position = Math.max(position, account);
+  if (state === "ready" && position === confirm) position = flow.steps.length - 1;
   return {
     ...begin(),
     position,
@@ -151,12 +162,29 @@ export function choose(journey: Journey, method: AccountMethod): Journey {
   return { ...journey, method };
 }
 
-export function finishAccount(flow: OnboardingFlow, journey: Journey, now: number): Move {
+function moveTo(journey: Journey, position: number, now: number): Journey {
+  return { ...journey, position, enteredAt: now, problem: undefined, checked: false };
+}
+
+export function followAccount(
+  flow: OnboardingFlow,
+  journey: Journey,
+  account: AccountState,
+  now: number,
+): Move {
   const step = stepAt(flow, journey.position);
-  if (step.kind !== "account") return { journey, events: [] };
-  const position = journey.position + 1;
+  const confirm = confirmPosition(flow);
+  const paywall = flow.steps.length - 1;
+  if (step.kind === "confirm") {
+    if (account === "unconfirmed") return { journey, events: [] };
+    const position = account === "ready" ? paywall : accountPosition(flow);
+    return { journey: moveTo(journey, position, now), events: [viewed(flow, position)] };
+  }
+  if (step.kind !== "account" || account === "none") return { journey, events: [] };
+  if (account === "unconfirmed" && confirm === undefined) return { journey, events: [] };
+  const position = account === "unconfirmed" && confirm !== undefined ? confirm : paywall;
   return {
-    journey: { ...journey, position, enteredAt: now, problem: undefined, checked: false },
+    journey: moveTo(journey, position, now),
     events: [
       onboardingEvent("onboarding_account_completed", {
         flow: flow.id,
@@ -175,7 +203,9 @@ export function next(
   { leftOut = [], ready = true }: Moving = {},
 ): Move {
   const step = stepAt(flow, journey.position);
-  if (step.kind === "paywall" || step.kind === "account") return { journey, events: [] };
+  if (step.kind === "paywall" || step.kind === "account" || step.kind === "confirm") {
+    return { journey, events: [] };
+  }
   const events: OnboardingEvent[] = [];
   if ((step.kind === "form" || step.kind === "demo") && !ready) {
     return { journey: { ...journey, checked: true, failures: journey.failures + 1 }, events };
@@ -206,7 +236,8 @@ export function next(
 }
 
 function previousPosition(flow: OnboardingFlow, journey: Journey, leftOut: LeftOut) {
-  if (stepAt(flow, journey.position).kind === "paywall") return undefined;
+  const kind = stepAt(flow, journey.position).kind;
+  if (kind === "paywall" || kind === "confirm") return undefined;
   for (let position = journey.position - 1; position >= 0; position -= 1) {
     const step = stepAt(flow, position);
     if (step.kind !== "progress" && !leftOut.includes(step.id)) return position;
@@ -233,17 +264,22 @@ export function back(
 }
 
 export function place(flow: OnboardingFlow, position: number, leftOut: LeftOut = []) {
-  const shown = (step: OnboardingStep) => step.kind !== "paywall" && !leftOut.includes(step.id);
+  const shown = (step: OnboardingStep, index: number) =>
+    !leftOut.includes(step.id) && (step.kind !== "confirm" || index === position);
   return {
     position: flow.steps.slice(0, position).filter(shown).length,
     count: flow.steps.filter(shown).length,
   };
 }
 
+export function canSkip(flow: OnboardingFlow, journey: Journey) {
+  return flow.skippable === true && journey.position < accountPosition(flow);
+}
+
 export function skip(flow: OnboardingFlow, journey: Journey, now: number): Move {
   const step = stepAt(flow, journey.position);
   const account = accountPosition(flow);
-  if (!flow.skippable || journey.position >= account) return { journey, events: [] };
+  if (!canSkip(flow, journey)) return { journey, events: [] };
   return {
     journey: { ...journey, position: account, enteredAt: now, problem: undefined, checked: false },
     events: [

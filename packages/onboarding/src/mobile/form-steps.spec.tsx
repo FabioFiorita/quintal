@@ -134,7 +134,7 @@ describe("form steps on the phone", () => {
     await button("Only when needed").click();
     await expect
       .element(page.getByRole("progressbar"))
-      .toHaveAttribute("aria-valuetext", "Step 2 of 6");
+      .toHaveAttribute("aria-valuetext", "Step 2 of 7");
     await button("Continue").click();
 
     await expect.element(heading()).toHaveTextContent("How many are left?");
