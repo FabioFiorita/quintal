@@ -342,7 +342,7 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
     },
   );
 
-  test("each answer shows its picture as on the phone, and a picked answer's picture takes the picked colour", async () => {
+  test("each answer shows its picture as on the phone, a picked answer's picture takes the picked colour, and How did you find Tastik shows none", async () => {
     const w = words.en;
     open("/", { signedOut: true, subscribed: false });
     const colour = (answer: string) =>
@@ -379,6 +379,11 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
     expect(cards("checkbox").every(Boolean)).toBe(true);
     await page.getByRole("checkbox", { name: w.inTheWayPick }).click();
     await expect.poll(() => colour(w.inTheWayPick)).not.toBe(unpicked);
+    await button(w.continue).click();
+
+    await expect.element(heading()).toHaveTextContent(w.foundUs);
+    expect(cards("radio").length).toBeGreaterThan(0);
+    expect(cards("radio").some(Boolean)).toBe(false);
   });
 
   test("quitting at the account step reopens there, and the funnel counts one start", async () => {

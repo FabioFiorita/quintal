@@ -229,10 +229,12 @@ export {
 export { onboardingCopy, starterListWords } from "./features/onboarding/copy.ts";
 export {
   firstListName,
+  isStarterList,
   settingUpBeat,
   starterList,
   starterLists,
   tastikOnboarding,
+  type InTheWay,
   type SharedWith,
   type StarterList,
   type StarterListName,
