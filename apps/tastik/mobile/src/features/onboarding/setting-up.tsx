@@ -1,5 +1,6 @@
 import { ScenePanel } from "@quintal/onboarding/mobile";
 import {
+  isDone,
   settingUpBeat,
   startingItems,
   starterListWords,
@@ -28,23 +29,23 @@ function ItemRow({ item }: { item: TryItem }) {
   const { t, locale } = useLanguage();
   const label = starterListWords(t).items[item.item];
   const number = numbers(locale);
-  const done = item.stage === undefined ? item.done : item.stage === "done";
+  const done = isDone(item);
   return (
     <Row>
       <StepCircle
-        fill={item.stage === undefined ? (done ? "full" : "empty") : fills[item.stage]}
+        fill={item.kind === "kanban" ? fills[item.stage] : done ? "full" : "empty"}
         label={label}
       />
       <View className="flex-1 py-2">
         <Text struck={done} lines={1}>
           {label}
         </Text>
-        {item.stage === undefined ? null : (
+        {item.kind === "kanban" ? (
           <Text variant="quiet">{t(`try.stage.${item.stage}`)}</Text>
-        )}
+        ) : null}
       </View>
-      {item.count === undefined ? null : <Pill label={number(item.count)} />}
-      {item.amount === undefined ? null : <Pill label={number(item.amount)} />}
+      {item.kind === "stepper" ? <Pill label={number(item.count)} /> : null}
+      {item.kind === "calculator" ? <Pill label={number(item.amount)} /> : null}
     </Row>
   );
 }
@@ -55,34 +56,31 @@ export function SettingUpScene({ name }: { name: StarterListName }) {
   const items = startingItems(name);
   const shown = useBeats(items.length, settingUpBeat(items.length));
   return (
-    <ScenePanel>
-      <View className="min-h-11 flex-row items-center gap-3 px-1">
-        <ListMark icon={icon} color={color} size="small" />
-        <View className="flex-1">
-          <Text variant="label" lines={1}>
-            {starterListWords(t).names[name]}
-          </Text>
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <ScenePanel>
+        <View className="min-h-11 flex-row items-center gap-3 px-1">
+          <ListMark icon={icon} color={color} size="small" />
+          <View className="flex-1">
+            <Text variant="label" lines={1}>
+              {starterListWords(t).names[name]}
+            </Text>
+          </View>
+          <Tally count={shown} width={48} />
         </View>
-        <Tally count={shown} width={48} />
-      </View>
-      <Rows>
-        {items.map((item, index) =>
-          index < shown ? (
-            <Enter key={item.item} from="start">
-              <ItemRow item={item} />
-            </Enter>
-          ) : (
-            <View
-              key={item.item}
-              className="opacity-0"
-              accessibilityElementsHidden
-              importantForAccessibility="no-hide-descendants"
-            >
-              <ItemRow item={item} />
-            </View>
-          ),
-        )}
-      </Rows>
-    </ScenePanel>
+        <Rows>
+          {items.map((item, index) =>
+            index < shown ? (
+              <Enter key={item.item} from="start">
+                <ItemRow item={item} />
+              </Enter>
+            ) : (
+              <View key={item.item} className="opacity-0">
+                <ItemRow item={item} />
+              </View>
+            ),
+          )}
+        </Rows>
+      </ScenePanel>
+    </View>
   );
 }

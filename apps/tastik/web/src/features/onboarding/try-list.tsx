@@ -1,13 +1,16 @@
-import { ScenePanel } from "@quintal/onboarding/web";
+import { ScenePanel, type DemoProps } from "@quintal/onboarding/web";
 import { Checkbox } from "@quintal/ui/shadcn/checkbox";
 import {
+  firstListName,
+  isDone,
   starterListWords,
   starterLists,
-  useTriedList,
+  useTriedLists,
   useTryList,
   type StarterListName,
+  type TastikOnboarding,
 } from "@tastik/client";
-import type { Stage } from "@tastik/contracts";
+import { limits } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
 import { useId } from "react";
 import { useLanguage } from "../../language.tsx";
@@ -20,10 +23,10 @@ export const tryRow = "group flex min-h-12 items-center gap-3 border-b px-4 py-1
 export const struck =
   "bg-linear-to-r from-current to-current bg-size-[0%_1.5px] bg-position-[0_58%] bg-no-repeat transition-[background-size,color] duration-300 ease-(--ease-settle) group-data-done:bg-size-[100%_1.5px] group-data-done:text-muted-foreground";
 
-export function TryNudge({ checked }: { checked: boolean }) {
+export function TryNudge({ checked, answers }: DemoProps<TastikOnboarding>) {
   const { t } = useLanguage();
-  const tried = useTriedList();
-  return checked && !tried ? (
+  const tried = useTriedLists();
+  return checked && !tried(firstListName(answers)) ? (
     <p role="alert" className="text-sm text-destructive">
       {t("onboarding.demo.nudge")}
     </p>
@@ -52,40 +55,40 @@ export function TryListScene({ name }: { name: StarterListName }) {
       <ul className={tryRows}>
         {list.items.map((item, index) => {
           const label = words.items[item.item];
-          const stage: Stage = item.stage ?? "todo";
-          const done = kind === "kanban" ? stage === "done" : item.done;
           const box = `${id}-${item.item}`;
           return (
-            <li key={item.item} className={tryRow} data-done={done ? "" : undefined}>
-              {kind === "kanban" ? (
+            <li key={item.item} className={tryRow} data-done={isDone(item) ? "" : undefined}>
+              {item.kind === "kanban" ? (
                 <StageCircle
                   name={label}
-                  stage={stage}
-                  onAdvance={(next) => list.change(index, { stage: next })}
+                  stage={item.stage}
+                  onAdvance={(next) => list.move(index, next)}
                 />
               ) : (
                 <Checkbox
                   id={box}
                   className="size-5"
                   checked={item.done}
-                  onCheckedChange={(checked) => list.change(index, { done: checked === true })}
+                  onCheckedChange={(checked) => list.tick(index, checked === true)}
                 />
               )}
               <span className="grid min-w-0 flex-1">
-                {kind === "kanban" ? (
-                  <span className="truncate">
-                    <span className={struck}>{label}</span>
-                  </span>
+                {item.kind === "kanban" ? (
+                  <>
+                    <span className="truncate">
+                      <span className={struck}>{label}</span>
+                    </span>
+                    <span className="text-sm text-muted-foreground">
+                      {t(`try.stage.${item.stage}`)}
+                    </span>
+                  </>
                 ) : (
                   <label htmlFor={box} className="truncate">
                     <span className={struck}>{label}</span>
                   </label>
                 )}
-                {kind === "kanban" ? (
-                  <span className="text-sm text-muted-foreground">{t(`try.stage.${stage}`)}</span>
-                ) : null}
               </span>
-              {item.count !== undefined ? (
+              {item.kind === "stepper" ? (
                 <Stepper
                   value={item.count}
                   step={1}
@@ -93,10 +96,10 @@ export function TryListScene({ name }: { name: StarterListName }) {
                   label={label}
                   fewer={t("try.fewer", { name: label })}
                   more={t("try.more", { name: label })}
-                  onValueChange={(count) => list.change(index, { count: Math.min(count, 99) })}
+                  onValueChange={(count) => list.count(index, Math.min(count, limits.count))}
                 />
               ) : null}
-              {item.amount !== undefined ? (
+              {item.kind === "calculator" ? (
                 <span className="tabular-nums">{number(item.amount)}</span>
               ) : null}
             </li>

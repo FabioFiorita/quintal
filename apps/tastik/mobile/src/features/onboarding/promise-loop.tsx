@@ -61,5 +61,9 @@ function PackingRound() {
 
 export function PromiseLoop() {
   const round = useLoop(beat * (strokes + 1) + 2400);
-  return <PackingRound key={round} />;
+  return (
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <PackingRound key={round} />
+    </View>
+  );
 }

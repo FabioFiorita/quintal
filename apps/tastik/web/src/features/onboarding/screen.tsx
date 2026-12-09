@@ -7,9 +7,10 @@ import { Button } from "@quintal/ui/shadcn/button";
 import {
   onboardingCopy,
   tastikOnboarding,
+  firstListName,
   TryListProvider,
   useSession,
-  useTriedList,
+  useTriedLists,
   useSignIn,
   useSignUp,
   useVerifyTwoFactor,
@@ -71,28 +72,28 @@ function SaveList({ choose }: AccountProps<TastikOnboarding>) {
   );
   return (
     <div className="grid gap-4">
-        {form === "signIn" ? (
-          <SignInForm
-            pages={pages}
-            signIn={signIn}
-            social={social}
-            onStart={choose}
-            onSignedIn={onSignedIn}
-            onCodeNeeded={() => setForm("code")}
-          />
-        ) : (
-          <SignUpForm
-            product={pages.product}
-            signUp={signUp}
-            onSignedIn={onSignedIn}
-            social={social}
-            onStart={choose}
-          />
-        )}
-        {form === "signIn"
-          ? switchTo("signUp", t("signIn.toSignUp"))
-          : switchTo("signIn", t("signUp.toSignIn"))}
-        {invitation}
+      {form === "signIn" ? (
+        <SignInForm
+          pages={pages}
+          signIn={signIn}
+          social={social}
+          onStart={choose}
+          onSignedIn={onSignedIn}
+          onCodeNeeded={() => setForm("code")}
+        />
+      ) : (
+        <SignUpForm
+          product={pages.product}
+          signUp={signUp}
+          onSignedIn={onSignedIn}
+          social={social}
+          onStart={choose}
+        />
+      )}
+      {form === "signIn"
+        ? switchTo("signUp", t("signIn.toSignUp"))
+        : switchTo("signIn", t("signUp.toSignIn"))}
+      {invitation}
     </div>
   );
 }
@@ -103,7 +104,7 @@ function FirstRun({ saved }: { saved: SavedJourney | null }) {
   const { onboarding } = route.useRouteContext();
   const session = useSession();
   const router = useRouter();
-  const tried = useTriedList();
+  const tried = useTriedLists();
 
   return (
     <Page
@@ -118,7 +119,7 @@ function FirstRun({ saved }: { saved: SavedJourney | null }) {
         copy={onboardingCopy(t)}
         scene={onboardingScene}
         Demo={TryNudge}
-        stepDone={(step) => step !== "demo" || tried}
+        stepDone={(step, answers) => step !== "demo" || tried(firstListName(answers))}
         Reveal={StarterListEditor}
         Account={SaveList}
         Paywall={OnToPaywall}

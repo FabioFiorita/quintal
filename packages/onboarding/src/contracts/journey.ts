@@ -74,7 +74,7 @@ export function resume(
     accountReady: boolean;
     now: number;
     leftOut?: LeftOut;
-    stepDone?: (step: string) => boolean;
+    stepDone?: (step: string, answers: Answers) => boolean;
   },
 ): Journey {
   const parsed = savedJourneySchema.safeParse(stored);
@@ -85,7 +85,7 @@ export function resume(
   const kept: Record<string, readonly string[]> = {};
   for (const [index, candidate] of flow.steps.entries()) {
     if (candidate.kind === "form") {
-      const missing = !leftOut.includes(candidate.id) && !stepDone(candidate.id);
+      const missing = !leftOut.includes(candidate.id) && !stepDone(candidate.id, answers);
       if (missing && index < position) position = index;
       continue;
     }

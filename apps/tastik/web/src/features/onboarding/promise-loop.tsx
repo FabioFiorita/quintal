@@ -28,12 +28,7 @@ function PackingRound() {
           const done = index < ticked;
           return (
             <li key={item} className={tryRow} data-done={done ? "" : undefined}>
-              <Checkbox
-                className="pointer-events-none size-5"
-                checked={done}
-                tabIndex={-1}
-                aria-hidden
-              />
+              <Checkbox className="size-5" checked={done} />
               <span className="flex-1 truncate">
                 <span className={struck}>{words.items[item]}</span>
               </span>
@@ -47,5 +42,9 @@ function PackingRound() {
 
 export function PromiseLoop() {
   const round = useLoop(beat * (strokes + 1) + 2400);
-  return <PackingRound key={round} />;
+  return (
+    <div aria-hidden inert>
+      <PackingRound key={round} />
+    </div>
+  );
 }

@@ -1,6 +1,7 @@
 import type { OnboardingCopy } from "@quintal/onboarding/contracts";
 import type { Translate } from "@tastik/i18n";
 import {
+  firstListName,
   forgettingLine,
   helpsWith,
   starterLists,
@@ -34,8 +35,8 @@ export function onboardingCopy(t: Translate): OnboardingCopy<TastikOnboarding> {
       })[problem],
     steps: {
       promise: { title: t("onboarding.promise.title"), lead: t("onboarding.promise.lead") },
-      demo: ({ lists_most }) => {
-        const name = lists_most?.[0] ?? "groceries";
+      demo: (answers) => {
+        const name = firstListName(answers);
         return {
           title: t("onboarding.demo.title", { name: starter.names[name] }),
           lead: t(`onboarding.demo.lead.${starterLists[name].kind}`),
@@ -95,7 +96,7 @@ export function onboardingCopy(t: Translate): OnboardingCopy<TastikOnboarding> {
         },
       },
       setting_up: (answers) => {
-        const name = answers.lists_most?.[0] ?? "groceries";
+        const name = firstListName(answers);
         const title = t("onboarding.settingUp.title", { name: starter.names[name] });
         const helps = helpsWith(answers);
         return helps.length > 0
@@ -108,10 +109,8 @@ export function onboardingCopy(t: Translate): OnboardingCopy<TastikOnboarding> {
               ],
             };
       },
-      starter_list: ({ lists_most }) => ({
-        title: t("onboarding.starterList.title", {
-          name: starter.names[lists_most?.[0] ?? "groceries"],
-        }),
+      starter_list: (answers) => ({
+        title: t("onboarding.starterList.title", { name: starter.names[firstListName(answers)] }),
         lead: t("onboarding.starterList.lead"),
         action: t("onboarding.starterList.save"),
       }),

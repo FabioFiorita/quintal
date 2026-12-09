@@ -228,6 +228,7 @@ export {
 } from "./features/subscription/entry.ts";
 export { onboardingCopy, starterListWords } from "./features/onboarding/copy.ts";
 export {
+  firstListName,
   settingUpBeat,
   starterList,
   starterLists,
@@ -241,7 +242,7 @@ export {
 export {
   startingItems,
   TryListProvider,
-  useTriedList,
+  useTriedLists,
   useTryList,
   type TryItem,
 } from "./features/onboarding/try-list.ts";

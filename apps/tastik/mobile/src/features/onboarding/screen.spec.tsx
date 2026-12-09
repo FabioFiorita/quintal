@@ -35,7 +35,6 @@ const words = {
     foundUsLead: "Tastik is made by one person, so this really helps.",
     friend: "A friend or family member",
     settingUp: "Setting up your Shared costs list",
-    lines: ["A list that adds it up", "A few things to start", "Ready to share with your family"],
     reveal: "Your Shared costs list",
     revealLead: "Change anything now or later.",
     listName: "List name",
@@ -83,11 +82,6 @@ const words = {
     foundUsLead: "O Tastik é feito por uma pessoa só, então isso ajuda muito.",
     friend: "Amigo ou família",
     settingUp: "Preparando sua lista de Contas divididas",
-    lines: [
-      "Uma lista que soma tudo",
-      "Algumas coisas para começar",
-      "Pronta para dividir com a família",
-    ],
     reveal: "Sua lista de Contas divididas",
     revealLead: "Mude o que quiser agora ou depois.",
     listName: "Nome da lista",
@@ -264,9 +258,10 @@ describe("onboarding on the phone", () => {
       await button(w.continue).click();
 
       await expect.element(heading()).toHaveTextContent(w.settingUp);
+      await expect.element(page.getByText(w.helps)).toBeVisible();
       await expect.element(button(w.continue)).not.toBeInTheDocument();
       await vi.advanceTimersByTimeAsync(2400);
-      for (const line of w.lines) await expect.element(page.getByText(line)).toBeVisible();
+      for (const line of w.helpLines) await expect.element(page.getByText(line)).toBeVisible();
       await button(w.continue).click();
 
       await expect.element(heading()).toHaveTextContent(w.reveal);
@@ -294,9 +289,8 @@ describe("onboarding on the phone", () => {
 
       await expect.element(heading()).toHaveTextContent(w.save);
       await expect.element(page.getByText(w.saveLead)).toBeVisible();
-      await expect.element(page.getByText(w.helps)).toBeVisible();
-      for (const line of w.helpLines) await expect.element(page.getByText(line)).toBeVisible();
-      await expect.element(page.getByRole("link", { name: w.invitation })).toBeVisible();
+      await expect.element(page.getByText(w.helps)).not.toBeInTheDocument();
+      await expect.element(button(w.invitation)).toBeVisible();
       await expect.element(button(w.create)).toBeVisible();
       expect(await onboarding.saved()).toEqual({
         step: "save_list",
@@ -372,6 +366,24 @@ describe("onboarding on the phone", () => {
     expect(await onboarding.saved()).toBeNull();
   });
 
+  test("trying one list doesn't count for the list picked after going back", async () => {
+    await show(<OnboardingScreen />, { subscribed: false, signedOut: true });
+    await button("Get started").click();
+    await button("Counts and habits").click();
+    await button("Continue").click();
+    await page.getByRole("checkbox", { name: "Glasses of water", exact: true }).click();
+    await button("Back").click();
+    await button("Home projects").click();
+    await button("Continue").click();
+    await expect.element(heading()).toHaveTextContent("Try your Home projects list");
+    await button("Continue").click();
+    await expect.element(page.getByRole("alert")).toHaveTextContent("Try it once to continue.");
+    await button("Fix the shelf: Doing. Move to Done").click();
+    await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+    await button("Continue").click();
+    await expect.element(heading()).toHaveTextContent("Who else will use it?");
+  });
+
   test("I have an invitation, at the account step, leaves for sign-in with the answers kept", async () => {
     const { onboarding } = await show(<OnboardingScreen />, {
       signedOut: true,
@@ -386,8 +398,7 @@ describe("onboarding on the phone", () => {
         },
       },
     });
-    await expect.element(page.getByText("Tick things off as you go")).toBeVisible();
-    await page.getByRole("link", { name: "I have an invitation" }).click();
+    await page.getByRole("button", { name: "I have an invitation" }).click();
     expect(routerNavigations()).toEqual(["/sign-in"]);
     expect(await onboarding.saved()).toMatchObject({ step: "save_list" });
   });

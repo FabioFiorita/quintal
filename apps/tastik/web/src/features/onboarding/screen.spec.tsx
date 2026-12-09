@@ -226,14 +226,16 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
 
       await expect.element(heading()).toHaveTextContent(w.settingUp);
       await expect.element(page.getByText(w.helps)).toBeVisible();
-      const settingUpRow = (name: string) => page.getByRole("listitem").filter({ hasText: name });
-      await expect.element(settingUpRow(w.firstItem)).not.toBeInTheDocument();
+      const settingUpItem = (name: string) => page.getByText(name, { exact: true });
+      await expect.element(settingUpItem(w.firstItem)).not.toBeVisible();
       await vi.advanceTimersByTimeAsync(600);
-      await expect.element(settingUpRow(w.firstItem)).toHaveTextContent(`${w.firstItem}6`);
-      await expect.element(settingUpRow(w.firstItem)).not.toHaveAttribute("data-done");
-      await expect.element(settingUpRow(w.secondItem)).not.toBeInTheDocument();
+      await expect.element(settingUpItem(w.firstItem)).toBeVisible();
+      const firstRow = settingUpItem(w.firstItem).element().closest("li");
+      expect(firstRow?.textContent).toBe(`${w.firstItem}6`);
+      expect(firstRow?.hasAttribute("data-done")).toBe(false);
+      await expect.element(settingUpItem(w.secondItem)).not.toBeVisible();
       await vi.advanceTimersByTimeAsync(600);
-      await expect.element(settingUpRow(w.secondItem)).toBeVisible();
+      await expect.element(settingUpItem(w.secondItem)).toBeVisible();
       await expect.element(page.getByText(w.helpLine)).not.toBeInTheDocument();
       await expect.element(button(w.continue)).not.toBeInTheDocument();
       await vi.advanceTimersByTimeAsync(1200);
@@ -355,6 +357,24 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
       event: "onboarding_account_completed",
       properties: { flow, step: "save_list", method: "email" },
     });
+  });
+
+  test("trying one list doesn't count for the list picked after going back", async () => {
+    open("/", { signedOut: true, subscribed: false });
+    await button("Get started").click();
+    await radio("Counts and habits").click();
+    await button("Continue").click();
+    await page.getByRole("checkbox", { name: "Glasses of water" }).click();
+    await button("Back").click();
+    await radio("Home projects").click();
+    await button("Continue").click();
+    await expect.element(heading()).toHaveTextContent("Try your Home projects list");
+    await button("Continue").click();
+    await expect.element(page.getByRole("alert")).toHaveTextContent("Try it once to continue.");
+    await button("Fix the shelf: Doing. Move to Done").click();
+    await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+    await button("Continue").click();
+    await expect.element(heading()).toHaveTextContent("Who else will use it?");
   });
 
   test("I have an invitation, at the account step, leaves for sign-in", async () => {
