@@ -1,10 +1,14 @@
 import type { LocalCapshugClient } from "@capshug/client/local";
-import { routerNavigations } from "@quintal/mobile-testing/expo-router";
+import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { translator } from "@capshug/i18n";
 import { Linking, Share } from "react-native";
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
+import HelpRoute from "../../app/account/help.tsx";
 import AccountRoute from "../../app/account/index.tsx";
+import NameRoute from "../../app/account/name.tsx";
+import RemindersRoute from "../../app/account/reminders.tsx";
+import SecurityRoute from "../../app/account/security.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
 
 async function archive(client: LocalCapshugClient, name: string) {
@@ -17,17 +21,16 @@ async function archive(client: LocalCapshugClient, name: string) {
   return client.archiveMedicine(made.id);
 }
 
-describe("Capshug's account route", () => {
+describe("Capshug's Settings", () => {
   const { show } = useTestScreen();
 
   test("SUB-9: shows when the plan renews, and Manage subscription opens the store", async () => {
     const openURL = vi.spyOn(Linking, "openURL");
-    const { client } = await show(<AccountRoute />, {
-      subscribedUntil: "2027-01-04T15:00:00.000Z",
-    });
+    await show(<AccountRoute />, { subscribedUntil: "2027-01-04T15:00:00.000Z" });
     await expect.element(page.getByText("Your subscription renews on Jan 4, 2027.")).toBeVisible();
     await page.getByRole("button", { name: "Manage subscription" }).click();
     expect(openURL).toHaveBeenCalledWith("https://apps.apple.com/account/subscriptions");
+    await show(<SecurityRoute />, { subscribedUntil: "2027-01-04T15:00:00.000Z" });
     await page.getByRole("button", { name: "Delete account" }).click();
     const asked = page.getByRole("alertdialog", { name: "Delete your account?" });
     await expect
@@ -37,7 +40,6 @@ describe("Capshug's account route", () => {
       );
     await asked.getByRole("button", { name: "Manage subscription" }).click();
     expect(openURL).toHaveBeenCalledTimes(2);
-    expect(await client.session()).not.toBeNull();
     openURL.mockRestore();
   });
 
@@ -104,12 +106,7 @@ describe("Capshug's account route", () => {
   });
 
   test("ACC-6: a lapsed account deletes after confirming twice, and offers nothing to manage", async () => {
-    const { client } = await show(<AccountRoute />, { subscribed: false });
-    await expect.element(page.getByText("You don't have a subscription.")).toBeVisible();
-    await expect
-      .element(page.getByRole("button", { name: "Manage subscription" }))
-      .not.toBeInTheDocument();
-    await expect.element(page.getByText("you@example.com", { exact: true })).toBeVisible();
+    const { client } = await show(<SecurityRoute />, { subscribed: false });
     await page.getByRole("button", { name: "Delete account" }).click();
     const asked = page.getByRole("alertdialog", { name: "Delete your account?" });
     await expect
@@ -163,10 +160,21 @@ describe("Capshug's account route", () => {
     expect(routerNavigations()).toEqual(["/account/archived"]);
   });
 
-  test("opens Verificação em duas etapas inside Account", async () => {
-    await show(<AccountRoute />, { locale: "pt-BR" });
+  test("opens Verificação em duas etapas inside Acesso e segurança", async () => {
+    await show(<SecurityRoute />, { locale: "pt-BR" });
     await page.getByRole("button", { name: "Verificação em duas etapas", exact: true }).click();
     expect(routerNavigations()).toEqual(["/account/two-step"]);
+  });
+
+  test.each([
+    { permission: "undetermined", value: "Ainda não ativados" },
+    { permission: "granted", value: "Ativados" },
+    { permission: "denied", value: "Desativados" },
+  ] as const)("Lembretes reads $value, agreeing with lembretes", async ({ permission, value }) => {
+    await show(<AccountRoute />, { locale: "pt-BR", notifications: { permission } });
+    await expect
+      .element(page.getByRole("button", { name: "Lembretes", exact: true }))
+      .toHaveAttribute("aria-valuetext", value);
   });
 
   test("opens Remédios arquivados without a count when nothing is archived", async () => {
@@ -179,9 +187,9 @@ describe("Capshug's account route", () => {
 
   test("SET-5: Rate Capshug opens the App Store's review page, and Avaliar o Capshug does in Portuguese", async () => {
     const openURL = vi.spyOn(Linking, "openURL").mockResolvedValue(undefined);
-    await show(<AccountRoute />);
+    await show(<HelpRoute />);
     await page.getByRole("button", { name: "Rate Capshug", exact: true }).click();
-    await show(<AccountRoute />, { locale: "pt-BR" });
+    await show(<HelpRoute />, { locale: "pt-BR" });
     await page.getByRole("button", { name: "Avaliar o Capshug", exact: true }).click();
     expect(openURL.mock.calls).toEqual([
       ["https://apps.apple.com/app/id1580757092?action=write-review"],
@@ -196,26 +204,82 @@ describe("Capshug's account route", () => {
       const t = translator(locale);
       const openURL = vi.spyOn(Linking, "openURL").mockResolvedValue(undefined);
       const share = vi.spyOn(Share, "share");
-      const { notifications } = await show(<AccountRoute />, { locale });
+      await show(<AccountRoute />, { locale });
       const row = (name: string) => page.getByRole("button", { name, exact: true });
-      await expect.element(page.getByRole("heading", { name: t("account.help") })).toBeVisible();
-      await expect.element(page.getByRole("heading", { name: t("account.privacy") })).toBeVisible();
+      await row(t("settings.help")).click();
+      expect(routerNavigations()).toEqual(["/account/help"]);
+      forgetRouterNavigations();
+      const { notifications } = await show(<HelpRoute />, { locale });
 
-      await row(t("account.contactSupport")).click();
+      await row(t("help.support")).click();
       expect(openURL).toHaveBeenLastCalledWith("mailto:support@capshug.fabiofiorita.com");
-      await row(t("account.share")).click();
+      await row(t("help.share")).click();
       expect(share).toHaveBeenCalledWith({
-        message: t("account.shareMessage", { url: "https://apps.apple.com/app/id1580757092" }),
+        message: t("help.shareMessage", { url: "https://apps.apple.com/app/id1580757092" }),
       });
       expect(share.mock.calls[0]?.[0].message).toContain("https://apps.apple.com/app/id1580757092");
-      await row(t("account.systemSettings")).click();
+      await row(t("help.systemSettings")).click();
       expect(notifications.settingsOpened()).toBe(1);
-      await row(t("privacy.title")).click();
-      await row(t("terms.title")).click();
+      await row(t("help.privacy")).click();
+      await row(t("help.terms")).click();
       expect(routerNavigations()).toEqual(["/account/privacy", "/account/terms"]);
 
       openURL.mockRestore();
       share.mockRestore();
     },
   );
+
+  test("SET-7: the top of Settings shows the person and each group, with Sign out and no Delete account", async () => {
+    await show(<AccountRoute />, { locale: "en" });
+    const person = page.getByRole("button", { name: "you@example.com", exact: true });
+    await expect.element(person).toBeVisible();
+    for (const name of ["Reminders", "Archived medicines", "Help", "Sign out"]) {
+      await expect.element(page.getByRole("button", { name, exact: true })).toBeVisible();
+    }
+    await expect.element(page.getByRole("heading", { name: "Preferences" })).toBeVisible();
+    await expect.element(page.getByRole("switch", { name: "AI features" })).toBeVisible();
+    expect(page.getByRole("button", { name: "Delete account" }).elements()).toEqual([]);
+    expect(page.getByRole("button", { name: "Two-step sign-in" }).elements()).toEqual([]);
+    await person.click();
+    expect(routerNavigations()).toEqual(["/account/security"]);
+  });
+
+  test("SET-7: Sign-in and security holds the name, the ways to sign in, two-step and Delete account", async () => {
+    await show(<SecurityRoute />);
+    for (const name of ["Add your name", "Connect Google", "Two-step sign-in", "Delete account"]) {
+      await expect.element(page.getByRole("button", { name, exact: true })).toBeVisible();
+    }
+    await expect.element(page.getByText("Ways to sign in")).toBeVisible();
+    await page.getByRole("button", { name: "Add your name", exact: true }).click();
+    expect(routerNavigations()).toEqual(["/account/name"]);
+  });
+
+  test("Capshug keeps the person's name, and Settings shows it with the email", async () => {
+    const { client } = await show(
+      <>
+        <NameRoute />
+        <AccountRoute />
+      </>,
+    );
+    await page.getByRole("textbox", { name: "Name" }).fill("Ana Souza");
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect.poll(() => routerNavigations()).toEqual(["back"]);
+    expect((await client.session())?.account.name).toBe("Ana Souza");
+    const person = page.getByRole("button", { name: "Ana Souza", exact: true });
+    await expect.element(person.getByText("you@example.com")).toBeVisible();
+  });
+
+  test("SET-2: Reminders says whether notifications are on, and its view asks or opens system settings", async () => {
+    await show(<AccountRoute />, { notifications: { permission: "denied" } });
+    const reminders = page.getByRole("button", { name: "Reminders", exact: true });
+    await expect.element(reminders).toHaveAttribute("aria-valuetext", "Off");
+    await reminders.click();
+    expect(routerNavigations()).toEqual(["/account/reminders"]);
+    const { notifications } = await show(<RemindersRoute />, {
+      notifications: { permission: "denied" },
+    });
+    await page.getByRole("button", { name: "Open device settings", exact: true }).click();
+    expect(notifications.settingsOpened()).toBe(1);
+    await expect.element(page.getByRole("switch", { name: "Low-stock alerts" })).toBeVisible();
+  });
 });

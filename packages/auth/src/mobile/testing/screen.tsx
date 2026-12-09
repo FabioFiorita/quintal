@@ -6,6 +6,7 @@ import type { AccountOperation } from "../../client/account.ts";
 import { localAccount, type LocalAccountOptions } from "../../client/adapters/local.ts";
 import {
   addSignInMethodMutationOptions,
+  changeNameMutationOptions,
   confirmTwoFactorMutationOptions,
   deleteAccountMutationOptions,
   requestPasswordResetMutationOptions,
@@ -21,7 +22,15 @@ import {
   turnOffTwoFactorMutationOptions,
   verifyTwoFactorMutationOptions,
 } from "../../client/index.ts";
-import { AccountScreen, type AccountScreenProps } from "../account.tsx";
+import { NameScreen } from "../name.tsx";
+import {
+  HelpScreen,
+  SettingsScreen,
+  SettingsTwoStepScreen,
+  SignInSecurityScreen,
+  type SettingsScreenProps,
+} from "../settings.tsx";
+import type { HelpLinks, SettingsApp } from "../settings-app.ts";
 import { createLocalNativeSignIn } from "../../native-sign-in/local.ts";
 import type { NativeSignIn } from "../../native-sign-in/native-sign-in.ts";
 import { FormScreen } from "@quintal/ui/mobile";
@@ -35,7 +44,6 @@ import {
   type SignInScreenProps,
   type SocialSignIn,
 } from "../sign-in.tsx";
-import { TwoStepScreen } from "../two-step.tsx";
 import { VerifyEmailScreen } from "../verify-email.tsx";
 import {
   exampleAccount,
@@ -130,60 +138,63 @@ function ExampleTwoStepCode({
   );
 }
 
-function ExampleTwoStep({
-  client,
-  locale,
-  onDone,
-}: {
-  client: LocalClient;
-  locale: ExampleLocale;
-  onDone: () => void;
-}) {
-  return (
-    <TwoStepScreen
-      product={exampleProduct<AccountScreenKey>(locale)}
-      session={useQuery(sessionQueryOptions(client, scope)).data}
-      setUpTwoFactor={useMutation(setUpTwoFactorMutationOptions(client))}
-      confirmTwoFactor={useMutation(confirmTwoFactorMutationOptions(client, scope))}
-      turnOffTwoFactor={useMutation(turnOffTwoFactorMutationOptions(client, scope))}
-      onDone={onDone}
-    />
-  );
+type SettingsExtras = Pick<SettingsApp, "deleteNotice" | "deleteAlternative" | "nameDetail">;
+
+function useExampleSettingsApp(
+  client: LocalClient,
+  locale: ExampleLocale,
+  nativeSignIn: NativeSignIn,
+  help: HelpLinks,
+  extras: SettingsExtras,
+): SettingsApp {
+  return {
+    product: exampleProduct<AccountScreenKey>(locale),
+    session: useQuery(sessionQueryOptions(client, scope)).data,
+    signInMethods: {
+      methods: useQuery(signInMethodsQueryOptions(client, scope)).data,
+      nativeSignIn,
+      add: useMutation(addSignInMethodMutationOptions(client, scope)),
+      addPassword: useMutation(requestPasswordResetMutationOptions(client)),
+    },
+    changeName: useMutation(changeNameMutationOptions(client, scope)),
+    twoStep: {
+      setUpTwoFactor: useMutation(setUpTwoFactorMutationOptions(client)),
+      confirmTwoFactor: useMutation(confirmTwoFactorMutationOptions(client, scope)),
+      turnOffTwoFactor: useMutation(turnOffTwoFactorMutationOptions(client, scope)),
+    },
+    signOut: useMutation(signOutMutationOptions(client, scope)),
+    signOutEverywhere: useMutation(signOutEverywhereMutationOptions(client, scope)),
+    deleteAccount: useMutation(deleteAccountMutationOptions(client, scope)),
+    help,
+    ...extras,
+  };
 }
 
-function ExampleAccount({
+export type SettingsView = "settings" | "security" | "name" | "two-step" | "help";
+
+function ExampleSettings({
+  view,
   client,
   locale,
-  onTwoStep,
   nativeSignIn,
-  ...slots
+  help,
+  extras,
+  slots,
 }: {
+  view: SettingsView;
   client: LocalClient;
   locale: ExampleLocale;
-  onTwoStep: () => void;
   nativeSignIn: NativeSignIn;
-} & Pick<
-  AccountScreenProps,
-  "profile" | "settings" | "help" | "deleteNotice" | "deleteAlternative"
->) {
-  const signInMethods = {
-    methods: useQuery(signInMethodsQueryOptions(client, scope)).data,
-    nativeSignIn,
-    add: useMutation(addSignInMethodMutationOptions(client, scope)),
-    addPassword: useMutation(requestPasswordResetMutationOptions(client)),
-  };
-  return (
-    <AccountScreen
-      product={exampleProduct<AccountScreenKey>(locale)}
-      session={useQuery(sessionQueryOptions(client, scope)).data}
-      signOut={useMutation(signOutMutationOptions(client, scope))}
-      signOutEverywhere={useMutation(signOutEverywhereMutationOptions(client, scope))}
-      deleteAccount={useMutation(deleteAccountMutationOptions(client, scope))}
-      openTwoStep={onTwoStep}
-      signInMethods={signInMethods}
-      {...slots}
-    />
-  );
+  help: HelpLinks;
+  extras: SettingsExtras;
+  slots: Omit<SettingsScreenProps, "app">;
+}) {
+  const app = useExampleSettingsApp(client, locale, nativeSignIn, help, extras);
+  if (view === "security") return <SignInSecurityScreen app={app} />;
+  if (view === "name") return <NameScreen app={app} />;
+  if (view === "two-step") return <SettingsTwoStepScreen app={app} />;
+  if (view === "help") return <HelpScreen app={app} />;
+  return <SettingsScreen app={app} {...slots} />;
 }
 
 function ExampleVerifyEmail({ client, locale }: { client: LocalClient; locale: ExampleLocale }) {
@@ -274,57 +285,55 @@ export function useAccountTestScreen() {
     return { client };
   }
 
-  async function showTwoStep(options: ShowOptions = {}) {
-    const { client, locale, show } = await start(options, false);
-    const done: string[] = [];
-    let opened = 0;
-    const showAgain = () => {
-      opened += 1;
-      show(
-        <ExampleTwoStep
-          key={opened}
-          client={client}
-          locale={locale}
-          onDone={() => done.push("done")}
-        />,
-      );
-    };
-    showAgain();
-    return { client, done, showAgain };
-  }
-
-  async function showAccount(
+  async function showSettings(
+    view: SettingsView,
     options: ShowOptions &
-      Pick<
-        AccountScreenProps,
-        "profile" | "settings" | "help" | "deleteNotice" | "deleteAlternative"
-      > & { nativeSignIn?: NativeSignIn } = {},
+      SettingsExtras &
+      Partial<Omit<SettingsScreenProps, "app">> & {
+        nativeSignIn?: NativeSignIn;
+        systemSettings?: boolean;
+      } = {},
   ) {
     const {
-      profile,
-      settings,
-      help,
       deleteNotice,
       deleteAlternative,
+      nameDetail,
+      subscription = null,
+      sections = null,
+      preferences = null,
+      developer,
+      systemSettings = false,
       nativeSignIn = createLocalNativeSignIn().nativeSignIn,
       ...rest
     } = options;
     const { account, client, locale, show } = await start(rest, false);
-    const twoStepOpened: string[] = [];
-    show(
-      <ExampleAccount
-        client={client}
-        locale={locale}
-        onTwoStep={() => twoStepOpened.push("two-step")}
-        nativeSignIn={nativeSignIn}
-        profile={profile}
-        settings={settings}
-        help={help}
-        deleteNotice={deleteNotice}
-        deleteAlternative={deleteAlternative}
-      />,
-    );
-    return { account, client, twoStepOpened };
+    const opened: string[] = [];
+    const help: HelpLinks = {
+      support: () => opened.push("support"),
+      rate: () => opened.push("rate"),
+      share: () => opened.push("share"),
+      privacy: () => opened.push("privacy"),
+      terms: () => opened.push("terms"),
+      ...(systemSettings ? { systemSettings: () => opened.push("system settings") } : {}),
+    };
+    let shown = 0;
+    const showAgain = (next: SettingsView = view) => {
+      shown += 1;
+      show(
+        <ExampleSettings
+          key={shown}
+          view={next}
+          client={client}
+          locale={locale}
+          nativeSignIn={nativeSignIn}
+          help={help}
+          extras={{ deleteNotice, deleteAlternative, nameDetail }}
+          slots={{ subscription, sections, preferences, developer }}
+        />,
+      );
+    };
+    showAgain();
+    return { account, client, opened, showAgain };
   }
 
   async function showVerifyEmail(options: ShowOptions = {}) {
@@ -333,5 +342,5 @@ export function useAccountTestScreen() {
     return { account, client, failNext };
   }
 
-  return { showSignIn, showForgotPassword, showAccount, showTwoStep, showVerifyEmail };
+  return { showSignIn, showForgotPassword, showSettings, showVerifyEmail };
 }

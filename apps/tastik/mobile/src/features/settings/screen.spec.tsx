@@ -2,10 +2,13 @@ import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import type { createLocalTastikClient } from "@tastik/client/local";
 import type { AssistantScope } from "@tastik/contracts";
 import { onlineManager } from "@tanstack/react-query";
-import { Linking } from "react-native";
+import { Linking, Share } from "react-native";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
+import AssistantsRoute from "../../app/account/assistants.tsx";
+import HelpRoute from "../../app/account/help.tsx";
 import AccountRoute from "../../app/account/index.tsx";
+import SecurityRoute from "../../app/account/security.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
 
 const callback = "https://assistant.example/callback";
@@ -29,7 +32,7 @@ async function connect(
   );
 }
 
-describe("Tastik's account route", () => {
+describe("Tastik's Settings", () => {
   const { show } = useTestScreen();
 
   afterEach(() => {
@@ -38,7 +41,7 @@ describe("Tastik's account route", () => {
 
   test("offers Manage subscription and warns that an App Store subscription keeps renewing", async () => {
     const openURL = vi.spyOn(Linking, "openURL");
-    const { client } = await show(<AccountRoute />, { subscribedThrough: "app_store" });
+    const { client } = await show(<SecurityRoute />, { subscribedThrough: "app_store" });
     await page.getByRole("button", { name: "Delete account" }).click();
     const asked = page.getByRole("alertdialog", { name: "Delete your account?" });
     await expect
@@ -49,6 +52,7 @@ describe("Tastik's account route", () => {
     await asked.getByRole("button", { name: "Manage subscription" }).click();
     expect(openURL).toHaveBeenCalledWith("https://apps.apple.com/account/subscriptions");
     expect(await client.session()).not.toBeNull();
+    await show(<AccountRoute />, { subscribedThrough: "app_store" });
     await page.getByRole("button", { name: "Manage subscription" }).click();
     expect(openURL).toHaveBeenCalledTimes(2);
   });
@@ -119,7 +123,7 @@ describe("Tastik's account route", () => {
   );
 
   test("says deleting cancels a web subscription, without offering to manage it first", async () => {
-    await show(<AccountRoute />, { subscribedThrough: "web", locale: "pt-BR" });
+    await show(<SecurityRoute />, { subscribedThrough: "web", locale: "pt-BR" });
     await page.getByRole("button", { name: "Apagar conta" }).click();
     const asked = page.getByRole("alertdialog", { name: "Apagar sua conta?" });
     await expect
@@ -135,27 +139,56 @@ describe("Tastik's account route", () => {
     ).toEqual(["Cancelar", "Apagar conta"]);
   });
 
-  test("opens Your name from Account, and shows the name in the row", async () => {
-    await show(<AccountRoute />);
+  test("ACC-11: opens Your name from Sign-in and security", async () => {
+    await show(<SecurityRoute />);
     await page.getByRole("button", { name: "Add your name" }).click();
-    expect(routerNavigations()).toEqual(["/account/display-name"]);
+    expect(routerNavigations()).toEqual(["/account/name"]);
   });
 
-  test("shows the saved name in the row", async () => {
+  test("ACC-9: the top of Settings shows the name and email, and each row opens its view", async () => {
     await show(<AccountRoute />, { name: "Bea" });
-    await expect
-      .element(page.getByRole("button", { name: "Change name" }))
-      .toHaveAttribute("aria-valuetext", "Bea");
+    const person = page.getByRole("button", { name: "Bea", exact: true });
+    await expect.element(person.getByText("you@example.com")).toBeVisible();
+    await expect.element(page.getByRole("heading", { name: "Preferences" })).toBeVisible();
+    await expect.element(page.getByRole("switch", { name: "AI features" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Sign out", exact: true })).toBeVisible();
+    expect(page.getByRole("button", { name: "Delete account" }).elements()).toEqual([]);
+    await person.click();
+    await page.getByRole("button", { name: "Assistants", exact: true }).click();
+    await page.getByRole("button", { name: "Help", exact: true }).click();
+    expect(routerNavigations()).toEqual([
+      "/account/security",
+      "/account/assistants",
+      "/account/help",
+    ]);
   });
 
-  test("opens Two-step sign-in from Account", async () => {
-    await show(<AccountRoute />);
+  test("ACC-9: Sign-in and security shows the saved name, the ways to sign in and the account's actions", async () => {
+    await show(<SecurityRoute />, { name: "Bea" });
+    await expect
+      .element(page.getByRole("button", { name: "Your name" }))
+      .toHaveAttribute("aria-valuetext", "Bea");
+    for (const name of ["Two-step sign-in", "Sign out everywhere", "Delete account"]) {
+      await expect.element(page.getByRole("button", { name, exact: true })).toBeVisible();
+    }
+    await expect.element(page.getByText("Ways to sign in")).toBeVisible();
+  });
+
+  test("Assistants on the top of Settings counts the connected ones", async () => {
+    await show(<AccountRoute />, { before: (local) => connect(local, "Claude", "read") });
+    await expect
+      .element(page.getByRole("button", { name: "Assistants", exact: true }))
+      .toHaveAttribute("aria-valuetext", "1");
+  });
+
+  test("opens Two-step sign-in from Sign-in and security", async () => {
+    await show(<SecurityRoute />);
     await page.getByRole("button", { name: "Two-step sign-in", exact: true }).click();
     expect(routerNavigations()).toEqual(["/account/two-step"]);
   });
 
   test("lists connected assistants, and Disconnect revokes one after confirming, on a lapsed subscription", async () => {
-    const { client, analytics } = await show(<AccountRoute />, {
+    const { client, analytics } = await show(<AssistantsRoute />, {
       subscribed: false,
       now,
       before: async (local) => {
@@ -163,7 +196,6 @@ describe("Tastik's account route", () => {
         await connect(local, "Cursor", "read write");
       },
     });
-    await expect.element(page.getByText("Connected assistants")).toBeVisible();
     await expect.element(page.getByText("Read and change", { exact: true })).toBeVisible();
     await expect.element(page.getByText("Read only", { exact: true })).toBeVisible();
     await expect.element(page.getByText("Connected on December 5, 2026").first()).toBeVisible();
@@ -184,7 +216,7 @@ describe("Tastik's account route", () => {
   });
 
   test("keeps the assistant when the confirmation is cancelled", async () => {
-    const { client } = await show(<AccountRoute />, {
+    const { client } = await show(<AssistantsRoute />, {
       before: (local) => connect(local, "Claude", "read"),
     });
     await page.getByRole("button", { name: "Disconnect Claude" }).click();
@@ -193,7 +225,7 @@ describe("Tastik's account route", () => {
   });
 
   test("says when there are none, and when they didn't load", async () => {
-    await show(<AccountRoute />, {
+    await show(<AssistantsRoute />, {
       before: async (local) => local.failNext("listAssistants", new Error("The network dropped.")),
     });
     await expect.element(page.getByText("Your assistants didn't load.")).toBeVisible();
@@ -225,7 +257,7 @@ describe("Tastik's account route", () => {
     async ({ locale, empty, how, copy, copied, guide, guidePage }) => {
       const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
       const openURL = vi.spyOn(Linking, "openURL").mockResolvedValue(undefined);
-      await show(<AccountRoute />, { locale });
+      await show(<AssistantsRoute />, { locale });
       await expect.element(page.getByText(empty)).toBeVisible();
       await expect.element(page.getByText(how)).toBeVisible();
       const copyRow = page.getByRole("button", { name: copy });
@@ -241,12 +273,11 @@ describe("Tastik's account route", () => {
   );
 
   test("speaks Portuguese", async () => {
-    const { client } = await show(<AccountRoute />, {
+    const { client } = await show(<AssistantsRoute />, {
       locale: "pt-BR",
       now,
       before: (local) => connect(local, null, "read write"),
     });
-    await expect.element(page.getByText("Assistentes conectados")).toBeVisible();
     await expect.element(page.getByText("Assistente sem nome", { exact: true })).toBeVisible();
     await expect.element(page.getByText("Conectado em 5 de dezembro de 2026")).toBeVisible();
     await page.getByRole("button", { name: "Desconectar Assistente sem nome" }).click();
@@ -259,7 +290,7 @@ describe("Tastik's account route", () => {
   });
 
   test("offline, says disconnecting needs a connection and keeps the assistant", async () => {
-    const { client } = await show(<AccountRoute />, {
+    const { client } = await show(<AssistantsRoute />, {
       before: (local) => connect(local, "Claude", "read"),
     });
     await expect.element(page.getByText("Claude", { exact: true })).toBeVisible();
@@ -276,50 +307,56 @@ describe("Tastik's account route", () => {
   test.each([
     {
       locale: "en",
-      headings: ["Help and feedback", "Legal"],
       rows: {
         "Rate Tastik": "https://apps.apple.com/app/id6459197048?action=write-review",
-        Support: "mailto:support@tastik.fabiofiorita.com",
-        Privacy: "https://tastik.fabiofiorita.com/privacy",
-        Terms: "https://tastik.fabiofiorita.com/terms",
+        "Contact support": "mailto:support@tastik.fabiofiorita.com",
+        "Privacy Policy": "https://tastik.fabiofiorita.com/privacy",
+        "Terms of Use": "https://tastik.fabiofiorita.com/terms",
       },
+      share: "Share Tastik",
+      message: "Tastik keeps my lists. Try it: https://apps.apple.com/app/id6459197048",
     },
     {
       locale: "pt-BR",
-      headings: ["Ajuda e opinião", "Informações legais"],
       rows: {
         "Avaliar o Tastik": "https://apps.apple.com/app/id6459197048?action=write-review",
-        Suporte: "mailto:support@tastik.fabiofiorita.com",
-        Privacidade: "https://tastik.fabiofiorita.com/pt-BR/privacy",
-        Termos: "https://tastik.fabiofiorita.com/pt-BR/terms",
+        "Falar com o suporte": "mailto:support@tastik.fabiofiorita.com",
+        "Política de Privacidade": "https://tastik.fabiofiorita.com/pt-BR/privacy",
+        "Termos de Uso": "https://tastik.fabiofiorita.com/pt-BR/terms",
       },
+      share: "Compartilhar o Tastik",
+      message:
+        "O Tastik guarda minhas listas. Experimente: https://apps.apple.com/app/id6459197048",
     },
   ] as const)(
-    "SET-1, SET-2 and PLT-13: Rate Tastik, Privacy and Terms open their pages and Support writes an email ($locale)",
-    async ({ locale, headings, rows }) => {
+    "SET-1, SET-2 and PLT-13: Help rates, writes to support, shares Tastik and opens the policies ($locale)",
+    async ({ locale, rows, share, message }) => {
       const openURL = vi.spyOn(Linking, "openURL").mockResolvedValue(undefined);
-      await show(<AccountRoute />, { locale });
-      for (const heading of headings) {
-        await expect.element(page.getByRole("heading", { name: heading })).toBeVisible();
-      }
+      const sharing = vi
+        .spyOn(Share, "share")
+        .mockResolvedValue({ action: "sharedAction", activityType: undefined });
+      await show(<HelpRoute />, { locale });
       for (const [label, url] of Object.entries(rows)) {
         await page.getByRole("button", { name: label, exact: true }).click();
         expect(openURL).toHaveBeenLastCalledWith(url);
       }
       expect(openURL).toHaveBeenCalledTimes(4);
+      await page.getByRole("button", { name: share, exact: true }).click();
+      expect(sharing).toHaveBeenCalledWith({ message });
       openURL.mockRestore();
+      sharing.mockRestore();
     },
   );
 
   test.each([
     {
       locale: "en",
-      support: "Support",
+      support: "Contact support",
       line: "No email app found. Write to support@tastik.fabiofiorita.com.",
     },
     {
       locale: "pt-BR",
-      support: "Suporte",
+      support: "Falar com o suporte",
       line: "Nenhum app de email encontrado. Escreva para support@tastik.fabiofiorita.com.",
     },
   ] as const)(
@@ -328,7 +365,7 @@ describe("Tastik's account route", () => {
       const openURL = vi
         .spyOn(Linking, "openURL")
         .mockRejectedValue(new Error("No Activity found"));
-      await show(<AccountRoute />, { locale });
+      await show(<HelpRoute />, { locale });
       await page.getByRole("button", { name: support, exact: true }).click();
       await expect.element(page.getByRole("alertdialog", { name: line })).toBeVisible();
       openURL.mockRestore();

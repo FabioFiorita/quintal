@@ -1,5 +1,5 @@
 import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-testing/expo-router";
-import { afterEach, describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import AccountRoute from "../../app/account/index.tsx";
 import ImportRoute from "../../app/import.tsx";
@@ -87,7 +87,7 @@ describe("bringing Tastik 4's lists into the account", () => {
     });
   });
 
-  test("IMP-1: Not now leaves the account as it is, and Account keeps a row to do it later", async () => {
+  test("IMP-1: Not now leaves the account as it is, and Settings keeps a row to do it later", async () => {
     const { client } = await show(
       <>
         <ImportRoute />
@@ -157,11 +157,46 @@ describe("bringing Tastik 4's lists into the account", () => {
     await expect.element(page.getByText("Suas listas chegaram")).toBeVisible();
   });
 
-  test("a phone without Tastik 4 shows nothing about it in Account", async () => {
+  test("a phone without Tastik 4 shows nothing about it in Settings", async () => {
     await show(<AccountRoute />);
-    await expect.element(page.getByText("Connected assistants")).toBeVisible();
-    await expect.element(page.getByText("From before the update")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Assistants", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("Bring in your lists")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Lists brought in")).not.toBeInTheDocument();
   });
+
+  test.each([
+    { days: 29, shown: true },
+    { days: 31, shown: false },
+  ])(
+    "IMP-2: Settings says the lists were brought in for 30 days, here $days days later",
+    async ({ days, shown }) => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2026-11-01T12:00:00.000Z"));
+      try {
+        await show(<AccountRoute />, {
+          oldApp: oldTastikPhones.everyday,
+          before: async (local) => {
+            const found = await findOldTastik(
+              createLocalOldAppData(oldTastikPhones.everyday).data,
+              {
+                now: new Date("2026-11-01T12:00:00.000Z"),
+                untitled: { list: "Untitled list", item: "Untitled item" },
+              },
+            );
+            if (found.kind !== "ready") throw new Error("The everyday phone should be ready.");
+            await local.importV4Data(found.payload);
+            vi.setSystemTime(new Date(Date.parse("2026-11-01T12:00:00.000Z") + days * 86_400_000));
+          },
+        });
+        await expect.element(page.getByText("Assistants", { exact: true })).toBeVisible();
+        const row = page.getByText("Lists brought in");
+        if (shown) await expect.element(row).toBeVisible();
+        else await expect.element(row).not.toBeInTheDocument();
+      } finally {
+        vi.useRealTimers();
+      }
+    },
+  );
 });
 
 describe("what the check for old data found", () => {

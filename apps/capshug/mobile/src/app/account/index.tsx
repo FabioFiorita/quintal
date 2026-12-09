@@ -1,1 +1,1 @@
-export { AccountScreen as default } from "../../features/account/screen.tsx";
+export { SettingsHome as default } from "../../features/settings/screen.tsx";

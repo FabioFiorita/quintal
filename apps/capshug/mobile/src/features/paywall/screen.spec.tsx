@@ -108,9 +108,9 @@ describe("Capshug's paywall on the phone", () => {
     ]);
   });
 
-  test("opens Account, where people can sign out instead of subscribing", async () => {
+  test("opens Settings, where people can sign out instead of subscribing", async () => {
     await show(<SubscribeRoute />, { subscribed: false });
-    await page.getByRole("button", { name: "Account" }).click();
+    await page.getByRole("button", { name: "Settings" }).click();
     expect(routerNavigations()).toEqual(["/account"]);
   });
 
@@ -118,7 +118,7 @@ describe("Capshug's paywall on the phone", () => {
     setRouterHistory({ canGoBack: true });
     await show(<SubscribeRoute />, { subscribed: false });
     await expect.element(page.getByRole("button", { name: "$3.99 a month" })).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Account" })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "Settings" })).not.toBeInTheDocument();
   });
 
   test("bought from the paywall over Account, both sheets close and Today shows", async () => {

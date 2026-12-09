@@ -8,6 +8,7 @@ import { page } from "vitest/browser";
 import TabsLayout from "../../app/(tabs)/_layout.tsx";
 import TodayRoute from "../../app/(tabs)/(today)/index.tsx";
 import AccountRoute from "../../app/account/index.tsx";
+import RemindersRoute from "../../app/account/reminders.tsx";
 import ManualRoute from "../../app/medicines/add/manual.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { AddMedicineFlow } from "../ai-add/flow.tsx";
@@ -138,11 +139,11 @@ describe("ONB-6: Today explains blocked reminders", () => {
     await expect
       .element(
         page.getByText(
-          "Capshug can't remind you to take your medicines. Allow notifications in Settings.",
+          "Capshug can't remind you to take your medicines. Allow notifications in your device's settings.",
         ),
       )
       .toBeVisible();
-    await button("Open Settings").click();
+    await button("Open device settings").click();
     expect(notifications.settingsOpened()).toBe(1);
     notifications.setPermission("granted");
     appReturns();
@@ -157,7 +158,7 @@ describe("ONB-6: Today explains blocked reminders", () => {
       before: (client) => add(client, "Losartana"),
     });
     await expect.element(page.getByText("Lembretes desligados")).toBeVisible();
-    await expect.element(button("Abrir Ajustes")).toBeVisible();
+    await expect.element(button("Abrir ajustes do aparelho")).toBeVisible();
   });
 
   test("stays away when notifications are on", async () => {
@@ -194,12 +195,11 @@ describe("ONB-6: Today explains blocked reminders", () => {
   });
 });
 
-describe("SET-2 and SET-3: Reminders in Account", () => {
+describe("SET-2 and SET-3: Reminders in Settings", () => {
   const { show } = useTestScreen();
 
-  test("SET-2: notifications not asked yet turn on from Account", async () => {
-    const { notifications } = await show(<AccountRoute />);
-    await expect.element(page.getByRole("heading", { name: "Reminders" })).toBeVisible();
+  test("SET-2: notifications not asked yet turn on from Settings", async () => {
+    const { notifications } = await show(<RemindersRoute />);
     await expect.element(page.getByText("Not asked yet")).toBeVisible();
     await button("Turn on notifications").click();
     await expect.element(page.getByText("On", { exact: true })).toBeVisible();
@@ -208,18 +208,18 @@ describe("SET-2 and SET-3: Reminders in Account", () => {
   });
 
   test("SET-2: notifications turned off read Off and open Settings, in Portuguese too", async () => {
-    const { notifications } = await show(<AccountRoute />, {
+    const { notifications } = await show(<RemindersRoute />, {
       locale: "pt-BR",
       notifications: { permission: "denied" },
     });
     await expect.element(page.getByText("Desativadas")).toBeVisible();
-    await button("Abrir Ajustes").click();
+    await button("Abrir ajustes do aparelho").click();
     expect(notifications.settingsOpened()).toBe(1);
     expect(notifications.permissionRequests()).toBe(0);
   });
 
   test("SET-3: low-stock alerts start on and turn off, even after the subscription ended", async () => {
-    const { client } = await show(<AccountRoute />, { subscribed: false });
+    const { client } = await show(<RemindersRoute />, { subscribed: false });
     const lowStock = page.getByRole("switch", { name: "Low-stock alerts" });
     await expect.element(lowStock).toBeChecked();
     await lowStock.click();
@@ -229,7 +229,7 @@ describe("SET-2 and SET-3: Reminders in Account", () => {
   });
 
   test("SET-3: a change that doesn't save says so and keeps the switch as it was", async () => {
-    const { client } = await show(<AccountRoute />, {
+    const { client } = await show(<RemindersRoute />, {
       locale: "pt-BR",
       before: async (local) =>
         local.failNext("updateReminderPreferences", new Error("connection reset")),
@@ -269,7 +269,7 @@ describe("REM-2 and ACC-5: this phone gets reminders while signed in", () => {
     const { client, notifications } = await show(
       <>
         <TabsLayout />
-        <AccountRoute />
+        <RemindersRoute />
       </>,
     );
     await expect.element(page.getByText("Not asked yet")).toBeVisible();

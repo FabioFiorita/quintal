@@ -31,9 +31,9 @@ describe.each([1280, 320])("ways to sign in at %i pixels", (width) => {
     const ways = page.getByRole("region", { name: "Ways to sign in" });
     await expect.element(ways.getByText("Password")).toBeVisible();
     await expect.element(ways.getByText("Added")).toBeVisible();
-    await expect.element(button("Add Apple")).toBeVisible();
+    await expect.element(button("Connect Apple")).toHaveTextContent("Connect");
     expect(document.documentElement.scrollWidth).toBe(width);
-    await button("Add Google").click();
+    await button("Connect Google").click();
     await expect.poll(() => state.left).toHaveLength(1);
     expect(new URL(state.left[0] ?? "").pathname).toBe("/local-sign-in/google");
     expect(asked).toEqual([
@@ -50,7 +50,7 @@ describe.each([1280, 320])("ways to sign in at %i pixels", (width) => {
     await expect
       .element(page.getByRole("alert"))
       .toHaveTextContent(
-        "This Google account already has its own Tastik account. To use it here, sign in with Google, delete that account in Account, then come back and add it.",
+        "This Google account already has its own Tastik account. To use it here, sign in with Google, delete that account, then come back and add it.",
       );
   });
 
@@ -58,7 +58,7 @@ describe.each([1280, 320])("ways to sign in at %i pixels", (width) => {
     "says nothing when the person cancels on the provider's page (%s)",
     async (error) => {
       open(`${security}&adding=google&error=${error}`);
-      await expect.element(button("Add Google")).toBeVisible();
+      await expect.element(button("Connect Google")).toBeVisible();
       expect(page.getByRole("alert").elements()).toHaveLength(0);
     },
   );
@@ -72,8 +72,8 @@ describe.each([1280, 320])("ways to sign in at %i pixels", (width) => {
 
   test("adds a password through the reset email, after saying what happens", async () => {
     const client = open(security, { before: signsInWith(["google"]) });
-    await button("Add a password").click();
-    const asked = page.getByRole("alertdialog", { name: "Add a password?" });
+    await button("Create a password").click();
+    const asked = page.getByRole("alertdialog", { name: "Create a password?" });
     await expect
       .element(
         asked.getByText(
@@ -83,7 +83,7 @@ describe.each([1280, 320])("ways to sign in at %i pixels", (width) => {
       .toBeVisible();
     await asked.getByRole("button", { name: "Send the link" }).click();
     await expect.element(page.getByText("We sent the link to you@example.com.")).toBeVisible();
-    expect(page.getByRole("button", { name: "Add a password" }).elements()).toHaveLength(0);
+    expect(page.getByRole("button", { name: "Create a password" }).elements()).toHaveLength(0);
     expect(await client.session()).not.toBeNull();
   });
 
@@ -92,8 +92,8 @@ describe.each([1280, 320])("ways to sign in at %i pixels", (width) => {
       account: "hidden@privaterelay.appleid.com",
       before: signsInWith(["apple"]),
     });
-    await button("Add a password").click();
-    const asked = page.getByRole("alertdialog", { name: "Add a password?" });
+    await button("Create a password").click();
+    const asked = page.getByRole("alertdialog", { name: "Create a password?" });
     await expect
       .element(
         asked.getByText(
@@ -116,7 +116,7 @@ describe.each([1280, 320])("ways to sign in at %i pixels", (width) => {
       open(security, { desktop: true, signInInBrowser, before: signsInWith(["google"]) });
       const ways = page.getByRole("region", { name: "Ways to sign in" });
       await expect.element(ways.getByText("Google")).toBeVisible();
-      await expect.element(button("Add a password")).toBeVisible();
+      await expect.element(button("Create a password")).toBeVisible();
       expect(ways.getByText("Apple").elements()).toHaveLength(0);
     },
   );
@@ -124,9 +124,9 @@ describe.each([1280, 320])("ways to sign in at %i pixels", (width) => {
   test("speaks Brazilian Portuguese", async () => {
     open(security, { locale: "pt-BR", before: signsInWith(["apple"]) });
     await expect
-      .element(page.getByRole("region", { name: "Formas de entrar" }).getByText("Adicionado"))
+      .element(page.getByRole("region", { name: "Formas de entrar" }).getByText("Conectado"))
       .toBeVisible();
-    await expect.element(button("Adicionar Google")).toBeVisible();
+    await expect.element(button("Conectar Google")).toBeVisible();
     await button("Criar uma senha").click();
     await expect.element(page.getByRole("alertdialog", { name: "Criar uma senha?" })).toBeVisible();
   });

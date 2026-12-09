@@ -1,1 +1,3 @@
-export { TwoStepScreen as default } from "../../features/account/two-step.tsx";
+import { views } from "../../features/settings/app.ts";
+
+export default views.TwoStepView;

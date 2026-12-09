@@ -21,26 +21,26 @@ const headerButtons = () =>
     .elements()
     .map((element) => element.getAttribute("aria-label"));
 
-describe("Account in every tab's header", () => {
+describe("Settings in every tab's header", () => {
   const { show } = useTestScreen();
 
-  test.each(tabs)("%s opens Account from the leading header button", async (_tab, route) => {
+  test.each(tabs)("%s opens Settings from the leading header button", async (_tab, route) => {
     await show(route);
-    const account = page.getByRole("button", { name: "Account", exact: true });
+    const account = page.getByRole("button", { name: "Settings", exact: true });
     await expect.element(account).toBeVisible();
     expect(account.elements()).toHaveLength(1);
     await account.click();
     expect(routerNavigations()).toEqual(["/account"]);
   });
 
-  test("Medicines keeps Add on the trailing side, after Account", async () => {
+  test("Medicines keeps Add on the trailing side, after Settings", async () => {
     await show(<MedicinesRoute />);
     await expect.element(page.getByRole("button", { name: "Add medicine" }).first()).toBeVisible();
-    expect(headerButtons().slice(0, 2)).toEqual(["Account", "Add medicine"]);
+    expect(headerButtons().slice(0, 2)).toEqual(["Settings", "Add medicine"]);
   });
 
-  test("in Portuguese, the button reads Conta", async () => {
+  test("in Portuguese, the button reads Ajustes", async () => {
     await show(<ReportsRoute />, { locale: "pt-BR" });
-    await expect.element(page.getByRole("button", { name: "Conta", exact: true })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Ajustes", exact: true })).toBeVisible();
   });
 });

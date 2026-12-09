@@ -47,11 +47,11 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### ACC-7 Add a way to sign in
 
-- Does: Account lists the ways the account signs in (Apple, Google, password) and adds a missing one. The account's email stays the same, even when the added Apple or Google account uses another address. An Apple or Google account that already has its own Capshug account is refused with a sentence that says how to get out of it; nothing is merged. "Add a password" sends the reset link (ACC-4) to the account's email; for a Hide My Email account it says the link goes to the address the person uses with Apple.
+- Does: Settings → Sign-in and security lists the ways the account signs in (Apple and Google as cards with Connected or Connect, and the password row) and adds a missing one. The account's email stays the same, even when the added Apple or Google account uses another address. An Apple or Google account that already has its own Capshug account is refused with a sentence that says how to get out of it; nothing is merged. "Create a password" sends the reset link (ACC-4) to the account's email; for a Hide My Email account it says the link goes to the address the person uses with Apple.
 - Surfaces: ios, server
 - Check: server: signed-out sign-in keeps matching by email exactly as before, and adding needs a session, refuses an identity another account holds, is rate limited, and revokes an added Apple identity on Delete account (`packages/auth/src/server/sign-in-methods.spec.ts`).
   - phone: add Google, the refusal sentence, the password through the reset email, a password for Hide My Email worded around Apple, in both languages (`packages/auth/src/mobile/sign-in-methods.spec.tsx`).
-  - Integration: Add Apple on the preview build opens the native sheet and the row turns to Added.
+  - Integration: Connect Apple on the preview build opens the native sheet and the Apple card turns to Connected.
 
 ### ACC-5 Sign out
 
@@ -64,7 +64,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 - Does: Confirmed twice. It deletes every medicine, dose, refill and device, ends all sessions and revokes Sign in with Apple tokens. Apple requires it in apps that create accounts.
 - Surfaces: ios, server
 - Check: server: DELETE the account → `GET /api/auth/get-session` returns no session and the account's rows are gone from the local D1. An Apple-signed account's refresh token is revoked at the stubbed Apple (`packages/auth/src/server/social-sign-in.spec.ts`).
-  - phone: Settings → Delete account → the welcome.
+  - phone: Settings → Sign-in and security → Delete account → the welcome.
 
 ## Subscription and paywall
 
@@ -832,9 +832,9 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### SET-2 Permission status
 
-- Does: Notifications, critical alerts and alarms, each with a button to ask or to open system settings.
+- Does: Settings → Reminders says whether notifications are on, with a button to ask or to open the device settings.
 - Surfaces: ios
-- Check: phone: with notifications denied → "Off" and a button that opens system settings.
+- Check: phone: with notifications denied → Reminders reads Off, and Open device settings opens the device settings.
 
 ### SET-3 Low-stock alert switch
 
@@ -846,25 +846,25 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 - Does: The list of archived medicines, each with Restore.
 - Surfaces: ios
-- Check: phone: Settings → Archived → the archived list.
+- Check: phone: Settings → Archived medicines (with the count) → the archived list.
 
 ### SET-5 Support, rating and sharing
 
-- Does: Contact support, rate the app, share it, and open System Settings.
+- Does: Settings → Help: Contact support, Rate Capshug, Share Capshug and Device settings, each opening its target.
 - Surfaces: ios
 - Check: phone: each row opens its target (mail, store page, share sheet, system settings).
 
 ### SET-6 Privacy policy and terms
 
-- Does: A new policy for Brazil's data law (LGPD) that describes the server, the AI provider and analytics. The phone shows every section of the website's policy and terms except the ones about the website. Before the first AI use on a device, Capshug asks to send the photo or description to Google (Gemini), says Google doesn't train on it and links to the policy; Not now sends nothing, Allow goes ahead and isn't asked again. AI features in Account turns AI off, so Add medicine opens straight on the form, and turning it back on asks again. Photos are deleted right after reading, and analytics never carry medicine names.
+- Does: A new policy for Brazil's data law (LGPD) that describes the server, the AI provider and analytics. The phone shows every section of the website's policy and terms except the ones about the website. Before the first AI use on a device, Capshug asks to send the photo or description to Google (Gemini), says Google doesn't train on it and links to the policy; Not now sends nothing, Allow goes ahead and isn't asked again. AI features in Settings → Preferences turns AI off, so Add medicine opens straight on the form, and turning it back on asks again. Photos are deleted right after reading, and analytics never carry medicine names.
 - Surfaces: ios
 - Check: phone: open both pages in English and Portuguese → they mention the server, the AI provider and analytics, and show no website-only section. With nothing allowed, Continue on Describe → the question; Not now → no AI request; Allow → the draft is read and the next add doesn't ask. AI features off → `+` opens the form; on again → the three ways return and the next AI add asks.
 
 ### SET-7 Account
 
-- Does: Shows the email and offers Sign out and Delete account.
+- Does: The top of Settings shows the name and email and opens Sign-in and security: Your name, ways to sign in, two-step sign-in, Sign out everywhere and Delete account. Sign out sits at the bottom of Settings.
 - Surfaces: ios
-- Check: phone: Settings → Account → the email and both actions.
+- Check: phone: Settings → the name, the email and Sign out; the name row → Sign-in and security, with Delete account at the bottom.
 
 ### SET-8 Language
 
@@ -927,7 +927,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### IMP-2 Import 5.x data from the phone
 
-- Does: Reads the old app's SQLite database on the phone and uploads medicines, schedules, doses, refills, pauses and badges to the account. A weekly plan keeps its start's weekday, named in the schedule. Data that lived only in iCloud isn't imported.
+- Does: Reads the old app's SQLite database on the phone and uploads medicines, schedules, doses, refills, pauses and badges to the account. A weekly plan keeps its start's weekday, named in the schedule. Data that lived only in iCloud isn't imported. The first run offers it, and Settings → Preferences keeps offering it for 30 days after the phone first opens this version. After the import, Settings says the medicines were brought in, for 30 days.
 - Surfaces: ios, server
 - Check: iOS simulator: the IMP-1 install → Import → the server has the seeded medicine and its doses.
 

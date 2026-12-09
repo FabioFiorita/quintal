@@ -182,7 +182,7 @@ function Navigator() {
               />
               <Stack.Screen
                 name="account"
-                options={{ ...sheet(t("account.title")), headerShown: false }}
+                options={{ ...sheet(t("settings.title")), headerShown: false }}
               />
             </Stack.Protected>
           </Stack>

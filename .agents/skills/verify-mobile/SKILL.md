@@ -57,7 +57,7 @@ integrations, and `integrations` prints what they recorded, read from the app's 
 
 ## Developer section
 
-Development builds end Account with a Developer section; release builds don't have it.
+Development builds end Settings with a Developer section; release builds don't have it.
 Open it with `v open account`. It switches the local client's state at once, with no
 rebuild and no Metro restart: Free week, Yearly, Monthly, No end date (the state the app
 starts in), Lapsed, New account, and Reset onboarding. Each app's page says what each one shows.

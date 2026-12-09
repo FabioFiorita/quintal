@@ -19,9 +19,15 @@ function memory() {
   };
 }
 
+const now = new Date("2026-12-08T12:00:00.000Z");
+const importedNow = "2026-12-08T09:00:00.000Z";
+const firstOpenedAt = importedNow;
+
 describe("what the phone shows about the old data", () => {
   test("old data and no import yet: the offer opens after sign-in and Account keeps a row", () => {
-    expect(importOffer({ found: "ready", imported: false, answer: null })).toEqual({
+    expect(
+      importOffer({ firstOpenedAt, found: "ready", importedAt: null, answer: null, now }),
+    ).toEqual({
       opens: "offer",
       screen: "offer",
       row: "offer",
@@ -29,7 +35,9 @@ describe("what the phone shows about the old data", () => {
   });
 
   test("after Not now the offer stops opening by itself, but Account still offers it", () => {
-    expect(importOffer({ found: "ready", imported: false, answer: "not-now" })).toEqual({
+    expect(
+      importOffer({ firstOpenedAt, found: "ready", importedAt: null, answer: "not-now", now }),
+    ).toEqual({
       opens: null,
       screen: "offer",
       row: "offer",
@@ -37,13 +45,20 @@ describe("what the phone shows about the old data", () => {
   });
 
   test("an account that already imported shows its receipt once on a phone with old data", () => {
-    expect(importOffer({ found: "ready", imported: true, answer: null })).toEqual({
+    expect(
+      importOffer({ firstOpenedAt, found: "ready", importedAt: importedNow, answer: null, now }),
+    ).toEqual({
       opens: "receipt",
       screen: "receipt",
       row: "imported",
     });
-    expect(importOffer({ found: "ready", imported: true, answer: "seen" }).opens).toBeNull();
-    expect(importOffer({ found: "none", imported: true, answer: null })).toEqual({
+    expect(
+      importOffer({ firstOpenedAt, found: "ready", importedAt: importedNow, answer: "seen", now })
+        .opens,
+    ).toBeNull();
+    expect(
+      importOffer({ firstOpenedAt, found: "none", importedAt: importedNow, answer: null, now }),
+    ).toEqual({
       opens: null,
       screen: null,
       row: "imported",
@@ -51,7 +66,15 @@ describe("what the phone shows about the old data", () => {
   });
 
   test("after Not now, bringing the lists in from Account doesn't reopen the import as the first screen", () => {
-    expect(importOffer({ found: "ready", imported: true, answer: "not-now" })).toEqual({
+    expect(
+      importOffer({
+        firstOpenedAt,
+        found: "ready",
+        importedAt: importedNow,
+        answer: "not-now",
+        now,
+      }),
+    ).toEqual({
       opens: null,
       screen: "receipt",
       row: "imported",
@@ -59,20 +82,96 @@ describe("what the phone shows about the old data", () => {
   });
 
   test("old data that can't come in yet says so once and stays in Account", () => {
-    expect(importOffer({ found: "waiting", imported: false, answer: null })).toEqual({
+    expect(
+      importOffer({ firstOpenedAt, found: "waiting", importedAt: null, answer: null, now }),
+    ).toEqual({
       opens: "waiting",
       screen: "waiting",
       row: "waiting",
     });
-    expect(importOffer({ found: "waiting", imported: false, answer: "seen" }).opens).toBeNull();
+    expect(
+      importOffer({ firstOpenedAt, found: "waiting", importedAt: null, answer: "seen", now }).opens,
+    ).toBeNull();
   });
 
   test("no old data, or no answer yet from the phone or the server, opens the app as usual", () => {
     const nothing = { opens: null, screen: null, row: null };
-    expect(importOffer({ found: "none", imported: false, answer: null })).toEqual(nothing);
-    expect(importOffer({ found: "ready", imported: undefined, answer: null })).toEqual(nothing);
-    expect(importOffer({ found: undefined, imported: false, answer: null })).toEqual(nothing);
-    expect(importOffer({ found: "ready", imported: false, answer: undefined })).toEqual(nothing);
+    expect(
+      importOffer({ firstOpenedAt, found: "none", importedAt: null, answer: null, now }),
+    ).toEqual(nothing);
+    expect(
+      importOffer({ firstOpenedAt, found: "ready", importedAt: undefined, answer: null, now }),
+    ).toEqual(nothing);
+    expect(
+      importOffer({ firstOpenedAt, found: undefined, importedAt: null, answer: null, now }),
+    ).toEqual(nothing);
+    expect(
+      importOffer({ firstOpenedAt, found: "ready", importedAt: null, answer: undefined, now }),
+    ).toEqual(nothing);
+  });
+});
+
+describe("how long Settings keeps the brought-in row", () => {
+  const imported = (importedAt: string, at: string) =>
+    importOffer({ firstOpenedAt, found: "none", importedAt, answer: "seen", now: new Date(at) })
+      .row;
+
+  test("shows the row for 30 days after the import, then hides it", () => {
+    const importedAt = "2026-11-08T12:00:00.000Z";
+    expect(imported(importedAt, "2026-11-08T12:00:00.000Z")).toBe("imported");
+    expect(imported(importedAt, "2026-12-08T11:59:59.999Z")).toBe("imported");
+    expect(imported(importedAt, "2026-12-08T12:00:00.000Z")).toBeNull();
+    expect(imported(importedAt, "2027-03-01T00:00:00.000Z")).toBeNull();
+  });
+
+  test("reads the server's date with or without milliseconds or an offset", () => {
+    expect(imported("2026-11-08T12:00:00Z", "2026-12-08T11:59:00.000Z")).toBe("imported");
+    expect(imported("2026-11-08T09:00:00-03:00", "2026-12-08T12:00:00.000Z")).toBeNull();
+  });
+
+  test("still opens the receipt once on a phone with old data after the row is gone", () => {
+    expect(
+      importOffer({
+        firstOpenedAt,
+        found: "ready",
+        importedAt: "2026-10-01T12:00:00.000Z",
+        answer: null,
+        now,
+      }),
+    ).toEqual({ opens: "receipt", screen: "receipt", row: null });
+  });
+});
+
+describe("how long Settings keeps offering to bring the old data in", () => {
+  const firstOpenedAt = "2026-11-08T12:00:00.000Z";
+  const offered = (found: "ready" | "waiting", answer: "not-now" | null, at: string) =>
+    importOffer({ found, importedAt: null, answer, firstOpenedAt, now: new Date(at) });
+
+  test("shows the row for 30 days after this phone first opened the new version, then hides it", () => {
+    expect(offered("ready", "not-now", "2026-12-08T11:59:59.999Z").row).toBe("offer");
+    expect(offered("waiting", "not-now", "2026-12-08T11:59:59.999Z").row).toBe("waiting");
+    expect(offered("ready", "not-now", "2026-12-08T12:00:00.000Z").row).toBeNull();
+    expect(offered("waiting", "not-now", "2027-03-01T00:00:00.000Z").row).toBeNull();
+  });
+
+  test("the first run still offers the import after the row is gone", () => {
+    expect(offered("ready", null, "2027-03-01T00:00:00.000Z")).toEqual({
+      opens: "offer",
+      screen: "offer",
+      row: null,
+    });
+  });
+
+  test("waits for the first-open date before showing anything", () => {
+    expect(
+      importOffer({
+        found: "ready",
+        importedAt: null,
+        answer: null,
+        firstOpenedAt: undefined,
+        now,
+      }),
+    ).toEqual({ opens: null, screen: null, row: null });
   });
 });
 
@@ -92,6 +191,21 @@ describe("what this phone remembers about the import", () => {
     await device.remember("ana", "seen");
     await expect(device.answer("ana")).resolves.toBe("seen");
     await expect(device.afterImportRan("ana")).resolves.toBe(true);
+  });
+
+  test("keeps the first time this phone opened the new version, once for every account", async () => {
+    const { storage } = memory();
+    const device = importOnDevice(storage, "tastik");
+    await expect(device.firstOpened(new Date("2026-12-08T12:00:00.000Z"))).resolves.toBe(
+      "2026-12-08T12:00:00.000Z",
+    );
+    await expect(device.firstOpened(new Date("2027-01-20T08:00:00.000Z"))).resolves.toBe(
+      "2026-12-08T12:00:00.000Z",
+    );
+    await device.forget("ana");
+    await expect(device.firstOpened(new Date("2027-02-01T08:00:00.000Z"))).resolves.toBe(
+      "2026-12-08T12:00:00.000Z",
+    );
   });
 
   test("something unreadable saved under the key counts as no answer", async () => {

@@ -40,10 +40,6 @@ export const allowedCopies: readonly { path: string; reason: string }[] = [
     reason: "Passes the product's hooks and wording to @quintal/auth/mobile's sign-in screens.",
   },
   {
-    path: "mobile/src/features/account/two-step.tsx",
-    reason: "Passes the product's hooks and wording to @quintal/auth/mobile's two-step screen.",
-  },
-  {
     path: "mobile/src/features/unexpected-error/screen.tsx",
     reason:
       "Passes the product's error reporting and wording to @quintal/integrations/mobile's crash screen.",

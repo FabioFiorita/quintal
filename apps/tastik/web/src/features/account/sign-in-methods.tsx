@@ -29,9 +29,9 @@ const names = {
   password: "signInMethods.password",
 } as const satisfies Record<SignInMethod, string>;
 
-const addLabels = {
-  apple: "signInMethods.addApple",
-  google: "signInMethods.addGoogle",
+const connectLabels = {
+  apple: "signInMethods.connectApple",
+  google: "signInMethods.connectGoogle",
 } as const satisfies Record<SocialProvider, string>;
 
 const inUse = {
@@ -86,7 +86,7 @@ export function SignInMethods() {
         if (!added && !addable.includes(provider)) return null;
         const problem = added ? undefined : problemFor(provider);
         let description: ReactNode;
-        if (added) description = t("signInMethods.added");
+        if (added) description = t("signInMethods.connected");
         else if (problem !== undefined)
           description = (
             <span role="alert" className="text-destructive">
@@ -104,12 +104,12 @@ export function SignInMethods() {
                 <Button
                   variant="outline"
                   type="button"
-                  aria-label={t(addLabels[provider])}
+                  aria-label={t(connectLabels[provider])}
                   disabled={link.isPending}
                   loading={link.isPending && starting === provider}
                   onClick={() => add(provider)}
                 >
-                  {t("signInMethods.add")}
+                  {t("signInMethods.connect")}
                 </Button>
               )
             }
@@ -156,11 +156,10 @@ function AddPassword({ email }: { email: string }) {
             <Button
               variant="outline"
               type="button"
-              aria-label={t("signInMethods.addPassword")}
               loading={send.isPending}
               onClick={() => setAsking(true)}
             >
-              {t("signInMethods.add")}
+              {t("signInMethods.addPassword")}
             </Button>
           )
         }

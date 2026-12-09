@@ -7,6 +7,7 @@ import {
   InfoRow,
   LinkRow,
   Row,
+  FormScreen,
   Rows,
   SwitchRow,
   Text,
@@ -14,10 +15,16 @@ import {
 } from "../../ui/index.ts";
 import { useNotificationPermission } from "./permission.ts";
 
-function permissionText(t: Translate, status: NotificationPermission) {
+export function permissionText(t: Translate, status: NotificationPermission) {
   if (status === "granted") return t("reminders.notificationsOn");
   if (status === "denied") return t("reminders.notificationsOff");
   return t("reminders.notificationsNotAsked");
+}
+
+export function remindersStatusText(t: Translate, status: NotificationPermission) {
+  if (status === "granted") return t("reminders.statusOn");
+  if (status === "denied") return t("reminders.statusOff");
+  return t("reminders.statusNotAsked");
 }
 
 export function RemindersSection() {
@@ -27,7 +34,7 @@ export function RemindersSection() {
   const update = useUpdateReminderPreferences();
   if (status === undefined && preferences === undefined) return null;
   return (
-    <Rows title={t("reminders.title")}>
+    <Rows>
       {status === undefined ? null : (
         <InfoRow label={t("reminders.notifications")} value={permissionText(t, status)} />
       )}
@@ -56,5 +63,13 @@ export function RemindersSection() {
         </Row>
       ) : null}
     </Rows>
+  );
+}
+
+export function RemindersScreen() {
+  return (
+    <FormScreen>
+      <RemindersSection />
+    </FormScreen>
   );
 }

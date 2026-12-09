@@ -1,42 +1,29 @@
-import { Stack } from "expo-router";
+import { SettingsStack } from "@quintal/auth/mobile";
+import { useAccountScreenProduct } from "../../features/account/product.ts";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { headingFont } from "../../ui/font.ts";
 import { useLanguage, useSheets, useStackOptions } from "../../ui/index.ts";
 
 export const unstable_settings = { initialRouteName: "index" };
 
-export default function AccountLayout() {
+export default function SettingsLayout() {
   const { t, locale } = useLanguage();
   const { analytics } = useIntegrations();
-  const screenOptions = useStackOptions({ headingFont });
   const { sheet } = useSheets({ closeLabel: t("medicines.close") });
-  const first = { ...sheet(t("account.title")), presentation: "card" as const };
-  const pushed = (title: string) => ({ ...first, title, headerLeft: undefined });
+  const viewed = (screen: "account" | "archived-medicines" | "privacy" | "terms") => () =>
+    analytics.screenViewed({ screen, locale });
   return (
-    <Stack screenOptions={screenOptions}>
-      <Stack.Screen
-        name="index"
-        options={first}
-        listeners={{ focus: () => analytics.screenViewed({ screen: "account", locale }) }}
-      />
-      <Stack.Screen name="two-step" options={pushed(t("twoStep.title"))} />
-      <Stack.Screen
-        name="archived"
-        options={pushed(t("archived.title"))}
-        listeners={{
-          focus: () => analytics.screenViewed({ screen: "archived-medicines", locale }),
-        }}
-      />
-      <Stack.Screen
-        name="privacy"
-        options={pushed(t("privacy.title"))}
-        listeners={{ focus: () => analytics.screenViewed({ screen: "privacy", locale }) }}
-      />
-      <Stack.Screen
-        name="terms"
-        options={pushed(t("terms.title"))}
-        listeners={{ focus: () => analytics.screenViewed({ screen: "terms", locale }) }}
-      />
-    </Stack>
+    <SettingsStack
+      product={useAccountScreenProduct()}
+      screenOptions={useStackOptions({ headingFont })}
+      sheet={sheet}
+      onFocus={viewed("account")}
+      screens={[
+        { name: "reminders", title: t("reminders.title") },
+        { name: "archived", title: t("archived.title"), onFocus: viewed("archived-medicines") },
+        { name: "privacy", title: t("privacy.title"), onFocus: viewed("privacy") },
+        { name: "terms", title: t("terms.title"), onFocus: viewed("terms") },
+      ]}
+    />
   );
 }
