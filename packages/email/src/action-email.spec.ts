@@ -93,3 +93,9 @@ test("the button refuses links that aren't web pages", () => {
     actionEmail(brand, { ...content, action: { label: "Open", url: "javascript:alert(1)" } }),
   ).toThrow("An email button only links to web pages, not javascript: URLs.");
 });
+
+test("the card has one even border, with no coloured bar on an edge", () => {
+  const { html } = actionEmail(brand, content);
+  expect(html).not.toMatch(/border-(top|right|bottom|left):\s*\d+px solid #bb4d00/);
+  expect(html).toContain("border:1px solid");
+});
