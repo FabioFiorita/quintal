@@ -675,6 +675,25 @@ describe("Capshug's first run on the phone", () => {
     expect(routerNavigations()).toEqual(["/account"]);
   });
 
+  test("on the first run's paywall, a restore that finds nothing says so and keeps the first run going", async () => {
+    const { analytics, onboarding } = await show(<OnboardingRoute />, {
+      subscribed: false,
+      onboardingLeftAt: { ...atAccount, step: "paywall" },
+      firstMedicineKept: keptOmeprazol,
+    });
+    await button("Restore purchases").click();
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent(
+        "Capshug doesn't see a subscription on this account yet. If you just subscribed, check again in a moment.",
+      );
+    const events = analytics.read().map((entry) => entry.event);
+    expect(events).not.toContain("purchases_restored");
+    expect(events).not.toContain("onboarding_completed");
+    expect(await onboarding.saved()).toMatchObject({ step: "paywall" });
+    expect(routerNavigations()).toEqual([]);
+  });
+
   test("signing in with Apple at the account step reports it as Apple and opens the paywall, with no email to confirm", async () => {
     const { analytics, purchases } = await show(<OnboardingRoute />, {
       ...signedOut,

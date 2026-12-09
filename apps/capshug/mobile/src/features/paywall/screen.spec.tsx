@@ -67,7 +67,10 @@ describe("Capshug's paywall on the phone", () => {
     await page.getByRole("button", { name: "Restore purchases" }).click();
     await expect
       .element(page.getByRole("alert"))
-      .toHaveTextContent("Capshug couldn't restore your purchases. Try again.");
+      .toHaveTextContent(
+        "Capshug doesn't see a subscription on this account yet. If you just subscribed, check again in a moment.",
+      );
+    expect(analytics.read()).not.toContainEqual({ event: "purchases_restored", properties: {} });
     purchases.storeHoldsPurchase();
     await page.getByRole("button", { name: "Restore purchases" }).click();
     await expect.poll(async () => (await client.subscription()).active).toBe(true);

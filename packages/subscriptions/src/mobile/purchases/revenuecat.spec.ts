@@ -69,6 +69,7 @@ function recorder() {
     onPurchaseCompleted: (plan) => seen.push(["completed", plan]),
     onPurchaseFailed: () => seen.push(["failed"]),
     onRestoreCompleted: () => seen.push(["restored"]),
+    onNothingRestored: () => seen.push(["nothing restored"]),
     onRestoreFailed: () => seen.push(["restore failed"]),
   };
   return { seen, events };
@@ -152,12 +153,12 @@ describe("RevenueCat purchases on the phone", () => {
     paywall.onPurchaseStarted({
       packageBeingPurchased: { packageType: "LIFETIME", product: { introPrice: null } },
     });
-    paywall.onRestoreCompleted(restoredCustomer({}));
+    paywall.onRestoreCompleted(restoredCustomer({ pro: { isActive: true } }));
     paywall.onRestoreError();
     expect(seen).toEqual([["restored"], ["restore failed"]]);
   });
 
-  test("a restore that finds no subscription isn't a purchase, though the paywall still hears it ended", () => {
+  test("a restore that finds no subscription is neither a purchase nor a restore, and the paywall hears nothing was restored", () => {
     const bought: string[] = [];
     const purchases = createRevenueCatPurchases("test_key", {
       allowTestStore: true,
@@ -166,7 +167,7 @@ describe("RevenueCat purchases on the phone", () => {
     const { seen, events } = recorder();
     storePaywall(purchases.Paywall, events).onRestoreCompleted(restoredCustomer({}));
     expect(bought).toEqual([]);
-    expect(seen).toEqual([["restored"]]);
+    expect(seen).toEqual([["nothing restored"]]);
   });
 
   test("tells the app about a store purchase, and about a restore that found a subscription", () => {
