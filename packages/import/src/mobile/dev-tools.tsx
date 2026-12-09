@@ -74,7 +74,8 @@ export function createImportDevTools<Phone extends string>({
         <ActionRow
           label="Forget this phone's answer"
           onPress={() => forget.mutate()}
-          disabled={forget.isPending || accountId === undefined}
+          disabled={accountId === undefined}
+          loading={forget.isPending}
         />
       </Rows>
     );

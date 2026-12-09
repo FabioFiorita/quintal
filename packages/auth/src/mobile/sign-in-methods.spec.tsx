@@ -123,6 +123,36 @@ describe("ways to sign in on the phone", () => {
     expect(account.lastEmail(google.email, "reset_password")).toBeDefined();
   });
 
+  test("keeps Create a password locked with a spinner while the email sends, and locks the cards beside it", async () => {
+    const { holdNext } = await showAccount({
+      before: async (local) => {
+        await local.signOut();
+        await local.signInWithIdToken({
+          provider: "google",
+          idToken: localIdToken("google", google),
+        });
+      },
+    });
+    const release = holdNext("requestPasswordReset");
+    const create = button("Create a password");
+    await create.click();
+    await page
+      .getByRole("alertdialog", { name: "Create a password?" })
+      .getByRole("button", { name: "Send the link" })
+      .click();
+    await expect.element(create).toHaveAttribute("aria-busy", "true");
+    await expect.element(create).toHaveAttribute("aria-disabled", "true");
+    await expect.element(button("Connect Apple")).toHaveAttribute("aria-disabled", "true");
+    await expect.element(button("Connect Apple")).not.toHaveAttribute("aria-busy", "true");
+    expect(
+      create.element().querySelector('[data-color="accent-selected"]'),
+      "a spinner in the row's colour",
+    ).not.toBeNull();
+    release();
+    await expect.element(page.getByText(`We sent the link to ${google.email}.`)).toBeVisible();
+    await expect.element(button("Connect Apple")).not.toHaveAttribute("aria-disabled", "true");
+  });
+
   test("creates a password for a Hide My Email account without printing Apple's address", async () => {
     const { account } = await showAccount({
       before: async (local) => {

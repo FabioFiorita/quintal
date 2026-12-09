@@ -214,7 +214,8 @@ export function SignInMethodsSection({
           <ActionRow
             label={t("signInMethods.addPassword")}
             onPress={createPassword.confirm}
-            disabled={busy}
+            disabled={asking || add.isPending}
+            loading={addPassword.isPending}
           />
         )}
       </Rows>

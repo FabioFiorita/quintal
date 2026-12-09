@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { Pressable, Text as NativeText, View } from "react-native";
+import { ActivityIndicator, Pressable, Text as NativeText, View } from "react-native";
+import { pressState } from "./button.tsx";
 import { Icon } from "./icon.tsx";
 import { Text } from "./text.tsx";
 
@@ -29,6 +30,8 @@ export function Row({
   label,
   value,
   disabled = false,
+  loading,
+  spinner = "accent-muted-foreground",
 }: {
   children: ReactNode;
   onPress?: () => void;
@@ -36,20 +39,28 @@ export function Row({
   label?: string;
   value?: string;
   disabled?: boolean;
+  loading?: boolean;
+  spinner?: string;
 }) {
   if (!onPress && !onLongPress) return <View className={rowClass}>{children}</View>;
+  const press = pressState({ loading: loading === true, disabled });
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityValue={value === undefined ? undefined : { text: value }}
-      accessibilityState={{ disabled }}
-      disabled={disabled}
+      accessibilityState={press.accessibilityState}
+      disabled={press.disabled}
       onPress={onPress}
       onLongPress={onLongPress}
-      className={`${rowClass} active:bg-muted ${disabled ? "opacity-50" : ""}`}
+      className={`${rowClass} active:bg-muted ${press.dimmed}`}
     >
       {children}
+      {loading === undefined ? null : (
+        <View className="w-5 items-center">
+          {loading ? <ActivityIndicator colorClassName={spinner} /> : null}
+        </View>
+      )}
     </Pressable>
   );
 }
@@ -131,15 +142,23 @@ export function ActionRow({
   label,
   destructive = false,
   disabled = false,
+  loading = false,
   onPress,
 }: {
   label: string;
   destructive?: boolean;
   disabled?: boolean;
+  loading?: boolean;
   onPress: () => void;
 }) {
   return (
-    <Row label={label} onPress={onPress} disabled={disabled}>
+    <Row
+      label={label}
+      onPress={onPress}
+      disabled={disabled}
+      loading={loading}
+      spinner={destructive ? "accent-destructive" : "accent-selected"}
+    >
       <NativeText
         className={`flex-1 py-2 font-sans text-[17px] ${destructive ? "text-destructive" : "text-selected"}`}
       >

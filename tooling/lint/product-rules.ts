@@ -271,6 +271,10 @@ const pressables = new Set<string | undefined>([
   "SecondaryAction",
   "ProviderButton",
   "IconButton",
+  "ActionRow",
+  "Row",
+  "DropdownMenuItem",
+  "ContextMenuItem",
 ]);
 const spinners = new Set<string | undefined>([
   "ActivityIndicator",
@@ -288,7 +292,7 @@ const workFlags = new Set<string | undefined>([
   "working",
 ]);
 const buttonLoadingMessage =
-  'Give the button loading={mutation.isPending} instead. The shared Button (and MainAction, SecondaryAction, IconButton, ProviderButton) locks itself from the tap until the result and swaps its label for a spinner in the label\'s colour, keeping its size and telling screen readers it is busy; the owner asked for that state on every button in both apps, after some buttons said "Saving…", drew their own spinner or only went grey. Keep the label as it is and drop the hand-made spinner and aria-busy. A sibling that would start a conflicting action, such as Delete beside Save, stays locked with disabled while the button that started the work shows loading.';
+  'Give the button, row or menu item loading={mutation.isPending} instead. The shared Button (and MainAction, SecondaryAction, IconButton, ProviderButton) locks itself from the tap until the result and swaps its label for a spinner in the label\'s colour, keeping its size and telling screen readers it is busy; a phone ActionRow or Row shows the spinner at its end, and a web menu item stays open with the spinner in place of its icon. The owner asked for that state on every button and tappable row in both apps, after some said "Saving…", drew their own spinner or only went grey. Keep the label as it is and drop the hand-made spinner and aria-busy. A sibling that would start a conflicting action, such as Delete beside Save, stays locked with disabled while the button that started the work shows loading.';
 
 function attributeNamed(node: Node, name: string) {
   if (node.type !== "JSXOpeningElement") return undefined;

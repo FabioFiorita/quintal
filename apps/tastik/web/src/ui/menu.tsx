@@ -1,5 +1,6 @@
 import { cn } from "cn";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
+import { LoaderCircleIcon } from "./icons.ts";
 import {
   ContextMenuContent as ShadcnContextContent,
   ContextMenuItem as ShadcnContextItem,
@@ -32,8 +33,39 @@ export function DropdownMenuContent({ className, ...props }: ComponentProps<type
   );
 }
 
-export function DropdownMenuItem({ className, ...props }: ComponentProps<typeof ShadcnItem>) {
-  return <ShadcnItem className={cn("rounded-sm", className)} {...props} />;
+export function DropdownMenuItem({
+  className,
+  loading,
+  disabled,
+  closeOnSelect,
+  children,
+  ...props
+}: Omit<ComponentProps<typeof ShadcnItem>, "children"> & {
+  children?: ReactNode;
+  loading?: boolean;
+}) {
+  const busy = loading === true;
+  return (
+    <ShadcnItem
+      {...props}
+      {...(busy ? { "aria-busy": true, "data-loading": "" } : {})}
+      disabled={disabled === true || busy}
+      closeOnSelect={loading === undefined ? closeOnSelect : false}
+      className={cn(
+        "rounded-sm data-loading:data-disabled:opacity-100 data-loading:[&>svg:not([data-slot=menu-item-spinner])]:hidden",
+        className,
+      )}
+    >
+      {busy ? (
+        <LoaderCircleIcon
+          aria-hidden="true"
+          data-slot="menu-item-spinner"
+          className="animate-spin"
+        />
+      ) : null}
+      {children}
+    </ShadcnItem>
+  );
 }
 
 export function DropdownMenuCheckboxItem({

@@ -109,7 +109,7 @@ export function createDevTools({
         <ActionRow
           label="Reset onboarding"
           onPress={() => resetOnboarding.mutate()}
-          disabled={resetOnboarding.isPending}
+          loading={resetOnboarding.isPending}
         />
       </Rows>
     );

@@ -52,7 +52,7 @@ const planted: Record<string, Planted> = {
     '<ActionScreen><Button label="Save" onPress={() => undefined} /></ActionScreen>',
   ),
   "product-rules/button-loading": jsx(
-    '<Button label="Save" disabled={save.isPending} onPress={() => undefined} />',
+    '<ActionRow label="Create a password" disabled={addPassword.isPending} onPress={() => undefined} />',
   ),
   "product-rules/cached-writes": {
     source:
