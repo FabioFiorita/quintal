@@ -13,25 +13,21 @@ import {
 } from "lucide-react";
 
 const glyphs = {
-  just_me: UserIcon,
-  household: HouseHeartIcon,
-  friends_or_team: UsersIcon,
-  scattered: StickyNoteIcon,
-  forgetting: ShoppingBasketIcon,
-  losing_count: Tally5Icon,
-  costs_by_hand: CalculatorIcon,
-  nagging_apps: BellOffIcon,
-  who_does_what: UserRoundSearchIcon,
+  user: UserIcon,
+  houseHeart: HouseHeartIcon,
+  users: UsersIcon,
+  stickyNote: StickyNoteIcon,
+  basket: ShoppingBasketIcon,
+  tally: Tally5Icon,
+  calculator: CalculatorIcon,
+  bellOff: BellOffIcon,
+  userSearch: UserRoundSearchIcon,
 } satisfies Record<string, LucideIcon>;
 
 export type AnswerGlyphName = keyof typeof glyphs;
 
-export function isAnswerGlyph(name: string): name is AnswerGlyphName {
-  return Object.hasOwn(glyphs, name);
-}
-
-export function AnswerGlyph({ name, picked }: { name: AnswerGlyphName; picked: boolean }) {
-  const Glyph = glyphs[name];
+export function AnswerGlyph({ glyph, picked }: { glyph: AnswerGlyphName; picked: boolean }) {
+  const Glyph = glyphs[glyph];
   return (
     <span
       aria-hidden="true"

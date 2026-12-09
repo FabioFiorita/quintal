@@ -119,10 +119,10 @@ function ChoiceCard({
         {mark}
         <FieldContent>
           <FieldTitle className="text-base font-normal">{label}</FieldTitle>
-          {reply ? <p className="text-sm font-medium">{reply}</p> : null}
         </FieldContent>
         {control}
       </Field>
+      {reply ? <p className="-mt-3 px-4 pb-4 text-sm font-medium">{reply}</p> : null}
     </FieldLabel>
   );
 }

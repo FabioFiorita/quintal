@@ -137,6 +137,10 @@ export const starterLists = {
   { kind: ListKind; icon: ListIcon; color: ListColor; items: readonly StarterItem[] }
 >;
 
+export function isStarterList(option: string): option is StarterListName {
+  return Object.hasOwn(starterLists, option);
+}
+
 export function firstListName(
   answers: Partial<Pick<TastikOnboardingAnswers, "lists_most">>,
 ): StarterListName {
