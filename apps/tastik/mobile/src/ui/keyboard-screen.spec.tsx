@@ -6,12 +6,13 @@ import {
   reportScroll,
   setPlatform,
 } from "@quintal/mobile-testing/react-native";
+import { setSafeAreaInsets } from "@quintal/mobile-testing/react-native-safe-area-context";
 import { HeaderHeightContext } from "expo-router/react-navigation";
 import { describe, expect, test } from "vitest";
 import { View } from "react-native";
 import { page } from "vitest/browser";
 import { ActionScreen } from "@quintal/ui/mobile";
-import { FormScreen, Text } from "./index.ts";
+import { FormScreen, MainAction, Text } from "./index.ts";
 import { ListScreen, ReorderScreen } from "./list-screen.tsx";
 
 const header = 98;
@@ -66,6 +67,22 @@ describe("keyboard on the phone", () => {
     await expect
       .element(page.getByTestId("keyboard-sticky"))
       .toHaveAttribute("data-keyboard-sticky", "true");
+  });
+
+  test("a pinned Save rides the keyboard without the home-indicator room, and rises by exactly that room, so it sits fully above the keyboard", async () => {
+    setPlatform("ios", "27.2");
+    setSafeAreaInsets({ bottom: 34 });
+    render(
+      <ActionScreen>
+        <Text>Name</Text>
+        <MainAction label="Save" onPress={() => undefined} />
+      </ActionScreen>,
+    );
+    const sticky = page.getByTestId("keyboard-sticky");
+    await expect.element(sticky.getByRole("button", { name: "Save" })).toBeVisible();
+    expect(sticky.element().querySelector('[data-safe-area-edges="bottom"]')).toBeNull();
+    expect(sticky.element().nextElementSibling).toHaveAttribute("data-safe-area-edges", "bottom");
+    await expect.element(sticky).toHaveAttribute("data-keyboard-opened-offset", "34");
   });
 
   test("a screen with a pinned action under another screen leaves that screen's keyboard alone", async () => {

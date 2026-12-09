@@ -9,7 +9,7 @@ import {
   KeyboardStickyView,
   useKeyboardState,
 } from "react-native-keyboard-controller";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
 import type { FormSizes } from "../ui/hooks/use-reveal-problems.ts";
 import { headerOverlap, keyboardOffset } from "./navigation.ts";
@@ -28,9 +28,8 @@ export function KeyboardTracking({ children }: { children: ReactNode }) {
 export function KeyboardScreen({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
   const inFront = useIsFocused();
   const headerHeight = use(HeaderHeightContext);
-  const insets = useSafeAreaInsets();
   const [footerHeight, setFooterHeight] = useState(0);
-  const footerAboveHomeIndicator = footer ? Math.max(footerHeight - insets.bottom, 0) : 0;
+  const footerAboveHomeIndicator = footer ? footerHeight : 0;
   return (
     <View className="flex-1 bg-background">
       <KeyboardArea
@@ -75,15 +74,28 @@ function KeyboardFooter({
   onHeight: (height: number) => void;
   children: ReactNode;
 }) {
-  const insets = useSafeAreaInsets();
+  const [homeIndicator, setHomeIndicator] = useState(0);
   return (
-    <KeyboardStickyView
-      enabled={inFront}
-      offset={{ opened: insets.bottom }}
-      onLayout={(event) => onHeight(event.nativeEvent.layout.height)}
-    >
-      {children}
-    </KeyboardStickyView>
+    <>
+      <KeyboardStickyView
+        enabled={inFront}
+        offset={{ opened: homeIndicator }}
+        onLayout={(event) => onHeight(event.nativeEvent.layout.height)}
+      >
+        {children}
+      </KeyboardStickyView>
+      <HomeIndicatorRoom onHeight={setHomeIndicator} />
+    </>
+  );
+}
+
+export function HomeIndicatorRoom({ onHeight }: { onHeight?: (height: number) => void }) {
+  return (
+    <BelowTheBars
+      edges={["bottom"]}
+      className="bg-background"
+      onLayout={onHeight ? (event) => onHeight(event.nativeEvent.layout.height) : undefined}
+    />
   );
 }
 
@@ -101,12 +113,7 @@ export function BottomBar({
   const contentUnder = use(ContentUnderFooter);
   const border = (edge ?? contentUnder) ? "border-border" : "border-transparent";
   return (
-    <BelowTheBars
-      edges={["bottom"]}
-      className={`border-t ${border} bg-background pt-3 pb-3 ${className}`}
-    >
-      {children}
-    </BelowTheBars>
+    <View className={`border-t ${border} bg-background pt-3 pb-3 ${className}`}>{children}</View>
   );
 }
 

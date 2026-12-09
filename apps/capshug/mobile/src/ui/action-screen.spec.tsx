@@ -21,7 +21,7 @@ class Stopped extends Component<{ children: ReactNode }, { message?: string }> {
 
 const pinned = () => page.getByTestId("keyboard-sticky");
 const scrolled = () => page.getByTestId("keyboard-aware-scroll");
-const bar = () => document.querySelector('[data-safe-area-edges="bottom"]');
+const bar = () => pinned().element().firstElementChild;
 
 function SaveInAnotherFile() {
   return <Button label="Save" onPress={() => undefined} />;
