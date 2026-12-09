@@ -438,10 +438,8 @@ describe("onboarding on the phone", () => {
     });
     await expect.element(heading()).toHaveTextContent("Salve sua lista");
     await button("Já tenho conta").click();
-    await expect.element(heading()).toHaveTextContent("Entre para salvar sua lista");
-    await expect
-      .element(page.getByText("Tenha a lista no iPhone, iPad, Mac e na web."))
-      .toBeVisible();
+    await expect.element(heading()).toHaveTextContent("Entre para ver suas listas");
+    await expect.element(page.getByText("Elas ficam no iPhone, iPad, Mac e na web.")).toBeVisible();
     expect(page.getByText(/crie sua conta/i).elements()).toEqual([]);
   });
 

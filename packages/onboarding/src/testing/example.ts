@@ -61,7 +61,7 @@ export const exampleCopy: Record<ExampleLocale, OnboardingCopy<typeof exampleFlo
       save_list: {
         title: "Save your list",
         lead: "Create your account to keep it.",
-        signIn: { title: "Sign in to save your list", lead: "Keep it on every device." },
+        signIn: { title: "Sign in to see your lists", lead: "They're on every device." },
       },
     },
   },
@@ -100,7 +100,7 @@ export const exampleCopy: Record<ExampleLocale, OnboardingCopy<typeof exampleFlo
       save_list: {
         title: "Salve sua lista",
         lead: "Crie sua conta para guardá-la.",
-        signIn: { title: "Entre para salvar sua lista", lead: "Tenha a lista em todo aparelho." },
+        signIn: { title: "Entre para ver suas listas", lead: "Elas ficam em todo aparelho." },
       },
     },
   },

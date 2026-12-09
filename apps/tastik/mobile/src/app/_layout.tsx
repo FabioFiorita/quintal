@@ -18,7 +18,6 @@ import { startIntegrations } from "../integrations/startup.ts";
 import { problemMessage } from "../features/lists/problems.ts";
 import { EntryGate } from "../features/paywall/entry-gate.tsx";
 import { OpenPaywallOnRefusal } from "../features/paywall/open-on-refusal.tsx";
-import { rootPaywallRoute } from "../features/paywall/route.ts";
 import { AskForReview } from "../features/review-prompt/ask-for-review.tsx";
 import { UnexpectedErrorScreen } from "../features/unexpected-error/screen.tsx";
 import { UpdateRequiredScreen } from "../features/update-required/screen.tsx";
@@ -33,6 +32,7 @@ import {
   Loading,
   pickLocale,
   refetchWhenAppReturns,
+  rootPaywallRoute,
   useLanguage,
   useSheets,
   useStackOptions,

@@ -7,7 +7,7 @@ import { createLocalTastikClient, createLocalTastikWorld } from "@tastik/client/
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { useTestScreen } from "../../testing/screen.tsx";
-import { rootPaywallRoute } from "./route.ts";
+import { rootPaywallRoute } from "../../ui/index.ts";
 import { PaywallScreen, SubscribeScreen } from "./screen.tsx";
 
 describe("the paywall on the phone", () => {

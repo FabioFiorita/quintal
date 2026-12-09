@@ -53,6 +53,7 @@ export {
   FloatingHeader,
   StepRow,
   firstInStack,
+  rootPaywallRoute,
   useFirstInStack,
 } from "@quintal/ui/mobile";
 export { addDays, atWallClock } from "./dates.ts";

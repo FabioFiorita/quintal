@@ -46,6 +46,7 @@ export {
   FloatingHeader,
   StepRow,
   firstInStack,
+  rootPaywallRoute,
   useFirstInStack,
 } from "@quintal/ui/mobile";
 export { Card } from "./card.tsx";

@@ -207,8 +207,8 @@ describe("onboarding on the phone", () => {
     await expect.element(heading()).toHaveTextContent("Save your list");
     await expect.element(page.getByText("Create your account to keep it.")).toBeVisible();
     await button("I already have an account").click();
-    await expect.element(heading()).toHaveTextContent("Sign in to save your list");
-    await expect.element(page.getByText("Keep it on every device.")).toBeVisible();
+    await expect.element(heading()).toHaveTextContent("Sign in to see your lists");
+    await expect.element(page.getByText("They're on every device.")).toBeVisible();
     expect(page.getByText(/create your account/i).elements()).toEqual([]);
     await button("Create an account").click();
     await expect.element(heading()).toHaveTextContent("Save your list");
@@ -220,8 +220,8 @@ describe("onboarding on the phone", () => {
       saved: { step: "save_list", answers: { goal: ["packing"], shared_with: ["family"] } },
     });
     await button("I already have an account").click();
-    await expect.element(heading()).toHaveTextContent("Entre para salvar sua lista");
-    await expect.element(page.getByText("Tenha a lista em todo aparelho.")).toBeVisible();
+    await expect.element(heading()).toHaveTextContent("Entre para ver suas listas");
+    await expect.element(page.getByText("Elas ficam em todo aparelho.")).toBeVisible();
   });
 
   test("signing out over the paywall starts the next person on the welcome, or keeps the account step while the device remembers it", async () => {

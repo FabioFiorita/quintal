@@ -258,8 +258,8 @@ describe("onboarding on the web", () => {
     show({ saved: { step: "save_list", answers: { goal: ["packing"], shared_with: ["family"] } } });
     await expect.element(heading()).toHaveTextContent("Save your list");
     await button("I already have an account").click();
-    await expect.element(heading()).toHaveTextContent("Sign in to save your list");
-    await expect.element(page.getByText("Keep it on every device.")).toBeVisible();
+    await expect.element(heading()).toHaveTextContent("Sign in to see your lists");
+    await expect.element(page.getByText("They're on every device.")).toBeVisible();
     expect(page.getByText(/create your account/i).elements()).toEqual([]);
   });
 

@@ -9,7 +9,7 @@ import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import SubscribeRoute from "../../app/subscribe.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
-import { rootPaywallRoute } from "./route.ts";
+import { rootPaywallRoute } from "../../ui/index.ts";
 
 function medicine(client: LocalCapshugClient, name: string): CreateMedicine {
   return {

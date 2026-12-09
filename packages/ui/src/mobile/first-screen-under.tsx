@@ -6,6 +6,7 @@ import {
   useRoute,
   useRouter,
   type Href,
+  type NativeStackNavigationOptions,
 } from "expo-router";
 import { useWhenReady } from "../ui/hooks/use-when-ready.ts";
 
@@ -20,6 +21,11 @@ export function firstInStack({ navigation, route }: StackPosition) {
   const first = navigation.getState()?.routes[0];
   return first !== undefined && first.key === route.key;
 }
+
+export const rootPaywallRoute = {
+  headerShown: false,
+  title: "",
+} as const satisfies NativeStackNavigationOptions;
 
 export function useFirstInStack() {
   return firstInStack({ navigation: useNavigation(), route: useRoute() });

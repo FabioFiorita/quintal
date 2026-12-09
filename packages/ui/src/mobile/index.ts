@@ -39,6 +39,7 @@ export { ActionScreen } from "./action-screen.tsx";
 export {
   firstInStack,
   KeepFirstScreenUnder,
+  rootPaywallRoute,
   useCloseWhenSubscribed,
   useFirstInStack,
   useGoBack,

@@ -882,8 +882,8 @@ export default {
   "onboarding.saveList.title": "Save your list",
   "onboarding.saveList.lead":
     "Create your account to keep it on your iPhone, iPad, Mac and the web.",
-  "onboarding.saveList.signInTitle": "Sign in to save your list",
-  "onboarding.saveList.signInLead": "Keep it on your iPhone, iPad, Mac and the web.",
+  "onboarding.saveList.signInTitle": "Sign in to see your lists",
+  "onboarding.saveList.signInLead": "They're on your iPhone, iPad, Mac and the web.",
   "onboarding.position": "Step {{position}} of {{total}}",
   "onboarding.problem.missing": "Pick one to go on.",
   "onboarding.problem.tooFew": "Pick a few more.",
