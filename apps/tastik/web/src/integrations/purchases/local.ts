@@ -1,6 +1,6 @@
 import type { PurchasesUserId } from "@tastik/client";
-import { pricing, type Locale } from "@tastik/i18n";
-import { PurchaseFailedError, type Plan, type Purchases, type PurchaseOutcome } from "./plans.ts";
+import { pricing, translator, type Locale } from "@tastik/i18n";
+import type { PaywallInPage, PlanChoice } from "./paywall.ts";
 
 export function createLocalPurchases({
   locale,
@@ -9,35 +9,66 @@ export function createLocalPurchases({
   locale: Locale;
   onBought?: () => void;
 }) {
-  const bought: { user: PurchasesUserId; planId: string }[] = [];
-  let next: PurchaseOutcome | "failed" | undefined;
+  const t = translator(locale);
   const { yearly, monthly } = pricing(locale);
-  const offered: Plan[] = [
-    { id: "$rc_annual", period: "yearly", price: yearly, freeTrial: true },
-    { id: "$rc_monthly", period: "monthly", price: monthly, freeTrial: false },
-  ];
-  const purchases: Purchases = {
-    async plans() {
-      return offered.map((plan) => ({ ...plan }));
-    },
-    async buy(user, planId) {
-      const outcome = next ?? "bought";
-      next = undefined;
-      if (outcome === "failed") throw new PurchaseFailedError("A local purchase was set to fail.");
-      if (!offered.some((plan) => plan.id === planId)) {
-        throw new PurchaseFailedError(`No plan ${planId} was offered.`);
+  const plans = [
+    { id: "$rc_annual", period: "yearly", freeTrial: true, line: t("paywall.yearlyTrial", { price: yearly }) },
+    { id: "$rc_monthly", period: "monthly", freeTrial: false, line: t("paywall.monthly", { price: monthly }) },
+  ] as const;
+  const bought: { user: PurchasesUserId; planId: string }[] = [];
+  let failNext = false;
+
+  function planItem(
+    { id, line, ...plan }: (typeof plans)[number],
+    buy: (planId: string, plan: PlanChoice) => void,
+  ) {
+    const item = document.createElement("li");
+    item.className = "flex items-center justify-between gap-4 rounded-xl border p-4";
+    const text = document.createElement("span");
+    text.textContent = line;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "rounded-lg border px-4 py-2";
+    button.textContent = t("paywall.subscribe");
+    button.addEventListener("click", () => buy(id, plan));
+    item.append(text, button);
+    return item;
+  }
+
+  const purchases: PaywallInPage = {
+    checkout: "inPage",
+    presentPaywall({ user, target, list, onPurchaseStarted }) {
+      if (failNext) {
+        failNext = false;
+        return Promise.reject(new Error("The local paywall was set to fail."));
       }
-      if (outcome === "cancelled") return "cancelled";
-      bought.push({ user, planId });
-      onBought?.();
-      return "bought";
+      return new Promise((resolve) => {
+        const name = document.createElement("p");
+        name.className = "text-lg font-semibold";
+        name.textContent = list;
+        const items = document.createElement("ul");
+        items.className = "grid gap-3";
+        items.append(
+          ...plans.map((plan) =>
+            planItem(plan, (planId, choice) => {
+              onPurchaseStarted(choice);
+              bought.push({ user, planId });
+              onBought?.();
+              resolve(choice);
+            }),
+          ),
+        );
+        target.className = "grid gap-4";
+        target.replaceChildren(name, items);
+      });
     },
   };
+
   return {
     purchases,
     read: () => bought.map((purchase) => ({ ...purchase })),
-    nextPurchase: (outcome: PurchaseOutcome | "failed") => {
-      next = outcome;
+    failNextPaywall: () => {
+      failNext = true;
     },
   };
 }
