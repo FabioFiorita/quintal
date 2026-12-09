@@ -130,6 +130,7 @@ export {
   isDone,
   listTotal,
   sortedLists,
+  stageAfter,
   taggedWith,
   tagSections,
   visibleItems,

@@ -158,6 +158,7 @@ export function developmentClient(): TastikClient {
         items: [
           { name: "Order the sink", stage: "doing" },
           { name: "Paint the ceiling" },
+          { name: "Measure the window" },
           { name: "Pick the tiles", stage: "done" },
         ],
       },

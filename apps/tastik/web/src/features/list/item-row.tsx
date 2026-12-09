@@ -1,15 +1,14 @@
-import { useUpdateItem, type AttachmentBadge as Badge } from "@tastik/client";
-import { limits, stages, type Item } from "@tastik/contracts";
+import { isDone, useUpdateItem, type AttachmentBadge as Badge } from "@tastik/client";
+import { limits, type Item } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
-import { ArrowRightIcon } from "../../ui/icons.ts";
 import { useLanguage } from "../../language.tsx";
 import { AmountInput } from "../../ui/amount-input.tsx";
-import { Button } from "@quintal/ui/shadcn/button";
 import { Checkbox } from "@quintal/ui/shadcn/checkbox";
 import { ReorderHandle, ReorderItem } from "../../ui/reorder-list.tsx";
 import { Stepper } from "../../ui/stepper.tsx";
 import { AttachmentBadge } from "./attachment-badge.tsx";
 import { ItemContextMenu, ItemMenu, useItemActions } from "./item-menu.tsx";
+import { StageCircle } from "./stage-circle.tsx";
 import { AddedBy } from "../sharing/added-by.tsx";
 
 export function ItemRow({
@@ -34,16 +33,16 @@ export function ItemRow({
   const number = numbers(locale);
   const change = (changes: Parameters<typeof update.mutate>[0]["changes"]) =>
     update.mutate({ listId: item.listId, itemId: item.id, changes });
-  const done = item.kind !== "kanban" && item.done;
+  const done = isDone(item);
   const firstLine = item.notes.split("\n", 1)[0]?.trim() ?? "";
   const host = item.url === null ? undefined : URL.parse(item.url)?.host;
   const actions = useItemActions({ item, hasFiles: attachments !== undefined, onEdit });
-  const nextStage =
-    item.kind === "kanban" ? stages[(stages.indexOf(item.stage) + 1) % stages.length] : undefined;
 
   const content = (
     <>
-      {item.kind === "kanban" || hideCheckbox ? null : (
+      {item.kind === "kanban" ? (
+        <StageCircle name={item.name} stage={item.stage} onAdvance={(stage) => change({ stage })} />
+      ) : hideCheckbox ? null : (
         <Checkbox
           className="size-5"
           checked={item.done}
@@ -101,24 +100,6 @@ export function ItemRow({
           max={limits.amount}
           onCommit={(amount) => change({ amount, version: item.version })}
         />
-      ) : null}
-      {item.kind === "kanban" && nextStage !== undefined ? (
-        <Button
-          variant="outline"
-          size="sm"
-          type="button"
-          onClick={() => change({ stage: nextStage })}
-          aria-label={t("try.moveTo", {
-            name: item.name,
-            stage: t(`try.stage.${item.stage}`),
-            next: t(`try.stage.${nextStage}`),
-          })}
-        >
-          <ArrowRightIcon aria-hidden="true" />
-          <span key={item.stage} className="inline-block animate-settle">
-            {t(`try.stage.${nextStage}`)}
-          </span>
-        </Button>
       ) : null}
       <ItemMenu actions={actions} />
       {actions.dialogs}

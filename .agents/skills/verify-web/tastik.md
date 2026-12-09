@@ -100,7 +100,10 @@ email-and-password account stops on Check your email until its address is
 confirmed: `confirm-email <email>` opens the local adapter's link, and
 I've confirmed (or coming back to the tab) moves on. Real email
 through Resend runs only on dev.tastik.fabiofiorita.com. The stepper's − and + and a
-kanban item's stage pill widen their touch area, so focus them and press Enter or Space.
+kanban item's stage circle widen their touch area, so focus them and press Enter or Space.
+In a Multi list a kanban item starts with a stage circle where a tick box would be: empty
+on To do, half filled on Doing, ticked on Done. Its accessible name says Move to Doing, then
+Move to Done; on Done it isn't a button, and the item editor's Stage moves it back.
 
 ## With main's server and the Test Store
 

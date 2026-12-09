@@ -7,7 +7,6 @@ import {
   ChevronLeft,
   ChevronRight,
   CircleUser,
-  CornerRightDown,
   Expand,
   Ellipsis,
   File,
@@ -29,7 +28,6 @@ import { withUniwind } from "uniwind";
 
 const icons = {
   account: withUniwind(CircleUser),
-  advance: withUniwind(CornerRightDown),
   attachment: withUniwind(Paperclip),
   back: withUniwind(Platform.OS === "android" ? ArrowLeft : ChevronLeft),
   camera: withUniwind(Camera),
