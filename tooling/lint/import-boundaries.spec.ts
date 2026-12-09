@@ -731,7 +731,7 @@ const acceptedInPackages = {
   "src/client/index.ts": 'import "@quintal/auth/contracts";',
   "src/mobile/sign-in.tsx": 'import "../contracts/schemas.ts";',
   "src/mobile/account.tsx": 'export { Button } from "@quintal/ui/mobile";',
-  "src/web/sign-in.tsx": 'export { Button } from "@quintal/ui/shadcn/button";',
+  "src/web/sign-in.tsx": 'export { Button } from "@quintal/ui/web";',
   "src/web/sign-up.tsx": 'export { TextField } from "@quintal/ui/web";',
   "src/web/problem.tsx": 'export { emailErrorCodes } from "../contracts/schemas.ts";',
   "src/web/social.tsx": 'export { wordsFor } from "../client/screen-product.ts";',
