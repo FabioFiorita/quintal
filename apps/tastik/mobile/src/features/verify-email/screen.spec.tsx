@@ -16,7 +16,7 @@ describe("Tastik's Check your email route", () => {
     });
     await page.getByRole("button", { name: "Reenviar link" }).click();
     await expect.element(page.getByText("Outro link está a caminho.")).toBeVisible();
-    await page.getByRole("link", { name: "Usar outro e-mail" }).click();
+    await page.getByRole("button", { name: "Usar outro e-mail" }).click();
     await expect.poll(() => client.session()).toBeNull();
   });
 
@@ -40,7 +40,7 @@ describe("Tastik's Check your email route", () => {
       onboardingLeftAt: { step: "save_list", answers },
       starterListLeft: trip,
     });
-    await page.getByRole("link", { name: "Use a different email" }).click();
+    await page.getByRole("button", { name: "Use a different email" }).click();
     await expect.poll(() => client.session()).toBeNull();
     expect(await onboarding.saved()).toEqual({ step: "save_list", answers });
     expect(await starterList.saved()).toEqual(trip);

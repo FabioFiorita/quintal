@@ -324,3 +324,48 @@ test("phone switches sit centered in their row", () => {
   const acceptedResult = switchInOwnView();
   expect(acceptedResult.stdout).toBe("");
 });
+
+const linkActionsInApps = {
+  "web/src/features/sign-in/create.tsx":
+    'import { Button } from "@quintal/ui/web";\nexport const Create = ({ go }: { go: () => void }) => <Button variant="link" onClick={go}>Create an account</Button>;',
+  "web/src/features/sign-in/back.tsx":
+    'import { buttonVariants } from "@quintal/ui/shadcn/button";\nexport const back = buttonVariants({ variant: "link", className: "w-fit" });',
+  "web/src/features/account/leave.tsx":
+    'import { AlertDialogCancel } from "@quintal/ui/shadcn/alert-dialog";\nexport const Leave = ({ quiet }: { quiet: boolean }) => <AlertDialogCancel variant={quiet ? "link" : "outline"}>Not now</AlertDialogCancel>;',
+  "site/src/components/header.tsx":
+    'import { buttonVariants } from "@quintal/ui/shadcn/button";\nexport const signIn = buttonVariants({ variant: `link` });',
+};
+const linkActionsInPackages = {
+  "src/web/skip.tsx":
+    'import { Button } from "@quintal/ui/web";\nexport const Skip = ({ skip }: { skip: () => void }) => <Button type="button" variant={"link"} onClick={skip}>Skip</Button>;',
+};
+const realButtonsAndLinks = {
+  "web/src/features/sign-in/create.tsx":
+    'import { Button } from "@quintal/ui/web";\nexport const Create = ({ go }: { go: () => void }) => <Button variant="outline" size="lg" onClick={go}>I already have an account</Button>;',
+  "web/src/features/sign-in/back.tsx":
+    'import { buttonVariants } from "@quintal/ui/shadcn/button";\nexport const back = buttonVariants({ variant: "outline", size: "lg", className: "w-fit" });',
+  "web/src/features/account/legal.tsx":
+    'export const Privacy = () => <a className="text-sm text-muted-foreground underline underline-offset-4" href="https://tastik.example/privacy">Privacy</a>;',
+  "mobile/src/features/terms/screen.tsx":
+    'import { TextLink } from "../../ui/index.ts";\nexport const Privacy = () => <TextLink label="Privacy Policy" href="/account/privacy" />;',
+};
+
+const linkActions = lint.apps(linkActionsInApps);
+const linkActionInPackage = lint.packages(linkActionsInPackages);
+const realActions = lint.apps(realButtonsAndLinks);
+
+test("web actions are buttons, never shadcn's underlined link look, in apps, sites and shared packages", () => {
+  const rejectedInApps = linkActions();
+  for (const path of Object.keys(linkActionsInApps)) {
+    expect(rejectedInApps.stdout).toMatch(
+      new RegExp(
+        `${path.replaceAll(".", "\\.")}:\\d+:\\d+: .*variant="outline".*product-rules\\(no-link-variant\\)`,
+      ),
+    );
+  }
+  expect(linkActionInPackage().stdout).toMatch(
+    /skip\.tsx:\d+:\d+: .*Forgot password.*product-rules\(no-link-variant\)/,
+  );
+
+  expect(realActions().stdout).toBe("");
+});

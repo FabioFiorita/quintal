@@ -7,7 +7,7 @@ import type { Subscription } from "../contracts/schemas.ts";
 import { StorePaywall, type PaywallText, type StorePaywallEvents } from "./index.ts";
 
 const words: Record<PaywallText, string> = {
-  checkAgain: "Already subscribed? Check again",
+  checkAgain: "I already subscribed",
   notYet: "No subscription yet.",
   purchaseFailed: "The purchase didn't go through.",
   restoreFailed: "Couldn't restore.",
@@ -151,7 +151,7 @@ test("Check again records the answer", async () => {
       { active: true, expiresAt: null },
     ],
   });
-  const checkAgain = page.getByRole("link", { name: "Already subscribed? Check again" });
+  const checkAgain = page.getByRole("button", { name: "I already subscribed" });
   await checkAgain.click();
   await expect.element(page.getByRole("alert")).toHaveTextContent("No subscription yet.");
   await checkAgain.click();
@@ -171,7 +171,7 @@ test("Check again is locked while it asks the server, so a second tap neither as
       answer = resolve;
     }),
   });
-  const checkAgain = page.getByRole("link", { name: "Already subscribed? Check again" });
+  const checkAgain = page.getByRole("button", { name: "I already subscribed" });
   await checkAgain.click();
   await expect.element(checkAgain).toHaveAttribute("aria-disabled", "true");
   await checkAgain.click({ force: true });

@@ -32,7 +32,6 @@ type StepWords<Step> = Step extends {
 
 export type OnboardingCopy<Of extends Flow> = {
   readonly start: string;
-  /** The welcome's second button, for someone who already has an account. */
   readonly signIn: string;
   readonly continue: string;
   readonly back: string;

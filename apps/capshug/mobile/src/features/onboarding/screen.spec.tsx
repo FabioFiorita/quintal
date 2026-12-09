@@ -162,7 +162,7 @@ describe("Capshug's first run on the phone", () => {
     await expect.element(page.getByRole("progressbar")).not.toBeInTheDocument();
     await expect.element(page.getByRole("button", { name: "Settings" })).not.toBeInTheDocument();
     await expect
-      .element(page.getByRole("link", { name: "Already have an account? Sign in" }))
+      .element(page.getByRole("button", { name: "I already have an account" }))
       .toBeVisible();
     await button("Get started").click();
 
@@ -645,9 +645,9 @@ describe("Capshug's first run on the phone", () => {
     },
   );
 
-  test("the welcome's Sign in link leaves the first run without a question", async () => {
+  test("the welcome's I already have an account button leaves the first run without a question", async () => {
     const { onboarding } = await show(<OnboardingRoute />, signedOut);
-    await page.getByRole("link", { name: "Already have an account? Sign in" }).click();
+    await page.getByRole("button", { name: "I already have an account" }).click();
     expect(routerNavigations()).toEqual(["/sign-in"]);
     expect(await onboarding.saved()).toBeNull();
   });
@@ -703,7 +703,7 @@ describe("Capshug's first run on the phone", () => {
     await expect.element(page.getByRole("button", { name: "$3.99 a month" })).toBeVisible();
     client.subscribe();
     const release = client.holdNext("listMedicines");
-    await page.getByRole("link", { name: "Already subscribed? Check again" }).click();
+    await page.getByRole("button", { name: "I already subscribed" }).click();
     await expect.element(page.getByText("Opened /")).toBeVisible();
     release();
     await expect
@@ -729,7 +729,7 @@ describe("Capshug's first run on the phone", () => {
     await expect.element(page.getByRole("button", { name: "$3.99 a month" })).toBeVisible();
     client.subscribe();
     const release = client.holdNext("subscription");
-    const checkAgain = page.getByRole("link", { name: "Already subscribed? Check again" });
+    const checkAgain = page.getByRole("button", { name: "I already subscribed" });
     await checkAgain.click();
     await expect.element(checkAgain).toHaveAttribute("aria-disabled", "true");
     await checkAgain.click({ force: true });
@@ -783,7 +783,7 @@ describe("Capshug's first run on the phone", () => {
       firstMedicineKept: keptOmeprazol,
     });
     await expect.element(page.getByText(/ana@exmaple\.com/)).toBeVisible();
-    await page.getByRole("link", { name: "Use a different email" }).click();
+    await page.getByRole("button", { name: "Use a different email" }).click();
     await expect.poll(() => client.session()).toBeNull();
     await expect.element(title("Create your account to save your plan")).toBeVisible();
     expect(await onboarding.saved()).toMatchObject({ answers });
@@ -812,7 +812,7 @@ describe("Capshug's first run on the phone", () => {
   test("speaks Portuguese, on a 24-hour phone", async () => {
     setUses24hourClock(true);
     await show(<OnboardingRoute />, { ...signedOut, locale: "pt-BR" });
-    await expect.element(page.getByRole("link", { name: "Já tem conta? Entrar" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Já tenho conta" })).toBeVisible();
     await button("Começar").click();
     await expect
       .element(page.getByRole("progressbar"))

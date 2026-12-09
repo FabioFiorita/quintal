@@ -189,7 +189,7 @@ function EmailSignIn({
   };
   const providers = socialProviders.filter((provider) => social?.providers.includes(provider));
   return (
-    <>
+    <View className="gap-5">
       {providers.map((provider) => (
         <ProviderButton
           key={provider}
@@ -242,7 +242,7 @@ function EmailSignIn({
           disabled={busy}
         />
       ) : null}
-    </>
+    </View>
   );
 }
 

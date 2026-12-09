@@ -121,6 +121,13 @@
       }
     },
     {
+      "files": ["apps/*/*/src/**/*.{ts,tsx,astro}", "packages/*/src/**/*.{ts,tsx}"],
+      "excludeFiles": ["packages/ui/src/ui/shadcn/**"],
+      "rules": {
+        "product-rules/no-link-variant": "error"
+      }
+    },
+    {
       "files": ["apps/*/mobile/src/**/*.{ts,tsx}", "packages/*/src/mobile/**/*.{ts,tsx}"],
       "excludeFiles": ["**/*.spec.{ts,tsx}", "packages/ui/src/mobile/wide-screen.ts"],
       "rules": {

@@ -96,6 +96,29 @@ describe("sign-in on the phone", () => {
     });
   });
 
+  test("the sign-in screen only signs in, so accounts start in the first run, with Forgot password as a link under the password field", async () => {
+    await showSignIn();
+    await expect.element(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+    expect(page.getByText("Create an account").elements()).toHaveLength(0);
+    const forgot = page.getByRole("link", { name: "Forgot password?" });
+    expect(
+      page.getByLabelText("Password").element().compareDocumentPosition(forgot.element()) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(page.getByRole("link").elements()).toHaveLength(1);
+  });
+
+  test("the first run's form switches between creating an account and signing in with a button", async () => {
+    await showSignIn({ startIn: "signUp", locale: "pt-BR" });
+    await page.getByRole("button", { name: "Já tenho conta" }).click();
+    await expect.element(page.getByRole("button", { name: "Entrar" })).toBeVisible();
+    await expect.element(page.getByRole("link", { name: "Esqueceu a senha?" })).toBeVisible();
+    await page.getByRole("button", { name: "Criar conta" }).click();
+    await expect
+      .element(page.getByRole("link", { name: "Esqueceu a senha?" }))
+      .not.toBeInTheDocument();
+  });
+
   test("signs in and reports it once", async () => {
     const { client, signedIn, steps } = await showSignIn();
     await signIn(localPassword);
@@ -121,8 +144,7 @@ describe("sign-in on the phone", () => {
   });
 
   test("shows a missing email under the email field, not the password", async () => {
-    await showSignIn();
-    await page.getByText("New to Example? Create an account").click();
+    await showSignIn({ startIn: "signUp" });
     await page.getByLabelText("Password").fill("long enough");
     await page.getByRole("button", { name: "Create account" }).click();
     const problem = page.getByRole("alert");
@@ -131,8 +153,7 @@ describe("sign-in on the phone", () => {
   });
 
   test("shows an email that already has an account under the email field", async () => {
-    await showSignIn();
-    await page.getByText("New to Example? Create an account").click();
+    await showSignIn({ startIn: "signUp" });
     await page.getByRole("textbox", { name: "Email" }).fill("you@example.com");
     await page.getByLabelText("Password").fill("long enough");
     await page.getByRole("button", { name: "Create account" }).click();
@@ -144,9 +165,7 @@ describe("sign-in on the phone", () => {
   });
 
   test("asks for a longer password before creating the account, in Portuguese", async () => {
-    const { client } = await showSignIn({ locale: "pt-BR" });
-    await page.getByText("Novo no Example? Crie uma conta").click();
-    await expect.element(page.getByRole("heading")).toHaveTextContent("Crie sua conta");
+    const { client } = await showSignIn({ locale: "pt-BR", startIn: "signUp" });
     await page.getByRole("textbox", { name: "E-mail" }).fill("new@example.com");
     await page.getByLabelText("Senha").fill("short");
     await page.getByRole("button", { name: "Criar conta" }).click();
@@ -200,11 +219,11 @@ describe("sign-in on the phone", () => {
       await expect.element(field).toHaveAttribute("autocomplete", autoComplete);
       await expect.element(field).toHaveAttribute("data-text-content-type", textContentType);
     }
-    await showSignIn();
+    await showSignIn({ startIn: "signIn" });
     await expectAutofill("Email", "username", "username");
     await expectAutofill("Password", "current-password", "password");
-    await page.getByText("New to Example? Create an account").click();
-    await expect.element(page.getByRole("heading")).toHaveTextContent("Create your account");
+    await page.getByRole("button", { name: "Create an account" }).click();
+    await expect.element(page.getByRole("button", { name: "Create account" })).toBeVisible();
     await expectAutofill("Email", "username", "username");
     await expectAutofill("Password", "new-password", "newPassword");
   });

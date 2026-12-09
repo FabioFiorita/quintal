@@ -54,6 +54,7 @@ const planted: Record<string, Planted> = {
   "product-rules/button-loading": jsx(
     '<Button label="Save" disabled={save.isPending} onPress={() => undefined} />',
   ),
+  "product-rules/no-link-variant": jsx('<Button variant="link">Create an account</Button>'),
   "product-rules/cached-writes": {
     source:
       'import { QueryClient } from "@tanstack/react-query";\nnew QueryClient().setQueryData(["example"], 1);',

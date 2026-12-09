@@ -54,7 +54,7 @@ const words = {
     missing: "Pick one to go on.",
     position: "Step 2 of 9",
     start: "Get started",
-    signIn: "Have an account or an invitation? Sign in",
+    signIn: "I already have an account",
     save: "Save your list",
     saveLead: "Create your account to keep it on your iPhone, iPad, Mac and the web.",
     helps: "How Tastik helps with what you picked",
@@ -100,7 +100,7 @@ const words = {
     missing: "Escolha uma opção para continuar.",
     position: "Etapa 2 de 9",
     start: "Começar",
-    signIn: "Já tem conta ou um convite? Entrar",
+    signIn: "Já tenho conta",
     save: "Salve sua lista",
     saveLead: "Crie sua conta para ter a lista no iPhone, iPad, Mac e na web.",
     helps: "Como o Tastik ajuda no que você escolheu",
@@ -216,7 +216,7 @@ describe("onboarding on the phone", () => {
 
       await expect.element(heading()).toHaveTextContent(w.promise);
       await expect.element(page.getByRole("progressbar")).not.toBeInTheDocument();
-      await expect.element(page.getByRole("link", { name: w.signIn })).toBeVisible();
+      await expect.element(page.getByRole("button", { name: w.signIn })).toBeVisible();
       await button(w.start).click();
 
       await expect.element(heading()).toHaveTextContent(w.listsMost);
@@ -379,7 +379,7 @@ describe("onboarding on the phone", () => {
 
   test("the welcome's Sign in link leaves the first run without a question", async () => {
     const { onboarding } = await show(<OnboardingScreen />, { signedOut: true });
-    await page.getByRole("link", { name: "Have an account or an invitation? Sign in" }).click();
+    await page.getByRole("button", { name: "I already have an account" }).click();
     expect(routerNavigations()).toEqual(["/sign-in"]);
     expect(await onboarding.saved()).toBeNull();
   });
@@ -589,7 +589,7 @@ describe("onboarding on the phone", () => {
       subscribe: async (screen: Shown) => {
         screen.client.subscribe();
         const release = screen.client.holdNext("listLists");
-        await page.getByRole("link", { name: "Already subscribed? Check again" }).click();
+        await page.getByRole("button", { name: "I already subscribed" }).click();
         await expect.element(page.getByText("Opened /")).toBeVisible();
         release();
       },
