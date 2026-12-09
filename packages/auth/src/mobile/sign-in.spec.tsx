@@ -164,14 +164,16 @@ describe("sign-in on the phone", () => {
     expect(above(problem, page.getByLabelText("Password").element())).toBeTruthy();
   });
 
-  test("asks for a longer password before creating the account, in Portuguese", async () => {
+  test("asks for a longer password before creating the account, in Portuguese, in place of the length hint", async () => {
     const { client } = await showSignIn({ locale: "pt-BR", startIn: "signUp" });
+    await expect.element(page.getByText("Pelo menos 8 caracteres.")).toBeVisible();
     await page.getByRole("textbox", { name: "E-mail" }).fill("new@example.com");
     await page.getByLabelText("Senha").fill("short");
     await page.getByRole("button", { name: "Criar conta" }).click();
     await expect
       .element(page.getByRole("alert"))
       .toHaveTextContent("Use pelo menos 8 caracteres na senha.");
+    expect(page.getByText("Pelo menos 8 caracteres.").elements()).toEqual([]);
     expect(await client.session()).toBeNull();
   });
 
@@ -384,6 +386,22 @@ describe("sign-in on the phone", () => {
         "Continue with Google",
       ]);
       await expect.element(page.getByLabelText("Email")).not.toHaveFocus();
+    });
+
+    test("creating an account puts Apple and Google first, with the password only once an email is typed", async () => {
+      const { social } = providers(signedInAs);
+      await showSignIn({ social, startIn: "signUp" });
+      await expect.element(page.getByRole("button", { name: "Continue with Apple" })).toBeVisible();
+      expect(page.getByLabelText("Password").elements()).toEqual([]);
+      expect(page.getByRole("button", { name: "Create account" }).elements()).toEqual([]);
+      await page.getByRole("textbox", { name: "Email" }).fill("new@example.com");
+      await expect.element(page.getByLabelText("Password")).toBeVisible();
+      await expect.element(page.getByRole("button", { name: "Create account" })).toBeVisible();
+      await page.getByRole("textbox", { name: "Email" }).fill("");
+      expect(page.getByLabelText("Password").elements()).toEqual([]);
+      await page.getByRole("button", { name: "I already have an account" }).click();
+      await expect.element(page.getByLabelText("Password")).toBeVisible();
+      await expect.element(page.getByRole("button", { name: "Sign in" })).toBeVisible();
     });
 
     test("shows no provider buttons when the product passes none", async () => {

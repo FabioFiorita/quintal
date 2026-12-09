@@ -758,7 +758,7 @@ describe("Capshug's first run on the phone", () => {
       onboardingLeftAt: { ...atAccount, step: "paywall" },
       firstMedicineKept: keptOmeprazol,
     });
-    await expect.element(page.getByText(/ana@exmaple\.com/)).toBeVisible();
+    await expect.element(page.getByText(/ana\u2060@\u2060exmaple\u2060\.\u2060com/u)).toBeVisible();
     await page.getByRole("button", { name: "Use a different email" }).click();
     await expect.poll(() => client.session()).toBeNull();
     await expect.element(title("Create your account to save your medicines")).toBeVisible();
