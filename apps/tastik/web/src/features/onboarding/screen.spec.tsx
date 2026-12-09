@@ -331,6 +331,45 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
     },
   );
 
+  test("each answer shows its picture as on the phone, and a picked answer's picture takes the picked colour", async () => {
+    const w = words.en;
+    open("/", { signedOut: true, subscribed: false });
+    const colour = (answer: string) =>
+      getComputedStyle(
+        page.getByText(answer, { exact: true }).element().closest("label")!.querySelector("svg")!,
+      ).color;
+    const cards = (role: "radio" | "checkbox") =>
+      page
+        .getByRole(role)
+        .elements()
+        .map((control) => control.closest("label")?.querySelector("svg"));
+
+    await button(w.start).click();
+    await expect.element(heading()).toHaveTextContent(w.listsMost);
+    expect(cards("radio")).toHaveLength(5);
+    expect(cards("radio").every(Boolean)).toBe(true);
+    await radio(w.counts).click();
+    await button(w.continue).click();
+    await page.getByRole("checkbox", { name: w.firstItem }).click();
+    await button(w.continue).click();
+
+    await expect.element(heading()).toHaveTextContent(w.sharesWith);
+    expect(cards("radio")).toHaveLength(3);
+    expect(cards("radio").every(Boolean)).toBe(true);
+    const unpicked = colour(w.team);
+    expect(colour(w.justMe)).toBe(unpicked);
+    await radio(w.team).click();
+    await expect.poll(() => colour(w.team)).not.toBe(unpicked);
+    expect(colour(w.justMe)).toBe(unpicked);
+    await button(w.continue).click();
+
+    await expect.element(heading()).toHaveTextContent(w.inTheWay);
+    expect(cards("checkbox")).toHaveLength(6);
+    expect(cards("checkbox").every(Boolean)).toBe(true);
+    await page.getByRole("checkbox", { name: w.inTheWayPick }).click();
+    await expect.poll(() => colour(w.inTheWayPick)).not.toBe(unpicked);
+  });
+
   test("quitting at the account step reopens there, and the funnel counts one start", async () => {
     open("/", { signedOut: true, subscribed: false });
     await walkToAccount(words.en);

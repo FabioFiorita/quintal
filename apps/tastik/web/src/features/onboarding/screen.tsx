@@ -26,6 +26,7 @@ import { useSocialSignIn } from "../sign-in/social.ts";
 import { AccountMenu } from "../account/account-menu.tsx";
 import { Page } from "../../ui/page.tsx";
 import { SiteFooter } from "../../site-footer.tsx";
+import { AnswerMark } from "./answer-mark.tsx";
 import { onboardingScene } from "./scenes.tsx";
 import { StarterListEditor } from "./starter-list.tsx";
 import { TryNudge } from "./try-list.tsx";
@@ -120,6 +121,7 @@ function FirstRun({ saved }: { saved: SavedJourney | null }) {
         flow={tastikOnboarding}
         copy={onboardingCopy(t)}
         scene={onboardingScene}
+        OptionMark={AnswerMark}
         Demo={TryNudge}
         stepDone={(step, answers) => step !== "demo" || tried(firstListName(answers))}
         Reveal={StarterListEditor}
