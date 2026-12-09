@@ -115,7 +115,7 @@ function ChoiceCard({
 }) {
   return (
     <FieldLabel htmlFor={id}>
-      <Field orientation="horizontal">
+      <Field orientation="horizontal" className="has-[>[data-slot=field-content]]:items-center">
         {mark}
         <FieldContent>
           <FieldTitle className="text-base font-normal">{label}</FieldTitle>
