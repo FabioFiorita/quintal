@@ -3,8 +3,8 @@ import { numbers } from "@tastik/i18n";
 import { useState } from "react";
 import { View } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
-import { Checkbox, IconButton, Row, Rows, Stepper, Text, useLanguage } from "../../ui/index.ts";
-import { nextStage as stageAfter } from "../list/rows.tsx";
+import { Checkbox, Row, Rows, Stepper, Text, useLanguage } from "../../ui/index.ts";
+import { StageCircle } from "../list/stage-circle.tsx";
 
 export function OnboardingDemo() {
   const { t, locale } = useLanguage();
@@ -15,7 +15,6 @@ export function OnboardingDemo() {
   const tick = t("onboarding.demo.tick");
   const counted = t("onboarding.demo.count");
   const card = t("onboarding.demo.card");
-  const nextStage = stageAfter(stage);
 
   return (
     <View className="gap-2">
@@ -53,19 +52,18 @@ export function OnboardingDemo() {
           />
         </Row>
         <Row>
-          <View className="flex-1 py-2 pl-1">
-            <Text>{card}</Text>
+          <StageCircle
+            name={card}
+            stage={stage}
+            onAdvance={(next) => {
+              haptics.tap("tick");
+              setStage(next);
+            }}
+          />
+          <View className="flex-1 py-2">
+            <Text struck={stage === "done"}>{card}</Text>
             <Text variant="quiet">{t(`try.stage.${stage}`)}</Text>
           </View>
-          <IconButton
-            icon="advance"
-            label={t("try.moveTo", {
-              name: card,
-              stage: t(`try.stage.${stage}`),
-              next: t(`try.stage.${nextStage}`),
-            })}
-            onPress={() => setStage(nextStage)}
-          />
         </Row>
       </Rows>
     </View>

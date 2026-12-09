@@ -118,6 +118,29 @@ describe("editing an item on the phone", () => {
     return { client, ids, items, duplicate };
   }
 
+  test("moves a done kanban item back to To do through its stage", async () => {
+    const ids = { list: "", item: "" };
+    function Screen() {
+      return <EditItemScreen listId={ids.list} itemId={ids.item} />;
+    }
+    const { client } = await show(<Screen />, {
+      lists: [{ name: "Kitchen", kind: "kanban", items: [{ name: "Tiles", stage: "done" }] }],
+      before: async (local) => {
+        const [list] = await local.listLists();
+        ids.list = list?.id ?? "";
+        ids.item = (await local.getList(ids.list)).items[0]?.id ?? "";
+      },
+    });
+    await page.getByLabelText("To do", { exact: true }).click();
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect
+      .poll(async () => {
+        const [tiles] = (await client.getList(ids.list)).items;
+        return tiles?.kind === "kanban" && tiles.stage;
+      })
+      .toBe("todo");
+  });
+
   test("duplicates an item without files straight away", async () => {
     const { items, duplicate } = await showItem({ withFile: false });
     await expect.element(page.getByRole("textbox", { name: "Item name" })).toBeVisible();

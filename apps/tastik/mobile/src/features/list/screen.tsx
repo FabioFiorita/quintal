@@ -16,6 +16,7 @@ import {
   visibleItems,
   useRefreshLists,
 } from "@tastik/client";
+import { stages, type Item } from "@tastik/contracts";
 import { Stack, useNavigation, usePreventRemove, useRouter } from "expo-router";
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
@@ -38,7 +39,6 @@ import { NotSavedYet, OfflineNote } from "../offline/note.tsx";
 import { MadeListNote } from "../onboarding/made-note.tsx";
 import { ReadOnlyNote } from "../paywall/read-only-note.tsx";
 import { AddItem } from "./add-item.tsx";
-import { Board } from "./board.tsx";
 import { stillSelected, toggled } from "./list-actions.ts";
 import { ListMenu } from "./list-menu.tsx";
 import { ItemRow, SelectableRow } from "./rows.tsx";
@@ -199,22 +199,11 @@ export function ListDetailScreen({
       />
     );
 
-  if (detail.kind === "kanban" && !selected) {
-    return (
-      <ListScreen
-        entries={[items]}
-        keyOf={() => "board"}
-        render={(shown) => (empty ? <>{empty}</> : <Board items={shown} />)}
-        onRefresh={refresh}
-        header={header}
-        footer={footer}
-      />
-    );
-  }
   const sections = tagSections(items, detail.tags);
   const grouped = sections.some((section) => section.tag !== null);
   const manual = detail.preferences.itemSort.by === "manual";
-  if (manual && !selection) {
+  const board = detail.kind === "kanban";
+  if ((manual || board) && !selection) {
     const reorder = (shown: readonly string[], from: number, to: number) => {
       const dragged = shown[from];
       if (dragged === undefined) return;
@@ -228,13 +217,20 @@ export function ListDetailScreen({
       );
       if (moved) moveItem.mutate({ listId, ...moved });
     };
-    return (
-      <ReorderScreen
-        groups={sections.map((section) => ({
+    const groups = board
+      ? stageGroups(items).map((group) => ({
+          ...group,
+          title: t(`try.stage.${group.key}`),
+          count: number(group.entries.length),
+        }))
+      : sections.map((section) => ({
           key: section.tag?.id ?? "untagged",
           title: grouped && !filter ? (section.tag?.name ?? t("tags.none")) : undefined,
           entries: section.items,
-        }))}
+        }));
+    return (
+      <ReorderScreen
+        groups={groups}
         keyOf={(item) => item.id}
         onReorder={(group, from, to) =>
           reorder(
@@ -248,7 +244,8 @@ export function ListDetailScreen({
             <ItemRow
               item={item}
               hideCheckbox={detail.hideCheckboxes}
-              draggable={group.entries.length > 1}
+              draggable={manual && group.entries.length > 1}
+              stageHeading={board}
               addedBy={addedByName(detail, item, me)}
             />
           </AddedRow>
@@ -301,4 +298,12 @@ export function ListDetailScreen({
       empty={empty}
     />
   );
+}
+
+function stageGroups(items: readonly Item[]) {
+  if (items.length === 0) return [];
+  return stages.map((stage) => ({
+    key: stage,
+    entries: items.filter((item) => item.kind === "kanban" && item.stage === stage),
+  }));
 }

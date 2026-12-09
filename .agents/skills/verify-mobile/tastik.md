@@ -44,6 +44,16 @@ bottom of Sharing. The import offer pins Bring them in, Try again or Continue th
 with Not now under the text. Renaming a tag and the display name asked before sharing open
 as sheets at the height of their content, with Save under the field.
 
+## Kanban
+
+The sample Kitchen list is a Kanban board: To do, Doing and Done each sit under a heading
+with their count. Each card starts with a stage circle where a Simple row has its tick box:
+empty on To do, half filled on Doing, ticked on Done. Tapping it moves a To do card to Doing
+and a Doing card to Done; on Done it isn't a button, and the item editor's Stage moves it back. In
+My order, the default sort, every card in a stage with two or more has a handle and drags
+within its own stage, never into another; another sort shows no handles. A kanban item in
+the Weekend (Multi) list has the same circle.
+
 ## Lists from before the update
 
 The Developer section's **Old app data** rows stand in for what Tastik 4 left on the

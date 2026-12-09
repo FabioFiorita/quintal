@@ -1,5 +1,4 @@
 export {
-  ArrowRightIcon,
   ArrowUpDownIcon,
   BotIcon,
   CheckIcon,
