@@ -124,6 +124,50 @@ export function testAccountClient<Client extends AccountClient>(
       );
     });
 
+    test("changes the password with the current one, and every device stays signed in", async () => {
+      const { client, freshDevice } = await signedOut();
+      await client.signUp(ada);
+      const phone = freshDevice();
+      await phone.signIn(ada);
+      const changed = "a brand new password";
+      await client.changePassword({ currentPassword: ada.password, newPassword: changed });
+      expect(await client.session()).not.toBeNull();
+      expect(await phone.session()).not.toBeNull();
+      await client.signOut();
+      await rejectsWith(client.signIn(ada), 401, "wrong_email_or_password");
+      expect(await client.signIn({ ...ada, password: changed })).toMatchObject({
+        account: { email: ada.email },
+      });
+    });
+
+    test("keeps the password when the current one is wrong or the new one is short", async () => {
+      const { client } = await signedOut();
+      await rejectsWith(
+        client.changePassword({
+          currentPassword: ada.password,
+          newPassword: "a brand new password",
+        }),
+        401,
+        "not_signed_in",
+      );
+      await client.signUp(ada);
+      await rejectsWith(
+        client.changePassword({
+          currentPassword: "not the password",
+          newPassword: "a brand new password",
+        }),
+        400,
+        "wrong_password",
+      );
+      await rejectsWith(
+        client.changePassword({ currentPassword: ada.password, newPassword: "short" }),
+        400,
+        "invalid_password",
+      );
+      await client.signOut();
+      expect(await client.signIn(ada)).toMatchObject({ account: { email: ada.email } });
+    });
+
     test("lists this device and the others, and signing out the others keeps this one", async () => {
       const { client, freshDevice, signedInOnly } = await signedOut();
       await rejectsWith(client.signedInDevices(), 401, "not_signed_in");

@@ -24,7 +24,7 @@ describe("ways to sign in on the phone", () => {
     await expect.element(page.getByText("Ways to sign in")).toBeVisible();
     await expect.element(button("Connect Apple")).toBeVisible();
     await expect.element(button("Create a password")).not.toBeInTheDocument();
-    await expect.element(page.getByText("Password")).toBeVisible();
+    await expect.element(button("Change password")).toBeVisible();
     expect(page.getByText("Connected").elements()).toEqual([]);
     await button("Connect Google").click();
     await expect.element(button("Connect Google")).not.toBeInTheDocument();

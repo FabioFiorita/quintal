@@ -21,6 +21,10 @@ export {
 } from "./features/lists/attachments.ts";
 export { changeNameMutationOptions, useChangeName } from "./features/account/change-name.ts";
 export {
+  changePasswordMutationOptions,
+  useChangePassword,
+} from "./features/account/change-password.ts";
+export {
   deleteAccountMutationOptions,
   useDeleteAccount,
 } from "./features/account/delete-account.ts";

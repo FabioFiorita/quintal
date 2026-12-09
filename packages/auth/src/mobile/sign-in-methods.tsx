@@ -1,4 +1,13 @@
-import { ActionRow, AppleLogo, Button, GoogleLogo, InfoRow, Rows, Text } from "@quintal/ui/mobile";
+import {
+  ActionRow,
+  AppleLogo,
+  Button,
+  GoogleLogo,
+  InfoRow,
+  LinkRow,
+  Rows,
+  Text,
+} from "@quintal/ui/mobile";
 import { useState, type ReactNode } from "react";
 import { Alert, View } from "react-native";
 import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
@@ -131,10 +140,12 @@ export function SignInMethodsSection({
   product,
   email,
   signInMethods: { methods, nativeSignIn, add, addPassword },
+  onChangePassword,
 }: {
   product: AccountScreenProduct;
   email: string;
   signInMethods: AccountSignInMethods;
+  onChangePassword: () => void;
 }) {
   const t = wordsFor(product);
   const createPassword = useCreatePassword({ product, email, addPassword });
@@ -196,7 +207,7 @@ export function SignInMethodsSection({
       ) : null}
       <Rows>
         {methods.includes("password") ? (
-          <InfoRow label={t("signInMethods.password")} value={t("signInMethods.passwordAdded")} />
+          <LinkRow label={t("changePassword.title")} onPress={onChangePassword} />
         ) : createPassword.sent ? (
           <InfoRow label={t("signInMethods.password")} detail={createPassword.sentText} />
         ) : (

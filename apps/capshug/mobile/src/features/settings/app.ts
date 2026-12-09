@@ -3,6 +3,7 @@ import { deleteChoices } from "@quintal/subscriptions/mobile";
 import {
   useAddSignInMethod,
   useChangeName,
+  useChangePassword,
   useConfirmTwoFactor,
   useDeleteAccount,
   useRequestPasswordReset,
@@ -40,6 +41,7 @@ export function useSettingsApp(): SettingsApp {
       addPassword: useRequestPasswordReset(),
     },
     changeName: useChangeName(),
+    changePassword: useChangePassword(),
     twoStep: {
       setUpTwoFactor: useSetUpTwoFactor(),
       confirmTwoFactor: useConfirmTwoFactor(),

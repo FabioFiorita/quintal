@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   appOriginHeader,
   changeNameSchema,
+  changePasswordSchema,
   deviceIdHeader,
   credentialsSchema,
   emailSchema,
@@ -17,6 +18,7 @@ import {
   twoFactorCodeSchema,
   twoFactorCookieHeader,
   type ChangeName,
+  type ChangePassword,
   type Credentials,
   type IdTokenSignIn,
   type PasswordCheck,
@@ -382,6 +384,21 @@ export function httpAccount({
         callbackURL: afterVerificationPath,
       });
       if (!response.ok) await refuse(response, "not_signed_in");
+    },
+    async changePassword(input: ChangePassword) {
+      const parsed = changePasswordSchema.safeParse(input);
+      if (!parsed.success) {
+        fail(400, input.currentPassword === "" ? "wrong_password" : "invalid_password");
+      }
+      const response = await post("/change-password", {
+        currentPassword: parsed.data.currentPassword,
+        newPassword: parsed.data.newPassword,
+        revokeOtherSessions: false,
+      });
+      if (!response.ok) {
+        await refuse(response, response.status === 401 ? "not_signed_in" : "wrong_password");
+      }
+      await keepToken(response);
     },
     async changeName(input: ChangeName) {
       const parsed = changeNameSchema.safeParse(input);

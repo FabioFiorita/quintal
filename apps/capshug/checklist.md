@@ -47,11 +47,11 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### ACC-7 Add a way to sign in
 
-- Does: Settings → Sign-in and security lists the ways the account signs in (Apple and Google as cards with Connected or Connect, and the password row) and adds a missing one. The account's email stays the same, even when the added Apple or Google account uses another address. An Apple or Google account that already has its own Capshug account is refused with a sentence that says how to get out of it; nothing is merged. "Create a password" sends the reset link (ACC-4) to the account's email; for a Hide My Email account it says the link goes to the address the person uses with Apple.
+- Does: Settings → Sign-in and security lists the ways the account signs in (Apple and Google as cards with Connected or Connect, and the password row) and adds a missing one. The account's email stays the same, even when the added Apple or Google account uses another address. An Apple or Google account that already has its own Capshug account is refused with a sentence that says how to get out of it; nothing is merged. "Create a password" sends the reset link (ACC-4) to the account's email; for a Hide My Email account it says the link goes to the address the person uses with Apple. An account with a password changes it in Sign-in and security by typing the current password and a new one; every device stays signed in.
 - Surfaces: ios, server
 - Check: server: signed-out sign-in keeps matching by email exactly as before, and adding needs a session, refuses an identity another account holds, is rate limited, and revokes an added Apple identity on Delete account (`packages/auth/src/server/sign-in-methods.spec.ts`).
   - phone: add Google, the refusal sentence, the password through the reset email, a password for Hide My Email worded around Apple, in both languages (`packages/auth/src/mobile/sign-in-methods.spec.tsx`).
-  - Integration: Connect Apple on the preview build opens the native sheet and the Apple card turns to Connected.
+  - Integration: Connect Apple on the preview build opens the native sheet and the Apple card turns to Connected; with a password, Change password opens its own view.
 
 ### ACC-5 Sign out
 

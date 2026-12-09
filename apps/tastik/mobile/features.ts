@@ -30,6 +30,7 @@ export function features() {
               title: t("settings.title"),
               signInSecurity: t("settings.signInSecurity"),
               yourName: t("displayName.title"),
+              changePassword: t("changePassword.title"),
               devices: t("devices.title"),
               signOutOtherDevices: t("devices.signOutOthers"),
               deleteAccount: t("deleteAccount.action"),

@@ -105,6 +105,11 @@ export const passwordCheckSchema = z.object({
   password: z.string().min(1).max(passwordLength.max),
 });
 
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1).max(passwordLength.max),
+  newPassword: passwordSchema,
+});
+
 export const twoFactorSetupSchema = z.object({
   authenticatorLink: z.string().startsWith("otpauth://"),
   backupCodes: z.array(z.string()).min(1),
@@ -140,6 +145,7 @@ export type IdTokenSignIn = z.input<typeof idTokenSignInSchema>;
 export type SocialSignInLink = z.input<typeof socialSignInLinkSchema>;
 export type TwoFactorCode = z.input<typeof twoFactorCodeSchema>;
 export type PasswordCheck = z.input<typeof passwordCheckSchema>;
+export type ChangePassword = z.input<typeof changePasswordSchema>;
 export type TwoFactorSetup = z.infer<typeof twoFactorSetupSchema>;
 export type SignedInDevice = z.infer<typeof signedInDeviceSchema>;
 export type SignOutDevice = z.input<typeof signOutDeviceSchema>;

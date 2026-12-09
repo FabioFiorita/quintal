@@ -16,6 +16,7 @@ const limitedPaths = new Set([
   "/api/auth/desktop-sign-in/token",
   "/api/auth/request-password-reset",
   "/api/auth/reset-password",
+  "/api/auth/change-password",
   "/api/auth/send-verification-email",
   "/api/auth/two-factor/verify-totp",
   "/api/auth/two-factor/verify-backup-code",

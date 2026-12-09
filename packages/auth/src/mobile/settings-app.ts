@@ -1,5 +1,11 @@
 import type { UseQueryResult } from "@tanstack/react-query";
-import type { ChangeName, Session, SignOutDevice, SignedInDevice } from "../contracts/schemas.ts";
+import type {
+  ChangeName,
+  ChangePassword,
+  Session,
+  SignOutDevice,
+  SignedInDevice,
+} from "../contracts/schemas.ts";
 import type { AccountMutation } from "../client/screen-product.ts";
 import type { AccountSignInMethods } from "./sign-in-methods.tsx";
 import type { TwoStepScreenProps } from "./two-step.tsx";
@@ -22,6 +28,7 @@ export interface SettingsApp {
   session: Session | null | undefined;
   signInMethods: AccountSignInMethods;
   changeName: AccountMutation<ChangeName, Session>;
+  changePassword: AccountMutation<ChangePassword>;
   twoStep: Pick<TwoStepScreenProps, "setUpTwoFactor" | "confirmTwoFactor" | "turnOffTwoFactor">;
   signOut: AccountMutation<void>;
   devices: SettingsDevices;
@@ -45,6 +52,7 @@ export const settingsRoutes = {
   security: "/account/security",
   name: "/account/name",
   twoStep: "/account/two-step",
+  password: "/account/password",
   devices: "/account/devices",
   help: "/account/help",
 } as const;
