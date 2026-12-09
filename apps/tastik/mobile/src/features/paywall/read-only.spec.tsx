@@ -239,7 +239,7 @@ describe("PAY-1: a lapsed subscriber on the phone", () => {
       { subscribed: false, lists: [packing] },
     );
     await expect.element(page.getByText(wording.en.readOnly)).toBeVisible();
-    expect(page.getByRole("button", { name: "Account" }).elements()).toEqual([]);
+    expect(page.getByRole("button", { name: "Settings" }).elements()).toEqual([]);
     await page.getByRole("textbox", { name: "Add an item" }).fill("Hat");
     await page.getByRole("button", { name: "Add", exact: true }).click();
     await expect.poll(paywallOpened).toEqual(["/subscribe"]);
@@ -257,12 +257,12 @@ describe("PAY-1: a lapsed subscriber on the phone", () => {
     setRouterHistory({ canGoBack: false, headerBack: true });
     await show(<SubscribeScreen />, { subscribed: false, lists: [packing] });
     await expect.element(page.getByRole("button", { name: "$2.99 a month" })).toBeVisible();
-    expect(page.getByRole("button", { name: "Account" }).elements()).toEqual([]);
+    expect(page.getByRole("button", { name: "Settings" }).elements()).toEqual([]);
   });
 
   test("subscribing from the first screen opens the lists", async () => {
     await show(<SubscribeScreen />, { subscribed: false });
-    await expect.element(page.getByRole("button", { name: "Account" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Settings" })).toBeVisible();
     await page.getByRole("button", { name: "$2.99 a month" }).click();
     await expect.poll(routerNavigations).toEqual(["/"]);
   });

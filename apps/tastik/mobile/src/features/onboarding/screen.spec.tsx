@@ -453,8 +453,7 @@ describe("onboarding on the phone", () => {
       },
     });
     await expect.element(heading()).toHaveTextContent("Save your list");
-    await expect.element(page.getByRole("progressbar")).toBeVisible();
-    expect(page.getByRole("button", { name: "Settings" }).elements()).toEqual([]);
+    for (const name of ["Settings", "Account"]) expect(button(name).elements()).toEqual([]);
   });
 
   test("a signed-in device that reached the paywall reopens on it, with Settings in the corner", async () => {

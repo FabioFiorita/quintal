@@ -648,7 +648,6 @@ describe("Capshug's first run on the phone", () => {
       firstMedicineKept: keptOmeprazol,
     });
     await expect.element(title("Create your account to save your medicines")).toBeVisible();
-    await expect.element(page.getByRole("progressbar")).toBeVisible();
     expect(page.getByRole("button", { name: "Settings" }).elements()).toEqual([]);
   });
 

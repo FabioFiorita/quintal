@@ -8,12 +8,7 @@ import {
 } from "@tastik/client";
 import { Stack } from "expo-router";
 import { useIntegrations } from "../../integrations/provider.ts";
-import {
-  ErrorState,
-  Loading,
-  useCloseWhenSubscribed,
-  useLanguage,
-} from "../../ui/index.ts";
+import { ErrorState, Loading, useCloseWhenSubscribed, useLanguage } from "../../ui/index.ts";
 import { AccountButton } from "../account/button.tsx";
 import { problemMessage } from "../lists/problems.ts";
 

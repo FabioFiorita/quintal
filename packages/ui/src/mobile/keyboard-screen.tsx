@@ -14,6 +14,7 @@ import { withUniwind } from "uniwind";
 import type { FormSizes } from "../ui/hooks/use-reveal-problems.ts";
 import { headerOverlap, keyboardOffset } from "./navigation.ts";
 import { currentDevice } from "./stack-options.tsx";
+import { readableWidth } from "./wide-screen.ts";
 
 const KeyboardArea = withUniwind(KeyboardAvoidingView);
 const KeyboardAwareScroll = withUniwind(KeyboardAwareScrollView);
@@ -109,17 +110,26 @@ export function BottomBar({
   );
 }
 
-/** Pins one button at the top left of a screen that draws its own top, level with the store paywall's progress bar. */
-export function TopCorner({ children }: { children: ReactNode }) {
-  const insets = useSafeAreaInsets();
+export function StepRow({ left, children }: { left?: ReactNode; children?: ReactNode }) {
   return (
-    <View
-      pointerEvents="box-none"
-      className="absolute left-3 size-11 items-center justify-center"
-      style={{ top: insets.top - 3 }}
-    >
+    <View pointerEvents="box-none" className="-ml-2 h-11 flex-row items-center gap-3">
+      <View className="size-11 items-center justify-center">{left}</View>
       {children}
     </View>
+  );
+}
+
+export function FloatingHeader({ children }: { children: ReactNode }) {
+  return (
+    <BelowTheBars
+      edges={["top"]}
+      pointerEvents="box-none"
+      className="absolute inset-x-0 top-0 px-5 pt-2"
+    >
+      <View pointerEvents="box-none" className={readableWidth}>
+        {children}
+      </View>
+    </BelowTheBars>
   );
 }
 

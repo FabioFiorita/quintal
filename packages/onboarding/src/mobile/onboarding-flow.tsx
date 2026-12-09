@@ -1,13 +1,14 @@
 import {
   ActionScreen,
   ChoiceCards,
+  FloatingHeader,
   Icon,
   IconButton,
   MainAction,
   Rise,
   SecondaryAction,
+  StepRow,
   Text,
-  TopCorner,
   useRenderAgainAt,
   useReportOnce,
 } from "@quintal/ui/mobile";
@@ -88,7 +89,6 @@ function StepBar({ position, count, label }: { position: number; count: number; 
 }
 
 type MobileFlowProps<Of extends Flow> = OnboardingFlowProps<Of> & {
-  /** Opens Account from the step row, in Back's place once there is no step to go back to, so a signed-in person reaches it without a header pushing the steps down. */
   account?: ReactNode;
 };
 
@@ -141,7 +141,11 @@ function FlowForOneAccount<const Of extends Flow>(props: MobileFlowProps<Of>) {
             if (move.events.length > 0) onComplete(journey.answers);
           }}
         />
-        {props.account ? <TopCorner>{props.account}</TopCorner> : null}
+        {props.account ? (
+          <FloatingHeader>
+            <StepRow left={props.account} />
+          </FloatingHeader>
+        ) : null}
       </View>
     );
   }
@@ -234,9 +238,9 @@ function FlowForOneAccount<const Of extends Flow>(props: MobileFlowProps<Of>) {
       failedSaves={journey.failures}
       header={
         welcome ? undefined : (
-          <View className="-ml-2 h-11 flex-row items-center gap-3">
-            <View className="size-11 items-center justify-center">
-              {canGoBack(flow, journey, leftOut) ? (
+          <StepRow
+            left={
+              canGoBack(flow, journey, leftOut) ? (
                 <IconButton
                   icon="back"
                   label={copy.back}
@@ -244,14 +248,15 @@ function FlowForOneAccount<const Of extends Flow>(props: MobileFlowProps<Of>) {
                 />
               ) : (
                 props.account
-              )}
-            </View>
+              )
+            }
+          >
             <StepBar
               position={bar.position}
               count={bar.count}
               label={copy.position(bar.position + 1, bar.count)}
             />
-          </View>
+          </StepRow>
         )
       }
     >
