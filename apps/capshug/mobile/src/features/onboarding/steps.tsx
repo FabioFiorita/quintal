@@ -31,7 +31,6 @@ import { problemText } from "../medicine-form/problems.ts";
 import { problemsOf, useFirstRun } from "./first-run.tsx";
 import type { FirstRunFlow } from "./flow.ts";
 import {
-  HeartScene,
   MedicineScene,
   NoticeScene,
   RevealScene,
@@ -58,8 +57,6 @@ export function firstRunScene({ step, answers }: SceneProps<FirstRunFlow>) {
       return <StockScene />;
     case "take":
       return <TakeScene />;
-    case "preparing":
-      return <HeartScene />;
     case "reveal":
       return <RevealScene />;
     default:

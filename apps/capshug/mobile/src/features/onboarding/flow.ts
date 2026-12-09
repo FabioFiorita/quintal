@@ -16,7 +16,6 @@ export const firstRunFlow = defineOnboarding({
       options: ["forgetting", "unsure", "stock", "times"],
     },
     foundUsQuestion,
-    { kind: "progress", id: "preparing", milliseconds: 2400 },
     { kind: "reveal", id: "reveal" },
     { kind: "account", id: "save_plan" },
     { kind: "paywall", id: "paywall" },

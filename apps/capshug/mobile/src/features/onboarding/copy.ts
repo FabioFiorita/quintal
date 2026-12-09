@@ -59,7 +59,6 @@ export function onboardingCopy(t: Translate, facts: CopyFacts): OnboardingCopy<F
           },
       trouble: {
         title: t("onboarding.trouble"),
-        lead: t("onboarding.troubleLead"),
         options: {
           forgetting: t("onboarding.trouble.forgetting"),
           unsure: t("onboarding.trouble.unsure"),
@@ -80,20 +79,6 @@ export function onboardingCopy(t: Translate, facts: CopyFacts): OnboardingCopy<F
           google: t("onboarding.foundUs.google"),
           somewhere_else: t("onboarding.foundUs.somewhere_else"),
         },
-      },
-      preparing: {
-        title: t("onboarding.preparing"),
-        lines: [
-          t("onboarding.preparingToday"),
-          ...(facts.repetition === "when_needed" ? [] : [t("onboarding.preparingReminders")]),
-          ...(facts.counted
-            ? [
-                facts.unit === "count"
-                  ? t("onboarding.preparingPacks")
-                  : t("onboarding.preparingLevel"),
-              ]
-            : []),
-        ],
       },
       reveal: { title: revealTitle(t, facts) },
       save_plan: { title: t("onboarding.savePlan"), lead: t("onboarding.savePlanLead") },
