@@ -59,7 +59,6 @@ const words = {
     saveLead: "Create your account to keep it on your iPhone, iPad, Mac and the web.",
     helps: "How Tastik helps with what you picked",
     helpLines: ["In count lists, + and − keep the count", "Shared costs lists add it up as you go"],
-    invitation: "I have an invitation",
     email: "Email",
     password: "Password",
     create: "Create account",
@@ -108,7 +107,6 @@ const words = {
       "Nas listas de contagem, + e − guardam a conta",
       "Listas de contas divididas somam sozinhas",
     ],
-    invitation: "Tenho um convite",
     email: "E-mail",
     password: "Senha",
     create: "Criar conta",
@@ -297,7 +295,6 @@ describe("onboarding on the phone", () => {
       await expect.element(heading()).toHaveTextContent(w.save);
       await expect.element(page.getByText(w.saveLead)).toBeVisible();
       await expect.element(page.getByText(w.helps)).not.toBeInTheDocument();
-      await expect.element(button(w.invitation)).toBeVisible();
       await expect.element(button(w.create)).toBeVisible();
       expect(await onboarding.saved()).toEqual({
         step: "save_list",
@@ -400,25 +397,6 @@ describe("onboarding on the phone", () => {
     await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
     await button("Continue").click();
     await expect.element(heading()).toHaveTextContent("Who else will use it?");
-  });
-
-  test("I have an invitation, at the account step, leaves for sign-in with the answers kept", async () => {
-    const { onboarding } = await show(<OnboardingScreen />, {
-      signedOut: true,
-      subscribed: false,
-      onboardingLeftAt: {
-        step: "save_list",
-        answers: {
-          lists_most: ["packing"],
-          shares_with: ["just_me"],
-          gets_in_way: ["forgetting"],
-          found_us: ["google"],
-        },
-      },
-    });
-    await page.getByRole("button", { name: "I have an invitation" }).click();
-    expect(routerNavigations()).toEqual(["/sign-in"]);
-    expect(await onboarding.saved()).toMatchObject({ step: "save_list" });
   });
 
   test("a device that quit at the account step reopens there, and the funnel counts one start", async () => {

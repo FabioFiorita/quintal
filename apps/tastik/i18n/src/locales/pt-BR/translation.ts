@@ -968,7 +968,6 @@ export default {
   "onboarding.helps.costsByHand": "Listas de contas divididas somam sozinhas",
   "onboarding.helps.naggingApps": "Sem datas, sem alertas vermelhos. Está lá quando você precisa.",
   "onboarding.helps.whoDoesWhat": "Todo mundo vê cada mudança na hora",
-  "onboarding.saveList.invitation": "Tenho um convite",
   "onboarding.foundUs.title": "Como você conheceu o Tastik?",
   "onboarding.foundUs.lead": "O Tastik é feito por uma pessoa só, então isso ajuda muito.",
   "onboarding.foundUs.appStore": "App Store",

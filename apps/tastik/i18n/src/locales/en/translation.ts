@@ -956,7 +956,6 @@ export default {
   "onboarding.helps.costsByHand": "Shared costs lists add it up as you go",
   "onboarding.helps.naggingApps": "No dates, no red badges. It's there when you need it.",
   "onboarding.helps.whoDoesWhat": "Everyone sees each change as it happens",
-  "onboarding.saveList.invitation": "I have an invitation",
   "onboarding.foundUs.title": "How did you find Tastik?",
   "onboarding.foundUs.lead": "Tastik is made by one person, so this really helps.",
   "onboarding.foundUs.appStore": "App Store",

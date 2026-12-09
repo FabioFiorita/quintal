@@ -61,17 +61,6 @@ function SaveList({ choose }: AccountProps<TastikOnboarding>) {
       />
     );
   }
-  const invitation = (
-    <Button
-      type="button"
-      variant="secondary"
-      size="lg"
-      className="w-fit"
-      onClick={() => void router.navigate({ to: "/sign-in" })}
-    >
-      {t("onboarding.saveList.invitation")}
-    </Button>
-  );
   return (
     <div className="grid gap-4">
       {form === "signIn" ? (
@@ -95,7 +84,6 @@ function SaveList({ choose }: AccountProps<TastikOnboarding>) {
       {form === "signIn"
         ? switchTo("signUp", t("signIn.toSignUp"))
         : switchTo("signIn", t("signUp.toSignIn"))}
-      {invitation}
     </div>
   );
 }

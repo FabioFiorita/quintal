@@ -11,9 +11,8 @@ import {
   type TastikOnboarding,
 } from "@tastik/client";
 import { Stack, useRouter } from "expo-router";
-import { View } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
-import { Button, Loading, LoadingWhile, useLanguage } from "../../ui/index.ts";
+import { Loading, LoadingWhile, useLanguage } from "../../ui/index.ts";
 import { useEntry } from "../paywall/entry-gate.tsx";
 import { AccountHeader, PaywallScreen } from "../paywall/screen.tsx";
 import { AnswerMark } from "./answer-mark.tsx";
@@ -30,21 +29,13 @@ function OnboardingPaywall({ complete }: PaywallProps<TastikOnboarding>) {
 function SaveList({ choose }: AccountProps<TastikOnboarding>) {
   const { t } = useLanguage();
   const session = useSession();
-  const router = useRouter();
   const { ready } = useEntry();
   return (
     <LoadingWhile
       waiting={session.data?.account.emailVerified === true && !ready}
       label={t("app.title")}
     >
-      <View className="gap-4">
-        <CreateAccountForm onStart={choose} />
-        <Button
-          kind="secondary"
-          label={t("onboarding.saveList.invitation")}
-          onPress={() => router.navigate("/sign-in")}
-        />
-      </View>
+      <CreateAccountForm onStart={choose} />
     </LoadingWhile>
   );
 }

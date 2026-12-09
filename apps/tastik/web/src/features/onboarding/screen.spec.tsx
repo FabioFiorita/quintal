@@ -53,7 +53,6 @@ const words = {
     saveLead: "Create your account to keep it on your iPhone, iPad, Mac and the web.",
     helps: "How Tastik helps with what you picked",
     helpLine: "Everyone sees each change as it happens",
-    invitation: "I have an invitation",
     create: "Create account",
     checkEmail: "Check your email",
     paywall: "Subscribe to keep your lists",
@@ -104,7 +103,6 @@ const words = {
     saveLead: "Crie sua conta para ter a lista no iPhone, iPad, Mac e na web.",
     helps: "Como o Tastik ajuda no que você escolheu",
     helpLine: "Todo mundo vê cada mudança na hora",
-    invitation: "Tenho um convite",
     create: "Criar conta",
     checkEmail: "Confirme seu e-mail",
     paywall: "Assine para guardar suas listas",
@@ -266,7 +264,6 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
       await expect.element(heading()).toHaveTextContent(w.save);
       await expect.element(page.getByText(w.saveLead)).toBeVisible();
       await expect.element(page.getByText(w.helps)).not.toBeInTheDocument();
-      await expect.element(button(w.invitation)).toBeVisible();
       expect(document.documentElement.scrollWidth).toBe(width);
       expect(state.purchases.read()).toEqual([]);
       await page
@@ -446,13 +443,6 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
     expect(shelf?.querySelector("button")).toBeNull();
   });
 
-  test("I have an invitation, at the account step, leaves for sign-in", async () => {
-    open("/", { signedOut: true, subscribed: false, onboardingLeftAt: atAccount });
-    await expect.element(heading()).toHaveTextContent("Save your list");
-    await button("I have an invitation").click();
-    await expect.element(heading()).toHaveTextContent("Sign in");
-  });
-
   test("coming back from Apple or Google with a new account goes on to the paywall", async () => {
     open("/", {
       subscribed: false,
@@ -553,7 +543,6 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
     });
     await expect.element(heading()).toHaveTextContent("Save your list");
     await button("I already have an account").click();
-    await expect.element(button("I have an invitation")).toBeVisible();
     await page.getByRole("textbox", { name: "Email" }).fill("bea@example.com");
     await page.getByLabelText("Password").fill(localPassword);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
