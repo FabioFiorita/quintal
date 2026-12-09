@@ -86,6 +86,8 @@ export const appleAppIds: Record<PhoneApp, AppleAppId> = {
           "com.apple.developer.associated-domains": [
             "webcredentials:tastik.fabiofiorita.com",
             "webcredentials:dev.tastik.fabiofiorita.com",
+            "applinks:tastik.fabiofiorita.com",
+            "applinks:dev.tastik.fabiofiorita.com",
           ],
         },
       },
