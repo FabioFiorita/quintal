@@ -2,6 +2,7 @@ import {
   useConfirmTwoFactor,
   useSession,
   useSetUpTwoFactor,
+  useSignInMethods,
   useTurnOffTwoFactor,
 } from "@tastik/client";
 import {
@@ -19,6 +20,7 @@ import { fieldErrors, hasError } from "../../ui/form.ts";
 import { SettingsBlock, SettingsRow } from "../../ui/settings.tsx";
 import { Button, TextField } from "@quintal/ui/web";
 import { accountFailure } from "../sign-in/failure.ts";
+import { CreatePasswordRow } from "./sign-in-methods.tsx";
 
 type Step = "idle" | "password" | "scan" | "backup";
 
@@ -30,12 +32,24 @@ export function TwoStepSignIn() {
   const { t } = useLanguage();
   const session = useSession();
   const enabled = session.data?.account.twoFactorEnabled ?? false;
+  const methods = useSignInMethods().data;
   const [step, setStep] = useState<Step>("idle");
   const [setup, setSetup] = useState<TwoFactorSetup>();
 
   function reset() {
     setStep("idle");
     setSetup(undefined);
+  }
+
+  if (step === "idle" && !enabled && methods !== undefined && !methods.includes("password")) {
+    return (
+      <CreatePasswordRow
+        icon={<ShieldCheckIcon />}
+        title={t("twoStep.title")}
+        lead={t("twoStep.needsPassword")}
+        email={session.data?.account.email ?? ""}
+      />
+    );
   }
 
   if (step === "idle") {
