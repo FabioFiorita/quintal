@@ -127,8 +127,6 @@ export {
   type DuplicateListVariables,
 } from "./features/lists/duplicate-list.ts";
 export {
-  isDone,
-  listTotal,
   sortedLists,
   taggedWith,
   tagSections,

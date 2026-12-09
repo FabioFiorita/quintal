@@ -1,5 +1,4 @@
-import { isDone } from "@tastik/client";
-import type { BulkItems, Item } from "@tastik/contracts";
+import { isDone, type BulkItems, type Item } from "@tastik/contracts";
 
 export type ListAction = "completeAll" | "reopenAll" | "deleteCompleted" | "reverseSigns";
 

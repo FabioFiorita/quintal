@@ -1,4 +1,4 @@
-import { isDone } from "@tastik/client";
+import { isDone } from "@tastik/contracts";
 import { createLocalTastikClient, createLocalTastikWorld } from "@tastik/client/local";
 import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";

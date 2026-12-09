@@ -54,7 +54,7 @@ export default {
   "try.split": "Dividir a conta",
   "try.split.name": "Churrasco da turma",
   "try.split.note":
-    "Cada linha é um valor, e a lista soma tudo. O que alguém já pagou entra como número negativo.",
+    "Cada linha é um valor. Marque um gasto para tirá-lo do total. O que alguém já pagou entra como número negativo.",
   "try.split.meat": "Carne",
   "try.split.drinks": "Bebidas",
   "try.split.charcoal": "Carvão",

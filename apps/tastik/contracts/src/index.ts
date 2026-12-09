@@ -116,6 +116,7 @@ export {
   type UpdateItem,
   type UpdateList,
 } from "./lists/schemas.ts";
+export { isDone, listTotal } from "./lists/items.pure.ts";
 export { stageAfter, stages, type Stage } from "./lists/stages.pure.ts";
 export {
   normalizeV4Import,

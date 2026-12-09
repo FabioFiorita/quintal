@@ -1,6 +1,5 @@
 import { ScenePanel } from "@quintal/onboarding/mobile";
 import {
-  isDone,
   settingUpBeat,
   startingItems,
   starterListWords,
@@ -8,6 +7,7 @@ import {
   type StarterListName,
   type TryItem,
 } from "@tastik/client";
+import { isDone } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
 import { View } from "react-native";
 import {

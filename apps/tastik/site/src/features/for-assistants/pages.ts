@@ -3,7 +3,8 @@ import { translator, type Locale, numbers } from "@tastik/i18n";
 import { otherLocale } from "../../site.ts";
 import { landing } from "../home/landing.ts";
 import { choiceKinds, examples, listChoices } from "../try-a-list/examples.ts";
-import { listTypes, openList, total, type Item, type List } from "../try-a-list/list.ts";
+import { listTotal } from "@tastik/contracts";
+import { listTypes, openList, type Item, type List } from "../try-a-list/list.ts";
 
 export function markdownPath(locale: Locale): string {
   return locale === "en" ? "/index.md" : `/${locale}.md`;
@@ -12,12 +13,13 @@ export function markdownPath(locale: Locale): string {
 function row(entry: Item, locale: Locale): string {
   const t = translator(locale);
   const number = numbers(locale);
-  switch (entry.type) {
+  switch (entry.kind) {
     case "simple":
       return `- [${entry.done ? "x" : " "}] ${entry.name}`;
     case "stepper":
-    case "calculator":
       return `- [${entry.done ? "x" : " "}] ${entry.name}: ${number(entry.value)}`;
+    case "calculator":
+      return `- [${entry.done ? "x" : " "}] ${entry.name}: ${number(entry.amount)}`;
     case "kanban":
       return `- ${entry.name} (${t(`try.stage.${entry.stage}`)})`;
   }
@@ -34,7 +36,7 @@ function example(heading: string, list: List, locale: Locale): string[] {
     `${list.name}:`,
     "",
     ...list.items.map((entry) => row(entry, locale)),
-    ...(list.total ? [`- ${t("try.total")}: ${number(total(list))}`] : []),
+    ...(list.total ? [`- ${t("try.total")}: ${number(listTotal(list.items))}`] : []),
     "",
   ];
 }

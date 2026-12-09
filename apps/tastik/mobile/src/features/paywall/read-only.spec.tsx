@@ -3,7 +3,8 @@ import {
   routerNavigations,
   setRouterHistory,
 } from "@quintal/mobile-testing/expo-router";
-import { isDone, TastikApiError, useSubscription } from "@tastik/client";
+import { TastikApiError, useSubscription } from "@tastik/client";
+import { isDone } from "@tastik/contracts";
 import {
   createLocalTastikClient,
   createLocalTastikWorld,

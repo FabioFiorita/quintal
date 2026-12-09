@@ -53,7 +53,7 @@ export default {
   "try.split": "Splitting a bill",
   "try.split.name": "Team barbecue",
   "try.split.note":
-    "Each row is an amount, and the list adds them up. What someone already paid is just a minus.",
+    "Each row is an amount. Tick a cost to take it off the total, and what someone already paid is just a minus.",
   "try.split.meat": "Meat",
   "try.split.drinks": "Drinks",
   "try.split.charcoal": "Charcoal",

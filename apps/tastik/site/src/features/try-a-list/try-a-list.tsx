@@ -1,6 +1,7 @@
 "use client";
 
 import { ChoiceChips, type Choice } from "@quintal/landing/web";
+import { isDone, listTotal } from "@tastik/contracts";
 import { translator, type Locale, numbers } from "@tastik/i18n";
 import { useState, type FormEvent } from "react";
 import { Button } from "@quintal/ui/shadcn/button";
@@ -26,10 +27,8 @@ import {
   arrange,
   check,
   count,
-  isDone,
   openList,
   progress,
-  total,
   type Item,
   type List,
 } from "./list.ts";
@@ -100,7 +99,7 @@ export function TryAList({ locale }: { locale: Locale }) {
         className={`group flex min-h-14 animate-arrive items-center gap-3 border-b py-1.5 last:border-b-0 ${entry.id === fresh ? "" : rowDelays[Math.min(index, rowDelays.length - 1)]}`}
         data-done={isDone(entry) ? "" : undefined}
       >
-        {entry.type === "kanban" ? (
+        {entry.kind === "kanban" ? (
           <StageCircle
             name={entry.name}
             stage={entry.stage}
@@ -120,7 +119,7 @@ export function TryAList({ locale }: { locale: Locale }) {
             {entry.name}
           </span>
         </span>
-        {entry.type === "stepper" ? (
+        {entry.kind === "stepper" ? (
           <Stepper
             value={entry.value}
             step={entry.step}
@@ -131,8 +130,8 @@ export function TryAList({ locale }: { locale: Locale }) {
             onValueChange={(value) => change(count(list, entry.id, value))}
           />
         ) : null}
-        {entry.type === "calculator" ? (
-          <span className="font-semibold">{number(entry.value)}</span>
+        {entry.kind === "calculator" ? (
+          <span className="font-semibold">{number(entry.amount)}</span>
         ) : null}
       </li>
     );
@@ -193,8 +192,8 @@ export function TryAList({ locale }: { locale: Locale }) {
             <p className="flex items-baseline justify-between border-t pt-3 font-heading text-xl font-semibold">
               <span>{t("try.total")}</span>
               <RollingNumber
-                value={total(list)}
-                text={number(total(list))}
+                value={listTotal(list.items)}
+                text={number(listTotal(list.items))}
                 className="text-primary"
               />
             </p>

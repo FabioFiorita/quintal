@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { listTotal } from "@tastik/contracts";
 import { translator } from "@tastik/i18n";
 import { choiceKinds, examples as seeds, listChoices } from "./examples.ts";
 import {
@@ -11,7 +12,6 @@ import {
   listTypes,
   openList,
   progress,
-  total,
   type List,
 } from "./list.ts";
 
@@ -29,14 +29,14 @@ describe("the lists people can try", () => {
   });
 
   it("keeps every kind of item in the trip, the multi example", () => {
-    const kinds = new Set(openList("multi", examples.trip).items.map((entry) => entry.type));
+    const kinds = new Set(openList("multi", examples.trip).items.map((entry) => entry.kind));
     expect([...kinds].sort()).toEqual(["calculator", "kanban", "simple", "stepper"]);
   });
 
   it("counts a ticked item as done and leaves the others", () => {
     const list = openList("simple", examples.groceries);
     const before = progress(list);
-    const target = list.items.find((entry) => entry.type === "simple" && !entry.done);
+    const target = list.items.find((entry) => entry.kind === "simple" && !entry.done);
     if (target === undefined) throw new Error("The example needs an unticked item.");
     expect(progress(check(list, target.id, true))).toEqual({
       done: before.done + 1,
@@ -47,9 +47,9 @@ describe("the lists people can try", () => {
   it("never counts a stepper below zero", () => {
     const list = openList("stepper", examples.household);
     const first = list.items[0];
-    if (first?.type !== "stepper") throw new Error("The example starts with a stepper.");
+    if (first?.kind !== "stepper") throw new Error("The example starts with a stepper.");
     const lowered = count(list, first.id, -3).items[0];
-    expect(lowered?.type === "stepper" && lowered.value).toBe(0);
+    expect(lowered?.kind === "stepper" && lowered.value).toBe(0);
   });
 
   it("totals amounts, refunds included", () => {
@@ -58,21 +58,32 @@ describe("the lists people can try", () => {
       note: "",
       total: true,
       items: [
-        { type: "calculator", name: "Flat", value: 420 },
-        { type: "calculator", name: "Refund", value: -24 },
-        { type: "calculator", name: "Train", value: 36.8 },
+        { kind: "calculator", name: "Flat", amount: 420 },
+        { kind: "calculator", name: "Refund", amount: -24 },
+        { kind: "calculator", name: "Train", amount: 36.8 },
       ],
     });
-    expect(total(list)).toBeCloseTo(432.8);
+    expect(listTotal(list.items)).toBeCloseTo(432.8);
+  });
+
+  it("takes a ticked cost off the total, as the app does", () => {
+    const list = openList("calculator", examples.split);
+    const cost = list.items.find(
+      (entry) => entry.kind === "calculator" && !entry.done && entry.amount > 0,
+    );
+    if (cost?.kind !== "calculator") throw new Error("The example needs an unticked cost.");
+    expect(listTotal(check(list, cost.id, true).items)).toBeCloseTo(
+      listTotal(list.items) - cost.amount,
+    );
   });
 
   it("adds a new item of the list's own kind, and a simple one to a multi list", () => {
     const stepper = addItem(openList("stepper", examples.household), "  Limes ");
-    expect(stepper.items.at(-1)).toMatchObject({ type: "stepper", name: "Limes", value: 1 });
+    expect(stepper.items.at(-1)).toMatchObject({ kind: "stepper", name: "Limes", value: 1 });
     const kanban = addItem(openList("kanban", examples.project), "Fix the tap");
-    expect(kanban.items.at(-1)).toMatchObject({ type: "kanban", stage: "todo" });
+    expect(kanban.items.at(-1)).toMatchObject({ kind: "kanban", stage: "todo" });
     const multi = addItem(openList("multi", examples.trip), "Labels");
-    expect(multi.items.at(-1)).toMatchObject({ type: "simple", done: false });
+    expect(multi.items.at(-1)).toMatchObject({ kind: "simple", done: false });
     expect(addItem(multi, "   ")).toBe(multi);
   });
 
@@ -104,9 +115,9 @@ describe("the lists people can try", () => {
     const list = openList("multi", {
       name: "Trip",
       note: "",
-      items: [{ type: "kanban", name: "Book the cabin", stage: "todo" }],
+      items: [{ kind: "kanban", name: "Book the cabin", stage: "todo" }],
     });
-    const stageOf = ({ items: [row] }: List) => (row?.type === "kanban" ? row.stage : undefined);
+    const stageOf = ({ items: [row] }: List) => (row?.kind === "kanban" ? row.stage : undefined);
     const once = advance(list, "multi-0");
     const twice = advance(once, "multi-0");
     const thrice = advance(twice, "multi-0");

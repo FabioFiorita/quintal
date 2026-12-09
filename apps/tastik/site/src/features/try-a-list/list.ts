@@ -1,8 +1,7 @@
-import { stageAfter, stages, type Stage } from "@tastik/contracts";
+import { isDone, stageAfter, stages, type ItemKind, type Stage } from "@tastik/contracts";
 
 export const listTypes = ["simple", "stepper", "calculator", "kanban", "multi"] as const;
 export type ListType = (typeof listTypes)[number];
-export type ItemType = Exclude<ListType, "multi">;
 
 interface Row {
   readonly id: string;
@@ -10,32 +9,32 @@ interface Row {
 }
 
 export type Item =
-  | (Row & { readonly type: "simple"; readonly done: boolean })
+  | (Row & { readonly kind: "simple"; readonly done: boolean })
   | (Row & {
-      readonly type: "stepper";
+      readonly kind: "stepper";
       readonly done: boolean;
       readonly value: number;
       readonly step: number;
     })
-  | (Row & { readonly type: "calculator"; readonly done: boolean; readonly value: number })
-  | (Row & { readonly type: "kanban"; readonly stage: Stage });
+  | (Row & { readonly kind: "calculator"; readonly done: boolean; readonly amount: number })
+  | (Row & { readonly kind: "kanban"; readonly stage: Stage });
 
 export type ItemSeed =
-  | { readonly type: "simple"; readonly name: string; readonly done?: boolean }
+  | { readonly kind: "simple"; readonly name: string; readonly done?: boolean }
   | {
-      readonly type: "stepper";
+      readonly kind: "stepper";
       readonly name: string;
       readonly done?: boolean;
       readonly value: number;
       readonly step?: number;
     }
   | {
-      readonly type: "calculator";
+      readonly kind: "calculator";
       readonly name: string;
       readonly done?: boolean;
-      readonly value: number;
+      readonly amount: number;
     }
-  | { readonly type: "kanban"; readonly name: string; readonly stage: Stage };
+  | { readonly kind: "kanban"; readonly name: string; readonly stage: Stage };
 
 export interface ListSeed {
   readonly name: string;
@@ -56,13 +55,13 @@ export interface List {
 export type Board = Record<Stage, string[]>;
 
 function item(seed: ItemSeed, id: string): Item {
-  switch (seed.type) {
+  switch (seed.kind) {
     case "simple":
-      return { id, type: "simple", name: seed.name, done: seed.done ?? false };
+      return { id, kind: "simple", name: seed.name, done: seed.done ?? false };
     case "stepper":
       return {
         id,
-        type: "stepper",
+        kind: "stepper",
         name: seed.name,
         done: seed.done ?? false,
         value: seed.value,
@@ -71,13 +70,13 @@ function item(seed: ItemSeed, id: string): Item {
     case "calculator":
       return {
         id,
-        type: "calculator",
+        kind: "calculator",
         name: seed.name,
         done: seed.done ?? false,
-        value: seed.value,
+        amount: seed.amount,
       };
     case "kanban":
-      return { id, type: "kanban", name: seed.name, stage: seed.stage };
+      return { id, kind: "kanban", name: seed.name, stage: seed.stage };
   }
 }
 
@@ -92,34 +91,23 @@ export function openList(type: ListType, seed: ListSeed): List {
   };
 }
 
-export function isDone(entry: Item): boolean {
-  return entry.type === "kanban" ? entry.stage === "done" : entry.done;
-}
-
 export function progress(list: List) {
   return { done: list.items.filter(isDone).length, total: list.items.length };
-}
-
-export function total(list: List): number {
-  return list.items.reduce(
-    (sum, entry) => (entry.type === "calculator" ? sum + entry.value : sum),
-    0,
-  );
 }
 
 export function addItem(list: List, name: string): List {
   const trimmed = name.trim();
   if (trimmed === "") return list;
-  const type: ItemType = list.type === "multi" ? "simple" : list.type;
+  const kind: ItemKind = list.type === "multi" ? "simple" : list.type;
   const id = `${list.type}-new-${list.added}`;
   const seed: ItemSeed =
-    type === "stepper"
-      ? { type, name: trimmed, value: 1 }
-      : type === "calculator"
-        ? { type, name: trimmed, value: 0 }
-        : type === "kanban"
-          ? { type, name: trimmed, stage: "todo" }
-          : { type, name: trimmed };
+    kind === "stepper"
+      ? { kind, name: trimmed, value: 1 }
+      : kind === "calculator"
+        ? { kind, name: trimmed, amount: 0 }
+        : kind === "kanban"
+          ? { kind, name: trimmed, stage: "todo" }
+          : { kind, name: trimmed };
   return { ...list, items: [...list.items, item(seed, id)], added: list.added + 1 };
 }
 
@@ -128,24 +116,24 @@ function update(list: List, id: string, change: (entry: Item) => Item): List {
 }
 
 export function check(list: List, id: string, done: boolean): List {
-  return update(list, id, (entry) => (entry.type === "kanban" ? entry : { ...entry, done }));
+  return update(list, id, (entry) => (entry.kind === "kanban" ? entry : { ...entry, done }));
 }
 
 export function count(list: List, id: string, value: number): List {
   return update(list, id, (entry) =>
-    entry.type === "stepper" ? { ...entry, value: Math.max(0, value) } : entry,
+    entry.kind === "stepper" ? { ...entry, value: Math.max(0, value) } : entry,
   );
 }
 
 export function advance(list: List, id: string): List {
   return update(list, id, (entry) =>
-    entry.type === "kanban" ? { ...entry, stage: stageAfter(entry.stage) ?? entry.stage } : entry,
+    entry.kind === "kanban" ? { ...entry, stage: stageAfter(entry.stage) ?? entry.stage } : entry,
   );
 }
 
 export function columns(list: List): Board {
   const placed: Board = { todo: [], doing: [], done: [] };
-  for (const entry of list.items) if (entry.type === "kanban") placed[entry.stage].push(entry.id);
+  for (const entry of list.items) if (entry.kind === "kanban") placed[entry.stage].push(entry.id);
   return placed;
 }
 
@@ -155,7 +143,7 @@ export function arrange(list: List, board: Board): List {
   for (const stage of stages) {
     for (const id of board[stage]) {
       const entry = byId.get(id);
-      if (entry?.type === "kanban") placed.push({ ...entry, stage });
+      if (entry?.kind === "kanban") placed.push({ ...entry, stage });
     }
   }
   const moved = new Set(placed.map((entry) => entry.id));
