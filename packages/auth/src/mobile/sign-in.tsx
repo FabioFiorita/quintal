@@ -3,6 +3,7 @@ import {
   FormScreen,
   MainAction,
   ProviderButton,
+  Rise,
   SecondaryAction,
   Text,
   TextField,
@@ -188,6 +189,25 @@ function EmailSignIn({
     error: problem,
   };
   const providers = socialProviders.filter((provider) => social?.providers.includes(provider));
+  const steersToProviders = signingUp && providers.length > 0;
+  const passwordWaits = steersToProviders && email.trim() === "";
+  const passwordPart = (
+    <View className="gap-5">
+      {signingUp ? (
+        <TextField {...passwordField} keyboard="newPassword" />
+      ) : (
+        <TextField
+          {...passwordField}
+          keyboard="password"
+          forgotPassword={{
+            label: t("signIn.forgot"),
+            onPress: () => onForgotPassword(email.trim()),
+          }}
+        />
+      )}
+      {signingUp && !problem ? <Text variant="quiet">{t("signUp.passwordHint")}</Text> : null}
+    </View>
+  );
   return (
     <View className="gap-5">
       {providers.map((provider) => (
@@ -216,25 +236,15 @@ function EmailSignIn({
         keyboard="accountEmail"
         error={emailProblem}
       />
-      {signingUp ? (
-        <TextField {...passwordField} keyboard="newPassword" />
-      ) : (
-        <TextField
-          {...passwordField}
-          keyboard="password"
-          forgotPassword={{
-            label: t("signIn.forgot"),
-            onPress: () => onForgotPassword(email.trim()),
-          }}
+      {passwordWaits ? null : steersToProviders ? <Rise>{passwordPart}</Rise> : passwordPart}
+      {passwordWaits ? null : (
+        <MainAction
+          label={signingUp ? t("signUp.submit") : t("signIn.submit")}
+          onPress={submit}
+          disabled={busy}
+          loading={signIn.isPending || signUp?.isPending === true}
         />
       )}
-      {signingUp ? <Text variant="quiet">{t("signUp.passwordHint")}</Text> : null}
-      <MainAction
-        label={signingUp ? t("signUp.submit") : t("signIn.submit")}
-        onPress={submit}
-        disabled={busy}
-        loading={signIn.isPending || signUp?.isPending === true}
-      />
       {signUp ? (
         <SecondaryAction
           label={signingUp ? t("signUp.toSignIn") : t("signIn.toSignUp")}

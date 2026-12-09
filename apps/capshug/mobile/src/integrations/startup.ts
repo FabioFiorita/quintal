@@ -132,7 +132,7 @@ export function startIntegrations(locale: Locale): Integrations {
       ...development().developmentIntegrations(),
       sharing: createExpoSharing(),
       purchases: startPurchases(locale),
-      nativeSignIn: startNativeSignIn(),
+      nativeSignIn: development().developmentNativeSignIn(startNativeSignIn()),
       onboarding,
       firstMedicine,
       aiChoice,

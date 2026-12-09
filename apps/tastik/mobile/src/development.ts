@@ -14,6 +14,8 @@ import type { TastikClient } from "@tastik/client";
 import type { Locale } from "@tastik/i18n";
 import { createLocalTastikClient } from "@tastik/client/local";
 import type { OnboardingOnDevice } from "@quintal/onboarding/client";
+import type { NativeSignIn } from "@quintal/auth/native-sign-in";
+import { developmentNativeSignIn as pretendWhereMissing } from "@quintal/auth/native-sign-in/local";
 import { randomUUID } from "expo-crypto";
 import type { ImportOnDevice, ImportStorage } from "@quintal/import/client";
 import type { OldAppData } from "@quintal/import/device";
@@ -192,4 +194,8 @@ export function developmentClient(): TastikClient {
     ],
   });
   return localClient;
+}
+
+export function developmentNativeSignIn(real: NativeSignIn): NativeSignIn {
+  return pretendWhereMissing(real, Platform.OS);
 }

@@ -122,7 +122,7 @@ export function startIntegrations(locale: Locale): Integrations {
       ...development().developmentIntegrations(),
       files: createExpoFiles(),
       purchases: startPurchases(locale),
-      nativeSignIn: startNativeSignIn(),
+      nativeSignIn: development().developmentNativeSignIn(startNativeSignIn()),
       onboarding,
       starterList: starterListOnDevice(AsyncStorage),
       aiChoice: aiChoiceOnDevice(AsyncStorage),
