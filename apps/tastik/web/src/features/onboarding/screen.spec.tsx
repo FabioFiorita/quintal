@@ -463,7 +463,7 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
     ["in the page", undefined],
     ["in the browser, on the desktop", "https://dev.tastik.fabiofiorita.com/app/subscribe"],
   ])(
-    "at the paywall step, a subscription found by checking again %s finishes the first run and opens the lists",
+    "at the paywall step, the plans carry the full step bar, and a subscription found by checking again %s finishes the first run and opens the lists",
     async (_, checkout) => {
       const client = open("/", {
         subscribed: false,
@@ -471,6 +471,13 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
         onboardingLeftAt: { ...atAccount, step: "paywall" },
       });
       await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
+      const plans = page.getByRole("region", { name: "Subscribe to keep your lists" });
+      const bar = plans.getByRole("progressbar");
+      await expect.element(bar).toHaveAttribute("aria-valuetext", "Step 10 of 10");
+      expect(
+        bar.element().getBoundingClientRect().width,
+        "the bar spans the plans",
+      ).toBeGreaterThan(plans.element().getBoundingClientRect().width / 2);
       client.subscribe();
       await button("I already subscribed").click();
       await expect.element(heading()).toHaveTextContent("Your lists");

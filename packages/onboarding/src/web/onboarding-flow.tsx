@@ -25,7 +25,13 @@ import {
   type Move,
 } from "../contracts/journey.ts";
 import { useSignOuts } from "../client/saved-journey.ts";
-import { looseProps, optionsFor, wordsFor, type OnboardingFlowProps } from "../contracts/screen.ts";
+import {
+  looseProps,
+  optionsFor,
+  wordsFor,
+  type OnboardingFlowProps,
+  type PaywallProps as SharedPaywallProps,
+} from "../contracts/screen.ts";
 
 const subscribeNever = () => () => {};
 
@@ -207,23 +213,20 @@ function ManyChoices({
   );
 }
 
-function BarRow({ back, children }: { back?: ReactNode; children: ReactNode }) {
-  return (
-    <div className="-ms-2 flex h-10 items-center gap-2">
-      <div className="flex size-10 shrink-0 items-center justify-center">{back}</div>
-      <div className="flex-1">{children}</div>
-    </div>
-  );
-}
-
 const frame =
   "flex w-full max-w-xl flex-col gap-8 justify-self-center sm:min-h-[min(38rem,calc(100dvh-14rem))] sm:rounded-2xl sm:bg-card sm:p-10 sm:text-card-foreground sm:ring-1 sm:ring-foreground/10";
 
-export function OnboardingFlow<const Of extends Flow>(props: OnboardingFlowProps<Of>) {
+export interface PaywallProps<Of extends Flow> extends SharedPaywallProps<Of> {
+  progress: ReactNode;
+}
+
+type WebFlowProps<Of extends Flow> = OnboardingFlowProps<Of, PaywallProps<Of>>;
+
+export function OnboardingFlow<const Of extends Flow>(props: WebFlowProps<Of>) {
   return <FlowForOneAccount key={useSignOuts(props.accountReady)} {...props} />;
 }
 
-function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>) {
+function FlowForOneAccount<const Of extends Flow>(props: WebFlowProps<Of>) {
   const { flow, copy, slots, onEvent, onComplete, onSave, account, onSignIn } = looseProps(props);
   const leftOut = slots.leftOut ?? [];
   const stepDone = slots.stepDone ?? (() => true);
@@ -268,17 +271,15 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
   if (step.kind === "paywall") {
     const { Paywall } = slots;
     return (
-      <div className="flex w-full max-w-xl flex-col gap-6 justify-self-center">
-        <BarRow>{stepBar}</BarRow>
-        <Paywall
-          answers={journey.answers}
-          complete={() => {
-            const move = finish(flow, journey);
-            apply(move);
-            if (move.events.length > 0) onComplete(journey.answers);
-          }}
-        />
-      </div>
+      <Paywall
+        answers={journey.answers}
+        progress={stepBar}
+        complete={() => {
+          const move = finish(flow, journey);
+          apply(move);
+          if (move.events.length > 0) onComplete(journey.answers);
+        }}
+      />
     );
   }
 
@@ -372,7 +373,12 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
     }
   }
 
-  const bar = welcome ? null : <BarRow back={goBack}>{stepBar}</BarRow>;
+  const bar = welcome ? null : (
+    <div className="-ms-2 flex h-10 items-center gap-2">
+      <div className="flex size-10 shrink-0 items-center justify-center">{goBack}</div>
+      <div className="flex-1">{stepBar}</div>
+    </div>
+  );
   const header = (
     <header className="grid gap-5">
       {slots.scene?.({ step: step.id, answers: journey.answers }) ?? null}

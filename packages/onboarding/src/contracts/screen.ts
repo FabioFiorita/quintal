@@ -99,8 +99,8 @@ type Has<Of extends Flow, Kind extends string> = [Extract<StepIn<Of>, { kind: Ki
   ? false
   : true;
 
-type Slots<Of extends Flow> = {
-  Paywall: ComponentType<PaywallProps<Of>>;
+type Slots<Of extends Flow, Plans> = {
+  Paywall: ComponentType<Plans>;
   Account: ComponentType<AccountProps<Of>>;
 } & (Has<Of, "tip"> extends true ? { Tip?: ComponentType<TipProps<Of>> } : unknown) &
   (Has<Of, "demo"> extends true
@@ -127,7 +127,7 @@ type Slots<Of extends Flow> = {
     leftOut?: readonly StepIn<Of>["id"][];
   };
 
-export type OnboardingFlowProps<Of extends Flow> = {
+export type OnboardingFlowProps<Of extends Flow, Plans = PaywallProps<Of>> = {
   flow: Of;
   copy: OnboardingCopy<Of>;
   onEvent: (event: OnboardingEvent) => void;
@@ -136,7 +136,7 @@ export type OnboardingFlowProps<Of extends Flow> = {
   onSave: (saved: SavedJourney) => void;
   accountReady: boolean;
   onSignIn: () => void;
-} & Slots<Of>;
+} & Slots<Of, Plans>;
 
 export interface StepCopy extends Words {
   readonly options?: Readonly<Record<string, string>>;
@@ -156,7 +156,7 @@ export interface Copy {
 }
 
 export interface AnySlots {
-  Paywall: ComponentType<{ answers: Answers; complete: () => void }>;
+  Paywall: ComponentType<{ answers: Answers; complete: () => void; progress?: ReactNode }>;
   Account: ComponentType<{ answers: Answers; choose: (method: AccountMethod) => void }>;
   Tip?: ComponentType<{ step: string; answers: Answers }>;
   Demo?: ComponentType<{ checked: boolean; answers: Answers }>;
@@ -170,7 +170,7 @@ export interface AnySlots {
   leftOut?: readonly string[];
 }
 
-export function looseProps<Of extends Flow>(props: OnboardingFlowProps<Of>) {
+export function looseProps<Of extends Flow, Plans>(props: OnboardingFlowProps<Of, Plans>) {
   const slots = props as unknown as AnySlots;
   const account: AccountState = props.accountReady
     ? "ready"
