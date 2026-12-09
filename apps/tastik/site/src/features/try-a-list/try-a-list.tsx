@@ -26,13 +26,14 @@ import {
   arrange,
   check,
   count,
+  isDone,
   openList,
   progress,
-  stages,
   total,
   type Item,
   type List,
 } from "./list.ts";
+import { StageCircle } from "./stage-circle.tsx";
 
 const doneMarker = "\u2060\u2063\u2060";
 
@@ -93,18 +94,19 @@ export function TryAList({ locale }: { locale: Locale }) {
   }
 
   function row(entry: Item, index: number) {
-    const nextStage =
-      entry.type === "kanban"
-        ? stages[(stages.indexOf(entry.stage) + 1) % stages.length]
-        : undefined;
     return (
       <li
         key={entry.id}
         className={`group flex min-h-14 animate-arrive items-center gap-3 border-b py-1.5 last:border-b-0 ${entry.id === fresh ? "" : rowDelays[Math.min(index, rowDelays.length - 1)]}`}
-        data-done={entry.type !== "kanban" && entry.done ? "" : undefined}
+        data-done={isDone(entry) ? "" : undefined}
       >
         {entry.type === "kanban" ? (
-          <span className="size-5 shrink-0" />
+          <StageCircle
+            name={entry.name}
+            stage={entry.stage}
+            t={t}
+            onAdvance={() => change(advance(list, entry.id))}
+          />
         ) : (
           <Checkbox
             className="size-5"
@@ -131,22 +133,6 @@ export function TryAList({ locale }: { locale: Locale }) {
         ) : null}
         {entry.type === "calculator" ? (
           <span className="font-semibold">{number(entry.value)}</span>
-        ) : null}
-        {entry.type === "kanban" && nextStage !== undefined ? (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => change(advance(list, entry.id))}
-            aria-label={t("try.moveTo", {
-              name: entry.name,
-              stage: t(`try.stage.${entry.stage}`),
-              next: t(`try.stage.${nextStage}`),
-            })}
-          >
-            <span key={entry.stage} className="inline-block animate-settle">
-              {t("try.moveNext", { next: t(`try.stage.${nextStage}`) })}
-            </span>
-          </Button>
         ) : null}
       </li>
     );
