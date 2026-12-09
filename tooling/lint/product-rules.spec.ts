@@ -109,6 +109,14 @@ const rejected = {
     'import { MainAction } from "../../ui/index.ts";\nexport const Save = ({ saving, save }: { saving: boolean; save: () => void }) => <MainAction label="Save" disabled={saving} onPress={save} />;',
     "loading={mutation.isPending}",
   ],
+  "mobile/src/features/account/password-row.tsx": [
+    'import { ActionRow } from "../../ui/index.ts";\nexport const PasswordRow = ({ addPassword, ask }: { addPassword: { isPending: boolean }; ask: () => void }) => <ActionRow label="Create a password" disabled={addPassword.isPending} onPress={ask} />;',
+    "loading={mutation.isPending}",
+  ],
+  "web/src/features/account/menu.tsx": [
+    'import { DropdownMenuItem } from "../../ui/menu.tsx";\nexport const SignOut = ({ signOut }: { signOut: { isPending: boolean; mutate: () => void } }) => <DropdownMenuItem disabled={signOut.isPending} onSelect={() => signOut.mutate()}>Sign out</DropdownMenuItem>;',
+    "loading={mutation.isPending}",
+  ],
   "web/src/features/lists/create.tsx": [
     'import { Button } from "@quintal/ui/web";\nexport const Create = ({ pending }: { pending: boolean }) => <Button type="submit" disabled={pending} aria-busy={pending || undefined}>Create</Button>;',
     "loading={mutation.isPending}",
@@ -182,6 +190,10 @@ const preserved = lint.apps({
     'import { IconButton } from "../../ui/index.ts";\nexport const NewTag = ({ newTag }: { newTag: { name: string; adding: boolean; add: () => void } }) => <IconButton icon="submit" kind="primary" label="Add tag" disabled={newTag.name === ""} loading={newTag.adding} onPress={newTag.add} />;',
   "web/src/features/list/add-item.tsx":
     'import { IconButton } from "@quintal/ui/web";\nimport { PlusIcon, SparklesIcon } from "../../../ui/icons.ts";\nexport const AddItem = ({ smartAdd }: { smartAdd: { isPending: boolean } }) => <><IconButton label="Describe items" disabled={smartAdd.isPending}><SparklesIcon /></IconButton><IconButton type="submit" label="Add" loading={smartAdd.isPending}><PlusIcon /></IconButton></>;',
+  "mobile/src/features/account/password.tsx":
+    'import { ActionRow } from "../../ui/index.ts";\nexport const PasswordRow = ({ addPassword, asking, ask }: { addPassword: { isPending: boolean }; asking: boolean; ask: () => void }) => <ActionRow label="Create a password" disabled={asking} loading={addPassword.isPending} onPress={ask} />;',
+  "web/src/features/account/sign-out.tsx":
+    'import { DropdownMenuItem } from "../../ui/menu.tsx";\nexport const SignOut = ({ signOut, done }: { signOut: { isPending: boolean; mutate: () => void }; done: number }) => <><DropdownMenuItem loading={signOut.isPending} onSelect={() => signOut.mutate()}>Sign out</DropdownMenuItem><DropdownMenuItem disabled={done === 0}>Reopen</DropdownMenuItem></>;',
   "client/src/features/account/testing.ts":
     'import type { QueryClient } from "@tanstack/react-query";\nexport const signedIn = (queryClient: QueryClient) => queryClient.setQueryData(["example", "session"], null);',
 });

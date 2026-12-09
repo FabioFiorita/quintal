@@ -133,6 +133,35 @@ describe.each([1280, 320])("signing in at %i pixels", (width) => {
       .not.toBeInTheDocument();
   });
 
+  test("keeps the menu open on Sign out, locked with a spinner in place of its icon, until the account is out", async () => {
+    const client = open("/");
+    await expect.element(heading()).toHaveTextContent("Your lists");
+    const held = Promise.withResolvers<void>();
+    const signOut = client.signOut.bind(client);
+    Object.assign(client, {
+      signOut: async () => {
+        await held.promise;
+        return signOut();
+      },
+    });
+    await openAccountMenu();
+    const item = page.getByRole("menuitem", { name: "Sign out" });
+    await expect.element(item).toBeVisible();
+    const height = (item.element() as HTMLElement).offsetHeight;
+    await item.click();
+    await expect.element(item).toHaveAttribute("aria-busy", "true");
+    await expect.element(item).toHaveAttribute("aria-disabled", "true");
+    expect(getComputedStyle(item.element()).opacity).toBe("1");
+    expect((item.element() as HTMLElement).offsetHeight).toBe(height);
+    const icons = [...item.element().querySelectorAll("svg")].filter(
+      (icon) => getComputedStyle(icon).display !== "none",
+    );
+    expect(icons.map((icon) => icon.getAttribute("data-slot"))).toEqual(["menu-item-spinner"]);
+    held.resolve();
+    await expect.element(heading()).toHaveTextContent("Every list in one place");
+    expect(await client.session()).toBeNull();
+  });
+
   test("keeps the account menu, dialog and page within the screen with a long email", async () => {
     const address = "someone.with.a.rather.long.address@tastik.fabiofiorita.com";
     const client = open("/sign-up", { signedOut: true });

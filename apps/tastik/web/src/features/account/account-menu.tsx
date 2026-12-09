@@ -60,7 +60,7 @@ export function AccountMenuContent({
       )}
       <DropdownMenuSeparator />
       <DropdownMenuItem
-        disabled={signOut.isPending}
+        loading={signOut.isPending}
         onSelect={() =>
           signOut.mutate(undefined, { onSettled: () => void navigate({ to: "/welcome" }) })
         }

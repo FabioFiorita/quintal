@@ -243,18 +243,28 @@ export function useAccountTestScreen() {
 
   async function start({ locale, before, ...options }: ShowOptions, signedOut: boolean) {
     const failures = new Map<AccountOperation, Error>();
+    const holds = new Map<AccountOperation, Promise<void>>();
     const account = localAccount({ ...options, signedIn: true }, exampleAccount, async (op) => {
+      await holds.get(op);
       const failure = failures.get(op);
       failures.delete(op);
       if (failure) throw failure;
     });
     const failNext = (operation: AccountOperation, error: Error) => failures.set(operation, error);
+    const holdNext = (operation: AccountOperation) => {
+      const held = Promise.withResolvers<void>();
+      holds.set(operation, held.promise);
+      return () => {
+        holds.delete(operation);
+        held.resolve();
+      };
+    };
     await before?.(account.methods);
     if (signedOut) await account.methods.signOut();
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const show = (screen: ReactNode) =>
       render(<QueryClientProvider client={queryClient}>{screen}</QueryClientProvider>);
-    return { account, client: account.methods, locale: locale ?? "en", show, failNext };
+    return { account, client: account.methods, locale: locale ?? "en", show, failNext, holdNext };
   }
 
   async function showSignIn(
@@ -328,7 +338,7 @@ export function useAccountTestScreen() {
       failing,
       ...rest
     } = options;
-    const { account, client, locale, show, failNext } = await start(rest, false);
+    const { account, client, locale, show, failNext, holdNext } = await start(rest, false);
     if (failing) failNext(failing, new TypeError("Failed to fetch"));
     const opened: string[] = [];
     const help: HelpLinks = {
@@ -356,7 +366,7 @@ export function useAccountTestScreen() {
       );
     };
     showAgain();
-    return { account, client, opened, showAgain };
+    return { account, client, opened, showAgain, holdNext };
   }
 
   async function showVerifyEmail(options: ShowOptions = {}) {
