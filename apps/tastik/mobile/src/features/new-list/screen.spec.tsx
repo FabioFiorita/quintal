@@ -93,6 +93,51 @@ describe("a new list on the phone", () => {
       .toBeVisible();
   });
 
+  test("the description takes what was said from the mic in the field, and waits for Create", async () => {
+    const { client, speech } = await show(<NewListScreen />, {
+      before: async (local) => local.ai.answer(beachWeekend),
+      speech: { reply: { transcript: "for a beach weekend" } },
+    });
+    const description = page.getByRole("textbox", { name: english.description });
+    await description.fill("Packing");
+    await page.getByRole("button", { name: "Dictate" }).click();
+    await expect.element(description).toHaveValue("Packing for a beach weekend");
+    await expect
+      .element(page.getByRole("button", { name: "Dictate" }))
+      .toHaveAttribute("aria-selected", "false");
+    expect(speech.read()).toEqual([{ call: "listen", language: "en", locale: "en-US" }]);
+    expect(await client.listLists()).toEqual([]);
+    expect(routerNavigations()).toEqual([]);
+    await page.getByRole("button", { name: english.create, exact: true }).click();
+    await expect
+      .poll(async () => (await client.listLists()).map(({ name }) => name))
+      .toEqual(["Beach weekend"]);
+  });
+
+  test("shows it is listening, and stops listening on Name a list", async () => {
+    const { speech } = await show(<NewListScreen />);
+    await page.getByRole("button", { name: "Dictate" }).click();
+    await expect
+      .element(page.getByRole("button", { name: "Stop dictating" }))
+      .toHaveAttribute("aria-selected", "true");
+    await expect
+      .element(page.getByRole("textbox", { name: english.description }))
+      .toHaveAttribute("placeholder", "Listening…");
+    await nameByHand();
+    expect(speech.read()).toEqual([
+      { call: "listen", language: "en", locale: "en-US" },
+      { call: "cancel" },
+    ]);
+  });
+
+  test("says plainly when the microphone isn't allowed, until the person types", async () => {
+    await show(<NewListScreen />, { speech: { reply: { error: "permission_denied" } } });
+    await page.getByRole("button", { name: "Dictate" }).click();
+    await expect.element(page.getByText("Allow the microphone to dictate.")).toBeVisible();
+    await page.getByRole("textbox", { name: english.description }).fill("Packing");
+    expect(page.getByText("Allow the microphone to dictate.").query()).toBeNull();
+  });
+
   test("still names a list by hand, with a Create button that doesn't repeat the title", async () => {
     const { client } = await show(<NewListScreen />);
     await nameByHand();

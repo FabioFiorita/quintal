@@ -86,6 +86,50 @@ describe.each([1280, 320])("Describe a list at %i pixels", (width) => {
       .toHaveTextContent("You've reached this month's limit. It resets on January 1.");
   });
 
+  test("the description takes what was said from the mic in the field, and waits for Create", async () => {
+    const client = open("/", {
+      before: (local) => local.ai.answer(beachWeekend),
+      speech: { reply: { transcript: "for a beach weekend" } },
+    });
+    await page.getByRole("button", { name: "New list" }).first().click();
+    const description = page.getByRole("textbox", { name: "Description" });
+    await description.fill("Packing");
+    await page.getByRole("button", { name: "Dictate" }).click();
+    await expect.element(description).toHaveValue("Packing for a beach weekend");
+    await expect.element(page.getByRole("button", { name: "Dictate" })).toBeVisible();
+    expect(state.speech.read()).toEqual([{ call: "listen", language: "en", locale: "en-US" }]);
+    expect(await client.listLists()).toEqual([]);
+    expect(document.documentElement.scrollWidth).toBe(width);
+    await page.getByRole("button", { name: "Create", exact: true }).click();
+    await expect.element(heading()).toHaveTextContent("Beach weekend");
+  });
+
+  test("shows it is listening, and stops listening on Name it", async () => {
+    open("/");
+    await page.getByRole("button", { name: "New list" }).first().click();
+    await page.getByRole("button", { name: "Dictate" }).click();
+    await expect
+      .element(page.getByRole("textbox", { name: "Description" }))
+      .toHaveAttribute("placeholder", "Listening…");
+    await page.getByRole("button", { name: "Name it" }).click();
+    await expect.element(page.getByRole("textbox", { name: "Name", exact: true })).toBeVisible();
+    expect(state.speech.read()).toEqual([
+      { call: "listen", language: "en", locale: "en-US" },
+      { call: "cancel" },
+    ]);
+  });
+
+  test("says plainly when the microphone isn't allowed", async () => {
+    open("/", { speech: { reply: { error: "permission_denied" } } });
+    await page.getByRole("button", { name: "New list" }).first().click();
+    await page.getByRole("button", { name: "Dictate" }).click();
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent("Allow the microphone to dictate.");
+    await page.getByRole("textbox", { name: "Description" }).fill("Packing");
+    expect(page.getByRole("alert").query()).toBeNull();
+  });
+
   test("still names a list by hand", async () => {
     open("/");
     await page.getByRole("button", { name: "New list" }).first().click();

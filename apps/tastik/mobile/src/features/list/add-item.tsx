@@ -1,13 +1,12 @@
 import { useBulkItems, useCreateItem, useNewId, useSmartAddItems } from "@tastik/client";
 import { itemKinds, limits, smartAddSchema, type ItemKind, type ListKind } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
-import { useDictation } from "@quintal/integrations/speech/dictation";
 import { useState } from "react";
 import { View } from "react-native";
 import { useRouter } from "expo-router";
-import { useIntegrations } from "../../integrations/provider.ts";
 import { Choice, IconButton, Text, TextField, useLanguage } from "../../ui/index.ts";
 import { useAiConsent, useAiFeatures } from "../ai/consent.ts";
+import { useDictationField } from "../dictation/field.tsx";
 import { aiProblemMessage, changeProblem, parseAmount, validName } from "../lists/problems.ts";
 
 export function AddItem({
@@ -27,11 +26,9 @@ export function AddItem({
 }) {
   const { t, locale } = useLanguage();
   const router = useRouter();
-  const { speech } = useIntegrations();
   const createItem = useCreateItem();
   const smartAdd = useSmartAddItems();
   const tagging = useBulkItems();
-  const dictation = useDictation(speech, locale);
   const aiFeatures = useAiFeatures();
   const afterConsent = useAiConsent();
   const smart = aiFeatures && smartChosen;
@@ -41,6 +38,15 @@ export function AddItem({
   const [kind, setKind] = useState<ItemKind>("simple");
   const [problem, setProblem] = useState<string>();
   const itemKind: ItemKind = listKind === "multi" ? kind : listKind;
+  const dictation = useDictationField({
+    text: name,
+    onText: setName,
+    onStart: () => {
+      setProblem(undefined);
+      smartAdd.reset();
+    },
+    disabled: smartAdd.isPending,
+  });
 
   function rename(next: string) {
     setName(next);
@@ -130,26 +136,13 @@ export function AddItem({
     setName("");
   }
 
-  function dictate() {
-    if (dictation.listening) {
-      dictation.stop();
-      return;
-    }
-    const typed = name.trim();
-    setProblem(undefined);
-    smartAdd.reset();
-    dictation.start((heard) => setName(typed === "" ? heard : `${typed} ${heard}`));
-  }
-
   const note = problem
     ? problem
     : smartAdd.isError
       ? aiProblemMessage(t, locale, smartAdd.error)
       : tagging.isError
         ? changeProblem(t, tagging.error)
-        : dictation.problem
-          ? t(`dictation.error.${dictation.problem}`)
-          : undefined;
+        : dictation.problem;
 
   return (
     <View className="gap-2.5">
@@ -189,26 +182,11 @@ export function AddItem({
             hideLabel
             value={name}
             onChange={rename}
-            placeholder={t(
-              dictation.listening
-                ? "dictation.listening"
-                : smart
-                  ? "smartAdd.placeholder"
-                  : "try.addPlaceholder",
+            placeholder={dictation.placeholder(
+              t(smart ? "smartAdd.placeholder" : "try.addPlaceholder"),
             )}
             onSubmit={submit}
-            trailing={
-              dictation.supported ? (
-                <IconButton
-                  icon={dictation.listening ? "stop" : "mic"}
-                  label={t(dictation.listening ? "dictation.stop" : "dictation.start")}
-                  tone="quiet"
-                  selected={dictation.listening}
-                  disabled={smartAdd.isPending}
-                  onPress={dictate}
-                />
-              ) : undefined
-            }
+            trailing={dictation.mic}
           />
         </View>
         <IconButton icon="details" label={t("editItem.newTitle")} onPress={openDetails} />

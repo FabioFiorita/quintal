@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { Button, Choice, FormScreen, TextField, useLanguage } from "../../ui/index.ts";
 import { useAiConsent, useAiFeatures } from "../ai/consent.ts";
+import { useDictationField } from "../dictation/field.tsx";
 import { ListFields, useListFields } from "../lists/list-fields.tsx";
 import { aiProblemMessage, changeProblem, validName } from "../lists/problems.ts";
 
@@ -26,6 +27,12 @@ export function NewListScreen() {
   const [description, setDescription] = useState("");
   const [problem, setProblem] = useState<string>();
   const pending = createList.isPending || describeList.isPending;
+  const dictation = useDictationField({
+    text: description,
+    onText: setDescription,
+    onStart: () => setProblem(undefined),
+    disabled: pending,
+  });
 
   function open(list: { id: string; kind: ListKind }) {
     analytics.listCreated(list.kind);
@@ -37,6 +44,7 @@ export function NewListScreen() {
     if (way === "describe") {
       const parsed = describeListSchema.safeParse({ id: newId(), description });
       if (!parsed.success) return;
+      dictation.cancel();
       setProblem(undefined);
       void afterConsent(() =>
         describeList.mutate(parsed.data, {
@@ -77,6 +85,8 @@ export function NewListScreen() {
           fill
           value={way}
           onChange={(next) => {
+            dictation.cancel();
+            dictation.dismiss();
             setWay(next);
             setProblem(undefined);
           }}
@@ -93,10 +103,12 @@ export function NewListScreen() {
           onChange={(next) => {
             setDescription(next);
             setProblem(undefined);
+            dictation.dismiss();
           }}
-          placeholder={t("lists.descriptionPlaceholder")}
+          placeholder={dictation.placeholder(t("lists.descriptionPlaceholder"))}
           lines="wrap"
-          error={problem}
+          error={problem ?? dictation.problem}
+          trailing={dictation.mic}
         />
       ) : (
         <ListFields
