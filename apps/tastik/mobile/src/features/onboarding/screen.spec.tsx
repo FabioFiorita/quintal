@@ -584,11 +584,14 @@ describe("onboarding on the phone", () => {
       },
     },
     {
-      way: "checking again after subscribing elsewhere",
+      way: "checking again after subscribing elsewhere, while the lists reload",
       before: "subscription_checked" as const,
       subscribe: async (screen: Shown) => {
         screen.client.subscribe();
+        const release = screen.client.holdNext("listLists");
         await page.getByRole("link", { name: "Already subscribed? Check again" }).click();
+        await expect.element(page.getByText("Opened /")).toBeVisible();
+        release();
       },
     },
   ])(
