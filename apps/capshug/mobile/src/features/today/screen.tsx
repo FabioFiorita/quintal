@@ -49,12 +49,12 @@ import {
 import { loadProblem } from "./problems.ts";
 import {
   doneText,
-  doseDetail,
+  doseFacts,
   dueTime,
-  laterText,
+  laterCount,
   nextDoseText,
   undoText,
-  withWillSync,
+  spokenRow,
 } from "./wording.ts";
 
 const second = 1000;
@@ -261,7 +261,7 @@ function TodayList({
                   key={row.dose.id}
                   medicine={row.medicine}
                   late={late ? { label: t("today.lateSince", { time }), time } : undefined}
-                  detail={doseDetail(t, locale, row.dose, row.medicine, late ? null : time)}
+                  facts={doseFacts(t, locale, row.dose, row.medicine, late ? null : time)}
                   onOpen={openMedicine(row.medicine)}
                 >
                   <OpenDoseButtons row={row} actions={actions} take="primary" />
@@ -269,15 +269,18 @@ function TodayList({
               );
             })}
             {snoozed ? (
-              <Text variant="quiet">
-                {withWillSync(
-                  t,
-                  t("today.snoozedUntil", {
-                    time: clock.writeTime(wallTimeOf(snoozed.until, snoozed.dose)),
-                  }),
-                  waiting.has(snoozed.dose.id),
-                )}
-              </Text>
+              <View className="flex-row items-start gap-2">
+                <View className="min-w-0 flex-1">
+                  <Text variant="quiet">
+                    {t("today.snoozedUntil", {
+                      time: clock.writeTime(wallTimeOf(snoozed.until, snoozed.dose)),
+                    })}
+                  </Text>
+                </View>
+                {waiting.has(snoozed.dose.id) ? (
+                  <Text variant="quiet">{t("today.willSync")}</Text>
+                ) : null}
+              </View>
             ) : null}
             <View className="flex-row gap-2 pt-2">
               <View className="flex-1">
@@ -311,7 +314,7 @@ function TodayList({
               <DoseLine
                 key={row.dose.id}
                 medicine={row.medicine}
-                detail={doseDetail(t, locale, row.dose, row.medicine, dueTime(clock, row.dose))}
+                facts={doseFacts(t, locale, row.dose, row.medicine, dueTime(clock, row.dose))}
                 onOpen={openMedicine(row.medicine)}
               >
                 <IconButton
@@ -348,7 +351,7 @@ function TodayList({
         {done.length > 0 ? (
           <Section title={t("today.done")}>
             {done.map((row) => {
-              const detail = doseDetail(
+              const facts = doseFacts(
                 t,
                 locale,
                 row.dose,
@@ -361,7 +364,10 @@ function TodayList({
                 <Pressable
                   key={row.dose.id}
                   accessibilityRole="button"
-                  accessibilityLabel={withWillSync(t, `${row.medicine.name}, ${detail}`, willSync)}
+                  accessibilityLabel={spokenRow(row.medicine, [
+                    ...facts,
+                    willSync ? t("today.willSync") : null,
+                  ])}
                   onPress={whenSubscribed(() =>
                     router.navigate(`/history/${date}/doses/${row.dose.id}`),
                   )}
@@ -369,7 +375,7 @@ function TodayList({
                 >
                   <DoseLine
                     medicine={row.medicine}
-                    detail={detail}
+                    facts={facts}
                     status={willSync ? t("today.willSync") : undefined}
                   >
                     <Icon name="next" tone="quiet" />
@@ -441,12 +447,7 @@ function WhenNeeded({ medicines }: { medicines: readonly Medicine[] }) {
   return (
     <Section title={t("today.whenNeeded")}>
       {medicines.map((medicine) => (
-        <DoseLine
-          key={medicine.id}
-          medicine={medicine}
-          detail={medicine.strength ?? ""}
-          onOpen={openMedicine(medicine)}
-        >
+        <DoseLine key={medicine.id} medicine={medicine} facts={[]} onOpen={openMedicine(medicine)}>
           <Button
             kind="secondary"
             size="compact"
@@ -511,19 +512,23 @@ function LaterTime({
   const { t, locale } = useLanguage();
   const clock = useClock();
   const openMedicine = useOpenMedicine();
-  const line = laterText(t, clock, group);
+  const time = clock.writeTime(group.time);
+  const count = laterCount(t, group);
   return (
     <Section>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={line}
+        accessibilityLabel={`${time}, ${count}`}
         accessibilityState={{ expanded: open }}
         onPress={onToggle}
         className="min-h-12 flex-row items-center justify-between gap-3"
       >
-        <Text variant="label">{line}</Text>
-        <View className={open ? "rotate-90" : ""}>
-          <Icon name="next" tone="quiet" />
+        <Text variant="label">{time}</Text>
+        <View className="flex-row items-center gap-2">
+          <Text variant="quiet">{count}</Text>
+          <View className={open ? "rotate-90" : ""}>
+            <Icon name="next" tone="quiet" />
+          </View>
         </View>
       </Pressable>
       {open
@@ -531,7 +536,7 @@ function LaterTime({
             <DoseLine
               key={row.dose.id}
               medicine={row.medicine}
-              detail={doseDetail(t, locale, row.dose, row.medicine, null)}
+              facts={doseFacts(t, locale, row.dose, row.medicine, null)}
               onOpen={openMedicine(row.medicine)}
             >
               <OpenDoseButtons row={row} actions={actions} take="secondary" />

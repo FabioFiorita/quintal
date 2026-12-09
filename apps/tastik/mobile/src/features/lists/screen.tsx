@@ -50,14 +50,14 @@ function ListCard({ list }: { list: List }) {
           <Text variant="heading" lines={2}>
             {list.name}
           </Text>
-          <Text variant="quiet">
-            {t(`try.kind.${list.kind}`)}
-            {list.shared ? ` · ${t("sharing.shared")}` : null}
-            {list.itemCount === 0
-              ? null
-              : ` · ${t("try.progress", { done: list.doneCount, total: list.itemCount })}`}
-          </Text>
+          <Text variant="quiet">{t(`try.kind.${list.kind}`)}</Text>
+          {list.shared ? <Text variant="quiet">{t("sharing.shared")}</Text> : null}
         </View>
+        {list.itemCount === 0 ? null : (
+          <Text variant="quiet">
+            {t("try.progress", { done: list.doneCount, total: list.itemCount })}
+          </Text>
+        )}
         <Icon name="next" tone="quiet" />
       </View>
     </Card>

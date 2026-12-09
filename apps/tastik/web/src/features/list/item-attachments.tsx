@@ -168,9 +168,11 @@ export function ItemAttachments({
                   ) : (
                     <span className="truncate text-sm">{attachment.name}</span>
                   )}
-                  <span className="text-xs text-pretty text-muted-foreground">
-                    {details.join(" · ")}
-                  </span>
+                  {details.map((detail) => (
+                    <span key={detail} className="text-xs text-pretty text-muted-foreground">
+                      {detail}
+                    </span>
+                  ))}
                 </div>
                 <IconButton
                   label={t("attachments.download", { name: attachment.name })}

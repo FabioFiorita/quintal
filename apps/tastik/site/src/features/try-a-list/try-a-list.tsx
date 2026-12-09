@@ -153,14 +153,16 @@ export function TryAList({ locale }: { locale: Locale }) {
       <Card className="min-h-112">
         <CardContent className="flex flex-1 flex-col gap-3">
           <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-            <h2
-              key={choice}
-              className="animate-settle font-heading text-xl font-semibold tracking-tight"
-            >
-              {list.name}
-            </h2>
+            <div className="grid gap-0.5">
+              <h2
+                key={choice}
+                className="animate-settle font-heading text-xl font-semibold tracking-tight"
+              >
+                {list.name}
+              </h2>
+              <p className="text-sm text-muted-foreground">{t(`try.kind.${list.type}`)}</p>
+            </div>
             <p className="text-sm text-muted-foreground" aria-live="polite">
-              {t(`try.kind.${list.type}`)} ·{" "}
               {progressParts ? (
                 <>
                   {progressParts[0]}

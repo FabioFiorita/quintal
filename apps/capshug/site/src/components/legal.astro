@@ -20,7 +20,7 @@ const say = (key: TranslationKey) => {
 const intro = say(content.intro);
 ---
 
-<Layout locale={locale} page={page} title={`${t(content.title)} · Capshug`} description={t(content.description)}>
+<Layout locale={locale} page={page} title={t(content.title)} description={t(content.description)}>
   <article class="mx-auto max-w-[44rem] px-[max(5vw,16px)] pt-10 pb-20">
     <h1 class="text-[clamp(36px,6vw,56px)] leading-[1.06] font-semibold tracking-[-0.025em]">
       {t(content.title)}

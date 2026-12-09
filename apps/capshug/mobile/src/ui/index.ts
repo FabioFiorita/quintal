@@ -56,6 +56,7 @@ export { CapsuleHeart } from "./capsule-heart.tsx";
 export { DateField, OptionalDateField, TimeField } from "./date-time-fields.tsx";
 export { useClock } from "./hooks/use-clock.ts";
 export { Bubbles, ColorDot, Level, type PackColor } from "./blister.tsx";
+export { DoseName, Facts } from "./dose-name.tsx";
 export { LateTime } from "./late-time.tsx";
 export { MedicineMark, type MarkForm } from "./medicine-mark.tsx";
 export { useNow, useToday } from "./hooks/use-today.ts";

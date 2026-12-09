@@ -2,7 +2,7 @@ import { doseVerb, type Dose, type Medicine, type Refill } from "@capshug/contra
 import type { Locale, Translate } from "@capshug/i18n";
 import { formatPrice } from "../medicines/amounts.ts";
 import { quantityText } from "../medicines/wording.ts";
-import { doneText, doseDetail, dueTime, type Clock } from "../today/wording.ts";
+import { doneText, doseFacts, dueTime, type Clock } from "../today/wording.ts";
 
 export function doseStatusText(t: Translate, clock: Clock, dose: Dose, medicine: Medicine) {
   const time = dueTime(clock, dose);
@@ -20,21 +20,22 @@ export function doseStatusText(t: Translate, clock: Clock, dose: Dose, medicine:
   }
 }
 
-export function historyDoseText(
+export function historyDoseFacts(
   t: Translate,
   locale: Locale,
   clock: Clock,
   dose: Dose,
   medicine: Medicine,
 ) {
-  return doseDetail(t, locale, dose, medicine, doseStatusText(t, clock, dose, medicine));
+  return doseFacts(t, locale, dose, medicine, doseStatusText(t, clock, dose, medicine));
 }
 
 export function refillText(t: Translate, locale: Locale, refill: Refill, medicine: Medicine) {
-  const bought = t("history.bought", {
-    amount: quantityText(t, locale, refill.quantity, medicine.unit),
-  });
+  const amount = quantityText(t, locale, refill.quantity, medicine.unit);
   return refill.priceCents === null || refill.currency === null
-    ? bought
-    : `${bought} · ${formatPrice(refill.priceCents, refill.currency, locale)}`;
+    ? t("history.bought", { amount })
+    : t("history.boughtFor", {
+        amount,
+        price: formatPrice(refill.priceCents, refill.currency, locale),
+      });
 }

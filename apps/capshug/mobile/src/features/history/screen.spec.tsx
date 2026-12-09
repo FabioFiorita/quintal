@@ -94,7 +94,7 @@ describe("Capshug's History screen", () => {
     await expect.element(dayField()).toHaveValue(yesterday);
     await expect.element(button(`Losartana, Taken at ${clock(8, 10)}`)).toBeVisible();
     await expect.element(button(`Losartana, Missed, due at ${clock(20)}`)).toBeVisible();
-    await expect.element(button(`Losartana, Bought 30 · ${price("en", 2490)}`)).toBeVisible();
+    await expect.element(button(`Losartana, Bought 30 for ${price("en", 2490)}`)).toBeVisible();
 
     await button("Today").click();
     await expect.element(dayField()).toHaveValue(today);
@@ -111,7 +111,9 @@ describe("Capshug's History screen", () => {
     await pick(dayField("Dia"), yesterday);
     await expect.element(button("Losartana, Tomado às 08:10")).toBeVisible();
     await expect.element(button("Losartana, Não tomado, era às 20:00")).toBeVisible();
-    await expect.element(button(`Losartana, Compra de 30 · ${price("pt-BR", 2490)}`)).toBeVisible();
+    await expect
+      .element(button(`Losartana, Compra de 30 por ${price("pt-BR", 2490)}`))
+      .toBeVisible();
     await pick(dayField("Dia"), "2026-12-01");
     await expect.element(page.getByText("Nada registrado neste dia")).toBeVisible();
     await button("Dia seguinte").click();
@@ -129,8 +131,8 @@ describe("Capshug's History screen", () => {
         yesterdayTaken(client, { name: "Hidratante", form: "cream", unit: "g", stock: 50 }),
     });
     await pick(dayField("Dia"), yesterday);
-    await expect.element(button("Hidratante, Usado às 08:10 · 1 g")).toBeVisible();
-    await expect.element(button("Hidratante, Não usado, era às 20:00 · 1 g")).toBeVisible();
+    await expect.element(button("Hidratante, Usado às 08:10, 1 g")).toBeVisible();
+    await expect.element(button("Hidratante, Não usado, era às 20:00, 1 g")).toBeVisible();
   });
 
   test("a day still to come stays on today", async () => {
@@ -150,7 +152,7 @@ describe("Capshug's History screen", () => {
     await button("Previous day").click();
     await button(`Losartana, Taken at ${clock(8, 10)}`).click();
     expect(routerNavigations().at(-1)).toBe(`/history/${yesterday}/doses/${taken!.id}`);
-    await button(`Losartana, Bought 30 · ${price("en", 2490)}`).click();
+    await button(`Losartana, Bought 30 for ${price("en", 2490)}`).click();
     expect(routerNavigations().at(-1)).toBe(`/history/${yesterday}/refills/${refill!.id}`);
   });
 
@@ -250,7 +252,7 @@ describe("Capshug's History screen", () => {
         await client.takeAsNeeded(medicine.id, { id: client.newId(), amount: 2 });
       },
     });
-    await expect.element(button(`Dipirona, Taken at ${clock(10)} · 2 at once`)).toBeVisible();
+    await expect.element(button(`Dipirona, Taken at ${clock(10)}, 2 at once`)).toBeVisible();
   });
 
   test("a day with nothing on it says so", async () => {

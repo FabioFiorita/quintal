@@ -126,15 +126,17 @@ describe("Capshug's Medicines screen", () => {
         await add(client, { name: "Vitamina D", form: "capsule", stock: 90 });
       },
     });
-    for (const [label, text] of [
-      ["95 mL of 100 mL left", "95 mL left · Stock runs out in 19 days"],
-      ["30 g of 30 g left", "30 g left"],
-      ["90 of 90 left", "90 left · Stock runs out in 90 days"],
-    ]) {
+    for (const [label, lines] of [
+      ["95 mL of 100 mL left", ["95 mL left", "Stock runs out in 19 days"]],
+      ["30 g of 30 g left", ["30 g left"]],
+      ["90 of 90 left", ["90 left", "Stock runs out in 90 days"]],
+    ] as const) {
       const level = page.getByLabelText(label);
       await expect.element(level).toBeInTheDocument();
       expect(level.element().children).toHaveLength(1);
-      await expect.element(page.getByText(text, { exact: true })).toBeVisible();
+      for (const line of lines) {
+        await expect.element(page.getByText(line, { exact: true })).toBeVisible();
+      }
     }
   });
 

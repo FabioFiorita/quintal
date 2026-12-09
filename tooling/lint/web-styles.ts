@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { dirname, join, relative } from "node:path/posix";
 import { browserParts, webUiParts } from "./app-parts.ts";
-import { classProblems, hasMarkupArrow, uiMessages } from "./ui-patterns.ts";
+import { classProblems, hasMarkupArrow, hasMiddleDot, uiMessages } from "./ui-patterns.ts";
 
 export interface Problem {
   readonly path: string;
@@ -284,6 +284,7 @@ export function templateProblems(path: string, source: string): Problem[] {
       ...(style ? [{ path, line, message: webStyleMessage }] : []),
       ...classProblems(text).map((problem) => ({ path, line, message: uiMessages[problem] })),
       ...(hasMarkupArrow(text) ? [{ path, line, message: uiMessages.labelArrows }] : []),
+      ...(hasMiddleDot(text) ? [{ path, line, message: uiMessages.middleDots }] : []),
     ];
   });
 }

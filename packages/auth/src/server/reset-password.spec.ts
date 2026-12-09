@@ -29,7 +29,7 @@ describe("the reset password page", () => {
     expect(response.headers.get("cache-control")).toBe("no-store");
     expect(response.headers.get("referrer-policy")).toBe("no-referrer");
     expect(html).toContain(`<html lang="${lang}"`);
-    expect(html).toContain(`<title>${title} · Example</title>`);
+    expect(html).toContain(`<title>${title}</title>`);
     expect(html).toContain(`<label for="password">${label}</label>`);
     expect(html).toContain(`<button type="submit">${action}</button>`);
     expect(html).toContain('minlength="8" maxlength="128"');
@@ -50,7 +50,7 @@ describe("the reset password page", () => {
       expect(html).not.toContain("<form");
       expect(html).not.toContain("<script");
       expect(response.headers.get("content-security-policy")).not.toContain("script-src");
-      expect(html).toContain("<title>This link has expired · Example</title>");
+      expect(html).toContain("<title>This link has expired</title>");
       expect(html).toContain("<p>Go back to Example and request a new one.</p>");
     },
   );

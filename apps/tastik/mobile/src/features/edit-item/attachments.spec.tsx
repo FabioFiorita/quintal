@@ -76,7 +76,8 @@ describe("files on an item on the phone", () => {
     files.willPick("library", [{ name: "IMG_0042.png", file: png() }]);
     await addFrom("Choose photos");
     await expect.element(page.getByText("IMG_0042.png")).toBeVisible();
-    await expect.element(page.getByText("68 bytes · Added by you")).toBeVisible();
+    await expect.element(page.getByText("68 bytes", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("Added by you", { exact: true })).toBeVisible();
     await expect.poll(attachments).toMatchObject([{ name: "IMG_0042.png", type: "image/png" }]);
   });
 

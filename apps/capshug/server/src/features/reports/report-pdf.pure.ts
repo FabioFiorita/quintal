@@ -222,6 +222,21 @@ class Layout {
     });
   }
 
+  spaced(size: number, font: PdfFont, parts: readonly string[], gray: number, leading: number) {
+    const gap = size * 2;
+    let x: number | null = null;
+    for (const part of parts) {
+      const width = textWidth(part, size, font);
+      if (x === null || x + width > margin + contentWidth) {
+        if (!this.fits(leading)) this.newPage();
+        this.down(leading);
+        x = margin;
+      }
+      this.text(x, size, font, part, gray);
+      x += width + gap;
+    }
+  }
+
   line(size: number, font: PdfFont, text: string, gray = ink, leading = size * 1.4) {
     for (const part of wrapText(text, contentWidth, size, font)) {
       if (!this.fits(leading)) this.newPage();
@@ -377,7 +392,7 @@ export function reportPdf(
         ]
       : [],
   );
-  layout.line(10, "regular", counts.join(" · "), softInk, 16);
+  layout.spaced(10, "regular", counts, softInk, 16);
   layout.down(14);
   layout.line(13, "bold", t("reportPdf.byMedicine"), ink, 18);
   if (report.byMedicine.length === 0) {

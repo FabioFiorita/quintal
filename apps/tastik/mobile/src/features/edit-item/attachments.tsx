@@ -200,7 +200,11 @@ export function ItemAttachments({ listId, itemId }: { listId: string; itemId: st
               <AttachmentPreview listId={listId} attachment={attachment} />
               <View className="flex-1">
                 <Text lines={1}>{attachment.name}</Text>
-                <Text variant="quiet">{details.join(" · ")}</Text>
+                {details.map((detail) => (
+                  <Text key={detail} variant="quiet">
+                    {detail}
+                  </Text>
+                ))}
               </View>
             </Pressable>
             <IconButton

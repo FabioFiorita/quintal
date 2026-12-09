@@ -10,12 +10,13 @@ import {
 import { deleteReopens, doseVerb, limits, type Dose, type Medicine } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Alert } from "react-native";
+import { Alert, View } from "react-native";
 import {
   Button,
   Choice,
   DateField,
   ErrorState,
+  Facts,
   ActionScreen,
   Loading,
   MainAction,
@@ -32,7 +33,7 @@ import { writeDay } from "../../ui/dates.ts";
 import { loadProblem, problemMessage } from "../history/problems.ts";
 import { amountField, readAmount } from "../medicines/amounts.ts";
 import { doseLabel } from "../medicines/wording.ts";
-import { doseDetail, dueTime } from "../today/wording.ts";
+import { doseFacts, dueTime } from "../today/wording.ts";
 import {
   doseEdit,
   draftOf,
@@ -196,21 +197,26 @@ function EditDoseForm({
     <ActionScreen failedSaves={failedSaves}>
       {changedElsewhere ? <Text variant="error">{t("today.doseChanged")}</Text> : null}
       {offline ? <OfflineNote>{t("history.offline")}</OfflineNote> : null}
-      <Text variant="name">{medicine.name}</Text>
-      <Text variant="quiet">
-        {doseDetail(
-          t,
-          locale,
-          dose,
-          medicine,
-          scheduled
-            ? t("editDose.dueOn", {
-                day: writeDay(dose.localDue.slice(0, 10), locale),
-                time: dueTime(clock, dose),
-              })
-            : null,
-        )}
-      </Text>
+      <View className="gap-0.5">
+        <Text variant="name">{medicine.name}</Text>
+        <Facts
+          facts={[
+            medicine.strength,
+            ...doseFacts(
+              t,
+              locale,
+              dose,
+              medicine,
+              scheduled
+                ? t("editDose.dueOn", {
+                    day: writeDay(dose.localDue.slice(0, 10), locale),
+                    time: dueTime(clock, dose),
+                  })
+                : null,
+            ),
+          ].filter((fact): fact is string => Boolean(fact))}
+        />
+      </View>
       {choices.length > 0 ? (
         <Choice
           label={t("editDose.status")}

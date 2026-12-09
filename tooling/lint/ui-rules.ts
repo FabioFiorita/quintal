@@ -4,6 +4,7 @@ import {
   hasAiVocabulary,
   hasRawColor,
   hasDash,
+  hasMiddleDot,
   hasSemicolon,
   hasTrailingArrow,
   isGenericLabel,
@@ -182,6 +183,7 @@ export default {
   rules: {
     "no-dashes": textRule(hasDash, "dashes"),
     "no-semicolons": textRule(hasSemicolon, "semicolons"),
+    "no-middle-dots": textRule(hasMiddleDot, "middleDots"),
     "no-generic-labels": textRule(isGenericLabel, "genericLabels"),
     "no-ai-vocabulary": textRule(hasAiVocabulary, "aiVocabulary"),
     "no-label-arrows": textRule(hasTrailingArrow, "labelArrows"),

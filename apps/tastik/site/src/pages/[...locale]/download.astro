@@ -14,7 +14,7 @@ const { locale } = Astro.props as { locale: Locale };
 const t = translator(locale);
 ---
 
-<Layout locale={locale} page="download" title={`${t("download.title")} · Tastik`} description={t("download.description")}>
+<Layout locale={locale} page="download" title={t("download.title")} description={t("download.description")}>
   <article class="mx-auto max-w-[44rem] px-[max(5vw,16px)] pt-10 pb-20">
     <h1 class="text-[clamp(40px,6vw,60px)] leading-[1.04] font-bold tracking-[-0.03em]">
       {t("download.title")}

@@ -167,6 +167,20 @@ const color = "#0f5f43";
     expect(problems.map((problem) => problem.line)).toEqual([5, 6, 7, 8, 9, 10, 11, 13]);
   });
 
+  test("reject facts chained with a middle dot in Astro templates, written or escaped", () => {
+    const problems = templateProblems(
+      "apps/tastik/site/src/components/legal.astro",
+      `---\nconst page = "privacy";\n---\n<Layout title={\`\${t("privacy.title")} · Tastik\`}>\n  <p>Terms &middot; Privacy</p>\n  <p>Terms &#183; Privacy</p>\n  <p>Terms and privacy</p>\n</Layout>\n`,
+    );
+    expect(problems).toEqual(
+      [4, 5, 6].map((line) => ({
+        path: "apps/tastik/site/src/components/legal.astro",
+        line,
+        message: uiMessages.middleDots,
+      })),
+    );
+  });
+
   test("accept Astro templates styled with theme classes", () => {
     expect(
       templateProblems(

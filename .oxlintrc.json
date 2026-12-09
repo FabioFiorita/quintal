@@ -414,6 +414,16 @@
       }
     },
     {
+      "files": [
+        "apps/*/{mobile,web,desktop,site,i18n,server}/src/**/*.{ts,tsx,astro}",
+        "packages/*/src/**/*.{ts,tsx}"
+      ],
+      "excludeFiles": ["**/*.spec.{ts,tsx}"],
+      "rules": {
+        "ui-rules/no-middle-dots": "error"
+      }
+    },
+    {
       "files": ["apps/*/{web,site,desktop,mobile}/src/**/*.tsx", "packages/*/src/**/*.tsx"],
       "excludeFiles": ["**/*.spec.tsx"],
       "rules": {

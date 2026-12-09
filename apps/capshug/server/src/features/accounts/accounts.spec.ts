@@ -222,7 +222,7 @@ test.each([
       language,
     );
     expect(landing.searchParams.get("error")).toBe("INVALID_TOKEN");
-    expect(html).toContain(`<title>${title} · Capshug</title>`);
+    expect(html).toContain(`<title>${title}</title>`);
     expect(html).not.toContain("<form");
     expect((await post("/sign-in/email", ana)).status).toBe(200);
   },
