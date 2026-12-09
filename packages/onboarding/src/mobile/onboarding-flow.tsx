@@ -5,6 +5,7 @@ import {
   IconButton,
   MainAction,
   Rise,
+  SecondaryAction,
   Text,
   TextLink,
   useRenderAgainAt,
@@ -264,17 +265,7 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
         <Text variant="error">{copy.problem(journey.problem, answerLimits(step))}</Text>
       ) : null}
       {action()}
-      {welcome ? (
-        <View className="flex-row flex-wrap items-center justify-center gap-x-1">
-          <Text variant="quiet">{copy.signIn.prompt}</Text>
-          <TextLink
-            inline
-            label={copy.signIn.link}
-            accessibilityLabel={`${copy.signIn.prompt} ${copy.signIn.link}`}
-            onPress={onSignIn}
-          />
-        </View>
-      ) : null}
+      {welcome ? <SecondaryAction label={copy.signIn} onPress={onSignIn} /> : null}
       {flow.skippable && copy.skip && journey.position < flow.steps.length - 2 ? (
         <TextLink label={copy.skip} onPress={() => apply(skip(flow, journey, Date.now()))} />
       ) : null}

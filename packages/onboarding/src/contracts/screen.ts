@@ -32,7 +32,8 @@ type StepWords<Step> = Step extends {
 
 export type OnboardingCopy<Of extends Flow> = {
   readonly start: string;
-  readonly signIn: { readonly prompt: string; readonly link: string };
+  /** The welcome's second button, for someone who already has an account. */
+  readonly signIn: string;
   readonly continue: string;
   readonly back: string;
   readonly position: (position: number, count: number) => string;
@@ -135,7 +136,7 @@ export interface StepCopy extends Words {
 
 export interface Copy {
   readonly start: string;
-  readonly signIn: { readonly prompt: string; readonly link: string };
+  readonly signIn: string;
   readonly continue: string;
   readonly back: string;
   readonly skip?: string;

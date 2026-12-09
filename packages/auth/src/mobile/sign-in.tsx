@@ -3,6 +3,7 @@ import {
   FormScreen,
   MainAction,
   ProviderButton,
+  SecondaryAction,
   Text,
   TextField,
   TextLink,
@@ -218,19 +219,23 @@ export function SignInForm({
         onSubmit={submit}
         error={problem}
       />
-      {signingUp ? <Text variant="quiet">{t("signUp.passwordHint")}</Text> : null}
+      {signingUp ? (
+        <Text variant="quiet">{t("signUp.passwordHint")}</Text>
+      ) : (
+        <View className="-mt-3 -mr-3 items-end">
+          <TextLink label={t("signIn.forgot")} onPress={() => onForgotPassword(email.trim())} />
+        </View>
+      )}
       <MainAction
         label={signingUp ? t("signUp.submit") : t("signIn.submit")}
         onPress={submit}
         disabled={busy}
         loading={signIn.isPending || signUp.isPending}
       />
-      {signingUp ? null : (
-        <TextLink label={t("signIn.forgot")} onPress={() => onForgotPassword(email.trim())} />
-      )}
-      <TextLink
+      <SecondaryAction
         label={signingUp ? t("signUp.toSignIn") : t("signIn.toSignUp")}
         onPress={() => switchTo(signingUp ? "signIn" : "signUp")}
+        disabled={busy}
       />
     </>
   );
