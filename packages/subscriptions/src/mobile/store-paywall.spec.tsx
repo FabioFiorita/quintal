@@ -63,13 +63,18 @@ function StandInPaywall(events: StorePaywallEvents<string>) {
 
 const { render } = useScreenRoot();
 
-function open({ logIn = async () => {}, answers = [] as Subscription[] } = {}) {
+function open({
+  logIn = async () => {},
+  answers = [] as Subscription[],
+  answered = Promise.resolve(),
+} = {}) {
   const recorded: unknown[] = [];
   let checks = 0;
   function Screen() {
     const check = useMutation({
       mutationFn: async () => {
         checks += 1;
+        await answered;
         return answers.shift() ?? { active: false, expiresAt: null };
       },
     });
@@ -156,6 +161,23 @@ test("Check again records the answer", async () => {
       ["checked", false],
       ["checked", true],
     ]);
+});
+
+test("Check again is locked while it asks the server, so a second tap neither asks again nor records twice", async () => {
+  let answer = () => {};
+  const screen = open({
+    answers: [{ active: true, expiresAt: null }],
+    answered: new Promise<void>((resolve) => {
+      answer = resolve;
+    }),
+  });
+  const checkAgain = page.getByRole("link", { name: "Already subscribed? Check again" });
+  await checkAgain.click();
+  await expect.element(checkAgain).toHaveAttribute("aria-disabled", "true");
+  await checkAgain.click({ force: true });
+  answer();
+  await expect.poll(() => screen.recorded).toEqual([["checked", true]]);
+  expect(screen.checks()).toBe(1);
 });
 
 test("waits for the store to know the account, and offers a retry when it can't", async () => {

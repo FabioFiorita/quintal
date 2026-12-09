@@ -379,6 +379,9 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
     expect(cards("checkbox").every(Boolean)).toBe(true);
     await page.getByRole("checkbox", { name: w.inTheWayPick }).click();
     await expect.poll(() => colour(w.inTheWayPick)).not.toBe(unpicked);
+    await expect
+      .element(page.getByRole("checkbox", { checked: true }))
+      .toHaveAccessibleName(`${w.inTheWayPick} ${w.helpLine}`);
     await button(w.continue).click();
 
     await expect.element(heading()).toHaveTextContent(w.foundUs);
