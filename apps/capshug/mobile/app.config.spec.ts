@@ -3,7 +3,7 @@ import { appleAppIds, phoneSchemes, webCredentialHosts } from "@capshug/contract
 import appVersion from "@capshug/contracts/app-version.json" with { type: "json" };
 import { appStoreUrl } from "@capshug/i18n/site";
 import { expect, test } from "vitest";
-import { familyName } from "../../../tooling/checks/font-names.ts";
+import { familyName, paywallFontProblems } from "../../../tooling/checks/font-names.ts";
 import {
   introspectExpoConfig,
   permissionReasons,
@@ -12,7 +12,7 @@ import {
 import { mobileTokens, themeFont } from "../../../tooling/lint/mobile-tokens.ts";
 import { appleAppIds as appleRegistrations } from "../../../tooling/release/apple-app-ids.ts";
 import appGroup from "./app-group.json" with { type: "json" };
-import config, { headingFontFiles } from "./app.config.ts";
+import config, { headingFontFiles, revenueCatPaywallFonts } from "./app.config.ts";
 import { widgetStrings } from "./src/features/widgets/strings.ts";
 import { sessionKey } from "./src/session-key.ts";
 import { headingFont } from "./src/ui/font.ts";
@@ -45,6 +45,18 @@ test("the phone draws headings in the theme's heading font, embedded under that 
   for (const file of headingFontFiles) {
     expect(familyName(new URL(file, import.meta.url)), file).toBe(headingFont);
   }
+});
+
+test("RevenueCat's paywall finds Outfit in the Android app, so a new person's first paywall isn't in the system font", () => {
+  const android = pluginOptions("expo-font").android as { fonts: unknown[] };
+  expect(
+    paywallFontProblems({
+      family: headingFont,
+      files: revenueCatPaywallFonts,
+      androidFonts: android.fonts,
+      base: new URL(import.meta.url),
+    }),
+  ).toEqual([]);
 });
 
 test("REM-6: the phone wakes for a silent push, so a reminder taken elsewhere goes away", () => {

@@ -1,9 +1,8 @@
 import { readFileSync } from "node:fs";
-import { basename } from "node:path";
 import { appleAppIds, phoneSchemes, webCredentialHosts } from "@tastik/contracts";
 import appVersion from "@tastik/contracts/app-version.json" with { type: "json" };
 import { expect, test } from "vitest";
-import { fontName, fontNameIds } from "../../../tooling/checks/font-names.ts";
+import { paywallFontProblems } from "../../../tooling/checks/font-names.ts";
 import {
   introspectExpoConfig,
   permissionReasons,
@@ -40,14 +39,14 @@ test("the phone draws body text and headings in the theme's font, embedded under
 
 test("RevenueCat's paywall finds its fonts in the Android app, so the first paywall isn't in the system font", () => {
   const android = pluginOptions("expo-font").android as { fonts: unknown[] };
-  for (const file of revenueCatPaywallFonts) {
-    expect(android.fonts).toContain(file);
-    const url = new URL(file, import.meta.url);
-    expect(fontName(url, fontNameIds.family)).toBe(fontFamily);
-    expect(basename(file, ".ttf"), `${file} must be named after its PostScript name`).toBe(
-      fontName(url, fontNameIds.postScript),
-    );
-  }
+  expect(
+    paywallFontProblems({
+      family: fontFamily,
+      files: revenueCatPaywallFonts,
+      androidFonts: android.fonts,
+      base: new URL(import.meta.url),
+    }),
+  ).toEqual([]);
 });
 
 test("dictation can ask for the microphone and speech recognition on both phones", () => {

@@ -13,6 +13,12 @@ const font = (weight: string) =>
   `node_modules/@expo-google-fonts/outfit/${weight}/Outfit_${weight}.ttf`;
 const weights = ["400Regular", "500Medium", "600SemiBold", "700Bold"];
 export const headingFontFiles = weights.map(font);
+export const revenueCatPaywallFonts = [
+  "./assets/fonts/Outfit-Regular.ttf",
+  "./assets/fonts/Outfit-Medium.ttf",
+  "./assets/fonts/Outfit-SemiBold.ttf",
+  "./assets/fonts/Outfit-Bold.ttf",
+];
 const backgrounds = backgroundColors(
   mobileTokens(readFileSync(new URL("./src/ui/theme.css", import.meta.url), "utf8")),
   "src/ui/theme.css",
@@ -100,6 +106,7 @@ const config: ExpoConfig = {
                 weight: Number(weight.slice(0, 3)),
               })),
             },
+            ...revenueCatPaywallFonts,
           ],
         },
         ios: { fonts: headingFontFiles },
