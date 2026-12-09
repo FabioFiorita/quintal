@@ -860,6 +860,7 @@ export default {
   "onboarding.start": "Começar",
   "onboarding.signIn": "Já tenho conta",
   "onboarding.savePlan": "Crie sua conta para salvar seus remédios",
+  "onboarding.savePlanSignIn": "Entre para salvar seus remédios",
   "onboarding.savePlanLead": "Eles aparecem em todos os seus aparelhos.",
   "onboarding.position": "Etapa {{position}} de {{total}}",
   "onboarding.pickOne": "Escolha uma opção para continuar.",

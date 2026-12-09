@@ -1,6 +1,6 @@
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
 import { QueryClient, QueryClientProvider, useMutation, useQuery } from "@tanstack/react-query";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Text } from "react-native";
 import type { AccountOperation } from "../../client/account.ts";
 import { localAccount, type LocalAccountOptions } from "../../client/adapters/local.ts";
@@ -97,10 +97,11 @@ function ExampleSignIn({
     onStart,
   };
   const signUp = useMutation(signUpMutationOptions(client, scope));
+  const [mode, setMode] = useState<SignInMode>(startIn ?? "signIn");
   if (startIn) {
     return (
       <ActionScreen>
-        <SignInForm {...form} signUp={signUp} startIn={startIn} />
+        <SignInForm {...form} signUp={signUp} mode={mode} onModeChange={setMode} />
       </ActionScreen>
     );
   }

@@ -18,6 +18,7 @@ import { startIntegrations } from "../integrations/startup.ts";
 import { problemMessage } from "../features/lists/problems.ts";
 import { EntryGate } from "../features/paywall/entry-gate.tsx";
 import { OpenPaywallOnRefusal } from "../features/paywall/open-on-refusal.tsx";
+import { rootPaywallRoute } from "../features/paywall/route.ts";
 import { AskForReview } from "../features/review-prompt/ask-for-review.tsx";
 import { UnexpectedErrorScreen } from "../features/unexpected-error/screen.tsx";
 import { UpdateRequiredScreen } from "../features/update-required/screen.tsx";
@@ -172,7 +173,9 @@ function Navigator() {
             <Stack.Protected guard={ready} redirectTo={firstScreen}>
               <Stack.Screen
                 name="subscribe"
-                options={{ title: "", headerLargeTitle: false }}
+                options={({ navigation }) =>
+                  navigation.canGoBack() ? { title: "", headerLargeTitle: false } : rootPaywallRoute
+                }
                 listeners={{ focus: () => analytics.screenViewed({ screen: "paywall", locale }) }}
               />
               <Stack.Screen

@@ -8,8 +8,8 @@ import {
   TextField,
 } from "@quintal/ui/mobile";
 import { Stack } from "expo-router";
-import { useState, type ReactNode } from "react";
-import { View } from "react-native";
+import { useRef, useState, type ReactNode } from "react";
+import { View, type TextInputInstance } from "react-native";
 import {
   emailErrorCodes,
   emailSchema,
@@ -59,7 +59,8 @@ export interface SignInScreenProps extends EmailSignInProps {
 
 export interface SignInFormProps extends EmailSignInProps {
   signUp: AccountMutation<Credentials, Session>;
-  startIn?: SignInMode;
+  mode: SignInMode;
+  onModeChange: (mode: SignInMode) => void;
 }
 
 function useEmailField(product: AccountScreenProduct, initial = "") {
@@ -86,7 +87,7 @@ export function SignInScreen({ brand, ...form }: SignInScreenProps) {
           {brand.logo}
         </View>
       ) : null}
-      <EmailSignIn {...form} />
+      <EmailSignIn {...form} mode="signIn" />
     </ActionScreen>
   );
 }
@@ -103,11 +104,14 @@ function EmailSignIn({
   onForgotPassword,
   onCodeNeeded,
   social,
-  startIn = "signIn",
+  mode,
+  onModeChange,
   onStart,
-}: EmailSignInProps & Partial<Pick<SignInFormProps, "signUp" | "startIn">>) {
+}: EmailSignInProps & { mode: SignInMode } & Partial<
+    Pick<SignInFormProps, "signUp" | "onModeChange">
+  >) {
   const t = wordsFor(product);
-  const [mode, setMode] = useState<SignInMode>(signUp ? startIn : "signIn");
+  const passwordInput = useRef<TextInputInstance>(null);
   const { email, setEmail, emailProblem, setEmailProblem, validEmail } = useEmailField(product);
   const [password, setPassword] = useState("");
   const [problem, setProblem] = useState<string>();
@@ -116,7 +120,7 @@ function EmailSignIn({
   const busy = working !== undefined || signIn.isPending || signUp?.isPending === true;
 
   function switchTo(next: SignInMode) {
-    setMode(next);
+    onModeChange?.(next);
     setProblem(undefined);
     setEmailProblem(undefined);
     setSocialProblem(undefined);
@@ -179,21 +183,22 @@ function EmailSignIn({
     });
   }
 
-  const signingUp = mode === "signUp";
+  const signingUp = signUp !== undefined && mode === "signUp";
+  const providers = socialProviders.filter((provider) => social?.providers.includes(provider));
+  const steersToProviders = signingUp && providers.length > 0;
+  const passwordWaits = steersToProviders && email.trim() === "";
   const passwordField = {
     label: t("signIn.password"),
     value: password,
     onChange: setPassword,
     onSubmit: submit,
     error: problem,
+    ref: passwordInput,
   };
-  const providers = socialProviders.filter((provider) => social?.providers.includes(provider));
-  const steersToProviders = signingUp && providers.length > 0;
-  const passwordWaits = steersToProviders && email.trim() === "";
   const passwordPart = (
     <View className="gap-5">
       {signingUp ? (
-        <TextField {...passwordField} keyboard="newPassword" />
+        <TextField {...passwordField} keyboard="newPassword" waiting={passwordWaits} />
       ) : (
         <TextField
           {...passwordField}
@@ -204,7 +209,9 @@ function EmailSignIn({
           }}
         />
       )}
-      {signingUp && !problem ? <Text variant="quiet">{t("signUp.passwordHint")}</Text> : null}
+      {signingUp && !problem && !passwordWaits ? (
+        <Text variant="quiet">{t("signUp.passwordHint")}</Text>
+      ) : null}
     </View>
   );
   return (
@@ -233,17 +240,18 @@ function EmailSignIn({
         onChange={setEmail}
         placeholder={t("signIn.emailPlaceholder")}
         keyboard="accountEmail"
+        onSubmit={submit}
+        next={passwordInput}
         error={emailProblem}
       />
-      {passwordWaits ? null : steersToProviders ? <Rise>{passwordPart}</Rise> : passwordPart}
-      {passwordWaits ? null : (
-        <MainAction
-          label={signingUp ? t("signUp.submit") : t("signIn.submit")}
-          onPress={submit}
-          disabled={busy}
-          loading={signIn.isPending || signUp?.isPending === true}
-        />
-      )}
+      {steersToProviders && !passwordWaits ? <Rise>{passwordPart}</Rise> : passwordPart}
+      <MainAction
+        label={signingUp ? t("signUp.submit") : t("signIn.submit")}
+        onPress={submit}
+        disabled={busy}
+        loading={signIn.isPending || signUp?.isPending === true}
+        waiting={passwordWaits}
+      />
       {signUp ? (
         <SecondaryAction
           label={signingUp ? t("signUp.toSignIn") : t("signIn.toSignUp")}

@@ -81,7 +81,11 @@ export function onboardingCopy(t: Translate, facts: CopyFacts): OnboardingCopy<F
         },
       },
       reveal: { title: revealTitle(t, facts) },
-      save_plan: { title: t("onboarding.savePlan"), lead: t("onboarding.savePlanLead") },
+      save_plan: {
+        title: t("onboarding.savePlan"),
+        lead: t("onboarding.savePlanLead"),
+        signIn: { title: t("onboarding.savePlanSignIn"), lead: t("onboarding.savePlanLead") },
+      },
     },
   };
 }

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import {
   localAuthenticatorCode,
   localIdToken,
@@ -131,6 +131,18 @@ describe("sign-in on the phone", () => {
     await expect.poll(() => steps).toHaveLength(1);
     showNextStep();
     await expect.element(pinned().getByRole("button", { name: "Continue" })).toBeVisible();
+  });
+
+  test("the email's Return goes on to the password, and the password's Return signs in", async () => {
+    const { signedIn } = await showSignIn();
+    const email = page.getByRole("textbox", { name: "Email" });
+    await expect.element(email).toHaveAttribute("enterkeyhint", "next");
+    await email.fill("you@example.com");
+    await userEvent.keyboard("{Enter}");
+    await expect.element(page.getByLabelText("Password")).toHaveFocus();
+    await page.getByLabelText("Password").fill(localPassword);
+    await userEvent.keyboard("{Enter}");
+    await expect.poll(() => signedIn).toEqual(["signed_in"]);
   });
 
   test("keeps Email me a link pinned above the keyboard while typing", async () => {
@@ -436,6 +448,44 @@ describe("sign-in on the phone", () => {
       await page.getByRole("button", { name: "I already have an account" }).click();
       await expect.element(pinned().getByRole("button", { name: "Sign in" })).toBeVisible();
       expect(page.getByRole("button", { name: "Sign in" }).elements()).toHaveLength(1);
+    });
+
+    test("creating an account holds Create account's place in the pinned buttons until an email is typed, so the first letter doesn't grow them over the email", async () => {
+      const held = () =>
+        [...pinned().element().querySelectorAll("button")].map((button) => button.textContent);
+      const { social } = providers(signedInAs);
+      await showSignIn({ social, startIn: "signUp" });
+      await expect
+        .element(pinned().getByRole("button", { name: "I already have an account" }))
+        .toBeVisible();
+      expect(pinned().getByRole("button", { name: "Create account" }).elements()).toEqual([]);
+      expect(held()).toEqual(["Create account", "I already have an account"]);
+      await page.getByRole("textbox", { name: "Email" }).fill("n");
+      await expect.element(pinned().getByRole("button", { name: "Create account" })).toBeVisible();
+      expect(held()).toEqual(["Create account", "I already have an account"]);
+    });
+
+    test("creating an account keeps room for the password above the pinned buttons while it waits for an email, so it rises in where people see it", async () => {
+      const scroll = () => page.getByTestId("keyboard-aware-scroll");
+      const room = () => Number(scroll().element().getAttribute("data-keyboard-bottom-offset"));
+      const { social } = providers(signedInAs);
+      await showSignIn({ social, startIn: "signUp" });
+      const email = page.getByRole("textbox", { name: "Email" });
+      await email.fill("n");
+      await expect.element(page.getByLabelText("Password")).toBeVisible();
+      const shown = room();
+      await email.fill("");
+      await expect.element(page.getByLabelText("Password")).not.toBeInTheDocument();
+      await expect.poll(room).toBeGreaterThan(shown);
+    });
+
+    test("creating an account, the email's Return goes on to the password once an email is typed", async () => {
+      const { social } = providers(signedInAs);
+      await showSignIn({ social, startIn: "signUp" });
+      const email = page.getByRole("textbox", { name: "Email" });
+      await email.fill("new@example.com");
+      await userEvent.keyboard("{Enter}");
+      await expect.element(page.getByLabelText("Password")).toHaveFocus();
     });
 
     test("creating an account keeps the password away while Google's sheet is open", async () => {

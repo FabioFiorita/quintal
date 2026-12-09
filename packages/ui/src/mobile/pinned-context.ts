@@ -6,6 +6,7 @@ export interface MainActionProps {
   onPress: () => void;
   disabled?: boolean;
   loading?: boolean;
+  waiting?: boolean;
 }
 
 export type PinnedSlot = "main" | "secondary";

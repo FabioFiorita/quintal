@@ -24,7 +24,8 @@ function Reveal({ answers }: RevealProps<Flow>) {
   return <Text>{`${answers.goal.join(",")} for ${answers.shared_with.join(" and ")}`}</Text>;
 }
 
-function Account({ answers, choose }: AccountProps<Flow>) {
+function Account({ answers, choose, mode, onModeChange }: AccountProps<Flow>) {
+  const other = mode === "signUp" ? "I already have an account" : "Create an account";
   return (
     <>
       <Text>{`Account for ${answers.goal?.join(",") ?? "nobody"}`}</Text>
@@ -34,6 +35,13 @@ function Account({ answers, choose }: AccountProps<Flow>) {
         onPress={() => choose("apple")}
       >
         <Text>Continue with Apple</Text>
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={other}
+        onPress={() => onModeChange(mode === "signUp" ? "signIn" : "signUp")}
+      >
+        <Text>{other}</Text>
       </Pressable>
     </>
   );

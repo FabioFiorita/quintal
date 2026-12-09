@@ -254,6 +254,15 @@ describe("onboarding on the web", () => {
     expect(events.filter((event) => event.event === "onboarding_started")).toHaveLength(1);
   });
 
+  test("the account step's heading follows the form: signing in never talks about creating an account", async () => {
+    show({ saved: { step: "save_list", answers: { goal: ["packing"], shared_with: ["family"] } } });
+    await expect.element(heading()).toHaveTextContent("Save your list");
+    await button("I already have an account").click();
+    await expect.element(heading()).toHaveTextContent("Sign in to save your list");
+    await expect.element(page.getByText("Keep it on every device.")).toBeVisible();
+    expect(page.getByText(/create your account/i).elements()).toEqual([]);
+  });
+
   test("signing out over the paywall starts the next person on the welcome, or keeps the account step while the device remembers it", async () => {
     const { events, device, signOut, reopen } = show({
       saved: { step: "paywall", answers: { goal: ["packing"], shared_with: ["family"] } },

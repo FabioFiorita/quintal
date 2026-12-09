@@ -58,7 +58,11 @@ export const exampleCopy: Record<ExampleLocale, OnboardingCopy<typeof exampleFlo
         lines: ["Picking the first items", "Sorting them"],
       }),
       first_list: { title: "Your first list is ready", action: "Keep this list" },
-      save_list: { title: "Save your list", lead: "Create your account to keep it." },
+      save_list: {
+        title: "Save your list",
+        lead: "Create your account to keep it.",
+        signIn: { title: "Sign in to save your list", lead: "Keep it on every device." },
+      },
     },
   },
   "pt-BR": {
@@ -93,7 +97,11 @@ export const exampleCopy: Record<ExampleLocale, OnboardingCopy<typeof exampleFlo
         lines: ["Escolhendo os primeiros itens", "Organizando"],
       }),
       first_list: { title: "Sua primeira lista está pronta", action: "Guardar esta lista" },
-      save_list: { title: "Salve sua lista", lead: "Crie sua conta para guardá-la." },
+      save_list: {
+        title: "Salve sua lista",
+        lead: "Crie sua conta para guardá-la.",
+        signIn: { title: "Entre para salvar sua lista", lead: "Tenha a lista em todo aparelho." },
+      },
     },
   },
 };

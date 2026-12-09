@@ -40,7 +40,7 @@ const copy: OnboardingCopy<Flow> = {
       options: { forgetting: "I forget", running_out: "I run out" },
       replies: { forgetting: "A reminder on time" },
     },
-    save: { title: "Save it" },
+    save: { title: "Save it", signIn: { title: "Sign in to save it" } },
   },
 };
 

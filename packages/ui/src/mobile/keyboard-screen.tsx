@@ -12,6 +12,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
 import type { FormSizes } from "../ui/hooks/use-reveal-problems.ts";
+import { KeyboardRoomContext, useKeyboardRooms } from "./keyboard-room.ts";
 import { headerOverlap, keyboardOffset } from "./navigation.ts";
 import { currentDevice } from "./stack-options.tsx";
 import { readableWidth } from "./wide-screen.ts";
@@ -19,7 +20,7 @@ import { readableWidth } from "./wide-screen.ts";
 const KeyboardArea = withUniwind(KeyboardAvoidingView);
 const KeyboardAwareScroll = withUniwind(KeyboardAwareScrollView);
 const BelowTheBars = withUniwind(SafeAreaView);
-const footerGap = 12;
+const footerGap = 28;
 
 export function KeyboardTracking({ children }: { children: ReactNode }) {
   return <KeyboardProvider>{children}</KeyboardProvider>;
@@ -167,6 +168,7 @@ export function KeyboardFooterScreen({
   const keyboardOpen = useKeyboardState((state) => state.isVisible);
   const scrolled = useRef(0);
   const [contentBelow, setContentBelow] = useState(false);
+  const rooms = useKeyboardRooms();
   const measure = () => {
     const { content, viewport } = sizesRef.current;
     setContentBelow(content - viewport - scrolled.current > 2);
@@ -183,7 +185,7 @@ export function KeyboardFooterScreen({
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
         enabled={inFront}
-        bottomOffset={footerHeight + footerGap}
+        bottomOffset={footerHeight + footerGap + rooms.total}
         scrollEventThrottle={16}
         onScroll={({ nativeEvent }) => {
           scrolled.current = nativeEvent.contentOffset.y;
@@ -198,7 +200,7 @@ export function KeyboardFooterScreen({
           measure();
         }}
       >
-        {children}
+        <KeyboardRoomContext value={rooms.keep}>{children}</KeyboardRoomContext>
       </KeyboardAwareScroll>
       <KeyboardFooter inFront={inFront} onHeight={setFooterHeight}>
         <ContentUnderFooter value={keyboardOpen || contentBelow}>{footer}</ContentUnderFooter>

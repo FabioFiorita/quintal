@@ -36,10 +36,13 @@ describe("Capshug's sign-in route", () => {
   });
 
   test("the first run's form creates an account in Portuguese and says a taken email under the field", async () => {
-    await show(<CreateAccountForm onStart={() => undefined} />, {
-      signedIn: false,
-      locale: "pt-BR",
-    });
+    await show(
+      <CreateAccountForm onStart={() => undefined} mode="signUp" onModeChange={() => undefined} />,
+      {
+        signedIn: false,
+        locale: "pt-BR",
+      },
+    );
     await page.getByRole("textbox", { name: "E-mail" }).fill("you@example.com");
     await page.getByLabelText("Senha").fill("correct horse battery");
     await page.getByRole("button", { name: "Criar conta" }).click();

@@ -9,6 +9,7 @@ import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import SubscribeRoute from "../../app/subscribe.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
+import { rootPaywallRoute } from "./route.ts";
 
 function medicine(client: LocalCapshugClient, name: string): CreateMedicine {
   return {
@@ -108,7 +109,9 @@ describe("Capshug's paywall on the phone", () => {
     ]);
   });
 
-  test("opens Settings, where people can sign out instead of subscribing", async () => {
+  test("as the first screen, opens Settings from its own top row with no empty header bar over the plans, so people can sign out instead of subscribing", async () => {
+    expect(rootPaywallRoute.headerShown).toBe(false);
+    setRouterHistory({ routeHeaderShown: rootPaywallRoute.headerShown });
     await show(<SubscribeRoute />, { subscribed: false });
     await page.getByRole("button", { name: "Settings" }).click();
     expect(routerNavigations()).toEqual(["/account"]);

@@ -178,6 +178,7 @@ export function useRouter() {
 
 const navigation = {
   goBack: () => remove("navigation.goBack"),
+  canGoBack: () => history.headerBack ?? history.canGoBack,
   getState: () =>
     history.canGoBack
       ? { index: 1, routes: [{ name: history.below ?? "index" }, { name: "here" }] }

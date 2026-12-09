@@ -58,6 +58,16 @@ describe.each([1280, 320])("creating an account at the account step at %i pixels
     ).toBeTruthy();
   });
 
+  test("I already have an account turns the heading into signing in", async () => {
+    open("/", { signedOut: true, subscribed: false, onboardingLeftAt: atAccount });
+    await page.getByRole("button", { name: "I already have an account" }).click();
+    await expect.element(heading()).toHaveTextContent("Sign in to save your list");
+    await expect
+      .element(page.getByText("Keep it on your iPhone, iPad, Mac and the web."))
+      .toBeVisible();
+    expect(page.getByText(/create your account/i).elements()).toEqual([]);
+  });
+
   test("speaks Portuguese", async () => {
     open("/", {
       signedOut: true,

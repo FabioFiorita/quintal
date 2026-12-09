@@ -720,6 +720,30 @@ describe("Capshug's first run on the phone", () => {
     ]);
   });
 
+  test("I already have an account turns the account step's heading into signing in", async () => {
+    await show(<OnboardingRoute />, {
+      ...signedOut,
+      onboardingLeftAt: atAccount,
+      firstMedicineKept: keptOmeprazol,
+    });
+    await expect.element(title("Create your account to save your medicines")).toBeVisible();
+    await button("I already have an account").click();
+    await expect.element(title("Sign in to save your medicines")).toBeVisible();
+    expect(page.getByText(/create your account/i).elements()).toEqual([]);
+  });
+
+  test("Já tenho conta turns the account step's heading into signing in", async () => {
+    await show(<OnboardingRoute />, {
+      ...signedOut,
+      onboardingLeftAt: atAccount,
+      firstMedicineKept: keptOmeprazol,
+      locale: "pt-BR",
+    });
+    await button("Já tenho conta").click();
+    await expect.element(title("Entre para salvar seus remédios")).toBeVisible();
+    await expect.element(page.getByText("Eles aparecem em todos os seus aparelhos.")).toBeVisible();
+  });
+
   test("signing in with Apple at the account step reports it as Apple and opens the paywall, with no email to confirm", async () => {
     const { analytics, purchases } = await show(<OnboardingRoute />, {
       ...signedOut,

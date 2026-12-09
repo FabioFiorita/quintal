@@ -24,12 +24,15 @@ function Reveal({ answers }: RevealProps<Flow>) {
   return <p>{`${answers.goal.join(",")} for ${answers.shared_with.join(" and ")}`}</p>;
 }
 
-function Account({ answers, choose }: AccountProps<Flow>) {
+function Account({ answers, choose, mode, onModeChange }: AccountProps<Flow>) {
   return (
     <>
       <p>{`Account for ${answers.goal?.join(",") ?? "nobody"}`}</p>
       <button type="button" onClick={() => choose("google")}>
         Continue with Google
+      </button>
+      <button type="button" onClick={() => onModeChange(mode === "signUp" ? "signIn" : "signUp")}>
+        {mode === "signUp" ? "I already have an account" : "Create an account"}
       </button>
     </>
   );

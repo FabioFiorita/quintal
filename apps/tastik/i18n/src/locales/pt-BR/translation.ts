@@ -893,6 +893,8 @@ export default {
   "onboarding.signIn": "Já tenho conta",
   "onboarding.saveList.title": "Salve sua lista",
   "onboarding.saveList.lead": "Crie sua conta para ter a lista no iPhone, iPad, Mac e na web.",
+  "onboarding.saveList.signInTitle": "Entre para salvar sua lista",
+  "onboarding.saveList.signInLead": "Tenha a lista no iPhone, iPad, Mac e na web.",
   "onboarding.position": "Etapa {{position}} de {{total}}",
   "onboarding.problem.missing": "Escolha uma opção para continuar.",
   "onboarding.problem.tooFew": "Escolha mais algumas.",

@@ -18,6 +18,7 @@ import { problemMessage } from "../features/account/problems.ts";
 import { onboardingRoute } from "../features/onboarding/route.ts";
 import { EntryGate } from "../features/paywall/entry-gate.tsx";
 import { createAppQueryClient } from "../features/paywall/refusal.ts";
+import { rootPaywallRoute } from "../features/paywall/route.ts";
 import { listenForReminders } from "../features/reminders/listen.ts";
 import { RecordMedicineAdded } from "../features/add-medicine/record-medicine-added.tsx";
 import { RecordDosesTaken } from "../features/doses-taken/record-doses-taken.tsx";
@@ -223,7 +224,7 @@ function Navigator() {
               <Stack.Screen
                 name="subscribe"
                 options={({ navigation }) =>
-                  navigation.canGoBack() ? sheet("") : { title: "", headerLargeTitle: false }
+                  navigation.canGoBack() ? sheet("") : rootPaywallRoute
                 }
                 listeners={{ focus: () => analytics.screenViewed({ screen: "paywall", locale }) }}
               />

@@ -35,7 +35,14 @@ import {
   type Move,
 } from "../contracts/journey.ts";
 import { useSignOuts } from "../client/saved-journey.ts";
-import { looseProps, optionsFor, wordsFor, type OnboardingFlowProps } from "../contracts/screen.ts";
+import {
+  headingFor,
+  looseProps,
+  optionsFor,
+  wordsFor,
+  type AccountMode,
+  type OnboardingFlowProps,
+} from "../contracts/screen.ts";
 
 const subscribeNever = () => () => {};
 
@@ -110,6 +117,7 @@ function FlowForOneAccount<const Of extends Flow>(props: MobileFlowProps<Of>) {
     journey: resume(flow, props.saved, { account, now: Date.now(), leftOut, stepDone }),
   }));
   const [journey, setJourney] = useState<Journey>(start.journey);
+  const [accountMode, setAccountMode] = useState<AccountMode>("signUp");
   useReportOnce(flow.id, () => {
     for (const event of opened(flow, start.journey, start.resumed)) onEvent(event);
   });
@@ -165,6 +173,7 @@ function FlowForOneAccount<const Of extends Flow>(props: MobileFlowProps<Of>) {
   }
 
   const words = wordsFor(copy, step.id, journey.answers);
+  const heading = headingFor(words, accountMode);
   const welcome = step.kind === "promise";
   const moves = slots.scene !== undefined;
   const picture = slots.scene?.({ step: step.id, answers: journey.answers });
@@ -196,7 +205,12 @@ function FlowForOneAccount<const Of extends Flow>(props: MobileFlowProps<Of>) {
       case "account": {
         const { Account } = slots;
         return (
-          <Account answers={journey.answers} choose={(method) => keep(choose(journey, method))} />
+          <Account
+            answers={journey.answers}
+            choose={(method) => keep(choose(journey, method))}
+            mode={accountMode}
+            onModeChange={setAccountMode}
+          />
         );
       }
       case "form": {
@@ -277,8 +291,8 @@ function FlowForOneAccount<const Of extends Flow>(props: MobileFlowProps<Of>) {
         ) : null}
         <Part moves={moves} order={1}>
           <View className="gap-2">
-            <Text variant="title">{words.title}</Text>
-            {words.lead ? <Text variant="quiet">{words.lead}</Text> : null}
+            <Text variant="title">{heading.title}</Text>
+            {heading.lead ? <Text variant="quiet">{heading.lead}</Text> : null}
           </View>
         </Part>
         <Part moves={moves} order={2}>

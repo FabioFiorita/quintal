@@ -64,7 +64,7 @@ function ConfirmEmail({ progress }: ConfirmProps) {
   );
 }
 
-function SaveList({ choose }: AccountProps<TastikOnboarding>) {
+function SaveList({ choose, mode, onModeChange }: AccountProps<TastikOnboarding>) {
   const { t } = useLanguage();
   const pages = useAccountPages();
   const router = useRouter();
@@ -72,14 +72,20 @@ function SaveList({ choose }: AccountProps<TastikOnboarding>) {
   const signIn = useSignIn();
   const signUp = useSignUp();
   const verifyTwoFactor = useVerifyTwoFactor();
-  const [form, setForm] = useState<"signUp" | "signIn" | "code">("signUp");
+  const [askingForCode, setAskingForCode] = useState(false);
   const onSignedIn = () => void router.invalidate();
-  const switchTo = (to: "signUp" | "signIn", label: string) => (
-    <Button type="button" variant="outline" size="lg" className="w-fit" onClick={() => setForm(to)}>
+  const switchTo = (to: typeof mode, label: string) => (
+    <Button
+      type="button"
+      variant="outline"
+      size="lg"
+      className="w-fit"
+      onClick={() => onModeChange(to)}
+    >
       {label}
     </Button>
   );
-  if (form === "code") {
+  if (askingForCode) {
     return (
       <TwoStepCodeForm
         product={pages.product}
@@ -90,14 +96,14 @@ function SaveList({ choose }: AccountProps<TastikOnboarding>) {
   }
   return (
     <div className="grid gap-4">
-      {form === "signIn" ? (
+      {mode === "signIn" ? (
         <SignInForm
           pages={pages}
           signIn={signIn}
           social={social}
           onStart={choose}
           onSignedIn={onSignedIn}
-          onCodeNeeded={() => setForm("code")}
+          onCodeNeeded={() => setAskingForCode(true)}
         />
       ) : (
         <SignUpForm
@@ -108,7 +114,7 @@ function SaveList({ choose }: AccountProps<TastikOnboarding>) {
           onStart={choose}
         />
       )}
-      {form === "signIn"
+      {mode === "signIn"
         ? switchTo("signUp", t("signIn.toSignUp"))
         : switchTo("signIn", t("signUp.toSignIn"))}
     </div>

@@ -117,6 +117,10 @@ export function onboardingCopy(t: Translate): OnboardingCopy<TastikOnboarding> {
       save_list: {
         title: t("onboarding.saveList.title"),
         lead: t("onboarding.saveList.lead"),
+        signIn: {
+          title: t("onboarding.saveList.signInTitle"),
+          lead: t("onboarding.saveList.signInLead"),
+        },
       },
     },
   };

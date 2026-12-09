@@ -202,6 +202,28 @@ describe("onboarding on the phone", () => {
     expect(device.saved).toMatchObject({ step: "paywall" });
   });
 
+  test("the account step's heading follows the form: signing in never talks about creating an account", async () => {
+    show({ saved: { step: "save_list", answers: { goal: ["packing"], shared_with: ["family"] } } });
+    await expect.element(heading()).toHaveTextContent("Save your list");
+    await expect.element(page.getByText("Create your account to keep it.")).toBeVisible();
+    await button("I already have an account").click();
+    await expect.element(heading()).toHaveTextContent("Sign in to save your list");
+    await expect.element(page.getByText("Keep it on every device.")).toBeVisible();
+    expect(page.getByText(/create your account/i).elements()).toEqual([]);
+    await button("Create an account").click();
+    await expect.element(heading()).toHaveTextContent("Save your list");
+  });
+
+  test("the account step's heading follows the form in Portuguese", async () => {
+    show({
+      locale: "pt-BR",
+      saved: { step: "save_list", answers: { goal: ["packing"], shared_with: ["family"] } },
+    });
+    await button("I already have an account").click();
+    await expect.element(heading()).toHaveTextContent("Entre para salvar sua lista");
+    await expect.element(page.getByText("Tenha a lista em todo aparelho.")).toBeVisible();
+  });
+
   test("signing out over the paywall starts the next person on the welcome, or keeps the account step while the device remembers it", async () => {
     const { events, device, signOut, reopen } = show({
       saved: { step: "paywall", answers: { goal: ["packing"], shared_with: ["family"] } },
