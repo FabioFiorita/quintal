@@ -206,6 +206,20 @@ describe("opening the app while the server can't answer", () => {
     await expect.element(page.getByText("Opened /verify-email")).toBeVisible();
     expect(subscription.calls.count).toBe(0);
   });
+
+  test("ONB-1: an account made in this device's first run reopens the first run to confirm its email, without checking the subscription", async () => {
+    let subscription = { calls: { count: 0 }, answerFirst: () => {} };
+    await show(<App />, {
+      onboardingLeftAt: { step: "save_list", answers: { lists_most: ["packing"] } },
+      before: async (client) => {
+        await client.signUp({ email: "ana@example.com", password: "correct horse battery" });
+        subscription = outage(client, "subscription");
+      },
+    });
+    await expect.element(page.getByText("Opened /welcome")).toBeVisible();
+    await expect.element(page.getByText("Opened /verify-email")).not.toBeInTheDocument();
+    expect(subscription.calls.count).toBe(0);
+  });
 });
 
 describe("opening the app with an invitation and no subscription", () => {

@@ -62,6 +62,11 @@ const words = {
     email: "Email",
     password: "Password",
     create: "Create account",
+    checkEmail: "Check your email",
+    confirmed: "I've confirmed",
+    notYet: "Not confirmed yet. Check your spam folder or resend the link.",
+    confirmPosition: "Step 10 of 11",
+    plansPosition: "Step 10 of 10",
     continue: "Continue",
     back: "Back",
   },
@@ -110,6 +115,11 @@ const words = {
     email: "E-mail",
     password: "Senha",
     create: "Criar conta",
+    checkEmail: "Confirme seu e-mail",
+    confirmed: "Já confirmei",
+    notYet: "Ainda não confirmado. Veja o spam ou reenvie o link.",
+    confirmPosition: "Etapa 10 de 11",
+    plansPosition: "Etapa 10 de 10",
     continue: "Continuar",
     back: "Voltar",
   },
@@ -118,7 +128,7 @@ const words = {
 function viewed(step: string, kind: string, position: number) {
   return {
     event: "onboarding_step_viewed",
-    properties: { flow, step, kind, position, step_count: 10 },
+    properties: { flow, step, kind, position, step_count: 11 },
   };
 }
 
@@ -127,17 +137,6 @@ function answered(step: string, answer?: string) {
     event: "onboarding_question_answered",
     properties: { flow, step, ...(answer ? { answer } : {}) },
   };
-}
-
-function CheckSession() {
-  const session = useSession();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="Check the session"
-      onPress={() => void session.refetch()}
-    />
-  );
 }
 
 function WelcomeOrElsewhere() {
@@ -197,14 +196,11 @@ describe("onboarding on the phone", () => {
   });
 
   test.each(["en", "pt-BR"] as const)(
-    "in %s, walks from the welcome to the account, creates it by email and buys on the paywall inside the first run, which completes it once, sending only how they found Tastik, never another answer or the email",
+    "in %s, walks from the welcome to the account, creates it by email, confirms it as a step and buys inside the first run, which completes it once, sending only how they found Tastik, never another answer or the email",
     async (locale) => {
       const w = words[locale];
       const { analytics, errors, onboarding, starterList, client, purchases } = await show(
-        <>
-          <OnboardingScreen />
-          <CheckSession />
-        </>,
+        <OnboardingScreen />,
         {
           subscribed: false,
           signedOut: true,
@@ -309,20 +305,26 @@ describe("onboarding on the phone", () => {
       await page.getByLabelText(w.password).fill(localPassword);
       await button(w.create).click();
 
+      await expect.element(heading()).toHaveTextContent(w.checkEmail);
       await expect
-        .poll(async () => (await client.session())?.account)
-        .toMatchObject({ email: "ana@example.com", emailVerified: false });
-      await expect.element(heading()).toHaveTextContent(w.save);
+        .element(page.getByRole("progressbar"))
+        .toHaveAttribute("aria-valuetext", w.confirmPosition);
+      expect((await client.session())?.account).toMatchObject({
+        email: "ana@example.com",
+        emailVerified: false,
+      });
       expect(routerNavigations()).toEqual([]);
-      expect(analytics.read().map((entry) => entry.event)).not.toContain(
-        "onboarding_account_completed",
-      );
-      expect(await onboarding.saved()).toMatchObject({ step: "save_list", method: "email" });
+      expect(await onboarding.saved()).toMatchObject({ step: "confirm_email", method: "email" });
+      await button(w.confirmed).click();
+      await expect.element(page.getByText(w.notYet)).toBeVisible();
 
       await client.openLink(client.lastEmail("ana@example.com", "verify_email")!.link);
-      await button("Check the session").click();
+      await button(w.confirmed).click();
       const yearly = button(localPaywallLabels(locale).yearly);
       await expect.element(yearly).toBeVisible();
+      await expect
+        .element(page.getByRole("progressbar"))
+        .toHaveAttribute("aria-valuetext", w.plansPosition);
       expect(routerNavigations()).toEqual([]);
       expect(analytics.read().map((entry) => entry.event)).not.toContain("onboarding_completed");
       expect(await onboarding.saved()).toMatchObject({ step: "paywall" });
@@ -337,7 +339,7 @@ describe("onboarding on the phone", () => {
         order.indexOf("onboarding_completed"),
       );
       expect(funnel.filter((entry) => entry.event.startsWith("onboarding_"))).toEqual([
-        { event: "onboarding_started", properties: { flow, step_count: 10 } },
+        { event: "onboarding_started", properties: { flow, step_count: 11 } },
         viewed("promise", "promise", 1),
         viewed("lists_most", "question", 2),
         answered("lists_most"),
@@ -360,7 +362,8 @@ describe("onboarding on the phone", () => {
           event: "onboarding_account_completed",
           properties: { flow, step: "save_list", method: "email" },
         },
-        viewed("paywall", "paywall", 10),
+        viewed("confirm_email", "confirm", 10),
+        viewed("paywall", "paywall", 11),
         { event: "onboarding_completed", properties: { flow } },
       ]);
       const sent = JSON.stringify(funnel);
@@ -437,24 +440,32 @@ describe("onboarding on the phone", () => {
     expect(purchases.read()).toEqual([]);
   });
 
-  test("signed up but not confirmed yet, the first run keeps its own top, with no header or Settings over the steps", async () => {
-    await show(<OnboardingScreen />, {
-      subscribed: false,
-      before: (client) =>
-        client.signUp({ email: "ana@example.com", password: localPassword }).then(() => undefined),
-      onboardingLeftAt: {
-        step: "save_list",
-        answers: {
-          lists_most: ["packing"],
-          shares_with: ["just_me"],
-          gets_in_way: [],
-          found_us: ["google"],
+  test.each(["save_list", "confirm_email"])(
+    "signed up but not confirmed yet, a device left at %s reopens on Check your email as one of the first run's steps, with no header or Settings over it",
+    async (step) => {
+      await show(<OnboardingScreen />, {
+        subscribed: false,
+        before: (client) =>
+          client
+            .signUp({ email: "ana@example.com", password: localPassword })
+            .then(() => undefined),
+        onboardingLeftAt: {
+          step,
+          answers: {
+            lists_most: ["packing"],
+            shares_with: ["just_me"],
+            gets_in_way: [],
+            found_us: ["google"],
+          },
         },
-      },
-    });
-    await expect.element(heading()).toHaveTextContent("Save your list");
-    for (const name of ["Settings", "Account"]) expect(button(name).elements()).toEqual([]);
-  });
+      });
+      await expect.element(heading()).toHaveTextContent("Check your email");
+      await expect
+        .element(page.getByRole("progressbar"))
+        .toHaveAttribute("aria-valuetext", "Step 10 of 11");
+      for (const name of ["Settings", "Account"]) expect(button(name).elements()).toEqual([]);
+    },
+  );
 
   test("a signed-in device that reached the paywall reopens on it, with Settings in the corner and read first", async () => {
     await show(<OnboardingScreen />, {

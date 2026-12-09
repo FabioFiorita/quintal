@@ -1,8 +1,15 @@
 import { Checkbox } from "@quintal/ui/shadcn/checkbox";
 import { Field, FieldContent, FieldLabel, FieldTitle } from "@quintal/ui/shadcn/field";
 import { RadioGroup, RadioGroupItem } from "@quintal/ui/shadcn/radio-group";
-import { Button, IconButton, useRenderAgainAt, useReportOnce } from "@quintal/ui/web";
-import { CheckIcon, ChevronLeftIcon } from "lucide-react";
+import {
+  BackButton,
+  Button,
+  StepHeading,
+  StepRow,
+  useRenderAgainAt,
+  useReportOnce,
+} from "@quintal/ui/web";
+import { CheckIcon } from "lucide-react";
 import { useId, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { answerLimits, type OnboardingFlow as Flow } from "../contracts/index.ts";
 import {
@@ -213,15 +220,6 @@ function ManyChoices({
   );
 }
 
-export function StepRow({ back, children }: { back?: ReactNode; children: ReactNode }) {
-  return (
-    <div className="-ms-2 flex h-10 items-center gap-2">
-      <div className="flex size-10 shrink-0 items-center justify-center">{back}</div>
-      <div className="flex-1">{children}</div>
-    </div>
-  );
-}
-
 const frame =
   "flex w-full max-w-xl flex-col gap-8 justify-self-center sm:min-h-[min(38rem,calc(100dvh-14rem))] sm:rounded-2xl sm:bg-card sm:p-10 sm:text-card-foreground sm:ring-1 sm:ring-foreground/10";
 
@@ -274,7 +272,11 @@ function FlowForOneAccount<const Of extends Flow>(props: WebFlowProps<Of>) {
 
   if (step.kind === "confirm") {
     const { Confirm } = slots;
-    return Confirm ? <Confirm progress={stepBar} /> : null;
+    return Confirm ? (
+      <div className={frame}>
+        <Confirm progress={stepBar} />
+      </div>
+    ) : null;
   }
 
   if (step.kind === "paywall") {
@@ -295,13 +297,7 @@ function FlowForOneAccount<const Of extends Flow>(props: WebFlowProps<Of>) {
   const words = wordsFor(copy, step.id, journey.answers);
   const welcome = step.kind === "promise";
   const goBack = canGoBack(flow, journey, leftOut) ? (
-    <IconButton
-      label={copy.back}
-      size="icon-lg"
-      onClick={() => apply(back(flow, journey, Date.now(), leftOut))}
-    >
-      <ChevronLeftIcon aria-hidden="true" />
-    </IconButton>
+    <BackButton label={copy.back} onClick={() => apply(back(flow, journey, Date.now(), leftOut))} />
   ) : null;
 
   const continueButton = (
@@ -386,14 +382,7 @@ function FlowForOneAccount<const Of extends Flow>(props: WebFlowProps<Of>) {
   const header = (
     <header className="grid gap-5">
       {slots.scene?.({ step: step.id, answers: journey.answers }) ?? null}
-      <div className="grid gap-3">
-        <h1 className="font-heading text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-          {words.title}
-        </h1>
-        {words.lead ? (
-          <p className="text-pretty text-muted-foreground sm:text-lg">{words.lead}</p>
-        ) : null}
-      </div>
+      <StepHeading title={words.title} lead={words.lead} />
     </header>
   );
   const stage =

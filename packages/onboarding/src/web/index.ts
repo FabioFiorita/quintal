@@ -9,5 +9,5 @@ export type {
   RevealProps,
   TipProps,
 } from "../contracts/screen.ts";
-export { OnboardingFlow, StepRow, type PaywallProps } from "./onboarding-flow.tsx";
+export { OnboardingFlow, type PaywallProps } from "./onboarding-flow.tsx";
 export { ScenePanel } from "./scene-panel.tsx";

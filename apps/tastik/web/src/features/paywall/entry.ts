@@ -9,6 +9,12 @@ import {
 } from "@tastik/client";
 import type { TastikServices } from "../../app.tsx";
 
+export async function unconfirmedScreen({
+  onboarding,
+}: Pick<TastikServices, "onboarding">): Promise<"onboarding" | "verify_email"> {
+  return reachedAccount(tastikOnboarding, await onboarding.saved()) ? "onboarding" : "verify_email";
+}
+
 export async function firstScreen({
   client,
   queryClient,

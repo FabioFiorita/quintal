@@ -27,7 +27,16 @@ describe.each([1280, 320])("confirming a new account's email at %i pixels", (wid
     await expect.element(heading()).toHaveTextContent("Check your email");
   }
 
-  test("asks to confirm the email after the account step, then goes on to the paywall", async () => {
+  function signedUpElsewhere(path: string, { subscribed = false } = {}) {
+    return open(path, {
+      signedOut: true,
+      subscribed,
+      before: (client) =>
+        void client.signUp({ email: "ana@example.com", password: "correct horse battery" }),
+    });
+  }
+
+  test("an account made in the first run confirms its email there, as a step of the bar, then goes on to the paywall", async () => {
     const client = open("/", { signedOut: true, subscribed: false, onboardingLeftAt: atAccount });
     await createAccount();
     await expect
@@ -35,7 +44,10 @@ describe.each([1280, 320])("confirming a new account's email at %i pixels", (wid
         page.getByText("We sent a confirmation link to ana@example.com. Open it to continue."),
       )
       .toBeVisible();
-    expect(state.router.router.state.location.pathname).toBe("/verify-email");
+    await expect
+      .element(page.getByRole("progressbar"))
+      .toHaveAttribute("aria-valuetext", "Step 10 of 11");
+    expect(state.router.router.state.location.pathname).toBe("/welcome");
     expect(document.documentElement.scrollWidth).toBe(width);
     expect(await client.session()).toEqual({
       account: {
@@ -51,12 +63,28 @@ describe.each([1280, 320])("confirming a new account's email at %i pixels", (wid
     await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
   });
 
-  test("keeps the paywall, the account and the lists closed until the email is confirmed", async () => {
+  test("an account whose browser never reached the first run's account step confirms on its own page, with no step bar, then goes on to the paywall", async () => {
+    const client = signedUpElsewhere("/");
+    await expect.element(heading()).toHaveTextContent("Check your email");
+    expect(state.router.router.state.location.pathname).toBe("/verify-email");
+    expect(page.getByRole("progressbar").elements()).toEqual([]);
+    await expect.element(page.getByRole("button", { name: "Use a different email" })).toBeVisible();
+    expect(document.documentElement.scrollWidth).toBe(width);
+    await state.router.router.navigate({ to: "/welcome" });
+    await expect.element(heading()).toHaveTextContent("Check your email");
+    expect(state.router.router.state.location.pathname).toBe("/verify-email");
+    await client.openLink(client.lastEmail("ana@example.com", "verify_email")!.link);
+    await confirmed().click();
+    await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
+  });
+
+  test("keeps the paywall, the account and the lists closed until the email is confirmed, inside the first run", async () => {
     const client = open("/", { signedOut: true, subscribed: false, onboardingLeftAt: atAccount });
     await createAccount();
-    for (const to of ["/account", "/subscribe", "/welcome", "/"] as const) {
+    for (const to of ["/account", "/subscribe", "/welcome", "/verify-email", "/"] as const) {
       await state.router.router.navigate({ to });
       await expect.element(heading()).toHaveTextContent("Check your email");
+      expect(state.router.router.state.location.pathname).toBe("/welcome");
     }
     await confirmed().click();
     await expect
@@ -68,11 +96,10 @@ describe.each([1280, 320])("confirming a new account's email at %i pixels", (wid
     await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
   });
 
-  test("opens the list asked for once the email is confirmed", async () => {
-    const client = open("/", { signedOut: true, onboardingLeftAt: atAccount });
-    await createAccount();
-    await state.router.router.navigate({ href: "/lists/kitchen" });
+  test("opens the list asked for once the email is confirmed on its own page", async () => {
+    const client = signedUpElsewhere("/lists/kitchen", { subscribed: true });
     await expect.element(heading()).toHaveTextContent("Check your email");
+    expect(state.router.router.state.location.pathname).toBe("/verify-email");
     await client.openLink(client.lastEmail("ana@example.com", "verify_email")!.link);
     await confirmed().click();
     await expect
@@ -140,6 +167,9 @@ describe.each([1280, 320])("confirming a new account's email at %i pixels", (wid
     await page.getByLabelText("Senha").fill("correct horse battery");
     await page.getByRole("button", { name: "Criar conta" }).click();
     await expect.element(heading()).toHaveTextContent("Confirme seu e-mail");
+    await expect
+      .element(page.getByRole("progressbar"))
+      .toHaveAttribute("aria-valuetext", "Etapa 10 de 11");
     await expect.element(page.getByRole("button", { name: "Já confirmei" })).toBeVisible();
     await expect.element(page.getByRole("button", { name: "Reenviar link" })).toBeVisible();
     await expect.element(page.getByRole("button", { name: "Usar outro e-mail" })).toBeVisible();
