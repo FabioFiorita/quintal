@@ -31,7 +31,6 @@ import { problemText } from "../medicine-form/problems.ts";
 import { problemsOf, useFirstRun } from "./first-run.tsx";
 import type { FirstRunFlow } from "./flow.ts";
 import {
-  HeartScene,
   MedicineScene,
   NoticeScene,
   RevealScene,
@@ -44,12 +43,12 @@ import {
 import { revealReplies } from "./replies.ts";
 import { useShowing } from "./showing.ts";
 
-export function firstRunScene({ step, answers }: SceneProps<FirstRunFlow>) {
+export function firstRunScene({ step }: SceneProps<FirstRunFlow>) {
   switch (step) {
     case "promise":
       return <TodayLoop />;
     case "medicine":
-      return <MedicineScene someone={answers.for_whom?.[0] === "someone"} />;
+      return <MedicineScene />;
     case "how_often":
       return <ScheduleScene />;
     case "times":
@@ -58,8 +57,6 @@ export function firstRunScene({ step, answers }: SceneProps<FirstRunFlow>) {
       return <StockScene />;
     case "take":
       return <TakeScene />;
-    case "preparing":
-      return <HeartScene />;
     case "reveal":
       return <RevealScene />;
     default:
@@ -71,7 +68,7 @@ export function AnswerOption({ option, picked }: OptionMarkProps<FirstRunFlow>) 
   return isCardGlyph(option) ? <CardMark name={option} picked={picked} /> : null;
 }
 
-export function FirstRunForm({ step, answers, checked }: FormProps<FirstRunFlow>) {
+export function FirstRunForm({ step, checked }: FormProps<FirstRunFlow>) {
   const { t, locale } = useLanguage();
   const run = useFirstRun();
   const problem = problemText(t, locale, checked ? problemsOf(run.problems, step) : {});
@@ -98,11 +95,7 @@ export function FirstRunForm({ step, answers, checked }: FormProps<FirstRunFlow>
       return (
         <View className="gap-4">
           <ChoiceCards
-            label={
-              answers.for_whom?.[0] === "someone"
-                ? t("onboarding.howOftenSomeone", { context: doseVerb(run.draft.form) })
-                : t("onboarding.howOften", { context: doseVerb(run.draft.form) })
-            }
+            label={t("onboarding.howOften", { context: doseVerb(run.draft.form) })}
             options={repetitions.map((repetition) => ({
               value: repetition,
               label: t(`onboarding.howOften.${repetition}`),

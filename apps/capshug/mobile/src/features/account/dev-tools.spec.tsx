@@ -81,7 +81,7 @@ describe("the Developer section in a development build", () => {
     const reload = vi.spyOn(DevSettings, "reload");
     const { onboarding, firstMedicine } = await show(<AccountRoute />, {
       devTools: true,
-      onboardingLeftAt: { step: "save_plan", answers: { for_whom: ["me"] } },
+      onboardingLeftAt: { step: "save_plan", answers: {} },
       firstMedicineKept: {
         id: "00000000-0000-4000-8000-0000000000d1",
         name: "Losartana",

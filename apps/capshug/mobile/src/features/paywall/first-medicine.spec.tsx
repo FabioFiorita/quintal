@@ -103,7 +103,7 @@ describe("ONB-3: after subscribing", () => {
       subscribed: false,
       onboardingLeftAt: {
         step: "paywall",
-        answers: { for_whom: ["me"], trouble: ["forgetting"], found_us: ["google"] },
+        answers: { trouble: ["forgetting"], found_us: ["google"] },
       },
     });
     await page.getByRole("button", { name: "$19.99 a year, first week free" }).click();
@@ -117,7 +117,7 @@ describe("ONB-3: after subscribing", () => {
       subscribed: false,
       onboardingLeftAt: {
         step: "paywall",
-        answers: { for_whom: ["me"], trouble: ["forgetting"], found_us: ["google"] },
+        answers: { trouble: ["forgetting"], found_us: ["google"] },
       },
       firstMedicineKept: keptLosartana,
     });

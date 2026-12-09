@@ -29,9 +29,6 @@ export function features() {
             onboarding: {
               promise: t("onboarding.promise"),
               start: t("onboarding.start"),
-              forWhom: t("onboarding.forWhom"),
-              forMe: t("onboarding.forWhom.me"),
-              forSomeone: t("onboarding.forWhom.someone"),
               medicine: t("onboarding.medicine"),
               medicineName: t("onboarding.medicineName"),
               howOften: t("onboarding.howOften", { context: doseVerb() }),
@@ -46,7 +43,6 @@ export function features() {
               takeButton: t("today.take", { context: doseVerb() }),
               trouble: t("onboarding.trouble"),
               foundUs: t("onboarding.foundUs"),
-              preparing: t("onboarding.preparing"),
               revealWhenNeeded: t("onboarding.revealWhenNeeded"),
               savePlan: t("onboarding.savePlan"),
               continue: t("onboarding.continue"),

@@ -15,20 +15,14 @@ export interface CopyFacts {
   readonly unit: DoseUnit;
 }
 
-type Answers = { readonly for_whom?: readonly string[] };
-
-const forSomeone = (answers: Answers) => answers.for_whom?.[0] === "someone";
-
-function revealTitle(t: Translate, facts: CopyFacts, someone: boolean) {
+function revealTitle(t: Translate, facts: CopyFacts) {
   if (facts.repetition === "when_needed" || facts.time === null) {
     return t("onboarding.revealWhenNeeded");
   }
   if (facts.manyTimes) {
-    return someone ? t("onboarding.revealManySomeone") : t("onboarding.revealMany");
+    return t("onboarding.revealMany");
   }
-  return someone
-    ? t("onboarding.revealAtSomeone", { time: facts.time })
-    : t("onboarding.revealAt", { time: facts.time });
+  return t("onboarding.revealAt", { time: facts.time });
 }
 
 export function onboardingCopy(t: Translate, facts: CopyFacts): OnboardingCopy<FirstRunFlow> {
@@ -42,27 +36,12 @@ export function onboardingCopy(t: Translate, facts: CopyFacts): OnboardingCopy<F
       problem === "missing" ? t("onboarding.pickOne") : t("onboarding.pickFromList"),
     steps: {
       promise: { title: t("onboarding.promise"), lead: t("onboarding.promiseLead") },
-      for_whom: {
-        title: t("onboarding.forWhom"),
-        options: { me: t("onboarding.forWhom.me"), someone: t("onboarding.forWhom.someone") },
-      },
-      medicine: (answers) => ({
-        title: forSomeone(answers) ? t("onboarding.medicineSomeone") : t("onboarding.medicine"),
-        lead: t("onboarding.medicineLead"),
-      }),
-      how_often: (answers) => ({
-        title: forSomeone(answers)
-          ? t("onboarding.howOftenSomeone", { context: facts.verb })
-          : t("onboarding.howOften", { context: facts.verb }),
-      }),
-      times: (answers) =>
+      medicine: { title: t("onboarding.medicine"), lead: t("onboarding.medicineLead") },
+      how_often: { title: t("onboarding.howOften", { context: facts.verb }) },
+      times:
         facts.repetition === "every_few_hours"
           ? { title: t("onboarding.timesFirst"), lead: t("onboarding.timesFirstLead") }
-          : {
-              title: forSomeone(answers)
-                ? t("onboarding.timesSomeone", { context: facts.verb })
-                : t("onboarding.times", { context: facts.verb }),
-            },
+          : { title: t("onboarding.times", { context: facts.verb }) },
       stock: {
         title: facts.unit === "count" ? t("onboarding.stock") : t("onboarding.stockMuch"),
         ...(facts.repetition === "when_needed" ? {} : { lead: t("onboarding.stockLead") }),
@@ -80,13 +59,11 @@ export function onboardingCopy(t: Translate, facts: CopyFacts): OnboardingCopy<F
           },
       trouble: {
         title: t("onboarding.trouble"),
-        lead: t("onboarding.troubleLead"),
         options: {
           forgetting: t("onboarding.trouble.forgetting"),
           unsure: t("onboarding.trouble.unsure"),
           stock: t("onboarding.trouble.stock"),
           times: t("onboarding.trouble.times"),
-          caring: t("onboarding.trouble.caring"),
         },
         replies: troubleReplies(t, facts),
       },
@@ -103,21 +80,7 @@ export function onboardingCopy(t: Translate, facts: CopyFacts): OnboardingCopy<F
           somewhere_else: t("onboarding.foundUs.somewhere_else"),
         },
       },
-      preparing: {
-        title: t("onboarding.preparing"),
-        lines: [
-          t("onboarding.preparingToday"),
-          ...(facts.repetition === "when_needed" ? [] : [t("onboarding.preparingReminders")]),
-          ...(facts.counted
-            ? [
-                facts.unit === "count"
-                  ? t("onboarding.preparingPacks")
-                  : t("onboarding.preparingLevel"),
-              ]
-            : []),
-        ],
-      },
-      reveal: (answers) => ({ title: revealTitle(t, facts, forSomeone(answers)) }),
+      reveal: { title: revealTitle(t, facts) },
       save_plan: { title: t("onboarding.savePlan"), lead: t("onboarding.savePlanLead") },
     },
   };
