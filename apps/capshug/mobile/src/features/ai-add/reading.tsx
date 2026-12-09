@@ -70,7 +70,7 @@ export function ReadingStatus({
       {reading ? <Text variant="quiet">{t("aiAdd.reading")}</Text> : null}
       {shown ? <Text variant="error">{shown}</Text> : null}
       {problem?.kind === "failed" && onRetry ? (
-        <Button kind="secondary" label={t("app.retry")} disabled={reading} onPress={onRetry} />
+        <Button kind="secondary" label={t("app.retry")} loading={reading} onPress={onRetry} />
       ) : null}
       {problem === null ? null : blocked ? (
         <MainAction

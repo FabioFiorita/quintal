@@ -1,5 +1,5 @@
 import { Alert, AlertAction, AlertDescription } from "@quintal/ui/shadcn/alert";
-import { Button } from "@quintal/ui/shadcn/button";
+import { Button } from "@quintal/ui/web";
 import { madeStarterListQueryOptions, useSession, useTastikClient } from "@tastik/client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";

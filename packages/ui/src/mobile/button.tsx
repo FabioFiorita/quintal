@@ -1,16 +1,22 @@
 import { use } from "react";
-import { Pressable, Text } from "react-native";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { inlineMainActionMessage, PinnedActionContext } from "./pinned-context.ts";
 
 const kinds = {
-  primary: { box: "bg-primary active:opacity-80", label: "text-primary-foreground" },
+  primary: {
+    box: "bg-primary active:opacity-80",
+    label: "text-primary-foreground",
+    spinner: "accent-primary-foreground",
+  },
   secondary: {
     box: "border border-border bg-input/30 active:bg-muted",
     label: "text-foreground",
+    spinner: "accent-foreground",
   },
   danger: {
     box: "border border-transparent bg-destructive/10 active:bg-destructive/20 dark:bg-destructive/20 dark:active:bg-destructive/30",
     label: "text-destructive",
+    spinner: "accent-destructive",
   },
 } as const;
 
@@ -19,6 +25,24 @@ const sizes = {
   compact: { box: "min-h-9 rounded-4xl px-4", label: "text-[15px]", hitSlop: 6 },
 } as const;
 
+export function pressState({ loading, disabled }: { loading: boolean; disabled: boolean }) {
+  const locked = loading || disabled;
+  return {
+    disabled: locked,
+    accessibilityState: { disabled: locked, busy: loading },
+    dimmed: disabled && !loading ? "opacity-50" : "",
+    content: loading ? "opacity-0" : "",
+  };
+}
+
+export function ButtonSpinner({ colorClassName }: { colorClassName: string }) {
+  return (
+    <View className="absolute inset-0 items-center justify-center" pointerEvents="none">
+      <ActivityIndicator colorClassName={colorClassName} />
+    </View>
+  );
+}
+
 export function Button({
   label,
   accessibilityLabel,
@@ -26,6 +50,7 @@ export function Button({
   kind = "primary",
   size = "regular",
   disabled = false,
+  loading = false,
 }: {
   label: string;
   accessibilityLabel?: string;
@@ -33,24 +58,29 @@ export function Button({
   kind?: keyof typeof kinds;
   size?: keyof typeof sizes;
   disabled?: boolean;
+  loading?: boolean;
 }) {
   const insideActionScreen = use(PinnedActionContext) !== null;
   if (kind === "primary" && insideActionScreen && (typeof __DEV__ === "undefined" || __DEV__)) {
     throw new Error(inlineMainActionMessage);
   }
+  const press = pressState({ loading, disabled });
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
-      accessibilityState={{ disabled }}
-      disabled={disabled}
+      accessibilityState={press.accessibilityState}
+      disabled={press.disabled}
       hitSlop={sizes[size].hitSlop}
       onPress={onPress}
-      className={`items-center justify-center ${sizes[size].box} ${kinds[kind].box} ${disabled ? "opacity-50" : ""}`}
+      className={`items-center justify-center ${sizes[size].box} ${kinds[kind].box} ${press.dimmed}`}
     >
-      <Text className={`font-sans font-semibold ${sizes[size].label} ${kinds[kind].label}`}>
+      <Text
+        className={`font-sans font-semibold ${sizes[size].label} ${kinds[kind].label} ${press.content}`}
+      >
         {label}
       </Text>
+      {loading ? <ButtonSpinner colorClassName={kinds[kind].spinner} /> : null}
     </Pressable>
   );
 }

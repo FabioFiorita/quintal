@@ -245,11 +245,17 @@ function EditDoseForm({
         </>
       ) : null}
       {problems.saving ? <Text variant="error">{problems.saving}</Text> : null}
-      <MainAction label={t("editDose.save")} disabled={edit.isPending} onPress={save} />
+      <MainAction
+        label={t("editDose.save")}
+        disabled={remove.isPending}
+        loading={edit.isPending}
+        onPress={save}
+      />
       <Button
         kind="danger"
         label={t("editDose.delete")}
-        disabled={remove.isPending}
+        disabled={edit.isPending}
+        loading={remove.isPending}
         onPress={confirmDelete}
       />
     </ActionScreen>

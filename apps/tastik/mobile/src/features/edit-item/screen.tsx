@@ -290,7 +290,7 @@ function ItemEditor({
         />
         <ItemAttachments listId={item.listId} itemId={item.id} />
         <SaveProblem problem={problem} />
-        <MainAction label={t("list.save")} onPress={save} disabled={updateItem.isPending} />
+        <MainAction label={t("list.save")} onPress={save} loading={updateItem.isPending} />
       </ActionScreen>
       <ItemMenu
         item={item}
@@ -396,7 +396,7 @@ function NewItemForm({
         label={t("try.add")}
         accessibilityLabel={t("editItem.create")}
         onPress={save}
-        disabled={saving}
+        loading={saving}
       />
     </ActionScreen>
   );

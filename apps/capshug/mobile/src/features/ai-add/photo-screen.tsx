@@ -1,4 +1,5 @@
 import { useIsOffline } from "@capshug/client";
+import { useState } from "react";
 import { View } from "react-native";
 import type { PhotoSource } from "../../integrations/photo-picker/photos.ts";
 import { useIntegrations } from "../../integrations/provider.ts";
@@ -19,9 +20,11 @@ export function PhotoScreen() {
   const { photos } = useIntegrations();
   const afterNotice = useAiNotice();
   const drafts = useDraftReading();
+  const [picking, setPicking] = useState<PhotoSource>();
 
   async function pickPhoto(source: PhotoSource) {
     drafts.clear();
+    setPicking(source);
     try {
       const picked = await photos.pick(source);
       if ("photo" in picked) drafts.read({ photo: picked.photo }, "photo");
@@ -35,11 +38,13 @@ export function PhotoScreen() {
   const takePhoto = {
     label: t("aiAdd.takePhoto"),
     disabled: drafts.reading,
+    loading: drafts.reading && picking === "camera",
     onPress: () => void afterNotice(() => void pickPhoto("camera")),
   };
   const choosePhoto = {
     label: t("aiAdd.choosePhoto"),
     disabled: drafts.reading,
+    loading: drafts.reading && picking === "library",
     onPress: () => void afterNotice(() => void pickPhoto("library")),
   };
 

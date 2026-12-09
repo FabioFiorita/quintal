@@ -52,13 +52,15 @@ export function DescribeStep({
         <Button
           kind="secondary"
           label={t("aiAdd.continue")}
-          disabled={reading || typed === ""}
+          disabled={typed === ""}
+          loading={reading}
           onPress={() => onContinue(typed)}
         />
       ) : (
         <MainAction
           label={t("aiAdd.continue")}
-          disabled={reading || typed === ""}
+          disabled={typed === ""}
+          loading={reading}
           onPress={() => onContinue(typed)}
         />
       )}

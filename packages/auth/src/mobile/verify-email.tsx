@@ -26,12 +26,18 @@ export function VerifyEmailScreen({
   return (
     <FormScreen>
       <Text>{t("verifyEmail.lead", { email })}</Text>
-      <Button label={t("verifyEmail.check")} onPress={check} disabled={checking} />
+      <Button
+        label={t("verifyEmail.check")}
+        onPress={check}
+        disabled={resending}
+        loading={checking}
+      />
       <Button
         kind="secondary"
         label={t("verifyEmail.resend")}
         onPress={resend}
-        disabled={resending}
+        disabled={checking}
+        loading={resending}
       />
       {notice?.kind === "notYet" || notice?.kind === "resent" ? (
         <Text variant="quiet">

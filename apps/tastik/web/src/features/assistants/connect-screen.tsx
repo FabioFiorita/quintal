@@ -20,7 +20,8 @@ import { useIntegrations } from "../../integrations/index.tsx";
 import { useLanguage } from "../../language.tsx";
 import { RadioChoice } from "../../ui/radio-choice.tsx";
 import { Alert, AlertAction, AlertDescription } from "@quintal/ui/shadcn/alert";
-import { Button, buttonVariants } from "@quintal/ui/shadcn/button";
+import { Button } from "@quintal/ui/web";
+import { buttonVariants } from "@quintal/ui/shadcn/button";
 import { Card, CardContent } from "@quintal/ui/shadcn/card";
 import { Empty, EmptyContent, EmptyDescription } from "@quintal/ui/shadcn/empty";
 
@@ -101,7 +102,8 @@ function ConsentForm({
   const denial = useDenyOAuthConsent();
   const [scope, setScope] = useState<AssistantScope>(consent.requestedScope);
   const failure = approval.error ?? denial.error;
-  const deciding = approval.isPending || denial.isPending || approval.isSuccess || denial.isSuccess;
+  const allowing = approval.isPending || approval.isSuccess;
+  const cancelling = denial.isPending || denial.isSuccess;
 
   if (isInvalidRequest(failure)) return <InvalidRequest />;
 
@@ -162,10 +164,16 @@ function ConsentForm({
           </p>
         ) : null}
         <div className="flex flex-wrap gap-2">
-          <Button type="button" disabled={deciding} onClick={allow}>
+          <Button type="button" disabled={cancelling} loading={allowing} onClick={allow}>
             {t("connect.allow")}
           </Button>
-          <Button variant="ghost" type="button" disabled={deciding} onClick={cancel}>
+          <Button
+            variant="ghost"
+            type="button"
+            disabled={allowing}
+            loading={cancelling}
+            onClick={cancel}
+          >
             {t("list.cancel")}
           </Button>
         </div>

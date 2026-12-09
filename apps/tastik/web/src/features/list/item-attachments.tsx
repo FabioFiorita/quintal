@@ -24,9 +24,8 @@ import {
   PlusIcon,
   XIcon,
 } from "../../ui/icons.ts";
-import { IconButton } from "@quintal/ui/web";
+import { Button, IconButton } from "@quintal/ui/web";
 import { saveFile } from "../../ui/save-file.ts";
-import { Button } from "@quintal/ui/shadcn/button";
 import {
   Dialog,
   DialogContent,

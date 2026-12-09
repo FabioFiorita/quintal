@@ -57,7 +57,7 @@ function CorrectStockForm({ medicine }: { medicine: Medicine }) {
         error={problem}
       />
       {savingProblem ? <Text variant="error">{savingProblem}</Text> : null}
-      <MainAction label={t("correctStock.save")} disabled={recordStock.isPending} onPress={save} />
+      <MainAction label={t("correctStock.save")} loading={recordStock.isPending} onPress={save} />
     </ActionScreen>
   );
 }

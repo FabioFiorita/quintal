@@ -1,7 +1,6 @@
-import { Button } from "@quintal/ui/shadcn/button";
 import { Card, CardContent, CardHeader } from "@quintal/ui/shadcn/card";
 import { Input } from "@quintal/ui/shadcn/input";
-import { IconButton } from "@quintal/ui/web";
+import { Button, IconButton } from "@quintal/ui/web";
 import type { RevealProps } from "@quintal/onboarding/web";
 import {
   starterList,

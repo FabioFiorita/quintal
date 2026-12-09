@@ -188,7 +188,7 @@ test("only the Apple and Google logos may draw raw colors, so the buttons around
 
 const labelledIconButtons = lint.apps({
   "web/src/features/toolbar.tsx": [
-    'import { Button } from "@quintal/ui/shadcn/button";',
+    'import { Button } from "@quintal/ui/web";',
     'import { SidebarTrigger } from "@quintal/ui/shadcn/sidebar";',
     "export const Toolbar = () => (",
     "  <div>",
@@ -213,8 +213,7 @@ test("web UI fails on icon-only buttons labelled any way but IconButton", () => 
 
 const iconButton = lint.packages({
   "src/web/toolbar.tsx": [
-    'import { Button } from "@quintal/ui/shadcn/button";',
-    'import { IconButton } from "@quintal/ui/web";',
+    'import { Button, IconButton } from "@quintal/ui/web";',
     "export const Toolbar = () => (",
     "  <div>",
     '    <IconButton label="Search" size="icon-xs">S</IconButton>',
@@ -231,7 +230,7 @@ test("web UI passes with IconButton and buttons that carry text", () => {
 
 const dialogCancel = lint.apps({
   "web/src/features/list-form.tsx": [
-    'import { Button } from "@quintal/ui/shadcn/button";',
+    'import { Button } from "@quintal/ui/web";',
     'import { DialogFooter } from "../ui/dialog.tsx";',
     "export const ListFooter = ({ t, onDone }: { t: (key: string) => string; onDone: () => void }) => (",
     "  <DialogFooter>",
@@ -262,7 +261,7 @@ test("web UI fails on a Cancel button in a dialog footer, whose × already close
 
 const inlineCancel = lint.apps({
   "web/src/features/list-form.tsx": [
-    'import { Button } from "@quintal/ui/shadcn/button";',
+    'import { Button } from "@quintal/ui/web";',
     'import { Confirm } from "../ui/confirm.tsx";',
     'import { DialogFooter } from "../ui/dialog.tsx";',
     "export const Footer = ({ t, onDone }: { t: (key: string) => string; onDone: () => void }) => (",

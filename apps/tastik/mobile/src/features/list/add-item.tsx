@@ -194,7 +194,8 @@ export function AddItem({
           icon="submit"
           kind="primary"
           label={t("try.add")}
-          disabled={name.trim() === "" || smartAdd.isPending}
+          disabled={name.trim() === ""}
+          loading={smartAdd.isPending}
           onPress={submit}
         />
       </View>

@@ -14,7 +14,12 @@ type AccessibilityRole =
 interface Accessible {
   accessibilityRole?: AccessibilityRole;
   accessibilityLabel?: string;
-  accessibilityState?: { disabled?: boolean; checked?: boolean; selected?: boolean };
+  accessibilityState?: {
+    disabled?: boolean;
+    checked?: boolean;
+    selected?: boolean;
+    busy?: boolean;
+  };
   accessibilityValue?: { text?: string };
   "aria-hidden"?: boolean;
   children?: ReactNode;
@@ -44,6 +49,7 @@ function accessible({
     "aria-disabled": accessibilityState?.disabled,
     "aria-checked": accessibilityState?.checked,
     "aria-selected": accessibilityState?.selected,
+    "aria-busy": accessibilityState?.busy,
     "aria-valuetext": accessibilityValue?.text,
     "aria-hidden": hidden || undefined,
   };
@@ -186,8 +192,14 @@ export function ScrollView({
   );
 }
 
-export function ActivityIndicator(props: Accessible) {
-  return <span role="progressbar" aria-label={props.accessibilityLabel} />;
+export function ActivityIndicator(props: Accessible & { colorClassName?: string }) {
+  return (
+    <span
+      role="progressbar"
+      aria-label={props.accessibilityLabel}
+      data-color={props.colorClassName}
+    />
+  );
 }
 
 export function Pressable({

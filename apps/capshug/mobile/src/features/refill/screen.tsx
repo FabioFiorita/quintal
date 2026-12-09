@@ -123,7 +123,7 @@ function RefillForm({ medicine }: { medicine: Medicine }) {
         </>
       )}
       {problems.saving ? <Text variant="error">{problems.saving}</Text> : null}
-      <MainAction label={t("refill.save")} disabled={recordStock.isPending} onPress={save} />
+      <MainAction label={t("refill.save")} loading={recordStock.isPending} onPress={save} />
     </ActionScreen>
   );
 }

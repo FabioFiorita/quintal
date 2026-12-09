@@ -183,6 +183,37 @@ describe("signing in on the web", () => {
       expect(places).toEqual([]);
     });
 
+    test("keeps Apple, Google and Sign in locked, with Google working, until the page leaves", async () => {
+      const { opened } = await show("signIn", { social: ["apple", "google"] });
+      const google = page.getByRole("button", { name: "Continue with Google" });
+      await google.click();
+      await expect.poll(() => opened).toHaveLength(1);
+      await expect.element(google).toBeDisabled();
+      await expect.element(google).toHaveAttribute("aria-busy", "true");
+      await expect
+        .element(page.getByRole("button", { name: "Continue with Apple" }))
+        .toBeDisabled();
+      await expect
+        .element(page.getByRole("button", { name: "Continue with Apple" }))
+        .not.toHaveAttribute("aria-busy");
+      await expect
+        .element(page.getByRole("button", { name: "Sign in", exact: true }))
+        .toBeDisabled();
+    });
+
+    test("unlocks the buttons when Back brings the page back from Google", async () => {
+      const { opened } = await show("signIn", { social: ["google"] });
+      const google = page.getByRole("button", { name: "Continue with Google" });
+      await google.click();
+      await expect.poll(() => opened).toHaveLength(1);
+      await expect.element(google).toBeDisabled();
+      window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+      await expect.element(google).toBeEnabled();
+      await expect
+        .element(page.getByRole("button", { name: "Sign in", exact: true }))
+        .toBeEnabled();
+    });
+
     test("offers Apple and Google in Portuguese", async () => {
       const { opened } = await show("signIn", { social: ["apple", "google"], locale: "pt-BR" });
       await page.getByRole("button", { name: "Continuar com a Apple" }).click();
@@ -249,6 +280,10 @@ describe("signing in on the web", () => {
       expect(browser.started).toEqual(["google"]);
       browser.finish("signed_in");
       await expect.poll(() => opened).toEqual(["/after-sign-in"]);
+      await expect.element(google()).toBeDisabled();
+      await expect
+        .element(page.getByRole("button", { name: "Sign in", exact: true }))
+        .toBeDisabled();
     });
 
     test("Cancel brings the buttons back, and trying again starts a new sign-in", async () => {

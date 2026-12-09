@@ -46,7 +46,7 @@ export function NameForm({ submit, onSaved }: { submit: string; onSaved: () => v
         }
       />
       <Text variant="quiet">{t("displayName.detail")}</Text>
-      <MainAction label={submit} onPress={save} disabled={changeName.isPending} />
+      <MainAction label={submit} onPress={save} loading={changeName.isPending} />
     </View>
   );
 }

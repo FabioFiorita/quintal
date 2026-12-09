@@ -57,7 +57,7 @@ function EditListForm({ list }: { list: ListDetail }) {
         }
       />
       {saveProblem ? <Text variant="error">{saveProblem}</Text> : null}
-      <MainAction label={t("list.save")} onPress={save} disabled={updateList.isPending} />
+      <MainAction label={t("list.save")} onPress={save} loading={updateList.isPending} />
     </ActionScreen>
   );
 }

@@ -68,7 +68,7 @@ function PauseUntilForm({ medicine }: { medicine: Medicine }) {
         </View>
       </View>
       {problems.saving ? <Text variant="error">{problems.saving}</Text> : null}
-      <MainAction label={t("pause.save")} disabled={pause.isPending} onPress={save} />
+      <MainAction label={t("pause.save")} loading={pause.isPending} onPress={save} />
     </ActionScreen>
   );
 }

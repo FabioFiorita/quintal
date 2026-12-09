@@ -11,7 +11,7 @@ import { DisplayNameForm } from "../account/display-name.tsx";
 import { saveFailure } from "../saving.ts";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../../ui/dialog.tsx";
 import { ListBadge } from "../../ui/list-badge.tsx";
-import { Button } from "@quintal/ui/shadcn/button";
+import { Button } from "@quintal/ui/web";
 import {
   Item,
   ItemActions,
@@ -88,6 +88,7 @@ function InvitationRow({
             type="button"
             aria-label={t("sharing.declineName", { list })}
             disabled={busy}
+            loading={refusal.isPending}
             onClick={() => refusal.mutate(invitation.id)}
           >
             {t("sharing.decline")}
@@ -97,6 +98,7 @@ function InvitationRow({
             type="button"
             aria-label={t("sharing.acceptName", { list })}
             disabled={busy}
+            loading={acceptance.isPending}
             onClick={() => (named ? accept() : setAskingName(true))}
           >
             {t("sharing.accept")}

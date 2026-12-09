@@ -110,6 +110,18 @@
       }
     },
     {
+      "files": [
+        "apps/*/mobile/src/**/*.tsx",
+        "apps/*/web/src/**/*.tsx",
+        "packages/*/src/mobile/**/*.tsx",
+        "packages/*/src/web/**/*.tsx"
+      ],
+      "excludeFiles": ["**/*.spec.tsx"],
+      "rules": {
+        "product-rules/button-loading": "error"
+      }
+    },
+    {
       "files": ["apps/*/mobile/src/**/*.{ts,tsx}", "packages/*/src/mobile/**/*.{ts,tsx}"],
       "excludeFiles": ["**/*.spec.{ts,tsx}", "packages/ui/src/mobile/wide-screen.ts"],
       "rules": {
@@ -144,6 +156,31 @@
               {
                 "group": ["@quintal/ui/shadcn/dropdown-menu"],
                 "message": "Import menus from src/ui/menu.tsx. It gives every menu the workspace's crisp panel and row corners, while the preset's rounded-2xl menus look puffy next to the sidebar and list rows."
+              }
+            ],
+            "paths": [
+              {
+                "name": "@quintal/ui/shadcn/button",
+                "importNames": ["Button"],
+                "message": "Import Button from @quintal/ui/web. It takes loading={mutation.isPending}, locks itself until the result and swaps its label for a spinner in the label's colour at the same size, and draws the same spinner while a press that returns a promise runs; the owner asked for that state on every button. shadcn's Button has neither. buttonVariants for a link styled as a button still comes from @quintal/ui/shadcn/button."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/*/src/web/**/*.tsx"],
+      "excludeFiles": ["packages/ui/src/web/button.tsx"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@quintal/ui/shadcn/button",
+                "importNames": ["Button"],
+                "message": "Import Button from @quintal/ui/web. It takes loading={mutation.isPending}, locks itself until the result and swaps its label for a spinner in the label's colour at the same size, and draws the same spinner while a press that returns a promise runs; the owner asked for that state on every button. shadcn's Button has neither. buttonVariants for a link styled as a button still comes from @quintal/ui/shadcn/button."
               }
             ]
           }

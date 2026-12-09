@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import type { ComponentProps } from "react";
-import { Button } from "@quintal/ui/shadcn/button";
+import { Button } from "./button.tsx";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@quintal/ui/shadcn/tooltip";
 
 export function IconButton({

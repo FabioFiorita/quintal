@@ -110,10 +110,9 @@ export function SignInForm({
   const { email, setEmail, emailProblem, setEmailProblem, validEmail } = useEmailField(product);
   const [password, setPassword] = useState("");
   const [problem, setProblem] = useState<string>();
-  const [askingProvider, setAskingProvider] = useState(false);
+  const [working, setWorking] = useState<SocialProvider>();
   const [socialProblem, setSocialProblem] = useState<string>();
-  const busy =
-    askingProvider || social?.signIn.isPending === true || signIn.isPending || signUp.isPending;
+  const busy = working !== undefined || signIn.isPending || signUp.isPending;
 
   function switchTo(next: Mode) {
     setMode(next);
@@ -129,20 +128,23 @@ export function SignInForm({
     setEmailProblem(undefined);
     setSocialProblem(undefined);
     onStart?.(provider);
-    setAskingProvider(true);
-    const credential = await social
-      .credential(provider)
-      .catch((error: unknown) => {
-        setSocialProblem(nativeSignInProblem(product, error));
-        return null;
-      })
-      .finally(() => setAskingProvider(false));
-    if (!credential) return;
+    setWorking(provider);
+    const credential = await social.credential(provider).catch((error: unknown) => {
+      setSocialProblem(nativeSignInProblem(product, error));
+      return null;
+    });
+    if (!credential) {
+      setWorking(undefined);
+      return;
+    }
     social.signIn.mutate(
       { provider, ...credential },
       {
         onSuccess: () => onSignedIn(),
-        onError: (error) => setSocialProblem(product.failure(error).message),
+        onError: (error) => {
+          setWorking(undefined);
+          setSocialProblem(product.failure(error).message);
+        },
       },
     );
   }
@@ -188,6 +190,7 @@ export function SignInForm({
           label={t(socialLabels[provider])}
           onPress={() => void continueWith(provider)}
           disabled={busy}
+          loading={working === provider}
         />
       ))}
       {socialProblem ? <Text variant="error">{socialProblem}</Text> : null}
@@ -220,6 +223,7 @@ export function SignInForm({
         label={signingUp ? t("signUp.submit") : t("signIn.submit")}
         onPress={submit}
         disabled={busy}
+        loading={signIn.isPending || signUp.isPending}
       />
       {signingUp ? null : (
         <TextLink label={t("signIn.forgot")} onPress={() => onForgotPassword(email.trim())} />
@@ -287,7 +291,7 @@ export function ForgotPasswordScreen({
       <Button
         label={t("forgot.submit")}
         onPress={submit}
-        disabled={requestPasswordReset.isPending}
+        loading={requestPasswordReset.isPending}
       />
     </FormScreen>
   );
@@ -332,7 +336,7 @@ export function TwoStepCodeScreen({
         onSubmit={submit}
         error={problem}
       />
-      <Button label={t("twoStep.continue")} onPress={submit} disabled={verifyTwoFactor.isPending} />
+      <Button label={t("twoStep.continue")} onPress={submit} loading={verifyTwoFactor.isPending} />
     </FormScreen>
   );
 }

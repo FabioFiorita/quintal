@@ -3,12 +3,11 @@ import { changeNameSchema } from "@quintal/auth/contracts";
 import { useForm, useStore } from "@tanstack/react-form";
 import { useId, useState } from "react";
 import { useLanguage } from "../../language.tsx";
-import { Button } from "@quintal/ui/shadcn/button";
 import { FieldError } from "@quintal/ui/shadcn/field";
 import { UserIcon } from "../../ui/icons.ts";
 import { fieldErrors, hasError } from "../../ui/form.ts";
 import { SettingsBlock, SettingsRow } from "../../ui/settings.tsx";
-import { TextField } from "@quintal/ui/web";
+import { Button, TextField } from "@quintal/ui/web";
 import { accountFailure } from "../sign-in/failure.ts";
 
 export function DisplayNameForm({
@@ -69,7 +68,7 @@ export function DisplayNameForm({
       </form.Field>
       {problem === undefined ? null : <FieldError id={errorId}>{problem}</FieldError>}
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" disabled={changeName.isPending}>
+        <Button type="submit" loading={changeName.isPending}>
           {submit}
         </Button>
         {onCancel ? (

@@ -111,7 +111,7 @@ function TookItForm({
             ? t("tookIt.title", { context })
             : t("tookIt.save", { time: clock.writeTime(time), context })
         }
-        disabled={take.isPending}
+        loading={take.isPending || take.isSuccess}
         onPress={save}
       />
     </ActionScreen>

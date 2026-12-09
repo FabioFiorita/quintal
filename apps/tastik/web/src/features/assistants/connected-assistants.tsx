@@ -7,7 +7,7 @@ import { useLanguage } from "../../language.tsx";
 import { Confirm } from "../../ui/confirm.tsx";
 import { saveFailure } from "../saving.ts";
 import { Alert, AlertAction, AlertDescription } from "@quintal/ui/shadcn/alert";
-import { Button } from "@quintal/ui/shadcn/button";
+import { Button } from "@quintal/ui/web";
 
 export function ConnectedAssistants() {
   const { t } = useLanguage();
@@ -75,7 +75,7 @@ function AssistantRow({ assistant }: { assistant: ConnectedAssistant }) {
           variant="outline"
           type="button"
           aria-label={t("assistants.disconnectNamed", { name })}
-          disabled={disconnection.isPending}
+          loading={disconnection.isPending}
           onClick={() => setConfirming(true)}
         >
           {t("assistants.disconnect")}

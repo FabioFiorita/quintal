@@ -78,7 +78,7 @@ export function AddMedicineScreen() {
       {saveProblem ? <Text variant="error">{saveProblem}</Text> : null}
       <MainAction
         label={t("medicineForm.create")}
-        disabled={createMedicine.isPending}
+        loading={createMedicine.isPending}
         onPress={save}
       />
     </ActionScreen>

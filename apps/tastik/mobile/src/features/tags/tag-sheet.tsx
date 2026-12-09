@@ -66,12 +66,18 @@ export function TagSheet({
           onSubmit={save}
           error={problem}
         />
-        <Button label={t("list.save")} onPress={save} disabled={renameTag.isPending} />
+        <Button
+          label={t("list.save")}
+          onPress={save}
+          disabled={deleteTag.isPending}
+          loading={renameTag.isPending}
+        />
         <Button
           label={t("tags.delete")}
           kind="danger"
           onPress={remove}
-          disabled={deleteTag.isPending}
+          disabled={renameTag.isPending}
+          loading={deleteTag.isPending}
         />
       </View>
     </Sheet>

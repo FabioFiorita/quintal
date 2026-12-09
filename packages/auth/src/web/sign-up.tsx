@@ -1,12 +1,12 @@
-import { Button, buttonVariants } from "@quintal/ui/shadcn/button";
+import { buttonVariants } from "@quintal/ui/shadcn/button";
 import { Card, CardContent } from "@quintal/ui/shadcn/card";
-import { TextField } from "@quintal/ui/web";
+import { Button, TextField } from "@quintal/ui/web";
 import { useState, type FormEvent } from "react";
 import { wordsFor, type AccountFailure, type AccountMutation } from "../client/screen-product.ts";
 import type { Credentials, Session, SocialProvider } from "../contracts/schemas.ts";
 import type { AccountPages } from "./pages.ts";
 import { failsOnEmail, FormProblem } from "./problem.tsx";
-import { SocialButtons, type SocialSignIn } from "./social.tsx";
+import { SocialButtons, useProviderSignIn, type SocialSignIn } from "./social.tsx";
 import type { WebAccountScreenProduct } from "./wording.ts";
 
 export interface SignUpScreenProps {
@@ -53,10 +53,12 @@ export function SignUpForm({ product, signUp, onSignedIn, social, onStart }: Sig
   const [password, setPassword] = useState("");
   const [problem, setProblem] = useState<AccountFailure>();
   const emailFailed = failsOnEmail(problem);
+  const providerSignIn = useProviderSignIn(social, product, onStart);
+  const busy = signUp.isPending || providerSignIn.working !== undefined;
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (signUp.isPending) return;
+    if (busy) return;
     setProblem(undefined);
     onStart?.("email");
     signUp.mutate(
@@ -71,12 +73,7 @@ export function SignUpForm({ product, signUp, onSignedIn, social, onStart }: Sig
   return (
     <form noValidate onSubmit={submit} aria-label={t("signUp.title")} className="grid gap-4">
       {social ? (
-        <SocialButtons
-          social={social}
-          product={product}
-          disabled={signUp.isPending}
-          onStart={onStart}
-        />
+        <SocialButtons social={social} product={product} signIn={providerSignIn} busy={busy} />
       ) : null}
       <p className="text-muted-foreground">{t("signUp.lead")}</p>
       <TextField
@@ -105,7 +102,7 @@ export function SignUpForm({ product, signUp, onSignedIn, social, onStart }: Sig
       />
       {emailFailed ? null : <FormProblem message={problem?.message} />}
       <div>
-        <Button size="lg" type="submit" disabled={signUp.isPending}>
+        <Button size="lg" type="submit" disabled={busy} loading={signUp.isPending}>
           {t("signUp.submit")}
         </Button>
       </div>

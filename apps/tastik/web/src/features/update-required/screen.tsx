@@ -6,7 +6,7 @@ import {
   AlertDialogDescription,
   AlertDialogTitle,
 } from "@quintal/ui/shadcn/alert-dialog";
-import { Button } from "@quintal/ui/shadcn/button";
+import { Button } from "@quintal/ui/web";
 import { useSession, useSignOut } from "@tastik/client";
 import { macDownloads } from "@tastik/i18n/site";
 import { useLanguage } from "../../language.tsx";
@@ -26,7 +26,7 @@ function WayOut() {
         variant="ghost"
         type="button"
         className="text-muted-foreground"
-        disabled={signOut.isPending}
+        loading={signOut.isPending}
         onClick={() => signOut.mutate()}
       >
         {t("app.signOut")}

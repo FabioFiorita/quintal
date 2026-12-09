@@ -60,7 +60,7 @@ function TakeAsNeededForm({ medicine }: { medicine: Medicine }) {
         error={invalid ? t("takeAsNeeded.invalid", { context }) : undefined}
       />
       {take.isError ? <Text variant="error">{problemMessage(t, take.error)}</Text> : null}
-      <MainAction label={t("today.take", { context })} disabled={take.isPending} onPress={save} />
+      <MainAction label={t("today.take", { context })} loading={take.isPending} onPress={save} />
     </ActionScreen>
   );
 }

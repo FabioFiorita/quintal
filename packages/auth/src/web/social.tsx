@@ -1,10 +1,11 @@
 import { Apple } from "@quintal/ui/shadcn/apple";
-import { Button } from "@quintal/ui/shadcn/button";
+import { Button } from "@quintal/ui/web";
 import { Google } from "@quintal/ui/shadcn/google";
 import { Separator } from "@quintal/ui/shadcn/separator";
 import { useState } from "react";
 import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
 import type { SocialProvider, SocialSignInLink } from "../contracts/schemas.ts";
+import { useOnPageRestored } from "../ui/hooks/use-on-page-restored.ts";
 import { FormProblem } from "./problem.tsx";
 import type { WebAccountScreenProduct } from "./wording.ts";
 
@@ -30,59 +31,88 @@ const socialLabels = {
   google: "signIn.withGoogle",
 } as const satisfies Record<SocialProvider, string>;
 
-export function SocialButtons({
-  social,
-  product,
-  disabled,
-  onStart,
-}: {
-  social: SocialSignIn;
-  product: WebAccountScreenProduct;
-  disabled: boolean;
-  onStart?: (provider: SocialProvider) => void;
-}) {
+export interface ProviderSignIn {
+  readonly working: SocialProvider | undefined;
+  readonly inBrowser: boolean;
+  readonly problem: string | undefined;
+  readonly start: (provider: SocialProvider) => void;
+}
+
+export function useProviderSignIn(
+  social: SocialSignIn | undefined,
+  product: WebAccountScreenProduct,
+  onStart?: (provider: SocialProvider) => void,
+): ProviderSignIn {
   const t = wordsFor(product);
   const [problem, setProblem] = useState<string>();
-  const [waiting, setWaiting] = useState(false);
-  const busy = disabled || waiting || (social.link?.isPending ?? false);
+  const [working, setWorking] = useState<SocialProvider>();
+  const [inBrowser, setInBrowser] = useState(false);
+  useOnPageRestored(() => setWorking(undefined));
 
-  function continueInBrowser(inBrowser: BrowserSignIn, provider: SocialProvider) {
-    setWaiting(true);
-    void inBrowser.start(provider).then(
+  function fail(message: string) {
+    setWorking(undefined);
+    setProblem(message);
+  }
+
+  function continueInBrowser(
+    social: SocialSignIn,
+    browser: BrowserSignIn,
+    provider: SocialProvider,
+  ) {
+    setInBrowser(true);
+    void browser.start(provider).then(
       (outcome) => {
-        setWaiting(false);
+        setInBrowser(false);
         if (outcome === "signed_in") social.open(social.returnTo);
-        if (outcome === "failed") setProblem(t("signIn.inBrowserFailed"));
+        else if (outcome === "failed") fail(t("signIn.inBrowserFailed"));
+        else setWorking(undefined);
       },
       () => {
-        setWaiting(false);
-        setProblem(t("signIn.inBrowserFailed"));
+        setInBrowser(false);
+        fail(t("signIn.inBrowserFailed"));
       },
     );
   }
 
-  function continueWith(provider: SocialProvider) {
-    if (busy) return;
+  function start(provider: SocialProvider) {
+    if (!social || working !== undefined) return;
     setProblem(undefined);
+    setWorking(provider);
     onStart?.(provider);
     if (social.inBrowser) {
-      continueInBrowser(social.inBrowser, provider);
+      continueInBrowser(social, social.inBrowser, provider);
       return;
     }
     social.link.mutate(
       { provider, returnTo: social.returnTo, returnOnFailure: social.returnOnFailure },
       {
         onSuccess: (url) => social.open(url),
-        onError: (error) => setProblem(product.failure(error).message),
+        onError: (error) => fail(product.failure(error).message),
       },
     );
   }
+
+  return { working, inBrowser, problem, start };
+}
+
+export function SocialButtons({
+  social,
+  product,
+  signIn,
+  busy,
+}: {
+  social: SocialSignIn;
+  product: WebAccountScreenProduct;
+  signIn: ProviderSignIn;
+  busy: boolean;
+}) {
+  const t = wordsFor(product);
 
   if (social.providers.length === 0) return null;
   return (
     <>
       <div className="grid gap-2">
-        {waiting && social.inBrowser ? (
+        {signIn.inBrowser && social.inBrowser ? (
           <>
             <p role="status" className="text-center text-sm text-muted-foreground">
               {t("signIn.inBrowser")}
@@ -102,7 +132,8 @@ export function SocialButtons({
               type: "button",
               size: "lg",
               disabled: busy,
-              onClick: () => continueWith(provider),
+              loading: signIn.working === provider,
+              onClick: () => signIn.start(provider),
             } as const;
             return provider === "apple" ? (
               <Button
@@ -121,7 +152,7 @@ export function SocialButtons({
             );
           })
         )}
-        <FormProblem message={problem} />
+        <FormProblem message={signIn.problem} />
       </div>
       <div className="flex items-center gap-3 text-sm text-muted-foreground">
         <Separator className="flex-1" />

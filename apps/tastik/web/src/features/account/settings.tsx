@@ -26,7 +26,8 @@ import { SettingsGroup, SettingsRow, SettingsSection } from "../../ui/settings.t
 import { useIntegrations } from "../../integrations/index.tsx";
 import { useAiChoice } from "@quintal/ai/client";
 import { Switch } from "@quintal/ui/shadcn/switch";
-import { Button, buttonVariants } from "@quintal/ui/shadcn/button";
+import { Button } from "@quintal/ui/web";
+import { buttonVariants } from "@quintal/ui/shadcn/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@quintal/ui/shadcn/tabs";
 import { AppUpdateSettings } from "../app-update/row.tsx";
 import { ConnectAssistant } from "../assistants/connect-assistant.tsx";
@@ -155,7 +156,7 @@ export function AccountFooter({
             ? "w-full justify-start gap-2.5 px-2.5 hover:bg-sidebar-accent/60"
             : "-ml-2.5 px-2.5"
         }`}
-        disabled={signOut.isPending}
+        loading={signOut.isPending}
         onClick={() =>
           signOut.mutate(undefined, { onSettled: () => void navigate({ to: "/welcome" }) })
         }

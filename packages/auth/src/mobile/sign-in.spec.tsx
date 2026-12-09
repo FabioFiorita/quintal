@@ -271,6 +271,31 @@ describe("sign-in on the phone", () => {
       expect((await client.session())?.account.email).toBe(google.email);
     });
 
+    test("locks Apple, Google and Sign in with Apple working from the tap, and keeps them locked once signed in", async () => {
+      let answer: (credential: SocialCredential | null) => void = () => undefined;
+      const { social } = providers(
+        () =>
+          new Promise((resolve) => {
+            answer = resolve;
+          }),
+      );
+      const { signedIn } = await showSignIn({ social });
+      const apple = page.getByRole("button", { name: "Continue with Apple" });
+      const google = page.getByRole("button", { name: "Continue with Google" });
+      const submit = page.getByRole("button", { name: "Sign in", exact: true });
+      await apple.click();
+      await expect.element(apple).toHaveAttribute("aria-busy", "true");
+      await expect.element(apple).toHaveAttribute("aria-disabled", "true");
+      await expect.element(google).toHaveAttribute("aria-disabled", "true");
+      await expect.element(google).not.toHaveAttribute("aria-busy", "true");
+      await expect.element(submit).toHaveAttribute("aria-disabled", "true");
+      answer(await signedInAs("apple"));
+      await expect.poll(() => signedIn).toEqual(["signed_in"]);
+      await expect.element(apple).toHaveAttribute("aria-busy", "true");
+      await expect.element(google).toHaveAttribute("aria-disabled", "true");
+      await expect.element(submit).toHaveAttribute("aria-disabled", "true");
+    });
+
     test("stays quiet when the person cancels, and lets them try again", async () => {
       let answer: SocialCredential | null = null;
       const { social, asked } = providers(async () => answer);
@@ -309,6 +334,12 @@ describe("sign-in on the phone", () => {
         .toHaveTextContent("That took too long. Sign in again.");
       expect(signedIn).toEqual([]);
       expect(await client.session()).toBeNull();
+      await expect
+        .element(page.getByRole("button", { name: "Continue with Google" }))
+        .toBeEnabled();
+      await expect
+        .element(page.getByRole("button", { name: "Continue with Google" }))
+        .not.toHaveAttribute("aria-busy", "true");
     });
 
     test("says when the provider's own sheet fails, in Portuguese", async () => {

@@ -11,8 +11,7 @@ import { useIntegrations } from "../../integrations/index.tsx";
 import type { CheckoutInBrowser, PaywallInPage } from "../../integrations/purchases/paywall.ts";
 import { useLanguage } from "../../language.tsx";
 import { Alert, AlertAction, AlertDescription } from "@quintal/ui/shadcn/alert";
-import { Button } from "@quintal/ui/shadcn/button";
-import { BusyLabel } from "../../ui/busy-label.tsx";
+import { Button } from "@quintal/ui/web";
 import { useMountedIn } from "../../ui/hooks/mounted-in.ts";
 import { CheckIcon, LoaderCircleIcon } from "../../ui/icons.ts";
 import { checkFailure } from "../saving.ts";
@@ -59,10 +58,10 @@ function CheckAgain({ checking, onCheck }: { checking: boolean; onCheck: () => v
       variant="ghost"
       type="button"
       className="self-center text-muted-foreground"
-      disabled={checking}
+      loading={checking}
       onClick={onCheck}
     >
-      <BusyLabel busy={checking}>{t("paywall.checkAgain")}</BusyLabel>
+      {t("paywall.checkAgain")}
     </Button>
   );
 }

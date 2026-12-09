@@ -58,6 +58,7 @@ function InvitationCard({ invitation }: { invitation: ReceivedInvitation }) {
               label={t("sharing.decline")}
               accessibilityLabel={t("sharing.declineName", { list })}
               disabled={busy}
+              loading={refusal.isPending}
               onPress={() => refusal.mutate(invitation.id)}
             />
           </View>
@@ -66,6 +67,7 @@ function InvitationCard({ invitation }: { invitation: ReceivedInvitation }) {
               label={t("sharing.accept")}
               accessibilityLabel={t("sharing.acceptName", { list })}
               disabled={busy}
+              loading={acceptance.isPending}
               onPress={() => (named ? accept() : setAskingName(true))}
             />
           </View>

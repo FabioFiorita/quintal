@@ -64,7 +64,7 @@ function TreatmentLimitForm({ medicine }: { medicine: Medicine }) {
         onChange={setDraft}
       />
       {saveProblem ? <Text variant="error">{saveProblem}</Text> : null}
-      <MainAction label={t("courseEnd.save")} disabled={setCourseEnd.isPending} onPress={save} />
+      <MainAction label={t("courseEnd.save")} loading={setCourseEnd.isPending} onPress={save} />
     </ActionScreen>
   );
 }
