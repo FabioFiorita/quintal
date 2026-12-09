@@ -29,6 +29,7 @@ function device() {
     fetch: server.fetch,
     session,
     appOrigin: phoneOrigin,
+    language: "en",
     newId: () => crypto.randomUUID(),
     timeZone: () => "UTC",
   });
@@ -66,6 +67,7 @@ test("the phone keeps its session token and forgets it on sign-out", async () =>
     fetch: server.fetch,
     session,
     appOrigin: phoneOrigin,
+    language: "en",
     newId: () => crypto.randomUUID(),
     timeZone: () => "UTC",
   });

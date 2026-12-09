@@ -60,7 +60,7 @@ export interface CapshugClientOptions {
   readonly appOrigin?: string;
   readonly deviceId?: () => Promise<string>;
   readonly userAgent?: string;
-  readonly language?: string;
+  readonly language: string;
   readonly newId: () => string;
   readonly timeZone: () => string;
 }
