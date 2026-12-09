@@ -28,6 +28,8 @@ export function DoseLine({
   children?: ReactNode;
 }) {
   const { t } = useLanguage();
+  const onNameLine = !facts.text && !late;
+  const trailing = onNameLine ? (facts.value ?? status) : status;
   const about = (
     <>
       <MedicineMark form={medicine.form} color={medicine.color} />
@@ -36,10 +38,10 @@ export function DoseLine({
           <View className="min-w-0 flex-1">
             <DoseName name={medicine.name} strength={medicine.strength} />
           </View>
-          {status ? <Text variant="quiet">{status}</Text> : null}
+          {trailing ? <Text variant="quiet">{trailing}</Text> : null}
         </View>
         <DetailLines
-          details={facts}
+          details={onNameLine ? { ...facts, value: null } : facts}
           lead={late ? <LateTime label={late.label} time={late.time} /> : undefined}
         />
       </View>

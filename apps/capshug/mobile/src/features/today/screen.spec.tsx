@@ -326,6 +326,33 @@ describe("Capshug's Today screen", () => {
     await expect.element(page.getByRole("button", { name: "Take Omeprazol" })).toBeVisible();
   });
 
+  test("TOD-4: in an open later time, a dose's amount sits at the end of its name's line", async () => {
+    await show(<TodayRoute />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await add(client, "Omeprazol", ["20:00"], {
+          schedules: [
+            {
+              id: client.newId(),
+              kind: "times",
+              startsOn: today,
+              times: [{ time: "20:00", amount: 2 }],
+              every: 1,
+              unit: "day",
+            },
+          ],
+        });
+        vi.setSystemTime(at(6));
+      },
+    });
+    await expect.element(page.getByRole("button", { name: "Take Omeprazol" })).toBeVisible();
+    const amount = page.getByText("2 at once", { exact: true }).element();
+    const name = page.getByText("Omeprazol", { exact: true }).element();
+    const line = amount.parentElement!;
+    expect(line.contains(name)).toBe(true);
+    expect(line.classList.contains("flex-row")).toBe(true);
+  });
+
   test("five later doses across times all show open", async () => {
     await show(<TodayRoute />, {
       timeZone: () => timeZone,
