@@ -17,10 +17,8 @@ export function Button({
   return (
     <ShadcnButton
       {...rest}
+      {...(loading ? { focusableWhenDisabled: true, "aria-busy": true, "data-loading": "" } : {})}
       disabled={disabled === true || loading}
-      focusableWhenDisabled={loading || rest.focusableWhenDisabled}
-      aria-busy={loading || undefined}
-      data-loading={loading || undefined}
       className={cn("data-loading:relative data-pending:relative", className)}
     >
       <span

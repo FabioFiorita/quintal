@@ -520,7 +520,8 @@ function ItemForm({
             <IconButton
               label={t("item.duplicate")}
               className="text-muted-foreground"
-              onClick={() => (hasFiles ? setLeavingFiles(true) : duplicate())}
+              loading={duplication.isPending}
+              onClick={() => (hasFiles ? setLeavingFiles(true) : void duplicate())}
             >
               <CopyIcon />
             </IconButton>

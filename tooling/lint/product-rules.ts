@@ -367,7 +367,8 @@ const buttonLoading = {
           for (const key of work(loading.value)) shown.add(key);
           return;
         }
-        const waited = work(attributeNamed(opening, "disabled")?.value);
+        const disabled = attributeNamed(opening, "disabled");
+        const waited = work(disabled?.type === "JSXAttribute" ? disabled.value : null);
         if (waited.size > 0) lockedByHand.push({ node: opening, work: waited });
       },
       "Program:exit"() {

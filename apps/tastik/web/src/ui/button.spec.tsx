@@ -1,10 +1,11 @@
 import "../theme.css";
 import { Button } from "@quintal/ui/web";
+import { Confirm } from "./confirm.tsx";
 import { PlusIcon } from "lucide-react";
 import { act, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 
 function later() {
   const settle = { done: () => undefined as void, fail: () => undefined as void };
@@ -94,6 +95,29 @@ describe("a web button whose press takes time", () => {
     await expect.element(save()).not.toHaveAttribute("aria-disabled");
   });
 
+  test("pressing Enter in a field doesn't send the form again while its button is loading", async () => {
+    let sent = 0;
+    await act(async () =>
+      root.render(
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            sent += 1;
+          }}
+        >
+          <input aria-label="Name" />
+          <Button type="submit" loading>
+            Save
+          </Button>
+        </form>,
+      ),
+    );
+    await page.getByRole("textbox", { name: "Name" }).click();
+    await userEvent.keyboard("{Enter}");
+    await save().click({ force: true });
+    expect(sent).toBe(0);
+  });
+
   test("draws the same spinner while a press that returns a promise runs", async () => {
     const request = later();
     let presses = 0;
@@ -121,6 +145,33 @@ describe("a web button whose press takes time", () => {
     expect(spinner(archive.element())).toBeNull();
   });
 
+  test("a confirm dialog's action spins until it finishes, then the dialog closes", async () => {
+    const request = later();
+    await act(async () =>
+      root.render(
+        <Confirm
+          trigger="Remove Ana"
+          title="Remove Ana?"
+          description="She won't see this list anymore."
+          confirm="Remove"
+          cancel="Cancel"
+          onConfirm={() => request.promise}
+        />,
+      ),
+    );
+    await page.getByRole("button", { name: "Remove Ana" }).click();
+    const remove = page.getByRole("alertdialog").getByRole("button", { name: "Remove" });
+    await remove.click();
+    await expect.element(remove).toHaveAttribute("aria-busy", "true");
+    expect(spinner(remove.element())).not.toBeNull();
+    await expect
+      .element(page.getByRole("button", { name: "Cancel" }))
+      .toHaveAttribute("aria-disabled", "true");
+
+    await act(async () => request.done());
+    await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
+  });
+
   test.each(["default", "sm", "lg"] as const)(
     "hides an icon and label behind a spinner in the label's colour without moving, at size %s",
     async (buttonSize) => {
@@ -141,9 +192,7 @@ describe("a web button whose press takes time", () => {
 
       await act(async () => draw(true));
       expect(size(button)).toEqual(idle);
-      expect(button.querySelector("svg:not([data-slot])")?.getBoundingClientRect()).toEqual(
-        icon,
-      );
+      expect(button.querySelector("svg:not([data-slot])")?.getBoundingClientRect()).toEqual(icon);
       const turning = spinner(button);
       if (turning === null) throw new Error("No spinner");
       expect(getComputedStyle(turning).color).toBe(getComputedStyle(button).color);
