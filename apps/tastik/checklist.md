@@ -13,7 +13,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 - **Checks** are scripted and use the local adapters unless they say otherwise:
   - **server:** a spec against a local Worker.
   - **web:** an agent-browser flow. The same flow runs in the desktop app, which is reached through `--remote-debugging-port` and `agent-browser connect`.
-  - **phone:** an agent-device `.ad` script on the Android emulator. Android doesn't ship; the emulator is the everyday check for what the phone app shares across platforms.
+  - **phone:** a screen spec in the browser (`mobile/src/**/*.spec.tsx`), plus a walk on the Android emulator with the verify-mobile skill. Android doesn't ship; the emulator is the everyday check for what the phone app shares across platforms.
   - **iOS simulator:** for what only iOS has: Apple's native sign-in, store purchases, the widget, Siri and the v4 import. These run on one simulator at a time.
   - **Integration:** the same behavior with a real account (Apple, Google, RevenueCat sandbox, Resend). Run it before release.
 - An entry checks every surface it lists. A check line that names one surface applies to that surface; the rest run the same flow.
@@ -195,7 +195,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 - Does: 1,000 lists per account, 5,000 items per list, 100 tags per list and about 60 changes a minute. Past that: "Delete one to make another" or "Wait a minute".
 - Surfaces: web, ios, desktop, server
-- Check: server: the 1,001st list → `list_limit_exceeded`; the 101st tag → `tag_limit_exceeded`; the 61st change in a minute → 429 `too_many_changes`.
+- Check: server: the 1,001st list → `list_limit_reached`; the 101st tag → `tag_limit_reached`; the 61st change in a minute → 429 `too_many_changes`.
 
 ### PAY-15 A reminder before the free week ends
 
@@ -330,7 +330,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### ITM-6 Delete an item
 
-- Does: Swipe, × or the editor deletes it, with a confirmation on the phone.
+- Does: On the phone, a swipe, the long-press menu or the editor deletes it, with a confirmation. On the web and the computer, the row's menu, a right-click or the editor deletes it.
 - Surfaces: web, ios, desktop, server
 - Check: delete → the row is gone after a reload.
   - phone: swipe a row left → Delete → "Delete <name>?" → the row is gone, and Cancel keeps it (`list/screen.spec.tsx`); the long-press menu and the editor ask the same question.
@@ -644,7 +644,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ## AI and assistants
 
-All AI goes through one integration built on TanStack AI. The model vendor isn't chosen yet, so every check uses the local adapter.
+All AI goes through one integration built on TanStack AI, with Google Gemini as the model (AI-10). Every check uses the local adapter.
 
 ### AI-1 Connect an AI assistant (site promises this)
 

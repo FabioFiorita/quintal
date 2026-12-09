@@ -9,7 +9,7 @@ This file is temporary. Each entry is one feature of the first release, with the
   - **server:** the API under `/api`, on a Cloudflare Worker.
 - **Checks** are scripted and use the local adapters unless they say otherwise:
   - **server:** a spec against a local Worker.
-  - **phone:** an agent-device script on the Android emulator. Android doesn't ship; the emulator is the everyday check for what the phone app shares across platforms.
+  - **phone:** a screen spec in the browser (`mobile/src/**/*.spec.tsx`), plus a walk on the Android emulator with the verify-mobile skill. Android doesn't ship; the emulator is the everyday check for what the phone app shares across platforms.
   - **iOS simulator:** for what only iOS has: AlarmKit, widgets, Siri, Spotlight, Apple's native sign-in and the import of the old app's data on the phone. These run on one simulator at a time.
   - **Device:** a real iPhone, for critical alerts and push delivery.
   - **Integration:** the same behavior with a real vendor account (Apple, Google, RevenueCat sandbox, Resend). Run it before release.
@@ -243,7 +243,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### MED-2 Running low turns amber with Refill
 
-- Does: With less than 7 days of stock left, the pack turns amber and shows a Refill button.
+- Does: With fewer days of stock left than the medicine's warning limit, the pack turns amber and shows a Refill button. The limit is 7 days for a new medicine; an imported medicine keeps the one it had in the old app.
 - Surfaces: ios
 - Check: phone: one daily dose and 5 in stock → amber pack with Refill → Refill 30 → normal color.
 
@@ -614,7 +614,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### LIF-4 Restore from the archive
 
-- Does: Account → Archived medicines → Restore.
+- Does: Settings → Archived medicines → Restore.
 - Surfaces: ios, server
 - Check: phone: restore → back in Medicines with its schedules.
 
@@ -632,9 +632,9 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### LIF-7 Finished
 
-- Does: A finished medicine shows "Completed" and moves down the list.
+- Does: A finished medicine's pack says "Treatment finished", and it moves below the medicines with a next dose (MED-5).
 - Surfaces: ios
-- Check: phone: a course that just ended → the pack says Completed and sits at the bottom.
+- Check: phone: a course that just ended → the pack says Treatment finished and sits below the medicines with a next dose.
 
 ## History
 
@@ -709,7 +709,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### REP-7 Where reports live
 
-- Does: Reports have their own tab, after History, which shows only days. The medicine page shows that medicine's charts (MPG-3). The tabs are Today, Medicines, History and Reports, and each opens Account from the leading header button.
+- Does: Reports have their own tab, after History, which shows only days. The medicine page shows that medicine's charts (MPG-3). The tabs are Today, Medicines, History and Reports, and each opens Settings from the leading header button.
 - Surfaces: ios
 - Check: phone: the Reports tab → the charts; History has no Reports view.
 
@@ -891,7 +891,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 - Does: Asked when the first scheduled medicine is saved, or on Continue after an import brings in one, not during onboarding.
 - Surfaces: ios
-- Check: phone: save the first scheduled medicine → the system prompt; on a phone that never answered it, import the old app's scheduled medicines from Account and press Continue → the system prompt.
+- Check: phone: save the first scheduled medicine → the system prompt; on a phone that never answered it, import the old app's scheduled medicines from Settings and press Continue → the system prompt.
 
 ### ONB-5 Ask for critical alerts and alarms when they're chosen
 
@@ -1024,7 +1024,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### PLT-16 Update required
 
-- Does: The phone app sends its version with every request. When it's below the minimum in Capshug's version file, the server answers `app_update_required`, and the app shows only "Update Capshug", with one button to the App Store. Someone signed in also sees Sign out and Delete account below it, the same steps as in Account. Take, Skip and Snooze waiting on the phone stay there and are sent once the app is updated, if that happens within 7 days. A request with no version, sign-out and account deletion are never blocked, and a network error never shows the screen.
+- Does: The phone app sends its version with every request. When it's below the minimum in Capshug's version file, the server answers `app_update_required`, and the app shows only "Update Capshug", with one button to the App Store. Someone signed in also sees Sign out and Delete account below it, the same steps as in Settings. Take, Skip and Snooze waiting on the phone stay there and are sent once the app is updated, if that happens within 7 days. A request with no version, sign-out and account deletion are never blocked, and a network error never shows the screen.
 - Surfaces: ios, server
 - Check: server: a version below the minimum gets 426 with the code, signed in or not; sign-out and account deletion don't. Phone: a development build against a local server with the minimum raised → the screen in both languages, and the button opens the App Store. On the screen, Sign out stops reminders on this phone and signs out, and Delete account deletes after both confirmations.
 
