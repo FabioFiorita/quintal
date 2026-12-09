@@ -226,7 +226,7 @@ const primaryButtonMessage =
   "A screen's main action goes in MainAction, not a primary Button in the screen's content. ActionScreen pins MainAction at the bottom, above the safe area and just above the keyboard, so people always see Save, Add or Continue however long the form is; the owner asked for this in both apps after Add, Save and Continue sat in the middle of a sheet or below the fold. Replace the Button with MainAction (same label, onPress and disabled), or give it kind=\"secondary\" when it isn't the screen's main action.";
 
 const formScreenActionMessage =
-  "FormScreen is for pages without a main action, such as a document or a menu of rows, and has no pinned footer. A screen that ends in Save, Add or Continue is an ActionScreen with that action in MainAction, which pins it at the bottom above the safe area and the keyboard, so people always see it; the owner asked for this in both apps. Replace FormScreen with ActionScreen and the Button with MainAction.";
+  "FormScreen is for pages without a main action, such as a document or a menu of rows, and has no pinned footer. A screen that ends in Save, Add or Continue is an ActionScreen with that action in MainAction, which pins it at the bottom above the safe area and the keyboard, so people always see it, with a peer choice such as Choose a photo in SecondaryAction right under it; the owner asked for this in both apps. Replace FormScreen with ActionScreen and the Button with MainAction.";
 
 function primaryKind(kind: Node | undefined) {
   if (kind?.type !== "JSXAttribute" || kind.value === null) return true;
@@ -249,7 +249,7 @@ const formMainAction = {
           (attribute) => attribute.type === "JSXAttribute" && jsxName(attribute.name) === "kind",
         );
         if (name === "Button" && primaryKind(kind)) buttons.push(node);
-        if (name === "MainAction") mainActions.push(node);
+        if (name === "MainAction" || name === "SecondaryAction") mainActions.push(node);
       },
       "Program:exit"() {
         if (screens.has("FormScreen")) {

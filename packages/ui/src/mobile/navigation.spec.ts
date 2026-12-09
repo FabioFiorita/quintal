@@ -4,6 +4,7 @@ import {
   headerOverlap,
   keyboardOffset,
   navigationTheme,
+  pixels,
   sheetOptions,
   sheetSurface,
   sheetVariables,
@@ -121,15 +122,26 @@ describe("sheets", () => {
           close: undefined,
           device,
           height: "content",
+          cornerRadius: 36,
         }),
       ).toEqual({
         title: "Correct stock",
         presentation: "formSheet",
         sheetAllowedDetents: "fitToContents",
+        sheetCornerRadius: 36,
+        sheetGrabberVisible: true,
+        sheetResizeAnimationEnabled: false,
         headerShown: false,
         contentStyle: { backgroundColor: colors.card },
       });
     }
+  });
+
+  test("reads the app's sheet radius whether the theme gives pixels or rem", () => {
+    expect(pixels(36.4)).toBe(36.4);
+    expect(pixels("10px")).toBe(10);
+    expect(pixels("2.275rem")).toBeCloseTo(36.4);
+    expect(pixels(undefined)).toBeUndefined();
   });
 });
 

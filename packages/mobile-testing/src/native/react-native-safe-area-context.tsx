@@ -7,9 +7,15 @@ export function useSafeAreaInsets() {
 export function SafeAreaView({
   children,
   edges,
+  className,
 }: {
   children?: ReactNode;
   edges?: readonly ("top" | "right" | "bottom" | "left")[];
+  className?: string;
 }) {
-  return <div data-safe-area-edges={edges?.join(" ")}>{children}</div>;
+  return (
+    <div data-safe-area-edges={edges?.join(" ")} className={className}>
+      {children}
+    </div>
+  );
 }

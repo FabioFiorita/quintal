@@ -2,7 +2,14 @@ import { useIsOffline } from "@capshug/client";
 import { View } from "react-native";
 import type { PhotoSource } from "../../integrations/photo-picker/photos.ts";
 import { useIntegrations } from "../../integrations/provider.ts";
-import { ActionScreen, Button, MainAction, OfflineNote, useLanguage } from "../../ui/index.ts";
+import {
+  ActionScreen,
+  Button,
+  MainAction,
+  OfflineNote,
+  SecondaryAction,
+  useLanguage,
+} from "../../ui/index.ts";
 import { useAiNotice } from "./notice.ts";
 import { isBlocked, ReadingStatus, useDraftReading } from "./reading.tsx";
 
@@ -30,23 +37,26 @@ export function PhotoScreen() {
     disabled: drafts.reading,
     onPress: () => void afterNotice(() => void pickPhoto("camera")),
   };
+  const choosePhoto = {
+    label: t("aiAdd.choosePhoto"),
+    disabled: drafts.reading,
+    onPress: () => void afterNotice(() => void pickPhoto("library")),
+  };
 
   return (
     <ActionScreen>
       {offline ? <OfflineNote>{t("aiAdd.offline")}</OfflineNote> : null}
-      <View className="gap-3">
-        {isBlocked(drafts.problem) ? (
+      {isBlocked(drafts.problem) ? (
+        <View className="gap-3">
           <Button kind="secondary" {...takePhoto} />
-        ) : (
+          <Button kind="secondary" {...choosePhoto} />
+        </View>
+      ) : (
+        <>
           <MainAction {...takePhoto} />
-        )}
-        <Button
-          kind="secondary"
-          label={t("aiAdd.choosePhoto")}
-          disabled={drafts.reading}
-          onPress={() => void afterNotice(() => void pickPhoto("library"))}
-        />
-      </View>
+          <SecondaryAction {...choosePhoto} />
+        </>
+      )}
       <ReadingStatus
         reading={drafts.reading}
         shown={drafts.notice ?? drafts.problem?.message}

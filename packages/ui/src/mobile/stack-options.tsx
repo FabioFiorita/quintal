@@ -11,6 +11,7 @@ import { useGoBack } from "./first-screen-under.tsx";
 import { IconButton } from "./icon-button.tsx";
 import {
   navigationTheme,
+  pixels,
   sheetOptions,
   sheetSurface,
   sheetVariables,
@@ -79,7 +80,12 @@ function ContentHeightSheetFrame({
 }) {
   const close = useGoBack();
   return (
-    <View className="bg-background">
+    <View className="rounded-t-4xl border-x border-t border-border bg-background">
+      {Platform.OS === "ios" ? null : (
+        <View aria-hidden className="items-center pt-2">
+          <View className="h-1 w-9 rounded-full bg-muted-foreground/40" />
+        </View>
+      )}
       <View className="px-4 pt-4">
         <SheetTitle title={title} closeLabel={closeLabel} onClose={close} />
       </View>
@@ -113,6 +119,7 @@ function sheetLayout({
 
 export function useSheets({ closeLabel }: { closeLabel: string }) {
   const surface = sheetSurface(useNavigationColors());
+  const cornerRadius = pixels(useCSSVariable("--radius-4xl"));
   return {
     screenLayout: ({
       options,
@@ -128,6 +135,7 @@ export function useSheets({ closeLabel }: { closeLabel: string }) {
         close: () => <CloseSheet label={closeLabel} />,
         device: currentDevice(),
         height,
+        cornerRadius,
       }),
   };
 }

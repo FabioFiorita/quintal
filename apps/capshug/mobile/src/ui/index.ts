@@ -18,6 +18,7 @@ export {
   InfoRow,
   LinkRow,
   MainAction,
+  SecondaryAction,
   Row,
   Rows,
   pickLocale,

@@ -6,28 +6,29 @@ import {
   PinnedActionContext,
   type MainActionProps,
   type PinnedAction,
+  type PinnedSlot,
   type PinnedState,
 } from "./pinned-context.ts";
 
 export type { MainActionProps } from "./pinned-context.ts";
 
 export function createPinnedAction(): PinnedAction {
-  let state: PinnedState = { action: undefined, reserved: false };
-  let holder: object | undefined;
+  let state: PinnedState = { main: undefined, secondary: undefined, reserved: false };
+  const holders = new Map<PinnedSlot, object>();
   const listeners = new Set<() => void>();
   const tell = () => {
     for (const listener of listeners) listener();
   };
   return {
-    show: (owner, action) => {
-      holder = owner;
-      state = { action, reserved: true };
+    show: (owner, slot, action) => {
+      holders.set(slot, owner);
+      state = { ...state, [slot]: action, reserved: true };
       tell();
     },
-    clear: (owner) => {
-      if (holder !== owner) return;
-      holder = undefined;
-      state = { ...state, action: undefined };
+    clear: (owner, slot) => {
+      if (holders.get(slot) !== owner) return;
+      holders.delete(slot);
+      state = { ...state, [slot]: undefined };
       tell();
     },
     current: () => state,
@@ -42,11 +43,19 @@ export function OutsidePinnedAction({ children }: { children: ReactNode }) {
   return <PinnedActionContext value={null}>{children}</PinnedActionContext>;
 }
 
-export function MainAction(props: MainActionProps) {
+function usePinned(slot: PinnedSlot, props: MainActionProps) {
   const pinned = use(PinnedActionContext);
   const [owner] = useState(() => ({}));
-  usePinnedAction(pinned, owner, props);
-  return pinned ? null : <Button {...props} />;
+  usePinnedAction(pinned, owner, slot, props);
+  return pinned !== null;
+}
+
+export function MainAction(props: MainActionProps) {
+  return usePinned("main", props) ? null : <Button {...props} />;
+}
+
+export function SecondaryAction(props: MainActionProps) {
+  return usePinned("secondary", props) ? null : <Button kind="secondary" {...props} />;
 }
 
 export function PinnedFooter({
@@ -54,9 +63,16 @@ export function PinnedFooter({
   around,
 }: {
   pinned: PinnedAction;
-  around: (button: ReactNode) => ReactNode;
+  around: (buttons: ReactNode) => ReactNode;
 }) {
-  const { action, reserved } = useSyncExternalStore(pinned.subscribe, pinned.current);
-  if (action) return around(<Button {...action} />);
+  const { main, secondary, reserved } = useSyncExternalStore(pinned.subscribe, pinned.current);
+  if (main || secondary) {
+    return around(
+      <View className="gap-3">
+        {main ? <Button {...main} /> : null}
+        {secondary ? <Button kind="secondary" {...secondary} /> : null}
+      </View>,
+    );
+  }
   return reserved ? around(<View aria-hidden className="min-h-12" />) : null;
 }

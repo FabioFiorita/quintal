@@ -1,9 +1,11 @@
+import { reportScroll } from "@quintal/mobile-testing/react-native";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
 import { HeaderHeightContext } from "expo-router/react-navigation";
 import { Component, useState, type ReactNode } from "react";
+import { View } from "react-native";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
-import { ActionScreen, Button, MainAction, Sheet, Text } from "./index.ts";
+import { ActionScreen, Button, MainAction, SecondaryAction, Sheet, Text } from "./index.ts";
 
 class Stopped extends Component<{ children: ReactNode }, { message?: string }> {
   override state: { message?: string } = {};
@@ -19,6 +21,7 @@ class Stopped extends Component<{ children: ReactNode }, { message?: string }> {
 
 const pinned = () => page.getByTestId("keyboard-sticky");
 const scrolled = () => page.getByTestId("keyboard-aware-scroll");
+const bar = () => document.querySelector('[data-safe-area-edges="bottom"]');
 
 function SaveInAnotherFile() {
   return <Button label="Save" onPress={() => undefined} />;
@@ -49,6 +52,47 @@ describe("a screen whose job ends in one main action", () => {
     await expect.element(pinned().getByRole("button", { name: "Save" })).toBeVisible();
     await expect.element(scrolled().getByRole("button", { name: "Delete" })).toBeVisible();
     expect(scrolled().getByRole("button", { name: "Save" }).elements()).toHaveLength(0);
+  });
+
+  test("a second choice sits pinned right under the main one, and only a real button can go there", async () => {
+    render(
+      <ActionScreen>
+        <Text>Photo of box or prescription</Text>
+        <MainAction label="Take a photo" onPress={() => undefined} />
+        <SecondaryAction label="Choose a photo" onPress={() => undefined} />
+      </ActionScreen>,
+    );
+    const take = pinned().getByRole("button", { name: "Take a photo" });
+    const choose = pinned().getByRole("button", { name: "Choose a photo" });
+    await expect.element(take).toBeVisible();
+    await expect.element(choose).toBeVisible();
+    expect(
+      take.element().compareDocumentPosition(choose.element()) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(scrolled().getByRole("button").elements()).toHaveLength(0);
+  });
+
+  test("the bar shows an edge while fields continue under it, and none once they all fit above it", async () => {
+    render(
+      <ActionScreen>
+        {Array.from({ length: 120 }, (_, line) => (
+          <View key={line}>
+            <Text>{`Field ${line + 1}`}</Text>
+          </View>
+        ))}
+        <MainAction label="Save" onPress={() => undefined} />
+      </ActionScreen>,
+    );
+    await expect.element(pinned().getByRole("button", { name: "Save" })).toBeVisible();
+    await expect.poll(() => bar()?.className).toContain("border-border");
+    const scrollView = scrolled().getByTestId("scroll-view").element();
+    reportScroll(scrollView, {
+      contentOffset: { x: 0, y: scrollView.scrollHeight - scrollView.clientHeight },
+      contentSize: { width: 0, height: scrollView.scrollHeight },
+      layoutMeasurement: { width: 0, height: scrollView.clientHeight },
+      contentInset: { top: 0, left: 0, bottom: 0, right: 0 },
+    });
+    await expect.poll(() => bar()?.className).toContain("border-transparent");
   });
 
   test("a primary Button among the fields, even from another component, stops the screen and says to use MainAction", async () => {

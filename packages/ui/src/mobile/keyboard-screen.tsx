@@ -1,11 +1,12 @@
 import { HeaderHeightContext } from "expo-router/react-navigation";
-import { use, useState, type ReactNode, type RefObject } from "react";
+import { createContext, use, useRef, useState, type ReactNode, type RefObject } from "react";
 import { View, type ScrollViewInstance } from "react-native";
 import {
   KeyboardAvoidingView,
   KeyboardAwareScrollView,
   KeyboardProvider,
   KeyboardStickyView,
+  useKeyboardState,
 } from "react-native-keyboard-controller";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
@@ -55,9 +56,12 @@ function FixedHeader({ children }: { children?: ReactNode }) {
   );
 }
 
+const ContentUnderFooter = createContext(false);
+
 export function BottomBar({ children }: { children: ReactNode }) {
+  const edge = use(ContentUnderFooter) ? "border-border" : "border-transparent";
   return (
-    <BelowTheBars edges={["bottom"]} className="bg-background px-5 pt-3 pb-3">
+    <BelowTheBars edges={["bottom"]} className={`border-t ${edge} bg-background px-5 pt-3 pb-3`}>
       {children}
     </BelowTheBars>
   );
@@ -79,6 +83,13 @@ export function KeyboardFooterScreen({
   const insets = useSafeAreaInsets();
   const [footerHeight, setFooterHeight] = useState(0);
   const underNativeHeader = (use(HeaderHeightContext) ?? 0) > 0;
+  const keyboardOpen = useKeyboardState((state) => state.isVisible);
+  const scrolled = useRef(0);
+  const [contentBelow, setContentBelow] = useState(false);
+  const measure = () => {
+    const { content, viewport } = sizesRef.current;
+    setContentBelow(content - viewport - scrolled.current > 2);
+  };
   return (
     <View className="flex-1 bg-background">
       {header === undefined && underNativeHeader ? null : <FixedHeader>{header}</FixedHeader>}
@@ -91,11 +102,18 @@ export function KeyboardFooterScreen({
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
         bottomOffset={footerHeight + footerGap}
+        scrollEventThrottle={16}
+        onScroll={({ nativeEvent }) => {
+          scrolled.current = nativeEvent.contentOffset.y;
+          measure();
+        }}
         onLayout={({ nativeEvent }) => {
           sizesRef.current = { ...sizesRef.current, viewport: nativeEvent.layout.height };
+          measure();
         }}
         onContentSizeChange={(_width, height) => {
           sizesRef.current = { ...sizesRef.current, content: height };
+          measure();
         }}
       >
         {children}
@@ -104,7 +122,7 @@ export function KeyboardFooterScreen({
         offset={{ opened: insets.bottom }}
         onLayout={(event) => setFooterHeight(event.nativeEvent.layout.height)}
       >
-        {footer}
+        <ContentUnderFooter value={keyboardOpen || contentBelow}>{footer}</ContentUnderFooter>
       </KeyboardStickyView>
     </View>
   );

@@ -65,6 +65,10 @@ const rejected = {
     'import { FormScreen, MainAction } from "../../ui/index.ts";\nexport const Tags = ({ save }: { save: () => void }) => <FormScreen><MainAction label="Save" onPress={save} /></FormScreen>;',
     "FormScreen is for pages without a main action",
   ],
+  "mobile/src/features/photo/screen.tsx": [
+    'import { FormScreen, SecondaryAction } from "../../ui/index.ts";\nexport const Photo = ({ choose }: { choose: () => void }) => <FormScreen><SecondaryAction label="Choose a photo" onPress={choose} /></FormScreen>;',
+    "SecondaryAction right under it",
+  ],
   "site/src/later.astro": [
     "<script>window.setTimeout(() => console.log('later'), 100);</script>",
     "scheduler",
@@ -124,7 +128,7 @@ const preserved = lint.apps({
   "mobile/src/ui/quick-add.tsx":
     'import { KeyboardScreen } from "@quintal/ui/mobile";\nexport const QuickAdd = () => <KeyboardScreen>{null}</KeyboardScreen>;',
   "mobile/src/features/stock/screen.tsx":
-    'import { ActionScreen, Button, MainAction } from "../../ui/index.ts";\nexport const Stock = ({ save, remove }: { save: () => void; remove: () => void }) => <ActionScreen><MainAction label="Save" onPress={save} /><Button kind="danger" label="Delete" onPress={remove} /><Button kind="secondary" label="Same price" onPress={save} /></ActionScreen>;',
+    'import { ActionScreen, Button, MainAction, SecondaryAction } from "../../ui/index.ts";\nexport const Stock = ({ save, remove }: { save: () => void; remove: () => void }) => <ActionScreen><MainAction label="Save" onPress={save} /><SecondaryAction label="Scan the box" onPress={save} /><Button kind="danger" label="Delete" onPress={remove} /><Button kind="secondary" label="Same price" onPress={save} /></ActionScreen>;',
   "mobile/src/features/privacy/screen.tsx":
     'import { FormScreen, Text } from "../../ui/index.ts";\nexport const Privacy = () => <FormScreen><Text>We keep your doses on your phone.</Text></FormScreen>;',
   "mobile/src/features/medicines/empty.tsx":

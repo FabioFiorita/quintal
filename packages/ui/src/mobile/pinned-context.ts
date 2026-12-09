@@ -7,14 +7,17 @@ export interface MainActionProps {
   disabled?: boolean;
 }
 
+export type PinnedSlot = "main" | "secondary";
+
 export interface PinnedState {
-  action: MainActionProps | undefined;
+  main: MainActionProps | undefined;
+  secondary: MainActionProps | undefined;
   reserved: boolean;
 }
 
 export interface PinnedAction {
-  show: (owner: object, action: MainActionProps) => void;
-  clear: (owner: object) => void;
+  show: (owner: object, slot: PinnedSlot, action: MainActionProps) => void;
+  clear: (owner: object, slot: PinnedSlot) => void;
   current: () => PinnedState;
   subscribe: (listener: () => void) => () => void;
 }
