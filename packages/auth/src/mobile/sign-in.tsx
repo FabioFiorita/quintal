@@ -1,6 +1,5 @@
 import {
-  Button,
-  FormScreen,
+  ActionScreen,
   MainAction,
   ProviderButton,
   Rise,
@@ -80,7 +79,7 @@ function useEmailField(product: AccountScreenProduct, initial = "") {
 export function SignInScreen({ brand, ...form }: SignInScreenProps) {
   const t = wordsFor(form.product);
   return (
-    <FormScreen>
+    <ActionScreen>
       <Stack.Screen options={{ title: t("signIn.title") }} />
       {brand ? (
         <View accessible accessibilityRole="image" accessibilityLabel={brand.name}>
@@ -88,7 +87,7 @@ export function SignInScreen({ brand, ...form }: SignInScreenProps) {
         </View>
       ) : null}
       <EmailSignIn {...form} />
-    </FormScreen>
+    </ActionScreen>
   );
 }
 
@@ -295,7 +294,7 @@ export function ForgotPasswordScreen({
   }
 
   return (
-    <FormScreen>
+    <ActionScreen>
       <Stack.Screen options={{ title: t("forgot.title") }} />
       <Text variant="quiet">{t("forgot.lead")}</Text>
       <TextField
@@ -308,12 +307,12 @@ export function ForgotPasswordScreen({
         error={emailProblem ?? problem}
       />
       {resetSentTo ? <Text>{t("forgot.sent", { email: resetSentTo })}</Text> : null}
-      <Button
+      <MainAction
         label={t("forgot.submit")}
         onPress={submit}
         loading={requestPasswordReset.isPending}
       />
-    </FormScreen>
+    </ActionScreen>
   );
 }
 
@@ -345,7 +344,7 @@ export function TwoStepCodeScreen({
   }
 
   return (
-    <FormScreen>
+    <ActionScreen>
       <Stack.Screen options={{ title: t("twoStep.title") }} />
       <Text variant="quiet">{t("twoStep.codeLead")}</Text>
       <TextField
@@ -356,7 +355,11 @@ export function TwoStepCodeScreen({
         onSubmit={submit}
         error={problem}
       />
-      <Button label={t("twoStep.continue")} onPress={submit} loading={verifyTwoFactor.isPending} />
-    </FormScreen>
+      <MainAction
+        label={t("twoStep.continue")}
+        onPress={submit}
+        loading={verifyTwoFactor.isPending}
+      />
+    </ActionScreen>
   );
 }

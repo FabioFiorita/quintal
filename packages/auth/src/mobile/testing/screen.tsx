@@ -38,7 +38,7 @@ import {
 import type { HelpLinks, SettingsApp } from "../settings-app.ts";
 import { createLocalNativeSignIn } from "../../native-sign-in/local.ts";
 import type { NativeSignIn } from "../../native-sign-in/native-sign-in.ts";
-import { FormScreen } from "@quintal/ui/mobile";
+import { ActionScreen } from "@quintal/ui/mobile";
 import {
   ForgotPasswordScreen,
   SignInForm,
@@ -99,9 +99,9 @@ function ExampleSignIn({
   const signUp = useMutation(signUpMutationOptions(client, scope));
   if (startIn) {
     return (
-      <FormScreen>
+      <ActionScreen>
         <SignInForm {...form} signUp={signUp} startIn={startIn} />
-      </FormScreen>
+      </ActionScreen>
     );
   }
   return <SignInScreen {...form} brand={brand} />;
