@@ -55,6 +55,8 @@ const words = {
     helpLine: "Everyone sees each change as it happens",
     create: "Create account",
     checkEmail: "Check your email",
+    confirmPosition: "Step 10 of 11",
+    plansPosition: "Step 10 of 10",
     paywall: "Subscribe to keep your lists",
     yearly: "a year",
     subscribe: "Subscribe",
@@ -105,6 +107,8 @@ const words = {
     helpLine: "Todo mundo vê cada mudança na hora",
     create: "Criar conta",
     checkEmail: "Confirme seu e-mail",
+    confirmPosition: "Etapa 10 de 11",
+    plansPosition: "Etapa 10 de 10",
     paywall: "Assine para guardar suas listas",
     yearly: "por ano",
     subscribe: "Assinar",
@@ -116,7 +120,7 @@ const words = {
 function viewed(step: string, kind: string, position: number) {
   return {
     event: "onboarding_step_viewed",
-    properties: { flow, step, kind, position, step_count: 10 },
+    properties: { flow, step, kind, position, step_count: 11 },
   };
 }
 
@@ -273,16 +277,25 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
       await button(w.create).click();
 
       await expect.element(heading()).toHaveTextContent(w.checkEmail);
-      expect(onboardingEvents().map((entry) => entry.event)).not.toContain(
-        "onboarding_account_completed",
-      );
+      await expect
+        .element(page.getByRole("progressbar"))
+        .toHaveAttribute("aria-valuetext", w.confirmPosition);
+      expect(state.router.router.state.location.pathname).toBe("/welcome");
+      expect(await state.onboarding.saved()).toMatchObject({
+        step: "confirm_email",
+        method: "email",
+      });
+      expect(document.documentElement.scrollWidth).toBe(width);
       await client.openLink(client.lastEmail("ana@example.com", "verify_email")!.link);
       document.dispatchEvent(new Event("visibilitychange", { bubbles: true }));
       await expect.element(heading()).toHaveTextContent(w.paywall);
+      await expect
+        .element(page.getByRole("progressbar"))
+        .toHaveAttribute("aria-valuetext", w.plansPosition);
       expect(await state.onboarding.saved()).toMatchObject({ step: "paywall" });
 
       const toPaywall = [
-        { event: "onboarding_started", properties: { flow, step_count: 10 } },
+        { event: "onboarding_started", properties: { flow, step_count: 11 } },
         viewed("promise", "promise", 1),
         viewed("lists_most", "question", 2),
         answered("lists_most"),
@@ -296,12 +309,12 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
         viewed("setting_up", "progress", 7),
         viewed("starter_list", "reveal", 8),
         viewed("save_list", "account", 9),
-        viewed("save_list", "account", 9),
         {
           event: "onboarding_account_completed",
           properties: { flow, step: "save_list", method: "email" },
         },
-        viewed("paywall", "paywall", 10),
+        viewed("confirm_email", "confirm", 10),
+        viewed("paywall", "paywall", 11),
       ];
       expect(onboardingEvents()).toEqual(toPaywall);
 
@@ -455,7 +468,7 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
         event: "onboarding_account_completed",
         properties: { flow, step: "save_list", method: "google" },
       },
-      viewed("paywall", "paywall", 10),
+      viewed("paywall", "paywall", 11),
     ]);
   });
 
@@ -573,11 +586,34 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
     await page.getByLabelText("Password").fill(localPassword);
     await button("Create account").click();
     await expect.element(heading()).toHaveTextContent("Check your email");
+    await expect
+      .element(page.getByRole("progressbar"))
+      .toHaveAttribute("aria-valuetext", "Step 10 of 11");
     await client.openLink(client.lastEmail("cleo@example.com", "verify_email")!.link);
     await button("I've confirmed").click();
     await expect.element(page.getByRole("button", { name: "Accept Groceries" })).toBeVisible();
     expect(page.getByRole("heading", { name: "Subscribe to keep your lists" }).query()).toBeNull();
+    expect(onboardingEvents()).not.toContainEqual(viewed("paywall", "paywall", 11));
   });
+
+  test.each(["save_list", "confirm_email"])(
+    "signed up but not confirmed yet, a browser left at %s reopens on Check your email as one of the first run's steps, with no account menu",
+    async (step) => {
+      open("/", {
+        signedOut: true,
+        subscribed: false,
+        onboardingLeftAt: { ...atAccount, step },
+        before: (client) =>
+          void client.signUp({ email: "ana@example.com", password: localPassword }),
+      });
+      await expect.element(heading()).toHaveTextContent("Check your email");
+      await expect
+        .element(page.getByRole("progressbar"))
+        .toHaveAttribute("aria-valuetext", "Step 10 of 11");
+      expect(state.router.router.state.location.pathname).toBe("/welcome");
+      expect(page.getByRole("button", { name: /^Your account:/ }).elements()).toEqual([]);
+    },
+  );
 
   test("Use a different email on Check your email goes back to the account step, keeping the answers and the list", async () => {
     const client = open("/", { signedOut: true, subscribed: false });
@@ -586,6 +622,9 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
     await page.getByLabelText("Password").fill(localPassword);
     await button("Create account").click();
     await expect.element(heading()).toHaveTextContent("Check your email");
+    await expect
+      .element(page.getByRole("progressbar"))
+      .toHaveAttribute("aria-valuetext", "Step 10 of 11");
 
     await page.getByRole("button", { name: "Use a different email" }).click();
     await expect.element(heading()).toHaveTextContent("Save your list");

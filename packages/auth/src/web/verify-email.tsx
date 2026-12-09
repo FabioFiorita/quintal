@@ -1,5 +1,6 @@
-import { Button } from "@quintal/ui/web";
+import { BackButton, Button, StepHeading, StepRow } from "@quintal/ui/web";
 import { Card, CardContent } from "@quintal/ui/shadcn/card";
+import type { ReactNode } from "react";
 import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
 import { useVerifyEmail, type SessionCheck } from "../client/verify-email.ts";
 import type { AccountPages } from "./pages.ts";
@@ -11,6 +12,7 @@ export interface VerifyEmailScreenProps {
   resendVerification: AccountMutation<void>;
   signOut: AccountMutation<void>;
   onSignedOut: () => void;
+  progress?: ReactNode;
 }
 
 export function VerifyEmailScreen({
@@ -19,6 +21,7 @@ export function VerifyEmailScreen({
   resendVerification,
   signOut,
   onSignedOut,
+  progress,
 }: VerifyEmailScreenProps) {
   const t = wordsFor(product);
   const { email, notice, checking, resending, check, resend } = useVerifyEmail(
@@ -26,34 +29,64 @@ export function VerifyEmailScreen({
     session,
     resendVerification,
   );
+  const useOther = () => signOut.mutate(undefined, { onSettled: onSignedOut });
+
+  const actions = (
+    <>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button size="lg" type="button" disabled={resending} loading={checking} onClick={check}>
+          {t("verifyEmail.check")}
+        </Button>
+        <Button
+          size="lg"
+          variant="outline"
+          type="button"
+          disabled={checking}
+          loading={resending}
+          onClick={resend}
+        >
+          {t("verifyEmail.resend")}
+        </Button>
+      </div>
+      {notice?.kind === "notYet" || notice?.kind === "resent" ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          {t(notice.kind === "notYet" ? "verifyEmail.notYet" : "verifyEmail.resent")}
+        </p>
+      ) : (
+        <FormProblem message={notice?.message} />
+      )}
+    </>
+  );
+
+  if (progress !== undefined) {
+    return (
+      <>
+        <StepRow
+          back={
+            <BackButton
+              label={t("verifyEmail.useOther")}
+              onClick={useOther}
+              disabled={checking || resending}
+              loading={signOut.isPending}
+            />
+          }
+        >
+          {progress}
+        </StepRow>
+        <div className="flex flex-1 flex-col gap-8">
+          <StepHeading title={t("verifyEmail.title")} lead={t("verifyEmail.lead", { email })} />
+          <div className="grid content-start gap-4">{actions}</div>
+        </div>
+      </>
+    );
+  }
 
   return (
     <Page title={t("verifyEmail.title")}>
       <Card>
         <CardContent className="grid gap-4">
           <p className="text-muted-foreground">{t("verifyEmail.lead", { email })}</p>
-          <div className="flex flex-wrap items-center gap-2">
-            <Button size="lg" type="button" disabled={resending} loading={checking} onClick={check}>
-              {t("verifyEmail.check")}
-            </Button>
-            <Button
-              size="lg"
-              variant="outline"
-              type="button"
-              disabled={checking}
-              loading={resending}
-              onClick={resend}
-            >
-              {t("verifyEmail.resend")}
-            </Button>
-          </div>
-          {notice?.kind === "notYet" || notice?.kind === "resent" ? (
-            <p role="status" className="text-sm text-muted-foreground">
-              {t(notice.kind === "notYet" ? "verifyEmail.notYet" : "verifyEmail.resent")}
-            </p>
-          ) : (
-            <FormProblem message={notice?.message} />
-          )}
+          {actions}
         </CardContent>
       </Card>
       <Button
@@ -62,7 +95,7 @@ export function VerifyEmailScreen({
         type="button"
         className="w-fit"
         loading={signOut.isPending}
-        onClick={() => signOut.mutate(undefined, { onSettled: onSignedOut })}
+        onClick={useOther}
       >
         {t("verifyEmail.useOther")}
       </Button>

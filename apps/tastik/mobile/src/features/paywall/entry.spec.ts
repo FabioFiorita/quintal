@@ -21,15 +21,14 @@ const invitation = {
 } as const;
 
 describe("where the phone app opens", () => {
-  test("an unconfirmed email opens on Check your email, before onboarding, the paywall or the lists", () => {
+  test("an unconfirmed email opens on Check your email, before the paywall or the lists, when this device's first run never reached the account step", () => {
     for (const facts of [
       { subscription: lapsed, lists: [], invitations: [], reachedAccount: false, importing: false },
-      { subscription: lapsed, lists: [], invitations: [], reachedAccount: true, importing: false },
       {
         subscription: active,
         lists: packing,
         invitations: [],
-        reachedAccount: true,
+        reachedAccount: false,
         importing: false,
       },
       {
@@ -48,6 +47,36 @@ describe("where the phone app opens", () => {
         imports: false,
         welcomes: false,
         firstScreen: "/verify-email",
+      });
+    }
+  });
+
+  test("an account made in the first run confirms its email as one of the first run's steps", () => {
+    for (const facts of [
+      { subscription: lapsed, lists: [], invitations: [], reachedAccount: true, importing: false },
+      {
+        subscription: active,
+        lists: packing,
+        invitations: [invitation],
+        reachedAccount: true,
+        importing: false,
+      },
+      {
+        subscription: undefined,
+        lists: undefined,
+        invitations: undefined,
+        reachedAccount: true,
+        importing: true,
+      },
+    ]) {
+      expect(entry({ signedIn: true, verified: false, ...facts })).toEqual({
+        signsIn: false,
+        confirmsEmail: false,
+        ready: false,
+        reads: false,
+        imports: false,
+        welcomes: true,
+        firstScreen: "/welcome",
       });
     }
   });

@@ -1,5 +1,10 @@
 import type { SavedJourney } from "@quintal/onboarding/contracts";
-import { OnboardingFlow, type AccountProps, type PaywallProps } from "@quintal/onboarding/mobile";
+import {
+  OnboardingFlow,
+  type AccountProps,
+  type ConfirmProps,
+  type PaywallProps,
+} from "@quintal/onboarding/mobile";
 import {
   onboardingCopy,
   tastikOnboarding,
@@ -18,6 +23,7 @@ import { AccountButton } from "../account/button.tsx";
 import { PaywallScreen } from "../paywall/screen.tsx";
 import { AnswerMark } from "./answer-mark.tsx";
 import { CreateAccountForm } from "../sign-in/screen.tsx";
+import { VerifyEmailScreen } from "../verify-email/screen.tsx";
 import { useSavedOnboarding } from "./device.ts";
 import { onboardingScene } from "./scenes.tsx";
 import { StarterListEditor } from "./starter-list.tsx";
@@ -25,6 +31,10 @@ import { TryNudge } from "./try-list.tsx";
 
 function OnboardingPaywall({ complete }: PaywallProps<TastikOnboarding>) {
   return <PaywallScreen accountHeader={false} onSubscribed={complete} />;
+}
+
+function ConfirmEmail({ progress }: ConfirmProps) {
+  return <VerifyEmailScreen progress={progress} />;
 }
 
 function SaveList({ choose }: AccountProps<TastikOnboarding>) {
@@ -45,7 +55,7 @@ function FirstRun({ saved }: { saved: SavedJourney | null }) {
   const { t } = useLanguage();
   const { analytics, onboarding } = useIntegrations();
   const router = useRouter();
-  const { ready } = useEntry();
+  const { ready, signsIn } = useEntry();
   const refresh = useRefreshSubscription();
   const tried = useTriedLists();
 
@@ -59,6 +69,8 @@ function FirstRun({ saved }: { saved: SavedJourney | null }) {
       stepDone={(step, answers) => step !== "demo" || tried(firstListName(answers))}
       Reveal={StarterListEditor}
       Account={SaveList}
+      Confirm={ConfirmEmail}
+      confirming={!signsIn && !ready}
       Paywall={OnboardingPaywall}
       saved={saved}
       onSave={(journey) => void onboarding.save(journey)}

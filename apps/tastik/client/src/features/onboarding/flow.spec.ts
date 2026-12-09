@@ -16,7 +16,7 @@ const inactive = { active: false, expiresAt: null };
 const active = { active: true, expiresAt: "2027-01-01T00:00:00.000Z" };
 
 describe("Tastik's first run", () => {
-  test("follows the approved order, creating the account right before the paywall, with no rating step", () => {
+  test("follows the approved order, creating the account and confirming its email right before the paywall, with no rating step", () => {
     expect(tastikOnboarding.steps.map((step) => step.kind)).toEqual([
       "promise",
       "question",
@@ -27,6 +27,7 @@ describe("Tastik's first run", () => {
       "progress",
       "reveal",
       "account",
+      "confirm",
       "paywall",
     ]);
   });

@@ -1,4 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
+import { unconfirmedScreen } from "../features/paywall/entry.ts";
 import { currentSession } from "../features/verify-email/session.ts";
 
 export const Route = createFileRoute("/_signedIn")({
@@ -9,6 +10,7 @@ export const Route = createFileRoute("/_signedIn")({
       throw redirect({ to: "/sign-in", search: { next: location.href } });
     }
     if (!session.account.emailVerified) {
+      if ((await unconfirmedScreen(context)) === "onboarding") throw redirect({ to: "/welcome" });
       throw redirect({ to: "/verify-email", search: { next: location.href } });
     }
   },

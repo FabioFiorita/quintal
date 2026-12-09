@@ -21,7 +21,7 @@ export function entry({
   reachedAccount,
   importing,
 }: EntryFacts) {
-  const confirmsEmail = signedIn && !verified;
+  const unconfirmed = signedIn && !verified;
   const ready = signedIn && verified;
   const imports = ready && importing;
   const account =
@@ -29,7 +29,10 @@ export function entry({
       ? { subscription, lists, invitations }
       : undefined;
   const welcomes =
-    !signedIn || (!imports && account !== undefined && opensOnOnboarding(account, reachedAccount));
+    !signedIn ||
+    (unconfirmed && reachedAccount) ||
+    (!imports && account !== undefined && opensOnOnboarding(account, reachedAccount));
+  const confirmsEmail = unconfirmed && !welcomes;
   const paywall = !imports && account !== undefined && !welcomes && opensOnPaywall(account);
   const firstScreen = !signedIn
     ? "/welcome"

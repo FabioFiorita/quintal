@@ -107,8 +107,8 @@ no lists: the app uses the client's local adapter, which keeps accounts and
 lists in memory until the page reloads. `email-link <email> <verify_email|reset_password>`
 prints the link the adapter "emailed"; with `--server` it is a real link to
 `open`, which confirms the address or leads to the reset page. A new
-email-and-password account stops on Check your email until its address is
-confirmed: `confirm-email <email>` opens the local adapter's link, and
+email-and-password account stops on Check your email, the first run's step
+before the paywall, until its address is confirmed: `confirm-email <email>` opens the local adapter's link, and
 I've confirmed (or coming back to the tab) moves on. Real email
 through Resend runs only on dev.tastik.fabiofiorita.com. The stepper's − and + and a
 kanban item's stage circle widen their touch area, so focus them and press Enter or Space.
@@ -144,7 +144,7 @@ v click button Continue
 v click button 'Save my list'
 v fill textbox Email ana@tastik.test
 v fill-label Password 'correct horse battery'
-v click button 'Create account'   # Check your email opens until the address is confirmed
+v click button 'Create account'   # Check your email, a step of the first run, until the address is confirmed
 v email-link ana@tastik.test verify_email
 v open '/api/auth/verify-email?…' # the printed link's path, without http://tastik.test; the server
                                   # confirms the address and sends the browser to /app/

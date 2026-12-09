@@ -106,7 +106,7 @@ test("starts on the list a tastik link names, and ignores other links", async ()
   }
 });
 
-test("stops a new account from the first run on Check your email inside the window", async () => {
+test("stops a new account from the first run on Check your email, a step of the first run, inside the window", async () => {
   const button = (name: string) => page.getByRole("button", { name, exact: true });
   const choose = (role: "radio" | "checkbox", name: string) =>
     page.getByRole(role, { name, exact: true }).click();
@@ -133,7 +133,8 @@ test("stops a new account from the first run on Check your email inside the wind
   await page.getByLabel("Password").fill("correct horse battery");
   await page.getByRole("button", { name: "Create account" }).click();
   await expect.poll(() => heading().textContent()).toBe("Check your email");
-  expect(page.url()).toMatch(/^tastik:\/\/app\/verify-email\b/);
+  expect(await page.getByRole("progressbar").getAttribute("aria-valuetext")).toBe("Step 10 of 11");
+  expect(page.url()).toMatch(/^tastik:\/\/app\/welcome\b/);
   expect(desktop.windows()).toHaveLength(1);
 });
 
