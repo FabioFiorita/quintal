@@ -843,9 +843,15 @@ All AI goes through one integration built on TanStack AI, with Google Gemini as 
 
 ### PLT-9 App deep links
 
-- Does: `tastik://lists/<id>` opens a list in the phone and desktop apps.
+- Does: `tastik://lists/<id>` opens a list in the phone and desktop apps. A bare `tastik://` brings a running phone app forward where it was. A link the phone app has no screen for opens its first screen instead of "Unmatched Route".
 - Surfaces: ios, desktop
-- Check: phone: open `tastik://lists/<id>` → that list. Desktop: the same link → that list.
+- Check: phone: open `tastik://lists/<id>` → that list. Desktop: the same link → that list. Phone: `tastik://nowhere` → the first screen.
+
+### PLT-10 Web links open the phone app
+
+- Does: On an iPhone or iPad with Tastik installed, a tapped link to `/app`, `/app/` or `/app/lists/<id>` on tastik.fabiofiorita.com or dev.tastik.fabiofiorita.com opens the app (Universal Links). Your lists opens on the first screen and a list opens on that list. Every other address stays in the browser: sign-in and email links under `/api`, Connect an assistant, Subscribe, Account, Reset password, Sign in, Sign up, Check your email and the site. Someone signed out lands on the welcome and, after signing in, on Your lists, not on the list. Someone without access to the list sees that it's gone, with Back to your lists.
+- Surfaces: ios, server
+- Check: server: `/.well-known/apple-app-site-association` claims exactly those paths for Tastik's app ID, and none of the web-only ones (`server/src/app.spec.ts`). Phone: `app.config.spec.ts` lists `applinks:` for both hosts, and `features/web-links/claimed.spec.ts` maps each claimed path to an existing screen. iPhone release or preview build: tap a list link in Notes or Messages → the app opens on that list; tap an invitation email's button → the app opens on Your lists with the invitation; tap a reset-password email link → Safari.
 
 ### PLT-11 Analytics and error reporting
 
@@ -891,7 +897,6 @@ Not in the first release:
 - **IMP-7 Export the whole account:** a JSON or CSV download of every list.
 - **WGT-2 Lock Screen and StandBy widgets.**
 - **WGT-3 Control Center controls:** Add Item and Open List.
-- **PLT-10 Web links open the phone app:** Universal Links.
 
 ## Appendix: v4 data to the server (for IMP-1)
 

@@ -2,6 +2,7 @@ export {
   appLink,
   appleAppIds,
   desktopSignInReturn,
+  phoneAppWebPaths,
   phoneOrigins,
   phoneSchemes,
   webCredentialHosts,

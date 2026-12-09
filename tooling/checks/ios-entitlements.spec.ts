@@ -24,7 +24,7 @@ test("names an App Group the build lost and a value that changed", () => {
     ),
   ).toEqual([
     `${where} doesn't declare com.apple.security.application-groups, which tooling/release/apple-app-ids.ts lists.`,
-    `${where} declares com.apple.developer.associated-domains as ["webcredentials:example.com"], but tooling/release/apple-app-ids.ts lists ["webcredentials:tastik.fabiofiorita.com","webcredentials:dev.tastik.fabiofiorita.com"].`,
+    `${where} declares com.apple.developer.associated-domains as ["webcredentials:example.com"], but tooling/release/apple-app-ids.ts lists ["webcredentials:tastik.fabiofiorita.com","webcredentials:dev.tastik.fabiofiorita.com","applinks:tastik.fabiofiorita.com","applinks:dev.tastik.fabiofiorita.com"].`,
   ]);
 });
 

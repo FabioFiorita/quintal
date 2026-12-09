@@ -57,11 +57,12 @@ test("dictation can ask for the microphone and speech recognition on both phones
   ).toBe(dictationPermissions.microphonePermission);
 });
 
-test("iOS links the app to every server it signs in to, so 1Password and Passwords offer that site's logins", () => {
+test("iOS links the app to every server it signs in to, so 1Password and Passwords offer that site's logins and its list links open the app", () => {
   expect(appleAppIds).toEqual([`9QH8M89WF9.${config.ios?.bundleIdentifier}`]);
-  expect(config.ios?.associatedDomains).toEqual(
-    webCredentialHosts.map((host) => `webcredentials:${host}`),
-  );
+  expect(config.ios?.associatedDomains).toEqual([
+    ...webCredentialHosts.map((host) => `webcredentials:${host}`),
+    ...webCredentialHosts.map((host) => `applinks:${host}`),
+  ]);
 });
 
 test("an iPhone in Brazilian Portuguese asks for every permission in Portuguese, and one in English asks in English", () => {

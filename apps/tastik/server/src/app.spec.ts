@@ -2,7 +2,7 @@ import appVersion from "@tastik/contracts/app-version.json" with { type: "json" 
 import { readFile } from "node:fs/promises";
 import { URL } from "node:url";
 import { expect, test } from "vitest";
-import { phoneOrigins, webCredentialHosts } from "@tastik/contracts";
+import { appleAppIds, phoneOrigins, webCredentialHosts } from "@tastik/contracts";
 import { appVersionHeader } from "@quintal/api/contracts";
 import { workerEnvironments } from "@quintal/api/testing";
 import {
@@ -10,7 +10,8 @@ import {
   tokenSessionHeader,
   twoFactorCookieHeader,
 } from "@quintal/auth/contracts";
-import { appleAppSiteAssociationPath } from "@quintal/auth/server";
+import { appleAppSiteAssociationPath, emailConfirmedPath } from "@quintal/auth/server";
+import { appsOpeningLink } from "@quintal/auth/testing";
 import { createTestApp, testOrigin } from "../testing.ts";
 import { createApp, desktopOrigin, openApiDocument } from "./app.ts";
 
@@ -101,9 +102,90 @@ test("tells iPhones and iPads that the app shares sign-ins with this site, so Au
   const response = await createApp().request(appleAppSiteAssociationPath);
   expect(response.status).toBe(200);
   expect(response.headers.get("content-type")).toBe("application/json");
-  expect(await response.json()).toEqual({
+  expect(await response.json()).toMatchObject({
     webcredentials: { apps: ["9QH8M89WF9.com.fabiofiorita.Tastik"] },
   });
+});
+
+async function tastikAssociation() {
+  return (await createApp().request(appleAppSiteAssociationPath)).json();
+}
+
+test.each(["/app", "/app/", "/app/?lang=pt-BR", "/app/lists/0b6f3c2e-list", "/app/lists/abc/"])(
+  "a tapped link to %s opens the Tastik phone app instead of the web",
+  async (path) => {
+    for (const host of webCredentialHosts) {
+      expect(appsOpeningLink(await tastikAssociation(), `https://${host}${path}`)).toEqual([
+        ...appleAppIds,
+      ]);
+    }
+  },
+);
+
+const webOnly = [
+  "/api/auth/verify-email?token=abc&callbackURL=/app/",
+  "/api/auth/reset-password/abc?callbackURL=/app/reset-password",
+  "/api/auth/callback/apple",
+  "/api/auth/callback/google",
+  "/api/auth/sign-in/social",
+  "/api/auth/desktop-sign-in/start",
+  "/api/auth/desktop-sign-in/finish",
+  emailConfirmedPath,
+  "/api/mcp",
+  "/api/oauth/authorize",
+  "/app/connect",
+  "/app/subscribe",
+  "/app/account",
+  "/app/account/",
+  "/app/account?tab=subscription",
+  "/app/reset-password?token=abc",
+  "/app/forgot-password",
+  "/app/sign-in",
+  "/app/sign-up",
+  "/app/verify-email",
+  "/app/welcome",
+  "/app/lists/",
+  "/APP/",
+  "/",
+  "/pt-BR",
+  "/pt-BR/",
+  "/privacy",
+  "/terms",
+  "/support",
+  "/assistants",
+  "/download",
+  "/pt-BR/privacy",
+  "/llms.txt",
+  "/privacy.md",
+  "/sitemap.xml",
+  "/robots.txt",
+  "/apple-touch-icon.png",
+  "/.well-known/apple-app-site-association",
+  "/.well-known/oauth-authorization-server",
+];
+
+test.each(webOnly)(
+  "a tapped link to %s stays in the browser, so sign-in, billing and the site keep working",
+  async (path) => {
+    for (const host of webCredentialHosts) {
+      expect(appsOpeningLink(await tastikAssociation(), `https://${host}${path}`)).toEqual([]);
+    }
+  },
+);
+
+test("every web app screen other than Your lists and a list stays in the browser", async () => {
+  const routeTree = await readFile(
+    new URL("../../web/src/routeTree.gen.ts", import.meta.url),
+    "utf8",
+  );
+  const association = await tastikAssociation();
+  const screens = new Set([...routeTree.matchAll(/fullPath: '([^']+)'/g)].map(([, path]) => path!));
+  expect(screens).toContain("/subscribe");
+  const opensApp = [...screens].filter(
+    (screen) =>
+      appsOpeningLink(association, `https://${webCredentialHosts[0]}/app${screen}`).length > 0,
+  );
+  expect(opensApp).toEqual(["/", "/lists/$listId"]);
 });
 
 test("every deployed web-credential host sends the app association to the Worker, not to static assets", () => {

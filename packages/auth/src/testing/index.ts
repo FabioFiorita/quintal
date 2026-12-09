@@ -40,3 +40,4 @@ export {
   type AccountMailbox,
   type RejectsWith,
 } from "./account-client.ts";
+export { appLinkPathsClaim, appsOpeningLink } from "./apple-app-site-association.ts";
