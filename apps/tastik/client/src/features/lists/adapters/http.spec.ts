@@ -127,11 +127,8 @@ test("an invitation emails the invitee once, in the inviter's language, with the
   const portuguese = createTastikClient(url, {
     newId: () => crypto.randomUUID(),
     session: memorySessionStore(),
-    fetch: (input, init) => {
-      const headers = new Headers(init?.headers);
-      headers.set("accept-language", "pt-BR,pt;q=0.9");
-      return server.fetch(input, { ...init, headers });
-    },
+    fetch: server.fetch,
+    language: "pt-BR",
   });
   await portuguese.signIn({ email: "ana@example.com", password: "correct horse battery" });
   await portuguese.invite(list.id, { email: "bea@example.com" });

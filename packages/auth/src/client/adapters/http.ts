@@ -111,6 +111,7 @@ export interface AccountFetchOptions {
   readonly appOrigin?: string;
   readonly deviceId?: () => Promise<string>;
   readonly userAgent?: string;
+  readonly language?: string;
 }
 
 export function accountRequest({
@@ -118,6 +119,7 @@ export function accountRequest({
   appOrigin,
   deviceId,
   userAgent,
+  language,
 }: Omit<AccountFetchOptions, "fetch">): (init: RequestInit) => Promise<RequestInit> {
   if (!session) return async (init) => init;
   return async (init) => {
@@ -127,6 +129,7 @@ export function accountRequest({
     if (appOrigin) headers.set(appOriginHeader, appOrigin);
     if (deviceId) headers.set(deviceIdHeader, await deviceId());
     if (userAgent) headers.set("user-agent", userAgent);
+    if (language) headers.set("accept-language", language);
     return { ...init, headers, credentials: "omit" };
   };
 }
