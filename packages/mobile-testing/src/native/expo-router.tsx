@@ -152,7 +152,7 @@ export function useIsFocused() {
 }
 
 export function useCanGoBack() {
-  return stackRoutes().length > 1;
+  return history.canGoBack || history.above !== undefined;
 }
 
 export function usePathname() {
@@ -173,7 +173,7 @@ export const router = {
   dismissTo: (path: string) => navigations.push(path),
   dismiss: (count = 1) => remove(count === 1 ? "back" : `dismiss ${count}`, "POP"),
   back: () => remove("back"),
-  canGoBack: () => stackRoutes().length > 1,
+  canGoBack: () => history.canGoBack || history.above !== undefined,
 };
 
 export function useRouter() {
@@ -196,7 +196,9 @@ const here = { key: "here", name: "here" };
 
 function stackRoutes() {
   return [
-    ...(history.canGoBack ? [{ key: "below", name: history.below ?? "index" }] : []),
+    ...((history.headerBack ?? history.canGoBack)
+      ? [{ key: "below", name: history.below ?? "index" }]
+      : []),
     here,
     ...(history.above === undefined ? [] : [{ key: "above", name: history.above }]),
   ];
