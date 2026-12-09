@@ -37,7 +37,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 - Does: Create an account with an email and a password at the first run's account step, then sign in with them. Sign in only signs in. A wrong password says so without revealing whether the email exists.
 - Surfaces: ios, server
-- Check: phone: sign up with a fresh email → Check your email; open the emailed link → Email confirmed (an old or broken link → This link has expired), back in the app I've confirmed → the paywall (the first run comes before the account, ONB-1); sign out; a wrong password → error; the right password → Today. An unconfirmed email never reaches onboarding, the paywall or Today (`paywall/entry.spec.ts`, `verify-email/screen.spec.tsx`, server `accounts/accounts.spec.ts`).
+- Check: phone: sign up with a fresh email → Check your email; open the emailed link → Email confirmed (an old or broken link → This link has expired), back in the app I've confirmed → the paywall (the first run comes before the account, ONB-1); sign out; a wrong password → error; the right password → Today. An unconfirmed email never reaches the paywall or Today; it waits on Check your email, inside the first run when this device reached its account step (ONB-1) (`paywall/entry.spec.ts`, `verify-email/screen.spec.tsx`, `onboarding/screen.spec.tsx`, server `accounts/accounts.spec.ts`).
 
 ### ACC-4 Reset a forgotten password
 

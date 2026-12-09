@@ -246,14 +246,16 @@ describe("confirming the email of a new account", () => {
     expect(filled(place(confirming, 4))).toBe(1);
   });
 
-  test("a device that quit while waiting reopens on the confirm step, or the account step after signing out", () => {
+  test("a device that quit while waiting reopens on the confirm step, the account step after signing out, or the plans once the link was opened", () => {
     const waiting = { step: "confirm_email", answers: { goal: ["a"] }, method: "email" };
     expect(resume(confirming, waiting, { account: "unconfirmed", ...now }).position).toBe(3);
     expect(
       resume(confirming, { ...waiting, step: "save" }, { account: "unconfirmed", ...now }).position,
     ).toBe(3);
     expect(resume(confirming, waiting, { account: "none", ...now }).position).toBe(2);
-    expect(resume(confirming, waiting, { account: "ready", ...now }).position).toBe(3);
+    const confirmedMeanwhile = resume(confirming, waiting, { account: "ready", ...now });
+    expect(confirmedMeanwhile.position).toBe(4);
+    expect(opened(confirming, confirmedMeanwhile, true)).toEqual([viewed(confirming, 4)]);
   });
 
   test("offers the skip link only before the account step", () => {

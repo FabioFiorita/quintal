@@ -108,6 +108,7 @@ export function resume(
   if (state === "unconfirmed" && reached && confirm !== undefined) position = confirm;
   else if (state !== "ready") position = Math.min(position, account);
   else if (reached) position = Math.max(position, account);
+  if (state === "ready" && position === confirm) position = flow.steps.length - 1;
   return {
     ...begin(),
     position,

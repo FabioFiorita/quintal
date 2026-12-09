@@ -118,7 +118,7 @@ describe("an onboarding flow", () => {
 
   test("creates the account right before the paywall, exactly once, so the purchase happens signed in", () => {
     expect(problems({ id: "no_account", steps: [promise, goal, paywall] })).toEqual([
-      "Add an account step right before the paywall, so people buy signed in to the account the server checks.",
+      "Add an account step right before the paywall, with at most a confirm step between them, so people buy signed in to the account the server checks.",
     ]);
     expect(problems({ id: "early_account", steps: [promise, account, goal, paywall] })).toEqual([
       "Step goal (question) comes after save (account). Keep the order promise → demo, questions, forms and tips → progress → reveal → account → confirm → paywall.",

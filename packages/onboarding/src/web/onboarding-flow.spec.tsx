@@ -126,7 +126,7 @@ describe("onboarding on the web", () => {
     signIn();
     await expect.element(page.getByText("Paywall for groceries")).toBeVisible();
     await expect.element(button("Back")).not.toBeInTheDocument();
-    await expect.element(page.getByRole("progressbar")).not.toBeInTheDocument();
+    await expect.element(progress).toHaveAttribute("aria-valuetext", "Step 9 of 9");
     expect(completions).toEqual([]);
     await button("Subscribe").click();
     await button("Subscribe").click();

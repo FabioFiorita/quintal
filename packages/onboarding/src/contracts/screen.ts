@@ -185,7 +185,6 @@ export function looseProps<Of extends Flow>(props: OnboardingFlowProps<Of>) {
     onComplete: props.onComplete as (answers: Answers) => void,
     saved: props.saved,
     onSave: props.onSave,
-    accountReady: props.accountReady,
     account,
     onSignIn: props.onSignIn,
   };
