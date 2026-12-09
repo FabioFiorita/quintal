@@ -2,7 +2,6 @@ import { SignInForm, SignUpForm, TwoStepCodeForm } from "@quintal/auth/web";
 import { useKeptOnDevice } from "@quintal/onboarding/client";
 import type { SavedJourney } from "@quintal/onboarding/contracts";
 import { OnboardingFlow, type AccountProps, type PaywallProps } from "@quintal/onboarding/web";
-import { useReportOnce } from "@quintal/ui/web";
 import { Button } from "@quintal/ui/shadcn/button";
 import {
   onboardingCopy,
@@ -24,6 +23,7 @@ import { AppHeader } from "../../ui/app-header.tsx";
 import { useAccountPages } from "../sign-in/pages.tsx";
 import { useSocialSignIn } from "../sign-in/social.ts";
 import { AccountMenu } from "../account/account-menu.tsx";
+import { Paywall } from "../paywall/screen.tsx";
 import { Page } from "../../ui/page.tsx";
 import { SiteFooter } from "../../site-footer.tsx";
 import { onboardingScene } from "./scenes.tsx";
@@ -32,9 +32,8 @@ import { TryNudge } from "./try-list.tsx";
 
 const route = getRouteApi("/welcome");
 
-function OnToPaywall({ complete }: PaywallProps<TastikOnboarding>) {
-  useReportOnce("paywall", () => complete());
-  return null;
+function OnboardingPaywall({ complete }: PaywallProps<TastikOnboarding>) {
+  return <Paywall onSubscribed={complete} />;
 }
 
 function SaveList({ choose }: AccountProps<TastikOnboarding>) {
@@ -124,14 +123,14 @@ function FirstRun({ saved }: { saved: SavedJourney | null }) {
         stepDone={(step, answers) => step !== "demo" || tried(firstListName(answers))}
         Reveal={StarterListEditor}
         Account={SaveList}
-        Paywall={OnToPaywall}
+        Paywall={OnboardingPaywall}
         saved={saved}
         onSave={(journey) => void onboarding.save(journey)}
         accountReady={session.data?.account.emailVerified === true}
         onSignIn={() => void router.navigate({ to: "/sign-in" })}
         onEvent={(event) => analytics.onboarding(event)}
         onComplete={() =>
-          void onboarding.forget().then(() => router.navigate({ to: "/subscribe", replace: true }))
+          void onboarding.forget().then(() => router.navigate({ to: "/", replace: true }))
         }
       />
     </Page>
