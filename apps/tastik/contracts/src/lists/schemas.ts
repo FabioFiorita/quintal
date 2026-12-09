@@ -4,10 +4,10 @@ import { accountErrorCodes, emailSchema } from "@quintal/auth/contracts";
 import { subscriptionErrorCodes } from "@quintal/subscriptions/contracts";
 import { aiFailedCode, aiLimitReachedErrorSchema, type AiErrorCode } from "@quintal/ai/contracts";
 import { assistantErrorCodes } from "../assistants/schemas.ts";
+import { stages } from "./stages.pure.ts";
 
 export const listKinds = ["simple", "stepper", "calculator", "kanban", "multi"] as const;
 export const itemKinds = ["simple", "stepper", "calculator", "kanban"] as const;
-export const stages = ["todo", "doing", "done"] as const;
 
 export const listIcons = [
   "list",
@@ -49,7 +49,6 @@ export type ListColor = (typeof listColors)[number];
 export type ListSort = (typeof listSorts)[number];
 export type ItemSort = (typeof itemSorts)[number];
 export type ItemKind = (typeof itemKinds)[number];
-export type Stage = (typeof stages)[number];
 export type Role = (typeof roles)[number];
 
 export const limits = {

@@ -25,7 +25,6 @@ export default {
   "try.fewer": "{{name}}, fewer",
   "try.more": "{{name}}, more",
   "try.moveTo": "{{name}}: {{stage}}. Move to {{next}}",
-  "try.moveNext": "Move to {{next}}",
   "try.cardHint": "Drag it, or press Space to pick it up and the arrow keys to move it.",
   "try.unsaved": "Try it. Nothing here is saved.",
   "try.announce.grab":
