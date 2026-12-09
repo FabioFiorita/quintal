@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { basename } from "node:path";
 
 export const fontNameIds = { family: 1, postScript: 6, typographicFamily: 16 } as const;
 
@@ -25,4 +26,29 @@ export function fontName(file: URL, id: number): string | undefined {
 
 export function familyName(file: URL): string | undefined {
   return fontName(file, fontNameIds.typographicFamily) ?? fontName(file, fontNameIds.family);
+}
+
+export function paywallFontProblems(options: {
+  family: string;
+  files: readonly string[];
+  androidFonts: readonly unknown[];
+  base: URL;
+}): string[] {
+  return options.files.flatMap((file) => {
+    const url = new URL(file, options.base);
+    const postScript = fontName(url, fontNameIds.postScript);
+    return [
+      ...(options.androidFonts.includes(file)
+        ? []
+        : [
+            `${file} isn't in expo-font's android.fonts, so it never reaches the app's assets/fonts.`,
+          ]),
+      ...(familyName(url) === options.family ? [] : [`${file} isn't a ${options.family} font.`]),
+      ...(basename(file, ".ttf") === postScript
+        ? []
+        : [
+            `${file} must be named ${postScript}.ttf. RevenueCat's Android paywall looks for assets/fonts/<PostScript name>.ttf and otherwise downloads the font, so a new person's first paywall shows the system font.`,
+          ]),
+    ];
+  });
 }
