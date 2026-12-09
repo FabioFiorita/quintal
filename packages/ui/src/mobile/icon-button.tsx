@@ -8,7 +8,11 @@ const kinds = {
     selected: "bg-selected/15 dark:bg-selected/25",
     spinner: "accent-foreground",
   },
-  primary: { box: "bg-primary active:opacity-80", selected: "", spinner: "accent-primary-foreground" },
+  primary: {
+    box: "bg-primary active:opacity-80",
+    selected: "",
+    spinner: "accent-primary-foreground",
+  },
 } as const;
 
 export function IconButton({

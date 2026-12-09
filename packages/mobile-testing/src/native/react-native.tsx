@@ -194,7 +194,11 @@ export function ScrollView({
 
 export function ActivityIndicator(props: Accessible & { colorClassName?: string }) {
   return (
-    <span role="progressbar" aria-label={props.accessibilityLabel} data-color={props.colorClassName} />
+    <span
+      role="progressbar"
+      aria-label={props.accessibilityLabel}
+      data-color={props.colorClassName}
+    />
   );
 }
 
