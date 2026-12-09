@@ -30,7 +30,12 @@ const keyboards = {
     autoComplete: "current-password",
     textContentType: "password",
   },
-  oneTimeCode: {
+  authenticatorCode: {
+    keyboardType: "number-pad",
+    autoComplete: "one-time-code",
+    textContentType: "oneTimeCode",
+  },
+  authenticatorOrBackupCode: {
     autoCapitalize: "none",
     autoCorrect: false,
     autoComplete: "one-time-code",
