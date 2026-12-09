@@ -423,6 +423,21 @@ describe("sign-in on the phone", () => {
       await expect.element(page.getByRole("button", { name: "Sign in" })).toBeVisible();
     });
 
+    test("creating an account pins its one Create account above the keyboard once an email is typed", async () => {
+      const pinned = () => page.getByTestId("keyboard-sticky");
+      const { social } = providers(signedInAs);
+      await showSignIn({ social, startIn: "signUp" });
+      await expect
+        .element(pinned().getByRole("button", { name: "I already have an account" }))
+        .toBeVisible();
+      await page.getByRole("textbox", { name: "Email" }).fill("new@example.com");
+      await expect.element(pinned().getByRole("button", { name: "Create account" })).toBeVisible();
+      expect(page.getByRole("button", { name: "Create account" }).elements()).toHaveLength(1);
+      await page.getByRole("button", { name: "I already have an account" }).click();
+      await expect.element(pinned().getByRole("button", { name: "Sign in" })).toBeVisible();
+      expect(page.getByRole("button", { name: "Sign in" }).elements()).toHaveLength(1);
+    });
+
     test("creating an account keeps the password away while Google's sheet is open", async () => {
       let answer: (credential: SocialCredential | null) => void = () => undefined;
       const { social, asked } = providers(
