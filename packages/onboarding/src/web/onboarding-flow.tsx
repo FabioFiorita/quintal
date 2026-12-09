@@ -49,8 +49,8 @@ function ProgressLines({
   return (
     <ul className="grid flex-1 content-start gap-3 sm:text-lg" aria-live="polite">
       {lines.slice(0, ticks).map((line) => (
-        <li key={line} className="flex items-center gap-3">
-          <CheckIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+        <li key={line} className="flex items-start gap-3">
+          <CheckIcon aria-hidden className="mt-1 size-4 shrink-0 text-muted-foreground sm:mt-1.5" />
           {line}
         </li>
       ))}
