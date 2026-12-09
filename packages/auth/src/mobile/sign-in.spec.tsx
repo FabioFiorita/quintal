@@ -404,6 +404,26 @@ describe("sign-in on the phone", () => {
       await expect.element(page.getByRole("button", { name: "Sign in" })).toBeVisible();
     });
 
+    test("creating an account keeps the password away while Google's sheet is open", async () => {
+      let answer: (credential: SocialCredential | null) => void = () => undefined;
+      const { social, asked } = providers(
+        () =>
+          new Promise((resolve) => {
+            answer = resolve;
+          }),
+      );
+      await showSignIn({ social, startIn: "signUp" });
+      const google = page.getByRole("button", { name: "Continue with Google" });
+      await google.click();
+      await expect.poll(() => asked).toEqual(["google"]);
+      await expect.element(google).toHaveAttribute("aria-busy", "true");
+      expect(page.getByLabelText("Password").elements()).toEqual([]);
+      expect(page.getByRole("button", { name: "Create account" }).elements()).toEqual([]);
+      answer(null);
+      await expect.element(google).toBeEnabled();
+      expect(page.getByLabelText("Password").elements()).toEqual([]);
+    });
+
     test("shows no provider buttons when the product passes none", async () => {
       await showSignIn();
       await expect.element(page.getByRole("button", { name: "Sign in" })).toBeVisible();
