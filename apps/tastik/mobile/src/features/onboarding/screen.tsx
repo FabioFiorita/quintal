@@ -17,6 +17,7 @@ import {
   useReportOnce,
 } from "../../ui/index.ts";
 import { useEntry } from "../paywall/entry-gate.tsx";
+import { AnswerMark } from "./answer-mark.tsx";
 import { CreateAccountForm } from "../sign-in/screen.tsx";
 import { OnboardingDemo } from "./demo.tsx";
 import { useSavedOnboarding } from "./device.ts";
@@ -62,6 +63,7 @@ export function OnboardingScreen() {
     <OnboardingFlow
       flow={tastikOnboarding}
       copy={onboardingCopy(t)}
+      OptionMark={AnswerMark}
       Demo={OnboardingDemo}
       Progress={TallyDrawing}
       Reveal={StarterListEditor}

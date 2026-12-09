@@ -248,6 +248,7 @@ describe("onboarding on the phone", () => {
       for (const pick of w.inTheWayPicks) {
         await page.getByRole("checkbox", { name: pick, exact: true }).click();
       }
+      for (const line of w.helpLines) await expect.element(page.getByText(line)).toBeVisible();
       await button(w.continue).click();
 
       await expect.element(heading()).toHaveTextContent(w.foundUs);

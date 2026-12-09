@@ -45,6 +45,7 @@ export { Checkbox, StepCircle } from "./checkbox.tsx";
 export { copyText } from "./clipboard.ts";
 export { useCacheFailures } from "./hooks/use-cache-failures.ts";
 export { LanguageProvider, useLanguage } from "./language.ts";
+export { AnswerGlyph, isAnswerGlyph, type AnswerGlyphName } from "./answer-glyph.tsx";
 export { ColorDot, ListMark, type ListMarkColor, type ListMarkIcon } from "./list-mark.tsx";
 export { AddedRow, DragHandle, ListScreen, ReorderScreen } from "./list-screen.tsx";
 export { ColorPicker, IconPicker } from "./mark-picker.tsx";
