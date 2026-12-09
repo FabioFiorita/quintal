@@ -70,6 +70,18 @@ function verificationLink(link: string, request: Request | undefined, locale: Ac
   return url.href;
 }
 
+function resetLink(link: string, request: Request | undefined, locale: AccountEmailLocale) {
+  const url = new URL(link);
+  const callback = url.searchParams.get("callbackURL");
+  if (request?.headers.get(tokenSessionHeader) !== "true" || !callback?.startsWith("/")) {
+    return link;
+  }
+  const landing = new URL(callback, url.origin);
+  landing.searchParams.set("lang", locale);
+  url.searchParams.set("callbackURL", `${landing.pathname}${landing.search}`);
+  return url.href;
+}
+
 const providerProfile = (profile: { name?: unknown }) => ({ name: displayName(profile.name) });
 
 function appleProvider(apple: AppleSignInOptions) {
@@ -231,7 +243,7 @@ export function createAuth({
         sendAccountEmail({
           kind: "reset_password",
           email: user.email,
-          link: url,
+          link: resetLink(url, request, locale(request)),
           locale: locale(request),
         }),
     },

@@ -29,6 +29,7 @@ test("PLT-16: a dose taken offline stays on the phone while an update is require
       const client = createCapshugClient("http://capshug.test", {
         fetch: gate.fetch,
         session,
+        language: "en",
         newId: () => crypto.randomUUID(),
         timeZone: () => "America/Sao_Paulo",
       });
@@ -93,6 +94,7 @@ test("PLT-16: an old build asked to update can still stop reminders here, sign o
       const client = createCapshugClient("http://capshug.test", {
         fetch: gate.fetch,
         session,
+        language: "en",
         newId: () => crypto.randomUUID(),
         timeZone: () => "America/Sao_Paulo",
       });

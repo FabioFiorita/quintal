@@ -26,6 +26,7 @@ async function signedIn(email = "ana@example.com") {
   const client = createCapshugClient(url, {
     fetch: server.fetch,
     session: memorySessionStore(),
+    language: "en",
     newId: () => crypto.randomUUID(),
     timeZone: () => "America/Sao_Paulo",
   });

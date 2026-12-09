@@ -60,6 +60,7 @@ export interface CapshugClientOptions {
   readonly appOrigin?: string;
   readonly deviceId?: () => Promise<string>;
   readonly userAgent?: string;
+  readonly language: string;
   readonly newId: () => string;
   readonly timeZone: () => string;
 }
@@ -71,6 +72,7 @@ export function createCapshugClient(baseUrl: string, options: CapshugClientOptio
     appOrigin: options.appOrigin,
     deviceId: options.deviceId,
     userAgent: options.userAgent,
+    language: options.language,
   });
   const api = hc<CapshugApp>(baseUrl, { fetch: request }).api;
   const { medicines, doses, subscription, devices } = api;

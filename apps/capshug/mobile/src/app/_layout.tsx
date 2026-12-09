@@ -51,8 +51,9 @@ const integrations = startIntegrations(locale);
 reportUncaughtErrors(integrations.reporting);
 refetchWhenAppReturns();
 followNetwork();
-const { client, server, keepsData, versionGate } = startClient(() =>
-  integrations.notifications.deviceId(),
+const { client, server, keepsData, versionGate } = startClient(
+  () => integrations.notifications.deviceId(),
+  locale,
 );
 const queryClient = createAppQueryClient(client);
 forgetJourneyOnSignOut(queryClient, sessionQueryOptions(client).queryKey, integrations.onboarding);

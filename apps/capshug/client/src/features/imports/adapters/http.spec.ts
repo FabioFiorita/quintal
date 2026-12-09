@@ -28,6 +28,7 @@ afterAll(async () => server?.dispose());
 async function signedIn(email = "ana@example.com") {
   const statuses: number[] = [];
   const client = createCapshugClient(url, {
+    language: "en",
     newId: () => sources.newId(),
     timeZone: () => sources.timeZone(),
     session: memorySessionStore(),

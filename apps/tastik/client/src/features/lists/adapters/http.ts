@@ -69,6 +69,7 @@ export function createTastikClient(
     session?: SessionStore;
     appOrigin?: string;
     userAgent?: string;
+    language?: string;
     newId: () => string;
     openLiveSocket?: OpenLiveSocket;
   },
@@ -77,6 +78,7 @@ export function createTastikClient(
     session: options.session,
     appOrigin: options.appOrigin,
     userAgent: options.userAgent,
+    language: options.language,
   };
   const request = accountFetch({ fetch: options.fetch, ...account });
   const authorize = accountRequest(account);

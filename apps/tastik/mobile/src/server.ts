@@ -16,7 +16,7 @@ export const secureSessionStore: SessionStore = {
   set: (token) => (token ? setItemAsync(sessionKey, token) : deleteItemAsync(sessionKey)),
 };
 
-export function startClient(): {
+export function startClient(language: string): {
   client: TastikClient;
   keepsData: boolean;
   versionGate?: AppVersionGate;
@@ -37,6 +37,7 @@ export function startClient(): {
       session: secureSessionStore,
       appOrigin: createURL(""),
       userAgent: phoneUserAgent("Tastik", Platform),
+      language,
       newId: randomUUID,
     }),
     keepsData: true,

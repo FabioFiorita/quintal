@@ -28,7 +28,10 @@ export function deviceTimeZone() {
   return timeZone;
 }
 
-export function startClient(deviceId: () => Promise<string>): {
+export function startClient(
+  deviceId: () => Promise<string>,
+  language: string,
+): {
   client: CapshugClient;
   server: string | null;
   keepsData: boolean;
@@ -50,6 +53,7 @@ export function startClient(deviceId: () => Promise<string>): {
       appOrigin: createURL(""),
       deviceId,
       userAgent: phoneUserAgent("Capshug", Platform),
+      language,
       newId: randomUUID,
       timeZone: deviceTimeZone,
     }),

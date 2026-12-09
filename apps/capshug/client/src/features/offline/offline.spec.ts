@@ -43,6 +43,7 @@ beforeEach(async () => {
       return server.fetch(input, init);
     },
     session: memorySessionStore(),
+    language: "en",
     newId: () => crypto.randomUUID(),
     timeZone: () => "America/Sao_Paulo",
   });

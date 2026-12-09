@@ -46,7 +46,7 @@ const integrations = startIntegrations(locale);
 reportUncaughtErrors(integrations.reporting);
 refetchWhenAppReturns();
 followNetwork();
-const { client, keepsData, versionGate } = startClient();
+const { client, keepsData, versionGate } = startClient(locale);
 
 const queryClient = createTastikQueryClient(client);
 forgetJourneyOnSignOut(queryClient, sessionQueryOptions(client).queryKey, integrations.onboarding);

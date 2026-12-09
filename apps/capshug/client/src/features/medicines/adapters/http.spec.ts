@@ -27,6 +27,7 @@ async function signedIn(email: string) {
   const client = createCapshugClient(url, {
     fetch: server.fetch,
     session: memorySessionStore(),
+    language: "en",
     newId: () => sources.newId(),
     timeZone: () => sources.timeZone(),
   });
@@ -95,6 +96,7 @@ test("refuses medicines and doses without an account", async () => {
   sources = realSources();
   const signedOut = createCapshugClient(url, {
     fetch: server.fetch,
+    language: "en",
     newId: () => crypto.randomUUID(),
     timeZone: () => "UTC",
   });
