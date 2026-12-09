@@ -1,5 +1,6 @@
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { AppleLogo, GoogleLogo } from "./brand-logos.tsx";
+import { ButtonSpinner, pressState } from "./button.tsx";
 
 const looks = {
   apple: {
@@ -23,28 +24,36 @@ export function ProviderButton({
   label,
   onPress,
   disabled = false,
-  working = false,
+  loading = false,
 }: {
   provider: SignInProvider;
   label: string;
   onPress: () => void;
   disabled?: boolean;
-  working?: boolean;
+  loading?: boolean;
 }) {
   const look = looks[provider];
+  const press = pressState({ loading, disabled });
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ disabled, busy: working }}
-      disabled={disabled}
+      accessibilityState={press.accessibilityState}
+      disabled={press.disabled}
       onPress={onPress}
-      className={`min-h-12 flex-row items-center justify-center gap-2 rounded-4xl px-5 ${look.box} ${disabled ? "opacity-50" : ""}`}
+      className={`min-h-12 flex-row items-center justify-center gap-2 rounded-4xl px-5 ${look.box} ${press.dimmed}`}
     >
-      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        {working ? <ActivityIndicator colorClassName={look.spinner} /> : look.logo()}
+      <View
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        className={press.content}
+      >
+        {look.logo()}
       </View>
-      <Text className={`font-sans text-[17px] font-semibold ${look.label}`}>{label}</Text>
+      <Text className={`font-sans text-[17px] font-semibold ${look.label} ${press.content}`}>
+        {label}
+      </Text>
+      {loading ? <ButtonSpinner colorClassName={look.spinner} /> : null}
     </Pressable>
   );
 }

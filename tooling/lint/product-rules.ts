@@ -223,7 +223,7 @@ const keyboardScreen = {
 } satisfies Rule;
 
 const primaryButtonMessage =
-  "A screen's main action goes in MainAction, not a primary Button in the screen's content. ActionScreen pins MainAction at the bottom, above the safe area and just above the keyboard, so people always see Save, Add or Continue however long the form is; the owner asked for this in both apps after Add, Save and Continue sat in the middle of a sheet or below the fold. Replace the Button with MainAction (same label, onPress and disabled), or give it kind=\"secondary\" when it isn't the screen's main action.";
+  "A screen's main action goes in MainAction, not a primary Button in the screen's content. ActionScreen pins MainAction at the bottom, above the safe area and just above the keyboard, so people always see Save, Add or Continue however long the form is; the owner asked for this in both apps after Add, Save and Continue sat in the middle of a sheet or below the fold. Replace the Button with MainAction (same label, onPress, disabled and loading), or give it kind=\"secondary\" when it isn't the screen's main action.";
 
 const formScreenActionMessage =
   "FormScreen is for pages without a main action, such as a document or a menu of rows, and has no pinned footer. A screen that ends in Save, Add or Continue is an ActionScreen with that action in MainAction, which pins it at the bottom above the safe area and the keyboard, so people always see it, with a peer choice such as Choose a photo in SecondaryAction right under it; the owner asked for this in both apps. Replace FormScreen with ActionScreen and the Button with MainAction.";
@@ -260,6 +260,102 @@ const formMainAction = {
         }
         if (!screens.has("ActionScreen")) return;
         for (const node of buttons) context.report({ node, message: primaryButtonMessage });
+      },
+    };
+  },
+} satisfies Rule;
+
+const pressables = new Set<string | undefined>([
+  "Button",
+  "MainAction",
+  "SecondaryAction",
+  "ProviderButton",
+  "IconButton",
+]);
+const spinners = new Set<string | undefined>([
+  "ActivityIndicator",
+  "LoaderCircleIcon",
+  "Loader2Icon",
+  "LoaderIcon",
+  "BusyLabel",
+]);
+const buttonLoadingMessage =
+  "Give the button loading={mutation.isPending} instead. The shared Button (and MainAction, SecondaryAction, IconButton, ProviderButton) locks itself from the tap until the result and swaps its label for a spinner in the label's colour, keeping its size and telling screen readers it is busy; the owner asked for that state on every button in both apps, after some buttons said \"Saving…\", drew their own spinner or only went grey. Keep the label as it is, drop the hand-made spinner and aria-busy, and lock a sibling that would start a conflicting action, such as Delete beside Save, with disabled.";
+
+function attributeNamed(node: Node, name: string) {
+  if (node.type !== "JSXOpeningElement") return undefined;
+  return node.attributes.find(
+    (attribute) => attribute.type === "JSXAttribute" && jsxName(attribute.name) === name,
+  );
+}
+
+const buttonLoading = {
+  create(context) {
+    const { sourceCode } = context;
+
+    function constantValue(node: Node & { type: "Identifier" }) {
+      let scope: ReturnType<typeof sourceCode.getScope> | null = sourceCode.getScope(node);
+      for (; scope; scope = scope.upper) {
+        const variable = scope.set.get(node.name);
+        if (!variable) continue;
+        const declarator = variable.defs[0]?.node;
+        return declarator?.type === "VariableDeclarator" && declarator.id.type === "Identifier"
+          ? declarator.init
+          : null;
+      }
+      return null;
+    }
+
+    function waits(node: Node | null | undefined, seen = new Set<Node>()): boolean {
+      if (!node || seen.has(node)) return false;
+      seen.add(node);
+      if (node.type === "Identifier")
+        return node.name === "isPending" || waits(constantValue(node), seen);
+      if (node.type === "MemberExpression")
+        return memberName(node) === "isPending" || waits(node.object, seen);
+      if (node.type === "JSXExpressionContainer") return waits(node.expression, seen);
+      if (node.type === "LogicalExpression" || node.type === "BinaryExpression")
+        return waits(node.left, seen) || waits(node.right, seen);
+      if (node.type === "ConditionalExpression")
+        return (
+          waits(node.test, seen) || waits(node.consequent, seen) || waits(node.alternate, seen)
+        );
+      if (node.type === "UnaryExpression") return waits(node.argument, seen);
+      if (node.type === "TemplateLiteral")
+        return node.expressions.some((expression) => waits(expression, seen));
+      if (node.type === "CallExpression")
+        return node.arguments.some((argument) => waits(argument, seen));
+      return false;
+    }
+
+    function drawsItsOwnWait(node: Node): boolean {
+      if (node.type === "JSXElement")
+        return (
+          spinners.has(jsxName(node.openingElement.name)) ||
+          node.children.some((child) => drawsItsOwnWait(child))
+        );
+      if (node.type === "JSXFragment") return node.children.some((child) => drawsItsOwnWait(child));
+      if (node.type === "JSXExpressionContainer") return waits(node.expression);
+      return false;
+    }
+
+    return {
+      JSXElement(node) {
+        const opening = node.openingElement;
+        if (!pressables.has(jsxName(opening.name))) return;
+        const handMade = opening.attributes.some((attribute) => {
+          if (attribute.type !== "JSXAttribute") return false;
+          const name = jsxName(attribute.name);
+          if (name === "aria-busy") return true;
+          if (name === undefined || name === "loading" || name === "disabled") return false;
+          if (/^on[A-Z]/.test(name) || name === "key") return false;
+          return waits(attribute.value);
+        });
+        const lockedByHand =
+          waits(attributeNamed(opening, "disabled")?.value) &&
+          attributeNamed(opening, "loading") === undefined;
+        if (handMade || lockedByHand || node.children.some((child) => drawsItsOwnWait(child)))
+          context.report({ node: opening, message: buttonLoadingMessage });
       },
     };
   },
@@ -425,6 +521,7 @@ export default {
     "sheet-presentation": sheetPresentation,
     "keyboard-screen": keyboardScreen,
     "form-main-action": formMainAction,
+    "button-loading": buttonLoading,
     "cached-writes": cachedWrites,
     "no-format-to-parts": noFormatToParts,
     "router-navigate": routerNavigate,
