@@ -268,7 +268,7 @@ test("IMP-2: a 5.x import brings in medicines, schedules, doses, refills, pauses
     color: "green",
     status: "active",
     stock: 40,
-    packSize: 43,
+    packSize: 40,
     lastPrice: { priceCents: 2590, currency: "BRL" },
     nextDoseAt: "2026-12-04T23:00:00.000Z",
     createdVia: "manual",
@@ -645,4 +645,113 @@ test("an imported pack whose old history counted 146 after the refill but showed
     count: 7,
   });
   expect(await corrected.json()).toMatchObject({ stock: 7, packSize: 10 });
+});
+
+type LegacyMedicine = LegacyImportPayload["medicines"][number];
+
+async function importOne(token: string, medicine: Partial<LegacyMedicine>) {
+  await json<LegacyImportResult>(
+    await call(token, "POST", "/imports/legacy", {
+      sourceVersion: "5.x",
+      timeZone: saoPaulo,
+      medicines: [
+        {
+          name: "Losartana",
+          form: "pill",
+          status: "active",
+          schedules: [{ id: ids.dipirona, kind: "as_needed", startsOn: "2026-11-01" }],
+          doses: [],
+          refills: [],
+          createdAt: "2026-11-01T12:00:00.000Z",
+          ...medicine,
+        },
+      ],
+      badges: [],
+    } satisfies LegacyImportPayload),
+    201,
+  );
+  const [imported] = await json<Medicine[]>(await call(token, "GET", "/medicines"));
+  return imported!;
+}
+
+const takenEverySixHours = (count: number) =>
+  Array.from({ length: count }, (_, index) => {
+    const at = new Date(Date.parse("2026-11-01T12:00:00.000Z") + index * 6 * 3_600_000);
+    return dose(ids.dipirona, at.toISOString(), "taken", at.toISOString());
+  });
+
+test("an imported medicine with 30 left after 120 taken doses and no refill is a pack of 30, not 150", async () => {
+  const ana = await signUp();
+  const imported = await importOne(ana.token, { stock: 30, doses: takenEverySixHours(120) });
+  expect(imported).toMatchObject({ unit: "count", stock: 30, packSize: 30 });
+
+  clock.now = "2026-12-04T23:00:00.000Z";
+  const taken = await call(ana.token, "POST", `/medicines/${imported.id}/doses`, {
+    id: crypto.randomUUID(),
+    amount: 1,
+  });
+  expect(taken.status).toBe(201);
+  const [after] = await json<Medicine[]>(await call(ana.token, "GET", "/medicines"));
+  expect(after).toMatchObject({ stock: 29, packSize: 30 });
+});
+
+test("an imported medicine refilled after the import counts its pack from that refill", async () => {
+  const ana = await signUp();
+  const imported = await importOne(ana.token, { stock: 5, doses: takenEverySixHours(120) });
+  clock.now = "2026-12-04T23:00:00.000Z";
+  const refilled = await call(ana.token, "POST", `/medicines/${imported.id}/stock`, {
+    id: crypto.randomUUID(),
+    kind: "refill",
+    quantity: 30,
+  });
+  expect(await refilled.json()).toMatchObject({ stock: 35, packSize: 35 });
+  await call(ana.token, "POST", `/medicines/${imported.id}/doses`, {
+    id: crypto.randomUUID(),
+    amount: 1,
+  });
+  const [after] = await json<Medicine[]>(await call(ana.token, "GET", "/medicines"));
+  expect(after).toMatchObject({ stock: 34, packSize: 35 });
+});
+
+test("an imported medicine with nothing left is a pack of 0 until the first refill", async () => {
+  const ana = await signUp();
+  const imported = await importOne(ana.token, { stock: 0, doses: takenEverySixHours(40) });
+  expect(imported).toMatchObject({ stock: 0, packSize: 0 });
+});
+
+test("an imported medicine in ml keeps the amount it had as its pack", async () => {
+  const ana = await signUp();
+  const imported = await importOne(ana.token, {
+    form: "liquid",
+    unit: "ml",
+    stock: 80,
+    doses: takenEverySixHours(60),
+  });
+  expect(imported).toMatchObject({ unit: "ml", stock: 80, packSize: 80 });
+});
+
+test("on an account that imported, a medicine made in the new app keeps the pack it started with", async () => {
+  const ana = await signUp();
+  await importOne(ana.token, { stock: 30, doses: takenEverySixHours(120) });
+  clock.now = "2026-12-04T23:00:00.000Z";
+  const made = await json<Medicine>(
+    await call(ana.token, "POST", "/medicines", {
+      id: crypto.randomUUID(),
+      name: "Atorvastatina",
+      form: "pill",
+      stock: 30,
+      schedules: [{ id: crypto.randomUUID(), kind: "as_needed", startsOn: "2026-12-04" }],
+    }),
+    201,
+  );
+  await call(ana.token, "POST", `/medicines/${made.id}/doses`, {
+    id: crypto.randomUUID(),
+    amount: 1,
+  });
+  const corrected = await call(ana.token, "POST", `/medicines/${made.id}/stock`, {
+    id: crypto.randomUUID(),
+    kind: "adjust",
+    count: 25,
+  });
+  expect(await corrected.json()).toMatchObject({ stock: 25, packSize: 30 });
 });

@@ -145,7 +145,7 @@ export function testLegacyImport(
           name: "Losartana",
           status: "active",
           stock: 40,
-          packSize: 42,
+          packSize: 40,
           lastPrice: { priceCents: 2590, currency: "BRL" },
         },
         { name: "Dipirona", status: "paused", stock: null, packSize: null, lastPrice: null },
@@ -212,6 +212,37 @@ export function testLegacyImport(
       expect(
         await client.recordStock(imported!.id, { id: client.newId(), kind: "adjust", count: 7 }),
       ).toMatchObject({ stock: 7, packSize: 10 });
+    });
+
+    test("30 left after 120 taken doses and no refill is a pack of 30, not one counted from the history", async () => {
+      const taken = Array.from({ length: 120 }, (_, index) => {
+        const at = new Date(Date.parse("2026-11-01T12:00:00.000Z") + index * 6 * 3_600_000);
+        return {
+          scheduleId: dipironaSchedule,
+          dueAt: at.toISOString(),
+          amount: 1,
+          status: "taken" as const,
+          takenAt: at.toISOString(),
+        };
+      });
+      await client.importLegacyData({
+        sourceVersion: "5.x",
+        timeZone: saoPaulo,
+        medicines: [
+          {
+            name: "Losartana",
+            form: "pill",
+            status: "active",
+            stock: 30,
+            schedules: [{ id: dipironaSchedule, kind: "as_needed", startsOn: "2026-11-01" }],
+            doses: taken,
+            refills: [],
+            createdAt: "2026-11-01T12:00:00.000Z",
+          },
+        ],
+        badges: [],
+      });
+      expect(await client.listMedicines()).toMatchObject([{ stock: 30, packSize: 30 }]);
     });
 
     test("a second try adds nothing and answers the first receipt", async () => {

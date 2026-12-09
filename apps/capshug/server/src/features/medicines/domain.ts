@@ -131,9 +131,8 @@ export interface Pause {
 
 export interface StockMark {
   kind: "refill" | "adjust";
-  quantity: number;
   totalAfter: number;
-  importCorrection: boolean;
+  imported: boolean;
   priceCents: number | null;
   currency: string | null;
 }
@@ -144,6 +143,7 @@ export interface MedicineState {
   schedules: ScheduleRevision[];
   stockTotal: number;
   stockMarks: StockMark[];
+  stockAtImport: number | null;
   latestPause: Pause | null;
   doses: DoseRecord[];
   rules: Record<string, ScheduleRule>;
@@ -417,18 +417,19 @@ export function stockOf(state: Pick<MedicineState, "medicine" | "stockTotal">) {
   return state.medicine.countsStock ? Math.round(state.stockTotal * 1000) / 1000 : null;
 }
 
-export function packSizeOf(state: Pick<MedicineState, "medicine" | "stockTotal" | "stockMarks">) {
+export function packSizeOf(
+  state: Pick<MedicineState, "medicine" | "stockTotal" | "stockMarks" | "stockAtImport">,
+) {
   const stock = stockOf(state);
   if (stock === null) return null;
-  const latestRefill = state.stockMarks.findLastIndex(({ kind }) => kind === "refill");
-  const sinceRefill = state.stockMarks.slice(Math.max(latestRefill, 0));
-  let importCorrectionsAfter = 0;
-  const totals = sinceRefill.toReversed().map(({ totalAfter, quantity, importCorrection }) => {
-    const total = totalAfter + importCorrectionsAfter;
-    if (importCorrection) importCorrectionsAfter += quantity;
-    return total;
-  });
-  const highest = Math.max(stock, ...totals);
+  const sinceImport = state.stockMarks.filter(({ imported }) => !imported);
+  const latestRefill = sinceImport.findLastIndex(({ kind }) => kind === "refill");
+  const sinceStart = sinceImport
+    .slice(Math.max(latestRefill, 0))
+    .map(({ totalAfter }) => totalAfter);
+  const packAtImport =
+    latestRefill === -1 && state.stockAtImport !== null ? [state.stockAtImport] : [];
+  const highest = Math.max(stock, ...packAtImport, ...sinceStart);
   return Math.round(highest * 1000) / 1000;
 }
 
