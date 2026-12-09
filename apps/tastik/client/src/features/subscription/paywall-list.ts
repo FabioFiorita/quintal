@@ -3,7 +3,10 @@ import { firstAnswerPending } from "@quintal/ui/hooks/first-answer-pending";
 import { useLists } from "../lists/lists.ts";
 import type { StarterListOnDevice } from "../onboarding/starter-list.ts";
 
-export function usePaywallList(starterList: StarterListOnDevice, noList: string): string | undefined {
+export function usePaywallList(
+  starterList: StarterListOnDevice,
+  noList: string,
+): string | undefined {
   const made = useKeptOnDevice(starterList);
   const lists = useLists();
   if (made) return made.name;

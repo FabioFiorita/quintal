@@ -106,9 +106,11 @@ kanban item's stage pill widen their touch area, so focus them and press Enter o
 
 `start --server` serves the app with the server's test app (`@tastik/server/testing`)
 behind `/api` on the same origin: real sign-in, lists in a local D1, and a
-subscription the run switches instead of RevenueCat's answer. Purchases go
-through the RevenueCat Test Store with its public key, so the paywall shows the
-real offering and the Test Store's dialog.
+subscription the run switches instead of RevenueCat's answer. The paywall is
+RevenueCat's own, drawn in the page from the Test Store's current offering, and buying
+opens the Test Store's dialog. Set `VITE_REVENUECAT_PREVIEW_OFFERING` to an offering's
+identifier before `start` to show one that isn't current yet, such as
+`paywall_a_preview`; production builds refuse it.
 
 ```sh
 v start --server
@@ -121,11 +123,17 @@ v open '/api/auth/verify-email?…' # the printed link's path, without http://ta
                                   # confirms the address and sends the browser to /app/
                                   # no subscription and no lists, so the paywall opens; the first run
                                   # starts signed out at /app/welcome and its account step leads here too
-v click button 'Subscribe'        # the yearly plan's button comes first
+v click button 'Subscribe'        # yearly comes selected; a paywall with steps shows Continue first
 v click button 'Test valid purchase'
 v subscription on                 # what RevenueCat would now tell the server
 v click button 'Already subscribed? Check again'
 ```
+
+The Test Store has no free trials. To see the free-week version, run `start` without
+`--server` and with `VITE_REVENUECAT_KEY` set to the Web Billing key from the
+`build:production` script: RevenueCat's sandbox then offers the free week. Without a
+key, `start` shows a local stand-in for the paywall with the list name and a Subscribe
+button per plan.
 
 `subscription <on|off|unreachable>` sets what the server hears about every
 account; `unreachable` makes it answer `503 subscription_check_failed`. These

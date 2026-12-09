@@ -138,10 +138,7 @@ export function useTestApp(width: number) {
       purchases:
         checkout === undefined
           ? state.purchases.purchases
-          : checkoutInBrowser(state.purchases.purchases, {
-              checkout,
-              open: (url) => state.opened.push(url),
-            }),
+          : checkoutInBrowser({ checkout, open: (url) => state.opened.push(url) }),
     };
     const queryClient = createTastikQueryClient(state.client);
     queryClient.setDefaultOptions({

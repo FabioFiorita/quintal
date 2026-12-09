@@ -1,5 +1,4 @@
 import { createContext, use, type ReactNode } from "react";
-import { firstAnswerPending } from "../ui/hooks/first-answer-pending.ts";
 import { useLastDecision } from "../ui/hooks/use-last-decision.ts";
 import { Loading } from "./loading.tsx";
 

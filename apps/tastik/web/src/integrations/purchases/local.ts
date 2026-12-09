@@ -12,8 +12,18 @@ export function createLocalPurchases({
   const t = translator(locale);
   const { yearly, monthly } = pricing(locale);
   const plans = [
-    { id: "$rc_annual", period: "yearly", freeTrial: true, line: t("paywall.yearlyTrial", { price: yearly }) },
-    { id: "$rc_monthly", period: "monthly", freeTrial: false, line: t("paywall.monthly", { price: monthly }) },
+    {
+      id: "$rc_annual",
+      period: "yearly",
+      freeTrial: true,
+      line: t("paywall.yearlyTrial", { price: yearly }),
+    },
+    {
+      id: "$rc_monthly",
+      period: "monthly",
+      freeTrial: false,
+      line: t("paywall.monthly", { price: monthly }),
+    },
   ] as const;
   const bought: { user: PurchasesUserId; planId: string }[] = [];
   let failNext = false;

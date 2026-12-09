@@ -45,6 +45,23 @@ describe("the release build check", () => {
     ).toContain("not a Test Store key (test_)");
   });
 
+  it("refuses a production build that shows a RevenueCat offering that isn't current", () => {
+    const production = { VITE_POSTHOG_KEY: "phc_real", VITE_REVENUECAT_KEY: "rcb_key" };
+    expect(
+      releaseProblem({ ...production, VITE_REVENUECAT_PREVIEW_OFFERING: "paywall_a_preview" }),
+    ).toContain("Production builds show RevenueCat's current offering");
+    expect(
+      releaseProblem({ ...production, VITE_REVENUECAT_PREVIEW_OFFERING: " " }),
+    ).toBeUndefined();
+    expect(
+      releaseProblem({
+        VITE_TASTIK_INTEGRATIONS: "development",
+        VITE_REVENUECAT_KEY: "test_key",
+        VITE_REVENUECAT_PREVIEW_OFFERING: "paywall_a_preview",
+      }),
+    ).toBeUndefined();
+  });
+
   it("builds web and desktop for production with RevenueCat's Web Billing key", () => {
     const script = (path: string, name: string) =>
       (
