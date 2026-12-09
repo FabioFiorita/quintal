@@ -1,9 +1,13 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
-import type { PaywallEvents, Purchases } from "./purchases.ts";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import type { PaywallEvents, PaywallProps, Purchases } from "./purchases.ts";
 import { createRevenueCatPurchases } from "./revenuecat.ts";
 import { accountOne, accountTwo, testPurchases } from "./testing.ts";
 
-const store = vi.hoisted(() => ({ calls: [] as unknown[], starts: true }));
+const store = vi.hoisted(() => ({
+  calls: [] as unknown[],
+  starts: true,
+  offerings: {} as Record<string, { identifier: string }>,
+}));
 
 vi.mock("react-native-purchases", () => {
   class Purchases {
@@ -18,22 +22,34 @@ vi.mock("react-native-purchases", () => {
       store.calls.push("isConfigured");
       return store.starts;
     }
+    static async getOfferings() {
+      store.calls.push("getOfferings");
+      return { all: store.offerings };
+    }
   }
   return { default: Purchases };
 });
 
 vi.mock("react-native-purchases-ui", () => ({
   default: { Paywall: function RevenueCatPaywall() {} },
+  CustomVariableValue: { string: (value: string) => ({ type: "string", value }) },
 }));
 
 beforeEach(() => {
   store.calls.length = 0;
   store.starts = true;
+  store.offerings = { paywall_a_preview: { identifier: "paywall_a_preview" } };
+  vi.stubGlobal("__DEV__", true);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
 });
 
 const testStore = () => createRevenueCatPurchases("test_key", { allowTestStore: true });
 
 interface StorePaywallProps {
+  options?: { offering?: unknown; customVariables?: unknown };
   onPurchaseStarted: (event: { packageBeingPurchased: unknown }) => void;
   onPurchaseCompleted: () => void;
   onPurchaseError: () => void;
@@ -41,9 +57,9 @@ interface StorePaywallProps {
   onRestoreError: () => void;
 }
 
-function storePaywall(Paywall: Purchases["Paywall"], events: PaywallEvents) {
-  const render = Paywall as (events: PaywallEvents) => { props: StorePaywallProps };
-  return render(events).props;
+function storePaywall(Paywall: Purchases["Paywall"], props: PaywallProps) {
+  const render = Paywall as (props: PaywallProps) => { props: StorePaywallProps };
+  return render(props).props;
 }
 
 function recorder() {
@@ -135,5 +151,51 @@ describe("RevenueCat purchases on the phone", () => {
     paywall.onRestoreCompleted();
     paywall.onRestoreError();
     expect(seen).toEqual([["restored"], ["restore failed"]]);
+  });
+
+  test("fills the paywall's text with the values the app passes", () => {
+    const { events } = recorder();
+    const paywall = storePaywall(testStore().Paywall, {
+      ...events,
+      variables: { medicine: "Sinvastatina 20 mg" },
+    });
+    expect(paywall.options?.customVariables).toEqual({
+      medicine: { type: "string", value: "Sinvastatina 20 mg" },
+    });
+  });
+
+  test("a development build shows the preview offering it names, instead of the current one", async () => {
+    const purchases = createRevenueCatPurchases("test_key", {
+      allowTestStore: false,
+      previewOffering: "paywall_a_preview",
+    });
+    await purchases.logIn(accountOne);
+    const { events } = recorder();
+    expect(storePaywall(purchases.Paywall, events).options?.offering).toEqual({
+      identifier: "paywall_a_preview",
+    });
+  });
+
+  test("a development build stops with a message when the preview offering doesn't exist", async () => {
+    store.offerings = {};
+    const purchases = createRevenueCatPurchases("test_key", {
+      allowTestStore: false,
+      previewOffering: "paywall_a_preview",
+    });
+    await expect(purchases.logIn(accountOne)).rejects.toThrow(
+      "RevenueCat has no offering paywall_a_preview",
+    );
+  });
+
+  test("a release build always shows the current offering", async () => {
+    vi.stubGlobal("__DEV__", false);
+    const purchases = createRevenueCatPurchases("test_key", {
+      allowTestStore: false,
+      previewOffering: "paywall_a_preview",
+    });
+    await purchases.logIn(accountOne);
+    const { events } = recorder();
+    expect(storePaywall(purchases.Paywall, events).options?.offering).toBeUndefined();
+    expect(store.calls).not.toContain("getOfferings");
   });
 });
