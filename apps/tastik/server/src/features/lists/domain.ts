@@ -189,6 +189,7 @@ export interface ListRules {
   };
   newListDefaults: ListSettings;
   listSettingsFor: (kind: ListKind) => { showsTotalWhenNew: boolean };
+  isDone: (item: Item) => boolean;
   newListPreferences: ListPreferences;
   newAccountPreferences: AccountPreferences;
   itemFields: Record<ItemKind, readonly string[]>;
@@ -294,10 +295,6 @@ export interface ListsContext {
   now(): string;
   newId(): string;
   ensureRoom(ownerId: string, bytes: number): Promise<void>;
-}
-
-function isDone(item: Item) {
-  return item.kind === "kanban" ? item.stage === "done" : item.done;
 }
 
 export function itemOf(record: ItemRecord): Item {
@@ -445,7 +442,7 @@ export async function getList(context: ListsContext, listId: string): Promise<Li
   return {
     ...list,
     itemCount: items.length,
-    doneCount: items.filter(isDone).length,
+    doneCount: items.filter(context.rules.isDone).length,
     items,
     tags,
     attachments: attachments.map(attachmentOf),
