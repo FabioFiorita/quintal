@@ -12,11 +12,11 @@ import type { Translate } from "@tastik/i18n";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
 import {
-  Button,
+  ActionScreen,
   Choice,
-  FormScreen,
   IconButton,
   Loading,
+  MainAction,
   SwitchRow,
   Text,
   TextField,
@@ -230,12 +230,18 @@ function ItemEditor({
   const [draft, setDraft] = useState(() => draftOf(item, item.kind));
   const [startedOn] = useState(item.version);
   const [problem, setProblem] = useState<Problem>();
+  const [failedSaves, setFailedSaves] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
+
+  function refuse(found: Problem | undefined) {
+    setProblem(found);
+    setFailedSaves(failedSaves + 1);
+  }
 
   function save() {
     const fields = draftFields(draft);
     if (typeof fields === "string") {
-      setProblem(draftProblem(t, fields));
+      refuse(draftProblem(t, fields));
       return;
     }
     setProblem(undefined);
@@ -257,7 +263,7 @@ function ItemEditor({
             onChangedElsewhere();
             return;
           }
-          setProblem(saveProblem(t, error));
+          refuse(saveProblem(t, error));
         },
       },
     );
@@ -272,7 +278,7 @@ function ItemEditor({
           ),
         }}
       />
-      <FormScreen>
+      <ActionScreen failedSaves={failedSaves}>
         {changedElsewhere ? <Text variant="error">{t("list.itemChanged")}</Text> : null}
         <ItemFields
           listId={item.listId}
@@ -283,9 +289,9 @@ function ItemEditor({
           onChange={setDraft}
         />
         <ItemAttachments listId={item.listId} itemId={item.id} />
-        <Button label={t("list.save")} onPress={save} disabled={updateItem.isPending} />
         <SaveProblem problem={problem} />
-      </FormScreen>
+        <MainAction label={t("list.save")} onPress={save} disabled={updateItem.isPending} />
+      </ActionScreen>
       <ItemMenu
         item={item}
         open={menuOpen}
@@ -321,8 +327,14 @@ function NewItemForm({
   const [pending, setPending] = useState<readonly PickedFile[]>([]);
   const [another, setAnother] = useState(false);
   const [problem, setProblem] = useState<Problem>();
+  const [failedSaves, setFailedSaves] = useState(0);
   const [added, setAdded] = useState<string>();
   const saving = createItem.isPending || files.adding.length > 0;
+
+  function refuse(found: Problem | undefined) {
+    setProblem(found);
+    setFailedSaves(failedSaves + 1);
+  }
 
   async function attachPending(created: string) {
     const attaching = pending;
@@ -335,7 +347,7 @@ function NewItemForm({
   function save() {
     const fields = draftFields(draft);
     if (typeof fields === "string") {
-      setProblem(draftProblem(t, fields));
+      refuse(draftProblem(t, fields));
       return;
     }
     setProblem(undefined);
@@ -353,13 +365,13 @@ function NewItemForm({
           setDraft(nextDraft(draft));
           setItemId(newId());
         },
-        onError: (error) => setProblem(saveProblem(t, error)),
+        onError: (error) => refuse(saveProblem(t, error)),
       },
     );
   }
 
   return (
-    <FormScreen>
+    <ActionScreen failedSaves={failedSaves}>
       <ItemFields
         listId={listId}
         tags={tags}
@@ -379,13 +391,13 @@ function NewItemForm({
       />
       <SwitchRow label={t("editItem.createAnother")} value={another} onChange={setAnother} />
       {added ? <Text variant="quiet">{added}</Text> : null}
-      <Button
+      <SaveProblem problem={problem} />
+      <MainAction
         label={t("try.add")}
         accessibilityLabel={t("editItem.create")}
         onPress={save}
         disabled={saving}
       />
-      <SaveProblem problem={problem} />
-    </FormScreen>
+    </ActionScreen>
   );
 }

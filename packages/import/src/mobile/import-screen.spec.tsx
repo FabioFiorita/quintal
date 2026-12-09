@@ -75,6 +75,9 @@ describe("bringing the old app's data in on the phone", () => {
     const calls = show({ report: { adjusted: 2, leftBehind: 0 } });
     await expect.element(heading()).toHaveTextContent("Bring your notes in");
     await expect.element(page.getByText("2 changed to fit.")).toBeVisible();
+    await expect
+      .element(page.getByTestId("keyboard-sticky").getByRole("button", { name: "Bring them in" }))
+      .toBeVisible();
     await button("Bring them in").click();
     await expect.element(heading()).toHaveTextContent("Your notes are in your account");
     await expect.element(page.getByText("2 changed to fit.")).toBeVisible();

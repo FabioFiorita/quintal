@@ -2,7 +2,7 @@ import { useList, useUpdateList } from "@tastik/client";
 import type { ListDetail } from "@tastik/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Button, FormScreen, Loading, Text, useLanguage } from "../../ui/index.ts";
+import { ActionScreen, Loading, MainAction, Text, useLanguage } from "../../ui/index.ts";
 import { ListFields, useListFields } from "../lists/list-fields.tsx";
 import { changeProblem, validName } from "../lists/problems.ts";
 
@@ -20,11 +20,13 @@ function EditListForm({ list }: { list: ListDetail }) {
   const fields = useListFields(list);
   const [nameProblem, setNameProblem] = useState<string>();
   const [saveProblem, setSaveProblem] = useState<string>();
+  const [failedSaves, setFailedSaves] = useState(0);
 
   function save() {
     const valid = validName(fields.name);
     if (!valid) {
       setNameProblem(t("lists.invalidName"));
+      setFailedSaves(failedSaves + 1);
       return;
     }
     setNameProblem(undefined);
@@ -37,13 +39,16 @@ function EditListForm({ list }: { list: ListDetail }) {
       },
       {
         onSuccess: () => router.back(),
-        onError: (error) => setSaveProblem(changeProblem(t, error)),
+        onError: (error) => {
+          setSaveProblem(changeProblem(t, error));
+          setFailedSaves(failedSaves + 1);
+        },
       },
     );
   }
 
   return (
-    <FormScreen>
+    <ActionScreen failedSaves={failedSaves}>
       <ListFields
         fields={fields}
         nameProblem={nameProblem}
@@ -51,8 +56,8 @@ function EditListForm({ list }: { list: ListDetail }) {
           fields.kind === list.kind ? t(`lists.kindHint.${fields.kind}`) : t("editList.kindChange")
         }
       />
-      <Button label={t("list.save")} onPress={save} disabled={updateList.isPending} />
       {saveProblem ? <Text variant="error">{saveProblem}</Text> : null}
-    </FormScreen>
+      <MainAction label={t("list.save")} onPress={save} disabled={updateList.isPending} />
+    </ActionScreen>
   );
 }

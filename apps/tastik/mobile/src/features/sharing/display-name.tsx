@@ -4,9 +4,9 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 import {
-  Button,
-  FormScreen,
+  ActionScreen,
   LinkRow,
+  MainAction,
   Sheet,
   Text,
   TextField,
@@ -46,7 +46,7 @@ export function NameForm({ submit, onSaved }: { submit: string; onSaved: () => v
         }
       />
       <Text variant="quiet">{t("displayName.detail")}</Text>
-      <Button label={submit} onPress={save} disabled={changeName.isPending} />
+      <MainAction label={submit} onPress={save} disabled={changeName.isPending} />
     </View>
   );
 }
@@ -90,8 +90,8 @@ export function NameScreen() {
   const { t } = useLanguage();
   const router = useRouter();
   return (
-    <FormScreen>
+    <ActionScreen>
       <NameForm submit={t("list.save")} onSaved={() => router.back()} />
-    </FormScreen>
+    </ActionScreen>
   );
 }

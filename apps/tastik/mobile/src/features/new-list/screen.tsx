@@ -3,7 +3,7 @@ import { describeListSchema, type ListKind } from "@tastik/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useIntegrations } from "../../integrations/provider.ts";
-import { Button, Choice, FormScreen, TextField, useLanguage } from "../../ui/index.ts";
+import { ActionScreen, Choice, MainAction, TextField, useLanguage } from "../../ui/index.ts";
 import { useAiConsent, useAiFeatures } from "../ai/consent.ts";
 import { useDictationField } from "../dictation/field.tsx";
 import { ListFields, useListFields } from "../lists/list-fields.tsx";
@@ -78,7 +78,7 @@ export function NewListScreen() {
   }
 
   return (
-    <FormScreen>
+    <ActionScreen>
       {aiFeatures ? (
         <Choice
           label={t("lists.new")}
@@ -118,7 +118,7 @@ export function NewListScreen() {
           kindNote={t(`lists.kindHint.${fields.kind}`)}
         />
       )}
-      <Button label={t("listForm.create")} onPress={create} disabled={pending} />
-    </FormScreen>
+      <MainAction label={t("listForm.create")} onPress={create} disabled={pending} />
+    </ActionScreen>
   );
 }

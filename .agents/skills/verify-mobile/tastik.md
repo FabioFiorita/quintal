@@ -32,6 +32,18 @@ The mic inside quick add and inside New list's Describe a list uses the local sp
 adapter in development builds: each press hears "Oat milk" and adds it after what was
 typed. The text stays in the field until Add or Create.
 
+## Forms
+
+New list, Edit list, New item, the item editor, Sharing and Account → Display name keep
+their main button (Create, Save, Add, Invite, Continue) pinned at the bottom, above the
+keyboard while typing; the fields scroll under it and the last field scrolls fully
+above it. A thin line tops the bar while fields continue under it or the keyboard is
+open, and goes away once everything fits above it. A failed save scrolls to its message at the end of the form. Stop sharing
+and Leave stay with the members, and someone who can't invite sees no bar at the
+bottom of Sharing. The import offer pins Bring them in, Try again or Continue the same way,
+with Not now under the text. Renaming a tag and the display name asked before sharing open
+as sheets at the height of their content, with Save under the field.
+
 ## Lists from before the update
 
 The Developer section's **Old app data** rows stand in for what Tastik 4 left on the

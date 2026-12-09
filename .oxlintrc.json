@@ -103,14 +103,7 @@
         "packages/auth/src/mobile/account-exit.tsx",
         "packages/auth/src/mobile/sign-in.tsx",
         "packages/auth/src/mobile/two-step.tsx",
-        "packages/auth/src/mobile/verify-email.tsx",
-        "packages/import/src/mobile/import-screen.tsx",
-        "apps/tastik/mobile/src/features/edit-item/screen.tsx",
-        "apps/tastik/mobile/src/features/edit-list/screen.tsx",
-        "apps/tastik/mobile/src/features/new-list/screen.tsx",
-        "apps/tastik/mobile/src/features/sharing/display-name.tsx",
-        "apps/tastik/mobile/src/features/sharing/members.tsx",
-        "apps/tastik/mobile/src/features/tags/screen.tsx"
+        "packages/auth/src/mobile/verify-email.tsx"
       ],
       "rules": {
         "product-rules/form-main-action": "error"

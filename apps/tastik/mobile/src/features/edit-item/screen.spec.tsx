@@ -9,7 +9,7 @@ const nextPaint = () => new Promise(requestAnimationFrame);
 describe("editing an item on the phone", () => {
   const { show } = useTestScreen();
 
-  test("says a failed save next to Save, not under the name", async () => {
+  test("says a failed save at the end of the form, above the pinned Save, not under the name", async () => {
     const ids = { list: "", item: "" };
     function Screen() {
       return <EditItemScreen listId={ids.list} itemId={ids.item} />;
@@ -27,12 +27,14 @@ describe("editing an item on the phone", () => {
         throw new TypeError("Failed to fetch");
       },
     });
-    const save = page.getByRole("button", { name: "Save" });
+    const save = page.getByTestId("keyboard-sticky").getByRole("button", { name: "Save" });
     await save.click();
     const problem = page.getByText("That didn't save. Try again.");
     await expect.element(problem).toBeVisible();
+    const lastField = page.getByRole("textbox", { name: "Link" });
     expect(
-      save.element().compareDocumentPosition(problem.element()) & Node.DOCUMENT_POSITION_FOLLOWING,
+      lastField.element().compareDocumentPosition(problem.element()) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
 

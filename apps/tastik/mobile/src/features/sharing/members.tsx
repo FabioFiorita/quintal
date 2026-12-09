@@ -13,11 +13,12 @@ import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert, View } from "react-native";
 import {
+  ActionScreen,
   Button,
   ErrorState,
-  FormScreen,
   IconButton,
   Loading,
+  MainAction,
   Row,
   Rows,
   Text,
@@ -45,7 +46,7 @@ export function MembersScreen({ listId }: { listId: string }) {
   const owner = detail.role === "owner";
 
   return (
-    <FormScreen>
+    <ActionScreen>
       <Stack.Screen options={{ title: t("sharing.title") }} />
       <Text variant="quiet">{detail.name}</Text>
       {owner ? <InviteForm listId={detail.id} /> : null}
@@ -56,7 +57,7 @@ export function MembersScreen({ listId }: { listId: string }) {
         {owner ? <PendingInvitations listId={detail.id} /> : null}
       </Rows>
       {owner ? <StopSharing list={detail} /> : <LeaveList list={detail} />}
-    </FormScreen>
+    </ActionScreen>
   );
 }
 
@@ -110,7 +111,7 @@ function InviteForm({ listId }: { listId: string }) {
       <Text variant="quiet">
         {invited ? t("sharing.invited", { email: invited }) : t("sharing.inviteDetail")}
       </Text>
-      <Button label={t("sharing.invite")} onPress={invite} disabled={invitation.isPending} />
+      <MainAction label={t("sharing.invite")} onPress={invite} disabled={invitation.isPending} />
     </View>
   );
 }
