@@ -50,11 +50,6 @@ export {
   type SwipeAction,
   ChoiceCards,
   type ChoiceCard,
-  FloatingHeader,
-  StepRow,
-  firstInStack,
-  rootPaywallRoute,
-  useFirstInStack,
 } from "@quintal/ui/mobile";
 export { addDays, atWallClock } from "./dates.ts";
 export { CapsuleHeart } from "./capsule-heart.tsx";

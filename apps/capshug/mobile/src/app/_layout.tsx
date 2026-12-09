@@ -33,12 +33,10 @@ import {
   AppRoot,
   ErrorState,
   KeepFirstScreenUnder,
-  firstInStack,
   LanguageProvider,
   Loading,
   pickLocale,
   refetchWhenAppReturns,
-  rootPaywallRoute,
   useLanguage,
   useSheets,
   useStackOptions,
@@ -224,7 +222,9 @@ function Navigator() {
             <Stack.Protected guard={ready} redirectTo={firstScreen}>
               <Stack.Screen
                 name="subscribe"
-                options={(position) => (firstInStack(position) ? rootPaywallRoute : sheet(""))}
+                options={({ navigation }) =>
+                  navigation.canGoBack() ? sheet("") : { title: "", headerLargeTitle: false }
+                }
                 listeners={{ focus: () => analytics.screenViewed({ screen: "paywall", locale }) }}
               />
               <Stack.Screen

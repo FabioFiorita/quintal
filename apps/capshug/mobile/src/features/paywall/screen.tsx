@@ -6,16 +6,9 @@ import {
   useSubscription,
 } from "@capshug/client";
 import { StorePaywall, type PaywallText, type PlanChoice } from "@quintal/subscriptions/mobile";
+import { Stack, useRouter } from "expo-router";
 import { useIntegrations } from "../../integrations/provider.ts";
-import {
-  ErrorState,
-  FloatingHeader,
-  Loading,
-  StepRow,
-  useCloseWhenSubscribed,
-  useFirstInStack,
-  useLanguage,
-} from "../../ui/index.ts";
+import { ErrorState, Loading, useCloseWhenSubscribed, useLanguage } from "../../ui/index.ts";
 import { problemMessage } from "../account/problems.ts";
 import { AccountButton } from "../account/tab-header.tsx";
 import { useFirstMedicineKept } from "../onboarding/first-medicine.ts";
@@ -29,12 +22,9 @@ const wording = {
 } as const satisfies Record<PaywallText, string>;
 
 function AccountHeader() {
-  if (!useFirstInStack()) return null;
-  return (
-    <FloatingHeader>
-      <StepRow left={<AccountButton />} />
-    </FloatingHeader>
-  );
+  const router = useRouter();
+  if (router.canGoBack()) return null;
+  return <Stack.Screen options={{ headerLeft: () => <AccountButton /> }} />;
 }
 
 export function SubscribeScreen() {

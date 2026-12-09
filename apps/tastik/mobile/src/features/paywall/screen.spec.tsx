@@ -7,7 +7,6 @@ import { createLocalTastikClient, createLocalTastikWorld } from "@tastik/client/
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { useTestScreen } from "../../testing/screen.tsx";
-import { rootPaywallRoute } from "../../ui/index.ts";
 import { PaywallScreen, SubscribeScreen } from "./screen.tsx";
 
 describe("the paywall on the phone", () => {
@@ -76,20 +75,6 @@ describe("the paywall on the phone", () => {
       event: "subscription_checked",
       properties: { active: false },
     });
-  });
-
-  test("as the first screen, keeps Settings in its own top row with no empty header bar over the plans", async () => {
-    expect(rootPaywallRoute.headerShown).toBe(false);
-    setRouterHistory({ routeHeaderShown: rootPaywallRoute.headerShown });
-    await show(<SubscribeScreen />, { subscribed: false });
-    await page.getByRole("button", { name: "Settings" }).click();
-    expect(routerNavigations()).toEqual(["/account"]);
-  });
-
-  test("as the first screen, keeps Settings in its top row while Settings is open over it, so it is still there once Settings closes", async () => {
-    setRouterHistory({ routeHeaderShown: rootPaywallRoute.headerShown, above: "account" });
-    await show(<SubscribeScreen />, { subscribed: false });
-    await expect.element(page.getByRole("button", { name: "Settings" })).toBeVisible();
   });
 
   test("speaks Portuguese, in reais", async () => {

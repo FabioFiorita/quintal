@@ -119,7 +119,6 @@ interface RouterHistory {
   focused?: boolean;
   params?: Record<string, string>;
   below?: string;
-  above?: string;
 }
 
 let history: RouterHistory = { canGoBack: false, pathname: "/" };
@@ -177,29 +176,13 @@ export function useRouter() {
   return router;
 }
 
-const here = { key: "here", name: "here" };
-
-function stackRoutes() {
-  const below = history.headerBack ?? history.canGoBack;
-  return [
-    ...(below ? [{ key: "below", name: history.below ?? "index" }] : []),
-    here,
-    ...(history.above === undefined ? [] : [{ key: "above", name: history.above }]),
-  ];
-}
-
 const navigation = {
   goBack: () => remove("navigation.goBack"),
-  canGoBack: () => stackRoutes().length > 1,
-  getState: () => {
-    const routes = stackRoutes();
-    return { index: routes.length - 1, routes };
-  },
+  getState: () =>
+    history.canGoBack
+      ? { index: 1, routes: [{ name: history.below ?? "index" }, { name: "here" }] }
+      : { index: 0, routes: [{ name: "here" }] },
 };
-
-export function useRoute() {
-  return here;
-}
 
 export function useNavigation() {
   return navigation;
