@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { around } from "../../text.ts";
 import { Count, Name, Panel, Row, Tick } from "../../ui/demo-parts.tsx";
 import { RollingNumber } from "../../ui/rolling-number.tsx";
+import { StepCircle } from "../../ui/step-circle.tsx";
 import { listTypes, type ListType } from "../try-a-list/list.ts";
 
 const doneMarker = "⁠⁣⁠";
@@ -217,15 +218,11 @@ function MultiDemo({ locale }: { locale: Locale }) {
             <span className="font-semibold tabular-nums">{number(1500)}</span>
           </Row>
           <Row>
-            <span className="size-5 shrink-0" />
-            <Name>{t("example.multi.books")}</Name>
-            <span
-              key={state.books}
-              data-done={state.books === "done" ? "" : undefined}
-              className="animate-settle rounded-full px-2.5 py-0.5 text-xs font-medium text-foreground ring-1 ring-foreground/15 data-done:bg-primary/10 data-done:text-selected data-done:ring-primary/30"
-            >
-              {t(`try.stage.${state.books}`)}
-            </span>
+            <StepCircle
+              fill={state.books === "done" ? "full" : "half"}
+              label={t(`try.stage.${state.books}`)}
+            />
+            <Name done={state.books === "done"}>{t("example.multi.books")}</Name>
           </Row>
         </ul>
       </Panel>

@@ -1,25 +1,8 @@
 import { stageAfter, type Stage } from "@tastik/contracts";
 import type { Translate } from "@tastik/i18n";
-import { CheckIcon } from "../../ui/icons.ts";
+import { StepCircle } from "../../ui/step-circle.tsx";
 
-const circle = "relative flex size-5 shrink-0 items-center justify-center rounded-full border";
-const fills = {
-  todo: "border-input dark:bg-input/30",
-  doing: "border-primary dark:bg-input/30",
-  done: "border-primary bg-primary text-primary-foreground",
-} as const;
-
-function Fill({ stage }: { stage: Stage }) {
-  if (stage === "doing") {
-    return (
-      <span className="absolute inset-0 overflow-hidden rounded-full">
-        <span className="absolute inset-y-0 left-0 w-1/2 bg-primary" />
-      </span>
-    );
-  }
-  if (stage === "done") return <CheckIcon className="size-3.5" />;
-  return null;
-}
+const fills = { todo: "empty", doing: "half", done: "full" } as const;
 
 export function StageCircle({
   name,
@@ -33,25 +16,16 @@ export function StageCircle({
   onAdvance: (next: Stage) => void;
 }) {
   const next = stageAfter(stage);
-  if (next === undefined) {
-    return (
-      <span role="img" aria-label={t(`try.stage.${stage}`)} className={`${circle} ${fills[stage]}`}>
-        <Fill stage={stage} />
-      </span>
-    );
-  }
+  if (next === undefined) return <StepCircle fill={fills[stage]} label={t(`try.stage.${stage}`)} />;
   return (
-    <button
-      type="button"
-      onClick={() => onAdvance(next)}
-      aria-label={t("try.moveTo", {
+    <StepCircle
+      fill={fills[stage]}
+      label={t("try.moveTo", {
         name,
         stage: t(`try.stage.${stage}`),
         next: t(`try.stage.${next}`),
       })}
-      className={`${circle} ${fills[stage]} outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50`}
-    >
-      <Fill stage={stage} />
-    </button>
+      onPress={() => onAdvance(next)}
+    />
   );
 }
