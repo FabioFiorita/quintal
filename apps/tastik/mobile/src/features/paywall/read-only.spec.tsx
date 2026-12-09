@@ -14,7 +14,7 @@ import { page } from "vitest/browser";
 import { FirstList, useTestScreen } from "../../testing/screen.tsx";
 import { ListDetailScreen } from "../list/screen.tsx";
 import { ListsScreen } from "../lists/screen.tsx";
-import { PaywallScreen } from "./screen.tsx";
+import { SubscribeScreen } from "./screen.tsx";
 
 const wording = {
   en: {
@@ -232,7 +232,7 @@ describe("PAY-1: a lapsed subscriber on the phone", () => {
     setRouterHistory({ canGoBack: true });
     await show(
       <>
-        <PaywallScreen />
+        <SubscribeScreen />
         {list}
       </>,
       { subscribed: false, lists: [packing] },
@@ -254,13 +254,13 @@ describe("PAY-1: a lapsed subscriber on the phone", () => {
 
   test("a paywall pushed over the lists shows Back while the router still holds only the lists", async () => {
     setRouterHistory({ canGoBack: false, headerBack: true });
-    await show(<PaywallScreen />, { subscribed: false, lists: [packing] });
+    await show(<SubscribeScreen />, { subscribed: false, lists: [packing] });
     await expect.element(page.getByRole("button", { name: "$2.99 a month" })).toBeVisible();
     expect(page.getByRole("button", { name: "Account" }).elements()).toEqual([]);
   });
 
   test("subscribing from the first screen opens the lists", async () => {
-    await show(<PaywallScreen />, { subscribed: false });
+    await show(<SubscribeScreen />, { subscribed: false });
     await expect.element(page.getByRole("button", { name: "Account" })).toBeVisible();
     await page.getByRole("button", { name: "$2.99 a month" }).click();
     await expect.poll(routerNavigations).toEqual(["/"]);

@@ -1,13 +1,17 @@
 import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { localPassword } from "@quintal/auth/client/local";
+import type { SavedJourney } from "@quintal/onboarding/contracts";
 import { tastikOnboarding, useSession, useSignIn, useSignOut } from "@tastik/client";
 import { Pressable, Text } from "react-native";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
+import { localPaywallLabels } from "../../integrations/purchases/local.ts";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { EntryGate } from "../paywall/entry-gate.tsx";
 import { useSavedOnboarding } from "./device.ts";
 import { OnboardingScreen } from "./screen.tsx";
+
+type Shown = Awaited<ReturnType<ReturnType<typeof useTestScreen>["show"]>>;
 
 const flow = "tastik_first_run";
 const answers = tastikOnboarding.steps.flatMap((step) =>
@@ -195,7 +199,7 @@ describe("onboarding on the phone", () => {
   });
 
   test.each(["en", "pt-BR"] as const)(
-    "in %s, walks from the welcome to the account, creates it by email and hands over to the paywall signed in, sending only how they found Tastik, never another answer or the email",
+    "in %s, walks from the welcome to the account, creates it by email and buys on the paywall inside the first run, which completes it once, sending only how they found Tastik, never another answer or the email",
     async (locale) => {
       const w = words[locale];
       const { analytics, errors, onboarding, starterList, client, purchases } = await show(
@@ -320,10 +324,21 @@ describe("onboarding on the phone", () => {
 
       await client.openLink(client.lastEmail("ana@example.com", "verify_email")!.link);
       await button("Check the session").click();
-      await expect.poll(() => routerNavigations()).toEqual(["/subscribe"]);
-      expect(await onboarding.saved()).toBeNull();
-      expect(purchases.read()).toEqual([]);
+      const yearly = button(localPaywallLabels(locale).yearly);
+      await expect.element(yearly).toBeVisible();
+      expect(routerNavigations()).toEqual([]);
+      expect(analytics.read().map((entry) => entry.event)).not.toContain("onboarding_completed");
+      expect(await onboarding.saved()).toMatchObject({ step: "paywall" });
+      await yearly.click();
+      await expect.poll(() => onboarding.saved()).toBeNull();
+      expect((await client.subscription()).active).toBe(true);
+      expect(purchases.read().map((purchase) => purchase.period)).toEqual(["yearly"]);
+      expect(routerNavigations()).toEqual([]);
       const funnel = analytics.read();
+      const order = funnel.map((entry) => entry.event);
+      expect(order.indexOf("purchase_completed")).toBeLessThan(
+        order.indexOf("onboarding_completed"),
+      );
       expect(funnel.filter((entry) => entry.event.startsWith("onboarding_"))).toEqual([
         { event: "onboarding_started", properties: { flow, step_count: 10 } },
         viewed("promise", "promise", 1),
@@ -459,7 +474,8 @@ describe("onboarding on the phone", () => {
       },
     });
     await button("Continue with Apple").click();
-    await expect.poll(() => routerNavigations()).toEqual(["/subscribe"]);
+    await expect.element(button("$14.99 a year, first week free")).toBeVisible();
+    expect(routerNavigations()).toEqual([]);
     expect(analytics.read()).toContainEqual({
       event: "onboarding_account_completed",
       properties: { flow, step: "save_list", method: "apple" },
@@ -516,7 +532,7 @@ describe("onboarding on the phone", () => {
     expect(routerNavigations()).toEqual([]);
   });
 
-  test("#400: an account with nothing yet, signing in at the account step, waits for the check, then completes once and opens the paywall", async () => {
+  test("#400: an account with nothing yet, signing in at the account step, waits for the check, then completes the account step once and shows the paywall", async () => {
     const { analytics } = await show(<WelcomeOrElsewhere />, {
       signedOut: true,
       subscribed: false,
@@ -532,10 +548,65 @@ describe("onboarding on the phone", () => {
     });
     await expect.element(heading()).toHaveTextContent("Save your list");
     await button("Sign in as you").click();
-    await expect.poll(() => routerNavigations()).toEqual(["/subscribe"]);
+    await expect.element(button("$14.99 a year, first week free")).toBeVisible();
+    expect(routerNavigations()).toEqual([]);
     const events = analytics.read().map((entry) => entry.event);
     expect(events.filter((event) => event === "onboarding_account_completed")).toHaveLength(1);
     expect(events).not.toContain("onboarding_started");
+    expect(events).not.toContain("onboarding_completed");
     expect(page.getByText("Opened /").query()).toBeNull();
   });
+
+  const atPaywall = {
+    step: "paywall",
+    answers: {
+      lists_most: ["packing"],
+      shares_with: ["just_me"],
+      gets_in_way: [],
+      found_us: ["google"],
+    },
+  } satisfies SavedJourney;
+
+  test.each([
+    {
+      way: "buying a plan",
+      before: "purchase_completed" as const,
+      subscribe: async () => {
+        await button("$14.99 a year, first week free").click();
+      },
+    },
+    {
+      way: "restoring a purchase the store holds",
+      before: "purchases_restored" as const,
+      subscribe: async (screen: Shown) => {
+        screen.purchases.storeHoldsPurchase();
+        await button("Restore purchases").click();
+      },
+    },
+    {
+      way: "checking again after subscribing elsewhere",
+      before: "subscription_checked" as const,
+      subscribe: async (screen: Shown) => {
+        screen.client.subscribe();
+        await page.getByRole("link", { name: "Already subscribed? Check again" }).click();
+      },
+    },
+  ])(
+    "on the first run's paywall, $way completes the first run once, forgets it and opens the lists, never the paywall screen",
+    async ({ before, subscribe }) => {
+      const screen = await show(<WelcomeOrElsewhere />, {
+        subscribed: false,
+        onboardingLeftAt: atPaywall,
+      });
+      await expect.element(button("Restore purchases")).toBeVisible();
+      expect(page.getByText("Opened /subscribe").query()).toBeNull();
+      await subscribe(screen);
+      await expect.element(page.getByText("Opened /")).toBeVisible();
+      await expect.poll(() => screen.onboarding.saved()).toBeNull();
+      const events = screen.analytics.read().map((entry) => entry.event);
+      expect(events.filter((event) => event === "onboarding_completed")).toHaveLength(1);
+      expect(events.indexOf(before)).toBeLessThan(events.indexOf("onboarding_completed"));
+      expect(routerNavigations()).toEqual([]);
+    },
+  );
 });

@@ -83,7 +83,7 @@ describe.each([1280, 320])("creating an account at %i pixels", (width) => {
     await expect.element(heading()).toHaveTextContent("Your lists");
   });
 
-  test("never stops an account Google already confirmed", async () => {
+  test("never stops an account Google already confirmed, and resumes the first run on its paywall step", async () => {
     const client = open("/sign-in", {
       signedOut: true,
       subscribed: false,
@@ -102,7 +102,8 @@ describe.each([1280, 320])("creating an account at %i pixels", (width) => {
     });
     await state.router.router.navigate({ to: "/" });
     await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
-    expect(state.router.router.state.location.pathname).toBe("/subscribe");
+    expect(state.router.router.state.location.pathname).toBe("/welcome");
+    expect(await state.onboarding.saved()).toMatchObject({ step: "paywall" });
   });
 
   test("sends the confirmation link again", async () => {
