@@ -49,7 +49,7 @@ export function firstRunScene({ step, answers }: SceneProps<FirstRunFlow>) {
     case "promise":
       return <TodayLoop />;
     case "medicine":
-      return <MedicineScene someone={answers.for_whom?.[0] === "someone"} />;
+      return <MedicineScene />;
     case "how_often":
       return <ScheduleScene />;
     case "times":
@@ -98,11 +98,7 @@ export function FirstRunForm({ step, answers, checked }: FormProps<FirstRunFlow>
       return (
         <View className="gap-4">
           <ChoiceCards
-            label={
-              answers.for_whom?.[0] === "someone"
-                ? t("onboarding.howOftenSomeone", { context: doseVerb(run.draft.form) })
-                : t("onboarding.howOften", { context: doseVerb(run.draft.form) })
-            }
+            label={t("onboarding.howOften", { context: doseVerb(run.draft.form) })}
             options={repetitions.map((repetition) => ({
               value: repetition,
               label: t(`onboarding.howOften.${repetition}`),

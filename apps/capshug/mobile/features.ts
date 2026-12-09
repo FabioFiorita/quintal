@@ -29,9 +29,6 @@ export function features() {
             onboarding: {
               promise: t("onboarding.promise"),
               start: t("onboarding.start"),
-              forWhom: t("onboarding.forWhom"),
-              forMe: t("onboarding.forWhom.me"),
-              forSomeone: t("onboarding.forWhom.someone"),
               medicine: t("onboarding.medicine"),
               medicineName: t("onboarding.medicineName"),
               howOften: t("onboarding.howOften", { context: doseVerb() }),

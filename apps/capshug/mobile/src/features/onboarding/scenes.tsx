@@ -137,12 +137,10 @@ function MedicineRow({
   time,
   detail,
   right,
-  someone = false,
 }: {
   time?: string;
   detail: string;
   right?: ReactNode;
-  someone?: boolean;
 }) {
   const { t } = useLanguage();
   const { draft } = useFirstRun();
@@ -153,7 +151,7 @@ function MedicineRow({
       <View className="min-w-0 flex-1 gap-0.5">
         {time ? <Text variant="section">{time}</Text> : null}
         <Text variant="name" lines={1}>
-          {name || (someone ? t("onboarding.medicineEmptySomeone") : t("onboarding.medicineEmpty"))}
+          {name || t("onboarding.medicineEmpty")}
         </Text>
         {detail ? (
           <Text variant="quiet" lines={1}>
@@ -170,12 +168,12 @@ function Card({ children }: { children: ReactNode }) {
   return <View className="gap-3 rounded-2xl border border-border bg-card p-4">{children}</View>;
 }
 
-export function MedicineScene({ someone }: { someone: boolean }) {
+export function MedicineScene() {
   const showing = useShowing();
   return (
     <ScenePanel>
       <Card>
-        <MedicineRow detail={showing.detail} someone={someone} />
+        <MedicineRow detail={showing.detail} />
         {showing.name === "" ? (
           <View className="h-9 self-stretch rounded-xl border-2 border-dashed border-border" />
         ) : null}

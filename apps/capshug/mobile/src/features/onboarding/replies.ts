@@ -31,8 +31,6 @@ export function replyFor(t: Translate, trouble: Trouble, facts: ReplyFacts): str
         : t("onboarding.troubleReply.stockNotCounted");
     case "unsure":
       return t("onboarding.troubleReply.unsure");
-    case "caring":
-      return t("onboarding.troubleReply.caring");
   }
 }
 
@@ -42,7 +40,6 @@ export function troubleReplies(t: Translate, facts: ReplyFacts): Record<Trouble,
     unsure: replyFor(t, "unsure", facts),
     stock: replyFor(t, "stock", facts),
     times: replyFor(t, "times", facts),
-    caring: replyFor(t, "caring", facts),
   };
 }
 
