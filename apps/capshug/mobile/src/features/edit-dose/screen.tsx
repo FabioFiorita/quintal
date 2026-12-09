@@ -28,6 +28,7 @@ import {
   useLanguage,
   useNow,
   useToday,
+  detailList,
 } from "../../ui/index.ts";
 import { writeDay } from "../../ui/dates.ts";
 import { loadProblem, problemMessage } from "../history/problems.ts";
@@ -202,17 +203,19 @@ function EditDoseForm({
         <Facts
           facts={[
             medicine.strength,
-            ...doseFacts(
-              t,
-              locale,
-              dose,
-              medicine,
-              scheduled
-                ? t("editDose.dueOn", {
-                    day: writeDay(dose.localDue.slice(0, 10), locale),
-                    time: dueTime(clock, dose),
-                  })
-                : null,
+            ...detailList(
+              doseFacts(
+                t,
+                locale,
+                dose,
+                medicine,
+                scheduled
+                  ? t("editDose.dueOn", {
+                      day: writeDay(dose.localDue.slice(0, 10), locale),
+                      time: dueTime(clock, dose),
+                    })
+                  : null,
+              ),
             ),
           ].filter((fact): fact is string => Boolean(fact))}
         />

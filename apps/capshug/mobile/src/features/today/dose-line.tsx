@@ -1,7 +1,16 @@
 import type { Medicine } from "@capshug/contracts";
 import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
-import { DoseName, Facts, LateTime, MedicineMark, Text, useLanguage } from "../../ui/index.ts";
+import {
+  DetailLines,
+  detailList,
+  DoseName,
+  LateTime,
+  MedicineMark,
+  Text,
+  useLanguage,
+  type Details,
+} from "../../ui/index.ts";
 
 export function DoseLine({
   medicine,
@@ -12,7 +21,7 @@ export function DoseLine({
   children,
 }: {
   medicine: Medicine;
-  facts: readonly string[];
+  facts: Details;
   late?: { label: string; time: string };
   status?: string;
   onOpen?: () => void;
@@ -29,8 +38,10 @@ export function DoseLine({
           </View>
           {status ? <Text variant="quiet">{status}</Text> : null}
         </View>
-        {late ? <LateTime label={late.label} time={late.time} /> : null}
-        <Facts facts={facts} />
+        <DetailLines
+          details={facts}
+          lead={late ? <LateTime label={late.label} time={late.time} /> : undefined}
+        />
       </View>
     </>
   );
@@ -43,7 +54,7 @@ export function DoseLine({
             t("today.openMedicine", { name: medicine.name }),
             medicine.strength,
             late?.label,
-            ...facts,
+            ...detailList(facts),
           ]
             .filter(Boolean)
             .join(", ")}

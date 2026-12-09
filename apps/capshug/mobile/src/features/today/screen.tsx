@@ -25,6 +25,7 @@ import {
   useNow,
   useRenderAgainAt,
   useToday,
+  detailList,
 } from "../../ui/index.ts";
 import { writeWeekday } from "../../ui/dates.ts";
 import { TabHeader } from "../account/tab-header.tsx";
@@ -365,7 +366,7 @@ function TodayList({
                   key={row.dose.id}
                   accessibilityRole="button"
                   accessibilityLabel={spokenRow(row.medicine, [
-                    ...facts,
+                    ...detailList(facts),
                     willSync ? t("today.willSync") : null,
                   ])}
                   onPress={whenSubscribed(() =>
@@ -447,7 +448,12 @@ function WhenNeeded({ medicines }: { medicines: readonly Medicine[] }) {
   return (
     <Section title={t("today.whenNeeded")}>
       {medicines.map((medicine) => (
-        <DoseLine key={medicine.id} medicine={medicine} facts={[]} onOpen={openMedicine(medicine)}>
+        <DoseLine
+          key={medicine.id}
+          medicine={medicine}
+          facts={{ text: null }}
+          onOpen={openMedicine(medicine)}
+        >
           <Button
             kind="secondary"
             size="compact"

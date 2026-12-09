@@ -7,7 +7,6 @@ import {
   DoseName,
   EmptyState,
   ErrorState,
-  Facts,
   Icon,
   Loading,
   OfflineNote,
@@ -15,6 +14,9 @@ import {
   useClock,
   useLanguage,
   useToday,
+  DetailLines,
+  detailList,
+  type Details,
 } from "../../ui/index.ts";
 import { TabHeader } from "../account/tab-header.tsx";
 import { useWhenSubscribed } from "../paywall/gate.ts";
@@ -115,7 +117,7 @@ function DayRecords({
             <RecordLine
               key={refill.id}
               medicine={medicine}
-              facts={[refillText(t, locale, refill, medicine)]}
+              facts={{ text: refillText(t, locale, refill, medicine) }}
               onPress={whenSubscribed(() =>
                 router.navigate(`/history/${history.date}/refills/${refill.id}`),
               )}
@@ -133,19 +135,19 @@ function RecordLine({
   onPress,
 }: {
   medicine: Medicine;
-  facts: readonly string[];
+  facts: Details;
   onPress: () => void;
 }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={spokenRow(medicine, facts)}
+      accessibilityLabel={spokenRow(medicine, detailList(facts))}
       onPress={onPress}
       className="min-h-14 flex-row items-center gap-3 py-1.5 active:opacity-70"
     >
       <View className="flex-1 gap-0.5">
         <DoseName name={medicine.name} strength={medicine.strength} />
-        <Facts facts={facts} />
+        <DetailLines details={facts} />
       </View>
       <Icon name="next" tone="quiet" />
     </Pressable>

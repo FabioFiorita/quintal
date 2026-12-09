@@ -897,7 +897,7 @@ describe("Capshug's Today screen", () => {
     expect(routerNavigations().at(-1)).toBe(`/medicines/${dipironaId}/take`);
   });
 
-  test("SCH-11: a medicine taken when needed shows under Done with how many, and still offers Take", async () => {
+  test("SCH-11: a medicine taken when needed shows under Done with how many at the end of its time line, and still offers Take", async () => {
     await show(<TodayRoute />, {
       timeZone: () => timeZone,
       before: async (client) => {
@@ -908,9 +908,12 @@ describe("Capshug's Today screen", () => {
       },
     });
     await expect.element(page.getByRole("button", { name: "Take Losartana" })).toBeVisible();
-    await expect
-      .element(page.getByRole("button", { name: `Dipirona, Taken at ${clock(10)}, 2 at once` }))
-      .toBeVisible();
+    const done = page.getByRole("button", { name: `Dipirona, Taken at ${clock(10)}, 2 at once` });
+    await expect.element(done).toBeVisible();
+    const amount = done.getByText("2 at once", { exact: true }).element();
+    const timeLine = done.getByText(`Taken at ${clock(10)}`, { exact: true }).element()
+      .parentElement!.parentElement!;
+    expect(timeLine.contains(amount)).toBe(true);
     await expect.element(page.getByRole("button", { name: "Take Dipirona" })).toBeVisible();
   });
 

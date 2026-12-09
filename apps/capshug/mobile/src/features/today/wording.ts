@@ -12,6 +12,7 @@ import { formatAmount } from "../medicines/amounts.ts";
 import { quantityText } from "../medicines/wording.ts";
 import { wallTimeOf } from "./clock-time.ts";
 import type { LaterGroup } from "./plan.ts";
+import type { Details } from "../../ui/index.ts";
 
 export interface Clock {
   readonly writeTime: (time: string) => string;
@@ -61,10 +62,8 @@ export function doseFacts(
   dose: Dose,
   medicine: Medicine,
   when: string | null,
-) {
-  return [when, amountText(t, locale, dose, medicine), dose.label].filter((fact): fact is string =>
-    Boolean(fact),
-  );
+): Details {
+  return { text: when, value: amountText(t, locale, dose, medicine), note: dose.label };
 }
 
 export function spokenRow(medicine: Medicine, facts: readonly (string | null | undefined)[]) {

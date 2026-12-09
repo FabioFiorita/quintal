@@ -15,6 +15,7 @@ import {
   useLanguage,
   useNow,
   useToday,
+  detailList,
 } from "../../ui/index.ts";
 import { takenAtFor, wallTimeOf } from "../today/clock-time.ts";
 import { loadProblem, problemMessage } from "../today/problems.ts";
@@ -98,12 +99,14 @@ function TookItForm({
         <Facts
           facts={[
             medicine.strength,
-            ...doseFacts(
-              t,
-              locale,
-              dose,
-              medicine,
-              t("today.missedAt", { time: dueTime(clock, dose) }),
+            ...detailList(
+              doseFacts(
+                t,
+                locale,
+                dose,
+                medicine,
+                t("today.missedAt", { time: dueTime(clock, dose) }),
+              ),
             ),
           ].filter((fact): fact is string => Boolean(fact))}
         />

@@ -6,7 +6,6 @@ import { Linking, Pressable, ScrollView, View } from "react-native";
 import {
   Button,
   ErrorState,
-  Facts,
   Icon,
   IconButton,
   Loading,
@@ -17,6 +16,9 @@ import {
   useClock,
   useLanguage,
   useToday,
+  DetailLines,
+  detailList,
+  type Details,
 } from "../../ui/index.ts";
 import { localDate } from "../../ui/dates.ts";
 import { useWhenSubscribed } from "../paywall/gate.ts";
@@ -214,7 +216,7 @@ function RecentActivity({ medicine }: { medicine: Medicine }) {
               <RecentLine
                 key={refill.id}
                 day={formatDay(date, locale)}
-                facts={[refillText(t, locale, refill, medicine)]}
+                facts={{ text: refillText(t, locale, refill, medicine) }}
                 onPress={whenSubscribed(() =>
                   router.navigate(`/history/${date}/refills/${refill.id}`),
                 )}
@@ -227,25 +229,17 @@ function RecentActivity({ medicine }: { medicine: Medicine }) {
   );
 }
 
-function RecentLine({
-  day,
-  facts,
-  onPress,
-}: {
-  day: string;
-  facts: readonly string[];
-  onPress: () => void;
-}) {
+function RecentLine({ day, facts, onPress }: { day: string; facts: Details; onPress: () => void }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[day, ...facts].join(", ")}
+      accessibilityLabel={[day, ...detailList(facts)].join(", ")}
       onPress={onPress}
       className="min-h-12 flex-row items-center gap-3 py-1.5 active:opacity-70"
     >
       <View className="flex-1 gap-0.5">
         <Text variant="label">{day}</Text>
-        <Facts facts={facts} />
+        <DetailLines details={facts} />
       </View>
       <Icon name="next" tone="quiet" />
     </Pressable>
