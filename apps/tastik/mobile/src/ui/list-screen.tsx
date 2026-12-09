@@ -118,11 +118,12 @@ export function ListScreen<Entry>({
 export interface ReorderGroup<Entry> {
   key: string;
   title?: string;
+  count?: string;
   entries: readonly Entry[];
 }
 
 type ReorderRow<Entry> =
-  | { kind: "heading"; key: string; title: string; first: boolean }
+  | { kind: "heading"; key: string; title: string; count?: string; first: boolean }
   | { kind: "entry"; entry: Entry; group: ReorderGroup<Entry>; start: number; index: number };
 
 function reorderRows<Entry>(groups: readonly ReorderGroup<Entry>[]) {
@@ -135,6 +136,7 @@ function reorderRows<Entry>(groups: readonly ReorderGroup<Entry>[]) {
         kind: "heading",
         key: `heading:${group.key}`,
         title: group.title,
+        count: group.count,
         first: rows.length === 0,
       });
     }
@@ -189,8 +191,9 @@ export function ReorderScreen<Entry>({
           panActivateAfterLongPress={dragDelay + 20}
           renderItem={({ item: row }) =>
             row.kind === "heading" ? (
-              <View className={row.first ? "pb-2" : "pt-4 pb-2"}>
+              <View className={`flex-row items-baseline gap-2 ${row.first ? "pb-2" : "pt-4 pb-2"}`}>
                 <Text variant="label">{row.title}</Text>
+                {row.count === undefined ? null : <Text variant="quiet">{row.count}</Text>}
               </View>
             ) : (
               <ReorderCell

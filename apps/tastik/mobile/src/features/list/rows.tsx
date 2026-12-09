@@ -1,6 +1,6 @@
 import { numbers } from "@tastik/i18n";
 import { isDone, useMoveItem, useUpdateItem } from "@tastik/client";
-import { limits, stages, type Item, type Stage } from "@tastik/contracts";
+import { limits, type Item } from "@tastik/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Linking, Pressable, View } from "react-native";
@@ -8,7 +8,6 @@ import { useIntegrations } from "../../integrations/provider.ts";
 import {
   Checkbox,
   DragHandle,
-  IconButton,
   Pill,
   Row,
   Stepper,
@@ -20,20 +19,19 @@ import {
 import { linkHost } from "../edit-item/draft.ts";
 import { AttachmentBadge } from "./attachment-badge.tsx";
 import { ItemMenu, useAskToDeleteItem } from "./item-menu.tsx";
-
-export function nextStage(stage: Stage): Stage {
-  return stages[(stages.indexOf(stage) + 1) % stages.length]!;
-}
+import { StageCircle } from "./stage-circle.tsx";
 
 export function ItemRow({
   item,
   hideCheckbox,
   draggable = false,
+  stageHeading = false,
   addedBy,
 }: {
   item: Item;
   hideCheckbox: boolean;
   draggable?: boolean;
+  stageHeading?: boolean;
   addedBy?: string;
 }) {
   const { t, locale } = useLanguage();
@@ -48,15 +46,25 @@ export function ItemRow({
   const change = (changes: Parameters<typeof updateItem.mutate>[0]["changes"]) =>
     updateItem.mutate({ listId: item.listId, itemId: item.id, changes });
   const edit = () => router.navigate(`/lists/${item.listId}/items/${item.id}`);
+  const bare = hideCheckbox && item.kind !== "kanban";
 
   return (
     <SwipeRow actions={[{ label: t("item.delete"), danger: true, onPress: askToDelete }]}>
       <View className="bg-card">
         <Row>
           {item.kind === "kanban" ? (
-            hideCheckbox ? null : (
-              <View className="size-11" />
-            )
+            <StageCircle
+              name={item.name}
+              stage={item.stage}
+              onAdvance={(stage) => {
+                haptics.tap("tick");
+                moveItem.mutate({
+                  listId: item.listId,
+                  itemId: item.id,
+                  move: { before: null, stage },
+                });
+              }}
+            />
           ) : hideCheckbox ? null : (
             <Checkbox
               checked={item.done}
@@ -67,7 +75,7 @@ export function ItemRow({
               }}
             />
           )}
-          <View className={`flex-1 self-stretch ${hideCheckbox ? "pl-1" : ""}`}>
+          <View className={`flex-1 self-stretch ${bare ? "pl-1" : ""}`}>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t("list.editItem", { name: item.name })}
@@ -75,10 +83,10 @@ export function ItemRow({
               onLongPress={() => setMenuOpen(true)}
               className="flex-1 justify-center py-2"
             >
-              <Text struck={item.kind !== "kanban" && isDone(item)} lines={3}>
+              <Text struck={isDone(item)} lines={3}>
                 {item.name}
               </Text>
-              {item.kind === "kanban" ? (
+              {item.kind === "kanban" && !stageHeading ? (
                 <Text variant="quiet" lines={1}>
                   {t(`try.stage.${item.stage}`)}
                 </Text>
@@ -124,23 +132,6 @@ export function ItemRow({
               label={number(item.amount)}
               accessibilityLabel={t("list.editItem", { name: item.name })}
               onPress={edit}
-            />
-          ) : null}
-          {item.kind === "kanban" ? (
-            <IconButton
-              icon="advance"
-              label={t("try.moveTo", {
-                name: item.name,
-                stage: t(`try.stage.${item.stage}`),
-                next: t(`try.stage.${nextStage(item.stage)}`),
-              })}
-              onPress={() =>
-                moveItem.mutate({
-                  listId: item.listId,
-                  itemId: item.id,
-                  move: { before: null, stage: nextStage(item.stage) },
-                })
-              }
             />
           ) : null}
           {draggable ? <DragHandle label={t("list.reorder", { name: item.name })} /> : null}

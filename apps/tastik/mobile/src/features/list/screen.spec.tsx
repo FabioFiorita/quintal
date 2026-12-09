@@ -26,18 +26,114 @@ describe("a list on the phone", () => {
     await expect.element(page.getByText("Lawn")).toBeVisible();
   });
 
-  test("a kanban item in a multi list shows its stage and moves to the next one", async () => {
+  test("a kanban item in a multi list starts, then is marked done, and stays done", async () => {
     await show(<FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />, {
       lists: [
         { name: "Moving", kind: "multi", items: [{ name: "Pack the books", kind: "kanban" }] },
       ],
     });
     await expect.element(page.getByText("To do", { exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "Pack the books: To do. Move to Doing" }).click();
+    const circle = page.getByRole("button", { name: "Pack the books: To do. Move to Doing" });
+    const name = page.getByRole("button", { name: "Edit Pack the books" });
+    const following = circle.element().compareDocumentPosition(name.element());
+    expect(following & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await circle.click();
     await expect.element(page.getByText("Doing", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Pack the books: Doing. Move to Done" }).click();
+    await expect.element(page.getByText("Done", { exact: true })).toBeVisible();
+    expect(page.getByRole("button", { name: /^Pack the books: Done/ }).query()).toBeNull();
+    await expect.element(page.getByLabelText("Done", { exact: true })).toBeVisible();
+  });
+
+  test("on a kanban board, cards advance one stage and a done card has no advance button", async () => {
+    await show(<FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />, {
+      lists: [
+        {
+          name: "Kitchen",
+          kind: "kanban",
+          items: [
+            { name: "Order the sink" },
+            { name: "Paint the ceiling", stage: "doing" },
+            { name: "Measure", stage: "done" },
+          ],
+        },
+      ],
+    });
+    await expect.poll(() => stageCount("Done")).toBe("1");
+    await expect.element(page.getByText("Measure", { exact: true })).toBeVisible();
+    expect(page.getByRole("button", { name: /^Measure: Done/ }).query()).toBeNull();
+    await page.getByRole("button", { name: "Paint the ceiling: Doing. Move to Done" }).click();
+    await expect.poll(() => stageCount("Done")).toBe("2");
+    expect(page.getByRole("button", { name: /^Paint the ceiling: Done/ }).query()).toBeNull();
+    await page.getByRole("button", { name: "Order the sink: To do. Move to Doing" }).click();
+    await expect.poll(() => stageCount("Doing")).toBe("1");
+    expect(stageCount("To do")).toBe("0");
+  });
+
+  test("a kanban list in My order is dragged to reorder within each stage", async () => {
+    const ids = { list: "" };
+    const { client } = await show(
+      <FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />,
+      {
+        lists: [
+          {
+            name: "Kitchen",
+            kind: "kanban",
+            items: [
+              { name: "Order the sink" },
+              { name: "Tiles" },
+              { name: "Paint the ceiling", stage: "doing" },
+              { name: "Grout" },
+            ],
+          },
+        ],
+        before: async (local) => {
+          ids.list = (await local.listLists())[0]?.id ?? "";
+        },
+      },
+    );
+    for (const name of ["Order the sink", "Tiles", "Grout"])
+      await expect.element(page.getByRole("button", { name: `Move ${name}` })).toBeVisible();
+    expect(page.getByRole("button", { name: "Move Paint the ceiling" }).query()).toBeNull();
+
+    const stored = async () =>
+      (await client.getList(ids.list)).items.map((item) =>
+        item.kind === "kanban" ? `${item.name} (${item.stage})` : item.name,
+      );
+    const rows = ["To do", "Order the sink", "Tiles", "Grout", "Doing", "Paint the ceiling"];
+    dragRow([...rows, "Done"], "Grout", "Order the sink");
     await expect
-      .element(page.getByRole("button", { name: "Pack the books: Doing. Move to Done" }))
-      .toBeVisible();
+      .poll(stored)
+      .toEqual([
+        "Grout (todo)",
+        "Order the sink (todo)",
+        "Tiles (todo)",
+        "Paint the ceiling (doing)",
+      ]);
+    const afterGrout = ["To do", "Grout", "Order the sink", "Tiles", "Doing"];
+    dragRow([...afterGrout, "Paint the ceiling", "Done"], "Tiles", "Paint the ceiling");
+    await expect
+      .poll(stored)
+      .toEqual([
+        "Grout (todo)",
+        "Order the sink (todo)",
+        "Tiles (todo)",
+        "Paint the ceiling (doing)",
+      ]);
+  });
+
+  test("a kanban list sorted by name has no drag handles", async () => {
+    await show(<FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />, {
+      lists: [{ name: "Kitchen", kind: "kanban", items: [{ name: "Tiles" }, { name: "Grout" }] }],
+      before: async (local) => {
+        const [list] = await local.listLists();
+        await local.updateListPreferences(list?.id ?? "", {
+          itemSort: { by: "name", ascending: true },
+        });
+      },
+    });
+    await expect.element(page.getByText("Grout", { exact: true })).toBeVisible();
+    expect(page.getByRole("button", { name: "Move Grout" }).query()).toBeNull();
   });
 
   test("an item's checkbox is its own control beside the row, so VoiceOver can tick it", async () => {
@@ -334,6 +430,11 @@ describe("a list on the phone", () => {
     });
   });
 });
+
+function stageCount(stage: string) {
+  const heading = page.getByText(stage, { exact: true }).element().parentElement;
+  return heading?.textContent?.slice(stage.length);
+}
 
 function dragRow(rows: readonly string[], dragged: string, over: string) {
   const [list] = page.getByTestId("reorderable").elements();

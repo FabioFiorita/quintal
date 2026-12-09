@@ -128,15 +128,27 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
     await page.getByRole("menuitemradio", { name: "Kanban" }).click();
     await add("Pack the books");
     const move = page.getByRole("button", { name: "Pack the books: To do. Move to Doing" });
-    await expect.element(move).toHaveTextContent("Doing");
-    await move.click();
+    const name = page.getByRole("button", { name: "Edit Pack the books" });
+    await expect.element(move).toBeVisible();
+    const following = move.element().compareDocumentPosition(name.element());
+    expect(following & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const circle = move.element().getBoundingClientRect();
+    const beside = document.elementFromPoint(circle.left - 5, circle.top + circle.height / 2);
+    expect(beside?.closest("button")).toBe(move.element());
+    (beside as HTMLElement).click();
     await expect.element(page.getByRole("button", { name: "Deposit, amount" })).toBeVisible();
     await expect
       .poll(async () => (await client.getList(listId)).items.map((item) => item.kind))
       .toEqual(["calculator", "kanban"]);
+    const finish = page.getByRole("button", { name: "Pack the books: Doing. Move to Done" });
+    await finish.click();
     await expect
-      .element(page.getByRole("button", { name: "Pack the books: Doing. Move to Done" }))
-      .toHaveTextContent("Done");
+      .poll(async () =>
+        (await client.getList(listId)).items.map((item) => item.kind === "kanban" && item.stage),
+      )
+      .toEqual([false, "done"]);
+    expect(page.getByRole("button", { name: /^Pack the books: Done/ }).query()).toBeNull();
+    await expect.element(page.getByRole("img", { name: "Done" })).toBeVisible();
   });
 
   test("deletes an item", async () => {

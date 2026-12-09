@@ -378,7 +378,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### ITM-14 Reorder items by hand
 
-- Does: Drag items into your own order, also in a list grouped by tags, where each row moves within its tag. Choosing it sets the list's sort to Manual. On the web it uses ui-sdk's reorder behavior; the keyboard can move a row too.
+- Does: Drag items into your own order, also in a list grouped by tags, where each row moves within its tag, and in a Kanban list, where each card moves within its stage. Choosing it sets the list's sort to Manual. On the web it uses ui-sdk's reorder behavior; the keyboard can move a row too.
 - Surfaces: web, ios, desktop, server
 - Check: drag the third item to the top → the order holds after a reload and on the other surface; keyboard: move a row up → it moves and is announced.
   - phone and web: in a list grouped by tags, each row has a handle and moves within its own tag (`list/screen.spec.tsx` in the phone app); a row can't be dragged into another tag.
@@ -435,9 +435,9 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### KND-5 Kanban (site promises this)
 
-- Does: Stages To do, Doing and Done. Web: drag between columns, or Space and the arrow keys with spoken announcements. Phone: a stage pill moves a card to the next stage.
+- Does: Stages To do, Doing and Done. Web: drag between columns, or Space and the arrow keys with spoken announcements. Phone, and Kanban items in a Multi list on the web: a To do card's circle moves it to Doing and a Doing card's to Done; Done's circle is ticked and doesn't move it; the editor's Stage moves it back. In My order, cards drag within their stage.
 - Surfaces: web, ios, desktop, server
-- Check: web: drag a card from To do to Doing → it stays after a reload; keyboard: Space, →, Space → the card moves and is announced. Phone: tap the pill → the card moves.
+- Check: web: drag a card from To do to Doing → it stays after a reload; keyboard: Space, →, Space → the card moves and is announced. Phone: tap a To do card's empty circle → it moves to Doing and the circle is half filled; tap it again → Done, ticked, and tapping does nothing; choose To do as its Stage in the editor → it is back in To do.
 
 ### KND-6 Multi (site promises this)
 
@@ -715,7 +715,7 @@ All AI goes through one integration built on TanStack AI. The model vendor isn't
 
 ### WGT-1 List widget on the Home Screen (site promises this)
 
-- Does: Pick a list. The widget shows its rows by size. Tick, step ± and advance a Kanban card from the widget; "+" opens quick add.
+- Does: Pick a list. The widget shows its rows by size. Tick, step ± and advance a Kanban card from the widget (To do to Doing, Doing to Done; a Done card has none); "+" opens quick add.
 - Surfaces: ios
 - Check: iOS simulator: add the widget for a seeded list → it shows the rows; tick one → the server has it ticked.
 
