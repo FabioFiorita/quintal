@@ -2,6 +2,7 @@ import type { LocalCapshugClient } from "@capshug/client/local";
 import type { CreateMedicine, ScheduleInput } from "@capshug/contracts";
 import { setUses24hourClock } from "@quintal/mobile-testing/expo-localization";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
+import { setPlatform } from "@quintal/mobile-testing/react-native";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -245,6 +246,19 @@ describe("Capshug's Medicines screen", () => {
       { name: "Clonazepam", status: "archived" },
     ]);
   });
+
+  test.each(["android", "ios"] as const)(
+    "a rightward drag on a pack stays with the pack at the root of Medicines on %s, so it doesn't open it",
+    async (platform) => {
+      setPlatform(platform);
+      await show(<MedicinesRoute />, {
+        before: (client) => add(client, { name: "Losartan", form: "pill", stock: 20 }),
+      });
+      await expect
+        .element(page.getByTestId("swipe-row"))
+        .toHaveAttribute("data-drag-from-left", "10");
+    },
+  );
 
   test("MED-6: a swipe deletes after asking, in Portuguese", async () => {
     const { client } = await show(<MedicinesRoute />, {
