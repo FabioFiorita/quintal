@@ -8,19 +8,10 @@ import {
 import type { Medicine } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import {
-  Button,
-  FormScreen,
-  Loading,
-  OfflineNote,
-  Text,
-  useLanguage,
-  useToday,
-} from "../../ui/index.ts";
+import { Button, FormScreen, OfflineNote, Text, useLanguage, useToday } from "../../ui/index.ts";
 import { medicineDraftOf, updateInput, type Problems } from "../medicine-form/draft.ts";
 import { MedicineFields } from "../medicine-form/fields.tsx";
 import { problemText } from "../medicine-form/problems.ts";
-import { useMedicineActions } from "../medicines/actions.ts";
 import { WithMedicine } from "../medicines/with-medicine.tsx";
 import { problemMessage } from "../medicines/problems.ts";
 import { useAskForReminders } from "../reminders/permission.ts";
@@ -31,10 +22,7 @@ export function EditMedicineScreen({ medicineId }: { medicineId: string }) {
   const { t } = useLanguage();
   const router = useRouter();
   const update = useUpdateMedicine();
-  const actions = useMedicineActions();
   const conflict = useEditConflict();
-  const [deleted, setDeleted] = useState(false);
-  if (actions.deleting || deleted) return <Loading label={t("medicineForm.editTitle")} />;
   return (
     <WithMedicine medicineId={medicineId} title={t("medicineForm.editTitle")}>
       {(medicine) => (
@@ -45,12 +33,6 @@ export function EditMedicineScreen({ medicineId }: { medicineId: string }) {
           changedElsewhere={conflict.changedElsewhere}
           onChangedElsewhere={conflict.reload}
           onSaved={() => router.back()}
-          onDelete={() =>
-            actions.remove(medicine, () => {
-              setDeleted(true);
-              router.back();
-            })
-          }
         />
       )}
     </WithMedicine>
@@ -63,14 +45,12 @@ function EditMedicineForm({
   changedElsewhere,
   onChangedElsewhere,
   onSaved,
-  onDelete,
 }: {
   medicine: Medicine;
   update: Update;
   changedElsewhere: boolean;
   onChangedElsewhere: () => void;
   onSaved: () => void;
-  onDelete: () => void;
 }) {
   const { t, locale } = useLanguage();
   const newId = useNewId();
@@ -125,7 +105,6 @@ function EditMedicineForm({
       />
       {saveProblem ? <Text variant="error">{saveProblem}</Text> : null}
       <Button label={t("medicineForm.save")} disabled={update.isPending} onPress={save} />
-      <Button kind="danger" label={t("medicineForm.delete")} onPress={onDelete} />
     </FormScreen>
   );
 }

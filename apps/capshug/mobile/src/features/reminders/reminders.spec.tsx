@@ -120,7 +120,7 @@ describe("ONB-4: asking for notifications when the first reminder needs them", (
       timeZone: () => timeZone,
       before: (client) => add(client, "Losartana"),
     });
-    await expect.element(page.getByText("1 dose left today")).toBeVisible();
+    await expect.element(button("Take Losartana")).toBeVisible();
     expect(notifications.permissionRequests()).toBe(0);
   });
 });
@@ -166,7 +166,7 @@ describe("ONB-6: Today explains blocked reminders", () => {
       notifications: { permission: "granted" },
       before: (client) => add(client, "Losartana"),
     });
-    await expect.element(page.getByText("1 dose left today")).toBeVisible();
+    await expect.element(button("Take Losartana")).toBeVisible();
     await expect.element(page.getByText("Reminders are off")).not.toBeInTheDocument();
   });
 
@@ -328,9 +328,7 @@ describe("REM-5 and REM-6: acting on a reminder", () => {
     notifications.deliver(reminder);
     await notifications.respond("take", reminder);
     await expect.poll(() => doseOf(client, ids.losartana)).toMatchObject({ status: "taken" });
-    await expect
-      .element(page.getByRole("button", { name: "Take Losartana" }))
-      .not.toBeInTheDocument();
+    await expect.element(button("Take Losartana")).not.toBeInTheDocument();
     await expect.element(page.getByRole("button", { name: "Take Metformina" })).toBeVisible();
     expect(notifications.delivered()).toEqual([]);
   });

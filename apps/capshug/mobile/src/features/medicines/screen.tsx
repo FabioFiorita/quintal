@@ -80,7 +80,12 @@ export function MedicinesScreen() {
         />
       )}
       {acting ? (
-        <ActionsSheet medicine={acting} actions={actions} onClose={() => setActingOn(undefined)} />
+        <ActionsSheet
+          medicine={acting}
+          actions={actions}
+          offersRefill
+          onClose={() => setActingOn(undefined)}
+        />
       ) : null}
     </>
   );

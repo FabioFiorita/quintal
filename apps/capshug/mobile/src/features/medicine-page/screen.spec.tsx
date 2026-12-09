@@ -187,6 +187,21 @@ describe("Capshug's medicine page", () => {
     await expect.element(page.getByRole("link")).not.toBeInTheDocument();
   });
 
+  test("MPG-1: the page's actions leave Refill to the page's own button", async () => {
+    await show(<MedicinePageScreen medicineId={losartanaId} />, {
+      before: (client) => losartana(client),
+    });
+    await button("Actions for Losartana Potássica").click();
+    await expect.element(sheet().getByRole("button", { name: "Edit" })).toBeVisible();
+    expect(
+      sheet()
+        .getByRole("button")
+        .elements()
+        .map((option) => option.textContent)
+        .filter(Boolean),
+    ).toEqual(["Edit", "Correct stock", "Treatment limit", "Pause", "Archive", "Delete"]);
+  });
+
   test("MPG-1: Refill and the actions open their screens, and Archive goes back", async () => {
     const { client } = await show(<MedicinePageScreen medicineId={losartanaId} />, {
       before: (client) => losartana(client),
@@ -209,7 +224,7 @@ describe("Capshug's medicine page", () => {
     expect(await client.listMedicines()).toMatchObject([{ status: "archived" }]);
   });
 
-  test("MPG-1: Delete asks first, then goes back", async () => {
+  test("MPG-1 and ADD-11: Delete asks first, then goes back", async () => {
     const { client } = await show(<MedicinePageScreen medicineId={losartanaId} />, {
       before: (client) => losartana(client),
     });
@@ -287,20 +302,12 @@ describe("Capshug's medicine page", () => {
       .element(chart("7 on time, 1 late, 1 missed, 0 skipped. 78% on time"))
       .toBeVisible();
     await button("Refill").click();
-    const actions = [
-      "Edit",
-      "Refill",
-      "Correct stock",
-      "Treatment limit",
-      "Pause",
-      "Archive",
-      "Delete",
-    ];
+    const actions = ["Edit", "Correct stock", "Treatment limit", "Pause", "Archive", "Delete"];
     for (const action of actions) {
       await button("Actions for Losartana Potássica").click();
       await sheet().getByRole("button", { name: action, exact: true }).click();
     }
-    expect(routerNavigations()).toEqual(Array.from({ length: 8 }, () => "/subscribe"));
+    expect(routerNavigations()).toEqual(Array.from({ length: 7 }, () => "/subscribe"));
     await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
   });
 
