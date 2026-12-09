@@ -19,7 +19,7 @@ const wording = {
   restoreFailed: "paywall.restoreFailed",
 } as const satisfies Record<PaywallText, string>;
 
-export function AccountHeader() {
+function AccountHeader() {
   return (
     <Stack.Screen
       options={{ headerLeft: ({ canGoBack }) => (canGoBack ? null : <AccountButton />) }}

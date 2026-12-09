@@ -456,7 +456,7 @@ describe("onboarding on the phone", () => {
     for (const name of ["Settings", "Account"]) expect(button(name).elements()).toEqual([]);
   });
 
-  test("a signed-in device that reached the paywall reopens on it, with Settings in the corner", async () => {
+  test("a signed-in device that reached the paywall reopens on it, with Settings in the corner and read first", async () => {
     await show(<OnboardingScreen />, {
       subscribed: false,
       onboardingLeftAt: {
@@ -470,6 +470,12 @@ describe("onboarding on the phone", () => {
       },
     });
     await expect.element(button("$14.99 a year, first week free")).toBeVisible();
+    const settings = button("Settings").element();
+    const plan = button("$14.99 a year, first week free").element();
+    expect(
+      settings.compareDocumentPosition(plan) & Node.DOCUMENT_POSITION_FOLLOWING,
+      "screen readers reach Settings before the plans",
+    ).toBeTruthy();
     await button("Settings").click();
     expect(routerNavigations()).toEqual(["/account"]);
   });

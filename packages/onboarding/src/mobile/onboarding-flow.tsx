@@ -89,7 +89,7 @@ function StepBar({ position, count, label }: { position: number; count: number; 
 }
 
 type MobileFlowProps<Of extends Flow> = OnboardingFlowProps<Of> & {
-  account?: ReactNode;
+  settings?: ReactNode;
 };
 
 export function OnboardingFlow<const Of extends Flow>(props: MobileFlowProps<Of>) {
@@ -125,6 +125,7 @@ function FlowForOneAccount<const Of extends Flow>(props: MobileFlowProps<Of>) {
   }
 
   const step = stepAt(flow, journey.position);
+  const settings = accountReady ? props.settings : undefined;
   useReportOnce(step.kind === "account" && accountReady, (ready) => {
     if (ready) apply(finishAccount(flow, journey, Date.now()));
   });
@@ -133,6 +134,11 @@ function FlowForOneAccount<const Of extends Flow>(props: MobileFlowProps<Of>) {
     const { Paywall } = slots;
     return (
       <View className="flex-1">
+        {settings ? (
+          <FloatingHeader>
+            <StepRow left={settings} />
+          </FloatingHeader>
+        ) : null}
         <Paywall
           answers={journey.answers}
           complete={() => {
@@ -141,11 +147,6 @@ function FlowForOneAccount<const Of extends Flow>(props: MobileFlowProps<Of>) {
             if (move.events.length > 0) onComplete(journey.answers);
           }}
         />
-        {props.account ? (
-          <FloatingHeader>
-            <StepRow left={props.account} />
-          </FloatingHeader>
-        ) : null}
       </View>
     );
   }
@@ -247,7 +248,7 @@ function FlowForOneAccount<const Of extends Flow>(props: MobileFlowProps<Of>) {
                   onPress={() => apply(back(flow, journey, Date.now(), leftOut))}
                 />
               ) : (
-                props.account
+                settings
               )
             }
           >

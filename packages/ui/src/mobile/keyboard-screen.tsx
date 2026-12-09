@@ -124,7 +124,7 @@ export function FloatingHeader({ children }: { children: ReactNode }) {
     <BelowTheBars
       edges={["top"]}
       pointerEvents="box-none"
-      className="absolute inset-x-0 top-0 px-5 pt-2"
+      className="absolute inset-x-0 top-0 z-10 px-5 pt-2"
     >
       <View pointerEvents="box-none" className={readableWidth}>
         {children}

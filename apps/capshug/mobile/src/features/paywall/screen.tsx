@@ -21,7 +21,7 @@ const wording = {
   restoreFailed: "paywall.restoreFailed",
 } as const satisfies Record<PaywallText, string>;
 
-export function AccountHeader() {
+function AccountHeader() {
   const router = useRouter();
   if (router.canGoBack()) return null;
   return <Stack.Screen options={{ headerLeft: () => <AccountButton /> }} />;

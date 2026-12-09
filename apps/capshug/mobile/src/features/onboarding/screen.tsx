@@ -69,7 +69,7 @@ function FirstRunJourney({ saved }: { saved: SavedJourney | null }) {
       saved={saved}
       onSave={(journey) => void onboarding.save(journey)}
       accountReady={ready}
-      account={ready ? <AccountButton /> : undefined}
+      settings={<AccountButton />}
       onSignIn={() => router.navigate("/sign-in")}
       onEvent={(event) => analytics.onboarding(event)}
       onComplete={() => {
