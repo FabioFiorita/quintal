@@ -133,8 +133,9 @@ v click button 'Already subscribed? Check again'
 ```
 
 The Test Store has no free trials, so the free-week version of the paywall isn't shown
-here. `start` and `start --server` refuse a production RevenueCat key in
-`VITE_REVENUECAT_KEY`; only `test_` and Web Billing sandbox (`rcb_sb_`) keys run.
+here. `start` takes only a Test Store (`test_`) or Web Billing sandbox (`rcb_sb_`) key in
+`VITE_REVENUECAT_KEY`; `start --server` refuses a production key too and always uses the
+Test Store.
 Without a key, `start` shows a local stand-in for the paywall with the list name and a
 Subscribe button per plan.
 
