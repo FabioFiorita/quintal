@@ -22,7 +22,7 @@ export function onboardingCopy(t: Translate): OnboardingCopy<TastikOnboarding> {
   };
   return {
     start: t("onboarding.start"),
-    signIn: { prompt: t("onboarding.signIn.prompt"), link: t("onboarding.signIn.link") },
+    signIn: t("onboarding.signIn"),
     continue: t("onboarding.continue"),
     back: t("onboarding.back"),
     position: (position, count) => t("onboarding.position", { position, total: count }),
