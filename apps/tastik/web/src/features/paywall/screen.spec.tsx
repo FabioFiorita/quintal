@@ -123,6 +123,16 @@ describe.each([1280, 320])("the paywall at %i pixels", (width) => {
     await expect.element(heading()).toHaveTextContent("Your lists");
   });
 
+  test("shows the plans loading until the paywall draws", async () => {
+    open("/", { subscribed: false });
+    const draw = state.purchases.holdNextPaywall();
+    await expect.element(page.getByRole("status")).toHaveTextContent("Loading the plans…");
+    await expect.element(yearly()).not.toBeInTheDocument();
+    draw();
+    await expect.element(yearly()).toBeVisible();
+    await expect.element(page.getByText("Loading the plans…")).not.toBeInTheDocument();
+  });
+
   test("says when the paywall doesn't load, and loads it again", async () => {
     open("/", { subscribed: false });
     state.purchases.failNextPaywall();

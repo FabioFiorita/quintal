@@ -14,7 +14,7 @@ import { Alert, AlertAction, AlertDescription } from "@quintal/ui/shadcn/alert";
 import { Button } from "@quintal/ui/shadcn/button";
 import { BusyLabel } from "../../ui/busy-label.tsx";
 import { useMountedIn } from "../../ui/hooks/mounted-in.ts";
-import { CheckIcon } from "../../ui/icons.ts";
+import { CheckIcon, LoaderCircleIcon } from "../../ui/icons.ts";
 import { checkFailure } from "../saving.ts";
 
 const route = getRouteApi("/_signedIn/subscribe");
@@ -115,7 +115,7 @@ function PaywallHere({ purchases }: { purchases: PaywallInPage }) {
               () => setFailed(true),
             );
         };
-  const host = useMountedIn(present, `${user}\n${list}\n${attempt}`);
+  const { host, drawn } = useMountedIn(present, `${user}\n${list}\n${attempt}`);
 
   return (
     <AppPage title={null} wide stage hideReadOnlyNote>
@@ -143,7 +143,21 @@ function PaywallHere({ purchases }: { purchases: PaywallInPage }) {
             </AlertAction>
           </Alert>
         ) : (
-          <div ref={host} />
+          <div className="grid">
+            <div ref={host} className="col-start-1 row-start-1" />
+            {drawn ? null : (
+              <div
+                role="status"
+                className="col-start-1 row-start-1 grid min-h-96 place-items-center"
+              >
+                <LoaderCircleIcon
+                  aria-hidden="true"
+                  className="size-6 animate-spin text-muted-foreground"
+                />
+                <span className="sr-only">{t("paywall.loading")}</span>
+              </div>
+            )}
+          </div>
         )}
         {problem ? <Problem>{problem}</Problem> : null}
         <CheckAgain checking={subscription.checking} onCheck={subscription.checkAgain} />

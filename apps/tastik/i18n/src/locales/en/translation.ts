@@ -313,6 +313,7 @@ export default {
   "paywall.title": "Subscribe to keep your lists",
   "paywall.yearlyTrial": "{{price}} a year, first week free",
   "paywall.monthly": "{{price}} a month",
+  "paywall.loading": "Loading the plans…",
   "paywall.loadFailure": "The plans didn't load.",
   "paywall.purchaseFailed": "The purchase didn't go through. Try again.",
   "paywall.restore": "Restore purchases",

@@ -28,6 +28,7 @@ export function createLocalPurchases({
   const bought: { user: PurchasesUserId; planId: string }[] = [];
   let failNext = false;
   let failNextPurchase = false;
+  let held: Promise<void> | undefined;
 
   function planItem(
     { id, line, ...plan }: (typeof plans)[number],
@@ -48,11 +49,14 @@ export function createLocalPurchases({
 
   const purchases: PaywallInPage = {
     checkout: "inPage",
-    presentPaywall({ user, target, list, onPurchaseStarted, onPurchaseFailed }) {
+    async presentPaywall({ user, target, list, onPurchaseStarted, onPurchaseFailed }) {
       if (failNext) {
         failNext = false;
-        return Promise.reject(new Error("The local paywall was set to fail."));
+        throw new Error("The local paywall was set to fail.");
       }
+      const wait = held;
+      held = undefined;
+      await wait;
       return new Promise((resolve) => {
         const name = document.createElement("p");
         name.className = "text-lg font-semibold";
@@ -88,6 +92,13 @@ export function createLocalPurchases({
     },
     failNextPurchase: () => {
       failNextPurchase = true;
+    },
+    holdNextPaywall: () => {
+      let draw = () => {};
+      held = new Promise<void>((resolve) => {
+        draw = resolve;
+      });
+      return draw;
     },
   };
 }

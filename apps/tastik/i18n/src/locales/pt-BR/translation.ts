@@ -317,6 +317,7 @@ export default {
   "paywall.title": "Assine para guardar suas listas",
   "paywall.yearlyTrial": "{{price}} por ano, primeira semana grátis",
   "paywall.monthly": "{{price}} por mês",
+  "paywall.loading": "Carregando os planos…",
   "paywall.loadFailure": "Os planos não carregaram.",
   "paywall.purchaseFailed": "A compra não foi concluída. Tente de novo.",
   "paywall.restore": "Restaurar compras",

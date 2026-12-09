@@ -30,7 +30,6 @@ export { Button } from "./button.tsx";
 export { Choice, MultiChoice } from "./choice.tsx";
 export { ChoiceCards, type ChoiceCard } from "./choice-cards.tsx";
 export { EmptyState } from "./empty-state.tsx";
-export { firstAnswerPending } from "../ui/hooks/first-answer-pending.ts";
 export { entryDecision, LoadingWhile } from "./entry-decision.tsx";
 export { ErrorState } from "./error-state.tsx";
 export { ActionScreen } from "./action-screen.tsx";

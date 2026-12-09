@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient, type UseQueryOptions } from "@tanstack/react-query";
-import { firstAnswerPending } from "@quintal/ui/hooks/first-answer-pending";
+import { firstAnswerPending } from "@quintal/ui/queries";
 import { recordCheckOnce, type ImportOnDevice } from "../client/device.ts";
 import type { ImportEvent } from "../contracts/events.ts";
 import { importOffer, type FoundOldData, type ImportAnswer } from "../client/offer.ts";
