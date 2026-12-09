@@ -18,5 +18,7 @@ test("Forgot password is the one action drawn as a link, and only a password fie
   expectTypeOf<
     typeof field & { keyboard: "newPassword"; forgotPassword: typeof forgotPassword }
   >().not.toExtend<TextFieldProps>();
-  expectTypeOf<typeof field & { forgotPassword: typeof forgotPassword }>().not.toExtend<TextFieldProps>();
+  expectTypeOf<
+    typeof field & { forgotPassword: typeof forgotPassword }
+  >().not.toExtend<TextFieldProps>();
 });

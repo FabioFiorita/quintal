@@ -504,20 +504,23 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
   test.each([
     ["with a subscription opens the lists", true, "Your lists"],
     ["without one opens the paywall", false, "Subscribe to keep your lists"],
-  ])("signing in from the welcome's second button %s, without a question", async (_, subscribed, landing) => {
-    open("/", { signedOut: true, subscribed });
-    await expect.element(heading()).toHaveTextContent("Every list in one place");
-    await button("I already have an account").click();
-    await expect.element(heading()).toHaveTextContent("Sign in");
-    await page.getByRole("textbox", { name: "Email" }).fill("you@example.com");
-    await page.getByLabelText("Password").fill(localPassword);
-    await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    await expect.element(heading()).toHaveTextContent(landing);
-    expect(onboardingEvents().map((entry) => entry.event)).toEqual([
-      "onboarding_started",
-      "onboarding_step_viewed",
-    ]);
-  });
+  ])(
+    "signing in from the welcome's second button %s, without a question",
+    async (_, subscribed, landing) => {
+      open("/", { signedOut: true, subscribed });
+      await expect.element(heading()).toHaveTextContent("Every list in one place");
+      await button("I already have an account").click();
+      await expect.element(heading()).toHaveTextContent("Sign in");
+      await page.getByRole("textbox", { name: "Email" }).fill("you@example.com");
+      await page.getByLabelText("Password").fill(localPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await expect.element(heading()).toHaveTextContent(landing);
+      expect(onboardingEvents().map((entry) => entry.event)).toEqual([
+        "onboarding_started",
+        "onboarding_step_viewed",
+      ]);
+    },
+  );
 
   test("an invited person signing in from the welcome's second button opens the invitation, without a question or the paywall", async () => {
     const world = createLocalTastikWorld();

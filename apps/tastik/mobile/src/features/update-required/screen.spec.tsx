@@ -76,7 +76,9 @@ describe("Update required", () => {
     await page.getByRole("button", { name: "Apagar de vez" }).click();
     await vi.waitFor(async () => expect(await client.session()).toBeNull());
     await expect.element(page.getByText("Atualize o Tastik")).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Apagar conta" })).not.toBeInTheDocument();
+    await expect
+      .element(page.getByRole("button", { name: "Apagar conta" }))
+      .not.toBeInTheDocument();
   });
 
   test("PLT-17: offers no way out to someone signed out, and says where to update when the App Store link can't open", async () => {

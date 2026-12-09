@@ -143,9 +143,11 @@ describe("signing in on the web", () => {
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     expect(
-      forgot.element().compareDocumentPosition(
-        page.getByRole("button", { name: "Sign in", exact: true }).element(),
-      ) & Node.DOCUMENT_POSITION_FOLLOWING,
+      forgot
+        .element()
+        .compareDocumentPosition(
+          page.getByRole("button", { name: "Sign in", exact: true }).element(),
+        ) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     expect(page.getByRole("link").elements()).toHaveLength(1);
     expect(page.getByText(/create an account/i).elements()).toHaveLength(0);

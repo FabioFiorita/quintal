@@ -8,9 +8,7 @@ export function TermsScreen() {
     <LegalDocumentScreen
       document={termsOfUse}
       after={{
-        "terms.data.title": (
-          <TextLink label={t("privacy.title")} href="/account/privacy" />
-        ),
+        "terms.data.title": <TextLink label={t("privacy.title")} href="/account/privacy" />,
       }}
     />
   );

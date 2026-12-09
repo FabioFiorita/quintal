@@ -150,9 +150,7 @@ describe("Capshug's paywall on the phone", () => {
       .element(page.getByRole("button", { name: "R$ 79,99 por ano, primeira semana grátis" }))
       .toBeVisible();
     await expect.element(page.getByRole("button", { name: "R$ 19,90 por mês" })).toBeVisible();
-    await expect
-      .element(page.getByRole("button", { name: "Já assinei" }))
-      .toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Já assinei" })).toBeVisible();
   });
 });
 

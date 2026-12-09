@@ -83,9 +83,7 @@ describe("the paywall on the phone", () => {
       .element(page.getByRole("button", { name: "R$ 59,90 por ano, primeira semana grátis" }))
       .toBeVisible();
     await expect.element(page.getByRole("button", { name: "R$ 14,90 por mês" })).toBeVisible();
-    await expect
-      .element(page.getByRole("button", { name: "Já assinei" }))
-      .toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Já assinei" })).toBeVisible();
   });
 
   test("buying on the paywall in front opens Your lists", async () => {

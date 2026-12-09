@@ -87,7 +87,9 @@ describe("creating an account in the first run on the web", () => {
     expect(
       google.element().compareDocumentPosition(or) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
-    expect(or.compareDocumentPosition(email().element()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      or.compareDocumentPosition(email().element()) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
     expect(page.getByText(/email you can read/i).elements()).toHaveLength(0);
   });
 
