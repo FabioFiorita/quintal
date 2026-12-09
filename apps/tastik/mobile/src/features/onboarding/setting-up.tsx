@@ -22,8 +22,7 @@ import {
   useBeats,
   useLanguage,
 } from "../../ui/index.ts";
-
-const fills = { todo: "empty", doing: "half", done: "full" } as const;
+import { StageCircle } from "../list/stage-circle.tsx";
 
 function ItemRow({ item }: { item: TryItem }) {
   const { t, locale } = useLanguage();
@@ -32,10 +31,11 @@ function ItemRow({ item }: { item: TryItem }) {
   const done = isDone(item);
   return (
     <Row>
-      <StepCircle
-        fill={item.kind === "kanban" ? fills[item.stage] : done ? "full" : "empty"}
-        label={label}
-      />
+      {item.kind === "kanban" ? (
+        <StageCircle name={label} stage={item.stage} />
+      ) : (
+        <StepCircle fill={done ? "full" : "empty"} label={label} />
+      )}
       <View className="flex-1 py-2">
         <Text struck={done} lines={1}>
           {label}

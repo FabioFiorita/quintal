@@ -54,8 +54,10 @@ function ProgressLines({
     <>
       <View className="gap-3">
         {lines.slice(0, ticks).map((line) => (
-          <View key={line} className="flex-row items-center gap-3">
-            <Icon name="check" tone="quiet" />
+          <View key={line} className="flex-row items-start gap-3">
+            <View className="mt-0.5">
+              <Icon name="check" tone="quiet" />
+            </View>
             <View className="flex-1">
               <Text>{line}</Text>
             </View>
