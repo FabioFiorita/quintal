@@ -713,7 +713,34 @@ describe("Capshug's first run on the phone", () => {
       event: "subscription_checked",
       properties: { active: true },
     });
+    expect(analytics.read().filter((entry) => entry.event === "onboarding_completed")).toHaveLength(
+      1,
+    );
     await expect.poll(() => onboarding.saved()).toBeNull();
+    expect(routerNavigations()).toEqual([]);
+  });
+
+  test("on the first run's paywall, tapping Check again twice while the server answers sends each event once", async () => {
+    const { analytics, client } = await show(<OnboardingOrElsewhere />, {
+      subscribed: false,
+      onboardingLeftAt: { ...atAccount, step: "paywall" },
+      firstMedicineKept: keptOmeprazol,
+    });
+    await expect.element(page.getByRole("button", { name: "$3.99 a month" })).toBeVisible();
+    client.subscribe();
+    const release = client.holdNext("subscription");
+    const checkAgain = page.getByRole("link", { name: "Already subscribed? Check again" });
+    await checkAgain.click();
+    await expect.element(checkAgain).toHaveAttribute("aria-disabled", "true");
+    await checkAgain.click({ force: true });
+    release();
+    await expect.element(page.getByText("Opened /")).toBeVisible();
+    await expect
+      .poll(() => analytics.read().filter((entry) => entry.event === "onboarding_completed"))
+      .toHaveLength(1);
+    expect(analytics.read().filter((entry) => entry.event === "subscription_checked")).toEqual([
+      { event: "subscription_checked", properties: { active: true } },
+    ]);
   });
 
   test("signing in with Apple at the account step reports it as Apple and opens the paywall, with no email to confirm", async () => {
