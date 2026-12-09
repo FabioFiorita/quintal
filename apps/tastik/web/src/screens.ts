@@ -1,7 +1,6 @@
 export const signedOutScreens = [
   "onboarding",
   "sign_in",
-  "sign_up",
   "forgot_password",
   "reset_password",
 ] as const;

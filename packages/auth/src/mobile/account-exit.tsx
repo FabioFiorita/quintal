@@ -1,4 +1,4 @@
-import { Button, FormScreen, Text, TextLink } from "@quintal/ui/mobile";
+import { Button, FormScreen, Text } from "@quintal/ui/mobile";
 import { useState } from "react";
 import { Alert, View } from "react-native";
 import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
@@ -85,7 +85,7 @@ export function useAccountExit({
 
 export type AccountExit = ReturnType<typeof useAccountExit>;
 
-export function AccountExitLinks({
+export function AccountExitActions({
   product,
   exit,
 }: {
@@ -94,9 +94,9 @@ export function AccountExitLinks({
 }) {
   const t = wordsFor(product);
   return (
-    <View className="items-center gap-1">
-      <TextLink label={t("account.signOut")} onPress={exit.confirmSignOut} />
-      <TextLink label={t("deleteAccount.action")} onPress={exit.confirmDelete} />
+    <View className="gap-3">
+      <Button kind="secondary" label={t("account.signOut")} onPress={exit.confirmSignOut} />
+      <Button kind="danger" label={t("deleteAccount.action")} onPress={exit.confirmDelete} />
       {exit.problem ? <Text variant="error">{exit.problem}</Text> : null}
     </View>
   );

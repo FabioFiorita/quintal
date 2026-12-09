@@ -2,16 +2,16 @@ import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { useAccountPagesTest } from "./testing/screen.tsx";
 
-describe("creating an account on the web", () => {
+describe("creating an account in the first run on the web", () => {
   const { show } = useAccountPagesTest();
-  const heading = () => page.getByRole("heading", { level: 1 });
+  const form = () => page.getByRole("form");
   const email = () => page.getByRole("textbox", { name: "Email" });
   const password = () => page.getByLabelText("Password");
   const create = () => page.getByRole("button", { name: "Create account" });
 
   test("creates the account, reports it once, and emails a link to confirm the address", async () => {
-    const { account, client, places } = await show("signUp");
-    await expect.element(heading()).toHaveTextContent("Create your account");
+    const { account, client, places } = await show("accountStep");
+    await expect.element(form()).toHaveAccessibleName("Create your account");
     await expect.element(page.getByText("At least 8 characters.")).toBeVisible();
     await email().fill("  ana@example.com ");
     await password().fill("correct horse battery");
@@ -25,7 +25,7 @@ describe("creating an account on the web", () => {
   });
 
   test("refuses a short password under the password field", async () => {
-    const { client } = await show("signUp");
+    const { client } = await show("accountStep");
     await email().fill("ana@example.com");
     await password().fill("short");
     await create().click();
@@ -40,7 +40,7 @@ describe("creating an account on the web", () => {
   });
 
   test("marks the email when it already has an account", async () => {
-    const { places } = await show("signUp");
+    const { places } = await show("accountStep");
     await email().fill("you@example.com");
     await password().fill("correct horse battery");
     await create().click();
@@ -59,20 +59,18 @@ describe("creating an account on the web", () => {
   });
 
   test("speaks Portuguese", async () => {
-    await show("signUp", { locale: "pt-BR" });
-    await expect.element(heading()).toHaveTextContent("Crie sua conta");
+    await show("accountStep", { locale: "pt-BR" });
+    await expect.element(form()).toHaveAccessibleName("Crie sua conta");
     await page.getByRole("textbox", { name: "E-mail" }).fill("ana@example.com");
     await page.getByLabelText("Senha").fill("curta");
     await page.getByRole("button", { name: "Criar conta" }).click();
     await expect
       .element(page.getByRole("alert"))
       .toHaveTextContent("Use pelo menos 8 caracteres na senha.");
-    await page.getByRole("link", { name: "Já tem uma conta? Entre" }).click();
-    await expect.element(heading()).toHaveTextContent("Entrar");
   });
 
   test("offers Apple and Google when the product passes them", async () => {
-    const { opened } = await show("signUp", { social: ["apple", "google"] });
+    const { opened } = await show("accountStep", { social: ["apple", "google"] });
     await page.getByRole("button", { name: "Continue with Apple" }).click();
     await expect
       .poll(() => opened.map((url) => new URL(url).pathname))
@@ -81,16 +79,16 @@ describe("creating an account on the web", () => {
     await expect.element(create()).toBeDisabled();
   });
 
-  test("keeps the note about the email beside the email field, below Apple and Google", async () => {
-    await show("signUp", { social: ["apple", "google"] });
+  test("puts Apple and Google above the email form, with no note the next screen repeats", async () => {
+    await show("accountStep", { social: ["apple", "google"] });
     const google = page.getByRole("button", { name: "Continue with Google" });
     await expect.element(google).toBeVisible();
-    const note = page.getByText("Use an email you can read.").element();
     const or = page.getByText("or", { exact: true }).element();
     expect(
       google.element().compareDocumentPosition(or) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
-    expect(or.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(or.compareDocumentPosition(email().element()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(page.getByText(/email you can read/i).elements()).toHaveLength(0);
   });
 
   test("creates the account inside another flow after coming back from Google, saying which way the person started", async () => {

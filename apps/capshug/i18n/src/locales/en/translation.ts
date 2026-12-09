@@ -126,8 +126,6 @@ export default {
     "This Apple account already has its own Capshug account. To use it here, sign in with Apple, delete that account in Settings, then come back and add it.",
   "signInMethods.inUseGoogle":
     "This Google account already has its own Capshug account. To use it here, sign in with Google, delete that account in Settings, then come back and add it.",
-  "signUp.title": "Create your account",
-  "signUp.lead": "Use an email you can read. Capshug sends a link to confirm it.",
   "signUp.passwordHint": "At least 8 characters.",
   "signUp.submit": "Create account",
   "signUp.toSignIn": "I already have an account",
@@ -815,7 +813,7 @@ export default {
   "paywall.loadFailure": "The plans didn't load.",
   "paywall.purchaseFailed": "The purchase didn't go through. Try again.",
   "paywall.restoreFailed": "Capshug couldn't restore your purchases. Try again.",
-  "paywall.checkAgain": "Already subscribed? Check again",
+  "paywall.checkAgain": "I already subscribed",
   "paywall.notYet":
     "Capshug doesn't see a subscription on this account yet. If you just subscribed, check again in a moment.",
   "paywall.subscribe": "Subscribe",

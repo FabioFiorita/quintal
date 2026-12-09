@@ -15,7 +15,7 @@ function AccountPageLink({ to, className, children }: AccountPageLinkProps) {
     );
   }
   return (
-    <Link to={to === "signUp" ? "/sign-up" : "/sign-in"} search={{ next }} className={className}>
+    <Link to="/sign-in" search={{ next }} className={className}>
       {children}
     </Link>
   );

@@ -82,15 +82,18 @@ describe.each([1280, 320])("signing in at %i pixels", (width) => {
     await expect.element(page.getByRole("alert")).toHaveTextContent("That didn't work. Try again.");
   });
 
-  test("leads to creating an account and to resetting the password", async () => {
+  test("only signs in, so new accounts start in the first run, and leads to resetting the password", async () => {
     open("/sign-in?next=%2Flists%2Fkitchen", { signedOut: true });
-    await page.getByRole("link", { name: "New to Tastik? Create an account" }).click();
-    await expect.element(heading()).toHaveTextContent("Create your account");
-    expect(state.router.router.state.location.search).toEqual({ next: "/lists/kitchen" });
-    await page.getByRole("link", { name: "Already have an account? Sign in" }).click();
-    expect(state.router.router.state.location.search).toEqual({ next: "/lists/kitchen" });
+    await expect.element(signIn()).toBeVisible();
+    expect(page.getByText(/create an account/i).elements()).toHaveLength(0);
     await page.getByRole("link", { name: "Forgot password?" }).click();
     await expect.element(heading()).toHaveTextContent("Reset your password");
+  });
+
+  test("sends an old sign-up address to the first run", async () => {
+    open("/sign-up?next=%2Flists%2Fkitchen", { signedOut: true });
+    await expect.element(heading()).toHaveTextContent("Every list in one place");
+    expect(state.router.router.state.location.pathname).toBe("/welcome");
   });
 
   test("goes back to sign-in, saying why, when the session ends", async () => {
@@ -135,7 +138,19 @@ describe.each([1280, 320])("signing in at %i pixels", (width) => {
 
   test("keeps the account menu, dialog and page within the screen with a long email", async () => {
     const address = "someone.with.a.rather.long.address@tastik.fabiofiorita.com";
-    const client = open("/sign-up", { signedOut: true });
+    const client = open("/", {
+      signedOut: true,
+      onboardingLeftAt: {
+        step: "save_list",
+        answers: {
+          lists_most: ["packing"],
+          shares_with: ["just_me"],
+          gets_in_way: [],
+          found_us: ["google"],
+        },
+      },
+    });
+    await expect.element(heading()).toHaveTextContent("Save your list");
     await email().fill(address);
     await password().fill("correct horse battery");
     await page.getByRole("button", { name: "Create account" }).click();

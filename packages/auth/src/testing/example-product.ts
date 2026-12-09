@@ -110,7 +110,6 @@ const wording: Record<ExampleLocale, Record<ExampleKey, string>> = {
       "This Apple account already has its own Example account. To use it here, sign in with Apple, delete that account in Settings, then come back and add it.",
     "signInMethods.inUseGoogle":
       "This Google account already has its own Example account. To use it here, sign in with Google, delete that account in Settings, then come back and add it.",
-    "signUp.lead": "Use an email you can read.",
     "signUp.passwordHint": "At least 8 characters.",
     "signUp.submit": "Create account",
     "signUp.title": "Create your account",
@@ -241,7 +240,6 @@ const wording: Record<ExampleLocale, Record<ExampleKey, string>> = {
       "Esta conta Apple já tem sua própria conta no Example. Para usá-la aqui, entre com a Apple, apague aquela conta em Ajustes e depois volte para adicioná-la.",
     "signInMethods.inUseGoogle":
       "Esta conta do Google já tem sua própria conta no Example. Para usá-la aqui, entre com o Google, apague aquela conta em Ajustes e depois volte para adicioná-la.",
-    "signUp.lead": "Use um e-mail que você consegue ler.",
     "signUp.passwordHint": "Pelo menos 8 caracteres.",
     "signUp.submit": "Criar conta",
     "signUp.title": "Crie sua conta",

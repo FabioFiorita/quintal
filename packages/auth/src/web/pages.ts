@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { WebAccountScreenProduct } from "./wording.ts";
 
-export type AccountPageName = "signIn" | "signUp" | "forgotPassword";
+export type AccountPageName = "signIn" | "forgotPassword";
 
 export interface AccountPageLinkProps {
   to: AccountPageName;

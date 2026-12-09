@@ -48,7 +48,7 @@ function SaveList({ choose }: AccountProps<TastikOnboarding>) {
   const [form, setForm] = useState<"signUp" | "signIn" | "code">("signUp");
   const onSignedIn = () => void router.invalidate();
   const switchTo = (to: "signUp" | "signIn", label: string) => (
-    <Button type="button" variant="link" className="w-fit px-0" onClick={() => setForm(to)}>
+    <Button type="button" variant="outline" size="lg" className="w-fit" onClick={() => setForm(to)}>
       {label}
     </Button>
   );

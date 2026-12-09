@@ -7,7 +7,6 @@ import {
   Rise,
   SecondaryAction,
   Text,
-  TextLink,
   useRenderAgainAt,
   useReportOnce,
 } from "@quintal/ui/mobile";
@@ -265,9 +264,10 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
         <Text variant="error">{copy.problem(journey.problem, answerLimits(step))}</Text>
       ) : null}
       {action()}
-      {welcome ? <SecondaryAction label={copy.signIn} onPress={onSignIn} /> : null}
-      {flow.skippable && copy.skip && journey.position < flow.steps.length - 2 ? (
-        <TextLink label={copy.skip} onPress={() => apply(skip(flow, journey, Date.now()))} />
+      {welcome ? (
+        <SecondaryAction label={copy.signIn} onPress={onSignIn} />
+      ) : flow.skippable && copy.skip && journey.position < flow.steps.length - 2 ? (
+        <SecondaryAction label={copy.skip} onPress={() => apply(skip(flow, journey, Date.now()))} />
       ) : null}
     </ActionScreen>
   );

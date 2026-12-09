@@ -1,5 +1,5 @@
 import { useUpdateRequired, type AppVersionGate } from "@quintal/api/client";
-import { AccountExitLinks, useAccountExit } from "@quintal/auth/mobile";
+import { AccountExitActions, useAccountExit } from "@quintal/auth/mobile";
 import { deleteChoices } from "@quintal/subscriptions/mobile";
 import { useDeleteAccount, useSession, useSignOut } from "@tastik/client";
 import { appStoreUrl } from "@tastik/i18n/site";
@@ -26,7 +26,7 @@ export function UpdateRequiredScreen({ gate }: { gate?: AppVersionGate }) {
       actionLabel={t("update.appStore")}
       appStoreUrl={appStoreUrl}
       cannotOpen={t("update.cannotOpen")}
-      actions={session ? <AccountExitLinks product={product} exit={exit} /> : null}
+      actions={session ? <AccountExitActions product={product} exit={exit} /> : null}
       replacement={exit.finalStep}
     />
   );

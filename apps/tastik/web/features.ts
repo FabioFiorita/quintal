@@ -5,7 +5,6 @@ import { screens } from "./src/screens.ts";
 
 const pages = {
   sign_in: { path: "/app/sign-in", heading: "signIn.title" },
-  sign_up: { path: "/app/sign-up", heading: "signUp.title" },
   forgot_password: { path: "/app/forgot-password", heading: "forgot.title" },
   reset_password: { path: "/app/reset-password?token=<token>", heading: "reset.title" },
   verify_email: { path: "/app/verify-email", heading: "verifyEmail.title" },

@@ -28,7 +28,6 @@ export type WebAccountScreenKey =
   | "signIn.toSignUp"
   | "signIn.withApple"
   | "signIn.withGoogle"
-  | "signUp.lead"
   | "signUp.passwordHint"
   | "signUp.submit"
   | "signUp.title"

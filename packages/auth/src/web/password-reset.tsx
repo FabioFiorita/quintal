@@ -69,7 +69,10 @@ export function ForgotPasswordScreen({
           </form>
         </CardContent>
       </Card>
-      <Link to="signIn" className={buttonVariants({ variant: "link", className: "w-fit" })}>
+      <Link
+        to="signIn"
+        className={buttonVariants({ variant: "outline", size: "lg", className: "w-fit" })}
+      >
         {t("forgot.back")}
       </Link>
     </Page>
@@ -157,7 +160,10 @@ export function ResetPasswordScreen({
           </form>
         </CardContent>
       </Card>
-      <Link to="forgotPassword" className={buttonVariants({ variant: "link", className: "w-fit" })}>
+      <Link
+        to="forgotPassword"
+        className={buttonVariants({ variant: "outline", size: "lg", className: "w-fit" })}
+      >
         {t("forgot.title")}
       </Link>
     </Page>

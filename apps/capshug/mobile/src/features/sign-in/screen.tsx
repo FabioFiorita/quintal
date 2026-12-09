@@ -27,7 +27,6 @@ function SignInFields() {
     <SharedSignInScreen
       product={useAccountScreenProduct()}
       signIn={useSignIn()}
-      signUp={useSignUp()}
       onSignedIn={() => analytics.signedIn()}
       onForgotPassword={(email) =>
         router.navigate({ pathname: "/forgot-password", params: { email } })

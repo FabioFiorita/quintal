@@ -317,7 +317,7 @@ export default {
   "paywall.purchaseFailed": "The purchase didn't go through. Try again.",
   "paywall.restore": "Restore purchases",
   "paywall.restoreFailed": "Tastik couldn't restore your purchases. Try again.",
-  "paywall.checkAgain": "Already subscribed? Check again",
+  "paywall.checkAgain": "I already subscribed",
   "paywall.continueInBrowser":
     "Finish subscribing in your browser, then come back and check again.",
   "paywall.yourLists": "Your lists",
@@ -492,7 +492,6 @@ export default {
   "signIn.error.invalid_reset_link":
     "This link has expired or was already used. Ask for a new one.",
   "signUp.title": "Create your account",
-  "signUp.lead": "Use an email you can read. Tastik sends a link to confirm it.",
   "signUp.passwordHint": "At least 8 characters.",
   "signUp.submit": "Create account",
   "signUp.toSignIn": "I already have an account",

@@ -6,7 +6,6 @@ import {
   SecondaryAction,
   Text,
   TextField,
-  TextLink,
 } from "@quintal/ui/mobile";
 import { Stack } from "expo-router";
 import { useState, type ReactNode } from "react";
@@ -30,7 +29,6 @@ import type { AccountScreenProduct } from "./wording.ts";
 import { nativeSignInProblem } from "./native-problem.ts";
 
 export type SignInMode = "signIn" | "signUp";
-type Mode = SignInMode;
 
 export type SignInStart = SocialProvider | "email";
 
@@ -45,23 +43,23 @@ const socialLabels = {
   google: "signIn.withGoogle",
 } as const satisfies Record<SocialProvider, string>;
 
-export interface SignInFormProps {
+interface EmailSignInProps {
   product: AccountScreenProduct;
   signIn: AccountMutation<Credentials, SignInResult>;
-  signUp: AccountMutation<Credentials, Session>;
   onSignedIn: () => void;
   onForgotPassword: (email: string) => void;
   onCodeNeeded: () => void;
   social?: SocialSignIn;
-  startIn?: SignInMode;
-  onModeChange?: (mode: SignInMode) => void;
-  /** The first run's account step can switch to signing up; the sign-in screen can't, so nobody skips the first run. */
-  canSignUp?: boolean;
   onStart?: (method: SignInStart) => void;
 }
 
-export interface SignInScreenProps extends Omit<SignInFormProps, "startIn" | "onModeChange"> {
+export interface SignInScreenProps extends EmailSignInProps {
   brand?: { name: string; logo: ReactNode };
+}
+
+export interface SignInFormProps extends EmailSignInProps {
+  signUp: AccountMutation<Credentials, Session>;
+  startIn?: SignInMode;
 }
 
 function useEmailField(product: AccountScreenProduct, initial = "") {
@@ -80,23 +78,24 @@ function useEmailField(product: AccountScreenProduct, initial = "") {
 
 export function SignInScreen({ brand, ...form }: SignInScreenProps) {
   const t = wordsFor(form.product);
-  const [mode, setMode] = useState<Mode>("signIn");
   return (
     <FormScreen>
-      <Stack.Screen
-        options={{ title: mode === "signUp" ? t("signUp.title") : t("signIn.title") }}
-      />
+      <Stack.Screen options={{ title: t("signIn.title") }} />
       {brand ? (
         <View accessible accessibilityRole="image" accessibilityLabel={brand.name}>
           {brand.logo}
         </View>
       ) : null}
-      <SignInForm {...form} onModeChange={setMode} canSignUp={false} />
+      <EmailSignIn {...form} />
     </FormScreen>
   );
 }
 
-export function SignInForm({
+export function SignInForm(props: SignInFormProps) {
+  return <EmailSignIn {...props} />;
+}
+
+function EmailSignIn({
   product,
   signIn,
   signUp,
@@ -105,22 +104,19 @@ export function SignInForm({
   onCodeNeeded,
   social,
   startIn = "signIn",
-  onModeChange,
-  canSignUp = true,
   onStart,
-}: SignInFormProps) {
+}: EmailSignInProps & Partial<Pick<SignInFormProps, "signUp" | "startIn">>) {
   const t = wordsFor(product);
-  const [mode, setMode] = useState<Mode>(startIn);
+  const [mode, setMode] = useState<SignInMode>(signUp ? startIn : "signIn");
   const { email, setEmail, emailProblem, setEmailProblem, validEmail } = useEmailField(product);
   const [password, setPassword] = useState("");
   const [problem, setProblem] = useState<string>();
   const [working, setWorking] = useState<SocialProvider>();
   const [socialProblem, setSocialProblem] = useState<string>();
-  const busy = working !== undefined || signIn.isPending || signUp.isPending;
+  const busy = working !== undefined || signIn.isPending || signUp?.isPending === true;
 
-  function switchTo(next: Mode) {
+  function switchTo(next: SignInMode) {
     setMode(next);
-    onModeChange?.(next);
     setProblem(undefined);
     setEmailProblem(undefined);
     setSocialProblem(undefined);
@@ -170,7 +166,7 @@ export function SignInForm({
     }
     const credentials = { email: address, password };
     onStart?.("email");
-    if (mode === "signUp") {
+    if (mode === "signUp" && signUp) {
       signUp.mutate(credentials, { onSuccess: () => onSignedIn(), onError });
       return;
     }
@@ -184,6 +180,13 @@ export function SignInForm({
   }
 
   const signingUp = mode === "signUp";
+  const passwordField = {
+    label: t("signIn.password"),
+    value: password,
+    onChange: setPassword,
+    onSubmit: submit,
+    error: problem,
+  };
   const providers = socialProviders.filter((provider) => social?.providers.includes(provider));
   return (
     <>
@@ -205,7 +208,6 @@ export function SignInForm({
           <View className="h-px flex-1 bg-border" />
         </View>
       ) : null}
-      {signingUp ? <Text variant="quiet">{t("signUp.lead")}</Text> : null}
       <TextField
         label={t("signIn.email")}
         value={email}
@@ -214,28 +216,26 @@ export function SignInForm({
         keyboard="accountEmail"
         error={emailProblem}
       />
-      <TextField
-        label={t("signIn.password")}
-        value={password}
-        onChange={setPassword}
-        keyboard={signingUp ? "newPassword" : "password"}
-        onSubmit={submit}
-        error={problem}
-      />
       {signingUp ? (
-        <Text variant="quiet">{t("signUp.passwordHint")}</Text>
+        <TextField {...passwordField} keyboard="newPassword" />
       ) : (
-        <View className="-mt-3 -mr-3 items-end">
-          <TextLink label={t("signIn.forgot")} onPress={() => onForgotPassword(email.trim())} />
-        </View>
+        <TextField
+          {...passwordField}
+          keyboard="password"
+          forgotPassword={{
+            label: t("signIn.forgot"),
+            onPress: () => onForgotPassword(email.trim()),
+          }}
+        />
       )}
+      {signingUp ? <Text variant="quiet">{t("signUp.passwordHint")}</Text> : null}
       <MainAction
         label={signingUp ? t("signUp.submit") : t("signIn.submit")}
         onPress={submit}
         disabled={busy}
-        loading={signIn.isPending || signUp.isPending}
+        loading={signIn.isPending || signUp?.isPending === true}
       />
-      {signingUp || canSignUp ? (
+      {signUp ? (
         <SecondaryAction
           label={signingUp ? t("signUp.toSignIn") : t("signIn.toSignUp")}
           onPress={() => switchTo(signingUp ? "signIn" : "signUp")}

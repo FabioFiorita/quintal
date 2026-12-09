@@ -18,13 +18,7 @@ export {
   type SignInScreenProps,
   type TwoStepCodeFormProps,
 } from "./sign-in.tsx";
-export {
-  SignUpForm,
-  SignUpScreen,
-  type SignInStart,
-  type SignUpFormProps,
-  type SignUpScreenProps,
-} from "./sign-up.tsx";
+export { SignUpForm, type SignInStart, type SignUpFormProps } from "./sign-up.tsx";
 export type { BrowserSignIn, BrowserSignInOutcome, SocialSignIn } from "./social.tsx";
 export type { SessionCheck } from "../client/verify-email.ts";
 export { VerifyEmailScreen, type VerifyEmailScreenProps } from "./verify-email.tsx";

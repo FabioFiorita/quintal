@@ -128,8 +128,6 @@ export default {
     "Esta conta Apple já tem sua própria conta no Capshug. Para usá-la aqui, entre com a Apple, apague aquela conta em Ajustes e depois volte para adicioná-la.",
   "signInMethods.inUseGoogle":
     "Esta conta do Google já tem sua própria conta no Capshug. Para usá-la aqui, entre com o Google, apague aquela conta em Ajustes e depois volte para adicioná-la.",
-  "signUp.title": "Crie sua conta",
-  "signUp.lead": "Use um e-mail que você consegue ler. O Capshug envia um link para confirmá-lo.",
   "signUp.passwordHint": "Pelo menos 8 caracteres.",
   "signUp.submit": "Criar conta",
   "signUp.toSignIn": "Já tenho conta",
@@ -828,7 +826,7 @@ export default {
   "paywall.loadFailure": "Os planos não carregaram.",
   "paywall.purchaseFailed": "A compra não foi concluída. Tente de novo.",
   "paywall.restoreFailed": "O Capshug não conseguiu restaurar suas compras. Tente de novo.",
-  "paywall.checkAgain": "Já assinou? Verificar de novo",
+  "paywall.checkAgain": "Já assinei",
   "paywall.notYet":
     "O Capshug ainda não encontrou uma assinatura nesta conta. Se você acabou de assinar, verifique de novo daqui a pouco.",
   "paywall.subscribe": "Assinar",

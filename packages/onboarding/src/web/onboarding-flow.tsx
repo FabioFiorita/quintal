@@ -270,10 +270,24 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
   ) : null;
 
   const continueButton = (
-    <Button type="submit" size="lg" className="flex-1 sm:ml-auto sm:min-w-36 sm:flex-none">
+    <Button type="submit" size="lg" className="sm:min-w-36">
       {welcome ? copy.start : (words.action ?? copy.continue)}
     </Button>
   );
+  const secondButton = welcome ? (
+    <Button type="button" variant="outline" size="lg" onClick={onSignIn}>
+      {copy.signIn}
+    </Button>
+  ) : flow.skippable && copy.skip && journey.position < flow.steps.length - 2 ? (
+    <Button
+      type="button"
+      variant="outline"
+      size="lg"
+      onClick={() => apply(skip(flow, journey, Date.now()))}
+    >
+      {copy.skip}
+    </Button>
+  ) : null;
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -407,27 +421,9 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
           </div>
         )}
       </div>
-      {welcome ? (
-        <p className="text-center text-sm text-muted-foreground sm:text-start">
-          {copy.signIn.prompt}{" "}
-          <Button type="button" variant="link" className="h-auto px-0" onClick={onSignIn}>
-            {copy.signIn.link}
-          </Button>
-        </p>
-      ) : null}
-      {flow.skippable && copy.skip && journey.position < flow.steps.length - 2 ? (
-        <Button
-          type="button"
-          variant="link"
-          className="self-start px-0"
-          onClick={() => apply(skip(flow, journey, Date.now()))}
-        >
-          {copy.skip}
-        </Button>
-      ) : null}
       <div
         data-pinned-action
-        className="flex min-h-10 items-center max-sm:sticky max-sm:bottom-0 max-sm:z-10 max-sm:-mx-4 max-sm:bg-background max-sm:px-4 max-sm:pt-3 max-sm:pb-[max(1rem,env(safe-area-inset-bottom))]"
+        className="grid min-h-10 gap-3 max-sm:sticky max-sm:bottom-0 max-sm:z-10 max-sm:-mx-4 max-sm:bg-background max-sm:px-4 max-sm:pt-3 max-sm:pb-[max(1rem,env(safe-area-inset-bottom))] sm:ml-auto"
       >
         {step.kind === "progress" ? (
           <WhenProgressDone
@@ -441,6 +437,7 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
         ) : (
           continueButton
         )}
+        {secondButton}
       </div>
     </form>
   );

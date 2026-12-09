@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState, type ComponentType, type ReactNode } from "react";
 import { View } from "react-native";
-import { Text, TextLink } from "@quintal/ui/mobile";
+import { Button, Text } from "@quintal/ui/mobile";
 import type { Subscription } from "../contracts/schemas.ts";
 
 export interface StorePaywallEvents<Plan> {
@@ -114,15 +114,16 @@ export function StorePaywall<Plan>({
         onNothingRestored={() => setProblem("notYet")}
         onRestoreFailed={() => setProblem("restoreFailed")}
       />
-      <View className="items-center gap-2 px-4 pb-6 pt-2">
+      <View className="gap-2 px-4 pb-6 pt-2">
         {message ? (
           <Text variant="error" center>
             {message}
           </Text>
         ) : null}
-        <TextLink
+        <Button
+          kind="secondary"
           label={t("checkAgain")}
-          disabled={check.isPending}
+          loading={check.isPending}
           onPress={() =>
             void checkSubscription().then((subscription) => {
               if (subscription) funnel.subscriptionChecked(subscription.active);

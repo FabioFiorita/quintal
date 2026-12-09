@@ -1,5 +1,4 @@
 import { Alert, AlertDescription } from "@quintal/ui/shadcn/alert";
-import { buttonVariants } from "@quintal/ui/shadcn/button";
 import { Card, CardContent } from "@quintal/ui/shadcn/card";
 import { Button, TextField } from "@quintal/ui/web";
 import { useState, type FormEvent } from "react";
@@ -28,7 +27,7 @@ export function SignInScreen({
   ended,
   social,
 }: SignInScreenProps) {
-  const { product, Page, Link } = pages;
+  const { product, Page } = pages;
   const t = wordsFor(product);
   const [askingForCode, setAskingForCode] = useState(false);
 
@@ -66,9 +65,6 @@ export function SignInScreen({
           />
         </CardContent>
       </Card>
-      <Link to="signUp" className={buttonVariants({ variant: "link", className: "w-fit" })}>
-        {t("signIn.toSignUp")}
-      </Link>
     </Page>
   );
 }
@@ -145,13 +141,16 @@ export function SignInForm({
         invalid={problem !== undefined && !emailFailed}
       />
       {emailFailed ? null : <FormProblem message={problem?.message} />}
-      <div className="flex flex-wrap items-center gap-2">
+      <Link
+        to="forgotPassword"
+        className="-mt-2 justify-self-end text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+      >
+        {t("signIn.forgot")}
+      </Link>
+      <div>
         <Button size="lg" type="submit" disabled={busy} loading={signIn.isPending}>
           {t("signIn.submit")}
         </Button>
-        <Link to="forgotPassword" className={buttonVariants({ variant: "ghost" })}>
-          {t("signIn.forgot")}
-        </Link>
       </div>
     </form>
   );

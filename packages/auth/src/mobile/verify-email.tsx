@@ -1,4 +1,4 @@
-import { Button, FormScreen, Text, TextLink } from "@quintal/ui/mobile";
+import { Button, FormScreen, Text } from "@quintal/ui/mobile";
 import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
 import { useVerifyEmail, type SessionCheck } from "../client/verify-email.ts";
 import type { AccountScreenProduct } from "./wording.ts";
@@ -46,12 +46,12 @@ export function VerifyEmailScreen({
       ) : notice ? (
         <Text variant="error">{notice.message}</Text>
       ) : null}
-      <TextLink
-        inline
+      <Button
+        kind="secondary"
         label={t("verifyEmail.useOther")}
-        onPress={() => {
-          if (!signOut.isPending) signOut.mutate();
-        }}
+        onPress={() => signOut.mutate()}
+        disabled={checking || resending}
+        loading={signOut.isPending}
       />
     </FormScreen>
   );

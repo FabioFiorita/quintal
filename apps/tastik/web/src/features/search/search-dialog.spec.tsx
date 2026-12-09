@@ -101,7 +101,7 @@ describe.each([1280, 320])("search and keyboard shortcuts at %i pixels", (width)
     await expect.element(dialog().getByRole("link", { name: "Mercado Lista" })).toBeVisible();
   });
 
-  test.each(["/sign-in", "/sign-up", "/forgot-password", "/reset-password?token=abc", "/nowhere"])(
+  test.each(["/sign-in", "/forgot-password", "/reset-password?token=abc", "/nowhere"])(
     "offers no search on %s while signed out, and Ctrl+F opens nothing",
     async (path) => {
       open(path, { signedOut: true });

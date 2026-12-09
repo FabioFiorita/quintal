@@ -321,7 +321,7 @@ export default {
   "paywall.purchaseFailed": "A compra não foi concluída. Tente de novo.",
   "paywall.restore": "Restaurar compras",
   "paywall.restoreFailed": "O Tastik não conseguiu restaurar suas compras. Tente de novo.",
-  "paywall.checkAgain": "Já assinou? Verificar de novo",
+  "paywall.checkAgain": "Já assinei",
   "paywall.continueInBrowser":
     "Termine de assinar no navegador e depois volte aqui para verificar de novo.",
   "paywall.yourLists": "Suas listas",
@@ -499,7 +499,6 @@ export default {
   "signIn.error.wrong_email_or_password": "Esse e-mail e essa senha não combinam.",
   "signIn.error.invalid_reset_link": "Esse link expirou ou já foi usado. Peça outro.",
   "signUp.title": "Crie sua conta",
-  "signUp.lead": "Use um e-mail que você consegue ler. O Tastik envia um link para confirmá-lo.",
   "signUp.passwordHint": "Pelo menos 8 caracteres.",
   "signUp.submit": "Criar conta",
   "signUp.toSignIn": "Já tenho conta",
