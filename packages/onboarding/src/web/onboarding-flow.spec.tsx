@@ -168,8 +168,7 @@ describe("onboarding on the web", () => {
   test("speaks Portuguese with the product's words", async () => {
     show({ locale: "pt-BR" });
     await expect.element(heading()).toHaveTextContent("Listas que acompanham você");
-    await expect.element(page.getByText("Já tem conta? Entrar")).toBeVisible();
-    await expect.element(button("Entrar")).toBeVisible();
+    await expect.element(button("Já tenho conta")).toBeVisible();
     await button("Começar").click();
     await expect
       .element(page.getByRole("progressbar"))
@@ -182,9 +181,9 @@ describe("onboarding on the web", () => {
     await expect.element(button("Pular")).toBeVisible();
   });
 
-  test("lets people with an account or an invitation leave from the welcome without a question", async () => {
+  test("lets people with an account leave from the welcome without a question", async () => {
     const { events, device } = show();
-    await button("Sign in").click();
+    await button("I already have an account").click();
     expect(device.signIns).toBe(1);
     expect(device.saved).toBeNull();
     await expect.element(heading()).toHaveTextContent("Lists that keep up with you");

@@ -18,7 +18,7 @@ export {
 } from "./settings-app.ts";
 export type { AccountSignInMethods } from "./sign-in-methods.tsx";
 export {
-  AccountExitLinks,
+  AccountExitActions,
   useAccountExit,
   type AccountExit,
   type AccountExitOptions,

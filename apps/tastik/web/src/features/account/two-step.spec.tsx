@@ -46,7 +46,7 @@ describe.each([1280, 320])("two-step sign-in at %i pixels", (width) => {
     await page.getByRole("button", { name: "Done" }).click();
     await openAccountMenu();
     await page.getByRole("menuitem", { name: "Sign out" }).click();
-    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await page.getByRole("button", { name: "I already have an account" }).click();
     await page.getByRole("textbox", { name: "Email" }).fill("you@example.com");
     await page.getByLabelText("Password").fill(localPassword);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();

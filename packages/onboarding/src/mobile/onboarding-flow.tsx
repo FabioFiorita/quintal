@@ -5,8 +5,8 @@ import {
   IconButton,
   MainAction,
   Rise,
+  SecondaryAction,
   Text,
-  TextLink,
   useRenderAgainAt,
   useReportOnce,
 } from "@quintal/ui/mobile";
@@ -265,18 +265,9 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
       ) : null}
       {action()}
       {welcome ? (
-        <View className="flex-row flex-wrap items-center justify-center gap-x-1">
-          <Text variant="quiet">{copy.signIn.prompt}</Text>
-          <TextLink
-            inline
-            label={copy.signIn.link}
-            accessibilityLabel={`${copy.signIn.prompt} ${copy.signIn.link}`}
-            onPress={onSignIn}
-          />
-        </View>
-      ) : null}
-      {flow.skippable && copy.skip && journey.position < flow.steps.length - 2 ? (
-        <TextLink label={copy.skip} onPress={() => apply(skip(flow, journey, Date.now()))} />
+        <SecondaryAction label={copy.signIn} onPress={onSignIn} />
+      ) : flow.skippable && copy.skip && journey.position < flow.steps.length - 2 ? (
+        <SecondaryAction label={copy.skip} onPress={() => apply(skip(flow, journey, Date.now()))} />
       ) : null}
     </ActionScreen>
   );

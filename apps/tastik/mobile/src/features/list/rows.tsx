@@ -3,7 +3,7 @@ import { useMoveItem, useUpdateItem } from "@tastik/client";
 import { isDone, limits, type Item } from "@tastik/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Linking, Pressable, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
 import {
   Checkbox,
@@ -105,9 +105,8 @@ export function ItemRow({
             {item.url ? (
               <TextLink
                 label={linkHost(item.url)}
-                inline
                 accessibilityLabel={t("item.openLink", { host: linkHost(item.url) })}
-                onPress={() => void Linking.openURL(item.url!)}
+                url={item.url}
               />
             ) : null}
           </View>

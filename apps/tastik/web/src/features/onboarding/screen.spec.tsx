@@ -48,12 +48,11 @@ const words = {
     missing: "Pick one to go on.",
     position: "Step 2 of 9",
     start: "Get started",
-    signIn: "Sign in",
+    signIn: "I already have an account",
     save: "Save your list",
     saveLead: "Create your account to keep it on your iPhone, iPad, Mac and the web.",
     helps: "How Tastik helps with what you picked",
     helpLine: "Everyone sees each change as it happens",
-    invitation: "I have an invitation",
     create: "Create account",
     checkEmail: "Check your email",
     paywall: "Subscribe to keep your lists",
@@ -99,12 +98,11 @@ const words = {
     missing: "Escolha uma opção para continuar.",
     position: "Etapa 2 de 9",
     start: "Começar",
-    signIn: "Entrar",
+    signIn: "Já tenho conta",
     save: "Salve sua lista",
     saveLead: "Crie sua conta para ter a lista no iPhone, iPad, Mac e na web.",
     helps: "Como o Tastik ajuda no que você escolheu",
     helpLine: "Todo mundo vê cada mudança na hora",
-    invitation: "Tenho um convite",
     create: "Criar conta",
     checkEmail: "Confirme seu e-mail",
     paywall: "Assine para guardar suas listas",
@@ -266,7 +264,6 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
       await expect.element(heading()).toHaveTextContent(w.save);
       await expect.element(page.getByText(w.saveLead)).toBeVisible();
       await expect.element(page.getByText(w.helps)).not.toBeInTheDocument();
-      await expect.element(button(w.invitation)).toBeVisible();
       expect(document.documentElement.scrollWidth).toBe(width);
       expect(state.purchases.read()).toEqual([]);
       await page
@@ -406,7 +403,7 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
   test("signing in at the account step, as on the phone, reports it as email and goes on to the paywall", async () => {
     open("/", { signedOut: true, subscribed: false, onboardingLeftAt: atAccount });
     await expect.element(heading()).toHaveTextContent("Save your list");
-    await button("Already have an account? Sign in").click();
+    await button("I already have an account").click();
     await page.getByRole("textbox", { name: "Email" }).fill("you@example.com");
     await page.getByLabelText("Password").fill(localPassword);
     await button("Sign in").click();
@@ -446,13 +443,6 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
     expect(shelf?.querySelector("button")).toBeNull();
   });
 
-  test("I have an invitation, at the account step, leaves for sign-in", async () => {
-    open("/", { signedOut: true, subscribed: false, onboardingLeftAt: atAccount });
-    await expect.element(heading()).toHaveTextContent("Save your list");
-    await button("I have an invitation").click();
-    await expect.element(heading()).toHaveTextContent("Sign in");
-  });
-
   test("coming back from Apple or Google with a new account goes on to the paywall", async () => {
     open("/", {
       subscribed: false,
@@ -482,7 +472,7 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
       });
       await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
       client.subscribe();
-      await button("Already subscribed? Check again").click();
+      await button("I already subscribed").click();
       await expect.element(heading()).toHaveTextContent("Your lists");
       expect(await state.onboarding.saved()).toBeNull();
       const events = state.analytics.read().map((entry) => entry.event);
@@ -504,28 +494,31 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
   test.each([
     ["with a subscription opens the lists", true, "Your lists"],
     ["without one opens the paywall", false, "Subscribe to keep your lists"],
-  ])("signing in from the welcome link %s, without a question", async (_, subscribed, landing) => {
-    open("/", { signedOut: true, subscribed });
-    await expect.element(heading()).toHaveTextContent("Every list in one place");
-    await button("Sign in").click();
-    await expect.element(heading()).toHaveTextContent("Sign in");
-    await page.getByRole("textbox", { name: "Email" }).fill("you@example.com");
-    await page.getByLabelText("Password").fill(localPassword);
-    await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    await expect.element(heading()).toHaveTextContent(landing);
-    expect(onboardingEvents().map((entry) => entry.event)).toEqual([
-      "onboarding_started",
-      "onboarding_step_viewed",
-    ]);
-  });
+  ])(
+    "signing in from the welcome's second button %s, without a question",
+    async (_, subscribed, landing) => {
+      open("/", { signedOut: true, subscribed });
+      await expect.element(heading()).toHaveTextContent("Every list in one place");
+      await button("I already have an account").click();
+      await expect.element(heading()).toHaveTextContent("Sign in");
+      await page.getByRole("textbox", { name: "Email" }).fill("you@example.com");
+      await page.getByLabelText("Password").fill(localPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await expect.element(heading()).toHaveTextContent(landing);
+      expect(onboardingEvents().map((entry) => entry.event)).toEqual([
+        "onboarding_started",
+        "onboarding_step_viewed",
+      ]);
+    },
+  );
 
-  test("an invited person signing in from the welcome link opens the invitation, without a question or the paywall", async () => {
+  test("an invited person signing in from the welcome's second button opens the invitation, without a question or the paywall", async () => {
     const world = createLocalTastikWorld();
     const ana = createLocalTastikClient({ world, account: "ana@example.com", name: "Ana" });
     const list = await ana.createList({ id: ana.newId(), name: "Groceries", kind: "simple" });
     await ana.invite(list.id, { email: "bea@example.com" });
     open("/", { world, account: "bea@example.com", signedOut: true, subscribed: false });
-    await button("Sign in").click();
+    await button("I already have an account").click();
     await page.getByRole("textbox", { name: "Email" }).fill("bea@example.com");
     await page.getByLabelText("Password").fill(localPassword);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
@@ -549,8 +542,7 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
       onboardingLeftAt: atAccount,
     });
     await expect.element(heading()).toHaveTextContent("Save your list");
-    await button("Already have an account? Sign in").click();
-    await expect.element(button("I have an invitation")).toBeVisible();
+    await button("I already have an account").click();
     await page.getByRole("textbox", { name: "Email" }).fill("bea@example.com");
     await page.getByLabelText("Password").fill(localPassword);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
@@ -558,13 +550,18 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
     expect(page.getByRole("heading", { name: "Subscribe to keep your lists" }).query()).toBeNull();
   });
 
-  test("an invited person with no account can create one from sign-in and opens the invitation", async () => {
+  test("an invited person with no account creates one at the account step and opens the invitation", async () => {
     const world = createLocalTastikWorld();
     const ana = createLocalTastikClient({ world, account: "ana@example.com", name: "Ana" });
     const list = await ana.createList({ id: ana.newId(), name: "Groceries", kind: "simple" });
     await ana.invite(list.id, { email: "cleo@example.com" });
-    const client = open("/sign-in", { world, signedOut: true, subscribed: false });
-    await page.getByRole("link", { name: "New to Tastik? Create an account" }).click();
+    const client = open("/", {
+      world,
+      signedOut: true,
+      subscribed: false,
+      onboardingLeftAt: atAccount,
+    });
+    await expect.element(heading()).toHaveTextContent("Save your list");
     await page.getByRole("textbox", { name: "Email" }).fill("cleo@example.com");
     await page.getByLabelText("Password").fill(localPassword);
     await button("Create account").click();

@@ -57,7 +57,8 @@ export function VerifyEmailScreen({
         </CardContent>
       </Card>
       <Button
-        variant="link"
+        variant="outline"
+        size="lg"
         type="button"
         className="w-fit"
         loading={signOut.isPending}

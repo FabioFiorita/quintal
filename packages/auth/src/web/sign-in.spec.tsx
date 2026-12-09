@@ -134,17 +134,26 @@ describe("signing in on the web", () => {
       .toHaveTextContent("Esse código não está certo. Confira o app e tente de novo.");
   });
 
-  test("links to creating an account and to resetting the password", async () => {
+  test("only signs in, with Forgot password as a link right under the password field", async () => {
     const { places } = await show("signIn");
-    await expect
-      .element(page.getByRole("link", { name: "Forgot password?" }))
-      .toHaveAttribute("href", "/forgot-password");
-    await page.getByRole("link", { name: "New to Example? Create an account" }).click();
-    await expect.element(heading()).toHaveTextContent("Create your account");
-    await page.getByRole("link", { name: "Already have an account? Sign in" }).click();
-    await page.getByRole("link", { name: "Forgot password?" }).click();
+    const forgot = page.getByRole("link", { name: "Forgot password?" });
+    await expect.element(forgot).toHaveAttribute("href", "/forgot-password");
+    expect(
+      password().element().compareDocumentPosition(forgot.element()) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      forgot
+        .element()
+        .compareDocumentPosition(
+          page.getByRole("button", { name: "Sign in", exact: true }).element(),
+        ) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(page.getByRole("link").elements()).toHaveLength(1);
+    expect(page.getByText(/create an account/i).elements()).toHaveLength(0);
+    await forgot.click();
     await expect.element(heading()).toHaveTextContent("Reset your password");
-    expect(places).toEqual(["signUp", "signIn", "forgotPassword"]);
+    expect(places).toEqual(["forgotPassword"]);
   });
 
   describe("with Apple and Google", () => {

@@ -546,6 +546,44 @@ const webFormsUseTanstackForm = {
   },
 } satisfies Rule;
 
+const linkVariantMessage =
+  'Draw an action as a button, never as an underlined link: variant="outline" for a second choice next to the main button, variant="destructive" to delete. A real link that opens a page stays an <a> or the router\'s Link with its own link style. The owner asked for this in both apps on 9 December 2026, after underlined actions such as Create an account looked random to him; Forgot password under the password field is the one action he kept as a link. shadcn\'s Button still has its link variant because the shadcn CLI owns that file.';
+
+function namesLink(node: Node | null | undefined): boolean {
+  if (!node) return false;
+  switch (node.type) {
+    case "Literal":
+      return node.value === "link";
+    case "TemplateLiteral":
+      return node.expressions.length === 0 && node.quasis[0]?.value.cooked === "link";
+    case "JSXExpressionContainer":
+    case "TSAsExpression":
+    case "TSSatisfiesExpression":
+      return namesLink(node.expression);
+    case "ConditionalExpression":
+      return namesLink(node.consequent) || namesLink(node.alternate);
+    case "LogicalExpression":
+      return namesLink(node.left) || namesLink(node.right);
+    default:
+      return false;
+  }
+}
+
+const noLinkVariant = {
+  create(context) {
+    return {
+      JSXAttribute(node) {
+        if (node.name.type !== "JSXIdentifier" || node.name.name !== "variant") return;
+        if (namesLink(node.value)) context.report({ node, message: linkVariantMessage });
+      },
+      Property(node) {
+        if (nodeName(node.key, node.computed) !== "variant") return;
+        if (namesLink(node.value)) context.report({ node, message: linkVariantMessage });
+      },
+    };
+  },
+} satisfies Rule;
+
 export default {
   meta: { name: "product-rules" },
   rules: {
@@ -563,5 +601,6 @@ export default {
     "router-navigate": routerNavigate,
     "window-size": windowSize,
     "web-forms-use-tanstack-form": webFormsUseTanstackForm,
+    "no-link-variant": noLinkVariant,
   },
 };

@@ -1,7 +1,7 @@
 import { useDeleteAccount, useSession } from "@capshug/client";
 import { appStoreUrl } from "@capshug/i18n/site";
 import { useUpdateRequired, type AppVersionGate } from "@quintal/api/client";
-import { AccountExitLinks, useAccountExit } from "@quintal/auth/mobile";
+import { AccountExitActions, useAccountExit } from "@quintal/auth/mobile";
 import { deleteChoices } from "@quintal/subscriptions/mobile";
 import { UpdateRequired, useLanguage } from "../../ui/index.ts";
 import { useManageSubscription } from "../paywall/manage-subscription.ts";
@@ -27,7 +27,7 @@ export function UpdateRequiredScreen({ gate }: { gate?: AppVersionGate }) {
       actionLabel={t("update.appStore")}
       appStoreUrl={appStoreUrl}
       cannotOpen={t("update.cannotOpen")}
-      actions={session ? <AccountExitLinks product={product} exit={exit} /> : null}
+      actions={session ? <AccountExitActions product={product} exit={exit} /> : null}
       replacement={exit.finalStep}
     />
   );

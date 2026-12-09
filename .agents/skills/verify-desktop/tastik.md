@@ -25,7 +25,7 @@ as the browser:
 
 ```sh
 v start --server
-v click button 'Sign in'                   # the signed-out app opens on the welcome
+v click button 'I already have an account'   # the signed-out app opens on the welcome
 v click button 'Continue with Google'
 v wait 'Continue in your browser.'
 v opened                                   # the start address the app recorded

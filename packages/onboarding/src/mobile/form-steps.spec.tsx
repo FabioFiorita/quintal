@@ -24,7 +24,7 @@ type Flow = typeof flow;
 
 const copy: OnboardingCopy<Flow> = {
   start: "Get started",
-  signIn: { prompt: "Have an account?", link: "Sign in" },
+  signIn: "I already have an account",
   continue: "Continue",
   back: "Back",
   position: (position, count) => `Step ${position} of ${count}`,

@@ -28,7 +28,7 @@ export type ExampleLocale = "en" | "pt-BR";
 export const exampleCopy: Record<ExampleLocale, OnboardingCopy<typeof exampleFlow>> = {
   en: {
     start: "Get started",
-    signIn: { prompt: "Have an account?", link: "Sign in" },
+    signIn: "I already have an account",
     continue: "Continue",
     back: "Back",
     skip: "Skip",
@@ -63,7 +63,7 @@ export const exampleCopy: Record<ExampleLocale, OnboardingCopy<typeof exampleFlo
   },
   "pt-BR": {
     start: "Começar",
-    signIn: { prompt: "Já tem conta?", link: "Entrar" },
+    signIn: "Já tenho conta",
     continue: "Continuar",
     back: "Voltar",
     skip: "Pular",

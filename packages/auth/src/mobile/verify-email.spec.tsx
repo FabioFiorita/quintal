@@ -72,7 +72,7 @@ describe("confirming the email on the phone", () => {
 
   test("signs out to use a different email", async () => {
     const { client } = await showVerifyEmail({ before: signUpAna });
-    await page.getByRole("link", { name: "Use a different email" }).click();
+    await page.getByRole("button", { name: "Use a different email" }).click();
     await expect.element(page.getByText("Signed out")).toBeVisible();
     expect(await client.session()).toBeNull();
   });
@@ -109,6 +109,6 @@ describe("confirming the email on the phone", () => {
       .toBeVisible();
     await page.getByRole("button", { name: "Reenviar link" }).click();
     await expect.element(page.getByText("Um novo link está a caminho.")).toBeVisible();
-    await expect.element(page.getByRole("link", { name: "Usar outro e-mail" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Usar outro e-mail" })).toBeVisible();
   });
 });

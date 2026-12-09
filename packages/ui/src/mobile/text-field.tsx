@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { TextInput, View, type TextInputProps } from "react-native";
 import { useCSSVariable } from "uniwind";
+import { LinkLook } from "./text-link.tsx";
 import { Text } from "./text.tsx";
 
 const keyboards = {
@@ -52,6 +53,27 @@ const lineStyles = {
 
 type Lines = keyof typeof lineStyles;
 
+type Keyboard = keyof typeof keyboards;
+
+export type TextFieldProps = {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  onSubmit?: () => void;
+  error?: string;
+  autoFocus?: boolean;
+  hideLabel?: boolean;
+  lines?: Lines;
+  trailing?: ReactNode;
+} & (
+  | {
+      keyboard: "password";
+      forgotPassword?: { readonly label: string; readonly onPress: () => void };
+    }
+  | { keyboard?: Exclude<Keyboard, "password">; forgotPassword?: never }
+);
+
 function returnKey(lines: Lines, onSubmit: (() => void) | undefined) {
   if (lines === "paragraph")
     return { submitBehavior: "newline", returnKeyType: "default" } as const;
@@ -70,19 +92,8 @@ export function TextField({
   hideLabel = false,
   lines = "one",
   trailing,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  placeholder?: string;
-  onSubmit?: () => void;
-  error?: string;
-  keyboard?: keyof typeof keyboards;
-  autoFocus?: boolean;
-  hideLabel?: boolean;
-  lines?: Lines;
-  trailing?: ReactNode;
-}) {
+  forgotPassword,
+}: TextFieldProps) {
   const quiet = useCSSVariable("--color-muted-foreground");
   return (
     <View className="gap-1.5">
@@ -104,6 +115,11 @@ export function TextField({
         {trailing ? <View className="absolute right-1 flex-row">{trailing}</View> : null}
       </View>
       {error ? <Text variant="error">{error}</Text> : null}
+      {forgotPassword ? (
+        <View className="-mr-3 mt-0.5 items-end">
+          <LinkLook label={forgotPassword.label} onPress={forgotPassword.onPress} padded />
+        </View>
+      ) : null}
     </View>
   );
 }

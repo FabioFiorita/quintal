@@ -24,7 +24,7 @@ import {
 import type { AccountPageName, AccountPages } from "../pages.ts";
 import { ForgotPasswordScreen, ResetPasswordScreen } from "../password-reset.tsx";
 import { SignInScreen } from "../sign-in.tsx";
-import { SignUpForm, SignUpScreen } from "../sign-up.tsx";
+import { SignUpForm } from "../sign-up.tsx";
 import type { BrowserSignIn } from "../social.tsx";
 import { VerifyEmailScreen } from "../verify-email.tsx";
 import type { WebAccountScreenKey } from "../wording.ts";
@@ -42,7 +42,6 @@ const scope = { prefix: "example" };
 
 const paths: Record<AccountPageName, string> = {
   signIn: "/sign-in",
-  signUp: "/sign-up",
   forgotPassword: "/forgot-password",
 };
 
@@ -153,9 +152,6 @@ function ExampleAccountPages({
         onStart={(method) => recorded.started.push(method)}
       />
     );
-  }
-  if (place === "signUp") {
-    return <SignUpScreen pages={pages} signUp={signUp} onSignedIn={signedIn} social={social} />;
   }
   if (place === "forgotPassword") {
     return <ForgotPasswordScreen pages={pages} requestPasswordReset={requestPasswordReset} />;

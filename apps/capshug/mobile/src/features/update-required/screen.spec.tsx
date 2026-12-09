@@ -57,18 +57,18 @@ describe("Update required", () => {
   test("PLT-16: a person asked to update can still sign out, and the screen stays for the old build", async () => {
     const gate = await askedToUpdate();
     const { client } = await show(<UpdateRequiredScreen gate={gate} />);
-    await page.getByRole("link", { name: "Sign out" }).click();
+    await page.getByRole("button", { name: "Sign out" }).click();
     const asked = page.getByRole("alertdialog", { name: "Sign out of you@example.com?" });
     await asked.getByRole("button", { name: "Sign out" }).click();
     await vi.waitFor(async () => expect(await client.session()).toBeNull());
-    await expect.element(page.getByRole("link", { name: "Sign out" })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "Sign out" })).not.toBeInTheDocument();
     await expect.element(page.getByText("Update Capshug")).toBeVisible();
   });
 
   test("PLT-16: a person asked to update can delete the account through both confirmations, in Portuguese", async () => {
     const gate = await askedToUpdate();
     const { client } = await show(<UpdateRequiredScreen gate={gate} />, { locale: "pt-BR" });
-    await page.getByRole("link", { name: "Apagar conta" }).click();
+    await page.getByRole("button", { name: "Apagar conta" }).click();
     const asked = page.getByRole("alertdialog", { name: "Apagar sua conta?" });
     await asked.getByRole("button", { name: "Apagar conta" }).click();
     await expect.element(page.getByText("Apagar tudo de vez?")).toBeVisible();
@@ -76,7 +76,9 @@ describe("Update required", () => {
     await page.getByRole("button", { name: "Apagar de vez" }).click();
     await vi.waitFor(async () => expect(await client.session()).toBeNull());
     await expect.element(page.getByText("Atualize o Capshug")).toBeVisible();
-    await expect.element(page.getByRole("link", { name: "Apagar conta" })).not.toBeInTheDocument();
+    await expect
+      .element(page.getByRole("button", { name: "Apagar conta" }))
+      .not.toBeInTheDocument();
   });
 
   test("PLT-16: offers no way out to someone signed out, and says where to update when the App Store link can't open", async () => {
@@ -90,7 +92,7 @@ describe("Update required", () => {
         page.getByRole("alertdialog", { name: "Open the App Store app and search for Capshug." }),
       )
       .toBeVisible();
-    expect(page.getByRole("link", { name: "Sign out" }).query()).toBeNull();
+    expect(page.getByRole("button", { name: "Sign out" }).query()).toBeNull();
     openURL.mockRestore();
   });
 });

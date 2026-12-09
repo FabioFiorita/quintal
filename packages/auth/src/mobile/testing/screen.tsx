@@ -90,17 +90,17 @@ function ExampleSignIn({
   const form = {
     product: exampleProduct<AccountScreenKey>(locale),
     signIn: useMutation(signInMutationOptions(client, scope)),
-    signUp: useMutation(signUpMutationOptions(client, scope)),
     onSignedIn,
     onForgotPassword: (email: string) => onStep({ screen: "forgot-password", email }),
     onCodeNeeded: () => onStep({ screen: "two-step-code" }),
     social: social && { ...social, signIn: socialSignIn },
     onStart,
   };
+  const signUp = useMutation(signUpMutationOptions(client, scope));
   if (startIn) {
     return (
       <FormScreen>
-        <SignInForm {...form} startIn={startIn} />
+        <SignInForm {...form} signUp={signUp} startIn={startIn} />
       </FormScreen>
     );
   }

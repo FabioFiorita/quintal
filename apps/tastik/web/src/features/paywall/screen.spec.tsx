@@ -172,7 +172,7 @@ describe.each([1280, 320])("the paywall at %i pixels", (width) => {
 
   test("checks again for a subscription bought elsewhere", async () => {
     const client = open("/", { subscribed: false });
-    const checkAgain = page.getByRole("button", { name: "Already subscribed? Check again" });
+    const checkAgain = page.getByRole("button", { name: "I already subscribed" });
     await checkAgain.click();
     await expect
       .element(page.getByRole("alert"))
@@ -211,7 +211,7 @@ describe.each([1280, 320])("the paywall at %i pixels", (width) => {
     );
     await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
     client.subscribe();
-    await page.getByRole("button", { name: "Already subscribed? Check again" }).click();
+    await page.getByRole("button", { name: "I already subscribed" }).click();
     await expect.element(heading()).toHaveTextContent("Your lists");
   });
 

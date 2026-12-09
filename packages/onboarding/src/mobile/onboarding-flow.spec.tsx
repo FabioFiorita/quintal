@@ -22,7 +22,6 @@ function answered(step: string) {
 
 describe("onboarding on the phone", () => {
   const show = useExampleOnboarding();
-  const link = (name: string) => page.getByRole("link", { name, exact: true });
 
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
@@ -49,7 +48,7 @@ describe("onboarding on the phone", () => {
     await expect.element(heading()).toHaveTextContent("Lists that keep up with you");
     await expect.element(progress).not.toBeInTheDocument();
     await expect.element(button("Back")).not.toBeInTheDocument();
-    await expect.element(link("Have an account? Sign in")).toBeVisible();
+    await expect.element(button("I already have an account")).toBeVisible();
     await pinned("Get started").click();
 
     await expect.element(page.getByText("Demo list")).toBeVisible();
@@ -139,7 +138,7 @@ describe("onboarding on the phone", () => {
   test("speaks Portuguese with the product's words", async () => {
     show({ locale: "pt-BR" });
     await expect.element(heading()).toHaveTextContent("Listas que acompanham você");
-    await expect.element(link("Já tem conta? Entrar")).toBeVisible();
+    await expect.element(button("Já tenho conta")).toBeVisible();
     await button("Começar").click();
     await expect
       .element(page.getByRole("progressbar"))
@@ -149,7 +148,7 @@ describe("onboarding on the phone", () => {
     await expect.element(page.getByRole("alert")).toHaveTextContent("Escolha uma para continuar.");
     await button("Voltar").click();
     await expect.element(heading()).toHaveTextContent("Marque e ela se move");
-    await expect.element(link("Pular")).toBeVisible();
+    await expect.element(button("Pular")).toBeVisible();
   });
 
   test("Back returns to the question with its answer still picked", async () => {
@@ -169,7 +168,7 @@ describe("onboarding on the phone", () => {
 
   test("lets people with an account or an invitation leave from the welcome without a question", async () => {
     const { device } = show();
-    await link("Have an account? Sign in").click();
+    await button("I already have an account").click();
     expect(device.signIns).toBe(1);
     expect(device.saved).toBeNull();
   });
@@ -180,7 +179,7 @@ describe("onboarding on the phone", () => {
     await button("Continue").click();
     await button("Chores").click();
     await button("Continue").click();
-    await link("Skip").click();
+    await button("Skip").click();
 
     await expect.element(heading()).toHaveTextContent("Save your list");
     await expect.element(page.getByText("Account for chores")).toBeVisible();

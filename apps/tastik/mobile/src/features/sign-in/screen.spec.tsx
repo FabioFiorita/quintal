@@ -18,9 +18,10 @@ async function turnOnTwoStep(client: {
 describe("Tastik's sign-in route", () => {
   const { show } = useTestScreen();
 
-  test("speaks Tastik's words and records the sign-in", async () => {
+  test("speaks Tastik's words, only signs in, and records the sign-in", async () => {
     const { client, analytics } = await show(<SignInRoute />, { signedOut: true });
-    await expect.element(page.getByText("New to Tastik? Create an account")).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+    expect(page.getByText(/create an account/i).elements()).toHaveLength(0);
     await page.getByRole("textbox", { name: "Email" }).fill("you@example.com");
     await page.getByLabelText("Password").fill("not the password");
     await page.getByRole("button", { name: "Sign in" }).click();

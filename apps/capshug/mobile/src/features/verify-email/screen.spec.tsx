@@ -25,7 +25,7 @@ describe("Capshug's Check your email route", () => {
     });
     await page.getByRole("button", { name: "Reenviar link" }).click();
     await expect.element(page.getByText("Outro link está a caminho.")).toBeVisible();
-    await page.getByRole("link", { name: "Usar outro e-mail" }).click();
+    await page.getByRole("button", { name: "Usar outro e-mail" }).click();
     await expect.poll(() => client.session()).toBeNull();
     await client.signIn(ana);
     expect(await client.listDevices()).toEqual([]);

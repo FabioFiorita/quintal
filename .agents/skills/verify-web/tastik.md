@@ -1,7 +1,7 @@
 # Verify Tastik web
 
-Use `--app tastik` with the [verify-web skill](SKILL.md). This walk signs up, signs in,
-builds a kanban list and checks the not-found page:
+Use `--app tastik` with the [verify-web skill](SKILL.md). This walk creates an account
+through the first run, signs in, builds a kanban list and checks the not-found page:
 
 ```sh
 cli=.agents/skills/verify-web/cli.ts
@@ -17,8 +17,19 @@ v inspect
 v screenshot "$e/lists-en-1280.png"
 v click button 'Your account: you@example.com'
 v click menuitem 'Sign out'         # signing out opens the welcome
-v click button 'Sign in'
-v click link 'New to Tastik? Create an account'
+v click button 'Get started'        # new accounts start in the first run
+v choose 'Counts and habits'
+v click button Continue
+v choose 'Glasses of water'         # the try step asks for one change
+v click button Continue
+v choose 'Just me'
+v click button Continue
+v click button Continue             # what gets in the way may stay empty
+v choose Instagram
+v click button Continue
+v wait Continue                     # setting up shows the list's items one at a time
+v click button Continue
+v click button 'Save my list'
 v fill textbox Email ana@example.com
 v fill-label Password 'correct horse battery'
 v click button 'Create account'
@@ -28,10 +39,10 @@ v click button "I've confirmed"
 v wait 'Not confirmed yet'
 v confirm-email ana@example.com
 v click button "I've confirmed"
-v wait 'Your lists'
+v wait Habits                       # the saved first list opens
 v click button 'Your account: ana@example.com'
 v click menuitem 'Sign out'
-v click button 'Sign in'
+v click button 'I already have an account'
 v fill textbox Email you@example.com
 v fill-label Password a-local-password
 v click button 'Sign in'
@@ -117,19 +128,31 @@ identifier before `start` to show one that isn't current yet, such as
 
 ```sh
 v start --server
-v open /app/sign-up
+v open /app/welcome
+v click button 'Get started'        # new accounts start in the first run
+v choose 'Counts and habits'
+v click button Continue
+v choose 'Glasses of water'         # the try step asks for one change
+v click button Continue
+v choose 'Just me'
+v click button Continue
+v click button Continue             # what gets in the way may stay empty
+v choose Instagram
+v click button Continue
+v wait Continue                     # setting up shows the list's items one at a time
+v click button Continue
+v click button 'Save my list'
 v fill textbox Email ana@tastik.test
 v fill-label Password 'correct horse battery'
 v click button 'Create account'   # Check your email opens until the address is confirmed
 v email-link ana@tastik.test verify_email
 v open '/api/auth/verify-email?…' # the printed link's path, without http://tastik.test; the server
                                   # confirms the address and sends the browser to /app/
-                                  # no subscription and no lists, so the paywall opens; the first run
-                                  # starts signed out at /app/welcome and shows this paywall as its last step
+                                  # with no subscription, the first run goes on to its last step, the paywall
 v click button 'Subscribe'        # yearly comes selected; a paywall with steps shows Continue first
 v click button 'Test valid purchase'
 v subscription on                 # what RevenueCat would now tell the server
-v click button 'Already subscribed? Check again'
+v click button 'I already subscribed'   # the saved first list opens
 ```
 
 The Test Store has no free trials, so the free-week version of the paywall isn't shown
