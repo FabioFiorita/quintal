@@ -122,6 +122,22 @@ describe("sign-in on the phone", () => {
       .not.toBeInTheDocument();
   });
 
+  const pinned = () => page.getByTestId("keyboard-sticky");
+
+  test("keeps Sign in, then the code step's Continue, pinned above the keyboard while typing", async () => {
+    const { steps, showNextStep } = await showSignIn({ before: turnOnTwoStep });
+    await expect.element(pinned().getByRole("button", { name: "Sign in" })).toBeVisible();
+    await signIn(localPassword);
+    await expect.poll(() => steps).toHaveLength(1);
+    showNextStep();
+    await expect.element(pinned().getByRole("button", { name: "Continue" })).toBeVisible();
+  });
+
+  test("keeps Email me a link pinned above the keyboard while typing", async () => {
+    await showForgotPassword();
+    await expect.element(pinned().getByRole("button", { name: "Email me a link" })).toBeVisible();
+  });
+
   test("signs in and reports it once", async () => {
     const { client, signedIn, steps } = await showSignIn();
     await signIn(localPassword);
