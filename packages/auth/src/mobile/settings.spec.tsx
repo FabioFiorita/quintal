@@ -369,6 +369,16 @@ describe("settings on the phone", () => {
     expect((await client.session())?.account.twoFactorEnabled).toBe(false);
   });
 
+  test("turning on two-step sign-in asks for the 6-digit code on the number pad", async () => {
+    await showTwoStep();
+    await page.getByRole("button", { name: "Turn on two-step sign-in" }).click();
+    await page.getByLabelText("Your password").fill(localPassword);
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect
+      .element(page.getByRole("textbox", { name: "Code" }))
+      .toHaveAttribute("inputmode", "numeric");
+  });
+
   test("system back inside two-step sign-in goes one step back, and leaves from the start", async () => {
     await showTwoStep();
     await page.getByRole("button", { name: "Turn on two-step sign-in" }).click();

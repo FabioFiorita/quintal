@@ -224,6 +224,15 @@ export function Pressable({
   );
 }
 
+const keyboardInputModes = {
+  default: undefined,
+  "number-pad": "numeric",
+  "decimal-pad": "decimal",
+  "numbers-and-punctuation": undefined,
+  "email-address": "email",
+  url: "url",
+} as const;
+
 export function TextInput({
   accessibilityLabel,
   value,
@@ -236,6 +245,7 @@ export function TextInput({
   submitBehavior = multiline ? "newline" : "blurAndSubmit",
   autoComplete,
   textContentType,
+  keyboardType = "default",
 }: {
   accessibilityLabel?: string;
   value?: string;
@@ -248,9 +258,11 @@ export function TextInput({
   submitBehavior?: "submit" | "blurAndSubmit" | "newline";
   autoComplete?: string;
   textContentType?: string;
+  keyboardType?: keyof typeof keyboardInputModes;
 }) {
   const field = {
     "aria-label": accessibilityLabel,
+    inputMode: keyboardInputModes[keyboardType],
     value,
     placeholder,
     autoFocus,

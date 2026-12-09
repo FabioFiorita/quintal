@@ -129,7 +129,7 @@ export function TwoStepScreen({
             label={t("twoStep.code")}
             value={code}
             onChange={setCode}
-            keyboard="oneTimeCode"
+            keyboard="authenticatorCode"
             onSubmit={submitCode}
             error={problem}
           />

@@ -72,6 +72,9 @@ describe("sign-in on the phone", () => {
     await signIn(localPassword);
     await expect.poll(() => steps).toHaveLength(1);
     showNextStep();
+    await expect
+      .element(page.getByRole("textbox", { name: "Code" }))
+      .not.toHaveAttribute("inputmode", "numeric");
     await enterCode("local-backup-3");
     await expect.poll(() => client.session()).not.toBeNull();
   });
