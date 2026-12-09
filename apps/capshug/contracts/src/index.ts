@@ -1,4 +1,5 @@
 export {
+  appLink,
   appleAppIds,
   capshugRecoveryPaths,
   phoneOrigins,

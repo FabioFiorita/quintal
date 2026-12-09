@@ -550,7 +550,7 @@ export default {
   "emailExpired.lead": "Volte para o Tastik e peça um novo.",
   "desktopSignIn.signedIn.title": "Você entrou",
   "desktopSignIn.signedIn.lead": "Volte para o Tastik. Você pode fechar esta aba.",
-  "desktopSignIn.open": "Abrir o Tastik",
+  "accountPage.open": "Abrir o Tastik",
   "desktopSignIn.failed.title": "Não deu para entrar",
   "desktopSignIn.failed.lead": "Volte para o Tastik e tente de novo.",
   "desktopSignIn.expired.title": "Este acesso expirou",

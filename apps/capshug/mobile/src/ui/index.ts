@@ -24,6 +24,7 @@ export {
   pickLocale,
   readableWidth,
   refetchWhenAppReturns,
+  keepPlaceOnAppLink,
   Sheet,
   SheetOption,
   Text,

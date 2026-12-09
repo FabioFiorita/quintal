@@ -22,6 +22,22 @@ export function accountPageResponse(html: string, script?: { nonce: string }) {
   });
 }
 
+export const returnButtonStyles = `
+a.button {
+  display: block;
+  height: 48px;
+  margin-top: 24px;
+  border-radius: 10px;
+  background: var(--mark);
+  color: var(--on-mark);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 48px;
+  text-decoration: none;
+}
+a.button:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
+`;
+
 export function accountPage({
   locale,
   brand,

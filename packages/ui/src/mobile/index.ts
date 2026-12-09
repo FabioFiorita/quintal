@@ -25,6 +25,7 @@ export { useReportOnce } from "../ui/hooks/use-report-once.ts";
 export { useSavedChanges } from "../ui/hooks/use-saved-changes.ts";
 export { useWhenReady } from "../ui/hooks/use-when-ready.ts";
 export { refetchWhenAppReturns } from "./app-focus.ts";
+export { keepPlaceOnAppLink } from "./app-link.ts";
 export { AppRoot } from "./app-root.tsx";
 export { AppleLogo, GoogleLogo } from "./brand-logos.tsx";
 export { Button } from "./button.tsx";

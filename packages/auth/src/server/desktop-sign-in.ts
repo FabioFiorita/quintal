@@ -9,6 +9,7 @@ import {
   accountPage,
   accountPageIcon,
   accountPageResponse,
+  returnButtonStyles,
   type AccountPageBrand,
 } from "./page.ts";
 
@@ -206,7 +207,7 @@ export function desktopSignIn(
 export type DesktopSignInWording =
   | "desktopSignIn.signedIn.title"
   | "desktopSignIn.signedIn.lead"
-  | "desktopSignIn.open"
+  | "accountPage.open"
   | "desktopSignIn.failed.title"
   | "desktopSignIn.failed.lead"
   | "desktopSignIn.expired.title"
@@ -235,22 +236,6 @@ const pageWording = {
   },
 } as const;
 
-const returnButtonStyles = `
-a.button {
-  display: block;
-  height: 48px;
-  margin-top: 24px;
-  border-radius: 10px;
-  background: var(--mark);
-  color: var(--on-mark);
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 48px;
-  text-decoration: none;
-}
-a.button:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
-`;
-
 export function desktopSignInPage({
   translate,
   brand,
@@ -263,7 +248,7 @@ export function desktopSignInPage({
     const t = (key: DesktopSignInWording) => escapeHtml(translate(locale, key));
     const title = t(pageWording[outcome].title);
     const href = link === undefined ? undefined : escapeHtml(link);
-    const open = href ? `<a class="button" href="${href}">${t("desktopSignIn.open")}</a>` : "";
+    const open = href ? `<a class="button" href="${href}">${t("accountPage.open")}</a>` : "";
     const html = accountPage({
       locale,
       brand,

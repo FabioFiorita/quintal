@@ -8,6 +8,10 @@ afterAll(() => server.dispose());
 beforeEach(() => server.reset());
 
 const ana = { email: "ana@example.com", password: "correct horse battery" };
+const phoneBrowser =
+  "Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Mobile Safari/537.36";
+const computerBrowser =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36";
 
 function post(path: string, body: unknown, headers: Record<string, string> = {}) {
   return server.fetch(`${testOrigin}/api/auth${path}`, {
@@ -65,16 +69,18 @@ test.each([
     locale: "en",
     title: "Email confirmed",
     lead: "You can go back to Capshug now.",
+    open: "Open Capshug",
   },
   {
     language: "pt-BR,pt;q=0.9",
     locale: "pt-BR",
     title: "E-mail confirmado",
     lead: "Você já pode voltar para o Capshug.",
+    open: "Abrir o Capshug",
   },
 ])(
   "the verification email follows the $language device language, confirms the address and says so",
-  async ({ language, locale, title, lead }) => {
+  async ({ language, locale, title, lead, open }) => {
     const token = await signUp({ "accept-language": language });
     const email = server.lastEmail(ana.email, "verify_email");
     expect(email).toMatchObject({
@@ -83,13 +89,16 @@ test.each([
     });
     const opened = await server.fetch(email?.link ?? "", { redirect: "manual" });
     expect(opened.status).toBe(302);
-    const landed = await server.fetch(new URL(opened.headers.get("location") ?? "", testOrigin));
+    const landed = await server.fetch(new URL(opened.headers.get("location") ?? "", testOrigin), {
+      headers: { "user-agent": phoneBrowser },
+    });
     expect(landed.status).toBe(200);
     expect(landed.headers.get("content-type")).toBe("text/html; charset=utf-8");
     const page = await landed.text();
     expect(page).toContain(`<html lang="${locale}"`);
     expect(page).toContain(`<h1>${title}</h1>`);
     expect(page).toContain(`<p>${lead}</p>`);
+    expect(page).toContain(`<a class="button" href="capshug://">${open}</a>`);
     expect(page).toContain("--accent: #6d3be6;");
     expect(page).toContain("--mark: #bba4ff;");
     const session = await server.fetch(`${testOrigin}/api/auth/get-session`, {
@@ -104,22 +113,44 @@ test.each([
     language: "en",
     title: "This link has expired",
     lead: "Go back to Capshug and request a new one.",
+    open: "Open Capshug",
   },
-  { language: "pt-BR", title: "Este link expirou", lead: "Volte para o Capshug e peça um novo." },
+  {
+    language: "pt-BR",
+    title: "Este link expirou",
+    lead: "Volte para o Capshug e peça um novo.",
+    open: "Abrir o Capshug",
+  },
 ])(
   "a broken confirmation link says in $language to ask the app for a new one",
-  async ({ language, title, lead }) => {
+  async ({ language, title, lead, open }) => {
     await signUp({ "accept-language": language });
     const link = new URL(server.lastEmail(ana.email, "verify_email")?.link ?? "");
     link.searchParams.set("token", "not-a-token");
     const opened = await server.fetch(link, { redirect: "manual" });
-    const landed = await server.fetch(new URL(opened.headers.get("location") ?? "", testOrigin));
+    const landed = await server.fetch(new URL(opened.headers.get("location") ?? "", testOrigin), {
+      headers: { "user-agent": phoneBrowser },
+    });
     expect(landed.status).toBe(200);
     const page = await landed.text();
     expect(page).toContain(`<h1>${title}</h1>`);
     expect(page).toContain(`<p>${lead}</p>`);
+    expect(page).toContain(`<a class="button" href="capshug://">${open}</a>`);
   },
 );
+
+test("on a computer the confirmed page offers no app to open", async () => {
+  await signUp({ "accept-language": "pt-BR" });
+  const email = server.lastEmail(ana.email, "verify_email");
+  const opened = await server.fetch(email?.link ?? "", { redirect: "manual" });
+  const landed = await server.fetch(new URL(opened.headers.get("location") ?? "", testOrigin), {
+    headers: { "user-agent": computerBrowser },
+  });
+  const page = await landed.text();
+  expect(page).toContain("<h1>E-mail confirmado</h1>");
+  expect(page).not.toContain("capshug://");
+  expect(page).not.toContain("Abrir o Capshug");
+});
 
 async function requestReset(language: string) {
   await signUp();

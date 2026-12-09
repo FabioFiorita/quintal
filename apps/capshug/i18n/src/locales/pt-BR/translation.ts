@@ -27,6 +27,7 @@ export default {
   "trialEmail.keep": "Se quiser continuar com o Capshug, não precisa fazer nada.",
   "emailConfirmed.title": "E-mail confirmado",
   "emailConfirmed.lead": "Você já pode voltar para o Capshug.",
+  "accountPage.open": "Abrir o Capshug",
   "emailExpired.title": "Este link expirou",
   "emailExpired.lead": "Volte para o Capshug e peça um novo.",
   "resetPage.title": "Criar uma senha nova",

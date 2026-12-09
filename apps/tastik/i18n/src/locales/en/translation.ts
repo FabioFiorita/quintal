@@ -543,7 +543,7 @@ export default {
   "emailExpired.lead": "Go back to Tastik and request a new one.",
   "desktopSignIn.signedIn.title": "You're signed in",
   "desktopSignIn.signedIn.lead": "Go back to Tastik. You can close this tab.",
-  "desktopSignIn.open": "Open Tastik",
+  "accountPage.open": "Open Tastik",
   "desktopSignIn.failed.title": "Sign-in didn't finish",
   "desktopSignIn.failed.lead": "Go back to Tastik and try again.",
   "desktopSignIn.expired.title": "This sign-in has expired",

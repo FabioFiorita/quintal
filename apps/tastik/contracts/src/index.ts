@@ -1,4 +1,5 @@
 export {
+  appLink,
   appleAppIds,
   desktopSignInReturn,
   phoneOrigins,
