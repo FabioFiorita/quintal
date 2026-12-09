@@ -83,16 +83,15 @@ describe.each([700, 320])("the lists screen on a phone at %i pixels", (width) =>
     await expect
       .element(listRow)
       .toHaveAccessibleDescription("Contador, Compartilhada, 0 de 6 feitos");
-    const top = (text: string) =>
-      listRow.getByText(text, { exact: true }).element().getBoundingClientRect().top;
-    const title = listRow.getByText("Contador de visitas", { exact: true }).element();
-    const progress = listRow.getByText("0 de 6 feitos", { exact: true }).element();
-    expect(Math.abs(top("0 de 6 feitos") - top("Contador de visitas"))).toBeLessThan(8);
-    expect(progress.getBoundingClientRect().left).toBeGreaterThan(
-      title.getBoundingClientRect().right,
-    );
-    expect(top("Contador")).toBeGreaterThan(top("Contador de visitas"));
-    expect(top("Compartilhada")).toBeGreaterThan(top("Contador"));
+    const box = (text: string) =>
+      listRow.getByText(text, { exact: true }).element().getBoundingClientRect();
+    const title = box("Contador de visitas");
+    const progress = box("0 de 6 feitos");
+    const beside = progress.left >= title.right && progress.top < title.bottom;
+    const below = progress.top >= title.bottom;
+    expect(beside || below).toBe(true);
+    expect(box("Contador").top).toBeGreaterThanOrEqual(Math.max(title.bottom, progress.bottom));
+    expect(box("Compartilhada").top).toBeGreaterThanOrEqual(box("Contador").bottom);
     expect(listRow.element().textContent).not.toMatch(/[·•|]/);
     expect(document.documentElement.scrollWidth).toBe(width);
   });

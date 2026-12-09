@@ -1,11 +1,16 @@
 import { Text } from "@quintal/ui/mobile";
+import { View } from "react-native";
 
 export function DoseName({ name, strength }: { name: string; strength?: string | null }) {
   return (
-    <Text variant="label" lines={2}>
-      {name}
-      {strength ? <Text variant="quiet">{` ${strength}`}</Text> : null}
-    </Text>
+    <View className="flex-row flex-wrap items-baseline gap-x-1">
+      <View className="max-w-full">
+        <Text variant="label" lines={2}>
+          {name}
+        </Text>
+      </View>
+      {strength ? <Text variant="quiet">{strength}</Text> : null}
+    </View>
   );
 }
 

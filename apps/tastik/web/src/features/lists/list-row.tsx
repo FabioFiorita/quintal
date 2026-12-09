@@ -93,8 +93,8 @@ export function ListRow({ list }: { list: List }) {
             <ListBadge glyph={list.icon} tone={list.color} className="size-9 rounded-lg" />
           </ItemMedia>
           <ItemContent className="mr-10">
-            <div className="flex items-baseline justify-between gap-3">
-              <ItemTitle className="min-w-0 text-base">{list.name}</ItemTitle>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+              <ItemTitle className="max-w-full text-base">{list.name}</ItemTitle>
               {done ? (
                 <span aria-hidden="true" className="shrink-0 text-sm text-muted-foreground">
                   {done}

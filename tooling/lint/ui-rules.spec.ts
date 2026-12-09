@@ -89,14 +89,17 @@ const dottedFacts = lint.apps({
   ].join("\n"),
   "server/src/features/reports/report-pdf.pure.ts":
     'export const counts = ["On time 6", "Late 2"].join(" · ");',
+  "site/src/components/legal.astro":
+    "---\nconst title = `Privacy · Tastik`;\n---\n<p>{title}</p>\n",
 });
 
-test("interface copy fails on facts chained with a middle dot, written or escaped, in apps, translations and the server", () => {
+test("interface copy fails on facts chained with a middle dot, written or escaped, in apps, translations, Astro and the server", () => {
   const result = dottedFacts();
   const lines = diagnostics(result.stdout, "no-middle-dots")
     .map((line) => /\/(?:src\/(?:features\/)?)(.+?:\d+):/.exec(line)?.[1] ?? line)
     .sort((a, b) => a.localeCompare(b));
   expect(lines, result.stdout).toEqual([
+    "components/legal.astro:2",
     "footer.tsx:2",
     "footer.tsx:4",
     "footer.tsx:5",

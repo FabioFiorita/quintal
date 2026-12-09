@@ -394,7 +394,7 @@ describe("Capshug's Today screen", () => {
         vi.setSystemTime(at(8, 40));
       },
     });
-    await expect.element(page.getByText("Losartana 50 mg", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("50 mg", { exact: true })).toBeVisible();
     await expect
       .element(
         page.getByRole("button", { name: `Open Losartana, 50 mg, Late, due at ${clock(8)}` }),
@@ -412,6 +412,28 @@ describe("Capshug's Today screen", () => {
     expect(page.getByLabelText(/^Late, due at /).elements()).toHaveLength(1);
     await expect.element(page.getByRole("button", { name: "Took all" })).not.toBeInTheDocument();
     await expect.poll(() => stockOf(client, "Losartana")).toBe(9);
+  });
+
+  test("a long medicine name still shows its strength, right after the name", async () => {
+    await show(<TodayRoute />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await add(
+          client,
+          "Losartana Potássica com Hidroclorotiazida de liberação prolongada",
+          ["08:00"],
+          {
+            strength: "50 mg + 12,5 mg",
+          },
+        );
+        vi.setSystemTime(at(7));
+      },
+    });
+    const strength = page.getByText("50 mg + 12,5 mg", { exact: true });
+    await expect.element(strength).toBeVisible();
+    const box = strength.element().getBoundingClientRect();
+    expect(box.width).toBeGreaterThan(0);
+    expect(box.right).toBeLessThanOrEqual(document.documentElement.clientWidth);
   });
 
   test("ADD-8: an insulin dose reads in units, and taking it uses them from the stock", async () => {
