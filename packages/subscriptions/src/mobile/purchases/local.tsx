@@ -39,7 +39,7 @@ export function createLocalPurchases({
   }
 
   function restore(events: PaywallEvents) {
-    if (!restorable) return events.onRestoreFailed();
+    if (!restorable) return events.onNothingRestored();
     onBought?.();
     events.onRestoreCompleted();
   }

@@ -38,12 +38,15 @@ describe("the paywall on the phone", () => {
       ]);
   });
 
-  test("restoring a purchase the store holds subscribes the account", async () => {
+  test("restoring with nothing in the store says there's no subscription yet, and restoring a purchase the store holds subscribes the account", async () => {
     const { client, analytics, purchases } = await show(<PaywallScreen />, { subscribed: false });
     await page.getByRole("button", { name: "Restore purchases" }).click();
     await expect
       .element(page.getByRole("alert"))
-      .toHaveTextContent("Tastik couldn't restore your purchases. Try again.");
+      .toHaveTextContent(
+        "Tastik doesn't see a subscription on this account yet. If you just subscribed, check again in a moment.",
+      );
+    expect(analytics.read()).not.toContainEqual({ event: "purchases_restored", properties: {} });
     purchases.storeHoldsPurchase();
     await page.getByRole("button", { name: "Restore purchases" }).click();
     await expect.poll(async () => (await client.subscription()).active).toBe(true);

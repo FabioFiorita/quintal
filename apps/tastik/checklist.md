@@ -152,9 +152,9 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### PAY-6 Restore purchases
 
-- Does: Re-reads store purchases, then asks the server again.
+- Does: Re-reads store purchases, then asks the server again. When the store holds no subscription, the paywall says "Tastik doesn't see a subscription on this account yet." and nothing counts as restored.
 - Surfaces: ios
-- Check: phone: local adapter with a stored purchase → Restore → the lists open.
+- Check: phone: local adapter with a stored purchase → Restore → the lists open; with none → the message, and no `purchases_restored`. `packages/subscriptions` `revenuecat.spec.ts`: RevenueCat's restore with no active entitlement reaches the paywall as nothing restored.
   - Integration: a sandbox Apple ID on a fresh install → Restore → the lists open.
 
 ### PAY-7 "Already subscribed? Check again"

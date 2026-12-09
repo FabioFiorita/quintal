@@ -70,7 +70,8 @@ export function createRevenueCatPurchases(
       },
       onPurchaseError: () => events.onPurchaseFailed(),
       onRestoreCompleted: ({ customerInfo }) => {
-        if (subscribed(customerInfo)) onBought?.();
+        if (!subscribed(customerInfo)) return events.onNothingRestored();
+        onBought?.();
         events.onRestoreCompleted();
       },
       onRestoreError: () => events.onRestoreFailed(),
