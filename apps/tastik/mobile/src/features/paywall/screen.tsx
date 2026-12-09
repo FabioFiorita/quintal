@@ -6,9 +6,16 @@ import {
   useSession,
   useSubscription,
 } from "@tastik/client";
-import { Stack } from "expo-router";
 import { useIntegrations } from "../../integrations/provider.ts";
-import { ErrorState, Loading, useCloseWhenSubscribed, useLanguage } from "../../ui/index.ts";
+import {
+  ErrorState,
+  FloatingHeader,
+  Loading,
+  StepRow,
+  useCloseWhenSubscribed,
+  useFirstInStack,
+  useLanguage,
+} from "../../ui/index.ts";
 import { AccountButton } from "../account/button.tsx";
 import { problemMessage } from "../lists/problems.ts";
 
@@ -20,10 +27,11 @@ const wording = {
 } as const satisfies Record<PaywallText, string>;
 
 function AccountHeader() {
+  if (!useFirstInStack()) return null;
   return (
-    <Stack.Screen
-      options={{ headerLeft: ({ canGoBack }) => (canGoBack ? null : <AccountButton />) }}
-    />
+    <FloatingHeader>
+      <StepRow left={<AccountButton />} />
+    </FloatingHeader>
   );
 }
 

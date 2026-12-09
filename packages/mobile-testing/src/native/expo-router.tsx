@@ -119,6 +119,7 @@ interface RouterHistory {
   focused?: boolean;
   params?: Record<string, string>;
   below?: string;
+  above?: string;
 }
 
 let history: RouterHistory = { canGoBack: false, pathname: "/" };
@@ -139,8 +140,11 @@ export function forgetRouterNavigations() {
   preventedRemove = undefined;
 }
 
+const stackListeners = new Set<() => void>();
+
 export function setRouterHistory(next: Partial<RouterHistory>) {
   history = { ...history, ...next };
+  for (const listener of stackListeners) listener();
 }
 
 export function useIsFocused() {
@@ -148,7 +152,7 @@ export function useIsFocused() {
 }
 
 export function useCanGoBack() {
-  return history.canGoBack;
+  return history.canGoBack || history.above !== undefined;
 }
 
 export function usePathname() {
@@ -169,7 +173,7 @@ export const router = {
   dismissTo: (path: string) => navigations.push(path),
   dismiss: (count = 1) => remove(count === 1 ? "back" : `dismiss ${count}`, "POP"),
   back: () => remove("back"),
-  canGoBack: () => history.canGoBack,
+  canGoBack: () => history.canGoBack || history.above !== undefined,
 };
 
 export function useRouter() {
@@ -188,14 +192,40 @@ export function Redirect({ href }: { href: string }) {
   return null;
 }
 
+const here = { key: "here", name: "here" };
+
+function stackRoutes() {
+  return [
+    ...((history.headerBack ?? history.canGoBack)
+      ? [{ key: "below", name: history.below ?? "index" }]
+      : []),
+    here,
+    ...(history.above === undefined ? [] : [{ key: "above", name: history.above }]),
+  ];
+}
+
 const navigation = {
   goBack: () => remove("navigation.goBack"),
-  getState: () =>
-    history.canGoBack
-      ? { index: 1, routes: [{ name: history.below ?? "index" }, { name: "here" }] }
-      : { index: 0, routes: [{ name: "here" }] },
+  getState: () => {
+    const routes = stackRoutes();
+    return { index: routes.length - 1, routes };
+  },
+  addListener: (_event: "state", listener: () => void) => {
+    stackListeners.add(listener);
+    return () => {
+      stackListeners.delete(listener);
+    };
+  },
 };
 
 export function useNavigation() {
   return navigation;
+}
+
+export function useRoute() {
+  return here;
+}
+
+export function routerPosition() {
+  return { navigation, route: here };
 }
