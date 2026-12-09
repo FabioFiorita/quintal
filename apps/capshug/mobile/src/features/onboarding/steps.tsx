@@ -43,7 +43,7 @@ import {
 import { revealReplies } from "./replies.ts";
 import { useShowing } from "./showing.ts";
 
-export function firstRunScene({ step, answers }: SceneProps<FirstRunFlow>) {
+export function firstRunScene({ step }: SceneProps<FirstRunFlow>) {
   switch (step) {
     case "promise":
       return <TodayLoop />;
@@ -68,7 +68,7 @@ export function AnswerOption({ option, picked }: OptionMarkProps<FirstRunFlow>) 
   return isCardGlyph(option) ? <CardMark name={option} picked={picked} /> : null;
 }
 
-export function FirstRunForm({ step, answers, checked }: FormProps<FirstRunFlow>) {
+export function FirstRunForm({ step, checked }: FormProps<FirstRunFlow>) {
   const { t, locale } = useLanguage();
   const run = useFirstRun();
   const problem = problemText(t, locale, checked ? problemsOf(run.problems, step) : {});

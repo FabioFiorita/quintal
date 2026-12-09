@@ -14,7 +14,7 @@ import { onboardingRoute } from "./route.ts";
 import { useTestScreen } from "../../testing/screen.tsx";
 
 const flow = "capshug_first_run";
-const steps = 13;
+const steps = 11;
 const button = (name: string) => page.getByRole("button", { name, exact: true });
 const checkbox = (name: string) => page.getByRole("checkbox", { name, exact: true });
 const textbox = (name: string) => page.getByRole("textbox", { name, exact: true });
@@ -145,7 +145,7 @@ describe("Capshug's first run on the phone", () => {
     subscribed: false,
     before: (client: { signOut(): Promise<unknown> }) => client.signOut(),
   };
-  const answers = { for_whom: ["me"], trouble: ["forgetting"], found_us: ["google"] };
+  const answers = { trouble: ["forgetting"], found_us: ["google"] };
   const atAccount = { step: "save_plan", answers };
 
   test("ONB-1: sets up someone's own medicine, lets them take it once, shows it back and reaches the paywall, reporting each step with how they found Capshug and nothing about the medicine", async () => {
@@ -165,12 +165,6 @@ describe("Capshug's first run on the phone", () => {
       .element(page.getByRole("button", { name: "I already have an account" }))
       .toBeVisible();
     await button("Get started").click();
-
-    await expect.element(title("Who are the medicines for?")).toBeVisible();
-    await button("Continue").click();
-    await expect.element(page.getByRole("alert")).toHaveTextContent("Pick one to go on.");
-    await button("For me").click();
-    await button("Continue").click();
 
     await expect.element(title("Which medicine do you take?")).toBeVisible();
     await button("Continue").click();
@@ -203,6 +197,8 @@ describe("Capshug's first run on the phone", () => {
     await button("Continue").click();
 
     await expect.element(title("What gets in the way most?")).toBeVisible();
+    await button("Continue").click();
+    await expect.element(page.getByRole("alert")).toHaveTextContent("Pick one to go on.");
     await checkbox("Running out").click();
     await expect.element(page.getByText("A heads-up before it runs out")).toBeVisible();
     await button("Continue").click();
@@ -212,12 +208,6 @@ describe("Capshug's first run on the phone", () => {
       .element(page.getByText("Capshug is made by one person, so this really helps."))
       .toBeVisible();
     await button("YouTube").click();
-    await button("Continue").click();
-
-    await expect.element(title("Preparing your routine")).toBeVisible();
-    await expect.element(button("Continue")).not.toBeInTheDocument();
-    await vi.advanceTimersByTimeAsync(2400);
-    await expect.element(page.getByText("Making room for your blister pack")).toBeVisible();
     await button("Continue").click();
 
     await expect
@@ -230,10 +220,10 @@ describe("Capshug's first run on the phone", () => {
     await expect.element(page.getByText("A heads-up before it runs out")).not.toBeInTheDocument();
     await button("Continue").click();
 
-    await expect.element(title("Create your account to save your plan")).toBeVisible();
+    await expect.element(title("Create your account to save your medicines")).toBeVisible();
     expect(await onboarding.saved()).toEqual({
       step: "save_plan",
-      answers: { for_whom: ["me"], trouble: ["stock"], found_us: ["youtube"] },
+      answers: { trouble: ["stock"], found_us: ["youtube"] },
     });
     expect(await firstMedicine.saved()).toMatchObject({
       name: "Omeprazol",
@@ -258,25 +248,22 @@ describe("Capshug's first run on the phone", () => {
       .toEqual([
         { event: "onboarding_started", properties: { flow, step_count: steps } },
         viewed("promise", "promise", 1),
-        viewed("for_whom", "question", 2),
-        answered("for_whom"),
-        viewed("medicine", "form", 3),
-        viewed("how_often", "form", 4),
-        viewed("times", "form", 5),
-        viewed("stock", "form", 6),
-        viewed("take", "demo", 7),
-        viewed("trouble", "question", 8),
+        viewed("medicine", "form", 2),
+        viewed("how_often", "form", 3),
+        viewed("times", "form", 4),
+        viewed("stock", "form", 5),
+        viewed("take", "demo", 6),
+        viewed("trouble", "question", 7),
         answered("trouble"),
-        viewed("found_us", "question", 9),
+        viewed("found_us", "question", 8),
         answered("found_us", "youtube"),
-        viewed("preparing", "progress", 10),
-        viewed("reveal", "reveal", 11),
-        viewed("save_plan", "account", 12),
+        viewed("reveal", "reveal", 9),
+        viewed("save_plan", "account", 10),
         {
           event: "onboarding_account_completed",
           properties: { flow, step: "save_plan", method: "email" },
         },
-        viewed("paywall", "paywall", 13),
+        viewed("paywall", "paywall", 11),
         { event: "purchase_started", properties: { period: "yearly" } },
         { event: "purchase_completed", properties: { period: "yearly", free_trial: true } },
         { event: "onboarding_completed", properties: { flow } },
@@ -292,7 +279,7 @@ describe("Capshug's first run on the phone", () => {
   test("ONB-1: signed in, Anvisa names show under the name, and one tap links its ingredient", async () => {
     const { client, firstMedicine } = await show(<OnboardingRoute />, {
       subscribed: false,
-      onboardingLeftAt: { step: "medicine", answers: { for_whom: ["me"] } },
+      onboardingLeftAt: { step: "medicine", answers: {} },
     });
     const asked = vi.spyOn(client, "catalogMedicines");
     await textbox("Medicine name").fill("Omep");
@@ -315,11 +302,11 @@ describe("Capshug's first run on the phone", () => {
   test("ONB-1: signed out, Anvisa names show under the name too, and a name not picked is kept as typed", async () => {
     const { client, firstMedicine } = await show(<OnboardingRoute />, {
       ...signedOut,
-      onboardingLeftAt: { step: "medicine", answers: { for_whom: ["someone"] } },
+      onboardingLeftAt: { step: "medicine", answers: {} },
     });
     const asked = vi.spyOn(client, "catalogMedicines");
-    await expect.element(title("Which medicine do they take?")).toBeVisible();
-    await expect.element(title("Their medicine")).toBeVisible();
+    await expect.element(title("Which medicine do you take?")).toBeVisible();
+    await expect.element(title("Your medicine")).toBeVisible();
     await textbox("Medicine name").fill("Omep");
     await vi.advanceTimersByTimeAsync(100);
     await expect.element(button("Omeprazol")).toBeVisible();
@@ -330,7 +317,7 @@ describe("Capshug's first run on the phone", () => {
   test("ONB-1: the form picked under the name sets the dose unit, the count and the pack on the later steps", async () => {
     const { firstMedicine } = await show(<OnboardingRoute />, {
       ...signedOut,
-      onboardingLeftAt: { step: "medicine", answers: { for_whom: ["me"] } },
+      onboardingLeftAt: { step: "medicine", answers: {} },
     });
     await textbox("Medicine name").fill("Lacrifilm");
     await expect.element(button("Pill")).toHaveAttribute("aria-selected", "true");
@@ -390,33 +377,13 @@ describe("Capshug's first run on the phone", () => {
     await expect.element(page.getByText(/-\d/)).not.toBeInTheDocument();
   });
 
-  test("ONB-1: preparing a counted liquid talks about what's left, not a blister pack", async () => {
-    await show(<OnboardingRoute />, {
-      ...signedOut,
-      onboardingLeftAt: { step: "preparing", answers },
-      firstMedicineKept: {
-        ...keptOmeprazol,
-        name: "Xarope",
-        form: "liquid",
-        unit: "ml",
-        stock: 120,
-      },
-    });
-    await expect.element(title("Preparing your routine")).toBeVisible();
-    await vi.advanceTimersByTimeAsync(2400);
-    await expect.element(page.getByText("Keeping count of what's left")).toBeVisible();
-    await expect
-      .element(page.getByText("Making room for your blister pack"))
-      .not.toBeInTheDocument();
-  });
-
   test("ONB-1: on some weekdays, the days open right under that choice, and the days picked are kept, starting with today", async () => {
     const { firstMedicine } = await show(<OnboardingRoute />, {
       ...signedOut,
-      onboardingLeftAt: { step: "how_often", answers: { for_whom: ["someone"] } },
+      onboardingLeftAt: { step: "how_often", answers: {} },
       firstMedicineKept: keptOmeprazol,
     });
-    await expect.element(title("How often do they take it?")).toBeVisible();
+    await expect.element(title("How often do you take it?")).toBeVisible();
     await button("On some days of the week").click();
     await expect.element(checkbox("Wed")).toBeChecked();
     expect(
@@ -425,7 +392,7 @@ describe("Capshug's first run on the phone", () => {
     ).toBeTruthy();
     await checkbox("Mon").click();
     await button("Continue").click();
-    await expect.element(title("What time do they take it?")).toBeVisible();
+    await expect.element(title("What time do you take it?")).toBeVisible();
     await expect
       .poll(async () => (await firstMedicine.saved())?.schedules)
       .toMatchObject([{ kind: "times", every: 1, unit: "week", weekdays: [1, 3] }]);
@@ -434,7 +401,7 @@ describe("Capshug's first run on the phone", () => {
   test("ONB-1: every few hours asks for the first dose and the hours between doses", async () => {
     const { firstMedicine } = await show(<OnboardingRoute />, {
       ...signedOut,
-      onboardingLeftAt: { step: "how_often", answers: { for_whom: ["me"] } },
+      onboardingLeftAt: { step: "how_often", answers: {} },
       firstMedicineKept: keptOmeprazol,
     });
     await button("Every few hours").click();
@@ -454,7 +421,7 @@ describe("Capshug's first run on the phone", () => {
   test("ONB-1: when needed leaves out the times, and Continue with the count left empty keeps no stock", async () => {
     const { firstMedicine } = await show(<OnboardingRoute />, {
       ...signedOut,
-      onboardingLeftAt: { step: "how_often", answers: { for_whom: ["me"] } },
+      onboardingLeftAt: { step: "how_often", answers: {} },
       firstMedicineKept: keptOmeprazol,
     });
     await button("Only when needed").click();
@@ -462,7 +429,7 @@ describe("Capshug's first run on the phone", () => {
     await expect.element(title("How many are left?")).toBeVisible();
     await expect
       .element(page.getByRole("progressbar"))
-      .toHaveAttribute("aria-valuetext", "Step 5 of 11");
+      .toHaveAttribute("aria-valuetext", "Step 4 of 9");
     await expect.element(page.getByText(/before (it runs|they run) out/)).not.toBeInTheDocument();
     await expect
       .element(page.getByText("Leave it empty if you don't want to count."))
@@ -517,7 +484,7 @@ describe("Capshug's first run on the phone", () => {
   test("ONB-1: for a medicine taken when needed, what gets in the way is answered without a reminder, set times or a heads-up before it runs out", async () => {
     await show(<OnboardingRoute />, {
       ...signedOut,
-      onboardingLeftAt: { step: "trouble", answers: { for_whom: ["me"] } },
+      onboardingLeftAt: { step: "trouble", answers: {} },
       firstMedicineKept: { ...keptWhenNeeded, stock: 20 },
     });
     await expect.element(title("What gets in the way most?")).toBeVisible();
@@ -575,7 +542,7 @@ describe("Capshug's first run on the phone", () => {
     async (_, medicine, stock, onStep, onReveal) => {
       await show(<OnboardingRoute />, {
         ...signedOut,
-        onboardingLeftAt: { step: "trouble", answers: { for_whom: ["me"] } },
+        onboardingLeftAt: { step: "trouble", answers: {} },
         firstMedicineKept: { ...medicine, stock },
       });
       await checkbox("Running out").click();
@@ -585,8 +552,6 @@ describe("Capshug's first run on the phone", () => {
       }
       await button("Continue").click();
       await button("YouTube").click();
-      await button("Continue").click();
-      await vi.advanceTimersByTimeAsync(2400);
       await button("Continue").click();
       await expect.element(page.getByText(onReveal, { exact: true })).toBeVisible();
       for (const other of stockReplies.filter((reply) => reply !== onReveal)) {
@@ -598,7 +563,7 @@ describe("Capshug's first run on the phone", () => {
   test("a device that quit after the medicine with nothing kept goes back to the medicine", async () => {
     await show(<OnboardingRoute />, {
       ...signedOut,
-      onboardingLeftAt: { step: "trouble", answers: { for_whom: ["me"] } },
+      onboardingLeftAt: { step: "trouble", answers: {} },
     });
     await expect.element(title("Which medicine do you take?")).toBeVisible();
   });
@@ -610,7 +575,7 @@ describe("Capshug's first run on the phone", () => {
       "Capshug is made by one person, so this really helps.",
       "A friend or family member",
       "Continue",
-      "Preparing your routine",
+      /^Your 8:00\sAM reminder is ready$/u,
     ],
     [
       "pt-BR",
@@ -618,17 +583,17 @@ describe("Capshug's first run on the phone", () => {
       "O Capshug é feito por uma pessoa só, então isso ajuda muito.",
       "Amigo ou família",
       "Continuar",
-      "Preparando sua rotina",
+      /^Seu lembrete das .+ está pronto$/u,
     ],
   ] as const)(
     "in %s, asks how people found Capshug and reports only that answer, as its code",
-    async (locale, asked, lead, friend, next, preparing) => {
+    async (locale, asked, lead, friend, next, revealed) => {
       const { analytics } = await show(<OnboardingRoute />, {
         ...signedOut,
         locale,
         onboardingLeftAt: {
           step: "found_us",
-          answers: { for_whom: ["me"], trouble: ["forgetting"] },
+          answers: { trouble: ["forgetting"] },
         },
         firstMedicineKept: keptOmeprazol,
       });
@@ -636,11 +601,11 @@ describe("Capshug's first run on the phone", () => {
       await expect.element(page.getByText(lead)).toBeVisible();
       await button(friend).click();
       await button(next).click();
-      await expect.element(title(preparing)).toBeVisible();
+      await expect.element(page.getByRole("heading", { name: revealed })).toBeVisible();
       expect(analytics.read()).toEqual([
-        viewed("found_us", "question", 9),
+        viewed("found_us", "question", 8),
         answered("found_us", "friend_or_family"),
-        viewed("preparing", "progress", 10),
+        viewed("reveal", "reveal", 9),
       ]);
     },
   );
@@ -658,9 +623,9 @@ describe("Capshug's first run on the phone", () => {
       onboardingLeftAt: { ...atAccount, step: "paywall" },
       firstMedicineKept: keptOmeprazol,
     });
-    await expect.element(title("Create your account to save your plan")).toBeVisible();
+    await expect.element(title("Create your account to save your medicines")).toBeVisible();
     await expect.element(button("Continue with Apple")).toBeVisible();
-    await expect.poll(() => analytics.read()).toEqual([viewed("save_plan", "account", 12)]);
+    await expect.poll(() => analytics.read()).toEqual([viewed("save_plan", "account", 10)]);
     expect(purchases.read()).toEqual([]);
   });
 
@@ -755,7 +720,7 @@ describe("Capshug's first run on the phone", () => {
       event: "onboarding_account_completed",
       properties: { flow, step: "save_plan", method: "apple" },
     });
-    expect(analytics.read()).toContainEqual(viewed("paywall", "paywall", 13));
+    expect(analytics.read()).toContainEqual(viewed("paywall", "paywall", 11));
     expect(purchases.read()).toEqual([]);
   });
 
@@ -785,7 +750,7 @@ describe("Capshug's first run on the phone", () => {
     await expect.element(page.getByText(/ana@exmaple\.com/)).toBeVisible();
     await page.getByRole("button", { name: "Use a different email" }).click();
     await expect.poll(() => client.session()).toBeNull();
-    await expect.element(title("Create your account to save your plan")).toBeVisible();
+    await expect.element(title("Create your account to save your medicines")).toBeVisible();
     expect(await onboarding.saved()).toMatchObject({ answers });
     expect(await firstMedicine.saved()).toEqual(keptOmeprazol);
     await button("Back").click();
@@ -803,8 +768,6 @@ describe("Capshug's first run on the phone", () => {
     await expect.element(title("Your medicines on time, without a doubt.")).toBeVisible();
     await expect.element(button("Settings")).not.toBeInTheDocument();
     await button("Get started").click();
-    await button("For me").click();
-    await button("Continue").click();
     await expect.element(title("Which medicine do you take?")).toBeVisible();
     await expect.element(textbox("Medicine name")).toHaveValue("");
   });
@@ -816,9 +779,7 @@ describe("Capshug's first run on the phone", () => {
     await button("Começar").click();
     await expect
       .element(page.getByRole("progressbar"))
-      .toHaveAttribute("aria-valuetext", "Etapa 2 de 12");
-    await button("Para mim").click();
-    await button("Continuar").click();
+      .toHaveAttribute("aria-valuetext", "Etapa 2 de 10");
     await textbox("Nome do remédio").fill("Losartana");
     await button("Continuar").click();
     await expect.element(button("Todo dia")).toHaveAttribute("aria-selected", "true");
@@ -835,7 +796,7 @@ describe("Capshug's first run on the phone", () => {
       onboardingLeftAt: atAccount,
       firstMedicineKept: keptOmeprazol,
     });
-    await expect.element(title("Create your account to save your plan")).toBeVisible();
+    await expect.element(title("Create your account to save your medicines")).toBeVisible();
     await button("Sign in as you").click();
     await expect.element(page.getByText("Opened /")).toBeVisible();
     const events = analytics.read().map((entry) => entry.event);
