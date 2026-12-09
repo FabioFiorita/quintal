@@ -479,6 +479,31 @@ describe("sign-in on the phone", () => {
       await expect.poll(room).toBeGreaterThan(shown);
     });
 
+    test("creating an account without a password moves to the password and keeps its problem in view above the pinned buttons", async () => {
+      const scroll = () => page.getByTestId("keyboard-aware-scroll");
+      const room = () => Number(scroll().element().getAttribute("data-keyboard-bottom-offset"));
+      const { social } = providers(signedInAs);
+      const { client } = await showSignIn({ social, startIn: "signUp" });
+      await page.getByRole("textbox", { name: "Email" }).fill("new@example.com");
+      await expect.element(page.getByLabelText("Password")).toBeVisible();
+      const typing = room();
+      await pinned().getByRole("button", { name: "Create account" }).click();
+      await expect.element(page.getByRole("alert")).toBeVisible();
+      await expect.element(page.getByLabelText("Password")).toHaveFocus();
+      await expect.poll(room).toBeGreaterThan(typing);
+      expect(await client.session()).toBeNull();
+    });
+
+    test("creating an account with a mistyped email moves back to the email", async () => {
+      const { social } = providers(signedInAs);
+      await showSignIn({ social, startIn: "signUp" });
+      await page.getByRole("textbox", { name: "Email" }).fill("new@");
+      await page.getByLabelText("Password").fill("long enough password");
+      await pinned().getByRole("button", { name: "Create account" }).click();
+      await expect.element(page.getByRole("alert")).toBeVisible();
+      await expect.element(page.getByRole("textbox", { name: "Email" })).toHaveFocus();
+    });
+
     test("creating an account, the email's Return goes on to the password once an email is typed", async () => {
       const { social } = providers(signedInAs);
       await showSignIn({ social, startIn: "signUp" });

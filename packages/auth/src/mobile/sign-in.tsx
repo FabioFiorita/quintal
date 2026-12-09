@@ -111,6 +111,7 @@ function EmailSignIn({
     Pick<SignInFormProps, "signUp" | "onModeChange">
   >) {
   const t = wordsFor(product);
+  const emailInput = useRef<TextInputInstance>(null);
   const passwordInput = useRef<TextInputInstance>(null);
   const { email, setEmail, emailProblem, setEmailProblem, validEmail } = useEmailField(product);
   const [password, setPassword] = useState("");
@@ -153,19 +154,29 @@ function EmailSignIn({
     );
   }
 
+  function showProblem(message: string, aboutEmail = false) {
+    (aboutEmail ? setEmailProblem : setProblem)(message);
+    (aboutEmail ? emailInput : passwordInput).current?.focus();
+  }
+
   function submit() {
     if (busy) return;
     setProblem(undefined);
     setSocialProblem(undefined);
     const address = validEmail();
-    if (address === undefined) return;
+    if (address === undefined) {
+      emailInput.current?.focus();
+      return;
+    }
     const onError = (error: unknown) => {
       const failure = product.failure(error);
-      const aboutEmail = emailErrorCodes.some((code) => code === failure.code);
-      (aboutEmail ? setEmailProblem : setProblem)(failure.message);
+      showProblem(
+        failure.message,
+        emailErrorCodes.some((code) => code === failure.code),
+      );
     };
     if (mode === "signUp" && password.length < passwordLength.min) {
-      setProblem(t("signIn.error.invalid_password"));
+      showProblem(t("signIn.error.invalid_password"));
       return;
     }
     const credentials = { email: address, password };
@@ -241,6 +252,7 @@ function EmailSignIn({
         placeholder={t("signIn.emailPlaceholder")}
         keyboard="accountEmail"
         onSubmit={submit}
+        ref={emailInput}
         next={passwordInput}
         error={emailProblem}
       />
