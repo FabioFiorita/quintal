@@ -1,4 +1,6 @@
+import { use } from "react";
 import { Pressable, Text } from "react-native";
+import { inlineMainActionMessage, PinnedActionContext } from "./pinned-context.ts";
 
 const kinds = {
   primary: { box: "bg-primary active:opacity-80", label: "text-primary-foreground" },
@@ -32,6 +34,10 @@ export function Button({
   size?: keyof typeof sizes;
   disabled?: boolean;
 }) {
+  const insideActionScreen = use(PinnedActionContext) !== null;
+  if (kind === "primary" && insideActionScreen && (typeof __DEV__ === "undefined" || __DEV__)) {
+    throw new Error(inlineMainActionMessage);
+  }
   return (
     <Pressable
       accessibilityRole="button"

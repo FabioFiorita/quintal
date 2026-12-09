@@ -13,8 +13,9 @@ import { withUniwind } from "uniwind";
 import { useAfterClosing } from "../ui/hooks/use-after-closing.ts";
 import { useOnOpening } from "../ui/hooks/use-on-opening.ts";
 import { Icon } from "./icon.tsx";
-import { IconButton } from "./icon-button.tsx";
 import { KeyboardSheetArea } from "./keyboard-screen.tsx";
+import { OutsidePinnedAction } from "./pinned-action.tsx";
+import { SheetTitle } from "./sheet-title.tsx";
 import { Text } from "./text.tsx";
 
 const Panel = withUniwind(SafeAreaView);
@@ -63,18 +64,18 @@ export function Sheet({
           accessibilityViewIsModal
           className="max-h-[85%] rounded-t-4xl border border-border bg-card px-4 pt-4 pb-3"
         >
-          <View className="flex-row items-center gap-2 pb-2">
-            <IconButton icon="close" label={closeLabel} onPress={onClose} />
-            <View className="flex-1">
-              <Text variant={titleVariant}>{title}</Text>
-            </View>
-          </View>
+          <SheetTitle
+            title={title}
+            variant={titleVariant}
+            closeLabel={closeLabel}
+            onClose={onClose}
+          />
           <ScrollView
             keyboardShouldPersistTaps="handled"
             contentInsetAdjustmentBehavior="automatic"
             contentContainerClassName="gap-1 pb-2"
           >
-            {children}
+            <OutsidePinnedAction>{children}</OutsidePinnedAction>
           </ScrollView>
         </Panel>
       </KeyboardSheetArea>

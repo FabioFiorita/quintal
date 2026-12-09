@@ -6,7 +6,7 @@ import { EditListScreen } from "./screen.tsx";
 describe("editing a list on the phone", () => {
   const { show } = useTestScreen();
 
-  test("says a failed save next to Save, not under the name", async () => {
+  test("says a failed save at the end of the form, above the pinned Save, not under the name", async () => {
     const { client } = await show(
       <FirstList screen={(listId) => <EditListScreen listId={listId} />} />,
       { lists: [{ name: "Chores", kind: "simple" }] },
@@ -16,13 +16,15 @@ describe("editing a list on the phone", () => {
         throw new TypeError("Failed to fetch");
       },
     });
-    await page.getByRole("textbox", { name: "List name" }).fill("House");
-    const save = page.getByRole("button", { name: "Save" });
-    await save.click();
+    const name = page.getByRole("textbox", { name: "List name" });
+    await name.fill("House");
+    await page.getByTestId("keyboard-sticky").getByRole("button", { name: "Save" }).click();
     const problem = page.getByText("That didn't save. Try again.");
     await expect.element(problem).toBeVisible();
+    const lastField = page.getByRole("switch", { name: "Hide checkboxes" });
     expect(
-      save.element().compareDocumentPosition(problem.element()) & Node.DOCUMENT_POSITION_FOLLOWING,
+      lastField.element().compareDocumentPosition(problem.element()) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
 

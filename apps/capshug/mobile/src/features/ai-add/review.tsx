@@ -3,7 +3,15 @@ import type { CreateMedicine } from "@capshug/contracts";
 import type { Translate } from "@capshug/i18n";
 import { useState } from "react";
 import { View } from "react-native";
-import { Button, IconButton, Text, useClock, useLanguage, useToday } from "../../ui/index.ts";
+import {
+  Button,
+  IconButton,
+  MainAction,
+  Text,
+  useClock,
+  useLanguage,
+  useToday,
+} from "../../ui/index.ts";
 import type { NewMedicineDraft, ScheduleDraft } from "../medicine-form/draft.ts";
 import { NewMedicineFields } from "../medicine-form/fields.tsx";
 import { problemText } from "../medicine-form/problems.ts";
@@ -182,7 +190,7 @@ export function DraftReview({
         />
       ))}
       {saveProblem ? <Text variant="error">{saveProblem}</Text> : null}
-      <Button
+      <MainAction
         label={several ? t("aiAdd.confirmAll") : t("aiAdd.confirm")}
         disabled={!allReady || saving}
         onPress={() => void confirm(medicines.map(({ key }) => key))}

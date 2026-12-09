@@ -2,7 +2,7 @@ import { useDraftMedicines, useNewId } from "@capshug/client";
 import type { CreatedVia, DraftMedicines } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Button, Text, useLanguage, useToday } from "../../ui/index.ts";
+import { Button, MainAction, Text, useLanguage, useToday } from "../../ui/index.ts";
 import { startReview } from "./drafts.ts";
 import { useAddMedicineFlow } from "./flow.tsx";
 import { readingProblem, type ReadingProblem } from "./problems.ts";
@@ -72,9 +72,14 @@ export function ReadingStatus({
       {problem?.kind === "failed" && onRetry ? (
         <Button kind="secondary" label={t("app.retry")} disabled={reading} onPress={onRetry} />
       ) : null}
-      {problem === null ? null : (
+      {problem === null ? null : blocked ? (
+        <MainAction
+          label={t("aiAdd.addManually")}
+          onPress={() => router.navigate("/medicines/add/manual")}
+        />
+      ) : (
         <Button
-          kind={blocked ? "primary" : "secondary"}
+          kind="secondary"
           label={t("aiAdd.addManually")}
           onPress={() => router.navigate("/medicines/add/manual")}
         />

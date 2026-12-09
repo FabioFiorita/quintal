@@ -1,12 +1,13 @@
 import { useIsFocused } from "expo-router";
 import { HeaderHeightContext } from "expo-router/react-navigation";
-import { use, useState, type ReactNode, type RefObject } from "react";
+import { createContext, use, useRef, useState, type ReactNode, type RefObject } from "react";
 import { View, type ScrollViewInstance } from "react-native";
 import {
   KeyboardAvoidingView,
   KeyboardAwareScrollView,
   KeyboardProvider,
   KeyboardStickyView,
+  useKeyboardState,
 } from "react-native-keyboard-controller";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
@@ -42,12 +43,10 @@ export function KeyboardScreen({ children, footer }: { children: ReactNode; foot
         {children}
       </KeyboardArea>
       {footer ? (
-        <KeyboardFooter
-          inFront={inFront}
-          onHeight={setFooterHeight}
-          className="border-t border-border px-4"
-        >
-          {footer}
+        <KeyboardFooter inFront={inFront} onHeight={setFooterHeight}>
+          <BottomBar edge className="px-4">
+            {footer}
+          </BottomBar>
         </KeyboardFooter>
       ) : null}
     </View>
@@ -69,12 +68,10 @@ export function KeyboardSheetArea({ children }: { children: ReactNode }) {
 function KeyboardFooter({
   inFront,
   onHeight,
-  className,
   children,
 }: {
   inFront: boolean;
   onHeight: (height: number) => void;
-  className: string;
   children: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
@@ -84,10 +81,31 @@ function KeyboardFooter({
       offset={{ opened: insets.bottom }}
       onLayout={(event) => onHeight(event.nativeEvent.layout.height)}
     >
-      <BelowTheBars edges={["bottom"]} className={`bg-background pt-3 pb-3 ${className}`}>
-        {children}
-      </BelowTheBars>
+      {children}
     </KeyboardStickyView>
+  );
+}
+
+const ContentUnderFooter = createContext(false);
+
+export function BottomBar({
+  children,
+  edge,
+  className = "px-5",
+}: {
+  children: ReactNode;
+  edge?: boolean;
+  className?: string;
+}) {
+  const contentUnder = use(ContentUnderFooter);
+  const border = (edge ?? contentUnder) ? "border-border" : "border-transparent";
+  return (
+    <BelowTheBars
+      edges={["bottom"]}
+      className={`border-t ${border} bg-background pt-3 pb-3 ${className}`}
+    >
+      {children}
+    </BelowTheBars>
   );
 }
 
@@ -114,9 +132,17 @@ export function KeyboardFooterScreen({
 }) {
   const inFront = useIsFocused();
   const [footerHeight, setFooterHeight] = useState(0);
+  const underNativeHeader = (use(HeaderHeightContext) ?? 0) > 0;
+  const keyboardOpen = useKeyboardState((state) => state.isVisible);
+  const scrolled = useRef(0);
+  const [contentBelow, setContentBelow] = useState(false);
+  const measure = () => {
+    const { content, viewport } = sizesRef.current;
+    setContentBelow(content - viewport - scrolled.current > 2);
+  };
   return (
     <View className="flex-1 bg-background">
-      <FixedHeader>{header}</FixedHeader>
+      {header === undefined && underNativeHeader ? null : <FixedHeader>{header}</FixedHeader>}
       <KeyboardAwareScroll
         ref={(node) => {
           scrollRef.current = node;
@@ -127,17 +153,24 @@ export function KeyboardFooterScreen({
         keyboardShouldPersistTaps="handled"
         enabled={inFront}
         bottomOffset={footerHeight + footerGap}
+        scrollEventThrottle={16}
+        onScroll={({ nativeEvent }) => {
+          scrolled.current = nativeEvent.contentOffset.y;
+          measure();
+        }}
         onLayout={({ nativeEvent }) => {
           sizesRef.current = { ...sizesRef.current, viewport: nativeEvent.layout.height };
+          measure();
         }}
         onContentSizeChange={(_width, height) => {
           sizesRef.current = { ...sizesRef.current, content: height };
+          measure();
         }}
       >
         {children}
       </KeyboardAwareScroll>
-      <KeyboardFooter inFront={inFront} onHeight={setFooterHeight} className="px-5">
-        {footer}
+      <KeyboardFooter inFront={inFront} onHeight={setFooterHeight}>
+        <ContentUnderFooter value={keyboardOpen || contentBelow}>{footer}</ContentUnderFooter>
       </KeyboardFooter>
     </View>
   );

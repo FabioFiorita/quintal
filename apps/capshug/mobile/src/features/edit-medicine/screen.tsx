@@ -8,7 +8,14 @@ import {
 import type { Medicine } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Button, FormScreen, OfflineNote, Text, useLanguage, useToday } from "../../ui/index.ts";
+import {
+  ActionScreen,
+  MainAction,
+  OfflineNote,
+  Text,
+  useLanguage,
+  useToday,
+} from "../../ui/index.ts";
 import { medicineDraftOf, updateInput, type Problems } from "../medicine-form/draft.ts";
 import { MedicineFields } from "../medicine-form/fields.tsx";
 import { problemText } from "../medicine-form/problems.ts";
@@ -93,7 +100,7 @@ function EditMedicineForm({
   }
 
   return (
-    <FormScreen failedSaves={failedSaves}>
+    <ActionScreen failedSaves={failedSaves}>
       {changedElsewhere ? <Text variant="error">{t("medicines.changed")}</Text> : null}
       {offline ? <OfflineNote>{t("medicineForm.offline")}</OfflineNote> : null}
       <MedicineFields
@@ -104,7 +111,7 @@ function EditMedicineForm({
         today={today}
       />
       {saveProblem ? <Text variant="error">{saveProblem}</Text> : null}
-      <Button label={t("medicineForm.save")} disabled={update.isPending} onPress={save} />
-    </FormScreen>
+      <MainAction label={t("medicineForm.save")} disabled={update.isPending} onPress={save} />
+    </ActionScreen>
   );
 }

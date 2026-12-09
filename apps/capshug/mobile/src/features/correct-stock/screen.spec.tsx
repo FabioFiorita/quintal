@@ -1,7 +1,9 @@
 import type { LocalCapshugClient } from "@capshug/client/local";
+import type { ReactElement } from "react";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { useTestScreen } from "../../testing/screen.tsx";
+import { useSheets } from "../../ui/index.ts";
 import { CorrectStockScreen } from "./screen.tsx";
 
 const medicineId = "00000000-0000-4000-8000-0000000000aa";
@@ -14,6 +16,11 @@ function add(client: LocalCapshugClient, stock: number | null) {
     stock,
     schedules: [{ id: client.newId(), kind: "as_needed", startsOn: "2026-12-04" }],
   });
+}
+
+function ShortSheet({ children }: { children: ReactElement }) {
+  const { screenLayout, sheet } = useSheets({ closeLabel: "Close" });
+  return screenLayout({ options: sheet("Correct stock", { height: "content" }), children });
 }
 
 describe("Capshug's Correct stock screen", () => {
@@ -30,6 +37,20 @@ describe("Capshug's Correct stock screen", () => {
     await expect
       .poll(async () => (await client.listMedicines())[0])
       .toMatchObject({ stock: 12, packSize: 15 });
+  });
+
+  test("opens at the height of its content, with Save right below the count", async () => {
+    await show(
+      <ShortSheet>
+        <CorrectStockScreen medicineId={medicineId} />
+      </ShortSheet>,
+      { before: (client) => add(client, 15) },
+    );
+    await expect.element(page.getByText("Correct stock", { exact: true })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Close" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Save" })).toBeVisible();
+    expect(page.getByTestId("scroll-view").elements()).toHaveLength(0);
+    expect(page.getByTestId("keyboard-sticky").elements()).toHaveLength(0);
   });
 
   test("starts counting a medicine that wasn't, in Portuguese", async () => {

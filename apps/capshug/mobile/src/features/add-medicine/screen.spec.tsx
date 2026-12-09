@@ -71,6 +71,18 @@ describe("adding a medicine by hand on the phone", () => {
     expect(new Date(made?.courseEndsAt ?? "").toLocaleDateString("en-CA")).toBe("2026-12-11");
   });
 
+  test("Add stays pinned below the fields, where a long form or the keyboard can't hide it", async () => {
+    await show(addByHand);
+    const pinned = page.getByTestId("keyboard-sticky");
+    await expect.element(pinned.getByRole("button", { name: "Add", exact: true })).toBeVisible();
+    expect(
+      page
+        .getByTestId("keyboard-aware-scroll")
+        .getByRole("button", { name: "Add", exact: true })
+        .elements(),
+    ).toHaveLength(0);
+  });
+
   test("ADD-8: choosing Liquid asks for the dose and the stock in mL", async () => {
     await show(addByHand);
     await expect.element(page.getByText("Dose", { exact: true })).toBeVisible();

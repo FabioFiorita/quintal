@@ -97,6 +97,19 @@
       }
     },
     {
+      "files": ["apps/*/mobile/src/**/*.tsx", "packages/*/src/mobile/**/*.tsx"],
+      "excludeFiles": [
+        "**/*.spec.tsx",
+        "packages/auth/src/mobile/account-exit.tsx",
+        "packages/auth/src/mobile/sign-in.tsx",
+        "packages/auth/src/mobile/two-step.tsx",
+        "packages/auth/src/mobile/verify-email.tsx"
+      ],
+      "rules": {
+        "product-rules/form-main-action": "error"
+      }
+    },
+    {
       "files": ["apps/*/mobile/src/**/*.{ts,tsx}", "packages/*/src/mobile/**/*.{ts,tsx}"],
       "excludeFiles": ["**/*.spec.{ts,tsx}", "packages/ui/src/mobile/wide-screen.ts"],
       "rules": {

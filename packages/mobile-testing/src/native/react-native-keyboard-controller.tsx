@@ -41,6 +41,7 @@ export function KeyboardAwareScrollView({
   bottomOffset = 0,
   onLayout,
   onContentSizeChange,
+  onScroll,
 }: {
   ref?: Ref<HTMLDivElement>;
   children?: ReactNode;
@@ -48,6 +49,8 @@ export function KeyboardAwareScrollView({
   bottomOffset?: number;
   onLayout?: ScrollViewProps["onLayout"];
   onContentSizeChange?: ScrollViewProps["onContentSizeChange"];
+  onScroll?: ScrollViewProps["onScroll"];
+  scrollEventThrottle?: number;
 }) {
   return (
     <div
@@ -60,6 +63,7 @@ export function KeyboardAwareScrollView({
         contentInsetAdjustmentBehavior="automatic"
         onLayout={onLayout}
         onContentSizeChange={onContentSizeChange}
+        onScroll={onScroll}
       >
         {children}
       </ScrollView>
@@ -85,4 +89,8 @@ export function KeyboardStickyView({
       {children}
     </div>
   );
+}
+
+export function useKeyboardState<T>(select: (state: { isVisible: boolean; height: number }) => T) {
+  return select({ isVisible: false, height: 0 });
 }

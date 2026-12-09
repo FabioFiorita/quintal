@@ -1,12 +1,17 @@
 import { useLayoutEffect } from "react";
-import type { MainActionProps, PinnedAction } from "../../mobile/pinned-action.tsx";
+import type { MainActionProps, PinnedAction, PinnedSlot } from "../../mobile/pinned-context.ts";
 
-export function usePinnedAction(pinned: PinnedAction | null, action: MainActionProps) {
+export function usePinnedAction(
+  pinned: PinnedAction | null,
+  owner: object,
+  slot: PinnedSlot,
+  action: MainActionProps,
+) {
   useLayoutEffect(() => {
-    pinned?.show(action);
+    pinned?.show(owner, slot, action);
   });
   useLayoutEffect(() => {
     if (pinned === null) return;
-    return () => pinned.clear();
-  }, [pinned]);
+    return () => pinned.clear(owner, slot);
+  }, [pinned, owner, slot]);
 }

@@ -2,11 +2,11 @@ import { useIsOffline } from "@capshug/client";
 import { useDictation } from "@quintal/integrations/speech/dictation";
 import { useState } from "react";
 import { useIntegrations } from "../../integrations/provider.ts";
-import { FormScreen, OfflineNote, useLanguage } from "../../ui/index.ts";
+import { ActionScreen, OfflineNote, useLanguage } from "../../ui/index.ts";
 import { DescribeStep } from "./describe-step.tsx";
 import { useAiNotice } from "./notice.ts";
 import { speechProblem } from "./problems.ts";
-import { ReadingStatus, useDraftReading } from "./reading.tsx";
+import { isBlocked, ReadingStatus, useDraftReading } from "./reading.tsx";
 
 export function DescribeScreen() {
   const { t, locale } = useLanguage();
@@ -31,7 +31,7 @@ export function DescribeScreen() {
   }
 
   return (
-    <FormScreen>
+    <ActionScreen>
       {offline ? <OfflineNote>{t("aiAdd.offline")}</OfflineNote> : null}
       <DescribeStep
         sentence={sentence}
@@ -42,6 +42,7 @@ export function DescribeScreen() {
         dictation={dictation}
         onListen={listen}
         reading={drafts.reading}
+        blocked={isBlocked(drafts.problem)}
         onContinue={(typed) =>
           void afterNotice(() => {
             dictation.stop();
@@ -55,6 +56,6 @@ export function DescribeScreen() {
         problem={drafts.problem}
         onRetry={drafts.retry}
       />
-    </FormScreen>
+    </ActionScreen>
   );
 }

@@ -10,11 +10,12 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert } from "react-native";
 import {
+  MainAction,
   atWallClock,
   Button,
   DateField,
   ErrorState,
-  FormScreen,
+  ActionScreen,
   Loading,
   OfflineNote,
   Text,
@@ -177,7 +178,7 @@ function EditRefillForm({
   }
 
   return (
-    <FormScreen failedSaves={failedSaves}>
+    <ActionScreen failedSaves={failedSaves}>
       {offline ? <OfflineNote>{t("history.offline")}</OfflineNote> : null}
       <Text variant="name">{medicine.name}</Text>
       <TextField
@@ -203,13 +204,13 @@ function EditRefillForm({
         />
       )}
       {problems.saving ? <Text variant="error">{problems.saving}</Text> : null}
-      <Button label={t("editRefill.save")} disabled={edit.isPending} onPress={save} />
+      <MainAction label={t("editRefill.save")} disabled={edit.isPending} onPress={save} />
       <Button
         kind="danger"
         label={t("editRefill.delete")}
         disabled={remove.isPending}
         onPress={confirmDelete}
       />
-    </FormScreen>
+    </ActionScreen>
   );
 }
