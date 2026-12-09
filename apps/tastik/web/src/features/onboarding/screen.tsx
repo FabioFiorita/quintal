@@ -65,6 +65,8 @@ function SaveList({ choose }: AccountProps<TastikOnboarding>) {
     <Button
       type="button"
       variant="secondary"
+      size="lg"
+      className="w-fit"
       onClick={() => void router.navigate({ to: "/sign-in" })}
     >
       {t("onboarding.saveList.invitation")}
