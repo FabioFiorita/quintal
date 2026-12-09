@@ -12,7 +12,6 @@ import { useIntegrations } from "../../integrations/provider.ts";
 import {
   Button,
   Choice,
-  ColorDot,
   Columns,
   Donut,
   EmptyState,
@@ -265,7 +264,6 @@ function ByMedicine({ report }: { report: Report }) {
       {taken.map((entry) => (
         <View key={entry.medicineId} className="gap-1.5 py-2">
           <View className="flex-row items-center gap-2">
-            <ColorDot color={entry.color} />
             <View className="flex-1">
               <Text variant="name" lines={2}>
                 {entry.name}
