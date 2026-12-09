@@ -15,6 +15,7 @@ import {
   useLanguage,
 } from "../../ui/index.ts";
 import { problemMessage } from "../lists/problems.ts";
+import { usePaywallList } from "./paywall-list.ts";
 
 const wording = {
   checkAgain: "paywall.checkAgain",
@@ -31,6 +32,7 @@ export function PaywallScreen() {
   const check = useRefreshSubscription();
   const subscribed = useSubscription().data?.active === true;
   useCloseWhenSubscribed(subscribed, "account");
+  const list = usePaywallList();
   const header = (
     <Stack.Screen
       options={{
@@ -46,13 +48,14 @@ export function PaywallScreen() {
     />
   );
   const loading = <Loading label={t("app.title")} />;
-  if (!session) return loading;
+  if (!session || list === undefined) return loading;
   const user = purchasesUserId(session);
   return (
     <StorePaywall<PlanChoice>
       account={user}
       logIn={() => purchases.logIn(user)}
       Paywall={purchases.Paywall}
+      variables={{ list }}
       check={check}
       funnel={{
         purchaseStarted: (plan) => analytics.purchaseStarted({ period: plan.period }),

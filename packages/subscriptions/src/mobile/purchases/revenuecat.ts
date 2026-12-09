@@ -1,6 +1,10 @@
 import type { PurchasesUserId } from "../../client/purchases-user.ts";
 import { createElement } from "react";
-import Purchases, { type PurchasesOffering, type PurchasesPackage } from "react-native-purchases";
+import Purchases, {
+  type CustomerInfo,
+  type PurchasesOffering,
+  type PurchasesPackage,
+} from "react-native-purchases";
 import RevenueCatUI, { CustomVariableValue, type CustomVariables } from "react-native-purchases-ui";
 import type { PaywallVariables } from "../store-paywall.tsx";
 import type { PlanPeriod } from "../../contracts/codes.pure.ts";
@@ -25,6 +29,10 @@ function customVariables(variables: PaywallVariables | undefined): CustomVariabl
   );
 }
 
+function subscribed(customerInfo: CustomerInfo): boolean {
+  return Object.keys(customerInfo.entitlements.active).length > 0;
+}
+
 async function offeringNamed(identifier: string): Promise<PurchasesOffering> {
   const offering = (await Purchases.getOfferings()).all[identifier];
   if (!offering) throw new Error(`RevenueCat has no offering ${identifier}.`);
@@ -36,7 +44,12 @@ export function createRevenueCatPurchases(
   {
     allowTestStore,
     previewOffering,
-  }: { allowTestStore: boolean; previewOffering?: string | undefined },
+    onBought,
+  }: {
+    allowTestStore: boolean;
+    previewOffering?: string | undefined;
+    onBought?: (() => void) | undefined;
+  },
 ): Sell {
   const preview = __DEV__ ? previewOffering : undefined;
   let current: PurchasesUserId | undefined;
@@ -52,10 +65,14 @@ export function createRevenueCatPurchases(
         if (started) events.onPurchaseStarted(started);
       },
       onPurchaseCompleted: () => {
+        onBought?.();
         if (started) events.onPurchaseCompleted(started);
       },
       onPurchaseError: () => events.onPurchaseFailed(),
-      onRestoreCompleted: () => events.onRestoreCompleted(),
+      onRestoreCompleted: ({ customerInfo }) => {
+        if (subscribed(customerInfo)) onBought?.();
+        events.onRestoreCompleted();
+      },
       onRestoreError: () => events.onRestoreFailed(),
     });
   }

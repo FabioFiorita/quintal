@@ -3,7 +3,8 @@ import {
   routerReplacements,
   setRouterHistory,
 } from "@quintal/mobile-testing/expo-router";
-import { describe, expect, test } from "vitest";
+import { createLocalTastikClient, createLocalTastikWorld } from "@tastik/client/local";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { PaywallScreen } from "./screen.tsx";
@@ -103,5 +104,88 @@ describe("the paywall on the phone", () => {
     await expect.poll(async () => (await client.subscription()).active).toBe(true);
     await expect.element(page.getByRole("button", { name: "Restore purchases" })).toBeVisible();
     expect(routerNavigations()).toEqual([]);
+  });
+});
+
+describe("the list Tastik's paywall names", () => {
+  const { show } = useTestScreen();
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  test("names the list made in the first run", async () => {
+    await show(<PaywallScreen />, {
+      subscribed: false,
+      lists: [],
+      starterListLeft: {
+        id: "00000000-0000-4000-8000-000000000201",
+        name: "Weekly shop",
+        kind: "stepper",
+        icon: "cart",
+        color: "green",
+        items: [{ name: "Oat milk", count: 2 }],
+      },
+    });
+    await expect.element(page.getByText("Weekly shop", { exact: true })).toBeVisible();
+  });
+
+  test("after the subscription ends, names their first list", async () => {
+    await show(<PaywallScreen />, {
+      lists: [],
+      before: async (client) => {
+        await client.createList({ id: crypto.randomUUID(), name: "Weekend", kind: "simple" });
+        client.lapse();
+      },
+    });
+    await expect.element(page.getByText("Weekend", { exact: true })).toBeVisible();
+  });
+
+  test("names their own list, not a newer one shared with them", async () => {
+    const world = createLocalTastikWorld();
+    const ana = createLocalTastikClient({
+      world,
+      account: "ana@example.com",
+      name: "Ana",
+      now: () => "2100-01-01T00:00:00.000Z",
+    });
+    const groceries = await ana.createList({ id: ana.newId(), name: "Groceries", kind: "simple" });
+    await show(<PaywallScreen />, {
+      world,
+      lists: [],
+      before: async (client) => {
+        await client.createList({ id: crypto.randomUUID(), name: "Weekend", kind: "simple" });
+        await ana.invite(groceries.id, { email: "you@example.com" });
+        const [invitation] = await client.receivedInvitations();
+        await client.acceptInvitation(invitation!.id);
+        client.lapse();
+      },
+    });
+    await expect.element(page.getByText("Weekend", { exact: true })).toBeVisible();
+    expect(page.getByText("Groceries", { exact: true }).elements()).toEqual([]);
+  });
+
+  test("with no list yet, says your lists", async () => {
+    await show(<PaywallScreen />, { subscribed: false, lists: [] });
+    await expect.element(page.getByText("Your lists", { exact: true })).toBeVisible();
+  });
+
+  test("with no list yet, says suas listas in Portuguese", async () => {
+    await show(<PaywallScreen />, { subscribed: false, lists: [], locale: "pt-BR" });
+    await expect.element(page.getByText("Suas listas", { exact: true })).toBeVisible();
+  });
+
+  test("when the lists didn't load and the retry is slow, still shows the plans and says your lists", async () => {
+    await show(<PaywallScreen />, {
+      subscribed: false,
+      lists: [],
+      before: async (client) => {
+        vi.spyOn(client, "listLists")
+          .mockRejectedValueOnce(new Error("Network request failed"))
+          .mockReturnValue(new Promise(() => {}));
+      },
+    });
+    await expect.element(page.getByText("Your lists", { exact: true })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "$2.99 a month" })).toBeVisible();
   });
 });

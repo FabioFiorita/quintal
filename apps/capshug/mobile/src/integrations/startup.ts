@@ -72,11 +72,11 @@ function development() {
 function startPurchases(locale: Locale): Purchases {
   const key = process.env.EXPO_PUBLIC_REVENUECAT_KEY?.trim();
   if (key) {
-    const store = createRevenueCatPurchases(key, {
+    return createRevenueCatPurchases(key, {
       allowTestStore: process.env.EXPO_PUBLIC_REVENUECAT_ALLOW_TEST_STORE === "true",
       previewOffering: process.env.EXPO_PUBLIC_REVENUECAT_PREVIEW_OFFERING?.trim() || undefined,
+      onBought: __DEV__ ? development().subscribeLocalClient : undefined,
     });
-    return __DEV__ ? development().developmentStorePurchases(store) : store;
   }
   if (__DEV__) return development().developmentPurchases(locale);
   throw new Error("Set EXPO_PUBLIC_REVENUECAT_KEY when building the Capshug app for release.");
