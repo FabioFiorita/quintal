@@ -1,4 +1,5 @@
 import { escapeHtml } from "@quintal/email";
+import { describeDevice } from "../client/describe-device.ts";
 import { localeFrom, type AccountEmailLocale } from "./email.ts";
 import {
   accountPage,
@@ -35,16 +36,17 @@ const wording = {
 
 type Outcome = keyof typeof wording;
 
-const phoneBrowser = /\b(?:Android|iPhone|iPad|iPod)\b/;
-const macBrowser = /\bMacintosh\b/;
+const phoneSystems = new Set(["iPhone", "iPad", "Android"]);
 
 const touchOnlyStyles = `a.button.on-touch { display: none; }
 @media (pointer: coarse) { a.button.on-touch { display: block; } }
 `;
 
 function appButtonClass(userAgent: string) {
-  if (phoneBrowser.test(userAgent)) return "button";
-  if (macBrowser.test(userAgent)) return "button on-touch";
+  const { kind, system } = describeDevice(userAgent);
+  if (kind === "desktop" || system === null) return undefined;
+  if (phoneSystems.has(system)) return "button";
+  if (system === "macOS") return "button on-touch";
   return undefined;
 }
 
