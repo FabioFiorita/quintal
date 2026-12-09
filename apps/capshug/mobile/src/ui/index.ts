@@ -34,15 +34,21 @@ export {
   useStackOptions,
   useWhenReady,
   Choice,
+  Enter,
+  Exit,
   MultiChoice,
+  Rise,
+  useBeats,
+  useLoop,
   SwatchPicker,
   SwitchRow,
   SwipeRow,
   type SwipeAction,
+  ChoiceCards,
+  type ChoiceCard,
 } from "@quintal/ui/mobile";
 export { addDays, atWallClock } from "./dates.ts";
 export { CapsuleHeart } from "./capsule-heart.tsx";
-export { ChoiceCards, type ChoiceCard } from "./choice-cards.tsx";
 export { DateField, OptionalDateField, TimeField } from "./date-time-fields.tsx";
 export { useClock } from "./hooks/use-clock.ts";
 export { Bubbles, ColorDot, Level, type PackColor } from "./blister.tsx";
@@ -54,3 +60,4 @@ export { StockText } from "./stock-text.tsx";
 export { TabStack, useTabColors } from "./tab-stack.tsx";
 export { FloatingBar } from "./floating-bar.tsx";
 export { Columns, Donut, StackedBar, Swatch, type ChartPart, type Column } from "./charts.tsx";
+export { CardMark, isCardGlyph, ReminderGlyph, type CardGlyph } from "./card-mark.tsx";

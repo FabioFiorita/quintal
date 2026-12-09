@@ -17,10 +17,6 @@ export interface Clock {
   readonly writeTime: (time: string) => string;
 }
 
-export function leftText(t: Translate, left: number) {
-  return left === 1 ? t("today.leftOne") : t("today.leftMany", { number: left });
-}
-
 export function laterText(t: Translate, clock: Clock, group: LaterGroup) {
   const time = clock.writeTime(group.time);
   const count = group.doses.length;

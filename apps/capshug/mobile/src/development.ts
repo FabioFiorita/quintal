@@ -8,7 +8,7 @@ import { createLocalAnalytics } from "@quintal/integrations/mobile/local";
 import type { StoreReview } from "@quintal/integrations/review";
 import { createLocalStoreReview } from "@quintal/integrations/review/local";
 import { createLocalSpeech } from "@quintal/integrations/speech/local";
-import { useSession, type CapshugClient } from "@capshug/client";
+import { useSession, type CapshugClient, type FirstMedicineOnDevice } from "@capshug/client";
 import type { ImportOnDevice, ImportStorage } from "@quintal/import/client";
 import type { OldAppData } from "@quintal/import/device";
 import { createDevelopmentOldAppData } from "@quintal/import/device/local";
@@ -23,7 +23,9 @@ import { capshugDevTools } from "./development-tools.ts";
 import type { OnboardingOnDevice } from "@quintal/onboarding/client";
 import { createLocalNotifications } from "./integrations/notifications/local.ts";
 import { createLocalPhotos } from "./integrations/photo-picker/local.ts";
+import type { PaywallProps, Purchases } from "@quintal/subscriptions/mobile";
 import { createLocalPurchases } from "@quintal/subscriptions/mobile/purchases/local";
+import { createElement } from "react";
 import { localPaywallLabels } from "./integrations/purchases/local.ts";
 import type { Integrations } from "./integrations/startup.ts";
 import { deviceTimeZone } from "./server.ts";
@@ -37,8 +39,28 @@ export function developmentPurchases(locale: Locale) {
   }).purchases;
 }
 
-export function developmentDevTools(onboarding: OnboardingOnDevice) {
-  return capshugDevTools(() => localClient, onboarding);
+export function developmentStorePurchases(store: Purchases): Purchases {
+  function Paywall(props: PaywallProps) {
+    return createElement(store.Paywall, {
+      ...props,
+      onPurchaseCompleted: (plan) => {
+        localClient?.subscribe();
+        props.onPurchaseCompleted(plan);
+      },
+      onRestoreCompleted: () => {
+        localClient?.subscribe();
+        props.onRestoreCompleted();
+      },
+    });
+  }
+  return { logIn: (user) => store.logIn(user), Paywall };
+}
+
+export function developmentDevTools(
+  onboarding: OnboardingOnDevice,
+  firstMedicine: FirstMedicineOnDevice,
+) {
+  return capshugDevTools(() => localClient, onboarding, firstMedicine);
 }
 
 const oldCapshugPhoneLabels = {
@@ -78,6 +100,7 @@ export function developmentIntegrations(): Omit<
   | "sharing"
   | "purchases"
   | "onboarding"
+  | "firstMedicine"
   | "aiChoice"
   | "reviewPrompt"
   | "nativeSignIn"

@@ -5,6 +5,7 @@ export const stepKinds = [
   "promise",
   "demo",
   "question",
+  "form",
   "tip",
   "progress",
   "reveal",
@@ -16,14 +17,15 @@ export type StepKind = (typeof stepKinds)[number];
 const phases = {
   promise: 0,
   demo: 1,
-  question: 2,
-  tip: 2,
+  question: 1,
+  form: 1,
+  tip: 1,
   progress: 3,
   reveal: 4,
   account: 5,
   paywall: 6,
 } as const satisfies Record<StepKind, number>;
-const order = "promise → demo → questions and tips → progress → reveal → account → paywall";
+const order = "promise → demo, questions, forms and tips → progress → reveal → account → paywall";
 
 export const accountMethods = ["apple", "google", "email"] as const;
 export type AccountMethod = (typeof accountMethods)[number];
@@ -57,10 +59,19 @@ export const progressStepSchema = z
   .readonly();
 export type ProgressStep = z.infer<typeof progressStepSchema>;
 
+export const formStepSchema = z
+  .strictObject({
+    kind: z.literal("form"),
+    id: codeSchema,
+  })
+  .readonly();
+export type FormStep = z.infer<typeof formStepSchema>;
+
 export const onboardingStepSchema = z.discriminatedUnion("kind", [
   plainStep("promise"),
   plainStep("demo"),
   questionStepSchema,
+  formStepSchema,
   plainStep("tip"),
   progressStepSchema,
   plainStep("reveal"),
@@ -96,7 +107,7 @@ function flowProblems(steps: readonly OnboardingStep[]) {
   for (const kind of stepKinds) {
     const count = steps.filter((step) => step.kind === kind).length;
     if (kind === "question" && count === 0) problems.push("Ask at least one question.");
-    if (kind !== "question" && kind !== "tip" && count > 1) {
+    if (kind !== "question" && kind !== "form" && kind !== "tip" && count > 1) {
       problems.push(`Use one ${kind} step, not ${count}.`);
     }
   }

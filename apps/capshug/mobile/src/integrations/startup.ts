@@ -7,6 +7,7 @@ import type { ImportDevTools } from "@quintal/import/mobile/dev-tools";
 import type { NativeSignIn } from "@quintal/auth/native-sign-in";
 import { createNativeSignIn } from "@quintal/auth/native-sign-in/mobile";
 import { Platform } from "react-native";
+import { firstMedicineOnDevice, type FirstMedicineOnDevice } from "@capshug/client";
 import type { Locale } from "@capshug/i18n";
 import { errorContextSchema, type ErrorReporting } from "@quintal/integrations/mobile";
 import {
@@ -43,6 +44,7 @@ export interface Integrations {
   purchases: Purchases;
   nativeSignIn: NativeSignIn;
   onboarding: OnboardingOnDevice;
+  firstMedicine: FirstMedicineOnDevice;
   aiChoice: AiChoiceOnDevice;
   notifications: Notifications;
   reviewPrompt: ReviewPrompt;
@@ -70,9 +72,11 @@ function development() {
 function startPurchases(locale: Locale): Purchases {
   const key = process.env.EXPO_PUBLIC_REVENUECAT_KEY?.trim();
   if (key) {
-    return createRevenueCatPurchases(key, {
+    const store = createRevenueCatPurchases(key, {
       allowTestStore: process.env.EXPO_PUBLIC_REVENUECAT_ALLOW_TEST_STORE === "true",
+      previewOffering: process.env.EXPO_PUBLIC_REVENUECAT_PREVIEW_OFFERING?.trim() || undefined,
     });
+    return __DEV__ ? development().developmentStorePurchases(store) : store;
   }
   if (__DEV__) return development().developmentPurchases(locale);
   throw new Error("Set EXPO_PUBLIC_REVENUECAT_KEY when building the Capshug app for release.");
@@ -115,6 +119,7 @@ function keptOnDevice(
 export function startIntegrations(locale: Locale): Integrations {
   const key = process.env.EXPO_PUBLIC_POSTHOG_KEY?.trim();
   const onboarding = onboardingOnDevice(AsyncStorage, firstRunFlow);
+  const firstMedicine = firstMedicineOnDevice(AsyncStorage);
   const aiChoice = aiChoiceOnDevice(AsyncStorage);
   if (__DEV__ && !key) {
     const importDevice = onDevice();
@@ -129,9 +134,10 @@ export function startIntegrations(locale: Locale): Integrations {
       purchases: startPurchases(locale),
       nativeSignIn: startNativeSignIn(),
       onboarding,
+      firstMedicine,
       aiChoice,
       reviewPrompt: startReviewPrompt(development().developmentStoreReview(), AsyncStorage),
-      devTools: development().developmentDevTools(onboarding),
+      devTools: development().developmentDevTools(onboarding, firstMedicine),
       oldAppData: oldApp.oldAppData,
       importDevice,
       importDevTools: oldApp.importDevTools,
@@ -146,6 +152,7 @@ export function startIntegrations(locale: Locale): Integrations {
       purchases: startPurchases(locale),
       nativeSignIn: startNativeSignIn(),
       onboarding,
+      firstMedicine,
       aiChoice,
       notifications: phoneNotifications(),
       oldAppData: phoneOldAppData(),
@@ -169,6 +176,7 @@ export function startIntegrations(locale: Locale): Integrations {
     purchases: startPurchases(locale),
     nativeSignIn: startNativeSignIn(),
     onboarding,
+    firstMedicine,
     aiChoice,
     notifications: phoneNotifications(),
     reviewPrompt: startReviewPrompt(createExpoStoreReview(), AsyncStorage),

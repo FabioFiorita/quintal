@@ -1,0 +1,58 @@
+import type { Translate } from "@capshug/i18n";
+import type { Repetition } from "../medicine-form/draft.ts";
+import type { FirstRunFlow } from "./flow.ts";
+
+export type Trouble = Extract<FirstRunFlow["steps"][number], { id: "trouble" }>["options"][number];
+
+export interface ReplyFacts {
+  readonly repetition: Repetition;
+  readonly counted: boolean;
+}
+
+export function replyFor(t: Translate, trouble: Trouble, facts: ReplyFacts): string {
+  const whenNeeded = facts.repetition === "when_needed";
+  switch (trouble) {
+    case "forgetting":
+      return whenNeeded
+        ? t("onboarding.troubleReply.forgettingWhenNeeded")
+        : t("onboarding.troubleReply.forgetting");
+    case "times":
+      return whenNeeded
+        ? t("onboarding.troubleReply.timesWhenNeeded")
+        : t("onboarding.troubleReply.times");
+    case "stock":
+      if (whenNeeded) {
+        return facts.counted
+          ? t("onboarding.troubleReply.stockWhenNeeded")
+          : t("onboarding.troubleReply.stockWhenNeededNotCounted");
+      }
+      return facts.counted
+        ? t("onboarding.troubleReply.stock")
+        : t("onboarding.troubleReply.stockNotCounted");
+    case "unsure":
+      return t("onboarding.troubleReply.unsure");
+    case "caring":
+      return t("onboarding.troubleReply.caring");
+  }
+}
+
+export function troubleReplies(t: Translate, facts: ReplyFacts): Record<Trouble, string> {
+  return {
+    forgetting: replyFor(t, "forgetting", facts),
+    unsure: replyFor(t, "unsure", facts),
+    stock: replyFor(t, "stock", facts),
+    times: replyFor(t, "times", facts),
+    caring: replyFor(t, "caring", facts),
+  };
+}
+
+export function revealReplies(t: Translate, troubles: readonly Trouble[], facts: ReplyFacts) {
+  const whenNeeded = facts.repetition === "when_needed";
+  return troubles
+    .filter(
+      (trouble) =>
+        !(trouble === "stock" && facts.counted) &&
+        !(whenNeeded && (trouble === "forgetting" || trouble === "times")),
+    )
+    .map((trouble) => ({ key: trouble, label: replyFor(t, trouble, facts) }));
+}

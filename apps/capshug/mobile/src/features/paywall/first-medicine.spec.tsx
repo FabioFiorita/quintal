@@ -1,5 +1,6 @@
 import { useSession, useSubscription } from "@capshug/client";
 import type { LocalCapshugClient } from "@capshug/client/local";
+import type { CreateMedicine } from "@capshug/contracts";
 import { Pressable, Text } from "react-native";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
@@ -66,6 +67,23 @@ async function addLosartana(client: LocalCapshugClient) {
   client.lapse();
 }
 
+const keptLosartana: CreateMedicine = {
+  id: "00000000-0000-4000-8000-0000000000b1",
+  name: "Losartana",
+  form: "pill",
+  stock: 30,
+  schedules: [
+    {
+      id: "00000000-0000-4000-8000-0000000000b2",
+      kind: "times",
+      startsOn: "2026-12-04",
+      times: [{ time: "08:00", amount: 1 }],
+      every: 1,
+      unit: "day",
+    },
+  ],
+};
+
 describe("ONB-3: after subscribing", () => {
   const { show } = useTestScreen();
 
@@ -85,12 +103,37 @@ describe("ONB-3: after subscribing", () => {
       subscribed: false,
       onboardingLeftAt: {
         step: "paywall",
-        answers: { medicines: ["one_or_two"], trouble: ["forgetting"], found_us: ["google"] },
+        answers: { for_whom: ["me"], trouble: ["forgetting"], found_us: ["google"] },
       },
     });
     await page.getByRole("button", { name: "$19.99 a year, first week free" }).click();
     await expect.element(page.getByText("Opens /, then Add medicine")).toBeVisible();
     expect(opened).not.toContain("/subscribe");
+  });
+
+  test("buying with a medicine set up in the first run opens Today with it, and never Add medicine", async () => {
+    opened.length = 0;
+    const { client, analytics, firstMedicine } = await show(<FirstRunApp />, {
+      subscribed: false,
+      onboardingLeftAt: {
+        step: "paywall",
+        answers: { for_whom: ["me"], trouble: ["forgetting"], found_us: ["google"] },
+      },
+      firstMedicineKept: keptLosartana,
+    });
+    await page.getByRole("button", { name: "$19.99 a year, first week free" }).click();
+    await expect.element(page.getByText("Opens /", { exact: true })).toBeVisible();
+    await expect
+      .poll(async () => (await client.listMedicines()).map(({ name, stock }) => [name, stock]))
+      .toEqual([["Losartana", 30]]);
+    await expect.poll(() => firstMedicine.saved()).toBeNull();
+    await expect.element(page.getByText("Opens /, then Add medicine")).not.toBeInTheDocument();
+    expect(opened).not.toContain("/subscribe");
+    expect(analytics.read()).toContainEqual({
+      event: "medicine_added",
+      properties: { created_via: "manual" },
+    });
+    expect(JSON.stringify(analytics.readAll())).not.toContain("Losartana");
   });
 
   test("restoring a purchase opens Today", async () => {

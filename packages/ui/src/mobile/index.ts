@@ -8,9 +8,16 @@ declare module "uniwind" {
 
 export {
   DrawnStroke,
+  Enter,
+  Exit,
   Hug,
+  Rise,
+  useBeats,
+  useLoop,
   useReducedMotion,
   type DrawnStrokeProps,
+  type EnterFrom,
+  type EnterProps,
   type HugProps,
 } from "./motion.tsx";
 export { useRenderAgainAt } from "../ui/hooks/use-render-again-at.ts";
@@ -21,6 +28,7 @@ export { refetchWhenAppReturns } from "./app-focus.ts";
 export { AppRoot } from "./app-root.tsx";
 export { Button } from "./button.tsx";
 export { Choice, MultiChoice } from "./choice.tsx";
+export { ChoiceCards, type ChoiceCard } from "./choice-cards.tsx";
 export { EmptyState } from "./empty-state.tsx";
 export { entryDecision, firstAnswerPending, LoadingWhile } from "./entry-decision.tsx";
 export { ErrorState } from "./error-state.tsx";

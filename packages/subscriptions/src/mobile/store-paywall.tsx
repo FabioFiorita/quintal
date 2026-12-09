@@ -12,6 +12,12 @@ export interface StorePaywallEvents<Plan> {
   onRestoreFailed: () => void;
 }
 
+export type PaywallVariables = Readonly<Record<string, string>>;
+
+export interface StorePaywallProps<Plan> extends StorePaywallEvents<Plan> {
+  variables?: PaywallVariables;
+}
+
 export interface PaywallFunnel<Plan> {
   purchaseStarted: (plan: Plan) => void;
   purchaseCompleted: (plan: Plan) => void;
@@ -37,6 +43,7 @@ export function StorePaywall<Plan>({
   account,
   logIn,
   Paywall,
+  variables,
   check,
   funnel,
   t,
@@ -47,7 +54,8 @@ export function StorePaywall<Plan>({
 }: {
   account: string;
   logIn: () => Promise<void>;
-  Paywall: ComponentType<StorePaywallEvents<Plan>>;
+  Paywall: ComponentType<StorePaywallProps<Plan>>;
+  variables?: PaywallVariables;
   check: SubscriptionCheck;
   funnel: PaywallFunnel<Plan>;
   t: (text: PaywallText) => string;
@@ -90,6 +98,7 @@ export function StorePaywall<Plan>({
     <View className="flex-1 bg-background">
       {header}
       <Paywall
+        variables={variables}
         onPurchaseStarted={(plan) => {
           setProblem(undefined);
           funnel.purchaseStarted(plan);

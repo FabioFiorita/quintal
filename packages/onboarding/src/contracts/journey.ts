@@ -17,8 +17,16 @@ export interface Journey {
   readonly method?: AccountMethod;
   readonly enteredAt: number;
   readonly problem?: AnswerProblem;
+  readonly checked: boolean;
   readonly failures: number;
   readonly finished: boolean;
+}
+
+export type LeftOut = readonly string[];
+
+export interface Moving {
+  readonly leftOut?: LeftOut;
+  readonly ready?: boolean;
 }
 
 export interface Move {
@@ -27,7 +35,7 @@ export interface Move {
 }
 
 export function begin(): Journey {
-  return { position: 0, answers: {}, enteredAt: 0, failures: 0, finished: false };
+  return { position: 0, answers: {}, enteredAt: 0, checked: false, failures: 0, finished: false };
 }
 
 export function stepAt(flow: OnboardingFlow, position: number): OnboardingStep {
@@ -48,10 +56,26 @@ export function saved(flow: OnboardingFlow, journey: Journey): SavedJourney {
   };
 }
 
+function shownFrom(flow: OnboardingFlow, position: number, leftOut: LeftOut) {
+  let shown = position;
+  while (shown < flow.steps.length - 1 && leftOut.includes(stepAt(flow, shown).id)) shown += 1;
+  return shown;
+}
+
 export function resume(
   flow: OnboardingFlow,
   stored: unknown,
-  { accountReady, now }: { accountReady: boolean; now: number },
+  {
+    accountReady,
+    now,
+    leftOut = [],
+    stepDone = () => true,
+  }: {
+    accountReady: boolean;
+    now: number;
+    leftOut?: LeftOut;
+    stepDone?: (step: string) => boolean;
+  },
 ): Journey {
   const parsed = savedJourneySchema.safeParse(stored);
   if (!parsed.success) return begin();
@@ -60,11 +84,17 @@ export function resume(
   if (position < 0) return begin();
   const kept: Record<string, readonly string[]> = {};
   for (const [index, candidate] of flow.steps.entries()) {
+    if (candidate.kind === "form") {
+      const missing = !leftOut.includes(candidate.id) && !stepDone(candidate.id);
+      if (missing && index < position) position = index;
+      continue;
+    }
     if (candidate.kind !== "question") continue;
     const picked = answers[candidate.id];
     if (picked && answerProblem(candidate, picked) === undefined) kept[candidate.id] = picked;
     else if (index < position) position = index;
   }
+  position = shownFrom(flow, position, leftOut);
   const account = accountPosition(flow);
   if (!accountReady) position = Math.min(position, account);
   else if (reachedAccount(flow, stored)) position = Math.max(position, account);
@@ -126,7 +156,7 @@ export function finishAccount(flow: OnboardingFlow, journey: Journey, now: numbe
   if (step.kind !== "account") return { journey, events: [] };
   const position = journey.position + 1;
   return {
-    journey: { ...journey, position, enteredAt: now, problem: undefined },
+    journey: { ...journey, position, enteredAt: now, problem: undefined, checked: false },
     events: [
       onboardingEvent("onboarding_account_completed", {
         flow: flow.id,
@@ -138,10 +168,18 @@ export function finishAccount(flow: OnboardingFlow, journey: Journey, now: numbe
   };
 }
 
-export function next(flow: OnboardingFlow, journey: Journey, now: number): Move {
+export function next(
+  flow: OnboardingFlow,
+  journey: Journey,
+  now: number,
+  { leftOut = [], ready = true }: Moving = {},
+): Move {
   const step = stepAt(flow, journey.position);
   if (step.kind === "paywall" || step.kind === "account") return { journey, events: [] };
   const events: OnboardingEvent[] = [];
+  if ((step.kind === "form" || step.kind === "demo") && !ready) {
+    return { journey: { ...journey, checked: true, failures: journey.failures + 1 }, events };
+  }
   let answers = journey.answers;
   if (step.kind === "question") {
     const picked = journey.answers[step.id] ?? [];
@@ -160,31 +198,45 @@ export function next(flow: OnboardingFlow, journey: Journey, now: number): Move 
       }),
     );
   }
-  const position = journey.position + 1;
+  const position = shownFrom(flow, journey.position + 1, leftOut);
   return {
-    journey: { ...journey, answers, position, enteredAt: now, problem: undefined },
+    journey: { ...journey, answers, position, enteredAt: now, problem: undefined, checked: false },
     events: [...events, viewed(flow, position)],
   };
 }
 
-function previousPosition(flow: OnboardingFlow, journey: Journey) {
+function previousPosition(flow: OnboardingFlow, journey: Journey, leftOut: LeftOut) {
   if (stepAt(flow, journey.position).kind === "paywall") return undefined;
   for (let position = journey.position - 1; position >= 0; position -= 1) {
-    if (stepAt(flow, position).kind !== "progress") return position;
+    const step = stepAt(flow, position);
+    if (step.kind !== "progress" && !leftOut.includes(step.id)) return position;
   }
   return undefined;
 }
 
-export function canGoBack(flow: OnboardingFlow, journey: Journey) {
-  return previousPosition(flow, journey) !== undefined;
+export function canGoBack(flow: OnboardingFlow, journey: Journey, leftOut: LeftOut = []) {
+  return previousPosition(flow, journey, leftOut) !== undefined;
 }
 
-export function back(flow: OnboardingFlow, journey: Journey, now: number): Move {
-  const position = previousPosition(flow, journey);
+export function back(
+  flow: OnboardingFlow,
+  journey: Journey,
+  now: number,
+  leftOut: LeftOut = [],
+): Move {
+  const position = previousPosition(flow, journey, leftOut);
   if (position === undefined) return { journey, events: [] };
   return {
-    journey: { ...journey, position, enteredAt: now, problem: undefined },
+    journey: { ...journey, position, enteredAt: now, problem: undefined, checked: false },
     events: [viewed(flow, position)],
+  };
+}
+
+export function place(flow: OnboardingFlow, position: number, leftOut: LeftOut = []) {
+  const shown = (step: OnboardingStep) => step.kind !== "paywall" && !leftOut.includes(step.id);
+  return {
+    position: flow.steps.slice(0, position).filter(shown).length,
+    count: flow.steps.filter(shown).length,
   };
 }
 
@@ -193,7 +245,7 @@ export function skip(flow: OnboardingFlow, journey: Journey, now: number): Move 
   const account = accountPosition(flow);
   if (!flow.skippable || journey.position >= account) return { journey, events: [] };
   return {
-    journey: { ...journey, position: account, enteredAt: now, problem: undefined },
+    journey: { ...journey, position: account, enteredAt: now, problem: undefined, checked: false },
     events: [
       onboardingEvent("onboarding_skipped", {
         flow: flow.id,
