@@ -92,7 +92,7 @@ function actionHtml(brand: EmailBrand, content: ActionEmailContent, url: string)
 <td style="padding:0 4px 16px;font-family:${font};font-size:22px;line-height:28px;font-weight:700;letter-spacing:-0.2px;color:${accent};">${safe(brand.name)}</td>
 </tr>
 <tr>
-<td style="background-color:${palette.card};border:1px solid ${palette.border};border-top:4px solid ${accent};border-radius:12px;padding:32px 24px;font-family:${font};">
+<td style="background-color:${palette.card};border:1px solid ${palette.border};border-radius:12px;padding:32px 24px;font-family:${font};">
 <h1 style="margin:0 0 12px;font-family:${font};font-size:24px;line-height:32px;font-weight:700;color:${palette.text};">${safe(content.heading)}</h1>
 <p style="margin:0 0 28px;font-family:${font};font-size:16px;line-height:24px;color:${palette.text};">${safe(content.intro)}</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
