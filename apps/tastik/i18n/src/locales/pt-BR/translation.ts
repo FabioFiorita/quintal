@@ -206,9 +206,9 @@ export default {
     "Fábio Fiorita faz o Tastik e publica este site. Escreva para {{email}} sobre qualquer coisa desta página.",
   "privacy.account.title": "Sua conta e suas listas",
   "privacy.account.1":
-    "Para guardar listas no Tastik, você entra com o seu e-mail e uma senha. O Tastik guarda esse endereço, as listas e os itens que você cria, e quando você os criou e mudou, para mostrá-los em cada aparelho.",
+    "Para guardar listas no Tastik, você entra com a Apple, com o Google ou com o seu e-mail e uma senha. O Tastik guarda o seu e-mail, o seu nome se você compartilhar, as listas e os itens que você cria, e quando você os criou e mudou, para mostrá-los em cada aparelho.",
   "privacy.account.2":
-    "O Tastik guarda a sua senha só de um jeito embaralhado, que não dá para transformar de volta nela. O Tastik envia um link para o seu e-mail para confirmar o endereço, e outro quando você pede para redefinir a senha. O link de redefinição vale uma vez, por 1 hora. Se você ativar a verificação em duas etapas, o Tastik também guarda a chave que o seu app autenticador usa e os seus códigos de backup, os dois criptografados.",
+    "Com a Apple, o Tastik recebe o seu nome, se você escolher compartilhar, e o seu e-mail ou, se você escolher Ocultar Meu E-mail, um endereço da Apple que encaminha para o seu. Com o Google, recebe o seu nome, o seu e-mail e um link para a sua foto de perfil. Nos dois casos, o Tastik guarda o que a Apple ou o Google enviam para confirmar o acesso. Com senha, o Tastik guarda a senha só de um jeito embaralhado, que não dá para transformar de volta nela, e envia um link para o seu e-mail para confirmar o endereço. O Tastik envia outro link quando você pede para redefinir a senha. O link de redefinição vale uma vez, por 1 hora. Se você ativar a verificação em duas etapas, o Tastik também guarda a chave que o seu app autenticador usa e os seus códigos de backup, os dois criptografados.",
   "privacy.account.3":
     "Para cada aparelho em que você entra, o Tastik guarda um registro de acesso com o seu endereço IP e navegador, para proteger a sua conta. Sair da conta apaga esse registro. Caso contrário, ele para de valer depois de 7 dias sem uso.",
   "privacy.account.4":
@@ -248,7 +248,7 @@ export default {
   "terms.site.2": "A lista que você testa neste site é uma demonstração. Nada nela fica salvo.",
   "terms.account.title": "Sua conta",
   "terms.account.1":
-    "Você entra com um e-mail que você consegue ler e uma senha. Guarde a senha só para você e mantenha a caixa de entrada segura. Quem tiver uma das duas consegue entrar na sua conta.",
+    "Você entra com a Apple, com o Google ou com um e-mail que você consegue ler e uma senha. Guarde a senha só para você e mantenha a caixa de entrada e a sua conta Apple ou Google seguras. Quem entrar em qualquer uma delas consegue entrar na sua conta.",
   "terms.account.2": "Suas listas são suas. O Tastik as guarda só para mostrá-las a você.",
   "terms.prices.title": "Preços",
   "terms.prices.1":
