@@ -152,27 +152,27 @@ export function TryAList({ locale }: { locale: Locale }) {
 
       <Card className="min-h-112">
         <CardContent className="flex flex-1 flex-col gap-3">
-          <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-            <div className="grid gap-0.5">
-              <h2
-                key={choice}
-                className="animate-settle font-heading text-xl font-semibold tracking-tight"
-              >
-                {list.name}
-              </h2>
-              <p className="text-sm text-muted-foreground">{t(`try.kind.${list.type}`)}</p>
+          <header className="grid gap-0.5">
+            <h2
+              key={choice}
+              className="animate-settle font-heading text-xl font-semibold tracking-tight"
+            >
+              {list.name}
+            </h2>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm text-muted-foreground">
+              <p>{t(`try.kind.${list.type}`)}</p>
+              <p aria-live="polite">
+                {progressParts ? (
+                  <>
+                    {progressParts[0]}
+                    <RollingNumber value={done.done} text={number(done.done)} />
+                    {progressParts[1]}
+                  </>
+                ) : (
+                  t("try.progress", done)
+                )}
+              </p>
             </div>
-            <p className="text-sm text-muted-foreground" aria-live="polite">
-              {progressParts ? (
-                <>
-                  {progressParts[0]}
-                  <RollingNumber value={done.done} text={number(done.done)} />
-                  {progressParts[1]}
-                </>
-              ) : (
-                t("try.progress", done)
-              )}
-            </p>
           </header>
 
           {list.type === "kanban" ? (

@@ -63,14 +63,14 @@ describe.each([700, 320])("the lists screen on a phone at %i pixels", (width) =>
     );
   });
 
-  test("puts a shared list's kind, sharing and progress each in its own place on a narrow screen", async () => {
+  test("keeps a long name on the row's full width, with the kind, sharing and progress on the line below it", async () => {
     const world = createLocalTastikWorld();
     const client = open("/", {
       world,
       locale: "pt-BR",
       lists: [
         {
-          name: "Contador de visitas",
+          name: "Viagem a Lisboa e Porto com a família toda no fim de setembro",
           kind: "stepper",
           items: [1, 2, 3, 4, 5, 6].map((n) => ({ name: `Item ${n}` })),
         },
@@ -79,19 +79,27 @@ describe.each([700, 320])("the lists screen on a phone at %i pixels", (width) =>
     const [list] = await client.listLists();
     await client.invite(list?.id ?? "", { email: "ana@example.com" });
     await page.viewport(width, 800);
-    const listRow = row("Contador de visitas");
+    const listRow = row("Viagem a Lisboa e Porto com a família toda no fim de setembro");
     await expect
       .element(listRow)
       .toHaveAccessibleDescription("Contador, Compartilhada, 0 de 6 feitos");
     const box = (text: string) =>
       listRow.getByText(text, { exact: true }).element().getBoundingClientRect();
-    const title = box("Contador de visitas");
+    const name = listRow
+      .getByText("Viagem a Lisboa e Porto com a família toda no fim de setembro", { exact: true })
+      .element();
+    const title = name.getBoundingClientRect();
+    expect(name.scrollHeight).toBeLessThanOrEqual(name.clientHeight);
+    const wraps = title.height > 1.5 * Number.parseFloat(getComputedStyle(name).lineHeight);
+    expect(wraps).toBe(width < 700);
+    const room = name.parentElement!.getBoundingClientRect().width;
+    expect(Math.round(wraps ? title.width : room)).toBe(Math.round(room));
+    const kind = box("Contador");
     const progress = box("0 de 6 feitos");
-    const beside = progress.left >= title.right && progress.top < title.bottom;
-    const below = progress.top >= title.bottom;
-    expect(beside || below).toBe(true);
-    expect(box("Contador").top).toBeGreaterThanOrEqual(Math.max(title.bottom, progress.bottom));
-    expect(box("Compartilhada").top).toBeGreaterThanOrEqual(box("Contador").bottom);
+    const shared = listRow.element().querySelector("svg.lucide-users")!.getBoundingClientRect();
+    for (const fact of [kind, shared, progress])
+      expect(fact.top).toBeGreaterThanOrEqual(title.bottom);
+    expect(progress.top > kind.top).toBe(width < 700);
     expect(listRow.element().textContent).not.toMatch(/[·•|]/);
     expect(document.documentElement.scrollWidth).toBe(width);
   });

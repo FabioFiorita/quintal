@@ -15,7 +15,7 @@ import { useLanguage } from "../../language.tsx";
 import { saveFailure } from "../saving.ts";
 import { LeaveList } from "../sharing/members.tsx";
 import { Confirm } from "../../ui/confirm.tsx";
-import { ChevronRightIcon, EllipsisIcon } from "../../ui/icons.ts";
+import { ChevronRightIcon, EllipsisIcon, UsersIcon } from "../../ui/icons.ts";
 import { ListBadge } from "../../ui/list-badge.tsx";
 import { IconButton } from "@quintal/ui/web";
 import {
@@ -24,14 +24,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "../../ui/menu.tsx";
-import {
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemMedia,
-  ItemTitle,
-} from "@quintal/ui/shadcn/item";
+import { Item, ItemActions, ItemContent, ItemMedia, ItemTitle } from "@quintal/ui/shadcn/item";
 
 export function ListRow({ list }: { list: List }) {
   const { t, locale } = useLanguage();
@@ -93,19 +86,20 @@ export function ListRow({ list }: { list: List }) {
             <ListBadge glyph={list.icon} tone={list.color} className="size-9 rounded-lg" />
           </ItemMedia>
           <ItemContent className="mr-10">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-              <ItemTitle className="max-w-full text-base">{list.name}</ItemTitle>
-              {done ? (
-                <span aria-hidden="true" className="shrink-0 text-sm text-muted-foreground">
-                  {done}
-                </span>
-              ) : null}
-            </div>
+            <ItemTitle className="text-base">{list.name}</ItemTitle>
             <span id={progress} className="sr-only">
               {[kind, shared, done].filter((detail) => detail !== null).join(", ")}
             </span>
-            <ItemDescription aria-hidden="true">{kind}</ItemDescription>
-            {shared ? <ItemDescription aria-hidden="true">{shared}</ItemDescription> : null}
+            <div
+              aria-hidden="true"
+              className="flex flex-wrap items-center justify-between gap-x-3 text-sm text-muted-foreground"
+            >
+              <span className="flex items-center gap-2">
+                {kind}
+                {shared ? <UsersIcon className="size-4 shrink-0" /> : null}
+              </span>
+              {done ? <span>{done}</span> : null}
+            </div>
           </ItemContent>
           <ItemActions>
             <ChevronRightIcon aria-hidden="true" className="size-4" />

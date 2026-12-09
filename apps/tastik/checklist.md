@@ -208,7 +208,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### LST-1 Your lists
 
-- Does: Shows owned and shared lists, each with its name, "{done} of {total} done" at the end of the name's line, its kind under the name and, for a shared list, "Shared" on its own line. Has empty, loading and retry states.
+- Does: Shows owned and shared lists, each with its name across the row (two lines at most on the phone) and one quieter line below: its kind, "Shared" with a people icon for a shared list, and "{done} of {total} done" at the end. Has empty, loading and retry states.
 - Surfaces: web, ios, desktop, server
 - Check: seed 3 lists → 3 rows with the right progress.
 
