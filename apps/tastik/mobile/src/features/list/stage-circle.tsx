@@ -1,5 +1,4 @@
-import { stageAfter } from "@tastik/client";
-import type { Stage } from "@tastik/contracts";
+import { stageAfter, type Stage } from "@tastik/contracts";
 import { StepCircle, useLanguage } from "../../ui/index.ts";
 
 const fills = { todo: "empty", doing: "half", done: "full" } as const;

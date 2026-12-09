@@ -1,4 +1,5 @@
 export {
+  CheckIcon,
   HouseIcon,
   LuggageIcon,
   ReceiptTextIcon,

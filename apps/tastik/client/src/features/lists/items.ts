@@ -3,7 +3,6 @@ import {
   type CreateItem,
   itemFields,
   newItemDefaults,
-  stages,
   versionedItemFields,
   type AccountPreferences,
   type Item,
@@ -19,10 +18,6 @@ import {
 
 export function isDone(item: Item): boolean {
   return item.kind === "kanban" ? item.stage === "done" : item.done;
-}
-
-export function stageAfter(stage: Stage): Stage | undefined {
-  return stage === "done" ? undefined : stages[stages.indexOf(stage) + 1];
 }
 
 export function listTotal(items: readonly Item[]): number {

@@ -12,6 +12,7 @@ import {
   openList,
   progress,
   total,
+  type List,
 } from "./list.ts";
 
 const examples = seeds(translator("en"));
@@ -99,15 +100,16 @@ describe("the lists people can try", () => {
     expect(moved.items).toHaveLength(list.items.length);
   });
 
-  it("moves a kanban row in a multi list to its next stage, wrapping after done", () => {
-    const list = openList("multi", examples.trip);
-    const row = list.items.find((entry) => entry.type === "kanban");
-    if (row?.type !== "kanban") throw new Error("The multi example needs a kanban row.");
-    const once = advance(list, row.id).items.find((entry) => entry.id === row.id);
-    const thrice = advance(advance(advance(list, row.id), row.id), row.id).items.find(
-      (entry) => entry.id === row.id,
-    );
-    expect(once?.type === "kanban" && once.stage).not.toBe(row.stage);
-    expect(thrice?.type === "kanban" && thrice.stage).toBe(row.stage);
+  it("moves a kanban row in a multi list on one stage at a time and stops at done", () => {
+    const list = openList("multi", {
+      name: "Trip",
+      note: "",
+      items: [{ type: "kanban", name: "Book the cabin", stage: "todo" }],
+    });
+    const stageOf = ({ items: [row] }: List) => (row?.type === "kanban" ? row.stage : undefined);
+    const once = advance(list, "multi-0");
+    const twice = advance(once, "multi-0");
+    const thrice = advance(twice, "multi-0");
+    expect([once, twice, thrice].map(stageOf)).toEqual(["doing", "done", "done"]);
   });
 });

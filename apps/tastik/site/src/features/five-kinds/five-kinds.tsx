@@ -1,12 +1,13 @@
 "use client";
 
 import { useLoop } from "@quintal/landing/web";
+import { stages, type Stage } from "@tastik/contracts";
 import { numbers, translator, type Locale } from "@tastik/i18n";
 import type { ReactNode } from "react";
 import { around } from "../../text.ts";
 import { Count, Name, Panel, Row, Tick } from "../../ui/demo-parts.tsx";
 import { RollingNumber } from "../../ui/rolling-number.tsx";
-import { listTypes, stages, type ListType, type Stage } from "../try-a-list/list.ts";
+import { listTypes, type ListType } from "../try-a-list/list.ts";
 
 const doneMarker = "⁠⁣⁠";
 
