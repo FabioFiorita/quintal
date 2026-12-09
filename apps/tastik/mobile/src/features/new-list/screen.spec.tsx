@@ -128,6 +128,13 @@ describe("a new list on the phone", () => {
       { call: "listen", language: "en", locale: "en-US" },
       { call: "cancel" },
     ]);
+    await page.getByRole("button", { name: english.describe, exact: true }).click();
+    await expect
+      .element(page.getByRole("button", { name: "Dictate" }))
+      .toHaveAttribute("aria-selected", "false");
+    await expect
+      .element(page.getByRole("textbox", { name: english.description }))
+      .toHaveAttribute("placeholder", "Packing for a beach weekend");
   });
 
   test("says plainly when the microphone isn't allowed, until the person types", async () => {

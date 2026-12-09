@@ -1,7 +1,7 @@
 import { TastikApiError } from "@tastik/client";
 import type { ItemDraft } from "@tastik/contracts";
 import { describe, expect, test } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { useTestApp } from "../../testing.tsx";
 
 function draft(name: string): ItemDraft {
@@ -117,6 +117,20 @@ describe.each([1280, 320])("Describe a list at %i pixels", (width) => {
       { call: "listen", language: "en", locale: "en-US" },
       { call: "cancel" },
     ]);
+  });
+
+  test("stops listening when the dialog closes", async () => {
+    open("/");
+    await page.getByRole("button", { name: "New list" }).first().click();
+    await page.getByRole("button", { name: "Dictate" }).click();
+    await expect.element(page.getByRole("button", { name: "Stop dictating" })).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+    await expect
+      .element(page.getByRole("textbox", { name: "Description" }))
+      .not.toBeInTheDocument();
+    await expect
+      .poll(() => state.speech.read())
+      .toEqual([{ call: "listen", language: "en", locale: "en-US" }, { call: "cancel" }]);
   });
 
   test("says plainly when the microphone isn't allowed", async () => {
