@@ -3,5 +3,7 @@ commit-msg:
     - run: node tooling/checks/commit-message.ts "{1}"
 
 pre-push:
+  # Show the wait for the build slot as it happens, not when the job ends.
+  follow: true
   jobs:
-    - run: pnpm lint && pnpm format:check && pnpm typecheck
+    - run: node tooling/checks/push-checks.ts
