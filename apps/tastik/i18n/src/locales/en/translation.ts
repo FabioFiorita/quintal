@@ -25,7 +25,6 @@ export default {
   "try.fewer": "{{name}}, fewer",
   "try.more": "{{name}}, more",
   "try.moveTo": "{{name}}: {{stage}}. Move to {{next}}",
-  "try.moveNext": "Move to {{next}}",
   "try.cardHint": "Drag it, or press Space to pick it up and the arrow keys to move it.",
   "try.unsaved": "Try it. Nothing here is saved.",
   "try.announce.grab":
@@ -311,7 +310,6 @@ export default {
   "signIn.error.too_many_requests": "Too many tries at once. Wait a minute and try again.",
   "lists.tooManyChanges": "That's a lot of changes at once. Wait a minute and try again.",
   "paywall.title": "Subscribe to keep your lists",
-  "paywall.yearly": "{{price}} a year",
   "paywall.yearlyTrial": "{{price}} a year, first week free",
   "paywall.monthly": "{{price}} a month",
   "paywall.loading": "Loading the plans…",

@@ -1,9 +1,10 @@
 "use client";
 
+import { stages, type Stage } from "@tastik/contracts";
 import { translator, type Locale } from "@tastik/i18n";
 import { useId } from "react";
 import { Board, BoardCard, BoardColumn, type BoardMessage } from "../../ui/board.tsx";
-import { columns, stages, type Board as Stages, type List, type Stage } from "./list.ts";
+import { columns, type Board as Stages, type List } from "./list.ts";
 
 export function Kanban({
   list,

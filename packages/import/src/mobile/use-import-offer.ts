@@ -1,10 +1,5 @@
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-  type UseQueryOptions,
-  type UseQueryResult,
-} from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, type UseQueryOptions } from "@tanstack/react-query";
+import { firstAnswerPending } from "@quintal/ui/queries";
 import { recordCheckOnce, type ImportOnDevice } from "../client/device.ts";
 import type { ImportEvent } from "../contracts/events.ts";
 import { importOffer, type FoundOldData, type ImportAnswer } from "../client/offer.ts";
@@ -13,10 +8,6 @@ export const importQueryKey = ["quintal", "import"] as const;
 const foundKey = [...importQueryKey, "found"] as const;
 const answerKey = (accountId: string | undefined) =>
   [...importQueryKey, "answer", accountId ?? null] as const;
-
-function firstAnswerPending({ isPending, fetchStatus, isFetched }: UseQueryResult) {
-  return isPending && fetchStatus === "fetching" && !isFetched;
-}
 
 export function useImportOffer<Payload, Summary, Receipt, Key extends readonly unknown[]>({
   accountId,

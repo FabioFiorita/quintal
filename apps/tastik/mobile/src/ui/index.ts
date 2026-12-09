@@ -1,3 +1,4 @@
+export { firstAnswerPending } from "@quintal/ui/queries";
 export {
   ActionScreen,
   AppRoot,
@@ -6,7 +7,6 @@ export {
   EmptyState,
   Enter,
   entryDecision,
-  firstAnswerPending,
   ErrorState,
   FormScreen,
   KeepFirstScreenUnder,

@@ -1,6 +1,7 @@
 import { StorePaywall, type PaywallText, type PlanChoice } from "@quintal/subscriptions/mobile";
 import {
   purchasesUserId,
+  usePaywallList,
   useRefreshSubscription,
   useSession,
   useSubscription,
@@ -15,7 +16,6 @@ import {
   useLanguage,
 } from "../../ui/index.ts";
 import { problemMessage } from "../lists/problems.ts";
-import { usePaywallList } from "./paywall-list.ts";
 
 const wording = {
   checkAgain: "paywall.checkAgain",
@@ -27,12 +27,12 @@ const wording = {
 export function PaywallScreen() {
   const { t } = useLanguage();
   const router = useRouter();
-  const { analytics, purchases } = useIntegrations();
+  const { analytics, purchases, starterList } = useIntegrations();
   const session = useSession().data;
   const check = useRefreshSubscription();
   const subscribed = useSubscription().data?.active === true;
   useCloseWhenSubscribed(subscribed, "account");
-  const list = usePaywallList();
+  const list = usePaywallList(starterList, t("paywall.yourLists"));
   const header = (
     <Stack.Screen
       options={{

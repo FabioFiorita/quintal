@@ -18,6 +18,7 @@
     "@quintal/auth": "workspace:*",
     "@quintal/onboarding": "workspace:*",
     "@quintal/subscriptions": "workspace:*",
+    "@quintal/ui": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "@tastik/contracts": "workspace:*",
     "@tastik/i18n": "workspace:*",

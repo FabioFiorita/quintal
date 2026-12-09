@@ -100,7 +100,6 @@ export {
   moveItemSchema,
   nameSchema,
   newItemDefaults,
-  stages,
   updateItemSchema,
   updateListSchema,
   type ApiError,
@@ -114,10 +113,10 @@ export {
   type ListKind,
   type Lists,
   type MoveItem,
-  type Stage,
   type UpdateItem,
   type UpdateList,
 } from "./lists/schemas.ts";
+export { stageAfter, stages, type Stage } from "./lists/stages.pure.ts";
 export {
   normalizeV4Import,
   v4ImportPayloadSchema,

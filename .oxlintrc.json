@@ -327,7 +327,8 @@
         "packages/*/src/review/**/*.{ts,tsx}",
         "packages/*/src/native-sign-in/**/*.{ts,tsx}",
         "packages/*/src/device/**/*.{ts,tsx}",
-        "packages/*/src/ui/hooks/**/*.{ts,tsx}"
+        "packages/*/src/ui/hooks/**/*.{ts,tsx}",
+        "packages/*/src/queries/**/*.{ts,tsx}"
       ],
       "excludeFiles": ["**/*.spec.{ts,tsx}", "**/testing.ts"],
       "rules": {
