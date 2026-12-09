@@ -12,3 +12,5 @@ export const webCredentialHosts = [
   "tastik.fabiofiorita.com",
   "dev.tastik.fabiofiorita.com",
 ] as const;
+
+export const phoneAppWebPaths = ["/app", "/app/", "/app/lists/?*"] as const;

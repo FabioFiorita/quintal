@@ -26,3 +26,50 @@ describe("an incoming app link", () => {
     expect(redirect({ path, initial: true })).toBe(path);
   });
 });
+
+describe("a web link the app claims", () => {
+  const redirect = keepPlaceOnAppLink("example://", {
+    hosts: ["example.com", "dev.example.com"],
+    route: (pathname) => {
+      if (pathname === "/app" || pathname === "/app/") return "/";
+      const list = /^\/app\/lists\/([^/]+)\/?$/.exec(pathname);
+      return list ? `/lists/${list[1]}` : null;
+    },
+  });
+
+  test.each([
+    ["https://example.com/app", "/"],
+    ["https://example.com/app/", "/"],
+    ["https://dev.example.com/app/?lang=pt-BR", "/"],
+    ["https://example.com/app/lists/abc", "/lists/abc"],
+    ["https://example.com/app/lists/abc/", "/lists/abc"],
+    ["https://example.com/app/lists/abc#top", "/lists/abc"],
+    ["/app/lists/abc", "/lists/abc"],
+    ["/app/", "/"],
+  ])("%s opens %s, from a closed app and in a running one", (path, screen) => {
+    expect(redirect({ path, initial: true })).toBe(screen);
+    expect(redirect({ path, initial: false })).toBe(screen);
+  });
+
+  test.each([
+    "https://example.com/app/lists/abc/items/def",
+    "https://example.com/app/lists/",
+    "https://example.com/app/nowhere",
+  ])("%s, which the app can't show, opens the first screen", (path) => {
+    expect(redirect({ path, initial: false })).toBe("/");
+  });
+
+  test.each([
+    "https://elsewhere.example/app/lists/abc",
+    "https://example.com@elsewhere.example/app/lists/abc",
+    "http://example.com/app/lists/abc",
+    "example://lists/abc",
+    "/lists/abc",
+  ])("%s still navigates as it did", (path) => {
+    expect(redirect({ path, initial: false })).toBe(path);
+  });
+
+  test("the app's own bare link still keeps a running app where it was", () => {
+    expect(redirect({ path: "example://", initial: false })).toBeNull();
+  });
+});

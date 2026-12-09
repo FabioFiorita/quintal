@@ -19,6 +19,7 @@ export {
   type TranslateAccountEmail,
 } from "./email.ts";
 export {
+  appleAppSiteAssociation,
   appleAppSiteAssociationPath,
   appleAppSiteAssociationRoute,
 } from "./routes/apple-app-site-association.ts";

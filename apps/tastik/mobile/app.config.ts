@@ -56,6 +56,8 @@ const config: ExpoConfig = {
     associatedDomains: [
       "webcredentials:tastik.fabiofiorita.com",
       "webcredentials:dev.tastik.fabiofiorita.com",
+      "applinks:tastik.fabiofiorita.com",
+      "applinks:dev.tastik.fabiofiorita.com",
     ],
     config: { usesNonExemptEncryption: false },
     entitlements: { "com.apple.security.application-groups": [appGroup.id] },

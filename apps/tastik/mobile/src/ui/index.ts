@@ -26,6 +26,8 @@ export {
   readableWidth,
   refetchWhenAppReturns,
   keepPlaceOnAppLink,
+  type ClaimedWebLinks,
+  OpenFirstScreenOnUnknownLink,
   Sheet,
   SheetHeading,
   SheetOption,

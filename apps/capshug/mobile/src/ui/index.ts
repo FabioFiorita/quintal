@@ -25,6 +25,7 @@ export {
   readableWidth,
   refetchWhenAppReturns,
   keepPlaceOnAppLink,
+  OpenFirstScreenOnUnknownLink,
   Sheet,
   SheetOption,
   Text,

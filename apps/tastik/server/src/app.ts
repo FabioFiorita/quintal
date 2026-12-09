@@ -20,7 +20,7 @@ import {
   SubscriptionsError,
   subscriptionStatus,
 } from "@quintal/subscriptions/server";
-import { appleAppIds, type ApiError } from "@tastik/contracts";
+import { appleAppIds, phoneAppWebPaths, type ApiError } from "@tastik/contracts";
 import tastikAppVersion from "@tastik/contracts/app-version.json" with { type: "json" };
 import { AssistantsError, OAuthError } from "./features/assistants/domain.ts";
 import { approveConsentRoute } from "./features/assistants/routes/approve-consent.ts";
@@ -92,7 +92,10 @@ type TastikBindings = ListsDependencies &
 
 export function createApp({ appVersion = tastikAppVersion }: { appVersion?: AppVersionFile } = {}) {
   const site = new OpenAPIHono<{ Bindings: TastikBindings }>()
-    .route("/", appleAppSiteAssociationRoute({ appIds: appleAppIds }))
+    .route(
+      "/",
+      appleAppSiteAssociationRoute({ appIds: appleAppIds, appLinkPaths: phoneAppWebPaths }),
+    )
     .route("/", protectedResourceMetadataRoute)
     .route("/", authorizationServerMetadataRoute);
   const app = site.basePath("/api");
