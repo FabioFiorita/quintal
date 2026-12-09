@@ -9,6 +9,9 @@ import {
   useSession,
   useSetUpTwoFactor,
   useSignInMethods,
+  useSignOutDevice,
+  useSignOutOtherDevices,
+  useSignedInDevices,
   useTurnOffTwoFactor,
 } from "@capshug/client";
 import { appStoreUrl } from "@capshug/i18n/site";
@@ -20,14 +23,15 @@ import { writeReviewUrl } from "../../store-listing.ts";
 import { useLanguage } from "../../ui/index.ts";
 import { useAccountScreenProduct } from "../account/product.ts";
 import { useManageSubscription } from "../paywall/manage-subscription.ts";
-import { useSignOutEverywhereHere, useSignOutHere } from "../reminders/device.ts";
+import { useSignOutHere } from "../reminders/device.ts";
 
 export function useSettingsApp(): SettingsApp {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const router = useRouter();
   const { nativeSignIn, notifications } = useIntegrations();
   return {
     product: useAccountScreenProduct(),
+    locale,
     session: useSession().data,
     signInMethods: {
       methods: useSignInMethods().data,
@@ -42,7 +46,11 @@ export function useSettingsApp(): SettingsApp {
       turnOffTwoFactor: useTurnOffTwoFactor(),
     },
     signOut: useSignOutHere(),
-    signOutEverywhere: useSignOutEverywhereHere(),
+    devices: {
+      list: useSignedInDevices(),
+      signOutOne: useSignOutDevice(),
+      signOutOthers: useSignOutOtherDevices(),
+    },
     deleteAccount: useDeleteAccount(),
     ...deleteChoices(useManageSubscription()),
     help: {

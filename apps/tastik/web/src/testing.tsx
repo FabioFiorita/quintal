@@ -75,6 +75,7 @@ export function useTestApp(width: number) {
       account,
       name,
       now,
+      otherDevices,
       speech = {},
       onboardingLeftAt,
       starterListLeft,
@@ -91,6 +92,7 @@ export function useTestApp(width: number) {
       account?: LocalTastikClientOptions["account"];
       name?: LocalTastikClientOptions["name"];
       now?: LocalTastikClientOptions["now"];
+      otherDevices?: LocalTastikClientOptions["otherDevices"];
       signedOut?: boolean;
       subscribed?: boolean;
       subscribedThrough?: LocalTastikClientOptions["subscribedThrough"];
@@ -121,6 +123,9 @@ export function useTestApp(width: number) {
       account,
       name,
       now,
+      userAgent:
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+      otherDevices,
     });
     before?.(state.client);
     state.purchases = createLocalPurchases({ locale, onBought: state.client.subscribe });

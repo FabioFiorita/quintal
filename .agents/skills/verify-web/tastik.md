@@ -182,6 +182,11 @@ exchanged at `<run url>/api/oauth/token` (`grant_type=authorization_code`,
 `redirect_uri`, `client_id` and `resource`). Its access token then answers on
 `/api/mcp` until Disconnect, after which it gets `401`.
 
+Account's Security tab lists the signed-in devices: this browser as This device
+and, with the local client, an iPhone 16 last active two days ago. Sign out on
+the iPhone asks first and removes it; Sign out of other devices keeps this
+browser signed in.
+
 Two-step sign-in asks for a code from an authenticator app. With the local
 client the code is `123456` and the backup codes are `local-backup-1` to
 `local-backup-10`. With `--server`, `authenticator-code` prints the current code

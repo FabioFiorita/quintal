@@ -1,6 +1,13 @@
 import { MedicinesError, selfPerson, type SelfPersonContext } from "../medicines/domain.ts";
 import type { Delivery, DueNotice, NoticeMove, ReminderDevice } from "./notices.pure.ts";
 
+export interface SignedOutDevices {
+  accountId: string;
+  signedOut: string[];
+  stillSignedIn: string[];
+  unlistedSignedOut: boolean;
+}
+
 export interface PersonForDailyNotice {
   personId: string;
   accountId: string;
@@ -30,6 +37,7 @@ export interface ReminderStore {
   devices(accountId: string): Promise<ReminderDevice[]>;
   saveDevice(device: ReminderDevice): Promise<void>;
   removeDevice(accountId: string, deviceId: string): Promise<void>;
+  removeSignedOutDevices(devices: SignedOutDevices): Promise<void>;
   coverAlarms(accountId: string, deviceId: string, doseIds: string[]): Promise<boolean>;
   dueNotices(now: string, limit: number): Promise<DueNotice[]>;
   moveNotices(moves: NoticeMove[]): Promise<void>;

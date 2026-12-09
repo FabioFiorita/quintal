@@ -99,12 +99,14 @@ export async function createTestApp(
     const push = createLocalPush();
     const trialEmails: Email[] = [];
     const catalog = createLocalCatalog();
+    const reminders = reminderStore(db);
     const auth = capshugAuth({
       database: accountStore(db),
       secret: "a-test-secret-that-is-long-enough-for-better-auth",
       origin: testOrigin,
       sendAccountEmail: emails.send,
       deleteAccountData: deleteAccountData(medicines, store.revenueCat),
+      onDevicesSignedOut: (devices) => reminders.removeSignedOutDevices(devices),
     });
     const now = overrides.now ?? (() => new Date().toISOString());
     const ai = createLocalAiModel();
@@ -120,7 +122,7 @@ export async function createTestApp(
       allowAuthAttempt: rateLimits.allowAuthAttempt,
       medicines,
       doses,
-      reminders: reminderStore(db),
+      reminders,
       achievements: achievementStore(db),
       imports: importStore(db),
       push: push.push,

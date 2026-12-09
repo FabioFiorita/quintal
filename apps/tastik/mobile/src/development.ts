@@ -1,3 +1,5 @@
+import { Platform } from "react-native";
+import { phoneUserAgent } from "@quintal/auth/client";
 import { createAnalytics } from "./integrations/analytics/events.ts";
 import {
   createLocalErrorReporting,
@@ -114,6 +116,18 @@ export function developmentStoreReview(): StoreReview {
 export function developmentClient(): TastikClient {
   localClient = createLocalTastikClient({
     newId: randomUUID,
+    userAgent: phoneUserAgent("Tastik", Platform),
+    otherDevices: [
+      {
+        userAgent:
+          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        lastActiveAt: new Date(Date.now() - 2 * 86_400_000).toISOString(),
+      },
+      {
+        userAgent: "Tastik (iPad; iOS 18.2)",
+        lastActiveAt: new Date(Date.now() - 9 * 86_400_000).toISOString(),
+      },
+    ],
     deliverEmail: (mail) => console.info(`TASTIK_ACCOUNT_EMAIL ${JSON.stringify(mail)}`),
     lists: [
       {

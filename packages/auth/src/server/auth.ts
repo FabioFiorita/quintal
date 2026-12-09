@@ -24,8 +24,10 @@ import {
   type StartSocialSignIn,
 } from "./desktop-sign-in.ts";
 import { emailConfirmedLanding, type EmailConfirmedPage } from "./email-confirmed.ts";
+import { deviceIdFrom, signedInDevices, type OnDevicesSignedOut } from "./signed-in-devices.ts";
 
 export type { AppleSignInOptions } from "./apple.ts";
+export type { OnDevicesSignedOut, SignedOutDevices } from "./signed-in-devices.ts";
 
 export interface GoogleSignInOptions {
   clientId: string;
@@ -49,6 +51,7 @@ export interface AuthOptions {
   deleteAccountData: (accountId: string) => Promise<void>;
   socialSignIn?: SocialSignInOptions;
   desktopSignIn?: DesktopSignInOptions;
+  onDevicesSignedOut?: OnDevicesSignedOut;
 }
 
 const resetLinkLifetime = 60 * 60;
@@ -143,6 +146,7 @@ export function createAuth({
   deleteAccountData,
   socialSignIn = {},
   desktopSignIn: desktop,
+  onDevicesSignedOut,
 }: AuthOptions) {
   const locale = (request: Request | undefined) =>
     localeFrom(request?.headers.get("accept-language"));
@@ -209,7 +213,10 @@ export function createAuth({
     trustedOrigins: socialSignIn.apple ? [...trustedOrigins, appleOrigin] : trustedOrigins,
     socialProviders: socialProviders(socialSignIn),
     advanced: { disableOriginCheck: false },
-    session: { freshAge: 0 },
+    session: {
+      freshAge: 0,
+      additionalFields: { deviceId: { type: "string", required: false, input: false } },
+    },
     account: {
       accountLinking: { allowDifferentEmails: true },
     },
@@ -239,6 +246,14 @@ export function createAuth({
         }),
     },
     databaseHooks: {
+      session: {
+        create: {
+          before: async (session, context) => {
+            const deviceId = deviceIdFrom(context?.headers ?? context?.request?.headers);
+            return { data: { ...session, deviceId } };
+          },
+        },
+      },
       user: {
         update: {
           before: async (changes) => {
@@ -268,6 +283,7 @@ export function createAuth({
       expo(),
       bearer(),
       twoFactor({ issuer, backupCodeOptions: { amount: 10 } }),
+      signedInDevices(onDevicesSignedOut),
       ...(desktop ? [desktopSignIn(desktop, startSocial)] : []),
     ],
   });

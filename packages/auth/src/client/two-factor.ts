@@ -1,5 +1,5 @@
 import { settleCachedQuery, startCachedChange } from "@quintal/api/client";
-import { mutationOptions } from "@tanstack/react-query";
+import { mutationOptions, useMutation } from "@tanstack/react-query";
 import type { PasswordCheck, TwoFactorCode } from "../contracts/schemas.ts";
 import type { AccountClient } from "./account.ts";
 import { sessionKey, switchAccount, type AccountScope } from "./session.ts";
@@ -36,4 +36,13 @@ export function turnOffTwoFactorMutationOptions(account: AccountClient, scope: A
       await queryClient.invalidateQueries({ queryKey: sessionKey(scope.prefix) });
     },
   });
+}
+
+export function twoFactorHooks(useAccount: () => AccountClient, scope: AccountScope) {
+  return {
+    useVerifyTwoFactor: () => useMutation(verifyTwoFactorMutationOptions(useAccount(), scope)),
+    useSetUpTwoFactor: () => useMutation(setUpTwoFactorMutationOptions(useAccount())),
+    useConfirmTwoFactor: () => useMutation(confirmTwoFactorMutationOptions(useAccount(), scope)),
+    useTurnOffTwoFactor: () => useMutation(turnOffTwoFactorMutationOptions(useAccount(), scope)),
+  };
 }

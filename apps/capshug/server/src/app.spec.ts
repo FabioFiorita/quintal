@@ -47,11 +47,7 @@ test("asks a build older than the minimum to update before it signs in, and stil
       expect(response.status, path).toBe(426);
       expect(await response.json()).toEqual({ error: "app_update_required" });
     }
-    for (const path of [
-      "/api/auth/sign-out",
-      "/api/auth/revoke-sessions",
-      "/api/auth/delete-user",
-    ]) {
+    for (const path of ["/api/auth/sign-out", "/api/auth/delete-user"]) {
       const response = await raised.fetch(path, {
         method: "POST",
         headers: { ...old, "content-type": "application/json" },

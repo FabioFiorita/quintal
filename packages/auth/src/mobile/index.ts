@@ -9,7 +9,13 @@ export {
   type SettingsScreenProps,
   type SettingsStackScreen,
 } from "./settings.tsx";
-export { settingsRoutes, type HelpLinks, type SettingsApp } from "./settings-app.ts";
+export {
+  settingsRoutes,
+  type DevicesMutation,
+  type HelpLinks,
+  type SettingsApp,
+  type SettingsDevices,
+} from "./settings-app.ts";
 export type { AccountSignInMethods } from "./sign-in-methods.tsx";
 export {
   AccountExitLinks,
@@ -40,3 +46,4 @@ export type {
   AccountScreenValues,
 } from "../client/screen-product.ts";
 export type { AccountScreenKey, AccountScreenProduct, TranslateAccountScreen } from "./wording.ts";
+export { DevicesScreen } from "./devices.tsx";

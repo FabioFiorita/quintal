@@ -32,6 +32,7 @@ function connectRevenueCat(env: Env) {
 export default {
   fetch(request, env, ctx) {
     const medicines = medicineStore(env.DB);
+    const reminders = reminderStore(env.DB);
     const revenueCat = connectRevenueCat(env);
     const auth = capshugAuth({
       database: accountStore(env.DB),
@@ -40,6 +41,7 @@ export default {
       sendAccountEmail: resendAccountEmails(env.RESEND_API_KEY),
       deleteAccountData: deleteAccountData(medicines, revenueCat),
       socialSignIn: socialSignInFromEnv(env),
+      onDevicesSignedOut: (devices) => reminders.removeSignedOutDevices(devices),
     });
     const now = () => new Date().toISOString();
     return app.fetch(request, {
@@ -47,7 +49,7 @@ export default {
       ...rateLimits(env),
       medicines,
       doses: doseStore(env.DB),
-      reminders: reminderStore(env.DB),
+      reminders,
       achievements: achievementStore(env.DB),
       imports: importStore(env.DB),
       push: expoPush(),

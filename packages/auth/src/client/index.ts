@@ -14,10 +14,12 @@ export {
   type HttpAccountOptions,
 } from "./adapters/http.ts";
 export { changeNameMutationOptions } from "./change-name.ts";
+export { phoneUserAgent, type PhonePlatform } from "./phone-user-agent.ts";
 export { deleteAccountMutationOptions } from "./delete-account.ts";
 export {
   requestPasswordResetMutationOptions,
   resetPasswordMutationOptions,
+  passwordResetHooks,
 } from "./password-reset.ts";
 export { resendVerificationMutationOptions } from "./resend-verification.ts";
 export {
@@ -40,7 +42,19 @@ export {
   signInWithIdTokenMutationOptions,
   socialSignInLinkMutationOptions,
 } from "./social-sign-in.ts";
-export { signOutEverywhereMutationOptions } from "./sign-out-everywhere.ts";
+export {
+  signOutDeviceMutationOptions,
+  signOutOtherDevicesMutationOptions,
+  signedInDevicesHooks,
+  signedInDevicesKey,
+  signedInDevicesQueryOptions,
+} from "./signed-in-devices.ts";
+export {
+  describeDevice,
+  deviceName,
+  type DescribedDevice,
+  type DeviceNameWords,
+} from "./describe-device.ts";
 export { signOutMutationOptions } from "./sign-out.ts";
 export { signUpMutationOptions } from "./sign-up.ts";
 export {
@@ -48,4 +62,5 @@ export {
   setUpTwoFactorMutationOptions,
   turnOffTwoFactorMutationOptions,
   verifyTwoFactorMutationOptions,
+  twoFactorHooks,
 } from "./two-factor.ts";

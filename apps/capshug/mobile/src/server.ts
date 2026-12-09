@@ -1,5 +1,6 @@
+import { Platform } from "react-native";
 import { appVersionGate, type AppVersionGate } from "@quintal/api/client";
-import type { SessionStore } from "@quintal/auth/client";
+import { phoneUserAgent, type SessionStore } from "@quintal/auth/client";
 import appVersion from "@capshug/contracts/app-version.json";
 import { capshugRecoveryPaths } from "@capshug/contracts";
 import { createCapshugClient, type CapshugClient } from "@capshug/client";
@@ -27,7 +28,7 @@ export function deviceTimeZone() {
   return timeZone;
 }
 
-export function startClient(): {
+export function startClient(deviceId: () => Promise<string>): {
   client: CapshugClient;
   server: string | null;
   keepsData: boolean;
@@ -47,6 +48,8 @@ export function startClient(): {
       fetch: versionGate.fetch,
       session: sessionStore,
       appOrigin: createURL(""),
+      deviceId,
+      userAgent: phoneUserAgent("Capshug", Platform),
       newId: randomUUID,
       timeZone: deviceTimeZone,
     }),

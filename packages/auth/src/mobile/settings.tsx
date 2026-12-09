@@ -1,11 +1,12 @@
-import { ActionRow, Button, FormScreen, LinkRow, Rows, Text } from "@quintal/ui/mobile";
+import { Button, FormScreen, LinkRow, Rows, Text } from "@quintal/ui/mobile";
 import { Stack, useRouter } from "expo-router";
 import type { ComponentProps, ReactNode } from "react";
-import { Alert, View } from "react-native";
+import { View } from "react-native";
 import { wordsFor } from "../client/screen-product.ts";
 import { useAccountExit } from "./account-exit.tsx";
 import { settingsRoutes, type SettingsApp } from "./settings-app.ts";
 import { SignInMethodsSection } from "./sign-in-methods.tsx";
+import { DevicesScreen } from "./devices.tsx";
 import { NameScreen } from "./name.tsx";
 import { TwoStepScreen } from "./two-step.tsx";
 import type { AccountScreenProduct } from "./wording.ts";
@@ -78,20 +79,7 @@ export function SignInSecurityScreen({ app }: { app: SettingsApp }) {
     deleteAlternative: app.deleteAlternative,
   });
 
-  function confirmSignOutEverywhere() {
-    Alert.alert(t("signOutEverywhere.confirm"), t("signOutEverywhere.detail", { email }), [
-      { text: t("account.cancel"), style: "cancel" },
-      {
-        text: t("signOutEverywhere.action"),
-        style: "destructive",
-        onPress: () => {
-          exit.clearProblem();
-          app.signOutEverywhere.mutate(undefined, { onError: exit.onError });
-        },
-      },
-    ]);
-  }
-
+  const devices = app.devices.list.data;
   if (exit.finalStep) return exit.finalStep;
   return (
     <FormScreen>
@@ -114,10 +102,10 @@ export function SignInSecurityScreen({ app }: { app: SettingsApp }) {
         />
       </Rows>
       <Rows>
-        <ActionRow
-          label={t("signOutEverywhere.action")}
-          onPress={confirmSignOutEverywhere}
-          disabled={app.signOutEverywhere.isPending || app.deleteAccount.isPending}
+        <LinkRow
+          label={t("devices.title")}
+          value={devices ? String(devices.length) : undefined}
+          onPress={() => router.navigate(settingsRoutes.devices)}
         />
       </Rows>
       <View className="gap-2">
@@ -202,6 +190,7 @@ export function SettingsStack({
     { name: "security", title: t("settings.signInSecurity") },
     { name: "name", title: t("displayName.title") },
     { name: "two-step", title: t("twoStep.title") },
+    { name: "devices", title: t("devices.title") },
     { name: "help", title: t("settings.help") },
     ...screens,
   ];
@@ -233,5 +222,8 @@ export function settingsViews(useSettingsApp: () => SettingsApp) {
   function HelpView() {
     return <HelpScreen app={useSettingsApp()} />;
   }
-  return { SecurityView, NameView, TwoStepView, HelpView };
+  function DevicesView() {
+    return <DevicesScreen app={useSettingsApp()} />;
+  }
+  return { SecurityView, NameView, TwoStepView, HelpView, DevicesView };
 }

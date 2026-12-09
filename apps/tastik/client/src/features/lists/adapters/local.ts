@@ -652,6 +652,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       }
     },
     lastEmail: account.lastEmail,
+    anotherDevice: account.anotherDevice,
     openLink: async (link: string) => {
       await account.openLink(link);
     },
@@ -1328,6 +1329,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     holdNext(operation: Operation): () => void;
     failNext(operation: Operation, error: Error): void;
     lastEmail: typeof account.lastEmail;
+    anotherDevice: typeof account.anotherDevice;
     openLink: (link: string) => Promise<void>;
     subscribe(): void;
     lapse(): void;

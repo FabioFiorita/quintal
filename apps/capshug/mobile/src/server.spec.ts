@@ -5,6 +5,9 @@ const calendars = vi.hoisted(() => ({ zones: [] as (string | null)[] }));
 vi.mock("expo-localization", () => ({
   getCalendars: () => calendars.zones.map((timeZone) => ({ timeZone })),
 }));
+vi.mock("react-native", () => ({
+  Platform: { OS: "android", constants: { Model: "Pixel 8", Release: "15" } },
+}));
 vi.mock("expo-crypto", () => ({ randomUUID: () => crypto.randomUUID() }));
 vi.mock("expo-linking", () => ({ createURL: (path: string) => `capshug://${path}` }));
 vi.mock("@quintal/apple/mobile", () => ({

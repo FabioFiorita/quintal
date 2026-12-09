@@ -55,9 +55,9 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### ACC-5 Sign out
 
-- Does: Ends this device's session and stops this device's reminders.
+- Does: Ends this device's session and stops this device's reminders. Signing out another device from Settings → name → Devices, or all the others, stops their reminders too.
 - Surfaces: ios, server
-- Check: phone: Sign out → the welcome, with the device's first-run answers forgotten; server: `GET /api/devices` no longer lists the device.
+- Check: phone: Sign out → the welcome, with the device's first-run answers forgotten; server: `GET /api/devices` no longer lists the device. Server: after Sign out of other devices, `GET /api/devices` lists only this phone.
 
 ### ACC-6 Delete account
 
@@ -862,7 +862,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### SET-7 Account
 
-- Does: The top of Settings shows the name and email and opens Sign-in and security: Your name, ways to sign in, two-step sign-in, Sign out everywhere and Delete account. Sign out sits at the bottom of Settings.
+- Does: The top of Settings shows the name and email and opens Sign-in and security: Your name, ways to sign in, two-step sign-in, Devices and Delete account. Sign out sits at the bottom of Settings.
 - Surfaces: ios
 - Check: phone: Settings → the name, the email and Sign out; the name row → Sign-in and security, with Delete account at the bottom.
 

@@ -9,9 +9,15 @@ export function capshugAuth({
   sendAccountEmail,
   deleteAccountData,
   socialSignIn,
+  onDevicesSignedOut,
 }: Pick<
   AuthOptions,
-  "database" | "secret" | "sendAccountEmail" | "deleteAccountData" | "socialSignIn"
+  | "database"
+  | "secret"
+  | "sendAccountEmail"
+  | "deleteAccountData"
+  | "socialSignIn"
+  | "onDevicesSignedOut"
 > & {
   origin: string;
 }) {
@@ -25,5 +31,6 @@ export function capshugAuth({
     emailConfirmedPage: capshugEmailConfirmed,
     deleteAccountData,
     socialSignIn,
+    onDevicesSignedOut,
   });
 }

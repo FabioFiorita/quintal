@@ -9,6 +9,8 @@ import type {
   Session,
   SignInMethod,
   SignInResult,
+  SignOutDevice,
+  SignedInDevice,
   SocialSignInLink,
   TwoFactorCode,
   TwoFactorSetup,
@@ -33,7 +35,9 @@ export interface AccountClient {
   resendVerification(): Promise<void>;
   changeName(input: ChangeName): Promise<Session>;
   signOut(): Promise<void>;
-  signOutEverywhere(): Promise<void>;
+  signedInDevices(): Promise<SignedInDevice[]>;
+  signOutDevice(input: SignOutDevice): Promise<void>;
+  signOutOtherDevices(): Promise<void>;
   deleteAccount(): Promise<void>;
   session(signal?: AbortSignal): Promise<Session | null>;
 }

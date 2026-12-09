@@ -14,6 +14,7 @@ import { Button } from "@quintal/ui/web";
 export function Confirm({
   trigger,
   triggerVariant,
+  triggerLabel,
   open,
   onOpenChange,
   title,
@@ -26,6 +27,7 @@ export function Confirm({
 }: {
   trigger?: string;
   triggerVariant?: "ghost" | "outline" | "destructive";
+  triggerLabel?: string;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   title: string;
@@ -39,7 +41,9 @@ export function Confirm({
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       {trigger === undefined ? null : (
-        <AlertDialogTrigger render={<Button variant={triggerVariant ?? "ghost"} />}>
+        <AlertDialogTrigger
+          render={<Button variant={triggerVariant ?? "ghost"} aria-label={triggerLabel} />}
+        >
           {trigger}
         </AlertDialogTrigger>
       )}

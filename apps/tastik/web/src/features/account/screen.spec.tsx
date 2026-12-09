@@ -47,21 +47,61 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
     ]);
   });
 
-  test("signs out on every device after confirming", async () => {
-    const client = open("/account");
+  test("lists the signed-in devices and signs out one after confirming", async () => {
+    const client = open("/account", {
+      otherDevices: [
+        { userAgent: "Tastik (iPhone 16; iOS 18.2)", lastActiveAt: "2026-11-20T09:00:00.000Z" },
+        { userAgent: "Tastik (iPad; iOS 18.2)", lastActiveAt: "2026-11-02T09:00:00.000Z" },
+      ],
+    });
     await tab("Security").click();
-    await page.getByRole("button", { name: "Sign out everywhere" }).click();
-    const dialog = page.getByRole("alertdialog");
+    await expect.element(page.getByText("Chrome on macOS")).toBeVisible();
+    await expect.element(page.getByText("This device")).toBeVisible();
+    await expect.element(page.getByText("Active Nov 20")).toBeVisible();
+    await page.getByRole("button", { name: "Sign out of iPhone 16" }).click();
+    const dialog = page.getByRole("alertdialog", { name: "Sign out of iPhone 16?" });
+    await expect.element(dialog.getByText("Your lists stay in your account.")).toBeVisible();
+    await dialog.getByRole("button", { name: "Sign out" }).click();
+    await expect.element(page.getByText("iPhone 16")).not.toBeInTheDocument();
+    await expect.element(page.getByText("iPad", { exact: true })).toBeVisible();
+    expect((await client.signedInDevices()).map(({ userAgent }) => userAgent)).toHaveLength(2);
+    expect(await client.session()).not.toBeNull();
+  });
+
+  test("says so when a device couldn't be signed out, and keeps listing it", async () => {
+    const client = open("/account", {
+      otherDevices: [
+        { userAgent: "Tastik (iPhone 16; iOS 18.2)", lastActiveAt: "2026-11-20T09:00:00.000Z" },
+      ],
+    });
+    client.failNext("signOutDevice", new Error("The network dropped."));
+    await tab("Security").click();
+    await page.getByRole("button", { name: "Sign out of iPhone 16" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Sign out" }).click();
     await expect
-      .element(
-        dialog.getByText(
-          "Tastik signs you@example.com out here and on every other device. Your lists stay in your account.",
-        ),
-      )
-      .toBeVisible();
-    await dialog.getByRole("button", { name: "Sign out everywhere" }).click();
-    await expect.element(heading()).toHaveTextContent("Every list in one place");
-    expect(await client.session()).toBeNull();
+      .element(page.getByRole("alert"))
+      .toHaveTextContent("The device is still signed in. Try again.");
+    await expect.element(page.getByText("iPhone 16")).toBeVisible();
+    expect(await client.signedInDevices()).toHaveLength(2);
+  });
+
+  test("signs out of the other devices and stays signed in here", async () => {
+    const client = open("/account", {
+      otherDevices: [
+        { userAgent: "Tastik (iPhone 16; iOS 18.2)", lastActiveAt: "2026-11-20T09:00:00.000Z" },
+      ],
+    });
+    await tab("Security").click();
+    await page.getByRole("button", { name: "Sign out of other devices" }).click();
+    const dialog = page.getByRole("alertdialog", { name: "Sign out of the other devices?" });
+    await expect.element(dialog.getByText("This device stays signed in.")).toBeVisible();
+    await dialog.getByRole("button", { name: "Sign out of other devices" }).click();
+    await expect.element(page.getByText("iPhone 16")).not.toBeInTheDocument();
+    await expect
+      .element(page.getByRole("button", { name: "Sign out of other devices" }))
+      .not.toBeInTheDocument();
+    expect(await client.signedInDevices()).toHaveLength(1);
+    expect(await client.session()).not.toBeNull();
   });
 
   test("adds the name people see when you share, and refuses a blank one", async () => {

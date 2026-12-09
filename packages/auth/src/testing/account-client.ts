@@ -124,15 +124,71 @@ export function testAccountClient<Client extends AccountClient>(
       );
     });
 
-    test("signing out everywhere ends the other devices' sessions too", async () => {
+    test("lists this device and the others, and signing out the others keeps this one", async () => {
       const { client, freshDevice, signedInOnly } = await signedOut();
+      await rejectsWith(client.signedInDevices(), 401, "not_signed_in");
       await client.signUp(ada);
       const phone = freshDevice();
       await phone.signIn(ada);
-      await client.signOutEverywhere();
-      expect(await client.session()).toBeNull();
+      const tablet = freshDevice();
+      await tablet.signIn(ada);
+      const devices = await client.signedInDevices();
+      expect(devices).toHaveLength(3);
+      expect(devices.filter(({ thisDevice }) => thisDevice)).toHaveLength(1);
+      expect(new Set(devices.map(({ id }) => id)).size).toBe(3);
+      await client.signOutOtherDevices();
+      expect(await client.session()).not.toBeNull();
+      await signedInOnly(client);
       expect(await phone.session()).toBeNull();
+      expect(await tablet.session()).toBeNull();
       await rejectsWith(signedInOnly(phone), 401, "not_signed_in");
+      expect(await client.signedInDevices()).toEqual([
+        expect.objectContaining({ thisDevice: true }),
+      ]);
+    });
+
+    test("lists this device first, then the others from the most recent", async () => {
+      const { client, freshDevice } = await signedOut();
+      await client.signUp(ada);
+      const phone = freshDevice();
+      await phone.signIn(ada);
+      const tablet = freshDevice();
+      await tablet.signIn(ada);
+      const [first, ...others] = await client.signedInDevices();
+      expect(first?.thisDevice).toBe(true);
+      expect(others.map(({ lastActiveAt }) => lastActiveAt)).toEqual(
+        others
+          .map(({ lastActiveAt }) => lastActiveAt)
+          .sort()
+          .reverse(),
+      );
+    });
+
+    test("signs out one other device and leaves the rest signed in", async () => {
+      const { client, freshDevice } = await signedOut();
+      await client.signUp(ada);
+      const phone = freshDevice();
+      await phone.signIn(ada);
+      const tablet = freshDevice();
+      await tablet.signIn(ada);
+      const [phoneSession] = (await phone.signedInDevices()).filter(({ thisDevice }) => thisDevice);
+      await client.signOutDevice({ id: phoneSession?.id ?? "" });
+      expect(await phone.session()).toBeNull();
+      expect(await tablet.session()).not.toBeNull();
+      expect(await client.session()).not.toBeNull();
+      expect(await client.signedInDevices()).toHaveLength(2);
+    });
+
+    test("signing out a device of another account changes nothing", async () => {
+      const { client, freshDevice } = await signedOut();
+      await client.signUp(ada);
+      const bob = freshDevice();
+      await bob.signUp({ email: "bob@example.com", password: "another good password" });
+      const [bobSession] = await bob.signedInDevices();
+      await client.signOutDevice({ id: bobSession?.id ?? "" });
+      expect(await bob.session()).not.toBeNull();
+      expect(await bob.signedInDevices()).toHaveLength(1);
+      expect(await client.signedInDevices()).toHaveLength(1);
     });
 
     test("deleting the account signs out, and the email signs up again as a new account", async () => {

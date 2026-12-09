@@ -4,6 +4,8 @@ export {
   type Auth,
   type AuthOptions,
   type GoogleSignInOptions,
+  type OnDevicesSignedOut,
+  type SignedOutDevices,
   type SocialSignInOptions,
 } from "./auth.ts";
 export { socialSignInFromEnv, type SocialSignInEnv } from "./social-sign-in-env.ts";

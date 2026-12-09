@@ -24,14 +24,6 @@ export const allowedCopies: readonly { path: string; reason: string }[] = [
     reason: "Names the product's error classes over @quintal/api's.",
   },
   {
-    path: "client/src/features/account/password-reset.ts",
-    reason: "Binds @quintal/auth/client's options to the product's client and hooks.",
-  },
-  {
-    path: "client/src/features/account/two-factor.ts",
-    reason: "Binds @quintal/auth/client's options to the product's client and hooks.",
-  },
-  {
     path: "client/src/features/subscription/subscription.ts",
     reason: "Binds @quintal/subscriptions/client's options to the product's client and hooks.",
   },

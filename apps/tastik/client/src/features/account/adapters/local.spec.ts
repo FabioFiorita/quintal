@@ -7,9 +7,10 @@ testTastikAccount("in-memory account", (mailbox) => {
   const client = createLocalTastikClient({ deliverEmail: mailbox.deliver });
   return {
     client,
-    freshDevice: () => client,
+    freshDevice: () => ({ ...client, ...client.anotherDevice() }),
     openLink: client.openLink,
     authenticatorCode: async () => localAuthenticatorCode,
+    signedInOnly: (signedIn) => signedIn.signedInDevices(),
   };
 });
 

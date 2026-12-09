@@ -11,6 +11,7 @@ import {
   lt,
   lte,
   ne,
+  notInArray,
   or,
   sql,
 } from "drizzle-orm";
@@ -90,6 +91,17 @@ export function reminderStore(binding: D1Database): ReminderStore {
       await db
         .delete(devices)
         .where(and(eq(devices.id, deviceId), eq(devices.accountId, accountId)));
+    },
+    async removeSignedOutDevices({ accountId, signedOut, stillSignedIn, unlistedSignedOut }) {
+      const left = signedOut.length > 0 ? inArray(devices.id, signedOut) : undefined;
+      const unclaimed = unlistedSignedOut
+        ? stillSignedIn.length > 0
+          ? notInArray(devices.id, stillSignedIn)
+          : isNotNull(devices.id)
+        : undefined;
+      const which = or(left, unclaimed);
+      if (!which) return;
+      await db.delete(devices).where(and(eq(devices.accountId, accountId), which));
     },
     async coverAlarms(accountId, deviceId, doseIds) {
       const [device] = await db

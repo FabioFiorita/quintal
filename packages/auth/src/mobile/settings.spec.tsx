@@ -30,15 +30,74 @@ describe("settings on the phone", () => {
     await expect.poll(() => client.session()).toBeNull();
   });
 
-  test("signs out on every device", async () => {
-    const { client } = await showAccount();
-    await page.getByRole("button", { name: "Sign out everywhere" }).click();
-    const asked = alert("Sign out on every device?");
+  const chromeOnMac =
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+  const otherDevices = [
+    { userAgent: chromeOnMac, lastActiveAt: "2026-12-03T15:00:00.000Z" },
+    { userAgent: "Example (iPad; iOS 18.2)", lastActiveAt: "2026-11-20T09:00:00.000Z" },
+  ];
+  const devicesShown = () =>
+    page
+      .getByRole("button", { name: /^Sign out of / })
+      .elements()
+      .map((button) => button.getAttribute("aria-label"))
+      .filter((label) => label !== "Sign out of other devices");
+
+  test("Sign-in and security counts the devices and opens them", async () => {
+    await showAccount({ otherDevices });
+    const row = page.getByRole("button", { name: "Devices", exact: true });
+    await expect.element(row).toHaveAttribute("aria-valuetext", "3");
+    await row.click();
+    expect(routerNavigations()).toEqual(["/account/devices"]);
+  });
+
+  test("Devices names this device and the others, and signs one out after asking", async () => {
+    const { account } = await showSettings("devices", {
+      userAgent: "Example (Pixel 8; Android 15)",
+      otherDevices,
+    });
+    await expect.element(page.getByText("Pixel 8", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("This device", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("Chrome on macOS", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("Active Dec 3", { exact: true })).toBeVisible();
+    expect(devicesShown()).toEqual(["Sign out of Chrome on macOS", "Sign out of iPad"]);
+    await page.getByRole("button", { name: "Sign out of iPad" }).click();
+    const asked = alert("Sign out of iPad?");
+    await expect.element(asked.getByText("Your things stay in your account.")).toBeVisible();
+    await asked.getByRole("button", { name: "Cancel" }).click();
+    expect(devicesShown()).toHaveLength(2);
+    await page.getByRole("button", { name: "Sign out of iPad" }).click();
+    await alert("Sign out of iPad?").getByRole("button", { name: "Sign out" }).click();
+    await expect.poll(devicesShown).toEqual(["Sign out of Chrome on macOS"]);
+    expect(await account.methods.session()).not.toBeNull();
+  });
+
+  test("signing out of the other devices keeps this one signed in", async () => {
+    const { client } = await showSettings("devices", { otherDevices });
+    await page.getByRole("button", { name: "Sign out of other devices" }).click();
+    const asked = alert("Sign out of the other devices?");
+    await expect.element(asked.getByText("This device stays signed in.")).toBeVisible();
+    await asked.getByRole("button", { name: "Sign out of other devices" }).click();
+    await expect.poll(devicesShown).toEqual([]);
     await expect
-      .element(asked.getByText("Example signs you@example.com out here and on every other device."))
+      .element(page.getByRole("button", { name: "Sign out of other devices" }))
+      .not.toBeInTheDocument();
+    expect(await client.session()).not.toBeNull();
+    expect(await client.signedInDevices()).toEqual([expect.objectContaining({ thisDevice: true })]);
+  });
+
+  test("Devices in Portuguese, after a list that didn't load and a try again", async () => {
+    await showSettings("devices", { locale: "pt-BR", otherDevices, failing: "signedInDevices" });
+    await expect.element(page.getByText("Seus aparelhos não carregaram.")).toBeVisible();
+    await page.getByRole("button", { name: "Tentar de novo" }).click();
+    await expect.element(page.getByText("Chrome no macOS", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("Este aparelho", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("Ativo em 3 de dez.", { exact: true })).toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "Sair dos outros aparelhos" }))
       .toBeVisible();
-    await asked.getByRole("button", { name: "Sign out everywhere" }).click();
-    await expect.poll(() => client.session()).toBeNull();
+    await page.getByRole("button", { name: "Sair do aparelho: iPad", exact: true }).click();
+    await expect.element(alert("Sair do aparelho: iPad?")).toBeVisible();
   });
 
   test("warns with the product's notice before deleting, and offers its alternative", async () => {
