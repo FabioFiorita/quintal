@@ -796,6 +796,7 @@ export default {
   "paywall.yearlyTrial": "{{price}} por ano, primeira semana grátis",
   "paywall.monthly": "{{price}} por mês",
   "paywall.restore": "Restaurar compras",
+  "paywall.yourMedicines": "Seus remédios",
   "paywall.loadFailure": "Os planos não carregaram.",
   "paywall.purchaseFailed": "A compra não foi concluída. Tente de novo.",
   "paywall.restoreFailed": "O Capshug não conseguiu restaurar suas compras. Tente de novo.",
