@@ -129,10 +129,10 @@ v subscription on                 # what RevenueCat would now tell the server
 v click button 'Already subscribed? Check again'
 ```
 
-The Test Store has no free trials. To see the free-week version, run `start` without
-`--server` and with `VITE_REVENUECAT_KEY` set to the Web Billing key from the
-`build:production` script: RevenueCat's sandbox then offers the free week. Without a
-key, `start` shows a local stand-in for the paywall with the list name and a Subscribe
+The Test Store has no free trials. To see the free-week version, run `start --server`
+with `VITE_REVENUECAT_KEY` set to the Web Billing key from the `build:production`
+script: RevenueCat's sandbox offers the free week to each new account. Without a key,
+`start` shows a local stand-in for the paywall with the list name and a Subscribe
 button per plan.
 
 `subscription <on|off|unreachable>` sets what the server hears about every

@@ -15,7 +15,10 @@ export const tastik: WebApp = {
   }),
   server: {
     script: new URL("./tastik-server.ts", import.meta.url),
-    env: { VITE_TASTIK_API: "http", VITE_REVENUECAT_KEY: testStoreKey },
+    env: {
+      VITE_TASTIK_API: "http",
+      VITE_REVENUECAT_KEY: process.env["VITE_REVENUECAT_KEY"] || testStoreKey,
+    },
   },
   commands: (browser, readRun) => {
     const command = browser.command.bind(browser, readRun);
