@@ -1,5 +1,6 @@
 import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-testing/expo-router";
-import { isDone, TastikApiError } from "@tastik/client";
+import { TastikApiError } from "@tastik/client";
+import { isDone } from "@tastik/contracts";
 import type { ListSeed } from "@tastik/client/local";
 import { beforeEach, describe, expect, test } from "vitest";
 import { page } from "vitest/browser";

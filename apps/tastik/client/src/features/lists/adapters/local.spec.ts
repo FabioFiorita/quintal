@@ -1,6 +1,7 @@
 import { QueryClient } from "@tanstack/react-query";
 import { afterEach, expect, test } from "vitest";
-import { listTotal, sortedLists, taggedWith, tagSections, visibleItems } from "../items.ts";
+import { listTotal } from "@tastik/contracts";
+import { sortedLists, taggedWith, tagSections, visibleItems } from "../items.ts";
 import { searchable, searchQueryOptions } from "../search.ts";
 import { listQueryOptions } from "../list.ts";
 import { moveItemMutationOptions } from "../move-item.ts";

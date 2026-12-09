@@ -2,7 +2,6 @@ import {
   addedByName,
   attachmentBadge,
   TastikApiError,
-  listTotal,
   taggedWith,
   tagSections,
   visibleItems,
@@ -12,6 +11,7 @@ import {
   useSession,
   useListChangeFailure,
 } from "@tastik/client";
+import { listTotal } from "@tastik/contracts";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { numbers } from "@tastik/i18n";
 import { useState } from "react";

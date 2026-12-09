@@ -1,6 +1,5 @@
-import { newItemDefaults, type Stage } from "@tastik/contracts";
+import { isDone, listTotal, newItemDefaults, type Stage } from "@tastik/contracts";
 import { createContext, createElement, use, useState, type ReactNode } from "react";
-import { isDone, listTotal } from "../lists/items.ts";
 import { starterItems, starterLists, type StarterItem, type StarterListName } from "./flow.ts";
 
 export type TryItem = { readonly item: StarterItem } & (

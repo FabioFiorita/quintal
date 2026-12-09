@@ -1,13 +1,13 @@
 import { ScenePanel } from "@quintal/onboarding/web";
 import { Checkbox } from "@quintal/ui/shadcn/checkbox";
 import {
-  isDone,
   settingUpBeat,
   startingItems,
   starterListWords,
   starterLists,
   type StarterListName,
 } from "@tastik/client";
+import { isDone } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
 import { useLanguage } from "../../language.tsx";
 import { useBeats } from "../../ui/beats.ts";

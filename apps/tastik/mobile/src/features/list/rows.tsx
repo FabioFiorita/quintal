@@ -1,6 +1,6 @@
 import { numbers } from "@tastik/i18n";
-import { isDone, useMoveItem, useUpdateItem } from "@tastik/client";
-import { limits, type Item } from "@tastik/contracts";
+import { useMoveItem, useUpdateItem } from "@tastik/client";
+import { isDone, limits, type Item } from "@tastik/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Linking, Pressable, View } from "react-native";

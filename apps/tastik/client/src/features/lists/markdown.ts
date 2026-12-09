@@ -1,5 +1,12 @@
-import { stages, type Item, type ListDetail, type Stage } from "@tastik/contracts";
-import { isDone, listTotal, visibleItems } from "./items.ts";
+import {
+  isDone,
+  listTotal,
+  stages,
+  type Item,
+  type ListDetail,
+  type Stage,
+} from "@tastik/contracts";
+import { visibleItems } from "./items.ts";
 
 export interface MarkdownWording {
   readonly stages: Readonly<Record<Stage, string>>;

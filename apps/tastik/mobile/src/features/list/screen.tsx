@@ -2,7 +2,6 @@ import { numbers } from "@tastik/i18n";
 import {
   addedByName,
   TastikApiError,
-  listTotal,
   taggedWith,
   tagSections,
   useIsOffline,
@@ -16,7 +15,7 @@ import {
   visibleItems,
   useRefreshLists,
 } from "@tastik/client";
-import { stages, type Item } from "@tastik/contracts";
+import { listTotal, stages, type Item } from "@tastik/contracts";
 import { Stack, useNavigation, usePreventRemove, useRouter } from "expo-router";
 import { useState } from "react";
 import { ScrollView, View } from "react-native";

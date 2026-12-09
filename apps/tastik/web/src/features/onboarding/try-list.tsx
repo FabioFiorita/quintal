@@ -2,7 +2,6 @@ import { ScenePanel, type DemoProps } from "@quintal/onboarding/web";
 import { Checkbox } from "@quintal/ui/shadcn/checkbox";
 import {
   firstListName,
-  isDone,
   starterListWords,
   starterLists,
   useTriedLists,
@@ -10,7 +9,7 @@ import {
   type StarterListName,
   type TastikOnboarding,
 } from "@tastik/client";
-import { limits } from "@tastik/contracts";
+import { isDone, limits } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
 import { useId } from "react";
 import { useLanguage } from "../../language.tsx";

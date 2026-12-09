@@ -1,7 +1,6 @@
 import { ScenePanel, type DemoProps } from "@quintal/onboarding/mobile";
 import {
   firstListName,
-  isDone,
   starterListWords,
   starterLists,
   useTriedLists,
@@ -9,7 +8,7 @@ import {
   type StarterListName,
   type TastikOnboarding,
 } from "@tastik/client";
-import { limits } from "@tastik/contracts";
+import { isDone, limits } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
 import { View } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
