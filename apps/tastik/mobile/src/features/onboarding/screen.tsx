@@ -5,15 +5,17 @@ import {
   tastikOnboarding,
   firstListName,
   TryListProvider,
+  useRefreshSubscription,
   useSession,
   useTriedLists,
   type TastikOnboarding,
 } from "@tastik/client";
-import { useRouter } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { View } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
-import { Button, Loading, LoadingWhile, useLanguage, useReportOnce } from "../../ui/index.ts";
+import { Button, Loading, LoadingWhile, useLanguage } from "../../ui/index.ts";
 import { useEntry } from "../paywall/entry-gate.tsx";
+import { AccountHeader, PaywallScreen } from "../paywall/screen.tsx";
 import { AnswerMark } from "./answer-mark.tsx";
 import { CreateAccountForm } from "../sign-in/screen.tsx";
 import { useSavedOnboarding } from "./device.ts";
@@ -21,9 +23,8 @@ import { onboardingScene } from "./scenes.tsx";
 import { StarterListEditor } from "./starter-list.tsx";
 import { TryNudge } from "./try-list.tsx";
 
-function OnToPaywall({ complete }: PaywallProps<TastikOnboarding>) {
-  useReportOnce("paywall", () => complete());
-  return null;
+function OnboardingPaywall({ complete }: PaywallProps<TastikOnboarding>) {
+  return <PaywallScreen accountHeader={false} onSubscribed={complete} />;
 }
 
 function SaveList({ choose }: AccountProps<TastikOnboarding>) {
@@ -53,6 +54,7 @@ function FirstRun({ saved }: { saved: SavedJourney | null }) {
   const { analytics, onboarding } = useIntegrations();
   const router = useRouter();
   const { ready } = useEntry();
+  const refresh = useRefreshSubscription();
   const tried = useTriedLists();
 
   return (
@@ -65,15 +67,15 @@ function FirstRun({ saved }: { saved: SavedJourney | null }) {
       stepDone={(step, answers) => step !== "demo" || tried(firstListName(answers))}
       Reveal={StarterListEditor}
       Account={SaveList}
-      Paywall={OnToPaywall}
+      Paywall={OnboardingPaywall}
       saved={saved}
       onSave={(journey) => void onboarding.save(journey)}
       accountReady={ready}
       onSignIn={() => router.navigate("/sign-in")}
       onEvent={(event) => analytics.onboarding(event)}
       onComplete={() => {
-        void onboarding.forget();
-        router.replace("/subscribe");
+        const forget = () => onboarding.forget();
+        void refresh.mutateAsync().then(forget, forget);
       }}
     />
   );
@@ -82,10 +84,27 @@ function FirstRun({ saved }: { saved: SavedJourney | null }) {
 export function OnboardingScreen() {
   const { t } = useLanguage();
   const saved = useSavedOnboarding();
-  if (saved === undefined) return <Loading label={t("app.title")} />;
+  const signedIn = useSession().data != null;
+  const headerForAccountWhileSignedIn = (
+    <>
+      <Stack.Screen options={{ headerShown: signedIn }} />
+      {signedIn ? <AccountHeader /> : null}
+    </>
+  );
+  if (saved === undefined) {
+    return (
+      <>
+        {headerForAccountWhileSignedIn}
+        <Loading label={t("app.title")} />
+      </>
+    );
+  }
   return (
-    <TryListProvider>
-      <FirstRun saved={saved} />
-    </TryListProvider>
+    <>
+      {headerForAccountWhileSignedIn}
+      <TryListProvider>
+        <FirstRun saved={saved} />
+      </TryListProvider>
+    </>
   );
 }

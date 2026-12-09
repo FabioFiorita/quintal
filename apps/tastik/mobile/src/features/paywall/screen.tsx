@@ -24,16 +24,10 @@ const wording = {
   restoreFailed: "paywall.restoreFailed",
 } as const satisfies Record<PaywallText, string>;
 
-export function PaywallScreen() {
+export function AccountHeader() {
   const { t } = useLanguage();
   const router = useRouter();
-  const { analytics, purchases, starterList } = useIntegrations();
-  const session = useSession().data;
-  const check = useRefreshSubscription();
-  const subscribed = useSubscription().data?.active === true;
-  useCloseWhenSubscribed(subscribed, "account");
-  const list = usePaywallList(starterList, t("paywall.yourLists"));
-  const header = (
+  return (
     <Stack.Screen
       options={{
         headerLeft: ({ canGoBack }) =>
@@ -47,6 +41,25 @@ export function PaywallScreen() {
       }}
     />
   );
+}
+
+export function SubscribeScreen() {
+  useCloseWhenSubscribed(useSubscription().data?.active === true, "account");
+  return <PaywallScreen />;
+}
+
+export function PaywallScreen({
+  accountHeader = true,
+  onSubscribed,
+}: {
+  accountHeader?: boolean;
+  onSubscribed?: () => void;
+}) {
+  const { t } = useLanguage();
+  const { analytics, purchases, starterList } = useIntegrations();
+  const session = useSession().data;
+  const check = useRefreshSubscription();
+  const list = usePaywallList(starterList, t("paywall.yourLists"));
   const loading = <Loading label={t("app.title")} />;
   if (!session || list === undefined) return loading;
   const user = purchasesUserId(session);
@@ -59,14 +72,22 @@ export function PaywallScreen() {
       check={check}
       funnel={{
         purchaseStarted: (plan) => analytics.purchaseStarted({ period: plan.period }),
-        purchaseCompleted: (plan) =>
-          analytics.purchaseCompleted({ period: plan.period, free_trial: plan.freeTrial }),
-        purchasesRestored: () => analytics.purchasesRestored(),
-        subscriptionChecked: (active) => analytics.subscriptionChecked({ active }),
+        purchaseCompleted: (plan) => {
+          analytics.purchaseCompleted({ period: plan.period, free_trial: plan.freeTrial });
+          onSubscribed?.();
+        },
+        purchasesRestored: () => {
+          analytics.purchasesRestored();
+          onSubscribed?.();
+        },
+        subscriptionChecked: (active) => {
+          analytics.subscriptionChecked({ active });
+          if (active) onSubscribed?.();
+        },
       }}
       t={(text) => t(wording[text])}
       checkFailure={(error) => problemMessage(t, error)}
-      header={header}
+      header={accountHeader ? <AccountHeader /> : null}
       loading={loading}
       failure={(retry) => (
         <ErrorState title={t("paywall.loadFailure")} retryLabel={t("app.retry")} onRetry={retry} />

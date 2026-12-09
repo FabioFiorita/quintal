@@ -4,7 +4,7 @@ import {
   useRefreshSubscription,
   useSession,
 } from "@tastik/client";
-import { getRouteApi, useRouter } from "@tanstack/react-router";
+import { getRouteApi, useRouteContext, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { AppPage } from "../../app-page.tsx";
 import { useIntegrations } from "../../integrations/index.tsx";
@@ -26,26 +26,23 @@ const included = [
   "price.feature.assistant",
 ] as const;
 
-function useOpenListsOnceSubscribed() {
+function useCheckSubscription(onSubscribed: () => void) {
   const { t } = useLanguage();
   const { analytics } = useIntegrations();
-  const { next } = route.useSearch();
-  const router = useRouter();
   const refresh = useRefreshSubscription();
 
-  function openListsOnceSubscribed(onChecked?: (active: boolean) => void) {
+  function checkSubscription(onChecked?: (active: boolean) => void) {
     refresh.mutate(undefined, {
       onSuccess: (subscription) => {
         onChecked?.(subscription.active);
-        if (subscription.active) void router.navigate({ href: next ?? "/", replace: true });
+        if (subscription.active) onSubscribed();
       },
     });
   }
 
   return {
-    openListsOnceSubscribed,
-    checkAgain: () =>
-      openListsOnceSubscribed((active) => analytics.subscriptionChecked({ active })),
+    checkSubscription,
+    checkAgain: () => checkSubscription((active) => analytics.subscriptionChecked({ active })),
     checking: refresh.isPending,
     problem: refresh.isError
       ? t(checkFailure(refresh.error))
@@ -78,14 +75,20 @@ function Problem({ children }: { children: string }) {
   );
 }
 
-function PaywallHere({ purchases }: { purchases: PaywallInPage }) {
+function PaywallHere({
+  purchases,
+  onSubscribed,
+}: {
+  purchases: PaywallInPage;
+  onSubscribed: () => void;
+}) {
   const { t } = useLanguage();
   const { analytics } = useIntegrations();
-  const { starterList } = route.useRouteContext();
+  const { starterList } = useRouteContext({ from: "__root__" });
   const session = useSession().data;
   const user = session ? purchasesUserId(session) : undefined;
   const list = usePaywallList(starterList, t("paywall.yourLists"));
-  const subscription = useOpenListsOnceSubscribed();
+  const subscription = useCheckSubscription(onSubscribed);
   const [attempt, setAttempt] = useState(0);
   const [failed, setFailed] = useState(false);
   const [purchaseFailed, setPurchaseFailed] = useState(false);
@@ -110,7 +113,7 @@ function PaywallHere({ purchases }: { purchases: PaywallInPage }) {
                 if (plan) {
                   analytics.purchaseCompleted({ period: plan.period, free_trial: plan.freeTrial });
                 }
-                subscription.openListsOnceSubscribed();
+                subscription.checkSubscription();
               },
               () => setFailed(true),
             );
@@ -118,110 +121,119 @@ function PaywallHere({ purchases }: { purchases: PaywallInPage }) {
   const { host, drawn } = useMountedIn(present, `${user}\n${list}\n${attempt}`);
 
   return (
-    <AppPage title={null} wide stage hideReadOnlyNote>
-      <section
-        aria-labelledby="paywall-title"
-        className="flex w-full max-w-xl flex-col gap-6 justify-self-center"
-      >
-        <h1 id="paywall-title" className="sr-only">
-          {t("paywall.title")}
-        </h1>
-        {failed ? (
-          <Alert variant="destructive">
-            <AlertDescription>{t("paywall.loadFailure")}</AlertDescription>
-            <AlertAction>
-              <Button
-                size="sm"
-                type="button"
-                onClick={() => {
-                  setFailed(false);
-                  setAttempt((count) => count + 1);
-                }}
-              >
-                {t("app.retry")}
-              </Button>
-            </AlertAction>
-          </Alert>
-        ) : (
-          <div className="grid">
-            <div ref={host} className="col-start-1 row-start-1" />
-            {drawn ? null : (
-              <div
-                role="status"
-                className="col-start-1 row-start-1 grid min-h-96 place-items-center"
-              >
-                <LoaderCircleIcon
-                  aria-hidden="true"
-                  className="size-6 animate-spin text-muted-foreground"
-                />
-                <span className="sr-only">{t("paywall.loading")}</span>
-              </div>
-            )}
-          </div>
-        )}
-        {problem ? <Problem>{problem}</Problem> : null}
-        <CheckAgain checking={subscription.checking} onCheck={subscription.checkAgain} />
-      </section>
-    </AppPage>
+    <section
+      aria-labelledby="paywall-title"
+      className="flex w-full max-w-xl flex-col gap-6 justify-self-center"
+    >
+      <h1 id="paywall-title" className="sr-only">
+        {t("paywall.title")}
+      </h1>
+      {failed ? (
+        <Alert variant="destructive">
+          <AlertDescription>{t("paywall.loadFailure")}</AlertDescription>
+          <AlertAction>
+            <Button
+              size="sm"
+              type="button"
+              onClick={() => {
+                setFailed(false);
+                setAttempt((count) => count + 1);
+              }}
+            >
+              {t("app.retry")}
+            </Button>
+          </AlertAction>
+        </Alert>
+      ) : (
+        <div className="grid">
+          <div ref={host} className="col-start-1 row-start-1" />
+          {drawn ? null : (
+            <div role="status" className="col-start-1 row-start-1 grid min-h-96 place-items-center">
+              <LoaderCircleIcon
+                aria-hidden="true"
+                className="size-6 animate-spin text-muted-foreground"
+              />
+              <span className="sr-only">{t("paywall.loading")}</span>
+            </div>
+          )}
+        </div>
+      )}
+      {problem ? <Problem>{problem}</Problem> : null}
+      <CheckAgain checking={subscription.checking} onCheck={subscription.checkAgain} />
+    </section>
   );
 }
 
-function SubscribeInBrowser({ purchases }: { purchases: CheckoutInBrowser }) {
+function SubscribeInBrowser({
+  purchases,
+  onSubscribed,
+}: {
+  purchases: CheckoutInBrowser;
+  onSubscribed: () => void;
+}) {
   const { t } = useLanguage();
-  const subscription = useOpenListsOnceSubscribed();
+  const subscription = useCheckSubscription(onSubscribed);
   const [opened, setOpened] = useState(false);
 
   return (
-    <AppPage title={null} wide stage hideReadOnlyNote>
-      <section
-        aria-labelledby="paywall-title"
-        className="flex w-full max-w-xl flex-col gap-8 justify-self-center sm:rounded-2xl sm:bg-card sm:p-10 sm:text-card-foreground sm:ring-1 sm:ring-foreground/10"
-      >
-        <header className="grid gap-3">
-          <h1
-            id="paywall-title"
-            className="font-heading text-3xl font-semibold tracking-tight sm:text-4xl"
-          >
-            {t("paywall.title")}
-          </h1>
-          <p className="text-muted-foreground sm:text-lg">{t("price.title")}</p>
-        </header>
-        <ul className="grid gap-2.5">
-          {included.map((key) => (
-            <li key={key} className="flex items-start gap-3">
-              <CheckIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />
-              {t(key)}
-            </li>
-          ))}
-        </ul>
-        <Button
-          size="lg"
-          type="button"
-          onClick={() => {
-            purchases.openCheckout();
-            setOpened(true);
-          }}
+    <section
+      aria-labelledby="paywall-title"
+      className="flex w-full max-w-xl flex-col gap-8 justify-self-center sm:rounded-2xl sm:bg-card sm:p-10 sm:text-card-foreground sm:ring-1 sm:ring-foreground/10"
+    >
+      <header className="grid gap-3">
+        <h1
+          id="paywall-title"
+          className="font-heading text-3xl font-semibold tracking-tight sm:text-4xl"
         >
-          {t("paywall.subscribe")}
-        </Button>
-        {subscription.problem ? (
-          <Problem>{subscription.problem}</Problem>
-        ) : opened ? (
-          <Alert role="status">
-            <AlertDescription>{t("paywall.continueInBrowser")}</AlertDescription>
-          </Alert>
-        ) : null}
-        <CheckAgain checking={subscription.checking} onCheck={subscription.checkAgain} />
-      </section>
-    </AppPage>
+          {t("paywall.title")}
+        </h1>
+        <p className="text-muted-foreground sm:text-lg">{t("price.title")}</p>
+      </header>
+      <ul className="grid gap-2.5">
+        {included.map((key) => (
+          <li key={key} className="flex items-start gap-3">
+            <CheckIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />
+            {t(key)}
+          </li>
+        ))}
+      </ul>
+      <Button
+        size="lg"
+        type="button"
+        onClick={() => {
+          purchases.openCheckout();
+          setOpened(true);
+        }}
+      >
+        {t("paywall.subscribe")}
+      </Button>
+      {subscription.problem ? (
+        <Problem>{subscription.problem}</Problem>
+      ) : opened ? (
+        <Alert role="status">
+          <AlertDescription>{t("paywall.continueInBrowser")}</AlertDescription>
+        </Alert>
+      ) : null}
+      <CheckAgain checking={subscription.checking} onCheck={subscription.checkAgain} />
+    </section>
+  );
+}
+
+export function Paywall({ onSubscribed }: { onSubscribed: () => void }) {
+  const { purchases } = useIntegrations();
+  return purchases.checkout === "inPage" ? (
+    <PaywallHere purchases={purchases} onSubscribed={onSubscribed} />
+  ) : (
+    <SubscribeInBrowser purchases={purchases} onSubscribed={onSubscribed} />
   );
 }
 
 export function PaywallScreen() {
-  const { purchases } = useIntegrations();
-  return purchases.checkout === "inPage" ? (
-    <PaywallHere purchases={purchases} />
-  ) : (
-    <SubscribeInBrowser purchases={purchases} />
+  const { next } = route.useSearch();
+  const router = useRouter();
+  return (
+    <AppPage title={null} wide stage hideReadOnlyNote>
+      <Paywall onSubscribed={() => void router.navigate({ href: next ?? "/", replace: true })} />
+    </AppPage>
   );
 }

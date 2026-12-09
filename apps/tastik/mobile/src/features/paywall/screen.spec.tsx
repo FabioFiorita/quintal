@@ -7,7 +7,7 @@ import { createLocalTastikClient, createLocalTastikWorld } from "@tastik/client/
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { useTestScreen } from "../../testing/screen.tsx";
-import { PaywallScreen } from "./screen.tsx";
+import { PaywallScreen, SubscribeScreen } from "./screen.tsx";
 
 describe("the paywall on the phone", () => {
   const { show } = useTestScreen();
@@ -85,7 +85,7 @@ describe("the paywall on the phone", () => {
 
   test("buying on the paywall in front opens Your lists", async () => {
     setRouterHistory({ canGoBack: false, focused: true });
-    const { client } = await show(<PaywallScreen />, { subscribed: false });
+    const { client } = await show(<SubscribeScreen />, { subscribed: false });
     await page.getByRole("button", { name: "$14.99 a year, first week free" }).click();
     await expect.poll(async () => (await client.subscription()).active).toBe(true);
     await expect.poll(() => routerNavigations()).toEqual(["/"]);
@@ -93,7 +93,7 @@ describe("the paywall on the phone", () => {
 
   test("bought from the paywall over Account, both close and Your lists shows", async () => {
     setRouterHistory({ canGoBack: true, focused: true, below: "account" });
-    const { client } = await show(<PaywallScreen />, { subscribed: false });
+    const { client } = await show(<SubscribeScreen />, { subscribed: false });
     await page.getByRole("button", { name: "$14.99 a year, first week free" }).click();
     await expect.poll(async () => (await client.subscription()).active).toBe(true);
     await expect.poll(() => routerNavigations()).toEqual(["dismiss 2"]);
@@ -102,7 +102,7 @@ describe("the paywall on the phone", () => {
 
   test("with Account open over the paywall, becoming subscribed leaves Account open", async () => {
     setRouterHistory({ canGoBack: true, focused: false });
-    const { client } = await show(<PaywallScreen />, { subscribed: false });
+    const { client } = await show(<SubscribeScreen />, { subscribed: false });
     await page.getByRole("button", { name: "$14.99 a year, first week free" }).click();
     await expect.poll(async () => (await client.subscription()).active).toBe(true);
     await expect.element(page.getByRole("button", { name: "Restore purchases" })).toBeVisible();

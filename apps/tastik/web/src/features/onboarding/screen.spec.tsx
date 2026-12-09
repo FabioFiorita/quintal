@@ -282,9 +282,9 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
       await client.openLink(client.lastEmail("ana@example.com", "verify_email")!.link);
       document.dispatchEvent(new Event("visibilitychange", { bubbles: true }));
       await expect.element(heading()).toHaveTextContent(w.paywall);
-      expect(await state.onboarding.saved()).toBeNull();
+      expect(await state.onboarding.saved()).toMatchObject({ step: "paywall" });
 
-      expect(onboardingEvents()).toEqual([
+      const toPaywall = [
         { event: "onboarding_started", properties: { flow, step_count: 10 } },
         viewed("promise", "promise", 1),
         viewed("lists_most", "question", 2),
@@ -305,16 +305,8 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
           properties: { flow, step: "save_list", method: "email" },
         },
         viewed("paywall", "paywall", 10),
-        { event: "onboarding_completed", properties: { flow } },
-      ]);
-      const sent = JSON.stringify(state.analytics.read());
-      expect(answers.filter((answer) => sent.includes(answer))).toEqual([]);
-      expect(state.analytics.read().filter((entry) => "answer" in entry.properties)).toEqual([
-        answered("found_us", "instagram"),
-      ]);
-      expect(sent).not.toContain("ana@example.com");
-      expect(sent).not.toContain(w.typed);
-      expect(JSON.stringify(state.errors.read())).not.toContain(w.typed);
+      ];
+      expect(onboardingEvents()).toEqual(toPaywall);
 
       await page
         .getByRole("listitem")
@@ -328,6 +320,25 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
       expect(state.purchases.read()).toEqual([
         { user: expect.stringContaining(account!.account.id), planId: "$rc_annual" },
       ]);
+      expect(await state.onboarding.saved()).toBeNull();
+      expect(onboardingEvents()).toEqual([
+        ...toPaywall,
+        { event: "onboarding_completed", properties: { flow } },
+      ]);
+      const events = state.analytics.read().map((entry) => entry.event);
+      expect(events.indexOf("purchase_completed")).toBeGreaterThan(-1);
+      expect(events.indexOf("purchase_completed")).toBeLessThan(
+        events.indexOf("onboarding_completed"),
+      );
+
+      const sent = JSON.stringify(state.analytics.read());
+      expect(answers.filter((answer) => sent.includes(answer))).toEqual([]);
+      expect(state.analytics.read().filter((entry) => "answer" in entry.properties)).toEqual([
+        answered("found_us", "instagram"),
+      ]);
+      expect(sent).not.toContain("ana@example.com");
+      expect(sent).not.toContain(w.typed);
+      expect(JSON.stringify(state.errors.read())).not.toContain(w.typed);
     },
   );
 
@@ -447,9 +458,33 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
         properties: { flow, step: "save_list", method: "google" },
       },
       viewed("paywall", "paywall", 10),
-      { event: "onboarding_completed", properties: { flow } },
     ]);
   });
+
+  test.each([
+    ["in the page", undefined],
+    ["in the browser, on the desktop", "https://dev.tastik.fabiofiorita.com/app/subscribe"],
+  ])(
+    "at the paywall step, a subscription found by checking again %s finishes the first run and opens the lists",
+    async (_, checkout) => {
+      const client = open("/", {
+        subscribed: false,
+        checkout,
+        onboardingLeftAt: { ...atAccount, step: "paywall" },
+      });
+      await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
+      client.subscribe();
+      await button("Already subscribed? Check again").click();
+      await expect.element(heading()).toHaveTextContent("Your lists");
+      expect(await state.onboarding.saved()).toBeNull();
+      const events = state.analytics.read().map((entry) => entry.event);
+      expect(events.filter((event) => event === "onboarding_completed")).toHaveLength(1);
+      expect(events.indexOf("subscription_checked")).toBeGreaterThan(-1);
+      expect(events.indexOf("subscription_checked")).toBeLessThan(
+        events.indexOf("onboarding_completed"),
+      );
+    },
+  );
 
   test("an account that already exists, signed in at the account step, opens what it has", async () => {
     open("/", { subscribed: true, onboardingLeftAt: atAccount });

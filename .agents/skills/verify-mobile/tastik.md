@@ -18,9 +18,9 @@ Development builds start subscribed with the sample lists in
   Adding or checking off an item opens the paywall instead of saving, while sorting and
   Show completed still work.
 - **Subscription → New account**: deletes every list and ends the subscription, like a
-  new account. The app opens the paywall, or the first run's account step when this
-  device left the first run there. Buying a plan on the paywall (the local one charges nothing)
-  opens the empty Lists.
+  new account. The app opens the paywall, or the first run's paywall step when this
+  device left the first run at its account step. Buying a plan there (the local one
+  charges nothing) opens the empty Lists.
 - **Reset onboarding**: forgets where this device left the first run and restarts the
   app, which brings back the sample lists and the subscription. To walk the first run,
   sign out: the app opens on the welcome, whose Get started leads through the questions
