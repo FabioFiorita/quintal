@@ -164,9 +164,10 @@ describe("a web button whose press takes time", () => {
     await remove.click();
     await expect.element(remove).toHaveAttribute("aria-busy", "true");
     expect(spinner(remove.element())).not.toBeNull();
-    await expect
-      .element(page.getByRole("button", { name: "Cancel" }))
-      .toHaveAttribute("aria-disabled", "true");
+    const cancel = page.getByRole("button", { name: "Cancel" });
+    await expect.element(cancel).toHaveAttribute("aria-disabled", "true");
+    await expect.poll(() => getComputedStyle(cancel.element()).opacity).toBe("0.5");
+    expect(getComputedStyle(remove.element()).opacity).toBe("1");
 
     await act(async () => request.done());
     await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();

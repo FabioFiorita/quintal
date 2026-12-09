@@ -19,7 +19,10 @@ export function Button({
       {...rest}
       {...(loading ? { focusableWhenDisabled: true, "aria-busy": true, "data-loading": "" } : {})}
       disabled={disabled === true || loading}
-      className={cn("data-loading:relative data-pending:relative", className)}
+      className={cn(
+        "data-loading:relative data-pending:relative not-data-loading:not-data-pending:data-disabled:opacity-50",
+        className,
+      )}
     >
       <span
         data-slot="button-label"

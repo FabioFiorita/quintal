@@ -50,7 +50,7 @@ export function Confirm({
         </AlertDialogHeader>
         {aside}
         <AlertDialogFooter>
-          <AlertDialogCancel>{cancel}</AlertDialogCancel>
+          <AlertDialogCancel render={<Button variant="outline" />}>{cancel}</AlertDialogCancel>
           <AlertDialogCancel
             render={<Button variant={destructive === false ? "default" : "destructive"} />}
             action={onConfirm}

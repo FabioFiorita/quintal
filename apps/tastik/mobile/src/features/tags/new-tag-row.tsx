@@ -25,7 +25,8 @@ export function NewTagRow({ listId, onAdded }: { listId: string; onAdded?: (tag:
           icon="submit"
           kind="primary"
           label={t("tags.add")}
-          disabled={newTag.name.trim() === "" || newTag.adding}
+          disabled={newTag.name.trim() === ""}
+          loading={newTag.adding}
           onPress={add}
         />
       </View>

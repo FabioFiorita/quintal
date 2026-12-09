@@ -101,6 +101,14 @@ const rejected = {
     'import { Button } from "../../ui/index.ts";\nexport const Rename = ({ saving, save }: { saving: { isPending: boolean }; save: () => void }) => <Button label="Save" loading={saving.isPending} disabled={saving.isPending} onPress={save}>{saving.isPending ? null : null}</Button>;',
     "loading={mutation.isPending}",
   ],
+  "mobile/src/features/tags/new-tag-row.tsx": [
+    'import { IconButton } from "../../ui/index.ts";\nexport const NewTagRow = ({ newTag }: { newTag: { name: string; adding: boolean; add: () => void } }) => <IconButton icon="submit" kind="primary" label="Add tag" disabled={newTag.name === "" || newTag.adding} onPress={newTag.add} />;',
+    "loading={mutation.isPending}",
+  ],
+  "mobile/src/features/notes/save.tsx": [
+    'import { MainAction } from "../../ui/index.ts";\nexport const Save = ({ saving, save }: { saving: boolean; save: () => void }) => <MainAction label="Save" disabled={saving} onPress={save} />;',
+    "loading={mutation.isPending}",
+  ],
   "web/src/features/lists/create.tsx": [
     'import { Button } from "@quintal/ui/web";\nexport const Create = ({ pending }: { pending: boolean }) => <Button type="submit" disabled={pending} aria-busy={pending || undefined}>Create</Button>;',
     "loading={mutation.isPending}",
@@ -170,6 +178,8 @@ const preserved = lint.apps({
   "web/src/features/notes/rename.spec.tsx": "export const Plain = () => <form />;",
   "mobile/src/features/tags/tag-sheet.tsx":
     'import { Button } from "../../ui/index.ts";\nexport const TagSheet = ({ rename, removal }: { rename: { isPending: boolean; mutate: () => void }; removal: { isPending: boolean; mutate: () => void } }) => { const busy = rename.isPending || removal.isPending; return <><Button label="Save" disabled={removal.isPending} loading={rename.isPending} onPress={() => { if (!busy) rename.mutate(); }} /><Button kind="danger" label="Delete" disabled={busy} loading={removal.isPending} onPress={removal.mutate} /></>; };',
+  "mobile/src/features/tags/new-tag.tsx":
+    'import { IconButton } from "../../ui/index.ts";\nexport const NewTag = ({ newTag }: { newTag: { name: string; adding: boolean; add: () => void } }) => <IconButton icon="submit" kind="primary" label="Add tag" disabled={newTag.name === ""} loading={newTag.adding} onPress={newTag.add} />;',
   "web/src/features/list/add-item.tsx":
     'import { IconButton } from "@quintal/ui/web";\nimport { PlusIcon, SparklesIcon } from "../../../ui/icons.ts";\nexport const AddItem = ({ smartAdd }: { smartAdd: { isPending: boolean } }) => <><IconButton label="Describe items" disabled={smartAdd.isPending}><SparklesIcon /></IconButton><IconButton type="submit" label="Add" loading={smartAdd.isPending}><PlusIcon /></IconButton></>;',
   "client/src/features/account/testing.ts":

@@ -279,6 +279,14 @@ const spinners = new Set<string | undefined>([
   "LoaderIcon",
   "BusyLabel",
 ]);
+const workFlags = new Set<string | undefined>([
+  "adding",
+  "saving",
+  "sending",
+  "busy",
+  "submitting",
+  "working",
+]);
 const buttonLoadingMessage =
   'Give the button loading={mutation.isPending} instead. The shared Button (and MainAction, SecondaryAction, IconButton, ProviderButton) locks itself from the tap until the result and swaps its label for a spinner in the label\'s colour, keeping its size and telling screen readers it is busy; the owner asked for that state on every button in both apps, after some buttons said "Saving…", drew their own spinner or only went grey. Keep the label as it is and drop the hand-made spinner and aria-busy. A sibling that would start a conflicting action, such as Delete beside Save, stays locked with disabled while the button that started the work shows loading.';
 
@@ -316,10 +324,14 @@ const buttonLoading = {
       if (!node || seen.has(node)) return found;
       seen.add(node);
       if (node.type === "Identifier") {
+        const value = constantValue(node);
         if (node.name === "isPending") found.add(node.name);
-        else work(constantValue(node), found, seen);
+        else if (value) work(value, found, seen);
+        else if (workFlags.has(node.name)) found.add(node.name);
       } else if (node.type === "MemberExpression") {
-        if (memberName(node) === "isPending") found.add(sourceCode.getText(node.object));
+        const name = memberName(node);
+        if (name === "isPending") found.add(sourceCode.getText(node.object));
+        else if (workFlags.has(name)) found.add(sourceCode.getText(node));
         else work(node.object, found, seen);
       } else if (node.type === "JSXExpressionContainer") work(node.expression, found, seen);
       else if (node.type === "LogicalExpression" || node.type === "BinaryExpression") {
@@ -373,7 +385,7 @@ const buttonLoading = {
       },
       "Program:exit"() {
         for (const { node, work: waited } of lockedByHand) {
-          if ([...waited].every((key) => shown.has(key))) continue;
+          if ([...waited].some((key) => shown.has(key))) continue;
           context.report({ node, message: buttonLoadingMessage });
         }
       },
