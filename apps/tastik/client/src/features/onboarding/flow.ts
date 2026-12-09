@@ -141,6 +141,22 @@ export function isStarterList(option: string): option is StarterListName {
   return Object.hasOwn(starterLists, option);
 }
 
+export const answerIcons = {
+  just_me: "user",
+  household: "houseHeart",
+  friends_or_team: "users",
+  scattered: "stickyNote",
+  forgetting: "basket",
+  losing_count: "tally",
+  costs_by_hand: "calculator",
+  nagging_apps: "bellOff",
+  who_does_what: "userSearch",
+} as const satisfies Record<SharedWith | InTheWay, string>;
+
+export function hasAnswerIcon(option: string): option is keyof typeof answerIcons {
+  return Object.hasOwn(answerIcons, option);
+}
+
 export function firstListName(
   answers: Partial<Pick<TastikOnboardingAnswers, "lists_most">>,
 ): StarterListName {

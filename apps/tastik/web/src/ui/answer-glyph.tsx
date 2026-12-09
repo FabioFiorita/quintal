@@ -24,7 +24,7 @@ const glyphs = {
   userSearch: UserRoundSearchIcon,
 } satisfies Record<string, LucideIcon>;
 
-export type AnswerGlyphName = keyof typeof glyphs;
+type AnswerGlyphName = keyof typeof glyphs;
 
 export function AnswerGlyph({ glyph, picked }: { glyph: AnswerGlyphName; picked: boolean }) {
   const Glyph = glyphs[glyph];

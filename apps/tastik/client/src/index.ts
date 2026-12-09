@@ -228,13 +228,14 @@ export {
 } from "./features/subscription/entry.ts";
 export { onboardingCopy, starterListWords } from "./features/onboarding/copy.ts";
 export {
+  answerIcons,
   firstListName,
+  hasAnswerIcon,
   isStarterList,
   settingUpBeat,
   starterList,
   starterLists,
   tastikOnboarding,
-  type InTheWay,
   type SharedWith,
   type StarterList,
   type StarterListName,
