@@ -63,3 +63,13 @@ export function deviceName(userAgent: string, words: DeviceNameWords) {
   if (kind === "desktop") return words.desktop;
   return model ?? system ?? words.unknown;
 }
+
+const phoneSystems = new Set(["iPhone", "iPad", "Android"]);
+
+export function phoneAppReach(userAgent: string): "always" | "onTouch" | null {
+  const { kind, system } = describeDevice(userAgent);
+  if (kind === "desktop" || system === null) return null;
+  if (phoneSystems.has(system)) return "always";
+  if (system === "macOS") return "onTouch";
+  return null;
+}

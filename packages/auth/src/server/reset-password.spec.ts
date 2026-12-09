@@ -1,15 +1,25 @@
 import { describe, expect, test } from "vitest";
+import { exampleUserAgents } from "../testing/user-agents.ts";
 import { resetPasswordPage } from "./reset-password.ts";
 import { exampleResetPasswordWording, testOrigin } from "./testing.ts";
 
 const page = resetPasswordPage({
   translate: (locale, key) => exampleResetPasswordWording[locale][key],
   brand: { name: "Example", accent: "#0f766e", onAccent: "#ffffff" },
+  appLink: "example://",
 });
 
 async function open(query: string, headers: Record<string, string> = {}) {
   const response = page(new Request(`${testOrigin}/reset-password${query}`, { headers }));
   return { response, html: await response.text() };
+}
+
+function card(html: string, state: string) {
+  return (
+    new RegExp(`<div class="card[^"]*" data-state="${state}"[^>]*>([\\s\\S]*?)</div>`).exec(
+      html,
+    )?.[1] ?? ""
+  );
 }
 
 function visibleState(html: string) {
@@ -55,6 +65,49 @@ describe("the reset password page", () => {
     },
   );
 
+  test.each([
+    { browser: "android", lang: "en", label: "Open Example" },
+    { browser: "iPhone", lang: "pt-BR", label: "Abrir o Example" },
+    { browser: "iPad", lang: "en", label: "Open Example" },
+  ] as const)(
+    "on $browser in $lang the saved password offers to open the app",
+    async ({ browser, lang, label }) => {
+      const { html } = await open(`?token=abc&lang=${lang}`, {
+        "user-agent": exampleUserAgents[browser],
+      });
+      expect(card(html, "done")).toContain(`<a class="button" href="example://">${label}</a>`);
+      expect(card(html, "choose")).not.toContain("example://");
+      expect(visibleState(html)).toEqual(["choose"]);
+    },
+  );
+
+  test.each(["windows", "linux", "linuxDesktopApp", "macDesktopApp"] as const)(
+    "on a %s computer the saved password offers no app to open",
+    async (browser) => {
+      const { html } = await open("?token=abc", { "user-agent": exampleUserAgents[browser] });
+      expect(html).not.toContain("example://");
+      expect(html).not.toContain("<a ");
+    },
+  );
+
+  test("with a Mac's browser, which an iPad's Safari also sends, the button shows only on a touch screen", async () => {
+    const { html } = await open("?token=abc", { "user-agent": exampleUserAgents.mac });
+    expect(card(html, "done")).toContain(
+      '<a class="button on-touch" href="example://">Open Example</a>',
+    );
+    expect(html).toMatch(
+      /@media \(pointer: coarse\) \{ a\.button\.on-touch \{ display: block; \} \}/,
+    );
+  });
+
+  test("opens only the app the product set, whatever the link carries", async () => {
+    const { html } = await open("?token=abc&app=evil://&callbackURL=https://evil.example", {
+      "user-agent": exampleUserAgents.android,
+    });
+    expect(card(html, "done")).toContain('href="example://"');
+    expect(html).not.toContain("evil");
+  });
+
   test("runs only its own script and sends the form nowhere without it", async () => {
     const { response, html } = await open("?token=abc");
     const policy = response.headers.get("content-security-policy") ?? "";
@@ -85,6 +138,7 @@ describe("the reset password page", () => {
     const own = resetPasswordPage({
       translate: (locale, key) => exampleResetPasswordWording[locale][key],
       brand: { name: "Example", accent: "#0f766e", onAccent: "#fff", darkAccent: "#5eead4" },
+      appLink: "example://",
     });
     const ownHtml = await own(new Request(`${testOrigin}/reset-password?token=abc`)).text();
     expect(ownHtml).toContain("--mark: #5eead4;");
@@ -94,8 +148,14 @@ describe("the reset password page", () => {
     const escaping = resetPasswordPage({
       translate: () => `Tom & "Jerry" <b>`,
       brand: { name: "<Fish & Chips>", accent: '#000"><x', onAccent: "#fff" },
+      appLink: 'fish://"><b>',
     });
-    const html = await escaping(new Request(`${testOrigin}/reset-password?token=abc`)).text();
+    const html = await escaping(
+      new Request(`${testOrigin}/reset-password?token=abc`, {
+        headers: { "user-agent": exampleUserAgents.android },
+      }),
+    ).text();
+    expect(html).toContain('href="fish://&quot;&gt;&lt;b&gt;"');
     expect(html).toContain("<h1>Tom &amp; &quot;Jerry&quot; &lt;b&gt;</h1>");
     expect(html).toContain('<p class="brand">&lt;Fish &amp; Chips&gt;</p>');
     expect(html).not.toContain("<Fish");

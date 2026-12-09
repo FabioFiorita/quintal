@@ -5,6 +5,7 @@ import type {
 } from "../client/screen-product.ts";
 
 export type WebAccountScreenKey =
+  | "accountPage.open"
   | "forgot.back"
   | "forgot.lead"
   | "forgot.sent"

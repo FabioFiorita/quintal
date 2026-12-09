@@ -1,5 +1,6 @@
 import { ResetPasswordScreen as SharedResetPasswordScreen } from "@quintal/auth/web";
 import { useResetPassword } from "@tastik/client";
+import { appLink } from "@tastik/contracts";
 import { getRouteApi } from "@tanstack/react-router";
 import { useAccountPages } from "../sign-in/pages.tsx";
 
@@ -12,6 +13,8 @@ export function ResetPasswordScreen() {
       pages={useAccountPages()}
       token={token}
       resetPassword={useResetPassword()}
+      appLink={appLink}
+      userAgent={navigator.userAgent}
     />
   );
 }

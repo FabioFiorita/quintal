@@ -25,6 +25,7 @@ export const capshugEmailConfirmed = emailConfirmedPage({
 export const capshugResetPassword = resetPasswordPage({
   translate: (locale, key) => translator(locale)(key),
   brand: capshugPageBrand,
+  appLink,
 });
 
 export function resendAccountEmails(

@@ -1,7 +1,8 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { localPassword } from "../client/adapters/local.ts";
 import { resetToken } from "../testing/account-client.ts";
+import { exampleUserAgents } from "../testing/user-agents.ts";
 import { useAccountPagesTest } from "./testing/screen.tsx";
 
 describe("resetting the password on the web", () => {
@@ -60,6 +61,65 @@ describe("resetting the password on the web", () => {
     expect(
       await client.signIn({ email: "you@example.com", password: "a brand new password" }),
     ).toHaveProperty("account");
+  });
+
+  async function saveNewPassword(options: Parameters<typeof show>[1] = {}) {
+    const shown = await show("resetPassword", {
+      before: (client) => client.requestPasswordReset({ email: "you@example.com" }),
+      token: (account) => resetToken(account.lastEmail("you@example.com", "reset_password")!.link),
+      ...options,
+    });
+    await page.getByLabelText(/^(New password|Nova senha)$/).fill("a brand new password");
+    await page.getByRole("button", { name: /^(Save password|Salvar senha)$/ }).click();
+    await expect.element(page.getByRole("status")).toBeVisible();
+    return shown;
+  }
+
+  test.each([
+    { browser: "android", locale: "en", open: "Open Example", signIn: "Sign in" },
+    { browser: "iPhone", locale: "pt-BR", open: "Abrir o Example", signIn: "Entrar" },
+    { browser: "iPad", locale: "en", open: "Open Example", signIn: "Sign in" },
+  ] as const)(
+    "on $browser in $locale the saved password offers to open the app",
+    async ({ browser, locale, open, signIn }) => {
+      await saveNewPassword({ locale, userAgent: exampleUserAgents[browser] });
+      const button = page.getByRole("link", { name: open });
+      await expect.element(button).toBeVisible();
+      await expect.element(button).toHaveAttribute("href", "example://");
+      await expect.element(page.getByRole("link", { name: signIn, exact: true })).toBeVisible();
+    },
+  );
+
+  test.each(["windows", "linux", "linuxDesktopApp", "macDesktopApp"] as const)(
+    "on a %s computer the saved password offers no app to open",
+    async (browser) => {
+      await saveNewPassword({ userAgent: exampleUserAgents[browser] });
+      await expect.element(page.getByRole("link", { name: "Sign in" })).toBeVisible();
+      expect(document.querySelector('a[href="example://"]')).toBeNull();
+    },
+  );
+
+  test("with a Mac's browser, which an iPad's Safari also sends, the button shows only on a touch screen", async () => {
+    await saveNewPassword({ userAgent: exampleUserAgents.mac });
+    expect(matchMedia("(pointer: coarse)").matches).toBe(false);
+    await expect.element(page.getByRole("link", { name: "Sign in" })).toBeVisible();
+    expect(document.querySelector('a[href="example://"]')).toBeNull();
+  });
+
+  test("with a Mac's browser on a touch screen, an iPad in Safari's desktop mode, it offers to open the app", async () => {
+    const touch = vi
+      .spyOn(window, "matchMedia")
+      .mockImplementation(
+        (query) => ({ matches: query === "(pointer: coarse)", media: query }) as MediaQueryList,
+      );
+    try {
+      await saveNewPassword({ userAgent: exampleUserAgents.mac });
+      await expect
+        .element(page.getByRole("link", { name: "Open Example" }))
+        .toHaveAttribute("href", "example://");
+    } finally {
+      touch.mockRestore();
+    }
   });
 
   test("says a link that was already used or has expired is dead", async () => {

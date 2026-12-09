@@ -87,6 +87,7 @@ export const exampleResetPasswordWording = {
     "resetPage.doneLead": "You can now sign in to Example.",
     "emailExpired.title": exampleEmailConfirmedWording.en["emailExpired.title"],
     "emailExpired.lead": exampleEmailConfirmedWording.en["emailExpired.lead"],
+    "accountPage.open": exampleEmailConfirmedWording.en["accountPage.open"],
   },
   "pt-BR": {
     "resetPage.title": "Criar uma senha nova",
@@ -98,6 +99,7 @@ export const exampleResetPasswordWording = {
     "resetPage.doneLead": "Agora você já pode entrar no Example.",
     "emailExpired.title": exampleEmailConfirmedWording["pt-BR"]["emailExpired.title"],
     "emailExpired.lead": exampleEmailConfirmedWording["pt-BR"]["emailExpired.lead"],
+    "accountPage.open": exampleEmailConfirmedWording["pt-BR"]["accountPage.open"],
   },
 } satisfies Record<AccountEmail["locale"], Record<ResetPasswordWording, string>>;
 

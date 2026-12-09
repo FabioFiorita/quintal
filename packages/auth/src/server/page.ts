@@ -1,4 +1,5 @@
 import { escapeHtml, type EmailBrand } from "@quintal/email";
+import { phoneAppReach } from "../client/describe-device.ts";
 import type { AccountEmailLocale } from "./email.ts";
 
 export type AccountPageBrand = EmailBrand & { darkAccent?: string };
@@ -37,6 +38,28 @@ a.button {
 }
 a.button:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
 `;
+
+const touchOnlyStyles = `a.button.on-touch { display: none; }
+@media (pointer: coarse) { a.button.on-touch { display: block; } }
+`;
+
+export function openAppButton({
+  userAgent,
+  appLink,
+  label,
+}: {
+  userAgent: string;
+  appLink: string;
+  label: string;
+}) {
+  const reach = phoneAppReach(userAgent);
+  if (reach === null) return { html: "", styles: "" };
+  const className = reach === "always" ? "button" : "button on-touch";
+  return {
+    html: `\n<a class="${className}" href="${escapeHtml(appLink)}">${label}</a>`,
+    styles: returnButtonStyles + touchOnlyStyles,
+  };
+}
 
 export function accountPage({
   locale,

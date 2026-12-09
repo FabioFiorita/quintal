@@ -3,6 +3,7 @@ import { buttonVariants } from "@quintal/ui/shadcn/button";
 import { Card, CardContent } from "@quintal/ui/shadcn/card";
 import { Button, TextField } from "@quintal/ui/web";
 import { useState, type FormEvent } from "react";
+import { phoneAppReach } from "../client/describe-device.ts";
 import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
 import type { RequestPasswordReset, ResetPassword } from "../contracts/schemas.ts";
 import type { AccountPages } from "./pages.ts";
@@ -83,12 +84,22 @@ export interface ResetPasswordScreenProps {
   pages: AccountPages;
   token: string | undefined;
   resetPassword: AccountMutation<ResetPassword>;
+  appLink: string;
+  userAgent: string;
+}
+
+function opensPhoneApp(userAgent: string) {
+  const reach = phoneAppReach(userAgent);
+  if (reach === "onTouch") return matchMedia("(pointer: coarse)").matches;
+  return reach === "always";
 }
 
 export function ResetPasswordScreen({
   pages: { product, Page, Link },
   token,
   resetPassword,
+  appLink,
+  userAgent,
 }: ResetPasswordScreenProps) {
   const t = wordsFor(product);
   const [password, setPassword] = useState("");
@@ -122,12 +133,25 @@ export function ResetPasswordScreen({
   }
 
   if (saved) {
+    const openApp = opensPhoneApp(userAgent);
     return (
       <Page title={t("reset.title")}>
         <Alert role="status">
           <AlertDescription>{t("reset.done")}</AlertDescription>
         </Alert>
-        <Link to="signIn" className={buttonVariants({ size: "lg", className: "w-fit" })}>
+        {openApp ? (
+          <a href={appLink} className={buttonVariants({ size: "lg", className: "w-fit" })}>
+            {t("accountPage.open")}
+          </a>
+        ) : null}
+        <Link
+          to="signIn"
+          className={buttonVariants({
+            variant: openApp ? "outline" : "default",
+            size: "lg",
+            className: "w-fit",
+          })}
+        >
           {t("signIn.submit")}
         </Link>
       </Page>
