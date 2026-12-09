@@ -272,20 +272,16 @@ function inMemoryDatabase(newId: () => string) {
       if (anchor !== undefined) anchors[seriesId] = anchor;
     }
     let stockTotal = 0;
+    let stockAtImport: number | null = null;
     const stockMarks: StockMark[] = [];
     for (const movement of movements.filter(({ medicineId }) => medicineId === medicine.id)) {
       stockTotal += movement.quantity;
+      const imported =
+        movement.createdAt !== undefined && movement.createdAt === receipt?.importedAt;
+      if (imported) stockAtImport = (stockAtImport ?? 0) + movement.quantity;
       if (movement.kind !== "dose") {
-        const { kind, quantity, priceCents, currency, createdAt } = movement;
-        stockMarks.push({
-          kind,
-          quantity,
-          totalAfter: stockTotal,
-          importCorrection:
-            kind === "adjust" && createdAt !== undefined && createdAt === receipt?.importedAt,
-          priceCents,
-          currency,
-        });
+        const { kind, priceCents, currency } = movement;
+        stockMarks.push({ kind, totalAfter: stockTotal, imported, priceCents, currency });
       }
     }
     const latestPause = pauses
@@ -300,6 +296,7 @@ function inMemoryDatabase(newId: () => string) {
       schedules: current.map(revisionOf),
       stockTotal,
       stockMarks,
+      stockAtImport,
       latestPause: latestPause && {
         id: latestPause.id,
         startsAt: latestPause.startsAt,
