@@ -24,6 +24,9 @@ report and don't flag it.
   plain words people use.
 - `pnpm lint` (`ui-rules` and `web-styles`) refuses what a rule can see; this pass covers
   what lint can't judge.
+- First-run, paywall and store screens sell the product: they show the product working, or
+  the person's own answers, in their top half. A step that is only a title, a line and a
+  button is a finding. Cut words there, never the picture.
 
 ## Procedure
 
