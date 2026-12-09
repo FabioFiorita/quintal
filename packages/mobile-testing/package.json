@@ -8,6 +8,7 @@
     "./expo-router": "./src/native/expo-router.tsx",
     "./expo-router/react-navigation": "./src/native/expo-router-react-navigation.tsx",
     "./react-native": "./src/native/react-native.tsx",
+    "./react-native-safe-area-context": "./src/native/react-native-safe-area-context.tsx",
     "./react-native-reanimated": "./src/native/react-native-reanimated.tsx",
     "./expo-localization": "./src/native/expo-localization.ts",
     "./expo-system-ui": "./src/native/expo-system-ui.ts",

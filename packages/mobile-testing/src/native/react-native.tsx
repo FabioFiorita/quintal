@@ -86,8 +86,13 @@ function hostRef<Node extends Element>(ref: Ref<Node> | undefined, extra: object
 export function View({
   ref,
   onLayout,
+  className,
   ...props
-}: Accessible & { ref?: Ref<HTMLDivElement>; onLayout?: (event: LayoutEvent) => void }) {
+}: Accessible & {
+  ref?: Ref<HTMLDivElement>;
+  onLayout?: (event: LayoutEvent) => void;
+  className?: string;
+}) {
   const attach = (node: HTMLDivElement | null) => {
     const release = hostRef(ref)(node);
     if (node === null || onLayout === undefined) return release;
@@ -107,7 +112,7 @@ export function View({
     };
   };
   return (
-    <div ref={attach} {...accessible(props)}>
+    <div ref={attach} className={className} {...accessible(props)}>
       {props.children}
     </div>
   );

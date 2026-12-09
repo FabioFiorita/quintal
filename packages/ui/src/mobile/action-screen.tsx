@@ -2,7 +2,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { View, type HostInstance, type ScrollViewInstance } from "react-native";
 import { useRevealProblems, type FormSizes } from "../ui/hooks/use-reveal-problems.ts";
 import { ProblemSpotsContext, type ProblemSpots } from "./form-problems.ts";
-import { BottomBar, KeyboardFooterScreen } from "./keyboard-screen.tsx";
+import { BottomBar, HomeIndicatorRoom, KeyboardFooterScreen } from "./keyboard-screen.tsx";
 import { createPinnedAction, PinnedFooter } from "./pinned-action.tsx";
 import { PinnedActionContext } from "./pinned-context.ts";
 import { useContentHeightSheet } from "./stack-options.tsx";
@@ -46,6 +46,7 @@ export function ActionScreen({
       <View className="grow justify-between bg-background">
         <View className="px-5 pt-1 pb-2">{fields}</View>
         {footer}
+        <HomeIndicatorRoom />
       </View>
     );
   }

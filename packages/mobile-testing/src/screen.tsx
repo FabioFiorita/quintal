@@ -6,6 +6,7 @@ import { setUses24hourClock } from "./native/expo-localization.ts";
 import { forgetRouterNavigations } from "./native/expo-router.tsx";
 import { forgetWindowBackground } from "./native/expo-system-ui.ts";
 import { setPlatform } from "./native/react-native.tsx";
+import { setSafeAreaInsets } from "./native/react-native-safe-area-context.tsx";
 import { resetAppearance } from "./native/uniwind.tsx";
 
 const phoneWindow = { width: 414, height: 896 } as const;
@@ -17,6 +18,7 @@ export function useScreenRoot() {
     await page.viewport(phoneWindow.width, phoneWindow.height);
     forgetRouterNavigations();
     setPlatform("ios");
+    setSafeAreaInsets();
     setUses24hourClock(false);
     resetAppearance();
     forgetWindowBackground();
