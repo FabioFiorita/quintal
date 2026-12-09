@@ -1,9 +1,10 @@
 import type { PurchasesUserId } from "../../client/purchases-user.ts";
 import { createElement } from "react";
-import Purchases, { type PurchasesPackage } from "react-native-purchases";
-import RevenueCatUI from "react-native-purchases-ui";
+import Purchases, { type PurchasesOffering, type PurchasesPackage } from "react-native-purchases";
+import RevenueCatUI, { CustomVariableValue, type CustomVariables } from "react-native-purchases-ui";
+import type { PaywallVariables } from "../store-paywall.tsx";
 import type { PlanPeriod } from "../../contracts/codes.pure.ts";
-import type { PaywallEvents, PlanChoice, Purchases as Sell } from "./purchases.ts";
+import type { PaywallProps, PlanChoice, Purchases as Sell } from "./purchases.ts";
 
 const periods: Partial<Record<PurchasesPackage["packageType"], PlanPeriod>> = {
   [Purchases.PACKAGE_TYPE.ANNUAL]: "yearly",
@@ -17,16 +18,35 @@ function choiceOf(rcPackage: PurchasesPackage): PlanChoice | undefined {
   return { period, freeTrial: introPrice !== null && introPrice.price === 0 };
 }
 
+function customVariables(variables: PaywallVariables | undefined): CustomVariables | undefined {
+  if (!variables) return undefined;
+  return Object.fromEntries(
+    Object.entries(variables).map(([name, value]) => [name, CustomVariableValue.string(value)]),
+  );
+}
+
+async function offeringNamed(identifier: string): Promise<PurchasesOffering> {
+  const offering = (await Purchases.getOfferings()).all[identifier];
+  if (!offering) throw new Error(`RevenueCat has no offering ${identifier}.`);
+  return offering;
+}
+
 export function createRevenueCatPurchases(
   apiKey: string,
-  { allowTestStore }: { allowTestStore: boolean },
+  {
+    allowTestStore,
+    previewOffering,
+  }: { allowTestStore: boolean; previewOffering?: string | undefined },
 ): Sell {
+  const preview = __DEV__ ? previewOffering : undefined;
   let current: PurchasesUserId | undefined;
   let started: PlanChoice | undefined;
+  let offering: PurchasesOffering | undefined;
 
-  function Paywall(events: PaywallEvents) {
+  function Paywall({ variables, ...events }: PaywallProps) {
     return createElement(RevenueCatUI.Paywall, {
       style: { flex: 1 },
+      options: { offering, customVariables: customVariables(variables) },
       onPurchaseStarted: ({ packageBeingPurchased }) => {
         started = choiceOf(packageBeingPurchased);
         if (started) events.onPurchaseStarted(started);
@@ -42,7 +62,6 @@ export function createRevenueCatPurchases(
 
   return {
     async logIn(user) {
-      if (current === user) return;
       if (current === undefined) {
         Purchases.configure({
           apiKey,
@@ -52,10 +71,12 @@ export function createRevenueCatPurchases(
             : undefined,
         });
         if (!(await Purchases.isConfigured())) throw new Error("RevenueCat didn't start.");
-      } else {
+        current = user;
+      } else if (current !== user) {
         await Purchases.logIn(user);
+        current = user;
       }
-      current = user;
+      if (preview && !offering) offering = await offeringNamed(preview);
     },
     Paywall,
   };
