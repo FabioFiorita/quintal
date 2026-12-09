@@ -1,5 +1,6 @@
+import { Platform } from "react-native";
 import { appVersionGate, type AppVersionGate } from "@quintal/api/client";
-import type { SessionStore } from "@quintal/auth/client";
+import { phoneUserAgent, type SessionStore } from "@quintal/auth/client";
 import { accountRecoveryPaths } from "@quintal/auth/contracts";
 import appVersion from "@tastik/contracts/app-version.json";
 import { createTastikClient, type TastikClient } from "@tastik/client";
@@ -35,6 +36,7 @@ export function startClient(): {
       files: createExpoFileTransport(),
       session: secureSessionStore,
       appOrigin: createURL(""),
+      userAgent: phoneUserAgent("Tastik", Platform),
       newId: randomUUID,
     }),
     keepsData: true,

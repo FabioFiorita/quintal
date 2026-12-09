@@ -50,6 +50,17 @@ async function idOf(client: ReturnType<typeof device>) {
 }
 
 describe("signed-in devices on the server", () => {
+  test("leaves out a device whose sign-in has expired, and doesn't count it as signed out", async () => {
+    const phone = device("phone-1");
+    await phone.signUp(ana);
+    await device("tablet-1").signIn(ana);
+    await device("laptop-1").signIn(ana);
+    await server.expireSessionsOf("tablet-1");
+    expect((await phone.signedInDevices()).map(({ thisDevice }) => thisDevice)).toHaveLength(2);
+    await phone.signOutOtherDevices();
+    expect(signedOut).toEqual([expect.objectContaining({ signedOut: ["laptop-1"] })]);
+  });
+
   test("lists each device by what it said it was, with no sign-in token", async () => {
     const phone = device("phone-1", "Example (Pixel 8; Android 15)");
     await phone.signUp(ana);
@@ -84,8 +95,8 @@ describe("signed-in devices on the server", () => {
       {
         accountId: (await phone.session())?.account.id,
         signedOut: ["tablet-1"],
-        someWithoutDevice: true,
         stillSignedIn: ["phone-1"],
+        unlistedSignedOut: true,
       },
     ]);
   });
@@ -98,9 +109,25 @@ describe("signed-in devices on the server", () => {
     await device("laptop-1").signIn(ana);
     await phone.signOutDevice({ id: await idOf(tablet) });
     expect(signedOut).toEqual([
-      expect.objectContaining({ signedOut: ["tablet-1"], someWithoutDevice: false }),
+      expect.objectContaining({ signedOut: ["tablet-1"], unlistedSignedOut: false }),
     ]);
     expect(signedOut[0]?.stillSignedIn.toSorted()).toEqual(["laptop-1", "phone-1"]);
+  });
+
+  test("while a device that never said its id stays signed in, the unlisted devices aren't all signed out", async () => {
+    const phone = device("phone-1");
+    await phone.signUp(ana);
+    const leaving = device();
+    await leaving.signIn(ana);
+    await device().signIn(ana);
+    await phone.signOutDevice({ id: await idOf(leaving) });
+    expect(signedOut).toEqual([
+      expect.objectContaining({
+        signedOut: [],
+        stillSignedIn: ["phone-1"],
+        unlistedSignedOut: false,
+      }),
+    ]);
   });
 
   test("another account's device, this device and an unknown id sign nothing out", async () => {

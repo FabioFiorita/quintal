@@ -107,4 +107,15 @@ describe("ACC-5: devices signed out from Settings stop getting reminders", () =>
     });
     expect(await reminderDevices(pixel.token)).toEqual([pixel.id, laptop.id].toSorted());
   });
+
+  test("a device that signed in before phones said their id keeps its reminders while it stays signed in", async () => {
+    const pixel = await phone(ana, { signUp: true });
+    const leaving = await phone(ana, { saysItsId: false });
+    const staying = await phone(ana, { saysItsId: false });
+    await call(pixel.token, "POST", "/auth/sign-out-device", {
+      id: await sessionIdOf(leaving.token),
+    });
+    expect((await call(leaving.token, "GET", "/devices")).status).toBe(401);
+    expect(await reminderDevices(staying.token)).toContain(staying.id);
+  });
 });

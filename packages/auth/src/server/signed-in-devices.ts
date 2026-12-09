@@ -10,8 +10,8 @@ import {
 export interface SignedOutDevices {
   accountId: string;
   signedOut: string[];
-  someWithoutDevice: boolean;
   stillSignedIn: string[];
+  unlistedSignedOut: boolean;
 }
 
 export type OnDevicesSignedOut = (devices: SignedOutDevices) => Promise<void>;
@@ -24,6 +24,8 @@ interface StoredSession {
   expiresAt: Date;
   deviceId?: unknown;
 }
+
+const active = { onlyActiveSessions: true };
 
 const deviceIdPattern = /^[\w-]{1,100}$/;
 
@@ -40,7 +42,10 @@ export function signedInDevices(onDevicesSignedOut?: OnDevicesSignedOut): Better
     ctx: {
       context: {
         internalAdapter: {
-          listSessions(userId: string): Promise<StoredSession[]>;
+          listSessions(
+            userId: string,
+            options: { onlyActiveSessions: boolean },
+          ): Promise<StoredSession[]>;
           deleteSession(token: string): Promise<void>;
         };
       };
@@ -50,22 +55,21 @@ export function signedInDevices(onDevicesSignedOut?: OnDevicesSignedOut): Better
     leaving: (session: StoredSession) => boolean,
   ) {
     const { internalAdapter } = ctx.context;
-    const sessions = await internalAdapter.listSessions(current.user.id);
+    const sessions = await internalAdapter.listSessions(current.user.id, active);
     const others = sessions.filter(({ id }) => id !== current.session.id);
     const signedOut = others.filter(leaving);
     if (signedOut.length === 0) return;
     await Promise.all(signedOut.map(({ token }) => internalAdapter.deleteSession(token)));
     const staying = [current.session, ...others.filter((session) => !signedOut.includes(session))];
     const here = deviceOf(current.session) ?? deviceIdFrom(ctx.headers);
+    const stayingIds = [here, ...staying.slice(1).map(deviceOf)];
     await onDevicesSignedOut?.({
       accountId: current.user.id,
       signedOut: signedOut.map(deviceOf).filter((id) => id !== null),
-      someWithoutDevice: signedOut.some((session) => deviceOf(session) === null),
-      stillSignedIn: [
-        ...new Set(
-          [here, ...staying.map(deviceOf)].filter((id): id is string => id !== null),
-        ),
-      ],
+      stillSignedIn: [...new Set(stayingIds.filter((id): id is string => id !== null))],
+      unlistedSignedOut:
+        signedOut.some((session) => deviceOf(session) === null) &&
+        stayingIds.every((id) => id !== null),
     });
   }
 
@@ -79,6 +83,7 @@ export function signedInDevices(onDevicesSignedOut?: OnDevicesSignedOut): Better
           const current = ctx.context.session;
           const sessions: StoredSession[] = await ctx.context.internalAdapter.listSessions(
             current.user.id,
+            active,
           );
           const devices: SignedInDevice[] = sessions.map((session) => ({
             id: session.id,

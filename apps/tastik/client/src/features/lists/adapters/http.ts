@@ -68,11 +68,16 @@ export function createTastikClient(
     files?: FileTransport;
     session?: SessionStore;
     appOrigin?: string;
+    userAgent?: string;
     newId: () => string;
     openLiveSocket?: OpenLiveSocket;
   },
 ): TastikClient {
-  const account = { session: options.session, appOrigin: options.appOrigin };
+  const account = {
+    session: options.session,
+    appOrigin: options.appOrigin,
+    userAgent: options.userAgent,
+  };
   const request = accountFetch({ fetch: options.fetch, ...account });
   const authorize = accountRequest(account);
   const files = options.files ?? fetchFileTransport(options.fetch);

@@ -1,5 +1,4 @@
 import {
-  signOutEverywhereMutationOptions,
   signOutMutationOptions,
   useCapshugClient,
   useRegisterDevice,
@@ -66,13 +65,5 @@ export function useSignOutHere() {
   return useMutation({
     ...signOutMutationOptions(useCapshugClient()),
     mutationFn: () => stopRemindersHere((client) => client.signOut()),
-  });
-}
-
-export function useSignOutEverywhereHere() {
-  const stopRemindersHere = useStopRemindersHere();
-  return useMutation({
-    ...signOutEverywhereMutationOptions(useCapshugClient()),
-    mutationFn: () => stopRemindersHere((client) => client.signOutEverywhere()),
   });
 }

@@ -168,7 +168,7 @@ describe("Tastik's Settings", () => {
     await expect
       .element(page.getByRole("button", { name: "Your name" }))
       .toHaveAttribute("aria-valuetext", "Bea");
-    for (const name of ["Two-step sign-in", "Sign out everywhere", "Delete account"]) {
+    for (const name of ["Two-step sign-in", "Devices", "Delete account"]) {
       await expect.element(page.getByRole("button", { name, exact: true })).toBeVisible();
     }
     await expect.element(page.getByText("Ways to sign in")).toBeVisible();

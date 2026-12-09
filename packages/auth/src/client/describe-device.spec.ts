@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { describeDevice } from "./describe-device.ts";
+import { phoneUserAgent } from "./phone-user-agent.ts";
 
 describe("what a signed-in device is called", () => {
   test.each([
@@ -50,5 +51,26 @@ describe("what a signed-in device is called", () => {
     },
   ] as const)("$userAgent", ({ userAgent, device }) => {
     expect(describeDevice(userAgent)).toEqual(device);
+  });
+});
+
+describe("a phone's own user agent", () => {
+  test("names the model and system so Devices can show them", () => {
+    const android = phoneUserAgent("Example", {
+      OS: "android",
+      constants: { Model: "Pixel 8", Release: 15 },
+    });
+    expect(describeDevice(android)).toMatchObject({
+      kind: "app",
+      model: "Pixel 8",
+      system: "Android 15",
+    });
+    const ipad = phoneUserAgent("Example", {
+      OS: "ios",
+      isPad: true,
+      constants: { osVersion: "18.2" },
+    });
+    expect(describeDevice(ipad)).toMatchObject({ kind: "app", model: "iPad", system: "iOS 18.2" });
+    expect(phoneUserAgent("Example", { OS: "web" })).toBe("Example");
   });
 });

@@ -50,3 +50,16 @@ export function describeDevice(userAgent: string): DescribedDevice {
   if (browser) return { kind: "browser", model: null, system, browser };
   return { kind: "unknown", model: null, system, browser: null };
 }
+
+export interface DeviceNameWords {
+  browserOn: (browser: string, system: string) => string;
+  desktop: string;
+  unknown: string;
+}
+
+export function deviceName(userAgent: string, words: DeviceNameWords) {
+  const { kind, model, system, browser } = describeDevice(userAgent);
+  if (kind === "browser" && browser) return system ? words.browserOn(browser, system) : browser;
+  if (kind === "desktop") return words.desktop;
+  return model ?? system ?? words.unknown;
+}

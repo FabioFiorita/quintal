@@ -85,15 +85,15 @@ This file is temporary. Each entry is one feature of the first release, with the
 - Surfaces: web, ios, desktop, server
 - Check: web: Sign out → the welcome (`/app/welcome`), with the device's first-run answers forgotten; opening `/app/lists/<id>` → sign-in.
 
-### ACC-8 Sign out everywhere
+### ACC-8 Devices
 
-- Does: Ends every session of the account after a confirmation.
+- Does: Lists where the account is signed in, with this device marked, and signs out one device or all the others after a confirmation; this device stays signed in.
 - Surfaces: web, ios, desktop, server
-- Check: sign in on the web and the phone; phone: Sign out everywhere → the web's next request goes to sign-in.
+- Check: sign in on the web and the phone; phone: Settings → name → Devices → Sign out of other devices → the web's next request goes to sign-in and the phone stays signed in.
 
 ### ACC-9 Account screen
 
-- Does: On the phone, Settings shows the name and email, Subscription, Assistants, Preferences, Help and Sign out. The name row opens Sign-in and security: Your name, ways to sign in, two-step sign-in, Sign out everywhere and Delete account. The web's Account keeps "Signed in as {email}" with every action.
+- Does: On the phone, Settings shows the name and email, Subscription, Assistants, Preferences, Help and Sign out. The name row opens Sign-in and security: Your name, ways to sign in, two-step sign-in, Devices and Delete account. The web's Account keeps "Signed in as {email}" with every action.
 - Surfaces: web, ios, desktop
 - Check: open Settings on the phone and Account on the web → every action is there.
 

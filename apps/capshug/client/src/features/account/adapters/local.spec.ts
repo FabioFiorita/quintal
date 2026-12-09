@@ -12,10 +12,10 @@ testCapshugAccount<LocalCapshugClient>("in-memory account", (mailbox) => {
   const client = createLocalCapshugClient({ newId, deliverEmail: mailbox.deliver });
   return {
     client,
-    freshDevice: () => client,
+    freshDevice: () => ({ ...client, ...client.anotherDevice() }),
     openLink: client.openLink,
     authenticatorCode: async () => localAuthenticatorCode,
-    signedInOnly: async (signedIn) => signedIn.requireAccount(),
+    signedInOnly: (signedIn) => signedIn.signedInDevices(),
   };
 });
 

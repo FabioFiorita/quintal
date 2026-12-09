@@ -24,12 +24,7 @@ export {
   deleteAccountMutationOptions,
   useDeleteAccount,
 } from "./features/account/delete-account.ts";
-export {
-  requestPasswordResetMutationOptions,
-  resetPasswordMutationOptions,
-  useRequestPasswordReset,
-  useResetPassword,
-} from "./features/account/password-reset.ts";
+export { useRequestPasswordReset, useResetPassword } from "./features/account/password-reset.ts";
 export {
   resendVerificationMutationOptions,
   useResendVerification,
@@ -51,20 +46,17 @@ export {
   useSocialSignInLink,
 } from "./features/account/social-sign-in.ts";
 export {
-  signOutEverywhereMutationOptions,
-  useSignOutEverywhere,
-} from "./features/account/sign-out-everywhere.ts";
+  useSignOutDevice,
+  useSignOutOtherDevices,
+  useSignedInDevices,
+} from "./features/account/signed-in-devices.ts";
 export { signOutMutationOptions, useSignOut } from "./features/account/sign-out.ts";
 export { signUpMutationOptions, useSignUp } from "./features/account/sign-up.ts";
 export {
-  confirmTwoFactorMutationOptions,
-  setUpTwoFactorMutationOptions,
-  turnOffTwoFactorMutationOptions,
   useConfirmTwoFactor,
   useSetUpTwoFactor,
   useTurnOffTwoFactor,
   useVerifyTwoFactor,
-  verifyTwoFactorMutationOptions,
 } from "./features/account/two-factor.ts";
 export { endsSession, TastikApiError, TastikContractError, TastikOfflineError } from "./errors.ts";
 export {

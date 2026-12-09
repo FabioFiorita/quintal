@@ -1,4 +1,4 @@
-import { mutationOptions, queryOptions } from "@tanstack/react-query";
+import { mutationOptions, queryOptions, useMutation, useQuery } from "@tanstack/react-query";
 import type { SignOutDevice } from "../contracts/schemas.ts";
 import type { AccountClient } from "./account.ts";
 import type { AccountScope } from "./session.ts";
@@ -33,4 +33,13 @@ export function signOutOtherDevicesMutationOptions(account: AccountClient, scope
       await queryClient.invalidateQueries({ queryKey: signedInDevicesKey(scope.prefix) });
     },
   });
+}
+
+export function signedInDevicesHooks(useAccount: () => AccountClient, scope: AccountScope) {
+  return {
+    useSignedInDevices: () => useQuery(signedInDevicesQueryOptions(useAccount(), scope)),
+    useSignOutDevice: () => useMutation(signOutDeviceMutationOptions(useAccount(), scope)),
+    useSignOutOtherDevices: () =>
+      useMutation(signOutOtherDevicesMutationOptions(useAccount(), scope)),
+  };
 }

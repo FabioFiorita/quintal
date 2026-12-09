@@ -3,7 +3,8 @@ import { describe, expect, test } from "vitest";
 import type { TastikClient } from "../../../client.ts";
 import { rejectsWith } from "../../lists/adapters/testing.ts";
 
-type TastikAccountHarness = Omit<AccountHarness<TastikClient>, "signedInOnly">;
+type TastikAccountHarness = Omit<AccountHarness<TastikClient>, "signedInOnly"> &
+  Partial<Pick<AccountHarness<TastikClient>, "signedInOnly">>;
 
 export function testTastikAccount(
   name: string,
@@ -12,8 +13,8 @@ export function testTastikAccount(
   testAccountClient<TastikClient>(
     name,
     async (mailbox) => ({
-      ...(await fresh(mailbox)),
       signedInOnly: (client) => client.listLists(),
+      ...(await fresh(mailbox)),
     }),
     rejectsWith,
   );

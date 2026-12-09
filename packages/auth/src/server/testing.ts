@@ -165,6 +165,12 @@ export async function createAuthTestServer({
           .prepare(`SELECT device_id AS deviceId FROM session ORDER BY created_at, rowid`)
           .all<{ deviceId: string | null }>()
       ).results.map(({ deviceId }: { deviceId: string | null }) => deviceId),
+    expireSessionsOf: async (deviceId: string) => {
+      await database.db
+        .prepare(`UPDATE session SET expires_at = 0 WHERE device_id = ?`)
+        .bind(deviceId)
+        .run();
+    },
     async reset() {
       emails.clear();
       rateLimits.reset();

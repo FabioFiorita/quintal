@@ -1,6 +1,12 @@
-import type { SignedOutDevices } from "@quintal/auth/server";
 import { MedicinesError, selfPerson, type SelfPersonContext } from "../medicines/domain.ts";
 import type { Delivery, DueNotice, NoticeMove, ReminderDevice } from "./notices.pure.ts";
+
+export interface SignedOutDevices {
+  accountId: string;
+  signedOut: string[];
+  stillSignedIn: string[];
+  unlistedSignedOut: boolean;
+}
 
 export interface PersonForDailyNotice {
   personId: string;

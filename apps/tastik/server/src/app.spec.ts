@@ -73,10 +73,7 @@ test("asks a build older than the minimum to update before it signs in, and stil
       expect(await response.json()).toEqual({ error: "app_update_required" });
       expect(response.headers.get("access-control-allow-origin")).toBe(desktopOrigin);
     }
-    for (const path of [
-      "/api/auth/sign-out",
-      "/api/auth/delete-user",
-    ]) {
+    for (const path of ["/api/auth/sign-out", "/api/auth/delete-user"]) {
       const response = await server.fetch(`${testOrigin}${path}`, {
         method: "POST",
         headers: { ...old, "content-type": "application/json" },

@@ -6,10 +6,7 @@ export const tokenSessionHeader = "token-session";
 export const appOriginHeader = "expo-origin";
 export const deviceIdHeader = "x-device-id";
 
-export const accountRecoveryPaths = [
-  "/api/auth/sign-out",
-  "/api/auth/delete-user",
-] as const;
+export const accountRecoveryPaths = ["/api/auth/sign-out", "/api/auth/delete-user"] as const;
 
 export const passwordLength = { min: 8, max: 128 } as const;
 

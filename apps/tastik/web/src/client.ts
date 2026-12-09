@@ -32,7 +32,15 @@ export async function startClient(): Promise<{
   const api = import.meta.env.VITE_TASTIK_API;
   if (api === "local" || (import.meta.env.DEV && api !== "http")) {
     const { createLocalTastikClient } = await import("@tastik/client/local");
-    const client = createLocalTastikClient();
+    const client = createLocalTastikClient({
+      userAgent: navigator.userAgent,
+      otherDevices: [
+        {
+          userAgent: "Tastik (iPhone 16; iOS 18.2)",
+          lastActiveAt: new Date(Date.now() - 2 * 86_400_000).toISOString(),
+        },
+      ],
+    });
     window.__tastikLastEmail = (email, kind) => client.lastEmail(email, kind)?.link;
     window.__tastikConfirmEmail = (email) =>
       client.openLink(client.lastEmail(email, "verify_email")?.link ?? "");

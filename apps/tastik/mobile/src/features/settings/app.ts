@@ -9,8 +9,10 @@ import {
   useSession,
   useSetUpTwoFactor,
   useSignInMethods,
+  useSignOutDevice,
+  useSignOutOtherDevices,
+  useSignedInDevices,
   useSignOut,
-  useSignOutEverywhere,
   useTurnOffTwoFactor,
 } from "@tastik/client";
 import {
@@ -35,6 +37,7 @@ export function useSettingsApp(): SettingsApp {
     void Linking.openURL(new URL(sitePath(locale, page), siteOrigin).href);
   return {
     product: useAccountScreenProduct(),
+    locale,
     session: useSession().data,
     signInMethods: {
       methods: useSignInMethods().data,
@@ -49,7 +52,11 @@ export function useSettingsApp(): SettingsApp {
       turnOffTwoFactor: useTurnOffTwoFactor(),
     },
     signOut: useSignOut(),
-    signOutEverywhere: useSignOutEverywhere(),
+    devices: {
+      list: useSignedInDevices(),
+      signOutOne: useSignOutDevice(),
+      signOutOthers: useSignOutOtherDevices(),
+    },
     deleteAccount: useDeleteAccount(),
     ...deleteChoices(useManageSubscription()),
     nameDetail: t("displayName.detail"),

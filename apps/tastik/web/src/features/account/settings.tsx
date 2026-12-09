@@ -1,17 +1,10 @@
-import {
-  useSession,
-  useSignOut,
-  useSignOutEverywhere,
-  useSubscription,
-  useSubscriptionManagement,
-} from "@tastik/client";
+import { useSession, useSignOut, useSubscription, useSubscriptionManagement } from "@tastik/client";
 import { calendarDays } from "@tastik/i18n";
 import { siteLegalLinks, siteOrigin, supportMail } from "@tastik/i18n/site";
 import { subscriptionSummary } from "@quintal/subscriptions/client";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useId, type ReactNode } from "react";
 import { useLanguage } from "../../language.tsx";
-import { Confirm } from "../../ui/confirm.tsx";
 import {
   BotIcon,
   CreditCardIcon,
@@ -34,8 +27,8 @@ import { ConnectAssistant } from "../assistants/connect-assistant.tsx";
 import { ConnectedAssistants } from "../assistants/connected-assistants.tsx";
 import { accountSections, type AccountSection } from "../workspace/dialogs.ts";
 import { DeleteAccount } from "./delete-account.tsx";
+import { SignedInDevices } from "./devices.tsx";
 import { DisplayName } from "./display-name.tsx";
-import { LeaveFailure, useLeave } from "./leave.tsx";
 import { ManageSubscription } from "./manage-subscription.tsx";
 import { SignInMethods } from "./sign-in-methods.tsx";
 import { TwoStepSignIn } from "./two-step.tsx";
@@ -226,34 +219,13 @@ function ProfilePanel() {
 }
 
 function SecurityPanel() {
-  const { t } = useLanguage();
-  const email = useSession().data?.account.email ?? "";
-  const signOutEverywhere = useSignOutEverywhere();
-  const navigate = useNavigate();
-  const { leave, failed } = useLeave(() => navigate({ to: "/welcome", replace: true }));
   return (
     <>
       <SettingsGroup>
         <TwoStepSignIn />
-        <SettingsRow
-          icon={<LogOutIcon />}
-          title={t("account.devices")}
-          description={t("account.signOutEverywhereDetail")}
-          action={
-            <Confirm
-              trigger={t("signOutEverywhere.action")}
-              triggerVariant="outline"
-              title={t("signOutEverywhere.confirm")}
-              description={t("signOutEverywhere.detail", { email })}
-              confirm={t("signOutEverywhere.action")}
-              cancel={t("list.cancel")}
-              onConfirm={() => leave(() => signOutEverywhere.mutateAsync())}
-            />
-          }
-        />
       </SettingsGroup>
       <SignInMethods />
-      <LeaveFailure failed={failed} />
+      <SignedInDevices />
     </>
   );
 }

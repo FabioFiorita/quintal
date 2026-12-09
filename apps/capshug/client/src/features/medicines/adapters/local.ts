@@ -907,6 +907,7 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     },
     alarmsOf,
     lastEmail: account.lastEmail,
+    anotherDevice: account.anotherDevice,
     openLink: account.openLink,
     requireAccount: () => account.requireAccount(),
     subscribe: subscription.subscribe,
@@ -1182,6 +1183,7 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     catalog: { unreachable: boolean };
     requireAccount(): unknown;
     lastEmail: typeof account.lastEmail;
+    anotherDevice: typeof account.anotherDevice;
     openLink: (link: string) => Promise<void>;
     subscribe(): void;
     lapse(): void;

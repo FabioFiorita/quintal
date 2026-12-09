@@ -92,9 +92,9 @@ export function reminderStore(binding: D1Database): ReminderStore {
         .delete(devices)
         .where(and(eq(devices.id, deviceId), eq(devices.accountId, accountId)));
     },
-    async removeSignedOutDevices({ accountId, signedOut, someWithoutDevice, stillSignedIn }) {
+    async removeSignedOutDevices({ accountId, signedOut, stillSignedIn, unlistedSignedOut }) {
       const left = signedOut.length > 0 ? inArray(devices.id, signedOut) : undefined;
-      const unclaimed = someWithoutDevice
+      const unclaimed = unlistedSignedOut
         ? stillSignedIn.length > 0
           ? notInArray(devices.id, stillSignedIn)
           : isNotNull(devices.id)

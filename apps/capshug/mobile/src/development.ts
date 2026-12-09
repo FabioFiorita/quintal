@@ -1,3 +1,5 @@
+import { Platform } from "react-native";
+import { phoneUserAgent } from "@quintal/auth/client";
 import { createAnalytics } from "./integrations/analytics/events.ts";
 import {
   createLocalErrorReporting,
@@ -125,6 +127,13 @@ export function developmentClient(): CapshugClient {
   const client = createLocalCapshugClient({
     newId: randomUUID,
     timeZone: deviceTimeZone,
+    userAgent: phoneUserAgent("Capshug", Platform),
+    otherDevices: [
+      {
+        userAgent: "Capshug (iPad; iOS 18.2)",
+        lastActiveAt: new Date(Date.now() - 3 * 86_400_000).toISOString(),
+      },
+    ],
     now: () => new Date(Date.now() - hoursBack * 3_600_000).toISOString(),
     deliverEmail: (mail) => console.info(`CAPSHUG_ACCOUNT_EMAIL ${JSON.stringify(mail)}`),
   });

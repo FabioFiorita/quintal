@@ -16,12 +16,15 @@ import {
   signInMethodsQueryOptions,
   signInMutationOptions,
   signInWithIdTokenMutationOptions,
-  signOutEverywhereMutationOptions,
+  signOutDeviceMutationOptions,
+  signOutOtherDevicesMutationOptions,
+  signedInDevicesQueryOptions,
   signOutMutationOptions,
   signUpMutationOptions,
   turnOffTwoFactorMutationOptions,
   verifyTwoFactorMutationOptions,
 } from "../../client/index.ts";
+import { DevicesScreen } from "../devices.tsx";
 import { NameScreen } from "../name.tsx";
 import {
   HelpScreen,
@@ -149,6 +152,7 @@ function useExampleSettingsApp(
 ): SettingsApp {
   return {
     product: exampleProduct<AccountScreenKey>(locale),
+    locale,
     session: useQuery(sessionQueryOptions(client, scope)).data,
     signInMethods: {
       methods: useQuery(signInMethodsQueryOptions(client, scope)).data,
@@ -163,14 +167,18 @@ function useExampleSettingsApp(
       turnOffTwoFactor: useMutation(turnOffTwoFactorMutationOptions(client, scope)),
     },
     signOut: useMutation(signOutMutationOptions(client, scope)),
-    signOutEverywhere: useMutation(signOutEverywhereMutationOptions(client, scope)),
+    devices: {
+      list: useQuery(signedInDevicesQueryOptions(client, scope)),
+      signOutOne: useMutation(signOutDeviceMutationOptions(client, scope)),
+      signOutOthers: useMutation(signOutOtherDevicesMutationOptions(client, scope)),
+    },
     deleteAccount: useMutation(deleteAccountMutationOptions(client, scope)),
     help,
     ...extras,
   };
 }
 
-export type SettingsView = "settings" | "security" | "name" | "two-step" | "help";
+export type SettingsView = "settings" | "security" | "name" | "two-step" | "help" | "devices";
 
 function ExampleSettings({
   view,
@@ -194,6 +202,7 @@ function ExampleSettings({
   if (view === "name") return <NameScreen app={app} />;
   if (view === "two-step") return <SettingsTwoStepScreen app={app} />;
   if (view === "help") return <HelpScreen app={app} />;
+  if (view === "devices") return <DevicesScreen app={app} />;
   return <SettingsScreen app={app} {...slots} />;
 }
 
@@ -292,6 +301,7 @@ export function useAccountTestScreen() {
       Partial<Omit<SettingsScreenProps, "app">> & {
         nativeSignIn?: NativeSignIn;
         systemSettings?: boolean;
+        failing?: AccountOperation;
       } = {},
   ) {
     const {
@@ -304,9 +314,11 @@ export function useAccountTestScreen() {
       developer,
       systemSettings = false,
       nativeSignIn = createLocalNativeSignIn().nativeSignIn,
+      failing,
       ...rest
     } = options;
-    const { account, client, locale, show } = await start(rest, false);
+    const { account, client, locale, show, failNext } = await start(rest, false);
+    if (failing) failNext(failing, new TypeError("Failed to fetch"));
     const opened: string[] = [];
     const help: HelpLinks = {
       support: () => opened.push("support"),

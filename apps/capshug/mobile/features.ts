@@ -187,9 +187,14 @@ export function features() {
             },
             security: {
               title: t("settings.signInSecurity"),
-              signOutEverywhere: t("signOutEverywhere.action"),
+              devices: t("devices.title"),
               twoStep: t("twoStep.turnOn"),
               deleteAccount: t("deleteAccount.action"),
+            },
+            devices: {
+              title: t("devices.title"),
+              thisDevice: t("devices.thisDevice"),
+              signOutOthers: t("devices.signOutOthers"),
             },
             reminders: {
               title: t("reminders.title"),
