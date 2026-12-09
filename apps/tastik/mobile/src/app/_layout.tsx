@@ -112,7 +112,7 @@ function Navigator() {
             <Stack.Protected guard={welcomes} redirectTo={firstScreen}>
               <Stack.Screen
                 name="welcome"
-                options={{ headerShown: false }}
+                options={{ headerShown: false, title: "", headerLargeTitle: false }}
                 listeners={{
                   focus: () => analytics.screenViewed({ screen: "onboarding", locale }),
                 }}
