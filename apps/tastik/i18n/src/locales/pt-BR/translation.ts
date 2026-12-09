@@ -891,7 +891,7 @@ export default {
   "onboarding.continue": "Continuar",
   "onboarding.back": "Voltar",
   "onboarding.start": "Começar",
-  "onboarding.signIn": "Já tenho conta ou convite",
+  "onboarding.signIn": "Já tenho conta",
   "onboarding.saveList.title": "Salve sua lista",
   "onboarding.saveList.lead": "Crie sua conta para ter a lista no iPhone, iPad, Mac e na web.",
   "onboarding.position": "Etapa {{position}} de {{total}}",

@@ -879,7 +879,7 @@ export default {
   "onboarding.continue": "Continue",
   "onboarding.back": "Back",
   "onboarding.start": "Get started",
-  "onboarding.signIn": "I have an account or invitation",
+  "onboarding.signIn": "I already have an account",
   "onboarding.saveList.title": "Save your list",
   "onboarding.saveList.lead":
     "Create your account to keep it on your iPhone, iPad, Mac and the web.",

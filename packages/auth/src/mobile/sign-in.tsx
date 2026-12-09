@@ -55,6 +55,8 @@ export interface SignInFormProps {
   social?: SocialSignIn;
   startIn?: SignInMode;
   onModeChange?: (mode: SignInMode) => void;
+  /** The first run's account step can switch to signing up; the sign-in screen can't, so nobody skips the first run. */
+  canSignUp?: boolean;
   onStart?: (method: SignInStart) => void;
 }
 
@@ -89,7 +91,7 @@ export function SignInScreen({ brand, ...form }: SignInScreenProps) {
           {brand.logo}
         </View>
       ) : null}
-      <SignInForm {...form} onModeChange={setMode} />
+      <SignInForm {...form} onModeChange={setMode} canSignUp={false} />
     </FormScreen>
   );
 }
@@ -104,6 +106,7 @@ export function SignInForm({
   social,
   startIn = "signIn",
   onModeChange,
+  canSignUp = true,
   onStart,
 }: SignInFormProps) {
   const t = wordsFor(product);
@@ -232,11 +235,13 @@ export function SignInForm({
         disabled={busy}
         loading={signIn.isPending || signUp.isPending}
       />
-      <SecondaryAction
-        label={signingUp ? t("signUp.toSignIn") : t("signIn.toSignUp")}
-        onPress={() => switchTo(signingUp ? "signIn" : "signUp")}
-        disabled={busy}
-      />
+      {signingUp || canSignUp ? (
+        <SecondaryAction
+          label={signingUp ? t("signUp.toSignIn") : t("signIn.toSignUp")}
+          onPress={() => switchTo(signingUp ? "signIn" : "signUp")}
+          disabled={busy}
+        />
+      ) : null}
     </>
   );
 }
