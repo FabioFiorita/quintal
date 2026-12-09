@@ -122,7 +122,9 @@ function ChoiceCard({
         </FieldContent>
         {control}
       </Field>
-      {reply ? <p className="-mt-3 px-4 pb-4 text-sm font-medium">{reply}</p> : null}
+      {reply ? (
+        <p className="-mt-3 self-stretch px-4 pb-4 text-left text-sm font-medium">{reply}</p>
+      ) : null}
     </FieldLabel>
   );
 }
