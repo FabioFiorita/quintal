@@ -176,6 +176,18 @@ export function useRouter() {
   return router;
 }
 
+const noCleanup = () => undefined;
+
+function replaceWith(href: string) {
+  router.replace(href);
+  return noCleanup;
+}
+
+export function Redirect({ href }: { href: string }) {
+  useRegistered(href, replaceWith);
+  return null;
+}
+
 const navigation = {
   goBack: () => remove("navigation.goBack"),
   getState: () =>
