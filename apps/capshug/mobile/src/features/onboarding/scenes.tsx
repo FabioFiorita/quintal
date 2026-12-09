@@ -1,4 +1,5 @@
 import { doseVerb, type DoseVerb } from "@capshug/contracts";
+import { ScenePanel } from "@quintal/onboarding/mobile";
 import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import {
@@ -19,10 +20,6 @@ import {
 import type { Pack } from "../medicines/pack.ts";
 import { isoWeekday, useFirstRun } from "./first-run.tsx";
 import { useShowing } from "./showing.ts";
-
-function Panel({ children }: { children: ReactNode }) {
-  return <View className="gap-4 rounded-3xl bg-selected/10 px-4 py-5">{children}</View>;
-}
 
 function TakenBadge({ verb }: { verb: DoseVerb }) {
   const { t } = useLanguage();
@@ -64,7 +61,7 @@ function TodayRound() {
   const total = welcomeRows.length;
   const progress = t("onboarding.welcome.progress", { done, total });
   return (
-    <Panel>
+    <ScenePanel>
       <View className="gap-2 rounded-3xl border border-border bg-card px-4 pt-3.5 pb-1">
         <View className="flex-row items-center justify-between">
           <Text variant="heading">{t("today.title")}</Text>
@@ -107,7 +104,7 @@ function TodayRound() {
           </>
         ) : null}
       </View>
-    </Panel>
+    </ScenePanel>
   );
 }
 
@@ -176,14 +173,14 @@ function Card({ children }: { children: ReactNode }) {
 export function MedicineScene({ someone }: { someone: boolean }) {
   const showing = useShowing();
   return (
-    <Panel>
+    <ScenePanel>
       <Card>
         <MedicineRow detail={showing.detail} someone={someone} />
         {showing.name === "" ? (
           <View className="h-9 self-stretch rounded-xl border-2 border-dashed border-border" />
         ) : null}
       </Card>
-    </Panel>
+    </ScenePanel>
   );
 }
 
@@ -202,7 +199,7 @@ export function ScheduleScene() {
   const daily = showing.repetition === "every_day" || showing.repetition === "every_few_hours";
   const picked = schedule.weekdays.length > 0 ? schedule.weekdays : [isoWeekday(schedule.startsOn)];
   return (
-    <Panel>
+    <ScenePanel>
       <Card>
         <MedicineRow detail={showing.summary ?? showing.detail} />
         {showing.repetition === "when_needed" ? null : (
@@ -221,7 +218,7 @@ export function ScheduleScene() {
           </View>
         )}
       </Card>
-    </Panel>
+    </ScenePanel>
   );
 }
 
@@ -268,7 +265,7 @@ export function StockScene() {
   const showing = useShowing();
   const pack = showing.pack(false);
   return (
-    <Panel>
+    <ScenePanel>
       <Card>
         <MedicineRow detail={showing.left ?? showing.detail} />
         {pack.kind === "uncounted" ? (
@@ -277,7 +274,7 @@ export function StockScene() {
           <PackPicture pack={pack} label={showing.left ?? ""} />
         )}
       </Card>
-    </Panel>
+    </ScenePanel>
   );
 }
 
@@ -288,7 +285,7 @@ export function TakeScene() {
   const time = showing.next ? showing.writeTime(showing.next) : t("onboarding.whenNeeded");
   const takeLabel = t("today.take", { context: doseVerb(draft.form) });
   return (
-    <Panel>
+    <ScenePanel>
       <Card>
         <MedicineRow
           time={time}
@@ -332,17 +329,17 @@ export function TakeScene() {
           <View className="h-5" />
         )}
       </View>
-    </Panel>
+    </ScenePanel>
   );
 }
 
 export function HeartScene() {
   return (
-    <Panel>
+    <ScenePanel>
       <View className="items-center">
         <CapsuleHeart width={120} delay={200} />
       </View>
-    </Panel>
+    </ScenePanel>
   );
 }
 

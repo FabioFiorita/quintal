@@ -34,7 +34,13 @@ export function onboardingCopy(t: Translate): OnboardingCopy<TastikOnboarding> {
       })[problem],
     steps: {
       promise: { title: t("onboarding.promise.title"), lead: t("onboarding.promise.lead") },
-      demo: { title: t("onboarding.demo.title"), lead: t("onboarding.demo.lead") },
+      demo: ({ lists_most }) => {
+        const name = lists_most?.[0] ?? "groceries";
+        return {
+          title: t("onboarding.demo.title", { name: starter.names[name] }),
+          lead: t(`onboarding.demo.lead.${starterLists[name].kind}`),
+        };
+      },
       lists_most: {
         title: t("onboarding.listsMost.title"),
         lead: t("onboarding.listsMost.lead"),

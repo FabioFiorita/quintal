@@ -9,13 +9,13 @@ export const tastikOnboarding = defineOnboarding({
   id: "tastik_first_run",
   steps: [
     { kind: "promise", id: "promise" },
-    { kind: "demo", id: "demo" },
     {
       kind: "question",
       id: "lists_most",
       choice: "one",
       options: ["groceries", "packing", "home", "counts", "expenses"],
     },
+    { kind: "demo", id: "demo" },
     {
       kind: "question",
       id: "shares_with",
