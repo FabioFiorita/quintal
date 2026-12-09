@@ -1,6 +1,6 @@
 import { Pressable, Text, View } from "react-native";
 import type { PurchasesUserId } from "../../client/purchases-user.ts";
-import type { PaywallEvents, PlanChoice, Purchases } from "./purchases.ts";
+import type { PaywallEvents, PaywallProps, PlanChoice, Purchases } from "./purchases.ts";
 
 export type LocalOutcome = "bought" | "cancelled" | "failed";
 
@@ -44,9 +44,14 @@ export function createLocalPurchases({
     events.onRestoreCompleted();
   }
 
-  function Paywall(events: PaywallEvents) {
+  function Paywall({ variables = {}, ...events }: PaywallProps) {
     return (
       <View className="flex-1 justify-center gap-3 px-4">
+        {Object.entries(variables).map(([name, value]) => (
+          <Text key={name} className="font-sans text-foreground">
+            {value}
+          </Text>
+        ))}
         {plans.map(({ label, ...plan }) => (
           <Pressable
             key={plan.period}

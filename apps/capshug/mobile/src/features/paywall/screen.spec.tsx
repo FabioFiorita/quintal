@@ -3,10 +3,31 @@ import {
   routerReplacements,
   setRouterHistory,
 } from "@quintal/mobile-testing/expo-router";
+import type { LocalCapshugClient } from "@capshug/client/local";
+import type { CreateMedicine } from "@capshug/contracts";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import SubscribeRoute from "../../app/subscribe.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
+
+function medicine(client: LocalCapshugClient, name: string): CreateMedicine {
+  return {
+    id: client.newId(),
+    name,
+    form: "pill",
+    stock: 30,
+    schedules: [
+      {
+        id: client.newId(),
+        kind: "times",
+        startsOn: "2026-12-04",
+        times: [{ time: "08:00", amount: 1 }],
+        every: 1,
+        unit: "day",
+      },
+    ],
+  };
+}
 
 const funnel = (entries: readonly { event: string }[]) =>
   entries.filter(({ event }) => event !== "screen_viewed");
@@ -124,5 +145,61 @@ describe("Capshug's paywall on the phone", () => {
     await expect
       .element(page.getByRole("link", { name: "Já assinou? Verificar de novo" }))
       .toBeVisible();
+  });
+});
+
+describe("the medicine Capshug's paywall names", () => {
+  const { show } = useTestScreen();
+
+  test("names the medicine added in the first run", async () => {
+    await show(<SubscribeRoute />, {
+      subscribed: false,
+      firstMedicineKept: {
+        id: "00000000-0000-4000-8000-000000000101",
+        name: "Sinvastatina 20 mg",
+        form: "pill",
+        stock: 30,
+        schedules: [
+          {
+            id: "00000000-0000-4000-8000-000000000102",
+            kind: "times",
+            startsOn: "2026-12-04",
+            times: [{ time: "08:00", amount: 1 }],
+            every: 1,
+            unit: "day",
+          },
+        ],
+      },
+    });
+    await expect.element(page.getByText("Sinvastatina 20 mg")).toBeVisible();
+  });
+
+  test("after the subscription ends, names their first active medicine and skips paused ones", async () => {
+    await show(<SubscribeRoute />, {
+      before: async (client) => {
+        const paused = await client.createMedicine(medicine(client, "Amoxicilina 500 mg"));
+        await client.pauseMedicine(paused.id, { until: null });
+        await client.createMedicine(medicine(client, "Sinvastatina 20 mg"));
+        client.lapse();
+      },
+    });
+    await expect.element(page.getByText("Sinvastatina 20 mg")).toBeVisible();
+    await expect.element(page.getByText("Amoxicilina 500 mg")).not.toBeInTheDocument();
+  });
+
+  test("with no active medicine, says your medicines", async () => {
+    await show(<SubscribeRoute />, {
+      before: async (client) => {
+        const paused = await client.createMedicine(medicine(client, "Amoxicilina 500 mg"));
+        await client.pauseMedicine(paused.id, { until: null });
+        client.lapse();
+      },
+    });
+    await expect.element(page.getByText("Your medicines")).toBeVisible();
+  });
+
+  test("with no medicine yet, says seus remédios in Portuguese", async () => {
+    await show(<SubscribeRoute />, { subscribed: false, locale: "pt-BR" });
+    await expect.element(page.getByText("Seus remédios")).toBeVisible();
   });
 });
