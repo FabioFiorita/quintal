@@ -19,8 +19,8 @@ describe("Tastik's first run", () => {
   test("follows the approved order, creating the account right before the paywall, with no rating step", () => {
     expect(tastikOnboarding.steps.map((step) => step.kind)).toEqual([
       "promise",
-      "demo",
       "question",
+      "demo",
       "question",
       "question",
       "question",

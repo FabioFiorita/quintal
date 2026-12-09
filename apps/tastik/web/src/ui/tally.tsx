@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { motion, useReducedMotion } from "motion/react";
 
 const strokes = [347, 457, 567, 677];
@@ -14,11 +15,20 @@ function drawn(whole: boolean, delay: number, duration: number) {
   } as const;
 }
 
-export function TallyDrawing() {
+export function Tally({
+  count,
+  every,
+  className,
+}: {
+  count: number;
+  every?: number;
+  className?: string;
+}) {
   const whole = useReducedMotion() === true;
+  const gap = every ?? 0;
   return (
-    <svg aria-hidden="true" viewBox="220 270 584 484" className="h-16 w-auto self-start">
-      {strokes.map((x, index) => (
+    <svg aria-hidden="true" viewBox="220 270 584 484" className={cn("w-auto", className)}>
+      {strokes.slice(0, count).map((x, index) => (
         <motion.line
           key={x}
           x1={x}
@@ -28,19 +38,25 @@ export function TallyDrawing() {
           className="stroke-foreground"
           strokeWidth={60}
           strokeLinecap="round"
-          {...drawn(whole, index * 0.3, 0.25)}
+          {...drawn(whole, index * gap, 0.25)}
         />
       ))}
-      <motion.line
-        x1={252}
-        y1={672}
-        x2={772}
-        y2={352}
-        className="stroke-selected"
-        strokeWidth={68}
-        strokeLinecap="round"
-        {...drawn(whole, strokes.length * 0.3, 0.4)}
-      />
+      {count > strokes.length ? (
+        <motion.line
+          x1={252}
+          y1={672}
+          x2={772}
+          y2={352}
+          className="stroke-selected"
+          strokeWidth={68}
+          strokeLinecap="round"
+          {...drawn(whole, strokes.length * gap, 0.4)}
+        />
+      ) : null}
     </svg>
   );
+}
+
+export function TallyDrawing() {
+  return <Tally count={strokes.length + 1} every={0.3} className="h-16 self-start" />;
 }

@@ -233,6 +233,7 @@ export {
   starterListWords,
 } from "./features/onboarding/copy.ts";
 export {
+  firstListName,
   helpsWith,
   starterList,
   starterLists,
@@ -244,6 +245,12 @@ export {
   type TastikOnboarding,
   type TastikOnboardingAnswers,
 } from "./features/onboarding/flow.ts";
+export {
+  TryListProvider,
+  useTriedLists,
+  useTryList,
+  type TryItem,
+} from "./features/onboarding/try-list.ts";
 export {
   refreshSubscriptionMutationOptions,
   subscriptionManagementQueryOptions,

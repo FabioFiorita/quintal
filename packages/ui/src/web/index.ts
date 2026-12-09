@@ -1,3 +1,4 @@
+export { useBeatsUnless, useLoopUnless } from "../ui/hooks/use-beats.ts";
 export { useRenderAgainAt } from "../ui/hooks/use-render-again-at.ts";
 export { useReportOnce } from "../ui/hooks/use-report-once.ts";
 export { CopyField } from "./copy-field.tsx";

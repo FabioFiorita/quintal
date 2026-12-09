@@ -1,6 +1,7 @@
 import type { OnboardingCopy } from "@quintal/onboarding/contracts";
 import type { Translate } from "@tastik/i18n";
 import {
+  firstListName,
   forgettingLine,
   starterLists,
   type HelpLine,
@@ -34,7 +35,13 @@ export function onboardingCopy(t: Translate): OnboardingCopy<TastikOnboarding> {
       })[problem],
     steps: {
       promise: { title: t("onboarding.promise.title"), lead: t("onboarding.promise.lead") },
-      demo: { title: t("onboarding.demo.title"), lead: t("onboarding.demo.lead") },
+      demo: (answers) => {
+        const name = firstListName(answers);
+        return {
+          title: t("onboarding.demo.title", { name: starter.names[name] }),
+          lead: t(`onboarding.demo.lead.${starterLists[name].kind}`),
+        };
+      },
       lists_most: {
         title: t("onboarding.listsMost.title"),
         lead: t("onboarding.listsMost.lead"),
@@ -88,21 +95,19 @@ export function onboardingCopy(t: Translate): OnboardingCopy<TastikOnboarding> {
           somewhere_else: t("onboarding.foundUs.somewhereElse"),
         },
       },
-      setting_up: ({ lists_most, shares_with }) => {
-        const name = lists_most?.[0] ?? "groceries";
+      setting_up: (answers) => {
+        const name = firstListName(answers);
         return {
           title: t("onboarding.settingUp.title", { name: starter.names[name] }),
           lines: [
             t(`onboarding.settingUp.kind.${starterLists[name].kind}`),
             t("onboarding.settingUp.items"),
-            ready[shares_with?.[0] ?? "just_me"],
+            ready[answers.shares_with?.[0] ?? "just_me"],
           ],
         };
       },
-      starter_list: ({ lists_most }) => ({
-        title: t("onboarding.starterList.title", {
-          name: starter.names[lists_most?.[0] ?? "groceries"],
-        }),
+      starter_list: (answers) => ({
+        title: t("onboarding.starterList.title", { name: starter.names[firstListName(answers)] }),
         lead: t("onboarding.starterList.lead"),
         action: t("onboarding.starterList.save"),
       }),

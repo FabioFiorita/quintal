@@ -1,4 +1,4 @@
-import { Pressable, Text } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
 export function Pill({
   label,
@@ -7,8 +7,16 @@ export function Pill({
 }: {
   label: string;
   accessibilityLabel?: string;
-  onPress: () => void;
+  onPress?: () => void;
 }) {
+  const text = <Text className="font-sans text-[14px] font-semibold text-foreground">{label}</Text>;
+  if (!onPress) {
+    return (
+      <View className="min-h-9 justify-center rounded-4xl border border-border bg-input/30 px-3.5">
+        {text}
+      </View>
+    );
+  }
   return (
     <Pressable
       accessibilityRole="button"
@@ -17,7 +25,7 @@ export function Pill({
       onPress={onPress}
       className="min-h-9 justify-center rounded-4xl border border-border bg-input/30 px-3.5 active:bg-muted"
     >
-      <Text className="font-sans text-[14px] font-semibold text-foreground">{label}</Text>
+      {text}
     </Pressable>
   );
 }

@@ -265,19 +265,16 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const ready = step.kind === "form" || step.kind === "demo" ? stepDone(step.id) : true;
+    const ready =
+      step.kind === "form" || step.kind === "demo" ? stepDone(step.id, journey.answers) : true;
     apply(next(flow, journey, Date.now(), { leftOut, ready }));
   }
 
   function body() {
     switch (step.kind) {
-      case "promise": {
-        const { Promise: PromiseVisual } = slots;
-        return PromiseVisual ? <PromiseVisual /> : null;
-      }
       case "demo": {
         const { Demo } = slots;
-        return Demo ? <Demo checked={journey.checked} /> : null;
+        return Demo ? <Demo checked={journey.checked} answers={journey.answers} /> : null;
       }
       case "tip": {
         const { Tip } = slots;

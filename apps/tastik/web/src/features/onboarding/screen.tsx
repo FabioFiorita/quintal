@@ -1,12 +1,16 @@
 import { SignInForm, SignUpForm, TwoStepCodeForm } from "@quintal/auth/web";
 import { useKeptOnDevice } from "@quintal/onboarding/client";
+import type { SavedJourney } from "@quintal/onboarding/contracts";
 import { OnboardingFlow, type AccountProps, type PaywallProps } from "@quintal/onboarding/web";
 import { useReportOnce } from "@quintal/ui/web";
 import { Button } from "@quintal/ui/shadcn/button";
 import {
   onboardingCopy,
   tastikOnboarding,
+  firstListName,
+  TryListProvider,
   useSession,
+  useTriedLists,
   useSignIn,
   useSignUp,
   useVerifyTwoFactor,
@@ -22,10 +26,10 @@ import { useSocialSignIn } from "../sign-in/social.ts";
 import { AccountMenu } from "../account/account-menu.tsx";
 import { Page } from "../../ui/page.tsx";
 import { SiteFooter } from "../../site-footer.tsx";
-import { OnboardingDemo } from "./demo.tsx";
-import { EveryList } from "./every-list.tsx";
 import { HowTastikHelps } from "./helps.tsx";
+import { onboardingScene } from "./scenes.tsx";
 import { StarterListEditor } from "./starter-list.tsx";
+import { TryNudge } from "./try-list.tsx";
 import { TallyDrawing } from "../../ui/tally.tsx";
 
 const route = getRouteApi("/welcome");
@@ -100,14 +104,13 @@ function SaveList({ answers, choose }: AccountProps<TastikOnboarding>) {
   );
 }
 
-export function OnboardingScreen() {
+function FirstRun({ saved }: { saved: SavedJourney | null }) {
   const { t } = useLanguage();
   const { analytics } = useIntegrations();
   const { onboarding } = route.useRouteContext();
-  const saved = useKeptOnDevice(onboarding);
   const session = useSession();
   const router = useRouter();
-  if (saved === undefined) return null;
+  const tried = useTriedLists();
 
   return (
     <Page
@@ -120,8 +123,9 @@ export function OnboardingScreen() {
       <OnboardingFlow
         flow={tastikOnboarding}
         copy={onboardingCopy(t)}
-        Promise={EveryList}
-        Demo={OnboardingDemo}
+        scene={onboardingScene}
+        Demo={TryNudge}
+        stepDone={(step, answers) => step !== "demo" || tried(firstListName(answers))}
         Progress={TallyDrawing}
         Reveal={StarterListEditor}
         Account={SaveList}
@@ -136,5 +140,16 @@ export function OnboardingScreen() {
         }
       />
     </Page>
+  );
+}
+
+export function OnboardingScreen() {
+  const { onboarding } = route.useRouteContext();
+  const saved = useKeptOnDevice(onboarding);
+  if (saved === undefined) return null;
+  return (
+    <TryListProvider>
+      <FirstRun saved={saved} />
+    </TryListProvider>
   );
 }

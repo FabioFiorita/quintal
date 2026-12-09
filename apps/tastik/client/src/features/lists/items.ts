@@ -16,11 +16,21 @@ import {
   type UpdateItem,
 } from "@tastik/contracts";
 
-export function isDone(item: Item): boolean {
+type Kanban = Extract<Item, { kind: "kanban" }>;
+type Calculator = Extract<Item, { kind: "calculator" }>;
+
+export function isDone(
+  item: Pick<Kanban, "kind" | "stage"> | Pick<Exclude<Item, Kanban>, "kind" | "done">,
+): boolean {
   return item.kind === "kanban" ? item.stage === "done" : item.done;
 }
 
-export function listTotal(items: readonly Item[]): number {
+export function listTotal(
+  items: readonly (
+    | Pick<Calculator, "kind" | "done" | "amount">
+    | Pick<Exclude<Item, Calculator>, "kind">
+  )[],
+): number {
   return items.reduce(
     (sum, item) => (item.kind === "calculator" && !item.done ? sum + item.amount : sum),
     0,

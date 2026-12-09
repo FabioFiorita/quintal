@@ -1,8 +1,12 @@
+import type { SavedJourney } from "@quintal/onboarding/contracts";
 import { OnboardingFlow, type AccountProps, type PaywallProps } from "@quintal/onboarding/mobile";
 import {
   onboardingCopy,
   tastikOnboarding,
+  firstListName,
+  TryListProvider,
   useSession,
+  useTriedLists,
   type TastikOnboarding,
 } from "@tastik/client";
 import { useRouter } from "expo-router";
@@ -19,10 +23,11 @@ import {
 import { useEntry } from "../paywall/entry-gate.tsx";
 import { AnswerMark } from "./answer-mark.tsx";
 import { CreateAccountForm } from "../sign-in/screen.tsx";
-import { OnboardingDemo } from "./demo.tsx";
 import { useSavedOnboarding } from "./device.ts";
 import { HowTastikHelps } from "./helps.tsx";
+import { onboardingScene } from "./scenes.tsx";
 import { StarterListEditor } from "./starter-list.tsx";
+import { TryNudge } from "./try-list.tsx";
 
 function OnToPaywall({ complete }: PaywallProps<TastikOnboarding>) {
   useReportOnce("paywall", () => complete());
@@ -51,20 +56,21 @@ function SaveList({ answers, choose }: AccountProps<TastikOnboarding>) {
   );
 }
 
-export function OnboardingScreen() {
+function FirstRun({ saved }: { saved: SavedJourney | null }) {
   const { t } = useLanguage();
   const { analytics, onboarding } = useIntegrations();
   const router = useRouter();
   const { ready } = useEntry();
-  const saved = useSavedOnboarding();
-  if (saved === undefined) return <Loading label={t("app.title")} />;
+  const tried = useTriedLists();
 
   return (
     <OnboardingFlow
       flow={tastikOnboarding}
       copy={onboardingCopy(t)}
+      scene={onboardingScene}
       OptionMark={AnswerMark}
-      Demo={OnboardingDemo}
+      Demo={TryNudge}
+      stepDone={(step, answers) => step !== "demo" || tried(firstListName(answers))}
       Progress={TallyDrawing}
       Reveal={StarterListEditor}
       Account={SaveList}
@@ -79,5 +85,16 @@ export function OnboardingScreen() {
         router.replace("/subscribe");
       }}
     />
+  );
+}
+
+export function OnboardingScreen() {
+  const { t } = useLanguage();
+  const saved = useSavedOnboarding();
+  if (saved === undefined) return <Loading label={t("app.title")} />;
+  return (
+    <TryListProvider>
+      <FirstRun saved={saved} />
+    </TryListProvider>
   );
 }

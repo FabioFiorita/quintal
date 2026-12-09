@@ -5,6 +5,7 @@ export {
   Button,
   Choice,
   EmptyState,
+  Enter,
   entryDecision,
   ErrorState,
   FormScreen,
@@ -36,6 +37,8 @@ export {
   useReportOnce,
   useSavedChanges,
   useSheets,
+  useBeats,
+  useLoop,
   useStackOptions,
   useWhenReady,
   useWideScreen,
@@ -52,4 +55,4 @@ export { ColorPicker, IconPicker } from "./mark-picker.tsx";
 export { Pill } from "./pill.tsx";
 export { Screen } from "./screen.tsx";
 export { Stepper } from "./stepper.tsx";
-export { TallyDrawing } from "./tally.tsx";
+export { Tally, TallyDrawing } from "./tally.tsx";

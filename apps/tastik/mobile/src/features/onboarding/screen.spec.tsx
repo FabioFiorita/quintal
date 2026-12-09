@@ -17,11 +17,12 @@ const answers = tastikOnboarding.steps.flatMap((step) =>
 const words = {
   en: {
     promise: "Every list in one place",
-    demo: "Try it right here",
-    tick: "Sunscreen",
-    more: "Bottles of water, more",
-    move: "Book the hotel: To do. Move to Doing",
-    doing: "Doing",
+    demo: "Try your Shared costs list",
+    demoLead: "Tick a cost to take it off the total.",
+    dinner: "Dinner out",
+    before: "Total 186.5",
+    after: "Total 124.5",
+    nudge: "Try it once to continue.",
     listsMost: "What will your first list be?",
     listsMostLead: "Tastik sets it up for you.",
     expenses: "Shared costs",
@@ -64,11 +65,12 @@ const words = {
   },
   "pt-BR": {
     promise: "Todas as suas listas num só lugar",
-    demo: "Experimente aqui",
-    tick: "Protetor solar",
-    more: "Garrafas de água, mais",
-    move: "Reservar o hotel: A fazer. Mover para Fazendo",
-    doing: "Fazendo",
+    demo: "Experimente sua lista de Contas divididas",
+    demoLead: "Marque um gasto para tirá-lo do total.",
+    dinner: "Jantar fora",
+    before: "Total 186,5",
+    after: "Total 124,5",
+    nudge: "Experimente uma vez para continuar.",
     listsMost: "Qual vai ser sua primeira lista?",
     listsMostLead: "O Tastik monta para você.",
     expenses: "Contas divididas",
@@ -216,29 +218,34 @@ describe("onboarding on the phone", () => {
       await expect.element(page.getByRole("link", { name: w.signIn })).toBeVisible();
       await button(w.start).click();
 
-      await expect.element(heading()).toHaveTextContent(w.demo);
+      await expect.element(heading()).toHaveTextContent(w.listsMost);
       await expect
         .element(page.getByRole("progressbar"))
         .toHaveAttribute("aria-valuetext", w.position);
-      const tick = page.getByRole("checkbox", { name: w.tick, exact: true });
-      await tick.click();
-      await expect.element(tick).toBeChecked();
-      await button(w.more).click();
-      await expect.element(page.getByText("3", { exact: true })).toBeVisible();
-      await button(w.move).click();
-      await expect.element(page.getByText(w.doing, { exact: true })).toBeVisible();
-      await button(w.continue).click();
-
-      await expect.element(heading()).toHaveTextContent(w.listsMost);
       await expect.element(page.getByText(w.listsMostLead)).toBeVisible();
       await button(w.continue).click();
       await expect.element(page.getByRole("alert")).toHaveTextContent(w.missing);
       await button(w.expenses).click();
       await button(w.continue).click();
 
+      await expect.element(heading()).toHaveTextContent(w.demo);
+      await expect.element(page.getByText(w.demoLead)).toBeVisible();
+      await expect.element(page.getByText(w.before, { exact: true })).toBeVisible();
+      await button(w.continue).click();
+      await expect.element(page.getByRole("alert")).toHaveTextContent(w.nudge);
+      const dinner = page.getByRole("checkbox", { name: w.dinner, exact: true });
+      await dinner.click();
+      await expect.element(dinner).toBeChecked();
+      await expect.element(page.getByText(w.after, { exact: true })).toBeVisible();
+      await button(w.continue).click();
+
       await expect.element(heading()).toHaveTextContent(w.sharesWith);
       await button(w.back).click();
+      await expect.element(heading()).toHaveTextContent(w.demo);
+      await expect.element(dinner).toBeChecked();
+      await button(w.back).click();
       await expect.element(button(w.expenses)).toHaveAttribute("aria-selected", "true");
+      await button(w.continue).click();
       await button(w.continue).click();
       await expect.element(page.getByText(w.sharesWithLead)).toBeVisible();
       await button(w.family).click();
@@ -323,12 +330,14 @@ describe("onboarding on the phone", () => {
       expect(funnel.filter((entry) => entry.event.startsWith("onboarding_"))).toEqual([
         { event: "onboarding_started", properties: { flow, step_count: 10 } },
         viewed("promise", "promise", 1),
-        viewed("demo", "demo", 2),
-        viewed("lists_most", "question", 3),
+        viewed("lists_most", "question", 2),
         answered("lists_most"),
+        viewed("demo", "demo", 3),
         viewed("shares_with", "question", 4),
-        viewed("lists_most", "question", 3),
+        viewed("demo", "demo", 3),
+        viewed("lists_most", "question", 2),
         answered("lists_most"),
+        viewed("demo", "demo", 3),
         viewed("shares_with", "question", 4),
         answered("shares_with"),
         viewed("gets_in_way", "question", 5),
@@ -361,6 +370,24 @@ describe("onboarding on the phone", () => {
     await page.getByRole("link", { name: "Have an account or an invitation? Sign in" }).click();
     expect(routerNavigations()).toEqual(["/sign-in"]);
     expect(await onboarding.saved()).toBeNull();
+  });
+
+  test("trying one list doesn't count for the list picked after going back", async () => {
+    await show(<OnboardingScreen />, { subscribed: false, signedOut: true });
+    await button("Get started").click();
+    await button("Counts and habits").click();
+    await button("Continue").click();
+    await page.getByRole("checkbox", { name: "Glasses of water", exact: true }).click();
+    await button("Back").click();
+    await button("Home projects").click();
+    await button("Continue").click();
+    await expect.element(heading()).toHaveTextContent("Try your Home projects list");
+    await button("Continue").click();
+    await expect.element(page.getByRole("alert")).toHaveTextContent("Try it once to continue.");
+    await button("Fix the shelf: Doing. Move to Done").click();
+    await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+    await button("Continue").click();
+    await expect.element(heading()).toHaveTextContent("Who else will use it?");
   });
 
   test("I have an invitation, at the account step, leaves for sign-in with the answers kept", async () => {
