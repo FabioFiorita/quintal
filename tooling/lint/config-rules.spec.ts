@@ -48,6 +48,9 @@ const planted: Record<string, Planted> = {
     source: 'export const options = { presentation: "modal" };',
   },
   "product-rules/keyboard-screen": jsx("<KeyboardAvoidingView />"),
+  "product-rules/form-main-action": jsx(
+    '<ActionScreen><Button label="Save" onPress={() => undefined} /></ActionScreen>',
+  ),
   "product-rules/cached-writes": {
     source:
       'import { QueryClient } from "@tanstack/react-query";\nnew QueryClient().setQueryData(["example"], 1);',
