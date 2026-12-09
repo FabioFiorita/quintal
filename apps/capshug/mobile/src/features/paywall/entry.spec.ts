@@ -5,11 +5,10 @@ const lapsed = { active: false, expiresAt: null };
 const active = { active: true, expiresAt: "2027-01-04T10:00:00.000Z" };
 
 describe("where the phone app opens", () => {
-  test("an unconfirmed email opens on Check your email, before onboarding, the paywall or Today", () => {
+  test("an unconfirmed email opens on Check your email, before the paywall or Today, when this device's first run never reached the account step", () => {
     for (const facts of [
       { subscription: lapsed, medicineCount: 0, reachedAccount: false, importing: false },
-      { subscription: lapsed, medicineCount: 0, reachedAccount: true, importing: false },
-      { subscription: active, medicineCount: 3, reachedAccount: true, importing: false },
+      { subscription: active, medicineCount: 3, reachedAccount: false, importing: false },
       {
         subscription: undefined,
         medicineCount: undefined,
@@ -27,6 +26,31 @@ describe("where the phone app opens", () => {
         reads: false,
         imports: false,
         firstScreen: "/verify-email",
+      });
+    }
+  });
+
+  test("an account made in the first run confirms its email as one of the first run's steps", () => {
+    for (const facts of [
+      { subscription: lapsed, medicineCount: 0, reachedAccount: true, importing: false },
+      { subscription: active, medicineCount: 3, reachedAccount: true, importing: false },
+      {
+        subscription: undefined,
+        medicineCount: undefined,
+        reachedAccount: true,
+        importing: false,
+      },
+    ]) {
+      expect(entry({ signedIn: true, verified: false, ...facts })).toEqual({
+        signsIn: false,
+        confirmsEmail: false,
+        ready: false,
+        lapsed: false,
+        newcomer: false,
+        welcomes: true,
+        reads: false,
+        imports: false,
+        firstScreen: "/onboarding",
       });
     }
   });

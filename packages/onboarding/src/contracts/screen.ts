@@ -1,5 +1,6 @@
 import type { ComponentType, ReactNode } from "react";
 import type { OnboardingEvent } from "./events.ts";
+import type { AccountState } from "./journey.ts";
 import type {
   AccountMethod,
   AnswerProblem,
@@ -38,7 +39,7 @@ export type OnboardingCopy<Of extends Flow> = {
   readonly position: (position: number, count: number) => string;
   readonly problem: (problem: AnswerProblem, limits: { min: number; max: number }) => string;
   readonly steps: {
-    readonly [Step in Exclude<StepIn<Of>, { kind: "paywall" }> as Step["id"]]:
+    readonly [Step in Exclude<StepIn<Of>, { kind: "paywall" | "confirm" }> as Step["id"]]:
       | StepWords<Step>
       | ((answers: Partial<OnboardingAnswers<Of>>) => StepWords<Step>);
   };
@@ -51,6 +52,10 @@ export interface RevealProps<Of extends Flow> {
 export interface PaywallProps<Of extends Flow> {
   answers: Partial<OnboardingAnswers<Of>>;
   complete: () => void;
+}
+
+export interface ConfirmProps {
+  progress: ReactNode;
 }
 
 export interface AccountProps<Of extends Flow> {
@@ -105,6 +110,12 @@ type Slots<Of extends Flow> = {
       }
     : unknown) &
   (Has<Of, "reveal"> extends true ? { Reveal: ComponentType<RevealProps<Of>> } : unknown) &
+  (Has<Of, "confirm"> extends true
+    ? {
+        Confirm: ComponentType<ConfirmProps>;
+        confirming: boolean;
+      }
+    : unknown) &
   (Has<Of, "form"> extends true
     ? {
         Form: ComponentType<FormProps<Of>>;
@@ -150,6 +161,8 @@ export interface AnySlots {
   Tip?: ComponentType<{ step: string; answers: Answers }>;
   Demo?: ComponentType<{ checked: boolean; answers: Answers }>;
   Reveal?: ComponentType<{ answers: Answers }>;
+  Confirm?: ComponentType<ConfirmProps>;
+  confirming?: boolean;
   Form?: ComponentType<{ step: string; answers: Answers; checked: boolean }>;
   stepDone?: (step: string, answers: Answers) => boolean;
   scene?: (props: { step: string; answers: Answers }) => ReactNode;
@@ -158,15 +171,22 @@ export interface AnySlots {
 }
 
 export function looseProps<Of extends Flow>(props: OnboardingFlowProps<Of>) {
+  const slots = props as unknown as AnySlots;
+  const account: AccountState = props.accountReady
+    ? "ready"
+    : slots.confirming
+      ? "unconfirmed"
+      : "none";
   return {
     flow: props.flow as Flow,
     copy: props.copy as Copy,
-    slots: props as unknown as AnySlots,
+    slots,
     onEvent: props.onEvent,
     onComplete: props.onComplete as (answers: Answers) => void,
     saved: props.saved,
     onSave: props.onSave,
     accountReady: props.accountReady,
+    account,
     onSignIn: props.onSignIn,
   };
 }

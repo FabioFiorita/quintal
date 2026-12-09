@@ -10,6 +10,7 @@ export const stepKinds = [
   "progress",
   "reveal",
   "account",
+  "confirm",
   "paywall",
 ] as const;
 export type StepKind = (typeof stepKinds)[number];
@@ -23,9 +24,11 @@ const phases = {
   progress: 3,
   reveal: 4,
   account: 5,
-  paywall: 6,
+  confirm: 6,
+  paywall: 7,
 } as const satisfies Record<StepKind, number>;
-const order = "promise → demo, questions, forms and tips → progress → reveal → account → paywall";
+const order =
+  "promise → demo, questions, forms and tips → progress → reveal → account → confirm → paywall";
 
 export const accountMethods = ["apple", "google", "email"] as const;
 export type AccountMethod = (typeof accountMethods)[number];
@@ -34,7 +37,9 @@ export const codeSchema = z
   .string()
   .regex(/^[a-z][a-z0-9_]*$/, "Use a snake_case code, like first_list.");
 
-const plainStep = <Kind extends "promise" | "demo" | "tip" | "reveal" | "account" | "paywall">(
+const plainStep = <
+  Kind extends "promise" | "demo" | "tip" | "reveal" | "account" | "confirm" | "paywall",
+>(
   kind: Kind,
 ) => z.strictObject({ kind: z.literal(kind), id: codeSchema }).readonly();
 
@@ -76,6 +81,7 @@ export const onboardingStepSchema = z.discriminatedUnion("kind", [
   progressStepSchema,
   plainStep("reveal"),
   plainStep("account"),
+  plainStep("confirm"),
   plainStep("paywall"),
 ]);
 export type OnboardingStep = z.infer<typeof onboardingStepSchema>;

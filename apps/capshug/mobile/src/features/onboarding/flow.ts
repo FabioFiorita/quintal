@@ -18,6 +18,7 @@ export const firstRunFlow = defineOnboarding({
     foundUsQuestion,
     { kind: "reveal", id: "reveal" },
     { kind: "account", id: "save_plan" },
+    { kind: "confirm", id: "confirm_email" },
     { kind: "paywall", id: "paywall" },
   ],
 });

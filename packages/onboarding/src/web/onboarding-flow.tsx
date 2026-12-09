@@ -8,8 +8,10 @@ import { answerLimits, type OnboardingFlow as Flow } from "../contracts/index.ts
 import {
   back,
   canGoBack,
+  canSkip,
   choose,
   finish,
+  followAccount,
   next,
   opened,
   pick,
@@ -17,7 +19,6 @@ import {
   progressSchedule,
   resume,
   saved,
-  finishAccount,
   skip,
   stepAt,
   type Journey,
@@ -214,13 +215,12 @@ export function OnboardingFlow<const Of extends Flow>(props: OnboardingFlowProps
 }
 
 function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>) {
-  const { flow, copy, slots, onEvent, onComplete, onSave, accountReady, onSignIn } =
-    looseProps(props);
+  const { flow, copy, slots, onEvent, onComplete, onSave, account, onSignIn } = looseProps(props);
   const leftOut = slots.leftOut ?? [];
   const stepDone = slots.stepDone ?? (() => true);
   const [start] = useState(() => ({
     resumed: props.saved != null,
-    journey: resume(flow, props.saved, { accountReady, now: Date.now(), leftOut, stepDone }),
+    journey: resume(flow, props.saved, { account, now: Date.now(), leftOut, stepDone }),
   }));
   const [journey, setJourney] = useState<Journey>(start.journey);
   useReportOnce(flow.id, () => {
@@ -238,9 +238,26 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
   }
 
   const step = stepAt(flow, journey.position);
-  useReportOnce(step.kind === "account" && accountReady, (ready) => {
-    if (ready) apply(finishAccount(flow, journey, Date.now()));
+  useReportOnce(`${step.kind}:${account}`, () => {
+    const move = followAccount(flow, journey, account, Date.now());
+    if (move.journey !== journey) apply(move);
   });
+  const shown = place(flow, journey.position, leftOut);
+
+  if (step.kind === "confirm") {
+    const { Confirm } = slots;
+    return Confirm ? (
+      <Confirm
+        progress={
+          <StepBar
+            position={shown.position}
+            count={shown.count}
+            label={copy.position(shown.position + 1, shown.count)}
+          />
+        }
+      />
+    ) : null;
+  }
 
   if (step.kind === "paywall") {
     const { Paywall } = slots;
@@ -257,7 +274,6 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
   }
 
   const words = wordsFor(copy, step.id, journey.answers);
-  const shown = place(flow, journey.position, leftOut);
   const welcome = step.kind === "promise";
   const goBack = canGoBack(flow, journey, leftOut) ? (
     <IconButton
@@ -278,7 +294,7 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
     <Button type="button" variant="outline" size="lg" onClick={onSignIn}>
       {copy.signIn}
     </Button>
-  ) : flow.skippable && copy.skip && journey.position < flow.steps.length - 2 ? (
+  ) : copy.skip && canSkip(flow, journey) ? (
     <Button
       type="button"
       variant="outline"

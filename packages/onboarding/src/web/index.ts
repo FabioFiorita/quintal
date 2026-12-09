@@ -1,5 +1,6 @@
 export type {
   AccountProps,
+  ConfirmProps,
   DemoProps,
   SceneProps,
   OnboardingCopy,

@@ -18,8 +18,10 @@ import { answerLimits, type OnboardingFlow as Flow } from "../contracts/index.ts
 import {
   back,
   canGoBack,
+  canSkip,
   choose,
   finish,
+  followAccount,
   next,
   opened,
   pick,
@@ -27,7 +29,6 @@ import {
   progressSchedule,
   resume,
   saved,
-  finishAccount,
   skip,
   stepAt,
   type Journey,
@@ -101,13 +102,12 @@ function Part({ moves, order, children }: { moves: boolean; order: number; child
 }
 
 function FlowForOneAccount<const Of extends Flow>(props: MobileFlowProps<Of>) {
-  const { flow, copy, slots, onEvent, onComplete, onSave, accountReady, onSignIn } =
-    looseProps(props);
+  const { flow, copy, slots, onEvent, onComplete, onSave, account, onSignIn } = looseProps(props);
   const leftOut = slots.leftOut ?? [];
   const stepDone = slots.stepDone ?? (() => true);
   const [start] = useState(() => ({
     resumed: props.saved != null,
-    journey: resume(flow, props.saved, { accountReady, now: Date.now(), leftOut, stepDone }),
+    journey: resume(flow, props.saved, { account, now: Date.now(), leftOut, stepDone }),
   }));
   const [journey, setJourney] = useState<Journey>(start.journey);
   useReportOnce(flow.id, () => {
@@ -125,20 +125,33 @@ function FlowForOneAccount<const Of extends Flow>(props: MobileFlowProps<Of>) {
   }
 
   const step = stepAt(flow, journey.position);
-  const settings = accountReady ? props.settings : undefined;
-  useReportOnce(step.kind === "account" && accountReady, (ready) => {
-    if (ready) apply(finishAccount(flow, journey, Date.now()));
+  const settings = account === "ready" ? props.settings : undefined;
+  useReportOnce(`${step.kind}:${account}`, () => {
+    const move = followAccount(flow, journey, account, Date.now());
+    if (move.journey !== journey) apply(move);
   });
+
+  const bar = place(flow, journey.position, leftOut);
+  const stepBar = (
+    <StepBar
+      position={bar.position}
+      count={bar.count}
+      label={copy.position(bar.position + 1, bar.count)}
+    />
+  );
+
+  if (step.kind === "confirm") {
+    const { Confirm } = slots;
+    return Confirm ? <Confirm progress={stepBar} /> : null;
+  }
 
   if (step.kind === "paywall") {
     const { Paywall } = slots;
     return (
       <View className="flex-1">
-        {settings ? (
-          <FloatingHeader>
-            <StepRow left={settings} />
-          </FloatingHeader>
-        ) : null}
+        <FloatingHeader>
+          <StepRow left={settings}>{stepBar}</StepRow>
+        </FloatingHeader>
         <Paywall
           answers={journey.answers}
           complete={() => {
@@ -152,7 +165,6 @@ function FlowForOneAccount<const Of extends Flow>(props: MobileFlowProps<Of>) {
   }
 
   const words = wordsFor(copy, step.id, journey.answers);
-  const bar = place(flow, journey.position, leftOut);
   const welcome = step.kind === "promise";
   const moves = slots.scene !== undefined;
   const picture = slots.scene?.({ step: step.id, answers: journey.answers });
@@ -252,11 +264,7 @@ function FlowForOneAccount<const Of extends Flow>(props: MobileFlowProps<Of>) {
               )
             }
           >
-            <StepBar
-              position={bar.position}
-              count={bar.count}
-              label={copy.position(bar.position + 1, bar.count)}
-            />
+            {stepBar}
           </StepRow>
         )
       }
@@ -283,7 +291,7 @@ function FlowForOneAccount<const Of extends Flow>(props: MobileFlowProps<Of>) {
       {action()}
       {welcome ? (
         <SecondaryAction label={copy.signIn} onPress={onSignIn} />
-      ) : flow.skippable && copy.skip && journey.position < flow.steps.length - 2 ? (
+      ) : copy.skip && canSkip(flow, journey) ? (
         <SecondaryAction label={copy.skip} onPress={() => apply(skip(flow, journey, Date.now()))} />
       ) : null}
     </ActionScreen>
