@@ -7,6 +7,7 @@ import { localAccount, type LocalAccountOptions } from "../../client/adapters/lo
 import {
   addSignInMethodMutationOptions,
   changeNameMutationOptions,
+  changePasswordMutationOptions,
   confirmTwoFactorMutationOptions,
   deleteAccountMutationOptions,
   requestPasswordResetMutationOptions,
@@ -24,6 +25,7 @@ import {
   turnOffTwoFactorMutationOptions,
   verifyTwoFactorMutationOptions,
 } from "../../client/index.ts";
+import { ChangePasswordScreen } from "../change-password.tsx";
 import { DevicesScreen } from "../devices.tsx";
 import { NameScreen } from "../name.tsx";
 import {
@@ -161,6 +163,7 @@ function useExampleSettingsApp(
       addPassword: useMutation(requestPasswordResetMutationOptions(client)),
     },
     changeName: useMutation(changeNameMutationOptions(client, scope)),
+    changePassword: useMutation(changePasswordMutationOptions(client)),
     twoStep: {
       setUpTwoFactor: useMutation(setUpTwoFactorMutationOptions(client)),
       confirmTwoFactor: useMutation(confirmTwoFactorMutationOptions(client, scope)),
@@ -178,7 +181,14 @@ function useExampleSettingsApp(
   };
 }
 
-export type SettingsView = "settings" | "security" | "name" | "two-step" | "help" | "devices";
+export type SettingsView =
+  | "settings"
+  | "security"
+  | "name"
+  | "two-step"
+  | "password"
+  | "help"
+  | "devices";
 
 function ExampleSettings({
   view,
@@ -203,6 +213,7 @@ function ExampleSettings({
   if (view === "two-step") return <SettingsTwoStepScreen app={app} />;
   if (view === "help") return <HelpScreen app={app} />;
   if (view === "devices") return <DevicesScreen app={app} />;
+  if (view === "password") return <ChangePasswordScreen app={app} />;
   return <SettingsScreen app={app} {...slots} />;
 }
 

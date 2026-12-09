@@ -256,6 +256,40 @@ describe("settings on the phone", () => {
       .toHaveAttribute("aria-valuetext", "Ada Lovelace");
   });
 
+  test("Change password asks for the current password and goes back once it changes", async () => {
+    await showAccount();
+    await page.getByRole("button", { name: "Change password" }).click();
+    expect(routerNavigations()).toEqual(["/account/password"]);
+    const { client } = await showSettings("password");
+    const current = page.getByLabelText("Current password");
+    const next = page.getByLabelText("New password");
+    await expect.element(page.getByText("At least 8 characters.")).toBeVisible();
+    await current.fill("not the password");
+    await next.fill("a brand new password");
+    await page.getByRole("button", { name: "Change password" }).click();
+    await expect.element(page.getByRole("alert")).toHaveTextContent("That password isn't right.");
+    await current.fill(localPassword);
+    await next.fill("short");
+    await page.getByRole("button", { name: "Change password" }).click();
+    await expect.element(page.getByRole("alert")).toHaveTextContent("At least 8 characters.");
+    expect(page.getByText(/8 characters/).elements()).toHaveLength(1);
+    await next.fill("a brand new password");
+    await page.getByRole("button", { name: "Change password" }).click();
+    await expect.poll(done).toEqual(["back"]);
+    await client.signOut();
+    await expect
+      .poll(() => client.signIn({ email: "you@example.com", password: "a brand new password" }))
+      .toMatchObject({ account: { email: "you@example.com" } });
+  });
+
+  test("Alterar senha in Portuguese", async () => {
+    await showSettings("password", { locale: "pt-BR" });
+    await page.getByLabelText("Senha atual").fill("not the password");
+    await page.getByLabelText("Nova senha").fill("a brand new password");
+    await page.getByRole("button", { name: "Alterar senha" }).click();
+    await expect.element(page.getByRole("alert")).toHaveTextContent("Essa senha não está certa.");
+  });
+
   test("names the views in Portuguese", async () => {
     const { showAgain } = await showSettings("settings", { locale: "pt-BR" });
     await expect.element(page.getByRole("heading", { name: "Preferências" })).toBeVisible();

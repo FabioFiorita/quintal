@@ -587,6 +587,9 @@ export default {
   "account.menu": "Sua conta: {{name}}",
   "account.profile": "Perfil",
   "account.security": "Segurança",
+  "changePassword.title": "Alterar senha",
+  "changePassword.current": "Senha atual",
+  "changePassword.new": "Nova senha",
   "devices.title": "Aparelhos",
   "devices.thisDevice": "Este aparelho",
   "devices.active": "Ativo em {{date}}",
@@ -636,7 +639,6 @@ export default {
   "signInMethods.apple": "Apple",
   "signInMethods.google": "Google",
   "signInMethods.password": "Senha",
-  "signInMethods.passwordAdded": "Adicionada",
   "signInMethods.addPassword": "Criar uma senha",
   "signInMethods.passwordConfirm": "Criar uma senha?",
   "signInMethods.passwordDetail":

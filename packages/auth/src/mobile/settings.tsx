@@ -6,6 +6,7 @@ import { wordsFor } from "../client/screen-product.ts";
 import { useAccountExit } from "./account-exit.tsx";
 import { settingsRoutes, type SettingsApp } from "./settings-app.ts";
 import { SignInMethodsSection } from "./sign-in-methods.tsx";
+import { ChangePasswordScreen } from "./change-password.tsx";
 import { DevicesScreen } from "./devices.tsx";
 import { NameScreen } from "./name.tsx";
 import { TwoStepScreen } from "./two-step.tsx";
@@ -91,7 +92,12 @@ export function SignInSecurityScreen({ app }: { app: SettingsApp }) {
           onPress={() => router.navigate(settingsRoutes.name)}
         />
       </Rows>
-      <SignInMethodsSection product={app.product} email={email} signInMethods={app.signInMethods} />
+      <SignInMethodsSection
+        product={app.product}
+        email={email}
+        signInMethods={app.signInMethods}
+        onChangePassword={() => router.navigate(settingsRoutes.password)}
+      />
       <Rows>
         <LinkRow
           label={t("twoStep.title")}
@@ -190,6 +196,7 @@ export function SettingsStack({
     { name: "security", title: t("settings.signInSecurity") },
     { name: "name", title: t("displayName.title") },
     { name: "two-step", title: t("twoStep.title") },
+    { name: "password", title: t("changePassword.title") },
     { name: "devices", title: t("devices.title") },
     { name: "help", title: t("settings.help") },
     ...screens,
@@ -225,5 +232,8 @@ export function settingsViews(useSettingsApp: () => SettingsApp) {
   function DevicesView() {
     return <DevicesScreen app={useSettingsApp()} />;
   }
-  return { SecurityView, NameView, TwoStepView, HelpView, DevicesView };
+  function PasswordView() {
+    return <ChangePasswordScreen app={useSettingsApp()} />;
+  }
+  return { SecurityView, NameView, TwoStepView, HelpView, DevicesView, PasswordView };
 }

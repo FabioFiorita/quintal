@@ -168,6 +168,10 @@ export {
 } from "./features/imports/legacy-import-receipt.ts";
 export { changeNameMutationOptions, useChangeName } from "./features/account/change-name.ts";
 export {
+  changePasswordMutationOptions,
+  useChangePassword,
+} from "./features/account/change-password.ts";
+export {
   deleteAccountMutationOptions,
   useDeleteAccount,
 } from "./features/account/delete-account.ts";

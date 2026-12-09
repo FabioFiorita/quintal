@@ -1,6 +1,7 @@
 import type {
   AccountErrorCode,
   ChangeName,
+  ChangePassword,
   Credentials,
   IdTokenSignIn,
   PasswordCheck,
@@ -34,6 +35,7 @@ export interface AccountClient {
   resetPassword(input: ResetPassword): Promise<void>;
   resendVerification(): Promise<void>;
   changeName(input: ChangeName): Promise<Session>;
+  changePassword(input: ChangePassword): Promise<void>;
   signOut(): Promise<void>;
   signedInDevices(): Promise<SignedInDevice[]>;
   signOutDevice(input: SignOutDevice): Promise<void>;

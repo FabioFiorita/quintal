@@ -22,6 +22,7 @@ import { Confirm } from "../../ui/confirm.tsx";
 import { KeyRoundIcon } from "../../ui/icons.ts";
 import { SettingsRow, SettingsSection } from "../../ui/settings.tsx";
 import { accountFailure } from "../sign-in/failure.ts";
+import { PasswordRow } from "./change-password.tsx";
 
 const names = {
   apple: "signInMethods.apple",
@@ -117,11 +118,7 @@ export function SignInMethods() {
         );
       })}
       {methods.includes("password") ? (
-        <SettingsRow
-          icon={icons.password}
-          title={t(names.password)}
-          description={t("signInMethods.passwordAdded")}
-        />
+        <PasswordRow icon={icons.password} title={t(names.password)} />
       ) : (
         <AddPassword email={email} />
       )}

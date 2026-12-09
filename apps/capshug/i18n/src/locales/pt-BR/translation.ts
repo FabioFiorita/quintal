@@ -115,7 +115,6 @@ export default {
   "signInMethods.apple": "Apple",
   "signInMethods.google": "Google",
   "signInMethods.password": "Senha",
-  "signInMethods.passwordAdded": "Adicionada",
   "signInMethods.addPassword": "Criar uma senha",
   "signInMethods.passwordConfirm": "Criar uma senha?",
   "signInMethods.passwordDetail":
@@ -136,6 +135,9 @@ export default {
   "signUp.toSignIn": "Já tem uma conta? Entre",
   "signOut.confirm": "Sair de {{email}}?",
   "signOut.detail": "Seus remédios continuam na sua conta.",
+  "changePassword.title": "Alterar senha",
+  "changePassword.current": "Senha atual",
+  "changePassword.new": "Nova senha",
   "devices.title": "Aparelhos",
   "devices.thisDevice": "Este aparelho",
   "devices.active": "Ativo em {{date}}",

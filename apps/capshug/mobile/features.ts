@@ -187,6 +187,7 @@ export function features() {
             },
             security: {
               title: t("settings.signInSecurity"),
+              changePassword: t("changePassword.title"),
               devices: t("devices.title"),
               twoStep: t("twoStep.turnOn"),
               deleteAccount: t("deleteAccount.action"),
@@ -195,6 +196,11 @@ export function features() {
               title: t("devices.title"),
               thisDevice: t("devices.thisDevice"),
               signOutOthers: t("devices.signOutOthers"),
+            },
+            password: {
+              title: t("changePassword.title"),
+              current: t("changePassword.current"),
+              new: t("changePassword.new"),
             },
             reminders: {
               title: t("reminders.title"),

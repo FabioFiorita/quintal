@@ -172,3 +172,19 @@ describe("signed-in devices on the server", () => {
     expect(await phone.signedInDevices()).toEqual([expect.objectContaining({ thisDevice: true })]);
   });
 });
+
+describe("changing the password on the server", () => {
+  test("slows down repeated attempts, like signing in", async () => {
+    const phone = device("phone-1");
+    await phone.signUp(ana);
+    server.blocked.authAttempts = true;
+    await expect(
+      phone.changePassword({ currentPassword: "a guess", newPassword: "a brand new password" }),
+    ).rejects.toMatchObject({ status: 429 });
+    server.blocked.authAttempts = false;
+    await phone.changePassword({
+      currentPassword: ana.password,
+      newPassword: "a brand new password",
+    });
+  });
+});

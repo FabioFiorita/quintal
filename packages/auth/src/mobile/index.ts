@@ -46,4 +46,5 @@ export type {
   AccountScreenValues,
 } from "../client/screen-product.ts";
 export type { AccountScreenKey, AccountScreenProduct, TranslateAccountScreen } from "./wording.ts";
+export { ChangePasswordScreen } from "./change-password.tsx";
 export { DevicesScreen } from "./devices.tsx";

@@ -14,6 +14,7 @@ export {
   type HttpAccountOptions,
 } from "./adapters/http.ts";
 export { changeNameMutationOptions } from "./change-name.ts";
+export { changePasswordMutationOptions } from "./change-password.ts";
 export { phoneUserAgent, type PhonePlatform } from "./phone-user-agent.ts";
 export { deleteAccountMutationOptions } from "./delete-account.ts";
 export {

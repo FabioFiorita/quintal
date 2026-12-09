@@ -1,5 +1,6 @@
 import {
   changeNameSchema,
+  changePasswordSchema,
   credentialsSchema,
   displayNameSchema,
   emailSchema,
@@ -13,6 +14,7 @@ import {
   thisDeviceFirst,
   twoFactorCodeSchema,
   type ChangeName,
+  type ChangePassword,
   type Credentials,
   type PasswordCheck,
   type RequestPasswordReset,
@@ -441,6 +443,17 @@ export function localAccount(
         const now = current();
         if (!now) fail(401, "not_signed_in");
         sendVerification(now.email);
+      },
+      async changePassword(input: ChangePassword) {
+        await runNext("changePassword");
+        const now = current();
+        if (!now) fail(401, "not_signed_in");
+        const parsed = changePasswordSchema.safeParse(input);
+        if (!parsed.success) {
+          fail(400, input.currentPassword === "" ? "wrong_password" : "invalid_password");
+        }
+        if (parsed.data.currentPassword !== now.account.password) fail(400, "wrong_password");
+        now.account.password = parsed.data.newPassword;
       },
       async changeName(input: ChangeName) {
         await runNext("changeName");

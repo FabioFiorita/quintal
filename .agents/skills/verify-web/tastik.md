@@ -182,6 +182,9 @@ exchanged at `<run url>/api/oauth/token` (`grant_type=authorization_code`,
 `redirect_uri`, `client_id` and `resource`). Its access token then answers on
 `/api/mcp` until Disconnect, after which it gets `401`.
 
+Account's Security tab changes the password: Change on the Password row asks for the
+current password (`a-local-password` with the local client) and a new one.
+
 Account's Security tab lists the signed-in devices: this browser as This device
 and, with the local client, an iPhone 16 last active two days ago. Sign out on
 the iPhone asks first and removes it; Sign out of other devices keeps this
