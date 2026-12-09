@@ -27,7 +27,9 @@ function Card<Value extends string>({
   return (
     <Pressable
       accessibilityRole={many ? "checkbox" : "radio"}
-      accessibilityLabel={option.label}
+      accessibilityLabel={
+        picked && option.reply ? `${option.label}, ${option.reply}` : option.label
+      }
       accessibilityHint={option.detail}
       accessibilityState={many ? { checked: picked } : { selected: picked }}
       onPress={onPress}

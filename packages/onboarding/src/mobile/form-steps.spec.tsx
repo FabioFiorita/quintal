@@ -176,12 +176,18 @@ describe("form steps on the phone", () => {
     await expect.element(heading()).toHaveTextContent("What gets in the way?");
     await expect.element(page.getByText(/^Picture of/)).not.toBeInTheDocument();
     await expect.element(page.getByText("A reminder on time")).not.toBeInTheDocument();
-    await page.getByRole("checkbox", { name: "I forget" }).click();
+    const forget = page.getByRole("checkbox", { name: /^I forget/ });
+    const runOut = page.getByRole("checkbox", { name: "I run out" });
+    await expect.element(forget).toHaveAccessibleName("I forget");
+    await forget.click();
     await expect.element(page.getByText("A reminder on time")).toBeVisible();
-    await page.getByRole("checkbox", { name: "I run out" }).click();
-    await expect.element(page.getByRole("checkbox", { name: "I run out" })).toBeChecked();
-    await page.getByRole("checkbox", { name: "I forget" }).click();
+    await expect.element(forget).toHaveAccessibleName("I forget, A reminder on time");
+    await runOut.click();
+    await expect.element(runOut).toBeChecked();
+    await expect.element(runOut).toHaveAccessibleName("I run out");
+    await forget.click();
     await expect.element(page.getByText("A reminder on time")).not.toBeInTheDocument();
+    await expect.element(forget).toHaveAccessibleName("I forget");
   });
 
   test("brings a product's picture, title and fields in one after another, and all at once for people who asked for reduced motion", async () => {
