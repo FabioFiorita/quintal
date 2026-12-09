@@ -1,8 +1,7 @@
 import { Apple } from "@quintal/ui/shadcn/apple";
-import { Button } from "@quintal/ui/shadcn/button";
+import { Button } from "@quintal/ui/web";
 import { Google } from "@quintal/ui/shadcn/google";
 import { Separator } from "@quintal/ui/shadcn/separator";
-import { BusyLabel } from "@quintal/ui/web";
 import { useState } from "react";
 import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
 import type { SocialProvider, SocialSignInLink } from "../contracts/schemas.ts";
@@ -129,12 +128,11 @@ export function SocialButtons({
           </>
         ) : (
           social.providers.map((provider) => {
-            const working = signIn.working === provider;
             const button = {
               type: "button",
               size: "lg",
               disabled: busy,
-              "aria-busy": working || undefined,
+              loading: signIn.working === provider,
               onClick: () => signIn.start(provider),
             } as const;
             return provider === "apple" ? (
@@ -143,17 +141,13 @@ export function SocialButtons({
                 {...button}
                 className="bg-foreground text-background hover:bg-foreground/85"
               >
-                <BusyLabel busy={working}>
-                  <Apple aria-hidden fill="currentColor" />
-                  {t(socialLabels[provider])}
-                </BusyLabel>
+                <Apple aria-hidden fill="currentColor" />
+                {t(socialLabels[provider])}
               </Button>
             ) : (
               <Button key={provider} {...button} variant="outline">
-                <BusyLabel busy={working}>
-                  <Google aria-hidden />
-                  {t(socialLabels[provider])}
-                </BusyLabel>
+                <Google aria-hidden />
+                {t(socialLabels[provider])}
               </Button>
             );
           })

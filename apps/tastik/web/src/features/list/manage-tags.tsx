@@ -4,7 +4,7 @@ import { useForm, useStore } from "@tanstack/react-form";
 import { useState } from "react";
 import { useLanguage } from "../../language.tsx";
 import { Confirm } from "../../ui/confirm.tsx";
-import { Button } from "@quintal/ui/shadcn/button";
+import { Button } from "@quintal/ui/web";
 import {
   Dialog,
   DialogContent,
@@ -153,7 +153,7 @@ function RenameTag({
             />
           )}
         </form.Field>
-        <Button type="submit" size="sm" disabled={rename.isPending}>
+        <Button type="submit" size="sm" loading={rename.isPending}>
           {t("list.save")}
         </Button>
         <Button variant="ghost" size="sm" type="button" onClick={onDone}>

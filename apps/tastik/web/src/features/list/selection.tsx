@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useLanguage } from "../../language.tsx";
 import { Confirm } from "../../ui/confirm.tsx";
 import { useMinWidth } from "../../ui/hooks/media-query.ts";
-import { Button } from "@quintal/ui/shadcn/button";
+import { Button } from "@quintal/ui/web";
 import { Checkbox } from "@quintal/ui/shadcn/checkbox";
 import {
   DropdownMenu,

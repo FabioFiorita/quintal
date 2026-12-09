@@ -138,7 +138,7 @@ function AssistantRow({ assistant }: { assistant: ConnectedAssistant }) {
         size="compact"
         label={t("assistants.disconnect")}
         accessibilityLabel={t("assistants.disconnectNamed", { name })}
-        disabled={disconnection.isPending}
+        loading={disconnection.isPending}
         onPress={confirm}
       />
     </Row>

@@ -111,7 +111,7 @@ function InviteForm({ listId }: { listId: string }) {
       <Text variant="quiet">
         {invited ? t("sharing.invited", { email: invited }) : t("sharing.inviteDetail")}
       </Text>
-      <MainAction label={t("sharing.invite")} onPress={invite} disabled={invitation.isPending} />
+      <MainAction label={t("sharing.invite")} onPress={invite} loading={invitation.isPending} />
     </View>
   );
 }

@@ -1,7 +1,7 @@
 import { Alert, AlertDescription } from "@quintal/ui/shadcn/alert";
-import { Button, buttonVariants } from "@quintal/ui/shadcn/button";
+import { buttonVariants } from "@quintal/ui/shadcn/button";
 import { Card, CardContent } from "@quintal/ui/shadcn/card";
-import { TextField } from "@quintal/ui/web";
+import { Button, TextField } from "@quintal/ui/web";
 import { useState, type FormEvent } from "react";
 import { wordsFor, type AccountFailure, type AccountMutation } from "../client/screen-product.ts";
 import type { Credentials, Session, SignInResult, TwoFactorCode } from "../contracts/schemas.ts";
@@ -146,7 +146,7 @@ export function SignInForm({
       />
       {emailFailed ? null : <FormProblem message={problem?.message} />}
       <div className="flex flex-wrap items-center gap-2">
-        <Button size="lg" type="submit" disabled={busy}>
+        <Button size="lg" type="submit" disabled={busy} loading={signIn.isPending}>
           {t("signIn.submit")}
         </Button>
         <Link to="forgotPassword" className={buttonVariants({ variant: "ghost" })}>
@@ -198,7 +198,7 @@ export function TwoStepCodeForm({ product, verifyTwoFactor, onSignedIn }: TwoSte
       />
       <FormProblem message={codeProblem} />
       <div>
-        <Button size="lg" type="submit" disabled={verifyTwoFactor.isPending}>
+        <Button size="lg" type="submit" loading={verifyTwoFactor.isPending}>
           {t("twoStep.continue")}
         </Button>
       </div>

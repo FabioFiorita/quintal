@@ -2,7 +2,7 @@ import { SignInForm, SignUpForm, TwoStepCodeForm } from "@quintal/auth/web";
 import { useKeptOnDevice } from "@quintal/onboarding/client";
 import type { SavedJourney } from "@quintal/onboarding/contracts";
 import { OnboardingFlow, type AccountProps, type PaywallProps } from "@quintal/onboarding/web";
-import { Button } from "@quintal/ui/shadcn/button";
+import { Button } from "@quintal/ui/web";
 import {
   onboardingCopy,
   tastikOnboarding,

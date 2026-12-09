@@ -37,9 +37,8 @@ import { RadioChoice } from "../../ui/radio-choice.tsx";
 import { useShortcut } from "../../ui/shortcuts.ts";
 import { Confirm } from "../../ui/confirm.tsx";
 import { CopyIcon, Trash2Icon, XIcon } from "../../ui/icons.ts";
-import { IconButton } from "@quintal/ui/web";
+import { Button, IconButton } from "@quintal/ui/web";
 import { SidePanel } from "../../ui/motion.tsx";
-import { Button } from "@quintal/ui/shadcn/button";
 import {
   Dialog,
   DialogContent,
@@ -521,7 +520,7 @@ function ItemForm({
             <IconButton
               label={t("item.duplicate")}
               className="text-muted-foreground"
-              onClick={() => (hasFiles ? setLeavingFiles(true) : void duplicate())}
+              onClick={() => (hasFiles ? setLeavingFiles(true) : duplicate())}
             >
               <CopyIcon />
             </IconButton>
@@ -551,7 +550,8 @@ function ItemForm({
           type="submit"
           className="ml-auto"
           aria-label={item === undefined ? t("editItem.create") : undefined}
-          disabled={update.isPending}
+          disabled={duplication.isPending}
+          loading={update.isPending}
         >
           {item === undefined ? t("try.add") : t("list.save")}
         </Button>

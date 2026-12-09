@@ -204,11 +204,17 @@ function EditRefillForm({
         />
       )}
       {problems.saving ? <Text variant="error">{problems.saving}</Text> : null}
-      <MainAction label={t("editRefill.save")} disabled={edit.isPending} onPress={save} />
+      <MainAction
+        label={t("editRefill.save")}
+        disabled={remove.isPending}
+        loading={edit.isPending}
+        onPress={save}
+      />
       <Button
         kind="danger"
         label={t("editRefill.delete")}
-        disabled={remove.isPending}
+        disabled={edit.isPending}
+        loading={remove.isPending}
         onPress={confirmDelete}
       />
     </ActionScreen>

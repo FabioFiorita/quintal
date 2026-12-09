@@ -6,7 +6,7 @@ import {
   type SocialProvider,
 } from "@quintal/auth/contracts";
 import { Apple } from "@quintal/ui/shadcn/apple";
-import { Button } from "@quintal/ui/shadcn/button";
+import { Button } from "@quintal/ui/web";
 import { Google } from "@quintal/ui/shadcn/google";
 import {
   useAddSignInMethodLink,
@@ -106,6 +106,7 @@ export function SignInMethods() {
                   type="button"
                   aria-label={t(addLabels[provider])}
                   disabled={link.isPending}
+                  loading={link.isPending && starting === provider}
                   onClick={() => add(provider)}
                 >
                   {t("signInMethods.add")}
@@ -156,7 +157,7 @@ function AddPassword({ email }: { email: string }) {
               variant="outline"
               type="button"
               aria-label={t("signInMethods.addPassword")}
-              disabled={send.isPending}
+              loading={send.isPending}
               onClick={() => setAsking(true)}
             >
               {t("signInMethods.add")}

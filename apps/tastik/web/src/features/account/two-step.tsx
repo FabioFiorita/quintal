@@ -13,12 +13,11 @@ import { useForm, useStore } from "@tanstack/react-form";
 import { useId, useState } from "react";
 import { useLanguage } from "../../language.tsx";
 import { QrCode } from "../../ui/qr-code.tsx";
-import { Button } from "@quintal/ui/shadcn/button";
 import { FieldError } from "@quintal/ui/shadcn/field";
 import { ShieldCheckIcon } from "../../ui/icons.ts";
 import { fieldErrors, hasError } from "../../ui/form.ts";
 import { SettingsBlock, SettingsRow } from "../../ui/settings.tsx";
-import { TextField } from "@quintal/ui/web";
+import { Button, TextField } from "@quintal/ui/web";
 import { accountFailure } from "../sign-in/failure.ts";
 
 type Step = "idle" | "password" | "scan" | "backup";
@@ -164,7 +163,7 @@ function PasswordStep({
         <Button
           type="submit"
           aria-label={enabled ? t("twoStep.turnOff") : undefined}
-          disabled={setUp.isPending || turnOff.isPending}
+          loading={setUp.isPending || turnOff.isPending}
         >
           {enabled ? t("account.turnOff") : t("twoStep.continue")}
         </Button>
@@ -236,7 +235,7 @@ function CodeStep({
       </form.Field>
       {problem === undefined ? null : <FieldError id={errorId}>{problem}</FieldError>}
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" disabled={confirm.isPending}>
+        <Button type="submit" loading={confirm.isPending}>
           {t("twoStep.confirm")}
         </Button>
         <Button variant="ghost" type="button" onClick={onCancel}>

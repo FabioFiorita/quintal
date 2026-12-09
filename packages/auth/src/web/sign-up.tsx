@@ -1,6 +1,6 @@
-import { Button, buttonVariants } from "@quintal/ui/shadcn/button";
+import { buttonVariants } from "@quintal/ui/shadcn/button";
 import { Card, CardContent } from "@quintal/ui/shadcn/card";
-import { TextField } from "@quintal/ui/web";
+import { Button, TextField } from "@quintal/ui/web";
 import { useState, type FormEvent } from "react";
 import { wordsFor, type AccountFailure, type AccountMutation } from "../client/screen-product.ts";
 import type { Credentials, Session, SocialProvider } from "../contracts/schemas.ts";
@@ -102,7 +102,7 @@ export function SignUpForm({ product, signUp, onSignedIn, social, onStart }: Sig
       />
       {emailFailed ? null : <FormProblem message={problem?.message} />}
       <div>
-        <Button size="lg" type="submit" disabled={busy}>
+        <Button size="lg" type="submit" disabled={busy} loading={signUp.isPending}>
           {t("signUp.submit")}
         </Button>
       </div>

@@ -401,7 +401,6 @@ export default {
   "reports.when": "{{when}}: {{what}}",
   "reports.spending": "Spending",
   "reports.share": "Share report",
-  "reports.preparing": "Preparing the report",
   "reports.shareOffline": "You're offline. Sharing the report needs a connection.",
   "reports.shareFailed": "The report couldn't be made. Try again.",
   "reports.empty": "No doses in this period",

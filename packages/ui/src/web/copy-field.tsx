@@ -1,4 +1,4 @@
-import { Button } from "@quintal/ui/shadcn/button";
+import { Button } from "./button.tsx";
 import { useState } from "react";
 
 export function CopyField({ text, copy, copied }: { text: string; copy: string; copied: string }) {

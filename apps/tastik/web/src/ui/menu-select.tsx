@@ -1,5 +1,5 @@
 import { ChevronDownIcon } from "lucide-react";
-import { Button } from "@quintal/ui/shadcn/button";
+import { Button } from "@quintal/ui/web";
 import {
   DropdownMenu,
   DropdownMenuContent,

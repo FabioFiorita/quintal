@@ -24,10 +24,9 @@ import {
   DialogTitle,
 } from "../../ui/dialog.tsx";
 import { XIcon } from "../../ui/icons.ts";
-import { Button } from "@quintal/ui/shadcn/button";
 import { FieldError } from "@quintal/ui/shadcn/field";
 import { fieldErrors, hasError } from "../../ui/form.ts";
-import { IconButton } from "@quintal/ui/web";
+import { Button, IconButton } from "@quintal/ui/web";
 import { TextField } from "@quintal/ui/web";
 
 export function Members({
@@ -134,7 +133,7 @@ function InviteForm({ listId }: { listId: string }) {
       <p role="status" className="sr-only">
         {invited ? t("sharing.invited", { email: invited }) : ""}
       </p>
-      <Button type="submit" className="w-fit" disabled={invitation.isPending}>
+      <Button type="submit" className="w-fit" loading={invitation.isPending}>
         {t("sharing.invite")}
       </Button>
     </form>
@@ -212,7 +211,7 @@ function PendingRow({ listId, invitation }: { listId: string; invitation: Invita
         </div>
         <IconButton
           label={t("sharing.cancelInvitation", { email: invitation.email })}
-          disabled={cancellation.isPending}
+          loading={cancellation.isPending}
           onClick={() => cancellation.mutate({ listId, invitationId: invitation.id })}
         >
           <XIcon />

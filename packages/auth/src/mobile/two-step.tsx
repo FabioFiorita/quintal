@@ -42,7 +42,6 @@ export function TwoStepScreen({
   const [setup, setSetup] = useState<TwoFactorSetup>();
   const [problem, setProblem] = useState<string>();
   const onError = (error: unknown) => setProblem(product.failure(error).message);
-  const busy = setUpTwoFactor.isPending || confirmTwoFactor.isPending || turnOffTwoFactor.isPending;
   const showingBackupCodes = step === "backup";
   usePreventRemove(showingBackupCodes, () => undefined);
 
@@ -86,7 +85,7 @@ export function TwoStepScreen({
           <Button
             label={enabled ? t("twoStep.turnOff") : t("twoStep.continue")}
             onPress={submitPassword}
-            disabled={busy}
+            loading={setUpTwoFactor.isPending || turnOffTwoFactor.isPending}
           />
         </>
       );
@@ -112,7 +111,11 @@ export function TwoStepScreen({
             onSubmit={submitCode}
             error={problem}
           />
-          <Button label={t("twoStep.confirm")} onPress={submitCode} disabled={busy} />
+          <Button
+            label={t("twoStep.confirm")}
+            onPress={submitCode}
+            loading={confirmTwoFactor.isPending}
+          />
         </>
       );
     }

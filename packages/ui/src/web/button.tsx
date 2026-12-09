@@ -1,14 +1,18 @@
 import { Button as ShadcnButton } from "@quintal/ui/shadcn/button";
 import { cn } from "cn";
 import { LoaderCircleIcon } from "lucide-react";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
-const hiddenWhilePending =
-  "group-data-pending/button:text-transparent group-data-pending/button:[&_img]:opacity-0 group-data-pending/button:[&_svg]:opacity-0";
-const hiddenWhileLoading = "text-transparent [&_img]:opacity-0 [&_svg]:opacity-0";
-
-export function Button(props: ComponentProps<typeof ShadcnButton> & { loading?: boolean }) {
-  const { loading: given, disabled, className, children, ...rest } = props;
+export function Button({
+  loading: given,
+  disabled,
+  className,
+  children,
+  ...rest
+}: Omit<ComponentProps<typeof ShadcnButton>, "children"> & {
+  children?: ReactNode;
+  loading?: boolean;
+}) {
   const loading = given === true;
   return (
     <ShadcnButton
@@ -16,21 +20,19 @@ export function Button(props: ComponentProps<typeof ShadcnButton> & { loading?: 
       disabled={disabled === true || loading}
       focusableWhenDisabled={loading || rest.focusableWhenDisabled}
       aria-busy={loading || undefined}
-      className={cn("data-pending:relative", loading && "relative", className)}
+      data-loading={loading || undefined}
+      className={cn("data-loading:relative data-pending:relative", className)}
     >
       <span
         data-slot="button-label"
-        className={cn("contents", hiddenWhilePending, loading && hiddenWhileLoading)}
+        className="contents group-data-loading/button:text-transparent group-data-pending/button:text-transparent group-data-loading/button:[&_img]:opacity-0 group-data-loading/button:[&_svg]:opacity-0 group-data-pending/button:[&_img]:opacity-0 group-data-pending/button:[&_svg]:opacity-0"
       >
         {children}
       </span>
       <LoaderCircleIcon
         aria-hidden="true"
         data-slot="button-spinner"
-        className={cn(
-          "absolute inset-0 m-auto animate-spin",
-          loading ? "block" : "hidden group-data-pending/button:block",
-        )}
+        className="absolute inset-0 m-auto hidden animate-spin group-data-loading/button:block group-data-pending/button:block"
       />
     </ShadcnButton>
   );

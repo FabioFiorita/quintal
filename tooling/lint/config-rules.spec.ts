@@ -51,6 +51,9 @@ const planted: Record<string, Planted> = {
   "product-rules/form-main-action": jsx(
     '<ActionScreen><Button label="Save" onPress={() => undefined} /></ActionScreen>',
   ),
+  "product-rules/button-loading": jsx(
+    '<Button label="Save" disabled={save.isPending} onPress={() => undefined} />',
+  ),
   "product-rules/cached-writes": {
     source:
       'import { QueryClient } from "@tanstack/react-query";\nnew QueryClient().setQueryData(["example"], 1);',
@@ -94,6 +97,9 @@ const planted: Record<string, Planted> = {
   "no-restricted-imports:@quintal/ui/shadcn/dropdown-menu": {
     source:
       'import { DropdownMenuContent } from "@quintal/ui/shadcn/dropdown-menu";\nexport const Sample = DropdownMenuContent;',
+  },
+  "no-restricted-imports:@quintal/ui/shadcn/button": {
+    source: 'import { Button } from "@quintal/ui/shadcn/button";\nexport const Sample = Button;',
   },
   "no-restricted-properties:Date.now": { source: "export const at = Date.now();" },
   "no-restricted-properties:performance.now": { source: "export const at = performance.now();" },

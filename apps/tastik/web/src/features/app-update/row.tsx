@@ -1,4 +1,4 @@
-import { Button } from "@quintal/ui/shadcn/button";
+import { Button } from "@quintal/ui/web";
 import { useRouteContext } from "@tanstack/react-router";
 import { useSyncExternalStore, type ReactNode } from "react";
 import { useLanguage } from "../../language.tsx";

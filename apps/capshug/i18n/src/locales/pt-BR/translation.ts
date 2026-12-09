@@ -408,7 +408,6 @@ export default {
   "reports.when": "{{when}}: {{what}}",
   "reports.spending": "Gastos",
   "reports.share": "Compartilhar relatório",
-  "reports.preparing": "Preparando o relatório",
   "reports.shareOffline": "Você está offline. Compartilhar o relatório precisa de conexão.",
   "reports.shareFailed": "O relatório não foi gerado. Tente de novo.",
   "reports.empty": "Nenhuma dose neste período",

@@ -31,8 +31,7 @@ import { ListGlyph, ToneDot } from "../../ui/list-badge.tsx";
 import { RadioChoice } from "../../ui/radio-choice.tsx";
 import { fieldErrors, hasError } from "../../ui/form.ts";
 import { SwitchField } from "../../ui/switch-field.tsx";
-import { Button } from "@quintal/ui/shadcn/button";
-import { BusyLabel } from "@quintal/ui/web";
+import { Button } from "@quintal/ui/web";
 import { Field, FieldError, FieldLabel, FieldLegend, FieldSet } from "@quintal/ui/shadcn/field";
 import { Input } from "@quintal/ui/shadcn/input";
 import { ToggleGroup, ToggleGroupItem } from "@quintal/ui/shadcn/toggle-group";
@@ -389,10 +388,8 @@ function ListForm({
           </p>
         )}
         <DialogFooter>
-          <Button type="submit" disabled={pending} aria-busy={pending || undefined}>
-            <BusyLabel busy={describeList.isPending}>
-              {t(list === undefined ? "listForm.create" : "list.save")}
-            </BusyLabel>
+          <Button type="submit" loading={pending}>
+            {t(list === undefined ? "listForm.create" : "list.save")}
           </Button>
         </DialogFooter>
       </form>

@@ -190,7 +190,7 @@ export function SignInForm({
           label={t(socialLabels[provider])}
           onPress={() => void continueWith(provider)}
           disabled={busy}
-          working={working === provider}
+          loading={working === provider}
         />
       ))}
       {socialProblem ? <Text variant="error">{socialProblem}</Text> : null}
@@ -223,6 +223,7 @@ export function SignInForm({
         label={signingUp ? t("signUp.submit") : t("signIn.submit")}
         onPress={submit}
         disabled={busy}
+        loading={signIn.isPending || signUp.isPending}
       />
       {signingUp ? null : (
         <TextLink label={t("signIn.forgot")} onPress={() => onForgotPassword(email.trim())} />
@@ -290,7 +291,7 @@ export function ForgotPasswordScreen({
       <Button
         label={t("forgot.submit")}
         onPress={submit}
-        disabled={requestPasswordReset.isPending}
+        loading={requestPasswordReset.isPending}
       />
     </FormScreen>
   );
@@ -335,7 +336,7 @@ export function TwoStepCodeScreen({
         onSubmit={submit}
         error={problem}
       />
-      <Button label={t("twoStep.continue")} onPress={submit} disabled={verifyTwoFactor.isPending} />
+      <Button label={t("twoStep.continue")} onPress={submit} loading={verifyTwoFactor.isPending} />
     </FormScreen>
   );
 }

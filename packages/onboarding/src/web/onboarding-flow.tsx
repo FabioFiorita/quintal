@@ -1,8 +1,7 @@
-import { Button } from "@quintal/ui/shadcn/button";
 import { Checkbox } from "@quintal/ui/shadcn/checkbox";
 import { Field, FieldContent, FieldLabel, FieldTitle } from "@quintal/ui/shadcn/field";
 import { RadioGroup, RadioGroupItem } from "@quintal/ui/shadcn/radio-group";
-import { IconButton, useRenderAgainAt, useReportOnce } from "@quintal/ui/web";
+import { Button, IconButton, useRenderAgainAt, useReportOnce } from "@quintal/ui/web";
 import { CheckIcon, ChevronLeftIcon } from "lucide-react";
 import { useId, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { answerLimits, type OnboardingFlow as Flow } from "../contracts/index.ts";

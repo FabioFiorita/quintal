@@ -9,7 +9,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@quintal/ui/shadcn/alert-dialog";
-import { Button } from "@quintal/ui/shadcn/button";
+import { Button } from "@quintal/ui/web";
 
 export function Confirm({
   trigger,
@@ -52,7 +52,7 @@ export function Confirm({
         <AlertDialogFooter>
           <AlertDialogCancel>{cancel}</AlertDialogCancel>
           <AlertDialogCancel
-            variant={destructive === false ? "default" : "destructive"}
+            render={<Button variant={destructive === false ? "default" : "destructive"} />}
             action={onConfirm}
           >
             {confirm}

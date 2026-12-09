@@ -118,7 +118,7 @@ export function NewListScreen() {
           kindNote={t(`lists.kindHint.${fields.kind}`)}
         />
       )}
-      <MainAction label={t("listForm.create")} onPress={create} disabled={pending} />
+      <MainAction label={t("listForm.create")} onPress={create} loading={pending} />
     </ActionScreen>
   );
 }

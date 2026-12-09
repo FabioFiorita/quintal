@@ -62,7 +62,7 @@ export function useAccountExit({
         <Button
           kind="danger"
           label={t("deleteAccount.finalAction")}
-          disabled={deleteAccount.isPending}
+          loading={deleteAccount.isPending}
           onPress={() => {
             setProblem(undefined);
             deleteAccount.mutate(undefined, { onError, onSuccess: () => setDeleting(false) });

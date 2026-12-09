@@ -11,7 +11,7 @@ import { numbers } from "@tastik/i18n";
 import { useForm, useStore } from "@tanstack/react-form";
 import { useRef, useState } from "react";
 import { useLanguage } from "../../language.tsx";
-import { LoaderCircleIcon, PlusIcon, SparklesIcon } from "../../ui/icons.ts";
+import { PlusIcon, SparklesIcon } from "../../ui/icons.ts";
 import { MenuSelect } from "../../ui/menu-select.tsx";
 import { useShortcut } from "../../ui/shortcuts.ts";
 import { IconButton } from "@quintal/ui/web";
@@ -198,16 +198,11 @@ export function AddItemForm({
               <IconButton
                 type="submit"
                 className={empty ? quiet : "text-foreground"}
-                disabled={smartAdd.isPending}
-                aria-busy={smartAdd.isPending || undefined}
+                loading={smartAdd.isPending}
                 label={t("try.add")}
                 tooltip={t("list.addShortcut")}
               >
-                {smartAdd.isPending ? (
-                  <LoaderCircleIcon aria-hidden="true" className="animate-spin" />
-                ) : (
-                  <PlusIcon aria-hidden="true" />
-                )}
+                <PlusIcon aria-hidden="true" />
               </IconButton>
             </div>
           </div>

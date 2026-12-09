@@ -1,7 +1,7 @@
 import { Alert, AlertDescription } from "@quintal/ui/shadcn/alert";
-import { Button, buttonVariants } from "@quintal/ui/shadcn/button";
+import { buttonVariants } from "@quintal/ui/shadcn/button";
 import { Card, CardContent } from "@quintal/ui/shadcn/card";
-import { TextField } from "@quintal/ui/web";
+import { Button, TextField } from "@quintal/ui/web";
 import { useState, type FormEvent } from "react";
 import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
 import type { RequestPasswordReset, ResetPassword } from "../contracts/schemas.ts";
@@ -62,7 +62,7 @@ export function ForgotPasswordScreen({
             )}
             <FormProblem message={problem} />
             <div>
-              <Button size="lg" type="submit" disabled={requestPasswordReset.isPending}>
+              <Button size="lg" type="submit" loading={requestPasswordReset.isPending}>
                 {t("forgot.submit")}
               </Button>
             </div>
@@ -150,7 +150,7 @@ export function ResetPasswordScreen({
             />
             <FormProblem message={problem} />
             <div>
-              <Button size="lg" type="submit" disabled={resetPassword.isPending}>
+              <Button size="lg" type="submit" loading={resetPassword.isPending}>
                 {t("reset.submit")}
               </Button>
             </div>

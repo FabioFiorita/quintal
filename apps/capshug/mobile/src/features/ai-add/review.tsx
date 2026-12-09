@@ -63,6 +63,7 @@ function ReviewedFields({
   number,
   several,
   saving,
+  confirming,
   onChange,
   onRemove,
   onConfirm,
@@ -71,6 +72,7 @@ function ReviewedFields({
   number: number;
   several: boolean;
   saving: boolean;
+  confirming: boolean;
   onChange: (medicine: ReviewedMedicine) => void;
   onRemove: () => void;
   onConfirm: () => void;
@@ -126,6 +128,7 @@ function ReviewedFields({
           label={t("aiAdd.confirm")}
           accessibilityLabel={t("aiAdd.confirmName", { name: title })}
           disabled={!checked.ok || saving}
+          loading={confirming}
           onPress={onConfirm}
         />
       ) : null}
@@ -147,7 +150,7 @@ export function DraftReview({
   const today = useToday();
   const createMedicine = useCreateMedicine();
   const askForReminders = useAskForReminders();
-  const [saving, setSaving] = useState(false);
+  const [saving, setSaving] = useState<readonly string[]>();
   const [saveProblem, setSaveProblem] = useState<string>();
   const { medicines, via } = review;
   const several = medicines.length > 1;
@@ -158,7 +161,7 @@ export function DraftReview({
   const allReady = checked.every(({ input }) => input.ok);
 
   async function confirm(keys: readonly string[]) {
-    setSaving(true);
+    setSaving(keys);
     setSaveProblem(undefined);
     const chosen = checked.flatMap(({ key, input }) =>
       keys.includes(key) && input.ok ? [{ key, input: { ...input.input, createdVia: via } }] : [],
@@ -166,7 +169,7 @@ export function DraftReview({
     const { saved, error } = await saveInOrder(chosen, (input) =>
       createMedicine.mutateAsync(input),
     );
-    setSaving(false);
+    setSaving(undefined);
     if (error !== undefined) setSaveProblem(problemMessage(t, error));
     if (saved.length === medicines.length) close();
     else if (saved.length > 0) onRemove(saved);
@@ -183,7 +186,8 @@ export function DraftReview({
           medicine={medicine}
           number={index + 1}
           several={several}
-          saving={saving}
+          saving={saving !== undefined}
+          confirming={several && saving?.length === 1 && saving[0] === medicine.key}
           onChange={onChange}
           onRemove={() => onRemove([medicine.key])}
           onConfirm={() => void confirm([medicine.key])}
@@ -192,7 +196,8 @@ export function DraftReview({
       {saveProblem ? <Text variant="error">{saveProblem}</Text> : null}
       <MainAction
         label={several ? t("aiAdd.confirmAll") : t("aiAdd.confirm")}
-        disabled={!allReady || saving}
+        disabled={!allReady || saving !== undefined}
+        loading={saving?.length === medicines.length}
         onPress={() => void confirm(medicines.map(({ key }) => key))}
       />
     </>

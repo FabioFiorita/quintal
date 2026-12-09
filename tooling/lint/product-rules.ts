@@ -280,7 +280,7 @@ const spinners = new Set<string | undefined>([
   "BusyLabel",
 ]);
 const buttonLoadingMessage =
-  "Give the button loading={mutation.isPending} instead. The shared Button (and MainAction, SecondaryAction, IconButton, ProviderButton) locks itself from the tap until the result and swaps its label for a spinner in the label's colour, keeping its size and telling screen readers it is busy; the owner asked for that state on every button in both apps, after some buttons said \"Saving…\", drew their own spinner or only went grey. Keep the label as it is, drop the hand-made spinner and aria-busy, and lock a sibling that would start a conflicting action, such as Delete beside Save, with disabled.";
+  'Give the button loading={mutation.isPending} instead. The shared Button (and MainAction, SecondaryAction, IconButton, ProviderButton) locks itself from the tap until the result and swaps its label for a spinner in the label\'s colour, keeping its size and telling screen readers it is busy; the owner asked for that state on every button in both apps, after some buttons said "Saving…", drew their own spinner or only went grey. Keep the label as it is and drop the hand-made spinner and aria-busy. A sibling that would start a conflicting action, such as Delete beside Save, stays locked with disabled while the button that started the work shows loading.';
 
 function attributeNamed(node: Node, name: string) {
   if (node.type !== "JSXOpeningElement") return undefined;
@@ -292,6 +292,8 @@ function attributeNamed(node: Node, name: string) {
 const buttonLoading = {
   create(context) {
     const { sourceCode } = context;
+    const shown = new Set<string>();
+    const lockedByHand: { node: Node; work: Set<string> }[] = [];
 
     function constantValue(node: Node & { type: "Identifier" }) {
       let scope: ReturnType<typeof sourceCode.getScope> | null = sourceCode.getScope(node);
@@ -306,26 +308,31 @@ const buttonLoading = {
       return null;
     }
 
-    function waits(node: Node | null | undefined, seen = new Set<Node>()): boolean {
-      if (!node || seen.has(node)) return false;
+    function work(
+      node: Node | null | undefined,
+      found = new Set<string>(),
+      seen = new Set<Node>(),
+    ) {
+      if (!node || seen.has(node)) return found;
       seen.add(node);
-      if (node.type === "Identifier")
-        return node.name === "isPending" || waits(constantValue(node), seen);
-      if (node.type === "MemberExpression")
-        return memberName(node) === "isPending" || waits(node.object, seen);
-      if (node.type === "JSXExpressionContainer") return waits(node.expression, seen);
-      if (node.type === "LogicalExpression" || node.type === "BinaryExpression")
-        return waits(node.left, seen) || waits(node.right, seen);
-      if (node.type === "ConditionalExpression")
-        return (
-          waits(node.test, seen) || waits(node.consequent, seen) || waits(node.alternate, seen)
-        );
-      if (node.type === "UnaryExpression") return waits(node.argument, seen);
-      if (node.type === "TemplateLiteral")
-        return node.expressions.some((expression) => waits(expression, seen));
-      if (node.type === "CallExpression")
-        return node.arguments.some((argument) => waits(argument, seen));
-      return false;
+      if (node.type === "Identifier") {
+        if (node.name === "isPending") found.add(node.name);
+        else work(constantValue(node), found, seen);
+      } else if (node.type === "MemberExpression") {
+        if (memberName(node) === "isPending") found.add(sourceCode.getText(node.object));
+        else work(node.object, found, seen);
+      } else if (node.type === "JSXExpressionContainer") work(node.expression, found, seen);
+      else if (node.type === "LogicalExpression" || node.type === "BinaryExpression") {
+        work(node.left, found, seen);
+        work(node.right, found, seen);
+      } else if (node.type === "ConditionalExpression") {
+        for (const part of [node.test, node.consequent, node.alternate]) work(part, found, seen);
+      } else if (node.type === "UnaryExpression") work(node.argument, found, seen);
+      else if (node.type === "TemplateLiteral")
+        for (const expression of node.expressions) work(expression, found, seen);
+      else if (node.type === "CallExpression")
+        for (const argument of node.arguments) work(argument, found, seen);
+      return found;
     }
 
     function drawsItsOwnWait(node: Node): boolean {
@@ -335,7 +342,7 @@ const buttonLoading = {
           node.children.some((child) => drawsItsOwnWait(child))
         );
       if (node.type === "JSXFragment") return node.children.some((child) => drawsItsOwnWait(child));
-      if (node.type === "JSXExpressionContainer") return waits(node.expression);
+      if (node.type === "JSXExpressionContainer") return work(node.expression).size > 0;
       return false;
     }
 
@@ -349,13 +356,25 @@ const buttonLoading = {
           if (name === "aria-busy") return true;
           if (name === undefined || name === "loading" || name === "disabled") return false;
           if (/^on[A-Z]/.test(name) || name === "key") return false;
-          return waits(attribute.value);
+          return work(attribute.value).size > 0;
         });
-        const lockedByHand =
-          waits(attributeNamed(opening, "disabled")?.value) &&
-          attributeNamed(opening, "loading") === undefined;
-        if (handMade || lockedByHand || node.children.some((child) => drawsItsOwnWait(child)))
+        if (handMade || node.children.some((child) => drawsItsOwnWait(child))) {
           context.report({ node: opening, message: buttonLoadingMessage });
+          return;
+        }
+        const loading = attributeNamed(opening, "loading");
+        if (loading?.type === "JSXAttribute") {
+          for (const key of work(loading.value)) shown.add(key);
+          return;
+        }
+        const waited = work(attributeNamed(opening, "disabled")?.value);
+        if (waited.size > 0) lockedByHand.push({ node: opening, work: waited });
+      },
+      "Program:exit"() {
+        for (const { node, work: waited } of lockedByHand) {
+          if ([...waited].every((key) => shown.has(key))) continue;
+          context.report({ node, message: buttonLoadingMessage });
+        }
       },
     };
   },

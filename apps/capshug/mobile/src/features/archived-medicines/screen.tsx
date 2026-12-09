@@ -38,7 +38,7 @@ function ArchivedMedicine({
         label={t("archived.restore")}
         accessibilityLabel={t("archived.restoreName", { name: medicine.name })}
         onPress={onRestore}
-        disabled={restoring}
+        loading={restoring}
       />
     </View>
   );

@@ -1,4 +1,4 @@
-import { Button } from "@quintal/ui/shadcn/button";
+import { Button } from "@quintal/ui/web";
 import { Card, CardContent } from "@quintal/ui/shadcn/card";
 import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
 import { useVerifyEmail, type SessionCheck } from "../client/verify-email.ts";
@@ -33,10 +33,17 @@ export function VerifyEmailScreen({
         <CardContent className="grid gap-4">
           <p className="text-muted-foreground">{t("verifyEmail.lead", { email })}</p>
           <div className="flex flex-wrap items-center gap-2">
-            <Button size="lg" type="button" disabled={checking} onClick={check}>
+            <Button size="lg" type="button" disabled={resending} loading={checking} onClick={check}>
               {t("verifyEmail.check")}
             </Button>
-            <Button size="lg" variant="outline" type="button" disabled={resending} onClick={resend}>
+            <Button
+              size="lg"
+              variant="outline"
+              type="button"
+              disabled={checking}
+              loading={resending}
+              onClick={resend}
+            >
               {t("verifyEmail.resend")}
             </Button>
           </div>
@@ -53,7 +60,7 @@ export function VerifyEmailScreen({
         variant="link"
         type="button"
         className="w-fit"
-        disabled={signOut.isPending}
+        loading={signOut.isPending}
         onClick={() => signOut.mutate(undefined, { onSettled: onSignedOut })}
       >
         {t("verifyEmail.useOther")}
