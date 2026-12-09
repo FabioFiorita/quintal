@@ -203,9 +203,9 @@ export default {
     "Fábio Fiorita makes Tastik and publishes this site. Write to {{email}} about anything on this page.",
   "privacy.account.title": "Your account and lists",
   "privacy.account.1":
-    "To keep lists in Tastik, you sign in with your email address and a password. Tastik keeps that address, the lists and items you make, and when you made and changed them, so it can show them to you on each device.",
+    "To keep lists in Tastik, you sign in with Apple, with Google, or with your email address and a password. Tastik keeps your email address, your name if you share one, the lists and items you make, and when you made and changed them, so it can show them to you on each device.",
   "privacy.account.2":
-    "Tastik stores your password only in a scrambled form that can't be turned back into it. Tastik emails you a link to confirm your address, and another when you ask to reset your password. A reset link works once, for 1 hour. If you turn on two-step sign-in, Tastik also keeps the key your authenticator app uses and your backup codes, both encrypted.",
+    "With Apple, Tastik gets your name, if you choose to share it, and your email address or, if you choose Hide My Email, an address from Apple that forwards to yours. With Google, it gets your name, your email address and a link to your profile picture. With either, Tastik keeps what Apple or Google sends to confirm the sign-in. With a password, Tastik stores it only in a scrambled form that can't be turned back into it, and emails you a link to confirm your address. Tastik emails another link when you ask to reset your password. A reset link works once, for 1 hour. If you turn on two-step sign-in, Tastik also keeps the key your authenticator app uses and your backup codes, both encrypted.",
   "privacy.account.3":
     "For each device you sign in on, Tastik keeps a sign-in record with your IP address and browser, to protect your account. Signing out deletes it. Otherwise, it stops working after 7 days without use.",
   "privacy.account.4":
@@ -234,7 +234,7 @@ export default {
   "privacy.rights.1":
     "Under Brazil's LGPD and Europe's GDPR, you can ask what data about you exists, get a copy, or have it corrected or deleted. Write to {{email}}.",
   "privacy.rights.2":
-    "To delete your account, choose Delete account in Tastik: in Account on the web or your computer, or in Settings, under Sign-in and security, on your phone or tablet. You can also write from the address you sign in with. Your account, every list in it and RevenueCat's record of your purchases are deleted.",
+    "To delete your account, choose Delete account in Tastik: in Account on the web or your computer, or in Settings, under Sign-in and security, on your phone or tablet. You can also write from the address your account uses, or from the one Apple forwards to. Your account, every list in it and RevenueCat's record of your purchases are deleted.",
   "privacy.changes.title": "Changes",
   "privacy.changes.1": "When this page changes, the date at the top changes too.",
   "terms.title": "Terms",
@@ -246,7 +246,7 @@ export default {
     "The list you can try on this website is a demonstration. Nothing in it is saved.",
   "terms.account.title": "Your account",
   "terms.account.1":
-    "You sign in with an email address you can read and a password. Keep the password to yourself and the inbox safe. Anyone with either can get into your account.",
+    "You sign in with Apple, with Google, or with an email address you can read and a password. Keep the password to yourself, and your inbox and your Apple or Google account safe. Anyone who gets into any of them can get into your account.",
   "terms.account.2": "Your lists are yours. Tastik stores them only to show them to you.",
   "terms.prices.title": "Prices",
   "terms.prices.1":

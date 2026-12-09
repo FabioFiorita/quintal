@@ -1078,7 +1078,7 @@ export default {
   "support.delete.1":
     "Em Ajustes, abra Acesso e segurança e escolha Apagar conta. Sua conta e todos os remédios, doses e reposições dela são apagados. Uma assinatura da App Store continua sendo renovada até você cancelar.",
   "privacy.title": "Política de Privacidade",
-  "privacy.updated": "Atualizada em 8 de dezembro de 2026",
+  "privacy.updated": "Atualizada em 9 de dezembro de 2026",
   "privacy.intro":
     "Esta política explica o que o Capshug guarda sobre você, por quê, e o que você pode fazer a respeito. Ela segue a Lei Geral de Proteção de Dados (LGPD).",
   "privacy.who.title": "Quem é o responsável",
@@ -1088,7 +1088,7 @@ export default {
   "privacy.server.1":
     "Seus remédios, horários, histórico de doses, reposições e sua conta ficam no servidor do Capshug, em {{server}}, para sincronizar entre seus aparelhos e para os lembretes chegarem na hora.",
   "privacy.server.2":
-    "Sua conta é seu e-mail e uma senha. O servidor guarda a senha só de forma embaralhada, que não pode ser revertida. Se você ativar a verificação em duas etapas, ele também guarda essa chave e seus códigos reserva, criptografados.",
+    "Você entra com a Apple, com o Google ou com seu e-mail e uma senha. Com a Apple, o servidor recebe seu nome, se você escolher compartilhar, e seu e-mail ou, se você escolher Ocultar Meu E-mail, um endereço da Apple que encaminha para o seu. Com o Google, recebe seu nome, seu e-mail e um link para sua foto de perfil. Nos dois casos, guarda o que a Apple ou o Google enviam para confirmar o acesso. A senha fica guardada só de forma embaralhada, que não pode ser revertida. Se você ativar a verificação em duas etapas, o servidor também guarda a chave que seu app autenticador usa e seus códigos reserva, criptografados.",
   "privacy.server.3":
     "Remédios e doses são informações de saúde, que a LGPD trata como dados sensíveis. O Capshug usa esses dados só para lembrar você, mostrar seu histórico e relatórios e acompanhar seu estoque. Eles nunca são vendidos nem usados para publicidade.",
   "privacy.server.4":

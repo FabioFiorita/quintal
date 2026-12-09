@@ -1060,7 +1060,7 @@ export default {
   "support.delete.1":
     "In Settings, open Sign-in and security and choose Delete account. Your account and every medicine, dose and refill in it are deleted. An App Store subscription keeps renewing until you cancel it.",
   "privacy.title": "Privacy Policy",
-  "privacy.updated": "Updated December 8, 2026",
+  "privacy.updated": "Updated December 9, 2026",
   "privacy.intro":
     "This policy explains what Capshug keeps about you, why, and what you can do about it. It follows Brazil's data protection law, the LGPD.",
   "privacy.who.title": "Who is responsible",
@@ -1070,7 +1070,7 @@ export default {
   "privacy.server.1":
     "Your medicines, schedules, dose history, refills and account are stored on Capshug's server at {{server}}, so they sync between your devices and reminders arrive on time.",
   "privacy.server.2":
-    "Your account is your email address and a password. The server keeps the password only in a scrambled form that can't be turned back into it. If you turn on two-step sign-in, it also keeps that key and your backup codes, encrypted.",
+    "You sign in with Apple, with Google, or with your email address and a password. With Apple, the server gets your name, if you choose to share it, and your email address or, if you choose Hide My Email, an address from Apple that forwards to yours. With Google, it gets your name, your email address and a link to your profile picture. With either, it keeps what Apple or Google sends to confirm the sign-in. A password is kept only in a scrambled form that can't be turned back into it. If you turn on two-step sign-in, the server also keeps the key your authenticator app uses and your backup codes, encrypted.",
   "privacy.server.3":
     "Medicines and doses are health information, which the LGPD treats as sensitive. Capshug uses them only to remind you, show your history and reports, and keep track of your stock. They're never sold or used for advertising.",
   "privacy.server.4":
