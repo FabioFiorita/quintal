@@ -1,6 +1,6 @@
-import { purchasesUserId } from "@tastik/client";
-import { expect, test } from "vitest";
-import type { Purchases } from "./plans.ts";
+import { purchasesUserId, type PurchasesUserId } from "@tastik/client";
+import { expect, onTestFinished, test } from "vitest";
+import type { PaywallInPage } from "./paywall.ts";
 
 export const accountOne = purchasesUserId({
   account: { id: "account-one" },
@@ -9,21 +9,32 @@ const accountTwo = purchasesUserId({
   account: { id: "account-two" },
 });
 
-export function testPurchases(create: () => Purchases | Promise<Purchases>) {
-  test("offers a yearly and a monthly plan with their prices, yearly first", async () => {
-    const purchases = await create();
-    const plans = await purchases.plans(accountOne);
-    expect(plans.map((plan) => plan.period)).toEqual(["yearly", "monthly"]);
-    for (const plan of plans) {
-      expect(plan.id).not.toBe("");
-      expect(plan.price).toMatch(/\d/);
-      expect(typeof plan.freeTrial).toBe("boolean");
-    }
+export function presentIn(purchases: PaywallInPage, user: PurchasesUserId, list: string) {
+  const target = document.createElement("div");
+  document.body.append(target);
+  onTestFinished(() => target.remove());
+  const outcome = purchases.presentPaywall({
+    user,
+    target,
+    list,
+    onPurchaseStarted: () => {},
+    onPurchaseFailed: () => {},
+  });
+  outcome.catch(() => {});
+  return { target, outcome };
+}
+
+export function testPurchases(create: () => PaywallInPage | Promise<PaywallInPage>) {
+  test("presents the paywall in the element it's given, naming the person's list", async () => {
+    const { target } = presentIn(await create(), accountOne, "Weekend in Lisbon");
+    await expect.poll(() => target.textContent).toContain("Weekend in Lisbon");
   });
 
-  test("offers the same plans after the account changes", async () => {
+  test("presents it again when the account changes", async () => {
     const purchases = await create();
-    const first = await purchases.plans(accountOne);
-    expect(await purchases.plans(accountTwo)).toEqual(first);
+    const first = presentIn(purchases, accountOne, "Groceries");
+    await expect.poll(() => first.target.textContent).toContain("Groceries");
+    const second = presentIn(purchases, accountTwo, "Packing");
+    await expect.poll(() => second.target.textContent).toContain("Packing");
   });
 }

@@ -30,7 +30,7 @@ export { Button } from "./button.tsx";
 export { Choice, MultiChoice } from "./choice.tsx";
 export { ChoiceCards, type ChoiceCard } from "./choice-cards.tsx";
 export { EmptyState } from "./empty-state.tsx";
-export { entryDecision, firstAnswerPending, LoadingWhile } from "./entry-decision.tsx";
+export { entryDecision, LoadingWhile } from "./entry-decision.tsx";
 export { ErrorState } from "./error-state.tsx";
 export { ActionScreen } from "./action-screen.tsx";
 export { KeepFirstScreenUnder, useCloseWhenSubscribed, useGoBack } from "./first-screen-under.tsx";

@@ -4,18 +4,33 @@ import type { WebApp } from "../../../tooling/verify/web.ts";
 
 const web = new URL("../../../apps/tastik/web/", import.meta.url);
 const testStoreKey = "test_XBakuIvlETSdgBuLJmKPMcWLUkQ";
+const sandboxKeyPrefixes = ["test_", "rcb_sb_"];
+
+function refuseLiveRevenueCatKey(key: string | undefined) {
+  const trimmed = key?.trim() ?? "";
+  if (trimmed === "" || sandboxKeyPrefixes.some((prefix) => trimmed.startsWith(prefix))) return;
+  throw new Error(
+    "Verify runs refuse this VITE_REVENUECAT_KEY. They take only the Test Store key (test_) or a Web Billing sandbox key (rcb_sb_), because a production key (rcb_, appl_, goog_) adds real customers to RevenueCat and its checkout charges real money. Unset VITE_REVENUECAT_KEY to use the Test Store.",
+  );
+}
 
 export const tastik: WebApp = {
   directory: fileURLToPath(web),
   home: "/app/",
   features: new URL("features.ts", web),
-  env: (run) => ({
-    TASTIK_WEB_CACHE_DIR: join(run.directory, "vite-cache"),
-    VITE_POSTHOG_KEY: "",
-  }),
+  env: (run) => {
+    refuseLiveRevenueCatKey(process.env["VITE_REVENUECAT_KEY"]);
+    return {
+      TASTIK_WEB_CACHE_DIR: join(run.directory, "vite-cache"),
+      VITE_POSTHOG_KEY: "",
+    };
+  },
   server: {
     script: new URL("./tastik-server.ts", import.meta.url),
-    env: { VITE_TASTIK_API: "http", VITE_REVENUECAT_KEY: testStoreKey },
+    env: {
+      VITE_TASTIK_API: "http",
+      VITE_REVENUECAT_KEY: testStoreKey,
+    },
   },
   commands: (browser, readRun) => {
     const command = browser.command.bind(browser, readRun);

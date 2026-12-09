@@ -4,7 +4,7 @@ import type { LocalSpeechReply } from "@quintal/integrations/speech/local";
 import type { Locale } from "@tastik/i18n";
 import type { Analytics } from "./analytics/events.ts";
 import { errorContextSchema, type ErrorReporting } from "./error-reporting/reports.ts";
-import type { Purchases } from "./purchases/plans.ts";
+import type { PaywallInPage, Purchases } from "./purchases/paywall.ts";
 import { browserSpeech } from "./speech.ts";
 
 export interface Integrations {
@@ -21,7 +21,6 @@ declare global {
       analytics: () => unknown[];
       errors: () => unknown[];
       purchases?: () => unknown[];
-      nextPurchase?: (outcome: "bought" | "cancelled" | "failed") => void;
       nextSpeech?: (reply: LocalSpeechReply) => void;
     };
   }
@@ -41,10 +40,12 @@ async function analyticsAndErrorsInThePage() {
   };
 }
 
-async function revenueCatOr(key: string, local: () => Purchases) {
+const previewOffering = import.meta.env.VITE_REVENUECAT_PREVIEW_OFFERING?.trim() || undefined;
+
+async function revenueCatOr(key: string, locale: Locale, local: () => PaywallInPage) {
   if (key === "") return local();
   const { createRevenueCatPurchases } = await import("./purchases/revenuecat.ts");
-  return createRevenueCatPurchases(key);
+  return createRevenueCatPurchases(key, { locale, previewOffering });
 }
 
 function requiredRevenueCatKey(key: string) {
@@ -69,7 +70,7 @@ export async function startIntegrations({
   const { checkoutInBrowser } = await import("./purchases/checkout-in-browser.ts");
   return {
     ...integrations,
-    purchases: checkoutInBrowser(integrations.purchases, {
+    purchases: checkoutInBrowser({
       checkout,
       open: (url) => void window.open(url, "_blank", "noopener"),
     }),
@@ -98,12 +99,11 @@ async function integrationsFor({
     window.__tastik = {
       ...read,
       purchases: local.read,
-      nextPurchase: local.nextPurchase,
       nextSpeech: (reply) => speech.setReply(reply),
     };
     return {
       ...inThePage,
-      purchases: await revenueCatOr(revenueCatKey, () => local.purchases),
+      purchases: await revenueCatOr(revenueCatKey, locale, () => local.purchases),
       speech: speech.speech,
     };
   }
@@ -115,7 +115,10 @@ async function integrationsFor({
     window.__tastik = read;
     return {
       ...inThePage,
-      purchases: createRevenueCatPurchases(requiredRevenueCatKey(revenueCatKey)),
+      purchases: createRevenueCatPurchases(requiredRevenueCatKey(revenueCatKey), {
+        locale,
+        previewOffering,
+      }),
       speech: browserSpeech(window),
     };
   }
@@ -132,7 +135,7 @@ async function integrationsFor({
   return {
     analytics: createPostHogAnalytics(createAnalytics, key, eventSchemas, { keepVisitor: true }),
     reporting: createPostHogErrorReporting(key, errorContextSchema, { keepVisitor: true }),
-    purchases: createRevenueCatPurchases(requiredRevenueCatKey(revenueCatKey)),
+    purchases: createRevenueCatPurchases(requiredRevenueCatKey(revenueCatKey), { locale }),
     speech: browserSpeech(window),
   };
 }

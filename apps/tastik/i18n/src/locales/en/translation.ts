@@ -310,7 +310,6 @@ export default {
   "signIn.error.too_many_requests": "Too many tries at once. Wait a minute and try again.",
   "lists.tooManyChanges": "That's a lot of changes at once. Wait a minute and try again.",
   "paywall.title": "Subscribe to keep your lists",
-  "paywall.yearly": "{{price}} a year",
   "paywall.yearlyTrial": "{{price}} a year, first week free",
   "paywall.monthly": "{{price}} a month",
   "paywall.loading": "Loading the plans…",

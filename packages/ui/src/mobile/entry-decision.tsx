@@ -1,11 +1,6 @@
-import type { UseQueryResult } from "@tanstack/react-query";
 import { createContext, use, type ReactNode } from "react";
 import { useLastDecision } from "../ui/hooks/use-last-decision.ts";
 import { Loading } from "./loading.tsx";
-
-export function firstAnswerPending({ isPending, fetchStatus, isFetched }: UseQueryResult) {
-  return isPending && fetchStatus === "fetching" && !isFetched;
-}
 
 export function entryDecision<Entry extends Readonly<Record<string, unknown>>>() {
   const Decided = createContext<Entry | undefined>(undefined);

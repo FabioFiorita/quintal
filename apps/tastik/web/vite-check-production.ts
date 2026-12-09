@@ -67,6 +67,9 @@ export function releaseProblem(env: Record<string, string | undefined>): string 
   if ((env["VITE_REVENUECAT_KEY"] ?? "").trim() === "") {
     return "Set VITE_REVENUECAT_KEY to build the web app for a server; the paywall sells through RevenueCat. Build with VITE_TASTIK_INTEGRATIONS=local only to verify it locally.";
   }
+  if (integrations === undefined && (env["VITE_REVENUECAT_PREVIEW_OFFERING"] ?? "").trim() !== "") {
+    return "Production builds show RevenueCat's current offering, so leave VITE_REVENUECAT_PREVIEW_OFFERING unset. Look at a new paywall in a development build, then make its offering current in RevenueCat.";
+  }
   if (integrations === undefined && (env["VITE_REVENUECAT_KEY"] ?? "").trim().startsWith("test_")) {
     return "Production builds sell to real people, so VITE_REVENUECAT_KEY takes RevenueCat's Web Billing public key (rcb_), not a Test Store key (test_). Build with VITE_TASTIK_INTEGRATIONS=development to sell through the Test Store.";
   }
