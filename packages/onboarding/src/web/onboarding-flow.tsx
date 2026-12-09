@@ -33,9 +33,11 @@ import {
 } from "../contracts/journey.ts";
 import { useSignOuts } from "../client/saved-journey.ts";
 import {
+  headingFor,
   looseProps,
   optionsFor,
   wordsFor,
+  type AccountMode,
   type OnboardingFlowProps,
   type PaywallProps as SharedPaywallProps,
 } from "../contracts/screen.ts";
@@ -242,6 +244,7 @@ function FlowForOneAccount<const Of extends Flow>(props: WebFlowProps<Of>) {
     journey: resume(flow, props.saved, { account, now: Date.now(), leftOut, stepDone }),
   }));
   const [journey, setJourney] = useState<Journey>(start.journey);
+  const [accountMode, setAccountMode] = useState<AccountMode>("signUp");
   useReportOnce(flow.id, () => {
     for (const event of opened(flow, start.journey, start.resumed)) onEvent(event);
   });
@@ -295,6 +298,7 @@ function FlowForOneAccount<const Of extends Flow>(props: WebFlowProps<Of>) {
   }
 
   const words = wordsFor(copy, step.id, journey.answers);
+  const heading = headingFor(words, accountMode);
   const welcome = step.kind === "promise";
   const goBack = canGoBack(flow, journey, leftOut) ? (
     <BackButton label={copy.back} onClick={() => apply(back(flow, journey, Date.now(), leftOut))} />
@@ -382,7 +386,7 @@ function FlowForOneAccount<const Of extends Flow>(props: WebFlowProps<Of>) {
   const header = (
     <header className="grid gap-5">
       {slots.scene?.({ step: step.id, answers: journey.answers }) ?? null}
-      <StepHeading title={words.title} lead={words.lead} />
+      <StepHeading title={heading.title} lead={heading.lead} />
     </header>
   );
   const stage =
@@ -391,12 +395,17 @@ function FlowForOneAccount<const Of extends Flow>(props: WebFlowProps<Of>) {
   if (step.kind === "account") {
     const { Account } = slots;
     return (
-      <section aria-label={words.title} className={frame}>
+      <section aria-label={heading.title} className={frame}>
         {bar}
         <div key={journey.position} className={stage}>
           {header}
           <div className="grid flex-1 content-start gap-6">
-            <Account answers={journey.answers} choose={(method) => keep(choose(journey, method))} />
+            <Account
+              answers={journey.answers}
+              choose={(method) => keep(choose(journey, method))}
+              mode={accountMode}
+              onModeChange={setAccountMode}
+            />
           </div>
         </div>
       </section>

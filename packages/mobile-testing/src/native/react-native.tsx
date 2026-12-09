@@ -233,11 +233,20 @@ const keyboardInputModes = {
   url: "url",
 } as const;
 
+const enterKeyHints = {
+  default: undefined,
+  done: "done",
+  next: "next",
+} as const;
+
 export function TextInput({
+  ref,
   accessibilityLabel,
   value,
   onChangeText,
   onSubmitEditing,
+  onFocus,
+  onBlur,
   placeholder,
   secureTextEntry = false,
   autoFocus = false,
@@ -246,11 +255,15 @@ export function TextInput({
   autoComplete,
   textContentType,
   keyboardType = "default",
+  returnKeyType = "default",
 }: {
+  ref?: Ref<HTMLElement>;
   accessibilityLabel?: string;
   value?: string;
   onChangeText?: (value: string) => void;
   onSubmitEditing?: () => void;
+  onFocus?: () => void;
+  onBlur?: () => void;
   placeholder?: string;
   secureTextEntry?: boolean;
   autoFocus?: boolean;
@@ -259,10 +272,13 @@ export function TextInput({
   autoComplete?: string;
   textContentType?: string;
   keyboardType?: keyof typeof keyboardInputModes;
+  returnKeyType?: keyof typeof enterKeyHints;
 }) {
   const field = {
+    ref: hostRef(ref),
     "aria-label": accessibilityLabel,
     inputMode: keyboardInputModes[keyboardType],
+    enterKeyHint: enterKeyHints[returnKeyType],
     value,
     placeholder,
     autoFocus,
@@ -270,6 +286,8 @@ export function TextInput({
     "data-text-content-type": textContentType,
     onChange: (event: { currentTarget: { value: string } }) =>
       onChangeText?.(event.currentTarget.value),
+    onFocus,
+    onBlur,
     onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
       if (event.key !== "Enter" || submitBehavior === "newline") return;
       event.preventDefault();

@@ -846,6 +846,7 @@ export default {
   "onboarding.start": "Get started",
   "onboarding.signIn": "I already have an account",
   "onboarding.savePlan": "Create your account to save your medicines",
+  "onboarding.savePlanSignIn": "Sign in to save your medicines",
   "onboarding.savePlanLead": "They show up on all your devices.",
   "onboarding.position": "Step {{position}} of {{total}}",
   "onboarding.pickOne": "Pick one to go on.",

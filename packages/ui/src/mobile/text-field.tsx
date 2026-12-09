@@ -1,6 +1,7 @@
-import type { ReactNode } from "react";
-import { TextInput, View, type TextInputProps } from "react-native";
+import { useState, type ReactNode, type Ref, type RefObject } from "react";
+import { TextInput, View, type TextInputInstance, type TextInputProps } from "react-native";
 import { useCSSVariable } from "uniwind";
+import { useKeepRoomAboveKeyboard } from "./keyboard-room.ts";
 import { LinkLook } from "./text-link.tsx";
 import { Text } from "./text.tsx";
 
@@ -60,6 +61,10 @@ type Lines = keyof typeof lineStyles;
 
 type Keyboard = keyof typeof keyboards;
 
+const fieldGap = 20;
+
+const problemGap = 6;
+
 export type TextFieldProps = {
   label: string;
   value: string;
@@ -71,6 +76,10 @@ export type TextFieldProps = {
   hideLabel?: boolean;
   lines?: Lines;
   trailing?: ReactNode;
+  ref?: Ref<TextInputInstance>;
+  next?: RefObject<TextInputInstance | null>;
+  keepRoom?: boolean;
+  onFocusChange?: (focused: boolean) => void;
 } & (
   | {
       keyboard: "password";
@@ -79,10 +88,39 @@ export type TextFieldProps = {
   | { keyboard?: Exclude<Keyboard, "password">; forgotPassword?: never }
 );
 
-function returnKey(lines: Lines, onSubmit: (() => void) | undefined) {
+function returnKey(
+  lines: Lines,
+  onSubmit: (() => void) | undefined,
+  next: RefObject<TextInputInstance | null> | undefined,
+) {
   if (lines === "paragraph")
-    return { submitBehavior: "newline", returnKeyType: "default" } as const;
-  return { submitBehavior: onSubmit ? "submit" : "blurAndSubmit", returnKeyType: "done" } as const;
+    return {
+      submitBehavior: "newline",
+      returnKeyType: "default",
+      onSubmitEditing: onSubmit,
+    } as const;
+  if (next) {
+    return {
+      submitBehavior: "submit",
+      returnKeyType: "next",
+      onSubmitEditing: () => (next.current ? next.current.focus() : onSubmit?.()),
+    } as const;
+  }
+  return {
+    submitBehavior: onSubmit ? "submit" : "blurAndSubmit",
+    returnKeyType: "done",
+    onSubmitEditing: onSubmit,
+  } as const;
+}
+
+function FieldProblem({ text, focused }: { text: string; focused: boolean }) {
+  const [height, setHeight] = useState(0);
+  useKeepRoomAboveKeyboard(focused && height > 0 ? height + problemGap : 0);
+  return (
+    <View onLayout={(event) => setHeight(event.nativeEvent.layout.height)}>
+      <Text variant="error">{text}</Text>
+    </View>
+  );
 }
 
 export function TextField({
@@ -98,28 +136,42 @@ export function TextField({
   lines = "one",
   trailing,
   forgotPassword,
+  ref,
+  next,
+  keepRoom = false,
+  onFocusChange,
 }: TextFieldProps) {
   const quiet = useCSSVariable("--color-muted-foreground");
+  const [focused, setFocused] = useState(false);
+  const [height, setHeight] = useState(0);
+  useKeepRoomAboveKeyboard(keepRoom && height > 0 ? height + fieldGap : 0);
+  const box = `min-h-12 border ${lineStyles[lines].shape} bg-input/30 pl-4 ${trailing ? "pr-12" : "pr-4"} font-sans text-[17px] text-foreground ${error ? "border-destructive" : "border-input"}`;
+  const changeFocus = (now: boolean) => {
+    setFocused(now);
+    onFocusChange?.(now);
+  };
   return (
-    <View className="gap-1.5">
+    <View className="gap-1.5" onLayout={(event) => setHeight(event.nativeEvent.layout.height)}>
       {hideLabel ? null : <Text variant="label">{label}</Text>}
       <View className="justify-center">
         <TextInput
+          ref={ref}
           accessibilityLabel={label}
           value={value}
           onChangeText={onChange}
+          onFocus={() => changeFocus(true)}
+          onBlur={() => changeFocus(false)}
           placeholder={placeholder}
           placeholderTextColor={typeof quiet === "string" ? quiet : undefined}
-          onSubmitEditing={onSubmit}
-          {...returnKey(lines, onSubmit)}
+          {...returnKey(lines, onSubmit, next)}
           {...keyboards[keyboard]}
           autoFocus={autoFocus}
           multiline={lineStyles[lines].multiline}
-          className={`min-h-12 border ${lineStyles[lines].shape} bg-input/30 pl-4 ${trailing ? "pr-12" : "pr-4"} font-sans text-[17px] text-foreground ${error ? "border-destructive" : "border-input"}`}
+          className={box}
         />
         {trailing ? <View className="absolute right-1 flex-row">{trailing}</View> : null}
       </View>
-      {error ? <Text variant="error">{error}</Text> : null}
+      {error ? <FieldProblem text={error} focused={focused} /> : null}
       {forgotPassword ? (
         <View className="-mr-3 mt-0.5 items-end">
           <LinkLook label={forgotPassword.label} onPress={forgotPassword.onPress} padded />

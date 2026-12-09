@@ -37,7 +37,7 @@ function ConfirmEmail({ progress }: ConfirmProps) {
   return <VerifyEmailScreen progress={progress} />;
 }
 
-function SaveList({ choose }: AccountProps<TastikOnboarding>) {
+function SaveList({ choose, mode, onModeChange }: AccountProps<TastikOnboarding>) {
   const { t } = useLanguage();
   const session = useSession();
   const { ready } = useEntry();
@@ -46,7 +46,7 @@ function SaveList({ choose }: AccountProps<TastikOnboarding>) {
       waiting={session.data?.account.emailVerified === true && !ready}
       label={t("app.title")}
     >
-      <CreateAccountForm onStart={choose} />
+      <CreateAccountForm onStart={choose} mode={mode} onModeChange={onModeChange} />
     </LoadingWhile>
   );
 }

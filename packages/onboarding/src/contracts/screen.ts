@@ -29,7 +29,9 @@ type StepWords<Step> = Step extends {
     }
   : Step extends { kind: "progress" }
     ? Words & { readonly lines: readonly string[] }
-    : Words;
+    : Step extends { kind: "account" }
+      ? Words & { readonly signIn: Words }
+      : Words;
 
 export type OnboardingCopy<Of extends Flow> = {
   readonly start: string;
@@ -58,9 +60,13 @@ export interface ConfirmProps {
   progress: ReactNode;
 }
 
+export type AccountMode = "signUp" | "signIn";
+
 export interface AccountProps<Of extends Flow> {
   answers: Partial<OnboardingAnswers<Of>>;
   choose: (method: AccountMethod) => void;
+  mode: AccountMode;
+  onModeChange: (mode: AccountMode) => void;
 }
 
 type FormId<Of extends Flow> = Extract<StepIn<Of>, { kind: "form" }>["id"];
@@ -139,6 +145,7 @@ export type OnboardingFlowProps<Of extends Flow, Plans = PaywallProps<Of>> = {
 } & Slots<Of, Plans>;
 
 export interface StepCopy extends Words {
+  readonly signIn?: Words;
   readonly options?: Readonly<Record<string, string>>;
   readonly replies?: Readonly<Partial<Record<string, string>>>;
   readonly lines?: readonly string[];
@@ -157,7 +164,12 @@ export interface Copy {
 
 export interface AnySlots {
   Paywall: ComponentType<{ answers: Answers; complete: () => void; progress?: ReactNode }>;
-  Account: ComponentType<{ answers: Answers; choose: (method: AccountMethod) => void }>;
+  Account: ComponentType<{
+    answers: Answers;
+    choose: (method: AccountMethod) => void;
+    mode: AccountMode;
+    onModeChange: (mode: AccountMode) => void;
+  }>;
   Tip?: ComponentType<{ step: string; answers: Answers }>;
   Demo?: ComponentType<{ checked: boolean; answers: Answers }>;
   Reveal?: ComponentType<{ answers: Answers }>;
@@ -194,6 +206,10 @@ export function wordsFor(copy: Copy, step: string, answers: Answers): StepCopy {
   const words = copy.steps[step];
   if (!words) throw new Error(`The onboarding copy has no words for step ${step}.`);
   return typeof words === "function" ? words(answers) : words;
+}
+
+export function headingFor(words: StepCopy, mode: AccountMode): Words {
+  return mode === "signIn" && words.signIn ? words.signIn : words;
 }
 
 export function optionsFor(words: StepCopy, step: QuestionStep) {

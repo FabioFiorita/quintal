@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import {
   localAuthenticatorCode,
   localIdToken,
@@ -123,6 +123,26 @@ describe("sign-in on the phone", () => {
   });
 
   const pinned = () => page.getByTestId("keyboard-sticky");
+  const room = () =>
+    Number(
+      page
+        .getByTestId("keyboard-aware-scroll")
+        .element()
+        .getAttribute("data-keyboard-bottom-offset"),
+    );
+
+  async function settled(read: () => number) {
+    let last = Number.NaN;
+    await expect
+      .poll(() => {
+        const now = read();
+        const same = now === last;
+        last = now;
+        return same;
+      })
+      .toBe(true);
+    return last;
+  }
 
   test("keeps Sign in, then the code step's Continue, pinned above the keyboard while typing", async () => {
     const { steps, showNextStep } = await showSignIn({ before: turnOnTwoStep });
@@ -131,6 +151,18 @@ describe("sign-in on the phone", () => {
     await expect.poll(() => steps).toHaveLength(1);
     showNextStep();
     await expect.element(pinned().getByRole("button", { name: "Continue" })).toBeVisible();
+  });
+
+  test("the email's Return goes on to the password, and the password's Return signs in", async () => {
+    const { signedIn } = await showSignIn();
+    const email = page.getByRole("textbox", { name: "Email" });
+    await expect.element(email).toHaveAttribute("enterkeyhint", "next");
+    await email.fill("you@example.com");
+    await userEvent.keyboard("{Enter}");
+    await expect.element(page.getByLabelText("Password")).toHaveFocus();
+    await page.getByLabelText("Password").fill(localPassword);
+    await userEvent.keyboard("{Enter}");
+    await expect.poll(() => signedIn).toEqual(["signed_in"]);
   });
 
   test("keeps Email me a link pinned above the keyboard while typing", async () => {
@@ -407,35 +439,98 @@ describe("sign-in on the phone", () => {
       await expect.element(page.getByLabelText("Email")).not.toHaveFocus();
     });
 
-    test("creating an account puts Apple and Google first, with the password only once an email is typed", async () => {
+    test("creating an account puts Apple and Google first, with the password and Create account once the email is tapped, and keeps them", async () => {
       const { social } = providers(signedInAs);
       await showSignIn({ social, startIn: "signUp" });
       await expect.element(page.getByRole("button", { name: "Continue with Apple" })).toBeVisible();
       expect(page.getByLabelText("Password").elements()).toEqual([]);
       expect(page.getByRole("button", { name: "Create account" }).elements()).toEqual([]);
-      await page.getByRole("textbox", { name: "Email" }).fill("new@example.com");
+      const email = page.getByRole("textbox", { name: "Email" });
+      await email.click();
       await expect.element(page.getByLabelText("Password")).toBeVisible();
       await expect.element(page.getByRole("button", { name: "Create account" })).toBeVisible();
-      await page.getByRole("textbox", { name: "Email" }).fill("");
-      expect(page.getByLabelText("Password").elements()).toEqual([]);
+      email.element().blur();
+      await expect.element(email).not.toHaveFocus();
+      await expect.element(page.getByLabelText("Password")).toBeVisible();
       await page.getByRole("button", { name: "I already have an account" }).click();
       await expect.element(page.getByLabelText("Password")).toBeVisible();
       await expect.element(page.getByRole("button", { name: "Sign in" })).toBeVisible();
     });
 
-    test("creating an account pins its one Create account above the keyboard once an email is typed", async () => {
+    test("creating an account pins its one Create account above the keyboard once the email is tapped", async () => {
       const pinned = () => page.getByTestId("keyboard-sticky");
       const { social } = providers(signedInAs);
       await showSignIn({ social, startIn: "signUp" });
       await expect
         .element(pinned().getByRole("button", { name: "I already have an account" }))
         .toBeVisible();
-      await page.getByRole("textbox", { name: "Email" }).fill("new@example.com");
+      await page.getByRole("textbox", { name: "Email" }).click();
       await expect.element(pinned().getByRole("button", { name: "Create account" })).toBeVisible();
       expect(page.getByRole("button", { name: "Create account" }).elements()).toHaveLength(1);
       await page.getByRole("button", { name: "I already have an account" }).click();
       await expect.element(pinned().getByRole("button", { name: "Sign in" })).toBeVisible();
       expect(page.getByRole("button", { name: "Sign in" }).elements()).toHaveLength(1);
+    });
+
+    test("creating an account brings Create account and the password with the tap on the email, so the first letter changes neither the pinned buttons nor the room above them", async () => {
+      const buttons = () =>
+        [...pinned().element().querySelectorAll("button")].map((button) => button.textContent);
+      const { social } = providers(signedInAs);
+      await showSignIn({ social, startIn: "signUp" });
+      const email = page.getByRole("textbox", { name: "Email" });
+      await email.click();
+      await expect.element(pinned().getByRole("button", { name: "Create account" })).toBeVisible();
+      await expect.element(page.getByLabelText("Password")).toBeVisible();
+      const tapped = { buttons: buttons(), room: await settled(room) };
+      expect(tapped.buttons).toEqual(["Create account", "I already have an account"]);
+      await userEvent.keyboard("n");
+      await expect.element(email).toHaveValue("n");
+      expect({ buttons: buttons(), room: await settled(room) }).toEqual(tapped);
+    });
+
+    test("creating an account keeps room for the password above the pinned buttons while the email has focus, so the password shows above them", async () => {
+      const { social } = providers(signedInAs);
+      await showSignIn({ social, startIn: "signUp" });
+      await page.getByRole("textbox", { name: "Email" }).click();
+      const password = page.getByLabelText("Password");
+      await expect.element(password).toBeVisible();
+      const withEmail = await settled(room);
+      await password.click();
+      await expect.element(password).toHaveFocus();
+      await expect.poll(room).toBeLessThan(withEmail);
+    });
+
+    test("creating an account without a password moves to the password and keeps its problem in view above the pinned buttons", async () => {
+      const { social } = providers(signedInAs);
+      const { client } = await showSignIn({ social, startIn: "signUp" });
+      await page.getByRole("textbox", { name: "Email" }).fill("new@example.com");
+      const password = page.getByLabelText("Password");
+      await password.click();
+      const typing = await settled(room);
+      await pinned().getByRole("button", { name: "Create account" }).click();
+      await expect.element(page.getByRole("alert")).toBeVisible();
+      await expect.element(password).toHaveFocus();
+      await expect.poll(room).toBeGreaterThan(typing);
+      expect(await client.session()).toBeNull();
+    });
+
+    test("creating an account with a mistyped email moves back to the email", async () => {
+      const { social } = providers(signedInAs);
+      await showSignIn({ social, startIn: "signUp" });
+      await page.getByRole("textbox", { name: "Email" }).fill("new@");
+      await page.getByLabelText("Password").fill("long enough password");
+      await pinned().getByRole("button", { name: "Create account" }).click();
+      await expect.element(page.getByRole("alert")).toBeVisible();
+      await expect.element(page.getByRole("textbox", { name: "Email" })).toHaveFocus();
+    });
+
+    test("creating an account, the email's Return goes on to the password once an email is typed", async () => {
+      const { social } = providers(signedInAs);
+      await showSignIn({ social, startIn: "signUp" });
+      const email = page.getByRole("textbox", { name: "Email" });
+      await email.fill("new@example.com");
+      await userEvent.keyboard("{Enter}");
+      await expect.element(page.getByLabelText("Password")).toHaveFocus();
     });
 
     test("creating an account keeps the password away while Google's sheet is open", async () => {

@@ -85,6 +85,20 @@ describe("keyboard on the phone", () => {
     await expect.element(sticky).toHaveAttribute("data-keyboard-opened-offset", "34");
   });
 
+  test("a focused field stops clear of the pinned Save, past the space under its text, so its border never touches the bar's line", async () => {
+    render(
+      <ActionScreen>
+        <Text>Name</Text>
+        <MainAction label="Save" onPress={() => undefined} />
+      </ActionScreen>,
+    );
+    const scroll = page.getByTestId("keyboard-aware-scroll");
+    await expect.element(scroll).toBeVisible();
+    expect(
+      Number(scroll.element().getAttribute("data-keyboard-bottom-offset")),
+    ).toBeGreaterThanOrEqual(24);
+  });
+
   test("a screen with a pinned action under another screen leaves that screen's keyboard alone", async () => {
     setPlatform("ios", "26.1");
     setRouterHistory({ focused: false });

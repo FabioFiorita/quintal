@@ -2,6 +2,7 @@ import {
   ForgotPasswordScreen as SharedForgotPasswordScreen,
   SignInForm,
   SignInScreen as SharedSignInScreen,
+  type SignInMode,
   type SignInStart,
   TwoStepCodeScreen as SharedTwoStepCodeScreen,
 } from "@quintal/auth/mobile";
@@ -41,7 +42,15 @@ function SignInFields() {
   );
 }
 
-export function CreateAccountForm({ onStart }: { onStart: (method: SignInStart) => void }) {
+export function CreateAccountForm({
+  onStart,
+  mode,
+  onModeChange,
+}: {
+  onStart: (method: SignInStart) => void;
+  mode: SignInMode;
+  onModeChange: (mode: SignInMode) => void;
+}) {
   const { analytics, nativeSignIn } = useIntegrations();
   const router = useRouter();
   const signInWithIdToken = useSignInWithIdToken();
@@ -50,7 +59,8 @@ export function CreateAccountForm({ onStart }: { onStart: (method: SignInStart) 
       product={useAccountScreenProduct()}
       signIn={useSignIn()}
       signUp={useSignUp()}
-      startIn="signUp"
+      mode={mode}
+      onModeChange={onModeChange}
       onStart={onStart}
       onSignedIn={() => analytics.signedIn()}
       onForgotPassword={(email) =>

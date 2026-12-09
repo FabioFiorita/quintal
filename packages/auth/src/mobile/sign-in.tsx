@@ -8,8 +8,8 @@ import {
   TextField,
 } from "@quintal/ui/mobile";
 import { Stack } from "expo-router";
-import { useState, type ReactNode } from "react";
-import { View } from "react-native";
+import { useRef, useState, type ReactNode } from "react";
+import { View, type TextInputInstance } from "react-native";
 import {
   emailErrorCodes,
   emailSchema,
@@ -59,7 +59,8 @@ export interface SignInScreenProps extends EmailSignInProps {
 
 export interface SignInFormProps extends EmailSignInProps {
   signUp: AccountMutation<Credentials, Session>;
-  startIn?: SignInMode;
+  mode: SignInMode;
+  onModeChange: (mode: SignInMode) => void;
 }
 
 function useEmailField(product: AccountScreenProduct, initial = "") {
@@ -86,7 +87,7 @@ export function SignInScreen({ brand, ...form }: SignInScreenProps) {
           {brand.logo}
         </View>
       ) : null}
-      <EmailSignIn {...form} />
+      <EmailSignIn {...form} mode="signIn" />
     </ActionScreen>
   );
 }
@@ -103,20 +104,26 @@ function EmailSignIn({
   onForgotPassword,
   onCodeNeeded,
   social,
-  startIn = "signIn",
+  mode,
+  onModeChange,
   onStart,
-}: EmailSignInProps & Partial<Pick<SignInFormProps, "signUp" | "startIn">>) {
+}: EmailSignInProps & { mode: SignInMode } & Partial<
+    Pick<SignInFormProps, "signUp" | "onModeChange">
+  >) {
   const t = wordsFor(product);
-  const [mode, setMode] = useState<SignInMode>(signUp ? startIn : "signIn");
+  const emailInput = useRef<TextInputInstance>(null);
+  const passwordInput = useRef<TextInputInstance>(null);
   const { email, setEmail, emailProblem, setEmailProblem, validEmail } = useEmailField(product);
   const [password, setPassword] = useState("");
   const [problem, setProblem] = useState<string>();
   const [working, setWorking] = useState<SocialProvider>();
   const [socialProblem, setSocialProblem] = useState<string>();
+  const [emailFocused, setEmailFocused] = useState(false);
+  const [emailTapped, setEmailTapped] = useState(false);
   const busy = working !== undefined || signIn.isPending || signUp?.isPending === true;
 
   function switchTo(next: SignInMode) {
-    setMode(next);
+    onModeChange?.(next);
     setProblem(undefined);
     setEmailProblem(undefined);
     setSocialProblem(undefined);
@@ -149,19 +156,29 @@ function EmailSignIn({
     );
   }
 
+  function showProblem(message: string, aboutEmail = false) {
+    (aboutEmail ? setEmailProblem : setProblem)(message);
+    (aboutEmail ? emailInput : passwordInput).current?.focus();
+  }
+
   function submit() {
     if (busy) return;
     setProblem(undefined);
     setSocialProblem(undefined);
     const address = validEmail();
-    if (address === undefined) return;
+    if (address === undefined) {
+      emailInput.current?.focus();
+      return;
+    }
     const onError = (error: unknown) => {
       const failure = product.failure(error);
-      const aboutEmail = emailErrorCodes.some((code) => code === failure.code);
-      (aboutEmail ? setEmailProblem : setProblem)(failure.message);
+      showProblem(
+        failure.message,
+        emailErrorCodes.some((code) => code === failure.code),
+      );
     };
     if (mode === "signUp" && password.length < passwordLength.min) {
-      setProblem(t("signIn.error.invalid_password"));
+      showProblem(t("signIn.error.invalid_password"));
       return;
     }
     const credentials = { email: address, password };
@@ -179,21 +196,26 @@ function EmailSignIn({
     });
   }
 
-  const signingUp = mode === "signUp";
+  const signingUp = signUp !== undefined && mode === "signUp";
+  const providers = socialProviders.filter((provider) => social?.providers.includes(provider));
+  const steersToProviders = signingUp && providers.length > 0;
+  const passwordWaits = steersToProviders && email.trim() === "" && !emailTapped;
   const passwordField = {
     label: t("signIn.password"),
     value: password,
     onChange: setPassword,
     onSubmit: submit,
     error: problem,
+    ref: passwordInput,
   };
-  const providers = socialProviders.filter((provider) => social?.providers.includes(provider));
-  const steersToProviders = signingUp && providers.length > 0;
-  const passwordWaits = steersToProviders && email.trim() === "";
   const passwordPart = (
     <View className="gap-5">
       {signingUp ? (
-        <TextField {...passwordField} keyboard="newPassword" />
+        <TextField
+          {...passwordField}
+          keyboard="newPassword"
+          keepRoom={steersToProviders && emailFocused}
+        />
       ) : (
         <TextField
           {...passwordField}
@@ -233,7 +255,14 @@ function EmailSignIn({
         onChange={setEmail}
         placeholder={t("signIn.emailPlaceholder")}
         keyboard="accountEmail"
+        onSubmit={submit}
+        ref={emailInput}
+        next={passwordInput}
         error={emailProblem}
+        onFocusChange={(focused) => {
+          setEmailFocused(focused);
+          if (focused) setEmailTapped(true);
+        }}
       />
       {passwordWaits ? null : steersToProviders ? <Rise>{passwordPart}</Rise> : passwordPart}
       {passwordWaits ? null : (

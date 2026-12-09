@@ -24,7 +24,7 @@ import { firstRunFlow, type FirstRunFlow } from "./flow.ts";
 import { useShowing } from "./showing.ts";
 import { AnswerOption, FirstRunForm, FirstRunReveal, firstRunScene, TakeNudge } from "./steps.tsx";
 
-function SavePlan({ choose }: AccountProps<FirstRunFlow>) {
+function SavePlan({ choose, mode, onModeChange }: AccountProps<FirstRunFlow>) {
   const { t } = useLanguage();
   const session = useSession();
   const { ready } = useEntry();
@@ -33,7 +33,7 @@ function SavePlan({ choose }: AccountProps<FirstRunFlow>) {
       waiting={session.data?.account.emailVerified === true && !ready}
       label={t("app.title")}
     >
-      <CreateAccountForm onStart={choose} />
+      <CreateAccountForm onStart={choose} mode={mode} onModeChange={onModeChange} />
     </LoadingWhile>
   );
 }
