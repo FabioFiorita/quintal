@@ -245,6 +245,12 @@ export {
   type TastikOnboardingAnswers,
 } from "./features/onboarding/flow.ts";
 export {
+  TryListProvider,
+  useTriedList,
+  useTryList,
+  type TryItem,
+} from "./features/onboarding/try-list.ts";
+export {
   refreshSubscriptionMutationOptions,
   subscriptionManagementQueryOptions,
   subscriptionQueryOptions,

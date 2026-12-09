@@ -13,12 +13,11 @@ const answers = tastikOnboarding.steps.flatMap((step) =>
 const words = {
   en: {
     promise: "Every list in one place",
-    demo: "Try it right here",
-    tick: "Sunscreen",
-    more: "Bottles of water, more",
-    count: "Bottles of water",
-    move: "Book the hotel: To do. Move to Doing",
-    doing: "Doing",
+    demo: "Try your Habits list",
+    demoLead: "Tick an item or change a count.",
+    nudge: "Try it once to continue.",
+    more: "Glasses of water, more",
+    tried: "1 of 3 done",
     listsMost: "What will your first list be?",
     listsMostLead: "Tastik sets it up for you.",
     counts: "Counts and habits",
@@ -69,12 +68,11 @@ const words = {
   },
   "pt-BR": {
     promise: "Todas as suas listas num só lugar",
-    demo: "Experimente aqui",
-    tick: "Protetor solar",
-    more: "Garrafas de água, mais",
-    count: "Garrafas de água",
-    move: "Reservar o hotel: A fazer. Mover para Fazendo",
-    doing: "Fazendo",
+    demo: "Experimente sua lista de Hábitos",
+    demoLead: "Marque um item ou mude uma contagem.",
+    nudge: "Experimente uma vez para continuar.",
+    more: "Copos de água, mais",
+    tried: "1 de 3 feitos",
     listsMost: "Qual vai ser sua primeira lista?",
     listsMostLead: "O Tastik monta para você.",
     counts: "Contagens e hábitos",
@@ -167,8 +165,9 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
 
   async function walkToAccount(w: (typeof words)["en" | "pt-BR"]) {
     await button(w.start).click();
-    await button(w.continue).click();
     await radio(w.counts).click();
+    await button(w.continue).click();
+    await page.getByRole("checkbox", { name: w.firstItem }).click();
     await button(w.continue).click();
     await radio(w.team).click();
     await button(w.continue).click();
@@ -194,24 +193,29 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
       expect(document.documentElement.scrollWidth).toBe(width);
       await button(w.start).click();
 
-      await expect.element(heading()).toHaveTextContent(w.demo);
+      await expect.element(heading()).toHaveTextContent(w.listsMost);
       await expect
         .element(page.getByRole("progressbar"))
         .toHaveAttribute("aria-valuetext", w.position);
-      await page.getByRole("checkbox", { name: w.tick }).click();
-      await expect.element(page.getByRole("checkbox", { name: w.tick })).toBeChecked();
-      await button(w.more).click();
-      await expect.element(page.getByLabelText(w.count, { exact: true })).toHaveTextContent("3");
-      await button(w.move).click();
-      await expect.element(page.getByText(w.doing, { exact: true })).toBeVisible();
-      expect(document.documentElement.scrollWidth).toBe(width);
-      await button(w.continue).click();
-
-      await expect.element(heading()).toHaveTextContent(w.listsMost);
       await expect.element(page.getByText(w.listsMostLead)).toBeVisible();
       await button(w.continue).click();
       await expect.element(page.getByRole("alert")).toHaveTextContent(w.missing);
       await radio(w.counts).click();
+      await button(w.continue).click();
+
+      await expect.element(heading()).toHaveTextContent(w.demo);
+      await expect.element(page.getByText(w.demoLead)).toBeVisible();
+      await button(w.continue).click();
+      await expect.element(page.getByRole("alert")).toHaveTextContent(w.nudge);
+      await page.getByRole("checkbox", { name: w.firstItem }).click();
+      await expect.element(page.getByRole("checkbox", { name: w.firstItem })).toBeChecked();
+      await expect.element(page.getByText(w.tried)).toBeVisible();
+      await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+      await button(w.more).click();
+      await expect
+        .element(page.getByLabelText(w.firstItem, { exact: true }).last())
+        .toHaveTextContent("7");
+      expect(document.documentElement.scrollWidth).toBe(width);
       await button(w.continue).click();
 
       await expect.element(heading()).toHaveTextContent(w.sharesWith);
@@ -280,9 +284,9 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
       expect(onboardingEvents()).toEqual([
         { event: "onboarding_started", properties: { flow, step_count: 10 } },
         viewed("promise", "promise", 1),
-        viewed("demo", "demo", 2),
-        viewed("lists_most", "question", 3),
+        viewed("lists_most", "question", 2),
         answered("lists_most"),
+        viewed("demo", "demo", 3),
         viewed("shares_with", "question", 4),
         answered("shares_with"),
         viewed("gets_in_way", "question", 5),

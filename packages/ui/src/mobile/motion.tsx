@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 import { View } from "react-native";
 import Animated, {
   Easing,
@@ -16,7 +16,7 @@ import Animated, {
 } from "react-native-reanimated";
 import Svg, { G, Line, type GProps } from "react-native-svg";
 import { useOnOpening } from "../ui/hooks/use-on-opening.ts";
-import { useRenderAgainAt } from "../ui/hooks/use-render-again-at.ts";
+import { useBeatsUnless, useLoopUnless } from "../ui/hooks/use-beats.ts";
 
 const AnimatedLine = Animated.createAnimatedComponent(Line);
 type NativeGroupProps = GProps & { matrix?: number[] };
@@ -179,22 +179,10 @@ export function Exit({ children, pop = false }: { children: ReactNode; pop?: boo
   return <Animated.View exiting={reduced ? undefined : leaving}>{children}</Animated.View>;
 }
 
-const subscribeNever = () => () => {};
-
 export function useBeats(count: number, every: number) {
-  const reduced = useReducedMotion();
-  const [from] = useState(() => Date.now());
-  const beat = useSyncExternalStore(subscribeNever, () =>
-    Math.min(count, Math.floor((Date.now() - from) / every)),
-  );
-  useRenderAgainAt(reduced || beat >= count ? null : from + (beat + 1) * every);
-  return reduced ? count : beat;
+  return useBeatsUnless(useReducedMotion(), count, every);
 }
 
 export function useLoop(every: number) {
-  const reduced = useReducedMotion();
-  const [from] = useState(() => Date.now());
-  const round = useSyncExternalStore(subscribeNever, () => Math.floor((Date.now() - from) / every));
-  useRenderAgainAt(reduced ? null : from + (round + 1) * every);
-  return reduced ? 0 : round;
+  return useLoopUnless(useReducedMotion(), every);
 }

@@ -1,58 +1,17 @@
 import { ScenePanel } from "@quintal/onboarding/mobile";
 import {
-  starterList,
   starterListWords,
   starterLists,
+  useTriedList,
+  useTryList,
   type StarterListName,
-  type StarterList,
 } from "@tastik/client";
 import type { Stage } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
-import { createContext, use, useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { Checkbox, ListMark, Pill, Row, Rows, Stepper, Text, useLanguage } from "../../ui/index.ts";
 import { StageCircle } from "../list/stage-circle.tsx";
-
-type TryItem = {
-  item: StarterList["items"][number]["item"];
-  done: boolean;
-  count?: number | undefined;
-  amount?: number | undefined;
-  stage?: Stage | undefined;
-};
-type Tries = { tried: boolean; lists: Partial<Record<StarterListName, readonly TryItem[]>> };
-
-const TryContext = createContext<[Tries, (tries: Tries) => void] | undefined>(undefined);
-
-export function TryListProvider({ children }: { children: ReactNode }) {
-  const state = useState<Tries>({ tried: false, lists: {} });
-  return <TryContext value={state}>{children}</TryContext>;
-}
-
-function useTries() {
-  const tries = use(TryContext);
-  if (tries === undefined) throw new Error("Wrap the first run in TryListProvider.");
-  return tries;
-}
-
-export function useTriedList() {
-  return useTries()[0].tried;
-}
-
-function startingItems(name: StarterListName): readonly TryItem[] {
-  return starterList({ lists_most: [name], shares_with: [] }).items.map((entry) => {
-    const values: { item: string; done?: boolean; count?: number; amount?: number; stage?: Stage } =
-      entry;
-    return {
-      item: entry.item,
-      done: values.done ?? false,
-      count: values.count,
-      amount: values.amount,
-      stage: values.stage,
-    };
-  });
-}
 
 export function TryNudge({ checked }: { checked: boolean }) {
   const { t } = useLanguage();
@@ -63,28 +22,10 @@ export function TryNudge({ checked }: { checked: boolean }) {
 export function TryListScene({ name }: { name: StarterListName }) {
   const { t, locale } = useLanguage();
   const { haptics } = useIntegrations();
-  const [tries, setTries] = useTries();
+  const list = useTryList(name);
   const words = starterListWords(t);
   const number = numbers(locale);
   const { kind, icon, color } = starterLists[name];
-  const items = tries.lists[name] ?? startingItems(name);
-  const change = (index: number, changes: Partial<TryItem>, tap: "tick" | "step") => {
-    haptics.tap(tap);
-    setTries({
-      tried: true,
-      lists: {
-        ...tries.lists,
-        [name]: items.map((item, at) => (at === index ? { ...item, ...changes } : item)),
-      },
-    });
-  };
-  const done = items.filter((item) =>
-    kind === "kanban" ? item.stage === "done" : item.done,
-  ).length;
-  const total = items.reduce(
-    (sum, item) => (item.amount !== undefined && !item.done ? sum + item.amount : sum),
-    0,
-  );
 
   return (
     <ScenePanel>
@@ -96,12 +37,12 @@ export function TryListScene({ name }: { name: StarterListName }) {
         <View className="flex-1" />
         <Text variant="quiet">
           {kind === "calculator"
-            ? `${t("try.total")} ${number(total)}`
-            : t("try.progress", { done, total: items.length })}
+            ? `${t("try.total")} ${number(list.total)}`
+            : t("try.progress", { done: list.done, total: list.items.length })}
         </Text>
       </View>
       <Rows>
-        {items.map((item, index) => {
+        {list.items.map((item, index) => {
           const label = words.items[item.item];
           const stage: Stage = item.stage ?? "todo";
           return (
@@ -110,13 +51,19 @@ export function TryListScene({ name }: { name: StarterListName }) {
                 <StageCircle
                   name={label}
                   stage={stage}
-                  onAdvance={(next) => change(index, { stage: next }, "tick")}
+                  onAdvance={(next) => {
+                    haptics.tap("tick");
+                    list.change(index, { stage: next });
+                  }}
                 />
               ) : (
                 <Checkbox
                   checked={item.done}
                   label={label}
-                  onChange={(checked) => change(index, { done: checked }, "tick")}
+                  onChange={(done) => {
+                    haptics.tap("tick");
+                    list.change(index, { done });
+                  }}
                 />
               )}
               <View className="flex-1 py-2">
@@ -134,7 +81,10 @@ export function TryListScene({ name }: { name: StarterListName }) {
                   max={99}
                   fewerLabel={t("try.fewer", { name: label })}
                   moreLabel={t("try.more", { name: label })}
-                  onChange={(count) => change(index, { count }, "step")}
+                  onChange={(count) => {
+                    haptics.tap("step");
+                    list.change(index, { count });
+                  }}
                 />
               ) : null}
               {item.amount !== undefined ? <Pill label={number(item.amount)} /> : null}

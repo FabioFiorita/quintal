@@ -3,7 +3,9 @@ import { OnboardingFlow, type AccountProps, type PaywallProps } from "@quintal/o
 import {
   onboardingCopy,
   tastikOnboarding,
+  TryListProvider,
   useSession,
+  useTriedList,
   type TastikOnboarding,
 } from "@tastik/client";
 import { useRouter } from "expo-router";
@@ -24,7 +26,7 @@ import { useSavedOnboarding } from "./device.ts";
 import { HowTastikHelps } from "./helps.tsx";
 import { onboardingScene } from "./scenes.tsx";
 import { StarterListEditor } from "./starter-list.tsx";
-import { TryListProvider, TryNudge, useTriedList } from "./try-list.tsx";
+import { TryNudge } from "./try-list.tsx";
 
 function OnToPaywall({ complete }: PaywallProps<TastikOnboarding>) {
   useReportOnce("paywall", () => complete());

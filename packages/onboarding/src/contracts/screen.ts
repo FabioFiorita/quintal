@@ -101,7 +101,6 @@ type Slots<Of extends Flow> = {
   Paywall: ComponentType<PaywallProps<Of>>;
   Account: ComponentType<AccountProps<Of>>;
 } & (Has<Of, "tip"> extends true ? { Tip?: ComponentType<TipProps<Of>> } : unknown) &
-  (Has<Of, "promise"> extends true ? { Promise?: ComponentType } : unknown) &
   (Has<Of, "demo"> extends true
     ? { Demo: ComponentType<DemoProps>; stepDone?: (step: HeldId<Of>) => boolean }
     : unknown) &
@@ -150,7 +149,6 @@ export interface AnySlots {
   Paywall: ComponentType<{ answers: Answers; complete: () => void }>;
   Account: ComponentType<{ answers: Answers; choose: (method: AccountMethod) => void }>;
   Tip?: ComponentType<{ step: string; answers: Answers }>;
-  Promise?: ComponentType;
   Demo?: ComponentType<DemoProps>;
   Progress?: ComponentType<{ answers: Answers }>;
   Reveal?: ComponentType<{ answers: Answers }>;

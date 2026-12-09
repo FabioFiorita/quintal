@@ -271,10 +271,6 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
 
   function body() {
     switch (step.kind) {
-      case "promise": {
-        const { Promise: PromiseVisual } = slots;
-        return PromiseVisual ? <PromiseVisual /> : null;
-      }
       case "demo": {
         const { Demo } = slots;
         return Demo ? <Demo checked={journey.checked} /> : null;
