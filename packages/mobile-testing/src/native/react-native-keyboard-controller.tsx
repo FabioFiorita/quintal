@@ -37,6 +37,7 @@ export function KeyboardAvoidingView({
 export function KeyboardAwareScrollView({
   ref,
   children,
+  enabled = true,
   bottomOffset = 0,
   onLayout,
   onContentSizeChange,
@@ -44,6 +45,7 @@ export function KeyboardAwareScrollView({
 }: {
   ref?: Ref<HTMLDivElement>;
   children?: ReactNode;
+  enabled?: boolean;
   bottomOffset?: number;
   onLayout?: ScrollViewProps["onLayout"];
   onContentSizeChange?: ScrollViewProps["onContentSizeChange"];
@@ -51,7 +53,11 @@ export function KeyboardAwareScrollView({
   scrollEventThrottle?: number;
 }) {
   return (
-    <div data-testid="keyboard-aware-scroll" data-keyboard-bottom-offset={bottomOffset}>
+    <div
+      data-testid="keyboard-aware-scroll"
+      data-keyboard-aware={String(enabled)}
+      data-keyboard-bottom-offset={bottomOffset}
+    >
       <ScrollView
         ref={ref}
         contentInsetAdjustmentBehavior="automatic"
@@ -67,13 +73,19 @@ export function KeyboardAwareScrollView({
 
 export function KeyboardStickyView({
   children,
+  enabled = true,
   offset = {},
 }: {
   children?: ReactNode;
+  enabled?: boolean;
   offset?: { closed?: number; opened?: number };
 }) {
   return (
-    <div data-testid="keyboard-sticky" data-keyboard-opened-offset={offset.opened ?? 0}>
+    <div
+      data-testid="keyboard-sticky"
+      data-keyboard-sticky={String(enabled)}
+      data-keyboard-opened-offset={offset.opened ?? 0}
+    >
       {children}
     </div>
   );

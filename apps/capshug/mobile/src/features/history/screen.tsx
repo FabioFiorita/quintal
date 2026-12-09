@@ -4,7 +4,6 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import {
-  ColorDot,
   EmptyState,
   ErrorState,
   Icon,
@@ -142,7 +141,6 @@ function RecordLine({
       onPress={onPress}
       className="min-h-14 flex-row items-center gap-3 py-1.5 active:opacity-70"
     >
-      <ColorDot color={medicine.color} />
       <View className="flex-1 gap-0.5">
         <Text variant="label" lines={2}>
           {medicine.name}

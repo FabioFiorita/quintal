@@ -6,8 +6,12 @@ const methods = { close() {}, openLeft() {}, openRight() {}, reset() {} };
 export default function ReanimatedSwipeable({
   children,
   renderRightActions,
+  dragOffsetFromLeft = 10,
+  dragOffsetFromRight = -10,
 }: {
   children?: ReactNode;
+  dragOffsetFromLeft?: number;
+  dragOffsetFromRight?: number;
   renderRightActions?: (
     progress: typeof still,
     translation: typeof still,
@@ -15,7 +19,11 @@ export default function ReanimatedSwipeable({
   ) => ReactNode;
 }) {
   return (
-    <div>
+    <div
+      data-testid="swipe-row"
+      data-drag-from-left={dragOffsetFromLeft}
+      data-drag-from-right={dragOffsetFromRight}
+    >
       {children}
       {renderRightActions?.(still, still, methods)}
     </div>

@@ -92,7 +92,7 @@ export function ListScreen<Entry>({
   const list = useRef<FlatList<Entry>>(null);
   const showRow = useShowRow(list, useHeaderOverlap());
   return (
-    <KeyboardScreen>
+    <KeyboardScreen footer={footer}>
       <ShowRowContext value={showRow}>
         <FlatList
           ref={list}
@@ -111,7 +111,6 @@ export function ListScreen<Entry>({
           className="flex-1"
         />
       </ShowRowContext>
-      <ListFooter footer={footer} />
     </KeyboardScreen>
   );
 }
@@ -174,7 +173,7 @@ export function ReorderScreen<Entry>({
   const list = useRef<FlatList<ReorderRow<Entry>>>(null);
   const showRow = useShowRow(list, hiddenTop);
   return (
-    <KeyboardScreen>
+    <KeyboardScreen footer={footer}>
       <ShowRowContext value={showRow}>
         <ReorderableList
           ref={list}
@@ -212,7 +211,6 @@ export function ReorderScreen<Entry>({
           className="flex-1"
         />
       </ShowRowContext>
-      <ListFooter footer={footer} />
     </KeyboardScreen>
   );
 }
@@ -241,12 +239,6 @@ function ReorderCell({
 
 function listHeader(header: ReactNode) {
   return header ? <View className="gap-4 pb-3">{header}</View> : undefined;
-}
-
-function ListFooter({ footer }: { footer: ReactNode }) {
-  return footer ? (
-    <View className="border-t border-border bg-background px-4 pt-3 pb-8">{footer}</View>
-  ) : null;
 }
 
 export function DragHandle({ label }: { label: string }) {

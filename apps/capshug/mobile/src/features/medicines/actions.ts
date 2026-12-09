@@ -30,7 +30,6 @@ export function useMedicineActions() {
     treatmentLimit: whenSubscribed((medicine: Medicine) =>
       router.navigate(`/medicines/${medicine.id}/treatment-limit`),
     ),
-    deleting: remove.isPending,
     refill: whenSubscribed((medicine: Medicine) =>
       router.navigate(`/medicines/${medicine.id}/refill`),
     ),

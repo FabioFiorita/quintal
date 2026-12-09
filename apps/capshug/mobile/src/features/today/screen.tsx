@@ -52,7 +52,6 @@ import {
   doseDetail,
   dueTime,
   laterText,
-  leftText,
   nextDoseText,
   undoText,
   withWillSync,
@@ -72,6 +71,11 @@ function useDayAsItChanges(date: string) {
       );
     },
   });
+}
+
+function useOpenMedicine() {
+  const router = useRouter();
+  return (medicine: Medicine) => () => router.navigate(`/(tabs)/(today)/medicines/${medicine.id}`);
 }
 
 function wholeSecondAfterSoonest(...moments: readonly (number | null)[]) {
@@ -177,6 +181,7 @@ function TodayList({
   const lapsed = useLapsed();
   const waiting = useDosesWaiting();
   const whenSubscribed = useWhenSubscribed();
+  const openMedicine = useOpenMedicine();
   const [toggled, setToggled] = useState<Readonly<Record<string, boolean>>>({});
   const byId = new Map(medicines.map((medicine) => [medicine.id, medicine]));
   const rows = (doses: readonly Dose[]): DoseRow[] =>
@@ -222,16 +227,7 @@ function TodayList({
         ) : null}
         <RemindersBlocked medicines={medicines} />
         {nothingToday ? (
-          whenNeeded.length > 0 ? (
-            <View>
-              <Text variant="quiet">
-                {t("today.nothingToday", {
-                  context: doseVerb(...medicines.map(({ form }) => form)),
-                })}
-              </Text>
-              {nextDose ? <Text variant="quiet">{nextDose}</Text> : null}
-            </View>
-          ) : hasMedicines ? (
+          hasMedicines ? (
             <EmptyState
               title={t("today.nothingToday", {
                 context: doseVerb(...medicines.map(({ form }) => form)),
@@ -248,10 +244,8 @@ function TodayList({
               </View>
             </EmptyState>
           )
-        ) : plan.left > 0 ? (
-          <Text variant="quiet">{leftText(t, plan.left)}</Text>
-        ) : missed.length === 0 ? (
-          <Text variant="quiet">{t("today.allDone")}</Text>
+        ) : plan.left === 0 && missed.length === 0 ? (
+          <EmptyState title={t("today.allDone")} />
         ) : null}
         {dueNow.length > 0 ? (
           <Section
@@ -268,6 +262,7 @@ function TodayList({
                   medicine={row.medicine}
                   late={late ? { label: t("today.lateSince", { time }), time } : undefined}
                   detail={doseDetail(t, locale, row.dose, row.medicine, late ? null : time)}
+                  onOpen={openMedicine(row.medicine)}
                 >
                   <OpenDoseButtons row={row} actions={actions} take="primary" />
                 </DoseLine>
@@ -317,6 +312,7 @@ function TodayList({
                 key={row.dose.id}
                 medicine={row.medicine}
                 detail={doseDetail(t, locale, row.dose, row.medicine, dueTime(clock, row.dose))}
+                onOpen={openMedicine(row.medicine)}
               >
                 <IconButton
                   icon="skip"
@@ -441,10 +437,16 @@ function SubscriptionEnded({
 function WhenNeeded({ medicines }: { medicines: readonly Medicine[] }) {
   const { t } = useLanguage();
   const take = useOpenTakeAsNeeded();
+  const openMedicine = useOpenMedicine();
   return (
     <Section title={t("today.whenNeeded")}>
       {medicines.map((medicine) => (
-        <DoseLine key={medicine.id} medicine={medicine} detail={medicine.strength ?? ""}>
+        <DoseLine
+          key={medicine.id}
+          medicine={medicine}
+          detail={medicine.strength ?? ""}
+          onOpen={openMedicine(medicine)}
+        >
           <Button
             kind="secondary"
             size="compact"
@@ -508,6 +510,7 @@ function LaterTime({
 }) {
   const { t, locale } = useLanguage();
   const clock = useClock();
+  const openMedicine = useOpenMedicine();
   const line = laterText(t, clock, group);
   return (
     <Section>
@@ -529,6 +532,7 @@ function LaterTime({
               key={row.dose.id}
               medicine={row.medicine}
               detail={doseDetail(t, locale, row.dose, row.medicine, null)}
+              onOpen={openMedicine(row.medicine)}
             >
               <OpenDoseButtons row={row} actions={actions} take="secondary" />
             </DoseLine>

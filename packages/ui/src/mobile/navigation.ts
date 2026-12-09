@@ -17,6 +17,10 @@ export function liquidGlassHeader({ platform, version }: Device): boolean {
   return platform === "ios" && Number.parseInt(String(version), 10) >= 26;
 }
 
+export function fullScreenBackSwipe(device: Device): boolean {
+  return liquidGlassHeader(device);
+}
+
 export function stackOptions({
   headingFont,
   colors,

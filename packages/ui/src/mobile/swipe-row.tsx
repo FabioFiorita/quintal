@@ -1,11 +1,21 @@
-import type { ReactNode } from "react";
+import { useNavigation } from "expo-router";
+import { useState, type ReactNode } from "react";
 import { Pressable, Text as NativeText, View } from "react-native";
 import ReanimatedSwipeable from "react-native-gesture-handler/ReanimatedSwipeable";
+import { fullScreenBackSwipe } from "./navigation.ts";
+import { currentDevice } from "./stack-options.tsx";
 
 export interface SwipeAction {
   readonly label: string;
   readonly danger?: boolean;
   readonly onPress: () => void;
+}
+
+const rightwardDragsGoToSwipeBack = Number.MAX_SAFE_INTEGER;
+
+function useSystemTakesRightwardDrags() {
+  const screensUnder = useNavigation().getState()?.index ?? 0;
+  return fullScreenBackSwipe(currentDevice()) && screensUnder > 0;
 }
 
 export function SwipeRow({
@@ -15,8 +25,13 @@ export function SwipeRow({
   actions: readonly SwipeAction[];
   children: ReactNode;
 }) {
+  const [open, setOpen] = useState(false);
+  const leaveRightwardDrags = useSystemTakesRightwardDrags() && !open;
   return (
     <ReanimatedSwipeable
+      dragOffsetFromLeft={leaveRightwardDrags ? rightwardDragsGoToSwipeBack : undefined}
+      onSwipeableWillOpen={() => setOpen(true)}
+      onSwipeableWillClose={() => setOpen(false)}
       friction={2}
       rightThreshold={40}
       overshootRight={false}

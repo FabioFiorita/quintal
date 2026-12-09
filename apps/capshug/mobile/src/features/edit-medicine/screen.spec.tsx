@@ -163,29 +163,10 @@ describe("editing a medicine on the phone", () => {
     expect((await client.listMedicines())[0]).toMatchObject({ form: "pill", unit: "count" });
   });
 
-  test("ADD-11: Delete asks first, then deletes it and closes", async () => {
-    const { client } = await show(<EditMedicineScreen medicineId={medicineId} />, {
-      before: addLosartana,
-    });
-    await button("Delete").click();
-    const asked = page.getByRole("alertdialog", { name: "Delete Losartana?" });
-    await asked.getByRole("button", { name: "Cancel" }).click();
-    expect(await client.listMedicines()).toHaveLength(1);
-    const deleted = vi.spyOn(client, "deleteMedicine");
-    const refetched = client.holdNext("listMedicines");
-    await button("Delete").click();
-    await page
-      .getByRole("alertdialog", { name: "Delete Losartana?" })
-      .getByRole("button", { name: "Delete" })
-      .click();
-    await expect.poll(() => deleted.mock.settledResults.length).toBe(1);
-    await expect.element(page.getByRole("progressbar")).toBeInTheDocument();
-    await expect
-      .element(page.getByText("This medicine was deleted on another device."))
-      .not.toBeInTheDocument();
-    refetched();
-    await expect.poll(routerNavigations).toEqual(["back"]);
-    expect(await client.listMedicines()).toEqual([]);
+  test("ADD-11: Edit has no Delete, which stays in the medicine's actions", async () => {
+    await show(<EditMedicineScreen medicineId={medicineId} />, { before: addLosartana });
+    await expect.element(button("Save")).toBeVisible();
+    await expect.element(button("Delete")).not.toBeInTheDocument();
   });
 
   test("a refused Save shows the field's problem and says to check the fields marked above", async () => {
@@ -225,7 +206,6 @@ describe("editing a medicine on the phone", () => {
       .element(pickerField("Começa em"))
       .toHaveAttribute("aria-valuetext", "1 de dez. de 2026");
     await expect.element(button("Salvar")).toBeVisible();
-    await expect.element(button("Apagar")).toBeVisible();
     await textbox("Nome").fill("");
     await button("Salvar").click();
     await expect.element(page.getByText("Confira os campos marcados acima.")).toBeVisible();
