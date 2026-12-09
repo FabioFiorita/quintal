@@ -901,7 +901,6 @@ export default {
   "onboarding.settingUp.kind.stepper": "A list that ticks and counts",
   "onboarding.settingUp.kind.kanban": "A board that moves things along",
   "onboarding.settingUp.kind.calculator": "A list that adds it up",
-  "onboarding.settingUp.items": "A few things to start",
   "onboarding.settingUp.share.justMe": "Ready on all your devices",
   "onboarding.settingUp.share.household": "Ready to share with your family",
   "onboarding.settingUp.share.friendsOrTeam": "Ready to share with friends or your team",
@@ -929,7 +928,6 @@ export default {
   "onboarding.share.friendsOrTeam":
     "Share it with friends or your team, and everyone sees every change.",
   "onboarding.helps.title": "How Tastik helps with what you picked",
-  "onboarding.helps.titleNonePicked": "How Tastik helps",
   "onboarding.helps.scattered": "Every list in one place, on every device",
   "onboarding.helps.forgettingFamily": "Your family ticks things off as they buy them",
   "onboarding.helps.forgettingGroup": "Everyone ticks things off as they buy them",

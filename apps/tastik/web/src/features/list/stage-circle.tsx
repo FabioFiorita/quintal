@@ -28,11 +28,11 @@ export function StageCircle({
 }: {
   name: string;
   stage: Stage;
-  onAdvance: (next: Stage) => void;
+  onAdvance?: (next: Stage) => void;
 }) {
   const { t } = useLanguage();
   const next = stageAfter(stage);
-  if (next === undefined) {
+  if (next === undefined || onAdvance === undefined) {
     return (
       <span role="img" aria-label={t(`try.stage.${stage}`)} className={`${circle} ${fills[stage]}`}>
         <Fill stage={stage} />

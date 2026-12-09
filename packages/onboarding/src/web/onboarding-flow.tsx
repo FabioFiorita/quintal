@@ -279,10 +279,6 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
         const { Tip } = slots;
         return Tip ? <Tip step={step.id} answers={journey.answers} /> : null;
       }
-      case "progress": {
-        const { Progress } = slots;
-        return Progress ? <Progress answers={journey.answers} /> : null;
-      }
       case "reveal": {
         const { Reveal } = slots;
         return Reveal ? <Reveal answers={journey.answers} /> : null;
@@ -331,14 +327,16 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
     </div>
   );
   const header = (
-    <header className="grid gap-3">
+    <header className="grid gap-5">
       {slots.scene?.({ step: step.id, answers: journey.answers }) ?? null}
-      <h1 className="font-heading text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-        {words.title}
-      </h1>
-      {words.lead ? (
-        <p className="text-pretty text-muted-foreground sm:text-lg">{words.lead}</p>
-      ) : null}
+      <div className="grid gap-3">
+        <h1 className="font-heading text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+          {words.title}
+        </h1>
+        {words.lead ? (
+          <p className="text-pretty text-muted-foreground sm:text-lg">{words.lead}</p>
+        ) : null}
+      </div>
     </header>
   );
   const stage =

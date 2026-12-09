@@ -2,13 +2,13 @@ import type { OnboardingCopy } from "@quintal/onboarding/contracts";
 import type { Translate } from "@tastik/i18n";
 import {
   forgettingLine,
+  helpsWith,
   starterLists,
   type HelpLine,
   type SharedWith,
   type StarterItem,
   type StarterListName,
   type TastikOnboarding,
-  type TastikOnboardingAnswers,
 } from "./flow.ts";
 
 export function onboardingCopy(t: Translate): OnboardingCopy<TastikOnboarding> {
@@ -94,16 +94,19 @@ export function onboardingCopy(t: Translate): OnboardingCopy<TastikOnboarding> {
           somewhere_else: t("onboarding.foundUs.somewhereElse"),
         },
       },
-      setting_up: ({ lists_most, shares_with }) => {
-        const name = lists_most?.[0] ?? "groceries";
-        return {
-          title: t("onboarding.settingUp.title", { name: starter.names[name] }),
-          lines: [
-            t(`onboarding.settingUp.kind.${starterLists[name].kind}`),
-            t("onboarding.settingUp.items"),
-            ready[shares_with?.[0] ?? "just_me"],
-          ],
-        };
+      setting_up: (answers) => {
+        const name = answers.lists_most?.[0] ?? "groceries";
+        const title = t("onboarding.settingUp.title", { name: starter.names[name] });
+        const helps = helpsWith(answers);
+        return helps.length > 0
+          ? { title, lead: t("onboarding.helps.title"), lines: helps.map((line) => help[line]) }
+          : {
+              title,
+              lines: [
+                t(`onboarding.settingUp.kind.${starterLists[name].kind}`),
+                ready[answers.shares_with?.[0] ?? "just_me"],
+              ],
+            };
       },
       starter_list: ({ lists_most }) => ({
         title: t("onboarding.starterList.title", {
@@ -153,15 +156,6 @@ export function starterListWords(t: Translate) {
     swimsuit: t("onboarding.item.swimsuit"),
   };
   return { names, sharing, items };
-}
-
-export function helpsTitle(
-  t: Translate,
-  answers: Partial<Pick<TastikOnboardingAnswers, "gets_in_way">>,
-): string {
-  return (answers.gets_in_way ?? []).length > 0
-    ? t("onboarding.helps.title")
-    : t("onboarding.helps.titleNonePicked");
 }
 
 export function helpWords(t: Translate): Record<HelpLine, string> {

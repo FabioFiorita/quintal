@@ -58,10 +58,6 @@ export interface AccountProps<Of extends Flow> {
   choose: (method: AccountMethod) => void;
 }
 
-export interface ProgressProps<Of extends Flow> {
-  answers: Partial<OnboardingAnswers<Of>>;
-}
-
 type FormId<Of extends Flow> = Extract<StepIn<Of>, { kind: "form" }>["id"];
 type HeldId<Of extends Flow> = Extract<StepIn<Of>, { kind: "form" | "demo" }>["id"];
 
@@ -104,7 +100,6 @@ type Slots<Of extends Flow> = {
   (Has<Of, "demo"> extends true
     ? { Demo: ComponentType<DemoProps>; stepDone?: (step: HeldId<Of>) => boolean }
     : unknown) &
-  (Has<Of, "progress"> extends true ? { Progress?: ComponentType<ProgressProps<Of>> } : unknown) &
   (Has<Of, "reveal"> extends true ? { Reveal: ComponentType<RevealProps<Of>> } : unknown) &
   (Has<Of, "form"> extends true
     ? {
@@ -150,7 +145,6 @@ export interface AnySlots {
   Account: ComponentType<{ answers: Answers; choose: (method: AccountMethod) => void }>;
   Tip?: ComponentType<{ step: string; answers: Answers }>;
   Demo?: ComponentType<DemoProps>;
-  Progress?: ComponentType<{ answers: Answers }>;
   Reveal?: ComponentType<{ answers: Answers }>;
   Form?: ComponentType<{ step: string; answers: Answers; checked: boolean }>;
   stepDone?: (step: string) => boolean;

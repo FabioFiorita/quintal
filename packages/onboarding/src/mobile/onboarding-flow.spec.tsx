@@ -34,7 +34,6 @@ describe("onboarding on the phone", () => {
 
   async function waitForProgress(goal: string) {
     await expect.element(heading()).toHaveTextContent(`Making your ${goal} list`);
-    await expect.element(page.getByText(`Tally for ${goal}`)).toBeVisible();
     await expect.element(button("Continue")).not.toBeInTheDocument();
     await vi.advanceTimersByTimeAsync(1000);
     await expect.element(page.getByText("Picking the first items")).toBeVisible();

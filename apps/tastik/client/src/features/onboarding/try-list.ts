@@ -29,7 +29,7 @@ export function useTriedList() {
   return useTries()[0].tried;
 }
 
-export function tryItems(name: StarterListName): readonly TryItem[] {
+export function startingItems(name: StarterListName): readonly TryItem[] {
   return starterLists[name].items.map((item) => {
     const values: { done?: boolean; count?: number; amount?: number; stage?: Stage } =
       starterItems[item];
@@ -56,7 +56,7 @@ export function tryTotal(items: readonly TryItem[]) {
 
 export function useTryList(name: StarterListName) {
   const [tries, setTries] = useTries();
-  const items = tries.lists[name] ?? tryItems(name);
+  const items = tries.lists[name] ?? startingItems(name);
   return {
     items,
     done: items.filter(tryDone).length,

@@ -31,11 +31,7 @@ const words = {
     foundUsLead: "Tastik is made by one person, so this really helps.",
     instagram: "Instagram",
     settingUp: "Setting up your Habits list",
-    lines: [
-      "A list that ticks and counts",
-      "A few things to start",
-      "Ready to share with friends or your team",
-    ],
+    secondItem: "Pages read",
     reveal: "Your Habits list",
     revealLead: "Change anything now or later.",
     listName: "List name",
@@ -86,11 +82,7 @@ const words = {
     foundUsLead: "O Tastik é feito por uma pessoa só, então isso ajuda muito.",
     instagram: "Instagram",
     settingUp: "Preparando sua lista de Hábitos",
-    lines: [
-      "Uma lista que marca e conta",
-      "Algumas coisas para começar",
-      "Pronta para dividir com amigos ou a equipe",
-    ],
+    secondItem: "Páginas lidas",
     reveal: "Sua lista de Hábitos",
     revealLead: "Mude o que quiser agora ou depois.",
     listName: "Nome da lista",
@@ -233,9 +225,19 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
       await button(w.continue).click();
 
       await expect.element(heading()).toHaveTextContent(w.settingUp);
+      await expect.element(page.getByText(w.helps)).toBeVisible();
+      const settingUpRow = (name: string) => page.getByRole("listitem").filter({ hasText: name });
+      await expect.element(settingUpRow(w.firstItem)).not.toBeInTheDocument();
+      await vi.advanceTimersByTimeAsync(600);
+      await expect.element(settingUpRow(w.firstItem)).toHaveTextContent(`${w.firstItem}6`);
+      await expect.element(settingUpRow(w.firstItem)).not.toHaveAttribute("data-done");
+      await expect.element(settingUpRow(w.secondItem)).not.toBeInTheDocument();
+      await vi.advanceTimersByTimeAsync(600);
+      await expect.element(settingUpRow(w.secondItem)).toBeVisible();
+      await expect.element(page.getByText(w.helpLine)).not.toBeInTheDocument();
       await expect.element(button(w.continue)).not.toBeInTheDocument();
-      await vi.advanceTimersByTimeAsync(2400);
-      for (const line of w.lines) await expect.element(page.getByText(line)).toBeVisible();
+      await vi.advanceTimersByTimeAsync(1200);
+      await expect.element(page.getByText(w.helpLine)).toBeVisible();
       await button(w.continue).click();
 
       await expect.element(heading()).toHaveTextContent(w.reveal);
@@ -261,8 +263,7 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
 
       await expect.element(heading()).toHaveTextContent(w.save);
       await expect.element(page.getByText(w.saveLead)).toBeVisible();
-      await expect.element(page.getByText(w.helps)).toBeVisible();
-      await expect.element(page.getByText(w.helpLine)).toBeVisible();
+      await expect.element(page.getByText(w.helps)).not.toBeInTheDocument();
       await expect.element(button(w.invitation)).toBeVisible();
       expect(document.documentElement.scrollWidth).toBe(width);
       expect(state.purchases.read()).toEqual([]);
@@ -436,7 +437,6 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
     });
     await expect.element(heading()).toHaveTextContent("Save your list");
     await button("Already have an account? Sign in").click();
-    await expect.element(page.getByText("How Tastik helps", { exact: true })).toBeVisible();
     await expect.element(button("I have an invitation")).toBeVisible();
     await page.getByRole("textbox", { name: "Email" }).fill("bea@example.com");
     await page.getByLabelText("Password").fill(localPassword);

@@ -5,7 +5,6 @@ export type {
   OnboardingCopy,
   OnboardingFlowProps,
   PaywallProps,
-  ProgressProps,
   RevealProps,
   TipProps,
 } from "../contracts/screen.ts";

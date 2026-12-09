@@ -5,12 +5,12 @@ import {
 } from "@quintal/mobile-testing/react-native-reanimated";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
 import { afterEach, describe, expect, test } from "vitest";
-import { TallyDrawing } from "./tally.tsx";
+import { Tally } from "./tally.tsx";
 
 const lines = () => [...document.querySelectorAll("line")];
 const offsets = () => lines().map((line) => line.getAttribute("stroke-dashoffset"));
 
-describe("the tally while the first list is set up", () => {
+describe("the tally on a list in the first run", () => {
   const { render } = useScreenRoot();
 
   afterEach(() => {
@@ -18,17 +18,15 @@ describe("the tally while the first list is set up", () => {
     forgetRecordedTimings();
   });
 
-  test("draws four strokes one after another, then the slash, and ends whole", async () => {
-    render(<TallyDrawing />);
-    await expect
-      .poll(() => recordedTimings.map(({ delay }) => delay))
-      .toEqual([0, 300, 600, 900, 1200]);
+  test("draws four strokes and the slash, and ends whole", async () => {
+    render(<Tally count={5} />);
+    await expect.poll(() => recordedTimings.length).toBe(5);
     await expect.poll(offsets).toEqual(["0", "0", "0", "0", "0"]);
   });
 
   test("appears whole at once, with nothing moving, for people who asked the phone for reduced motion", async () => {
     setReducedMotion(true);
-    render(<TallyDrawing />);
+    render(<Tally count={5} />);
     await expect.poll(offsets).toEqual(["0", "0", "0", "0", "0"]);
     expect(recordedTimings).toEqual([]);
   });

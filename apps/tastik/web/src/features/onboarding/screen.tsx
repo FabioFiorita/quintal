@@ -25,11 +25,9 @@ import { useSocialSignIn } from "../sign-in/social.ts";
 import { AccountMenu } from "../account/account-menu.tsx";
 import { Page } from "../../ui/page.tsx";
 import { SiteFooter } from "../../site-footer.tsx";
-import { HowTastikHelps } from "./helps.tsx";
 import { onboardingScene } from "./scenes.tsx";
 import { StarterListEditor } from "./starter-list.tsx";
 import { TryNudge } from "./try-list.tsx";
-import { TallyDrawing } from "../../ui/tally.tsx";
 
 const route = getRouteApi("/welcome");
 
@@ -38,7 +36,7 @@ function OnToPaywall({ complete }: PaywallProps<TastikOnboarding>) {
   return null;
 }
 
-function SaveList({ answers, choose }: AccountProps<TastikOnboarding>) {
+function SaveList({ choose }: AccountProps<TastikOnboarding>) {
   const { t } = useLanguage();
   const pages = useAccountPages();
   const router = useRouter();
@@ -65,17 +63,14 @@ function SaveList({ answers, choose }: AccountProps<TastikOnboarding>) {
   const invitation = (
     <Button
       type="button"
-      variant="link"
-      className="w-fit px-0"
+      variant="secondary"
       onClick={() => void router.navigate({ to: "/sign-in" })}
     >
       {t("onboarding.saveList.invitation")}
     </Button>
   );
   return (
-    <div className="grid gap-6">
-      <HowTastikHelps answers={answers} />
-      <div className="grid gap-4">
+    <div className="grid gap-4">
         {form === "signIn" ? (
           <SignInForm
             pages={pages}
@@ -98,7 +93,6 @@ function SaveList({ answers, choose }: AccountProps<TastikOnboarding>) {
           ? switchTo("signUp", t("signIn.toSignUp"))
           : switchTo("signIn", t("signUp.toSignIn"))}
         {invitation}
-      </div>
     </div>
   );
 }
@@ -125,7 +119,6 @@ function FirstRun({ saved }: { saved: SavedJourney | null }) {
         scene={onboardingScene}
         Demo={TryNudge}
         stepDone={(step) => step !== "demo" || tried}
-        Progress={TallyDrawing}
         Reveal={StarterListEditor}
         Account={SaveList}
         Paywall={OnToPaywall}
