@@ -1,5 +1,6 @@
 import {
   purchasesUserId,
+  useMedicines,
   useRefreshSubscription,
   useSession,
   useSubscription,
@@ -10,6 +11,7 @@ import { useIntegrations } from "../../integrations/provider.ts";
 import { ErrorState, Loading, useCloseWhenSubscribed, useLanguage } from "../../ui/index.ts";
 import { problemMessage } from "../account/problems.ts";
 import { AccountButton } from "../account/tab-header.tsx";
+import { useFirstMedicineKept } from "../onboarding/first-medicine.ts";
 import { useNoteFirstPlanBought } from "./entry-gate.tsx";
 
 const wording = {
@@ -30,6 +32,16 @@ export function SubscribeScreen() {
   return <PaywallScreen />;
 }
 
+function usePaywallMedicine() {
+  const { t } = useLanguage();
+  const kept = useFirstMedicineKept();
+  const medicines = useMedicines();
+  if (kept) return kept.name;
+  if (kept === undefined || medicines.isPending) return undefined;
+  const active = medicines.data?.find(({ status, finished }) => status === "active" && !finished);
+  return active?.name ?? t("paywall.yourMedicines");
+}
+
 export function PaywallScreen({
   accountHeader = true,
   onSubscribed,
@@ -42,14 +54,16 @@ export function PaywallScreen({
   const session = useSession().data;
   const check = useRefreshSubscription();
   const noteFirstPlanBought = useNoteFirstPlanBought();
+  const medicine = usePaywallMedicine();
   const loading = <Loading label={t("app.title")} />;
-  if (!session) return loading;
+  if (!session || medicine === undefined) return loading;
   const user = purchasesUserId(session);
   return (
     <StorePaywall<PlanChoice>
       account={user}
       logIn={() => purchases.logIn(user)}
       Paywall={purchases.Paywall}
+      variables={{ medicine }}
       check={check}
       funnel={{
         purchaseStarted: (plan) => analytics.purchaseStarted({ period: plan.period }),
