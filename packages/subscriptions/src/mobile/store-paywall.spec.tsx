@@ -10,7 +10,7 @@ const words: Record<PaywallText, string> = {
   checkAgain: "Already subscribed? Check again",
   notYet: "No subscription yet.",
   purchaseFailed: "The purchase didn't go through.",
-  restoreFailed: "Nothing was restored.",
+  restoreFailed: "Couldn't restore.",
 };
 
 function StandInPaywall(events: StorePaywallEvents<string>) {
@@ -125,7 +125,7 @@ test("says when a purchase or a restore fails, and a restore asks the server aga
     .toHaveTextContent("The purchase didn't go through.");
   expect(screen.checks()).toBe(0);
   await page.getByRole("button", { name: "Restore fails" }).click();
-  await expect.element(page.getByRole("alert")).toHaveTextContent("Nothing was restored.");
+  await expect.element(page.getByRole("alert")).toHaveTextContent("Couldn't restore.");
   await page.getByRole("button", { name: "Restore", exact: true }).click();
   await expect.element(page.getByRole("alert")).toHaveTextContent("No subscription yet.");
   expect(screen.recorded).toEqual([["started", "monthly"], ["restored"]]);

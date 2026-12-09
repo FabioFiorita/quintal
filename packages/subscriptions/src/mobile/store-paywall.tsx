@@ -27,10 +27,7 @@ export interface PaywallFunnel<Plan> {
 }
 
 export interface SubscriptionCheck {
-  mutate: (
-    variables: undefined,
-    options?: { onSuccess?: (subscription: Subscription) => void },
-  ) => void;
+  mutateAsync: (variables: undefined) => Promise<Subscription>;
   isError: boolean;
   error: unknown;
   data?: Subscription;
@@ -74,9 +71,9 @@ export function StorePaywall<Plan>({
     },
   });
 
-  function checkAfterStore() {
+  function checkSubscription(): Promise<Subscription | undefined> {
     setProblem(undefined);
-    check.mutate(undefined);
+    return check.mutateAsync(undefined).catch(() => undefined);
   }
 
   if (loggedIn.isPending) return loading;
@@ -106,12 +103,12 @@ export function StorePaywall<Plan>({
         }}
         onPurchaseCompleted={(plan) => {
           funnel.purchaseCompleted(plan);
-          checkAfterStore();
+          void checkSubscription();
         }}
         onPurchaseFailed={() => setProblem("purchaseFailed")}
         onRestoreCompleted={() => {
           funnel.purchasesRestored();
-          checkAfterStore();
+          void checkSubscription();
         }}
         onNothingRestored={() => setProblem("notYet")}
         onRestoreFailed={() => setProblem("restoreFailed")}
@@ -124,12 +121,11 @@ export function StorePaywall<Plan>({
         ) : null}
         <TextLink
           label={t("checkAgain")}
-          onPress={() => {
-            setProblem(undefined);
-            check.mutate(undefined, {
-              onSuccess: (subscription) => funnel.subscriptionChecked(subscription.active),
-            });
-          }}
+          onPress={() =>
+            void checkSubscription().then((subscription) => {
+              if (subscription) funnel.subscriptionChecked(subscription.active);
+            })
+          }
         />
       </View>
     </View>

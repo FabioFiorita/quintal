@@ -3,6 +3,7 @@ import type { PurchasesUserId } from "../../client/purchases-user.ts";
 import type { PaywallEvents, PaywallProps, PlanChoice, Purchases } from "./purchases.ts";
 
 export type LocalOutcome = "bought" | "cancelled" | "failed";
+type LocalRestoreOutcome = "failed";
 
 export interface LocalPaywallLabels {
   yearly: string;
@@ -20,6 +21,7 @@ export function createLocalPurchases({
   const bought: { user: PurchasesUserId; period: PlanChoice["period"] }[] = [];
   let user: PurchasesUserId | undefined;
   let next: LocalOutcome | undefined;
+  let nextRestore: LocalRestoreOutcome | undefined;
   let restorable = false;
 
   const plans = [
@@ -39,6 +41,9 @@ export function createLocalPurchases({
   }
 
   function restore(events: PaywallEvents) {
+    const outcome = nextRestore;
+    nextRestore = undefined;
+    if (outcome === "failed") return events.onRestoreFailed();
     if (!restorable) return events.onNothingRestored();
     onBought?.();
     events.onRestoreCompleted();
@@ -86,6 +91,9 @@ export function createLocalPurchases({
     read: () => bought.map((purchase) => ({ ...purchase })),
     nextPurchase: (outcome: LocalOutcome) => {
       next = outcome;
+    },
+    nextRestore: (outcome: LocalRestoreOutcome) => {
+      nextRestore = outcome;
     },
     storeHoldsPurchase: () => {
       restorable = true;

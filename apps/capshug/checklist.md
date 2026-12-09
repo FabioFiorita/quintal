@@ -108,13 +108,13 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 - Does: Brings back a purchase made on another device or before reinstalling. When the store holds no subscription, the paywall says "Capshug doesn't see a subscription on this account yet." and nothing counts as restored; on the first run's paywall, the first run goes on.
 - Surfaces: ios
-- Check: phone: Restore with the local adapter holding a purchase → Today opens; with none → the message, no `purchases_restored`, and on the first run's paywall no `onboarding_completed`.
+- Check: phone: Restore with the local adapter holding a purchase → Today opens; with none → the message, no `purchases_restored`, and on the first run's paywall no `onboarding_completed`; a restore the store fails → "Capshug couldn't restore your purchases. Try again."
 
 ### SUB-7 "Already subscribed? Check again"
 
 - Does: Asks the server again, for someone who paid on their other device.
 - Surfaces: ios
-- Check: phone: the local client turns subscribed while the paywall is open → Check again → Today opens.
+- Check: phone: the local client turns subscribed while the paywall is open → Check again → Today opens. On the first run's paywall, with the medicines still reloading as Today opens, Check again still sends `subscription_checked` and `onboarding_completed` and forgets the first run.
 
 ### SUB-8 The server owns "subscribed"
 
