@@ -6,6 +6,10 @@ import { useTestApp } from "../../testing.tsx";
 describe.each([1280, 320])("ways to sign in at %i pixels", (width) => {
   const { state, open } = useTestApp(width);
   const button = (name: string) => page.getByRole("button", { name, exact: true });
+  const waysButton = (name: string) =>
+    page
+      .getByRole("region", { name: /^(Ways to sign in|Formas de entrar)$/ })
+      .getByRole("button", { name, exact: true });
   const security = "/account?section=security";
 
   function signsInWith(methods: SignInMethod[]) {
@@ -72,7 +76,7 @@ describe.each([1280, 320])("ways to sign in at %i pixels", (width) => {
 
   test("adds a password through the reset email, after saying what happens", async () => {
     const client = open(security, { before: signsInWith(["google"]) });
-    await button("Create a password").click();
+    await waysButton("Create a password").click();
     const asked = page.getByRole("alertdialog", { name: "Create a password?" });
     await expect
       .element(
@@ -83,7 +87,7 @@ describe.each([1280, 320])("ways to sign in at %i pixels", (width) => {
       .toBeVisible();
     await asked.getByRole("button", { name: "Send the link" }).click();
     await expect.element(page.getByText("We sent the link to you@example.com.")).toBeVisible();
-    expect(page.getByRole("button", { name: "Create a password" }).elements()).toHaveLength(0);
+    expect(waysButton("Create a password").elements()).toHaveLength(0);
     expect(await client.session()).not.toBeNull();
   });
 
@@ -92,7 +96,7 @@ describe.each([1280, 320])("ways to sign in at %i pixels", (width) => {
       account: "hidden@privaterelay.appleid.com",
       before: signsInWith(["apple"]),
     });
-    await button("Create a password").click();
+    await waysButton("Create a password").click();
     const asked = page.getByRole("alertdialog", { name: "Create a password?" });
     await expect
       .element(
@@ -116,7 +120,7 @@ describe.each([1280, 320])("ways to sign in at %i pixels", (width) => {
       open(security, { desktop: true, signInInBrowser, before: signsInWith(["google"]) });
       const ways = page.getByRole("region", { name: "Ways to sign in" });
       await expect.element(ways.getByText("Google")).toBeVisible();
-      await expect.element(button("Create a password")).toBeVisible();
+      await expect.element(waysButton("Create a password")).toBeVisible();
       expect(ways.getByText("Apple").elements()).toHaveLength(0);
     },
   );
@@ -127,7 +131,7 @@ describe.each([1280, 320])("ways to sign in at %i pixels", (width) => {
       .element(page.getByRole("region", { name: "Formas de entrar" }).getByText("Conectado"))
       .toBeVisible();
     await expect.element(button("Conectar Google")).toBeVisible();
-    await button("Criar uma senha").click();
+    await waysButton("Criar uma senha").click();
     await expect.element(page.getByRole("alertdialog", { name: "Criar uma senha?" })).toBeVisible();
   });
 });

@@ -123,18 +123,28 @@ export function SignInMethods() {
           description={t("signInMethods.passwordAdded")}
         />
       ) : (
-        <AddPassword email={email} />
+        <CreatePasswordRow icon={icons.password} title={t(names.password)} email={email} />
       )}
     </SettingsSection>
   );
 }
 
-function AddPassword({ email }: { email: string }) {
+export function CreatePasswordRow({
+  icon,
+  title,
+  lead,
+  email,
+}: {
+  icon: ReactNode;
+  title: string;
+  lead?: string;
+  email: string;
+}) {
   const { t } = useLanguage();
   const send = useRequestPasswordReset();
   const [asking, setAsking] = useState(false);
   const hidden = isAppleRelayEmail(email);
-  let description: ReactNode;
+  let description: ReactNode = lead;
   if (send.isSuccess)
     description = t(hidden ? "signInMethods.passwordSentApple" : "signInMethods.passwordSent", {
       email,
@@ -148,8 +158,8 @@ function AddPassword({ email }: { email: string }) {
   return (
     <>
       <SettingsRow
-        icon={icons.password}
-        title={t(names.password)}
+        icon={icon}
+        title={title}
         description={description}
         action={
           send.isSuccess ? undefined : (

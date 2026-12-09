@@ -144,3 +144,47 @@ describe("two-step sign-in's checks", () => {
     },
   );
 });
+
+describe("two-step sign-in without a password", () => {
+  const { open } = useTestApp(1280);
+  const words = {
+    en: {
+      security: "Security",
+      needsPassword: "Two-step sign-in asks for your password. Create a password first.",
+      turnOn: "Turn on two-step sign-in",
+      create: "Create a password",
+      confirm: "Create a password?",
+      send: "Send the link",
+      sent: "We sent the link to you@example.com.",
+    },
+    "pt-BR": {
+      security: "Segurança",
+      needsPassword: "A verificação em duas etapas pede sua senha. Crie uma senha primeiro.",
+      turnOn: "Ativar a verificação em duas etapas",
+      create: "Criar uma senha",
+      confirm: "Criar uma senha?",
+      send: "Enviar o link",
+      sent: "Enviamos o link para you@example.com.",
+    },
+  } as const;
+
+  test.each(["en", "pt-BR"] as const)(
+    "asks to create a password first, as the phone does, in %s",
+    async (locale) => {
+      const w = words[locale];
+      open("/account", {
+        locale,
+        before: (client) => {
+          client.signInMethods = async () => ["google"];
+        },
+      });
+      await page.getByRole("tab", { name: w.security }).click();
+      await expect.element(page.getByText(w.needsPassword)).toBeVisible();
+      expect(page.getByRole("button", { name: w.turnOn }).elements()).toHaveLength(0);
+      await page.getByRole("button", { name: w.create, exact: true }).first().click();
+      const asked = page.getByRole("alertdialog", { name: w.confirm });
+      await asked.getByRole("button", { name: w.send }).click();
+      await expect.element(page.getByText(w.sent).first()).toBeVisible();
+    },
+  );
+});
