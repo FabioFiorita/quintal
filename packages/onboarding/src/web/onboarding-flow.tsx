@@ -98,20 +98,25 @@ interface Option {
   reply?: string;
 }
 
+type Mark = (option: string, picked: boolean) => ReactNode;
+
 function ChoiceCard({
   id,
   label,
   reply,
+  mark,
   control,
 }: {
   id: string;
   label: string;
   reply?: string;
+  mark?: ReactNode;
   control: ReactNode;
 }) {
   return (
     <FieldLabel htmlFor={id}>
-      <Field orientation="horizontal">
+      <Field orientation="horizontal" className="has-[>[data-slot=field-content]]:items-center">
+        {mark}
         <FieldContent>
           <FieldTitle className="text-base font-normal">{label}</FieldTitle>
           {reply ? <p className="text-sm font-medium">{reply}</p> : null}
@@ -126,11 +131,13 @@ function OneChoice({
   label,
   options,
   value,
+  mark,
   onChange,
 }: {
   label: string;
   options: readonly Option[];
   value: string;
+  mark?: Mark | undefined;
   onChange: (value: string) => void;
 }) {
   const id = useId();
@@ -148,6 +155,7 @@ function OneChoice({
           id={`${id}-${option.value}`}
           label={option.label}
           reply={option.value === value ? option.reply : undefined}
+          mark={mark?.(option.value, option.value === value)}
           control={<RadioGroupItem value={option.value} id={`${id}-${option.value}`} />}
         />
       ))}
@@ -159,11 +167,13 @@ function ManyChoices({
   label,
   options,
   value,
+  mark,
   onChange,
 }: {
   label: string;
   options: readonly Option[];
   value: readonly string[];
+  mark?: Mark | undefined;
   onChange: (value: readonly string[]) => void;
 }) {
   const id = useId();
@@ -175,6 +185,7 @@ function ManyChoices({
           id={`${id}-${option.value}`}
           label={option.label}
           reply={value.includes(option.value) ? option.reply : undefined}
+          mark={mark?.(option.value, value.includes(option.value))}
           control={
             <Checkbox
               id={`${id}-${option.value}`}
@@ -294,11 +305,16 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
         const options = optionsFor(words, step);
         const picked = journey.answers[step.id] ?? [];
         const choosePicked = (values: readonly string[]) => keep(pick(journey, step.id, values));
+        const { OptionMark } = slots;
+        const mark: Mark | undefined = OptionMark
+          ? (option, chosen) => <OptionMark step={step.id} option={option} picked={chosen} />
+          : undefined;
         return step.choice === "one" ? (
           <OneChoice
             label={words.title}
             options={options}
             value={picked[0] ?? ""}
+            mark={mark}
             onChange={(value) => choosePicked([value])}
           />
         ) : (
@@ -306,6 +322,7 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
             label={words.title}
             options={options}
             value={picked}
+            mark={mark}
             onChange={choosePicked}
           />
         );

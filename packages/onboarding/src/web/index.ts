@@ -4,6 +4,7 @@ export type {
   SceneProps,
   OnboardingCopy,
   OnboardingFlowProps,
+  OptionMarkProps,
   PaywallProps,
   RevealProps,
   TipProps,
