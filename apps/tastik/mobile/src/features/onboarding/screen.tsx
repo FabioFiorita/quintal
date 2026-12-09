@@ -10,11 +10,12 @@ import {
   useTriedLists,
   type TastikOnboarding,
 } from "@tastik/client";
-import { Stack, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { Loading, LoadingWhile, useLanguage } from "../../ui/index.ts";
 import { useEntry } from "../paywall/entry-gate.tsx";
-import { AccountHeader, PaywallScreen } from "../paywall/screen.tsx";
+import { AccountButton } from "../account/button.tsx";
+import { PaywallScreen } from "../paywall/screen.tsx";
 import { AnswerMark } from "./answer-mark.tsx";
 import { CreateAccountForm } from "../sign-in/screen.tsx";
 import { useSavedOnboarding } from "./device.ts";
@@ -62,6 +63,7 @@ function FirstRun({ saved }: { saved: SavedJourney | null }) {
       saved={saved}
       onSave={(journey) => void onboarding.save(journey)}
       accountReady={ready}
+      settings={<AccountButton />}
       onSignIn={() => router.navigate("/sign-in")}
       onEvent={(event) => analytics.onboarding(event)}
       onComplete={() => {
@@ -75,27 +77,10 @@ function FirstRun({ saved }: { saved: SavedJourney | null }) {
 export function OnboardingScreen() {
   const { t } = useLanguage();
   const saved = useSavedOnboarding();
-  const signedIn = useSession().data != null;
-  const headerForAccountWhileSignedIn = (
-    <>
-      <Stack.Screen options={{ headerShown: signedIn }} />
-      {signedIn ? <AccountHeader /> : null}
-    </>
-  );
-  if (saved === undefined) {
-    return (
-      <>
-        {headerForAccountWhileSignedIn}
-        <Loading label={t("app.title")} />
-      </>
-    );
-  }
+  if (saved === undefined) return <Loading label={t("app.title")} />;
   return (
-    <>
-      {headerForAccountWhileSignedIn}
-      <TryListProvider>
-        <FirstRun saved={saved} />
-      </TryListProvider>
-    </>
+    <TryListProvider>
+      <FirstRun saved={saved} />
+    </TryListProvider>
   );
 }

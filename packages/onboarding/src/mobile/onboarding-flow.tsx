@@ -1,11 +1,13 @@
 import {
   ActionScreen,
   ChoiceCards,
+  FloatingHeader,
   Icon,
   IconButton,
   MainAction,
   Rise,
   SecondaryAction,
+  StepRow,
   Text,
   useRenderAgainAt,
   useReportOnce,
@@ -86,7 +88,11 @@ function StepBar({ position, count, label }: { position: number; count: number; 
   );
 }
 
-export function OnboardingFlow<const Of extends Flow>(props: OnboardingFlowProps<Of>) {
+type MobileFlowProps<Of extends Flow> = OnboardingFlowProps<Of> & {
+  settings?: ReactNode;
+};
+
+export function OnboardingFlow<const Of extends Flow>(props: MobileFlowProps<Of>) {
   return <FlowForOneAccount key={useSignOuts(props.accountReady)} {...props} />;
 }
 
@@ -94,7 +100,7 @@ function Part({ moves, order, children }: { moves: boolean; order: number; child
   return moves ? <Rise order={order}>{children}</Rise> : children;
 }
 
-function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>) {
+function FlowForOneAccount<const Of extends Flow>(props: MobileFlowProps<Of>) {
   const { flow, copy, slots, onEvent, onComplete, onSave, accountReady, onSignIn } =
     looseProps(props);
   const leftOut = slots.leftOut ?? [];
@@ -119,6 +125,7 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
   }
 
   const step = stepAt(flow, journey.position);
+  const settings = accountReady ? props.settings : undefined;
   useReportOnce(step.kind === "account" && accountReady, (ready) => {
     if (ready) apply(finishAccount(flow, journey, Date.now()));
   });
@@ -126,14 +133,21 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
   if (step.kind === "paywall") {
     const { Paywall } = slots;
     return (
-      <Paywall
-        answers={journey.answers}
-        complete={() => {
-          const move = finish(flow, journey);
-          apply(move);
-          if (move.events.length > 0) onComplete(journey.answers);
-        }}
-      />
+      <View className="flex-1">
+        {settings ? (
+          <FloatingHeader>
+            <StepRow left={settings} />
+          </FloatingHeader>
+        ) : null}
+        <Paywall
+          answers={journey.answers}
+          complete={() => {
+            const move = finish(flow, journey);
+            apply(move);
+            if (move.events.length > 0) onComplete(journey.answers);
+          }}
+        />
+      </View>
     );
   }
 
@@ -225,22 +239,25 @@ function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>
       failedSaves={journey.failures}
       header={
         welcome ? undefined : (
-          <View className="-ml-2 h-11 flex-row items-center gap-3">
-            <View className="size-11 items-center justify-center">
-              {canGoBack(flow, journey, leftOut) ? (
+          <StepRow
+            left={
+              canGoBack(flow, journey, leftOut) ? (
                 <IconButton
                   icon="back"
                   label={copy.back}
                   onPress={() => apply(back(flow, journey, Date.now(), leftOut))}
                 />
-              ) : null}
-            </View>
+              ) : (
+                settings
+              )
+            }
+          >
             <StepBar
               position={bar.position}
               count={bar.count}
               label={copy.position(bar.position + 1, bar.count)}
             />
-          </View>
+          </StepRow>
         )
       }
     >

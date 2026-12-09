@@ -14,6 +14,7 @@ import { withUniwind } from "uniwind";
 import type { FormSizes } from "../ui/hooks/use-reveal-problems.ts";
 import { headerOverlap, keyboardOffset } from "./navigation.ts";
 import { currentDevice } from "./stack-options.tsx";
+import { readableWidth } from "./wide-screen.ts";
 
 const KeyboardArea = withUniwind(KeyboardAvoidingView);
 const KeyboardAwareScroll = withUniwind(KeyboardAwareScrollView);
@@ -105,6 +106,29 @@ export function BottomBar({
       className={`border-t ${border} bg-background pt-3 pb-3 ${className}`}
     >
       {children}
+    </BelowTheBars>
+  );
+}
+
+export function StepRow({ left, children }: { left?: ReactNode; children?: ReactNode }) {
+  return (
+    <View pointerEvents="box-none" className="-ml-2 h-11 flex-row items-center gap-3">
+      <View className="size-11 items-center justify-center">{left}</View>
+      {children}
+    </View>
+  );
+}
+
+export function FloatingHeader({ children }: { children: ReactNode }) {
+  return (
+    <BelowTheBars
+      edges={["top"]}
+      pointerEvents="box-none"
+      className="absolute inset-x-0 top-0 z-10 px-5 pt-2"
+    >
+      <View pointerEvents="box-none" className={readableWidth}>
+        {children}
+      </View>
     </BelowTheBars>
   );
 }

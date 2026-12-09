@@ -27,6 +27,7 @@ import {
   useLanguage,
   useWhenReady,
 } from "../../ui/index.ts";
+import { AccountButton } from "../account/button.tsx";
 import { NotSavedYet, OfflineNote } from "../offline/note.tsx";
 import { useMadeStarterList } from "../onboarding/made-list.ts";
 import { ReadOnlyNote } from "../paywall/read-only-note.tsx";
@@ -101,13 +102,7 @@ export function ListsScreen() {
     <>
       <Stack.Screen
         options={{
-          headerLeft: () => (
-            <IconButton
-              icon="account"
-              label={t("settings.title")}
-              onPress={() => router.navigate("/account")}
-            />
-          ),
+          headerLeft: () => <AccountButton />,
           headerRight: () => (
             <View className="flex-row items-center gap-1">
               <IconButton

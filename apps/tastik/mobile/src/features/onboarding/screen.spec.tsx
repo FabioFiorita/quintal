@@ -437,6 +437,49 @@ describe("onboarding on the phone", () => {
     expect(purchases.read()).toEqual([]);
   });
 
+  test("signed up but not confirmed yet, the first run keeps its own top, with no header or Settings over the steps", async () => {
+    await show(<OnboardingScreen />, {
+      subscribed: false,
+      before: (client) =>
+        client.signUp({ email: "ana@example.com", password: localPassword }).then(() => undefined),
+      onboardingLeftAt: {
+        step: "save_list",
+        answers: {
+          lists_most: ["packing"],
+          shares_with: ["just_me"],
+          gets_in_way: [],
+          found_us: ["google"],
+        },
+      },
+    });
+    await expect.element(heading()).toHaveTextContent("Save your list");
+    for (const name of ["Settings", "Account"]) expect(button(name).elements()).toEqual([]);
+  });
+
+  test("a signed-in device that reached the paywall reopens on it, with Settings in the corner and read first", async () => {
+    await show(<OnboardingScreen />, {
+      subscribed: false,
+      onboardingLeftAt: {
+        step: "paywall",
+        answers: {
+          lists_most: ["packing"],
+          shares_with: ["just_me"],
+          gets_in_way: [],
+          found_us: ["google"],
+        },
+      },
+    });
+    await expect.element(button("$14.99 a year, first week free")).toBeVisible();
+    const settings = button("Settings").element();
+    const plan = button("$14.99 a year, first week free").element();
+    expect(
+      settings.compareDocumentPosition(plan) & Node.DOCUMENT_POSITION_FOLLOWING,
+      "screen readers reach Settings before the plans",
+    ).toBeTruthy();
+    await button("Settings").click();
+    expect(routerNavigations()).toEqual(["/account"]);
+  });
+
   test("signing in with Apple at the account step reports it as Apple and goes on to the paywall", async () => {
     const { analytics } = await show(<OnboardingScreen />, {
       signedOut: true,

@@ -640,6 +640,17 @@ describe("Capshug's first run on the phone", () => {
     expect(routerNavigations()).toEqual(["/account"]);
   });
 
+  test("signed up but not confirmed yet, the first run keeps its own top, with no header or Settings over the steps", async () => {
+    await show(<OnboardingRoute />, {
+      subscribed: false,
+      before: (client) => client.signUp({ email: "ana@example.com", password: localPassword }),
+      onboardingLeftAt: atAccount,
+      firstMedicineKept: keptOmeprazol,
+    });
+    await expect.element(title("Create your account to save your medicines")).toBeVisible();
+    expect(page.getByRole("button", { name: "Settings" }).elements()).toEqual([]);
+  });
+
   test("on the first run's paywall, a restore that finds nothing says so and keeps the first run going", async () => {
     const { analytics, onboarding } = await show(<OnboardingRoute />, {
       subscribed: false,
