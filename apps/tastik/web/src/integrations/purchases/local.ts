@@ -27,6 +27,7 @@ export function createLocalPurchases({
   ] as const;
   const bought: { user: PurchasesUserId; planId: string }[] = [];
   let failNext = false;
+  let failNextPurchase = false;
 
   function planItem(
     { id, line, ...plan }: (typeof plans)[number],
@@ -47,7 +48,7 @@ export function createLocalPurchases({
 
   const purchases: PaywallInPage = {
     checkout: "inPage",
-    presentPaywall({ user, target, list, onPurchaseStarted }) {
+    presentPaywall({ user, target, list, onPurchaseStarted, onPurchaseFailed }) {
       if (failNext) {
         failNext = false;
         return Promise.reject(new Error("The local paywall was set to fail."));
@@ -62,6 +63,11 @@ export function createLocalPurchases({
           ...plans.map((plan) =>
             planItem(plan, (planId, choice) => {
               onPurchaseStarted(choice);
+              if (failNextPurchase) {
+                failNextPurchase = false;
+                onPurchaseFailed();
+                return;
+              }
               bought.push({ user, planId });
               onBought?.();
               resolve(choice);
@@ -79,6 +85,9 @@ export function createLocalPurchases({
     read: () => bought.map((purchase) => ({ ...purchase })),
     failNextPaywall: () => {
       failNext = true;
+    },
+    failNextPurchase: () => {
+      failNextPurchase = true;
     },
   };
 }

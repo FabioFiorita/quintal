@@ -48,7 +48,7 @@ export function createRevenueCatPurchases(
 
   return {
     checkout: "inPage",
-    async presentPaywall({ user, target, list, onPurchaseStarted }) {
+    async presentPaywall({ user, target, list, onPurchaseStarted, onPurchaseFailed }) {
       const sdk = await sdkFor(user);
       const offerings = await sdk.getOfferings();
       const offering =
@@ -67,6 +67,7 @@ export function createRevenueCatPurchases(
             const plan = choiceOf(rcPackage);
             if (plan) onPurchaseStarted(plan);
           },
+          onPurchaseError: () => onPurchaseFailed(),
         },
       });
       return choiceOf(selectedPackage);

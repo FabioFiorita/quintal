@@ -108,6 +108,21 @@ describe.each([1280, 320])("the paywall at %i pixels", (width) => {
     await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
   });
 
+  test("says when a purchase doesn't go through, and buys on the next try", async () => {
+    open("/", { subscribed: false });
+    state.purchases.failNextPurchase();
+    await yearly().click();
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent("The purchase didn't go through. Try again.");
+    expect(state.purchases.read()).toEqual([]);
+    expect(state.analytics.read()).not.toContainEqual(
+      expect.objectContaining({ event: "purchase_completed" }),
+    );
+    await yearly().click();
+    await expect.element(heading()).toHaveTextContent("Your lists");
+  });
+
   test("says when the paywall doesn't load, and loads it again", async () => {
     open("/", { subscribed: false });
     state.purchases.failNextPaywall();

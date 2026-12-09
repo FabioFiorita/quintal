@@ -72,7 +72,7 @@ function CheckAgain({ checking, onCheck }: { checking: boolean; onCheck: () => v
 
 function Problem({ children }: { children: string }) {
   return (
-    <p role="alert" className="text-sm text-destructive">
+    <p role="alert" className="text-center text-sm text-destructive">
       {children}
     </p>
   );
@@ -88,6 +88,8 @@ function PaywallHere({ purchases }: { purchases: PaywallInPage }) {
   const subscription = useOpenListsOnceSubscribed();
   const [attempt, setAttempt] = useState(0);
   const [failed, setFailed] = useState(false);
+  const [purchaseFailed, setPurchaseFailed] = useState(false);
+  const problem = purchaseFailed ? t("paywall.purchaseFailed") : subscription.problem;
   const present =
     user === undefined || list === undefined || failed
       ? undefined
@@ -97,7 +99,11 @@ function PaywallHere({ purchases }: { purchases: PaywallInPage }) {
               user,
               target,
               list,
-              onPurchaseStarted: (plan) => analytics.purchaseStarted({ period: plan.period }),
+              onPurchaseStarted: (plan) => {
+                setPurchaseFailed(false);
+                analytics.purchaseStarted({ period: plan.period });
+              },
+              onPurchaseFailed: () => setPurchaseFailed(true),
             })
             .then(
               (plan) => {
@@ -139,7 +145,7 @@ function PaywallHere({ purchases }: { purchases: PaywallInPage }) {
         ) : (
           <div ref={host} />
         )}
-        {subscription.problem ? <Problem>{subscription.problem}</Problem> : null}
+        {problem ? <Problem>{problem}</Problem> : null}
         <CheckAgain checking={subscription.checking} onCheck={subscription.checkAgain} />
       </section>
     </AppPage>

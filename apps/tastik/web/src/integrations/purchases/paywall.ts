@@ -11,6 +11,7 @@ export interface PaywallRequest {
   target: HTMLElement;
   list: string;
   onPurchaseStarted: (plan: PlanChoice) => void;
+  onPurchaseFailed: () => void;
 }
 
 export interface PaywallInPage {

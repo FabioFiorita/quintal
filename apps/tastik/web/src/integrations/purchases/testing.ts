@@ -13,7 +13,13 @@ export function presentIn(purchases: PaywallInPage, user: PurchasesUserId, list:
   const target = document.createElement("div");
   document.body.append(target);
   onTestFinished(() => target.remove());
-  const outcome = purchases.presentPaywall({ user, target, list, onPurchaseStarted: () => {} });
+  const outcome = purchases.presentPaywall({
+    user,
+    target,
+    list,
+    onPurchaseStarted: () => {},
+    onPurchaseFailed: () => {},
+  });
   outcome.catch(() => {});
   return { target, outcome };
 }

@@ -15,8 +15,9 @@ describe("local purchases", () => {
     await expect.element(page.getByText("R$ 14,90 por mês")).toBeVisible();
   });
 
-  test("stands in for a purchase and for a paywall that can't load", async () => {
+  test("stands in for a purchase, one that fails, and a paywall that can't load", async () => {
     let subscribed = 0;
+    let failed = 0;
     const local = createLocalPurchases({ locale: "en", onBought: () => (subscribed += 1) });
     const started: string[] = [];
     const target = document.createElement("div");
@@ -26,14 +27,20 @@ describe("local purchases", () => {
       target,
       list: "Groceries",
       onPurchaseStarted: (plan) => started.push(plan.period),
+      onPurchaseFailed: () => (failed += 1),
     });
-    await page
+    const monthly = page
       .getByRole("listitem")
       .filter({ hasText: "a month" })
-      .getByRole("button", { name: "Subscribe" })
-      .click();
+      .getByRole("button", { name: "Subscribe" });
+    local.failNextPurchase();
+    await monthly.click();
+    expect(failed).toBe(1);
+    expect(local.read()).toEqual([]);
+    await monthly.click();
     expect(await bought).toEqual({ period: "monthly", freeTrial: false });
-    expect(started).toEqual(["monthly"]);
+    expect(started).toEqual(["monthly", "monthly"]);
+    expect(failed).toBe(1);
     expect(local.read()).toEqual([{ user: accountOne, planId: "$rc_monthly" }]);
     expect(subscribed).toBe(1);
     target.remove();
@@ -44,6 +51,7 @@ describe("local purchases", () => {
         target,
         list: "Groceries",
         onPurchaseStarted: () => {},
+        onPurchaseFailed: () => {},
       }),
     ).rejects.toThrow();
   });
