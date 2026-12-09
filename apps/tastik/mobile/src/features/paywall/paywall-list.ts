@@ -9,5 +9,5 @@ export function usePaywallList(): string | undefined {
   const lists = useLists();
   if (kept) return kept.name;
   if (kept === undefined || firstAnswerPending(lists)) return undefined;
-  return lists.data?.[0]?.name ?? t("paywall.yourLists");
+  return lists.data?.find((list) => list.role === "owner")?.name ?? t("paywall.yourLists");
 }
