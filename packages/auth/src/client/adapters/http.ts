@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   appOriginHeader,
   changeNameSchema,
+  deviceIdHeader,
   credentialsSchema,
   emailSchema,
   idTokenSignInSchema,
@@ -9,6 +10,8 @@ import {
   requestPasswordResetSchema,
   resetPasswordSchema,
   signInMethods,
+  signOutDeviceSchema,
+  signedInDevicesSchema,
   socialSignInLinkSchema,
   tokenSessionHeader,
   twoFactorCodeSchema,
@@ -22,6 +25,7 @@ import {
   type Session,
   type SignInMethod,
   type SignInResult,
+  type SignOutDevice,
   type SocialSignInLink,
   type TwoFactorCode,
   type TwoFactorSetup,
@@ -103,11 +107,15 @@ export interface AccountFetchOptions {
   readonly fetch?: typeof fetch;
   readonly session?: SessionStore;
   readonly appOrigin?: string;
+  readonly deviceId?: () => Promise<string>;
+  readonly userAgent?: string;
 }
 
 export function accountRequest({
   session,
   appOrigin,
+  deviceId,
+  userAgent,
 }: Omit<AccountFetchOptions, "fetch">): (init: RequestInit) => Promise<RequestInit> {
   if (!session) return async (init) => init;
   return async (init) => {
@@ -115,6 +123,8 @@ export function accountRequest({
     const headers = new Headers(init.headers);
     if (token) headers.set("authorization", `Bearer ${token}`);
     if (appOrigin) headers.set(appOriginHeader, appOrigin);
+    if (deviceId) headers.set(deviceIdHeader, await deviceId());
+    if (userAgent) headers.set("user-agent", userAgent);
     return { ...init, headers, credentials: "omit" };
   };
 }
@@ -389,10 +399,22 @@ export function httpAccount({
         await store?.set(null);
       }
     },
-    async signOutEverywhere() {
-      const response = await post("/revoke-sessions", {});
+    async signedInDevices() {
+      const response = await request(`${baseUrl}/api/auth/signed-in-devices`, {});
       if (!response.ok) await refuse(response, "not_signed_in");
-      await store?.set(null);
+      const body = signedInDevicesSchema.safeParse(await response.json());
+      if (!body.success) throw failures.malformed(response.status, body.error);
+      return body.data;
+    },
+    async signOutDevice(input: SignOutDevice) {
+      const parsed = signOutDeviceSchema.safeParse(input);
+      if (!parsed.success) return;
+      const response = await post("/sign-out-device", parsed.data);
+      if (!response.ok) await refuse(response, "not_signed_in");
+    },
+    async signOutOtherDevices() {
+      const response = await post("/sign-out-other-devices", {});
+      if (!response.ok) await refuse(response, "not_signed_in");
     },
     async deleteAccount() {
       const response = await post("/delete-user", {});

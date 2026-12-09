@@ -40,7 +40,13 @@ export {
   signInWithIdTokenMutationOptions,
   socialSignInLinkMutationOptions,
 } from "./social-sign-in.ts";
-export { signOutEverywhereMutationOptions } from "./sign-out-everywhere.ts";
+export {
+  signOutDeviceMutationOptions,
+  signOutOtherDevicesMutationOptions,
+  signedInDevicesKey,
+  signedInDevicesQueryOptions,
+} from "./signed-in-devices.ts";
+export { describeDevice, type DescribedDevice } from "./describe-device.ts";
 export { signOutMutationOptions } from "./sign-out.ts";
 export { signUpMutationOptions } from "./sign-up.ts";
 export {

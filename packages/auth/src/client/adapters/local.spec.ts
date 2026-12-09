@@ -17,10 +17,10 @@ function harness(mailbox: Parameters<Parameters<typeof testAccountClient>[1]>[0]
   const client = device({ deliverEmail: mailbox.deliver });
   return {
     client,
-    freshDevice: () => client,
+    freshDevice: () => ({ ...client.account.anotherDevice(), account: client.account }),
     openLink: client.account.openLink,
     authenticatorCode: async () => localAuthenticatorCode,
-    signedInOnly: async (signedIn: typeof client) => signedIn.account.requireAccount(),
+    signedInOnly: (signedIn: typeof client) => signedIn.signedInDevices(),
   };
 }
 

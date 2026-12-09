@@ -1,0 +1,1 @@
+ALTER TABLE `session` ADD `device_id` text;

@@ -75,7 +75,6 @@ test("asks a build older than the minimum to update before it signs in, and stil
     }
     for (const path of [
       "/api/auth/sign-out",
-      "/api/auth/revoke-sessions",
       "/api/auth/delete-user",
     ]) {
       const response = await server.fetch(`${testOrigin}${path}`, {

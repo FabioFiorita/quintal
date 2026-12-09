@@ -4,10 +4,10 @@ import { z } from "zod";
 export const twoFactorCookieHeader = "two-factor-cookie";
 export const tokenSessionHeader = "token-session";
 export const appOriginHeader = "expo-origin";
+export const deviceIdHeader = "x-device-id";
 
 export const accountRecoveryPaths = [
   "/api/auth/sign-out",
-  "/api/auth/revoke-sessions",
   "/api/auth/delete-user",
 ] as const;
 
@@ -113,6 +113,24 @@ export const twoFactorSetupSchema = z.object({
   backupCodes: z.array(z.string()).min(1),
 });
 
+export const signedInDeviceSchema = z.object({
+  id: z.string().describe("Names the sign-in on the server; it can't be used to sign in."),
+  userAgent: z.string().describe("What the device said it was when it signed in; may be empty."),
+  lastActiveAt: z.iso.datetime(),
+  thisDevice: z.boolean(),
+});
+export const signedInDevicesSchema = z.array(signedInDeviceSchema);
+
+export function thisDeviceFirst<Device extends Pick<SignedInDevice, "thisDevice" | "lastActiveAt">>(
+  devices: readonly Device[],
+) {
+  return [...devices].sort(
+    (a, b) =>
+      Number(b.thisDevice) - Number(a.thisDevice) || b.lastActiveAt.localeCompare(a.lastActiveAt),
+  );
+}
+export const signOutDeviceSchema = z.object({ id: z.string().min(1).max(200) });
+
 export type ChangeName = z.input<typeof changeNameSchema>;
 export type Credentials = z.input<typeof credentialsSchema>;
 export type RequestPasswordReset = z.input<typeof requestPasswordResetSchema>;
@@ -126,3 +144,5 @@ export type SocialSignInLink = z.input<typeof socialSignInLinkSchema>;
 export type TwoFactorCode = z.input<typeof twoFactorCodeSchema>;
 export type PasswordCheck = z.input<typeof passwordCheckSchema>;
 export type TwoFactorSetup = z.infer<typeof twoFactorSetupSchema>;
+export type SignedInDevice = z.infer<typeof signedInDeviceSchema>;
+export type SignOutDevice = z.input<typeof signOutDeviceSchema>;

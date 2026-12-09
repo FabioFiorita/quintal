@@ -28,6 +28,7 @@ export const session = sqliteTable(
     userAgent: text("user_agent"),
     createdAt: timestamp("created_at").notNull(),
     updatedAt: timestamp("updated_at").notNull(),
+    deviceId: text("device_id"),
   },
   (table) => [index("session_user").on(table.userId)],
 );

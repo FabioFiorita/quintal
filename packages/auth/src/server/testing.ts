@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { emptyTestDatabase, testRateLimits } from "@quintal/api/testing";
 import { testAccountEmails } from "../testing/account-emails.ts";
-import { createAuth, type SocialSignInOptions } from "./auth.ts";
+import { createAuth, type OnDevicesSignedOut, type SocialSignInOptions } from "./auth.ts";
 import type { AccountEmail } from "./email.ts";
 import { desktopSignInPage, type DesktopSignInWording } from "./desktop-sign-in.ts";
 import { emailConfirmedPage, type EmailConfirmedWording } from "./email-confirmed.ts";
@@ -114,7 +114,12 @@ function authTables() {
 export async function createAuthTestServer({
   onAccountEmail,
   socialSignIn = testSocialProviders,
-}: { onAccountEmail?: (message: AccountEmail) => void; socialSignIn?: SocialSignInOptions } = {}) {
+  onDevicesSignedOut,
+}: {
+  onAccountEmail?: (message: AccountEmail) => void;
+  socialSignIn?: SocialSignInOptions;
+  onDevicesSignedOut?: OnDevicesSignedOut;
+} = {}) {
   const database = emptyTestDatabase<Parameters<typeof accountStore>[0]>();
   await database.migrate(authTables());
   const emails = testAccountEmails(onAccountEmail);
@@ -132,6 +137,7 @@ export async function createAuthTestServer({
     }),
     deleteAccountData: async () => {},
     socialSignIn,
+    onDevicesSignedOut,
     desktopSignIn: {
       returnTo: testDesktopReturn,
       page: desktopSignInPage({
@@ -153,6 +159,12 @@ export async function createAuthTestServer({
         )
         .bind(provider)
         .first<{ refreshToken: string | null; idToken: string | null }>(),
+    sessionDevices: async () =>
+      (
+        await database.db
+          .prepare(`SELECT device_id AS deviceId FROM session ORDER BY created_at, rowid`)
+          .all<{ deviceId: string | null }>()
+      ).results.map(({ deviceId }: { deviceId: string | null }) => deviceId),
     async reset() {
       emails.clear();
       rateLimits.reset();

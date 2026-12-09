@@ -7,7 +7,6 @@ import { changeNameMutationOptions } from "./change-name.ts";
 import { deleteAccountMutationOptions } from "./delete-account.ts";
 import { endSession, sessionKey, sessionQueryOptions, type AccountScope } from "./session.ts";
 import { signInMutationOptions } from "./sign-in.ts";
-import { signOutEverywhereMutationOptions } from "./sign-out-everywhere.ts";
 import { signOutMutationOptions } from "./sign-out.ts";
 import { confirmTwoFactorMutationOptions, setUpTwoFactorMutationOptions } from "./two-factor.ts";
 
@@ -56,10 +55,7 @@ test("signing out forgets the account's data, even when the server can't be reac
   forgot(device);
 });
 
-test("signing out everywhere and deleting the account forget the account's data", async () => {
-  const everywhere = signedIn();
-  await everywhere.run(signOutEverywhereMutationOptions(everywhere.client, everywhere.scope));
-  forgot(everywhere);
+test("deleting the account forgets the account's data", async () => {
   const deleted = signedIn();
   await deleted.run(deleteAccountMutationOptions(deleted.client, deleted.scope));
   forgot(deleted);
