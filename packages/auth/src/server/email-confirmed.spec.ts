@@ -5,10 +5,24 @@ import { createAuthTestServer, exampleEmailConfirmedWording, testOrigin } from "
 
 const ana = { email: "ana@example.com", password: "correct horse battery", name: "" };
 
+const browsers = {
+  android:
+    "Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Mobile Safari/537.36",
+  iPhone:
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1",
+  iPad: "Mozilla/5.0 (iPad; CPU OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1",
+  mac: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Safari/605.1.15",
+  windows:
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36",
+  linuxDesktopApp:
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Tastik/6.0.0 Chrome/140.0.0.0 Electron/38.0.0 Safari/537.36",
+};
+
 describe("the email confirmed page", () => {
   const page = emailConfirmedPage({
     translate: (locale, key) => exampleEmailConfirmedWording[locale][key],
     brand: { name: "Example", accent: "#0f766e", onAccent: "#ffffff" },
+    appLink: "example://",
   });
 
   async function open(query: string, headers: Record<string, string> = {}) {
@@ -55,6 +69,48 @@ describe("the email confirmed page", () => {
     expect(html).toContain("--accent: #0f766e;");
   });
 
+  test.each([
+    { browser: "android", query: "?lang=en", label: "Open Example" },
+    { browser: "iPhone", query: "?lang=pt-BR", label: "Abrir o Example" },
+    { browser: "iPad", query: "?lang=en&error=TOKEN_EXPIRED", label: "Open Example" },
+    { browser: "android", query: "?lang=pt-BR&error=INVALID_TOKEN", label: "Abrir o Example" },
+  ] as const)(
+    "on $browser it offers to open the app for $query",
+    async ({ browser, query, label }) => {
+      const { html } = await open(query, { "user-agent": browsers[browser] });
+      expect(html).toContain(`<a class="button" href="example://">${label}</a>`);
+    },
+  );
+
+  test.each(["windows", "linuxDesktopApp"] as const)(
+    "on a %s computer it offers no app to open",
+    async (browser) => {
+      for (const query of ["?lang=en", "?lang=pt-BR&error=INVALID_TOKEN"]) {
+        const { html } = await open(query, { "user-agent": browsers[browser] });
+        expect(html).not.toContain("example://");
+        expect(html).not.toContain("<a ");
+      }
+    },
+  );
+
+  test("with a Mac's browser, which an iPad's Safari also sends, the button shows only on a touch screen", async () => {
+    const { html } = await open("?lang=en", { "user-agent": browsers.mac });
+    expect(html).toContain('<a class="button on-touch" href="example://">Open Example</a>');
+    expect(html).toMatch(/a\.button\.on-touch \{ display: none; \}/);
+    expect(html).toMatch(
+      /@media \(pointer: coarse\) \{ a\.button\.on-touch \{ display: block; \} \}/,
+    );
+  });
+
+  test("opens only the app the product set, whatever the link carries", async () => {
+    const { html } = await open(
+      "?lang=en&app=https://evil.example&callbackURL=https://evil.example&redirect=evil://",
+      { "user-agent": browsers.android },
+    );
+    expect(html).toContain('href="example://"');
+    expect(html).not.toContain("evil");
+  });
+
   test("without a language in the link it follows the browser's language", async () => {
     const { html } = await open("", { "accept-language": "pt-BR,pt;q=0.9" });
     expect(html).toContain('<html lang="pt-BR"');
@@ -73,8 +129,14 @@ describe("the email confirmed page", () => {
     const escaping = emailConfirmedPage({
       translate: () => `Tom & "Jerry" <b>`,
       brand: { name: "<Fish & Chips>", accent: '#000"><x', onAccent: "#fff" },
+      appLink: 'fish://"><b>',
     });
-    const html = await escaping(new Request(`${testOrigin}/api/auth/email-confirmed`)).text();
+    const html = await escaping(
+      new Request(`${testOrigin}/api/auth/email-confirmed`, {
+        headers: { "user-agent": browsers.android },
+      }),
+    ).text();
+    expect(html).toContain('href="fish://&quot;&gt;&lt;b&gt;"');
     expect(html).toContain("<h1>Tom &amp; &quot;Jerry&quot; &lt;b&gt;</h1>");
     expect(html).toContain('<p class="brand">&lt;Fish &amp; Chips&gt;</p>');
     expect(html).toContain("--accent: #000&quot;&gt;&lt;x;");

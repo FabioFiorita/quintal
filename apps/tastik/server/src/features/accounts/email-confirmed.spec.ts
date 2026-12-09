@@ -80,6 +80,27 @@ test.each([
   },
 );
 
+const phoneBrowser =
+  "Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Mobile Safari/537.36";
+const computerBrowser =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36";
+
+test.each([
+  { query: "?lang=en", label: "Open Tastik" },
+  { query: "?lang=pt-BR", label: "Abrir o Tastik" },
+  { query: "?lang=en&error=TOKEN_EXPIRED", label: "Open Tastik" },
+  { query: "?lang=pt-BR&error=INVALID_TOKEN", label: "Abrir o Tastik" },
+])("on a phone the page for $query opens the Tastik app", async ({ query, label }) => {
+  const landed = await server.fetch(`${testOrigin}/api/auth/email-confirmed${query}`, {
+    headers: { "user-agent": phoneBrowser },
+  });
+  expect(await landed.text()).toContain(`<a class="button" href="tastik://">${label}</a>`);
+  const onComputer = await server.fetch(`${testOrigin}/api/auth/email-confirmed${query}`, {
+    headers: { "user-agent": computerBrowser },
+  });
+  expect(await onComputer.text()).not.toContain("tastik://");
+});
+
 test("a web sign-up confirms the address and opens the web app", async () => {
   await signUp({ origin: testOrigin });
   expect(await openEmailedLink()).toBe("/app/");

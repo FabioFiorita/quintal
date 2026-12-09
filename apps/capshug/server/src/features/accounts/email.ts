@@ -6,6 +6,7 @@ import {
 } from "@quintal/auth/server";
 import { resendEmail } from "@quintal/email";
 import { appStoreSubscriptionsUrl, trialEndingEmail } from "@quintal/subscriptions/server";
+import { phoneSchemes } from "@capshug/contracts";
 import { translator } from "@capshug/i18n";
 
 export const capshugEmail = {
@@ -18,6 +19,7 @@ const capshugPageBrand = { ...capshugEmail.brand, darkAccent: "#bba4ff" };
 export const capshugEmailConfirmed = emailConfirmedPage({
   translate: (locale, key) => translator(locale)(key),
   brand: capshugPageBrand,
+  appLink: `${phoneSchemes[0]}://`,
 });
 
 export const capshugResetPassword = resetPasswordPage({

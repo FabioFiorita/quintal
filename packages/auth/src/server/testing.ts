@@ -44,12 +44,14 @@ export const exampleEmailConfirmedWording = {
     "emailConfirmed.lead": "You can go back to Example now.",
     "emailExpired.title": "This link has expired",
     "emailExpired.lead": "Go back to Example and request a new one.",
+    "accountPage.open": "Open Example",
   },
   "pt-BR": {
     "emailConfirmed.title": "E-mail confirmado",
     "emailConfirmed.lead": "Você já pode voltar para o Example.",
     "emailExpired.title": "Este link expirou",
     "emailExpired.lead": "Volte para o Example e peça um novo.",
+    "accountPage.open": "Abrir o Example",
   },
 } satisfies Record<AccountEmail["locale"], Record<EmailConfirmedWording, string>>;
 
@@ -57,7 +59,7 @@ export const exampleDesktopSignInWording = {
   en: {
     "desktopSignIn.signedIn.title": "You're signed in",
     "desktopSignIn.signedIn.lead": "Go back to Example. You can close this tab.",
-    "desktopSignIn.open": "Open Example",
+    "accountPage.open": "Open Example",
     "desktopSignIn.failed.title": "Sign-in didn't finish",
     "desktopSignIn.failed.lead": "Go back to Example and try again.",
     "desktopSignIn.expired.title": "This sign-in has expired",
@@ -66,7 +68,7 @@ export const exampleDesktopSignInWording = {
   "pt-BR": {
     "desktopSignIn.signedIn.title": "Você entrou",
     "desktopSignIn.signedIn.lead": "Volte para o Example. Você pode fechar esta aba.",
-    "desktopSignIn.open": "Abrir o Example",
+    "accountPage.open": "Abrir o Example",
     "desktopSignIn.failed.title": "Não deu para entrar",
     "desktopSignIn.failed.lead": "Volte para o Example e tente de novo.",
     "desktopSignIn.expired.title": "Este acesso expirou",
@@ -134,6 +136,7 @@ export async function createAuthTestServer({
     emailConfirmedPage: emailConfirmedPage({
       translate: (locale, key) => exampleEmailConfirmedWording[locale][key],
       brand: { name: "Example", accent: "#0f766e", onAccent: "#ffffff" },
+      appLink: testPhoneOrigin,
     }),
     deleteAccountData: async () => {},
     socialSignIn,

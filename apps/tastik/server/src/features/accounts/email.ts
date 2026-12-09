@@ -5,7 +5,7 @@ import {
   type DesktopSignInOptions,
   type SendAccountEmail,
 } from "@quintal/auth/server";
-import { desktopSignInReturn } from "@tastik/contracts";
+import { desktopSignInReturn, phoneSchemes } from "@tastik/contracts";
 import { resendEmail } from "@quintal/email";
 import { appStoreSubscriptionsUrl, trialEndingEmail } from "@quintal/subscriptions/server";
 import { translator } from "@tastik/i18n";
@@ -18,6 +18,7 @@ export const tastikEmail = {
 export const tastikEmailConfirmed = emailConfirmedPage({
   translate: (locale, key) => translator(locale)(key),
   brand: tastikEmail.brand,
+  appLink: `${phoneSchemes[0]}://`,
 });
 
 export const tastikDesktopSignIn: DesktopSignInOptions = {
