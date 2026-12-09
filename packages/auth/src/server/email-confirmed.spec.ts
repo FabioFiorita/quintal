@@ -67,7 +67,7 @@ describe("the email confirmed page", () => {
     expect(response.headers.get("content-type")).toBe("text/html; charset=utf-8");
     expect(response.headers.get("cache-control")).toBe("no-store");
     expect(html).toContain(`<html lang="${lang}"`);
-    expect(html).toContain(`<title>${title}</title>`);
+    expect(html).toContain(`<title>${title} · Example</title>`);
     expect(html).toContain(`<h1>${title}</h1>`);
     expect(html).toContain(`<p>${lead}</p>`);
     expect(html).toContain("--accent: #0f766e;");

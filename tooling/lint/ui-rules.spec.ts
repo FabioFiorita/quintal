@@ -89,6 +89,10 @@ const dottedFacts = lint.apps({
   ].join("\n"),
   "server/src/features/reports/report-pdf.pure.ts":
     'export const counts = ["On time 6", "Late 2"].join(" · ");',
+  "server/src/features/accounts/page.ts": [
+    "export const page = (title: string, name: string, when: string) =>",
+    "  `<title>${title} · ${name}</title><p>${when} · ${name}</p>`;",
+  ].join("\n"),
   "site/src/components/legal.astro":
     "---\nconst title = `Privacy · Tastik`;\n---\n<p>{title}</p>\n",
 });
@@ -99,6 +103,7 @@ test("interface copy fails on facts chained with a middle dot, written or escape
     .map((line) => /\/(?:src\/(?:features\/)?)(.+?:\d+):/.exec(line)?.[1] ?? line)
     .sort((a, b) => a.localeCompare(b));
   expect(lines, result.stdout).toEqual([
+    "accounts/page.ts:2",
     "components/legal.astro:2",
     "footer.tsx:2",
     "footer.tsx:4",
@@ -131,9 +136,22 @@ const placedFacts = lint.apps({
   ].join("\n"),
   "web/src/features/footer.spec.tsx":
     'import { test } from "vitest";\ntest("joins Terms · Privacy", () => undefined);',
+  "server/src/features/accounts/page.ts": [
+    "export const page = (title: string, name: string) =>",
+    "  `<html><head><title>${title} · ${name}</title></head><body><h1>${title}</h1></body></html>`;",
+    'export const expired = "<title>This link has expired · Capshug</title>";',
+  ].join("\n"),
+  "web/src/features/head.tsx": [
+    "export const Head = ({ page }: { page: string }) => (",
+    "  <head>",
+    "    <title>{`${page} · Tastik`}</title>",
+    "    <title>Privacy · Tastik</title>",
+    "  </head>",
+    ");",
+  ].join("\n"),
 });
 
-test("interface copy passes with each fact in its own place, sentences with commas, and dots only in tests", () => {
+test("interface copy passes with each fact in its own place, sentences with commas, dots in the browser tab title, and dots only in tests", () => {
   const result = placedFacts();
   expect(diagnostics(result.stdout, "no-middle-dots"), result.stdout).toEqual([]);
 });

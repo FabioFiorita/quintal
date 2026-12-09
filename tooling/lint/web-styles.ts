@@ -2,7 +2,13 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { dirname, join, relative } from "node:path/posix";
 import { browserParts, webUiParts } from "./app-parts.ts";
-import { classProblems, hasMarkupArrow, hasMiddleDot, uiMessages } from "./ui-patterns.ts";
+import {
+  classProblems,
+  hasMarkupArrow,
+  hasMiddleDot,
+  uiMessages,
+  withoutTitles,
+} from "./ui-patterns.ts";
 
 export interface Problem {
   readonly path: string;
@@ -268,6 +274,14 @@ const paletteColor = new RegExp(
 const colorAttribute =
   /\s(?:fill|stroke|color|stop-color|flood-color|lighting-color)=["'](?:#|(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color-mix)\()/;
 
+// The browser tab title keeps "Privacy · Tastik" (the owner, 9 Dec): a site page
+// sets it through its Layout's title, which the layout puts only in <head>.
+const layoutTitle = /(<Layout\b[^>]*?\stitle=)(?:\{`[^`]*`\}|\{[^}]*\}|"[^"]*")/g;
+
+function pageText(line: string) {
+  return withoutTitles(line.replace(layoutTitle, "$1"));
+}
+
 export function templateProblems(path: string, source: string): Problem[] {
   const template = source.replace(/^---\n[\s\S]*?\n---\n/, (frontmatter) =>
     "\n".repeat(frontmatter.split("\n").length - 1),
@@ -284,7 +298,7 @@ export function templateProblems(path: string, source: string): Problem[] {
       ...(style ? [{ path, line, message: webStyleMessage }] : []),
       ...classProblems(text).map((problem) => ({ path, line, message: uiMessages[problem] })),
       ...(hasMarkupArrow(text) ? [{ path, line, message: uiMessages.labelArrows }] : []),
-      ...(hasMiddleDot(text) ? [{ path, line, message: uiMessages.middleDots }] : []),
+      ...(hasMiddleDot(pageText(text)) ? [{ path, line, message: uiMessages.middleDots }] : []),
     ];
   });
 }
