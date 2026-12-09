@@ -53,7 +53,7 @@ interface StorePaywallProps {
   onPurchaseStarted: (event: { packageBeingPurchased: unknown }) => void;
   onPurchaseCompleted: () => void;
   onPurchaseError: () => void;
-  onRestoreCompleted: () => void;
+  onRestoreCompleted: (event: { customerInfo: unknown }) => void;
   onRestoreError: () => void;
 }
 
@@ -77,6 +77,10 @@ function recorder() {
 const monthly = {
   packageBeingPurchased: { packageType: "MONTHLY", product: { introPrice: null } },
 };
+
+const restoredCustomer = (active: Record<string, unknown>) => ({
+  customerInfo: { entitlements: { active } },
+});
 
 const annual = (introPrice: { price: number } | null) => ({
   packageBeingPurchased: { packageType: "ANNUAL", product: { introPrice } },
@@ -148,9 +152,35 @@ describe("RevenueCat purchases on the phone", () => {
     paywall.onPurchaseStarted({
       packageBeingPurchased: { packageType: "LIFETIME", product: { introPrice: null } },
     });
-    paywall.onRestoreCompleted();
+    paywall.onRestoreCompleted(restoredCustomer({}));
     paywall.onRestoreError();
     expect(seen).toEqual([["restored"], ["restore failed"]]);
+  });
+
+  test("a restore that finds no subscription isn't a purchase, though the paywall still hears it ended", () => {
+    const bought: string[] = [];
+    const purchases = createRevenueCatPurchases("test_key", {
+      allowTestStore: true,
+      onBought: () => bought.push("bought"),
+    });
+    const { seen, events } = recorder();
+    storePaywall(purchases.Paywall, events).onRestoreCompleted(restoredCustomer({}));
+    expect(bought).toEqual([]);
+    expect(seen).toEqual([["restored"]]);
+  });
+
+  test("tells the app about a store purchase, and about a restore that found a subscription", () => {
+    const bought: string[] = [];
+    const purchases = createRevenueCatPurchases("test_key", {
+      allowTestStore: true,
+      onBought: () => bought.push("bought"),
+    });
+    const { events } = recorder();
+    const paywall = storePaywall(purchases.Paywall, events);
+    paywall.onPurchaseStarted(monthly);
+    paywall.onPurchaseCompleted();
+    paywall.onRestoreCompleted(restoredCustomer({ pro: { isActive: true } }));
+    expect(bought).toEqual(["bought", "bought"]);
   });
 
   test("fills the paywall's text with the values the app passes", () => {

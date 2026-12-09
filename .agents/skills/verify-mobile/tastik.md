@@ -26,6 +26,12 @@ Development builds start subscribed with the sample lists in
   sign out: the app opens on the welcome, whose Get started leads through the questions
   to Save your list and then the paywall.
 
+To see RevenueCat's paywall instead of the local one, start Metro with
+`EXPO_PUBLIC_REVENUECAT_KEY` set to the Test Store app's public key and
+`EXPO_PUBLIC_REVENUECAT_ALLOW_TEST_STORE=true`; add
+`EXPO_PUBLIC_REVENUECAT_PREVIEW_OFFERING=paywall_a_preview` to show an offering that
+isn't current yet. Release builds always show the current offering.
+
 ## Dictation
 
 The mic inside quick add and inside New list's Describe a list uses the local speech

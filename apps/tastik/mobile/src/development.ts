@@ -29,10 +29,14 @@ const developmentDictation = "Oat milk";
 
 let localClient: ReturnType<typeof createLocalTastikClient> | undefined;
 
+export function subscribeLocalClient() {
+  localClient?.subscribe();
+}
+
 export function developmentPurchases(locale: Locale) {
   return createLocalPurchases({
     labels: localPaywallLabels(locale),
-    onBought: () => localClient?.subscribe(),
+    onBought: subscribeLocalClient,
   }).purchases;
 }
 

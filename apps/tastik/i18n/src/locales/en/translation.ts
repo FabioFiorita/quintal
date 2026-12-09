@@ -322,6 +322,7 @@ export default {
   "paywall.checkAgain": "Already subscribed? Check again",
   "paywall.continueInBrowser":
     "Finish subscribing in your browser, then come back and check again.",
+  "paywall.yourLists": "Your lists",
   "paywall.readOnly": "Your own lists are read-only until you subscribe.",
   "paywall.subscribe": "Subscribe",
   "paywall.notYet":

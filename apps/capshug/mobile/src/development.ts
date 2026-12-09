@@ -23,37 +23,22 @@ import { capshugDevTools } from "./development-tools.ts";
 import type { OnboardingOnDevice } from "@quintal/onboarding/client";
 import { createLocalNotifications } from "./integrations/notifications/local.ts";
 import { createLocalPhotos } from "./integrations/photo-picker/local.ts";
-import type { PaywallProps, Purchases } from "@quintal/subscriptions/mobile";
 import { createLocalPurchases } from "@quintal/subscriptions/mobile/purchases/local";
-import { createElement } from "react";
 import { localPaywallLabels } from "./integrations/purchases/local.ts";
 import type { Integrations } from "./integrations/startup.ts";
 import { deviceTimeZone } from "./server.ts";
 
 let localClient: LocalCapshugClient | undefined;
 
+export function subscribeLocalClient() {
+  localClient?.subscribe();
+}
+
 export function developmentPurchases(locale: Locale) {
   return createLocalPurchases({
     labels: localPaywallLabels(locale),
-    onBought: () => localClient?.subscribe(),
+    onBought: subscribeLocalClient,
   }).purchases;
-}
-
-export function developmentStorePurchases(store: Purchases): Purchases {
-  function Paywall(props: PaywallProps) {
-    return createElement(store.Paywall, {
-      ...props,
-      onPurchaseCompleted: (plan) => {
-        localClient?.subscribe();
-        props.onPurchaseCompleted(plan);
-      },
-      onRestoreCompleted: () => {
-        localClient?.subscribe();
-        props.onRestoreCompleted();
-      },
-    });
-  }
-  return { logIn: (user) => store.logIn(user), Paywall };
 }
 
 export function developmentDevTools(

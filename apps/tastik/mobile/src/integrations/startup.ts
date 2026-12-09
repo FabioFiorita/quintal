@@ -78,6 +78,8 @@ function startPurchases(locale: Locale): Purchases {
   if (key) {
     return createRevenueCatPurchases(key, {
       allowTestStore: process.env.EXPO_PUBLIC_REVENUECAT_ALLOW_TEST_STORE === "true",
+      previewOffering: process.env.EXPO_PUBLIC_REVENUECAT_PREVIEW_OFFERING?.trim() || undefined,
+      onBought: __DEV__ ? development().subscribeLocalClient : undefined,
     });
   }
   if (__DEV__) return development().developmentPurchases(locale);
