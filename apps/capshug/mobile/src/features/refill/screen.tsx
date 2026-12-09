@@ -5,7 +5,8 @@ import { useState } from "react";
 import {
   Button,
   DateField,
-  FormScreen,
+  ActionScreen,
+  MainAction,
   Text,
   TextField,
   useLanguage,
@@ -82,7 +83,7 @@ function RefillForm({ medicine }: { medicine: Medicine }) {
   }
 
   return (
-    <FormScreen>
+    <ActionScreen>
       <Text variant="name">{medicine.name}</Text>
       <TextField
         label={howMuchLabel(t, medicine.unit, { many: "refill.howMany", much: "refill.howMuch" })}
@@ -122,7 +123,7 @@ function RefillForm({ medicine }: { medicine: Medicine }) {
         </>
       )}
       {problems.saving ? <Text variant="error">{problems.saving}</Text> : null}
-      <Button label={t("refill.save")} disabled={recordStock.isPending} onPress={save} />
-    </FormScreen>
+      <MainAction label={t("refill.save")} disabled={recordStock.isPending} onPress={save} />
+    </ActionScreen>
   );
 }

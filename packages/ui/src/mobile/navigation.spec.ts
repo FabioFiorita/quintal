@@ -4,6 +4,7 @@ import {
   headerOverlap,
   keyboardOffset,
   navigationTheme,
+  pixels,
   sheetOptions,
   sheetSurface,
   sheetVariables,
@@ -110,6 +111,37 @@ describe("sheets", () => {
     expect(
       sheetOptions({ title: "New list", surface: colors.card, close: undefined, device: android }),
     ).toMatchObject({ headerStyle: { backgroundColor: colors.card } });
+  });
+
+  test("a short sheet opens at the height of its content, on iPhone and Android alike, and draws its own title", () => {
+    for (const device of [iPhone, android]) {
+      expect(
+        sheetOptions({
+          title: "Correct stock",
+          surface: colors.card,
+          close: undefined,
+          device,
+          height: "content",
+          cornerRadius: 36,
+        }),
+      ).toEqual({
+        title: "Correct stock",
+        presentation: "formSheet",
+        sheetAllowedDetents: "fitToContents",
+        sheetCornerRadius: 36,
+        sheetGrabberVisible: true,
+        sheetResizeAnimationEnabled: false,
+        headerShown: false,
+        contentStyle: { backgroundColor: colors.card },
+      });
+    }
+  });
+
+  test("reads the app's sheet radius whether the theme gives pixels or rem", () => {
+    expect(pixels(36.4)).toBe(36.4);
+    expect(pixels("10px")).toBe(10);
+    expect(pixels("2.275rem")).toBeCloseTo(36.4);
+    expect(pixels(undefined)).toBeUndefined();
   });
 });
 

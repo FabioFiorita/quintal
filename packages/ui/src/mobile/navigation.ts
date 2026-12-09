@@ -81,17 +81,43 @@ export function sheetVariables(surface: string | undefined): Record<string, stri
   return surface ? { "--background": surface, "--color-background": surface } : {};
 }
 
+export type SheetHeight = "full" | "content";
+
+export function pixels(value: unknown): number | undefined {
+  if (typeof value === "number") return value;
+  if (typeof value !== "string") return undefined;
+  const amount = Number.parseFloat(value);
+  if (Number.isNaN(amount)) return undefined;
+  return value.endsWith("rem") ? amount * 16 : amount;
+}
+
 export function sheetOptions({
   title,
   surface,
   close,
   device,
+  height = "full",
+  cornerRadius,
 }: {
   title: string;
   surface: string | undefined;
   close: NativeStackNavigationOptions["headerLeft"];
   device: Device;
+  height?: SheetHeight;
+  cornerRadius?: number;
 }): NativeStackNavigationOptions {
+  if (height === "content") {
+    return {
+      title,
+      presentation: "formSheet",
+      sheetAllowedDetents: "fitToContents",
+      sheetCornerRadius: cornerRadius,
+      sheetGrabberVisible: true,
+      sheetResizeAnimationEnabled: false,
+      headerShown: false,
+      contentStyle: { backgroundColor: surface },
+    };
+  }
   return {
     title,
     presentation: "modal",

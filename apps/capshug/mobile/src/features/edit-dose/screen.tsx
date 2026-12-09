@@ -16,8 +16,9 @@ import {
   Choice,
   DateField,
   ErrorState,
-  FormScreen,
+  ActionScreen,
   Loading,
+  MainAction,
   OfflineNote,
   Text,
   TextField,
@@ -192,7 +193,7 @@ function EditDoseForm({
   }
 
   return (
-    <FormScreen failedSaves={failedSaves}>
+    <ActionScreen failedSaves={failedSaves}>
       {changedElsewhere ? <Text variant="error">{t("today.doseChanged")}</Text> : null}
       {offline ? <OfflineNote>{t("history.offline")}</OfflineNote> : null}
       <Text variant="name">{medicine.name}</Text>
@@ -244,13 +245,13 @@ function EditDoseForm({
         </>
       ) : null}
       {problems.saving ? <Text variant="error">{problems.saving}</Text> : null}
-      <Button label={t("editDose.save")} disabled={edit.isPending} onPress={save} />
+      <MainAction label={t("editDose.save")} disabled={edit.isPending} onPress={save} />
       <Button
         kind="danger"
         label={t("editDose.delete")}
         disabled={remove.isPending}
         onPress={confirmDelete}
       />
-    </FormScreen>
+    </ActionScreen>
   );
 }

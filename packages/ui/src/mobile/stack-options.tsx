@@ -4,20 +4,23 @@ import {
   type NativeStackNavigationOptions,
   type Theme,
 } from "expo-router";
-import type { ReactElement } from "react";
-import { Platform } from "react-native";
+import { createContext, use, type ReactElement } from "react";
+import { Platform, View } from "react-native";
 import { ScopedVariables, useCSSVariable, useUniwind } from "uniwind";
 import { useGoBack } from "./first-screen-under.tsx";
 import { IconButton } from "./icon-button.tsx";
 import {
   navigationTheme,
+  pixels,
   sheetOptions,
   sheetSurface,
   sheetVariables,
   stackOptions,
   type Device,
   type NavigationColors,
+  type SheetHeight,
 } from "./navigation.ts";
+import { SheetTitle } from "./sheet-title.tsx";
 
 export function currentDevice(): Device {
   return { platform: Platform.OS, version: Platform.Version };
@@ -60,26 +63,79 @@ function SheetSurface({ sheet, children }: { sheet: boolean; children: ReactElem
   return <ScopedVariables variables={sheetVariables(surface)}>{children}</ScopedVariables>;
 }
 
+const ContentHeightSheet = createContext(false);
+
+export function useContentHeightSheet() {
+  return use(ContentHeightSheet);
+}
+
+function ContentHeightSheetFrame({
+  title,
+  closeLabel,
+  children,
+}: {
+  title: string;
+  closeLabel: string;
+  children: ReactElement;
+}) {
+  const close = useGoBack();
+  return (
+    <View className="rounded-t-4xl border-x border-t border-border bg-background">
+      {Platform.OS === "ios" ? null : (
+        <View aria-hidden className="items-center pt-2">
+          <View className="h-1 w-9 rounded-full bg-muted-foreground/40" />
+        </View>
+      )}
+      <View className="px-4 pt-4">
+        <SheetTitle title={title} closeLabel={closeLabel} onClose={close} />
+      </View>
+      <View className="min-h-48">
+        <ContentHeightSheet value>{children}</ContentHeightSheet>
+      </View>
+    </View>
+  );
+}
+
 function sheetLayout({
   options,
   children,
+  closeLabel,
 }: {
   options: NativeStackNavigationOptions;
   children: ReactElement;
+  closeLabel: string;
 }) {
+  if (options.presentation === "formSheet") {
+    return (
+      <SheetSurface sheet>
+        <ContentHeightSheetFrame title={options.title ?? ""} closeLabel={closeLabel}>
+          {children}
+        </ContentHeightSheetFrame>
+      </SheetSurface>
+    );
+  }
   return <SheetSurface sheet={options.presentation === "modal"}>{children}</SheetSurface>;
 }
 
 export function useSheets({ closeLabel }: { closeLabel: string }) {
   const surface = sheetSurface(useNavigationColors());
+  const cornerRadius = pixels(useCSSVariable("--radius-4xl"));
   return {
-    screenLayout: sheetLayout,
-    sheet: (title: string) =>
+    screenLayout: ({
+      options,
+      children,
+    }: {
+      options: NativeStackNavigationOptions;
+      children: ReactElement;
+    }) => sheetLayout({ options, children, closeLabel }),
+    sheet: (title: string, { height }: { height?: SheetHeight } = {}) =>
       sheetOptions({
         title,
         surface,
         close: () => <CloseSheet label={closeLabel} />,
         device: currentDevice(),
+        height,
+        cornerRadius,
       }),
   };
 }

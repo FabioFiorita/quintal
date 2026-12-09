@@ -3,10 +3,10 @@ import { doseVerb, type Dose, type Medicine } from "@capshug/contracts";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
 import {
-  Button,
   ErrorState,
-  FormScreen,
+  ActionScreen,
   Loading,
+  MainAction,
   Text,
   TimeField,
   useClock,
@@ -89,7 +89,7 @@ function TookItForm({
   }
 
   return (
-    <FormScreen>
+    <ActionScreen>
       <Stack.Screen options={{ title: t("tookIt.title", { context }) }} />
       <Text variant="name">{medicine.name}</Text>
       <Text variant="quiet">
@@ -105,7 +105,7 @@ function TookItForm({
         error={invalid ? t("tookIt.afterNow") : undefined}
       />
       {take.isError ? <Text variant="error">{problemMessage(t, take.error)}</Text> : null}
-      <Button
+      <MainAction
         label={
           takenAt === null
             ? t("tookIt.title", { context })
@@ -114,6 +114,6 @@ function TookItForm({
         disabled={take.isPending}
         onPress={save}
       />
-    </FormScreen>
+    </ActionScreen>
   );
 }

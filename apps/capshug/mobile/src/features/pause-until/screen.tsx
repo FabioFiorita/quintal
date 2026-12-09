@@ -4,11 +4,11 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 import {
+  MainAction,
   addDays,
   atWallClock,
-  Button,
   DateField,
-  FormScreen,
+  ActionScreen,
   OfflineNote,
   Text,
   TimeField,
@@ -51,7 +51,7 @@ function PauseUntilForm({ medicine }: { medicine: Medicine }) {
   }
 
   return (
-    <FormScreen>
+    <ActionScreen>
       {offline ? <OfflineNote>{t("medicineForm.offline")}</OfflineNote> : null}
       <Text variant="name">{medicine.name}</Text>
       <View className="flex-row items-start gap-3">
@@ -68,7 +68,7 @@ function PauseUntilForm({ medicine }: { medicine: Medicine }) {
         </View>
       </View>
       {problems.saving ? <Text variant="error">{problems.saving}</Text> : null}
-      <Button label={t("pause.save")} disabled={pause.isPending} onPress={save} />
-    </FormScreen>
+      <MainAction label={t("pause.save")} disabled={pause.isPending} onPress={save} />
+    </ActionScreen>
   );
 }

@@ -154,7 +154,7 @@ function Navigator() {
               />
               <Stack.Screen
                 name="doses/[doseId]/taken"
-                options={sheet(t("tookIt.title", { context: doseVerb() }))}
+                options={sheet(t("tookIt.title", { context: doseVerb() }), { height: "content" })}
                 listeners={{ focus: () => analytics.screenViewed({ screen: "took-it", locale }) }}
               />
               <Stack.Screen
@@ -170,14 +170,14 @@ function Navigator() {
               />
               <Stack.Screen
                 name="medicines/[medicineId]/treatment-limit"
-                options={sheet(t("courseEnd.title"))}
+                options={sheet(t("courseEnd.title"), { height: "content" })}
                 listeners={{
                   focus: () => analytics.screenViewed({ screen: "treatment-limit", locale }),
                 }}
               />
               <Stack.Screen
                 name="medicines/[medicineId]/pause"
-                options={sheet(t("pause.title"))}
+                options={sheet(t("pause.title"), { height: "content" })}
                 listeners={{
                   focus: () => analytics.screenViewed({ screen: "pause-until", locale }),
                 }}
@@ -189,14 +189,16 @@ function Navigator() {
               />
               <Stack.Screen
                 name="medicines/[medicineId]/take"
-                options={sheet(t("takeAsNeeded.title", { context: doseVerb() }))}
+                options={sheet(t("takeAsNeeded.title", { context: doseVerb() }), {
+                  height: "content",
+                })}
                 listeners={{
                   focus: () => analytics.screenViewed({ screen: "take-as-needed", locale }),
                 }}
               />
               <Stack.Screen
                 name="medicines/[medicineId]/stock"
-                options={sheet(t("correctStock.title"))}
+                options={sheet(t("correctStock.title"), { height: "content" })}
                 listeners={{
                   focus: () => analytics.screenViewed({ screen: "correct-stock", locale }),
                 }}

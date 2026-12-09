@@ -3,7 +3,7 @@ import { useAiChoice } from "@quintal/ai/client";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useIntegrations } from "../../integrations/provider.ts";
-import { FormScreen, OfflineNote, useLanguage } from "../../ui/index.ts";
+import { ActionScreen, OfflineNote, useLanguage } from "../../ui/index.ts";
 import { AddMedicineScreen } from "../add-medicine/screen.tsx";
 import { MethodChoice, type Method } from "./method-choice.tsx";
 
@@ -27,13 +27,13 @@ function MethodScreen() {
   const offline = useIsOffline();
   const [method, setMethod] = useState<Method>("photo");
   return (
-    <FormScreen>
+    <ActionScreen>
       {offline ? <OfflineNote>{t("aiAdd.offline")}</OfflineNote> : null}
       <MethodChoice
         method={method}
         onChange={setMethod}
         onContinue={() => router.navigate(stepOf[method])}
       />
-    </FormScreen>
+    </ActionScreen>
   );
 }

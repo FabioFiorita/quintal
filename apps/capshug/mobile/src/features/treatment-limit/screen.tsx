@@ -2,7 +2,14 @@ import { useIsOffline, useSetCourseEnd } from "@capshug/client";
 import type { Medicine } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Button, FormScreen, OfflineNote, Text, useLanguage, useToday } from "../../ui/index.ts";
+import {
+  ActionScreen,
+  MainAction,
+  OfflineNote,
+  Text,
+  useLanguage,
+  useToday,
+} from "../../ui/index.ts";
 import { courseEndDraftOf, courseEndInput, type Problems } from "../medicine-form/draft.ts";
 import { CourseEndFields } from "../medicine-form/fields.tsx";
 import { problemText } from "../medicine-form/problems.ts";
@@ -46,7 +53,7 @@ function TreatmentLimitForm({ medicine }: { medicine: Medicine }) {
   }
 
   return (
-    <FormScreen>
+    <ActionScreen>
       {offline ? <OfflineNote>{t("medicineForm.offline")}</OfflineNote> : null}
       <Text variant="name">{medicine.name}</Text>
       <CourseEndFields
@@ -57,7 +64,7 @@ function TreatmentLimitForm({ medicine }: { medicine: Medicine }) {
         onChange={setDraft}
       />
       {saveProblem ? <Text variant="error">{saveProblem}</Text> : null}
-      <Button label={t("courseEnd.save")} disabled={setCourseEnd.isPending} onPress={save} />
-    </FormScreen>
+      <MainAction label={t("courseEnd.save")} disabled={setCourseEnd.isPending} onPress={save} />
+    </ActionScreen>
   );
 }

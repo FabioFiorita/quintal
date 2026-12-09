@@ -2,7 +2,7 @@ import { useIsOffline, useNewId, useTakeAsNeeded } from "@capshug/client";
 import { doseVerb, type Medicine } from "@capshug/contracts";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
-import { Button, FormScreen, Text, TextField, useLanguage } from "../../ui/index.ts";
+import { ActionScreen, MainAction, Text, TextField, useLanguage } from "../../ui/index.ts";
 import { amountField, readAmount } from "../medicines/amounts.ts";
 import { WithMedicine } from "../medicines/with-medicine.tsx";
 import { problemMessage } from "../today/problems.ts";
@@ -42,7 +42,7 @@ function TakeAsNeededForm({ medicine }: { medicine: Medicine }) {
   }
 
   return (
-    <FormScreen>
+    <ActionScreen>
       <Stack.Screen options={{ title: t("takeAsNeeded.title", { context }) }} />
       <Text variant="name">{medicine.name}</Text>
       <TextField
@@ -60,7 +60,7 @@ function TakeAsNeededForm({ medicine }: { medicine: Medicine }) {
         error={invalid ? t("takeAsNeeded.invalid", { context }) : undefined}
       />
       {take.isError ? <Text variant="error">{problemMessage(t, take.error)}</Text> : null}
-      <Button label={t("today.take", { context })} disabled={take.isPending} onPress={save} />
-    </FormScreen>
+      <MainAction label={t("today.take", { context })} disabled={take.isPending} onPress={save} />
+    </ActionScreen>
   );
 }

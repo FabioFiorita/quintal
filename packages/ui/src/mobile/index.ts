@@ -35,7 +35,7 @@ export { ErrorState } from "./error-state.tsx";
 export { ActionScreen } from "./action-screen.tsx";
 export { KeepFirstScreenUnder, useCloseWhenSubscribed, useGoBack } from "./first-screen-under.tsx";
 export { FormScreen } from "./form-screen.tsx";
-export { MainAction, type MainActionProps } from "./pinned-action.tsx";
+export { MainAction, SecondaryAction, type MainActionProps } from "./pinned-action.tsx";
 export { Icon, type IconName } from "./icon.tsx";
 export { IconButton } from "./icon-button.tsx";
 export { createLanguage, pickLocale } from "./language.tsx";

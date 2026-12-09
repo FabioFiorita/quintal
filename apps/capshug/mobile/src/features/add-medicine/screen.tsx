@@ -1,7 +1,14 @@
 import { useCreateMedicine, useIsOffline, useNewId } from "@capshug/client";
 import type { CatalogMedicine } from "@capshug/contracts";
 import { useState } from "react";
-import { Button, FormScreen, OfflineNote, Text, useLanguage, useToday } from "../../ui/index.ts";
+import {
+  ActionScreen,
+  MainAction,
+  OfflineNote,
+  Text,
+  useLanguage,
+  useToday,
+} from "../../ui/index.ts";
 import {
   createInput,
   newMedicineDraft,
@@ -58,7 +65,7 @@ export function AddMedicineScreen() {
   }
 
   return (
-    <FormScreen failedSaves={failedSaves}>
+    <ActionScreen failedSaves={failedSaves}>
       {offline ? <OfflineNote>{t("medicineForm.offline")}</OfflineNote> : null}
       <NewMedicineFields
         draft={draft}
@@ -69,7 +76,11 @@ export function AddMedicineScreen() {
         afterName={<NameSuggestions typed={draft.name} chosen={chosen} onPick={pick} />}
       />
       {saveProblem ? <Text variant="error">{saveProblem}</Text> : null}
-      <Button label={t("medicineForm.create")} disabled={createMedicine.isPending} onPress={save} />
-    </FormScreen>
+      <MainAction
+        label={t("medicineForm.create")}
+        disabled={createMedicine.isPending}
+        onPress={save}
+      />
+    </ActionScreen>
   );
 }

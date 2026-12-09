@@ -1,5 +1,5 @@
 import { useIsOffline } from "@capshug/client";
-import { FormScreen, OfflineNote, useLanguage } from "../../ui/index.ts";
+import { ActionScreen, OfflineNote, useLanguage } from "../../ui/index.ts";
 import { useAddMedicineFlow } from "./flow.tsx";
 import { DraftReview } from "./review.tsx";
 
@@ -9,7 +9,7 @@ export function ReviewScreen() {
   const { review, setReview } = useAddMedicineFlow();
   if (review === null) return null;
   return (
-    <FormScreen>
+    <ActionScreen>
       {offline ? <OfflineNote>{t("medicineForm.offline")}</OfflineNote> : null}
       <DraftReview
         review={review}
@@ -34,6 +34,6 @@ export function ReviewScreen() {
           )
         }
       />
-    </FormScreen>
+    </ActionScreen>
   );
 }

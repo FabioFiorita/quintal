@@ -131,7 +131,9 @@ describe.each(["en", "pt-BR"] as const)("adding a medicine with AI on the phone 
     }
     await expect.element(button(words.photo)).toHaveAttribute("aria-selected", "true");
     await expect.element(button(words.describe)).toHaveAttribute("aria-selected", "false");
-    await expect.element(button(words.continue)).toBeVisible();
+    await expect
+      .element(page.getByTestId("keyboard-sticky").getByRole("button", { name: words.continue }))
+      .toBeVisible();
     expect(button(t("aiAdd.takePhoto")).elements()).toHaveLength(0);
     expect(textbox(t("aiAdd.sentence")).elements()).toHaveLength(0);
   });
@@ -148,10 +150,16 @@ describe.each(["en", "pt-BR"] as const)("adding a medicine with AI on the phone 
     expect(routerNavigations()).toEqual([screen]);
   });
 
-  test("the photo step offers only the camera and the library", async () => {
+  test("the photo step offers only the camera and the library, together at the bottom", async () => {
     await show(photoStep, { locale });
-    await expect.element(button(t("aiAdd.takePhoto"))).toBeVisible();
-    await expect.element(button(t("aiAdd.choosePhoto"))).toBeVisible();
+    const pinned = page.getByTestId("keyboard-sticky");
+    const take = pinned.getByRole("button", { name: t("aiAdd.takePhoto"), exact: true });
+    const choose = pinned.getByRole("button", { name: t("aiAdd.choosePhoto"), exact: true });
+    await expect.element(take).toBeVisible();
+    await expect.element(choose).toBeVisible();
+    expect(
+      take.element().compareDocumentPosition(choose.element()) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
     expect(textbox(t("aiAdd.sentence")).elements()).toHaveLength(0);
     expect(button(words.describe).elements()).toHaveLength(0);
   });

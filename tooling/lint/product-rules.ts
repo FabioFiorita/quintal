@@ -193,11 +193,14 @@ const sheetPresentation = {
           node.value.type === "ConditionalExpression"
             ? [node.value.consequent, node.value.alternate]
             : [node.value];
-        if (!values.some((value) => value.type === "Literal" && value.value === "modal")) return;
+        const sheet = values.find(
+          (value) =>
+            value.type === "Literal" && (value.value === "modal" || value.value === "formSheet"),
+        );
+        if (sheet?.type !== "Literal") return;
         context.report({
           node,
-          message:
-            'Open a sheet with sheet(title) from useSheets in @quintal/ui/mobile instead of presentation: "modal". It gives every sheet the top-left close button and the lifted dark surface, which sheets opened by hand were missing on iPhone.',
+          message: `Open a sheet with sheet(title) from useSheets in @quintal/ui/mobile instead of presentation: "${String(sheet.value)}", and a short one that opens at the height of its content with sheet(title, { height: "content" }). It gives every sheet the top-left close button and the lifted dark surface, which sheets opened by hand were missing on iPhone, and draws a short sheet's title on Android, where a form sheet has no header.`,
         });
       },
     };
@@ -214,6 +217,49 @@ const keyboardScreen = {
           message:
             "Wrap the screen in KeyboardScreen from @quintal/ui/mobile instead of KeyboardAvoidingView. It moves with the keyboard frame by frame through react-native-keyboard-controller, where React Native's own KeyboardAvoidingView lagged behind the iPhone keyboard, and it sets the keyboard offset for the header the screen sits under, which hand-placed ones left at zero, so the iPhone keyboard covered the quick-add bar.",
         });
+      },
+    };
+  },
+} satisfies Rule;
+
+const primaryButtonMessage =
+  "A screen's main action goes in MainAction, not a primary Button in the screen's content. ActionScreen pins MainAction at the bottom, above the safe area and just above the keyboard, so people always see Save, Add or Continue however long the form is; the owner asked for this in both apps after Add, Save and Continue sat in the middle of a sheet or below the fold. Replace the Button with MainAction (same label, onPress and disabled), or give it kind=\"secondary\" when it isn't the screen's main action.";
+
+const formScreenActionMessage =
+  "FormScreen is for pages without a main action, such as a document or a menu of rows, and has no pinned footer. A screen that ends in Save, Add or Continue is an ActionScreen with that action in MainAction, which pins it at the bottom above the safe area and the keyboard, so people always see it, with a peer choice such as Choose a photo in SecondaryAction right under it; the owner asked for this in both apps. Replace FormScreen with ActionScreen and the Button with MainAction.";
+
+function primaryKind(kind: Node | undefined) {
+  if (kind?.type !== "JSXAttribute" || kind.value === null) return true;
+  const value = kind.value.type === "JSXExpressionContainer" ? kind.value.expression : kind.value;
+  const literals =
+    value.type === "ConditionalExpression" ? [value.consequent, value.alternate] : [value];
+  return literals.some((literal) => literal.type !== "Literal" || literal.value === "primary");
+}
+
+const formMainAction = {
+  create(context) {
+    const screens = new Set<string | undefined>();
+    const buttons: Node[] = [];
+    const mainActions: Node[] = [];
+    return {
+      JSXOpeningElement(node) {
+        const name = jsxName(node.name);
+        if (name === "FormScreen" || name === "ActionScreen") screens.add(name);
+        const kind = node.attributes.find(
+          (attribute) => attribute.type === "JSXAttribute" && jsxName(attribute.name) === "kind",
+        );
+        if (name === "Button" && primaryKind(kind)) buttons.push(node);
+        if (name === "MainAction" || name === "SecondaryAction") mainActions.push(node);
+      },
+      "Program:exit"() {
+        if (screens.has("FormScreen")) {
+          for (const node of [...buttons, ...mainActions]) {
+            context.report({ node, message: formScreenActionMessage });
+          }
+          return;
+        }
+        if (!screens.has("ActionScreen")) return;
+        for (const node of buttons) context.report({ node, message: primaryButtonMessage });
       },
     };
   },
@@ -378,6 +424,7 @@ export default {
     "switch-alignment": switchAlignment,
     "sheet-presentation": sheetPresentation,
     "keyboard-screen": keyboardScreen,
+    "form-main-action": formMainAction,
     "cached-writes": cachedWrites,
     "no-format-to-parts": noFormatToParts,
     "router-navigate": routerNavigate,
