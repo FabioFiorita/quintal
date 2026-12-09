@@ -106,9 +106,9 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### SUB-6 Restore purchases
 
-- Does: Brings back a purchase made on another device or before reinstalling.
+- Does: Brings back a purchase made on another device or before reinstalling. When the store holds no subscription, the paywall says "Capshug doesn't see a subscription on this account yet." and nothing counts as restored; on the first run's paywall, the first run goes on.
 - Surfaces: ios
-- Check: phone: Restore with the local adapter holding a purchase → Today opens.
+- Check: phone: Restore with the local adapter holding a purchase → Today opens; with none → the message, no `purchases_restored`, and on the first run's paywall no `onboarding_completed`.
 
 ### SUB-7 "Already subscribed? Check again"
 

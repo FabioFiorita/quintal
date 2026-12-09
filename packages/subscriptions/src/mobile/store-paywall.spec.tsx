@@ -45,6 +45,13 @@ function StandInPaywall(events: StorePaywallEvents<string>) {
       </Pressable>
       <Pressable
         accessibilityRole="button"
+        accessibilityLabel="Restore finds nothing"
+        onPress={events.onNothingRestored}
+      >
+        <Text>Restore finds nothing</Text>
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
         accessibilityLabel="Restore fails"
         onPress={events.onRestoreFailed}
       >
@@ -122,6 +129,14 @@ test("says when a purchase or a restore fails, and a restore asks the server aga
   await page.getByRole("button", { name: "Restore", exact: true }).click();
   await expect.element(page.getByRole("alert")).toHaveTextContent("No subscription yet.");
   expect(screen.recorded).toEqual([["started", "monthly"], ["restored"]]);
+});
+
+test("a restore that finds nothing says there's no subscription yet, without counting a restore or asking the server", async () => {
+  const screen = open();
+  await page.getByRole("button", { name: "Restore finds nothing" }).click();
+  await expect.element(page.getByRole("alert")).toHaveTextContent("No subscription yet.");
+  expect(screen.checks()).toBe(0);
+  expect(screen.recorded).toEqual([]);
 });
 
 test("Check again records the answer", async () => {

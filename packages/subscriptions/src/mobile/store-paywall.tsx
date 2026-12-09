@@ -9,6 +9,7 @@ export interface StorePaywallEvents<Plan> {
   onPurchaseCompleted: (plan: Plan) => void;
   onPurchaseFailed: () => void;
   onRestoreCompleted: () => void;
+  onNothingRestored: () => void;
   onRestoreFailed: () => void;
 }
 
@@ -37,7 +38,7 @@ export interface SubscriptionCheck {
 
 export type PaywallText = "checkAgain" | "notYet" | "purchaseFailed" | "restoreFailed";
 
-type Problem = "purchaseFailed" | "restoreFailed" | undefined;
+type Problem = "purchaseFailed" | "restoreFailed" | "notYet" | undefined;
 
 export function StorePaywall<Plan>({
   account,
@@ -112,6 +113,7 @@ export function StorePaywall<Plan>({
           funnel.purchasesRestored();
           checkAfterStore();
         }}
+        onNothingRestored={() => setProblem("notYet")}
         onRestoreFailed={() => setProblem("restoreFailed")}
       />
       <View className="items-center gap-2 px-4 pb-6 pt-2">
