@@ -40,6 +40,7 @@ export function OnboardingDemo() {
             </label>
           </li>
           <li className={row}>
+            <span className="size-5 shrink-0" />
             <span className="flex-1">{counted}</span>
             <Stepper
               value={count}

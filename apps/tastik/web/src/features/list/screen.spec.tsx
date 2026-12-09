@@ -132,7 +132,10 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
     await expect.element(move).toBeVisible();
     const following = move.element().compareDocumentPosition(name.element());
     expect(following & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    await move.click();
+    const circle = move.element().getBoundingClientRect();
+    const beside = document.elementFromPoint(circle.left - 5, circle.top + circle.height / 2);
+    expect(beside?.closest("button")).toBe(move.element());
+    (beside as HTMLElement).click();
     await expect.element(page.getByRole("button", { name: "Deposit, amount" })).toBeVisible();
     await expect
       .poll(async () => (await client.getList(listId)).items.map((item) => item.kind))

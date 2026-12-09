@@ -6,11 +6,18 @@ export type TickFill = "empty" | "half" | "full";
 const slot = "size-11 items-center justify-center";
 
 function TickCircle({ fill }: { fill: TickFill }) {
+  if (fill === "half") {
+    return (
+      <View className="size-7 overflow-hidden rounded-full bg-input/30">
+        <View className="absolute inset-y-0 left-0 w-1/2 bg-primary" />
+        <View className="absolute inset-0 rounded-full border-2 border-primary" />
+      </View>
+    );
+  }
   return (
     <View
-      className={`size-7 items-center justify-center overflow-hidden rounded-full border-2 ${fill === "full" ? "border-primary bg-primary" : fill === "half" ? "border-primary bg-input/30" : "border-input bg-input/30"}`}
+      className={`size-7 items-center justify-center rounded-full border-2 ${fill === "full" ? "border-primary bg-primary" : "border-input bg-input/30"}`}
     >
-      {fill === "half" ? <View className="absolute inset-y-0 left-0 w-1/2 bg-primary" /> : null}
       {fill === "full" ? <Icon name="check" size={16} tone="onTick" bold /> : null}
     </View>
   );

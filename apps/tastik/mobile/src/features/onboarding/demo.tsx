@@ -34,7 +34,8 @@ export function OnboardingDemo() {
           </View>
         </Row>
         <Row>
-          <View className="flex-1 py-2 pl-1">
+          <View className="size-11" />
+          <View className="flex-1 py-2">
             <Text>{counted}</Text>
           </View>
           <Stepper
