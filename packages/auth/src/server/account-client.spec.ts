@@ -113,6 +113,12 @@ describe("a phone set to Brazilian Portuguese", () => {
     await portuguese.resendVerification();
     expect(server.lastEmail(ana.email, "verify_email")?.locale).toBe("pt-BR");
     await phone("pt-BR").requestPasswordReset({ email: ana.email });
-    expect(server.lastEmail(ana.email, "reset_password")?.locale).toBe("pt-BR");
+    const reset = server.lastEmail(ana.email, "reset_password");
+    expect(reset?.locale).toBe("pt-BR");
+    const opening = await server.fetch(reset?.link ?? "", { redirect: "manual" });
+    const landing = new URL(opening.headers.get("location") ?? "", testOrigin);
+    expect(landing.pathname).toBe("/reset-password");
+    expect(landing.searchParams.get("lang")).toBe("pt-BR");
+    expect(landing.searchParams.get("token")).toBeTruthy();
   });
 });
