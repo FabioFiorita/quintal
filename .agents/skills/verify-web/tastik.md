@@ -125,7 +125,7 @@ v email-link ana@tastik.test verify_email
 v open '/api/auth/verify-email?…' # the printed link's path, without http://tastik.test; the server
                                   # confirms the address and sends the browser to /app/
                                   # no subscription and no lists, so the paywall opens; the first run
-                                  # starts signed out at /app/welcome and its account step leads here too
+                                  # starts signed out at /app/welcome and shows this paywall as its last step
 v click button 'Subscribe'        # yearly comes selected; a paywall with steps shows Continue first
 v click button 'Test valid purchase'
 v subscription on                 # what RevenueCat would now tell the server
