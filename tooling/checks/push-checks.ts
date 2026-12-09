@@ -16,15 +16,16 @@ export const pushChecks = [
 export const pushChecksNeed: Need = { memoryMiB: 6144 };
 
 type Run = (command: readonly string[]) => number;
-type Step = (operation: string, need: Need, work: () => Promise<number>) => Promise<number>;
 
 function runCommand([command, ...args]: readonly string[]) {
-  return spawnSync(command!, args, { stdio: "inherit" }).status ?? 1;
+  const result = spawnSync(command!, args, { stdio: "inherit" });
+  if (result.error) console.error(`Could not run ${command}: ${result.error.message}`);
+  return result.status ?? 1;
 }
 
 /** Runs each check in order inside the build slot and returns the first failing status, or 0. */
-export function runPushChecks(run: Run = runCommand, step: Step = heavyStep) {
-  return step("the pre-push checks", pushChecksNeed, async () => {
+export function runPushChecks(run: Run = runCommand) {
+  return heavyStep("the pre-push checks", pushChecksNeed, async () => {
     for (const command of pushChecks) {
       const status = run(command);
       if (status !== 0) return status;
