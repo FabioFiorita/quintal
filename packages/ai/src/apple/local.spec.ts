@@ -7,7 +7,7 @@ testAppleModel("the local Apple model", () => {
     model: local.model,
     answer: (output) => local.answer(output),
     breakDown: () => local.breakDown(),
-    setAvailable: local.setAvailable,
+    setAvailable: (available) => local.setAvailable(available),
     sent: () =>
       local.requests.map(({ instructions, prompt, images }) => ({
         instructions,

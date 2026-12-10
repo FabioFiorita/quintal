@@ -11,7 +11,6 @@ export function draftMedicinesMutationOptions(client: CapshugClient, apple?: App
   });
 }
 
-/** Reads medicines with Apple's model first where the phone has it; see readMedicines. */
 export function useDraftMedicines(apple?: AppleModel) {
   return useMutation(draftMedicinesMutationOptions(useCapshugClient(), apple));
 }

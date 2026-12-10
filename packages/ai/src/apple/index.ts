@@ -1,8 +1,6 @@
 export {
-  appleModelAvailabilities,
   createAppleModel,
   type AppleModel,
-  type AppleModelAvailability,
   type AppleModelNative,
   type AppleModelRequest,
 } from "./apple.ts";

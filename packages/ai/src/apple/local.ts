@@ -1,4 +1,4 @@
-import { AiError } from "../models/model.ts";
+import { AiError } from "../models/error.pure.ts";
 import { createLocalAiModel, type LocalAnswer } from "../server/local.ts";
 import type { AppleModel } from "./apple.ts";
 
@@ -7,7 +7,6 @@ export interface LocalAppleModelOptions {
   readonly answer?: LocalAnswer;
 }
 
-/** Apple's model for development builds and checks: available or not, and answering on cue. */
 export function createLocalAppleModel({ available = true, answer }: LocalAppleModelOptions = {}) {
   const local = createLocalAiModel(answer);
   let isAvailable = available;

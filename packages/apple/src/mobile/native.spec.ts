@@ -18,6 +18,10 @@ vi.mock("expo", () => {
     reloadAllTimelines() {
       native.reloads += 1;
     },
+    async replaceAlarms(json: string, tint: string, takeIntents: string) {
+      native.replaced.push([JSON.parse(json), tint, takeIntents]);
+      return [];
+    },
     appleModelAvailability: async () => "available",
     async appleModelRespond(request: string) {
       native.respond.push(request);

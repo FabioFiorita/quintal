@@ -23,14 +23,14 @@ const boxPhoto = { mimeType: "image/jpeg", data: "/9j/4AAQSkZJRg==" } as const;
 const phoneDraft = {
   name: "Losartana",
   strength: "50 mg",
-  form: "pill",
-  unit: "count",
+  form: "pill" as const,
+  unit: "count" as const,
   amount: 1,
   times: ["08:00", "20:00"],
   everyHours: null,
   courseDays: null,
   notes: null,
-} as const;
+};
 
 function read(overrides: Partial<Read> = {}): Read {
   return {

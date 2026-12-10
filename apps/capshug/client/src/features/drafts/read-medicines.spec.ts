@@ -71,7 +71,11 @@ test("PLT-15: when Apple's model is unavailable, the server's model reads it and
   expect(await names({ text: sentence })).toEqual(["Lida pelo servidor"]);
   expect(apple.requests).toEqual([]);
   client.ai.limitTo(1);
-  await rejectsWith(readMedicines(client, apple.model, { text: sentence }), 429, "ai_limit_reached");
+  await rejectsWith(
+    readMedicines(client, apple.model, { text: sentence }),
+    429,
+    "ai_limit_reached",
+  );
 });
 
 test("PLT-15: on a phone without Apple's model, the server's model reads it", async () => {

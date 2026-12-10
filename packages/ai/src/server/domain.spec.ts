@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { z } from "zod";
 import { aiErrorSchema, type AiErrorBody } from "../contracts/schemas.ts";
-import { AiError } from "../models/model.ts";
+import { AiError } from "../models/error.pure.ts";
 import { aiErrorBody, aiErrorStatus, AiLimitReached, aiUsageThisMonth } from "./domain.ts";
 import { createLocalAiModel, memoryAiUsageStore } from "./local.ts";
 import { generateForAccount, type AiContext } from "./model.ts";

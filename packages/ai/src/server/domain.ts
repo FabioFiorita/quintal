@@ -1,4 +1,4 @@
-import { AiError } from "../models/model.ts";
+import { AiError } from "../models/error.pure.ts";
 import { aiFailedCode, aiLimitReachedCode, type AiErrorCode } from "../contracts/codes.pure.ts";
 import { monthlyResetAt, usageMonth } from "../contracts/month.pure.ts";
 

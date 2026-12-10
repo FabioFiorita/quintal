@@ -173,7 +173,11 @@ test("PLT-15: drafts Apple's model read on the phone are matched against the cat
     activeIngredient: "losartana",
     catalogCode: losartanaInCatalog.catalogCode,
   });
-  expect(metformina).toMatchObject({ name: "Metformina", activeIngredient: null, catalogCode: null });
+  expect(metformina).toMatchObject({
+    name: "Metformina",
+    activeIngredient: null,
+    catalogCode: null,
+  });
   expect(server.ai.requests).toEqual([]);
   expect(await server.rowsIn("ai_usage")).toBe(0);
 });

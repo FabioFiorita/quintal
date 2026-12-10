@@ -3,7 +3,6 @@ import { z } from "zod";
 import { createAppleModel, type AppleModelNative, type AppleModelRequest } from "./apple.ts";
 import { testAppleModel } from "./testing.ts";
 
-/** Stands in for the Swift module: it answers with JSON, as GeneratedContent.jsonString does. */
 function fakeSwift() {
   const phone = {
     availability: "available",

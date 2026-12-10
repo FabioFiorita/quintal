@@ -1,10 +1,5 @@
 import { z } from "zod";
 
-/**
- * The shape Apple's Foundation Models framework builds a DynamicGenerationSchema from. The
- * Swift side maps each node one to one, so every rule about which JSON Schema it accepts lives
- * here, where it's tested.
- */
 export type AppleSchema =
   | {
       readonly type: "object";
@@ -93,7 +88,6 @@ function nodeOf(schema: JsonSchema, path: string): AppleSchema {
   return unsupported(path, `type ${JSON.stringify(schema.type)} isn't supported`);
 }
 
-/** Apple's schema for what a Zod output schema accepts; bounds are checked by Zod afterwards. */
 export function appleSchemaOf(schema: z.ZodType): AppleSchema {
   const root = nodeOf(
     z.toJSONSchema(schema, { target: "draft-07", io: "input" }) as JsonSchema,

@@ -1,4 +1,5 @@
-export { AiError, type AiModel, type AiRequest } from "../models/model.ts";
+export { AiError } from "../models/error.pure.ts";
+export type { AiModel, AiRequest } from "../models/model.ts";
 export {
   aiErrorBody,
   aiErrorStatus,

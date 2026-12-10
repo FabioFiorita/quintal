@@ -13,7 +13,6 @@ vi.mock("expo-apple-authentication", () => ({}));
 vi.mock("@react-native-google-signin/google-signin", () => ({}));
 
 vi.mock("expo-image-picker", () => ({}));
-vi.mock("@quintal/apple/mobile", () => ({ appleFoundationModel: () => null }));
 vi.mock("expo-speech-recognition", () => ({
   ExpoSpeechRecognitionModule: { isRecognitionAvailable: () => true },
 }));
@@ -29,7 +28,11 @@ vi.mock("expo-crypto", () => ({ randomUUID: () => "00000000-0000-4000-8000-00000
 vi.mock("expo-task-manager", () => ({ defineTask: () => {} }));
 vi.mock("@quintal/apple/mobile", async () => {
   const { noAlarmClock } = await import("@quintal/apple");
-  return { cancelAllAlarms: async () => 0, createAppleAlarmClock: () => noAlarmClock };
+  return {
+    appleFoundationModel: () => null,
+    cancelAllAlarms: async () => 0,
+    createAppleAlarmClock: () => noAlarmClock,
+  };
 });
 vi.mock("react-native", () => ({ Linking: {}, Platform: { OS: "ios" } }));
 vi.mock("expo-notifications", () => ({

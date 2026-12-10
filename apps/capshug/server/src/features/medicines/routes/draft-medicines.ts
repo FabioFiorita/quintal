@@ -37,7 +37,13 @@ export const draftMedicinesRoute = medicineRoutes().openapi(route, async (contex
   const input = context.req.valid("json");
   const { drafts } =
     "drafts" in input
-      ? { drafts: input.drafts.map((draft) => ({ ...draft, activeIngredient: null, catalogCode: null })) }
+      ? {
+          drafts: input.drafts.map((draft) => ({
+            ...draft,
+            activeIngredient: null,
+            catalogCode: null,
+          })),
+        }
       : draftsFromReading(
           await generateForAccount(context.env.ai, accountId, medicineReadingRequest(input)),
         );

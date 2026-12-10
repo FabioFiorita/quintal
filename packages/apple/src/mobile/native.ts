@@ -81,10 +81,6 @@ export function createAppleAlarmClock({
   };
 }
 
-/**
- * Apple's Foundation Model on Private Cloud Compute, as @quintal/ai's createAppleModel takes it:
- * null on a phone without the module, such as Android.
- */
 export function appleFoundationModel() {
   const module = requireOptionalNativeModule<QuintalAppleModule>("QuintalApple");
   if (module === null) return null;

@@ -128,10 +128,6 @@ export function developmentIntegrations(
 
 const appleModelStates = ["unavailable", "fails", "no-times"] as const;
 
-/**
- * Apple's model in a development build: the phone's own, unless EXPO_PUBLIC_CAPSHUG_APPLE_MODEL
- * makes it unavailable, fail, or answer without times, to see each fall back to the server.
- */
 export function developmentAppleModel(phone: AppleModel): AppleModel {
   const state = process.env.EXPO_PUBLIC_CAPSHUG_APPLE_MODEL?.trim();
   if (!state) return phone;
