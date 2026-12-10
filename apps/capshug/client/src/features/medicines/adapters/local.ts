@@ -3,6 +3,7 @@ import {
   catalogSearchSchema,
   achievementsSchema,
   alarmCoverageSchema,
+  remindersStopAt,
   badgeTargets,
   courseEndSchema,
   createMedicineSchema,
@@ -106,7 +107,6 @@ import {
   readToday,
   readUpcoming,
   recordStock,
-  remindersStopAt,
   localDateOf,
   registerDevice,
   reminderPreferences,
@@ -1019,11 +1019,11 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       await begin("day");
       const query = parse(todayQuerySchema, { date });
       const today = await refusing(() => readToday(context, query.date));
+      const stopsAt = subscription.active() ? null : remindersStopAt(planEndedAt ?? createdAt);
       return checked(todaySchema, {
         ...today,
-        remindersStopOn: subscription.active()
-          ? null
-          : localDateOf(remindersStopAt(planEndedAt ?? createdAt), today.timeZone ?? "UTC"),
+        remindersStopOn: stopsAt === null ? null : localDateOf(stopsAt, today.timeZone ?? "UTC"),
+        remindersStopAt: stopsAt,
         remindersStopReason: subscription.active()
           ? null
           : planEndedAt === null

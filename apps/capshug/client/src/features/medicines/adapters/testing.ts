@@ -539,6 +539,7 @@ export function testCapshugMedicines(
         done: [],
         left: 0,
         remindersStopOn: null,
+        remindersStopAt: null,
         remindersStopReason: null,
       });
       await client.createMedicine(medicine());

@@ -1,4 +1,4 @@
-import { isRunningLow } from "@capshug/contracts";
+import { doseReminderAt, isRunningLow } from "@capshug/contracts";
 import { translator } from "@capshug/i18n";
 import { confirmedLapsed, type SubscriptionsContext } from "@quintal/subscriptions/server";
 import type { PushMessage } from "../../integrations/push/messages.ts";
@@ -95,7 +95,8 @@ async function accountNotices(
 ): Promise<Outgoing[]> {
   if (devices.length === 0) return [];
   const stop: RemindersStop | null = await remindersStop(context, accountId);
-  if (stop !== null && stop.at <= now) return [];
+  const reminder = doseReminderAt(now, stop?.at ?? null);
+  if (reminder === "none") return [];
   const messages: Outgoing[] = [];
   for (const group of groups) {
     const notices = await groupNotices(context, group, covered);
@@ -106,7 +107,13 @@ async function accountNotices(
         accountId: group.accountId,
         kind: group.kind === "follow_up" ? "doses_follow_up" : "doses_due",
         key: group.key,
-        message: doseNotice(translate(device), group, notices, device, stop?.on ?? null),
+        message: doseNotice(
+          translate(device),
+          group,
+          notices,
+          device,
+          reminder === "without_actions" ? (stop?.on ?? null) : null,
+        ),
       });
     }
   }

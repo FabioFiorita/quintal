@@ -116,6 +116,12 @@ export const todaySchema = z.object({
     .describe(
       "Without a subscription, the local date dose reminders stop: 30 days after the plan ended, or after the account was created when it never had one. Null while subscribed.",
     ),
+  remindersStopAt: instant
+    .nullable()
+    .default(null)
+    .describe(
+      "Without a subscription, the moment dose reminders stop, on remindersStopOn. Before it they come without Take or Snooze, and the phone's alarms follow the same rule (doseReminderAt). Null while subscribed, and from a server older than this field.",
+    ),
   remindersStopReason: z
     .enum(remindersStopReasons)
     .nullable()

@@ -1,11 +1,11 @@
-import type { RemindersStopReason } from "@capshug/contracts";
+import { remindersStopAt, type RemindersStopReason } from "@capshug/contracts";
 import {
   confirmedLapsed,
   entitled,
   type SubscriptionsContext,
 } from "@quintal/subscriptions/server";
 import { localDateOf } from "../medicines/occurrences.pure.ts";
-import { remindersStopAt, type ReminderStore } from "./domain.ts";
+import type { ReminderStore } from "./domain.ts";
 
 export interface PlanEndedContext {
   subscriptions: SubscriptionsContext;
@@ -42,7 +42,7 @@ export async function remindersStopFor(
   context: PlanEndedContext,
   accountId: string,
   now: string,
-): Promise<Pick<RemindersStop, "on" | "reason"> | null> {
+): Promise<RemindersStop | null> {
   if (entitled(await context.subscriptions.store.get(accountId), now)) return null;
   return stopAfterPlan(context, accountId);
 }

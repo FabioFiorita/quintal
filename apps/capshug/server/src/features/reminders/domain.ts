@@ -16,12 +16,6 @@ export interface PersonForDailyNotice {
   lowStockAlerts: boolean;
 }
 
-export const remindersAfterPlanEndsMs = 30 * 24 * 60 * 60 * 1000;
-
-export function remindersStopAt(planEndedAt: string) {
-  return new Date(Date.parse(planEndedAt) + remindersAfterPlanEndsMs).toISOString();
-}
-
 export interface PlanReminderAccount {
   createdAt: string;
   timeZone: string;

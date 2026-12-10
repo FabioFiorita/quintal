@@ -185,6 +185,12 @@ export {
   type UpdateReminderPreferences,
 } from "./reminders/schemas.ts";
 export {
+  doseReminderAt,
+  remindersAfterPlanEndsMs,
+  remindersStopAt,
+  type DoseReminderKind,
+} from "./reminders/plan-ended.ts";
+export {
   achievementsSchema,
   achievementTargets,
   badges,
