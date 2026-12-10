@@ -503,6 +503,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 - Surfaces: ios, server
 - Check: server: the medicine's `alert` sets the push's interruption level (time-sensitive or critical).
   - phone: the picker saves.
+  - Device: with a Focus that allows no apps, and Time Sensitive notifications allowed for Capshug, a dose reminder still comes through.
 
 ### REM-8 Critical alerts
 
