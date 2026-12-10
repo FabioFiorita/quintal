@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { iosEntitlementMismatches, withDecision } from "../checks/ios-entitlements.ts";
+import { iosReleaseBuild, iosUpdateProblems } from "../checks/ios-update.ts";
 import { phoneApps, readEasJson, type EasJson, type PhoneApp } from "./eas-profile.ts";
 
 /**
@@ -62,12 +63,15 @@ export function startBuild(
     eas,
     shell,
     entitlementMismatches = () => iosEntitlementMismatches(options.app, mobile, options.profile),
+    updateProblems = () =>
+      iosUpdateProblems(options.app, iosReleaseBuild(options.app, mobile, options.profile)),
     run = runCommand,
   }: {
     mobile: URL;
     eas: EasJson;
     shell: Readonly<Record<string, string | undefined>>;
     entitlementMismatches?: () => string[];
+    updateProblems?: () => string[];
     run?: Run;
   },
 ): number {
@@ -75,7 +79,7 @@ export function startBuild(
     throw new Error(
       `apps/${options.app}/mobile/eas.json has no ${options.profile} build profile. ${usage}`,
     );
-  const problems = withDecision(entitlementMismatches());
+  const problems = [...withDecision(entitlementMismatches()), ...updateProblems()];
   if (problems.length) throw new Error(problems.join("\n"));
   return (
     run("eas", ["build", "--platform", "ios", "--profile", options.profile, ...options.easArgs], {
