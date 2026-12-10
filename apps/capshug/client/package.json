@@ -15,6 +15,7 @@
     "@capshug/contracts": "workspace:*",
     "@capshug/i18n": "workspace:*",
     "@capshug/server": "workspace:*",
+    "@quintal/ai": "workspace:*",
     "@quintal/api": "workspace:*",
     "@quintal/auth": "workspace:*",
     "@quintal/onboarding": "workspace:*",

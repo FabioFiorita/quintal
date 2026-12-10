@@ -955,6 +955,9 @@ export default {
   "aiNotice.title": "Send it to Google (Gemini)?",
   "aiNotice.detail":
     "To fill in the medicine's details, Capshug sends the photo or description you add to Google (Gemini). Google doesn't use it to train its models, and the photo is deleted right after it's read. You can turn AI features off in Settings.",
+  "aiNotice.titleWithApple": "Send it to Apple or Google?",
+  "aiNotice.detailWithApple":
+    "To fill in the medicine's details, Capshug sends the photo or description you add to Apple's Private Cloud Compute, which uses it only to answer and keeps nothing. If Apple can't read it, Capshug sends it to Google (Gemini), which doesn't use it to train its models and deletes the photo right after it's read. You can turn AI features off in Settings.",
   "aiNotice.privacy": "Privacy Policy",
   "aiNotice.notNow": "Not now",
   "aiNotice.allow": "Allow",
@@ -1048,11 +1051,12 @@ export default {
   "md.links": "Links",
   "privacy.description": "What Capshug keeps about you, why, and what you can do about it.",
   "privacy.ai.provider":
-    "Capshug's AI provider is Google's Gemini API. Google reads the photo or text only to answer Capshug and doesn't use it to train its models. Adding with AI is optional, and you can always enter a medicine by hand.",
+    "Capshug's AI providers are Apple's Private Cloud Compute, on an iPhone or iPad with Apple Intelligence, and Google's Gemini API. Each reads the photo or text only to answer Capshug and doesn't use it to train its models. Adding with AI is optional, and you can always enter a medicine by hand.",
   "privacy.site.title": "This website",
   "privacy.site.1":
     "This website counts page views through PostHog. It records the page and its language, the example schedule you try and the button you press to get the app, and for an error, the message and your browser and system. It sets no cookies and stores nothing on your device, so visits aren't linked to each other or to your account. Cloudflare serves the website.",
-  "privacy.services.2": "Google's Gemini API reads the photos and descriptions you add with AI.",
+  "privacy.services.2":
+    "Apple's Private Cloud Compute and Google's Gemini API read the photos and descriptions you add with AI.",
   "terms.description": "The terms for using Capshug and this website.",
   "terms.account.2":
     "You can delete your account at any time in Settings. That deletes every medicine, dose and refill in it. An App Store subscription keeps renewing until you cancel it.",
@@ -1081,7 +1085,7 @@ export default {
   "support.delete.1":
     "In Settings, open Sign-in and security and choose Delete account. Your account and every medicine, dose and refill in it are deleted. An App Store subscription keeps renewing until you cancel it.",
   "privacy.title": "Privacy Policy",
-  "privacy.updated": "Updated December 9, 2026",
+  "privacy.updated": "Updated December 10, 2026",
   "privacy.intro":
     "This policy explains what Capshug keeps about you, why, and what you can do about it. It follows Brazil's data protection law, the LGPD.",
   "privacy.who.title": "Who is responsible",
@@ -1103,7 +1107,7 @@ export default {
     "The server sends reminders through Expo's push service and Apple's notification service. A reminder includes the medicine's name, so you know what to take.",
   "privacy.ai.title": "Adding medicines with AI",
   "privacy.ai.1":
-    "When you add a medicine from a photo, by speaking or by describing it, Capshug sends that photo or text to Google Gemini, its AI provider, only to fill in the medicine's details for you to check.",
+    "When you add a medicine from a photo, by speaking or by describing it, Capshug sends that photo or text to an AI only to fill in the medicine's details for you to check. On an iPhone or iPad with Apple Intelligence, Apple's Private Cloud Compute reads it first. Otherwise, or when Apple can't read it, Google Gemini reads it.",
   "privacy.ai.2":
     "The photo is deleted right after it's read. Neither photos nor text are kept or used to train AI.",
   "privacy.ai.3":

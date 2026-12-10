@@ -1,8 +1,7 @@
 import { chat, type AnyTextAdapter } from "@tanstack/ai";
 import { createGeminiChat, type GeminiTextModel } from "@tanstack/ai-gemini";
 import { z } from "zod";
-import { AiError } from "./domain.ts";
-import type { AiModel, AiRequest } from "./model.ts";
+import { AiError, type AiModel, type AiRequest } from "../models/model.ts";
 import { withoutBounds } from "./wire-schema.pure.ts";
 
 export const geminiFlash = "gemini-3.8-flash" satisfies GeminiTextModel;

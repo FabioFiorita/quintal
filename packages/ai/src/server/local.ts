@@ -1,5 +1,5 @@
-import { AiError, type AiUsageStore } from "./domain.ts";
-import type { AiModel, AiRequest } from "./model.ts";
+import { AiError, type AiModel, type AiRequest } from "../models/model.ts";
+import type { AiUsageStore } from "./domain.ts";
 
 export type LocalAnswer = (request: AiRequest<unknown>) => unknown;
 

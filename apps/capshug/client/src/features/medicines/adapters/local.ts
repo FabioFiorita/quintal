@@ -969,8 +969,17 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     },
     async draftMedicines(input: DraftMedicines) {
       await beginChange("draftMedicines");
-      parse(draftMedicinesSchema, input);
-      const { drafts: read } = drafts.draft();
+      const source = parse(draftMedicinesSchema, input);
+      const { drafts: read } =
+        "drafts" in source
+          ? {
+              drafts: source.drafts.map((draft) => ({
+                ...draft,
+                activeIngredient: null,
+                catalogCode: null,
+              })),
+            }
+          : drafts.draft();
       return checked(medicineDraftsSchema, { drafts: await matchCatalog(catalog.catalog, read) });
     },
     async updateMedicine(medicineId: string, input: UpdateMedicine) {

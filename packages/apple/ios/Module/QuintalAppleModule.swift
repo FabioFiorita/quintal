@@ -55,5 +55,19 @@ public class QuintalAppleModule: Module {
       guard #available(iOS 26.1, *) else { return 0 }
       return try PhoneAlarms.cancelAll()
     }
+
+    AsyncFunction("appleModelAvailability") { () -> String in
+      #if canImport(FoundationModels)
+        if #available(iOS 27.0, *) { return AppleModel.availability() }
+      #endif
+      return "unsupportedSystem"
+    }
+
+    AsyncFunction("appleModelRespond") { (request: String) async throws -> String in
+      #if canImport(FoundationModels)
+        if #available(iOS 27.0, *) { return try await AppleModel.respond(request) }
+      #endif
+      throw AppleModelFailure.unavailable("unsupportedSystem")
+    }
   }
 }

@@ -77,9 +77,9 @@ const inAppPurchase: UndeclaredCapability = {
 };
 
 const privateCloudCompute: UndeclaredCapability = {
-  entitlements: [],
+  entitlements: ["com.apple.developer.private-cloud-compute"],
   reason:
-    "No feature uses it yet. It isn't in Expo's capability list, so no build turns it on or off.",
+    "Tastik's AI runs only on its server. It isn't in Expo's capability list, so no build turns it on or off.",
 };
 
 const oldWidgets =
@@ -157,7 +157,9 @@ export const appleAppIds: Record<PhoneApp, AppleAppId> = {
         reason: iCloudReason,
       },
       IN_APP_PURCHASE: inAppPurchase,
-      PRIVATE_CLOUD_COMPUTE: privateCloudCompute,
+      PRIVATE_CLOUD_COMPUTE: {
+        declares: { "com.apple.developer.private-cloud-compute": true },
+      },
       PUSH_NOTIFICATIONS: { declares: { "aps-environment": "development" } },
       USERNOTIFICATIONS_TIMESENSITIVE: {
         declares: { "com.apple.developer.usernotifications.time-sensitive": true },

@@ -7,20 +7,22 @@ import { useLanguage } from "../../ui/index.ts";
 export function useAiNotice() {
   const { t } = useLanguage();
   const router = useRouter();
-  const { aiChoice } = useIntegrations();
+  const { aiChoice, appleModel } = useIntegrations();
 
   return async function afterNotice(proceed: () => void) {
-    const ask = () =>
-      askOnPhone(
+    const ask = async () => {
+      const withApple = await appleModel.isAvailable();
+      return askOnPhone(
         {
-          title: t("aiNotice.title"),
-          detail: t("aiNotice.detail"),
+          title: t(withApple ? "aiNotice.titleWithApple" : "aiNotice.title"),
+          detail: t(withApple ? "aiNotice.detailWithApple" : "aiNotice.detail"),
           privacyPolicy: t("aiNotice.privacy"),
           notNow: t("aiNotice.notNow"),
           allow: t("aiNotice.allow"),
         },
         () => router.navigate("/medicines/add/privacy"),
       );
+    };
     if (await askBeforeAi(aiChoice, ask)) proceed();
   };
 }

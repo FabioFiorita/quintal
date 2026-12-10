@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { z } from "zod";
 import { aiImageSchema } from "../contracts/schemas.ts";
 import { createGeminiModel, geminiFlash } from "./tanstack.ts";
-import { testAiModel, type SentRequest } from "./testing.ts";
+import { testAiModel, type SentRequest } from "../models/testing.ts";
 
 const streamUrl = `https://generativelanguage.googleapis.com/v1beta/models/${geminiFlash}:streamGenerateContent?alt=sse`;
 

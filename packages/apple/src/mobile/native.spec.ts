@@ -4,10 +4,12 @@ const native = vi.hoisted(() => ({
   files: new Map<string, string>(),
   reloads: 0,
   replaced: [] as unknown[][],
+  installed: true,
+  respond: [] as string[],
 }));
 
-vi.mock("expo", () => ({
-  requireNativeModule: () => ({
+vi.mock("expo", () => {
+  const module = {
     async writeAppGroupFile(appGroup: string, name: string, contents: string | null) {
       const path = `${appGroup}/${name}`;
       if (contents === null) native.files.delete(path);
@@ -16,15 +18,21 @@ vi.mock("expo", () => ({
     reloadAllTimelines() {
       native.reloads += 1;
     },
-    async replaceAlarms(json: string, tint: string, takeIntents: string) {
-      native.replaced.push([JSON.parse(json), tint, takeIntents]);
-      return [];
+    appleModelAvailability: async () => "available",
+    async appleModelRespond(request: string) {
+      native.respond.push(request);
+      return '{"name":"Losartana"}';
     },
-  }),
-}));
+  };
+  return {
+    requireNativeModule: () => module,
+    requireOptionalNativeModule: () => (native.installed ? module : null),
+  };
+});
 vi.mock("expo-secure-store", () => ({ AFTER_FIRST_UNLOCK: 0 }));
 
-const { createAppleAlarmClock, createAppleWidgetShelf } = await import("./native.ts");
+const { appleFoundationModel, createAppleAlarmClock, createAppleWidgetShelf } =
+  await import("./native.ts");
 
 const appGroup = "group.com.example.app";
 
@@ -74,4 +82,14 @@ test("REM-10: an alarm hands Swift its doses as one string, the shape the Take i
       "AppAlarmTake",
     ],
   ]);
+});
+
+test("Apple's model goes through the module, and there's none where the module isn't installed", async () => {
+  const model = appleFoundationModel();
+  expect(await model?.availability()).toBe("available");
+  expect(await model?.respond('{"prompt":"Losartana"}')).toBe('{"name":"Losartana"}');
+  expect(native.respond).toEqual(['{"prompt":"Losartana"}']);
+
+  native.installed = false;
+  expect(appleFoundationModel()).toBeNull();
 });

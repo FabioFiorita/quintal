@@ -1,6 +1,8 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { createAppleModel, type AppleModel } from "@quintal/ai/apple";
 import type { AlarmClock } from "@quintal/apple";
 import { aiChoiceOnDevice, type AiChoiceOnDevice } from "@quintal/ai/client";
+import { appleFoundationModel } from "@quintal/apple/mobile";
 import { importOnDevice, type ImportOnDevice } from "@quintal/import/client";
 import type { OldAppData } from "@quintal/import/device";
 import { createPhoneOldAppData } from "@quintal/import/device/mobile";
@@ -41,6 +43,7 @@ export interface Integrations {
   analytics: Analytics;
   reporting: ErrorReporting;
   speech: SpeechRecognition;
+  appleModel: AppleModel;
   photos: PhotoPicker;
   sharing: FileSharing;
   purchases: Purchases;
@@ -93,6 +96,10 @@ function phoneNotifications() {
   });
 }
 
+function phoneAppleModel() {
+  return createAppleModel(appleFoundationModel());
+}
+
 function phoneOldAppData() {
   return createPhoneOldAppData({ newId: () => randomUUID() });
 }
@@ -137,6 +144,7 @@ export function startIntegrations(locale: Locale): Integrations {
     );
     return {
       ...development().developmentIntegrations(phoneAlarms()),
+      appleModel: development().developmentAppleModel(phoneAppleModel()),
       sharing: createExpoSharing(),
       purchases: startPurchases(locale),
       nativeSignIn: development().developmentNativeSignIn(
@@ -157,6 +165,7 @@ export function startIntegrations(locale: Locale): Integrations {
     return {
       ...keptOnDevice(key),
       speech: createExpoSpeech(),
+      appleModel: phoneAppleModel(),
       photos: createExpoPhotos(),
       sharing: createExpoSharing(),
       purchases: startPurchases(locale),
@@ -182,6 +191,7 @@ export function startIntegrations(locale: Locale): Integrations {
     ),
     reporting: createPostHogErrorReporting({ key, host: postHogHost }),
     speech: createExpoSpeech(),
+    appleModel: phoneAppleModel(),
     photos: createExpoPhotos(),
     sharing: createExpoSharing(),
     purchases: startPurchases(locale),

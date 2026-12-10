@@ -1,15 +1,6 @@
+import { AiError } from "../models/model.ts";
 import { aiFailedCode, aiLimitReachedCode, type AiErrorCode } from "../contracts/codes.pure.ts";
 import { monthlyResetAt, usageMonth } from "../contracts/month.pure.ts";
-
-export class AiError extends Error {
-  readonly code: AiErrorCode;
-
-  constructor(code: AiErrorCode, options?: ErrorOptions) {
-    super(code, options);
-    this.name = "AiError";
-    this.code = code;
-  }
-}
 
 export class AiLimitReached extends AiError {
   readonly resetsAt: string;

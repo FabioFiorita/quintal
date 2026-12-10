@@ -13,6 +13,7 @@ vi.mock("expo-apple-authentication", () => ({}));
 vi.mock("@react-native-google-signin/google-signin", () => ({}));
 
 vi.mock("expo-image-picker", () => ({}));
+vi.mock("@quintal/apple/mobile", () => ({ appleFoundationModel: () => null }));
 vi.mock("expo-speech-recognition", () => ({
   ExpoSpeechRecognitionModule: { isRecognitionAvailable: () => true },
 }));
