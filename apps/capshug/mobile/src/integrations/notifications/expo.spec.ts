@@ -17,6 +17,8 @@ const phone = vi.hoisted(() => ({
   shown: [] as Shown[],
   scheduled: [] as string[],
   notices: [] as { content: { title: string; body: string }; trigger: unknown }[],
+  alarms: [] as string[],
+  alarmsFail: false,
   categories: new Map<string, unknown[]>(),
   channels: new Map<string, unknown>(),
   tasks: new Map<string, (body: { data: unknown }) => Promise<unknown>>(),
@@ -91,6 +93,15 @@ vi.mock("expo-notifications", () => ({
   },
 }));
 
+vi.mock("@quintal/apple/mobile", () => ({
+  cancelAllAlarms: async () => {
+    if (phone.alarmsFail) throw new Error("AlarmKit couldn't list the alarms.");
+    const cancelled = phone.alarms.length;
+    phone.alarms = [];
+    return cancelled;
+  },
+}));
+
 vi.mock("expo-task-manager", () => ({
   defineTask: (name: string, task: (body: { data: unknown }) => Promise<unknown>) => {
     phone.tasks.set(name, task);
@@ -156,6 +167,8 @@ describe("expo notifications", () => {
       shown: [],
       scheduled: [],
       notices: [],
+      alarms: [],
+      alarmsFail: false,
       registeredTasks: [],
       onResponse: [],
       onReceived: [],
@@ -186,10 +199,11 @@ describe("expo notifications", () => {
           (phone.categories.get(category) ?? []) as { identifier: string; buttonTitle: string }[]
         ).map(({ identifier, buttonTitle }) => ({ id: identifier, label: buttonTitle })),
       settingsOpened: () => phone.settingsOpened,
-      leftByOldApp(ids) {
-        phone.scheduled.push(...ids);
+      schedule(more) {
+        phone.alarms.push(...(more.alarms ?? []));
+        phone.scheduled.push(...(more.notifications ?? []));
       },
-      scheduled: () => [...phone.scheduled],
+      scheduled: () => ({ alarms: [...phone.alarms], notifications: [...phone.scheduled] }),
       notices: () => phone.notices.map(({ content }) => content),
     };
   });
@@ -292,6 +306,36 @@ describe("expo notifications", () => {
     phone.projectId = null;
     const notifications = createExpoNotifications({ storage: memoryStorage(), newId });
     await expect(notifications.getPushToken()).resolves.toBeNull();
+  });
+
+  test("REM-17: the old app's alarms stay cancelled across launches, and the app's own alarms stay", async () => {
+    const storage = memoryStorage();
+    phone.alarms = ["1d6f0b52-3c1e-4f0a-9a57-1c2b3d4e5f60"];
+    await createExpoNotifications({ storage, newId }).clearOldAppReminders();
+    expect(phone.alarms).toEqual([]);
+    phone.alarms = ["3f8b2d74-5e3a-4b2c-9c79-3e4d5f6a7b82"];
+    await createExpoNotifications({ storage, newId }).clearOldAppReminders();
+    expect(phone.alarms).toEqual(["3f8b2d74-5e3a-4b2c-9c79-3e4d5f6a7b82"]);
+  });
+
+  test("REM-17: a launch that couldn't cancel the old alarms tries again on the next one", async () => {
+    const storage = memoryStorage();
+    phone.alarms = ["1d6f0b52-3c1e-4f0a-9a57-1c2b3d4e5f60"];
+    phone.alarmsFail = true;
+    await expect(
+      createExpoNotifications({ storage, newId }).clearOldAppReminders(),
+    ).rejects.toThrow("AlarmKit");
+    phone.alarmsFail = false;
+    await createExpoNotifications({ storage, newId }).clearOldAppReminders();
+    expect(phone.alarms).toEqual([]);
+  });
+
+  test("REM-17: Android has no old app, so nothing is cancelled there", async () => {
+    phone.os = "android";
+    phone.scheduled = ["capshug-own"];
+    phone.alarmsFail = true;
+    await createExpoNotifications({ storage: memoryStorage(), newId }).clearOldAppReminders();
+    expect(phone.scheduled).toEqual(["capshug-own"]);
   });
 
   test("keeps the device id across launches", async () => {

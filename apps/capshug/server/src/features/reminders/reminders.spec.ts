@@ -394,6 +394,20 @@ test("REM-3: three doses at 08:00 share one push that lists all three", async ()
   ]);
 });
 
+test("REM-1 and REM-4: a dose taken before its time gets no reminder and no follow-up", async () => {
+  const ana = await signUp();
+  const losartana = await create(ana.token, "Losartana");
+  await register(ana.token);
+  clock.now = minutesAfter(eightAm, -30);
+  await take(ana.token, [losartana]);
+  sent();
+
+  await runAt(eightAm);
+  await runAt(minutesAfter(eightAm, 30));
+  await runAt(minutesAfter(eightAm, 60));
+  expect(sent()).toEqual([]);
+});
+
 describe("REM-4: one follow-up 30 minutes later", () => {
   test("names only the doses from that time still not taken", async () => {
     const ana = await signUp();

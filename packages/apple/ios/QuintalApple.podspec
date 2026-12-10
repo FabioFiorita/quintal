@@ -5,7 +5,7 @@ package = JSON.parse(File.read(File.join(__dir__, '..', 'package.json')))
 Pod::Spec.new do |s|
   s.name           = 'QuintalApple'
   s.version        = '1.0.0'
-  s.summary        = 'Reloads the Quintal apps widgets from JavaScript.'
+  s.summary        = 'Reloads the Quintal apps widgets and cancels their alarms from JavaScript.'
   s.license        = package['license']
   s.author         = 'Quintal'
   s.homepage       = 'https://github.com/FabioFiorita/quintal'
@@ -16,6 +16,7 @@ Pod::Spec.new do |s|
 
   s.dependency 'ExpoModulesCore'
   s.frameworks = 'WidgetKit'
+  s.weak_frameworks = 'AlarmKit'
 
   s.source_files = 'Module/*.swift'
   s.pod_target_xcconfig = {

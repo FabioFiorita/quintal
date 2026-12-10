@@ -1,3 +1,4 @@
+import AlarmKit
 import ExpoModulesCore
 import WidgetKit
 
@@ -28,6 +29,17 @@ public class QuintalAppleModule: Module {
 
     Function("reloadAllTimelines") {
       WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    AsyncFunction("cancelAllAlarms") { () -> Int in
+      guard #available(iOS 26.0, *),
+        AlarmManager.shared.authorizationState == .authorized
+      else { return 0 }
+      let alarms = try AlarmManager.shared.alarms
+      for alarm in alarms {
+        try AlarmManager.shared.cancel(id: alarm.id)
+      }
+      return alarms.count
     }
   }
 }

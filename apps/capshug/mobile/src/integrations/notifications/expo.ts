@@ -1,3 +1,4 @@
+import { cancelAllAlarms } from "@quintal/apple/mobile";
 import * as ExpoNotifications from "expo-notifications";
 import * as TaskManager from "expo-task-manager";
 import { doseVerbs } from "@capshug/contracts";
@@ -21,6 +22,7 @@ export interface DeviceStorage {
 
 export const backgroundTask = "capshug-reminders";
 const deviceIdKey = "capshug-device-id";
+const oldAppClearedKey = "capshug-old-app-reminders-cleared";
 const reminderChannel = "default";
 const noProjectId = "ERR_NOTIFICATIONS_NO_EXPERIENCE_ID";
 
@@ -157,7 +159,12 @@ export function createExpoNotifications({
         trigger: { channelId: reminderChannel },
       });
     },
-    clearOldAppReminders: () => ExpoNotifications.cancelAllScheduledNotificationsAsync(),
+    async clearOldAppReminders() {
+      if (Platform.OS !== "ios" || (await storage.getItem(oldAppClearedKey))) return;
+      await cancelAllAlarms();
+      await ExpoNotifications.cancelAllScheduledNotificationsAsync();
+      await storage.setItem(oldAppClearedKey, "true");
+    },
     openSystemSettings: () => Linking.openSettings(),
   };
 }
