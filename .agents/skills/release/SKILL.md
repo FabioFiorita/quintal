@@ -30,7 +30,8 @@ skill, which picks the product's account.
 | 3    | Mac app (Tastik)                          | The Mac app workflow, after the tag | It may use what the new server added, so its draft is published after the release workflow passes  |
 | 4    | Phone app                                 | By hand, after the workflow passes  | An update or a TestFlight build, then the owner's review submission                                |
 
-The site doesn't link to a Mac download yet; when it does, the Mac release moves before it.
+The site's download page reads the newest published Mac release from GitHub each time it opens,
+so publishing the Mac app's draft is what offers it there; the site needs no deploy for it.
 Skip a surface the release doesn't change, and say so in the report. Stop at the first
 step that fails and follow its "When it fails".
 
