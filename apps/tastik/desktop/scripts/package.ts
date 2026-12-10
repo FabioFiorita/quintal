@@ -18,7 +18,7 @@ type Env = Readonly<Record<string, string | undefined>>;
 
 export function notarizeProblem(env: Env, platform: NodeJS.Platform) {
   if (platform !== "darwin") {
-    return "--notarize runs only on macOS: signing needs the Developer ID Application certificate in the keychain. Package without --notarize here, or run it on a Mac.";
+    return "--notarize runs only on macOS: signing needs the Developer ID Application certificate in the keychain. The Mac app workflow does it for each tastik-v<version> tag; package without --notarize here.";
   }
   const missing = appStoreConnectKey.filter((name) => !env[name]);
   if (missing.length > 0) {

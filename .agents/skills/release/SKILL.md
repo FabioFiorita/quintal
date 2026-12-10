@@ -27,10 +27,11 @@ skill, which picks the product's account.
 | ---- | ----------------------------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------- |
 | 1    | Server (Tastik's web app ships inside it) | The release workflow, after the tag | It must keep serving every app build people still run, so it goes first and changes only by adding |
 | 2    | Site                                      | The same workflow, after the server | Capshug's server claims its routes on the site's domain before the site deploys                    |
-| 3    | Mac app (Tastik)                          | By hand, after the workflow passes  | It may use what the new server added                                                               |
+| 3    | Mac app (Tastik)                          | The Mac app workflow, after the tag | It may use what the new server added, so its draft is published after the release workflow passes  |
 | 4    | Phone app                                 | By hand, after the workflow passes  | An update or a TestFlight build, then the owner's review submission                                |
 
-The site doesn't link to a Mac download yet; when it does, the Mac release moves before it.
+The site's download page reads the newest published Mac release from GitHub each time it opens,
+so publishing the Mac app's draft is what offers it there; the site needs no deploy for it.
 Skip a surface the release doesn't change, and say so in the report. Stop at the first
 step that fails and follow its "When it fails".
 
@@ -115,12 +116,20 @@ through the `secret` skill from a clean checkout of the released commit.
 
 ## 3. Mac app (Tastik)
 
-1. **Build** on a Mac with the Developer ID Application certificate in the keychain:
-   `secret appstore -- pnpm --filter @tastik/desktop package:production --notarize`.
-2. **Check** the app inside the DMG: `codesign --verify --deep --strict`, `xcrun stapler validate`
-   and `spctl --assess --type execute` all pass, and it opens.
-3. **Publish** a draft GitHub Release on the existing tag `tastik-v<version>`, with the DMG and
-   the ZIP. The owner publishes it.
+`.github/workflows/mac-app.yml` runs on the same tag as the release workflow, on GitHub's macOS
+runners, so no one needs a Mac. It:
+
+1. **Plans** the same way as the release workflow.
+2. **Waits** for the owner's approval on the `production` environment, which holds the Developer
+   ID certificate (`CSC_LINK`, `CSC_KEY_PASSWORD`) and the App Store Connect key (`ASC_*`).
+3. **Builds, signs and notarizes** with `pnpm --filter @tastik/desktop package:production --notarize`.
+4. **Checks** the app inside the DMG with `pnpm --filter @tastik/desktop check:release <dmg>`:
+   Developer ID signature, notarization ticket, Gatekeeper, and its window opens.
+5. **Puts** the DMG, the ZIP, its `.blockmap` and `latest-mac.yml` on the tag's draft GitHub
+   Release, replacing whatever the draft held. It refuses a release that is already published.
+
+The owner publishes the draft once the release workflow has passed; that is when the download
+page and the app's updater see it. Rebuild the draft with "Re-run all jobs" on the run.
 
 When it fails: an installed copy never moves back a version. Turn the release back into a
 draft to stop new downloads, revert the change on `main` and release the next version.

@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { BrowserDriver, type ReadRun } from "./browser.ts";
 import { featuresCommand, VerifyCli, type VerifyCommand, type VerifyRun } from "./verify-cli.ts";
 import { heavyStep } from "./machine.ts";
+import { offlinePostHog } from "./offline-posthog.ts";
 
 export interface DesktopApp {
   /** The Electron app's folder, like apps/tastik/desktop. */
@@ -32,8 +33,6 @@ export interface DesktopApp {
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const browser = new BrowserDriver({ connectOverCdp: true });
-const offlinePostHog =
-  "--host-resolver-rules=MAP us.i.posthog.com ~NOTFOUND, MAP *.posthog.com ~NOTFOUND";
 
 function profileOf(directory: string) {
   return join(dirname(directory), "profiles", basename(directory));
