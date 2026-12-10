@@ -146,8 +146,7 @@ export const appleAppIds: Record<PhoneApp, AppleAppId> = {
       PRIVATE_CLOUD_COMPUTE: privateCloudCompute,
       PUSH_NOTIFICATIONS: { declares: { "aps-environment": "development" } },
       USERNOTIFICATIONS_TIMESENSITIVE: {
-        entitlements: ["com.apple.developer.usernotifications.time-sensitive"],
-        reason: "Declare it with the dose reminders that use it.",
+        declares: { "com.apple.developer.usernotifications.time-sensitive": true },
       },
     },
     extensions: [
