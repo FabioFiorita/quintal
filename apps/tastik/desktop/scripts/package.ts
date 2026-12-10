@@ -90,16 +90,19 @@ export async function macUpdateProblem(packages: string) {
     return `${file} is missing. The Mac app finds each update through it, so a release without it tells everyone they have the latest version. Keep the Mac zip target and the publish entry in electron-builder.json.`;
   }
   const urls = [...text.matchAll(/^\s*-\s+url:\s*(\S+)\s*$/gm)].map(([, url]) => url ?? "");
-  const [zip] = urls;
-  if (urls.length !== 1 || zip === undefined || !/arm64.*\.zip$/.test(zip)) {
+  const zips = urls.filter((url) => url.endsWith(".zip"));
+  const [zip] = zips;
+  if (zips.length !== 1 || zip === undefined || !/arm64.*\.zip$/.test(zip)) {
     return `${macUpdateFile} must name exactly one Apple silicon ZIP, and names ${urls.join(", ") || "none"}. The Mac app installs the ZIP it lists, so keep the Mac zip target arm64 only in electron-builder.json.`;
   }
-  const found = await access(join(packages, zip)).then(
-    () => true,
-    () => false,
-  );
-  if (!found) {
-    return `${macUpdateFile} names ${zip}, which isn't in ${packages}, so the release would offer an update nobody can download. Package the Mac app again.`;
+  for (const url of urls) {
+    const found = await access(join(packages, url)).then(
+      () => true,
+      () => false,
+    );
+    if (!found) {
+      return `${macUpdateFile} names ${url}, which isn't in ${packages}, so the release would offer a download that doesn't exist. Package the Mac app again.`;
+    }
   }
   return undefined;
 }
