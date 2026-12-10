@@ -16,6 +16,7 @@ const phone = vi.hoisted(() => ({
   projectId: "capshug-project" as string | null,
   shown: [] as Shown[],
   scheduled: [] as string[],
+  notices: [] as { content: { title: string; body: string }; trigger: unknown }[],
   categories: new Map<string, unknown[]>(),
   channels: new Map<string, unknown>(),
   tasks: new Map<string, (body: { data: unknown }) => Promise<unknown>>(),
@@ -80,6 +81,10 @@ vi.mock("expo-notifications", () => ({
     phone.shown.map(({ identifier, data }) => notification(identifier, data)),
   cancelAllScheduledNotificationsAsync: async () => {
     phone.scheduled = [];
+  },
+  scheduleNotificationAsync: async (request: (typeof phone.notices)[number]) => {
+    phone.notices.push(request);
+    return `notice-${phone.notices.length}`;
   },
   dismissNotificationAsync: async (identifier: string) => {
     phone.shown = phone.shown.filter((shown) => shown.identifier !== identifier);
@@ -150,6 +155,7 @@ describe("expo notifications", () => {
       projectId: "capshug-project",
       shown: [],
       scheduled: [],
+      notices: [],
       registeredTasks: [],
       onResponse: [],
       onReceived: [],
@@ -184,6 +190,7 @@ describe("expo notifications", () => {
         phone.scheduled.push(...ids);
       },
       scheduled: () => [...phone.scheduled],
+      notices: () => phone.notices.map(({ content }) => content),
     };
   });
 
@@ -206,6 +213,12 @@ describe("expo notifications", () => {
       );
     }
     expect(phone.channels).toEqual(new Map());
+  });
+
+  test("a notice shows now, on Android in the reminder channel", async () => {
+    const notifications = createExpoNotifications({ storage: memoryStorage(), newId });
+    await notifications.showNotice({ title: "Dose not recorded", body: "Open Capshug." });
+    expect(phone.notices.map(({ trigger }) => trigger)).toEqual([{ channelId: "default" }]);
   });
 
   test("Android gets the reminder channel before anything asks for permission", async () => {

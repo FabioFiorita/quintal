@@ -136,9 +136,10 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### SUB-12 When the subscription ends
 
-- Does: A lapsed subscriber keeps reading Today, Medicines, History and Reports. Taking, adding, editing, pausing and deleting medicines open the paywall; deleting the account stays free. Dose reminders keep coming for 30 days after the plan's last known end (30 days after sign-up for an account that never had a plan), without Take or Snooze, each with the date they stop, and Today names the same date. After that nothing is sent and nothing is deleted; subscribing again resumes reminders. Apple's billing grace period is on and still counts as active.
+- Does: A lapsed subscriber keeps reading Today, Medicines, History and Reports. Taking, adding, editing, pausing and deleting medicines open the paywall; deleting the account stays free. Dose reminders keep coming for 30 days after the plan's last known end (30 days after sign-up for an account that never had a plan), without Take or Snooze, each with the date they stop, and Today names the same date. After that nothing is sent and nothing is deleted; subscribing again resumes reminders. A reminder that came while the plan was active and is acted on after it ended saves nothing, and a notification says the dose wasn't recorded (or the reminder wasn't snoozed) because it needs a subscription. Apple's billing grace period is on and still counts as active.
 - Surfaces: ios, server
 - Check: server: an expired entitlement → reads succeed, changes return 402, dose reminders carry "Reminders stop on <date>." with no actions until 30 days after the stored end, then none are sent, and resubscribing brings back the actions; a never-paid account stops 30 days after it was created; a store check that finds the plan inactive keeps the last known end.
+  - phone: Mark as taken or Snooze on an older reminder after the plan ended leaves the dose as it was and shows the "Dose not recorded" or "Reminder not snoozed" notification, in both languages (`apps/capshug/mobile/src/features/reminders/reminders.spec.tsx`).
 
 ### SUB-13 A reminder before the free week ends
 

@@ -302,9 +302,10 @@ describe("REM-2 and ACC-5: this phone gets reminders while signed in", () => {
 describe("REM-5 and REM-6: acting on a reminder", () => {
   const { show } = useTestScreen();
 
-  async function dueAtEight() {
+  async function dueAtEight(locale: "en" | "pt-BR" = "en") {
     const ids = { losartana: "", metformina: "" };
     const shown = await show(<TodayRoute />, {
+      locale,
       timeZone: () => timeZone,
       notifications: { permission: "granted" },
       before: async (client) => {
@@ -313,7 +314,8 @@ describe("REM-5 and REM-6: acting on a reminder", () => {
         vi.setSystemTime(at(8, 5));
       },
     });
-    await expect.element(page.getByRole("heading", { name: "Due now" })).toBeVisible();
+    const dueNow = locale === "en" ? "Due now" : "Na hora de tomar";
+    await expect.element(page.getByRole("heading", { name: dueNow })).toBeVisible();
     const day = await shown.client.day(today);
     return {
       ...shown,
@@ -333,14 +335,38 @@ describe("REM-5 and REM-6: acting on a reminder", () => {
     expect(notifications.delivered()).toEqual([]);
   });
 
-  test("SUB-12: Mark as taken after the subscription ended records nothing and opens the paywall", async () => {
+  test("SUB-12: Mark as taken after the subscription ended records nothing and says why", async () => {
     const { client, notifications, reminder, ids, reported } = await dueAtEight();
     client.lapse();
     notifications.deliver(reminder);
     await notifications.respond("take", reminder);
-    await expect.poll(routerNavigations).toEqual(["/subscribe"]);
+    await expect
+      .poll(() => notifications.notices())
+      .toEqual([
+        {
+          title: "Dose not recorded",
+          body: "This needs a subscription. Open Capshug to subscribe.",
+        },
+      ]);
+    expect(routerNavigations()).toEqual(["/subscribe"]);
     expect(await doseOf(client, ids.losartana)).toMatchObject({ status: "pending" });
     expect(reported()).toEqual([]);
+  });
+
+  test("SUB-12: Snooze after the subscription ended says in Portuguese that it wasn't snoozed", async () => {
+    const { client, notifications, reminder, ids } = await dueAtEight("pt-BR");
+    client.lapse();
+    notifications.deliver(reminder);
+    await notifications.respond("snooze-5", reminder);
+    await expect
+      .poll(() => notifications.notices())
+      .toEqual([
+        {
+          title: "Lembrete não adiado",
+          body: "É preciso ter uma assinatura. Abra o Capshug para assinar.",
+        },
+      ]);
+    expect(await doseOf(client, ids.losartana)).toMatchObject({ snoozedUntil: null });
   });
 
   test("REM-5: Snooze 5 min and Snooze 15 min bring the reminder back later", async () => {

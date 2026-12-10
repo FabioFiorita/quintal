@@ -7,6 +7,7 @@ import {
   resolvedDoses,
   type ActionResponse,
   type CategoryAction,
+  type Notice,
   type NotificationPermission,
   type Notifications,
 } from "./notifications.ts";
@@ -37,6 +38,7 @@ export function createLocalNotifications({
   let settingsOpened = 0;
   let sent = 0;
   let scheduled: string[] = [];
+  const notices: Notice[] = [];
   const actions = listeners<ActionResponse>();
   const clears = listeners<readonly string[]>();
 
@@ -59,6 +61,9 @@ export function createLocalNotifications({
     onSilentClear: clears.add,
     async dismissNotifications(doseIds) {
       delivered = delivered.filter(({ data }) => !remindsOfAny(data, doseIds));
+    },
+    async showNotice(notice) {
+      notices.push(notice);
     },
     async clearOldAppReminders() {
       scheduled = [];
@@ -91,6 +96,7 @@ export function createLocalNotifications({
       scheduled.push(...ids);
     },
     scheduled: (): readonly string[] => [...scheduled],
+    notices: (): readonly Notice[] => [...notices],
     delivered: (): readonly DeliveredNotification[] => [...delivered],
     categories: (category: string): readonly CategoryAction[] => [
       ...(categories.get(category) ?? []),

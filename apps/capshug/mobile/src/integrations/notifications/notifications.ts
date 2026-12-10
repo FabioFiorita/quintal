@@ -18,6 +18,11 @@ export interface ActionResponse {
   reminder: DoseReminder;
 }
 
+export interface Notice {
+  title: string;
+  body: string;
+}
+
 export interface ReminderLabels {
   channel: string;
   take: Record<DoseVerb, string>;
@@ -33,6 +38,7 @@ export interface Notifications {
   onActionResponse(listener: (response: ActionResponse) => Promise<void> | void): () => void;
   onSilentClear(listener: (doseIds: readonly string[]) => Promise<void> | void): () => void;
   dismissNotifications(doseIds: readonly string[]): Promise<void>;
+  showNotice(notice: Notice): Promise<void>;
   clearOldAppReminders(): Promise<void>;
   openSystemSettings(): Promise<void>;
 }
