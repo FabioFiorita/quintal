@@ -60,7 +60,10 @@ const config: ExpoConfig = {
       "webcredentials:dev.capshug.fabiofiorita.com",
     ],
     config: { usesNonExemptEncryption: false },
-    entitlements: { "com.apple.security.application-groups": [appGroup.id] },
+    entitlements: {
+      "com.apple.security.application-groups": [appGroup.id],
+      "com.apple.developer.usernotifications.time-sensitive": true,
+    },
   },
   android: {
     package: appId,
