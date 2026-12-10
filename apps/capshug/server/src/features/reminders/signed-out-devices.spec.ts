@@ -10,7 +10,7 @@ beforeEach(() => server.reset());
 const password = "correct horse battery";
 let pushTokens = 0;
 
-async function signIn(email: string, deviceId: string | null, signUp = false) {
+async function signIn(email: string, deviceId: string | null, signUp = false, secret = password) {
   const response = await server.fetch(
     `${testOrigin}/api/auth/${signUp ? "sign-up" : "sign-in"}/email`,
     {
@@ -20,11 +20,15 @@ async function signIn(email: string, deviceId: string | null, signUp = false) {
         [tokenSessionHeader]: "true",
         ...(deviceId === null ? {} : { [deviceIdHeader]: deviceId }),
       },
-      body: JSON.stringify({ email, password, ...(signUp ? { name: "" } : {}) }),
+      body: JSON.stringify({ email, password: secret, ...(signUp ? { name: "" } : {}) }),
     },
   );
   expect(response.status).toBe(200);
   return response.headers.get("set-auth-token") ?? "";
+}
+
+function signInWith(email: string, secret: string) {
+  return signIn(email, crypto.randomUUID(), false, secret);
 }
 
 function call(token: string, method: string, path: string, body?: unknown) {
@@ -117,5 +121,37 @@ describe("ACC-5: devices signed out from Settings stop getting reminders", () =>
     });
     expect((await call(leaving.token, "GET", "/devices")).status).toBe(401);
     expect(await reminderDevices(staying.token)).toContain(staying.id);
+  });
+});
+
+async function resetPassword(email: string, newPassword: string) {
+  const requested = await server.fetch(`${testOrigin}/api/auth/request-password-reset`, {
+    method: "POST",
+    headers: { "content-type": "application/json", origin: testOrigin },
+    body: JSON.stringify({ email, redirectTo: "/reset-password" }),
+  });
+  expect(requested.status).toBe(200);
+  const link = server.lastEmail(email, "reset_password")?.link ?? "";
+  const token = /\/reset-password\/([^?]+)/.exec(link)?.[1] ?? "";
+  const reset = await server.fetch(`${testOrigin}/api/auth/reset-password`, {
+    method: "POST",
+    headers: { "content-type": "application/json", origin: testOrigin },
+    body: JSON.stringify({ newPassword, token }),
+  });
+  expect(reset.status).toBe(200);
+}
+
+describe("ACC-5: resetting a forgotten password stops reminders on every signed-out device", () => {
+  test("after the reset, a fresh sign-in finds none of the old devices", async () => {
+    const pixel = await phone(ana, { signUp: true });
+    const older = await phone(ana, { saysItsId: false });
+    const bob = await phone("bob@example.com", { signUp: true });
+    await resetPassword(ana, "a brand new password");
+
+    expect((await call(pixel.token, "GET", "/devices")).status).toBe(401);
+    expect((await call(older.token, "GET", "/devices")).status).toBe(401);
+    const fresh = await signInWith(ana, "a brand new password");
+    expect(await reminderDevices(fresh)).toEqual([]);
+    expect(await reminderDevices(bob.token)).toEqual([bob.id]);
   });
 });

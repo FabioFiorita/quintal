@@ -55,9 +55,9 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### ACC-5 Sign out
 
-- Does: Ends this device's session and stops this device's reminders. Signing out another device from Settings → name → Devices, or all the others, stops their reminders too.
+- Does: Ends this device's session and stops this device's reminders. Signing out another device from Settings → name → Devices, or all the others, stops their reminders too. Resetting a forgotten password signs every device out and stops all of their reminders.
 - Surfaces: ios, server
-- Check: phone: Sign out → the welcome, with the device's first-run answers forgotten; server: `GET /api/devices` no longer lists the device. Server: after Sign out of other devices, `GET /api/devices` lists only this phone.
+- Check: phone: Sign out → the welcome, with the device's first-run answers forgotten; server: `GET /api/devices` no longer lists the device. Server: after Sign out of other devices, `GET /api/devices` lists only this phone; after a password reset, a fresh sign-in's `GET /api/devices` lists none of the old devices (`apps/capshug/server/src/features/reminders/signed-out-devices.spec.ts`).
 
 ### ACC-6 Delete account
 
