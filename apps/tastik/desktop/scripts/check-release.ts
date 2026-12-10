@@ -29,14 +29,53 @@ export function gatekeeperProblem(assessment: string) {
     : `Gatekeeper doesn't accept the app as notarized Developer ID software, so a downloaded copy won't open. spctl said:\n${assessment}`;
 }
 
-export function windowOpened(targets: readonly { type: string; url: string }[]) {
-  return targets.some((target) => target.type === "page" && target.url.startsWith("tastik://app/"));
+interface DebugTarget {
+  readonly type: string;
+  readonly url: string;
+  readonly webSocketDebuggerUrl?: string;
 }
 
-async function opens(executable: string) {
-  const app = spawn(executable, [`--remote-debugging-port=${debuggingPort}`, offlinePostHog], {
-    stdio: "inherit",
-  });
+export function appWindow(targets: readonly DebugTarget[]) {
+  return targets.find((target) => target.type === "page" && target.url.startsWith("tastik://app/"));
+}
+
+export const showsContent = `document.readyState === "complete" && (document.getElementById("root")?.childElementCount ?? 0) > 0`;
+
+async function evaluate(socketUrl: string, expression: string) {
+  const socket = new WebSocket(socketUrl);
+  try {
+    await new Promise((resolve, reject) => {
+      socket.addEventListener("open", resolve);
+      socket.addEventListener("error", () => reject(new Error(`Couldn't reach ${socketUrl}.`)));
+    });
+    const answer = new Promise<unknown>((resolve) => {
+      socket.addEventListener("message", (event) => {
+        const message = JSON.parse(String(event.data)) as {
+          id?: number;
+          result?: { result?: { value?: unknown } };
+        };
+        if (message.id === 1) resolve(message.result?.result?.value);
+      });
+    });
+    socket.send(
+      JSON.stringify({
+        id: 1,
+        method: "Runtime.evaluate",
+        params: { expression, returnByValue: true },
+      }),
+    );
+    return await Promise.race([answer, wait(5_000, undefined)]);
+  } finally {
+    socket.close();
+  }
+}
+
+export async function opens(executable: string, args: readonly string[] = []) {
+  const app = spawn(
+    executable,
+    [...args, `--remote-debugging-port=${debuggingPort}`, offlinePostHog],
+    { stdio: "inherit" },
+  );
   const exited = new Promise<string>((resolve) => {
     app.once("error", (error) => resolve(error.message));
     app.once("exit", (code, signal) => resolve(String(code ?? signal)));
@@ -47,11 +86,14 @@ async function opens(executable: string) {
       const ended = await Promise.race([exited, wait(500, undefined)]);
       if (ended !== undefined) throw new Error(`Tastik quit while opening (${ended}).`);
       const targets = await fetch(`http://127.0.0.1:${debuggingPort}/json/list`)
-        .then((answer) => answer.json() as Promise<{ type: string; url: string }[]>)
+        .then((answer) => answer.json() as Promise<DebugTarget[]>)
         .catch(() => []);
-      if (windowOpened(targets)) return;
+      const socket = appWindow(targets)?.webSocketDebuggerUrl;
+      if (socket && (await evaluate(socket, showsContent).catch(() => false)) === true) return;
     }
-    throw new Error(`Tastik didn't open its window within ${windowWaitMs / 1000} seconds.`);
+    throw new Error(
+      `Tastik's window didn't show its content within ${windowWaitMs / 1000} seconds.`,
+    );
   } finally {
     app.kill();
     await Promise.race([exited, wait(10_000)]);
