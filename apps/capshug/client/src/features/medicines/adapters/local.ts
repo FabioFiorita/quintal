@@ -483,13 +483,17 @@ function inMemoryDatabase(newId: () => string) {
         .sort((a, b) => b.occurredAt.localeCompare(a.occurredAt))
         .slice(0, limit)
         .map(refillOf),
-    async updateRefill(refill) {
+    async updateRefill(refill, correction) {
       movements = movements.map((movement) =>
         isRefill(refill.id)(movement) ? { ...movement, ...refill } : movement,
       );
+      if (correction)
+        movements = [...movements, { ...correction, medicineId: refill.medicineId, doseId: null }];
     },
-    async deleteRefill(refill) {
+    async deleteRefill(refill, correction) {
       movements = movements.filter((movement) => !isRefill(refill.id)(movement));
+      if (correction)
+        movements = [...movements, { ...correction, medicineId: refill.medicineId, doseId: null }];
     },
     async deleteMedicine(medicineId) {
       const other = (row: { medicineId: string }) => row.medicineId !== medicineId;

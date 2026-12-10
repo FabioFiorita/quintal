@@ -519,13 +519,27 @@ test("HIS-4: a refill edited from 30 to 20 drops the stock by 10, and deleting i
   ]);
 });
 
-test("HIS-4: deleting a refill doses already used leaves the stock below 0", async () => {
+test("TOD-14: deleting a refill doses already used stops the stock at 0", async () => {
   const token = await signUp();
   const made = await create(token, { stock: 0 });
   const refillId = await refill(token, made.id, 1);
   await take(token, await openDoses(token));
   const deleted = await call(token, "DELETE", `/refills/${refillId}`);
-  expect(await deleted.json()).toMatchObject({ stock: -1 });
+  expect(await deleted.json()).toMatchObject({ stock: 0 });
+  expect(await call(token, "GET", "/medicines").then((response) => response.json())).toMatchObject([
+    { stock: 0 },
+  ]);
+});
+
+test("TOD-14: a refill edited below what doses already used stops the stock at 0", async () => {
+  const token = await signUp();
+  const made = await create(token, { stock: 0 });
+  const refillId = await refill(token, made.id, 2);
+  await take(token, await openDoses(token));
+  const edited = await call(token, "PATCH", `/refills/${refillId}`, { quantity: 0.5 });
+  expect(await edited.json()).toMatchObject({ stock: 0 });
+  const restored = await call(token, "PATCH", `/refills/${refillId}`, { quantity: 30 });
+  expect(await restored.json()).toMatchObject({ stock: 29.5 });
 });
 
 test("HIS-4: only the owner's refills can change, never a dose or a correction", async () => {
