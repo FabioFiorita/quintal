@@ -76,8 +76,9 @@ test("changes stop when the period ends and resume within a minute of a renewal"
   server.store.subscribers.set(accountId, new Date(start + minutes(5)).toISOString());
   await packing(client);
   now = start + minutes(6);
+  server.store.end(accountId);
   await rejectsWith(packing(client), 402, "subscription_required");
-  server.store.subscribers.set(accountId, new Date(start + minutes(12)).toISOString());
+  server.store.subscribe(accountId, new Date(start + minutes(12)).toISOString());
   await rejectsWith(packing(client), 402, "subscription_required");
   now += minutes(1);
   await packing(client);
