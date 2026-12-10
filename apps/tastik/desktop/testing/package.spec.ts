@@ -236,8 +236,14 @@ const latestMac = (...zips: string[]) =>
 
 test("refuses a Mac package whose update file is missing or doesn't name its one Apple silicon ZIP", async () => {
   const zip = "Tastik-5.0.0-arm64-mac.zip";
+  const dmg = "Tastik-5.0.0-arm64.dmg";
   const cases: [Record<string, string>, RegExp | undefined][] = [
     [{ "latest-mac.yml": latestMac(zip), [zip]: "" }, undefined],
+    [{ "latest-mac.yml": latestMac(zip, dmg), [zip]: "", [dmg]: "" }, undefined],
+    [
+      { "latest-mac.yml": latestMac(zip, dmg), [zip]: "" },
+      /names Tastik-5\.0\.0-arm64\.dmg, which isn't in/,
+    ],
     [{ [zip]: "" }, /latest-mac\.yml is missing\. .* tells everyone they have the latest version/],
     [{ "latest-mac.yml": latestMac("Tastik-5.0.0-mac.zip") }, /names Tastik-5\.0\.0-mac\.zip\./],
     [
