@@ -101,6 +101,20 @@ describe("signed-in devices on the server", () => {
     ]);
   });
 
+  test("resetting a forgotten password tells the product every device left", async () => {
+    const phone = device("phone-1");
+    await phone.signUp(ana);
+    await device().signIn(ana);
+    const accountId = (await phone.session())?.account.id;
+    await phone.requestPasswordReset({ email: ana.email });
+    const link = server.lastEmail(ana.email, "reset_password")?.link ?? "";
+    const token = /\/reset-password\/([^?]+)/.exec(link)?.[1] ?? "";
+    await device().resetPassword({ token, password: "a brand new password" });
+    expect(signedOut).toEqual([
+      { accountId, signedOut: [], stillSignedIn: [], unlistedSignedOut: true },
+    ]);
+  });
+
   test("signing out one device tells the product that device left and the rest stay", async () => {
     const phone = device("phone-1");
     await phone.signUp(ana);

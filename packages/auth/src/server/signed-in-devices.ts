@@ -16,6 +16,13 @@ export interface SignedOutDevices {
 
 export type OnDevicesSignedOut = (devices: SignedOutDevices) => Promise<void>;
 
+export const everyDeviceSignedOut = (accountId: string): SignedOutDevices => ({
+  accountId,
+  signedOut: [],
+  stillSignedIn: [],
+  unlistedSignedOut: true,
+});
+
 interface StoredSession {
   id: string;
   token: string;

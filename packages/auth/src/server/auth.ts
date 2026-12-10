@@ -24,7 +24,12 @@ import {
   type StartSocialSignIn,
 } from "./desktop-sign-in.ts";
 import { emailConfirmedLanding, type EmailConfirmedPage } from "./email-confirmed.ts";
-import { deviceIdFrom, signedInDevices, type OnDevicesSignedOut } from "./signed-in-devices.ts";
+import {
+  deviceIdFrom,
+  everyDeviceSignedOut,
+  signedInDevices,
+  type OnDevicesSignedOut,
+} from "./signed-in-devices.ts";
 
 export type { AppleSignInOptions } from "./apple.ts";
 export type { OnDevicesSignedOut, SignedOutDevices } from "./signed-in-devices.ts";
@@ -239,6 +244,9 @@ export function createAuth({
       maxPasswordLength: passwordLength.max,
       resetPasswordTokenExpiresIn: resetLinkLifetime,
       revokeSessionsOnPasswordReset: true,
+      onPasswordReset: async ({ user }) => {
+        await onDevicesSignedOut?.(everyDeviceSignedOut(user.id));
+      },
       sendResetPassword: async ({ user, url }, request) =>
         sendAccountEmail({
           kind: "reset_password",
