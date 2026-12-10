@@ -109,9 +109,7 @@ export function ImportScreen() {
           counts: receiptCounts(t, number, result),
         };
       }}
-      onContinueAfterSend={(payload) =>
-        void askForReminders(payload.medicines.flatMap(({ schedules }) => schedules))
-      }
+      onContinueAfterSend={(payload) => void askForReminders(payload.medicines)}
       record={(event) => analytics.import(event)}
       failureCode={failureCode}
     />

@@ -11,6 +11,7 @@ import {
   remindsOfAny,
   resolvedDoses,
   type ActionResponse,
+  type CriticalAlerts,
   type NotificationPermission,
   type Notifications,
 } from "./notifications.ts";
@@ -23,11 +24,20 @@ export interface DeviceStorage {
 export const backgroundTask = "capshug-reminders";
 const deviceIdKey = "capshug-device-id";
 const oldAppClearedKey = "capshug-old-app-reminders-cleared";
+const criticalAskedKey = "capshug-critical-alerts-asked";
 const reminderChannel = "default";
 const noProjectId = "ERR_NOTIFICATIONS_NO_EXPERIENCE_ID";
 
 function permissionOf({ status }: { status: string }): NotificationPermission {
   return status === "granted" || status === "denied" ? status : "undetermined";
+}
+
+function criticalOf(
+  permissions: { ios?: { allowsCriticalAlerts: boolean | null } },
+  asked: boolean,
+): CriticalAlerts {
+  if (permissions.ios?.allowsCriticalAlerts === true) return "on";
+  return asked ? "off" : "not_asked";
 }
 
 function dataOf(payload: unknown): unknown {
@@ -48,9 +58,11 @@ function isResponse(payload: unknown): payload is ExpoNotifications.Notification
 export function createExpoNotifications({
   storage,
   newId,
+  criticalAlerts,
 }: {
   storage: DeviceStorage;
   newId: () => string;
+  criticalAlerts: boolean;
 }): Notifications {
   const actions = listeners<ActionResponse>();
   const clears = listeners<readonly string[]>();
@@ -101,6 +113,21 @@ export function createExpoNotifications({
           ios: { allowAlert: true, allowSound: true, allowBadge: false },
         }),
       ),
+    async criticalAlerts(): Promise<CriticalAlerts> {
+      if (!criticalAlerts || Platform.OS !== "ios") return "unsupported";
+      return criticalOf(
+        await ExpoNotifications.getPermissionsAsync(),
+        (await storage.getItem(criticalAskedKey)) !== null,
+      );
+    },
+    async requestCriticalAlerts(): Promise<CriticalAlerts> {
+      if (!criticalAlerts || Platform.OS !== "ios") return "unsupported";
+      const answer = await ExpoNotifications.requestPermissionsAsync({
+        ios: { allowAlert: true, allowSound: true, allowBadge: false, allowCriticalAlerts: true },
+      });
+      await storage.setItem(criticalAskedKey, "yes");
+      return criticalOf(answer, true);
+    },
     async deviceId() {
       const saved = await storage.getItem(deviceIdKey);
       if (saved) return saved;

@@ -1,5 +1,5 @@
 import type { LocalCapshugClient } from "@capshug/client/local";
-import type { PushData, ScheduleInput, Today } from "@capshug/contracts";
+import type { AlertKind, PushData, ScheduleInput, Today } from "@capshug/contracts";
 import { localPassword } from "@quintal/auth/client/local";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { focusManager } from "@tanstack/react-query";
@@ -38,8 +38,20 @@ function daily(client: LocalCapshugClient, times: string[]): ScheduleInput {
   };
 }
 
-function add(client: LocalCapshugClient, name: string, schedules = [daily(client, ["08:00"])]) {
-  return client.createMedicine({ id: client.newId(), name, form: "pill", stock: 10, schedules });
+function add(
+  client: LocalCapshugClient,
+  name: string,
+  schedules = [daily(client, ["08:00"])],
+  alert: AlertKind = "notification",
+) {
+  return client.createMedicine({
+    id: client.newId(),
+    name,
+    form: "pill",
+    stock: 10,
+    schedules,
+    alert,
+  });
 }
 
 function asNeeded(client: LocalCapshugClient): ScheduleInput[] {
@@ -123,6 +135,100 @@ describe("ONB-4: asking for notifications when the first reminder needs them", (
     });
     await expect.element(button("Take Losartana")).toBeVisible();
     expect(notifications.permissionRequests()).toBe(0);
+  });
+});
+
+describe("REM-7, REM-8 and ONB-5: Critical alerts", () => {
+  const { show } = useTestScreen();
+  const criticalBuild = { criticalAlerts: "not_asked" } as const;
+
+  test("REM-7: each reminder choice says what it does, in English and Portuguese", async () => {
+    await show(addByHand);
+    await expect.element(page.getByText("A notification at dose time.")).toBeVisible();
+    await button("Critical alert").click();
+    await expect.element(page.getByText("Sounds even on silent or in Focus.")).toBeVisible();
+    await button("Alarm").click();
+    await expect
+      .element(page.getByText("Rings like an alarm clock, even on silent."))
+      .toBeVisible();
+  });
+
+  test("REM-7: the explanation speaks Portuguese", async () => {
+    await show(addByHand, { locale: "pt-BR" });
+    await button("Alerta crítico").click();
+    await expect.element(page.getByText("Toca mesmo no silencioso ou no modo Foco.")).toBeVisible();
+  });
+
+  test("ONB-5: saving a Critical medicine asks for critical alerts along with notifications", async () => {
+    const { notifications, client } = await show(addByHand, { notifications: criticalBuild });
+    await page.getByRole("textbox", { name: "Name", exact: true }).fill("Insulina");
+    await button("Critical alert").click();
+    await button("Add").click();
+    await expect.poll(() => notifications.criticalRequests()).toBe(1);
+    await expect(notifications.notifications.permission()).resolves.toBe("granted");
+    await expect(notifications.notifications.criticalAlerts()).resolves.toBe("on");
+    expect(await client.listMedicines()).toEqual([expect.objectContaining({ alert: "critical" })]);
+  });
+
+  test("ONB-5: a Notification medicine asks only for notifications", async () => {
+    const { notifications } = await show(addByHand, { notifications: criticalBuild });
+    await page.getByRole("textbox", { name: "Name", exact: true }).fill("Losartana");
+    await button("Add").click();
+    await expect.poll(() => notifications.permissionRequests()).toBe(1);
+    expect(notifications.criticalRequests()).toBe(0);
+  });
+
+  test("REM-8: the server learns when this phone allows critical alerts", async () => {
+    const { client } = await show(
+      <>
+        <TabsLayout />
+        <RemindersRoute />
+      </>,
+      {
+        notifications: { permission: "granted", ...criticalBuild },
+        before: (local) => add(local, "Insulina", undefined, "critical"),
+      },
+    );
+    await expect
+      .poll(() => client.listDevices())
+      .toEqual([expect.objectContaining({ criticalAlertsEnabled: false })]);
+    await expect.element(page.getByText("Not asked yet")).toBeVisible();
+    await button("Allow critical alerts").click();
+    await expect
+      .poll(() => client.listDevices())
+      .toEqual([expect.objectContaining({ criticalAlertsEnabled: true })]);
+    await expect.element(button("Allow critical alerts")).not.toBeInTheDocument();
+  });
+
+  test("SET-2: critical alerts turned off read Off and open the device settings, in Portuguese too", async () => {
+    const { notifications } = await show(<RemindersRoute />, {
+      locale: "pt-BR",
+      notifications: { permission: "granted", criticalAlerts: "off" },
+      before: (local) => add(local, "Insulina", undefined, "critical"),
+    });
+    await expect.element(page.getByText("Alertas críticos")).toBeVisible();
+    await expect.element(page.getByText("Desativados")).toBeVisible();
+    await button("Abrir ajustes do aparelho").click();
+    expect(notifications.settingsOpened()).toBe(1);
+    expect(notifications.criticalRequests()).toBe(0);
+  });
+
+  test("SET-2: no Critical medicine, or a phone that can't have critical alerts, shows no row", async () => {
+    await show(<RemindersRoute />, {
+      notifications: { permission: "granted", ...criticalBuild },
+      before: (local) => add(local, "Losartana"),
+    });
+    await expect.element(page.getByText("Notifications")).toBeVisible();
+    await expect.element(page.getByText("Critical alerts")).not.toBeInTheDocument();
+  });
+
+  test("SET-2: a build without critical alerts shows no row even with a Critical medicine", async () => {
+    await show(<RemindersRoute />, {
+      notifications: { permission: "granted" },
+      before: (local) => add(local, "Insulina", undefined, "critical"),
+    });
+    await expect.element(page.getByText("Notifications")).toBeVisible();
+    await expect.element(page.getByText("Critical alerts")).not.toBeInTheDocument();
   });
 });
 

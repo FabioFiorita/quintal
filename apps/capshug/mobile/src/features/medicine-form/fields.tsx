@@ -569,6 +569,7 @@ export function MedicineFields({
           onChange={(alert) => set({ alert })}
           options={alertKinds.map((alert) => ({ value: alert, label: t(`alert.${alert}`) }))}
         />
+        <Text variant="quiet">{t(`alertAbout.${draft.alert}`)}</Text>
       </View>
       {afterSchedules}
       <TextField

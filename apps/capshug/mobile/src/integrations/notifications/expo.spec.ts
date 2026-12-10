@@ -13,6 +13,8 @@ const phone = vi.hoisted(() => ({
   os: "ios",
   status: "undetermined",
   answer: "granted",
+  critical: null as boolean | null,
+  criticalAnswer: true,
   projectId: "capshug-project" as string | null,
   shown: [] as Shown[],
   scheduled: [] as string[],
@@ -58,10 +60,15 @@ vi.mock("expo-notifications", () => ({
     phone.registeredTasks.push(name);
     return null;
   },
-  getPermissionsAsync: async () => ({ status: phone.status }),
-  requestPermissionsAsync: async () => {
+  getPermissionsAsync: async () => ({
+    status: phone.status,
+    ios: { allowsCriticalAlerts: phone.critical },
+  }),
+  requestPermissionsAsync: async (options?: { ios?: { allowCriticalAlerts?: boolean } }) => {
     if (phone.status === "undetermined") phone.status = phone.answer;
-    return { status: phone.status };
+    if (options?.ios?.allowCriticalAlerts && phone.critical === null)
+      phone.critical = phone.criticalAnswer;
+    return { status: phone.status, ios: { allowsCriticalAlerts: phone.critical } };
   },
   getExpoPushTokenAsync: async () => {
     if (!phone.projectId) {
@@ -163,6 +170,8 @@ describe("expo notifications", () => {
       os: "ios",
       status: "undetermined",
       answer: "granted",
+      critical: null,
+      criticalAnswer: true,
       projectId: "capshug-project",
       shown: [],
       scheduled: [],
@@ -181,9 +190,14 @@ describe("expo notifications", () => {
     phone.tasks.clear();
   });
 
-  testNotifications((answer) => {
-    phone.answer = answer;
-    const notifications = createExpoNotifications({ storage: memoryStorage(), newId });
+  testNotifications((answer, critical) => {
+    Object.assign(phone, { status: "undetermined", answer, critical: null });
+    phone.criticalAnswer = critical?.answer === "on";
+    const notifications = createExpoNotifications({
+      storage: memoryStorage(),
+      newId,
+      criticalAlerts: critical?.supported ?? false,
+    });
     return {
       notifications,
       deliver,
@@ -209,7 +223,11 @@ describe("expo notifications", () => {
   });
 
   test("the reminder's buttons act from the lock screen without opening the app", async () => {
-    await createExpoNotifications({ storage: memoryStorage(), newId }).registerCategories({
+    await createExpoNotifications({
+      storage: memoryStorage(),
+      newId,
+      criticalAlerts: false,
+    }).registerCategories({
       channel: "Reminders",
       take: {
         take: "Mark as taken",
@@ -230,14 +248,33 @@ describe("expo notifications", () => {
   });
 
   test("a notice shows now, on Android in the reminder channel", async () => {
-    const notifications = createExpoNotifications({ storage: memoryStorage(), newId });
+    const notifications = createExpoNotifications({
+      storage: memoryStorage(),
+      newId,
+      criticalAlerts: false,
+    });
     await notifications.showNotice({ title: "Dose not recorded", body: "Open Capshug." });
     expect(phone.notices.map(({ trigger }) => trigger)).toEqual([{ channelId: "default" }]);
   });
 
+  test("REM-8: Android has no critical alerts, even in the build that declares them", async () => {
+    phone.os = "android";
+    const notifications = createExpoNotifications({
+      storage: memoryStorage(),
+      newId,
+      criticalAlerts: true,
+    });
+    await expect(notifications.requestCriticalAlerts()).resolves.toBe("unsupported");
+    await expect(notifications.permission()).resolves.toBe("undetermined");
+  });
+
   test("Android gets the reminder channel before anything asks for permission", async () => {
     phone.os = "android";
-    await createExpoNotifications({ storage: memoryStorage(), newId }).registerCategories({
+    await createExpoNotifications({
+      storage: memoryStorage(),
+      newId,
+      criticalAlerts: false,
+    }).registerCategories({
       channel: "Lembretes",
       take: {
         take: "Marcar como tomado",
@@ -251,7 +288,11 @@ describe("expo notifications", () => {
   });
 
   test("a button tapped while the app is in the background reaches the app through the task", async () => {
-    const notifications = createExpoNotifications({ storage: memoryStorage(), newId });
+    const notifications = createExpoNotifications({
+      storage: memoryStorage(),
+      newId,
+      criticalAlerts: false,
+    });
     expect(phone.registeredTasks).toEqual([backgroundTask]);
     const heard: ActionResponse[] = [];
     notifications.onActionResponse((response) => {
@@ -264,7 +305,11 @@ describe("expo notifications", () => {
   test("the button that started the app is handled once", async () => {
     const response = tapResponse("take", due);
     phone.last = response;
-    const notifications = createExpoNotifications({ storage: memoryStorage(), newId });
+    const notifications = createExpoNotifications({
+      storage: memoryStorage(),
+      newId,
+      criticalAlerts: false,
+    });
     const heard: ActionResponse[] = [];
     notifications.onActionResponse((answer) => {
       heard.push(answer);
@@ -276,7 +321,11 @@ describe("expo notifications", () => {
   });
 
   test("a silent push that arrives while the app is open clears without showing anything", async () => {
-    const notifications = createExpoNotifications({ storage: memoryStorage(), newId });
+    const notifications = createExpoNotifications({
+      storage: memoryStorage(),
+      newId,
+      criticalAlerts: false,
+    });
     const cleared: (readonly string[])[] = [];
     notifications.onSilentClear((doseIds) => {
       cleared.push(doseIds);
@@ -304,17 +353,21 @@ describe("expo notifications", () => {
   test("gives no push token, instead of failing, while the app has no Expo project", async () => {
     phone.status = "granted";
     phone.projectId = null;
-    const notifications = createExpoNotifications({ storage: memoryStorage(), newId });
+    const notifications = createExpoNotifications({
+      storage: memoryStorage(),
+      newId,
+      criticalAlerts: false,
+    });
     await expect(notifications.getPushToken()).resolves.toBeNull();
   });
 
   test("REM-17: the old app's alarms stay cancelled across launches, and the app's own alarms stay", async () => {
     const storage = memoryStorage();
     phone.alarms = ["1d6f0b52-3c1e-4f0a-9a57-1c2b3d4e5f60"];
-    await createExpoNotifications({ storage, newId }).clearOldAppReminders();
+    await createExpoNotifications({ storage, newId, criticalAlerts: false }).clearOldAppReminders();
     expect(phone.alarms).toEqual([]);
     phone.alarms = ["3f8b2d74-5e3a-4b2c-9c79-3e4d5f6a7b82"];
-    await createExpoNotifications({ storage, newId }).clearOldAppReminders();
+    await createExpoNotifications({ storage, newId, criticalAlerts: false }).clearOldAppReminders();
     expect(phone.alarms).toEqual(["3f8b2d74-5e3a-4b2c-9c79-3e4d5f6a7b82"]);
   });
 
@@ -323,10 +376,10 @@ describe("expo notifications", () => {
     phone.alarms = ["1d6f0b52-3c1e-4f0a-9a57-1c2b3d4e5f60"];
     phone.alarmsFail = true;
     await expect(
-      createExpoNotifications({ storage, newId }).clearOldAppReminders(),
+      createExpoNotifications({ storage, newId, criticalAlerts: false }).clearOldAppReminders(),
     ).rejects.toThrow("AlarmKit");
     phone.alarmsFail = false;
-    await createExpoNotifications({ storage, newId }).clearOldAppReminders();
+    await createExpoNotifications({ storage, newId, criticalAlerts: false }).clearOldAppReminders();
     expect(phone.alarms).toEqual([]);
   });
 
@@ -334,13 +387,23 @@ describe("expo notifications", () => {
     phone.os = "android";
     phone.scheduled = ["capshug-own"];
     phone.alarmsFail = true;
-    await createExpoNotifications({ storage: memoryStorage(), newId }).clearOldAppReminders();
+    await createExpoNotifications({
+      storage: memoryStorage(),
+      newId,
+      criticalAlerts: false,
+    }).clearOldAppReminders();
     expect(phone.scheduled).toEqual(["capshug-own"]);
   });
 
   test("keeps the device id across launches", async () => {
     const storage = memoryStorage();
-    const first = await createExpoNotifications({ storage, newId }).deviceId();
-    await expect(createExpoNotifications({ storage, newId }).deviceId()).resolves.toBe(first);
+    const first = await createExpoNotifications({
+      storage,
+      newId,
+      criticalAlerts: false,
+    }).deviceId();
+    await expect(
+      createExpoNotifications({ storage, newId, criticalAlerts: false }).deviceId(),
+    ).resolves.toBe(first);
   });
 });

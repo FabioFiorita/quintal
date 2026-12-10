@@ -42,9 +42,30 @@ test("refuses iCloud with the reason the App ID keeps it undeclared, and an unli
   );
   expect(problems).toEqual([
     expect.stringContaining(
-      "declares com.apple.developer.icloud-container-identifiers (ICLOUD), which the com.fabiofiorita.Tastik App ID holds but builds deliberately don't declare: The old Swift app kept its data in this iCloud container.",
+      "declares com.apple.developer.icloud-container-identifiers (ICLOUD), which the com.fabiofiorita.Tastik App ID holds but this build deliberately doesn't declare: The old Swift app kept its data in this iCloud container.",
     ),
     `${where} declares com.apple.developer.healthkit, which tooling/release/apple-app-ids.ts doesn't list, so the com.fabiofiorita.Tastik App ID may not hold it.`,
+  ]);
+});
+
+test("REM-8: only the production build of Capshug declares critical alerts", () => {
+  const capshug = appleAppIds.capshug;
+  const critical = "com.apple.developer.usernotifications.critical-alerts";
+  const production = declaredEntitlements(capshug, "production");
+  const preview = declaredEntitlements(capshug, "preview");
+  expect(production[critical]).toBe(true);
+  expect(critical in preview).toBe(false);
+  expect(entitlementProblems("production", production, capshug, "production")).toEqual([]);
+  expect(entitlementProblems("preview", preview, capshug, "preview")).toEqual([]);
+  expect(
+    entitlementProblems("preview", { ...preview, [critical]: true }, capshug, "preview"),
+  ).toEqual([
+    expect.stringContaining(
+      `preview declares ${critical} (CRITICAL_ALERTS), which the com.fabiofiorita.meuMedicamento App ID holds but this build deliberately doesn't declare:`,
+    ),
+  ]);
+  expect(entitlementProblems("production", preview, capshug, "production")).toEqual([
+    `production doesn't declare ${critical}, which tooling/release/apple-app-ids.ts lists.`,
   ]);
 });
 

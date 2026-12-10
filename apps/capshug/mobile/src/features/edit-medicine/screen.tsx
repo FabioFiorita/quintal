@@ -86,7 +86,12 @@ function EditMedicineForm({
       {
         onSuccess: () => {
           onSaved();
-          void askForReminders(checked.input.schedules);
+          void askForReminders([
+            {
+              schedules: checked.input.schedules ?? medicine.schedules,
+              alert: checked.input.alert ?? medicine.alert,
+            },
+          ]);
         },
         onError: (error) => {
           if (error instanceof CapshugApiError && error.body.error === "medicine_changed") {

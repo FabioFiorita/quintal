@@ -23,6 +23,7 @@ const backgrounds = backgroundColors(
   mobileTokens(readFileSync(new URL("./src/ui/theme.css", import.meta.url), "utf8")),
   "src/ui/theme.css",
 );
+const criticalAlerts = process.env.EXPO_PUBLIC_CAPSHUG_CRITICAL_ALERTS === "on";
 const microphoneReason = "Capshug listens when you tap the microphone to say your medicine.";
 
 export const brazilianPermissionReasons = {
@@ -63,6 +64,7 @@ const config: ExpoConfig = {
     entitlements: {
       "com.apple.security.application-groups": [appGroup.id],
       "com.apple.developer.usernotifications.time-sensitive": true,
+      ...(criticalAlerts ? { "com.apple.developer.usernotifications.critical-alerts": true } : {}),
     },
   },
   android: {
