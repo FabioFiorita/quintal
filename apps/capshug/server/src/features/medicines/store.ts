@@ -22,6 +22,7 @@ import type {
   MedicineStore,
   Pause,
   ScheduleRevision,
+  StockMovement,
 } from "./domain.ts";
 import { boundParametersPerQuery, chunks, doseColumns, doseRecordOf } from "../doses/store.ts";
 import { doses } from "../doses/tables.ts";
@@ -280,6 +281,16 @@ export function medicineStore(binding: D1Database): MedicineStore {
     });
   }
 
+  function correctionInsert(medicineId: string, correction: StockMovement | null) {
+    return correction
+      ? [
+          db
+            .insert(stockMovements)
+            .values({ ...correction, medicineId, createdAt: correction.occurredAt }),
+        ]
+      : [];
+  }
+
   function endOpenPauses(medicineId: string, at: string) {
     return db
       .update(pauses)
@@ -510,28 +521,34 @@ export function medicineStore(binding: D1Database): MedicineStore {
         .orderBy(desc(stockMovements.occurredAt), desc(stockMovements.sequence))
         .limit(limit);
     },
-    async updateRefill({ id, medicineId, quantity, priceCents, currency, occurredAt }) {
-      await db
-        .update(stockMovements)
-        .set({ quantity, priceCents, currency, occurredAt })
-        .where(
-          and(
-            eq(stockMovements.id, id),
-            eq(stockMovements.medicineId, medicineId),
-            eq(stockMovements.kind, "refill"),
+    async updateRefill({ id, medicineId, quantity, priceCents, currency, occurredAt }, correction) {
+      await db.batch([
+        db
+          .update(stockMovements)
+          .set({ quantity, priceCents, currency, occurredAt })
+          .where(
+            and(
+              eq(stockMovements.id, id),
+              eq(stockMovements.medicineId, medicineId),
+              eq(stockMovements.kind, "refill"),
+            ),
           ),
-        );
+        ...correctionInsert(medicineId, correction),
+      ]);
     },
-    async deleteRefill({ id, medicineId }) {
-      await db
-        .delete(stockMovements)
-        .where(
-          and(
-            eq(stockMovements.id, id),
-            eq(stockMovements.medicineId, medicineId),
-            eq(stockMovements.kind, "refill"),
+    async deleteRefill({ id, medicineId }, correction) {
+      await db.batch([
+        db
+          .delete(stockMovements)
+          .where(
+            and(
+              eq(stockMovements.id, id),
+              eq(stockMovements.medicineId, medicineId),
+              eq(stockMovements.kind, "refill"),
+            ),
           ),
-        );
+        ...correctionInsert(medicineId, correction),
+      ]);
     },
     async deleteMedicine(medicineId) {
       await db.batch([

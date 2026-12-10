@@ -169,5 +169,15 @@ export function testCapshugHistory(
       expect((await client.history(today)).refills).toEqual([]);
       await rejectsWith(client.deleteRefill(refillId), 404, "refill_not_found");
     });
+
+    test("TOD-14: a refill made smaller or deleted after doses used it stops the stock at 0", async () => {
+      const made = await client.createMedicine(medicine({ stock: 0 }));
+      const refillId = await refill(made.id, 2);
+      const [morning] = (await client.history(today)).doses;
+      await client.takeDoses({ doses: versions([morning!]), takenAt: "2026-12-04T11:00:00.000Z" });
+      expect(await client.editRefill(refillId, { quantity: 0.5 })).toMatchObject({ stock: 0 });
+      expect(await client.editRefill(refillId, { quantity: 30 })).toMatchObject({ stock: 29.5 });
+      expect(await client.deleteRefill(refillId)).toMatchObject({ stock: 0 });
+    });
   });
 }

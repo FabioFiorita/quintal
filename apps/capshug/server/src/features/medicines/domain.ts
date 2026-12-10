@@ -325,8 +325,8 @@ export interface MedicineStore {
   refills(accountId: string, from: string, until: string): Promise<Refill[]>;
   refill(accountId: string, refillId: string): Promise<Refill | undefined>;
   recentRefills(medicineId: string, limit: number): Promise<Refill[]>;
-  updateRefill(refill: Refill): Promise<void>;
-  deleteRefill(refill: Refill): Promise<void>;
+  updateRefill(refill: Refill, correction: StockMovement | null): Promise<void>;
+  deleteRefill(refill: Refill, correction: StockMovement | null): Promise<void>;
   deleteMedicine(medicineId: string): Promise<void>;
   deleteOwnedBy(accountId: string): Promise<void>;
 }
@@ -867,25 +867,49 @@ async function ownedRefill(context: MedicinesContext, refillId: string) {
   return refill;
 }
 
+async function correctionToZero(
+  context: MedicinesContext,
+  refill: Refill,
+  quantity: number,
+): Promise<StockMovement | null> {
+  const state = await ownedMedicine(context, refill.medicineId);
+  const stock = stockOf(state);
+  if (stock === null) return null;
+  const shortfall = refill.quantity - quantity - stock;
+  if (shortfall <= 0) return null;
+  return {
+    id: context.newId(),
+    kind: "adjust",
+    quantity: Math.round(shortfall * 1000) / 1000,
+    priceCents: null,
+    currency: null,
+    occurredAt: context.now(),
+  };
+}
+
 export async function editRefill(
   context: MedicinesContext,
   refillId: string,
   changes: RefillChanges,
 ): Promise<Medicine> {
   const refill = await ownedRefill(context, refillId);
-  await context.store.updateRefill({
-    ...refill,
-    quantity: changes.quantity ?? refill.quantity,
-    priceCents: changes.priceCents === undefined ? refill.priceCents : changes.priceCents,
-    currency: changes.currency === undefined ? refill.currency : changes.currency,
-    occurredAt: changes.occurredAt ?? refill.occurredAt,
-  });
+  const quantity = changes.quantity ?? refill.quantity;
+  await context.store.updateRefill(
+    {
+      ...refill,
+      quantity,
+      priceCents: changes.priceCents === undefined ? refill.priceCents : changes.priceCents,
+      currency: changes.currency === undefined ? refill.currency : changes.currency,
+      occurredAt: changes.occurredAt ?? refill.occurredAt,
+    },
+    await correctionToZero(context, refill, quantity),
+  );
   return synced(context, refill.medicineId);
 }
 
 export async function deleteRefill(context: MedicinesContext, refillId: string) {
   const refill = await ownedRefill(context, refillId);
-  await context.store.deleteRefill(refill);
+  await context.store.deleteRefill(refill, await correctionToZero(context, refill, 0));
   return synced(context, refill.medicineId);
 }
 

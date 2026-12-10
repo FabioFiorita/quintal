@@ -660,7 +660,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### HIS-4 Refills on the day
 
-- Does: Refills appear on their day, where they can be edited or deleted.
+- Does: Refills appear on their day, where they can be edited or deleted. A refill made smaller or deleted after doses used it lowers the stock no further than 0.
 - Surfaces: ios, server
 - Check: phone: delete a refill of 30 → stock −30.
 
