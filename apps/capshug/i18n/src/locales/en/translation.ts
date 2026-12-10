@@ -793,6 +793,9 @@ export default {
   "reminders.take_inject": "Mark as injected",
   "reminders.snooze5": "Snooze 5 min",
   "reminders.snooze15": "Snooze 15 min",
+  "reminders.notRecorded": "Dose not recorded",
+  "reminders.notSnoozed": "Reminder not snoozed",
+  "reminders.needsSubscription": "This needs a subscription. Open Capshug to subscribe.",
   "reminders.off": "Reminders are off",
   "reminders.offBody":
     "Capshug can't remind you to take your medicines. Allow notifications in your device's settings.",

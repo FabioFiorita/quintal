@@ -9,7 +9,9 @@ import type { ErrorReporting } from "@quintal/integrations/mobile";
 import { MutationObserver, type QueryClient } from "@tanstack/react-query";
 import type {
   ActionResponse,
+  Notice,
   Notifications,
+  ReminderAction,
   ReminderLabels,
 } from "../../integrations/notifications/notifications.ts";
 import { requiresSubscription } from "../paywall/refusal.ts";
@@ -24,6 +26,13 @@ export function reminderLabels(t: Translate): ReminderLabels {
       inject: t("reminders.take", { context: doseVerb("injection") }),
     },
     snooze: { 5: t("reminders.snooze5"), 15: t("reminders.snooze15") },
+  };
+}
+
+export function notSavedNotice(t: Translate, action: ReminderAction): Notice {
+  return {
+    title: action.kind === "take" ? t("reminders.notRecorded") : t("reminders.notSnoozed"),
+    body: t("reminders.needsSubscription"),
   };
 }
 
@@ -63,8 +72,9 @@ export function listenForReminders({
 
   notifications.registerCategories(reminderLabels(t)).catch(report);
   const stopActions = notifications.onActionResponse((response) =>
-    act(response).catch((error: unknown) => {
-      if (!requiresSubscription(error)) report(error);
+    act(response).catch(async (error: unknown) => {
+      if (!requiresSubscription(error)) return report(error);
+      await notifications.showNotice(notSavedNotice(t, response.action)).catch(report);
     }),
   );
   const stopClears = notifications.onSilentClear((doseIds) =>

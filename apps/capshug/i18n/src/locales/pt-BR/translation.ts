@@ -806,6 +806,9 @@ export default {
   "reminders.take_inject": "Marcar como aplicado",
   "reminders.snooze5": "Adiar 5 min",
   "reminders.snooze15": "Adiar 15 min",
+  "reminders.notRecorded": "Dose não registrada",
+  "reminders.notSnoozed": "Lembrete não adiado",
+  "reminders.needsSubscription": "É preciso ter uma assinatura. Abra o Capshug para assinar.",
   "reminders.off": "Lembretes desligados",
   "reminders.offBody":
     "O Capshug não consegue lembrar você de tomar seus remédios. Permita as notificações nos ajustes do aparelho.",

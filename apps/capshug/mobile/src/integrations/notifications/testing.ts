@@ -1,6 +1,6 @@
 import type { PushData } from "@capshug/contracts";
 import { expect, test } from "vitest";
-import type { ActionResponse, CategoryAction, Notifications } from "./notifications.ts";
+import type { ActionResponse, CategoryAction, Notice, Notifications } from "./notifications.ts";
 
 export interface NotificationsPhone {
   notifications: Notifications;
@@ -12,6 +12,7 @@ export interface NotificationsPhone {
   settingsOpened(): number;
   leftByOldApp(ids: readonly string[]): void;
   scheduled(): readonly string[];
+  notices(): readonly Notice[];
 }
 
 const doses = {
@@ -141,6 +142,15 @@ export function testNotifications(
     phone.deliver(dueAtEight);
     await phone.notifications.clearOldAppReminders();
     expect(phone.scheduled()).toEqual([]);
+    expect(phone.delivered()).toEqual([dueAtEight]);
+  });
+
+  test("a notice shows on its own and leaves the reminders where they are", async () => {
+    const phone = await create("granted");
+    phone.deliver(dueAtEight);
+    const notice = { title: "Dose not recorded", body: "This needs a subscription." };
+    await phone.notifications.showNotice(notice);
+    expect(phone.notices()).toEqual([notice]);
     expect(phone.delivered()).toEqual([dueAtEight]);
   });
 }

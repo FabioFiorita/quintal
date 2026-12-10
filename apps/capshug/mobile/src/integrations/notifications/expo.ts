@@ -151,6 +151,12 @@ export function createExpoNotifications({
           .map(({ request }) => ExpoNotifications.dismissNotificationAsync(request.identifier)),
       );
     },
+    async showNotice({ title, body }) {
+      await ExpoNotifications.scheduleNotificationAsync({
+        content: { title, body },
+        trigger: { channelId: reminderChannel },
+      });
+    },
     clearOldAppReminders: () => ExpoNotifications.cancelAllScheduledNotificationsAsync(),
     openSystemSettings: () => Linking.openSettings(),
   };
