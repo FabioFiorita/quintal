@@ -1,10 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import {
-  appleAppIds,
-  declaredEntitlements,
-  type AppleAppId,
-  type UndeclaredCapability,
-} from "../release/apple-app-ids.ts";
+import { appleAppIds, declaredEntitlements, type AppleAppId } from "../release/apple-app-ids.ts";
 import { readEasJson, type PhoneApp } from "../release/eas-profile.ts";
 import { introspectExpoConfig } from "./ios-permission-reasons.ts";
 
@@ -24,12 +19,18 @@ export function resolveIosEntitlements(
   );
 }
 
+function entitlementsOf(capability: AppleAppId["capabilities"][string]) {
+  return "entitlements" in capability ? capability.entitlements : Object.keys(capability.declares);
+}
+
+/** Compares what a build of `profile` resolves with what tooling/release/apple-app-ids.ts lists for it. */
 export function entitlementProblems(
   where: string,
   actual: Readonly<Record<string, unknown>>,
   appId: AppleAppId,
+  profile?: string,
 ): string[] {
-  const declared = declaredEntitlements(appId);
+  const declared = declaredEntitlements(appId, profile);
   const problems: string[] = [];
   for (const [key, expected] of Object.entries(declared)) {
     if (!(key in actual)) problems.push(`${where} doesn't declare ${key}, which ${list} lists.`);
@@ -38,14 +39,13 @@ export function entitlementProblems(
         `${where} declares ${key} as ${JSON.stringify(actual[key])}, but ${list} lists ${JSON.stringify(expected)}.`,
       );
   }
-  const undeclared = Object.entries(appId.capabilities).filter(
-    (entry): entry is [string, UndeclaredCapability] => "entitlements" in entry[1],
-  );
   for (const key of Object.keys(actual).filter((name) => !(name in declared))) {
-    const held = undeclared.find(([, { entitlements }]) => entitlements.includes(key));
+    const held = Object.entries(appId.capabilities).find(([, capability]) =>
+      entitlementsOf(capability).includes(key),
+    );
     problems.push(
       held
-        ? `${where} declares ${key} (${held[0]}), which the ${appId.bundleIdentifier} App ID holds but builds deliberately don't declare: ${held[1].reason}`
+        ? `${where} declares ${key} (${held[0]}), which the ${appId.bundleIdentifier} App ID holds but this build deliberately doesn't declare: ${held[1].reason ?? ""}`
         : `${where} declares ${key}, which ${list} doesn't list, so the ${appId.bundleIdentifier} App ID may not hold it.`,
     );
   }
@@ -65,6 +65,7 @@ export function iosEntitlementMismatches(app: PhoneApp, mobile: URL, profile?: s
         `The ${name} iOS build of ${app}`,
         resolveIosEntitlements(mobile, env ?? {}),
         appleAppIds[app],
+        name,
       ),
     );
 }

@@ -176,9 +176,7 @@ export function DraftReview({
     if (error !== undefined) setSaveProblem(problemMessage(t, error));
     if (saved.length === medicines.length) close();
     else if (saved.length > 0) onRemove(saved);
-    void askForReminders(
-      chosen.filter(({ key }) => saved.includes(key)).flatMap(({ input }) => input.schedules),
-    );
+    void askForReminders(chosen.filter(({ key }) => saved.includes(key)).map(({ input }) => input));
   }
 
   return (

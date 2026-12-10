@@ -50,8 +50,16 @@ const labels = {
   snooze: { 5: "Snooze 5 min", 15: "Snooze 15 min" },
 };
 
+export interface CriticalBuild {
+  supported: boolean;
+  answer: "on" | "off";
+}
+
 export function testNotifications(
-  create: (answer: "granted" | "denied") => NotificationsPhone | Promise<NotificationsPhone>,
+  create: (
+    answer: "granted" | "denied",
+    critical?: CriticalBuild,
+  ) => NotificationsPhone | Promise<NotificationsPhone>,
 ) {
   test("asks once, and gives a push token only after reminders are allowed", async () => {
     const { notifications } = await create("granted");
@@ -69,6 +77,27 @@ export function testNotifications(
     await expect(phone.notifications.getPushToken()).resolves.toBeNull();
     await phone.notifications.openSystemSettings();
     expect(phone.settingsOpened()).toBe(1);
+  });
+
+  test("REM-8: critical alerts are asked with notifications, once, and stay as the person answered", async () => {
+    const { notifications } = await create("granted", { supported: true, answer: "on" });
+    await expect(notifications.criticalAlerts()).resolves.toBe("not_asked");
+    await expect(notifications.requestCriticalAlerts()).resolves.toBe("on");
+    await expect(notifications.permission()).resolves.toBe("granted");
+    await expect(notifications.criticalAlerts()).resolves.toBe("on");
+
+    const refused = await create("granted", { supported: true, answer: "off" });
+    await expect(refused.notifications.requestCriticalAlerts()).resolves.toBe("off");
+    await expect(refused.notifications.criticalAlerts()).resolves.toBe("off");
+    await expect(refused.notifications.requestCriticalAlerts()).resolves.toBe("off");
+    await expect(refused.notifications.permission()).resolves.toBe("granted");
+  });
+
+  test("REM-8: a build without critical alerts never asks for them", async () => {
+    const { notifications } = await create("granted", { supported: false, answer: "on" });
+    await expect(notifications.criticalAlerts()).resolves.toBe("unsupported");
+    await expect(notifications.requestCriticalAlerts()).resolves.toBe("unsupported");
+    await expect(notifications.permission()).resolves.toBe("undetermined");
   });
 
   test("keeps one device id for this phone", async () => {

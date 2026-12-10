@@ -1,7 +1,14 @@
-import { useReminderPreferences, useUpdateReminderPreferences } from "@capshug/client";
+import {
+  useMedicines,
+  useReminderPreferences,
+  useUpdateReminderPreferences,
+} from "@capshug/client";
 import type { Translate } from "@capshug/i18n";
 import { View } from "react-native";
-import type { NotificationPermission } from "../../integrations/notifications/notifications.ts";
+import type {
+  CriticalAlerts,
+  NotificationPermission,
+} from "../../integrations/notifications/notifications.ts";
 import {
   ActionRow,
   InfoRow,
@@ -13,7 +20,7 @@ import {
   Text,
   useLanguage,
 } from "../../ui/index.ts";
-import { useNotificationPermission } from "./permission.ts";
+import { useCriticalAlerts, useNotificationPermission } from "./permission.ts";
 
 export function permissionText(t: Translate, status: NotificationPermission) {
   if (status === "granted") return t("reminders.notificationsOn");
@@ -25,6 +32,32 @@ export function remindersStatusText(t: Translate, status: NotificationPermission
   if (status === "granted") return t("reminders.statusOn");
   if (status === "denied") return t("reminders.statusOff");
   return t("reminders.statusNotAsked");
+}
+
+function criticalText(t: Translate, status: Exclude<CriticalAlerts, "unsupported">) {
+  if (status === "on") return t("reminders.criticalAlertsOn");
+  if (status === "off") return t("reminders.criticalAlertsOff");
+  return t("reminders.criticalAlertsNotAsked");
+}
+
+function CriticalAlertsRows() {
+  const { t } = useLanguage();
+  const critical = useCriticalAlerts();
+  const chosen = useMedicines().data?.some(
+    ({ alert, status }) => alert === "critical" && status !== "archived",
+  );
+  if (!chosen || critical.status === undefined || critical.status === "unsupported") return null;
+  return (
+    <>
+      <InfoRow label={t("reminders.criticalAlerts")} value={criticalText(t, critical.status)} />
+      {critical.status === "not_asked" ? (
+        <ActionRow label={t("reminders.allowCriticalAlerts")} onPress={() => void critical.ask()} />
+      ) : null}
+      {critical.status === "off" ? (
+        <LinkRow label={t("reminders.openSettings")} onPress={() => void critical.openSettings()} />
+      ) : null}
+    </>
+  );
 }
 
 export function RemindersSection() {
@@ -44,6 +77,7 @@ export function RemindersSection() {
       {status === "denied" ? (
         <LinkRow label={t("reminders.openSettings")} onPress={() => void openSettings()} />
       ) : null}
+      {status === "granted" ? <CriticalAlertsRows /> : null}
       {preferences ? (
         <Row>
           <View className="flex-1">

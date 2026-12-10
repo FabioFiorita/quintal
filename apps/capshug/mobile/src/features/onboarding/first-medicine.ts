@@ -31,7 +31,7 @@ export function useMakeFirstMedicine(account: string | undefined, subscribed: bo
     if (medicine === undefined) return;
     welcomed.add(id);
     analytics.medicineAdded({ created_via: medicine.createdVia });
-    void askForReminders(medicine.schedules);
+    void askForReminders([medicine]);
   });
   return kept;
 }

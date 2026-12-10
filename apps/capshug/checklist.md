@@ -503,14 +503,15 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 - Does: Regular (Time Sensitive on iOS), Critical, or Alarm, with a short explanation of each.
 - Surfaces: ios, server
 - Check: server: the medicine's `alert` sets the push's interruption level (time-sensitive or critical).
-  - phone: the picker saves.
+  - phone: the picker saves, and each choice's explanation shows under it in English and Portuguese.
   - Device: with a Focus that allows no apps, and Time Sensitive notifications allowed for Capshug, a dose reminder still comes through.
 
 ### REM-8 Critical alerts
 
-- Does: The reminder sounds even in silent mode or Focus. Until the user allows critical alerts, it is sent as Time Sensitive. The app ID, which every build shares, has Apple's permission; the preview build turns critical alerts off, and the owner tests them through TestFlight.
+- Does: The reminder sounds even in silent mode or Focus. Until the user allows critical alerts, it is sent as Time Sensitive. The app ID, which every build shares, has Apple's permission; only the production build declares it (`EXPO_PUBLIC_CAPSHUG_CRITICAL_ALERTS` in eas.json), so the preview build turns critical alerts off, and the owner tests them through TestFlight.
 - Surfaces: ios, server
 - Check: server: a Critical medicine with the device's critical permission off → a time-sensitive payload; on → a critical payload.
+  - phone: allowing critical alerts registers the device again with them on.
   - Device: on an iPhone with the entitlement, a critical push sounds while muted.
 
 ### REM-9 Alarm mode with AlarmKit
@@ -834,9 +835,9 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### SET-2 Permission status
 
-- Does: Settings → Reminders says whether notifications are on, with a button to ask or to open the device settings.
+- Does: Settings → Reminders says whether notifications are on, with a button to ask or to open the device settings. Once a medicine is Critical, on a build with critical alerts, it says the same for critical alerts.
 - Surfaces: ios
-- Check: phone: with notifications denied → Reminders reads Off, and Open device settings opens the device settings.
+- Check: phone: with notifications denied → Reminders reads Off, and Open device settings opens the device settings. With critical alerts refused → Critical alerts reads Off, with Open device settings.
 
 ### SET-3 Low-stock alert switch
 
@@ -900,6 +901,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 - Does: Asked when a Critical or Alarm medicine is saved, or from Settings.
 - Surfaces: ios
 - Check: iOS simulator: save an Alarm medicine → the AlarmKit prompt.
+  - phone: on a build with critical alerts, save a Critical medicine → asked for critical alerts along with notifications; a Notification medicine asks only for notifications.
 
 ### ONB-6 Explain blocked reminders
 

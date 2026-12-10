@@ -9,6 +9,8 @@ import {
 
 export type NotificationPermission = "undetermined" | "granted" | "denied";
 
+export type CriticalAlerts = "unsupported" | "not_asked" | "off" | "on";
+
 export type ReminderAction = { kind: "take" } | { kind: "snooze"; minutes: SnoozeMinutes };
 
 export type DoseReminder = Extract<PushData, { kind: "doses_due" | "doses_follow_up" }>;
@@ -32,6 +34,8 @@ export interface ReminderLabels {
 export interface Notifications {
   permission(): Promise<NotificationPermission>;
   requestPermission(): Promise<NotificationPermission>;
+  criticalAlerts(): Promise<CriticalAlerts>;
+  requestCriticalAlerts(): Promise<CriticalAlerts>;
   deviceId(): Promise<string>;
   getPushToken(): Promise<string | null>;
   registerCategories(labels: ReminderLabels): Promise<void>;

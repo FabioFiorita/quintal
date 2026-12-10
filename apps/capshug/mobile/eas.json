@@ -37,6 +37,7 @@
       "autoIncrement": true,
       "env": {
         "EXPO_PUBLIC_CAPSHUG_INTEGRATIONS": "posthog",
+        "EXPO_PUBLIC_CAPSHUG_CRITICAL_ALERTS": "on",
         "EXPO_PUBLIC_CAPSHUG_SERVER": "https://capshug.fabiofiorita.com",
         "EXPO_PUBLIC_POSTHOG_KEY": "phc_s79XJGn2LT6rPvKa8DAWN8KmvchHyfHJsMzvhXYQJ6dv",
         "EXPO_PUBLIC_REVENUECAT_KEY": "appl_MSbcsuGgVLKfWsnKcNsorraTIcD",

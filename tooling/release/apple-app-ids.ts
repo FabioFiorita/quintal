@@ -17,9 +17,13 @@ export interface AppleAppId {
   readonly extensions: readonly AppleExtension[];
 }
 
-/** A capability every build declares, with its entitlements as `expo config --type introspect` resolves them. */
+/** A capability the builds declare, with its entitlements as `expo config --type introspect` resolves them. */
 export interface DeclaredCapability {
   readonly declares: Readonly<Record<string, unknown>>;
+  /** The eas.json build profiles that declare it, when not every build does; the others must leave it off. */
+  readonly profiles?: readonly string[];
+  /** Why the other profiles leave it off. */
+  readonly reason?: string;
 }
 
 /** A capability the App ID holds that the builds deliberately don't declare. */
@@ -38,11 +42,19 @@ export interface AppleExtension {
   readonly reason: string;
 }
 
-export function declaredEntitlements(appId: AppleAppId): Record<string, unknown> {
+export function declaresIn(capability: DeclaredCapability, profile: string | undefined) {
+  return (
+    capability.profiles === undefined ||
+    (profile !== undefined && capability.profiles.includes(profile))
+  );
+}
+
+/** What a build of `profile` declares; with no profile, what every build declares. */
+export function declaredEntitlements(appId: AppleAppId, profile?: string): Record<string, unknown> {
   return Object.assign(
     {},
     ...Object.values(appId.capabilities).map((capability) =>
-      "declares" in capability ? capability.declares : {},
+      "declares" in capability && declaresIn(capability, profile) ? capability.declares : {},
     ),
   ) as Record<string, unknown>;
 }
@@ -134,8 +146,10 @@ export const appleAppIds: Record<PhoneApp, AppleAppId> = {
         },
       },
       CRITICAL_ALERTS: {
-        entitlements: ["com.apple.developer.usernotifications.critical-alerts"],
-        reason: "Declare it with the dose reminders that use it; the preview build leaves it off.",
+        declares: { "com.apple.developer.usernotifications.critical-alerts": true },
+        profiles: ["production"],
+        reason:
+          "A Critical medicine's reminder sounds through silent mode and Focus only in the build that goes to TestFlight and the App Store, where the owner tests it; eas.json turns it on there with EXPO_PUBLIC_CAPSHUG_CRITICAL_ALERTS, and the preview and development builds leave it off.",
       },
       ICLOUD: {
         identifiers: ["iCloud.Fabiofiorita.meuMedicamentoCloudKit"],

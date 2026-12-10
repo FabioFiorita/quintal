@@ -83,7 +83,11 @@ function startPurchases(locale: Locale): Purchases {
 }
 
 function phoneNotifications() {
-  return createExpoNotifications({ storage: AsyncStorage, newId: randomUUID });
+  return createExpoNotifications({
+    storage: AsyncStorage,
+    newId: randomUUID,
+    criticalAlerts: process.env.EXPO_PUBLIC_CAPSHUG_CRITICAL_ALERTS === "on",
+  });
 }
 
 function phoneOldAppData() {

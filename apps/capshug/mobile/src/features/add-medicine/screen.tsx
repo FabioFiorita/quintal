@@ -58,7 +58,7 @@ export function AddMedicineScreen() {
     createMedicine.mutate(input, {
       onSuccess: () => {
         close();
-        void askForReminders(input.schedules);
+        void askForReminders([input]);
       },
       onError: (error) => setSaveProblem(problemMessage(t, error)),
     });

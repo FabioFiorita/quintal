@@ -10,7 +10,7 @@ import { useMutation } from "@tanstack/react-query";
 import { Platform } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { useLanguage, useWhenReady } from "../../ui/index.ts";
-import { useNotificationPermission } from "./permission.ts";
+import { useCriticalAlerts, useNotificationPermission } from "./permission.ts";
 
 const registeredAs = new WeakMap<CapshugClient, string>();
 
@@ -20,27 +20,31 @@ export function useRemindersOnThisDevice() {
   const client = useCapshugClient();
   const account = useSession().data?.account.id;
   const { status } = useNotificationPermission();
+  const critical = useCriticalAlerts().status;
   const registerDevice = useRegisterDevice();
-  const ready = account !== undefined && status === "granted" ? `${account}:${locale}` : undefined;
+  const ready =
+    account !== undefined && status === "granted" && critical !== undefined
+      ? `${account}:${locale}:${critical}`
+      : undefined;
 
-  async function register(accountAndLanguage: string) {
+  async function register(accountLanguageAndCritical: string) {
     const pushToken = await notifications.getPushToken();
     if (pushToken === null) return;
-    const registration = `${accountAndLanguage}:${pushToken}`;
+    const registration = `${accountLanguageAndCritical}:${pushToken}`;
     if (registeredAs.get(client) === registration) return;
     await registerDevice.mutateAsync({
       id: await notifications.deviceId(),
       pushToken,
       platform: Platform.OS === "android" ? "android" : "ios",
       language: locale,
-      criticalAlertsEnabled: false,
+      criticalAlertsEnabled: critical === "on",
       reminderVerbs: [...doseVerbs],
     });
     registeredAs.set(client, registration);
   }
 
-  useWhenReady(ready, (accountAndLanguage) => {
-    register(accountAndLanguage).catch((error: unknown) =>
+  useWhenReady(ready, (key) => {
+    register(key).catch((error: unknown) =>
       reporting.report(error, { where: "app", fatal: false }),
     );
   });

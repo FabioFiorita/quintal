@@ -7,6 +7,7 @@ import {
   resolvedDoses,
   type ActionResponse,
   type CategoryAction,
+  type CriticalAlerts,
   type Notice,
   type NotificationPermission,
   type Notifications,
@@ -18,6 +19,8 @@ export interface LocalNotificationsOptions {
   pushToken?: string;
   deviceId?: string;
   leftByOldApp?: ScheduledOnPhone;
+  criticalAlerts?: CriticalAlerts;
+  criticalAnswer?: Exclude<CriticalAlerts, "unsupported">;
 }
 
 export interface ScheduledOnPhone {
@@ -36,8 +39,12 @@ export function createLocalNotifications({
   pushToken = "ExponentPushToken[local-phone]",
   deviceId = "0f0e0d0c-0b0a-4908-8706-050403020100",
   leftByOldApp = { alarms: [], notifications: [] },
+  criticalAlerts = "unsupported",
+  criticalAnswer = "on",
 }: LocalNotificationsOptions = {}) {
   let status = permission;
+  let critical = criticalAlerts;
+  let criticalRequests = 0;
   let delivered: DeliveredNotification[] = [];
   let categories = new Map<string, CategoryAction[]>();
   let channel: string | null = null;
@@ -57,6 +64,14 @@ export function createLocalNotifications({
       requests += 1;
       if (status === "undetermined") status = answer;
       return status;
+    },
+    criticalAlerts: async () => critical,
+    async requestCriticalAlerts() {
+      if (critical === "unsupported") return critical;
+      criticalRequests += 1;
+      if (status === "undetermined") status = answer;
+      if (critical === "not_asked") critical = criticalAnswer;
+      return critical;
     },
     deviceId: async () => deviceId,
     getPushToken: async () => (status === "granted" ? pushToken : null),
@@ -90,6 +105,9 @@ export function createLocalNotifications({
     setPermission(next: NotificationPermission) {
       status = next;
     },
+    setCriticalAlerts(next: CriticalAlerts) {
+      critical = next;
+    },
     deliver(data: PushData) {
       sent += 1;
       const id = `local-notification-${sent}`;
@@ -116,6 +134,7 @@ export function createLocalNotifications({
     ],
     channel: () => channel,
     permissionRequests: () => requests,
+    criticalRequests: () => criticalRequests,
     settingsOpened: () => settingsOpened,
   };
 }
