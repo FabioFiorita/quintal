@@ -11,10 +11,6 @@ import { asNeededPhone, oldCapshugPhones, skippedMoveNothingYet } from "./fixtur
 const button = (name: string) => page.getByRole("button", { name, exact: true });
 const imports = (entries: readonly { event: string }[]) =>
   entries.filter(({ event }) => event.startsWith("import_")).map(({ event }) => event);
-const oldReminders = [
-  "itsmedtime.7a2d9b5f-3b9c-4b68-8e1d-2a3f4e5d6c7b",
-  "6f1c8a4e-2a8b-4a57-9d0c-1f2e3d4c5b6a-next-reminder",
-];
 
 afterEach(() => {
   forgetRouterNavigations();
@@ -23,11 +19,10 @@ afterEach(() => {
 describe("bringing the old app's medicines into the account", () => {
   const { show } = useTestScreen();
 
-  test("IMP-1, IMP-2, REM-17: the offer says what this phone holds, the same medicines arrive, and the old reminders stop", async () => {
-    const { client, analytics, notifications } = await show(<ImportRoute />, {
+  test("IMP-1, IMP-2: the offer says what this phone holds, and the same medicines arrive", async () => {
+    const { client, analytics } = await show(<ImportRoute />, {
       oldApp: oldCapshugPhones.everyday,
     });
-    notifications.leftByOldApp(oldReminders);
     await expect.element(page.getByText("Your medicines from before the update")).toBeVisible();
     await expect.element(page.getByText("Doses in history")).toBeVisible();
     await expect.element(page.getByText("9", { exact: true })).toBeVisible();
@@ -50,7 +45,6 @@ describe("bringing the old app's medicines into the account", () => {
       refillsCount: 2,
       badgesCount: 2,
     });
-    expect(notifications.scheduled()).toEqual([]);
 
     await button("Continue").click();
     await expect.poll(routerNavigations).toEqual(["/"]);
@@ -101,42 +95,37 @@ describe("bringing the old app's medicines into the account", () => {
     await expect.element(page.getByText(adjusted)).toBeVisible();
   });
 
-  test("a send that fails changes nothing and keeps the old reminders, and Try again brings the medicines in", async () => {
-    const { client, analytics, notifications } = await show(<ImportRoute />, {
+  test("a send that fails changes nothing, and Try again brings the medicines in", async () => {
+    const { client, analytics } = await show(<ImportRoute />, {
       oldApp: oldCapshugPhones.everyday,
     });
-    notifications.leftByOldApp(oldReminders);
     client.failNext("importLegacyData", new TypeError("Network request failed"));
     await button("Bring them in").click();
     await expect.element(page.getByText("Your medicines didn't come in")).toBeVisible();
     expect(await client.listMedicines()).toEqual([]);
     expect(await client.legacyImportReceipt()).toBeNull();
-    expect(notifications.scheduled()).toEqual(oldReminders);
 
     await button("Try again").click();
     await expect.element(page.getByText("Your medicines are in")).toBeVisible();
     expect(await client.listMedicines()).toHaveLength(5);
-    expect(notifications.scheduled()).toEqual([]);
     expect(analytics.read().find(({ event }) => event === "import_failed")).toEqual({
       event: "import_failed",
       properties: { code: "unreachable" },
     });
   });
 
-  test("IMP-1: Not now leaves the account and the old reminders as they are, and Account keeps a row to do it later", async () => {
-    const { client, notifications } = await show(
+  test("IMP-1: Not now leaves the account as it is, and Account keeps a row to do it later", async () => {
+    const { client } = await show(
       <>
         <ImportRoute />
         <AccountRoute />
       </>,
       { oldApp: oldCapshugPhones.everyday },
     );
-    notifications.leftByOldApp(oldReminders);
     await button("Not now").click();
     await expect.poll(routerNavigations).toEqual(["/"]);
     expect(await client.listMedicines()).toEqual([]);
     expect(await client.legacyImportReceipt()).toBeNull();
-    expect(notifications.scheduled()).toEqual(oldReminders);
 
     forgetRouterNavigations();
     await page.getByRole("button", { name: /Bring in your medicines/ }).click();

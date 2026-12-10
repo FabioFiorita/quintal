@@ -299,6 +299,22 @@ describe("REM-2 and ACC-5: this phone gets reminders while signed in", () => {
   });
 });
 
+describe("REM-17: what the old app left scheduled", () => {
+  const { show } = useTestScreen();
+
+  test("opening the app cancels the old app's alarms and reminders, without bringing the medicines in", async () => {
+    const { notifications } = await show(<TodayRoute />, {
+      notifications: {
+        leftByOldApp: {
+          alarms: ["1d6f0b52-3c1e-4f0a-9a57-1c2b3d4e5f60"],
+          notifications: ["itsmedtime.7a2d9b5f-3b9c-4b68-8e1d-2a3f4e5d6c7b"],
+        },
+      },
+    });
+    await expect.poll(() => notifications.scheduled()).toEqual({ alarms: [], notifications: [] });
+  });
+});
+
 describe("REM-5 and REM-6: acting on a reminder", () => {
   const { show } = useTestScreen();
 

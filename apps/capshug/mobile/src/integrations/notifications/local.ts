@@ -17,6 +17,12 @@ export interface LocalNotificationsOptions {
   answer?: Exclude<NotificationPermission, "undetermined">;
   pushToken?: string;
   deviceId?: string;
+  leftByOldApp?: ScheduledOnPhone;
+}
+
+export interface ScheduledOnPhone {
+  alarms: readonly string[];
+  notifications: readonly string[];
 }
 
 export interface DeliveredNotification {
@@ -29,6 +35,7 @@ export function createLocalNotifications({
   answer = "granted",
   pushToken = "ExponentPushToken[local-phone]",
   deviceId = "0f0e0d0c-0b0a-4908-8706-050403020100",
+  leftByOldApp = { alarms: [], notifications: [] },
 }: LocalNotificationsOptions = {}) {
   let status = permission;
   let delivered: DeliveredNotification[] = [];
@@ -37,7 +44,9 @@ export function createLocalNotifications({
   let requests = 0;
   let settingsOpened = 0;
   let sent = 0;
-  let scheduled: string[] = [];
+  let alarms = [...leftByOldApp.alarms];
+  let scheduled = [...leftByOldApp.notifications];
+  let oldAppCleared = false;
   const notices: Notice[] = [];
   const actions = listeners<ActionResponse>();
   const clears = listeners<readonly string[]>();
@@ -66,7 +75,10 @@ export function createLocalNotifications({
       notices.push(notice);
     },
     async clearOldAppReminders() {
+      if (oldAppCleared) return;
+      alarms = [];
       scheduled = [];
+      oldAppCleared = true;
     },
     async openSystemSettings() {
       settingsOpened += 1;
@@ -92,10 +104,11 @@ export function createLocalNotifications({
       const doseIds = resolvedDoses(data);
       if (doseIds) await clears.emit(doseIds);
     },
-    leftByOldApp(ids: readonly string[]) {
-      scheduled.push(...ids);
+    schedule(more: Partial<ScheduledOnPhone>) {
+      alarms.push(...(more.alarms ?? []));
+      scheduled.push(...(more.notifications ?? []));
     },
-    scheduled: (): readonly string[] => [...scheduled],
+    scheduled: (): ScheduledOnPhone => ({ alarms: [...alarms], notifications: [...scheduled] }),
     notices: (): readonly Notice[] => [...notices],
     delivered: (): readonly DeliveredNotification[] => [...delivered],
     categories: (category: string): readonly CategoryAction[] => [

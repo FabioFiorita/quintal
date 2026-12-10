@@ -1,5 +1,6 @@
 import type { PushData } from "@capshug/contracts";
 import { expect, test } from "vitest";
+import type { ScheduledOnPhone } from "./local.ts";
 import type { ActionResponse, CategoryAction, Notice, Notifications } from "./notifications.ts";
 
 export interface NotificationsPhone {
@@ -10,8 +11,8 @@ export interface NotificationsPhone {
   delivered(): readonly unknown[];
   categories(category: string): readonly CategoryAction[];
   settingsOpened(): number;
-  leftByOldApp(ids: readonly string[]): void;
-  scheduled(): readonly string[];
+  schedule(more: Partial<ScheduledOnPhone>): void;
+  scheduled(): ScheduledOnPhone;
   notices(): readonly Notice[];
 }
 
@@ -132,16 +133,19 @@ export function testNotifications(
     expect(phone.delivered()).toEqual([dueAtNine]);
   });
 
-  test("REM-17: the reminders the old app left scheduled are cleared, and new pushes still arrive", async () => {
+  test("REM-17: the first launch cancels the alarms and reminders the old app left, and new pushes still arrive", async () => {
     const phone = await create("granted");
-    phone.leftByOldApp([
-      "itsmedtime.7a2d9b5f-3b9c-4b68-8e1d-2a3f4e5d6c7b",
-      "6f1c8a4e-2a8b-4a57-9d0c-1f2e3d4c5b6a-next-reminder",
-      "consolidated-low-stock",
-    ]);
+    phone.schedule({
+      alarms: ["1d6f0b52-3c1e-4f0a-9a57-1c2b3d4e5f60", "2e7a1c63-4d2f-4a1b-8b68-2d3c4e5f6a71"],
+      notifications: [
+        "itsmedtime.7a2d9b5f-3b9c-4b68-8e1d-2a3f4e5d6c7b",
+        "6f1c8a4e-2a8b-4a57-9d0c-1f2e3d4c5b6a-next-reminder",
+        "consolidated-low-stock",
+      ],
+    });
     phone.deliver(dueAtEight);
     await phone.notifications.clearOldAppReminders();
-    expect(phone.scheduled()).toEqual([]);
+    expect(phone.scheduled()).toEqual({ alarms: [], notifications: [] });
     expect(phone.delivered()).toEqual([dueAtEight]);
   });
 
@@ -152,5 +156,17 @@ export function testNotifications(
     await phone.notifications.showNotice(notice);
     expect(phone.notices()).toEqual([notice]);
     expect(phone.delivered()).toEqual([dueAtEight]);
+  });
+
+  test("REM-17: later launches keep the alarms and reminders the app scheduled itself", async () => {
+    const phone = await create("granted");
+    await phone.notifications.clearOldAppReminders();
+    const own = {
+      alarms: ["3f8b2d74-5e3a-4b2c-9c79-3e4d5f6a7b82"],
+      notifications: ["capshug-own"],
+    };
+    phone.schedule(own);
+    await phone.notifications.clearOldAppReminders();
+    expect(phone.scheduled()).toEqual(own);
   });
 }

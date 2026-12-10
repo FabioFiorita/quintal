@@ -85,7 +85,7 @@ function failureCode(error: unknown) {
 
 export function ImportScreen() {
   const { t, locale } = useLanguage();
-  const { analytics, notifications, reporting } = useIntegrations();
+  const { analytics } = useIntegrations();
   const client = useCapshugClient();
   const importing = useCapshugImport({ enabled: true });
   const send = useMutation({ ...importLegacyDataMutationOptions(client), networkMode: "always" });
@@ -103,9 +103,6 @@ export function ImportScreen() {
       }
       send={async (payload) => {
         const result = await send.mutateAsync(payload);
-        await notifications.clearOldAppReminders().catch((error: unknown) => {
-          reporting.report(error, { where: "app", fatal: false });
-        });
         return {
           alreadyImported: result.alreadyImported,
           importedOn: day(result.importedAt),

@@ -6,6 +6,7 @@ import { widgetProblemFile, widgetSnapshotFile, type WidgetShelf } from "./widge
 interface QuintalAppleModule {
   writeAppGroupFile(appGroup: string, name: string, contents: string | null): Promise<void>;
   reloadAllTimelines(): void;
+  cancelAllAlarms(): Promise<number>;
 }
 
 const native = () => requireNativeModule<QuintalAppleModule>("QuintalApple");
@@ -42,4 +43,8 @@ export function createAppleWidgetShelf(appGroup: string): WidgetShelf {
       native().reloadAllTimelines();
     },
   };
+}
+
+export function cancelAllAlarms() {
+  return native().cancelAllAlarms();
 }

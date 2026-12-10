@@ -70,6 +70,7 @@ export function listenForReminders({
     });
   }
 
+  notifications.clearOldAppReminders().catch(report);
   notifications.registerCategories(reminderLabels(t)).catch(report);
   const stopActions = notifications.onActionResponse((response) =>
     act(response).catch(async (error: unknown) => {

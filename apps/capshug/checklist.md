@@ -546,9 +546,9 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### REM-17 Clear what the old app left scheduled
 
-- Does: After the import, remove the local notifications the old app scheduled up to 30 days ahead, so they don't ring next to the server's reminders; AlarmKit alarms wait for native code. Whether they survive an app update is unverified.
+- Does: The first time Capshug opens after the update, cancel every AlarmKit alarm and local notification the old app scheduled ahead, whether or not the medicines are brought in, so a dose taken early doesn't ring and no dose reminds twice. It runs once per install, so Capshug's own alarms (REM-9) stay; schedule them only after it has run. Nothing happens on Android.
 - Surfaces: ios
-- Check: iOS simulator: install a build of the old app with an Alarm medicine due in 10 minutes, update to Capshug → only the server's reminder or Capshug's alarm arrives, and the debug list of pending local notifications is empty.
+- Check: iOS simulator: install the old app with an Alarm medicine due in 10 minutes, update to Capshug and open it → no alarm or pending local notification is left, and only the server's reminder arrives; open it again → nothing changes.
 
 ## Stock and refills
 
