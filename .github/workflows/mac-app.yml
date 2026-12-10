@@ -1,0 +1,139 @@
+# Builds, signs and notarizes the Tastik Mac app for a release tag tastik-v<version>, checks the app
+# inside the DMG the way a downloaded copy meets a Mac, and puts the DMG, the ZIP and the update file
+# on that tag's GitHub Release as a draft. The owner publishes the draft; until then nobody can
+# download it, and the app doesn't offer it as an update. The build job waits for the owner's
+# approval on the production environment, which holds the Developer ID certificate and the App
+# Store Connect key and accepts only release tags. Only the draft job can write to the repository,
+# and it sees no signing secret. The procedure and the way back: .agents/skills/release/SKILL.md.
+name: Mac app
+
+on:
+  push:
+    tags: ["tastik-v*"]
+
+permissions: {}
+
+concurrency:
+  group: mac-app-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+      - id: plan
+        run: node tooling/release/plan.ts
+        env:
+          EVENT: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+
+  build:
+    needs: plan
+    runs-on: macos-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    environment: production
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
+      - run: pnpm install --frozen-lockfile --filter "@tastik/desktop..."
+      - name: Developer ID certificate into a keychain that lives only for this job
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          keychain="$RUNNER_TEMP/release.keychain-db"
+          password=$(openssl rand -hex 24)
+          printf '%s' "$CSC_LINK" | base64 --decode > "$RUNNER_TEMP/certificate.p12"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          security import "$RUNNER_TEMP/certificate.p12" -P "$CSC_KEY_PASSWORD" -A -t cert -f pkcs12 -k "$keychain"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          rm "$RUNNER_TEMP/certificate.p12"
+      - name: Build, sign and notarize
+        run: pnpm --filter @tastik/desktop package:production --notarize
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY_B64: ${{ secrets.ASC_PRIVATE_KEY_B64 }}
+      - name: The app inside the DMG is signed, notarized, accepted by Gatekeeper, and opens
+        run: pnpm --filter @tastik/desktop check:release "dist/packages/Tastik-$VERSION-arm64.dmg"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mac-app
+          path: |
+            apps/tastik/desktop/dist/packages/Tastik-${{ env.VERSION }}-arm64.dmg
+            apps/tastik/desktop/dist/packages/Tastik-${{ env.VERSION }}-arm64-mac.zip
+            apps/tastik/desktop/dist/packages/Tastik-${{ env.VERSION }}-arm64-mac.zip.blockmap
+            apps/tastik/desktop/dist/packages/latest-mac.yml
+          if-no-files-found: error
+          retention-days: 14
+      - name: Remove the keychain
+        if: always()
+        run: security delete-keychain "$RUNNER_TEMP/release.keychain-db" || true
+
+  draft:
+    needs: [plan, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: mac-app
+          path: mac-app
+      # A published release is already on people's Macs, and an installed copy never moves back a
+      # version, so only a draft takes new files. Stale files go, so the download page and the
+      # app's updater only ever see this build.
+      - name: Put the build on the tag's draft release
+        run: |
+          set -euo pipefail
+          notes="Tastik $VERSION for Macs with Apple silicon, signed and notarized by $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. Publishing this release offers it on the download page and as an update in the app."
+          if ! draft=$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null); then
+            gh release create "$TAG" mac-app/* --draft --verify-tag --title "Tastik $VERSION (macOS)" --notes "$notes"
+            exit 0
+          fi
+          if [ "$draft" != true ]; then
+            echo "::error::$TAG is already published, and an installed copy never moves back a version. Release the next version instead."
+            exit 1
+          fi
+          for asset in $(gh release view "$TAG" --json assets --jq '.assets[].name'); do
+            [ -e "mac-app/$asset" ] || gh release delete-asset "$TAG" "$asset" --yes
+          done
+          gh release upload "$TAG" mac-app/* --clobber
+          gh release edit "$TAG" --title "Tastik $VERSION (macOS)" --notes "$notes"
