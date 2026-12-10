@@ -11801,6 +11801,12 @@
                       "format": "date",
                       "description": "Without a subscription, the local date dose reminders stop: 30 days after the plan ended, or after the account was created when it never had one. Null while subscribed."
                     },
+                    "remindersStopAt": {
+                      "type": ["string", "null"],
+                      "format": "date-time",
+                      "default": null,
+                      "description": "Without a subscription, the moment dose reminders stop, on remindersStopOn. Before it they come without Take or Snooze, and the phone's alarms follow the same rule (doseReminderAt). Null while subscribed, and from a server older than this field."
+                    },
                     "remindersStopReason": {
                       "type": ["string", "null"],
                       "enum": ["plan_ended", "never_subscribed", null],

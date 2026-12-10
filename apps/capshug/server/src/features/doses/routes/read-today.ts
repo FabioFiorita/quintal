@@ -32,6 +32,7 @@ export const readTodayRoute = medicineRoutes().openapi(route, async (context) =>
     {
       ...(await readToday(doses, date)),
       remindersStopOn: stop?.on ?? null,
+      remindersStopAt: stop?.at ?? null,
       remindersStopReason: stop?.reason ?? null,
     },
     200,

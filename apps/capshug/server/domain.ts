@@ -20,7 +20,6 @@ export {
   listDevices,
   registerDevice,
   reminderPreferences,
-  remindersStopAt,
   removeDevice,
   reportAlarms,
   updateReminderPreferences,

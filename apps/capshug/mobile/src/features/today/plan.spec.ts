@@ -34,6 +34,7 @@ function day(doses: Dose[], rest: Partial<Today> = {}): Today {
   }));
   return {
     remindersStopOn: null,
+    remindersStopAt: null,
     remindersStopReason: null,
     date: "2026-12-04",
     timeZone: "UTC",

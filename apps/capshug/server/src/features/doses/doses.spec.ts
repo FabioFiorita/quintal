@@ -147,6 +147,7 @@ test("TOD-15: a new account has an empty Today, and after adding one it counts t
     done: [],
     left: 0,
     remindersStopOn: null,
+    remindersStopAt: null,
     remindersStopReason: null,
   });
   await create(token, { schedules: [daily(["08:00", "14:00", "20:00"])] });
