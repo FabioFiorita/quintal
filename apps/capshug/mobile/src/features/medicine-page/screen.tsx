@@ -159,7 +159,6 @@ function Schedules({ medicine }: { medicine: Medicine }) {
           {scheduleText(t, locale, clock.writeTime, schedule, medicine)}
         </Text>
       ))}
-      <Text variant="quiet">{t("medicinePage.alert", { kind: t(`alert.${medicine.alert}`) })}</Text>
     </Section>
   );
 }

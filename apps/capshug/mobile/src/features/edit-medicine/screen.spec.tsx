@@ -63,6 +63,26 @@ describe("editing a medicine on the phone", () => {
     expect(after?.version).toBe(2);
   });
 
+  test("REM-7: the form offers no reminder kinds, and saving a medicine kept on Alarm from the old app keeps that choice for when alarms come", async () => {
+    const { client } = await show(<EditMedicineScreen medicineId={medicineId} />, {
+      before: async (local) => {
+        await addLosartana(local);
+        const [saved] = await local.listMedicines();
+        await local.updateMedicine(medicineId, { version: saved!.version, alert: "alarm" });
+      },
+    });
+    await expect.element(textbox("Name")).toHaveValue("Losartana");
+    for (const kind of ["Reminder", "Notification", "Critical alert", "Alarm"])
+      await expect.element(page.getByText(kind, { exact: true })).not.toBeInTheDocument();
+    await textbox("Name").fill("Losartana Potássica");
+    await button("Save").click();
+    await expect.poll(routerNavigations).toEqual(["back"]);
+    expect((await client.listMedicines())[0]).toMatchObject({
+      name: "Losartana Potássica",
+      alert: "alarm",
+    });
+  });
+
   test("a rename keeps the schedule's revision", async () => {
     const { client } = await show(<EditMedicineScreen medicineId={medicineId} />, {
       before: addLosartana,

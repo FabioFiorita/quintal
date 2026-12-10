@@ -86,6 +86,7 @@ export const everydayMedicines = {
     medication(1, {
       name: "Losartana",
       strength: "50 mg",
+      delivery: "alarm",
       remaining_quantity: 28,
       color: 0x5856d6ff,
     }),

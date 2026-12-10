@@ -60,7 +60,6 @@ describe("turning the medicine form into a new medicine", () => {
         strength: "50 mg",
         form: "pill",
         color: "blue",
-        alert: "notification",
         stock: 30,
         courseEndsAtStock: null,
         schedules: [

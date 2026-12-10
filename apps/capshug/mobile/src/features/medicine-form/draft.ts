@@ -3,7 +3,6 @@ import {
   limits,
   newMedicineDefaults,
   unitForForm,
-  type AlertKind,
   type CatalogMedicine,
   type CourseEnd,
   type CreateMedicine,
@@ -48,7 +47,6 @@ export interface MedicineDraft {
   readonly unit: DoseUnit;
   readonly strength: string;
   readonly color: MedicineColor;
-  readonly alert: AlertKind;
   readonly notes: string;
   readonly schedules: readonly ScheduleDraft[];
 }
@@ -118,7 +116,6 @@ export function newMedicineDraft(
     unit: unitForForm("pill"),
     strength: "",
     color: newMedicineDefaults.color,
-    alert: newMedicineDefaults.alert,
     notes: "",
     schedules: [newSchedule(scheduleId, timeKey, today)],
     stock: "",
@@ -162,7 +159,6 @@ export function medicineDraftOf(medicine: Medicine, locale: string): MedicineDra
     unit: medicine.unit,
     strength: medicine.strength ?? "",
     color: medicine.color,
-    alert: medicine.alert,
     notes: medicine.notes,
     schedules: medicine.schedules.map((schedule) => scheduleDraftOf(schedule, locale)),
   };
@@ -185,7 +181,6 @@ export function newMedicineDraftOf(input: CreateMedicine, locale: string): NewMe
     unit: input.unit ?? unitForForm(input.form),
     strength: input.strength ?? "",
     color: input.color ?? newMedicineDefaults.color,
-    alert: input.alert ?? newMedicineDefaults.alert,
     notes: input.notes ?? "",
     schedules: input.schedules.map((schedule) => scheduleDraftOf(schedule, locale)),
     stock: input.stock == null ? "" : amountField(input.stock, locale),
@@ -352,7 +347,6 @@ function medicineFields(check: Checker, draft: MedicineDraft) {
     unit: draft.unit,
     strength: check.text("strength", draft.strength, limits.strengthLength, false),
     color: draft.color,
-    alert: draft.alert,
     notes: check.text("notes", draft.notes, limits.notesLength, false) ?? "",
     schedules: draft.schedules.map((schedule, index) => scheduleInput(check, schedule, index)),
   };

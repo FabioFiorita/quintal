@@ -499,29 +499,29 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### REM-7 Choose the alert type per medicine
 
-- Does: Regular (Time Sensitive on iOS), Critical, or Alarm, with a short explanation of each.
+- Does: For now every dose reminder is a notification (Time Sensitive on iOS). The form offers no choice and the medicine's page doesn't mention one, because Critical and Alarm don't work yet (REM-8, REM-9). A medicine already on Critical or Alarm, including one brought in from the old app, keeps that choice stored for when they work, and gets the same notification until then. The choice comes back to the form, with a short explanation of each kind, together with REM-8 and REM-9.
 - Surfaces: ios, server
-- Check: server: the medicine's `alert` sets the push's interruption level (time-sensitive or critical).
-  - phone: the picker saves.
+- Check: server: the medicine's `alert` sets the push's interruption level (time-sensitive, or critical only on a device that allowed critical alerts).
+  - phone: a medicine kept on Alarm opens in Edit with no reminder kinds and keeps Alarm when saved (`edit-medicine/screen.spec.tsx`); its page doesn't mention Alarm (`medicine-page/screen.spec.tsx`).
   - Device: with a Focus that allows no apps, and Time Sensitive notifications allowed for Capshug, a dose reminder still comes through.
 
 ### REM-8 Critical alerts
 
-- Does: The reminder sounds even in silent mode or Focus. Until the user allows critical alerts, it is sent as Time Sensitive. The app ID, which every build shares, has Apple's permission; the preview build turns critical alerts off, and the owner tests them through TestFlight.
+- Does: Not built yet: the app never asks for critical alerts and registers every device without them, so a Critical medicine gets the Time Sensitive reminder. When built: the reminder sounds even in silent mode or Focus. Until the user allows critical alerts, it is sent as Time Sensitive. The app ID, which every build shares, has Apple's permission; the preview build turns critical alerts off, and the owner tests them through TestFlight.
 - Surfaces: ios, server
 - Check: server: a Critical medicine with the device's critical permission off → a time-sensitive payload; on → a critical payload.
   - Device: on an iPhone with the entitlement, a critical push sounds while muted.
 
 ### REM-9 Alarm mode with AlarmKit
 
-- Does: The phone schedules the next ~24 hours of alarm-mode doses as AlarmKit alarms, tells the server which doses it covers, and rebuilds them each time it opens. A silent push cancels an alarm when its dose is taken elsewhere. A dose no device covers (alarm access denied, or a phone not opened in 24 hours) gets a regular push instead.
+- Does: Not built yet: the phone schedules no AlarmKit alarms and reports none, so the server sends every Alarm dose a regular push (that server half works). When built: the phone schedules the next ~24 hours of alarm-mode doses as AlarmKit alarms, tells the server which doses it covers, and rebuilds them each time it opens. A silent push cancels an alarm when its dose is taken elsewhere. A dose no device covers (alarm access denied, or a phone not opened in 24 hours) gets a regular push instead.
 - Surfaces: ios, server
 - Check: iOS simulator: an alarm medicine due in 2 minutes → the alarm rings with Take. Second run: take it through the server first → the silent push cancels the alarm and nothing rings.
   - server: an alarm dose no device reported → a regular push.
 
 ### REM-10 Take from the alarm
 
-- Does: The alarm's Take button records the dose without opening the app.
+- Does: Not built yet (needs REM-9). When built: the alarm's Take button records the dose without opening the app.
 - Surfaces: ios, server
 - Check: iOS simulator: let the alarm ring → Take → server: the dose is taken.
 
@@ -833,7 +833,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### SET-2 Permission status
 
-- Does: Settings → Reminders says whether notifications are on, with a button to ask or to open the device settings.
+- Does: Settings → Reminders says whether notifications are on, with a button to ask or to open the device settings. It covers notifications only; critical alert and alarm access join it with REM-8 and REM-9.
 - Surfaces: ios
 - Check: phone: with notifications denied → Reminders reads Off, and Open device settings opens the device settings.
 
@@ -896,7 +896,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### ONB-5 Ask for critical alerts and alarms when they're chosen
 
-- Does: Asked when a Critical or Alarm medicine is saved, or from Settings.
+- Does: Not built yet: nothing asks, since the form offers no Critical or Alarm (REM-7). When built: asked when a Critical or Alarm medicine is saved, or from Settings.
 - Surfaces: ios
 - Check: iOS simulator: save an Alarm medicine → the AlarmKit prompt.
 

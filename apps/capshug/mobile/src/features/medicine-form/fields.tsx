@@ -1,5 +1,4 @@
 import {
-  alertKinds,
   doseVerb,
   limits,
   medicineColors,
@@ -561,15 +560,6 @@ export function MedicineFields({
           onPress={() => set({ schedules: [...schedules, newSchedule(newId(), newId(), today)] })}
         />
       ) : null}
-      <View className="gap-1.5">
-        <Text variant="label">{t("medicineForm.alert")}</Text>
-        <Choice
-          label={t("medicineForm.alert")}
-          value={draft.alert}
-          onChange={(alert) => set({ alert })}
-          options={alertKinds.map((alert) => ({ value: alert, label: t(`alert.${alert}`) }))}
-        />
-      </View>
       {afterSchedules}
       <TextField
         label={t("medicineForm.notes")}

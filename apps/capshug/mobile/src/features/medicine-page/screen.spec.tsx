@@ -130,7 +130,6 @@ describe("Capshug's medicine page", () => {
     await expect.element(page.getByText("Active ingredient: losartana")).toBeVisible();
     await expect.element(page.getByText("Stock runs out in 52 days")).toBeVisible();
     await expect.element(page.getByText("Every day at 8:00 AM (1 pill)")).toBeVisible();
-    await expect.element(page.getByText("Reminder: Notification")).toBeVisible();
     await expect.element(page.getByText("Keep away from heat")).toBeVisible();
     await expect.element(button("Refill")).toBeVisible();
     await expect.element(button("Take Losartana Potássica")).not.toBeInTheDocument();
@@ -154,6 +153,14 @@ describe("Capshug's medicine page", () => {
         .elements()
         .filter((label) => !label.closest('[role="button"]')),
     ).toHaveLength(2);
+  });
+
+  test("REM-7: a medicine kept on Alarm from the old app says nothing about Alarm, since its reminders come as notifications", async () => {
+    await show(<MedicinePageScreen medicineId={losartanaId} />, {
+      before: (client) => losartana(client, { alert: "alarm" }),
+    });
+    await expect.element(page.getByText("Every day at 8:00 AM (1 pill)")).toBeVisible();
+    await expect.element(page.getByText(/Reminder|Alarm|Critical/)).not.toBeInTheDocument();
   });
 
   test("MPG-2: Leaflet on Anvisa opens the medicine's official leaflet", async () => {

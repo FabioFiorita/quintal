@@ -151,6 +151,7 @@ describe.each(Object.entries(phones))("reading %s", (_, phoneWith) => {
       expect.objectContaining({ scheduleId: null, amount: 2, takenAt: "2026-10-05T15:00:00.000Z" }),
     ]);
     expect(named(found, "Ibuprofeno").color).toBe("red");
+    expect(losartana.alert).toBe("alarm");
   });
 
   test("a schedule the person changed in 5.0.1 comes in as its latest version, with the earlier version's doses", async () => {
