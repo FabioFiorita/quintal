@@ -207,6 +207,7 @@ export default {
   "medicines.left": "{{amount}} left",
   "medicines.leftWithUnit": "{{amount}} {{unit}} left",
   "medicines.packLevel": "{{left}} of {{total}} left",
+  "medicines.namedPackLevel": "{{name}}, {{left}} of {{total}} left",
   "medicines.ranOut": "Out of stock",
   "medicines.runsOutToday": "Stock runs out today",
   "medicines.runsOutTomorrow": "Stock runs out tomorrow",

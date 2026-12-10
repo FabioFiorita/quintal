@@ -71,7 +71,11 @@ export function PacksDemo({ locale }: { locale: Locale }) {
     <div ref={ref} aria-hidden="true" className="grid gap-3">
       {packs.map(({ name, medicine, unit }) => {
         const pack = packState(medicine);
-        const label = t("medicines.packLevel", { left: pack.left, total: pack.total });
+        const label = t("medicines.namedPackLevel", {
+          name,
+          left: pack.left,
+          total: pack.total,
+        });
         return (
           <div
             key={name}

@@ -212,6 +212,7 @@ export default {
   "medicines.left": "Estoque: {{amount}}",
   "medicines.leftWithUnit": "Estoque: {{amount}} {{unit}}",
   "medicines.packLevel": "{{left}} de {{total}} no estoque",
+  "medicines.namedPackLevel": "{{name}}, {{left}} de {{total}} no estoque",
   "medicines.ranOut": "Sem estoque",
   "medicines.runsOutToday": "O estoque acaba hoje",
   "medicines.runsOutTomorrow": "O estoque acaba amanhã",

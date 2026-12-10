@@ -59,7 +59,7 @@ describe("Capshug's Medicines screen", () => {
         await client.recordStock(made.id, { id: client.newId(), kind: "adjust", count: 9 });
       },
     });
-    const pack = page.getByLabelText("9 of 10 left");
+    const pack = page.getByLabelText("Losartana, 9 of 10 left");
     await expect.element(pack).toBeInTheDocument();
     expect(pack.element().children).toHaveLength(10);
     await expect.element(page.getByText("Stock runs out in 9 days")).toBeVisible();
@@ -80,10 +80,10 @@ describe("Capshug's Medicines screen", () => {
       },
     });
     for (const [label, text] of [
-      ["10 of 10 left", "Stock runs out in 10 days"],
-      ["8 of 10 left", "Stock runs out in 8 days"],
-      ["0 of 10 left", "Out of stock"],
-      ["5 of 10 left", "Stock runs out in 5 days"],
+      ["Losartana, 10 of 10 left", "Stock runs out in 10 days"],
+      ["Atenolol, 8 of 10 left", "Stock runs out in 8 days"],
+      ["Sinvastatina, 0 of 10 left", "Out of stock"],
+      ["Metformina, 5 of 10 left", "Stock runs out in 5 days"],
     ]) {
       const pack = page.getByLabelText(label);
       await expect.element(pack).toBeInTheDocument();
@@ -127,9 +127,9 @@ describe("Capshug's Medicines screen", () => {
       },
     });
     for (const [label, lines] of [
-      ["95 mL of 100 mL left", ["95 mL left", "Stock runs out in 19 days"]],
-      ["30 g of 30 g left", ["30 g left"]],
-      ["90 of 90 left", ["90 left", "Stock runs out in 90 days"]],
+      ["Xarope, 95 mL of 100 mL left", ["95 mL left", "Stock runs out in 19 days"]],
+      ["Pomada, 30 g of 30 g left", ["30 g left"]],
+      ["Vitamina D, 90 of 90 left", ["90 left", "Stock runs out in 90 days"]],
     ] as const) {
       const level = page.getByLabelText(label);
       await expect.element(level).toBeInTheDocument();
@@ -158,11 +158,11 @@ describe("Capshug's Medicines screen", () => {
         });
       },
     });
-    const pen = page.getByLabelText("300 units of 300 units left");
+    const pen = page.getByLabelText("Lantus, 300 units of 300 units left");
     await expect.element(pen).toBeInTheDocument();
     expect(pen.element().children).toHaveLength(1);
     await expect.element(page.getByText("300 units left", { exact: true })).toBeVisible();
-    const pack = page.getByLabelText("4 of 4 left");
+    const pack = page.getByLabelText("Ozempic, 4 of 4 left");
     await expect.element(pack).toBeInTheDocument();
     expect(pack.element().children).toHaveLength(4);
   });
@@ -180,6 +180,9 @@ describe("Capshug's Medicines screen", () => {
         }),
     });
     await expect.element(page.getByText("Estoque: 300 UI", { exact: true })).toBeVisible();
+    await expect
+      .element(page.getByLabelText("Lantus, 300 UI de 300 UI no estoque"))
+      .toBeInTheDocument();
   });
 
   test("STK-7: a medicine without stock says it isn't counting", async () => {

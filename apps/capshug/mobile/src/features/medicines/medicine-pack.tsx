@@ -20,7 +20,8 @@ export function PackPicture({ medicine, quiet }: { medicine: Medicine; quiet: bo
   const { t, locale } = useLanguage();
   const pack = packOf(medicine);
   if (pack.kind === "uncounted") return null;
-  const label = t("medicines.packLevel", {
+  const label = t("medicines.namedPackLevel", {
+    name: medicine.name,
     left: quantityText(t, locale, Math.max(medicine.stock ?? 0, 0), medicine.unit),
     total: quantityText(
       t,
