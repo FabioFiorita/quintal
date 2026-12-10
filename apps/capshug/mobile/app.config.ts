@@ -25,6 +25,7 @@ const backgrounds = backgroundColors(
 );
 const criticalAlerts = process.env.EXPO_PUBLIC_CAPSHUG_CRITICAL_ALERTS === "on";
 const microphoneReason = "Capshug listens when you tap the microphone to say your medicine.";
+const alarmReason = "Capshug rings like an alarm clock at dose time for medicines set to Alarm.";
 
 export const brazilianPermissionReasons = {
   NSMicrophoneUsageDescription:
@@ -35,6 +36,8 @@ export const brazilianPermissionReasons = {
     "O Capshug lê a caixa do remédio ou a receita na foto que você escolher.",
   NSCameraUsageDescription: "O Capshug lê a caixa do remédio ou a receita na foto que você tirar.",
   NSFaceIDUsageDescription: "Permita que o Capshug use o Face ID.",
+  NSAlarmKitUsageDescription:
+    "O Capshug toca como um despertador na hora da dose dos remédios com Alarme.",
   NSLocalNetworkUsageDescription:
     "O Expo Dev Launcher usa a rede local para encontrar os servidores de desenvolvimento no seu computador.",
 };
@@ -52,7 +55,7 @@ const config: ExpoConfig = {
   ios: {
     bundleIdentifier: appId,
     appleTeamId: "9QH8M89WF9",
-    infoPlist: { CFBundleAllowMixedLocalizations: true },
+    infoPlist: { CFBundleAllowMixedLocalizations: true, NSAlarmKitUsageDescription: alarmReason },
     appStoreUrl: "https://apps.apple.com/app/id1580757092",
     deploymentTarget: "27.0",
     supportsTablet: true,

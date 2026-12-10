@@ -32,7 +32,7 @@ import {
   onboardingOnDevice,
 } from "@quintal/onboarding/client";
 import type { SavedJourney } from "@quintal/onboarding/contracts";
-import { QueryClientProvider } from "@tanstack/react-query";
+import { focusManager, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { capshugDevTools } from "../development-tools.ts";
 import { EntryGate } from "../features/paywall/entry-gate.tsx";
@@ -47,6 +47,8 @@ import {
   createLocalNotifications,
   type LocalNotificationsOptions,
 } from "../integrations/notifications/local.ts";
+import { createLocalAlarmClock } from "@quintal/apple/local";
+import { keepAlarmsCurrent } from "../features/alarms/keep-current.ts";
 import { createLocalPhotos } from "../integrations/photo-picker/local.ts";
 import { IntegrationsProvider } from "../integrations/provider.ts";
 import { createLocalPurchases } from "@quintal/subscriptions/mobile/purchases/local";
@@ -83,6 +85,7 @@ export function useTestScreen() {
       devTools = false,
       nativeSignIn: nativeSignInOptions,
       notifications: notificationOptions,
+      alarms: alarmOptions = { access: "unsupported" },
       oldApp = noOldApp,
       ...options
     }: Partial<LocalCapshugClientOptions> & {
@@ -93,6 +96,7 @@ export function useTestScreen() {
       devTools?: boolean;
       nativeSignIn?: LocalNativeSignInOptions;
       notifications?: LocalNotificationsOptions;
+      alarms?: Parameters<typeof createLocalAlarmClock>[0];
       oldApp?: OldAppFixture;
       before?: (client: LocalCapshugClient) => Promise<unknown>;
       speech?: LocalSpeechOptions;
@@ -121,6 +125,7 @@ export function useTestScreen() {
     if (aiChoice.consented) await deviceAiChoice.allow();
     if (!aiChoice.enabled) await deviceAiChoice.setEnabled(false);
     const notifications = createLocalNotifications(notificationOptions);
+    const alarms = createLocalAlarmClock(alarmOptions);
     const oldAppData = createLocalOldAppData(oldApp);
     const importDevice = importOnDevice(memoryStorage(), "capshug");
     const errorReporting = createLocalErrorReporting(errorContextSchema);
@@ -145,6 +150,7 @@ export function useTestScreen() {
       firstMedicine,
       aiChoice: deviceAiChoice,
       notifications: notifications.notifications,
+      alarms: alarms.clock,
       oldAppData: oldAppData.data,
       importDevice,
       reviewPrompt: {
@@ -156,6 +162,21 @@ export function useTestScreen() {
       },
       devTools: devTools ? capshugDevTools(() => client, onboarding, firstMedicine) : undefined,
     };
+    const switched: string[][] = [];
+    keepAlarmsCurrent({
+      clock: alarms.clock,
+      client,
+      queryClient,
+      t: translator(locale),
+      deviceId: () => notifications.notifications.deviceId(),
+      ready: Promise.resolve(),
+      reporting,
+      appReturns: (onReturn) =>
+        focusManager.subscribe((focused) => {
+          if (focused) onReturn();
+        }),
+      onSwitchedToNotifications: (names) => switched.push([...names]),
+    });
     listenForReminders({
       notifications: notifications.notifications,
       client,
@@ -190,6 +211,7 @@ export function useTestScreen() {
       firstMedicine,
       aiChoice: deviceAiChoice,
       notifications,
+      alarms: { ...alarms, switched: () => switched },
       oldAppData,
       importDevice,
       reported: errorReporting.read,

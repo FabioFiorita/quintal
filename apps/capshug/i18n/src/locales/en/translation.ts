@@ -818,6 +818,14 @@ export default {
   "reminders.criticalAlertsOff": "Off",
   "reminders.criticalAlertsNotAsked": "Not asked yet",
   "reminders.allowCriticalAlerts": "Allow critical alerts",
+  "reminders.alarms": "Alarms",
+  "reminders.alarmsOn": "On",
+  "reminders.alarmsNotAsked": "Not asked yet",
+  "reminders.allowAlarms": "Allow alarms",
+  "reminders.alarmsSwitchedOne": "{{name}} will remind you with a notification",
+  "reminders.alarmsSwitchedMany": "Your Alarm medicines will remind you with a notification",
+  "reminders.alarmsSwitchedWhy":
+    "Alarms aren't allowed on this phone. To use them, allow alarms in your device's settings and choose Alarm again.",
   "reminders.lowStockAlerts": "Low-stock alerts",
   "reminders.lowStockAlertsFailed": "Low-stock alerts didn't change. Try again.",
   "paywall.yearlyTrial": "{{price}} a year, first week free",
@@ -1158,6 +1166,7 @@ export default {
   "widget.offline": "You're offline. Try again when you're back online.",
   "widget.failed": "Couldn't mark it as taken. Try again.",
   "widget.dose": "Dose",
+  "widget.alarm": "Alarm",
   "widget.doseVersion": "Dose version",
   "import.offerTitle": "Your medicines from before the update",
   "import.offerBody":

@@ -516,16 +516,18 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### REM-9 Alarm mode with AlarmKit
 
-- Does: The phone schedules the next ~24 hours of alarm-mode doses as AlarmKit alarms, tells the server which doses it covers, and rebuilds them each time it opens. A silent push cancels an alarm when its dose is taken elsewhere. A dose no device covers (alarm access denied, or a phone not opened in 24 hours) gets a regular push instead.
+- Does: The phone schedules the next ~24 hours of alarm-mode doses as AlarmKit alarms, one per dose time, titled like the reminder push, and tells the server which doses it covers. It rebuilds them each time it opens, after each change, and once alarms are allowed. A silent push cancels an alarm when its dose is taken elsewhere. A dose no device covers (a phone not opened in 24 hours, or one whose report failed) gets a regular push instead; the follow-up 30 minutes later is a push either way. When the person refuses alarm access or turns it off later, every medicine on Alarm changes to Notification (Time Sensitive), including ones that arrive from an import or another device, and a dialog says so with Open device settings, so the form never shows Alarm for something that can't ring. It's checked when the permission is answered and each time the app opens or returns. After the plan ends, alarms follow the same rule as pushes (#431): 30 more days without Take, then none. Settings → Reminders shows Alarms with Allow alarms until they're asked, then On.
 - Surfaces: ios, server
-- Check: iOS simulator: an alarm medicine due in 2 minutes → the alarm rings with Take. Second run: take it through the server first → the silent push cancels the alarm and nothing rings.
+- Check: iOS simulator: an alarm medicine due in 2 minutes → the alarm rings with Mark as taken and Stop. Second run: take it through the server first → the silent push cancels the alarm and nothing rings.
   - server: an alarm dose no device reported → a regular push.
+  - phone: the next 24 hours of Alarm doses, taken or paused ones left out, are scheduled and reported as covered; refused or turned-off access moves Alarm medicines to Notification once, explains it in English and Portuguese, and clears the coverage; signing out removes them (`alarms/keep-current.spec.ts`, `alarms/plan.spec.ts`). Settings shows the Alarms row only with an Alarm medicine on a phone that has AlarmKit (`reminders.spec.tsx`).
 
 ### REM-10 Take from the alarm
 
-- Does: The alarm's Take button records the dose without opening the app.
+- Does: The alarm's Mark as taken button stops the alarm and records the dose without opening the app.
 - Surfaces: ios, server
-- Check: iOS simulator: let the alarm ring → Take → server: the dose is taken.
+- Check: iOS simulator: let the alarm ring → Mark as taken (in the Dynamic Island; simulator screenshots don't show it, the accessibility tree does) → the alarm stops and the server has the dose taken.
+  - phone: the alarm hands Swift its doses in the shape the Take intent reads (`packages/apple/src/mobile/native.spec.ts`).
 
 ### REM-12 Low-stock alert
 
@@ -901,7 +903,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 - Does: Asked when a Critical or Alarm medicine is saved, or from Settings.
 - Surfaces: ios
 - Check: iOS simulator: save an Alarm medicine → the AlarmKit prompt.
-  - phone: on a build with critical alerts, save a Critical medicine → asked for critical alerts along with notifications; a Notification medicine asks only for notifications.
+  - phone: saving an Alarm medicine asks once to ring alarms, then for notifications; refusing puts it on Notification and says so (REM-9); on a build with critical alerts, save a Critical medicine → asked for critical alerts along with notifications; a Notification medicine asks only for notifications.
 
 ### ONB-6 Explain blocked reminders
 

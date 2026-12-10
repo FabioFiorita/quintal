@@ -13,7 +13,7 @@ Pod::Spec.new do |s|
   s.swift_version  = '5.9'
   s.source         = { git: 'https://github.com/FabioFiorita/quintal.git' }
 
-  s.frameworks = 'Foundation', 'Security'
+  s.frameworks = 'Foundation', 'Security', 'AppIntents'
   s.source_files = 'Sources/*.swift'
   s.pod_target_xcconfig = { 'APPLICATION_EXTENSION_API_ONLY' => 'YES' }
 end

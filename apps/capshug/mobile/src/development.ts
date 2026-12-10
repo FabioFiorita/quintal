@@ -26,6 +26,8 @@ import type { OnboardingOnDevice } from "@quintal/onboarding/client";
 import type { NativeSignIn } from "@quintal/auth/native-sign-in";
 import { developmentNativeSignIn as pretendWhereMissing } from "@quintal/auth/native-sign-in/local";
 import { createLocalNotifications } from "./integrations/notifications/local.ts";
+import type { AlarmClock } from "@quintal/apple";
+import { createLocalAlarmClock } from "@quintal/apple/local";
 import { createLocalPhotos } from "./integrations/photo-picker/local.ts";
 import { createLocalPurchases } from "@quintal/subscriptions/mobile/purchases/local";
 import { localPaywallLabels } from "./integrations/purchases/local.ts";
@@ -84,7 +86,9 @@ export function developmentOldAppData(
   };
 }
 
-export function developmentIntegrations(): Omit<
+export function developmentIntegrations(
+  alarms: AlarmClock,
+): Omit<
   Integrations,
   | "sharing"
   | "purchases"
@@ -108,7 +112,15 @@ export function developmentIntegrations(): Omit<
   photos.willPick("camera", ...samplePhotos);
   photos.willPick("library", ...samplePhotos);
   const { notifications } = createLocalNotifications();
-  return { analytics, reporting, speech, photos: photos.photos, notifications, errorDetail };
+  return {
+    analytics,
+    reporting,
+    speech,
+    photos: photos.photos,
+    notifications,
+    alarms: Platform.OS === "ios" ? alarms : createLocalAlarmClock().clock,
+    errorDetail,
+  };
 }
 
 export function developmentStoreReview(): StoreReview {

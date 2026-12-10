@@ -1,0 +1,239 @@
+import {
+  signOutMutationOptions,
+  takeDosesMutationOptions,
+  type CapshugClient,
+} from "@capshug/client";
+import { createLocalCapshugClient } from "@capshug/client/local";
+import type { AlarmAccess } from "@quintal/apple";
+import { createLocalAlarmClock } from "@quintal/apple/local";
+import { translator } from "@capshug/i18n";
+import { errorContextSchema } from "@quintal/integrations/mobile";
+import { createLocalErrorReporting } from "@quintal/integrations/error-reporting/local";
+import { MutationObserver, QueryClient } from "@tanstack/react-query";
+import { expect, test, vi } from "vitest";
+import { alarmAccessKey, keepAlarmsCurrent } from "./keep-current.ts";
+import { switchedNotice } from "./switched.ts";
+
+const phoneId = "00000000-0000-4000-8000-00000000f001";
+
+function setUp(access: AlarmAccess = "allowed") {
+  let made = 0;
+  const client = createLocalCapshugClient({
+    now: () => "2026-12-04T10:00:00.000Z",
+    timeZone: () => "America/Sao_Paulo",
+    newId: () => `00000000-0000-4000-8000-${String((made += 1)).padStart(12, "0")}`,
+  });
+  const reports: string[][] = [];
+  const report = client.reportAlarmCoverage.bind(client);
+  client.reportAlarmCoverage = async (deviceId, coverage) => {
+    await report(deviceId, coverage);
+    reports.push([...coverage.doseIds]);
+  };
+  const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
+  const alarms = createLocalAlarmClock({ access });
+  const errors = createLocalErrorReporting(errorContextSchema);
+  const switched: string[][] = [];
+  let returnToApp = () => {};
+  const keeping = keepAlarmsCurrent({
+    clock: alarms.clock,
+    client,
+    queryClient,
+    t: translator("en"),
+    deviceId: async () => phoneId,
+    ready: Promise.resolve(),
+    reporting: errors.reporting,
+    appReturns(onReturn) {
+      returnToApp = onReturn;
+      return () => {};
+    },
+    now: () => Date.parse("2026-12-04T10:00:00.000Z"),
+    onSwitchedToNotifications: (names) => switched.push([...names]),
+  });
+  return {
+    switched,
+    client,
+    queryClient,
+    alarms,
+    errors,
+    keeping,
+    reports,
+    returnToApp: () => returnToApp(),
+  };
+}
+
+function register(client: CapshugClient) {
+  return client.registerDevice({
+    id: phoneId,
+    pushToken: "ExponentPushToken[phone]",
+    platform: "ios",
+    language: "en",
+    criticalAlertsEnabled: false,
+    reminderVerbs: ["take", "use", "apply", "inject"],
+  });
+}
+
+async function addMedicines(client: CapshugClient) {
+  for (const [name, alert] of [
+    ["Varfarina", "alarm"],
+    ["Losartana", "notification"],
+  ] as const) {
+    await client.createMedicine({
+      id: client.newId(),
+      name,
+      form: "pill",
+      alert,
+      schedules: [
+        {
+          id: client.newId(),
+          kind: "times",
+          startsOn: "2026-12-04",
+          times: [
+            { time: "08:00", amount: 1 },
+            { time: "20:00", amount: 1 },
+          ],
+          every: 1,
+          unit: "day",
+        },
+      ],
+    });
+  }
+}
+
+const times = (alarms: ReturnType<typeof createLocalAlarmClock>) =>
+  alarms.scheduled().map(({ at }) => at);
+
+test("REM-9: the next 24 hours of Alarm doses ring on this phone, which tells the server they're covered", async () => {
+  const { client, queryClient, alarms, errors, keeping, reports, returnToApp } = setUp();
+  await keeping.refresh();
+  expect(alarms.scheduled()).toEqual([]);
+
+  await addMedicines(client);
+  await register(client);
+  returnToApp();
+  await vi.waitFor(() =>
+    expect(times(alarms)).toEqual(["2026-12-04T11:00:00.000Z", "2026-12-04T23:00:00.000Z"]),
+  );
+  const [first] = alarms.scheduled();
+  expect(first).toEqual({
+    id: expect.any(String),
+    at: "2026-12-04T11:00:00.000Z",
+    title: "It's time to take Varfarina",
+    take: { label: "Mark as taken", doses: [{ id: first?.id, version: 1 }] },
+  });
+  expect(reports.at(-1)).toEqual(alarms.scheduled().map(({ id }) => id));
+
+  await new MutationObserver(queryClient, takeDosesMutationOptions(client)).mutate({
+    doses: [...(first?.take?.doses ?? [])],
+    takenAt: "2026-12-04T10:00:00.000Z",
+  });
+  await vi.waitFor(() => expect(times(alarms)).toEqual(["2026-12-04T23:00:00.000Z"]));
+  expect(reports.at(-1)).toEqual(alarms.scheduled().map(({ id }) => id));
+  expect(errors.read()).toEqual([]);
+  keeping.stop();
+});
+
+test("REM-9: when alarm access is refused, Alarm medicines remind with a notification instead, and the person is told", async () => {
+  const { client, alarms, errors, keeping, reports, switched } = setUp("denied");
+  await addMedicines(client);
+  await register(client);
+  await keeping.refresh();
+  expect(alarms.scheduled()).toEqual([]);
+  expect((await client.listMedicines()).map(({ name, alert }) => [name, alert])).toEqual([
+    ["Losartana", "notification"],
+    ["Varfarina", "notification"],
+  ]);
+  expect(switched).toEqual([["Varfarina"]]);
+  expect(reports).toEqual([[]]);
+  await keeping.refresh();
+  expect(switched).toHaveLength(1);
+  expect(errors.read()).toEqual([]);
+  keeping.stop();
+});
+
+test("REM-9: alarms turned off in the device settings switch to notifications on the next open", async () => {
+  const { client, alarms, keeping, reports, returnToApp, switched } = setUp();
+  await addMedicines(client);
+  await register(client);
+  await keeping.refresh();
+  expect(alarms.scheduled()).toHaveLength(2);
+  alarms.setAccess("denied");
+  returnToApp();
+  await vi.waitFor(() => expect(switched).toEqual([["Varfarina"]]));
+  await vi.waitFor(() => expect(reports.at(-1)).toEqual([]));
+  expect((await client.listMedicines()).every(({ alert }) => alert === "notification")).toBe(true);
+  keeping.stop();
+});
+
+test("REM-9: before alarm access is asked, an Alarm medicine stays on Alarm", async () => {
+  const { client, keeping, switched } = setUp("not_asked");
+  await addMedicines(client);
+  await keeping.refresh();
+  expect(switched).toEqual([]);
+  expect((await client.listMedicines()).map(({ alert }) => alert)).toContain("alarm");
+  keeping.stop();
+});
+
+test("REM-9: a dose taken on another device stops its alarm here", async () => {
+  const { client, alarms, keeping } = setUp();
+  await addMedicines(client);
+  await keeping.refresh();
+  const [first, second] = alarms.scheduled();
+  await client.takeDoses({
+    doses: [...(first?.take?.doses ?? [])],
+    takenAt: "2026-12-04T10:00:00.000Z",
+  });
+  await keeping.resolved([first?.id ?? ""]);
+  expect(alarms.scheduled()).toEqual([second]);
+  keeping.stop();
+});
+
+test("REM-9: signing out takes the alarms off this phone", async () => {
+  const { client, queryClient, alarms, keeping } = setUp();
+  await addMedicines(client);
+  await keeping.refresh();
+  expect(alarms.scheduled()).toHaveLength(2);
+  await new MutationObserver(queryClient, signOutMutationOptions(client)).mutate();
+  await vi.waitFor(() => expect(alarms.scheduled()).toEqual([]));
+  keeping.stop();
+});
+
+test("REM-9: a phone without AlarmKit leaves Alarm doses to the server's pushes", async () => {
+  const { client, alarms, keeping, reports } = setUp("unsupported");
+  await addMedicines(client);
+  await keeping.refresh();
+  expect(alarms.scheduled()).toEqual([]);
+  expect(reports).toEqual([]);
+  keeping.stop();
+});
+
+test("REM-9: a phone a day ahead of the account's time zone still rings that evening's doses", async () => {
+  const { client, alarms, keeping } = setUp();
+  await addMedicines(client);
+  vi.stubEnv("TZ", "Pacific/Kiritimati");
+  await keeping.refresh();
+  vi.unstubAllEnvs();
+  expect(times(alarms)).toEqual(["2026-12-04T11:00:00.000Z", "2026-12-04T23:00:00.000Z"]);
+  keeping.stop();
+});
+
+test("REM-9: once alarms are allowed, the doses ring without leaving the app", async () => {
+  const { client, queryClient, alarms, keeping } = setUp("not_asked");
+  await addMedicines(client);
+  await keeping.refresh();
+  expect(alarms.scheduled()).toEqual([]);
+  await alarms.clock.requestAccess();
+  await queryClient.fetchQuery({ queryKey: alarmAccessKey, queryFn: () => alarms.clock.access() });
+  await vi.waitFor(() => expect(alarms.scheduled()).toHaveLength(2));
+  keeping.stop();
+});
+
+test("REM-9: the switch is explained in plain words, in English and Portuguese", () => {
+  expect(switchedNotice(translator("en"), ["Varfarina"])).toEqual({
+    title: "Varfarina will remind you with a notification",
+    body: "Alarms aren't allowed on this phone. To use them, allow alarms in your device's settings and choose Alarm again.",
+  });
+  expect(switchedNotice(translator("pt-BR"), ["Varfarina", "Insulina"])).toEqual({
+    title: "Seus remédios com Alarme vão lembrar você com uma notificação",
+    body: "Os alarmes não estão permitidos neste aparelho. Para usá-los, permita os alarmes nos ajustes do aparelho e escolha Alarme de novo.",
+  });
+});

@@ -20,7 +20,7 @@ import {
   Text,
   useLanguage,
 } from "../../ui/index.ts";
-import { useCriticalAlerts, useNotificationPermission } from "./permission.ts";
+import { useAlarmAccess, useCriticalAlerts, useNotificationPermission } from "./permission.ts";
 
 export function permissionText(t: Translate, status: NotificationPermission) {
   if (status === "granted") return t("reminders.notificationsOn");
@@ -60,6 +60,28 @@ function CriticalAlertsRows() {
   );
 }
 
+function AlarmsRows() {
+  const { t } = useLanguage();
+  const access = useAlarmAccess();
+  const chosen = useMedicines().data?.some(
+    ({ alert, status }) => alert === "alarm" && status !== "archived",
+  );
+  if (!chosen || (access.status !== "not_asked" && access.status !== "allowed")) return null;
+  return (
+    <>
+      <InfoRow
+        label={t("reminders.alarms")}
+        value={
+          access.status === "allowed" ? t("reminders.alarmsOn") : t("reminders.alarmsNotAsked")
+        }
+      />
+      {access.status === "not_asked" ? (
+        <ActionRow label={t("reminders.allowAlarms")} onPress={() => void access.ask()} />
+      ) : null}
+    </>
+  );
+}
+
 export function RemindersSection() {
   const { t } = useLanguage();
   const { status, ask, openSettings } = useNotificationPermission();
@@ -78,6 +100,7 @@ export function RemindersSection() {
         <LinkRow label={t("reminders.openSettings")} onPress={() => void openSettings()} />
       ) : null}
       {status === "granted" ? <CriticalAlertsRows /> : null}
+      <AlarmsRows />
       {preferences ? (
         <Row>
           <View className="flex-1">

@@ -24,6 +24,7 @@ import { RecordDosesTaken } from "../features/doses-taken/record-doses-taken.tsx
 import { AskForReview } from "../features/review-prompt/ask-for-review.tsx";
 import { UnexpectedErrorScreen } from "../features/unexpected-error/screen.tsx";
 import { UpdateRequiredScreen } from "../features/update-required/screen.tsx";
+import { startAlarms } from "../features/alarms/start.ts";
 import { startWidgets } from "../features/widgets/start.ts";
 import { IntegrationsProvider, useIntegrations } from "../integrations/provider.ts";
 import { startIntegrations } from "../integrations/startup.ts";
@@ -73,6 +74,15 @@ listenForReminders({
   reporting: integrations.reporting,
 });
 startWidgets({ client, queryClient, server, ready: restored, reporting: integrations.reporting });
+startAlarms({
+  alarms: integrations.alarms,
+  notifications: integrations.notifications,
+  client,
+  queryClient,
+  t: translator(locale),
+  ready: restored,
+  reporting: integrations.reporting,
+});
 
 function Navigator() {
   use(restored);

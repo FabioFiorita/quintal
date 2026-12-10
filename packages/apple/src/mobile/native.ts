@@ -1,5 +1,6 @@
 import { requireNativeModule } from "expo";
 import * as SecureStore from "expo-secure-store";
+import type { AlarmAccess, AlarmClock } from "./alarms.ts";
 import { sharedSessionStore } from "./session.ts";
 import { widgetProblemFile, widgetSnapshotFile, type WidgetShelf } from "./widgets.ts";
 
@@ -7,6 +8,10 @@ interface QuintalAppleModule {
   writeAppGroupFile(appGroup: string, name: string, contents: string | null): Promise<void>;
   reloadAllTimelines(): void;
   cancelAllAlarms(): Promise<number>;
+  alarmAccess(): Promise<AlarmAccess>;
+  requestAlarmAccess(): Promise<AlarmAccess>;
+  replaceAlarms(json: string, tint: string, takeIntents: string): Promise<string[]>;
+  cancelAlarms(ids: string[]): Promise<void>;
 }
 
 const native = () => requireNativeModule<QuintalAppleModule>("QuintalApple");
@@ -47,4 +52,29 @@ export function createAppleWidgetShelf(appGroup: string): WidgetShelf {
 
 export function cancelAllAlarms() {
   return native().cancelAllAlarms();
+}
+
+export function createAppleAlarmClock({
+  tint,
+  takeIntents,
+}: {
+  tint: string;
+  takeIntents: string;
+}): AlarmClock {
+  return {
+    access: () => native().alarmAccess(),
+    requestAccess: () => native().requestAlarmAccess(),
+    replace: (alarms) =>
+      native().replaceAlarms(
+        JSON.stringify(
+          alarms.map(({ take, ...alarm }) => ({
+            ...alarm,
+            take: take && { label: take.label, doses: JSON.stringify(take.doses) },
+          })),
+        ),
+        tint,
+        takeIntents,
+      ),
+    cancel: (ids) => native().cancelAlarms([...ids]),
+  };
 }
