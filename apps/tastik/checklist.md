@@ -118,9 +118,9 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### PAY-1 One subscription unlocks everything (site promises this)
 
-- Does: Without the `tastik_pro` entitlement the apps show the paywall. A lapsed subscriber keeps reading their lists and can copy them as Markdown, but can't change them. Lists shared with someone stay free for them to edit (SHR-14).
+- Does: Without the `tastik_pro` entitlement the apps show the paywall. A lapsed subscriber keeps reading their lists and can copy them as Markdown, but can't change them. Lists shared with someone stay free for them to edit (SHR-14). Apple's billing grace period still counts as subscribed.
 - Surfaces: web, ios, desktop, server
-- Check: server: no entitlement → reads succeed and changes to the account's own lists answer 402 `subscription_required`.
+- Check: server: no entitlement → reads succeed and changes to the account's own lists answer 402 `subscription_required`. A plan RevenueCat still lists after its end date (Apple's billing grace period) keeps access, and the server asks RevenueCat again within the hour (`packages/subscriptions/src/server/domain.spec.ts`).
   - web and phone: `subscribed: false` with lists → the lists read, editing offers the paywall; `subscribe()` → editing works.
 
 ### PAY-2 Yearly plan with the first week free (site promises this)

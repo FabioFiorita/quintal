@@ -57,6 +57,7 @@ export interface SubscriptionsContext {
 }
 
 export const recheckInactiveAfterMs = 60 * 1000;
+export const graceRecheckMs = 60 * 60 * 1000;
 
 function stillActive(subscription: Entitlement, now: number) {
   return (
@@ -72,9 +73,15 @@ async function lastKnownEnd(context: SubscriptionsContext, accountId: string, no
   return Date.parse(stored.expiresAt) <= Date.parse(now) ? stored.expiresAt : now;
 }
 
+function listedInGrace(entitlement: Entitlement, now: string): Entitlement {
+  if (!entitlement.active || entitlement.expiresAt === null) return entitlement;
+  if (Date.parse(entitlement.expiresAt) > Date.parse(now)) return entitlement;
+  return { active: true, expiresAt: new Date(Date.parse(now) + graceRecheckMs).toISOString() };
+}
+
 async function checkStore(context: SubscriptionsContext, accountId: string) {
-  const entitlement = await context.revenueCat.entitlement(accountId);
   const now = context.now();
+  const entitlement = listedInGrace(await context.revenueCat.entitlement(accountId), now);
   const kept = entitlement.active
     ? entitlement
     : { active: false, expiresAt: await lastKnownEnd(context, accountId, now) };

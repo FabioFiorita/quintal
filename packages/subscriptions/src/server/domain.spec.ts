@@ -2,7 +2,9 @@ import { expect, test } from "vitest";
 import {
   confirmedLapsed,
   freshSubscription,
+  graceRecheckMs,
   recheckInactiveAfterMs,
+  requireSubscription,
   type StoredSubscription,
   type SubscriptionStore,
 } from "./domain.ts";
@@ -29,6 +31,7 @@ function setup() {
     rows,
     check: (accountId: string) => confirmedLapsed(context, accountId),
     open: (accountId: string) => freshSubscription(context, accountId),
+    change: (accountId: string) => requireSubscription(context, accountId),
     later: (ms: number) => {
       now += ms;
     },
@@ -95,4 +98,20 @@ test("a plan with no end date that is taken away keeps the moment it was first s
   later(recheckInactiveAfterMs + 1);
   expect(await check("edu")).toBe(true);
   expect(rows.get("edu")?.expiresAt).toBe(iso(start + day));
+});
+
+test("a plan in Apple's billing grace period keeps access while RevenueCat still lists it", async () => {
+  const { local, rows, check, open, change, later } = setup();
+  local.subscribe("eva", iso(start + day));
+  later(2 * day);
+  await expect(change("eva")).resolves.toBeUndefined();
+  expect(await check("eva")).toBe(false);
+  expect(await open("eva")).toMatchObject({ active: true });
+
+  local.subscribers.delete("eva");
+  const lastSeen = Date.parse(rows.get("eva")?.expiresAt ?? "");
+  later(graceRecheckMs + 1);
+  await expect(change("eva")).rejects.toThrow("subscription_required");
+  expect(await check("eva")).toBe(true);
+  expect(rows.get("eva")).toMatchObject({ active: false, expiresAt: iso(lastSeen) });
 });

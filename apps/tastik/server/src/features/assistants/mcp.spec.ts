@@ -639,6 +639,7 @@ describe("tools", () => {
       { listId: list.id, itemId, filename: "a.png", contentType: "image/png", size: 8 },
     );
     minutesLater(6);
+    server.store.end(ana.accountId);
 
     await succeeded(token, "list_lists");
     await succeeded(token, "get_list", { listId: list.id });
@@ -700,6 +701,7 @@ describe("tools", () => {
       { ...target, filename: "a.png", contentType: "image/png", size: 8 },
     );
     minutesLater(2);
+    server.store.end(ana.accountId);
 
     await succeeded(beas, "get_list", { listId: list.id });
     for (const [name, args] of [
