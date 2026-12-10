@@ -45,6 +45,7 @@ test("starts an iOS build with capability sync off, whatever the shell says", ()
       eas,
       shell: { EXPO_NO_CAPABILITY_SYNC: "0", EXPO_TOKEN: "token" },
       entitlementMismatches: () => [],
+      updateProblems: () => [],
       run,
     }),
   ).toBe(0);
@@ -66,6 +67,7 @@ test("starts no build when the entitlements differ from the App ID's list, and s
       eas,
       shell: {},
       entitlementMismatches: () => ["The preview iOS build of tastik declares something new."],
+      updateProblems: () => [],
       run,
     }),
   ).toThrow(
@@ -74,8 +76,24 @@ test("starts no build when the entitlements differ from the App ID's list, and s
   expect(() =>
     startBuild(
       { ...options, profile: "staging" },
-      { mobile, eas, shell: {}, entitlementMismatches: () => [], run },
+      { mobile, eas, shell: {}, entitlementMismatches: () => [], updateProblems: () => [], run },
     ),
   ).toThrow("has no staging build profile");
+  expect(calls).toEqual([]);
+});
+
+test("starts no build that would stop being an update of the live app", () => {
+  const { calls, run } = recorder();
+  const options = parseBuildArgs(["--app", "capshug", "--profile", "preview"]);
+  expect(() =>
+    startBuild(options, {
+      mobile,
+      eas,
+      shell: {},
+      entitlementMismatches: () => [],
+      updateProblems: () => ["apps/capshug/mobile/app.config.ts targets iOS 26.0."],
+      run,
+    }),
+  ).toThrow("targets iOS 26.0");
   expect(calls).toEqual([]);
 });

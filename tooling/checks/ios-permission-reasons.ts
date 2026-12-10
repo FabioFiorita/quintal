@@ -5,7 +5,12 @@ import { fileURLToPath } from "node:url";
 type InfoPlist = Record<string, unknown>;
 
 export type IntrospectedConfig = {
-  ios?: { infoPlist?: InfoPlist; entitlements?: Record<string, unknown> };
+  ios?: {
+    infoPlist?: InfoPlist;
+    entitlements?: Record<string, unknown>;
+    bundleIdentifier?: string;
+    deploymentTarget?: string;
+  };
   locales?: Record<string, unknown>;
 };
 

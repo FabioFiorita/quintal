@@ -24,6 +24,7 @@ import {
   type PhoneApp,
 } from "../release/eas-profile.ts";
 import { iosEntitlementProblems } from "./ios-entitlements.ts";
+import { iosReleaseBuild, iosUpdateProblems } from "./ios-update.ts";
 
 export interface PhoneRelease {
   readonly mobile: URL;
@@ -261,6 +262,10 @@ export function checkPhoneRelease(release: PhoneRelease) {
   const before = [
     ...configProblems(release),
     ...iosEntitlementProblems(phoneApp(release.mobile), release.mobile),
+    ...iosUpdateProblems(
+      phoneApp(release.mobile),
+      iosReleaseBuild(phoneApp(release.mobile), release.mobile),
+    ),
     ...checkFingerprint(release),
     ...unknownExcludes(release.excludes, productAndPackageFiles(release.mobile)),
     ...podsInsideTargets(targetFiles(release.mobile)),
