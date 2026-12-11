@@ -272,6 +272,7 @@ describe.each(Object.entries(phones))("reading %s", (_, phoneWith) => {
     expect(await findOldCapshug(phoneWith(skippedMoveNothingYet), options())).toMatchObject({
       kind: "waiting",
       stores: "current-and-older",
+      summary: null,
     });
   });
 
@@ -279,6 +280,14 @@ describe.each(Object.entries(phones))("reading %s", (_, phoneWith) => {
     expect(await findOldCapshug(phoneWith(capshug4StillOnDevice), options())).toMatchObject({
       kind: "ready",
       olderLater: true,
+    });
+  });
+
+  test("people who updated from 4.x without ever opening 5.x are told their medicines are safe, with nothing counted", async () => {
+    expect(await findOldCapshug(phoneWith("fourOnly"), options())).toMatchObject({
+      kind: "waiting",
+      stores: "current-and-older",
+      summary: null,
     });
   });
 
@@ -296,18 +305,14 @@ describe.each(Object.entries(phones))("reading %s", (_, phoneWith) => {
   test("says in fixed codes what the check found on each kind of phone", async () => {
     const checked = async (phone: OldCapshugPhone | OldAppFixture) =>
       (await findOldCapshug(phoneWith(phone), options())).checked;
-    const only4 = {
-      files: { [oldCapshug4Store]: capshug4StillOnDevice.files[oldCapshug4Store] ?? {} },
-      settings: {},
-    };
     expect(await checked("none")).toEqual({
       result: "no_file",
       currentStore: "missing",
       olderStore: "none",
       stores: "not_read",
     });
-    expect(await checked(only4)).toEqual({
-      result: "no_file",
+    expect(await checked("fourOnly")).toEqual({
+      result: "waiting",
       currentStore: "missing",
       olderStore: "has_data",
       stores: "not_read",

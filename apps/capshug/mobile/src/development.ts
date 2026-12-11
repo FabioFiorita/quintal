@@ -61,6 +61,7 @@ const oldCapshugPhoneLabels = {
   fiveZeroZero: "Medicines from before (5.0.0)",
   untidy: "Untidy medicines from before",
   skippedMove: "Skipped the move to 5.0",
+  fourOnly: "Updated from 4.x, never opened 5.0",
   none: "No old app",
 } as const;
 

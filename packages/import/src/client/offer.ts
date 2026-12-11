@@ -17,7 +17,7 @@ export type FoundOldData<Payload, Summary> =
   | {
       readonly kind: "waiting";
       readonly stores: OldStores;
-      readonly summary: Summary;
+      readonly summary: Summary | null;
       readonly checked: OldDataChecked;
     }
   | {
@@ -30,14 +30,22 @@ export type FoundOldData<Payload, Summary> =
     };
 
 export function noOldDatabase(olderStoreHasData: boolean): FoundOldData<never, never> {
+  if (olderStoreHasData) {
+    return {
+      kind: "waiting",
+      stores: "current-and-older",
+      summary: null,
+      checked: {
+        result: "waiting",
+        currentStore: "missing",
+        olderStore: "has_data",
+        stores: "not_read",
+      },
+    };
+  }
   return {
     kind: "none",
-    checked: {
-      result: "no_file",
-      currentStore: "missing",
-      olderStore: olderStoreHasData ? "has_data" : "none",
-      stores: "not_read",
-    },
+    checked: { result: "no_file", currentStore: "missing", olderStore: "none", stores: "not_read" },
   };
 }
 
@@ -58,12 +66,12 @@ export function foundOldData<Payload, Summary>(
     olderStore: olderStoreHasData ? "has_data" : "none",
     stores,
   });
-  if (stores === "unknown")
-    return { kind: "waiting", stores, summary, checked: checked("waiting") };
+  const waiting = { kind: "waiting", stores, summary: empty ? null : summary } as const;
+  if (stores === "unknown") return { ...waiting, checked: checked("waiting") };
   if (empty) {
     return stores === "current"
       ? { kind: "none", checked: checked("empty") }
-      : { kind: "waiting", stores, summary, checked: checked("waiting") };
+      : { ...waiting, checked: checked("waiting") };
   }
   return {
     kind: "ready",
