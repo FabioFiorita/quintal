@@ -968,6 +968,24 @@ describe("SUB-8 and SUB-12: reminders and the subscription", () => {
     );
   }
 
+  test("SUB-12: once the plan ends, low-stock and course-end pushes stop while dose reminders go on", async () => {
+    server.store.subscribeEveryone = false;
+    const ana = await signUp();
+    server.store.subscribe(ana.accountId, periodEnd);
+    await create(ana.token, "Losartana", { stock: 5, schedules: [daily(["21:00"])] });
+    await create(ana.token, "Amoxicilina", {
+      schedules: [daily(["21:00"])],
+      courseEndsAt: "2026-12-06T03:00:00.000Z",
+    });
+    await register(ana.token);
+    server.store.subscribers.delete(ana.accountId);
+
+    await runAt("2026-12-04T13:00:00.000Z");
+    expect(pushed()).toEqual([]);
+    await runAt("2026-12-05T00:00:00.000Z");
+    expect(pushed().map(({ kind }) => kind)).toEqual(["doses_due"]);
+  });
+
   test("SUB-12: after the plan ends, reminders come for 30 days with no buttons and the day they stop, then stop", async () => {
     const ana = await subscriberUntil(periodEnd);
     server.store.subscribers.delete(ana.accountId);
