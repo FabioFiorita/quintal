@@ -1,6 +1,7 @@
 import AppIntents
 import CoreSpotlight
 import Foundation
+import QuintalAppleKit
 
 /// A medicine as widgets, Siri and Spotlight know it: the ones the saved snapshot lists, never
 /// archived ones.
@@ -41,7 +42,8 @@ struct MedicineQuery: EntityStringQuery {
   }
 }
 
-/// What Spotlight runs when someone taps a medicine: Capshug opens on its page.
+/// What Spotlight runs when someone taps a medicine: Capshug opens on its page. iOS opens the app
+/// first, then runs this inside it, so the page goes to the app's router through @quintal/apple.
 struct OpenMedicineIntent: OpenIntent {
   static let title: LocalizedStringResource = "siri.openMedicine"
 
@@ -50,11 +52,9 @@ struct OpenMedicineIntent: OpenIntent {
 
   init() {}
 
-  func perform() async throws -> some IntentResult & OpensIntent {
-    guard let page = URL(string: "\(Capshug.scheme)://medicines/\(target.id)") else {
-      throw SiriReply("siri.failed")
-    }
-    return .result(opensIntent: OpenURLIntent(page))
+  func perform() async throws -> some IntentResult {
+    RequestedPages.open("/medicines/\(target.id)")
+    return .result()
   }
 }
 

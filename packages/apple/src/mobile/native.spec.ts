@@ -7,6 +7,8 @@ const native = vi.hoisted(() => ({
   replaced: [] as unknown[][],
   installed: true,
   respond: [] as string[],
+  requestedPage: null as string | null,
+  pageListeners: new Set<() => void>(),
 }));
 
 vi.mock("expo", () => {
@@ -26,6 +28,15 @@ vi.mock("expo", () => {
       native.replaced.push([JSON.parse(json), tint, takeIntents]);
       return [];
     },
+    takeRequestedPage() {
+      const page = native.requestedPage;
+      native.requestedPage = null;
+      return page;
+    },
+    addListener(_event: string, listener: () => void) {
+      native.pageListeners.add(listener);
+      return { remove: () => native.pageListeners.delete(listener) };
+    },
     appleModelAvailability: async () => "available",
     async appleModelRespond(request: string) {
       native.respond.push(request);
@@ -39,8 +50,17 @@ vi.mock("expo", () => {
 });
 vi.mock("expo-secure-store", () => ({ AFTER_FIRST_UNLOCK: 0 }));
 
-const { appleFoundationModel, createAppleAlarmClock, createAppleWidgetShelf } =
-  await import("./native.ts");
+const {
+  appleFoundationModel,
+  createAppleAlarmClock,
+  createAppleWidgetShelf,
+  followRequestedPages,
+} = await import("./native.ts");
+
+const requestPage = (path: string) => {
+  native.requestedPage = path;
+  for (const listener of native.pageListeners) listener();
+};
 
 const appGroup = "group.com.example.app";
 
@@ -108,4 +128,18 @@ test("Apple's model goes through the module, and there's none where the module i
 
   native.installed = false;
   expect(appleFoundationModel()).toBeNull();
+});
+
+test("SYS-8: the app opens the page an App Intent asked for before JavaScript started, then each new one, until it stops", () => {
+  const opened: string[] = [];
+  native.requestedPage = "/medicines/m1";
+  const stop = followRequestedPages((path) => opened.push(path));
+  expect(opened).toEqual(["/medicines/m1"]);
+
+  requestPage("/medicines/m2");
+  expect(opened).toEqual(["/medicines/m1", "/medicines/m2"]);
+
+  stop();
+  requestPage("/medicines/m3");
+  expect(opened).toEqual(["/medicines/m1", "/medicines/m2"]);
 });

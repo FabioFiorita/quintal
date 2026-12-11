@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { appleAppIds, phoneSchemes, webCredentialHosts } from "@capshug/contracts";
 import appVersion from "@capshug/contracts/app-version.json" with { type: "json" };
 import { appStoreUrl } from "@capshug/i18n/site";
@@ -200,15 +200,21 @@ test("SYS-4: Siri's phrases are the wording's, and the app can have Siri read th
   expect(siri).toContain(`@objc(${appShortcuts})`);
 });
 
-test("SYS-8: a medicine tapped in Spotlight opens Capshug on its page through the app's own scheme", () => {
-  const swift = readFileSync(
-    new URL("./targets/widget/_shared/Capshug.swift", import.meta.url),
-    "utf8",
-  );
+test("SYS-8: a medicine tapped in Spotlight opens Capshug on its page through the app's router", () => {
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
   expect(
-    swift,
-    "OpenMedicineIntent opens Capshug.scheme://medicines/<id>, so the scheme must be the one app.config.ts registers",
-  ).toContain(`static let scheme = "${String(config.scheme)}"`);
+    read("./targets/widget/_shared/MedicineEntity.swift"),
+    "OpenMedicineIntent hands /medicines/<id> to the app's router with RequestedPages from @quintal/apple",
+  ).toContain('RequestedPages.open("/medicines/\\(target.id)")');
+  const targets = readdirSync(new URL("./targets/widget/", import.meta.url), { recursive: true })
+    .map(String)
+    .filter((file) => file.endsWith(".swift"));
+  for (const file of targets) {
+    expect(
+      read(`./targets/widget/${file}`),
+      `${file}: iOS refuses OpenURLIntent with the app's own scheme ("launch is prohibited"); open a page with RequestedPages.open from @quintal/apple instead`,
+    ).not.toContain("OpenURLIntent");
+  }
   expect(
     existsSync(new URL("./src/app/(tabs)/(medicines)/medicines/[medicineId].tsx", import.meta.url)),
     "Spotlight opens /medicines/<id>; keep the medicine page at that route or change OpenMedicineIntent with it",

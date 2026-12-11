@@ -5,7 +5,6 @@ import UIKit
 enum Capshug {
   static let appGroup = "group.com.fabiofiorita.meumedicamento"
   static let sessionKey = "capshug.session"
-  static let scheme = "capshug"
   static let violet = Color(red: 109 / 255, green: 59 / 255, blue: 230 / 255)
   static let runningLow = Color(
     UIColor { traits in
