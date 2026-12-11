@@ -1,5 +1,5 @@
 import type { DoseChanges, DosesContext } from "../doses/domain.ts";
-import { dosesSince } from "../medicines/domain.ts";
+import { dosesSince, MedicinesError } from "../medicines/domain.ts";
 import { addDays, localDateOf } from "../medicines/occurrences.pure.ts";
 import { settledDoses, streakDays } from "../reports/domain.ts";
 import { longestStreak, streakLookbackDays } from "../reports/report.pure.ts";
@@ -72,10 +72,25 @@ export interface StoredChapter {
   facts: ChapterFact[];
 }
 
+export type RhythmLanguage = "en" | "pt-BR";
+
+export interface WrittenSentences {
+  milestone: Milestone;
+  language: RhythmLanguage;
+  sentences: string[];
+  writtenAt: string;
+}
+
 export interface RhythmStore {
   takenTimes(accountId: string): Promise<string[]>;
   chapters(accountId: string): Promise<StoredChapter[]>;
   unlock(accountId: string, chapter: StoredChapter): Promise<boolean>;
+  sentences(accountId: string, language: RhythmLanguage): Promise<Map<number, string[]>>;
+  keepSentences(accountId: string, written: WrittenSentences): Promise<void>;
+}
+
+export interface RhythmChapter extends StoredChapter {
+  sentences: string[] | null;
 }
 
 export interface RhythmContext extends DosesContext {
@@ -85,7 +100,7 @@ export interface RhythmContext extends DosesContext {
 export interface RhythmProfile {
   takenTotal: number;
   next: { milestone: Milestone; remaining: number } | null;
-  chapters: StoredChapter[];
+  chapters: RhythmChapter[];
 }
 
 export async function unlockChapters(
@@ -131,11 +146,19 @@ export async function unlockChapters(
   return unlocked;
 }
 
-export async function readProfile(context: RhythmContext): Promise<RhythmProfile> {
-  const [takenTimes, chapters] = await Promise.all([
+export async function readProfile(
+  context: RhythmContext,
+  language: RhythmLanguage,
+): Promise<RhythmProfile> {
+  const [takenTimes, stored, sentences] = await Promise.all([
     context.rhythm.takenTimes(context.accountId),
     context.rhythm.chapters(context.accountId),
+    context.rhythm.sentences(context.accountId, language),
   ]);
+  const chapters = stored.map((chapter) => ({
+    ...chapter,
+    sentences: sentences.get(chapter.milestone) ?? null,
+  }));
   const takenTotal = takenTimes.length;
   const next = nextMilestone(takenTotal);
   return {
@@ -143,4 +166,27 @@ export async function readProfile(context: RhythmContext): Promise<RhythmProfile
     next: next === null ? null : { milestone: next, remaining: next - takenTotal },
     chapters,
   };
+}
+
+export async function writeChapter(
+  context: RhythmContext,
+  milestone: Milestone,
+  language: RhythmLanguage,
+  write: (facts: ChapterFact[]) => Promise<string[]>,
+): Promise<RhythmChapter> {
+  const chapter = (await context.rhythm.chapters(context.accountId)).find(
+    (stored) => stored.milestone === milestone,
+  );
+  if (chapter === undefined) throw new MedicinesError("chapter_not_found");
+  const kept = (await context.rhythm.sentences(context.accountId, language)).get(milestone);
+  if (kept !== undefined) return { ...chapter, sentences: kept };
+  const sentences = await write(chapter.facts);
+  await context.rhythm.keepSentences(context.accountId, {
+    milestone,
+    language,
+    sentences,
+    writtenAt: context.now(),
+  });
+  const first = (await context.rhythm.sentences(context.accountId, language)).get(milestone);
+  return { ...chapter, sentences: first ?? sentences };
 }

@@ -31,7 +31,15 @@ export {
 } from "./src/features/reminders/domain.ts";
 export type { ReminderDevice } from "./src/features/reminders/notices.pure.ts";
 export { followTimeZone } from "./src/features/time-zone/domain.ts";
-export { readRhythm } from "./src/features/rhythm/domain.ts";
+export {
+  readProfile,
+  readRhythm,
+  unlockChapters,
+  writeChapter,
+  type RhythmLanguage,
+  type RhythmStore,
+  type StoredChapter,
+} from "./src/features/rhythm/domain.ts";
 export { isMissedBy } from "./src/features/doses/status.pure.ts";
 export { localDateOf } from "./src/features/medicines/occurrences.pure.ts";
 export {

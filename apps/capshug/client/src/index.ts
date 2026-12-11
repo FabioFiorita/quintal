@@ -152,7 +152,12 @@ export {
 } from "./features/history/edit-refill.ts";
 export { historyQueryOptions, useHistory } from "./features/history/history.ts";
 export { historyKey } from "./features/history/keys.ts";
-export { reportKey, reportsKey, rhythmKey } from "./features/reports/keys.ts";
+export { reportKey, reportsKey, rhythmKey, rhythmProfileKey } from "./features/reports/keys.ts";
+export {
+  rhythmProfileQueryOptions,
+  useRhythmProfile,
+  writeChapterSentences,
+} from "./features/reports/chapters.ts";
 export { rhythmQueryOptions, useRhythm } from "./features/reports/rhythm.ts";
 export { reportQueryOptions, useReport } from "./features/reports/report.ts";
 export { reportPdfMutationOptions, useReportPdf } from "./features/reports/report-pdf.ts";

@@ -804,10 +804,10 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 
 ### RHY-4 How the AI writes
 
-- Does: The server picks the facts (numbers, days, times) and the AI only turns them into sentences, each from one fact, with no health advice, diagnosis or guidance about medicines. Apple's model on Private Cloud Compute (iOS 27, never the on-device model) writes first and Gemini on the server second, as adds do (PLT-15). A response with a number that isn't in the facts is refused. Each chapter is written once and stored on the server, so every device shows the same text. Writing doesn't count against the monthly AI limit (ADD-6). When both models fail, the chapter shows its facts as plain lines the screen writes, and writing is tried again the next time it opens.
+- Does: The server picks the facts (numbers, days, times) and the AI only turns them into sentences, each from one fact, with no health advice, diagnosis or guidance about medicines. Apple's model on Private Cloud Compute (iOS 27, never the on-device model) writes first and Gemini on the server second, as adds do (PLT-15). A response with a number that isn't in the facts is refused. Each chapter is written once in each language and stored on the server, so every device in that language shows the same text. Writing doesn't count against the monthly AI limit (ADD-6). When both models fail, the chapter shows its facts as plain lines the screen writes, and writing is tried again the next time it opens.
 - Surfaces: ios, server
-- Check: server: sentences with a number not in the facts → refused and not stored; valid sentences → stored, and a second write of the same chapter keeps the first; Gemini's writing leaves the AI allowance unchanged; the local Gemini failing → the chapter has no sentences and its facts come back.
-  - client: Apple's local model available → the sentences come from it and the server only checks and stores them; failing or unavailable → the server writes them.
+- Check: server: sentences with a number not in the facts → refused and not stored; valid sentences → stored, and a second write of the same chapter keeps the first; Gemini's writing leaves the AI allowance unchanged; the local Gemini failing → the chapter has no sentences and its facts come back (server `rhythm/chapters.spec.ts`).
+  - client: Apple's local model available → the sentences come from it and the server only checks and stores them; failing, unavailable or inventing a number → the server writes them (client `reports/chapters.spec.ts`).
   - phone: both local models failing → the facts as plain lines, in both languages.
   - iOS simulator: a chapter written by Apple's model; `EXPO_PUBLIC_CAPSHUG_APPLE_MODEL=fails` → the same chapter written by Gemini.
 

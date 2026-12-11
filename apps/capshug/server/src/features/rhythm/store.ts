@@ -4,7 +4,7 @@ import { doses } from "../doses/tables.ts";
 import { medicines, people } from "../medicines/tables.ts";
 import type { RhythmStore } from "./domain.ts";
 import { chapterMilestones, type ChapterFact, type Milestone } from "./chapters.pure.ts";
-import { rhythmChapters } from "./tables.ts";
+import { rhythmChapterSentences, rhythmChapters } from "./tables.ts";
 
 export function rhythmStore(binding: D1Database): RhythmStore {
   const db = drizzle(binding);
@@ -59,6 +59,35 @@ export function rhythmStore(binding: D1Database): RhythmStore {
         .onConflictDoNothing()
         .returning({ milestone: rhythmChapters.milestone });
       return inserted.length > 0;
+    },
+    async sentences(accountId, language) {
+      const rows = await db
+        .select({
+          milestone: rhythmChapterSentences.milestone,
+          sentences: rhythmChapterSentences.sentences,
+        })
+        .from(rhythmChapterSentences)
+        .where(
+          and(
+            eq(rhythmChapterSentences.accountId, accountId),
+            eq(rhythmChapterSentences.language, language),
+          ),
+        );
+      return new Map(
+        rows.map(({ milestone, sentences }) => [milestone, JSON.parse(sentences) as string[]]),
+      );
+    },
+    async keepSentences(accountId, written) {
+      await db
+        .insert(rhythmChapterSentences)
+        .values({
+          accountId,
+          milestone: written.milestone,
+          language: written.language,
+          sentences: JSON.stringify(written.sentences),
+          writtenAt: written.writtenAt,
+        })
+        .onConflictDoNothing();
     },
   };
 }

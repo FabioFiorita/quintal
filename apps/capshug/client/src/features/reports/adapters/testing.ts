@@ -17,6 +17,37 @@ function counts({ onTime, late, missed, skipped }: Report["outcomes"]) {
   return [onTime, late, missed, skipped];
 }
 
+export async function fiftyTaken(
+  client: CapshugClient,
+  clock: SuiteClock,
+  beforeEachDay: () => Promise<void> = async () => {},
+) {
+  clock.now = "2026-11-30T10:00:00.000Z";
+  const times = Array.from(
+    { length: 10 },
+    (_, index) => `08:${String(index * 5).padStart(2, "0")}`,
+  );
+  const losartana = await client.createMedicine({
+    id: client.newId(),
+    name: "Losartana",
+    form: "pill",
+    schedules: [daily(client.newId(), times, "2026-11-30")],
+  });
+  for (const date of ["2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04"]) {
+    clock.now = `${date}T13:00:00.000Z`;
+    await client.day(date);
+    const { doses } = await client.history(date);
+    await beforeEachDay();
+    await client.takeDoses({
+      doses: doses
+        .filter(({ medicineId }) => medicineId === losartana.id)
+        .map(({ id, version }) => ({ id, version })),
+      takenAt: `${date}T08:05:00-03:00`,
+    });
+  }
+  return losartana;
+}
+
 export function testCapshugReports(
   name: string,
   freshClient: (sources: CapshugClientSources) => CapshugClient | Promise<CapshugClient>,
@@ -183,6 +214,31 @@ export function testCapshugReports(
       ]);
       await client.signOut();
       await rejectsWith(client.rhythm(), 401, "not_signed_in");
+    });
+
+    test("RHY-3 and RHY-4: the 50th dose opens a chapter, and the phone's sentences are kept once", async () => {
+      await fiftyTaken(client, clock, async () => {
+        expect((await client.rhythmProfile()).chapters).toEqual([]);
+      });
+      const profile = await client.rhythmProfile();
+      expect(profile).toMatchObject({ takenTotal: 50, next: { milestone: 200, remaining: 150 } });
+      const [chapter] = profile.chapters;
+      expect(chapter).toMatchObject({ milestone: 50, sentences: null });
+      const streak = chapter!.facts.find((fact) => fact.kind === "longestStreak");
+      expect(streak).toMatchObject({ streakDays: 5 });
+      const sentences = chapter!.facts.map((fact) =>
+        fact.kind === "longestStreak"
+          ? `${fact.streakDays} days in a row.`
+          : "onTimePercent" in fact
+            ? `${fact.onTimePercent}% on time.`
+            : "A good start.",
+      );
+      expect(await client.writeChapter(50, { sentences })).toEqual({ ...chapter, sentences });
+      expect(
+        await client.writeChapter(50, { sentences: sentences.map((line) => `Again: ${line}`) }),
+      ).toMatchObject({ sentences });
+      expect((await client.rhythmProfile()).chapters[0]?.sentences).toEqual(sentences);
+      await rejectsWith(client.writeChapter(200, { sentences: null }), 404, "chapter_not_found");
     });
 
     test("HIS-5: the doctor's PDF comes back in each language", async () => {

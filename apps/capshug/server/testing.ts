@@ -179,6 +179,7 @@ export async function createTestApp(
           | "alarm_coverage"
           | "achievements"
           | "rhythm_chapters"
+          | "rhythm_chapter_sentences"
           | "legacy_imports",
       ) {
         return database.rowsIn(table);

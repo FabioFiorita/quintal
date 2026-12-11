@@ -120,6 +120,13 @@
       "when": 1797008882893,
       "tag": "0016_rhythm_chapters",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1797009484417,
+      "tag": "0017_rhythm_chapter_sentences",
+      "breakpoints": true
     }
   ]
 }
