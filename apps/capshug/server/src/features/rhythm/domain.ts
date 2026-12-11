@@ -1,8 +1,15 @@
-import type { DosesContext } from "../doses/domain.ts";
+import type { DoseChanges, DosesContext } from "../doses/domain.ts";
 import { dosesSince } from "../medicines/domain.ts";
 import { addDays, localDateOf } from "../medicines/occurrences.pure.ts";
 import { settledDoses, streakDays } from "../reports/domain.ts";
 import { longestStreak, streakLookbackDays } from "../reports/report.pure.ts";
+import {
+  chapterFacts,
+  milestonesReached,
+  nextMilestone,
+  type ChapterFact,
+  type Milestone,
+} from "./chapters.pure.ts";
 import {
   monthAgainstMonth,
   monthSpans,
@@ -56,5 +63,84 @@ export async function readRhythm(context: DosesContext): Promise<Rhythm> {
         })),
       ),
     },
+  };
+}
+
+export interface StoredChapter {
+  milestone: Milestone;
+  unlockedAt: string;
+  facts: ChapterFact[];
+}
+
+export interface RhythmStore {
+  takenTimes(accountId: string): Promise<string[]>;
+  chapters(accountId: string): Promise<StoredChapter[]>;
+  unlock(accountId: string, chapter: StoredChapter): Promise<boolean>;
+}
+
+export interface RhythmContext extends DosesContext {
+  rhythm: RhythmStore;
+}
+
+export interface RhythmProfile {
+  takenTotal: number;
+  next: { milestone: Milestone; remaining: number } | null;
+  chapters: StoredChapter[];
+}
+
+export async function unlockChapters(
+  context: RhythmContext,
+  changes: DoseChanges,
+): Promise<Milestone[]> {
+  if (!changes.doses.some(({ status }) => status === "taken")) return [];
+  const [takenTimes, chapters] = await Promise.all([
+    context.rhythm.takenTimes(context.accountId),
+    context.rhythm.chapters(context.accountId),
+  ]);
+  const reached = milestonesReached(
+    takenTimes.length,
+    new Set(chapters.map(({ milestone }) => milestone)),
+  );
+  if (reached.length === 0) return [];
+  const now = context.now();
+  const [person, states] = await Promise.all([
+    context.store.selfPerson(context.accountId),
+    context.store.medicines(context.accountId, dosesSince(now)),
+  ]);
+  const timeZone = person?.timeZone ?? utc;
+  const today = localDateOf(now, timeZone);
+  const settled = await settledDoses(
+    context,
+    { timeZone, medicineId: undefined, now },
+    firstDay,
+    today,
+  );
+  const named = states.map(({ medicine }) => ({ medicineId: medicine.id, name: medicine.name }));
+  const unlocked: Milestone[] = [];
+  for (const milestone of reached) {
+    const reachedAt = takenTimes[milestone - 1] ?? now;
+    const reachedOn = localDateOf(reachedAt, timeZone);
+    const facts = chapterFacts(
+      settled.filter(({ date }) => date <= reachedOn),
+      named,
+    );
+    if (await context.rhythm.unlock(context.accountId, { milestone, unlockedAt: now, facts })) {
+      unlocked.push(milestone);
+    }
+  }
+  return unlocked;
+}
+
+export async function readProfile(context: RhythmContext): Promise<RhythmProfile> {
+  const [takenTimes, chapters] = await Promise.all([
+    context.rhythm.takenTimes(context.accountId),
+    context.rhythm.chapters(context.accountId),
+  ]);
+  const takenTotal = takenTimes.length;
+  const next = nextMilestone(takenTotal);
+  return {
+    takenTotal,
+    next: next === null ? null : { milestone: next, remaining: next - takenTotal },
+    chapters,
   };
 }

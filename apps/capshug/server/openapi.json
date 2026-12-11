@@ -22150,6 +22150,357 @@
         }
       }
     },
+    "/api/rhythm/profile": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "The chapters of the person's rhythm profile, opened at 50, 200, 500 and 1,000 doses taken, each with the facts the server picked when it opened, and the doses still to take before the next one. Works without a subscription.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "takenTotal": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "Doses taken, ever, late and as-needed ones included."
+                    },
+                    "next": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "milestone": {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "enum": [50]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [200]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [500]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [1000]
+                            }
+                          ],
+                          "description": "Doses taken that open a chapter: 50, 200, 500 or 1,000."
+                        },
+                        "remaining": {
+                          "type": "integer",
+                          "minimum": 1
+                        }
+                      },
+                      "required": ["milestone", "remaining"],
+                      "description": "The next chapter and the doses still to take; null after 1,000."
+                    },
+                    "chapters": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "milestone": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "enum": [50]
+                              },
+                              {
+                                "type": "number",
+                                "enum": [200]
+                              },
+                              {
+                                "type": "number",
+                                "enum": [500]
+                              },
+                              {
+                                "type": "number",
+                                "enum": [1000]
+                              }
+                            ],
+                            "description": "Doses taken that open a chapter: 50, 200, 500 or 1,000."
+                          },
+                          "unlockedAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "When the server opened the chapter. It never changes."
+                          },
+                          "facts": {
+                            "type": "array",
+                            "items": {
+                              "oneOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "kind": {
+                                      "type": "string",
+                                      "enum": ["longestStreak"]
+                                    },
+                                    "streakDays": {
+                                      "type": "integer",
+                                      "minimum": 2,
+                                      "description": "The longest run of days with every dose on time."
+                                    },
+                                    "days": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "description": "A day on the person's wall calendar, YYYY-MM-DD."
+                                      },
+                                      "maxItems": 60,
+                                      "description": "The days behind the fact, oldest first; at most the last 60."
+                                    }
+                                  },
+                                  "required": ["kind", "streakDays", "days"]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "kind": {
+                                      "type": "string",
+                                      "enum": ["bestTimeOfDay"]
+                                    },
+                                    "partOfDay": {
+                                      "type": "string",
+                                      "enum": ["morning", "afternoon", "evening", "night"],
+                                      "description": "Morning 5:00 to 12:00, afternoon to 18:00, evening to 22:00, night the rest."
+                                    },
+                                    "onTimePercent": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 100
+                                    },
+                                    "days": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "description": "A day on the person's wall calendar, YYYY-MM-DD."
+                                      },
+                                      "maxItems": 60,
+                                      "description": "The days behind the fact, oldest first; at most the last 60."
+                                    }
+                                  },
+                                  "required": ["kind", "partOfDay", "onTimePercent", "days"]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "kind": {
+                                      "type": "string",
+                                      "enum": ["hardestWeekday"]
+                                    },
+                                    "weekday": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 6,
+                                      "description": "0 is Sunday."
+                                    },
+                                    "onTimePercent": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 100
+                                    },
+                                    "days": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "description": "A day on the person's wall calendar, YYYY-MM-DD."
+                                      },
+                                      "maxItems": 60,
+                                      "description": "The days behind the fact, oldest first; at most the last 60."
+                                    }
+                                  },
+                                  "required": ["kind", "weekday", "onTimePercent", "days"]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "kind": {
+                                      "type": "string",
+                                      "enum": ["mostMissed"]
+                                    },
+                                    "medicineId": {
+                                      "type": "string",
+                                      "format": "uuid"
+                                    },
+                                    "name": {
+                                      "type": "string",
+                                      "description": "The medicine's name when the chapter opened."
+                                    },
+                                    "missed": {
+                                      "type": "integer",
+                                      "minimum": 1
+                                    },
+                                    "days": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "description": "A day on the person's wall calendar, YYYY-MM-DD."
+                                      },
+                                      "maxItems": 60,
+                                      "description": "The days behind the fact, oldest first; at most the last 60."
+                                    }
+                                  },
+                                  "required": ["kind", "medicineId", "name", "missed", "days"]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "kind": {
+                                      "type": "string",
+                                      "enum": ["steadiestMedicine"]
+                                    },
+                                    "medicineId": {
+                                      "type": "string",
+                                      "format": "uuid"
+                                    },
+                                    "name": {
+                                      "type": "string",
+                                      "description": "The medicine's name when the chapter opened."
+                                    },
+                                    "onTimePercent": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 100
+                                    },
+                                    "days": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "description": "A day on the person's wall calendar, YYYY-MM-DD."
+                                      },
+                                      "maxItems": 60,
+                                      "description": "The days behind the fact, oldest first; at most the last 60."
+                                    }
+                                  },
+                                  "required": [
+                                    "kind",
+                                    "medicineId",
+                                    "name",
+                                    "onTimePercent",
+                                    "days"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "kind": {
+                                      "type": "string",
+                                      "enum": ["onTimeShare"]
+                                    },
+                                    "onTimePercent": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 100
+                                    },
+                                    "doses": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "description": "Settled scheduled doses up to the milestone."
+                                    },
+                                    "days": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "description": "A day on the person's wall calendar, YYYY-MM-DD."
+                                      },
+                                      "maxItems": 60,
+                                      "description": "The days behind the fact, oldest first; at most the last 60."
+                                    }
+                                  },
+                                  "required": ["kind", "onTimePercent", "doses", "days"]
+                                }
+                              ]
+                            },
+                            "maxItems": 5,
+                            "description": "Picked by the server from the doses up to the day the milestone was reached, in this order when present: longest streak, best time of day, hardest weekday, the medicine missed most, the steadiest medicine. When fewer than 3 apply, the on-time share fills in; the days behind it are those with every dose on time."
+                          }
+                        },
+                        "required": ["milestone", "unlockedAt", "facts"]
+                      },
+                      "description": "Every chapter opened, newest first. Each is opened once and never changes."
+                    }
+                  },
+                  "required": ["takenTotal", "next", "chapters"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "too_many_searches",
+                        "time_zone_required",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/achievements": {
       "get": {
         "responses": {

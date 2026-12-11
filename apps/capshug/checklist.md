@@ -799,7 +799,7 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 
 - Does: Doses taken unlock chapters at 50, 200, 500 and 1,000, on the same scale as the doses-taken badges (ACH-3). Each milestone opens a new chapter and sends a push: "50 doses logged. Your rhythm is ready." ("50 doses registradas. Seu ritmo está pronto."). A chapter has 3 to 5 short sentences about habits, such as the best time of day, the hardest day of the week, the longest streak and the medicine missed most, and tapping a sentence opens the days behind it. Earlier chapters stay visible. Before 50, Reports shows the progress ("32 of 50 doses").
 - Surfaces: ios, server
-- Check: server: the 50th dose taken → one chapter with its facts and one milestone push; the 50th dose taken from two sessions at once → still one chapter and one push; 49 doses → no chapter, and the progress reads 49 of 50.
+- Check: server: the 50th dose taken → one chapter with its facts and one milestone push; the 50th dose taken from two sessions at once → still one chapter and one push; 49 doses → no chapter, and the progress reads 49 of 50 (server `rhythm/chapters.spec.ts`, the facts in `rhythm/chapters.pure.spec.ts`).
   - phone: 32 doses → "32 of 50 doses"; a chapter → its sentences, and tapping one opens its days; the milestone push opens the chapter.
 
 ### RHY-4 How the AI writes

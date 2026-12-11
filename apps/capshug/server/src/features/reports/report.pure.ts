@@ -25,6 +25,7 @@ export interface DateSpan {
 export interface SettledDose {
   medicineId: string;
   date: string;
+  time: string;
   outcome: Outcome;
 }
 
@@ -147,15 +148,19 @@ export function streakBetween(doses: readonly SettledDose[], from: string, to: s
   return { days: count, unbroken: true };
 }
 
-export function longestStreak(doses: readonly SettledDose[]) {
+export function longestStreakRun(doses: readonly SettledDose[]) {
   const marks = [...streakMarks(doses)].sort(([a], [b]) => a.localeCompare(b));
-  let longest = 0;
-  let run = 0;
-  for (const [, mark] of marks) {
-    run = mark === "good" ? run + 1 : 0;
-    longest = Math.max(longest, run);
+  let longest: string[] = [];
+  let run: string[] = [];
+  for (const [date, mark] of marks) {
+    run = mark === "good" ? [...run, date] : [];
+    if (run.length > longest.length) longest = run;
   }
   return longest;
+}
+
+export function longestStreak(doses: readonly SettledDose[]) {
+  return longestStreakRun(doses).length;
 }
 
 function byName(a: ReportMedicineFacts, b: ReportMedicineFacts) {

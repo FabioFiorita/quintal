@@ -471,6 +471,8 @@ export default {
   "rhythm.sameAsLastMonth": "Igual ao mês passado",
   "rhythm.notSaved": "Seu ritmo aparece quando você voltar a ficar online.",
   "rhythm.didntLoad": "Seu ritmo não carregou.",
+  "rhythm.firstChapterReady": "{{doses}} doses registradas. Seu ritmo está pronto.",
+  "rhythm.chapterReady": "{{doses}} doses registradas. Um novo capítulo do seu ritmo está pronto.",
   "achievements.title": "Conquistas",
   "achievements.onTimeTotal": "{{target}} doses no horário",
   "achievements.onTimeStreak": "{{target}} dias seguidos no horário",

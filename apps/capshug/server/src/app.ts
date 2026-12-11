@@ -61,6 +61,7 @@ import { followTimeZoneRoute } from "./features/time-zone/routes/follow-time-zon
 import { getReportPdfRoute } from "./features/reports/routes/get-report-pdf.ts";
 import { getReportRoute } from "./features/reports/routes/get-report.ts";
 import { getRhythmRoute } from "./features/rhythm/routes/get-rhythm.ts";
+import { getRhythmProfileRoute } from "./features/rhythm/routes/get-profile.ts";
 
 export function createApp({
   appVersion = capshugAppVersion,
@@ -136,6 +137,7 @@ export function createApp({
     .route("/", getReportRoute)
     .route("/", getReportPdfRoute)
     .route("/", getRhythmRoute)
+    .route("/", getRhythmProfileRoute)
     .route("/", listAchievementsRoute)
     .route("/", getLegacyImportRoute)
     .route("/", importLegacyRoute);

@@ -73,3 +73,85 @@ export const rhythmSchema = z.object({
 export type RhythmDay = z.infer<typeof rhythmDaySchema>;
 export type RhythmMedicine = z.infer<typeof rhythmMedicineSchema>;
 export type Rhythm = z.infer<typeof rhythmSchema>;
+
+export const chapterMilestones = [50, 200, 500, 1000] as const;
+export const partsOfDay = ["morning", "afternoon", "evening", "night"] as const;
+
+export type ChapterMilestone = (typeof chapterMilestones)[number];
+export type PartOfDay = (typeof partsOfDay)[number];
+
+export const chapterMilestoneSchema = z
+  .union(chapterMilestones.map((value) => z.literal(value)))
+  .describe("Doses taken that open a chapter: 50, 200, 500 or 1,000.");
+const factDays = z
+  .array(localDate)
+  .max(60)
+  .describe("The days behind the fact, oldest first; at most the last 60.");
+
+export const chapterFactSchema = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("longestStreak"),
+    streakDays: z.int().min(2).describe("The longest run of days with every dose on time."),
+    days: factDays,
+  }),
+  z.object({
+    kind: z.literal("bestTimeOfDay"),
+    partOfDay: z
+      .enum(partsOfDay)
+      .describe("Morning 5:00 to 12:00, afternoon to 18:00, evening to 22:00, night the rest."),
+    onTimePercent: percent,
+    days: factDays,
+  }),
+  z.object({
+    kind: z.literal("hardestWeekday"),
+    weekday: z.int().min(0).max(6).describe("0 is Sunday."),
+    onTimePercent: percent,
+    days: factDays,
+  }),
+  z.object({
+    kind: z.literal("mostMissed"),
+    medicineId: z.uuid(),
+    name: z.string().describe("The medicine's name when the chapter opened."),
+    missed: z.int().min(1),
+    days: factDays,
+  }),
+  z.object({
+    kind: z.literal("steadiestMedicine"),
+    medicineId: z.uuid(),
+    name: z.string().describe("The medicine's name when the chapter opened."),
+    onTimePercent: percent,
+    days: factDays,
+  }),
+  z.object({
+    kind: z.literal("onTimeShare"),
+    onTimePercent: percent,
+    doses: z.int().min(1).describe("Settled scheduled doses up to the milestone."),
+    days: factDays,
+  }),
+]);
+
+export const rhythmChapterSchema = z.object({
+  milestone: chapterMilestoneSchema,
+  unlockedAt: z.iso.datetime().describe("When the server opened the chapter. It never changes."),
+  facts: z
+    .array(chapterFactSchema)
+    .max(5)
+    .describe(
+      "Picked by the server from the doses up to the day the milestone was reached, in this order when present: longest streak, best time of day, hardest weekday, the medicine missed most, the steadiest medicine. When fewer than 3 apply, the on-time share fills in; the days behind it are those with every dose on time.",
+    ),
+});
+
+export const rhythmProfileSchema = z.object({
+  takenTotal: count.describe("Doses taken, ever, late and as-needed ones included."),
+  next: z
+    .object({ milestone: chapterMilestoneSchema, remaining: z.int().min(1) })
+    .nullable()
+    .describe("The next chapter and the doses still to take; null after 1,000."),
+  chapters: z
+    .array(rhythmChapterSchema)
+    .describe("Every chapter opened, newest first. Each is opened once and never changes."),
+});
+
+export type ChapterFact = z.infer<typeof chapterFactSchema>;
+export type RhythmChapter = z.infer<typeof rhythmChapterSchema>;
+export type RhythmProfile = z.infer<typeof rhythmProfileSchema>;

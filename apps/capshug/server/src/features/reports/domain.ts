@@ -97,7 +97,9 @@ export async function settledDoses(
     if (date < from || date > to) return [];
     if (scope.medicineId !== undefined && record.medicineId !== scope.medicineId) return [];
     const outcome = outcomeOf(context, record, scope.now);
-    return outcome === null ? [] : [{ medicineId: record.medicineId, date, outcome }];
+    return outcome === null
+      ? []
+      : [{ medicineId: record.medicineId, date, time: record.localDue.slice(11, 16), outcome }];
   });
 }
 
