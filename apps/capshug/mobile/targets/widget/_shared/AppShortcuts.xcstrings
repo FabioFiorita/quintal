@@ -52,6 +52,23 @@
         }
       }
     },
+    "Open ${target} in ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open ${target} in ${applicationName}"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir ${target} no ${applicationName}"
+          }
+        }
+      }
+    },
     "Pause ${medicine} in ${applicationName}" : {
       "extractionState" : "manual",
       "localizations" : {

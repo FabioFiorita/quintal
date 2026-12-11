@@ -1240,6 +1240,7 @@ export default {
   "siri.gone": "That medicine isn't in Capshug anymore.",
   "siri.subscribe": "Subscribe in Capshug to do this.",
   "siri.failed": "That didn't work. Try again.",
+  "shortcut.openMedicine.open": "Open {{target}} in {{applicationName}}",
   "shortcut.logDose.took": "I took my {{medicine}} in {{applicationName}}",
   "shortcut.logDose.log": "Log {{medicine}} in {{applicationName}}",
   "shortcut.logDose.any": "Log a dose in {{applicationName}}",
