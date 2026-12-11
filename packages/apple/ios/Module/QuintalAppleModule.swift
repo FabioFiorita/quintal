@@ -15,8 +15,31 @@ final class AppShortcutsMissingException: GenericException<String>, @unchecked S
 }
 
 public class QuintalAppleModule: Module {
+  private var pageRequests: NSObjectProtocol?
+
   public func definition() -> ModuleDefinition {
     Name("QuintalApple")
+
+    Events("onPageRequested")
+
+    OnStartObserving("onPageRequested") {
+      self.pageRequests = NotificationCenter.default.addObserver(
+        forName: RequestedPages.requested, object: nil, queue: nil
+      ) { [weak self] _ in
+        self?.sendEvent("onPageRequested")
+      }
+    }
+
+    OnStopObserving("onPageRequested") {
+      if let pageRequests = self.pageRequests {
+        NotificationCenter.default.removeObserver(pageRequests)
+      }
+      self.pageRequests = nil
+    }
+
+    Function("takeRequestedPage") { () -> String? in
+      RequestedPages.take()
+    }
 
     AsyncFunction("writeAppGroupFile") { (appGroup: String, name: String, contents: String?) in
       guard

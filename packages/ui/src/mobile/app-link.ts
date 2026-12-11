@@ -26,3 +26,7 @@ export function keepPlaceOnAppLink(appLink: string, web?: ClaimedWebLinks) {
     return !initial && path.replace(trailingSlashes, "") === bare ? null : path;
   };
 }
+
+export function appLinkTo(appLink: string, path: string) {
+  return `${appLink.replace(/:\/*$/, "")}://${path.replace(/^\/+/, "")}`;
+}

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { keepPlaceOnAppLink } from "./app-link.ts";
+import { appLinkTo, keepPlaceOnAppLink } from "./app-link.ts";
 
 describe("an incoming app link", () => {
   const redirect = keepPlaceOnAppLink("example://");
@@ -71,5 +71,17 @@ describe("a web link the app claims", () => {
 
   test("the app's own bare link still keeps a running app where it was", () => {
     expect(redirect({ path: "example://", initial: false })).toBeNull();
+  });
+});
+
+describe("a page the app asks to open itself", () => {
+  test.each([
+    ["example://", "/medicines/abc"],
+    ["example://", "medicines/abc"],
+    ["example:///", "/medicines/abc"],
+  ])("%s with %s becomes a link that enters the app like any other", (appLink, path) => {
+    const link = appLinkTo(appLink, path);
+    expect(link).toBe("example://medicines/abc");
+    expect(keepPlaceOnAppLink(appLink)({ path: link, initial: false })).toBe(link);
   });
 });

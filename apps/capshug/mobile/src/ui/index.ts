@@ -24,6 +24,7 @@ export {
   pickLocale,
   readableWidth,
   refetchWhenAppReturns,
+  appLinkTo,
   keepPlaceOnAppLink,
   OpenFirstScreenOnUnknownLink,
   Sheet,

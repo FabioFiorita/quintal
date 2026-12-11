@@ -205,6 +205,23 @@
         }
       }
     },
+    "siri.openMedicine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open a medicine"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir um remédio"
+          }
+        }
+      }
+    },
     "siri.pause" : {
       "extractionState" : "manual",
       "localizations" : {

@@ -22,6 +22,7 @@ import { listenForReminders } from "../features/reminders/listen.ts";
 import { RecordMedicineAdded } from "../features/add-medicine/record-medicine-added.tsx";
 import { RecordDosesTaken } from "../features/doses-taken/record-doses-taken.tsx";
 import { AskForReview } from "../features/review-prompt/ask-for-review.tsx";
+import { OpenRequestedPages } from "../features/spotlight/open-requested-pages.tsx";
 import { UnexpectedErrorScreen } from "../features/unexpected-error/screen.tsx";
 import { UpdateRequiredScreen } from "../features/update-required/screen.tsx";
 import { startAlarms } from "../features/alarms/start.ts";
@@ -120,6 +121,7 @@ function Navigator() {
             firstScreen={firstScreen}
             allowed={ready}
           />
+          {reads ? <OpenRequestedPages /> : null}
           <Stack screenOptions={screenOptions} screenLayout={screenLayout}>
             <Stack.Protected guard={signsIn} redirectTo={firstScreen}>
               <Stack.Screen

@@ -219,7 +219,17 @@ struct ResumeMedicineIntent: AppIntent {
 }
 
 struct CapshugShortcuts: AppShortcutsProvider {
+  /// Opening the medicine comes first: Spotlight shows one row per medicine name and its icon is
+  /// the only hint of what a tap does, so searching "Losartana" should open its page rather than
+  /// log, refill, pause or resume it.
   static var appShortcuts: [AppShortcut] {
+    AppShortcut(
+      intent: OpenMedicineIntent(),
+      phrases: [
+        "Open \(\.$target) in \(.applicationName)"
+      ],
+      shortTitle: "siri.openMedicine",
+      systemImageName: "pill")
     AppShortcut(
       intent: LogDoseIntent(),
       phrases: [
@@ -267,10 +277,11 @@ struct CapshugShortcuts: AppShortcutsProvider {
 }
 
 /// Has Siri read the medicines again after the app saves a new snapshot, so "Pause Losartana"
-/// knows a medicine added since.
+/// knows a medicine added since, and puts the same medicines in Spotlight.
 @objc(CapshugShortcutsRefresh)
 final class CapshugShortcutsRefresh: NSObject, AppShortcutsRefresh {
   static func refresh() {
     CapshugShortcuts.updateAppShortcutParameters()
+    Task { await MedicineSpotlight.index() }
   }
 }

@@ -15,6 +15,8 @@ interface QuintalAppleModule {
   cancelAlarms(ids: string[]): Promise<void>;
   appleModelAvailability(): Promise<string>;
   appleModelRespond(request: string): Promise<string>;
+  takeRequestedPage(): string | null;
+  addListener(event: "onPageRequested", listener: () => void): { remove(): void };
 }
 
 const native = () => requireNativeModule<QuintalAppleModule>("QuintalApple");
@@ -55,6 +57,17 @@ export function createAppleWidgetShelf(
       if (shortcuts !== undefined) native().updateAppShortcuts(shortcuts);
     },
   };
+}
+
+export function followRequestedPages(open: (path: string) => void): () => void {
+  const module = native();
+  const openWaiting = () => {
+    const path = module.takeRequestedPage();
+    if (path !== null) open(path);
+  };
+  const subscription = module.addListener("onPageRequested", openWaiting);
+  openWaiting();
+  return () => subscription.remove();
 }
 
 export function cancelAllAlarms() {
