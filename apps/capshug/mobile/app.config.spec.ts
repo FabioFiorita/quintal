@@ -134,9 +134,6 @@ test("SYS-1: the Next medicine widget takes the old widget's bundle ID and share
     const [red, green, blue] = (variant.get("--primary")?.value.match(/[0-9a-f]{2}/gi) ?? []).map(
       (pair) => Number.parseInt(pair, 16),
     );
-    expect(alarmTint, "Alarms ring in the app's violet, --primary in src/ui/theme.css").toBe(
-      `#${[red, green, blue].map((part) => part?.toString(16).padStart(2, "0")).join("")}`,
-    );
     expect(
       swift,
       "The widget's Take button uses the app's violet, --primary in src/ui/theme.css, in light and dark",
@@ -144,6 +141,22 @@ test("SYS-1: the Next medicine widget takes the old widget's bundle ID and share
       `static let violet = Color(red: ${red} / 255, green: ${green} / 255, blue: ${blue} / 255)`,
     );
   }
+  const islandViolet = theme.dark.get("--selected")?.value;
+  expect(
+    alarmTint,
+    "AlarmKit draws the alarm's title and app name in its tint on the Dynamic Island, which is always black, so alarms use the dark theme's light violet, --selected in src/ui/theme.css",
+  ).toBe(islandViolet);
+  const luminance = (hex: string) => {
+    const [r = 0, g = 0, b = 0] = (hex.match(/[0-9a-f]{2}/gi) ?? []).map((pair) => {
+      const channel = Number.parseInt(pair, 16) / 255;
+      return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  expect(
+    (luminance(alarmTint) + 0.05) / 0.05,
+    "The alarm's tint must read on the Dynamic Island's black at 4.5:1 or more",
+  ).toBeGreaterThanOrEqual(4.5);
   expect(
     readFileSync(new URL("./targets/widget/Localizable.xcstrings", import.meta.url), "utf8"),
     "Run pnpm --filter @capshug/mobile widget:strings after changing the widget's wording",
