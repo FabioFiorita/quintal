@@ -18,7 +18,6 @@ export interface LocalAccount {
   lapse(): void;
   deleteEverything(): Promise<void>;
   forgetOnboarding(): Promise<void>;
-  /** Puts an old one-time purchase in the store, ends the plan and has the phone check again. */
   holdOldPurchase?(): Promise<void>;
 }
 
