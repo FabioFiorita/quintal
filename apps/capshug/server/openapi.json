@@ -21904,6 +21904,252 @@
         }
       }
     },
+    "/api/rhythm": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "How the person's doses have gone since the first one, across every medicine: the on-time streak achievements use and the longest one, the on-time share, the doses taken, how complete each of the last 84 days was, and each medicine's on-time share this month against the same days of last month. Works without a subscription.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "today": {
+                      "type": "string",
+                      "format": "date",
+                      "description": "Today on the person's wall calendar."
+                    },
+                    "timeZone": {
+                      "type": ["string", "null"],
+                      "description": "The person's time zone; null before the first medicine, when days follow UTC."
+                    },
+                    "streak": {
+                      "type": "object",
+                      "properties": {
+                        "current": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "The on-time streak achievements count: days in a row up to today with every settled scheduled dose taken on time. A late, missed or skipped dose ends it; a day with nothing settled neither counts nor ends it. Counts back at most 366 days."
+                        },
+                        "longest": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "The longest run of such days since the first dose, never shorter than the current one."
+                        }
+                      },
+                      "required": ["current", "longest"]
+                    },
+                    "onTimePercent": {
+                      "type": ["integer", "null"],
+                      "minimum": 0,
+                      "maximum": 100,
+                      "description": "Settled scheduled doses since the first dose taken on time, rounded; null before any settled."
+                    },
+                    "takenTotal": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "Doses taken since the first dose, late and as-needed ones included."
+                    },
+                    "calendar": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "date": {
+                            "type": "string",
+                            "format": "date",
+                            "description": "A day on the person's wall calendar, YYYY-MM-DD."
+                          },
+                          "due": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "description": "Scheduled doses due that day that have settled: taken, skipped or missed. As-needed doses and doses still pending are left out."
+                          },
+                          "taken": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "description": "Of those, the ones taken, on time or late."
+                          },
+                          "completeness": {
+                            "type": "string",
+                            "enum": ["all", "some", "none", "nothingDue"],
+                            "description": "all: every settled dose was taken; some: part of them; none: none of them; nothingDue: nothing settled that day."
+                          }
+                        },
+                        "required": ["date", "due", "taken", "completeness"]
+                      },
+                      "description": "The last 84 days, oldest first, ending today."
+                    },
+                    "months": {
+                      "type": "object",
+                      "properties": {
+                        "thisMonth": {
+                          "type": "object",
+                          "properties": {
+                            "fromDate": {
+                              "type": "string",
+                              "format": "date",
+                              "description": "A day on the person's wall calendar, YYYY-MM-DD."
+                            },
+                            "toDate": {
+                              "type": "string",
+                              "format": "date",
+                              "description": "A day on the person's wall calendar, YYYY-MM-DD."
+                            }
+                          },
+                          "required": ["fromDate", "toDate"],
+                          "description": "The 1st of this month to today."
+                        },
+                        "lastMonth": {
+                          "type": "object",
+                          "properties": {
+                            "fromDate": {
+                              "type": "string",
+                              "format": "date",
+                              "description": "A day on the person's wall calendar, YYYY-MM-DD."
+                            },
+                            "toDate": {
+                              "type": "string",
+                              "format": "date",
+                              "description": "A day on the person's wall calendar, YYYY-MM-DD."
+                            }
+                          },
+                          "required": ["fromDate", "toDate"],
+                          "description": "The same days of last month: its 1st to the same day number, or its last day when shorter."
+                        },
+                        "byMedicine": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "medicineId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "color": {
+                                "type": "string",
+                                "enum": [
+                                  "red",
+                                  "orange",
+                                  "amber",
+                                  "green",
+                                  "teal",
+                                  "sky",
+                                  "blue",
+                                  "violet",
+                                  "pink",
+                                  "stone"
+                                ]
+                              },
+                              "onTimePercent": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 100,
+                                "description": "This month's settled scheduled doses taken on time, rounded."
+                              },
+                              "difference": {
+                                "type": ["integer", "null"],
+                                "minimum": -100,
+                                "maximum": 100,
+                                "description": "This month's on-time share minus last month's over the same days, in percentage points; null when those days of last month had fewer than 10 settled doses of the medicine."
+                              }
+                            },
+                            "required": [
+                              "medicineId",
+                              "name",
+                              "color",
+                              "onTimePercent",
+                              "difference"
+                            ]
+                          },
+                          "description": "Each medicine with settled scheduled doses this month, by name."
+                        }
+                      },
+                      "required": ["thisMonth", "lastMonth", "byMedicine"]
+                    }
+                  },
+                  "required": [
+                    "today",
+                    "timeZone",
+                    "streak",
+                    "onTimePercent",
+                    "takenTotal",
+                    "calendar",
+                    "months"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "too_many_searches",
+                        "time_zone_required",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/achievements": {
       "get": {
         "responses": {

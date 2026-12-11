@@ -81,7 +81,7 @@ export interface DoseScope {
   now: string;
 }
 
-async function settledDoses(
+export async function settledDoses(
   context: DosesContext,
   scope: DoseScope,
   from: string,
