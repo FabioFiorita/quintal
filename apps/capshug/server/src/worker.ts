@@ -8,6 +8,7 @@ import { createRevenueCat, subscriptionStore } from "@quintal/subscriptions/serv
 import { createApp } from "./app.ts";
 import { capshugAuth } from "./features/accounts/auth.ts";
 import { achievementStore } from "./features/achievements/store.ts";
+import { rhythmStore } from "./features/rhythm/store.ts";
 import { deleteAccountData } from "./features/accounts/delete-account-data.ts";
 import { capshugEmail, resendAccountEmails } from "./features/accounts/email.ts";
 import { doseStore } from "./features/doses/store.ts";
@@ -51,6 +52,7 @@ export default {
       doses: doseStore(env.DB),
       reminders,
       achievements: achievementStore(env.DB),
+      rhythm: rhythmStore(env.DB),
       imports: importStore(env.DB),
       push: expoPush(),
       catalog: anvisaCatalog(anvisaCatalogStore(env.DB)),

@@ -460,6 +460,8 @@ export default {
   "rhythm.sameAsLastMonth": "Same as last month",
   "rhythm.notSaved": "Your rhythm shows up when you're back online.",
   "rhythm.didntLoad": "Your rhythm didn't load.",
+  "rhythm.firstChapterReady": "{{doses}} doses logged. Your rhythm is ready.",
+  "rhythm.chapterReady": "{{doses}} doses logged. A new chapter of your rhythm is ready.",
   "achievements.title": "Achievements",
   "achievements.onTimeTotal": "{{target}} doses on time",
   "achievements.onTimeStreak": "{{target}} days in a row on time",

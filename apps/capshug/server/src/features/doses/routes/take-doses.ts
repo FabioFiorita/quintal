@@ -3,6 +3,7 @@ import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { awardAchievements } from "../../achievements/domain.ts";
 import { achievementsContext } from "../../achievements/routes/shared.ts";
+import { openChapters } from "../../rhythm/routes/shared.ts";
 import { takeDoses } from "../domain.ts";
 import { errorResponses, medicineRoutes, medicinesContext } from "../../medicines/routes/shared.ts";
 import { clearResolvedReminders, doseChangesResponse } from "./shared.ts";
@@ -30,6 +31,7 @@ export const takeDosesRoute = medicineRoutes().openapi(route, async (context) =>
   const doseContext = await medicinesContext(context, "change");
   const changes = await takeDoses(doseContext, doses, takenAt);
   await awardAchievements(achievementsContext(context, doseContext), changes);
+  await openChapters(context, doseContext, changes);
   await clearResolvedReminders(context, doseContext.accountId, changes);
   return context.json(changes, 200);
 });

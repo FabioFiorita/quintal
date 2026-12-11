@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { chapterMilestoneSchema } from "../rhythm/schemas.ts";
 import { deviceIdSchema, versionSchema } from "@quintal/api/contracts";
 import { doseVersionsSchema } from "../doses/schemas.ts";
 import { instant, limits, timestamp } from "../medicines/schemas.ts";
@@ -94,6 +95,7 @@ export const pushKinds = [
   "doses_resolved",
   "low_stock",
   "course_end",
+  "rhythm_chapter",
 ] as const;
 
 export type PushKind = (typeof pushKinds)[number];
@@ -107,6 +109,10 @@ export const pushDataSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("doses_resolved"), doseIds: z.array(z.uuid()).min(1) }),
   z.object({ kind: z.literal("low_stock"), medicineIds: z.array(z.uuid()).min(1) }),
   z.object({ kind: z.literal("course_end"), medicineId: z.uuid() }),
+  z.object({
+    kind: z.literal("rhythm_chapter"),
+    milestone: chapterMilestoneSchema,
+  }),
 ]);
 
 export const reminderPreferencesSchema = z.object({

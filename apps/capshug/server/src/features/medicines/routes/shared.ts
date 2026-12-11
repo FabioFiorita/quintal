@@ -35,6 +35,7 @@ import type { AchievementStore } from "../../achievements/domain.ts";
 import type { ImportStore } from "../../imports/domain.ts";
 import { createDosesContext, type DoseStore, type DosesContext } from "../../doses/domain.ts";
 import type { ReminderStore } from "../../reminders/domain.ts";
+import type { RhythmStore } from "../../rhythm/domain.ts";
 import { MedicinesError, type MedicineStore } from "../domain.ts";
 
 export interface MedicinesDependencies extends SubscriptionsDependencies, SignedInDependencies {
@@ -42,6 +43,7 @@ export interface MedicinesDependencies extends SubscriptionsDependencies, Signed
   doses: DoseStore;
   reminders: ReminderStore;
   achievements: AchievementStore<Badge>;
+  rhythm: RhythmStore;
   imports: ImportStore<Badge>;
   push: PushSender;
   catalog: MedicineCatalog;

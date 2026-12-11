@@ -10,6 +10,7 @@ import { createLocalRevenueCat, subscriptionStore } from "@quintal/subscriptions
 import { createApp } from "./src/app.ts";
 import { capshugAuth } from "./src/features/accounts/auth.ts";
 import { achievementStore } from "./src/features/achievements/store.ts";
+import { rhythmStore } from "./src/features/rhythm/store.ts";
 import { deleteAccountData } from "./src/features/accounts/delete-account-data.ts";
 import { doseStore } from "./src/features/doses/store.ts";
 import { importStore } from "./src/features/imports/store.ts";
@@ -124,6 +125,7 @@ export async function createTestApp(
       doses,
       reminders,
       achievements: achievementStore(db),
+      rhythm: rhythmStore(db),
       imports: importStore(db),
       push: push.push,
       catalog: catalog.catalog,
@@ -153,6 +155,7 @@ export async function createTestApp(
         aiAllowance.monthlyLimit = monthlyLimit;
       },
       achievements: dependencies.achievements,
+      rhythm: dependencies.rhythm,
       imports: dependencies.imports,
       blocked: rateLimits.blocked,
       lastEmail: emails.last,
@@ -175,6 +178,7 @@ export async function createTestApp(
           | "deliveries"
           | "alarm_coverage"
           | "achievements"
+          | "rhythm_chapters"
           | "legacy_imports",
       ) {
         return database.rowsIn(table);

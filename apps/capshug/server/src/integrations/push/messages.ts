@@ -1,6 +1,6 @@
 import type { PushData } from "@capshug/contracts";
 
-export type InterruptionLevel = "time-sensitive" | "critical";
+export type InterruptionLevel = "active" | "time-sensitive" | "critical";
 
 export type PushMessage =
   | {
