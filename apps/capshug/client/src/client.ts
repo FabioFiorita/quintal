@@ -3,6 +3,10 @@ import type { Subscription, SubscriptionManagement } from "@quintal/subscription
 import type {
   Achievements,
   Rhythm,
+  RhythmChapter,
+  RhythmProfile,
+  ChapterMilestone,
+  WriteChapter,
   AlarmCoverage,
   CatalogMedicines,
   CourseEnd,
@@ -75,6 +79,8 @@ export interface CapshugClient extends AccountClient {
   reportPdf(query: ReportPdfQuery, signal?: AbortSignal): Promise<Uint8Array>;
   achievements(signal?: AbortSignal): Promise<Achievements>;
   rhythm(signal?: AbortSignal): Promise<Rhythm>;
+  rhythmProfile(signal?: AbortSignal): Promise<RhythmProfile>;
+  writeChapter(milestone: ChapterMilestone, input: WriteChapter): Promise<RhythmChapter>;
   legacyImportReceipt(signal?: AbortSignal): Promise<LegacyImportReceipt | null>;
   importLegacyData(input: LegacyImportPayload): Promise<LegacyImportResult>;
   listDevices(signal?: AbortSignal): Promise<Devices>;

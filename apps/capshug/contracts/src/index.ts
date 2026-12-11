@@ -154,15 +154,18 @@ export {
 } from "./reports/schemas.ts";
 export {
   chapterFactSchema,
+  chapterMilestoneSchema,
   chapterMilestones,
   partsOfDay,
   rhythmChapterSchema,
   rhythmProfileSchema,
+  writeChapterSchema,
   type ChapterFact,
   type ChapterMilestone,
   type PartOfDay,
   type RhythmChapter,
   type RhythmProfile,
+  type WriteChapter,
   dayCompleteness,
   rhythmDaySchema,
   rhythmMedicineSchema,
@@ -172,6 +175,12 @@ export {
   type RhythmDay,
   type RhythmMedicine,
 } from "./rhythm/schemas.ts";
+export {
+  chapterInstructions,
+  chapterSentences,
+  chapterWritingRequest,
+  chapterWritingSchema,
+} from "./rhythm/writing.ts";
 export {
   dailyUse,
   daysOfStockLeft,

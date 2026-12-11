@@ -139,6 +139,22 @@ export const rhythmChapterSchema = z.object({
     .describe(
       "Picked by the server from the doses up to the day the milestone was reached, in this order when present: longest streak, best time of day, hardest weekday, the medicine missed most, the steadiest medicine. When fewer than 3 apply, the on-time share fills in; the days behind it are those with every dose on time.",
     ),
+  sentences: z
+    .array(z.string())
+    .nullable()
+    .describe(
+      "One sentence for each fact, in the facts' order, in the language the request asked for with Accept-Language. Written once by an AI model and kept; null until then, when the phone shows the facts as plain lines.",
+    ),
+});
+
+export const writeChapterSchema = z.object({
+  sentences: z
+    .array(z.string().max(500))
+    .max(5)
+    .nullable()
+    .describe(
+      "The sentences the phone's own model wrote, or null for the server to write them. Sentences that don't fit the facts are set aside and the server writes them instead.",
+    ),
 });
 
 export const rhythmProfileSchema = z.object({
@@ -155,3 +171,4 @@ export const rhythmProfileSchema = z.object({
 export type ChapterFact = z.infer<typeof chapterFactSchema>;
 export type RhythmChapter = z.infer<typeof rhythmChapterSchema>;
 export type RhythmProfile = z.infer<typeof rhythmProfileSchema>;
+export type WriteChapter = z.infer<typeof writeChapterSchema>;

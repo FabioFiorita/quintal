@@ -1,4 +1,5 @@
 import { translator } from "@capshug/i18n";
+import { localeFrom } from "@quintal/auth/server";
 import type { Context } from "hono";
 import type { PushMessage } from "../../../integrations/push/messages.ts";
 import type { DosesContext } from "../../doses/domain.ts";
@@ -11,6 +12,10 @@ import type { DoseChanges } from "../../doses/domain.ts";
 
 export function rhythmContext(context: Context<MedicinesEnv>, doses: DosesContext): RhythmContext {
   return { ...doses, rhythm: context.env.rhythm };
+}
+
+export function chapterLanguage(context: Context<MedicinesEnv>) {
+  return localeFrom(context.req.header("accept-language"));
 }
 
 export function chapterNotice(milestone: Milestone, device: ReminderDevice): PushMessage {

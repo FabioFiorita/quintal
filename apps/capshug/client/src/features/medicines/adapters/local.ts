@@ -37,6 +37,14 @@ import {
   reportQuerySchema,
   reportSchema,
   rhythmSchema,
+  rhythmChapterSchema,
+  rhythmProfileSchema,
+  writeChapterSchema,
+  chapterSentences,
+  chapterWritingSchema,
+  type ChapterFact,
+  type ChapterMilestone,
+  type WriteChapter,
   registerDeviceSchema,
   reminderPreferencesSchema,
   deviceSchema,
@@ -105,7 +113,10 @@ import {
   suggestCatalogMedicines,
   readReport,
   readReportPdf,
+  readProfile,
   readRhythm,
+  unlockChapters,
+  writeChapter,
   readToday,
   readUpcoming,
   recordStock,
@@ -141,6 +152,8 @@ import {
   type Person,
   type PreferenceStore,
   type ReminderDevice,
+  type RhythmLanguage,
+  type RhythmStore,
   type ScheduleRevision,
   type StockMark,
 } from "@capshug/server/domain";
@@ -162,6 +175,11 @@ export interface DraftModelControls {
   breakDown(broken: boolean): void;
 }
 
+export interface ChapterModelControls {
+  answer(...writings: unknown[]): void;
+  breakDown(broken: boolean): void;
+}
+
 export interface CapshugClientSources {
   now(): string;
   newId(): string;
@@ -175,6 +193,7 @@ export interface LocalCapshugClientOptions
     LocalAccountOptions,
     LocalSubscriptionOptions {
   readonly catalog?: readonly CatalogEntry[];
+  readonly language?: () => string;
 }
 
 type Operation = keyof CapshugClient;
@@ -758,6 +777,39 @@ function inMemoryDatabase(newId: () => string) {
     },
   };
 
+  let chapters: Awaited<ReturnType<RhythmStore["chapters"]>> = [];
+  let chapterSentencesKept: { milestone: number; language: RhythmLanguage; sentences: string[] }[] =
+    [];
+
+  const rhythmStore: RhythmStore = {
+    takenTimes: async () =>
+      doses
+        .flatMap(({ status, takenAt }) => (status === "taken" && takenAt ? [takenAt] : []))
+        .sort(),
+    chapters: async () => [...chapters].sort((a, b) => b.milestone - a.milestone),
+    async unlock(_accountId, chapter) {
+      if (chapters.some(({ milestone }) => milestone === chapter.milestone)) return false;
+      chapters = [...chapters, chapter];
+      return true;
+    },
+    sentences: async (_accountId, language) =>
+      new Map(
+        chapterSentencesKept
+          .filter((kept) => kept.language === language)
+          .map(({ milestone, sentences }) => [milestone, sentences]),
+      ),
+    async keepSentences(_accountId, { milestone, language, sentences }) {
+      if (
+        chapterSentencesKept.some(
+          (kept) => kept.milestone === milestone && kept.language === language,
+        )
+      ) {
+        return;
+      }
+      chapterSentencesKept = [...chapterSentencesKept, { milestone, language, sentences }];
+    },
+  };
+
   const preferenceStore: PreferenceStore = {
     lowStockAlerts: async () => (person ? lowStockAlerts : undefined),
     async setLowStockAlerts(_accountId, on) {
@@ -772,8 +824,11 @@ function inMemoryDatabase(newId: () => string) {
     preferenceStore,
     achievementStore,
     importStore,
+    rhythmStore,
     forgetAchievements: () => {
       earned = [];
+      chapters = [];
+      chapterSentencesKept = [];
     },
     forgetImport: () => {
       receipt = undefined;
@@ -828,6 +883,28 @@ function localDraftModel(now: () => string) {
   };
 }
 
+function localChapterModel() {
+  const writings: unknown[] = [];
+  let broken = false;
+  return {
+    controls: {
+      answer: (...written: unknown[]) => {
+        writings.push(...written);
+      },
+      breakDown: (isBroken: boolean) => {
+        broken = isBroken;
+      },
+    } satisfies ChapterModelControls,
+    write(facts: ChapterFact[]) {
+      if (broken || writings.length === 0) fail(503, "ai_failed");
+      const written = chapterWritingSchema.safeParse(writings.shift());
+      const sentences = written.success ? chapterSentences(facts, written.data.sentences) : null;
+      if (sentences === null) fail(503, "ai_failed");
+      return sentences;
+    },
+  };
+}
+
 export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
   const now = () => options.now?.() ?? new Date().toISOString();
   const newId = () => options.newId();
@@ -851,6 +928,7 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     preferenceStore,
     achievementStore,
     importStore,
+    rhythmStore,
     alarmsOf,
     forgetDevices,
     forgetAchievements,
@@ -858,6 +936,9 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
   } = inMemoryDatabase(newId);
   const devicesContext = { reminders: deviceStore, accountId: localAccountId, now };
   const drafts = localDraftModel(now);
+  const writer = localChapterModel();
+  const language = (): RhythmLanguage =>
+    options.language?.().toLowerCase().startsWith("pt") ? "pt-BR" : "en";
   const catalog = createLocalCatalog(options.catalog ?? catalogSample);
   const context = createDosesContext({
     store: medicineStore,
@@ -884,8 +965,11 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
   const preferencesContext = { ...context, reminders: preferenceStore };
   const importsContext = { ...context, imports: importStore };
 
+  const rhythmContext = { ...context, rhythm: rhythmStore };
+
   async function awarding(changes: DoseChanges) {
     await awardAchievements(achievementsContext, changes);
+    await unlockChapters(rhythmContext, changes);
     return changes;
   }
 
@@ -924,6 +1008,7 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     holdNext: controls.holdNext,
     failNext: controls.failNext,
     ai: drafts.controls,
+    chapterModel: writer.controls,
     catalog,
     async listMedicines(signal?: AbortSignal) {
       stopIfAborted(signal);
@@ -1141,6 +1226,24 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       await begin("rhythm");
       return checked(rhythmSchema, await readRhythm(context));
     },
+    async rhythmProfile(signal?: AbortSignal) {
+      stopIfAborted(signal);
+      await begin("rhythmProfile");
+      return checked(rhythmProfileSchema, await readProfile(rhythmContext, language()));
+    },
+    async writeChapter(milestone: ChapterMilestone, input: WriteChapter) {
+      await begin("writeChapter");
+      const { sentences } = parse(writeChapterSchema, input);
+      return checked(
+        rhythmChapterSchema,
+        await refusing(() =>
+          writeChapter(rhythmContext, milestone, language(), async (facts) => {
+            const fromPhone = sentences === null ? null : chapterSentences(facts, sentences);
+            return fromPhone ?? writer.write(facts);
+          }),
+        ),
+      );
+    },
     async legacyImportReceipt(signal?: AbortSignal) {
       stopIfAborted(signal);
       await begin("legacyImportReceipt");
@@ -1200,6 +1303,7 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     holdNext(operation: Operation): () => void;
     failNext(operation: Operation, error: Error): void;
     ai: DraftModelControls;
+    chapterModel: ChapterModelControls;
     catalog: { unreachable: boolean };
     requireAccount(): unknown;
     lastEmail: typeof account.lastEmail;

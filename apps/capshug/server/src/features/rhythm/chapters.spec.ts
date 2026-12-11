@@ -1,11 +1,14 @@
 import {
+  chapterInstructions,
   timeZoneHeader,
+  type ChapterFact,
   type CreateMedicine,
   type Dose,
   type DoseChanges,
   type History,
   type Medicine,
   type RegisterDevice,
+  type RhythmChapter,
   type RhythmProfile,
 } from "@capshug/contracts";
 import { tokenSessionHeader } from "@quintal/auth/contracts";
@@ -54,11 +57,18 @@ async function signIn(email = "ana@example.com") {
   return response.headers.get("set-auth-token") ?? "";
 }
 
-function call(token: string, method: string, path: string, body?: unknown) {
+function call(
+  token: string,
+  method: string,
+  path: string,
+  body?: unknown,
+  language: RegisterDevice["language"] = "en",
+) {
   return server.fetch(`${testOrigin}/api${path}`, {
     method,
     headers: {
       authorization: `Bearer ${token}`,
+      "accept-language": language,
       [timeZoneHeader]: "America/Sao_Paulo",
       ...(body === undefined ? {} : { "content-type": "application/json" }),
     },
@@ -132,8 +142,10 @@ async function register(token: string, language: RegisterDevice["language"], pus
   );
 }
 
-function profile(token: string) {
-  return call(token, "GET", "/rhythm/profile").then((response) => json<RhythmProfile>(response));
+function profile(token: string, language: RegisterDevice["language"] = "en") {
+  return call(token, "GET", "/rhythm/profile", undefined, language).then((response) =>
+    json<RhythmProfile>(response),
+  );
 }
 
 function chapterPushes() {
@@ -250,4 +262,136 @@ test("RHY-3: doses after the milestone keep the chapter as it was and send nothi
 
 test("RHY-3: the profile needs an account", async () => {
   expect((await call("", "GET", "/rhythm/profile")).status).toBe(401);
+});
+
+async function fiftyTaken(token: string) {
+  const { fiftieth } = await upToFortyNine(token);
+  await take(token, today, fiftieth);
+  const [chapter] = (await profile(token)).chapters;
+  if (chapter === undefined) throw new Error("The 50th dose opened no chapter");
+  return chapter;
+}
+
+function writeRaw(
+  token: string,
+  sentences: string[] | null,
+  language: RegisterDevice["language"] = "en",
+  milestone = 50,
+) {
+  return call(token, "POST", `/rhythm/chapters/${milestone}/sentences`, { sentences }, language);
+}
+
+function fitting(facts: readonly ChapterFact[], from = "") {
+  return facts.map((fact, index) => {
+    switch (fact.kind) {
+      case "longestStreak":
+        return `${from}Your best run was ${fact.streakDays} days in a row.`;
+      case "onTimeShare":
+        return `${from}${fact.onTimePercent}% of ${fact.doses} doses were on time.`;
+      case "mostMissed":
+        return `${from}${fact.name} was missed ${fact.missed} times.`;
+      default:
+        return `${from}Fact ${index === 0 ? "one" : "two"}: ${fact.onTimePercent}% on time.`;
+    }
+  });
+}
+
+test("RHY-4: sentences from Apple's model that fit the facts are kept as the phone wrote them", async () => {
+  const ana = await signUp();
+  const chapter = await fiftyTaken(ana);
+  const sentences = fitting(chapter.facts);
+
+  const written = await json<RhythmChapter>(await writeRaw(ana, sentences));
+
+  expect(written).toEqual({ ...chapter, sentences });
+  expect(server.ai.requests).toEqual([]);
+  expect((await profile(ana)).chapters[0]?.sentences).toEqual(sentences);
+  expect((await profile(ana, "pt-BR")).chapters[0]?.sentences).toBeNull();
+});
+
+test("RHY-4: with nothing from the phone, the server writes once in the asked language, outside the monthly AI limit", async () => {
+  const ana = await signUp();
+  const chapter = await fiftyTaken(ana);
+  server.limitAiTo(0);
+  const sentences = fitting(chapter.facts, "Em português: ");
+  server.ai.answer({ sentences });
+
+  const written = await json<RhythmChapter>(await writeRaw(ana, null, "pt-BR"));
+  const again = await json<RhythmChapter>(await writeRaw(ana, null, "pt-BR"));
+
+  expect(written.sentences).toEqual(sentences);
+  expect(again.sentences).toEqual(sentences);
+  expect(server.ai.requests).toHaveLength(1);
+  expect(server.ai.requests[0]).toMatchObject({ instructions: chapterInstructions });
+  expect(server.ai.requests[0]?.prompt).toContain("Write in Brazilian Portuguese.");
+  expect(server.ai.requests[0]?.prompt).toContain("5 days");
+  expect((await profile(ana, "pt-BR")).chapters[0]?.sentences).toEqual(sentences);
+});
+
+test("RHY-4: a number that isn't in the facts is refused, nothing is kept, and the next open writes again", async () => {
+  const ana = await signUp();
+  const chapter = await fiftyTaken(ana);
+  const invented = fitting(chapter.facts);
+  invented[0] = "Your best run was 12 days in a row.";
+  server.ai.answer({ sentences: invented });
+
+  const refused = await writeRaw(ana, null);
+
+  expect(refused.status).toBe(503);
+  expect(await refused.json()).toEqual({ error: "ai_failed" });
+  expect(await server.rowsIn("rhythm_chapter_sentences")).toBe(0);
+  expect((await profile(ana)).chapters[0]?.sentences).toBeNull();
+
+  const sentences = fitting(chapter.facts);
+  server.ai.answer({ sentences });
+  expect((await json<RhythmChapter>(await writeRaw(ana, null))).sentences).toEqual(sentences);
+});
+
+test("RHY-4: the phone's sentences with an invented number or a missing fact are set aside for the server's", async () => {
+  const ana = await signUp();
+  const chapter = await fiftyTaken(ana);
+  const sentences = fitting(chapter.facts, "Server: ");
+  server.ai.answer({ sentences }, { sentences });
+
+  const invented = fitting(chapter.facts);
+  invented[1] = "You took 99% on time.";
+  const fromInvented = await json<RhythmChapter>(await writeRaw(ana, invented));
+  const fromShort = await json<RhythmChapter>(
+    await writeRaw(ana, fitting(chapter.facts).slice(1), "pt-BR"),
+  );
+
+  expect(fromInvented.sentences).toEqual(sentences);
+  expect(fromShort.sentences).toEqual(sentences);
+  expect(server.ai.requests).toHaveLength(2);
+});
+
+test("RHY-4: two devices writing at once keep the first sentences, and both get them", async () => {
+  const ana = await signUp();
+  const tablet = await signIn();
+  const chapter = await fiftyTaken(ana);
+
+  const [first, second] = await Promise.all([
+    writeRaw(ana, fitting(chapter.facts, "Phone: ")).then((response) =>
+      json<RhythmChapter>(response),
+    ),
+    writeRaw(tablet, fitting(chapter.facts, "Tablet: ")).then((response) =>
+      json<RhythmChapter>(response),
+    ),
+  ]);
+
+  expect(first.sentences).toEqual(second.sentences);
+  expect(await server.rowsIn("rhythm_chapter_sentences")).toBe(1);
+  expect((await profile(ana)).chapters[0]?.sentences).toEqual(first.sentences);
+});
+
+test("RHY-4: a chapter not opened yet can't be written", async () => {
+  const ana = await signUp();
+  await fiftyTaken(ana);
+
+  const response = await writeRaw(ana, null, "en", 200);
+
+  expect(response.status).toBe(404);
+  expect(await response.json()).toEqual({ error: "chapter_not_found" });
+  expect((await writeRaw(ana, null, "en", 7)).status).toBe(400);
+  expect(server.ai.requests).toEqual([]);
 });

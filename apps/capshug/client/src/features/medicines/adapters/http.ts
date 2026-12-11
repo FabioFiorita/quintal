@@ -16,6 +16,10 @@ import {
   reminderPreferencesSchema,
   reportSchema,
   rhythmSchema,
+  rhythmChapterSchema,
+  rhythmProfileSchema,
+  type ChapterMilestone,
+  type WriteChapter,
   timeZoneHeader,
   todaySchema,
   widgetSnapshotSchema,
@@ -219,6 +223,21 @@ export function createCapshugClient(baseUrl: string, options: CapshugClientOptio
     },
     async rhythm(signal?: AbortSignal) {
       return read(await api.rhythm.$get(undefined, { init: { signal } }), rhythmSchema);
+    },
+    async rhythmProfile(signal?: AbortSignal) {
+      return read(
+        await api.rhythm.profile.$get(undefined, { init: { signal } }),
+        rhythmProfileSchema,
+      );
+    },
+    async writeChapter(milestone: ChapterMilestone, input: WriteChapter) {
+      return read(
+        await api.rhythm.chapters[":milestone"].sentences.$post({
+          param: { milestone: String(milestone) },
+          json: input,
+        }),
+        rhythmChapterSchema,
+      );
     },
     async legacyImportReceipt(signal?: AbortSignal) {
       const { receipt } = await read(
