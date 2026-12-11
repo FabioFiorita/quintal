@@ -126,13 +126,18 @@ export interface DayStreak {
   unbroken: boolean;
 }
 
-export function streakBetween(doses: readonly SettledDose[], from: string, to: string): DayStreak {
+function streakMarks(doses: readonly SettledDose[]) {
   const days = new Map<string, "good" | "bad">();
   for (const { date, outcome } of doses) {
     if (outcome === "asNeeded") continue;
     if (outcome !== "onTime") days.set(date, "bad");
     else if (days.get(date) !== "bad") days.set(date, "good");
   }
+  return days;
+}
+
+export function streakBetween(doses: readonly SettledDose[], from: string, to: string): DayStreak {
+  const days = streakMarks(doses);
   let count = 0;
   for (let date = to; date >= from; date = addDays(date, -1)) {
     const mark = days.get(date);
@@ -140,6 +145,17 @@ export function streakBetween(doses: readonly SettledDose[], from: string, to: s
     if (mark === "good") count += 1;
   }
   return { days: count, unbroken: true };
+}
+
+export function longestStreak(doses: readonly SettledDose[]) {
+  const marks = [...streakMarks(doses)].sort(([a], [b]) => a.localeCompare(b));
+  let longest = 0;
+  let run = 0;
+  for (const [, mark] of marks) {
+    run = mark === "good" ? run + 1 : 0;
+    longest = Math.max(longest, run);
+  }
+  return longest;
 }
 
 function byName(a: ReportMedicineFacts, b: ReportMedicineFacts) {

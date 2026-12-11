@@ -785,14 +785,14 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 
 - Does: The top of Reports shows the current and the longest on-time streak, the share of doses taken on time, the total doses taken and a calendar of the last 12 weeks with each day shaded by how complete it was: all taken, some, none, or nothing due. The streak is the one achievements count (ACH-2): a day counts only when every dose due that day was taken on time, and one definition serves both. The numbers come from the server, with no AI, and cover every medicine since the first dose.
 - Surfaces: ios, server
-- Check: server: seed 5 days fully on time, a day with one missed dose, then 3 days fully on time → current streak 3, longest 5, and the current streak equals achievements' `onTimeStreak`; the missed day is "some", a day with every dose missed is "none" and a day with nothing due is "nothing due"; the on-time share and the total taken match the seeded doses.
+- Check: server: seed 5 days fully on time, a day with one missed dose, then 3 days fully on time → current streak 3, longest 5, and the current streak equals achievements' `onTimeStreak`; the missed day is "some", a day with every dose missed is "none" and a day with nothing due is "nothing due"; the on-time share and the total taken match the seeded doses (server `rhythm/rhythm.spec.ts`).
   - phone: Reports → the four numbers and the calendar match the server's, in English and Portuguese, light and dark.
 
 ### RHY-2 This month against last month
 
 - Does: Each medicine shows its share of doses on time this month and the difference from the same days of last month ("+8%"). The difference is hidden when those days of last month had fewer than 10 doses of that medicine.
 - Surfaces: ios, server
-- Check: server: on the 20th, 10 doses on time out of 20 from the 1st to the 20th of last month and 18 out of 20 this month → 90% and +40; 9 doses last month → no difference.
+- Check: server: on the 20th, 10 doses on time out of 20 from the 1st to the 20th of last month and 18 out of 20 this month → 90% and +40; 9 doses last month → no difference (`rhythm/rhythm.spec.ts`).
   - phone: the seeded medicines → "+40%" on one and no difference on the other.
 
 ### RHY-3 A profile that opens with milestones
