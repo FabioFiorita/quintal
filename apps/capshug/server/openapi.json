@@ -2602,7 +2602,7 @@
     },
     "/api/medicines/drafts": {
       "post": {
-        "description": "Reads a sentence or a photo with AI and answers one draft per medicine found, each matched against the medicine catalog by its name and strength. Nothing is saved; the phone creates each medicine after the person confirms it.",
+        "description": "Reads a sentence or a photo with AI and answers one draft per medicine found, each matched against the medicine catalog by its name and strength. A phone whose own AI already read the medicines sends those drafts instead, and the server only matches them against the catalog. Nothing is saved; the phone creates each medicine after the person confirms it.",
         "requestBody": {
           "required": true,
           "content": {
@@ -2644,9 +2644,103 @@
                     },
                     "required": ["photo"],
                     "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "drafts": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": ["string", "null"],
+                              "maxLength": 120,
+                              "description": "Null when the AI couldn't read it; the person fills it in before saving."
+                            },
+                            "strength": {
+                              "type": ["string", "null"],
+                              "maxLength": 60,
+                              "description": "Null when the AI couldn't read it; the person fills it in before saving."
+                            },
+                            "form": {
+                              "type": ["string", "null"],
+                              "enum": [
+                                "capsule",
+                                "pill",
+                                "liquid",
+                                "injection",
+                                "inhaler",
+                                "patch",
+                                "suppository",
+                                "drops",
+                                "spray",
+                                "cream",
+                                "powder",
+                                null
+                              ],
+                              "description": "Null when the AI couldn't read it; the person fills it in before saving."
+                            },
+                            "unit": {
+                              "type": ["string", "null"],
+                              "enum": ["count", "ml", "puff", "drop", "spray", "g", "iu", null],
+                              "description": "Always one the form allows. Null only when neither the form nor the unit was read."
+                            },
+                            "amount": {
+                              "type": ["number", "null"],
+                              "exclusiveMinimum": 0,
+                              "maximum": 1000,
+                              "description": "Per dose, in the unit. Null when the AI couldn't read it; the person fills it in before saving."
+                            },
+                            "times": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+                                "description": "A time on the person's wall clock, HH:MM, kept through daylight-saving changes."
+                              },
+                              "maxItems": 24,
+                              "description": "Sorted, without repeats. Empty when the AI read no times."
+                            },
+                            "everyHours": {
+                              "type": ["integer", "null"],
+                              "minimum": 1,
+                              "maximum": 168,
+                              "description": "Hours between doses for \"every N hours\" without clock times."
+                            },
+                            "courseDays": {
+                              "type": ["integer", "null"],
+                              "minimum": 1,
+                              "maximum": 365,
+                              "description": "How many days the course lasts; null for no end."
+                            },
+                            "notes": {
+                              "type": ["string", "null"],
+                              "maxLength": 2000
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "strength",
+                            "form",
+                            "unit",
+                            "amount",
+                            "times",
+                            "everyHours",
+                            "courseDays",
+                            "notes"
+                          ]
+                        },
+                        "minItems": 1,
+                        "maxItems": 10,
+                        "description": "What the phone's own AI read, already cleaned with draftsFromReading. The server only matches each against the medicine catalog."
+                      }
+                    },
+                    "required": ["drafts"],
+                    "additionalProperties": false
                   }
                 ],
-                "description": "A sentence or a photo, not both. Each request counts against the account's monthly AI allowance unless the model fails."
+                "description": "A sentence, a photo, or drafts the phone already read. A sentence or a photo counts against the account's monthly AI allowance unless the model fails; drafts never do."
               }
             }
           }
