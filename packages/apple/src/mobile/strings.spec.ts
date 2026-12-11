@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { stringCatalog } from "./strings.ts";
+import { phraseCatalog, stringCatalog } from "./strings.ts";
 
 test("a string catalog carries each key in every language, with placeholders in the source's order", () => {
   const catalog = stringCatalog(
@@ -36,4 +36,38 @@ test("a key missing in a language, or a placeholder the source lacks, stops the 
   expect(() => stringCatalog({ en: { a: "A" }, "pt-BR": { a: "{{name}}" } }, ["a"])).toThrow(
     "pt-BR a uses {{name}}, which the source text lacks.",
   );
+});
+
+test("an App Shortcuts phrase is keyed by its source text, with ${name} placeholders in every language", () => {
+  expect(
+    phraseCatalog(
+      {
+        en: { "shortcut.took": "I took my {{medicine}} in {{applicationName}}" },
+        "pt-BR": { "shortcut.took": "Tomei {{medicine}} no {{applicationName}}" },
+      },
+      ["shortcut.took"],
+    ),
+  ).toEqual({
+    sourceLanguage: "en",
+    version: "1.0",
+    strings: {
+      "I took my ${medicine} in ${applicationName}": {
+        extractionState: "manual",
+        localizations: {
+          en: {
+            stringUnit: {
+              state: "translated",
+              value: "I took my ${medicine} in ${applicationName}",
+            },
+          },
+          "pt-BR": {
+            stringUnit: { state: "translated", value: "Tomei ${medicine} no ${applicationName}" },
+          },
+        },
+      },
+    },
+  });
+  expect(() =>
+    phraseCatalog({ en: { a: "Log in {{applicationName}}" }, "pt-BR": { a: "{{name}}" } }, ["a"]),
+  ).toThrow("pt-BR a uses {{name}}, which the source text lacks.");
 });

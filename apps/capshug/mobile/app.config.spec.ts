@@ -14,7 +14,8 @@ import { appleAppIds as appleRegistrations } from "../../../tooling/release/appl
 import appGroup from "./app-group.json" with { type: "json" };
 import { alarmTint } from "./src/integrations/alarms/tint.ts";
 import config, { headingFontFiles, revenueCatPaywallFonts } from "./app.config.ts";
-import { widgetStrings } from "./src/features/widgets/strings.ts";
+import { appShortcuts } from "./src/features/widgets/shortcuts.ts";
+import { shortcutPhrases, widgetStrings } from "./src/features/widgets/strings.ts";
 import { sessionKey } from "./src/session-key.ts";
 import { headingFont } from "./src/ui/font.ts";
 
@@ -170,7 +171,31 @@ test("SYS-1: the Next medicine widget takes the old widget's bundle ID and share
     "The alarm's tint must read on the Dynamic Island's black at 4.5:1 or more",
   ).toBeGreaterThanOrEqual(4.5);
   expect(
-    readFileSync(new URL("./targets/widget/Localizable.xcstrings", import.meta.url), "utf8"),
-    "Run pnpm --filter @capshug/mobile widget:strings after changing the widget's wording",
+    readFileSync(
+      new URL("./targets/widget/_shared/Localizable.xcstrings", import.meta.url),
+      "utf8",
+    ),
+    "Run pnpm --filter @capshug/mobile widget:strings after changing the widget's or Siri's wording. It lives in _shared, so the intents the app runs for Siri find it too",
   ).toBe(widgetStrings());
+});
+
+test("SYS-4: Siri's phrases are the wording's, and the app can have Siri read the medicines again", () => {
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
+  expect(
+    read("./targets/widget/_shared/AppShortcuts.xcstrings"),
+    "Run pnpm --filter @capshug/mobile widget:strings after changing a shortcut.* phrase",
+  ).toBe(shortcutPhrases());
+  const siri = read("./targets/widget/_shared/Siri.swift");
+  const phrasesInSwift = [...siri.matchAll(/^\s+"(.*\\\(\.applicationName\).*)",?$/gm)]
+    .map(([, phrase = ""]) =>
+      phrase
+        .replace(/\\\(\\\.\$(\w+)\)/g, "${$1}")
+        .replace("\\(.applicationName)", "${applicationName}"),
+    )
+    .sort();
+  expect(
+    phrasesInSwift,
+    "Each App Shortcut phrase in Siri.swift is an English shortcut.* phrase from @capshug/i18n, so Siri finds its Portuguese",
+  ).toEqual(Object.keys(JSON.parse(shortcutPhrases()).strings).sort());
+  expect(siri).toContain(`@objc(${appShortcuts})`);
 });

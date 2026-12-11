@@ -7,6 +7,7 @@ import { widgetProblemFile, widgetSnapshotFile, type WidgetShelf } from "./widge
 interface QuintalAppleModule {
   writeAppGroupFile(appGroup: string, name: string, contents: string | null): Promise<void>;
   reloadAllTimelines(): void;
+  updateAppShortcuts(shortcuts: string): void;
   cancelAllAlarms(): Promise<number>;
   alarmAccess(): Promise<AlarmAccess>;
   requestAlarmAccess(): Promise<AlarmAccess>;
@@ -36,7 +37,10 @@ export function appleSharedSession({
   });
 }
 
-export function createAppleWidgetShelf(appGroup: string): WidgetShelf {
+export function createAppleWidgetShelf(
+  appGroup: string,
+  { shortcuts }: { shortcuts?: string } = {},
+): WidgetShelf {
   return {
     async writeSnapshot(saved) {
       await native().writeAppGroupFile(
@@ -48,6 +52,7 @@ export function createAppleWidgetShelf(appGroup: string): WidgetShelf {
     },
     async reloadWidgets() {
       native().reloadAllTimelines();
+      if (shortcuts !== undefined) native().updateAppShortcuts(shortcuts);
     },
   };
 }

@@ -50,6 +50,7 @@ struct WidgetMedicine: Codable, Hashable, Sendable {
   let id: String
   let name: String
   let paused: Bool
+  let asNeeded: Bool
   let stock: Double?
   let runningLow: Bool
   let runsOut: RunsOut?
@@ -76,6 +77,12 @@ enum TakeProblem: String, Codable, Sendable {
   case subscribe
   case offline
   case failed
+}
+
+enum TakeOutcome: Sendable {
+  case taken
+  case signedOut
+  case problem(TakeProblem)
 }
 
 struct NotedProblem: Codable, Sendable {
@@ -196,11 +203,12 @@ enum NextMedicine {
     }
   }
 
-  static func take(doses: [AlarmDose]) async {
-    guard let first = doses.first else { return }
+  @discardableResult
+  static func take(doses: [AlarmDose]) async -> TakeOutcome {
+    guard let first = doses.first else { return .taken }
     guard let saved = saved(), let client = client(for: saved) else {
       signOut()
-      return
+      return .signedOut
     }
     let body = try? JSONSerialization.data(withJSONObject: [
       "doses": doses.map { ["id": $0.id, "version": $0.version] }
@@ -208,7 +216,7 @@ enum NextMedicine {
     switch await client.send("POST", "api/doses/take", json: body) {
     case .done:
       problemFile.remove()
-      if await refresh(with: client) { return }
+      if await refresh(with: client) { return .taken }
       let taken = Set(doses.map(\.id))
       let left = WidgetSnapshot(
         timeZone: saved.snapshot.timeZone,
@@ -218,20 +226,23 @@ enum NextMedicine {
       if let data = try? ServerJSON.encoder.encode(left) {
         SnapshotShelf.write(snapshot: data, server: client.server, appGroup: Capshug.appGroup)
       }
+      return .taken
     case .refused(status: 409, code: _):
+      // The dose changed elsewhere; the widget shows what is true now, and Siri asks to try again.
       if await refresh(with: client) {
         problemFile.remove()
-        return
+        return .problem(.failed)
       }
-      record(.failed, doseId: first.id)
+      return record(.failed, doseId: first.id)
     case .refused(status: 401, code: _):
       signOut()
+      return .signedOut
     case .refused(status: 402, code: _):
-      record(.subscribe, doseId: first.id)
+      return record(.subscribe, doseId: first.id)
     case .offline:
-      record(.offline, doseId: first.id)
+      return record(.offline, doseId: first.id)
     case .refused, .failed:
-      record(.failed, doseId: first.id)
+      return record(.failed, doseId: first.id)
     }
   }
 
@@ -240,10 +251,11 @@ enum NextMedicine {
     problemFile.remove()
   }
 
-  private static func record(_ problem: TakeProblem, doseId: String) {
-    guard let data = try? JSONEncoder().encode(NotedProblem(problem: problem, doseId: doseId))
-    else { return }
-    problemFile.write(data)
+  private static func record(_ problem: TakeProblem, doseId: String) -> TakeOutcome {
+    if let data = try? JSONEncoder().encode(NotedProblem(problem: problem, doseId: doseId)) {
+      problemFile.write(data)
+    }
+    return .problem(problem)
   }
 
   private static func notedProblem() -> NotedProblem? {
