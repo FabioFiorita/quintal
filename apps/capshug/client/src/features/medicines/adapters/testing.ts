@@ -551,6 +551,7 @@ export function testCapshugMedicines(
       expect(await client.widgetSnapshot()).toEqual({
         timeZone: null,
         doses: [],
+        medicines: [],
         subscriptionRequired: false,
       });
       await client.createMedicine(

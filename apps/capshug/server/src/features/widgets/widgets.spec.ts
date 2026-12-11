@@ -57,7 +57,13 @@ function daily(times: string[]): ScheduleInput {
   };
 }
 
-async function create(token: string, name: string, times: string[], timeZone = saoPaulo) {
+async function create(
+  token: string,
+  name: string,
+  times: string[],
+  timeZone = saoPaulo,
+  stock: number | null = 30,
+) {
   const response = await server.fetch(`${testOrigin}/api/medicines`, {
     method: "POST",
     headers: {
@@ -69,7 +75,7 @@ async function create(token: string, name: string, times: string[], timeZone = s
       id: crypto.randomUUID(),
       name,
       form: "pill",
-      stock: 30,
+      stock,
       schedules: [daily(times)],
     } satisfies CreateMedicine),
   });
@@ -177,9 +183,38 @@ test("SYS-3: without a subscription the widget still reads, and its Take is refu
   expect(await refused.json()).toEqual({ error: "subscription_required" });
 });
 
+test("SYS-2: the widget gets every medicine that isn't archived, with its stock and whether it runs low", async () => {
+  const token = await signUp();
+  await create(token, "Losartana", ["08:00", "20:00"], saoPaulo, 5);
+  const atenolol = await create(token, "Atenolol", ["08:00"]);
+  const vitamina = await create(token, "Vitamina D", ["08:00"], saoPaulo, null);
+  const dipirona = await create(token, "Dipirona", ["08:00"]);
+  await call(token, "POST", `/medicines/${atenolol.id}/pause`, { until: null });
+  await call(token, "POST", `/medicines/${dipirona.id}/archive`);
+
+  expect((await snapshot(token)).medicines).toEqual([
+    expect.objectContaining({ name: "Losartana", paused: false, stock: 5, runningLow: true }),
+    {
+      id: vitamina.id,
+      name: "Vitamina D",
+      paused: false,
+      stock: null,
+      runningLow: false,
+      runsOut: null,
+    },
+    expect.objectContaining({ id: atenolol.id, name: "Atenolol", paused: true, runningLow: false }),
+  ]);
+  expect((await snapshot(token)).medicines[0]?.runsOut).toEqual({ kind: "inDays", days: 2 });
+});
+
 test("a new account's widget has nothing to show, and a signed-out widget is asked to sign in", async () => {
   const token = await signUp();
-  expect(await snapshot(token)).toEqual({ timeZone: null, doses: [], subscriptionRequired: false });
+  expect(await snapshot(token)).toEqual({
+    timeZone: null,
+    doses: [],
+    medicines: [],
+    subscriptionRequired: false,
+  });
 
   const signedOut = await server.fetch(`${testOrigin}/api/widgets/snapshot`);
   expect(signedOut.status).toBe(401);

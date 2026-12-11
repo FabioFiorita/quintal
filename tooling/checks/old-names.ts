@@ -27,6 +27,10 @@ export const allowedOldIdentifiers: readonly { identifier: string; reason: strin
     reason: "The widget kind people already placed; a new kind removes their widgets.",
   },
   {
+    identifier: "ItsMedTimeSelectedMedication",
+    reason: "The chosen-medicine widget kind people already placed (SYS-2), for the same reason.",
+  },
+  {
     identifier: "itsmedtime.",
     reason: "The prefix of reminders the old app scheduled, which Capshug clears (REM-17).",
   },

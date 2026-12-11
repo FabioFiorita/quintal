@@ -258,7 +258,9 @@ export {
 } from "./imports/schemas.ts";
 export {
   widgetDoseSchema,
+  widgetMedicineSchema,
   widgetSnapshotSchema,
   type WidgetDose,
+  type WidgetMedicine,
   type WidgetSnapshot,
 } from "./widgets/schemas.ts";

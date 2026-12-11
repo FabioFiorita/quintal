@@ -12,10 +12,64 @@ struct WidgetDose: Codable, Hashable, Sendable {
   let missedAt: Date?
 }
 
+enum RunsOut: Codable, Hashable, Sendable {
+  case ranOut
+  case today
+  case tomorrow
+  case inDays(Int)
+
+  private enum CodingKeys: String, CodingKey {
+    case kind
+    case days
+  }
+
+  init(from decoder: Decoder) throws {
+    let container = try decoder.container(keyedBy: CodingKeys.self)
+    switch try container.decode(String.self, forKey: .kind) {
+    case "ranOut": self = .ranOut
+    case "today": self = .today
+    case "tomorrow": self = .tomorrow
+    default: self = .inDays(try container.decode(Int.self, forKey: .days))
+    }
+  }
+
+  func encode(to encoder: Encoder) throws {
+    var container = encoder.container(keyedBy: CodingKeys.self)
+    switch self {
+    case .ranOut: try container.encode("ranOut", forKey: .kind)
+    case .today: try container.encode("today", forKey: .kind)
+    case .tomorrow: try container.encode("tomorrow", forKey: .kind)
+    case let .inDays(days):
+      try container.encode("inDays", forKey: .kind)
+      try container.encode(days, forKey: .days)
+    }
+  }
+}
+
+struct WidgetMedicine: Codable, Hashable, Sendable {
+  let id: String
+  let name: String
+  let paused: Bool
+  let stock: Double?
+  let runningLow: Bool
+  let runsOut: RunsOut?
+}
+
 struct WidgetSnapshot: Codable, Sendable {
   let timeZone: String?
   let doses: [WidgetDose]
+  /// Missing in a snapshot an older app wrote, until the app or the widget reads it again.
+  let medicines: [WidgetMedicine]?
   let subscriptionRequired: Bool
+
+  /// The same snapshot with only one medicine's doses, for the widget that follows it.
+  func only(_ medicineId: String) -> WidgetSnapshot {
+    WidgetSnapshot(
+      timeZone: timeZone,
+      doses: doses.filter { $0.medicineId == medicineId },
+      medicines: medicines,
+      subscriptionRequired: subscriptionRequired)
+  }
 }
 
 enum TakeProblem: String, Codable, Sendable {
@@ -72,9 +126,9 @@ enum NextMedicine {
     ActionClient(server: saved.server, sessionKey: Capshug.sessionKey, appGroup: Capshug.appGroup)
   }
 
-  static func entries(from now: Date) -> [NextMedicineEntry] {
+  static func entries(from now: Date, only medicineId: String? = nil) -> [NextMedicineEntry] {
     guard let saved = saved() else { return [NextMedicineEntry(date: now, state: .signedOut)] }
-    let snapshot = saved.snapshot
+    let snapshot = medicineId.map(saved.snapshot.only) ?? saved.snapshot
     let timeZone = snapshot.timeZone.flatMap(TimeZone.init(identifier:)) ?? .current
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = timeZone
@@ -105,9 +159,19 @@ enum NextMedicine {
         problemDoseId: snapshot.subscriptionRequired ? nil : notedOpen?.doseId))
   }
 
+  /// The medicines the snapshot lists, read again first when the snapshot predates them.
+  static func medicines() async -> [WidgetMedicine] {
+    guard let saved = saved() else { return [] }
+    if let medicines = saved.snapshot.medicines { return medicines }
+    guard let client = client(for: saved) else { return [] }
+    await refresh(with: client)
+    return NextMedicine.saved()?.snapshot.medicines ?? []
+  }
+
   static func refreshIfOld(now: Date) async {
     guard let saved = saved(), let client = client(for: saved) else { return }
-    if let writtenAt = SnapshotShelf.modifiedAt(appGroup: Capshug.appGroup),
+    if saved.snapshot.medicines != nil,
+      let writtenAt = SnapshotShelf.modifiedAt(appGroup: Capshug.appGroup),
       now.timeIntervalSince(writtenAt) < freshFor
     {
       return
@@ -149,6 +213,7 @@ enum NextMedicine {
       let left = WidgetSnapshot(
         timeZone: saved.snapshot.timeZone,
         doses: saved.snapshot.doses.filter { !taken.contains($0.id) },
+        medicines: saved.snapshot.medicines,
         subscriptionRequired: false)
       if let data = try? ServerJSON.encoder.encode(left) {
         SnapshotShelf.write(snapshot: data, server: client.server, appGroup: Capshug.appGroup)
