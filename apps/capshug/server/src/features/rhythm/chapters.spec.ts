@@ -1,5 +1,6 @@
 import {
   chapterInstructions,
+  chapterWritingRequest,
   timeZoneHeader,
   type ChapterFact,
   type CreateMedicine,
@@ -326,6 +327,21 @@ test("RHY-4: with nothing from the phone, the server writes once in the asked la
   expect(server.ai.requests[0]?.prompt).toContain("Write in Brazilian Portuguese.");
   expect(server.ai.requests[0]?.prompt).toContain("5 days");
   expect((await profile(ana, "pt-BR")).chapters[0]?.sentences).toEqual(sentences);
+});
+
+test("RHY-4: every number the request hands the model may be written back", async () => {
+  const ana = await signUp();
+  const chapter = await fiftyTaken(ana);
+  const echoed = chapterWritingRequest(chapter.facts, "en")
+    .prompt.split("\n")
+    .filter((line) => /^\d+\. /.test(line))
+    .map((line) => line.replace(/^\d+\. /, ""));
+
+  const written = await json<RhythmChapter>(await writeRaw(ana, echoed));
+
+  expect(chapter.facts.map((fact) => fact.kind)).toContain("bestTimeOfDay");
+  expect(written.sentences).toEqual(echoed);
+  expect(server.ai.requests).toEqual([]);
 });
 
 test("RHY-4: a number that isn't in the facts is refused, nothing is kept, and the next open writes again", async () => {
