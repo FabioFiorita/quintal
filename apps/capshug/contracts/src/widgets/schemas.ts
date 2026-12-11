@@ -13,6 +13,9 @@ export const widgetMedicineSchema = z.object({
   id: z.uuid(),
   name: z.string(),
   paused: z.boolean().describe("Paused now; a timed pause whose end has passed reads as active."),
+  asNeeded: z
+    .boolean()
+    .describe("Has an as-needed schedule, so Siri's Log a dose asks for the amount."),
   stock: z.number().nullable().describe("What's left; null when not counted."),
   runningLow: z
     .boolean()

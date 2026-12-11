@@ -198,6 +198,7 @@ test("SYS-2: the widget gets every medicine that isn't archived, with its stock 
       id: vitamina.id,
       name: "Vitamina D",
       paused: false,
+      asNeeded: false,
       stock: null,
       runningLow: false,
       runsOut: null,
@@ -205,6 +206,23 @@ test("SYS-2: the widget gets every medicine that isn't archived, with its stock 
     expect.objectContaining({ id: atenolol.id, name: "Atenolol", paused: true, runningLow: false }),
   ]);
   expect((await snapshot(token)).medicines[0]?.runsOut).toEqual({ kind: "inDays", days: 2 });
+});
+
+test("SYS-4: an as-needed medicine is marked as one, so Siri asks for the amount instead of taking a scheduled dose", async () => {
+  const token = await signUp();
+  await create(token, "Losartana", ["08:00"]);
+  const created = await call(token, "POST", "/medicines", {
+    id: crypto.randomUUID(),
+    name: "Dipirona",
+    form: "pill",
+    schedules: [{ id: crypto.randomUUID(), kind: "as_needed", startsOn: "2026-12-04" }],
+  } satisfies CreateMedicine);
+  expect(created.status).toBe(201);
+
+  expect((await snapshot(token)).medicines.map(({ name, asNeeded }) => [name, asNeeded])).toEqual([
+    ["Losartana", false],
+    ["Dipirona", true],
+  ]);
 });
 
 test("a new account's widget has nothing to show, and a signed-out widget is asked to sign in", async () => {

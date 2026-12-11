@@ -4,6 +4,7 @@ export interface WidgetMedicine {
   id: string;
   name: string;
   paused: boolean;
+  asNeeded: boolean;
   stock: number | null;
   runningLow: boolean;
   runsOut: RunsOut | null;
@@ -16,6 +17,7 @@ export async function readWidgetMedicines(context: MedicinesContext): Promise<Wi
       id: medicine.id,
       name: medicine.name,
       paused: medicine.status === "paused",
+      asNeeded: medicine.schedules.some(({ kind }) => kind === "as_needed"),
       stock: medicine.stock,
       runningLow: context.rules.isRunningLow(medicine),
       runsOut: context.rules.runsOut(medicine),

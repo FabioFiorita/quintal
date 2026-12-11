@@ -1,4 +1,6 @@
 import { writeFileSync } from "node:fs";
-import { widgetStrings } from "../src/features/widgets/strings.ts";
+import { shortcutPhrases, widgetStrings } from "../src/features/widgets/strings.ts";
 
-writeFileSync(new URL("../targets/widget/Localizable.xcstrings", import.meta.url), widgetStrings());
+const shared = new URL("../targets/widget/_shared/", import.meta.url);
+writeFileSync(new URL("Localizable.xcstrings", shared), widgetStrings());
+writeFileSync(new URL("AppShortcuts.xcstrings", shared), shortcutPhrases());

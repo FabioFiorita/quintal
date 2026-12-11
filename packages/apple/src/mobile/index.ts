@@ -12,7 +12,7 @@ export {
   type SharedSessionOptions,
   type SharedSessionStore,
 } from "./session.ts";
-export { stringCatalog, type StringCatalog, type Wording } from "./strings.ts";
+export { phraseCatalog, stringCatalog, type StringCatalog, type Wording } from "./strings.ts";
 export {
   widgetProblemFile,
   widgetSnapshotFile,

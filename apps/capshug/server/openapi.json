@@ -12214,6 +12214,10 @@
                             "type": "boolean",
                             "description": "Paused now; a timed pause whose end has passed reads as active."
                           },
+                          "asNeeded": {
+                            "type": "boolean",
+                            "description": "Has an as-needed schedule, so Siri's Log a dose asks for the amount."
+                          },
                           "stock": {
                             "type": ["number", "null"],
                             "description": "What's left; null when not counted."
@@ -12275,7 +12279,15 @@
                             "description": "runsOut from the contracts; null when it can't be told, such as as-needed only."
                           }
                         },
-                        "required": ["id", "name", "paused", "stock", "runningLow", "runsOut"]
+                        "required": [
+                          "id",
+                          "name",
+                          "paused",
+                          "asNeeded",
+                          "stock",
+                          "runningLow",
+                          "runsOut"
+                        ]
                       },
                       "description": "Every medicine that isn't archived, in the app's list order, for widgets that show one chosen medicine."
                     },

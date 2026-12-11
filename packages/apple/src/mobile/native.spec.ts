@@ -3,6 +3,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 const native = vi.hoisted(() => ({
   files: new Map<string, string>(),
   reloads: 0,
+  shortcutUpdates: [] as string[],
   replaced: [] as unknown[][],
   installed: true,
   respond: [] as string[],
@@ -17,6 +18,9 @@ vi.mock("expo", () => {
     },
     reloadAllTimelines() {
       native.reloads += 1;
+    },
+    updateAppShortcuts(shortcuts: string) {
+      native.shortcutUpdates.push(shortcuts);
     },
     async replaceAlarms(json: string, tint: string, takeIntents: string) {
       native.replaced.push([JSON.parse(json), tint, takeIntents]);
@@ -53,6 +57,14 @@ test("what the app writes for the widget replaces a problem the widget noted on 
   native.files.set(`${appGroup}/widget-problem.json`, '{"problem":"offline","doseId":"d1"}');
   await shelf.writeSnapshot(null);
   expect([...native.files.keys()]).toEqual([]);
+});
+
+test("SYS-4: reloading the widgets also has Siri read the app's shortcut parameters again, when the app has shortcuts", async () => {
+  native.reloads = 0;
+  await createAppleWidgetShelf(appGroup).reloadWidgets();
+  await createAppleWidgetShelf(appGroup, { shortcuts: "AppShortcuts" }).reloadWidgets();
+  expect(native.reloads).toBe(2);
+  expect(native.shortcutUpdates).toEqual(["AppShortcuts"]);
 });
 
 test("REM-10: an alarm hands Swift its doses as one string, the shape the Take intent keeps", async () => {

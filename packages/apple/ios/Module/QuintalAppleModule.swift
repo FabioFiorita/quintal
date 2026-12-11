@@ -1,9 +1,16 @@
 import ExpoModulesCore
+import QuintalAppleKit
 import WidgetKit
 
 final class AppGroupUnavailableException: GenericException<String>, @unchecked Sendable {
   override var reason: String {
     "The app can't open the App Group \(param), so its widgets can't read what to show. Check the application-groups entitlement in app.config.ts."
+  }
+}
+
+final class AppShortcutsMissingException: GenericException<String>, @unchecked Sendable {
+  override var reason: String {
+    "The app has no class named \(param) that adopts AppShortcutsRefresh, so Siri can't learn new parameter values. Check the @objc name in the app's targets."
   }
 }
 
@@ -28,6 +35,13 @@ public class QuintalAppleModule: Module {
 
     Function("reloadAllTimelines") {
       WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    Function("updateAppShortcuts") { (shortcuts: String) in
+      guard let refresh = NSClassFromString(shortcuts) as? AppShortcutsRefresh.Type else {
+        throw AppShortcutsMissingException(shortcuts)
+      }
+      refresh.refresh()
     }
 
     AsyncFunction("alarmAccess") { () -> String in
