@@ -159,6 +159,9 @@ function Navigator() {
               <Stack.Screen
                 name="kept-purchase"
                 options={{ title: "", headerLargeTitle: false, gestureEnabled: false }}
+                listeners={{
+                  focus: () => analytics.screenViewed({ screen: "kept-purchase", locale }),
+                }}
               />
             </Stack.Protected>
             <Stack.Protected guard={reads} redirectTo={firstScreen}>

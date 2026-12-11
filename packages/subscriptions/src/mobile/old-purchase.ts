@@ -35,6 +35,9 @@ export function oldPurchaseOnDevice(storage: OldPurchaseStorage, app: string) {
     synced: (accountId: string, carriedOver: boolean) =>
       write(accountId, { synced: carriedOver ? "carried_over" : "nothing" }),
     acknowledge: (accountId: string) => write(accountId, { acknowledged: true }),
+    /** For development tools: forgets the store check, so the next launch's check runs again. */
+    checkAgain: (accountId: string) =>
+      storage.setItem(key(accountId), JSON.stringify({ returning: true })),
   };
 }
 

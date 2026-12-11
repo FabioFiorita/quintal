@@ -30,6 +30,7 @@ import type { AlarmClock } from "@quintal/apple";
 import { createLocalAlarmClock } from "@quintal/apple/local";
 import { createLocalPhotos } from "./integrations/photo-picker/local.ts";
 import { createLocalPurchases } from "@quintal/subscriptions/mobile/purchases/local";
+import type { OldPurchaseOnDevice } from "@quintal/subscriptions/mobile";
 import { localPaywallLabels } from "./integrations/purchases/local.ts";
 import type { AppleModel } from "@quintal/ai/apple";
 import { createLocalAppleModel } from "@quintal/ai/apple/local";
@@ -42,11 +43,6 @@ export function subscribeLocalClient() {
   localClient?.subscribe();
 }
 
-interface DevelopmentStorage {
-  getAllKeys(): Promise<readonly string[]>;
-  setItem(key: string, value: string): Promise<void>;
-}
-
 let localPurchases: ReturnType<typeof createLocalPurchases> | undefined;
 
 export function developmentPurchases(locale: Locale) {
@@ -57,27 +53,24 @@ export function developmentPurchases(locale: Locale) {
   return localPurchases.purchases;
 }
 
-async function holdOldPurchase(storage: DevelopmentStorage) {
+async function holdOldPurchase(oldPurchase: OldPurchaseOnDevice) {
+  const accountId = (await localClient?.session())?.account.id;
+  if (!accountId) return;
   localPurchases?.storeHoldsPurchase();
   localClient?.lapse();
-  const checked = (await storage.getAllKeys()).filter((key) =>
-    key.startsWith("capshug.old-purchase."),
-  );
-  await Promise.all(
-    checked.map((key) => storage.setItem(key, JSON.stringify({ returning: true }))),
-  );
+  await oldPurchase.checkAgain(accountId);
 }
 
 export function developmentDevTools(
   onboarding: OnboardingOnDevice,
   firstMedicine: FirstMedicineOnDevice,
-  storage: DevelopmentStorage,
+  oldPurchase: OldPurchaseOnDevice,
 ) {
   return capshugDevTools(
     () => localClient,
     onboarding,
     firstMedicine,
-    () => holdOldPurchase(storage),
+    () => holdOldPurchase(oldPurchase),
   );
 }
 
