@@ -33,11 +33,30 @@ struct NextMedicineEntry: TimelineEntry {
   enum State {
     case signedOut
     case nothingToTake
-    case dose(WidgetDose, more: Int, tomorrow: Bool, timeZone: TimeZone, problem: TakeProblem?)
+    case doses(OpenDoses)
   }
 
   let date: Date
   let state: State
+}
+
+/// The doses still open at one moment of the timeline, earliest first, never empty.
+struct OpenDoses {
+  let doses: [WidgetDose]
+  let calendar: Calendar
+  let day: Date
+  let problem: TakeProblem?
+  let problemDoseId: String?
+
+  var next: WidgetDose { doses[0] }
+  /// The doses due at the same time as the next one: the ones Take is for.
+  var dueNext: [WidgetDose] { doses.filter { $0.dueAt == next.dueAt } }
+  var timeZone: TimeZone { calendar.timeZone }
+  var canTake: Bool { problem != .subscribe }
+
+  func isTomorrow(_ dose: WidgetDose) -> Bool {
+    calendar.startOfDay(for: dose.dueAt) > day
+  }
 }
 
 enum NextMedicine {
@@ -74,20 +93,16 @@ enum NextMedicine {
     of snapshot: WidgetSnapshot, at date: Date, calendar: Calendar, noted: NotedProblem?
   ) -> NextMedicineEntry.State {
     let open = snapshot.doses.filter { dose in dose.missedAt.map { $0 > date } ?? true }
-    guard let next = open.first else { return .nothingToTake }
-    let more = open.filter { $0.dueAt == next.dueAt }.count - 1
-    let tomorrow = calendar.startOfDay(for: next.dueAt) > calendar.startOfDay(for: date)
+    guard !open.isEmpty else { return .nothingToTake }
+    let notedOpen = noted.flatMap { noted in open.contains { $0.id == noted.doseId } ? noted : nil }
     // A lapsed plan shows the subscribe sentence from the start; a refused Take is the fallback.
-    let problem: TakeProblem? =
-      if snapshot.subscriptionRequired {
-        .subscribe
-      } else if noted?.doseId == next.id {
-        noted?.problem
-      } else {
-        nil
-      }
-    return .dose(
-      next, more: more, tomorrow: tomorrow, timeZone: calendar.timeZone, problem: problem)
+    return .doses(
+      OpenDoses(
+        doses: open,
+        calendar: calendar,
+        day: calendar.startOfDay(for: date),
+        problem: snapshot.subscriptionRequired ? .subscribe : notedOpen?.problem,
+        problemDoseId: snapshot.subscriptionRequired ? nil : notedOpen?.doseId))
   }
 
   static func refreshIfOld(now: Date) async {
