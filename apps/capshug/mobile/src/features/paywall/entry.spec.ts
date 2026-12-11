@@ -40,30 +40,35 @@ describe("where the phone app opens", () => {
     }
   });
 
-  test("an account made in the first run confirms its email as one of the first run's steps", () => {
-    for (const facts of [
-      { subscription: lapsed, medicineCount: 0, reachedAccount: true, importing: false },
-      { subscription: active, medicineCount: 3, reachedAccount: true, importing: false },
-      {
-        subscription: undefined,
-        medicineCount: undefined,
-        reachedAccount: true,
-        importing: false,
-      },
-    ]) {
-      expect(entry({ signedIn: true, verified: false, ...facts })).toEqual({
-        signsIn: false,
-        confirmsEmail: false,
-        ready: false,
-        lapsed: false,
-        newcomer: false,
-        welcomes: true,
-        reads: false,
-        imports: false,
-        firstScreen: "/onboarding",
-      });
-    }
-  });
+  test.each([false, true])(
+    "an account made in the first run confirms its email as one of the first run's steps, from the old app or not (%s)",
+    (returning) => {
+      for (const facts of [
+        { subscription: lapsed, medicineCount: 0, reachedAccount: true, importing: false },
+        { subscription: active, medicineCount: 3, reachedAccount: true, importing: false },
+        {
+          subscription: undefined,
+          medicineCount: undefined,
+          reachedAccount: true,
+          importing: false,
+        },
+      ]) {
+        expect(entry({ signedIn: true, verified: false, returning, ...facts })).toEqual({
+          signsIn: false,
+          confirmsEmail: false,
+          ready: false,
+          lapsed: false,
+          newcomer: false,
+          welcomes: true,
+          welcomesBack: false,
+          carriedOver: false,
+          reads: false,
+          imports: false,
+          firstScreen: "/onboarding",
+        });
+      }
+    },
+  );
 
   test("ONB-1: signed out, on the welcome, the first step of the first run", () => {
     expect(

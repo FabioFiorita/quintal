@@ -28,7 +28,7 @@ export function entry({
   const newcomer = lapsed && medicineCount === 0;
   const carriedOver = ready && !imports && syncedOver && subscription?.active === true;
   const welcomesBack = !signedIn && returning;
-  const welcomes = !signedIn || ((newcomer || unconfirmed) && reachedAccount && !returning);
+  const welcomes = !signedIn || (reachedAccount && (unconfirmed || (newcomer && !returning)));
   const confirmsEmail = unconfirmed && !welcomes;
   const firstScreen = welcomes
     ? "/onboarding"
