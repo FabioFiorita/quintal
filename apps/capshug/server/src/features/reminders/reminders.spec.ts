@@ -10,7 +10,7 @@ import {
   type Today,
 } from "@capshug/contracts";
 import { tokenSessionHeader } from "@quintal/auth/contracts";
-import { afterAll, beforeEach, describe, expect, test, vi } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { createPostHogServerErrorReporting } from "@quintal/integrations/server/posthog";
 import { createTestApp, testOrigin } from "../../../testing.ts";
 import { expoPush } from "../../integrations/push/expo.ts";
@@ -20,6 +20,10 @@ const start = "2026-12-04T10:00:00.000Z";
 const clock = { now: start };
 const server = await createTestApp({ now: () => clock.now });
 afterAll(() => server.dispose());
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 beforeEach(async () => {
   clock.now = start;
   await server.reset();
@@ -1039,7 +1043,6 @@ describe("SUB-8 and SUB-12: reminders and the subscription", () => {
   test("SUB-12: Today names the day and moment reminders stop, and whether a plan ended or the account never had one", async () => {
     vi.useFakeTimers({ toFake: ["Date"], now: Date.parse(start) });
     const bia = await signUp("bia@example.com");
-    vi.useRealTimers();
     await create(bia.token, "Losartana", { schedules: [daily(["08:00"])] });
     expect(await stopsOn(bia.token)).toEqual({ on: null, at: null, reason: null });
     server.store.subscribeEveryone = false;
@@ -1076,7 +1079,6 @@ describe("SUB-8 and SUB-12: reminders and the subscription", () => {
   test("SUB-12: an account that never had a plan gets reminders for 30 days from when it was created", async () => {
     vi.useFakeTimers({ toFake: ["Date"], now: Date.parse(start) });
     const ana = await signUp();
-    vi.useRealTimers();
     await create(ana.token, "Losartana", { schedules: [daily(["08:00"])] });
     await register(ana.token, { language: "pt-BR" });
     server.store.subscribeEveryone = false;
