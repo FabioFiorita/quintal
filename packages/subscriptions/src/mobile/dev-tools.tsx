@@ -18,6 +18,8 @@ export interface LocalAccount {
   lapse(): void;
   deleteEverything(): Promise<void>;
   forgetOnboarding(): Promise<void>;
+  /** Puts an old one-time purchase in the store, ends the plan and has the phone check again. */
+  holdOldPurchase?(): Promise<void>;
 }
 
 export interface DevTools {
@@ -91,7 +93,15 @@ export function createDevTools({
       },
       onSuccess: () => DevSettings.reload(),
     });
-    if (!account()) return null;
+    const oldPurchase = useMutation({
+      networkMode: "always",
+      mutationFn: async () => {
+        await account()?.holdOldPurchase?.();
+      },
+      onSettled: () => queryClient.invalidateQueries(),
+    });
+    const local = account();
+    if (!local) return null;
     return (
       <Rows title="Developer">
         {state ? (
@@ -105,6 +115,13 @@ export function createDevTools({
               />
             </View>
           </Row>
+        ) : null}
+        {local.holdOldPurchase ? (
+          <ActionRow
+            label="Old Pro purchase in the store"
+            onPress={() => oldPurchase.mutate()}
+            loading={oldPurchase.isPending}
+          />
         ) : null}
         <ActionRow
           label="Reset onboarding"

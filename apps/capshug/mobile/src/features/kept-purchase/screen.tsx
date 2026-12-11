@@ -26,7 +26,7 @@ function KeptPlan() {
             <Icon name="check" size={16} bold tone="onTick" />
           </View>
           <View className="min-w-0 flex-1 gap-0.5">
-            <Text variant="label">{t("keptPurchase.plan")}</Text>
+            <Text variant="label">{t("app.title")}</Text>
             <Text variant="quiet">{t("subscription.forGood")}</Text>
           </View>
         </View>

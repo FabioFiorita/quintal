@@ -164,7 +164,7 @@ export function startIntegrations(locale: Locale): Integrations {
       firstMedicine,
       aiChoice,
       reviewPrompt: startReviewPrompt(development().developmentStoreReview(), AsyncStorage),
-      devTools: development().developmentDevTools(onboarding, firstMedicine),
+      devTools: development().developmentDevTools(onboarding, firstMedicine, AsyncStorage),
       oldAppData: oldApp.oldAppData,
       importDevice,
       oldPurchase: oldPurchaseOnPhone(),

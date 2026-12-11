@@ -42,18 +42,43 @@ export function subscribeLocalClient() {
   localClient?.subscribe();
 }
 
+interface DevelopmentStorage {
+  getAllKeys(): Promise<readonly string[]>;
+  setItem(key: string, value: string): Promise<void>;
+}
+
+let localPurchases: ReturnType<typeof createLocalPurchases> | undefined;
+
 export function developmentPurchases(locale: Locale) {
-  return createLocalPurchases({
+  localPurchases = createLocalPurchases({
     labels: localPaywallLabels(locale),
     onBought: subscribeLocalClient,
-  }).purchases;
+  });
+  return localPurchases.purchases;
+}
+
+async function holdOldPurchase(storage: DevelopmentStorage) {
+  localPurchases?.storeHoldsPurchase();
+  localClient?.lapse();
+  const checked = (await storage.getAllKeys()).filter((key) =>
+    key.startsWith("capshug.old-purchase."),
+  );
+  await Promise.all(
+    checked.map((key) => storage.setItem(key, JSON.stringify({ returning: true }))),
+  );
 }
 
 export function developmentDevTools(
   onboarding: OnboardingOnDevice,
   firstMedicine: FirstMedicineOnDevice,
+  storage: DevelopmentStorage,
 ) {
-  return capshugDevTools(() => localClient, onboarding, firstMedicine);
+  return capshugDevTools(
+    () => localClient,
+    onboarding,
+    firstMedicine,
+    () => holdOldPurchase(storage),
+  );
 }
 
 const oldCapshugPhoneLabels = {
