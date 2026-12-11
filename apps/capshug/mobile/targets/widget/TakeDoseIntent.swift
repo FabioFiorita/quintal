@@ -1,4 +1,5 @@
 import AppIntents
+import QuintalAppleKit
 
 struct TakeDoseIntent: AppIntent {
   static let title: LocalizedStringResource = "widget.take"
@@ -18,7 +19,7 @@ struct TakeDoseIntent: AppIntent {
   }
 
   func perform() async throws -> some IntentResult {
-    await NextMedicine.take(doseId: doseId, version: version)
+    await NextMedicine.take(doses: [AlarmDose(id: doseId, version: version)])
     return .result()
   }
 }

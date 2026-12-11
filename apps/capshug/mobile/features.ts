@@ -202,6 +202,8 @@ export function features() {
               title: t("reminders.title"),
               notifications: t("reminders.notifications"),
               turnOnNotifications: t("reminders.turnOn"),
+              alarms: t("reminders.alarms"),
+              allowAlarms: t("reminders.allowAlarms"),
               lowStockAlerts: t("reminders.lowStockAlerts"),
             },
             help: {

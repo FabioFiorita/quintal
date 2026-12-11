@@ -232,6 +232,111 @@ describe("REM-7, REM-8 and ONB-5: Critical alerts", () => {
   });
 });
 
+describe("REM-9 and ONB-5: Alarms", () => {
+  const { show } = useTestScreen();
+
+  test("ONB-5: saving an Alarm medicine asks once to ring alarms, then for notifications", async () => {
+    const { alarms, notifications, client } = await show(addByHand, {
+      alarms: { access: "not_asked" },
+    });
+    await page.getByRole("textbox", { name: "Name", exact: true }).fill("Varfarina");
+    await button("Alarm").click();
+    await button("Add").click();
+    await expect.poll(() => alarms.requests()).toBe(1);
+    await expect.poll(() => notifications.permissionRequests()).toBe(1);
+    await expect(alarms.clock.access()).resolves.toBe("allowed");
+    expect(await client.listMedicines()).toEqual([expect.objectContaining({ alert: "alarm" })]);
+  });
+
+  test("ONB-5: refusing alarms puts the medicine on Notification and says so", async () => {
+    const { alarms, client } = await show(addByHand, {
+      alarms: { access: "not_asked", answer: "denied" },
+    });
+    await page.getByRole("textbox", { name: "Name", exact: true }).fill("Varfarina");
+    await button("Alarm").click();
+    await button("Add").click();
+    await expect.poll(() => alarms.switched()).toEqual([["Varfarina"]]);
+    expect(await client.listMedicines()).toEqual([
+      expect.objectContaining({ name: "Varfarina", alert: "notification" }),
+    ]);
+  });
+
+  test("REM-9: an Alarm medicine that arrives on a phone without alarm access, from an import or another device, becomes a Notification", async () => {
+    const { alarms, client } = await show(<RemindersRoute />, {
+      notifications: { permission: "granted" },
+      alarms: { access: "denied" },
+      before: (local) => add(local, "Varfarina", undefined, "alarm"),
+    });
+    await expect.poll(() => alarms.switched()).toEqual([["Varfarina"]]);
+    expect(await client.listMedicines()).toEqual([
+      expect.objectContaining({ alert: "notification" }),
+    ]);
+  });
+
+  test("ONB-5: a Notification medicine never asks to ring alarms", async () => {
+    const { alarms, notifications } = await show(addByHand, { alarms: { access: "not_asked" } });
+    await page.getByRole("textbox", { name: "Name", exact: true }).fill("Losartana");
+    await button("Add").click();
+    await expect.poll(() => notifications.permissionRequests()).toBe(1);
+    expect(alarms.requests()).toBe(0);
+  });
+
+  test("REM-9: Settings asks to ring alarms and then reads On", async () => {
+    const { alarms } = await show(<RemindersRoute />, {
+      notifications: { permission: "granted" },
+      alarms: { access: "not_asked" },
+      before: (local) => add(local, "Varfarina", undefined, "alarm"),
+    });
+    await expect.element(page.getByText("Alarms", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("Not asked yet")).toBeVisible();
+    await button("Allow alarms").click();
+    await expect.element(button("Allow alarms")).not.toBeInTheDocument();
+    await expect.element(page.getByText("On", { exact: true }).last()).toBeVisible();
+    expect(alarms.requests()).toBe(1);
+  });
+
+  test("REM-9: Settings speaks Portuguese", async () => {
+    await show(<RemindersRoute />, {
+      locale: "pt-BR",
+      notifications: { permission: "granted" },
+      alarms: { access: "not_asked" },
+      before: (local) => add(local, "Varfarina", undefined, "alarm"),
+    });
+    await expect.element(page.getByText("Alarmes", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("Ainda não pedidos")).toBeVisible();
+    await expect.element(button("Permitir alarmes")).toBeVisible();
+  });
+
+  test("REM-9: a phone that refused alarms shows no Alarms row", async () => {
+    await show(<RemindersRoute />, {
+      notifications: { permission: "granted" },
+      alarms: { access: "denied" },
+      before: (local) => add(local, "Varfarina", undefined, "alarm"),
+    });
+    await expect.element(page.getByText("Notifications")).toBeVisible();
+    await expect.element(page.getByText("Alarms", { exact: true })).not.toBeInTheDocument();
+  });
+
+  test("REM-9: no Alarm medicine, or a phone without alarms, shows no row", async () => {
+    await show(<RemindersRoute />, {
+      notifications: { permission: "granted" },
+      alarms: { access: "not_asked" },
+      before: (local) => add(local, "Losartana"),
+    });
+    await expect.element(page.getByText("Notifications")).toBeVisible();
+    await expect.element(page.getByText("Alarms", { exact: true })).not.toBeInTheDocument();
+  });
+
+  test("REM-9: Android, which has no AlarmKit, shows no row even with an Alarm medicine", async () => {
+    await show(<RemindersRoute />, {
+      notifications: { permission: "granted" },
+      before: (local) => add(local, "Varfarina", undefined, "alarm"),
+    });
+    await expect.element(page.getByText("Notifications")).toBeVisible();
+    await expect.element(page.getByText("Alarms", { exact: true })).not.toBeInTheDocument();
+  });
+});
+
 describe("ONB-6: Today explains blocked reminders", () => {
   const { show } = useTestScreen();
 

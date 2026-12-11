@@ -117,21 +117,23 @@ enum NextMedicine {
     }
   }
 
-  static func take(doseId: String, version: Int) async {
+  static func take(doses: [AlarmDose]) async {
+    guard let first = doses.first else { return }
     guard let saved = saved(), let client = client(for: saved) else {
       signOut()
       return
     }
     let body = try? JSONSerialization.data(withJSONObject: [
-      "doses": [["id": doseId, "version": version]]
+      "doses": doses.map { ["id": $0.id, "version": $0.version] }
     ])
     switch await client.send("POST", "api/doses/take", json: body) {
     case .done:
       problemFile.remove()
       if await refresh(with: client) { return }
+      let taken = Set(doses.map(\.id))
       let left = WidgetSnapshot(
         timeZone: saved.snapshot.timeZone,
-        doses: saved.snapshot.doses.filter { $0.id != doseId },
+        doses: saved.snapshot.doses.filter { !taken.contains($0.id) },
         subscriptionRequired: false)
       if let data = try? ServerJSON.encoder.encode(left) {
         SnapshotShelf.write(snapshot: data, server: client.server, appGroup: Capshug.appGroup)
@@ -141,15 +143,15 @@ enum NextMedicine {
         problemFile.remove()
         return
       }
-      record(.failed, doseId: doseId)
+      record(.failed, doseId: first.id)
     case .refused(status: 401, code: _):
       signOut()
     case .refused(status: 402, code: _):
-      record(.subscribe, doseId: doseId)
+      record(.subscribe, doseId: first.id)
     case .offline:
-      record(.offline, doseId: doseId)
+      record(.offline, doseId: first.id)
     case .refused, .failed:
-      record(.failed, doseId: doseId)
+      record(.failed, doseId: first.id)
     }
   }
 

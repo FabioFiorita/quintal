@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import type { AlarmClock } from "@quintal/apple";
 import { aiChoiceOnDevice, type AiChoiceOnDevice } from "@quintal/ai/client";
 import { importOnDevice, type ImportOnDevice } from "@quintal/import/client";
 import type { OldAppData } from "@quintal/import/device";
@@ -20,6 +21,7 @@ import type { SpeechRecognition } from "@quintal/integrations/speech";
 import type { DevTools } from "@quintal/subscriptions/mobile/dev-tools";
 import { randomUUID } from "expo-crypto";
 import { createExpoSpeech } from "@quintal/integrations/speech/mobile";
+import { phoneAlarms } from "./alarms/apple.ts";
 import { createAnalytics, eventSchemas, type Analytics } from "./analytics/events.ts";
 import { onboardingOnDevice, type OnboardingOnDevice } from "@quintal/onboarding/client";
 import { firstRunFlow } from "../features/onboarding/flow.ts";
@@ -47,6 +49,7 @@ export interface Integrations {
   firstMedicine: FirstMedicineOnDevice;
   aiChoice: AiChoiceOnDevice;
   notifications: Notifications;
+  alarms: AlarmClock;
   reviewPrompt: ReviewPrompt;
   oldAppData: OldAppData;
   importDevice: ImportOnDevice;
@@ -133,7 +136,7 @@ export function startIntegrations(locale: Locale): Integrations {
       AsyncStorage,
     );
     return {
-      ...development().developmentIntegrations(),
+      ...development().developmentIntegrations(phoneAlarms()),
       sharing: createExpoSharing(),
       purchases: startPurchases(locale),
       nativeSignIn: development().developmentNativeSignIn(
@@ -162,6 +165,7 @@ export function startIntegrations(locale: Locale): Integrations {
       firstMedicine,
       aiChoice,
       notifications: phoneNotifications(),
+      alarms: phoneAlarms(),
       oldAppData: phoneOldAppData(),
       importDevice: onDevice(),
     };
@@ -186,6 +190,7 @@ export function startIntegrations(locale: Locale): Integrations {
     firstMedicine,
     aiChoice,
     notifications: phoneNotifications(),
+    alarms: phoneAlarms(),
     reviewPrompt: startReviewPrompt(createExpoStoreReview(), AsyncStorage),
     oldAppData: phoneOldAppData(),
     importDevice: onDevice(),

@@ -12,6 +12,7 @@ import {
 import { mobileTokens, themeFont } from "../../../tooling/lint/mobile-tokens.ts";
 import { appleAppIds as appleRegistrations } from "../../../tooling/release/apple-app-ids.ts";
 import appGroup from "./app-group.json" with { type: "json" };
+import { alarmTint } from "./src/integrations/alarms/tint.ts";
 import config, { headingFontFiles, revenueCatPaywallFonts } from "./app.config.ts";
 import { widgetStrings } from "./src/features/widgets/strings.ts";
 import { sessionKey } from "./src/session-key.ts";
@@ -122,13 +123,19 @@ test("SYS-1: the Next medicine widget takes the old widget's bundle ID and share
     config.ios?.entitlements,
     "The session moves out of the app's default keychain group, its app ID; a keychain-access-groups entitlement would change that group and leave the old session behind",
   ).not.toHaveProperty("keychain-access-groups");
-  const swift = readFileSync(new URL("./targets/widget/Capshug.swift", import.meta.url), "utf8");
+  const swift = readFileSync(
+    new URL("./targets/widget/_shared/Capshug.swift", import.meta.url),
+    "utf8",
+  );
   expect(swift).toContain(`static let appGroup = "${appGroup.id}"`);
   expect(swift).toContain(`static let sessionKey = "${sessionKey}"`);
   const theme = mobileTokens(readFileSync(new URL("./src/ui/theme.css", import.meta.url), "utf8"));
   for (const variant of [theme.light, theme.dark]) {
     const [red, green, blue] = (variant.get("--primary")?.value.match(/[0-9a-f]{2}/gi) ?? []).map(
       (pair) => Number.parseInt(pair, 16),
+    );
+    expect(alarmTint, "Alarms ring in the app's violet, --primary in src/ui/theme.css").toBe(
+      `#${[red, green, blue].map((part) => part?.toString(16).padStart(2, "0")).join("")}`,
     );
     expect(
       swift,

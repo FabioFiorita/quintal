@@ -1,0 +1,130 @@
+import type { Dose, Medicine, Today } from "@capshug/contracts";
+import { expect, test } from "vitest";
+import { coveredDoses, planAlarms } from "./plan.ts";
+
+type AlarmMedicine = Pick<Medicine, "id" | "alert" | "form" | "status">;
+const varfarina: AlarmMedicine = {
+  id: "00000000-0000-4000-8000-0000000000a1",
+  alert: "alarm",
+  form: "pill",
+  status: "active",
+};
+const insulina: AlarmMedicine = {
+  id: "00000000-0000-4000-8000-0000000000a2",
+  alert: "alarm",
+  form: "injection",
+  status: "active",
+};
+const losartana: AlarmMedicine = {
+  id: "00000000-0000-4000-8000-0000000000a3",
+  alert: "notification",
+  form: "pill",
+  status: "active",
+};
+const paused: AlarmMedicine = {
+  id: "00000000-0000-4000-8000-0000000000a4",
+  alert: "alarm",
+  form: "pill",
+  status: "paused",
+};
+const medicines = [varfarina, insulina, losartana, paused];
+
+let made = 0;
+
+function dose(medicineId: string, dueAt: string, changes: Partial<Dose> = {}): Dose {
+  made += 1;
+  return {
+    id: `00000000-0000-4000-8000-${String(made).padStart(12, "0")}`,
+    medicineId,
+    scheduleId: "00000000-0000-4000-8000-0000000000bb",
+    label: null,
+    localDue: dueAt.slice(0, 16),
+    dueAt,
+    amount: 1,
+    status: "pending",
+    missedAt: null,
+    takenAt: null,
+    timing: null,
+    snoozedUntil: null,
+    source: "schedule",
+    version: 1,
+    ...changes,
+  };
+}
+
+function day(doses: Dose[], remindersStopAt: string | null = null) {
+  const times = [...new Set(doses.map(({ dueAt }) => dueAt))].sort();
+  return {
+    remindersStopAt,
+    groups: times.map((dueAt) => ({
+      dueAt,
+      time: dueAt.slice(11, 16),
+      doses: doses.filter((entry) => entry.dueAt === dueAt),
+    })),
+  } satisfies Pick<Today, "groups" | "remindersStopAt">;
+}
+
+const now = "2026-12-04T09:00:00.000Z";
+
+test("REM-9: the next 24 hours of Alarm doses, one alarm per time, and the doses this phone covers", () => {
+  const eight = dose(varfarina.id, "2026-12-04T08:00:00.000Z", { status: "late" });
+  const noonPill = dose(varfarina.id, "2026-12-04T12:00:00.000Z");
+  const noonShot = dose(insulina.id, "2026-12-04T12:00:00.000Z");
+  const noonNotification = dose(losartana.id, "2026-12-04T12:00:00.000Z");
+  const tomorrowEight = dose(varfarina.id, "2026-12-05T08:00:00.000Z");
+  const tomorrowTen = dose(varfarina.id, "2026-12-05T10:00:00.000Z");
+  const plans = planAlarms(
+    [day([eight, noonPill, noonShot, noonNotification]), day([eight, tomorrowEight, tomorrowTen])],
+    medicines,
+    now,
+  );
+  expect(plans).toEqual([
+    {
+      id: noonPill.id,
+      at: "2026-12-04T12:00:00.000Z",
+      doses: [
+        { id: noonPill.id, version: 1 },
+        { id: noonShot.id, version: 1 },
+      ],
+      medicineIds: [varfarina.id, insulina.id],
+      verb: "take",
+      take: true,
+    },
+    {
+      id: tomorrowEight.id,
+      at: "2026-12-05T08:00:00.000Z",
+      doses: [{ id: tomorrowEight.id, version: 1 }],
+      medicineIds: [varfarina.id],
+      verb: "take",
+      take: true,
+    },
+  ]);
+  expect(coveredDoses(plans)).toEqual([noonPill.id, noonShot.id, tomorrowEight.id]);
+});
+
+test("REM-9: an injection alarm says Inject, and as-needed doses never ring", () => {
+  const shot = dose(insulina.id, "2026-12-04T12:00:00.000Z");
+  const asNeeded = dose(varfarina.id, "2026-12-04T13:00:00.000Z", { source: "as_needed" });
+  expect(planAlarms([day([shot, asNeeded])], medicines, now)).toEqual([
+    expect.objectContaining({ id: shot.id, verb: "inject" }),
+  ]);
+});
+
+test("#431: after the plan ends, alarms ring without Take for 30 days and then stop, like the pushes", () => {
+  const before = dose(varfarina.id, "2026-12-04T12:00:00.000Z");
+  const after = dose(varfarina.id, "2026-12-04T20:00:00.000Z");
+  const stopsAt = "2026-12-04T15:00:00.000Z";
+  expect(planAlarms([day([before, after], stopsAt)], medicines, now)).toEqual([
+    expect.objectContaining({ id: before.id, take: false }),
+  ]);
+});
+
+test("REM-9: a dose already taken or skipped, or of a paused medicine, doesn't ring", () => {
+  const taken = dose(varfarina.id, "2026-12-04T12:00:00.000Z", { status: "taken" });
+  const skipped = dose(insulina.id, "2026-12-04T12:00:00.000Z", { status: "skipped" });
+  const ofPaused = dose(paused.id, "2026-12-04T13:00:00.000Z");
+  const due = dose(varfarina.id, "2026-12-04T14:00:00.000Z");
+  expect(planAlarms([day([taken, skipped, ofPaused, due])], medicines, now)).toEqual([
+    expect.objectContaining({ id: due.id, doses: [{ id: due.id, version: 1 }] }),
+  ]);
+});

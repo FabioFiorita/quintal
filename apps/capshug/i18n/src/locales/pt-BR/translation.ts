@@ -831,6 +831,14 @@ export default {
   "reminders.criticalAlertsOff": "Desativados",
   "reminders.criticalAlertsNotAsked": "Ainda não pedidos",
   "reminders.allowCriticalAlerts": "Permitir alertas críticos",
+  "reminders.alarms": "Alarmes",
+  "reminders.alarmsOn": "Ativados",
+  "reminders.alarmsNotAsked": "Ainda não pedidos",
+  "reminders.allowAlarms": "Permitir alarmes",
+  "reminders.alarmsSwitchedOne": "{{name}} vai lembrar você com uma notificação",
+  "reminders.alarmsSwitchedMany": "Seus remédios com Alarme vão lembrar você com uma notificação",
+  "reminders.alarmsSwitchedWhy":
+    "Os alarmes não estão permitidos neste aparelho. Para usá-los, permita os alarmes nos ajustes do aparelho e escolha Alarme de novo.",
   "reminders.lowStockAlerts": "Alertas de estoque baixo",
   "reminders.lowStockAlertsFailed": "Os alertas de estoque baixo não mudaram. Tente de novo.",
   "paywall.yearlyTrial": "{{price}} por ano, primeira semana grátis",
@@ -1176,6 +1184,7 @@ export default {
   "widget.offline": "Você está offline. Tente de novo quando estiver conectado.",
   "widget.failed": "Não deu para marcar como tomada. Tente de novo.",
   "widget.dose": "Dose",
+  "widget.alarm": "Alarme",
   "widget.doseVersion": "Versão da dose",
   "import.offerTitle": "Seus remédios de antes da atualização",
   "import.offerBody":

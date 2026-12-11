@@ -1,4 +1,3 @@
-import AlarmKit
 import ExpoModulesCore
 import WidgetKit
 
@@ -31,15 +30,30 @@ public class QuintalAppleModule: Module {
       WidgetCenter.shared.reloadAllTimelines()
     }
 
+    AsyncFunction("alarmAccess") { () -> String in
+      guard #available(iOS 26.1, *) else { return "unsupported" }
+      return PhoneAlarms.access
+    }
+
+    AsyncFunction("requestAlarmAccess") { () async throws -> String in
+      guard #available(iOS 26.1, *) else { return "unsupported" }
+      return try await PhoneAlarms.requestAccess()
+    }
+
+    AsyncFunction("replaceAlarms") {
+      (json: String, tint: String, takeIntents: String) async throws -> [String] in
+      guard #available(iOS 26.1, *) else { return [] }
+      return try await PhoneAlarms.replace(json: json, tint: tint, takeIntents: takeIntents)
+    }
+
+    AsyncFunction("cancelAlarms") { (ids: [String]) in
+      guard #available(iOS 26.1, *) else { return }
+      PhoneAlarms.cancel(ids)
+    }
+
     AsyncFunction("cancelAllAlarms") { () -> Int in
-      guard #available(iOS 26.0, *),
-        AlarmManager.shared.authorizationState == .authorized
-      else { return 0 }
-      let alarms = try AlarmManager.shared.alarms
-      for alarm in alarms {
-        try AlarmManager.shared.cancel(id: alarm.id)
-      }
-      return alarms.count
+      guard #available(iOS 26.1, *) else { return 0 }
+      return try PhoneAlarms.cancelAll()
     }
   }
 }

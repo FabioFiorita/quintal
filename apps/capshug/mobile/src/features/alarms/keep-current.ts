@@ -1,0 +1,160 @@
+import {
+  CapshugApiError,
+  endsSession,
+  updateMedicineMutationOptions,
+  type CapshugClient,
+} from "@capshug/client";
+import type { Translate } from "@capshug/i18n";
+import { isTransient } from "@quintal/api/client";
+import type { AlarmClock, PhoneAlarm } from "@quintal/apple";
+import type { ErrorReporting } from "@quintal/integrations/mobile";
+import { matchQuery, MutationObserver, type QueryClient } from "@tanstack/react-query";
+import { alarmHorizonMs, coveredDoses, planAlarms, type PlannedAlarm } from "./plan.ts";
+
+export const alarmAccessKey = ["capshug-phone", "alarm-access"] as const;
+
+const localDate = (at: number) => new Intl.DateTimeFormat("en-CA").format(at);
+
+export function phoneAlarm(
+  t: Translate,
+  plan: PlannedAlarm,
+  names: ReadonlyMap<string, string>,
+): PhoneAlarm {
+  const [only] = plan.medicineIds;
+  const title =
+    plan.medicineIds.length === 1 && only !== undefined
+      ? t("reminders.dueOne", { name: names.get(only) ?? "", context: plan.verb })
+      : t("reminders.dueMany", { context: plan.verb });
+  return {
+    id: plan.id,
+    at: plan.at,
+    title,
+    take: plan.take
+      ? { label: t("reminders.take", { context: plan.verb }), doses: plan.doses }
+      : null,
+  };
+}
+
+function notRegisteredHere(error: unknown) {
+  return error instanceof CapshugApiError && error.body.error === "device_not_found";
+}
+
+export function keepAlarmsCurrent({
+  clock,
+  client,
+  queryClient,
+  t,
+  deviceId,
+  ready,
+  reporting,
+  appReturns,
+  onSwitchedToNotifications,
+  now = () => Date.now(),
+}: {
+  clock: AlarmClock;
+  client: CapshugClient;
+  queryClient: QueryClient;
+  t: Translate;
+  deviceId: () => Promise<string>;
+  ready: Promise<unknown>;
+  reporting: ErrorReporting;
+  appReturns: (onReturn: () => void) => () => void;
+  onSwitchedToNotifications: (names: readonly string[]) => void;
+  now?: () => number;
+}) {
+  let running: Promise<void> | null = null;
+  let again = false;
+  let reported: string | null = null;
+
+  async function schedule() {
+    const at = now();
+    const [medicines, ...days] = await Promise.all([
+      client.listMedicines(),
+      ...[-alarmHorizonMs, 0, alarmHorizonMs].map((offset) => client.day(localDate(at + offset))),
+    ]);
+    const plans = planAlarms(days, medicines, new Date(at).toISOString());
+    const names = new Map(medicines.map(({ id, name }) => [id, name]));
+    const scheduled = new Set(await clock.replace(plans.map((plan) => phoneAlarm(t, plan, names))));
+    return coveredDoses(plans.filter(({ id }) => scheduled.has(id)));
+  }
+
+  async function report(doseIds: string[]) {
+    const key = doseIds.join();
+    if (key === reported) return;
+    try {
+      await client.reportAlarmCoverage(await deviceId(), { doseIds });
+      reported = key;
+    } catch (error) {
+      if (!notRegisteredHere(error)) throw error;
+    }
+  }
+
+  async function switchToNotifications() {
+    const onAlarm = (await client.listMedicines()).filter(({ alert }) => alert === "alarm");
+    for (const { id, version } of onAlarm) {
+      await new MutationObserver(queryClient, updateMedicineMutationOptions(client)).mutate({
+        medicineId: id,
+        changes: { version, alert: "notification" },
+      });
+    }
+    const named = onAlarm.filter(({ status }) => status !== "archived").map(({ name }) => name);
+    if (named.length > 0) onSwitchedToNotifications(named);
+  }
+
+  async function write() {
+    const access = await clock.access();
+    if (access === "unsupported") return;
+    try {
+      if (access === "denied") await switchToNotifications();
+      await report(access === "allowed" ? await schedule() : []);
+    } catch (error) {
+      if (!endsSession(error)) throw error;
+      await clock.replace([]);
+      reported = null;
+    }
+  }
+
+  async function writeUntilSettled() {
+    await ready;
+    do {
+      again = false;
+      await write().catch((error: unknown) => {
+        if (!isTransient(error)) reporting.report(error, { where: "app", fatal: false });
+      });
+    } while (again);
+  }
+
+  function refresh() {
+    if (running) {
+      again = true;
+      return running;
+    }
+    running = writeUntilSettled().finally(() => {
+      running = null;
+    });
+    return running;
+  }
+
+  const stopChanges = queryClient.getMutationCache().subscribe((event) => {
+    if (event.type !== "updated") return;
+    if (event.action.type === "success" || event.action.type === "error") void refresh();
+  });
+  const stopAccess = queryClient.getQueryCache().subscribe((event) => {
+    if (event.type !== "updated" || event.action.type !== "success") return;
+    if (matchQuery({ queryKey: alarmAccessKey, exact: true }, event.query)) void refresh();
+  });
+  const stopReturns = appReturns(() => void refresh());
+  void refresh();
+  return {
+    refresh,
+    async resolved(doseIds: readonly string[]) {
+      await clock.cancel(doseIds);
+      await refresh();
+    },
+    stop() {
+      stopChanges();
+      stopAccess();
+      stopReturns();
+    },
+  };
+}

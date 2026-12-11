@@ -1,3 +1,4 @@
+import type { AlarmAccess, AlarmClock, PhoneAlarm } from "./alarms.ts";
 import type { Keychain, KeychainOptions } from "./session.ts";
 import type { SavedSnapshot, WidgetShelf } from "./widgets.ts";
 
@@ -42,4 +43,39 @@ export function createLocalKeychain({ ownGroup }: { ownGroup: string }) {
     },
   };
   return { keychain, items: () => items };
+}
+
+export function createLocalAlarmClock({
+  access = "not_asked",
+  answer = "allowed",
+}: { access?: AlarmAccess; answer?: "allowed" | "denied" } = {}) {
+  let current = access;
+  let scheduled: PhoneAlarm[] = [];
+  let requests = 0;
+  const clock: AlarmClock = {
+    async access() {
+      return current;
+    },
+    async requestAccess() {
+      requests += 1;
+      if (current === "not_asked") current = answer;
+      return current;
+    },
+    async replace(alarms) {
+      scheduled = current === "allowed" ? structuredClone([...alarms]) : [];
+      return scheduled.map(({ id }) => id);
+    },
+    async cancel(ids) {
+      scheduled = scheduled.filter(({ id }) => !ids.includes(id));
+    },
+  };
+  return {
+    clock,
+    scheduled: () => scheduled,
+    requests: () => requests,
+    setAccess(next: AlarmAccess) {
+      current = next;
+      if (next !== "allowed") scheduled = [];
+    },
+  };
 }

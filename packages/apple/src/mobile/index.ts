@@ -1,4 +1,11 @@
 export {
+  noAlarmClock,
+  type AlarmAccess,
+  type AlarmClock,
+  type AlarmDose,
+  type PhoneAlarm,
+} from "./alarms.ts";
+export {
   sharedSessionStore,
   type Keychain,
   type KeychainOptions,

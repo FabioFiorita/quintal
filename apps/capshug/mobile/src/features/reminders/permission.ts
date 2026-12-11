@@ -1,5 +1,7 @@
 import type { AlertKind } from "@capshug/contracts";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import type { AlarmClock } from "@quintal/apple";
+import { alarmAccessKey } from "../alarms/keep-current.ts";
 import type { Notifications } from "../../integrations/notifications/notifications.ts";
 import { useIntegrations } from "../../integrations/provider.ts";
 
@@ -15,12 +17,23 @@ export function remindsOnSchedule(schedules: readonly { kind: string }[] | undef
   return schedules?.some(({ kind }) => kind !== "as_needed") ?? false;
 }
 
+function alarmAccessQuery(alarms: AlarmClock) {
+  return {
+    queryKey: alarmAccessKey,
+    queryFn: () => alarms.access(),
+    networkMode: "always",
+    staleTime: 0,
+  } as const;
+}
+
 function usePermissionChanged() {
   const queryClient = useQueryClient();
+  const { alarms } = useIntegrations();
   return () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: notificationPermissionKey }),
       queryClient.invalidateQueries({ queryKey: criticalAlertsKey }),
+      queryClient.fetchQuery(alarmAccessQuery(alarms)),
     ]);
 }
 
@@ -64,7 +77,33 @@ export function useCriticalAlerts() {
   };
 }
 
-async function askOnce(notifications: Notifications, scheduled: readonly SavedReminders[]) {
+export function useAlarmAccess() {
+  const { alarms, notifications } = useIntegrations();
+  const changed = usePermissionChanged();
+  const access = useQuery({ ...alarmAccessQuery(alarms), refetchOnWindowFocus: "always" });
+  return {
+    status: access.data,
+    ask: async () => {
+      await alarms.requestAccess();
+      await changed();
+    },
+    openSettings: () => notifications.openSystemSettings(),
+  };
+}
+
+async function askOnce(
+  notifications: Notifications,
+  alarms: AlarmClock,
+  scheduled: readonly SavedReminders[],
+) {
+  const alarm = scheduled.some(({ alert }) => alert === "alarm");
+  if (alarm && (await alarms.access()) === "not_asked") {
+    await alarms.requestAccess();
+    if ((await notifications.permission()) === "undetermined") {
+      await notifications.requestPermission();
+    }
+    return true;
+  }
   const critical = scheduled.some(({ alert }) => alert === "critical");
   if (critical && (await notifications.criticalAlerts()) === "not_asked") {
     await notifications.requestCriticalAlerts();
@@ -76,13 +115,13 @@ async function askOnce(notifications: Notifications, scheduled: readonly SavedRe
 }
 
 export function useAskForReminders() {
-  const { notifications, reporting } = useIntegrations();
+  const { notifications, alarms, reporting } = useIntegrations();
   const changed = usePermissionChanged();
   return async (medicines: readonly SavedReminders[]) => {
     const scheduled = medicines.filter(({ schedules }) => remindsOnSchedule(schedules));
     if (scheduled.length === 0) return;
     try {
-      if (await askOnce(notifications, scheduled)) await changed();
+      if (await askOnce(notifications, alarms, scheduled)) await changed();
     } catch (error) {
       reporting.report(error, { where: "app", fatal: false });
     }
