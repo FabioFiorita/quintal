@@ -156,7 +156,10 @@ export { reportKey, reportsKey, rhythmKey, rhythmProfileKey } from "./features/r
 export {
   rhythmProfileQueryOptions,
   useRhythmProfile,
+  useWriteChapter,
+  writeChapterMutationOptions,
   writeChapterSentences,
+  type WriteChapterVariables,
 } from "./features/reports/chapters.ts";
 export { rhythmQueryOptions, useRhythm } from "./features/reports/rhythm.ts";
 export { reportQueryOptions, useReport } from "./features/reports/report.ts";

@@ -7,6 +7,8 @@ import {
   actionResponse,
   categoryActions,
   listeners,
+  openedPush,
+  openings,
   reminderCategories,
   remindsOfAny,
   resolvedDoses,
@@ -66,17 +68,25 @@ export function createExpoNotifications({
 }): Notifications {
   const actions = listeners<ActionResponse>();
   const clears = listeners<readonly string[]>();
+  const opens = openings();
   const handled = new Set<string>();
 
   async function respond(response: ExpoNotifications.NotificationResponse) {
     const key = `${response.notification.request.identifier}:${response.actionIdentifier}`;
     if (handled.has(key)) return;
     handled.add(key);
-    const reminder = actionResponse(
-      response.actionIdentifier,
-      response.notification.request.content.data,
-    );
+    const { data } = response.notification.request.content;
+    const reminder = actionResponse(response.actionIdentifier, data);
     if (reminder) await actions.emit(reminder);
+    const opened = openedPush(response.actionIdentifier, data);
+    if (opened) await opens.emit(opened);
+  }
+
+  function respondToLaunch() {
+    const last = ExpoNotifications.getLastNotificationResponse();
+    if (!last) return;
+    ExpoNotifications.clearLastNotificationResponse();
+    void respond(last);
   }
 
   async function received(data: unknown) {
@@ -164,11 +174,12 @@ export function createExpoNotifications({
     },
     onActionResponse(listener) {
       const stop = actions.add(listener);
-      const last = ExpoNotifications.getLastNotificationResponse();
-      if (last) {
-        ExpoNotifications.clearLastNotificationResponse();
-        void respond(last);
-      }
+      respondToLaunch();
+      return stop;
+    },
+    onOpen(listener) {
+      const stop = opens.add(listener);
+      respondToLaunch();
       return stop;
     },
     onSilentClear: clears.add,

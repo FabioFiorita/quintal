@@ -23,6 +23,7 @@ export const screens = [
   "pause-until",
   "history",
   "reports",
+  "rhythm-chapter",
   "edit-dose",
   "edit-refill",
   "account",

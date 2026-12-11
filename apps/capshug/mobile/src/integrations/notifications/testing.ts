@@ -147,6 +147,22 @@ export function testNotifications(
     ]);
   });
 
+  test("RHY-3: tapping a push opens what it's about, also when the tap started the app", async () => {
+    const phone = await create("granted");
+    const chapter: PushData = { kind: "rhythm_chapter", milestone: 50 };
+    await phone.respond("expo.modules.notifications.actions.DEFAULT", chapter);
+    const opened: PushData[] = [];
+    const stop = phone.notifications.onOpen((push) => {
+      opened.push(push);
+    });
+    await Promise.resolve();
+    await phone.respond("expo.modules.notifications.actions.DEFAULT", dueAtNine);
+    await phone.respond("take", dueAtEight);
+    stop();
+    await phone.respond("expo.modules.notifications.actions.DEFAULT", chapter);
+    expect(opened).toEqual([chapter, dueAtNine]);
+  });
+
   test("REM-6: a silent push names the doses taken elsewhere, and only reminders listing one go away", async () => {
     const phone = await create("granted");
     const cleared: (readonly string[])[] = [];

@@ -1,3 +1,4 @@
+import { Stack } from "expo-router";
 import { useIntegrations } from "../../../integrations/provider.ts";
 import { TabStack, useLanguage } from "../../../ui/index.ts";
 
@@ -9,6 +10,12 @@ export default function ReportsLayout() {
       screen="reports"
       title={t("reports.title")}
       onFocus={() => analytics.screenViewed({ screen: "reports", locale })}
-    />
+    >
+      <Stack.Screen
+        name="rhythm/[milestone]"
+        options={{ title: "", headerLargeTitle: false }}
+        listeners={{ focus: () => analytics.screenViewed({ screen: "rhythm-chapter", locale }) }}
+      />
+    </TabStack>
   );
 }

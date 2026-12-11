@@ -1,4 +1,4 @@
-import type { CreateMedicine, ScheduleInput } from "@capshug/contracts";
+import type { ChapterFact, CreateMedicine, ScheduleInput } from "@capshug/contracts";
 import type { LocalCapshugClient } from "@capshug/client/local";
 
 const day = 86_400_000;
@@ -222,4 +222,59 @@ export async function addSampleMedicines(client: LocalCapshugClient, clock: Samp
     stock: 28,
     schedules: [daily(["08:00"])],
   });
+}
+
+const sampleParts = {
+  en: { morning: "Mornings", afternoon: "Afternoons", evening: "Evenings", night: "Nights" },
+  "pt-BR": {
+    morning: "As manhãs",
+    afternoon: "As tardes",
+    evening: "As noites",
+    night: "As madrugadas",
+  },
+} as const;
+
+function sampleWeekday(language: "en" | "pt-BR", weekday: number) {
+  const name = new Intl.DateTimeFormat(language, { weekday: "long", timeZone: "UTC" }).format(
+    new Date(Date.UTC(2026, 10, 29 + weekday)),
+  );
+  return `${name.charAt(0).toUpperCase()}${name.slice(1)}`;
+}
+
+function sampleSentence(language: "en" | "pt-BR", fact: ChapterFact) {
+  const english = language === "en";
+  switch (fact.kind) {
+    case "longestStreak":
+      return english
+        ? `Your longest run was ${fact.streakDays} days in a row with every dose on time.`
+        : `Sua maior sequência foi de ${fact.streakDays} dias seguidos com todas as doses no horário.`;
+    case "bestTimeOfDay":
+      return english
+        ? `${sampleParts.en[fact.partOfDay]} are when you're steadiest, with ${fact.onTimePercent}% on time.`
+        : `${sampleParts["pt-BR"][fact.partOfDay]} são seu horário mais constante, com ${fact.onTimePercent}% no horário.`;
+    case "hardestWeekday":
+      return english
+        ? `${sampleWeekday("en", fact.weekday)} is the hardest day, with ${fact.onTimePercent}% on time.`
+        : `${sampleWeekday("pt-BR", fact.weekday)} é o dia mais difícil, com ${fact.onTimePercent}% no horário.`;
+    case "mostMissed":
+      return english
+        ? `${fact.name} is the one that slips most often, ${fact.missed} times so far.`
+        : `${fact.name} é o que mais escapa, ${fact.missed} vezes até agora.`;
+    case "steadiestMedicine":
+      return english
+        ? `${fact.name} is your steadiest, with ${fact.onTimePercent}% on time.`
+        : `${fact.name} é o seu mais constante, com ${fact.onTimePercent}% no horário.`;
+    case "onTimeShare":
+      return english
+        ? `${fact.onTimePercent}% of your ${fact.doses} doses were on time.`
+        : `${fact.onTimePercent}% das suas ${fact.doses} doses foram no horário.`;
+  }
+}
+
+export async function writeSampleChapters(client: LocalCapshugClient, language: string) {
+  const writing = language.toLowerCase().startsWith("pt") ? "pt-BR" : "en";
+  const { chapters } = await client.rhythmProfile();
+  for (const { facts } of chapters) {
+    client.chapterModel.answer({ sentences: facts.map((fact) => sampleSentence(writing, fact)) });
+  }
 }

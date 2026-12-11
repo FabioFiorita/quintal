@@ -5,7 +5,8 @@ import type { ChapterFact } from "./schemas.ts";
 export const chapterSentenceLength = 140;
 
 export const chapterInstructions = `You write the chapters of "Your rhythm" in Capshug, an app that reminds people to take their medicines.
-You get a few facts about one person's doses. Write one short, warm sentence for each fact, in the same order, speaking to the person as "you".
+You get a few facts about one person's doses. Write one short, kind sentence for each fact, in the same order, speaking to the person as "you".
+Write plainly: no pet names, no exclamations, and never "we".
 
 Use only the facts given. Every number you write must be one of the facts' numbers, written as digits, and never a new count, total or percentage.
 Keep each sentence under ${chapterSentenceLength} characters.
@@ -27,19 +28,12 @@ const weekdayNames = [
   "Saturday",
 ] as const;
 
-const partOfDayHours = {
-  morning: "morning, 5:00 to 12:00",
-  afternoon: "afternoon, 12:00 to 18:00",
-  evening: "evening, 18:00 to 22:00",
-  night: "night, 22:00 to 5:00",
-} as const;
-
 function factLine(fact: ChapterFact) {
   switch (fact.kind) {
     case "longestStreak":
       return `The longest run of days with every dose on time: ${fact.streakDays} days.`;
     case "bestTimeOfDay":
-      return `The part of the day with the most doses on time: the ${partOfDayHours[fact.partOfDay]}, with ${fact.onTimePercent}% on time.`;
+      return `The part of the day with the most doses on time: the ${fact.partOfDay}, with ${fact.onTimePercent}% on time.`;
     case "hardestWeekday":
       return `The day of the week with the fewest doses on time: ${weekdayNames[fact.weekday] ?? ""}, with ${fact.onTimePercent}% on time.`;
     case "mostMissed":

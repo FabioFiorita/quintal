@@ -1,6 +1,7 @@
 import { NativeTabs } from "expo-router/native-tabs";
 import { Platform } from "react-native";
 import { useRemindersOnThisDevice } from "../../features/reminders/device.ts";
+import { useOpenPushes } from "../../features/reminders/open-pushes.ts";
 import { useLanguage, useTabColors } from "../../ui/index.ts";
 
 export const unstable_settings = { initialRouteName: "(today)" };
@@ -8,6 +9,7 @@ export const unstable_settings = { initialRouteName: "(today)" };
 export default function TabsLayout() {
   const { t } = useLanguage();
   useRemindersOnThisDevice();
+  useOpenPushes();
   return (
     <NativeTabs {...useTabColors()} sidebarAdaptable={Platform.OS === "ios" && Platform.isPad}>
       <NativeTabs.Trigger name="(today)">

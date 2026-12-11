@@ -3,6 +3,8 @@ import {
   actionResponse,
   categoryActions,
   listeners,
+  openedPush,
+  openings,
   remindsOfAny,
   resolvedDoses,
   type ActionResponse,
@@ -57,6 +59,7 @@ export function createLocalNotifications({
   const notices: Notice[] = [];
   const actions = listeners<ActionResponse>();
   const clears = listeners<readonly string[]>();
+  const opens = openings();
 
   const notifications: Notifications = {
     permission: async () => status,
@@ -82,6 +85,7 @@ export function createLocalNotifications({
       );
     },
     onActionResponse: actions.add,
+    onOpen: opens.add,
     onSilentClear: clears.add,
     async dismissNotifications(doseIds) {
       delivered = delivered.filter(({ data }) => !remindsOfAny(data, doseIds));
@@ -117,6 +121,8 @@ export function createLocalNotifications({
     async respond(actionId: string, data: PushData) {
       const response = actionResponse(actionId, data);
       if (response) await actions.emit(response);
+      const opened = openedPush(actionId, data);
+      if (opened) await opens.emit(opened);
     },
     async silentPush(data: PushData) {
       const doseIds = resolvedDoses(data);

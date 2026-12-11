@@ -1,6 +1,12 @@
-import { chapterWritingRequest, type ReportLanguage, type RhythmChapter } from "@capshug/contracts";
+import {
+  chapterWritingRequest,
+  type ReportLanguage,
+  type RhythmChapter,
+  type RhythmProfile,
+} from "@capshug/contracts";
+import { settleCachedQuery, startCachedChange } from "@quintal/api/client";
 import type { AppleModel } from "@quintal/ai/apple";
-import { queryOptions, useQuery } from "@tanstack/react-query";
+import { mutationOptions, queryOptions, useMutation, useQuery } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
 import { useCapshugClient } from "../../provider.ts";
 import { rhythmProfileKey } from "./keys.ts";
@@ -35,4 +41,31 @@ export async function writeChapterSentences(
   if (chapter.sentences !== null) return chapter;
   const sentences = apple === undefined ? null : await writeWithApple(apple, chapter, language);
   return client.writeChapter(chapter.milestone, { sentences });
+}
+
+export interface WriteChapterVariables {
+  readonly chapter: RhythmChapter;
+  readonly language: ReportLanguage;
+}
+
+export function writeChapterMutationOptions(client: CapshugClient, apple: AppleModel | undefined) {
+  return mutationOptions({
+    mutationFn: ({ chapter, language }: WriteChapterVariables) =>
+      writeChapterSentences(client, apple, chapter, language),
+    onMutate: (_variables, { client: queryClient }) => startCachedChange(queryClient),
+    onSuccess: (written: RhythmChapter, _variables, before, { client: queryClient }) => {
+      const profile = queryClient.getQueryData<RhythmProfile>(rhythmProfileKey);
+      if (profile === undefined) return;
+      settleCachedQuery(queryClient, rhythmProfileKey, before, {
+        ...profile,
+        chapters: profile.chapters.map((chapter) =>
+          chapter.milestone === written.milestone ? written : chapter,
+        ),
+      });
+    },
+  });
+}
+
+export function useWriteChapter(apple: AppleModel | undefined) {
+  return useMutation(writeChapterMutationOptions(useCapshugClient(), apple));
 }

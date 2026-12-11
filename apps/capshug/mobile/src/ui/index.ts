@@ -60,6 +60,7 @@ export { addDays, atWallClock } from "./dates.ts";
 export { CapsuleHeart } from "./capsule-heart.tsx";
 export { DateField, OptionalDateField, TimeField } from "./date-time-fields.tsx";
 export { useClock } from "./hooks/use-clock.ts";
+export { useWhileMounted } from "./hooks/use-while-mounted.ts";
 export { Bubbles, ColorDot, Level, type PackColor } from "./blister.tsx";
 export { DetailLines, detailList, DoseName, Facts, type Details } from "./dose-name.tsx";
 export { LateTime } from "./late-time.tsx";
