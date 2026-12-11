@@ -777,6 +777,47 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 - Surfaces: ios
 - Check: phone: Reports → the earned badges, with the next one and its progress.
 
+## Your rhythm
+
+What the doses taken say about a person's habits, in numbers and in a few short sentences. It replaces the earlier app's "What I Noticed", which doesn't come back.
+
+### RHY-1 Your rhythm in Reports
+
+- Does: The top of Reports shows the current and the longest on-time streak, the share of doses taken on time, the total doses taken and a calendar of the last 12 weeks with each day shaded by how complete it was: all taken, some, none, or nothing due. The streak is the one achievements count (ACH-2): a day counts only when every dose due that day was taken on time, and one definition serves both. The numbers come from the server, with no AI, and cover every medicine since the first dose.
+- Surfaces: ios, server
+- Check: server: seed 5 days fully on time, a day with one missed dose, then 3 days fully on time → current streak 3, longest 5, and the current streak equals achievements' `onTimeStreak`; the missed day is "some", a day with every dose missed is "none" and a day with nothing due is "nothing due"; the on-time share and the total taken match the seeded doses.
+  - phone: Reports → the four numbers and the calendar match the server's, in English and Portuguese, light and dark.
+
+### RHY-2 This month against last month
+
+- Does: Each medicine shows its share of doses on time this month and the difference from the same days of last month ("+8%"). The difference is hidden when those days of last month had fewer than 10 doses of that medicine.
+- Surfaces: ios, server
+- Check: server: on the 20th, 10 doses on time out of 20 from the 1st to the 20th of last month and 18 out of 20 this month → 90% and +40; 9 doses last month → no difference.
+  - phone: the seeded medicines → "+40%" on one and no difference on the other.
+
+### RHY-3 A profile that opens with milestones
+
+- Does: Doses taken unlock chapters at 50, 200, 500 and 1,000, on the same scale as the doses-taken badges (ACH-3). Each milestone opens a new chapter and sends a push: "50 doses logged. Your rhythm is ready." ("50 doses registradas. Seu ritmo está pronto."). A chapter has 3 to 5 short sentences about habits, such as the best time of day, the hardest day of the week, the longest streak and the medicine missed most, and tapping a sentence opens the days behind it. Earlier chapters stay visible. Before 50, Reports shows the progress ("32 of 50 doses").
+- Surfaces: ios, server
+- Check: server: the 50th dose taken → one chapter with its facts and one milestone push; the 50th dose taken from two sessions at once → still one chapter and one push; 49 doses → no chapter, and the progress reads 49 of 50.
+  - phone: 32 doses → "32 of 50 doses"; a chapter → its sentences, and tapping one opens its days; the milestone push opens the chapter.
+
+### RHY-4 How the AI writes
+
+- Does: The server picks the facts (numbers, days, times) and the AI only turns them into sentences, each from one fact, with no health advice, diagnosis or guidance about medicines. Apple's model on Private Cloud Compute (iOS 27, never the on-device model) writes first and Gemini on the server second, as adds do (PLT-15). A response with a number that isn't in the facts is refused. Each chapter is written once and stored on the server, so every device shows the same text. Writing doesn't count against the monthly AI limit (ADD-6). When both models fail, the chapter shows its facts as plain lines the screen writes, and writing is tried again the next time it opens.
+- Surfaces: ios, server
+- Check: server: sentences with a number not in the facts → refused and not stored; valid sentences → stored, and a second write of the same chapter keeps the first; Gemini's writing leaves the AI allowance unchanged; the local Gemini failing → the chapter has no sentences and its facts come back.
+  - client: Apple's local model available → the sentences come from it and the server only checks and stores them; failing or unavailable → the server writes them.
+  - phone: both local models failing → the facts as plain lines, in both languages.
+  - iOS simulator: a chapter written by Apple's model; `EXPO_PUBLIC_CAPSHUG_APPLE_MODEL=fails` → the same chapter written by Gemini.
+
+### RHY-5 The month in a summary
+
+- Does: On the 1st at 9:00 in the person's time zone, a push ("Your November in doses" / "Seu novembro em doses") opens a summary of the month: doses on time, the best streak, the difference from the month before, the badges earned and two sentences written as in RHY-4. Push only, no email. A month with fewer than 10 doses due gets none, and nothing is sent once the plan has ended. Settings gets a "Progress notifications" switch that turns off the milestone pushes (RHY-3) and the summary.
+- Surfaces: ios, server
+- Check: server: the minute schedule on the 1st at 9:00 local → one summary push for last month, and none again on a later run; 9 doses due last month, an ended plan, or Progress notifications off → none; with the switch off the 50th dose opens the chapter without a push.
+  - phone: the summary push opens the summary with the seeded numbers, in English and Portuguese, light and dark; Settings → Progress notifications switches off and stays off after reopening.
+
 ## Widgets, Siri, Shortcuts and Spotlight
 
 ### SYS-1 Next medicine widget
