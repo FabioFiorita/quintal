@@ -121,7 +121,7 @@ function Navigator() {
             firstScreen={firstScreen}
             allowed={ready}
           />
-          <OpenRequestedPages allowed={reads} />
+          {reads ? <OpenRequestedPages /> : null}
           <Stack screenOptions={screenOptions} screenLayout={screenLayout}>
             <Stack.Protected guard={signsIn} redirectTo={firstScreen}>
               <Stack.Screen
