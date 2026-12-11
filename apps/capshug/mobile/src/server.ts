@@ -40,7 +40,7 @@ export function startClient(
   const server = process.env.EXPO_PUBLIC_CAPSHUG_SERVER?.trim();
   if (__DEV__ && !server) {
     const development = require("./development.ts") as typeof import("./development.ts");
-    return { client: development.developmentClient(), server: null, keepsData: false };
+    return { client: development.developmentClient(language), server: null, keepsData: false };
   }
   if (!server) {
     throw new Error("Set EXPO_PUBLIC_CAPSHUG_SERVER when building the Capshug app for release.");

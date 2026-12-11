@@ -4,6 +4,7 @@ import type { Translate } from "@capshug/i18n";
 import { View } from "react-native";
 import { ErrorState, Loading, Text, useLanguage } from "../../ui/index.ts";
 import { Section } from "../today/dose-line.tsx";
+import { Habits } from "./habits.tsx";
 import { calendarDay } from "./wording.ts";
 
 const daysInWeek = 7;
@@ -56,6 +57,7 @@ export function YourRhythm() {
     <>
       <Numbers rhythm={rhythm.data} />
       <ThisMonth rhythm={rhythm.data} />
+      <Habits />
     </>
   );
 }

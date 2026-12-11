@@ -40,6 +40,7 @@ export interface Notifications {
   getPushToken(): Promise<string | null>;
   registerCategories(labels: ReminderLabels): Promise<void>;
   onActionResponse(listener: (response: ActionResponse) => Promise<void> | void): () => void;
+  onOpen(listener: (push: PushData) => Promise<void> | void): () => void;
   onSilentClear(listener: (doseIds: readonly string[]) => Promise<void> | void): () => void;
   dismissNotifications(doseIds: readonly string[]): Promise<void>;
   showNotice(notice: Notice): Promise<void>;
@@ -86,6 +87,12 @@ export function actionResponse(actionId: string, data: unknown): ActionResponse 
   return { action, reminder };
 }
 
+export const openActionId = "expo.modules.notifications.actions.DEFAULT";
+
+export function openedPush(actionId: string, data: unknown): PushData | null {
+  return actionId === openActionId ? pushData(data) : null;
+}
+
 export function resolvedDoses(data: unknown): readonly string[] | null {
   const resolved = pushData(data);
   return resolved?.kind === "doses_resolved" ? resolved.doseIds : null;
@@ -108,6 +115,34 @@ export function listeners<Value>() {
     },
     emit: async (value: Value) => {
       await Promise.all([...all].map(async (listener) => listener(value)));
+    },
+  };
+}
+
+export function openings() {
+  const opened = listeners<PushData>();
+  let listening = 0;
+  let waiting: PushData | null = null;
+  return {
+    add: (listener: (push: PushData) => Promise<void> | void) => {
+      listening += 1;
+      const stop = opened.add(listener);
+      if (waiting !== null) {
+        const push = waiting;
+        waiting = null;
+        void listener(push);
+      }
+      return () => {
+        listening -= 1;
+        stop();
+      };
+    },
+    emit: async (push: PushData) => {
+      if (listening === 0) {
+        waiting = push;
+        return;
+      }
+      await opened.emit(push);
     },
   };
 }

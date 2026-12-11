@@ -19,7 +19,7 @@ import { createLocalCapshugClient, type LocalCapshugClient } from "@capshug/clie
 import type { Locale } from "@capshug/i18n";
 import { randomUUID } from "expo-crypto";
 import { sampleBoxPhoto, sampleReadings, sampleSentence } from "./development-drafts.ts";
-import { addSampleMedicines } from "./development-medicines.ts";
+import { addSampleMedicines, writeSampleChapters } from "./development-medicines.ts";
 import { oldCapshugPhones } from "./features/import/fixtures.ts";
 import { capshugDevTools } from "./development-tools.ts";
 import type { OnboardingOnDevice } from "@quintal/onboarding/client";
@@ -159,7 +159,7 @@ export function developmentStoreReview(): StoreReview {
 
 const samplesStartedHoursAgo = 12;
 
-export function developmentClient(): CapshugClient {
+export function developmentClient(language: string): CapshugClient {
   const clock = { hoursBack: samplesStartedHoursAgo };
   const client = createLocalCapshugClient({
     newId: randomUUID,
@@ -173,12 +173,14 @@ export function developmentClient(): CapshugClient {
     ],
     now: () => new Date(Date.now() - clock.hoursBack * 3_600_000).toISOString(),
     deliverEmail: (mail) => console.info(`CAPSHUG_ACCOUNT_EMAIL ${JSON.stringify(mail)}`),
+    language: () => language,
   });
   localClient = client;
   client.ai.answer(...Array.from({ length: 10 }, () => sampleReadings).flat());
   const listAfterSamples = client.holdNext("listMedicines");
   const dayAfterSamples = client.holdNext("day");
   void addSampleMedicines(client, clock)
+    .then(() => writeSampleChapters(client, language))
     .catch((error: unknown) => console.error("CAPSHUG_SAMPLES", error))
     .finally(() => {
       clock.hoursBack = 0;
