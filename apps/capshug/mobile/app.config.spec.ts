@@ -141,6 +141,18 @@ test("SYS-1: the Next medicine widget takes the old widget's bundle ID and share
       `static let violet = Color(red: ${red} / 255, green: ${green} / 255, blue: ${blue} / 255)`,
     );
   }
+  const rgb = (hex: string | undefined) => {
+    const [red, green, blue] = (hex?.match(/[0-9a-f]{2}/gi) ?? []).map((pair) =>
+      Number.parseInt(pair, 16),
+    );
+    return `red: ${red} / 255, green: ${green} / 255, blue: ${blue} / 255`;
+  };
+  expect(
+    swift,
+    "The widgets word a running-low stock in --running-low from src/ui/theme.css, light and dark",
+  ).toContain(
+    `traits.userInterfaceStyle == .dark\n        ? UIColor(${rgb(theme.dark.get("--running-low")?.value)}, alpha: 1)\n        : UIColor(${rgb(theme.light.get("--running-low")?.value)}, alpha: 1)`,
+  );
   const islandViolet = theme.dark.get("--selected")?.value;
   expect(
     alarmTint,

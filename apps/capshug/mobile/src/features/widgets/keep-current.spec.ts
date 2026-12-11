@@ -68,7 +68,7 @@ test("SYS-1: the widget gets the server and the doses at launch, again when the 
   await vi.waitFor(() => expect(widgets.reloads()).toBe(1));
   expect(widgets.saved()).toEqual({
     server,
-    snapshot: { timeZone: null, doses: [], subscriptionRequired: false },
+    snapshot: { timeZone: null, doses: [], medicines: [], subscriptionRequired: false },
   });
 
   await addMedicine(client);

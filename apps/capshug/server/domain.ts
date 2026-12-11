@@ -88,3 +88,4 @@ export {
   type ImportStore,
   type LegacyImportReceipt,
 } from "./src/features/imports/domain.ts";
+export { readWidgetMedicines } from "./src/features/widgets/domain.ts";

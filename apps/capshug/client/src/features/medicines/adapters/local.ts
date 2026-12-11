@@ -9,6 +9,8 @@ import {
   createMedicineSchema,
   doseChangesSchema,
   deleteReopens,
+  isRunningLow,
+  runsOut,
   doseTiming,
   doseVerb,
   doseVersionsSchema,
@@ -108,6 +110,7 @@ import {
   readRhythm,
   readToday,
   readUpcoming,
+  readWidgetMedicines,
   recordStock,
   localDateOf,
   registerDevice,
@@ -874,6 +877,8 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       doseTiming,
       deleteReopens,
       inListOrder,
+      isRunningLow,
+      runsOut,
       doseVerb,
     },
     accountId: localAccountId,
@@ -1051,6 +1056,7 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       await begin("widgetSnapshot");
       return checked(widgetSnapshotSchema, {
         ...(await refusing(() => readUpcoming(context))),
+        medicines: await refusing(() => readWidgetMedicines(context)),
         subscriptionRequired: !subscription.active(),
       });
     },

@@ -2,6 +2,26 @@ import { z } from "zod";
 import { versionSchema } from "@quintal/api/contracts";
 import { instant } from "../medicines/schemas.ts";
 
+export const runsOutSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("ranOut") }),
+  z.object({ kind: z.literal("today") }),
+  z.object({ kind: z.literal("tomorrow") }),
+  z.object({ kind: z.literal("inDays"), days: z.int().min(2) }),
+]);
+
+export const widgetMedicineSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  paused: z.boolean().describe("Paused now; a timed pause whose end has passed reads as active."),
+  stock: z.number().nullable().describe("What's left; null when not counted."),
+  runningLow: z
+    .boolean()
+    .describe("isRunningLow from the contracts: out of stock, or fewer days left than its alert."),
+  runsOut: runsOutSchema
+    .nullable()
+    .describe("runsOut from the contracts; null when it can't be told, such as as-needed only."),
+});
+
 export const widgetDoseSchema = z.object({
   id: z.uuid(),
   version: versionSchema.describe("Sent back with Take, so a dose changed elsewhere answers 409."),
@@ -29,6 +49,11 @@ export const widgetSnapshotSchema = z.object({
     .describe(
       "Doses still to take that Take accepts, earliest first: late ones that aren't missed yet, then every dose through the end of tomorrow on the person's wall clock. The widget moves to the next one as time passes, without asking again.",
     ),
+  medicines: z
+    .array(widgetMedicineSchema)
+    .describe(
+      "Every medicine that isn't archived, in the app's list order, for widgets that show one chosen medicine.",
+    ),
   subscriptionRequired: z
     .boolean()
     .describe(
@@ -37,4 +62,5 @@ export const widgetSnapshotSchema = z.object({
 });
 
 export type WidgetDose = z.infer<typeof widgetDoseSchema>;
+export type WidgetMedicine = z.infer<typeof widgetMedicineSchema>;
 export type WidgetSnapshot = z.infer<typeof widgetSnapshotSchema>;

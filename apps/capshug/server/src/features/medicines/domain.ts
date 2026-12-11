@@ -264,6 +264,12 @@ export const statusFor: Record<MedicinesErrorCode, 400 | 401 | 404 | 409 | 429> 
   schedule_starts_after_course_end: 400,
 };
 
+export type RunsOut =
+  | { readonly kind: "ranOut" }
+  | { readonly kind: "today" }
+  | { readonly kind: "tomorrow" }
+  | { readonly kind: "inDays"; readonly days: number };
+
 export interface MedicineRules {
   limits: { medicinesPerAccount: number; recentActivity: number };
   unitFits: (form: MedicineForm, unit: DoseUnit) => boolean;
@@ -276,6 +282,8 @@ export interface MedicineRules {
   };
   doseWindows: DoseWindows;
   inListOrder: (medicines: Medicine[]) => Medicine[];
+  isRunningLow: (medicine: Medicine) => boolean;
+  runsOut: (medicine: Medicine) => RunsOut | null;
   doseVerb: (...forms: readonly MedicineForm[]) => DoseVerb;
   doseTiming: (
     dose: Pick<DoseRecord, "source" | "dueAt">,

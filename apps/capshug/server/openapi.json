@@ -12054,7 +12054,7 @@
       "get": {
         "responses": {
           "200": {
-            "description": "What the home screen widget shows: the doses still to take through the end of tomorrow, with their medicine names, and whether Take needs a subscription first. The app saves it for the widget after each change; the widget asks again after its Take. Works without a subscription.",
+            "description": "What the home screen widgets show: the doses still to take through the end of tomorrow, with their medicine names, each medicine's stock, and whether Take needs a subscription first. The app saves it for the widget after each change; the widget asks again after its Take. Works without a subscription.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12113,12 +12113,93 @@
                       },
                       "description": "Doses still to take that Take accepts, earliest first: late ones that aren't missed yet, then every dose through the end of tomorrow on the person's wall clock. The widget moves to the next one as time passes, without asking again."
                     },
+                    "medicines": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "paused": {
+                            "type": "boolean",
+                            "description": "Paused now; a timed pause whose end has passed reads as active."
+                          },
+                          "stock": {
+                            "type": ["number", "null"],
+                            "description": "What's left; null when not counted."
+                          },
+                          "runningLow": {
+                            "type": "boolean",
+                            "description": "isRunningLow from the contracts: out of stock, or fewer days left than its alert."
+                          },
+                          "runsOut": {
+                            "oneOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": ["ranOut"]
+                                  }
+                                },
+                                "required": ["kind"]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": ["today"]
+                                  }
+                                },
+                                "required": ["kind"]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": ["tomorrow"]
+                                  }
+                                },
+                                "required": ["kind"]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": ["inDays"]
+                                  },
+                                  "days": {
+                                    "type": "integer",
+                                    "minimum": 2
+                                  }
+                                },
+                                "required": ["kind", "days"]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "runsOut from the contracts; null when it can't be told, such as as-needed only."
+                          }
+                        },
+                        "required": ["id", "name", "paused", "stock", "runningLow", "runsOut"]
+                      },
+                      "description": "Every medicine that isn't archived, in the app's list order, for widgets that show one chosen medicine."
+                    },
                     "subscriptionRequired": {
                       "type": "boolean",
                       "description": "True when the server confirmed the account has no active subscription, so Take would be refused with subscription_required; the widget asks the person to subscribe instead of offering Take. False when the check couldn't be made, so Take's refusal stays the fallback."
                     }
                   },
-                  "required": ["timeZone", "doses", "subscriptionRequired"]
+                  "required": ["timeZone", "doses", "medicines", "subscriptionRequired"]
                 }
               }
             }
