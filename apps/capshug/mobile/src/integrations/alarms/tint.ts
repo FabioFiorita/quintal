@@ -1,1 +1,1 @@
-export const alarmTint = "#6d3be6";
+export const alarmTint = "#bba4ff";
