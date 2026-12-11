@@ -1,8 +1,10 @@
 import AppIntents
+import CoreSpotlight
 import Foundation
 
-/// A medicine as widgets and Siri pick it: the ones the saved snapshot lists, never archived ones.
-struct MedicineEntity: AppEntity {
+/// A medicine as widgets, Siri and Spotlight know it: the ones the saved snapshot lists, never
+/// archived ones.
+struct MedicineEntity: IndexedEntity {
   static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "widget.medicine")
   static let defaultQuery = MedicineQuery()
 
@@ -36,5 +38,33 @@ struct MedicineQuery: EntityStringQuery {
 
   private func medicines() async -> [MedicineEntity] {
     await NextMedicine.medicines().map(MedicineEntity.init)
+  }
+}
+
+/// What Spotlight runs when someone taps a medicine: Capshug opens on its page.
+struct OpenMedicineIntent: OpenIntent {
+  static let title: LocalizedStringResource = "siri.openMedicine"
+
+  @Parameter(title: "widget.medicine")
+  var target: MedicineEntity
+
+  init() {}
+
+  func perform() async throws -> some IntentResult & OpensIntent {
+    guard let page = URL(string: "\(Capshug.scheme)://medicines/\(target.id)") else {
+      throw SiriReply("siri.failed")
+    }
+    return .result(opensIntent: OpenURLIntent(page))
+  }
+}
+
+enum MedicineSpotlight {
+  /// Puts the snapshot's medicines in Spotlight in place of the ones there before, so a medicine
+  /// archived, deleted or signed out of leaves it.
+  static func index() async {
+    let medicines = NextMedicine.saved()?.snapshot.medicines ?? []
+    let index = CSSearchableIndex.default()
+    try? await index.deleteAppEntities(ofType: MedicineEntity.self)
+    try? await index.indexAppEntities(medicines.map(MedicineEntity.init))
   }
 }

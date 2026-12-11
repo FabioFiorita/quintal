@@ -1220,6 +1220,7 @@ export default {
   "siri.runningLow": "What's running low",
   "siri.pause": "Pause a medicine",
   "siri.resume": "Resume a medicine",
+  "siri.openMedicine": "Open a medicine",
   "siri.whichMedicine": "Which medicine?",
   "siri.amount": "Amount",
   "siri.howMuch": "How much?",

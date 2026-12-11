@@ -1238,6 +1238,7 @@ export default {
   "siri.runningLow": "O que está acabando",
   "siri.pause": "Pausar um remédio",
   "siri.resume": "Retomar um remédio",
+  "siri.openMedicine": "Abrir um remédio",
   "siri.whichMedicine": "Qual remédio?",
   "siri.amount": "Quantidade",
   "siri.howMuch": "Qual quantidade?",

@@ -267,10 +267,11 @@ struct CapshugShortcuts: AppShortcutsProvider {
 }
 
 /// Has Siri read the medicines again after the app saves a new snapshot, so "Pause Losartana"
-/// knows a medicine added since.
+/// knows a medicine added since, and puts the same medicines in Spotlight.
 @objc(CapshugShortcutsRefresh)
 final class CapshugShortcutsRefresh: NSObject, AppShortcutsRefresh {
   static func refresh() {
     CapshugShortcuts.updateAppShortcutParameters()
+    Task { await MedicineSpotlight.index() }
   }
 }

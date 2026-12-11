@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { appleAppIds, phoneSchemes, webCredentialHosts } from "@capshug/contracts";
 import appVersion from "@capshug/contracts/app-version.json" with { type: "json" };
 import { appStoreUrl } from "@capshug/i18n/site";
@@ -198,4 +198,19 @@ test("SYS-4: Siri's phrases are the wording's, and the app can have Siri read th
     "Each App Shortcut phrase in Siri.swift is an English shortcut.* phrase from @capshug/i18n, so Siri finds its Portuguese",
   ).toEqual(Object.keys(JSON.parse(shortcutPhrases()).strings).sort());
   expect(siri).toContain(`@objc(${appShortcuts})`);
+});
+
+test("SYS-8: a medicine tapped in Spotlight opens Capshug on its page through the app's own scheme", () => {
+  const swift = readFileSync(
+    new URL("./targets/widget/_shared/Capshug.swift", import.meta.url),
+    "utf8",
+  );
+  expect(
+    swift,
+    "OpenMedicineIntent opens Capshug.scheme://medicines/<id>, so the scheme must be the one app.config.ts registers",
+  ).toContain(`static let scheme = "${String(config.scheme)}"`);
+  expect(
+    existsSync(new URL("./src/app/(tabs)/(medicines)/medicines/[medicineId].tsx", import.meta.url)),
+    "Spotlight opens /medicines/<id>; keep the medicine page at that route or change OpenMedicineIntent with it",
+  ).toBe(true);
 });
