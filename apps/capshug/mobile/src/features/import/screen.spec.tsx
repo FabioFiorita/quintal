@@ -165,20 +165,28 @@ describe("bringing the old app's medicines into the account", () => {
     expect((await client.listMedicines()).length).toBeGreaterThan(0);
   });
 
-  test("after a skipped move with nothing current yet, the medicines wait and nothing is sent", async () => {
-    const { client } = await show(
-      <>
-        <ImportRoute />
-        <AccountRoute />
-      </>,
-      { oldApp: skippedMoveNothingYet },
-    );
-    await expect
-      .element(page.getByText("Your medicines are safe on this device").first())
-      .toBeVisible();
-    await expect.element(page.getByText("Bring them in")).not.toBeInTheDocument();
-    expect(await client.legacyImportReceipt()).toBeNull();
-  });
+  test.each([
+    { phone: "a skipped move with nothing current yet", oldApp: skippedMoveNothingYet },
+    { phone: "an update from 4.x that never opened 5.x", oldApp: oldCapshugPhones.fourOnly },
+  ])(
+    "after $phone, the medicines wait in Settings too, nothing is counted and nothing is sent",
+    async ({ oldApp }) => {
+      const { client } = await show(
+        <>
+          <ImportRoute />
+          <AccountRoute />
+        </>,
+        { oldApp },
+      );
+      await expect
+        .element(page.getByText("Your medicines are safe on this device").first())
+        .toBeVisible();
+      await expect.element(page.getByText("A coming update brings them in.")).toBeVisible();
+      await expect.element(page.getByText("Doses in history")).not.toBeInTheDocument();
+      await expect.element(page.getByText("Bring them in")).not.toBeInTheDocument();
+      expect(await client.legacyImportReceipt()).toBeNull();
+    },
+  );
 
   test("in Brazilian Portuguese", async () => {
     await show(<ImportRoute />, { oldApp: oldCapshugPhones.everyday, locale: "pt-BR" });

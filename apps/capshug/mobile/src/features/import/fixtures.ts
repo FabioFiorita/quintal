@@ -262,6 +262,8 @@ export const untidyMedicines = {
 
 const settled = { [oldCapshugFlags.moved]: true, [oldCapshugFlags.offered]: true };
 
+const capshug4Medicines = { ZMEDICATION: [{ Z_PK: 1, ZNAME: "Losartana" }] };
+
 export const oldCapshugPhones = {
   everyday: { files: { [oldCapshugDatabase]: everydayMedicines }, settings: settled },
   fiveZeroZero: { files: { [oldCapshugDatabase]: fiveZeroZeroMedicines }, settings: {} },
@@ -270,6 +272,7 @@ export const oldCapshugPhones = {
     files: { [oldCapshugDatabase]: everydayMedicines },
     settings: { [oldCapshugFlags.moved]: false, [oldCapshugFlags.offered]: true },
   },
+  fourOnly: { files: { [oldCapshug4Store]: capshug4Medicines }, settings: {} },
   none: { files: {}, settings: {} },
 } satisfies Record<string, OldAppFixture>;
 
@@ -278,7 +281,7 @@ export type OldCapshugPhone = keyof typeof oldCapshugPhones;
 export const capshug4StillOnDevice: OldAppFixture = {
   files: {
     [oldCapshugDatabase]: everydayMedicines,
-    [oldCapshug4Store]: { ZMEDICATION: [{ Z_PK: 1, ZNAME: "Losartana" }] },
+    [oldCapshug4Store]: capshug4Medicines,
   },
   settings: {},
 };

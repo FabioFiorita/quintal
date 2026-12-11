@@ -620,7 +620,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 - Does: Once, on the iPhone or iPad that has the v4 data, right after sign-in and before the rest of onboarding and the paywall.
   - Reads v4's local SQLite (lists, tags, items and their settings) from a copy, so the old files stay untouched.
-  - People whose 3.x lists are still on the device, never moved by v4, bring their 4.x lists in now and are told the older ones come later; with no 4.x lists yet, they wait. The 3.x lists need the App Group import with its own import and receipt, since the account's one import holds the 4.x lists.
+  - People whose 3.x lists are still on the device, never moved by v4, bring their 4.x lists in now and are told the older ones come later; with no 4.x lists yet, or no 4.x database because they updated from 3.x without opening v4, they're told their lists are safe on this device, on the first run and in Settings. The 3.x lists need the App Group import with its own import and receipt, since the account's one import holds the 4.x lists.
   - Shows "Lists: n / Items: n" and imports them with new IDs.
   - Negative stepper values become 0, and the import says how many rows changed.
   - A second try returns the first receipt ("You can import once into this account").

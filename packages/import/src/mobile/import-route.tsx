@@ -54,6 +54,7 @@ export function ImportRoute<Payload, Summary, Receipt>({
   if (checking) return <Loading label={words.offerTitle} />;
   if (state === null) return null;
   const held = found && found.kind !== "none" ? found : undefined;
+  const counted = held && held.summary !== null ? held.summary : undefined;
   const report = held?.kind === "ready" ? held.report : undefined;
   const leave = (answer: ImportAnswer) => {
     setLeaving(true);
@@ -63,9 +64,9 @@ export function ImportRoute<Payload, Summary, Receipt>({
     <ImportScreen
       state={state}
       words={words}
-      summary={held ? summary(held.summary) : []}
+      summary={counted === undefined ? [] : summary(counted)}
       report={report}
-      note={held ? note?.(held.summary) : undefined}
+      note={counted === undefined ? undefined : note?.(counted)}
       olderLater={held?.kind === "ready" && held.olderLater}
       receipt={receipt === undefined ? undefined : receiptView(receipt)}
       send={() => {

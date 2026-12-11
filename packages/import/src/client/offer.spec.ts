@@ -238,6 +238,7 @@ describe("what the old app's data offers", () => {
     expect(foundOldData("current-and-older", { ...current, empty: true })).toMatchObject({
       kind: "waiting",
       stores: "current-and-older",
+      summary: null,
     });
     expect(foundOldData("current", { ...current, empty: true })).toEqual({
       kind: "none",
@@ -260,16 +261,26 @@ describe("what the check for old data found, in fixed codes", () => {
     report: { adjusted: 0, leftBehind: 0 },
   };
 
-  test("no old database says whether the older store had anything", () => {
-    expect(noOldDatabase(false).checked).toEqual({
-      result: "no_file",
-      currentStore: "missing",
-      olderStore: "none",
-      stores: "not_read",
+  test("no old database is nothing, unless the older store has data, which waits", () => {
+    expect(noOldDatabase(false)).toEqual({
+      kind: "none",
+      checked: {
+        result: "no_file",
+        currentStore: "missing",
+        olderStore: "none",
+        stores: "not_read",
+      },
     });
-    expect(noOldDatabase(true).checked).toMatchObject({
-      result: "no_file",
-      olderStore: "has_data",
+    expect(noOldDatabase(true)).toEqual({
+      kind: "waiting",
+      stores: "current-and-older",
+      summary: null,
+      checked: {
+        result: "waiting",
+        currentStore: "missing",
+        olderStore: "has_data",
+        stores: "not_read",
+      },
     });
   });
 

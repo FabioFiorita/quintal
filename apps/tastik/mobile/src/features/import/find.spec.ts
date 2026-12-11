@@ -258,8 +258,12 @@ describe.each(Object.entries(phones))("old Tastik lists read from %s", (_, phone
       olderStore: "none",
       stores: "not_read",
     });
+    await expect(findOldTastik(phoneWith(only3), options)).resolves.toMatchObject({
+      kind: "waiting",
+      summary: null,
+    });
     expect(await checked(only3)).toEqual({
-      result: "no_file",
+      result: "waiting",
       currentStore: "missing",
       olderStore: "has_data",
       stores: "not_read",

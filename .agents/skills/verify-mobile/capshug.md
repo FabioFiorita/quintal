@@ -48,7 +48,8 @@ itself, which on Android, and on an iPhone without the old app, holds nothing.
   history, 2 refills and 2 badges, with one row changed to fit and one left behind;
   Medicines from before (5.0.0): the same medicines in the older layout; Untidy
   medicines from before (10 change to fit, 5 left behind); Skipped the move to 5.0
-  (medicines wait on the phone; nothing is sent); and No old app. Picking one forgets
+  (medicines wait on the phone; nothing is sent); Updated from 4.x, never opened 5.0 (only
+  the 4.x store, so the medicines wait the same way); and No old app. Picking one forgets
   this phone's answer and restarts the app, which opens the offer before onboarding,
   the paywall or Today.
 - **Fail the next import**: the next Bring them in fails as if the connection dropped;
