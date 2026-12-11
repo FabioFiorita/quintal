@@ -8,7 +8,7 @@ import { useTestScreen } from "../../testing/screen.tsx";
 const mentions = {
   en: {
     server: "stored on Capshug's server at capshug.fabiofiorita.com",
-    ai: "sends that photo or text to Google Gemini, its AI provider",
+    ai: "Apple's Private Cloud Compute reads it first",
     photos: "The photo is deleted right after it's read",
     analytics: "through PostHog",
     noHealthData: "never carry medicine names, amounts",
@@ -19,7 +19,7 @@ const mentions = {
   },
   "pt-BR": {
     server: "ficam no servidor do Capshug, em capshug.fabiofiorita.com",
-    ai: "envia essa foto ou texto ao Google Gemini, seu provedor de IA",
+    ai: "o Private Cloud Compute da Apple lê primeiro",
     photos: "A foto é apagada logo depois da leitura",
     analytics: "pelo PostHog",
     noHealthData: "nunca levam nomes de remédios, quantidades",

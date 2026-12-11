@@ -13,26 +13,6 @@ import {
 
 const base64Length = (bytes: number) => Math.ceil(bytes / 3) * 4;
 
-export const draftMedicinesSchema = z
-  .union([
-    z.strictObject({
-      text: spacedTextSchema
-        .min(1)
-        .max(limits.draftTextLength)
-        .describe(
-          'A typed or spoken sentence, such as "Losartana 50 mg, 1 comprimido às 8h e às 20h".',
-        ),
-    }),
-    z.strictObject({
-      photo: aiImageSchema
-        .extend({ data: aiImageSchema.shape.data.max(base64Length(limits.draftPhotoBytes)) })
-        .describe("A photo of a medicine box or a prescription, up to 5 MB."),
-    }),
-  ])
-  .describe(
-    "A sentence or a photo, not both. Each request counts against the account's monthly AI allowance unless the model fails.",
-  );
-
 export const medicineReadingSchema = z.object({
   medicines: z
     .array(
@@ -146,6 +126,35 @@ export const medicineDraftsSchema = z.object({
     .max(limits.draftsPerRequest)
     .describe("One per medicine the AI found; empty when it found none."),
 });
+
+export const draftMedicinesSchema = z
+  .union([
+    z.strictObject({
+      text: spacedTextSchema
+        .min(1)
+        .max(limits.draftTextLength)
+        .describe(
+          'A typed or spoken sentence, such as "Losartana 50 mg, 1 comprimido às 8h e às 20h".',
+        ),
+    }),
+    z.strictObject({
+      photo: aiImageSchema
+        .extend({ data: aiImageSchema.shape.data.max(base64Length(limits.draftPhotoBytes)) })
+        .describe("A photo of a medicine box or a prescription, up to 5 MB."),
+    }),
+    z.strictObject({
+      drafts: z
+        .array(medicineDraftSchema.omit({ activeIngredient: true, catalogCode: true }))
+        .min(1)
+        .max(limits.draftsPerRequest)
+        .describe(
+          "What the phone's own AI read, already cleaned with draftsFromReading. The server only matches each against the medicine catalog.",
+        ),
+    }),
+  ])
+  .describe(
+    "A sentence, a photo, or drafts the phone already read. A sentence or a photo counts against the account's monthly AI allowance unless the model fails; drafts never do.",
+  );
 
 export type DraftMedicines = z.input<typeof draftMedicinesSchema>;
 export type MedicineDraft = z.infer<typeof medicineDraftSchema>;

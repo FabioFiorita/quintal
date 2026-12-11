@@ -414,6 +414,18 @@ describe.each(["en", "pt-BR"] as const)("adding a medicine with AI on the phone 
     expect(page.getByText(t("aiAdd.cameraDenied")).elements()).toHaveLength(0);
   });
 
+  test("PLT-15: with Apple's model, a typed sentence is read on the phone without using the monthly limit", async () => {
+    const { apple } = await show(describeStep, {
+      locale,
+      apple: { answer: () => ({ medicines: [read({ name: "Losartana Potássica" })] }) },
+      before: async (local) => local.ai.limitTo(0),
+    });
+    await typeSentence();
+    await expect.element(textbox(t("medicineForm.name"))).toHaveValue("Losartana Potássica");
+    await expect.element(pickerField(t("schedule.timeNumber", { number: 2 }))).toHaveValue("20:00");
+    expect(apple.requests).toMatchObject([{ prompt: sentence }]);
+  });
+
   test("ADD-6: past the monthly limit it says when the limit resets, and Enter by hand opens the form", async () => {
     await show(describeStep, { locale, before: async (local) => local.ai.limitTo(0) });
     await typeSentence();
@@ -478,6 +490,21 @@ describe.each(["en", "pt-BR"] as const)("asking before the first AI use (%s)", (
     await expect.element(textbox(t("medicineForm.name"))).toHaveValue("Losartana");
     expect(notice().elements()).toHaveLength(0);
     expect(sent).toHaveLength(2);
+  });
+
+  test("SET-6: with Apple's model, the question names Apple and Google", async () => {
+    await show(describeStep, { locale, aiChoice: notAllowed, apple: { available: true } });
+    await textbox(t("aiAdd.sentence")).fill(sentence);
+    await button(t("aiAdd.continue")).click();
+    await expect
+      .element(
+        page
+          .getByRole("alertdialog", { name: t("aiNotice.titleWithApple") })
+          .getByRole("paragraph"),
+      )
+      .toHaveTextContent(t("aiNotice.detailWithApple"));
+    expect(t("aiNotice.detailWithApple")).toContain("Private Cloud Compute");
+    expect(t("aiNotice.detailWithApple")).toContain("Google (Gemini)");
   });
 
   test("SET-6: the question opens the Privacy Policy before a photo is taken", async () => {

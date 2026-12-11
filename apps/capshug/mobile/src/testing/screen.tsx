@@ -25,6 +25,7 @@ import {
   type LocalNativeSignInOptions,
 } from "@quintal/auth/native-sign-in/local";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
+import { createLocalAppleModel, type LocalAppleModelOptions } from "@quintal/ai/apple/local";
 import { aiChoiceOnDevice, type AiChoice } from "@quintal/ai/client";
 import {
   forgetJourneyOnSignOut,
@@ -79,6 +80,7 @@ export function useTestScreen() {
       locale = "en",
       before,
       speech: speechOptions,
+      apple: appleOptions = { available: false },
       onboardingLeftAt,
       firstMedicineKept,
       aiChoice = { enabled: true, consented: true },
@@ -100,6 +102,7 @@ export function useTestScreen() {
       oldApp?: OldAppFixture;
       before?: (client: LocalCapshugClient) => Promise<unknown>;
       speech?: LocalSpeechOptions;
+      apple?: LocalAppleModelOptions;
     } = {},
   ) {
     let made = 0;
@@ -111,6 +114,7 @@ export function useTestScreen() {
       unpromptedImportEvents,
     );
     const speech = createLocalSpeech(speechOptions);
+    const apple = createLocalAppleModel(appleOptions);
     const photos = createLocalPhotos();
     const sharing = createLocalSharing();
     const purchases = createLocalPurchases({
@@ -143,6 +147,7 @@ export function useTestScreen() {
       analytics: analytics.analytics,
       reporting,
       speech: speech.speech,
+      appleModel: apple.model,
       photos: photos.photos,
       sharing: sharing.sharing,
       purchases: purchases.purchases,
@@ -204,6 +209,7 @@ export function useTestScreen() {
       analytics,
       nativeSignIn,
       speech,
+      apple,
       photos,
       shared: sharing.shared,
       purchases,

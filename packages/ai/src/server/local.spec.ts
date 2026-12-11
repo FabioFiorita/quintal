@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { z } from "zod";
 import { createLocalAiModel } from "./local.ts";
-import { testAiModel } from "./testing.ts";
+import { testAiModel } from "../models/testing.ts";
 
 testAiModel("the local model", () => {
   const local = createLocalAiModel();

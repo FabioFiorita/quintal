@@ -127,6 +127,12 @@ export {
   type MedicineReading,
 } from "./drafts/schemas.ts";
 export {
+  draftInstructions,
+  draftPhotoPrompt,
+  medicineReadingRequest,
+  type MedicineSource,
+} from "./drafts/reading.ts";
+export {
   reportBucketSchema,
   reportLanguages,
   reportMedicineSchema,

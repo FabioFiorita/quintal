@@ -1,7 +1,8 @@
 import { useDraftMedicines, useNewId } from "@capshug/client";
-import type { CreatedVia, DraftMedicines } from "@capshug/contracts";
+import type { CreatedVia, MedicineSource } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
+import { useIntegrations } from "../../integrations/provider.ts";
 import { Button, MainAction, Text, useLanguage, useToday } from "../../ui/index.ts";
 import { startReview } from "./drafts.ts";
 import { useAddMedicineFlow } from "./flow.tsx";
@@ -12,14 +13,14 @@ export function useDraftReading() {
   const router = useRouter();
   const newId = useNewId();
   const today = useToday();
-  const draftMedicines = useDraftMedicines();
+  const draftMedicines = useDraftMedicines(useIntegrations().appleModel);
   const { setReview } = useAddMedicineFlow();
   const [notice, setNotice] = useState<string>();
   const [lastVia, setLastVia] = useState<CreatedVia>("text");
   const problem =
     draftMedicines.error === null ? null : readingProblem(t, locale, draftMedicines.error);
 
-  function read(input: DraftMedicines, via: CreatedVia) {
+  function read(input: MedicineSource, via: CreatedVia) {
     setNotice(undefined);
     setLastVia(via);
     draftMedicines.mutate(input, {

@@ -861,7 +861,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### SET-6 Privacy policy and terms
 
-- Does: A new policy for Brazil's data law (LGPD) that describes the server, the AI provider and analytics. The phone shows every section of the website's policy and terms except the ones about the website. Before the first AI use on a device, Capshug asks to send the photo or description to Google (Gemini), says Google doesn't train on it and links to the policy; Not now sends nothing, Allow goes ahead and isn't asked again. AI features in Settings → Preferences turns AI off, so Add medicine opens straight on the form, and turning it back on asks again. Photos are deleted right after reading, and analytics never carry medicine names.
+- Does: A new policy for Brazil's data law (LGPD) that describes the server, the AI provider and analytics. The phone shows every section of the website's policy and terms except the ones about the website. Before the first AI use on a device, Capshug asks to send the photo or description to Google (Gemini), or to Apple's Private Cloud Compute and then Google (Gemini) where Apple's model is available (PLT-15), says neither trains on it and links to the policy; Not now sends nothing, Allow goes ahead and isn't asked again. AI features in Settings → Preferences turns AI off, so Add medicine opens straight on the form, and turning it back on asks again. Photos are deleted right after reading, and analytics never carry medicine names.
 - Surfaces: ios
 - Check: phone: open both pages in English and Portuguese → they mention the server, the AI provider and analytics, and show no website-only section. With nothing allowed, Continue on Describe → the question; Not now → no AI request; Allow → the draft is read and the next add doesn't ask. AI features off → `+` opens the form; on again → the three ways return and the next AI add asks.
 
@@ -1022,11 +1022,11 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 - Surfaces: ios
 - Check: phone: airplane mode → Take → "Will sync" → back online → server: the dose is taken at the original time.
 
-### PLT-15 Apple's own model as a free AI option
+### PLT-15 Apple's model first, Gemini second
 
-- Does: Apple's model is one provider behind the same AI integration as the vendor model. On an iPhone that supports Apple Intelligence, typed and spoken adds run on Apple's model on the phone, and photos go through the phone's text recognition and then Apple's model. When Apple's model is unavailable, fails, or leaves the name or the times empty, the add goes to the vendor model on the server. The private-cloud-compute entitlement stays.
+- Does: Apple's Foundation Model on Private Cloud Compute (iOS 27, never the on-device model) is the first AI provider, behind the same AI integration as Gemini, so adds cost nothing where it runs (the owner is in the App Store Small Business Program, decided 2026-12-10). On an iPhone or iPad with Apple Intelligence, typed, spoken and photo adds go to Apple's model first; a photo goes as an image when the model can see images, otherwise as the text the phone recognizes on it. The server then only matches Apple's drafts against the catalog. When Apple's model is unavailable, fails, or leaves a name or a schedule (times, or every N hours) empty, Gemini on the server reads the add. Only adds Gemini reads count against the monthly limit (ADD-6). Android always uses Gemini. The app declares the private-cloud-compute entitlement, which the App ID holds.
 - Surfaces: ios, server
-- Check: phone: the local AI adapter set to "Apple unavailable" → the add goes to the server; set to "available" → it doesn't; "available" but returning no times → the add goes to the server.
+- Check: client: the local Apple model "unavailable" → the add goes to the server and counts; "available" → it doesn't, and the catalog still matches; "available" but returning no times, no name or nothing, or failing → the add goes to the server. Server: drafts from the phone are matched in the catalog without the model or the allowance. Phone: a development build with `EXPO_PUBLIC_CAPSHUG_APPLE_MODEL` unset reads a typed sentence with Apple's model on an iPhone; set to `fails` → the same sentence is read by the server.
 
 ### PLT-16 Update required
 

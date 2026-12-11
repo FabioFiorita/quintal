@@ -559,6 +559,9 @@ importers:
       '@capshug/server':
         specifier: workspace:*
         version: link:../server
+      '@quintal/ai':
+        specifier: workspace:*
+        version: link:../../../packages/ai
       '@quintal/api':
         specifier: workspace:*
         version: link:../../../packages/api

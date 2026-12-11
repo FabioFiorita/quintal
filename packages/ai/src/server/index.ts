@@ -1,5 +1,6 @@
+export { AiError } from "../models/error.pure.ts";
+export type { AiModel, AiRequest } from "../models/model.ts";
 export {
-  AiError,
   aiErrorBody,
   aiErrorStatus,
   AiLimitReached,
@@ -14,7 +15,7 @@ export {
   type LocalAiModel,
   type LocalAnswer,
 } from "./local.ts";
-export { generateForAccount, type AiContext, type AiModel, type AiRequest } from "./model.ts";
+export { generateForAccount, type AiContext } from "./model.ts";
 export { aiUsageStore } from "./store.ts";
 export { aiUsage } from "./tables.ts";
 export { createGeminiModel, createTanStackModel } from "./tanstack.ts";

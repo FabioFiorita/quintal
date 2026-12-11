@@ -31,6 +31,8 @@ import { createLocalAlarmClock } from "@quintal/apple/local";
 import { createLocalPhotos } from "./integrations/photo-picker/local.ts";
 import { createLocalPurchases } from "@quintal/subscriptions/mobile/purchases/local";
 import { localPaywallLabels } from "./integrations/purchases/local.ts";
+import type { AppleModel } from "@quintal/ai/apple";
+import { createLocalAppleModel } from "@quintal/ai/apple/local";
 import type { Integrations } from "./integrations/startup.ts";
 import { deviceTimeZone } from "./server.ts";
 
@@ -95,6 +97,7 @@ export function developmentIntegrations(
   | "onboarding"
   | "firstMedicine"
   | "aiChoice"
+  | "appleModel"
   | "reviewPrompt"
   | "nativeSignIn"
   | "oldAppData"
@@ -121,6 +124,26 @@ export function developmentIntegrations(
     alarms: Platform.OS === "ios" ? alarms : createLocalAlarmClock().clock,
     errorDetail,
   };
+}
+
+const appleModelStates = ["unavailable", "fails", "no-times"] as const;
+
+export function developmentAppleModel(phone: AppleModel): AppleModel {
+  const state = process.env.EXPO_PUBLIC_CAPSHUG_APPLE_MODEL?.trim();
+  if (!state) return phone;
+  if (!appleModelStates.some((known) => known === state)) {
+    throw new Error(
+      `Set EXPO_PUBLIC_CAPSHUG_APPLE_MODEL to one of ${appleModelStates.join(", ")}, or leave it unset for the phone's own model.`,
+    );
+  }
+  const withoutTimes = { ...sampleReadings[0]!.medicines[0]!, times: [] };
+  const local = createLocalAppleModel({
+    available: state !== "unavailable",
+    answer: () => ({ medicines: [withoutTimes] }),
+  });
+  if (state === "fails") local.breakDown();
+  console.info(`CAPSHUG_APPLE_MODEL ${state}`);
+  return local.model;
 }
 
 export function developmentStoreReview(): StoreReview {

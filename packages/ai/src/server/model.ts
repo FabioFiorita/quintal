@@ -1,17 +1,5 @@
-import type { z } from "zod";
-import type { AiImage } from "../contracts/schemas.ts";
+import type { AiModel, AiRequest } from "../models/model.ts";
 import { withinMonthlyLimit, type AiAllowance } from "./domain.ts";
-
-export interface AiRequest<Output> {
-  schema: z.ZodType<Output, Output>;
-  instructions: string;
-  prompt: string;
-  images?: readonly AiImage[];
-}
-
-export interface AiModel {
-  generate<Output>(request: AiRequest<Output>): Promise<Output>;
-}
 
 export interface AiContext extends AiAllowance {
   model: AiModel;

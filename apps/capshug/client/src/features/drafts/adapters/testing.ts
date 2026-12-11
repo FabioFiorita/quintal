@@ -20,6 +20,18 @@ type Read = MedicineReading["medicines"][number];
 const sentence = "Losartana 50 mg, 1 comprimido às 8h e às 20h";
 const boxPhoto = { mimeType: "image/jpeg", data: "/9j/4AAQSkZJRg==" } as const;
 
+const phoneDraft = {
+  name: "Losartana",
+  strength: "50 mg",
+  form: "pill" as const,
+  unit: "count" as const,
+  amount: 1,
+  times: ["08:00", "20:00"],
+  everyHours: null,
+  courseDays: null,
+  notes: null,
+};
+
 function read(overrides: Partial<Read> = {}): Read {
   return {
     name: "Losartana",
@@ -99,6 +111,21 @@ export function testCapshugDrafts(
         catalogCode: draft!.catalogCode,
         leafletUrl: `https://consultas.anvisa.gov.br/#/bulario/q/?numeroRegistro=${draft!.catalogCode}`,
       });
+    });
+
+    test("PLT-15: drafts read on the phone are matched in the catalog and don't use the allowance", async () => {
+      ai.limitTo(0);
+      const { drafts } = await client.draftMedicines({
+        drafts: [
+          { ...phoneDraft, name: "Losartana Potássica" },
+          { ...phoneDraft, name: "Metformina", strength: "850 mg" },
+        ],
+      });
+      expect(drafts).toMatchObject([
+        { name: "Losartana Potássica", activeIngredient: "losartana" },
+        { name: "Metformina", activeIngredient: null, catalogCode: null },
+      ]);
+      await rejectsWith(client.draftMedicines({ text: sentence }), 429, "ai_limit_reached");
     });
 
     test("ADD-1 and ADD-4: a prescription photo gives one draft per medicine", async () => {

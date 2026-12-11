@@ -2,7 +2,7 @@ import type { ModelMessage } from "@tanstack/ai";
 import { fakeText } from "@tanstack/ai/testing";
 import { aiImageSchema } from "../contracts/schemas.ts";
 import { createTanStackModel } from "./tanstack.ts";
-import { testAiModel, type SentRequest } from "./testing.ts";
+import { testAiModel, type SentRequest } from "../models/testing.ts";
 
 function sentRequest(systemPrompts: unknown[] | undefined, messages: ModelMessage[]): SentRequest {
   const content = messages.flatMap((message) =>

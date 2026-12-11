@@ -143,7 +143,7 @@ export const importBoundaries: readonly Boundary[] = [
     modules:
       /^(?:@tanstack\/ai(?:-[^/]+)?|openai|@anthropic-ai\/sdk|@google\/genai|@google\/generative-ai|@mistralai\/mistralai|groq-sdk|cohere-ai|ai|@ai-sdk\/[^/]+)(?:\/|$)/,
     message:
-      "Only packages/ai/src/server/tanstack.ts imports TanStack AI, and no file imports a model vendor's SDK. Both products' AI goes through @quintal/ai/server (generateForAccount), so every request counts against the account's monthly limit and the local model stands in for the vendor in every check. A new vendor plugs into @quintal/ai as a TanStack AI adapter.",
+      "Only packages/ai/src/server/tanstack.ts imports TanStack AI, and no file imports a model vendor's SDK. Server AI goes through @quintal/ai/server (generateForAccount), so every server request counts against the account's monthly limit, and Apple's model on the phone goes through @quintal/ai/apple; local models stand in for both in every check. A new server vendor plugs into @quintal/ai as a TanStack AI adapter.",
   },
   {
     files: "**/*",

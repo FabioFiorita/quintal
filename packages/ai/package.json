@@ -4,6 +4,8 @@
   "license": "PolyForm-Strict-1.0.0",
   "type": "module",
   "exports": {
+    "./apple": "./src/apple/index.ts",
+    "./apple/local": "./src/apple/local.ts",
     "./client": "./src/client/index.ts",
     "./contracts": "./src/contracts/index.ts",
     "./mobile": "./src/mobile/index.ts",

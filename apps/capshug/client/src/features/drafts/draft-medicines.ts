@@ -1,14 +1,16 @@
-import type { DraftMedicines } from "@capshug/contracts";
+import type { MedicineSource } from "@capshug/contracts";
+import type { AppleModel } from "@quintal/ai/apple";
 import { mutationOptions, useMutation } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
 import { useCapshugClient } from "../../provider.ts";
+import { readMedicines } from "./read-medicines.ts";
 
-export function draftMedicinesMutationOptions(client: CapshugClient) {
+export function draftMedicinesMutationOptions(client: CapshugClient, apple?: AppleModel) {
   return mutationOptions({
-    mutationFn: (input: DraftMedicines) => client.draftMedicines(input),
+    mutationFn: (source: MedicineSource) => readMedicines(client, apple, source),
   });
 }
 
-export function useDraftMedicines() {
-  return useMutation(draftMedicinesMutationOptions(useCapshugClient()));
+export function useDraftMedicines(apple?: AppleModel) {
+  return useMutation(draftMedicinesMutationOptions(useCapshugClient(), apple));
 }
