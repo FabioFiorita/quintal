@@ -36,6 +36,7 @@ import {
   reportPdfQuerySchema,
   reportQuerySchema,
   reportSchema,
+  rhythmSchema,
   registerDeviceSchema,
   reminderPreferencesSchema,
   deviceSchema,
@@ -104,6 +105,7 @@ import {
   suggestCatalogMedicines,
   readReport,
   readReportPdf,
+  readRhythm,
   readToday,
   readUpcoming,
   recordStock,
@@ -1133,6 +1135,11 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       stopIfAborted(signal);
       await begin("achievements");
       return checked(achievementsSchema, await readAchievements(achievementsContext));
+    },
+    async rhythm(signal?: AbortSignal) {
+      stopIfAborted(signal);
+      await begin("rhythm");
+      return checked(rhythmSchema, await readRhythm(context));
     },
     async legacyImportReceipt(signal?: AbortSignal) {
       stopIfAborted(signal);

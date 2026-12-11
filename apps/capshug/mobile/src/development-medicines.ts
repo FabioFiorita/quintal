@@ -24,7 +24,48 @@ function startOfLocalDay(offset: number) {
   return date.toISOString();
 }
 
-export async function addSampleMedicines(client: LocalCapshugClient) {
+const historyDays = 84;
+const hour = 3_600_000;
+
+function hoursAgo(instant: string) {
+  return (Date.now() - Date.parse(instant)) / hour;
+}
+
+function atLocal(offset: number, time: string) {
+  const [hours = 0, minutes = 0] = time.split(":").map(Number);
+  const date = new Date(Date.now() + offset * day);
+  date.setHours(hours, minutes, 0, 0);
+  return date.toISOString();
+}
+
+export interface SampleClock {
+  hoursBack: number;
+}
+
+async function takeSampleHistory(
+  client: LocalCapshugClient,
+  medicineId: string,
+  clock: SampleClock,
+) {
+  const samplesHoursBack = clock.hoursBack;
+  for (let offset = 1 - historyDays; offset < 0; offset += 1) {
+    clock.hoursBack = hoursAgo(atLocal(offset, "22:00"));
+    const date = localDay(offset);
+    await client.widgetSnapshot();
+    if (Math.abs(offset) % 11 === 0) continue;
+    const { doses } = await client.history(date);
+    const dose = doses.find((found) => found.medicineId === medicineId);
+    if (!dose) continue;
+    await client.editDose(dose.id, {
+      version: dose.version,
+      status: "taken",
+      takenAt: atLocal(offset, Math.abs(offset) % 7 === 3 ? "10:30" : "08:05"),
+    });
+  }
+  clock.hoursBack = samplesHoursBack;
+}
+
+export async function addSampleMedicines(client: LocalCapshugClient, clock: SampleClock) {
   const daily = (times: string[], amount = 1, startsOn = localDay(0)): ScheduleInput => ({
     id: client.newId(),
     kind: "times",
@@ -43,14 +84,18 @@ export async function addSampleMedicines(client: LocalCapshugClient) {
   const correct = (medicineId: string, count: number) =>
     client.recordStock(medicineId, { id: client.newId(), kind: "adjust", count });
 
+  const samplesHoursBack = clock.hoursBack;
+  clock.hoursBack = hoursAgo(atLocal(1 - historyDays, "07:00"));
   const losartana = await add({
     name: "Losartana",
     strength: "50 mg",
     form: "pill",
     color: "blue",
-    stock: 30,
-    schedules: [daily(["08:00"])],
+    stock: historyDays + 30,
+    schedules: [daily(["08:00"], 1, localDay(1 - historyDays))],
   });
+  clock.hoursBack = samplesHoursBack;
+  await takeSampleHistory(client, losartana.id, clock);
   await correct(losartana.id, 24);
   await add({
     name: "Metformina",

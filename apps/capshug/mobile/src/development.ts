@@ -160,7 +160,7 @@ export function developmentStoreReview(): StoreReview {
 const samplesStartedHoursAgo = 12;
 
 export function developmentClient(): CapshugClient {
-  let hoursBack = samplesStartedHoursAgo;
+  const clock = { hoursBack: samplesStartedHoursAgo };
   const client = createLocalCapshugClient({
     newId: randomUUID,
     timeZone: deviceTimeZone,
@@ -171,17 +171,17 @@ export function developmentClient(): CapshugClient {
         lastActiveAt: new Date(Date.now() - 3 * 86_400_000).toISOString(),
       },
     ],
-    now: () => new Date(Date.now() - hoursBack * 3_600_000).toISOString(),
+    now: () => new Date(Date.now() - clock.hoursBack * 3_600_000).toISOString(),
     deliverEmail: (mail) => console.info(`CAPSHUG_ACCOUNT_EMAIL ${JSON.stringify(mail)}`),
   });
   localClient = client;
   client.ai.answer(...Array.from({ length: 10 }, () => sampleReadings).flat());
   const listAfterSamples = client.holdNext("listMedicines");
   const dayAfterSamples = client.holdNext("day");
-  void addSampleMedicines(client)
+  void addSampleMedicines(client, clock)
     .catch((error: unknown) => console.error("CAPSHUG_SAMPLES", error))
     .finally(() => {
-      hoursBack = 0;
+      clock.hoursBack = 0;
       listAfterSamples();
       dayAfterSamples();
     });

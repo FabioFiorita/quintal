@@ -8,7 +8,9 @@ password is `a-local-password`, with the sample medicines in
 screen shows. The samples are added on a clock 12 hours back, so the day's earlier doses
 exist. Atenolol is due 3 hours ago (missed), 1 hour ago (late) and in 2 hours; Paracetamol
 is every 8 hours from about 7 h 30 min ago, so Today always shows missed, late, very late
-and early doses whatever time the check runs. `integrations` prints the analytics events,
+and early doses whatever time the check runs. Losartana has 12 weeks of history behind it,
+mostly on time with some late and missed days, so Reports, Your rhythm and the badges
+show real numbers. `integrations` prints the analytics events,
 error reports and review prompts it recorded, read from the app's log. Account emails, such as the reset
 link, are written to the log with the `CAPSHUG_ACCOUNT_EMAIL` prefix.
 

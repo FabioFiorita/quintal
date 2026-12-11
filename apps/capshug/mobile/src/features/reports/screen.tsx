@@ -31,6 +31,7 @@ import { formatPrice } from "../medicines/amounts.ts";
 import { Section } from "../today/dose-line.tsx";
 import { TabHeader } from "../account/tab-header.tsx";
 import { Achievements } from "./achievements.tsx";
+import { YourRhythm } from "./rhythm.tsx";
 import {
   asNeededText,
   bucketText,
@@ -59,6 +60,7 @@ export function ReportsScreen() {
         contentContainerClassName={`${readableWidth} gap-3 px-4 pt-3 pb-10`}
         contentInsetAdjustmentBehavior="automatic"
       >
+        <YourRhythm />
         <Choice
           label={t("reports.period")}
           fill

@@ -143,7 +143,7 @@ describe("Capshug's Reports tab", () => {
       .toBeInTheDocument();
     expect(columns()).toHaveLength(7);
     expect(page.getByText("Nov 28", { exact: true }).elements()).toHaveLength(3);
-    expect(page.getByText("Dec 4", { exact: true }).elements()).toHaveLength(3);
+    expect(page.getByText("Dec 4", { exact: true }).elements()).toHaveLength(4);
     await expect.element(total(price("en", 5000))).toBeVisible();
     await expect.element(chart(`Losartana: ${price("en", 5000)}`)).toBeInTheDocument();
     await expect.element(total(price("en", 1000, "USD"))).toBeVisible();
@@ -165,7 +165,7 @@ describe("Capshug's Reports tab", () => {
       .element(chart("Nov 21 to Nov 27: 2 on time, 0 late, 0 missed, 0 skipped"))
       .toBeInTheDocument();
     expect(columns()).toHaveLength(26);
-    expect(page.getByText("Dec 4", { exact: true }).elements()).toHaveLength(3);
+    expect(page.getByText("Dec 4", { exact: true }).elements()).toHaveLength(4);
     await button("Year").click();
     await expect
       .element(chart("November 2026: 6 on time, 0 late, 1 missed, 0 skipped"))
@@ -269,13 +269,16 @@ describe("Capshug's Reports tab", () => {
     expect(shared()).toEqual([]);
   });
 
-  test("a period with no doses says so and keeps the period picker", async () => {
+  test("a period with no doses says so, keeps the period picker and leaves out Your rhythm", async () => {
     await show(<ReportsRoute />);
     await expect.element(page.getByText("No doses in this period")).toBeVisible();
     await expect.element(button("Year")).toBeVisible();
     await expect.element(button("Share report")).not.toBeInTheDocument();
     await expect.element(chart("10 doses on time: 0 of 10")).toBeInTheDocument();
     await expect.element(page.getByText("Next", { exact: true })).not.toBeInTheDocument();
+    await expect
+      .element(page.getByRole("heading", { name: "Your rhythm" }))
+      .not.toBeInTheDocument();
   });
 
   test("a report that fails to load offers Try again", async () => {
@@ -304,6 +307,57 @@ describe("Capshug's Reports tab", () => {
     await expect
       .element(page.getByText("Your badges show up when you're back online."))
       .toBeVisible();
+  });
+
+  test("RHY-1: Your rhythm opens Reports with the streaks, the on-time share, the doses logged and 12 weeks of days", async () => {
+    await openReports(show);
+    await expect.element(page.getByRole("heading", { name: "Your rhythm" })).toBeVisible();
+    for (const stat of [
+      "Days in a row on time: 3",
+      "Your record: 4",
+      "On time: 80%",
+      "Doses logged: 14",
+    ]) {
+      await expect.element(page.getByLabelText(stat, { exact: true })).toBeVisible();
+    }
+    await expect
+      .element(chart("Last 12 weeks: 8 days with every dose, 1 with some, 0 with none"))
+      .toBeVisible();
+    await expect.element(page.getByText("Sep 12", { exact: true })).toBeVisible();
+  });
+
+  test("RHY-2: This month shows each medicine's on-time share, with no difference when last month had too few doses", async () => {
+    await openReports(show);
+    await expect.element(page.getByRole("heading", { name: "This month" })).toBeVisible();
+    expect(page.getByText("75% on time", { exact: true }).elements()).toHaveLength(2);
+    await expect.element(page.getByText(/from last month/)).not.toBeInTheDocument();
+  });
+
+  test("RHY-1 and RHY-2 in Portuguese: Seu ritmo reads in Portuguese", async () => {
+    await openReports(show, { locale: "pt-BR" });
+    await expect.element(page.getByRole("heading", { name: "Seu ritmo" })).toBeVisible();
+    await expect
+      .element(page.getByLabelText("Dias seguidos no horário: 3", { exact: true }))
+      .toBeVisible();
+    await expect
+      .element(page.getByLabelText("Doses registradas: 14", { exact: true }))
+      .toBeVisible();
+    await expect
+      .element(chart("Últimas 12 semanas: 8 dias com todas as doses, 1 com algumas, 0 com nenhuma"))
+      .toBeVisible();
+    await expect.element(page.getByRole("heading", { name: "Este mês" })).toBeVisible();
+  });
+
+  test("Your rhythm that fails to load offers Try again", async () => {
+    await openReports(show, {
+      before: async (client) => {
+        await seededDoses(client);
+        client.failNext("rhythm", new Error("connection reset"));
+      },
+    });
+    await expect.element(page.getByText("Your rhythm didn't load.")).toBeVisible();
+    await button("Try again").click();
+    await expect.element(page.getByLabelText("Doses logged: 14", { exact: true })).toBeVisible();
   });
 
   test("ACH-5: the earned badges show with the reports, with the next ones and their progress", async () => {

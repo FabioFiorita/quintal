@@ -2,6 +2,7 @@ import type { AccountClient } from "@quintal/auth/client";
 import type { Subscription, SubscriptionManagement } from "@quintal/subscriptions/contracts";
 import type {
   Achievements,
+  Rhythm,
   AlarmCoverage,
   CatalogMedicines,
   CourseEnd,
@@ -73,6 +74,7 @@ export interface CapshugClient extends AccountClient {
   report(query: ReportQuery, signal?: AbortSignal): Promise<Report>;
   reportPdf(query: ReportPdfQuery, signal?: AbortSignal): Promise<Uint8Array>;
   achievements(signal?: AbortSignal): Promise<Achievements>;
+  rhythm(signal?: AbortSignal): Promise<Rhythm>;
   legacyImportReceipt(signal?: AbortSignal): Promise<LegacyImportReceipt | null>;
   importLegacyData(input: LegacyImportPayload): Promise<LegacyImportResult>;
   listDevices(signal?: AbortSignal): Promise<Devices>;
