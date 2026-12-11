@@ -56,7 +56,7 @@ export function asNeededText(t: Translate, times: number, verb: DoseVerb) {
     : t("reports.asNeededMany", { times, context: verb });
 }
 
-function calendarDay(locale: Locale, date: string) {
+export function calendarDay(locale: Locale, date: string) {
   return new Intl.DateTimeFormat(locale, {
     day: "numeric",
     month: "short",

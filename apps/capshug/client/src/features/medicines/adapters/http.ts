@@ -15,6 +15,7 @@ import {
   medicinesSchema,
   reminderPreferencesSchema,
   reportSchema,
+  rhythmSchema,
   timeZoneHeader,
   todaySchema,
   widgetSnapshotSchema,
@@ -215,6 +216,9 @@ export function createCapshugClient(baseUrl: string, options: CapshugClientOptio
     },
     async achievements(signal?: AbortSignal) {
       return read(await api.achievements.$get(undefined, { init: { signal } }), achievementsSchema);
+    },
+    async rhythm(signal?: AbortSignal) {
+      return read(await api.rhythm.$get(undefined, { init: { signal } }), rhythmSchema);
     },
     async legacyImportReceipt(signal?: AbortSignal) {
       const { receipt } = await read(

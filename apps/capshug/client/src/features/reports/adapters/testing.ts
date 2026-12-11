@@ -149,6 +149,42 @@ export function testCapshugReports(
       );
     });
 
+    test("RHY-1 and RHY-2: the rhythm counts every medicine since the first dose", async () => {
+      const { losartana, dipirona } = await seed();
+      const rhythm = await client.rhythm();
+      expect(rhythm).toMatchObject({
+        today: "2026-12-04",
+        timeZone: saoPaulo,
+        streak: { current: 0, longest: 0 },
+        onTimePercent: 17,
+        takenTotal: 3,
+      });
+      expect(rhythm.calendar).toHaveLength(84);
+      expect(rhythm.calendar.at(-7)).toEqual({
+        date: "2026-11-28",
+        due: 3,
+        taken: 3,
+        completeness: "all",
+      });
+      expect(rhythm.calendar.at(-6)).toMatchObject({ due: 3, taken: 0, completeness: "none" });
+      expect(rhythm.months).toMatchObject({
+        thisMonth: { fromDate: "2026-12-01", toDate: "2026-12-04" },
+        lastMonth: { fromDate: "2026-11-01", toDate: "2026-11-04" },
+      });
+      expect(
+        rhythm.months.byMedicine.map(({ medicineId, onTimePercent, difference }) => [
+          medicineId,
+          onTimePercent,
+          difference,
+        ]),
+      ).toEqual([
+        [dipirona.id, 0, null],
+        [losartana.id, 0, null],
+      ]);
+      await client.signOut();
+      await rejectsWith(client.rhythm(), 401, "not_signed_in");
+    });
+
     test("HIS-5: the doctor's PDF comes back in each language", async () => {
       const { losartana } = await seed();
       for (const language of ["en", "pt-BR"] as const) {
