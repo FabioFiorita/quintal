@@ -258,7 +258,7 @@ describe("SUB-5: coming back from the old app", () => {
     });
     await expect.element(page.getByText("Under the import: /import")).toBeVisible();
     await page.getByRole("button", { name: "Not now", exact: true }).click();
-    await expect.element(page.getByText("Your Pro purchase still counts.")).toBeVisible();
+    await expect.element(page.getByText("Your Pro purchase still counts")).toBeVisible();
     expect((await client.subscription()).active).toBe(true);
     setRouterHistory({ pathname: "/kept-purchase" });
     await page.getByRole("button", { name: "Continue", exact: true }).click();
@@ -311,7 +311,7 @@ describe("SUB-5: the next launch, once the import is answered and the old data i
       phone,
       before: (client) => afterTheImport(client, phone),
     });
-    await expect.element(page.getByText("Your Pro purchase still counts.")).toBeVisible();
+    await expect.element(page.getByText("Your Pro purchase still counts")).toBeVisible();
   });
 
   test("someone from the old app who never bought Pro still lands on the paywall, not the first run", async () => {

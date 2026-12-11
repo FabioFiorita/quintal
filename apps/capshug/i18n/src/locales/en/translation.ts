@@ -1264,7 +1264,10 @@ export default {
     "Your medicines are still on this device. Check your connection and try again.",
   "import.tryAgain": "Try again",
   "import.continue": "Continue",
-  "keptPurchase.title": "Your Pro purchase still counts.",
+  "keptPurchase.title": "Your Pro purchase still counts",
+  "keptPurchase.lead":
+    "You bought Pro before the update, so all of Capshug is yours, with no subscription to pay.",
+  "keptPurchase.plan": "Capshug, from your Pro purchase",
   "keptPurchase.continue": "Continue",
   "import.waitingTitle": "Your medicines are safe on this device",
   "import.waitingBody":

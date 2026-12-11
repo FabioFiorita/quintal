@@ -83,7 +83,9 @@ export function createRevenueCatPurchases(
       Purchases.configure({
         apiKey,
         appUserID: user,
-        dangerousSettings: allowTestStore ? { forceAllowTestStoreInReleaseBuilds: true } : undefined,
+        dangerousSettings: allowTestStore
+          ? { forceAllowTestStoreInReleaseBuilds: true }
+          : undefined,
       });
       if (!(await Purchases.isConfigured())) throw new Error("RevenueCat didn't start.");
       current = user;

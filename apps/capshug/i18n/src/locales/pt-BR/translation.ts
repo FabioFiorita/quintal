@@ -1282,7 +1282,10 @@ export default {
     "Seus remédios continuam neste aparelho. Confira sua conexão e tente de novo.",
   "import.tryAgain": "Tentar de novo",
   "import.continue": "Continuar",
-  "keptPurchase.title": "Sua compra do Pro continua valendo.",
+  "keptPurchase.title": "Sua compra do Pro continua valendo",
+  "keptPurchase.lead":
+    "Você comprou o Pro antes da atualização, então o Capshug inteiro é seu, sem assinatura para pagar.",
+  "keptPurchase.plan": "Capshug, pela sua compra do Pro",
   "keptPurchase.continue": "Continuar",
   "import.waitingTitle": "Seus remédios estão seguros neste aparelho",
   "import.waitingBody":
