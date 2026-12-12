@@ -1,15 +1,9 @@
-# Builds, signs and notarizes the Tastik Mac app for a release tag tastik-v<version>, checks the app
-# inside the DMG the way a downloaded copy meets a Mac, and puts the DMG, the ZIP and the update file
-# on that tag's GitHub Release as a draft. The owner publishes the draft; until then nobody can
-# download it, and the app doesn't offer it as an update. The build job waits for the owner's
-# approval on the production environment, which holds the Developer ID certificate and the App
-# Store Connect key and accepts only release tags. Only the draft job can write to the repository,
-# and it sees no signing secret. The procedure and the way back: .agents/skills/release/SKILL.md.
+# Request a signed Tastik build from main for testing, or from a release tag for a draft.
+# Only the owner publishes the draft. See .agents/skills/release/SKILL.md.
 name: Mac app
 
 on:
-  push:
-    tags: ["tastik-v*"]
+  workflow_dispatch:
 
 permissions: {}
 
@@ -37,6 +31,9 @@ jobs:
       - id: plan
         run: node tooling/release/plan.ts
         env:
+          PRODUCT: tastik
+          TARGET_ENVIRONMENT: production
+          MAC_BUILD: "true"
           EVENT: ${{ github.event_name }}
           REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref_name }}
@@ -102,6 +99,7 @@ jobs:
         run: security delete-keychain "$RUNNER_TEMP/release.keychain-db" || true
 
   draft:
+    if: github.ref_type == 'tag'
     needs: [plan, build]
     runs-on: ubuntu-latest
     timeout-minutes: 10

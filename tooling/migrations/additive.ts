@@ -8,7 +8,7 @@ import { readMigrations } from "./read.ts";
 /**
  * A release may only add to the database. D1 has no down migrations, and the code that was live
  * before keeps running on the new schema: in the seconds between the migration and the deploy, and
- * for as long as a rollback lasts. So, against the schema of the product's last release, a release
+ * for as long as a rollback lasts. So, against the schema of the running server, a release
  * fails when it removes or renames a table or column, adds a NOT NULL column without a default, or
  * adds a unique index on columns that already held data. It compares the schema the migrations
  * build, not their SQL, because Drizzle rebuilds SQLite tables with DROP and RENAME as a matter of
@@ -153,15 +153,6 @@ function git(args: readonly string[]) {
   return execFileSync("git", args, { encoding: "utf8" }).trim();
 }
 
-/** The newest `<product>-v*` tag reachable from HEAD that isn't on HEAD itself. */
-export function lastRelease(product: Product): string | undefined {
-  const onHead = new Set(git(["tag", "--points-at", "HEAD"]).split("\n"));
-  return git(["tag", "--list", `${product}-v*`, "--merged", "HEAD", "--sort=-v:refname"])
-    .split("\n")
-    .filter(Boolean)
-    .find((tag) => !onHead.has(tag));
-}
-
 function migrationsAt(ref: string, directory: string): string[] {
   return git(["ls-tree", "--name-only", `${ref}:${directory}`])
     .split("\n")
@@ -173,17 +164,20 @@ function migrationsAt(ref: string, directory: string): string[] {
 if (import.meta.main) {
   const { values } = parseArgs({ options: { app: { type: "string" }, since: { type: "string" } } });
   const product = values.app as Product;
-  if (!products.includes(product)) {
+  if (!products.includes(product) || !values.since) {
     console.error(
-      "Usage: node tooling/migrations/additive.ts --app <tastik|capshug> [--since <git ref>]",
+      "Usage: node tooling/migrations/additive.ts --app <tastik|capshug> --since <live commit>",
     );
     process.exit(1);
   }
   const directory = `apps/${product}/server/migrations`;
-  const since = values.since ?? lastRelease(product);
-  if (since === undefined) {
-    console.log(`No earlier ${product} release is tagged, so there is no schema to compare with.`);
-    process.exit(0);
+  const since = values.since;
+  try {
+    git(["merge-base", "--is-ancestor", since, "HEAD"]);
+  } catch {
+    throw new Error(
+      `The running commit ${since} is missing from this checkout's history. Deploy a newer commit with full history.`,
+    );
   }
   const version = (
     JSON.parse(readFileSync(`apps/${product}/contracts/src/app-version.json`, "utf8")) as {

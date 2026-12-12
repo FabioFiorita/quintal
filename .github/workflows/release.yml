@@ -1,17 +1,19 @@
-# Releases a product's server (with Tastik's web app) and site. A tag <product>-v<version> releases
-# to production; starting it by hand from main rehearses the same steps against development. The
-# deploy job waits for the owner's approval on the GitHub Environment it deploys to, and is the only
-# job that sees the Cloudflare token. Nothing here runs for pull requests, so a fork can't start it.
-# The procedure, approvals and the way back: .agents/skills/release/SKILL.md.
+# Deploy the selected product from a checked main commit. Only the approved deploy job
+# sees the Cloudflare token. See .agents/skills/release/SKILL.md.
 name: Release
+run-name: Deploy ${{ inputs.product }} to ${{ inputs.environment }}
 
 on:
-  push:
-    tags: ["tastik-v*", "capshug-v*"]
   workflow_dispatch:
     inputs:
+      environment:
+        description: Target environment
+        type: choice
+        options: [development, production]
+        default: development
+        required: true
       product:
-        description: Product whose release to rehearse against its development environment
+        description: Product to deploy
         type: choice
         options: [tastik, capshug]
         required: true
@@ -48,6 +50,8 @@ jobs:
           REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref_name }}
           PRODUCT: ${{ inputs.product }}
+          TARGET_ENVIRONMENT: ${{ inputs.environment }}
+          REHEARSE_ROLLBACK: ${{ inputs.rehearse_rollback }}
           REPOSITORY: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
 
@@ -71,8 +75,6 @@ jobs:
         with:
           cache: true
       - run: pnpm install --frozen-lockfile
-      - name: Migrations only add to the last release's database
-        run: node tooling/migrations/additive.ts --app "$PRODUCT"
       - name: Server builds for every environment and passes its tests
         run: pnpm --filter "@$PRODUCT/server" run test
       - name: Site builds and passes its tests
@@ -104,6 +106,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
