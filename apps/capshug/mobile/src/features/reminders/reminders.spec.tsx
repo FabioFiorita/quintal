@@ -435,7 +435,9 @@ describe("SET-2 and SET-3: Reminders in Settings", () => {
     await expect.element(lowStock).toBeChecked();
     await lowStock.click();
     await expect.element(lowStock).not.toBeChecked();
-    await expect.poll(() => client.reminderPreferences()).toEqual({ lowStockAlerts: false });
+    await expect
+      .poll(() => client.reminderPreferences())
+      .toEqual({ lowStockAlerts: false, progressNotifications: true });
     expect(routerNavigations()).toEqual([]);
   });
 
@@ -452,7 +454,10 @@ describe("SET-2 and SET-3: Reminders in Settings", () => {
       .element(page.getByText("Os alertas de estoque baixo não mudaram. Tente de novo."))
       .toBeVisible();
     await expect.element(lowStock).toBeChecked();
-    expect(await client.reminderPreferences()).toEqual({ lowStockAlerts: true });
+    expect(await client.reminderPreferences()).toEqual({
+      lowStockAlerts: true,
+      progressNotifications: true,
+    });
   });
 });
 
