@@ -14,6 +14,10 @@ function runsOutText(t: Translate, out: RunsOut) {
   }
 }
 
+export function moreBoxesText(t: Translate, count: number) {
+  return count === 1 ? t("medicines.moreBoxesOne") : t("medicines.moreBoxes", { count });
+}
+
 export function stockText(
   t: Translate,
   locale: Locale,

@@ -10,7 +10,7 @@ import { Blister } from "../../ui/blister.tsx";
 import { CalendarDaysIcon, CheckIcon, ClockIcon, PillIcon, RepeatIcon } from "../../ui/icons.ts";
 import { wallClock } from "../../text.ts";
 import { packState } from "../packs/pack.ts";
-import { stockText } from "../packs/stock.ts";
+import { moreBoxesText, stockText } from "../packs/stock.ts";
 import {
   dosesLeft,
   openDay,
@@ -196,12 +196,20 @@ export function TryASchedule({ locale }: { locale: Locale }) {
                 </Button>
               ) : null}
             </div>
-            <div className="min-h-17">
+            <div className="flex min-h-17 items-center gap-3">
               <Blister
-                full={pack.left}
-                popped={pack.popped}
-                label={t("medicines.packLevel", { left: pack.left, total: pack.total })}
+                full={pack.open}
+                rows={pack.rows}
+                label={[
+                  t("medicines.packLevel", { left: pack.open, total: pack.total }),
+                  ...(pack.extraBoxes > 0 ? [moreBoxesText(t, pack.extraBoxes)] : []),
+                ].join(", ")}
               />
+              {pack.extraBoxes > 0 ? (
+                <span aria-hidden="true" className="text-sm text-muted-foreground">
+                  {moreBoxesText(t, pack.extraBoxes)}
+                </span>
+              ) : null}
             </div>
           </div>
         </CardContent>

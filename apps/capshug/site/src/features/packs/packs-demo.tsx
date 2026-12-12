@@ -39,7 +39,6 @@ export function PacksDemo({ locale }: { locale: Locale }) {
         verb: doseVerb("pill"),
         schedule: twiceADay("losartan", 1),
         stock: 24,
-        packSize: 30,
         box: 30,
       },
       unit: "count",
@@ -50,7 +49,6 @@ export function PacksDemo({ locale }: { locale: Locale }) {
         verb: doseVerb("pill"),
         schedule: twiceADay("metformin", 1),
         stock: metforminStock[step] ?? 13,
-        packSize: 20,
         box: 20,
       },
       unit: "count",
@@ -61,7 +59,6 @@ export function PacksDemo({ locale }: { locale: Locale }) {
         verb: doseVerb("liquid"),
         schedule: twiceADay("syrup", 7.5),
         stock: 105,
-        packSize: 120,
         box: 120,
       },
       unit: "ml",
@@ -73,7 +70,7 @@ export function PacksDemo({ locale }: { locale: Locale }) {
         const pack = packState(medicine);
         const label = t("medicines.namedPackLevel", {
           name,
-          left: pack.left,
+          left: pack.open,
           total: pack.total,
         });
         return (
@@ -84,9 +81,9 @@ export function PacksDemo({ locale }: { locale: Locale }) {
           >
             <p className="font-semibold">{name}</p>
             {unit === "ml" ? (
-              <Level fraction={pack.left / pack.total} label={label} />
+              <Level fraction={pack.open / pack.total} label={label} />
             ) : (
-              <Blister full={pack.left} popped={pack.popped} label={label} />
+              <Blister full={pack.open} rows={pack.rows} label={label} />
             )}
             <div className="flex min-h-8 items-center justify-between gap-3">
               <p

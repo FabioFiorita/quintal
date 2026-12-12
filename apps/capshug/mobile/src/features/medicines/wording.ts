@@ -17,6 +17,10 @@ export function quantityText(t: Translate, locale: Locale, amount: number, unit:
   return unit === "count" ? number : `${number} ${unitWord(t, unit, amount)}`;
 }
 
+export function moreBoxesText(t: Translate, count: number) {
+  return count === 1 ? t("medicines.moreBoxesOne") : t("medicines.moreBoxes", { count });
+}
+
 export function leftText(t: Translate, locale: Locale, stock: number, unit: Medicine["unit"]) {
   const left = Math.max(stock, 0);
   const amount = formatAmount(left, locale);

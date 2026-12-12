@@ -16,49 +16,62 @@ const fills = {
 
 export type PackColor = keyof typeof fills;
 
+function FullBubble({ color, pops }: { color: PackColor; pops: boolean }) {
+  const bubble = (
+    <View
+      className={`size-5 rounded-full border border-b-2 border-shade/25 p-[3px] ${fills[color]}`}
+    >
+      <View className="size-1.5 rounded-full bg-gloss/70" />
+    </View>
+  );
+  return pops ? <Exit pop>{bubble}</Exit> : bubble;
+}
+
+function PoppedBubble() {
+  return (
+    <View className="size-5 rounded-full border border-t-2 border-shade/20 bg-cavity">
+      <View className="absolute -right-1 -top-1 h-2 w-3 rotate-45 rounded-sm border border-foil-edge bg-foil" />
+    </View>
+  );
+}
+
 export function Bubbles({
   full,
-  popped,
+  rows,
   color,
   label,
   quiet = false,
   pops = false,
 }: {
   full: number;
-  popped: number;
+  rows: readonly (readonly number[])[];
   color: PackColor;
   label: string;
   quiet?: boolean;
   pops?: boolean;
 }) {
+  const width = rows[0]?.reduce((sum, count) => sum + count, 0) ?? 0;
+  const bubble = (at: number) =>
+    at < full ? (
+      <FullBubble key={`full-${at}`} color={color} pops={pops} />
+    ) : (
+      <PoppedBubble key={`popped-${at - full}`} />
+    );
   return (
     <View
       accessible
       accessibilityLabel={label}
-      className={`max-w-68 flex-row flex-wrap gap-1.5 self-start rounded-xl border border-foil-edge bg-foil p-2 ${quiet ? "opacity-50" : ""}`}
+      className={`gap-1.5 self-start rounded-xl border border-foil-edge bg-foil p-2 ${quiet ? "opacity-50" : ""}`}
     >
-      {Array.from({ length: full }, (_, index) => {
-        const bubble = (
-          <View
-            className={`size-5 rounded-full border border-b-2 border-shade/25 p-[3px] ${fills[color]}`}
-          >
-            <View className="size-1.5 rounded-full bg-gloss/70" />
-          </View>
-        );
-        return pops ? (
-          <Exit key={`full-${index}`} pop>
-            {bubble}
-          </Exit>
-        ) : (
-          <View key={`full-${index}`}>{bubble}</View>
-        );
-      })}
-      {Array.from({ length: popped }, (_, index) => (
-        <View
-          key={`popped-${index}`}
-          className="size-5 rounded-full border border-t-2 border-shade/20 bg-cavity"
-        >
-          <View className="absolute -right-1 -top-1 h-2 w-3 rotate-45 rounded-sm border border-foil-edge bg-foil" />
+      {rows.map((halves, row) => (
+        <View key={row} className="flex-row gap-3">
+          {halves.map((count, half) => (
+            <View key={half} className="flex-row gap-1.5">
+              {Array.from({ length: count }, (_, at) =>
+                bubble(row * width + (half === 0 ? 0 : (halves[0] ?? 0)) + at),
+              )}
+            </View>
+          ))}
         </View>
       ))}
     </View>

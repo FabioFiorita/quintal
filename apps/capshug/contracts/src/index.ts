@@ -193,6 +193,7 @@ export {
   type Supply,
 } from "./medicines/supply.ts";
 export { doseVerb, doseVerbs, type DoseVerb } from "./medicines/verbs.ts";
+export { blisterRows, boxesOf, mostBubbles, type Boxes } from "./medicines/pack.ts";
 export {
   alarmCoverageSchema,
   deviceLanguages,

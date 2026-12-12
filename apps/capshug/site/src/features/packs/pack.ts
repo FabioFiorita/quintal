@@ -1,11 +1,17 @@
 import type { Schedule } from "@capshug/contracts";
-import { isRunningLow, runsOut, type DoseVerb, type Supply } from "@capshug/contracts/rules";
+import {
+  blisterRows,
+  boxesOf,
+  isRunningLow,
+  runsOut,
+  type DoseVerb,
+  type Supply,
+} from "@capshug/contracts/rules";
 
 export interface Medicine {
   readonly verb: DoseVerb;
   readonly schedule: Schedule;
   readonly stock: number;
-  readonly packSize: number;
   readonly box: number;
 }
 
@@ -16,11 +22,14 @@ export function supplyOf({ schedule, stock }: Medicine): Supply {
 export function packState(medicine: Medicine) {
   const supply = supplyOf(medicine);
   const left = Math.max(medicine.stock, 0);
-  const total = Math.max(medicine.packSize, left);
+  const { box, open, extraBoxes } = boxesOf(left, medicine.box);
   return {
     left,
-    total,
-    popped: total - left,
+    open,
+    total: box,
+    popped: box - open,
+    rows: blisterRows(Math.ceil(box)),
+    extraBoxes,
     low: isRunningLow(supply),
     runsOut: runsOut(supply),
   };
