@@ -28,7 +28,12 @@ import {
   type Tag,
 } from "../lists/domain.ts";
 import type { ListRooms } from "../live/domain.ts";
-import { createUploadLink, type Assistant, type AssistantsContext } from "./domain.ts";
+import {
+  createUploadLink,
+  withoutAttribution,
+  type Assistant,
+  type AssistantsContext,
+} from "./domain.ts";
 
 export interface ToolContext {
   assistant: Assistant;
@@ -38,7 +43,7 @@ export interface ToolContext {
   rooms: ListRooms;
 }
 
-export type ToolAccess = "read" | "change";
+export type ToolAccess = "read" | "add" | "overwrite";
 
 export interface Tool {
   name: string;
@@ -80,12 +85,22 @@ function withoutTagName<Item extends { tag?: string | undefined }>(
   return tag === undefined ? item : { ...item, tagId: tagId(tag) };
 }
 
-function shownList({ preferences: _preferences, members, ...detail }: ListDetail) {
-  return { ...detail, members: members.map(({ name, role }) => ({ name, role })) };
+function shownList({
+  preferences: _preferences,
+  members: _members,
+  items,
+  attachments,
+  ...list
+}: ListDetail) {
+  return {
+    ...list,
+    items: items.map(withoutAttribution),
+    attachments: attachments.map(withoutAttribution),
+  };
 }
 
-async function itemIn(context: ListsContext, listId: string, itemId: string) {
-  const item = (await getList(context, listId)).items.find((entry) => entry.id === itemId);
+function itemIn(list: ListDetail, itemId: string) {
+  const item = list.items.find((entry) => entry.id === itemId);
   if (!item) throw new ListsError("item_not_found");
   return item;
 }
@@ -115,14 +130,22 @@ export const tools: Tool[] = [
       "Finds lists, items and tags whose name, or item notes, contain the text, ignoring case. At least 3 characters; more is true when there are more matches than shown.",
     access: "read",
     input: searchToolSchema,
-    run: ({ lists }, { query }) => search(lists, query),
+    run: async ({ lists }, { query }) => {
+      const { results, more } = await search(lists, query);
+      return {
+        results: results.map((result) =>
+          result.match === "item" ? { ...result, item: withoutAttribution(result.item) } : result,
+        ),
+        more,
+      };
+    },
   }),
   tool({
     name: "create_list",
     title: "Create a list",
     description:
       "Makes a list with its name, kind, icon, color, tags and items in one call. An item's tag names one of the tags, or adds it.",
-    access: "change",
+    access: "add",
     input: createListToolSchema,
     run: async ({ lists }, input) => {
       const tags: Tag[] = distinctNames([
@@ -150,7 +173,7 @@ export const tools: Tool[] = [
     title: "Add items",
     description:
       "Adds items to the end of a list. In a multi list each item can name its kind; otherwise it takes the list's kind.",
-    access: "change",
+    access: "add",
     input: addItemsToolSchema,
     run: async ({ lists, rooms }, { listId, items }) => {
       const tagId = await tagIdsNamed(
@@ -164,7 +187,7 @@ export const tools: Tool[] = [
         items.map((item): NewItem => withoutTagName(item, tagId)),
       );
       rooms.changed(listId);
-      return { items: added };
+      return { items: added.map(withoutAttribution) };
     },
   }),
   tool({
@@ -172,10 +195,10 @@ export const tools: Tool[] = [
     title: "Change an item",
     description:
       "Renames an item or changes its notes, link, tag, count, step, amount or kanban stage. Use toggle_item to tick it.",
-    access: "change",
+    access: "overwrite",
     input: updateItemToolSchema,
     run: async ({ lists, rooms }, { listId, itemId, tag, ...changes }) => {
-      const { version } = await itemIn(lists, listId, itemId);
+      const { version } = itemIn(await getList(lists, listId), itemId);
       const tagId =
         tag === undefined || tag === null ? tag : (await tagIdsNamed(lists, listId, [tag]))(tag);
       const item = await updateItem(lists, listId, itemId, {
@@ -184,23 +207,23 @@ export const tools: Tool[] = [
         version,
       });
       rooms.changed(listId);
-      return { item };
+      return { item: withoutAttribution(item) };
     },
   }),
   tool({
     name: "toggle_item",
     title: "Tick or reopen an item",
     description: "Ticks an item, or reopens it. A kanban item moves to done, or back to todo.",
-    access: "change",
+    access: "overwrite",
     input: toggleItemToolSchema,
     run: async ({ lists, rooms }, { listId, itemId, done }) => {
-      await itemIn(lists, listId, itemId);
+      itemIn(await getList(lists, listId), itemId);
       const detail = await bulkChangeItems(lists, listId, {
         action: done ? "complete" : "reopen",
         itemIds: [itemId],
       });
       rooms.changed(listId);
-      return { item: detail.items.find((entry) => entry.id === itemId) };
+      return { item: withoutAttribution(itemIn(detail, itemId)) };
     },
   }),
   tool({
@@ -208,7 +231,7 @@ export const tools: Tool[] = [
     title: "Attach a file",
     description:
       "Makes a link to upload one file to an item. Send the file's bytes with HTTP PUT to uploadUrl, with the headers given, within 10 minutes. The link works once.",
-    access: "change",
+    access: "add",
     input: createUploadLinkToolSchema,
     run: async ({ attachments, assistants, assistant }, input) => {
       await ensureUploadFits(attachments, input.listId, input.itemId, input.size);

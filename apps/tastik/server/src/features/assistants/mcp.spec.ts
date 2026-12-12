@@ -1,5 +1,5 @@
 import { appOriginHeader, tokenSessionHeader } from "@quintal/auth/contracts";
-import { phoneOrigins, type AssistantScope } from "@tastik/contracts";
+import { phoneOrigins, type AssistantScope, type SearchResults } from "@tastik/contracts";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
 import { createTestApp, testOrigin } from "../../../testing.ts";
 
@@ -289,6 +289,7 @@ describe("AI-1 connecting with OAuth 2.1 and PKCE", () => {
     for (const [name, args] of [
       ["create_list", { name: "Packing" }],
       ["add_items", { listId: crypto.randomUUID(), items: [{ name: "Milk" }] }],
+      ["toggle_item", { listId: crypto.randomUUID(), itemId: crypto.randomUUID(), done: true }],
     ] as const) {
       const refused = await mcp(tokens.access_token, "tools/call", { name, arguments: args });
       expect(refused.status, name).toBe(403);
@@ -413,6 +414,27 @@ describe("tools", () => {
     token = (await connect(ana, "read write")).tokens.access_token;
   });
 
+  test("tools distinguish reads, additions and overwrites in the private workspace", async () => {
+    const response = await mcp(token, "tools/list");
+    const read = { readOnlyHint: true, destructiveHint: false, openWorldHint: false };
+    const add = { ...read, readOnlyHint: false };
+    const overwrite = { ...add, destructiveHint: true };
+    expect(await response.json()).toMatchObject({
+      result: {
+        tools: [
+          { name: "list_lists", annotations: read },
+          { name: "get_list", annotations: read },
+          { name: "search", annotations: read },
+          { name: "create_list", annotations: add },
+          { name: "add_items", annotations: add },
+          { name: "update_item", annotations: overwrite },
+          { name: "toggle_item", annotations: overwrite },
+          { name: "create_attachment_upload_link", annotations: add },
+        ],
+      },
+    });
+  });
+
   test("AI-2 create_list makes the list with its items and tag in one call", async () => {
     const created = await succeeded<{ id: string }>(token, "create_list", {
       name: "Groceries",
@@ -426,6 +448,8 @@ describe("tools", () => {
         { name: "Bread", notes: "Whole grain" },
       ],
     });
+    expect(created).not.toHaveProperty("members");
+    expect(created).not.toHaveProperty("items.0.addedBy");
     const list = await ana.json<ListDetail>("GET", `/lists/${created.id}`);
     expect(list).toMatchObject({ name: "Groceries", kind: "calculator", color: "green" });
     expect(list.tags.map((tag) => tag.name)).toEqual(["Dairy"]);
@@ -465,7 +489,8 @@ describe("tools", () => {
       items: [{ name: "Milk" }, { name: "Eggs", tag: "Dairy" }],
     });
     const [milk, eggs] = items;
-    await succeeded(token, "update_item", {
+    expect(items[0]).not.toHaveProperty("addedBy");
+    const updated = await succeeded(token, "update_item", {
       listId: list.id,
       itemId: milk?.id,
       name: "Oat milk",
@@ -476,6 +501,8 @@ describe("tools", () => {
       itemId: eggs?.id,
       done: true,
     });
+    expect(updated).not.toHaveProperty("item.addedBy");
+    expect(ticked).not.toHaveProperty("item.addedBy");
     expect(ticked).toMatchObject({ item: { id: eggs?.id, done: true } });
 
     const detail = await ana.json<ListDetail>("GET", `/lists/${list.id}`);
@@ -526,11 +553,16 @@ describe("tools", () => {
       body: file,
     });
     expect(uploaded.status).toBe(201);
+    const receipt = await uploaded.json();
+    expect(receipt).toMatchObject({ itemId, name: "screenshot.png" });
+    expect(receipt).not.toHaveProperty("addedBy");
+    const shown = await succeeded(token, "get_list", { listId: list.id });
+    expect(shown.attachments).toEqual([receipt]);
     expect(server.roomEvents).toEqual([{ changed: list.id }]);
 
     const detail = await ana.json<ListDetail>("GET", `/lists/${list.id}`);
     expect(detail.attachments).toMatchObject([
-      { itemId, name: "screenshot.png", type: "image/png", size: 64 },
+      { itemId, name: "screenshot.png", type: "image/png", size: 64, addedBy: ana.accountId },
     ]);
     const stored = await ana.call(
       "GET",
@@ -584,16 +616,22 @@ describe("tools", () => {
     });
   });
 
-  test("AI-5 search through MCP returns the same results as the app's search", async () => {
+  test("AI-5 search keeps the app's matches without item attribution", async () => {
     await succeeded(token, "create_list", {
       name: "Groceries",
       tags: ["Milk run"],
       items: [{ name: "Milk" }, { name: "Bread", notes: "goes with milk" }, { name: "Eggs" }],
     });
     await succeeded(token, "create_list", { name: "Milkshake ideas" });
-    const fromApp = await ana.json("GET", "/search?q=milk");
+    const fromApp = await ana.json<SearchResults>("GET", "/search?q=milk");
+    const results = fromApp.results.map((result) => {
+      if (result.match !== "item") return result;
+      const { addedBy, ...item } = result.item;
+      expect(addedBy).toBe(ana.accountId);
+      return { ...result, item };
+    });
     const fromAssistant = await succeeded(token, "search", { query: "milk" });
-    expect(fromAssistant).toEqual(fromApp);
+    expect(fromAssistant).toEqual({ results, more: fromApp.more });
     expect((fromAssistant as { results: unknown[] }).results).toHaveLength(4);
   });
 
@@ -671,11 +709,7 @@ describe("tools", () => {
     expect(await ana.json("GET", "/account/assistants")).toHaveLength(1);
   });
 
-  test("a subscribed editor's assistant can read a list whose owner lapsed, and every change to it says the owner's subscription lapsed", async () => {
-    server.store.subscribeEveryone = false;
-    server.store.subscribe(ana.accountId, "2026-03-01T12:01:00.000Z");
-    const bea = await person("bea@example.com");
-    server.store.subscribe(bea.accountId);
+  async function shareGroceries(bea: Awaited<ReturnType<typeof person>>) {
     for (const email of ["ana@example.com", "bea@example.com"]) {
       const verified = await server.fetch(server.lastEmail(email, "verify_email")?.link ?? "");
       expect(verified.status).toBeLessThan(400);
@@ -693,6 +727,34 @@ describe("tools", () => {
       email: "bea@example.com",
     });
     await bea.json("POST", `/invitations/${invitation.id}/accept`);
+    return { list, milk };
+  }
+
+  test("an editor sees shared items without the roster or author account IDs", async () => {
+    const bea = await person("bea@example.com");
+    const { list, milk } = await shareGroceries(bea);
+    const rest = await bea.json("GET", `/lists/${list.id}`);
+    expect(rest).toMatchObject({
+      members: [{ id: ana.accountId }, { id: bea.accountId }],
+      items: [{ id: milk.id, addedBy: ana.accountId }],
+    });
+    const { tokens } = await connect(bea, "read");
+    const shown = await succeeded(tokens.access_token, "get_list", { listId: list.id });
+    expect(shown).toMatchObject({
+      shared: true,
+      role: "editor",
+      items: [{ id: milk.id, name: "Milk" }],
+    });
+    expect(shown).not.toHaveProperty("members");
+    expect(shown).not.toHaveProperty("items.0.addedBy");
+  });
+
+  test("a subscribed editor's assistant can read a list whose owner lapsed, and every change to it says the owner's subscription lapsed", async () => {
+    server.store.subscribeEveryone = false;
+    server.store.subscribe(ana.accountId, "2026-03-01T12:01:00.000Z");
+    const bea = await person("bea@example.com");
+    server.store.subscribe(bea.accountId);
+    const { list, milk } = await shareGroceries(bea);
     const beas = (await connect(bea, "read write")).tokens.access_token;
     const target = { listId: list.id, itemId: milk.id };
     const link = await succeeded<{ uploadUrl: string; headers: Record<string, string> }>(

@@ -140,6 +140,13 @@ export function mcpResource(origin: string) {
   return `${origin}${mcpPath}`;
 }
 
+export function withoutAttribution<T extends { addedBy: string | null }>({
+  addedBy: _addedBy,
+  ...data
+}: T) {
+  return data;
+}
+
 export function hasWriteScope(scope: AssistantScope) {
   return scope === "read write";
 }

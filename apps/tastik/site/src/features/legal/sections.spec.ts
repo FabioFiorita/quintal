@@ -42,6 +42,21 @@ describe("the privacy, terms and support pages", () => {
       expect(text).toContain(service);
   });
 
+  it.each([
+    ["en", "shared lists", "Disconnect"],
+    ["pt-BR", "listas compartilhadas", "Desconectar"],
+  ] as const)(
+    "explains shared list access and how to revoke it in %s",
+    (locale, shared, disconnect) => {
+      const text = legalPages.privacy.sections
+        .flatMap((section) => section.paragraphs)
+        .map((key) => legalText(translator(locale), locale, key))
+        .join(" ");
+      expect(text).toContain(shared);
+      expect(text).toContain(disconnect);
+    },
+  );
+
   it("states the fair-use limits the server enforces, written for each language", () => {
     expect(legalText(translator("en"), "en", "terms.fair.1")).toContain(
       "up to 1,000 lists, each with up to 5,000 items",
