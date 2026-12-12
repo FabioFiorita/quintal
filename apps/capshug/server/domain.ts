@@ -37,6 +37,7 @@ export {
   readRhythm,
   summarizeMonth,
   unlockChapters,
+  unlockReachedChapters,
   writeChapter,
   writeMonth,
   type RhythmLanguage,
@@ -85,6 +86,7 @@ export type { Report } from "./src/features/reports/report.pure.ts";
 export type { ReportPdf } from "./src/features/reports/report-pdf.pure.ts";
 export {
   awardAchievements,
+  awardReachedBadges,
   readAchievements,
   type AchievementStore,
 } from "./src/features/achievements/domain.ts";
