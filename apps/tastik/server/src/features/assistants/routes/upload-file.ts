@@ -9,7 +9,7 @@ import {
   declaredSize,
   requireOwnerSubscription,
 } from "../../lists/routes/shared.ts";
-import { takeUploadLink } from "../domain.ts";
+import { takeUploadLink, withoutAttribution } from "../domain.ts";
 import { assistantErrorResponses, assistantRoutes, assistantsContext } from "./shared.ts";
 
 const route = createRoute({
@@ -28,7 +28,7 @@ const route = createRoute({
   responses: {
     201: {
       description: "The file is stored on the item",
-      content: { "application/json": { schema: attachmentSchema } },
+      content: { "application/json": { schema: attachmentSchema.omit({ addedBy: true }) } },
     },
     400: assistantErrorResponses[400],
     402: assistantErrorResponses[402],
@@ -62,5 +62,5 @@ export const uploadFileRoute = assistantRoutes().openapi(route, async (context) 
     context.req.raw.body ?? new ArrayBuffer(0),
   );
   context.env.rooms.changed(link.listId);
-  return context.json(attachment, 201);
+  return context.json(withoutAttribution(attachment), 201);
 });

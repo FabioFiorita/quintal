@@ -19138,16 +19138,12 @@
                       "maximum": 26214400,
                       "description": "In bytes."
                     },
-                    "addedBy": {
-                      "type": "string",
-                      "description": "The account that added the file to this list."
-                    },
                     "createdAt": {
                       "type": "string",
                       "format": "date-time"
                     }
                   },
-                  "required": ["id", "itemId", "name", "type", "size", "addedBy", "createdAt"]
+                  "required": ["id", "itemId", "name", "type", "size", "createdAt"]
                 }
               }
             }

@@ -210,6 +210,13 @@ export default {
     "For each device you sign in on, Tastik keeps a sign-in record with your IP address and browser, to protect your account. Signing out deletes it. Otherwise, it stops working after 7 days without use.",
   "privacy.account.4":
     "On the web, a cookie keeps you signed in. It's the only cookie Tastik itself sets, and the website sets none. If you subscribe on the web, the payment form from Stripe may set its own cookies.",
+  "privacy.assistants.title": "AI assistants you connect",
+  "privacy.assistants.1":
+    "When you connect an assistant, its provider can read your lists, including shared lists, to answer your requests. This includes items, notes, links, tags and details about attached files, such as their names and sizes.",
+  "privacy.assistants.2":
+    "If you allow changes, the assistant can send Tastik new lists, items, edits and files to save. Everyone on a shared list can see changes to it.",
+  "privacy.assistants.3":
+    "Tastik keeps a record of which assistant you connected, its permissions, when you connected it and when it last used your account. In Tastik, open Assistants and choose Disconnect to delete that record and stop access. This leaves your lists intact. The provider’s own privacy policy explains how it keeps and deletes data it already received.",
   "privacy.collect.title": "Visits and errors",
   "privacy.collect.1":
     "The website and the apps count screens opened and record errors through PostHog, which never gets your account or email. For the move from the old app, the phone app records only whether its data was found on this phone and whether it came in. To count visits from the same device together, the phone app keeps a random number on your phone, the web app keeps one in your browser and the desktop app keeps one on your computer. The website keeps nothing.",

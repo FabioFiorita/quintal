@@ -78,7 +78,7 @@ function described(entry: Tool) {
     annotations: {
       title: entry.title,
       readOnlyHint: entry.access === "read",
-      destructiveHint: false,
+      destructiveHint: entry.access === "overwrite",
       openWorldHint: false,
     },
   };
@@ -96,7 +96,7 @@ async function callTool(call: McpCall, id: RequestId, params: unknown): Promise<
   if (!parsed.success) return failure(id, -32602, "Invalid tool call");
   const entry = tools.find((candidate) => candidate.name === parsed.data.name);
   if (!entry) return failure(id, -32602, `Unknown tool: ${parsed.data.name}`);
-  if (entry.access === "change" && !hasWriteScope(call.assistant.scope)) {
+  if (entry.access !== "read" && !hasWriteScope(call.assistant.scope)) {
     return {
       ...failure(id, -32003, "insufficient_scope", { requiredScope: "read write" }, 403),
       insufficientScope: true,
@@ -110,7 +110,7 @@ async function callTool(call: McpCall, id: RequestId, params: unknown): Promise<
     );
   }
   try {
-    if (entry.access === "change") {
+    if (entry.access !== "read") {
       await call.beforeChange(changeInsideList.safeParse(input.data).data?.listId);
     }
     return success(id, toolResult(await entry.run(call.toolContext(), input.data)));

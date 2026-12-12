@@ -213,6 +213,13 @@ export default {
     "Para cada aparelho em que você entra, o Tastik guarda um registro de acesso com o seu endereço IP e navegador, para proteger a sua conta. Sair da conta apaga esse registro. Caso contrário, ele para de valer depois de 7 dias sem uso.",
   "privacy.account.4":
     "Na web, um cookie mantém você conectado. É o único cookie que o próprio Tastik usa, e o site não usa nenhum. Se você assinar pela web, o formulário de pagamento do Stripe pode usar cookies próprios.",
+  "privacy.assistants.title": "Assistentes de IA que você conecta",
+  "privacy.assistants.1":
+    "Quando você conecta um assistente, a empresa que oferece o serviço pode ler suas listas, inclusive as listas compartilhadas, para atender aos seus pedidos. Isso inclui itens, notas, links, etiquetas e detalhes dos arquivos anexados, como nome e tamanho.",
+  "privacy.assistants.2":
+    "Se você permitir alterações, o assistente pode enviar listas novas, itens, alterações e arquivos para o Tastik salvar. Quem participa de uma lista compartilhada vê as alterações feitas nela.",
+  "privacy.assistants.3":
+    "O Tastik registra qual assistente você conectou, as permissões que deu, quando fez a conexão e quando o assistente usou sua conta pela última vez. No Tastik, abra Assistentes e escolha Desconectar para apagar esse registro e encerrar o acesso. Suas listas continuam como estão. A política de privacidade do serviço explica como ele guarda e apaga os dados que já recebeu.",
   "privacy.collect.title": "Visitas e erros",
   "privacy.collect.1":
     "O site e os apps contam as telas abertas e registram erros pelo PostHog, que nunca recebe a sua conta nem o seu e-mail. Na mudança do app antigo, o app de celular registra só se os dados dele foram encontrados neste celular e se vieram. Para que as visitas do mesmo aparelho sejam contadas juntas, o app de celular guarda um número aleatório no seu celular, o app da web guarda um no seu navegador e o app de computador guarda um no seu computador. O site não guarda nada.",
