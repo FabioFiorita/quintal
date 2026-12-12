@@ -608,6 +608,19 @@ describe("Capshug's first run on the phone", () => {
     },
   );
 
+  test.each([
+    ["en", ["Losartan", "Metformin", "Vitamin D"]],
+    ["pt-BR", ["Losartana", "Metformina", "Vitamina D"]],
+  ] as const)(
+    "in %s, the welcome's Today card names medicines by the names people there know",
+    async (locale, names) => {
+      await show(<OnboardingRoute />, { ...signedOut, locale });
+      for (const name of names) {
+        await expect.element(page.getByText(new RegExp(`\\s${name}$`, "u"))).toBeVisible();
+      }
+    },
+  );
+
   test("the welcome's I already have an account button leaves the first run without a question", async () => {
     const { onboarding } = await show(<OnboardingRoute />, signedOut);
     await page.getByRole("button", { name: "I already have an account" }).click();
