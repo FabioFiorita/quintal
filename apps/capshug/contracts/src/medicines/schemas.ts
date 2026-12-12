@@ -212,6 +212,11 @@ export const toThousandths = (value: number) => Math.round(value * 1000) / 1000;
 export const amount = z.number().overwrite(toThousandths).positive().max(limits.amount);
 export const stockCount = z.number().overwrite(toThousandths).min(0).max(limits.stock);
 const stockAdded = z.number().overwrite(toThousandths).positive().max(limits.stock);
+const boxSize = stockAdded
+  .nullable()
+  .describe(
+    "How many come in a full box, in the medicine's unit: the pack the bubbles and the level count from, and the quantity a refill offers. Null when unknown.",
+  );
 
 export const doseTimeSchema = z.object({ time: wallTime, amount });
 
@@ -366,6 +371,11 @@ export const createMedicineSchema = z
       .describe(
         "How many there are now. Left out or null means the stock isn't counted, rather than 0.",
       ),
+    boxSize: boxSize
+      .optional()
+      .describe(
+        "How many come in a full box. Left out or null, a counted stock above 0 becomes the box size.",
+      ),
     ...courseEnd,
     createdVia: z.enum(createdVia).optional(),
     schedules: scheduleListSchema,
@@ -391,6 +401,7 @@ export const updateMedicineSchema = z
     alert: medicineFields.alert.optional(),
     lowStockDays: medicineFields.lowStockDays.optional(),
     catalogCode: medicineFields.catalogCode,
+    boxSize: boxSize.optional(),
     schedules: scheduleListSchema
       .optional()
       .describe(
@@ -493,11 +504,11 @@ export const medicineSchema = z.object({
   alert: z.enum(alertKinds),
   lowStockDays: z.int(),
   stock: z.number().nullable().describe("The total of the stock record; null when not counted."),
-  packSize: z
+  boxSize: z
     .number()
     .nullable()
     .describe(
-      "The highest stock since the latest refill, or since counting began: the full pack that the bubbles and the level count from. Null when not counted.",
+      "How many come in a full box: the pack the bubbles and the level count from. Set when the medicine is added or edited; when counting starts without one, the stock it starts with. Null when unknown.",
     ),
   lastPrice: z
     .object({ priceCents: z.int(), currency: z.string() })

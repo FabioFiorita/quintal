@@ -9,12 +9,12 @@ export type Pack =
 
 export function packOf({
   stock,
-  packSize,
+  boxSize,
   unit,
-}: Pick<Medicine, "stock" | "packSize" | "unit">): Pack {
+}: Pick<Medicine, "stock" | "boxSize" | "unit">): Pack {
   if (stock === null) return { kind: "uncounted" };
   const left = Math.max(stock, 0);
-  const total = Math.max(packSize ?? 0, left);
+  const total = Math.max(boxSize ?? 0, left);
   const bubbles = Math.ceil(total);
   if (unit !== "count" || bubbles === 0 || bubbles > mostBubbles) {
     return { kind: "level", fraction: total === 0 ? 0 : left / total };

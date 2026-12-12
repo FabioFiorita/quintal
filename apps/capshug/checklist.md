@@ -240,9 +240,10 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### MED-1 Medicines tab as blister packs
 
-- Does: Each medicine is a blister pack, and each dose taken pops a bubble, so you see what's left.
-- Surfaces: ios
+- Does: Each medicine is a blister pack the size of its box, and each dose taken pops a bubble, so you see what's left. Medicines added before the box size was asked keep the pack they showed.
+- Surfaces: ios, server
 - Check: phone: a medicine with 10 in stock → 10 full bubbles; Take on Today → 9 full and 1 popped.
+  - server: the box size migration stores the pack each medicine showed as its box size, imported ones included (`server/src/features/medicines/box-size-migration.spec.ts`).
 
 ### MED-2 Running low turns amber with Refill
 
@@ -577,9 +578,10 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### STK-4 Refill
 
-- Does: Quantity added, purchase date, and an optional price. The price is opt-in and offers the last price paid.
+- Does: Quantity added, purchase date, and an optional price. The price is opt-in and offers the last price paid. A refill leaves the box size as it is.
 - Surfaces: ios, server
 - Check: phone: Refill +30 with R$ 24,90 → stock +30; the next refill offers R$ 24,90.
+  - server: a box of 30 with 14 left, refill 30 → stock 44, and the box is still 30.
 
 ### STK-5 Price with its currency
 
@@ -589,15 +591,16 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### STK-6 Correct the stock count
 
-- Does: "I actually have 12" records a correction instead of rewriting the number.
+- Does: "I actually have 12" records a correction instead of rewriting the number, and leaves the box size as it is.
 - Surfaces: ios, server
-- Check: server: stock 15, adjust to 12 → a −3 adjust movement, and stock is 12.
+- Check: server: stock 15, adjust to 12 → a −3 adjust movement, and stock is 12; a box of 30 corrected to 25 is still a box of 30.
 
 ### STK-7 How much the first stock is
 
-- Does: The form asks how many you have. Leaving it empty means "not counting", rather than 0, so Take still works.
-- Surfaces: ios
+- Does: The form asks how many you have. Leaving it empty means "not counting", rather than 0, so Take still works. The medicine stores how many come in a full box; when counting starts without one, the stock it starts with is the box.
+- Surfaces: ios, server
 - Check: phone: save without stock → Take works, and the pack shows "not counting".
+  - server: 14 in stock with a box of 30 → stock 14, box 30; 10 with no box → box 10; a refill of 30 on one not counting → stock 30, box 30; an edit changes the box and leaves the stock.
 
 ## Pause, archive and treatment end
 

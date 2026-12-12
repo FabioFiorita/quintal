@@ -293,9 +293,9 @@
                         "type": ["number", "null"],
                         "description": "The total of the stock record; null when not counted."
                       },
-                      "packSize": {
+                      "boxSize": {
                         "type": ["number", "null"],
-                        "description": "The highest stock since the latest refill, or since counting began: the full pack that the bubbles and the level count from. Null when not counted."
+                        "description": "How many come in a full box: the pack the bubbles and the level count from. Set when the medicine is added or edited; when counting starts without one, the stock it starts with. Null when unknown."
                       },
                       "lastPrice": {
                         "type": ["object", "null"],
@@ -606,7 +606,7 @@
                       "alert",
                       "lowStockDays",
                       "stock",
-                      "packSize",
+                      "boxSize",
                       "lastPrice",
                       "courseEndsAt",
                       "courseEndsAtStock",
@@ -795,6 +795,12 @@
                     "minimum": 0,
                     "maximum": 100000,
                     "description": "How many there are now. Left out or null means the stock isn't counted, rather than 0."
+                  },
+                  "boxSize": {
+                    "type": ["number", "null"],
+                    "exclusiveMinimum": 0,
+                    "maximum": 100000,
+                    "description": "How many come in a full box. Left out or null, a counted stock above 0 becomes the box size."
                   },
                   "courseEndsAt": {
                     "type": ["string", "null"],
@@ -1129,9 +1135,9 @@
                       "type": ["number", "null"],
                       "description": "The total of the stock record; null when not counted."
                     },
-                    "packSize": {
+                    "boxSize": {
                       "type": ["number", "null"],
-                      "description": "The highest stock since the latest refill, or since counting began: the full pack that the bubbles and the level count from. Null when not counted."
+                      "description": "How many come in a full box: the pack the bubbles and the level count from. Set when the medicine is added or edited; when counting starts without one, the stock it starts with. Null when unknown."
                     },
                     "lastPrice": {
                       "type": ["object", "null"],
@@ -1442,7 +1448,7 @@
                     "alert",
                     "lowStockDays",
                     "stock",
-                    "packSize",
+                    "boxSize",
                     "lastPrice",
                     "courseEndsAt",
                     "courseEndsAtStock",
@@ -3312,6 +3318,12 @@
                     "minLength": 1,
                     "maxLength": 64
                   },
+                  "boxSize": {
+                    "type": ["number", "null"],
+                    "exclusiveMinimum": 0,
+                    "maximum": 100000,
+                    "description": "How many come in a full box, in the medicine's unit: the pack the bubbles and the level count from, and the quantity a refill offers. Null when unknown."
+                  },
                   "schedules": {
                     "type": "array",
                     "items": {
@@ -3630,9 +3642,9 @@
                       "type": ["number", "null"],
                       "description": "The total of the stock record; null when not counted."
                     },
-                    "packSize": {
+                    "boxSize": {
                       "type": ["number", "null"],
-                      "description": "The highest stock since the latest refill, or since counting began: the full pack that the bubbles and the level count from. Null when not counted."
+                      "description": "How many come in a full box: the pack the bubbles and the level count from. Set when the medicine is added or edited; when counting starts without one, the stock it starts with. Null when unknown."
                     },
                     "lastPrice": {
                       "type": ["object", "null"],
@@ -3943,7 +3955,7 @@
                     "alert",
                     "lowStockDays",
                     "stock",
-                    "packSize",
+                    "boxSize",
                     "lastPrice",
                     "courseEndsAt",
                     "courseEndsAtStock",
@@ -4951,9 +4963,9 @@
                       "type": ["number", "null"],
                       "description": "The total of the stock record; null when not counted."
                     },
-                    "packSize": {
+                    "boxSize": {
                       "type": ["number", "null"],
-                      "description": "The highest stock since the latest refill, or since counting began: the full pack that the bubbles and the level count from. Null when not counted."
+                      "description": "How many come in a full box: the pack the bubbles and the level count from. Set when the medicine is added or edited; when counting starts without one, the stock it starts with. Null when unknown."
                     },
                     "lastPrice": {
                       "type": ["object", "null"],
@@ -5264,7 +5276,7 @@
                     "alert",
                     "lowStockDays",
                     "stock",
-                    "packSize",
+                    "boxSize",
                     "lastPrice",
                     "courseEndsAt",
                     "courseEndsAtStock",
@@ -5846,9 +5858,9 @@
                       "type": ["number", "null"],
                       "description": "The total of the stock record; null when not counted."
                     },
-                    "packSize": {
+                    "boxSize": {
                       "type": ["number", "null"],
-                      "description": "The highest stock since the latest refill, or since counting began: the full pack that the bubbles and the level count from. Null when not counted."
+                      "description": "How many come in a full box: the pack the bubbles and the level count from. Set when the medicine is added or edited; when counting starts without one, the stock it starts with. Null when unknown."
                     },
                     "lastPrice": {
                       "type": ["object", "null"],
@@ -6159,7 +6171,7 @@
                     "alert",
                     "lowStockDays",
                     "stock",
-                    "packSize",
+                    "boxSize",
                     "lastPrice",
                     "courseEndsAt",
                     "courseEndsAtStock",
@@ -6741,9 +6753,9 @@
                       "type": ["number", "null"],
                       "description": "The total of the stock record; null when not counted."
                     },
-                    "packSize": {
+                    "boxSize": {
                       "type": ["number", "null"],
-                      "description": "The highest stock since the latest refill, or since counting began: the full pack that the bubbles and the level count from. Null when not counted."
+                      "description": "How many come in a full box: the pack the bubbles and the level count from. Set when the medicine is added or edited; when counting starts without one, the stock it starts with. Null when unknown."
                     },
                     "lastPrice": {
                       "type": ["object", "null"],
@@ -7054,7 +7066,7 @@
                     "alert",
                     "lowStockDays",
                     "stock",
-                    "packSize",
+                    "boxSize",
                     "lastPrice",
                     "courseEndsAt",
                     "courseEndsAtStock",
@@ -7571,9 +7583,9 @@
                       "type": ["number", "null"],
                       "description": "The total of the stock record; null when not counted."
                     },
-                    "packSize": {
+                    "boxSize": {
                       "type": ["number", "null"],
-                      "description": "The highest stock since the latest refill, or since counting began: the full pack that the bubbles and the level count from. Null when not counted."
+                      "description": "How many come in a full box: the pack the bubbles and the level count from. Set when the medicine is added or edited; when counting starts without one, the stock it starts with. Null when unknown."
                     },
                     "lastPrice": {
                       "type": ["object", "null"],
@@ -7884,7 +7896,7 @@
                     "alert",
                     "lowStockDays",
                     "stock",
-                    "packSize",
+                    "boxSize",
                     "lastPrice",
                     "courseEndsAt",
                     "courseEndsAtStock",
@@ -8424,9 +8436,9 @@
                       "type": ["number", "null"],
                       "description": "The total of the stock record; null when not counted."
                     },
-                    "packSize": {
+                    "boxSize": {
                       "type": ["number", "null"],
-                      "description": "The highest stock since the latest refill, or since counting began: the full pack that the bubbles and the level count from. Null when not counted."
+                      "description": "How many come in a full box: the pack the bubbles and the level count from. Set when the medicine is added or edited; when counting starts without one, the stock it starts with. Null when unknown."
                     },
                     "lastPrice": {
                       "type": ["object", "null"],
@@ -8737,7 +8749,7 @@
                     "alert",
                     "lowStockDays",
                     "stock",
-                    "packSize",
+                    "boxSize",
                     "lastPrice",
                     "courseEndsAt",
                     "courseEndsAtStock",
@@ -9326,9 +9338,9 @@
                       "type": ["number", "null"],
                       "description": "The total of the stock record; null when not counted."
                     },
-                    "packSize": {
+                    "boxSize": {
                       "type": ["number", "null"],
-                      "description": "The highest stock since the latest refill, or since counting began: the full pack that the bubbles and the level count from. Null when not counted."
+                      "description": "How many come in a full box: the pack the bubbles and the level count from. Set when the medicine is added or edited; when counting starts without one, the stock it starts with. Null when unknown."
                     },
                     "lastPrice": {
                       "type": ["object", "null"],
@@ -9639,7 +9651,7 @@
                     "alert",
                     "lowStockDays",
                     "stock",
-                    "packSize",
+                    "boxSize",
                     "lastPrice",
                     "courseEndsAt",
                     "courseEndsAtStock",
@@ -10254,9 +10266,9 @@
                       "type": ["number", "null"],
                       "description": "The total of the stock record; null when not counted."
                     },
-                    "packSize": {
+                    "boxSize": {
                       "type": ["number", "null"],
-                      "description": "The highest stock since the latest refill, or since counting began: the full pack that the bubbles and the level count from. Null when not counted."
+                      "description": "How many come in a full box: the pack the bubbles and the level count from. Set when the medicine is added or edited; when counting starts without one, the stock it starts with. Null when unknown."
                     },
                     "lastPrice": {
                       "type": ["object", "null"],
@@ -10567,7 +10579,7 @@
                     "alert",
                     "lowStockDays",
                     "stock",
-                    "packSize",
+                    "boxSize",
                     "lastPrice",
                     "courseEndsAt",
                     "courseEndsAtStock",
@@ -11082,9 +11094,9 @@
                       "type": ["number", "null"],
                       "description": "The total of the stock record; null when not counted."
                     },
-                    "packSize": {
+                    "boxSize": {
                       "type": ["number", "null"],
-                      "description": "The highest stock since the latest refill, or since counting began: the full pack that the bubbles and the level count from. Null when not counted."
+                      "description": "How many come in a full box: the pack the bubbles and the level count from. Set when the medicine is added or edited; when counting starts without one, the stock it starts with. Null when unknown."
                     },
                     "lastPrice": {
                       "type": ["object", "null"],
@@ -11395,7 +11407,7 @@
                     "alert",
                     "lowStockDays",
                     "stock",
-                    "packSize",
+                    "boxSize",
                     "lastPrice",
                     "courseEndsAt",
                     "courseEndsAtStock",
@@ -12680,9 +12692,9 @@
                             "type": ["number", "null"],
                             "description": "The total of the stock record; null when not counted."
                           },
-                          "packSize": {
+                          "boxSize": {
                             "type": ["number", "null"],
-                            "description": "The highest stock since the latest refill, or since counting began: the full pack that the bubbles and the level count from. Null when not counted."
+                            "description": "How many come in a full box: the pack the bubbles and the level count from. Set when the medicine is added or edited; when counting starts without one, the stock it starts with. Null when unknown."
                           },
                           "lastPrice": {
                             "type": ["object", "null"],
@@ -12993,7 +13005,7 @@
                           "alert",
                           "lowStockDays",
                           "stock",
-                          "packSize",
+                          "boxSize",
                           "lastPrice",
                           "courseEndsAt",
                           "courseEndsAtStock",
@@ -13694,9 +13706,9 @@
                             "type": ["number", "null"],
                             "description": "The total of the stock record; null when not counted."
                           },
-                          "packSize": {
+                          "boxSize": {
                             "type": ["number", "null"],
-                            "description": "The highest stock since the latest refill, or since counting began: the full pack that the bubbles and the level count from. Null when not counted."
+                            "description": "How many come in a full box: the pack the bubbles and the level count from. Set when the medicine is added or edited; when counting starts without one, the stock it starts with. Null when unknown."
                           },
                           "lastPrice": {
                             "type": ["object", "null"],
@@ -14007,7 +14019,7 @@
                           "alert",
                           "lowStockDays",
                           "stock",
-                          "packSize",
+                          "boxSize",
                           "lastPrice",
                           "courseEndsAt",
                           "courseEndsAtStock",
@@ -14726,9 +14738,9 @@
                             "type": ["number", "null"],
                             "description": "The total of the stock record; null when not counted."
                           },
-                          "packSize": {
+                          "boxSize": {
                             "type": ["number", "null"],
-                            "description": "The highest stock since the latest refill, or since counting began: the full pack that the bubbles and the level count from. Null when not counted."
+                            "description": "How many come in a full box: the pack the bubbles and the level count from. Set when the medicine is added or edited; when counting starts without one, the stock it starts with. Null when unknown."
                           },
                           "lastPrice": {
                             "type": ["object", "null"],
@@ -15039,7 +15051,7 @@
                           "alert",
                           "lowStockDays",
                           "stock",
-                          "packSize",
+                          "boxSize",
                           "lastPrice",
                           "courseEndsAt",
                           "courseEndsAtStock",
@@ -15740,9 +15752,9 @@
                             "type": ["number", "null"],
                             "description": "The total of the stock record; null when not counted."
                           },
-                          "packSize": {
+                          "boxSize": {
                             "type": ["number", "null"],
-                            "description": "The highest stock since the latest refill, or since counting began: the full pack that the bubbles and the level count from. Null when not counted."
+                            "description": "How many come in a full box: the pack the bubbles and the level count from. Set when the medicine is added or edited; when counting starts without one, the stock it starts with. Null when unknown."
                           },
                           "lastPrice": {
                             "type": ["object", "null"],
@@ -16053,7 +16065,7 @@
                           "alert",
                           "lowStockDays",
                           "stock",
-                          "packSize",
+                          "boxSize",
                           "lastPrice",
                           "courseEndsAt",
                           "courseEndsAtStock",
@@ -16760,9 +16772,9 @@
                             "type": ["number", "null"],
                             "description": "The total of the stock record; null when not counted."
                           },
-                          "packSize": {
+                          "boxSize": {
                             "type": ["number", "null"],
-                            "description": "The highest stock since the latest refill, or since counting began: the full pack that the bubbles and the level count from. Null when not counted."
+                            "description": "How many come in a full box: the pack the bubbles and the level count from. Set when the medicine is added or edited; when counting starts without one, the stock it starts with. Null when unknown."
                           },
                           "lastPrice": {
                             "type": ["object", "null"],
@@ -17073,7 +17085,7 @@
                           "alert",
                           "lowStockDays",
                           "stock",
-                          "packSize",
+                          "boxSize",
                           "lastPrice",
                           "courseEndsAt",
                           "courseEndsAtStock",
@@ -18082,9 +18094,9 @@
                             "type": ["number", "null"],
                             "description": "The total of the stock record; null when not counted."
                           },
-                          "packSize": {
+                          "boxSize": {
                             "type": ["number", "null"],
-                            "description": "The highest stock since the latest refill, or since counting began: the full pack that the bubbles and the level count from. Null when not counted."
+                            "description": "How many come in a full box: the pack the bubbles and the level count from. Set when the medicine is added or edited; when counting starts without one, the stock it starts with. Null when unknown."
                           },
                           "lastPrice": {
                             "type": ["object", "null"],
@@ -18395,7 +18407,7 @@
                           "alert",
                           "lowStockDays",
                           "stock",
-                          "packSize",
+                          "boxSize",
                           "lastPrice",
                           "courseEndsAt",
                           "courseEndsAtStock",
@@ -19096,9 +19108,9 @@
                             "type": ["number", "null"],
                             "description": "The total of the stock record; null when not counted."
                           },
-                          "packSize": {
+                          "boxSize": {
                             "type": ["number", "null"],
-                            "description": "The highest stock since the latest refill, or since counting began: the full pack that the bubbles and the level count from. Null when not counted."
+                            "description": "How many come in a full box: the pack the bubbles and the level count from. Set when the medicine is added or edited; when counting starts without one, the stock it starts with. Null when unknown."
                           },
                           "lastPrice": {
                             "type": ["object", "null"],
@@ -19409,7 +19421,7 @@
                           "alert",
                           "lowStockDays",
                           "stock",
-                          "packSize",
+                          "boxSize",
                           "lastPrice",
                           "courseEndsAt",
                           "courseEndsAtStock",

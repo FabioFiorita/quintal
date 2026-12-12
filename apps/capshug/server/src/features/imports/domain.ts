@@ -1,6 +1,7 @@
 import { doseMovement, type DosesContext } from "../doses/domain.ts";
 import { missedAfter, type DoseRecord } from "../doses/plan.pure.ts";
 import {
+  boxSizeStartingAt,
   MedicinesError,
   reviseSchedules,
   selfPerson,
@@ -264,6 +265,7 @@ function importedMedicine(
     alert: planned.alert,
     lowStockDays: planned.lowStockDays,
     countsStock: planned.stock !== null,
+    boxSize: boxSizeStartingAt(planned.stock),
     courseEndsAt: planned.courseEndsAt,
     courseEndsAtStock: planned.courseEndsAtStock,
     catalogCode: planned.catalogCode,

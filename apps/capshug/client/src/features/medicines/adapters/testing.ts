@@ -87,7 +87,7 @@ export function testCapshugMedicines(
         alert: "notification",
         lowStockDays: 7,
         stock: null,
-        packSize: null,
+        boxSize: null,
         lastPrice: null,
         courseEndsAt: null,
         courseEndsAtStock: null,
@@ -349,15 +349,15 @@ export function testCapshugMedicines(
       await rejectsWith(client.recordStock(other.id, refill), 409, "id_taken");
     });
 
-    test("MED-1 and STK-4: the pack counts from the latest refill, and the last price paid comes back", async () => {
+    test("MED-1 and STK-4: the box size stays through refills and corrections, and the last price paid comes back", async () => {
       const made = await client.createMedicine(medicine({ stock: 10 }));
-      expect(made).toMatchObject({ stock: 10, packSize: 10, lastPrice: null });
+      expect(made).toMatchObject({ stock: 10, boxSize: 10, lastPrice: null });
       const corrected = await client.recordStock(made.id, {
         id: client.newId(),
         kind: "adjust",
         count: 5,
       });
-      expect(corrected).toMatchObject({ stock: 5, packSize: 10 });
+      expect(corrected).toMatchObject({ stock: 5, boxSize: 10 });
       const paid = await client.recordStock(made.id, {
         id: client.newId(),
         kind: "refill",
@@ -367,7 +367,7 @@ export function testCapshugMedicines(
       });
       expect(paid).toMatchObject({
         stock: 35,
-        packSize: 35,
+        boxSize: 10,
         lastPrice: { priceCents: 2490, currency: "BRL" },
       });
       const unpriced = await client.recordStock(made.id, {
@@ -377,11 +377,26 @@ export function testCapshugMedicines(
       });
       expect(unpriced).toMatchObject({
         stock: 55,
-        packSize: 55,
+        boxSize: 10,
         lastPrice: { priceCents: 2490, currency: "BRL" },
       });
       const uncounted = await client.createMedicine(medicine({ name: "Uncounted" }));
-      expect(uncounted).toMatchObject({ stock: null, packSize: null, lastPrice: null });
+      expect(uncounted).toMatchObject({ stock: null, boxSize: null, lastPrice: null });
+      const opened = await client.createMedicine(
+        medicine({ name: "Opened", stock: 14, boxSize: 30 }),
+      );
+      expect(opened).toMatchObject({ stock: 14, boxSize: 30 });
+      const resized = await client.updateMedicine(opened.id, {
+        version: opened.version,
+        boxSize: 20,
+      });
+      expect(resized).toMatchObject({ stock: 14, boxSize: 20 });
+      const started = await client.recordStock(uncounted.id, {
+        id: client.newId(),
+        kind: "refill",
+        quantity: 30,
+      });
+      expect(started).toMatchObject({ stock: 30, boxSize: 30 });
     });
 
     test("a treatment end on a date or at a stock amount finishes the medicine", async () => {

@@ -36,7 +36,7 @@ describe("Capshug's Refill screen", () => {
     await page.getByRole("button", { name: "Add to stock" }).click();
     await expect
       .poll(async () => (await client.listMedicines())[0])
-      .toMatchObject({ stock: 35, packSize: 35, lastPrice: { priceCents: 1250, currency: "USD" } });
+      .toMatchObject({ stock: 35, lastPrice: { priceCents: 1250, currency: "USD" } });
   });
 
   test("offers the last price paid, in its currency, in Portuguese", async () => {

@@ -81,6 +81,7 @@ export const medicines = sqliteTable(
     version: integer().notNull(),
     createdAt: text("created_at").notNull(),
     updatedAt: text("updated_at").notNull(),
+    boxSize: real("box_size"),
   },
   (table) => [
     index("medicines_person").on(table.personId),

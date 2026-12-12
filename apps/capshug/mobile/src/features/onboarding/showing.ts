@@ -68,7 +68,7 @@ export function useShowing(): Showing {
     pack: (taken) =>
       packOf({
         stock: stock === null ? null : Math.max(stock - (taken ? amount : 0), 0),
-        packSize: stock,
+        boxSize: stock,
         unit: draft.unit,
       }),
     writeTime: clock.writeTime,
