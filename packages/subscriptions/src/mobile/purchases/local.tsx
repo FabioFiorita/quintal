@@ -34,13 +34,14 @@ export function createLocalPurchases({
     const outcome = next ?? "bought";
     next = undefined;
     if (outcome === "failed") return events.onPurchaseFailed();
-    if (outcome === "cancelled" || !user) return;
+    if (outcome === "cancelled" || !user) return events.onPurchaseCancelled();
     bought.push({ user, period: plan.period });
     onBought?.();
     events.onPurchaseCompleted(plan);
   }
 
   function restore(events: PaywallEvents) {
+    events.onRestoreStarted();
     const outcome = nextRestore;
     nextRestore = undefined;
     if (outcome === "failed") return events.onRestoreFailed();

@@ -60,6 +60,8 @@ interface StorePaywallProps {
   onPurchaseStarted: (event: { packageBeingPurchased: unknown }) => void;
   onPurchaseCompleted: () => void;
   onPurchaseError: () => void;
+  onPurchaseCancelled: () => void;
+  onRestoreStarted: () => void;
   onRestoreCompleted: (event: { customerInfo: unknown }) => void;
   onRestoreError: () => void;
 }
@@ -75,6 +77,8 @@ function recorder() {
     onPurchaseStarted: (plan) => seen.push(["started", plan]),
     onPurchaseCompleted: (plan) => seen.push(["completed", plan]),
     onPurchaseFailed: () => seen.push(["failed"]),
+    onPurchaseCancelled: () => seen.push(["cancelled"]),
+    onRestoreStarted: () => seen.push(["restore started"]),
     onRestoreCompleted: () => seen.push(["restored"]),
     onNothingRestored: () => seen.push(["nothing restored"]),
     onRestoreFailed: () => seen.push(["restore failed"]),
@@ -154,11 +158,15 @@ describe("RevenueCat purchases on the phone", () => {
     paywall.onPurchaseCompleted();
     paywall.onPurchaseStarted(monthly);
     paywall.onPurchaseError();
+    paywall.onPurchaseStarted(monthly);
+    paywall.onPurchaseCancelled();
     expect(seen).toEqual([
       ["started", { period: "yearly", freeTrial: true }],
       ["completed", { period: "yearly", freeTrial: true }],
       ["started", { period: "monthly", freeTrial: false }],
       ["failed"],
+      ["started", { period: "monthly", freeTrial: false }],
+      ["cancelled"],
     ]);
   });
 
@@ -179,9 +187,16 @@ describe("RevenueCat purchases on the phone", () => {
     paywall.onPurchaseStarted({
       packageBeingPurchased: { packageType: "LIFETIME", product: { introPrice: null } },
     });
+    paywall.onRestoreStarted();
     paywall.onRestoreCompleted(restoredCustomer({ pro: { isActive: true } }));
+    paywall.onRestoreStarted();
     paywall.onRestoreError();
-    expect(seen).toEqual([["restored"], ["restore failed"]]);
+    expect(seen).toEqual([
+      ["restore started"],
+      ["restored"],
+      ["restore started"],
+      ["restore failed"],
+    ]);
   });
 
   test("a restore that finds no subscription is neither a purchase nor a restore, and the paywall hears nothing was restored", () => {

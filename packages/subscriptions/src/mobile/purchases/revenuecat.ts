@@ -69,6 +69,8 @@ export function createRevenueCatPurchases(
         if (started) events.onPurchaseCompleted(started);
       },
       onPurchaseError: () => events.onPurchaseFailed(),
+      onPurchaseCancelled: () => events.onPurchaseCancelled(),
+      onRestoreStarted: () => events.onRestoreStarted(),
       onRestoreCompleted: ({ customerInfo }) => {
         if (!subscribed(customerInfo)) return events.onNothingRestored();
         onBought?.();
