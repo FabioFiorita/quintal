@@ -91,6 +91,7 @@ export async function addSampleMedicines(client: LocalCapshugClient, clock: Samp
     strength: "50 mg",
     form: "pill",
     color: "blue",
+    boxSize: 30,
     stock: historyDays + 30,
     schedules: [daily(["08:00"], 1, localDay(1 - historyDays))],
   });
