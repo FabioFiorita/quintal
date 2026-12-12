@@ -8,6 +8,7 @@ import {
   KeyboardProvider,
   KeyboardStickyView,
   useKeyboardState,
+  type KeyboardAwareScrollViewRef,
 } from "react-native-keyboard-controller";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
@@ -167,8 +168,12 @@ export function KeyboardFooterScreen({
   const underNativeHeader = (use(HeaderHeightContext) ?? 0) > 0;
   const keyboardOpen = useKeyboardState((state) => state.isVisible);
   const scrolled = useRef(0);
+  const keyboardAware = useRef<KeyboardAwareScrollViewRef | null>(null);
   const [contentBelow, setContentBelow] = useState(false);
   const rooms = useKeyboardRooms();
+  const followTypedFieldPastGrowingContent = () => {
+    if (keyboardOpen) keyboardAware.current?.assureFocusedInputVisible();
+  };
   const measure = () => {
     const { content, viewport } = sizesRef.current;
     setContentBelow(content - viewport - scrolled.current > 2);
@@ -179,6 +184,7 @@ export function KeyboardFooterScreen({
       <KeyboardAwareScroll
         ref={(node) => {
           scrollRef.current = node;
+          keyboardAware.current = node;
         }}
         className="flex-1"
         contentContainerClassName="px-5 pt-5 pb-6"
@@ -198,6 +204,7 @@ export function KeyboardFooterScreen({
         onContentSizeChange={(_width, height) => {
           sizesRef.current = { ...sizesRef.current, content: height };
           measure();
+          followTypedFieldPastGrowingContent();
         }}
       >
         <KeyboardRoomContext value={rooms.keep}>{children}</KeyboardRoomContext>

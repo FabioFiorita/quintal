@@ -1,9 +1,15 @@
-import { createContext, use, type ReactNode, type Ref } from "react";
+import { createContext, use, useState, type ReactNode, type Ref } from "react";
 import { ScrollView } from "./react-native.tsx";
 
 type ScrollViewProps = Parameters<typeof ScrollView>[0];
 
 const Tracking = createContext(false);
+
+let keyboardVisible = false;
+
+export function setKeyboardVisible(visible: boolean) {
+  keyboardVisible = visible;
+}
 
 export function KeyboardProvider({ children }: { children?: ReactNode }) {
   return <Tracking value>{children}</Tracking>;
@@ -52,14 +58,23 @@ export function KeyboardAwareScrollView({
   onScroll?: ScrollViewProps["onScroll"];
   scrollEventThrottle?: number;
 }) {
+  const [assured, setAssured] = useState(0);
+  const withAssure = (node: HTMLDivElement | null) => {
+    if (node !== null) {
+      Object.assign(node, { assureFocusedInputVisible: () => setAssured((times) => times + 1) });
+    }
+    if (typeof ref === "function") return ref(node);
+    if (ref) ref.current = node;
+  };
   return (
     <div
       data-testid="keyboard-aware-scroll"
       data-keyboard-aware={String(enabled)}
       data-keyboard-bottom-offset={bottomOffset}
+      data-focused-input-assured={assured}
     >
       <ScrollView
-        ref={ref}
+        ref={withAssure}
         contentInsetAdjustmentBehavior="automatic"
         onLayout={onLayout}
         onContentSizeChange={onContentSizeChange}
@@ -92,5 +107,5 @@ export function KeyboardStickyView({
 }
 
 export function useKeyboardState<T>(select: (state: { isVisible: boolean; height: number }) => T) {
-  return select({ isVisible: false, height: 0 });
+  return select({ isVisible: keyboardVisible, height: keyboardVisible ? 336 : 0 });
 }
