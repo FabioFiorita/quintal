@@ -123,6 +123,11 @@ function refreshWhatChangesAffect(queryClient: QueryClient) {
   ]);
 }
 
+export function refreshAfterChangesElsewhere(queryClient: QueryClient) {
+  if (changesInFlight(queryClient) > 0) return;
+  return refreshMedicinesAndDays(queryClient);
+}
+
 export function refreshAfterChanges(queryClient: QueryClient) {
   if (changesInFlight(queryClient) > 1) return;
   return refreshWhatChangesAffect(queryClient);

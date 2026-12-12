@@ -651,6 +651,18 @@ describe("REM-5 and REM-6: acting on a reminder", () => {
     await expect.poll(() => notifications.delivered().map(({ data }) => data)).toEqual([other]);
   });
 
+  test("REM-10: a dose recorded outside the app while Today is open, by the alarm's ✓, a widget, Siri or another phone, shows taken without leaving the app", async () => {
+    const { client, notifications, reminder } = await dueAtEight();
+    if (reminder.kind !== "doses_due") throw new Error("Expected a dose reminder.");
+    await client.takeDoses({ doses: reminder.doses, takenAt: at(8, 5).toISOString() });
+    await notifications.silentPush({
+      kind: "doses_resolved",
+      doseIds: reminder.doses.map(({ id }) => id),
+    });
+    await expect.element(button("Take Losartana")).not.toBeInTheDocument();
+    await expect.element(button("Take Metformina")).toBeVisible();
+  });
+
   test("REM-5: the reminder's buttons read in English on an English phone", async () => {
     const english = await show(<TodayRoute />, { timeZone: () => timeZone });
     await expect

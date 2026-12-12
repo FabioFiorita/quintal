@@ -1,4 +1,5 @@
 import {
+  refreshAfterChangesElsewhere,
   snoozeDosesMutationOptions,
   takeDosesMutationOptions,
   type CapshugClient,
@@ -79,7 +80,10 @@ export function listenForReminders({
     }),
   );
   const stopClears = notifications.onSilentClear((doseIds) =>
-    notifications.dismissNotifications(doseIds).catch(report),
+    Promise.all([
+      notifications.dismissNotifications(doseIds),
+      refreshAfterChangesElsewhere(queryClient),
+    ]).then(() => undefined, report),
   );
   return () => {
     stopActions();
