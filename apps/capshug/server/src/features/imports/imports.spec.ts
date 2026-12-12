@@ -5,7 +5,9 @@ import type {
   LegacyImportResult,
   LegacyImportStatus,
   Medicine,
+  RegisterDevice,
   Report,
+  RhythmProfile,
   Today,
 } from "@capshug/contracts";
 import { tokenSessionHeader } from "@quintal/auth/contracts";
@@ -680,6 +682,31 @@ const takenEverySixHours = (count: number) =>
     const at = new Date(Date.parse("2026-11-01T12:00:00.000Z") + index * 6 * 3_600_000);
     return dose(ids.dipirona, at.toISOString(), "taken", at.toISOString());
   });
+
+test("IMP-2: chapters and badges the old app's doses already passed unlock at import, with no notification", async () => {
+  const ana = await signUp();
+  await json(
+    await call(ana.token, "POST", "/devices", {
+      id: crypto.randomUUID(),
+      pushToken: "ExponentPushToken[phone]",
+      platform: "ios",
+      language: "pt-BR",
+      criticalAlertsEnabled: false,
+    } satisfies RegisterDevice),
+  );
+  await importOne(ana.token, { stock: 30, doses: takenEverySixHours(120) });
+
+  const profile = await json<RhythmProfile>(await call(ana.token, "GET", "/rhythm/profile"));
+  expect(profile).toMatchObject({ takenTotal: 120, next: { milestone: 200, remaining: 80 } });
+  expect(profile.chapters.map(({ milestone, unlockedAt }) => [milestone, unlockedAt])).toEqual([
+    [50, evening],
+  ]);
+  const achievements = await json<Achievements>(await call(ana.token, "GET", "/achievements"));
+  expect(achievements.earned.filter(({ badge }) => badge.startsWith("takenTotal"))).toEqual(
+    [10, 25, 50, 100].map((count) => ({ badge: `takenTotal${count}`, earnedAt: evening })),
+  );
+  expect(server.push.sent.filter(({ kind }) => kind === "alert")).toEqual([]);
+});
 
 test("an imported medicine with 30 left after 120 taken doses and no refill is a box of 30, not 150", async () => {
   const ana = await signUp();

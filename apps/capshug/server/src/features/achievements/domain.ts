@@ -51,6 +51,12 @@ export async function awardAchievements<Badge extends string>(
   changes: DoseChanges,
 ) {
   if (!changes.doses.some(({ status }) => status === "taken")) return;
+  await awardReachedBadges(context);
+}
+
+export async function awardReachedBadges<Badge extends string>(
+  context: AchievementsContext<Badge>,
+) {
   const reached = badgesReached(context.badgeTargets, await countsOf(context));
   if (reached.length > 0) {
     await context.achievements.award(context.accountId, reached, context.now());

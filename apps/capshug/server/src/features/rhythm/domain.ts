@@ -124,6 +124,10 @@ export async function unlockChapters(
   changes: DoseChanges,
 ): Promise<Milestone[]> {
   if (!changes.doses.some(({ status }) => status === "taken")) return [];
+  return unlockReachedChapters(context);
+}
+
+export async function unlockReachedChapters(context: RhythmContext): Promise<Milestone[]> {
   const [takenTimes, chapters] = await Promise.all([
     context.rhythm.takenTimes(context.accountId),
     context.rhythm.chapters(context.accountId),
