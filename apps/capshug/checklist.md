@@ -99,10 +99,12 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### SUB-5 Old Pro buyers get the subscription free
 
-- Does: An Apple ID that bought the old app's one-time Pro upgrade gets the subscription for good, on iPhone and iPad, once it restores in the app. RevenueCat maps the old product to the subscription, proven with a sandbox purchase first.
+- Does: An Apple ID that bought the old app's one-time Pro upgrade gets the subscription for good, on iPhone and iPad, with no tap and no Apple ID prompt. When the phone holds the old app's data, the app checks the store silently once per account on that phone, right after sign-in, and opening the app waits for that check. The server's answer decides: an old buyer sees "Your Pro purchase still counts" once, then Today, with no paywall; anyone else lands where a new account with no plan lands. RevenueCat maps the old product to the subscription, proven with a sandbox purchase first.
 - Surfaces: ios, server
 - Check: server: a RevenueCat stub returning a lifetime entitlement → active with no expiry.
-  - Integration: a sandbox Apple ID owning the old product → Restore → full access.
+  - mobile: the check runs once per account on the phone, only with the old app's data, and a failed check runs again on the next launch.
+  - mobile: an old buyer sees the kept-purchase screen, then Today, with no paywall; someone who never bought reaches the paywall.
+  - Integration: a sandbox Apple ID owning the old product → sign in on a phone with the old app's data → full access, with no Restore.
 
 ### SUB-6 Restore purchases
 

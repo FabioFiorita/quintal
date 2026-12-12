@@ -31,6 +31,7 @@ import {
   forgetJourneyOnSignOut,
   memoryStorage,
   onboardingOnDevice,
+  type DeviceStorage,
 } from "@quintal/onboarding/client";
 import type { SavedJourney } from "@quintal/onboarding/contracts";
 import { focusManager, QueryClientProvider } from "@tanstack/react-query";
@@ -52,6 +53,7 @@ import { createLocalAlarmClock } from "@quintal/apple/local";
 import { keepAlarmsCurrent } from "../features/alarms/keep-current.ts";
 import { createLocalPhotos } from "../integrations/photo-picker/local.ts";
 import { IntegrationsProvider } from "../integrations/provider.ts";
+import { oldPurchaseOnDevice } from "@quintal/subscriptions/mobile";
 import { createLocalPurchases } from "@quintal/subscriptions/mobile/purchases/local";
 import { localPaywallLabels } from "../integrations/purchases/local.ts";
 import { startReviewPrompt } from "../integrations/review/prompt.ts";
@@ -89,6 +91,8 @@ export function useTestScreen() {
       notifications: notificationOptions,
       alarms: alarmOptions = { access: "unsupported" },
       oldApp = noOldApp,
+      storeHoldsPurchase = false,
+      phone = memoryStorage(),
       ...options
     }: Partial<LocalCapshugClientOptions> & {
       locale?: Locale;
@@ -100,6 +104,8 @@ export function useTestScreen() {
       notifications?: LocalNotificationsOptions;
       alarms?: Parameters<typeof createLocalAlarmClock>[0];
       oldApp?: OldAppFixture;
+      storeHoldsPurchase?: boolean;
+      phone?: DeviceStorage;
       before?: (client: LocalCapshugClient) => Promise<unknown>;
       speech?: LocalSpeechOptions;
       apple?: LocalAppleModelOptions;
@@ -131,7 +137,9 @@ export function useTestScreen() {
     const notifications = createLocalNotifications(notificationOptions);
     const alarms = createLocalAlarmClock(alarmOptions);
     const oldAppData = createLocalOldAppData(oldApp);
-    const importDevice = importOnDevice(memoryStorage(), "capshug");
+    const importDevice = importOnDevice(phone, "capshug");
+    const oldPurchase = oldPurchaseOnDevice(phone, "capshug");
+    if (storeHoldsPurchase) purchases.storeHoldsPurchase();
     const errorReporting = createLocalErrorReporting(errorContextSchema);
     const reporting = errorReporting.reporting;
     const queryClient = createAppQueryClient(client);
@@ -158,6 +166,7 @@ export function useTestScreen() {
       alarms: alarms.clock,
       oldAppData: oldAppData.data,
       importDevice,
+      oldPurchase,
       reviewPrompt: {
         recordAction() {
           review.actions += 1;

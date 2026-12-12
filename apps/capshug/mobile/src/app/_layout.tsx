@@ -110,6 +110,7 @@ function Navigator() {
         confirmsEmail,
         ready,
         welcomes,
+        carriedOver,
         reads,
         firstScreen,
         opensAddMedicine,
@@ -153,6 +154,15 @@ function Navigator() {
                 options={onboardingRoute}
                 listeners={{
                   focus: () => analytics.screenViewed({ screen: "onboarding", locale }),
+                }}
+              />
+            </Stack.Protected>
+            <Stack.Protected guard={carriedOver} redirectTo={firstScreen}>
+              <Stack.Screen
+                name="kept-purchase"
+                options={{ title: "", headerLargeTitle: false, gestureEnabled: false }}
+                listeners={{
+                  focus: () => analytics.screenViewed({ screen: "kept-purchase", locale }),
                 }}
               />
             </Stack.Protected>

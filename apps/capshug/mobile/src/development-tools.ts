@@ -17,6 +17,7 @@ export function capshugDevTools(
   client: () => LocalCapshugClient | undefined,
   onboarding: OnboardingOnDevice,
   firstMedicine: FirstMedicineOnDevice,
+  holdOldPurchase?: () => Promise<void>,
 ) {
   return createDevTools({
     useSubscriptionState,
@@ -29,6 +30,7 @@ export function capshugDevTools(
         forgetOnboarding: async () => {
           await Promise.all([onboarding.forget(), firstMedicine.forget()]);
         },
+        holdOldPurchase,
         deleteEverything: async () => {
           for (const { id } of await local.listMedicines()) await local.deleteMedicine(id);
         },

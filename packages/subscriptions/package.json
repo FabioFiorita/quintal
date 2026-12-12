@@ -10,6 +10,7 @@
     "./client/local": "./src/client/local.ts",
     "./mobile": "./src/mobile/index.ts",
     "./mobile/dev-tools": "./src/mobile/dev-tools.tsx",
+    "./mobile/old-purchase": "./src/mobile/old-purchase.ts",
     "./mobile/purchases/local": "./src/mobile/purchases/local.tsx",
     "./mobile/purchases/revenuecat": "./src/mobile/purchases/revenuecat.ts",
     "./mobile/purchases/testing": "./src/mobile/purchases/testing.ts",

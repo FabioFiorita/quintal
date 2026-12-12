@@ -7,6 +7,8 @@ export interface EntryFacts {
   readonly medicineCount: number | undefined;
   readonly reachedAccount: boolean;
   readonly importing: boolean;
+  readonly returning: boolean;
+  readonly carriedOver: boolean;
 }
 
 export function entry({
@@ -16,13 +18,17 @@ export function entry({
   medicineCount,
   reachedAccount,
   importing,
+  returning,
+  carriedOver: syncedOver,
 }: EntryFacts) {
   const unconfirmed = signedIn && !verified;
   const ready = signedIn && verified;
   const imports = ready && importing;
   const lapsed = ready && !imports && subscription?.active === false;
   const newcomer = lapsed && medicineCount === 0;
-  const welcomes = !signedIn || ((newcomer || unconfirmed) && reachedAccount);
+  const carriedOver = ready && !imports && syncedOver && subscription?.active === true;
+  const welcomesBack = !signedIn && returning;
+  const welcomes = !signedIn || (reachedAccount && (unconfirmed || (newcomer && !returning)));
   const confirmsEmail = unconfirmed && !welcomes;
   const firstScreen = welcomes
     ? "/onboarding"
@@ -30,9 +36,11 @@ export function entry({
       ? "/verify-email"
       : imports
         ? "/import"
-        : newcomer
-          ? "/subscribe"
-          : "/";
+        : carriedOver
+          ? "/kept-purchase"
+          : newcomer
+            ? "/subscribe"
+            : "/";
   return {
     signsIn: !signedIn,
     confirmsEmail,
@@ -41,7 +49,9 @@ export function entry({
     lapsed,
     newcomer,
     welcomes,
-    reads: ready && !imports && !newcomer,
+    welcomesBack,
+    carriedOver,
+    reads: ready && !imports && !newcomer && !carriedOver,
     firstScreen,
   } as const;
 }

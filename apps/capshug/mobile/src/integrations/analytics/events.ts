@@ -31,6 +31,7 @@ export const screens = [
   "privacy",
   "terms",
   "import",
+  "kept-purchase",
 ] as const;
 export type ScreenName = (typeof screens)[number];
 

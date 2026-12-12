@@ -30,6 +30,7 @@ import type { AlarmClock } from "@quintal/apple";
 import { createLocalAlarmClock } from "@quintal/apple/local";
 import { createLocalPhotos } from "./integrations/photo-picker/local.ts";
 import { createLocalPurchases } from "@quintal/subscriptions/mobile/purchases/local";
+import type { OldPurchaseOnDevice } from "@quintal/subscriptions/mobile";
 import { localPaywallLabels } from "./integrations/purchases/local.ts";
 import type { AppleModel } from "@quintal/ai/apple";
 import { createLocalAppleModel } from "@quintal/ai/apple/local";
@@ -42,18 +43,35 @@ export function subscribeLocalClient() {
   localClient?.subscribe();
 }
 
+let localPurchases: ReturnType<typeof createLocalPurchases> | undefined;
+
 export function developmentPurchases(locale: Locale) {
-  return createLocalPurchases({
+  localPurchases = createLocalPurchases({
     labels: localPaywallLabels(locale),
     onBought: subscribeLocalClient,
-  }).purchases;
+  });
+  return localPurchases.purchases;
+}
+
+async function holdOldPurchase(oldPurchase: OldPurchaseOnDevice) {
+  const accountId = (await localClient?.session())?.account.id;
+  if (!accountId) return;
+  localPurchases?.storeHoldsPurchase();
+  localClient?.lapse();
+  await oldPurchase.checkAgain(accountId);
 }
 
 export function developmentDevTools(
   onboarding: OnboardingOnDevice,
   firstMedicine: FirstMedicineOnDevice,
+  oldPurchase: OldPurchaseOnDevice,
 ) {
-  return capshugDevTools(() => localClient, onboarding, firstMedicine);
+  return capshugDevTools(
+    () => localClient,
+    onboarding,
+    firstMedicine,
+    () => holdOldPurchase(oldPurchase),
+  );
 }
 
 const oldCapshugPhoneLabels = {
@@ -103,6 +121,7 @@ export function developmentIntegrations(
   | "nativeSignIn"
   | "oldAppData"
   | "importDevice"
+  | "oldPurchase"
 > {
   const { analytics } = createLocalAnalytics(createAnalytics, (entry) =>
     console.info(`CAPSHUG_ANALYTICS ${JSON.stringify(entry)}`),
