@@ -29,7 +29,7 @@ export function PackPicture({ medicine, quiet }: { medicine: Medicine; quiet: bo
   const more = pack.extraBoxes > 0 ? moreBoxesText(t, pack.extraBoxes) : null;
   const label = more ? `${level}, ${more}` : level;
   return (
-    <View className="flex-row items-center gap-3">
+    <View className="flex-row flex-wrap items-center gap-x-3 gap-y-1.5">
       {pack.kind === "bubbles" ? (
         <Bubbles
           full={pack.full}
