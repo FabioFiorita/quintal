@@ -2750,6 +2750,12 @@
                               "maximum": 365,
                               "description": "How many days the course lasts; null for no end."
                             },
+                            "boxSize": {
+                              "type": ["number", "null"],
+                              "exclusiveMinimum": 0,
+                              "maximum": 100000,
+                              "description": "How many come in a full box, in the unit. Null when the AI couldn't read it; the person fills it in before saving."
+                            },
                             "notes": {
                               "type": ["string", "null"],
                               "maxLength": 2000
@@ -2764,6 +2770,7 @@
                             "times",
                             "everyHours",
                             "courseDays",
+                            "boxSize",
                             "notes"
                           ]
                         },
@@ -2855,6 +2862,12 @@
                             "maximum": 365,
                             "description": "How many days the course lasts; null for no end."
                           },
+                          "boxSize": {
+                            "type": ["number", "null"],
+                            "exclusiveMinimum": 0,
+                            "maximum": 100000,
+                            "description": "How many come in a full box, in the unit. Null when the AI couldn't read it; the person fills it in before saving."
+                          },
                           "notes": {
                             "type": ["string", "null"],
                             "maxLength": 2000
@@ -2879,6 +2892,7 @@
                           "times",
                           "everyHours",
                           "courseDays",
+                          "boxSize",
                           "notes",
                           "activeIngredient",
                           "catalogCode"

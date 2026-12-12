@@ -38,7 +38,7 @@ describe("adding a medicine by hand on the phone", () => {
     await textbox("Name").fill("Amoxicilina");
     await button("Capsule").click();
     await textbox("Strength (optional)").fill("500 mg");
-    await textbox("How many do you have? (optional)").fill("21");
+    await textbox("How many do you have now? (optional)").fill("21");
     await button("Add a time").click();
     await button("Add a time").click();
     await expect.element(pickerField("Time 1")).toHaveValue("08:00");
@@ -88,7 +88,9 @@ describe("adding a medicine by hand on the phone", () => {
     await expect.element(page.getByText("Dose", { exact: true })).toBeVisible();
     await button("Liquid").click();
     await expect.element(page.getByText("Dose in mL", { exact: true })).toBeVisible();
-    await expect.element(textbox("How much do you have, in mL? (optional)")).toBeInTheDocument();
+    await expect
+      .element(textbox("How much do you have now, in mL? (optional)"))
+      .toBeInTheDocument();
   });
 
   test("ADD-9 and STK-7: a chosen color, and an empty stock that isn't counted", async () => {
@@ -101,6 +103,43 @@ describe("adding a medicine by hand on the phone", () => {
     expect(await client.listMedicines()).toMatchObject([
       { name: "Dipirona", color: "red", stock: null, schedules: [{ kind: "as_needed" }] },
     ]);
+  });
+
+  test("STK-7: the full box fills how many you have now, and 14 left from a box of 30 saves both", async () => {
+    const { client } = await show(addByHand);
+    await textbox("Name").fill("Losartana");
+    const box = textbox("How many come in a full box? (optional)");
+    const now = textbox("How many do you have now? (optional)");
+    await box.fill("30");
+    await expect.element(now).toHaveValue("30");
+    await now.fill("14");
+    await box.fill("20");
+    await expect.element(now).toHaveValue("14");
+    await box.fill("30");
+    await button("Add").click();
+    await expect.poll(routerNavigations).toEqual(["navigation.goBack"]);
+    expect(await client.listMedicines()).toMatchObject([{ stock: 14, boxSize: 30 }]);
+  });
+
+  test("STK-7: in Portuguese, a new box needs nothing else typed", async () => {
+    const { client } = await show(addByHand, { locale: "pt-BR" });
+    await textbox("Nome").fill("Losartana");
+    await textbox("Quantos vêm na caixa? (opcional)").fill("30");
+    await expect.element(textbox("Quantos você tem agora? (opcional)")).toHaveValue("30");
+    await button("Adicionar").click();
+    await expect.poll(routerNavigations).toEqual(["navigation.goBack"]);
+    expect(await client.listMedicines()).toMatchObject([{ stock: 30, boxSize: 30 }]);
+  });
+
+  test("STK-7: a box of 0 or a word says what to fix, and sends nothing", async () => {
+    const { client } = await show(addByHand);
+    await textbox("Name").fill("Losartana");
+    await textbox("How many come in a full box? (optional)").fill("0");
+    await button("Add").click();
+    await expect
+      .element(page.getByText("Enter how many come in a full box as a number, or leave it empty."))
+      .toBeVisible();
+    expect(await client.listMedicines()).toEqual([]);
   });
 
   test("ADD-12: Anvisa names show under Name as it is typed; one tap fills it, links its ingredient and closes the list", async () => {
@@ -311,7 +350,7 @@ describe("adding a medicine by hand on the phone", () => {
     await expect.element(page.getByText("Dose", { exact: true })).toBeVisible();
     await button("Injection").click();
     await button("Units").click();
-    await textbox("How much do you have, in units? (optional)").fill("300");
+    await textbox("How much do you have now, in units? (optional)").fill("300");
     await textbox("Dose at time 1").fill("10");
     await button("Add").click();
     await expect.poll(routerNavigations).toEqual(["navigation.goBack"]);
@@ -330,7 +369,7 @@ describe("adding a medicine by hand on the phone", () => {
     await expect.element(button("Aplicações")).toHaveAttribute("aria-selected", "true");
     await button("UI").click();
     await expect.element(page.getByText("Dose em UI", { exact: true })).toBeVisible();
-    await textbox("Quanto você tem, em UI? (opcional)").fill("300");
+    await textbox("Quanto você tem agora, em UI? (opcional)").fill("300");
     await button("Adicionar").click();
     await expect.poll(routerNavigations).toEqual(["navigation.goBack"]);
     expect((await client.listMedicines())[0]).toMatchObject({ unit: "iu", stock: 300 });

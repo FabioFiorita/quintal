@@ -63,6 +63,18 @@ describe("editing a medicine on the phone", () => {
     expect(after?.version).toBe(2);
   });
 
+  test("STK-7: the box size can change, and the stock stays", async () => {
+    const { client } = await show(<EditMedicineScreen medicineId={medicineId} />, {
+      before: addLosartana,
+    });
+    const box = textbox("How many come in a full box? (optional)");
+    await expect.element(box).toHaveValue("30");
+    await box.fill("28");
+    await button("Save").click();
+    await expect.poll(routerNavigations).toEqual(["back"]);
+    expect(await client.listMedicines()).toMatchObject([{ stock: 30, boxSize: 28 }]);
+  });
+
   test("a rename keeps the schedule's revision", async () => {
     const { client } = await show(<EditMedicineScreen medicineId={medicineId} />, {
       before: addLosartana,

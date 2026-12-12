@@ -26,6 +26,7 @@ async function losartana(client: ReturnType<typeof localClient>) {
         times: [],
         everyHours: null,
         courseDays: null,
+        boxSize: null,
         notes: null,
       },
     ],

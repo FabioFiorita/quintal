@@ -29,6 +29,7 @@ const phoneDraft = {
   times: ["08:00", "20:00"],
   everyHours: null,
   courseDays: null,
+  boxSize: null,
   notes: null,
 };
 
@@ -42,6 +43,7 @@ function read(overrides: Partial<Read> = {}): Read {
     times: ["20:00", "08:00"],
     everyHours: null,
     courseDays: null,
+    boxSize: null,
     notes: null,
     ...overrides,
   };
@@ -78,6 +80,7 @@ export function testCapshugDrafts(
             times: ["08:00", "20:00"],
             everyHours: null,
             courseDays: null,
+            boxSize: null,
             notes: null,
             activeIngredient: "losartana",
             catalogCode: expect.stringMatching(/^\d{9}$/),

@@ -32,6 +32,7 @@ function read(overrides: Partial<Read> = {}): Read {
     times: ["08:00", "20:00"],
     everyHours: null,
     courseDays: null,
+    boxSize: null,
     notes: null,
     ...overrides,
   };
@@ -46,6 +47,7 @@ const phoneDraft = {
   times: ["08:00", "20:00"],
   everyHours: null,
   courseDays: null,
+  boxSize: null,
   notes: null,
 };
 
@@ -101,6 +103,7 @@ test("ADD-2: a typed sentence answers the expected draft", async () => {
       times: ["08:00", "20:00"],
       everyHours: null,
       courseDays: null,
+      boxSize: null,
       notes: null,
       activeIngredient: losartanaInCatalog.activeIngredient,
       catalogCode: losartanaInCatalog.catalogCode,
@@ -205,6 +208,13 @@ test("ADD-1: a photo of the box answers a draft that passes the contract", async
   expect(server.ai.requests).toMatchObject([{ prompt: draftPhotoPrompt, images: [boxPhoto] }]);
 });
 
+test("ADD-1: a box that says 30 comprimidos answers a box of 30, and a box size that can't be right is left out", async () => {
+  const token = await signUp();
+  server.ai.answer({ medicines: [read({ boxSize: 30 }), read({ boxSize: -2 })] });
+  const drafts = await draftsOf(await draft(token, { photo: boxPhoto }));
+  expect(drafts.map(({ boxSize }) => boxSize)).toEqual([30, null]);
+});
+
 test("ADD-4: a prescription that names three medicines answers three drafts", async () => {
   const token = await signUp();
   server.ai.answer({
@@ -240,6 +250,7 @@ test("ADD-5: fields the AI couldn't read come back empty, and nothing is saved",
       times: [],
       everyHours: null,
       courseDays: null,
+      boxSize: null,
       notes: null,
       activeIngredient: losartanaInCatalog.activeIngredient,
       catalogCode: losartanaInCatalog.catalogCode,

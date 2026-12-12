@@ -66,6 +66,8 @@ export function reviewedDraftOf(
     form,
     unit: unitForForm(form, read.unit ?? undefined),
     strength: read.strength ?? "",
+    boxSize: read.boxSize === null ? "" : amountField(read.boxSize, locale),
+    stock: read.boxSize === null ? "" : amountField(read.boxSize, locale),
     notes: read.notes ?? "",
     schedules: blank.schedules.map((schedule) => scheduleOf(read, schedule, newId, locale)),
     courseEnd: {

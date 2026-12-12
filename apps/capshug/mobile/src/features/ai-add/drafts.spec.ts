@@ -15,6 +15,7 @@ function read(overrides: Partial<MedicineDraft> = {}): MedicineDraft {
     times: ["08:00", "20:00"],
     everyHours: null,
     courseDays: null,
+    boxSize: null,
     notes: null,
     activeIngredient: null,
     catalogCode: null,

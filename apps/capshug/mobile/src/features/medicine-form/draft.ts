@@ -47,6 +47,7 @@ export interface MedicineDraft {
   readonly form: MedicineForm;
   readonly unit: DoseUnit;
   readonly strength: string;
+  readonly boxSize: string;
   readonly color: MedicineColor;
   readonly alert: AlertKind;
   readonly notes: string;
@@ -67,6 +68,7 @@ export type FieldProblem =
   | { readonly kind: "missingName" }
   | { readonly kind: "tooLong"; readonly max: number }
   | { readonly kind: "stock" }
+  | { readonly kind: "boxSize" }
   | { readonly kind: "dose" }
   | { readonly kind: "missingTime"; readonly verb: DoseVerb }
   | { readonly kind: "whole"; readonly max: number }
@@ -117,6 +119,7 @@ export function newMedicineDraft(
     form: "pill",
     unit: unitForForm("pill"),
     strength: "",
+    boxSize: "",
     color: newMedicineDefaults.color,
     alert: newMedicineDefaults.alert,
     notes: "",
@@ -161,6 +164,7 @@ export function medicineDraftOf(medicine: Medicine, locale: string): MedicineDra
     form: medicine.form,
     unit: medicine.unit,
     strength: medicine.strength ?? "",
+    boxSize: medicine.boxSize === null ? "" : amountField(medicine.boxSize, locale),
     color: medicine.color,
     alert: medicine.alert,
     notes: medicine.notes,
@@ -184,6 +188,7 @@ export function newMedicineDraftOf(input: CreateMedicine, locale: string): NewMe
     form: input.form,
     unit: input.unit ?? unitForForm(input.form),
     strength: input.strength ?? "",
+    boxSize: input.boxSize == null ? "" : amountField(input.boxSize, locale),
     color: input.color ?? newMedicineDefaults.color,
     alert: input.alert ?? newMedicineDefaults.alert,
     notes: input.notes ?? "",
@@ -191,6 +196,11 @@ export function newMedicineDraftOf(input: CreateMedicine, locale: string): NewMe
     stock: input.stock == null ? "" : amountField(input.stock, locale),
     courseEnd: courseEndDraftOf(input, locale),
   };
+}
+
+export function withFields(draft: NewMedicineDraft, fields: MedicineDraft): NewMedicineDraft {
+  const followsBox = draft.stock === draft.boxSize;
+  return { ...draft, ...fields, stock: followsBox ? fields.boxSize : draft.stock };
 }
 
 export const repetitions = [
@@ -351,6 +361,7 @@ function medicineFields(check: Checker, draft: MedicineDraft) {
     form: draft.form,
     unit: draft.unit,
     strength: check.text("strength", draft.strength, limits.strengthLength, false),
+    boxSize: boxSizeOf(check, draft.boxSize),
     color: draft.color,
     alert: draft.alert,
     notes: check.text("notes", draft.notes, limits.notesLength, false) ?? "",
@@ -363,6 +374,16 @@ function stockOf(check: Checker, field: string, value: string, problem: FieldPro
   const amount = readAmount(value);
   if (amount === null || amount > limits.stock) {
     check.flag(field, problem);
+    return null;
+  }
+  return amount;
+}
+
+function boxSizeOf(check: Checker, value: string) {
+  if (value.trim() === "") return null;
+  const amount = readAmount(value);
+  if (amount === null || amount <= 0 || amount > limits.stock) {
+    check.flag("boxSize", { kind: "boxSize" });
     return null;
   }
   return amount;

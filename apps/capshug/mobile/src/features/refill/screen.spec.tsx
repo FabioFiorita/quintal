@@ -39,6 +39,27 @@ describe("Capshug's Refill screen", () => {
       .toMatchObject({ stock: 35, lastPrice: { priceCents: 1250, currency: "USD" } });
   });
 
+  test("STK-4: offers one box, so a box of 30 adds 30 with one tap", async () => {
+    const { client } = await show(<RefillScreen medicineId={medicineId} />, {
+      before: (client) =>
+        client.createMedicine({
+          id: medicineId,
+          name: "Losartana",
+          form: "pill",
+          stock: 14,
+          boxSize: 30,
+          schedules: [{ id: client.newId(), kind: "as_needed", startsOn: "2026-12-04" }],
+        }),
+    });
+    await expect
+      .element(page.getByRole("textbox", { name: "How many did you buy?" }))
+      .toHaveValue("30");
+    await page.getByRole("button", { name: "Add to stock" }).click();
+    await expect
+      .poll(async () => (await client.listMedicines())[0])
+      .toMatchObject({ stock: 44, boxSize: 30 });
+  });
+
   test("offers the last price paid, in its currency, in Portuguese", async () => {
     const { client } = await show(<RefillScreen medicineId={medicineId} />, {
       locale: "pt-BR",
@@ -68,6 +89,7 @@ describe("Capshug's Refill screen", () => {
     const { client } = await show(<RefillScreen medicineId={medicineId} />, {
       before: (client) => addMetformina(client, medicineId),
     });
+    await page.getByRole("textbox", { name: "How many did you buy?" }).fill("");
     await page.getByRole("textbox", { name: "Price in USD (optional)" }).fill("cheap");
     await page.getByRole("button", { name: "Add to stock" }).click();
     await expect.element(page.getByText("Enter how much you bought as a number.")).toBeVisible();

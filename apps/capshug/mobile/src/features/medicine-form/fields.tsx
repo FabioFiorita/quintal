@@ -34,6 +34,7 @@ import {
   fieldOf,
   newDoseTime,
   newSchedule,
+  withFields,
   type CourseEndDraft,
   type DoseTimeDraft,
   type MedicineDraft,
@@ -404,6 +405,32 @@ export function StockField({
   );
 }
 
+export function BoxSizeField({
+  value,
+  unit,
+  problem,
+  onChange,
+}: {
+  value: string;
+  unit: DoseUnit;
+  problem: ProblemText;
+  onChange: (value: string) => void;
+}) {
+  const { t } = useLanguage();
+  return (
+    <TextField
+      label={howMuchLabel(t, unit, {
+        many: "medicineForm.boxHowMany",
+        much: "medicineForm.boxHowMuch",
+      })}
+      value={value}
+      onChange={onChange}
+      keyboard="decimal"
+      error={problem("boxSize")}
+    />
+  );
+}
+
 export function CourseEndFields({
   draft,
   unit,
@@ -522,6 +549,12 @@ export function MedicineFields({
         placeholder={t("medicineForm.strengthExample")}
         error={problem("strength")}
       />
+      <BoxSizeField
+        value={draft.boxSize}
+        unit={unit}
+        problem={problem}
+        onChange={(boxSize) => set({ boxSize })}
+      />
       {afterForm}
       <SwatchPicker
         label={t("medicineForm.color")}
@@ -602,7 +635,7 @@ export function NewMedicineFields({
     <MedicineFields
       draft={draft}
       problem={problem}
-      onChange={(fields) => onChange({ ...draft, ...fields })}
+      onChange={(fields) => onChange(withFields(draft, fields))}
       newId={newId}
       today={today}
       afterName={afterName}

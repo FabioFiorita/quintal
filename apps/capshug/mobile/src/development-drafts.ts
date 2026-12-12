@@ -17,6 +17,7 @@ function read(overrides: Partial<Read>): Read {
     times: [],
     everyHours: null,
     courseDays: null,
+    boxSize: null,
     notes: null,
     ...overrides,
   };
