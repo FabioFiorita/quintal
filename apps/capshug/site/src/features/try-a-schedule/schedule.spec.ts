@@ -31,8 +31,14 @@ describe("trying a schedule on the home page", () => {
     expect(stock(taken)).toBe("Stock runs out in 6 days");
 
     const refilled = refill(taken);
-    expect(packState(refilled.medicine)).toMatchObject({ left: 23, popped: 0, low: false });
-    expect(stock(refilled)).toBe("Stock runs out in 11 days");
+    expect(packState(refilled.medicine)).toMatchObject({
+      left: 33,
+      open: 13,
+      popped: 7,
+      extraBoxes: 1,
+      low: false,
+    });
+    expect(stock(refilled)).toBe("Stock runs out in 16 days");
   });
 
   it("takes a dose only once", () => {

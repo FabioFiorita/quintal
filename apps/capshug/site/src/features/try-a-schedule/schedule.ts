@@ -30,8 +30,7 @@ export const examples: Readonly<Record<ScheduleChoice, Medicine>> = {
       cycle: null,
     },
     stock: 14,
-    packSize: 20,
-    box: 10,
+    box: 20,
   },
   weekdays: {
     verb: doseVerb("capsule"),
@@ -46,7 +45,6 @@ export const examples: Readonly<Record<ScheduleChoice, Medicine>> = {
       cycle: null,
     },
     stock: 8,
-    packSize: 10,
     box: 10,
   },
   hours: {
@@ -59,14 +57,12 @@ export const examples: Readonly<Record<ScheduleChoice, Medicine>> = {
       first: { time: "06:00", amount: 1 },
     },
     stock: 26,
-    packSize: 30,
     box: 30,
   },
   as_needed: {
     verb: doseVerb("pill"),
     schedule: { ...started, id: "as_needed", kind: "as_needed" },
     stock: 10,
-    packSize: 10,
     box: 10,
   },
 };
@@ -130,7 +126,7 @@ export function take(day: Day, index: number | null, now: string): Day {
 
 export function refill(day: Day): Day {
   const stock = day.medicine.stock + day.medicine.box;
-  return { ...day, medicine: { ...day.medicine, stock, packSize: stock } };
+  return { ...day, medicine: { ...day.medicine, stock } };
 }
 
 export function dosesLeft(day: Day) {

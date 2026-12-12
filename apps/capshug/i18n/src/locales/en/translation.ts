@@ -204,6 +204,8 @@ export default {
   "medicines.endsToday": "Treatment ends today",
   "medicines.endsTomorrow": "Treatment ends tomorrow",
   "medicines.notCounting": "Not counting",
+  "medicines.moreBoxesOne": "+1 box",
+  "medicines.moreBoxesMany": "+{{number}} boxes",
   "medicines.left": "{{amount}} left",
   "medicines.leftWithUnit": "{{amount}} {{unit}} left",
   "medicines.packLevel": "{{left}} of {{total}} left",

@@ -5,7 +5,7 @@ import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { setPlatform } from "@quintal/mobile-testing/react-native";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { page } from "vitest/browser";
+import { page, type Locator } from "vitest/browser";
 import MedicinesRoute from "../../app/(tabs)/(medicines)/medicines.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
 
@@ -24,6 +24,12 @@ function daily(client: LocalCapshugClient, amount = 1): ScheduleInput {
 
 function asNeeded(client: LocalCapshugClient): ScheduleInput {
   return { id: client.newId(), kind: "as_needed", startsOn: today };
+}
+
+function rowsOf(pack: Locator) {
+  return [...pack.element().children].map((row) =>
+    [...row.children].map((half) => half.children.length),
+  );
 }
 
 function add(
@@ -61,8 +67,44 @@ describe("Capshug's Medicines screen", () => {
     });
     const pack = page.getByLabelText("Losartana, 9 of 10 left");
     await expect.element(pack).toBeInTheDocument();
-    expect(pack.element().children).toHaveLength(10);
+    expect(rowsOf(pack)).toEqual([[5], [5]]);
     await expect.element(page.getByText("Stock runs out in 9 days")).toBeVisible();
+  });
+
+  test("MED-1: 15 is three rows of 5, 30 is three rows of 5 and 5, and 44 with boxes of 30 is the open box and +1 box", async () => {
+    await show(<MedicinesRoute />, {
+      before: async (client) => {
+        await add(client, { name: "Atenolol", form: "pill", stock: 15 });
+        await add(client, { name: "Losartana", form: "pill", stock: 30 });
+        const metformina = await add(client, {
+          name: "Metformina",
+          form: "pill",
+          stock: 14,
+          boxSize: 30,
+        });
+        await client.recordStock(metformina.id, {
+          id: client.newId(),
+          kind: "refill",
+          quantity: 30,
+        });
+      },
+    });
+    const fifteen = page.getByLabelText("Atenolol, 15 of 15 left");
+    await expect.element(fifteen).toBeInTheDocument();
+    expect(rowsOf(fifteen)).toEqual([[5], [5], [5]]);
+    const thirty = page.getByLabelText("Losartana, 30 of 30 left");
+    expect(rowsOf(thirty)).toEqual([
+      [5, 5],
+      [5, 5],
+      [5, 5],
+    ]);
+    const open = page.getByLabelText("Metformina, 14 of 30 left, +1 box");
+    expect(rowsOf(open)).toEqual([
+      [5, 5],
+      [5, 5],
+      [5, 5],
+    ]);
+    await expect.element(page.getByText("+1 box", { exact: true })).toBeVisible();
   });
 
   test("MED-1 and MED-2: a full, a partly taken, an empty and a running-low pack keep one slot per dose", async () => {
@@ -87,7 +129,7 @@ describe("Capshug's Medicines screen", () => {
     ]) {
       const pack = page.getByLabelText(label);
       await expect.element(pack).toBeInTheDocument();
-      expect(pack.element().children).toHaveLength(10);
+      expect(rowsOf(pack)).toEqual([[5], [5]]);
       await expect.element(page.getByText(text, { exact: true })).toBeVisible();
     }
     expect(page.getByRole("button", { name: "Refill", exact: true }).elements()).toHaveLength(2);
@@ -164,7 +206,7 @@ describe("Capshug's Medicines screen", () => {
     await expect.element(page.getByText("300 units left", { exact: true })).toBeVisible();
     const pack = page.getByLabelText("Ozempic, 4 of 4 left");
     await expect.element(pack).toBeInTheDocument();
-    expect(pack.element().children).toHaveLength(4);
+    expect(rowsOf(pack)).toEqual([[4]]);
   });
 
   test("ADD-8: in Portuguese, an insulin pen counts in UI", async () => {

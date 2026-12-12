@@ -1,4 +1,4 @@
-import { isRunningLow, type Medicine } from "@capshug/contracts";
+import { boxesOf, isRunningLow, type Medicine } from "@capshug/contracts";
 import { Pressable, View } from "react-native";
 import {
   Bubbles,
@@ -14,32 +14,41 @@ import {
 } from "../../ui/index.ts";
 import type { MedicineActions } from "./actions.ts";
 import { packOf } from "./pack.ts";
-import { quantityText, statusText, stockLines } from "./wording.ts";
+import { moreBoxesText, quantityText, statusText, stockLines } from "./wording.ts";
 
 export function PackPicture({ medicine, quiet }: { medicine: Medicine; quiet: boolean }) {
   const { t, locale } = useLanguage();
   const pack = packOf(medicine);
   if (pack.kind === "uncounted") return null;
-  const label = t("medicines.namedPackLevel", {
+  const { box, open } = boxesOf(medicine.stock ?? 0, medicine.boxSize);
+  const level = t("medicines.namedPackLevel", {
     name: medicine.name,
-    left: quantityText(t, locale, Math.max(medicine.stock ?? 0, 0), medicine.unit),
-    total: quantityText(
-      t,
-      locale,
-      Math.max(medicine.boxSize ?? 0, medicine.stock ?? 0),
-      medicine.unit,
-    ),
+    left: quantityText(t, locale, open, medicine.unit),
+    total: quantityText(t, locale, box, medicine.unit),
   });
-  return pack.kind === "bubbles" ? (
-    <Bubbles
-      full={pack.full}
-      popped={pack.popped}
-      color={medicine.color}
-      label={label}
-      quiet={quiet}
-    />
-  ) : (
-    <Level fraction={pack.fraction} color={medicine.color} label={label} quiet={quiet} />
+  const more = pack.extraBoxes > 0 ? moreBoxesText(t, pack.extraBoxes) : null;
+  const label = more ? `${level}, ${more}` : level;
+  return (
+    <View className="flex-row flex-wrap items-center gap-x-3 gap-y-1.5">
+      {pack.kind === "bubbles" ? (
+        <Bubbles
+          full={pack.full}
+          rows={pack.rows}
+          color={medicine.color}
+          label={label}
+          quiet={quiet}
+        />
+      ) : (
+        <View className="flex-1">
+          <Level fraction={pack.fraction} color={medicine.color} label={label} quiet={quiet} />
+        </View>
+      )}
+      {more ? (
+        <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+          <Text variant="quiet">{more}</Text>
+        </View>
+      ) : null}
+    </View>
   );
 }
 

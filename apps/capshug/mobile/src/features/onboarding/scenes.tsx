@@ -120,13 +120,7 @@ function PackPicture({ pack, label, pops }: { pack: Pack; label: string; pops?: 
       return null;
     case "bubbles":
       return (
-        <Bubbles
-          full={pack.full}
-          popped={pack.popped}
-          color={draft.color}
-          label={label}
-          pops={pops}
-        />
+        <Bubbles full={pack.full} rows={pack.rows} color={draft.color} label={label} pops={pops} />
       );
     case "level":
       return <Level fraction={pack.fraction} color={draft.color} label={label} />;

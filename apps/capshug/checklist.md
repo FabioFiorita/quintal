@@ -240,9 +240,9 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### MED-1 Medicines tab as blister packs
 
-- Does: Each medicine is a blister pack the size of its box, and each dose taken pops a bubble, so you see what's left. Medicines added before the box size was asked keep the pack they showed.
+- Does: Each medicine is a blister pack the size of its box, and each dose taken pops a bubble, so you see what's left. Packs up to 25 bubbles are rows of 5; bigger packs are rows of 10 with a gap after the fifth. With more than one box, the pack is the open box with "+1 box" beside it. Medicines added before the box size was asked keep the pack they showed.
 - Surfaces: ios, server
-- Check: phone: a medicine with 10 in stock → 10 full bubbles; Take on Today → 9 full and 1 popped.
+- Check: phone: a medicine with 10 in stock → 2 rows of 5 full bubbles; Take on Today → 9 full and 1 popped. 15 → 3 rows of 5; 30 → 3 rows of 5 and 5; 14 from a box of 30 → 30 bubbles with 16 popped; 44 with boxes of 30 → the open box of 14 of 30 with "+1 box" ("+1 caixa" in Portuguese).
   - server: the box size migration stores the pack each medicine showed as its box size, imported ones included (`server/src/features/medicines/box-size-migration.spec.ts`).
 
 ### MED-2 Running low turns amber with Refill
@@ -261,7 +261,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 - Does: Counted forms with up to 60 doses get bubbles. Medicines measured in mL, g or puffs, and larger counts, get a level instead.
 - Surfaces: ios
-- Check: phone: a 100 mL syrup taking 5 mL → a level at 95% after one dose.
+- Check: phone: a 100 mL syrup taking 5 mL → a level at 95% after one dose; a box of 60 pills → bubbles, a box of 61 → a level.
 
 ### MED-5 Order of the list
 
