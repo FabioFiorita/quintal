@@ -18,7 +18,9 @@ export function quantityText(t: Translate, locale: Locale, amount: number, unit:
 }
 
 export function moreBoxesText(t: Translate, count: number) {
-  return count === 1 ? t("medicines.moreBoxesOne") : t("medicines.moreBoxes", { count });
+  return count === 1
+    ? t("medicines.moreBoxesOne")
+    : t("medicines.moreBoxesMany", { number: count });
 }
 
 export function leftText(t: Translate, locale: Locale, stock: number, unit: Medicine["unit"]) {

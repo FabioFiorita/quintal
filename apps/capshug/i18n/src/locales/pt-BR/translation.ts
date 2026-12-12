@@ -210,7 +210,7 @@ export default {
   "medicines.endsTomorrow": "Tratamento termina amanhã",
   "medicines.notCounting": "Sem contar estoque",
   "medicines.moreBoxesOne": "+1 caixa",
-  "medicines.moreBoxes": "+{{count}} caixas",
+  "medicines.moreBoxesMany": "+{{number}} caixas",
   "medicines.left": "Estoque: {{amount}}",
   "medicines.leftWithUnit": "Estoque: {{amount}} {{unit}}",
   "medicines.packLevel": "{{left}} de {{total}} no estoque",
