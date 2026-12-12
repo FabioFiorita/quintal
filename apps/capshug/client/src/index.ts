@@ -53,6 +53,7 @@ export {
   medicineChange,
   medicineInfoKey,
   medicinesKey,
+  refreshAfterChangesElsewhere,
 } from "./features/medicines/keys.ts";
 export {
   medicineActivityQueryOptions,
