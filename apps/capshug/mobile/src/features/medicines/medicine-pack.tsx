@@ -1,4 +1,5 @@
 import { boxesOf, isRunningLow, type Medicine } from "@capshug/contracts";
+import type { Locale, Translate } from "@capshug/i18n";
 import { Pressable, View } from "react-native";
 import {
   Bubbles,
@@ -16,18 +17,29 @@ import type { MedicineActions } from "./actions.ts";
 import { packOf } from "./pack.ts";
 import { moreBoxesText, quantityText, statusText, stockLines } from "./wording.ts";
 
-export function PackPicture({ medicine, quiet }: { medicine: Medicine; quiet: boolean }) {
-  const { t, locale } = useLanguage();
+function packLevel(
+  t: Translate,
+  locale: Locale,
+  medicine: Medicine,
+  key: "medicines.packLevel" | "medicines.namedPackLevel",
+) {
   const pack = packOf(medicine);
   if (pack.kind === "uncounted") return null;
   const { box, open } = boxesOf(medicine.stock ?? 0, medicine.boxSize);
-  const level = t("medicines.namedPackLevel", {
+  const level = t(key, {
     name: medicine.name,
     left: quantityText(t, locale, open, medicine.unit),
     total: quantityText(t, locale, box, medicine.unit),
   });
+  return pack.extraBoxes > 0 ? `${level}, ${moreBoxesText(t, pack.extraBoxes)}` : level;
+}
+
+export function PackPicture({ medicine, quiet }: { medicine: Medicine; quiet: boolean }) {
+  const { t, locale } = useLanguage();
+  const pack = packOf(medicine);
+  const label = packLevel(t, locale, medicine, "medicines.namedPackLevel");
+  if (pack.kind === "uncounted" || label === null) return null;
   const more = pack.extraBoxes > 0 ? moreBoxesText(t, pack.extraBoxes) : null;
-  const label = more ? `${level}, ${more}` : level;
   return (
     <View className="flex-row flex-wrap items-center gap-x-3 gap-y-1.5">
       {pack.kind === "bubbles" ? (
@@ -86,6 +98,15 @@ export function MedicinePack({
         <View className="flex-row items-start gap-2">
           <Pressable
             accessibilityRole="button"
+            accessibilityLabel={[
+              medicine.name,
+              medicine.strength,
+              packLevel(t, locale, medicine, "medicines.packLevel"),
+              ...stock,
+              status,
+            ]
+              .filter(Boolean)
+              .join(", ")}
             onPress={onOpen}
             onLongPress={onActions}
             className="flex-1 gap-3 active:opacity-70"
@@ -96,7 +117,9 @@ export function MedicinePack({
               </Text>
               {medicine.strength ? <Text variant="quiet">{medicine.strength}</Text> : null}
             </View>
-            <PackPicture medicine={medicine} quiet={paused || medicine.finished} />
+            <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+              <PackPicture medicine={medicine} quiet={paused || medicine.finished} />
+            </View>
             <View className="gap-0.5">
               {stock.map((line) => (
                 <StockText key={line} low={low}>
