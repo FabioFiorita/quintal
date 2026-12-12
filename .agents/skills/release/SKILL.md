@@ -1,14 +1,14 @@
 ---
 name: release
-description: Release a product (Tastik or Capshug) to its server, web app, Mac app, site and phone app, in order, with the owner's approval at each step that reaches people, the checks after each surface and what to do when a step fails.
+description: Deploy Tastik or Capshug, build and release their apps, verify each surface and recover from failures.
 ---
 
 # Release
 
-Deploy a server and site independently of app builds and public releases. Every step that
-reaches people needs the owner's approval for this release; asking to prepare a release is
-not that approval. Run vendor CLIs (Wrangler, EAS, App Store Connect) through the `secret`
-skill, which picks the product's account.
+Use the owner's approval in the conversation once for the agreed product, changes and surfaces.
+A request to prepare a release stops before production. Development rehearsals and routine
+retries within scope need no further approval. Ask before expanding scope, destroying data
+or publishing to a store. A migration outside the agreed release needs separate approval. Run vendor CLIs through the `secret` skill for the product's account.
 
 ## Before you start
 
@@ -16,7 +16,8 @@ skill, which picks the product's account.
    iteration. Only bump it when the owner chooses a new public version. EAS increments
    preview and production build numbers remotely for both products.
 2. **Deployment.** Use a commit on `main` whose Check run passed. Identify each deployment by
-   commit, even when the version is unchanged. Check the run's SHA before approving it.
+   commit, even when the version is unchanged. Before dispatch, verify that the tip of `main`
+   contains only the agreed changes for the product. Check the run's SHA against that commit.
 3. **Public release.** Reserve immutable `<product>-v<version>` tags for public releases.
    Never move a tag or replace a published binary. A new public binary after publication
    needs a new version. Server and site fixes can still deploy independently.
@@ -39,22 +40,21 @@ step that fails and follow its "When it fails".
 
 | Step                  | The owner approves                                                         |
 | --------------------- | -------------------------------------------------------------------------- |
-| Server, web app, site | The production deployment in the run’s environment review                  |
+| Server, web app, site | The scoped production deployment in the conversation                       |
 | Mac app               | Publishing the GitHub Release (an agent creates it as a draft)             |
 | Phone update          | `--owner-approved-production` on `tooling/release/ota.ts`, once per update |
 | Phone binary          | The TestFlight upload; App Review submission is the owner's own step       |
 
 ## 1 and 2. Server, web app and site: the release workflow
 
-With the owner's approval run
+For an approved production deployment run
 `gh workflow run release.yml --ref main -f product=<product> -f environment=production`.
-GitHub must allow the `main` branch on the protected production environment with owner review.
+GitHub allows `main` in both environments. Dispatch starts the run without a second approval.
 A tag push starts neither workflow.
 
 1. **Plans.** Require a manual run from `main` and a green Check on that exact commit.
-2. **Builds and tests** the server, site and Tastik web app before approval.
-3. **Waits** for the owner's approval on the `production` environment.
-4. **Deploys the server** through `tooling/release/deploy.ts`. Under the deployment lock,
+2. **Builds and tests** the server, site and Tastik web app before deploying.
+3. **Deploys the server** through `tooling/release/deploy.ts`. Under the deployment lock,
    compare migrations against the commit currently serving `/api/health`. An existing Worker
    must report a known ancestor of the candidate, even for a same-version deploy.
    Record the live Worker and a D1 restore point, apply migrations, deploy the commit
@@ -62,7 +62,7 @@ A tag push starts neither workflow.
    `/api/subscription` without a session answers 401 and, for Tastik, that `/app/` serves the
    web app just built. When the check fails, it rolls the Worker back to the version that was
    live, if that version answered `/api/health` before the migration, and the job turns red.
-5. **Deploys the site** the same way, checking the home page, `/pt-BR` and `/privacy`.
+4. **Deploys the site** the same way, checking the home page, `/pt-BR` and `/privacy`.
 
 Rules that make the way back safe:
 
@@ -99,7 +99,7 @@ When it fails:
 After any change to the workflow or `deploy.ts`, and before a product's first release,
 rehearse it against development, which nothing in production shares:
 `gh workflow run release.yml --ref main -f product=<product> -f environment=development`. It runs every step above against
-`dev.<product>.fabiofiorita.com` behind the `development` environment's approval, and for the
+`dev.<product>.fabiofiorita.com` in the `development` environment, and for the
 site builds and checks the live site without deploying. Add `-f rehearse_rollback=true` to fail
 the server's check on purpose and watch development roll back.
 
@@ -113,13 +113,13 @@ through the `secret` skill from a clean checkout of the released commit.
 
 ## 3. Mac app (Tastik)
 
-Run `gh workflow run mac-app.yml --ref main` for a signed test artifact only.
+For an agreed Mac test build, run `gh workflow run mac-app.yml --ref main` for a signed artifact.
 For a public release, tag the approved green commit with `git tag tastik-v<version> <commit>`,
 push that tag and run `gh workflow run mac-app.yml --ref tastik-v<version>`. The workflow runs
 on GitHub's macOS runners.
 
 1. **Plans** a main build or validates the tag against Tastik's version and green commit.
-2. **Waits** for the owner's approval on the `production` environment, which holds the Developer
+2. **Uses** the `production` environment for signing. It holds the Developer
    ID certificate (`CSC_LINK`, `CSC_KEY_PASSWORD`) and the App Store Connect key (`ASC_*`).
 3. **Builds, signs and notarizes** with `pnpm --filter @tastik/desktop package:production --notarize`.
 4. **Checks** the app inside the DMG with `pnpm --filter @tastik/desktop check:release <dmg>`:
