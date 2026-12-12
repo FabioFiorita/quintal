@@ -984,12 +984,6 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 - Surfaces: ios, server
 - Check: iOS simulator: the IMP-1 install → Import → the server has the seeded medicine and its doses.
 
-### IMP-3 Import 4.x data still on the phone
-
-- Does: Reads the SwiftData store of the old app's earlier versions, for anyone who never opened a 5.x version. It ships with IMP-2.
-- Surfaces: ios, server
-- Check: iOS simulator: a 4.x fixture container → Import → counts match.
-
 ## Caregiving and people
 
 ### PPL-1 Each account starts with one person
@@ -1084,6 +1078,7 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 ## After the first release
 
 - **MED-7 Search medicines:** Find a medicine by name in a long list.
+- **IMP-3 Import 4.x data still on the phone:** Read the SwiftData store of the old app's earlier versions, for people who never opened a 5.x version. Until then they're told their medicines are safe on the phone (IMP-1). Decided on 11 Dec 2026: no App Store session in October or November came from 4.x, so it's built only if the `import_checked` event shows 4.x-only phones after the release (#461).
 - **IMP-4 Choose whether imported data counts in reports:** A switch that includes or leaves out imported doses in reports.
 - **PPL-2 Manage several people's medicines:** For example, a parent or a child, each with their own Today and reminders.
 - **PPL-3 Share a person with another account:** A caregiver also gets the reminders and sees what was taken.
