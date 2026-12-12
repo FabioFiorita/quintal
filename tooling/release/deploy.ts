@@ -292,21 +292,28 @@ export async function deployServer(
   tools.output("url", origin);
   const envArgs = ["--env", options.env];
   const live = liveVersion(tools, cwd, envArgs);
-  // Roll back only onto a version that answered before the migration, never onto a broken one.
-  const healthy =
-    live !== undefined &&
-    (await tools
-      .fetch(`${origin}/api/health`)
-      .then((response) => response.status === 200)
-      .catch(() => false));
-  const target: RollbackTarget =
-    live === undefined
-      ? firstDeploy
-      : healthy
-        ? { version: live }
-        : {
-            none: `Nothing safe to roll back to, so the failing version is still live: ${live} didn't answer ${origin}/api/health before the migration either. Fix forward, or, if you know ${live} works, run \`pnpm exec wrangler rollback ${live} ${envArgs.join(" ")}\` from the product's folder.`,
-          };
+  // Check under the deployment lock. Another commit may have shipped during approval.
+  let previousCommit: string | undefined;
+  if (live !== undefined) {
+    const health = await tools.fetch(`${origin}/api/health`);
+    const before =
+      health.status === 200 ? (JSON.parse(await health.text()) as { commit?: unknown }) : undefined;
+    // Local development builds identify the checkout with a -dirty suffix.
+    const reported = typeof before?.commit === "string" ? before.commit : "";
+    previousCommit = options.env === "development" ? reported.replace(/-dirty$/, "") : reported;
+    if (!/^[a-f0-9]{40}$/.test(previousCommit))
+      throw new Error(
+        `Cannot verify the running commit at ${origin}/api/health. Nothing was changed.`,
+      );
+    const check = tools.run(
+      "node",
+      ["tooling/migrations/additive.ts", "--app", options.app, "--since", previousCommit],
+      { cwd: new URL("../../../", cwd) },
+    );
+    if (check.status !== 0)
+      throw new Error(`Migration check against ${previousCommit} failed. Nothing was changed.`);
+  }
+  const target: RollbackTarget = live === undefined ? firstDeploy : { version: live };
   const bookmark = wrangler(
     tools,
     cwd,
@@ -319,7 +326,7 @@ export async function deployServer(
   tools.summary(
     [
       `### ${options.app} server, ${options.env}: ${product.version} at ${product.commit}`,
-      `- Live before: ${live === undefined ? "nothing (first deploy)" : healthy ? live : `${live}, which didn't answer ${origin}/api/health, so it isn't a safe version to roll back to`}`,
+      `- Live before: ${live === undefined ? "nothing (first deploy)" : `${live} at ${previousCommit}`}`,
       `- D1 restore point, only for corrupted data, erasing every write after it: \`${restore}\``,
     ].join("\n"),
   );

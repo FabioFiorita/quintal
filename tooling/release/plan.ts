@@ -2,62 +2,41 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync, readFileSync } from "node:fs";
 import { products, type Environment, type Product } from "./products.ts";
 
-/**
- * The release workflow's first job: what this run releases, where, and whether it may. A product
- * tag `<product>-v<version>` releases that version to production; starting the workflow by hand
- * from main rehearses the product's release against development.
- */
-
 export interface Trigger {
   readonly event: string;
   readonly refType: string;
   readonly refName: string;
-  /** The product chosen when the workflow is started by hand. */
   readonly product: string;
+  readonly environment: string;
+  readonly macBuild: boolean;
+  readonly rehearseRollback: boolean;
 }
 
 export interface Target {
   readonly product: Product;
   readonly version: string;
   readonly environment: Environment;
-  readonly tag: string;
 }
 
-const tagPattern = /^(tastik|capshug)-v(\d+\.\d+\.\d+)$/;
-
 export function releaseTarget(trigger: Trigger, versionOf: (product: Product) => string): Target {
-  if (trigger.event === "push" && trigger.refType === "tag") {
-    const [, product, version] = tagPattern.exec(trigger.refName) ?? [];
-    if (!product || !version)
-      throw new Error(
-        `The tag ${trigger.refName} isn't a release tag. A release tag is <product>-v<major.minor.patch>, such as tastik-v5.0.1.`,
-      );
-    const fileVersion = versionOf(product as Product);
-    if (fileVersion !== version)
-      throw new Error(
-        `The tag ${trigger.refName} says ${version}, but apps/${product}/contracts/src/app-version.json says ${fileVersion}. The tag must name the version the code carries, so every surface reports the same one. Delete the tag, merge the version change, and tag that commit.`,
-      );
-    return {
-      product: product as Product,
-      version,
-      environment: "production",
-      tag: trigger.refName,
-    };
+  if (trigger.event !== "workflow_dispatch") throw new Error("Start the workflow manually.");
+  const product = trigger.product as Product;
+  if (!products.includes(product)) throw new Error("Choose Tastik or Capshug.");
+  const environment = trigger.environment;
+  if (environment !== "development" && environment !== "production")
+    throw new Error("Choose development or production.");
+  if (trigger.rehearseRollback && environment !== "development")
+    throw new Error("Rollback rehearsals run only in development.");
+  const version = versionOf(product);
+  if (trigger.macBuild && (product !== "tastik" || environment !== "production"))
+    throw new Error("Only Tastik has a signed Mac build.");
+  if (trigger.macBuild && trigger.refType === "tag") {
+    if (trigger.refName !== `tastik-v${version}`)
+      throw new Error(`The Mac release tag must match tastik-v${version}.`);
+  } else if (trigger.refType !== "branch" || trigger.refName !== "main") {
+    throw new Error("Deploy from main.");
   }
-  if (trigger.event === "workflow_dispatch") {
-    if (trigger.refType !== "branch" || trigger.refName !== "main")
-      throw new Error(
-        `A rehearsal runs from main, not ${trigger.refName}, so it rehearses what the next tag would release.`,
-      );
-    if (!products.includes(trigger.product as Product))
-      throw new Error(`Choose the product to rehearse: ${products.join(" or ")}.`);
-    const product = trigger.product as Product;
-    const version = versionOf(product);
-    return { product, version, environment: "development", tag: `${product}-v${version}` };
-  }
-  throw new Error(
-    `The release workflow starts from a release tag or by hand, not from ${trigger.event}.`,
-  );
+  return { product, version, environment };
 }
 
 if (import.meta.main) {
@@ -70,6 +49,9 @@ if (import.meta.main) {
         refType: env.REF_TYPE ?? "",
         refName: env.REF_NAME ?? "",
         product: env.PRODUCT ?? "",
+        environment: env.TARGET_ENVIRONMENT ?? "",
+        macBuild: env.MAC_BUILD === "true",
+        rehearseRollback: env.REHEARSE_ROLLBACK === "true",
       },
       (product) =>
         (
@@ -109,11 +91,7 @@ if (import.meta.main) {
           .map(([key, value]) => `${key}=${value}\n`)
           .join(""),
       );
-    console.log(
-      target.environment === "production"
-        ? `Releasing ${target.product} ${target.version} (${commit}) to production after the owner approves.`
-        : `Rehearsing ${target.product} ${target.version} (${commit}) against development; tagging it ${target.tag} would release it.`,
-    );
+    console.log(`${target.product} ${target.version} at ${commit} for ${target.environment}.`);
   } catch (error) {
     console.error(error instanceof Error ? error.message : error);
     process.exitCode = 1;

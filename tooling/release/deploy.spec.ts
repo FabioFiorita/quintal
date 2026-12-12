@@ -12,6 +12,7 @@ import {
 
 const apps = new URL("../../apps/", import.meta.url);
 const commit = "0123456789abcdef0123456789abcdef01234567";
+const previous = "a".repeat(40);
 const tastik: Release = {
   server: new URL("tastik/server/", apps),
   site: new URL("tastik/site/", apps),
@@ -39,6 +40,7 @@ interface Fake {
   health?: string[];
   /** The status /api/health answers before the deploy, from the version that was live. */
   healthBefore?: number;
+  commitBefore?: string;
   live?: string | undefined;
   failing?: string;
   /** `wrangler deploy` activates the new version, then fails attaching routes or triggers. */
@@ -68,8 +70,8 @@ function fakeTools(fake: Fake) {
   let current = live;
   const ok = (stdout = ""): Result => ({ status: 0, stdout, stderr: "" });
   const tools: Tools = {
-    run: (_command, args) => {
-      const line = args.slice(2).join(" ");
+    run: (command, args) => {
+      const line = (command === "node" ? args : args.slice(2)).join(" ");
       commands.push(line);
       if (line.startsWith("deploy ") && fake.deployFailsAfterActivating) {
         deployed = true;
@@ -94,7 +96,11 @@ function fakeTools(fake: Fake) {
     fetch: async (url) => {
       const { pathname } = new URL(url);
       if (pathname === "/api/health") {
-        if (!deployed) return { status: healthBefore, text: async () => "" };
+        if (!deployed)
+          return {
+            status: healthBefore,
+            text: async () => JSON.stringify({ commit: fake.commitBefore ?? previous }),
+          };
         const answer = health[Math.min(healthAnswers++, health.length - 1)];
         const body = JSON.stringify({ status: "ok", version: "5.0.1", commit: answer });
         return { status: 200, text: async () => body };
@@ -132,6 +138,7 @@ test("records the live version and a D1 restore point, migrates, then deploys wi
   expect(await deployServer(production, tastik, fake.tools)).toBe(0);
   expect(fake.commands).toEqual([
     "deployments status --env production --json",
+    `tooling/migrations/additive.ts --app tastik --since ${previous}`,
     "d1 time-travel info tastik --env production --json",
     "d1 migrations apply DB --env production --remote",
     `deploy --env production --define QUINTAL_RELEASE_COMMIT:"${commit}" --message tastik 5.0.1 at ${commit}`,
@@ -169,7 +176,7 @@ test("rolls the Worker back to the version that was live when the new one never 
   const fake = fakeTools({ health: ["older"] });
   expect(await deployServer(production, tastik, fake.tools)).toBe(1);
   expect(fake.waited()).toBe(120_000);
-  expect(fake.commands.slice(4)).toEqual([
+  expect(fake.commands.slice(5)).toEqual([
     `rollback version-before --env production --yes --message Smoke test failed for 5.0.1 at ${commit}`,
     "deployments status --env production --json",
   ]);
@@ -188,23 +195,35 @@ test("says so, with the likely causes and the command, when Wrangler leaves the 
   expect(fake.summary()).toContain("`pnpm exec wrangler rollback version-before --env production`");
 });
 
-test("rolls back only to a version that answered /api/health before the migration", async () => {
-  const fake = fakeTools({ health: ["older"], healthBefore: 503 });
-  expect(await deployServer(production, tastik, fake.tools)).toBe(1);
-  expect(fake.commands.some((line) => line.startsWith("rollback"))).toBe(false);
-  expect(fake.summary()).toContain(
-    "- Live before: version-before, which didn't answer https://tastik.fabiofiorita.com/api/health, so it isn't a safe version to roll back to",
+test("stops before changing D1 if the running commit cannot be verified", async () => {
+  const fake = fakeTools({ healthBefore: 503 });
+  await expect(deployServer(production, tastik, fake.tools)).rejects.toThrow("Cannot verify");
+  expect(fake.commands).toEqual(["deployments status --env production --json"]);
+});
+
+test("only development accepts the base commit of a local build", async () => {
+  const fake = fakeTools({ commitBefore: `${previous}-dirty` });
+  await expect(deployServer(production, tastik, fake.tools)).rejects.toThrow("Cannot verify");
+  const development = serverOptions(["--app", "tastik", "--env", "development"]);
+  expect(await deployServer(development, tastik, fake.tools)).toBe(0);
+  expect(fake.commands).toContain(
+    `tooling/migrations/additive.ts --app tastik --since ${previous}`,
   );
-  expect(fake.summary()).toContain(
-    "Nothing safe to roll back to, so the failing version is still live",
-  );
-  expect(fake.summary()).toContain("`pnpm exec wrangler rollback version-before --env production`");
+});
+
+test("a failed migration check stops the deploy before any writes", async () => {
+  const fake = fakeTools({ failing: "tooling/migrations/additive.ts" });
+  await expect(deployServer(production, tastik, fake.tools)).rejects.toThrow("Migration check");
+  expect(fake.commands).toEqual([
+    "deployments status --env production --json",
+    `tooling/migrations/additive.ts --app tastik --since ${previous}`,
+  ]);
 });
 
 test("a deploy that fails before the new version goes live leaves the previous one serving", async () => {
   const fake = fakeTools({ failing: "deploy " });
   expect(await deployServer(production, tastik, fake.tools)).toBe(1);
-  expect(fake.commands.slice(4)).toEqual(["deployments status --env production --json"]);
+  expect(fake.commands.slice(5)).toEqual(["deployments status --env production --json"]);
   expect(fake.summary()).toContain(
     "Deploy failed before the new version went live: version-before still serves",
   );
@@ -213,7 +232,7 @@ test("a deploy that fails before the new version goes live leaves the previous o
 test("a deploy that fails after the new version went live is smoke tested and rolled back", async () => {
   const fake = fakeTools({ deployFailsAfterActivating: true });
   expect(await deployServer(production, tastik, fake.tools)).toBe(1);
-  expect(fake.commands.slice(4)).toEqual([
+  expect(fake.commands.slice(5)).toEqual([
     "deployments status --env production --json",
     `rollback version-before --env production --yes --message Deploy failed for 5.0.1 at ${commit}`,
     "deployments status --env production --json",
@@ -264,7 +283,7 @@ test("changes nothing when it can't read the live version or record a restore po
   await expect(deployServer(production, tastik, noBookmark.tools)).rejects.toThrow(
     "Couldn't record a D1 restore point",
   );
-  expect(noBookmark.commands).toHaveLength(2);
+  expect(noBookmark.commands).toHaveLength(3);
 });
 
 test("deploys the site and rolls it back when a page stops answering", async () => {
