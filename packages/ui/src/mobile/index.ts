@@ -55,6 +55,7 @@ export { OfflineNote } from "./offline-note.tsx";
 export { usePullToRefresh } from "./pull-to-refresh.tsx";
 export { ActionRow, InfoRow, LinkRow, Row, Rows } from "./rows.tsx";
 export { FloatingHeader, KeyboardScreen, StepRow, useHeaderOverlap } from "./keyboard-screen.tsx";
+export { useKeepRoomAboveKeyboard } from "./keyboard-room.ts";
 export { useNavigationTheme, useSheets, useStackOptions } from "./stack-options.tsx";
 export { Sheet, SheetHeading, SheetOption } from "./sheet.tsx";
 export { SwatchPicker } from "./swatch-picker.tsx";

@@ -56,6 +56,7 @@ export {
   StepRow,
   paywallRoute,
   useFirstInStack,
+  useKeepRoomAboveKeyboard,
 } from "@quintal/ui/mobile";
 export { addDays, atWallClock } from "./dates.ts";
 export { CapsuleHeart } from "./capsule-heart.tsx";
