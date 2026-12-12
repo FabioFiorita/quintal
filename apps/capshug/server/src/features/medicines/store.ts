@@ -26,7 +26,6 @@ import type {
 } from "./domain.ts";
 import { boundParametersPerQuery, chunks, doseColumns, doseRecordOf } from "../doses/store.ts";
 import { doses } from "../doses/tables.ts";
-import { legacyImports } from "../imports/tables.ts";
 import { medicines, pauses, people, schedules, stockMovements } from "./tables.ts";
 
 type ScheduleRow = typeof schedules.$inferSelect;
@@ -124,6 +123,7 @@ const medicineColumns = {
   alert: medicines.alert,
   lowStockDays: medicines.lowStockDays,
   countsStock: medicines.countsStock,
+  boxSize: medicines.boxSize,
   courseEndsAt: medicines.courseEndsAt,
   courseEndsAtStock: medicines.courseEndsAtStock,
   catalogCode: medicines.catalogCode,
@@ -157,7 +157,6 @@ export function medicineStore(binding: D1Database): MedicineStore {
       .from(medicines)
       .innerJoin(people, eq(people.id, medicines.personId))
       .where(mine);
-    const importedMovement = sql<number>`${stockMovements.createdAt} = (select ${legacyImports.importedAt} from ${legacyImports} where ${legacyImports.accountId} = ${accountId})`;
     const recentDoses = and(
       inArray(doses.medicineId, owned),
       or(gte(doses.dueAt, dosesSince), eq(doses.status, "pending")),
@@ -178,9 +177,6 @@ export function medicineStore(binding: D1Database): MedicineStore {
           .select({
             medicineId: stockMovements.medicineId,
             total: sql<number>`coalesce(sum(${stockMovements.quantity}), 0)`,
-            atImport: sql<
-              number | null
-            >`sum(case when ${importedMovement} then ${stockMovements.quantity} end)`,
           })
           .from(stockMovements)
           .where(inArray(stockMovements.medicineId, owned))
@@ -188,11 +184,8 @@ export function medicineStore(binding: D1Database): MedicineStore {
         db
           .select({
             medicineId: stockMovements.medicineId,
-            kind: stockMovements.kind,
             priceCents: stockMovements.priceCents,
             currency: stockMovements.currency,
-            totalAfter: sql<number>`(select coalesce(sum(earlier.quantity), 0) from stock_movements as earlier where earlier.medicine_id = stock_movements.medicine_id and earlier.sequence <= stock_movements.sequence)`,
-            imported: sql<number>`coalesce(${importedMovement}, 0)`,
           })
           .from(stockMovements)
           .where(and(inArray(stockMovements.medicineId, owned), ne(stockMovements.kind, "dose")))
@@ -264,16 +257,9 @@ export function medicineStore(binding: D1Database): MedicineStore {
           Object.entries(anchors).filter(([seriesId]) => seriesIds.has(seriesId)),
         ),
         stockTotal: stock?.total ?? 0,
-        stockAtImport: stock?.atImport ?? null,
         stockMarks: markRows
           .filter((mark) => mark.medicineId === medicine.id)
-          .map(({ kind, totalAfter, imported, priceCents, currency }) => ({
-            kind: kind === "refill" ? ("refill" as const) : ("adjust" as const),
-            totalAfter,
-            imported: imported === 1,
-            priceCents,
-            currency,
-          })),
+          .map(({ priceCents, currency }) => ({ priceCents, currency })),
         latestPause: latest
           ? ({ id: latest.id, startsAt: latest.startsAt, endsAt: latest.endsAt } satisfies Pause)
           : null,
@@ -478,12 +464,12 @@ export function medicineStore(binding: D1Database): MedicineStore {
         .set({ ...end, updatedAt })
         .where(eq(medicines.id, medicineId));
     },
-    async insertMovement(medicineId, movement, updatedAt) {
+    async insertMovement(medicineId, movement, boxSize, updatedAt) {
       await db.batch([
         db.insert(stockMovements).values({ ...movement, medicineId, createdAt: updatedAt }),
         db
           .update(medicines)
-          .set({ countsStock: true, updatedAt })
+          .set({ countsStock: true, boxSize, updatedAt })
           .where(eq(medicines.id, medicineId)),
       ]);
     },

@@ -586,15 +586,47 @@ test("STK-4 and STK-5: a refill adds to the stock with its price and currency, o
   expect(await errorOf(noCurrency)).toEqual({ status: 400, error: "invalid_input" });
 });
 
-test("on an account that never imported, a pack of 30 corrected down to 25 is still a pack of 30", async () => {
+test("MED-1 and STK-7: a medicine added with 14 left from a box of 30 keeps a box of 30", async () => {
   const token = await signUp();
-  const made = await create(token, medicine({ stock: 0 }));
+  expect(await create(token, medicine({ stock: 14, boxSize: 30 }))).toMatchObject({
+    stock: 14,
+    boxSize: 30,
+  });
+  expect(await create(token, medicine({ stock: 10 }))).toMatchObject({ stock: 10, boxSize: 10 });
+  expect(await create(token, medicine({ stock: 0 }))).toMatchObject({ stock: 0, boxSize: null });
+  expect(await create(token, medicine())).toMatchObject({ stock: null, boxSize: null });
+  expect(await create(token, medicine({ boxSize: 20 }))).toMatchObject({
+    stock: null,
+    boxSize: 20,
+  });
+});
+
+test("STK-4 and STK-6: refills and corrections change the stock and keep the box size", async () => {
+  const token = await signUp();
+  const made = await create(token, medicine({ stock: 14, boxSize: 30 }));
   const stock = (body: Record<string, unknown>) =>
     call(token, "POST", `/medicines/${made.id}/stock`, { id: crypto.randomUUID(), ...body });
-  await stock({ kind: "refill", quantity: 30 });
-  await stock({ kind: "adjust", count: 28 });
+  const refilled = await stock({ kind: "refill", quantity: 30 });
+  expect(await refilled.json()).toMatchObject({ stock: 44, boxSize: 30 });
   const corrected = await stock({ kind: "adjust", count: 25 });
-  expect(await corrected.json()).toMatchObject({ stock: 25, packSize: 30 });
+  expect(await corrected.json()).toMatchObject({ stock: 25, boxSize: 30 });
+});
+
+test("an edit changes or clears the box size and leaves the stock", async () => {
+  const token = await signUp();
+  const made = await create(token, medicine({ stock: 14, boxSize: 30 }));
+  const edited = await call(token, "PATCH", `/medicines/${made.id}`, {
+    version: made.version,
+    boxSize: 20,
+  });
+  expect(await edited.json()).toMatchObject({ stock: 14, boxSize: 20, version: 2 });
+  const cleared = await call(token, "PATCH", `/medicines/${made.id}`, {
+    version: 2,
+    boxSize: null,
+  });
+  expect(await cleared.json()).toMatchObject({ stock: 14, boxSize: null });
+  const zero = await call(token, "PATCH", `/medicines/${made.id}`, { version: 3, boxSize: 0 });
+  expect(await errorOf(zero)).toEqual({ status: 400, error: "invalid_input" });
 });
 
 test("STK-6: correcting 15 to 12 records a −3 adjustment", async () => {
@@ -612,7 +644,7 @@ test("STK-6: correcting 15 to 12 records a −3 adjustment", async () => {
   });
 });
 
-test("STK-7: no stock means not counting, rather than 0, until a refill starts the count", async () => {
+test("STK-7: no stock means not counting, rather than 0, until a refill or a correction starts the count and its box", async () => {
   const token = await signUp();
   const notCounting = await create(token, medicine());
   const zero = await create(token, medicine({ stock: 0 }));
@@ -623,7 +655,13 @@ test("STK-7: no stock means not counting, rather than 0, until a refill starts t
     kind: "refill",
     quantity: 30,
   });
-  expect(await refilled.json()).toMatchObject({ stock: 30 });
+  expect(await refilled.json()).toMatchObject({ stock: 30, boxSize: 30 });
+  const corrected = await call(token, "POST", `/medicines/${zero.id}/stock`, {
+    id: crypto.randomUUID(),
+    kind: "adjust",
+    count: 12,
+  });
+  expect(await corrected.json()).toMatchObject({ stock: 12, boxSize: 12 });
 });
 
 test("ADD-11: deleting removes the medicine and its records for good, for its owner only", async () => {

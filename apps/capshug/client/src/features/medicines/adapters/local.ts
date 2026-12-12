@@ -225,7 +225,6 @@ interface StoredMovement {
   readonly currency: string | null;
   readonly doseId: string | null;
   readonly occurredAt: string;
-  readonly createdAt?: string;
 }
 
 type StoredDose = Omit<DoseRecord, "label">;
@@ -301,16 +300,12 @@ function inMemoryDatabase(newId: () => string) {
       if (anchor !== undefined) anchors[seriesId] = anchor;
     }
     let stockTotal = 0;
-    let stockAtImport: number | null = null;
     const stockMarks: StockMark[] = [];
     for (const movement of movements.filter(({ medicineId }) => medicineId === medicine.id)) {
       stockTotal += movement.quantity;
-      const imported =
-        movement.createdAt !== undefined && movement.createdAt === receipt?.importedAt;
-      if (imported) stockAtImport = (stockAtImport ?? 0) + movement.quantity;
       if (movement.kind !== "dose") {
-        const { kind, priceCents, currency } = movement;
-        stockMarks.push({ kind, totalAfter: stockTotal, imported, priceCents, currency });
+        const { priceCents, currency } = movement;
+        stockMarks.push({ priceCents, currency });
       }
     }
     const latestPause = pauses
@@ -325,7 +320,6 @@ function inMemoryDatabase(newId: () => string) {
       schedules: current.map(revisionOf),
       stockTotal,
       stockMarks,
-      stockAtImport,
       latestPause: latestPause && {
         id: latestPause.id,
         startsAt: latestPause.startsAt,
@@ -490,9 +484,9 @@ function inMemoryDatabase(newId: () => string) {
     async setCourseEnd(medicineId, end, updatedAt) {
       changeMedicine(medicineId, { ...end, updatedAt });
     },
-    async insertMovement(medicineId, movement, updatedAt) {
+    async insertMovement(medicineId, movement, boxSize, updatedAt) {
       movements = [...movements, { ...movement, medicineId, doseId: null }];
-      changeMedicine(medicineId, { countsStock: true, updatedAt });
+      changeMedicine(medicineId, { countsStock: true, boxSize, updatedAt });
     },
     refills: async (_accountId, from, until) =>
       movements
@@ -772,11 +766,7 @@ function inMemoryDatabase(newId: () => string) {
         doses = [...doses, ...records];
         movements = [
           ...movements,
-          ...moved.map((movement) => ({
-            ...movement,
-            medicineId: medicine.id,
-            createdAt: imported.importedAt,
-          })),
+          ...moved.map((movement) => ({ ...movement, medicineId: medicine.id })),
         ];
       }
       const known = new Set(earned.map(({ badge }) => badge));

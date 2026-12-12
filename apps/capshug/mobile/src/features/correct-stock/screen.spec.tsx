@@ -26,7 +26,7 @@ function ShortSheet({ children }: { children: ReactElement }) {
 describe("Capshug's Correct stock screen", () => {
   const { show } = useTestScreen();
 
-  test("STK-6: records the count you have now, keeping the pack it came from", async () => {
+  test("STK-6: records the count you have now, keeping the box size", async () => {
     const { client } = await show(<CorrectStockScreen medicineId={medicineId} />, {
       before: (client) => add(client, 15),
     });
@@ -36,7 +36,7 @@ describe("Capshug's Correct stock screen", () => {
     await page.getByRole("button", { name: "Save" }).click();
     await expect
       .poll(async () => (await client.listMedicines())[0])
-      .toMatchObject({ stock: 12, packSize: 15 });
+      .toMatchObject({ stock: 12, boxSize: 15 });
   });
 
   test("opens at the height of its content, with Save right below the count", async () => {

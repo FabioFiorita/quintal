@@ -3,7 +3,6 @@ import { expect, test } from "vitest";
 import {
   adjustment,
   isFinished,
-  packSizeOf,
   pauseInForce,
   reviseSchedules,
   ruleOf,
@@ -11,7 +10,6 @@ import {
   type MedicineState,
   type ScheduleInput,
   type ScheduleRevision,
-  type StockMark,
 } from "./domain.ts";
 
 const at = "2026-12-04T13:00:00.000Z";
@@ -137,6 +135,7 @@ function state(medicine: Partial<MedicineState["medicine"]>, stockTotal = 0): Me
       alert: "notification",
       lowStockDays: 7,
       countsStock: false,
+      boxSize: null,
       courseEndsAt: null,
       courseEndsAtStock: null,
       catalogCode: null,
@@ -150,7 +149,6 @@ function state(medicine: Partial<MedicineState["medicine"]>, stockTotal = 0): Me
     schedules: [],
     stockTotal,
     stockMarks: [],
-    stockAtImport: null,
     latestPause: null,
     doses: [],
     rules: {},
@@ -194,102 +192,4 @@ test("MED-5: the list puts due medicines by time, then as-needed, paused, finish
     "b finished",
     "archived",
   ]);
-});
-
-type Movement = ({ refill: number } | { adjust: number } | { taken: number }) & {
-  byImport?: true;
-};
-
-function packAfter(movements: Movement[], countsStock = true) {
-  let total = 0;
-  let stockAtImport: number | null = null;
-  const stockMarks: StockMark[] = [];
-  for (const movement of movements) {
-    const imported = movement.byImport === true;
-    total +=
-      "taken" in movement
-        ? -movement.taken
-        : "refill" in movement
-          ? movement.refill
-          : movement.adjust;
-    if (imported) stockAtImport = total;
-    if ("taken" in movement) continue;
-    stockMarks.push({
-      kind: "refill" in movement ? "refill" : "adjust",
-      totalAfter: total,
-      imported,
-      priceCents: null,
-      currency: null,
-    });
-  }
-  return packSizeOf({ ...state({ countsStock }, total), stockMarks, stockAtImport });
-}
-
-test("an imported medicine's pack is what it had at the import, however many doses its history replayed", () => {
-  expect(
-    packAfter([
-      { adjust: 150, byImport: true },
-      { taken: 120, byImport: true },
-    ]),
-  ).toBe(30);
-  expect(
-    packAfter([
-      { adjust: 290, byImport: true },
-      { refill: 30, byImport: true },
-      { taken: 300, byImport: true },
-    ]),
-  ).toBe(20);
-  expect(
-    packAfter([
-      { adjust: 13, byImport: true },
-      { refill: 133, byImport: true },
-      { adjust: -136, byImport: true },
-      { taken: 1 },
-    ]),
-  ).toBe(10);
-});
-
-test("after the import, doses and corrections down keep the imported pack, and a correction up grows it", () => {
-  const imported: Movement[] = [
-    { adjust: 40, byImport: true },
-    { taken: 10, byImport: true },
-  ];
-  expect(packAfter([...imported, { taken: 3 }, { adjust: -2 }])).toBe(30);
-  expect(packAfter([...imported, { taken: 3 }, { adjust: 8 }])).toBe(35);
-});
-
-test("a refill after the import starts a new pack", () => {
-  expect(
-    packAfter([
-      { adjust: 150, byImport: true },
-      { taken: 120, byImport: true },
-      { taken: 25 },
-      { refill: 30 },
-      { taken: 2 },
-    ]),
-  ).toBe(35);
-});
-
-test("an imported medicine with nothing left is a pack of 0, like a new one made with 0", () => {
-  expect(
-    packAfter([
-      { adjust: 40, byImport: true },
-      { taken: 40, byImport: true },
-    ]),
-  ).toBe(0);
-  expect(packAfter([])).toBe(0);
-});
-
-test("a correction by hand keeps the pack it was made in, down or up", () => {
-  expect(packAfter([{ refill: 30 }, { taken: 2 }, { adjust: -3 }])).toBe(30);
-  expect(packAfter([{ refill: 30 }, { taken: 2 }, { adjust: 5 }])).toBe(33);
-  expect(packAfter([{ refill: 30 }, { adjust: -3 }, { taken: 1 }, { adjust: 2 }])).toBe(30);
-});
-
-test("with no refill ever, the pack counts from the opening amount", () => {
-  expect(packAfter([{ adjust: 20 }, { taken: 3 }, { adjust: -10 }])).toBe(20);
-});
-
-test("a medicine that doesn't count its stock has no pack", () => {
-  expect(packAfter([{ refill: 30, byImport: true }, { adjust: -3 }], false)).toBeNull();
 });

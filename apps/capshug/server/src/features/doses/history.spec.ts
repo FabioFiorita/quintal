@@ -220,14 +220,14 @@ test("HIS-2: taken at 08:45 instead of 08:00 counts as late, and the stock stays
   expect((await history(token)).doses).toMatchObject([{ timing: "late", version: 3 }]);
 });
 
-test("HIS-2: a new amount recounts the dose's movement in place, so the pack size holds", async () => {
+test("HIS-2: a new amount recounts the dose's movement in place", async () => {
   const token = await signUp();
   const made = await create(token, { stock: 10 });
   const [dose] = await take(token, await openDoses(token));
   await refill(token, made.id);
   const changes = await edit(token, dose!, { amount: 2 });
   expect(changes.doses).toMatchObject([{ amount: 2, status: "taken" }]);
-  expect(changes.medicines).toMatchObject([{ stock: 38, packSize: 38 }]);
+  expect(changes.medicines).toMatchObject([{ stock: 38, boxSize: 10 }]);
   expect(await server.stockRecord(made.id)).toMatchObject([
     { kind: "adjust", quantity: 10 },
     { kind: "dose", quantity: -2 },

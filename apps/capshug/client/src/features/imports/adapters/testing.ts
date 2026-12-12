@@ -133,11 +133,11 @@ export function testLegacyImport(
 
       const medicines = await client.listMedicines();
       expect(
-        medicines.map(({ name, status, stock, packSize, lastPrice }) => ({
+        medicines.map(({ name, status, stock, boxSize, lastPrice }) => ({
           name,
           status,
           stock,
-          packSize,
+          boxSize,
           lastPrice,
         })),
       ).toEqual([
@@ -145,10 +145,10 @@ export function testLegacyImport(
           name: "Losartana",
           status: "active",
           stock: 40,
-          packSize: 40,
+          boxSize: 40,
           lastPrice: { priceCents: 2590, currency: "BRL" },
         },
-        { name: "Dipirona", status: "paused", stock: null, packSize: null, lastPrice: null },
+        { name: "Dipirona", status: "paused", stock: null, boxSize: null, lastPrice: null },
       ]);
       const [losartana, dipirona] = medicines;
       expect(losartana!.schedules[0]!.id).not.toBe(losartanaSchedule);
@@ -205,13 +205,13 @@ export function testLegacyImport(
         badges: [],
       });
       const [imported] = await client.listMedicines();
-      expect(imported).toMatchObject({ stock: 10, packSize: 10 });
+      expect(imported).toMatchObject({ stock: 10, boxSize: 10 });
 
       await setup.subscribe();
       clock.now = "2026-12-04T23:00:00.000Z";
       expect(
         await client.recordStock(imported!.id, { id: client.newId(), kind: "adjust", count: 7 }),
-      ).toMatchObject({ stock: 7, packSize: 10 });
+      ).toMatchObject({ stock: 7, boxSize: 10 });
     });
 
     test("30 left after 120 taken doses and no refill is a pack of 30, not one counted from the history", async () => {
@@ -242,7 +242,7 @@ export function testLegacyImport(
         ],
         badges: [],
       });
-      expect(await client.listMedicines()).toMatchObject([{ stock: 30, packSize: 30 }]);
+      expect(await client.listMedicines()).toMatchObject([{ stock: 30, boxSize: 30 }]);
     });
 
     test("a second try adds nothing and answers the first receipt", async () => {

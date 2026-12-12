@@ -26,7 +26,7 @@ export function PackPicture({ medicine, quiet }: { medicine: Medicine; quiet: bo
     total: quantityText(
       t,
       locale,
-      Math.max(medicine.packSize ?? 0, medicine.stock ?? 0),
+      Math.max(medicine.boxSize ?? 0, medicine.stock ?? 0),
       medicine.unit,
     ),
   });

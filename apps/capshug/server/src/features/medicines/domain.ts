@@ -84,6 +84,7 @@ export interface MedicineRecord {
   alert: AlertKind;
   lowStockDays: number;
   countsStock: boolean;
+  boxSize: number | null;
   courseEndsAt: string | null;
   courseEndsAtStock: number | null;
   catalogCode: string | null;
@@ -131,9 +132,6 @@ export interface Pause {
 }
 
 export interface StockMark {
-  kind: "refill" | "adjust";
-  totalAfter: number;
-  imported: boolean;
   priceCents: number | null;
   currency: string | null;
 }
@@ -144,7 +142,6 @@ export interface MedicineState {
   schedules: ScheduleRevision[];
   stockTotal: number;
   stockMarks: StockMark[];
-  stockAtImport: number | null;
   latestPause: Pause | null;
   doses: DoseRecord[];
   rules: Record<string, ScheduleRule>;
@@ -203,7 +200,6 @@ export type ScheduleView = (
 export interface Medicine extends Omit<MedicineRecord, "countsStock"> {
   pause: { startsAt: string; endsAt: string | null } | null;
   stock: number | null;
-  packSize: number | null;
   lastPrice: { priceCents: number; currency: string } | null;
   finished: boolean;
   nextDoseAt: string | null;
@@ -334,7 +330,12 @@ export interface MedicineStore {
   ): Promise<void>;
   archive(medicineId: string, span: Pause, updatedAt: string): Promise<void>;
   setCourseEnd(medicineId: string, end: CourseEnd, updatedAt: string): Promise<void>;
-  insertMovement(medicineId: string, movement: StockMovement, updatedAt: string): Promise<void>;
+  insertMovement(
+    medicineId: string,
+    movement: StockMovement,
+    boxSize: number | null,
+    updatedAt: string,
+  ): Promise<void>;
   refills(accountId: string, from: string, until: string): Promise<Refill[]>;
   refill(accountId: string, refillId: string): Promise<Refill | undefined>;
   recentRefills(medicineId: string, limit: number): Promise<Refill[]>;
@@ -430,20 +431,8 @@ export function stockOf(state: Pick<MedicineState, "medicine" | "stockTotal">) {
   return state.medicine.countsStock ? Math.round(state.stockTotal * 1000) / 1000 : null;
 }
 
-export function packSizeOf(
-  state: Pick<MedicineState, "medicine" | "stockTotal" | "stockMarks" | "stockAtImport">,
-) {
-  const stock = stockOf(state);
-  if (stock === null) return null;
-  const sinceImport = state.stockMarks.filter(({ imported }) => !imported);
-  const latestRefill = sinceImport.findLastIndex(({ kind }) => kind === "refill");
-  const sinceStart = sinceImport
-    .slice(Math.max(latestRefill, 0))
-    .map(({ totalAfter }) => totalAfter);
-  const packAtImport =
-    latestRefill === -1 && state.stockAtImport !== null ? [state.stockAtImport] : [];
-  const highest = Math.max(stock, ...packAtImport, ...sinceStart);
-  return Math.round(highest * 1000) / 1000;
+export function boxSizeStartingAt(stock: number | null) {
+  return stock !== null && stock > 0 ? Math.round(stock * 1000) / 1000 : null;
 }
 
 export function lastPriceOf(marks: StockMark[]) {
@@ -554,7 +543,6 @@ export function medicineOf(state: MedicineState, now: string): Medicine {
     status: medicine.status === "paused" && !pause ? "active" : medicine.status,
     pause: pause ? { startsAt: pause.startsAt, endsAt: pause.endsAt } : null,
     stock: stockOf(state),
-    packSize: packSizeOf(state),
     lastPrice: lastPriceOf(state.stockMarks),
     finished: isFinished(state, now),
     nextDoseAt: nextDoseAt(state, now),
@@ -647,6 +635,7 @@ export interface CreateMedicineInput {
   alert?: AlertKind;
   lowStockDays?: number;
   stock?: number | null;
+  boxSize?: number | null;
   courseEndsAt?: string | null;
   courseEndsAtStock?: number | null;
   catalogCode?: string | null;
@@ -695,6 +684,7 @@ export async function createMedicine(
     alert: input.alert ?? defaults.alert,
     lowStockDays: input.lowStockDays ?? defaults.lowStockDays,
     countsStock: stock !== null,
+    boxSize: input.boxSize ?? boxSizeStartingAt(stock),
     courseEndsAt,
     courseEndsAtStock,
     catalogCode: input.catalogCode ?? null,
@@ -731,6 +721,7 @@ export interface MedicineChanges {
   alert?: AlertKind;
   lowStockDays?: number;
   catalogCode?: string | null;
+  boxSize?: number | null;
   schedules?: ScheduleInput[];
 }
 
@@ -768,6 +759,7 @@ export async function updateMedicine(
     alert: changes.alert ?? medicine.alert,
     lowStockDays: changes.lowStockDays ?? medicine.lowStockDays,
     catalogCode: changes.catalogCode === undefined ? medicine.catalogCode : changes.catalogCode,
+    boxSize: changes.boxSize === undefined ? medicine.boxSize : changes.boxSize,
     version: medicine.version + 1,
     updatedAt: now,
   };
@@ -870,7 +862,9 @@ export async function recordStock(
           currency: null,
           occurredAt: input.occurredAt ?? now,
         };
-  await context.store.insertMovement(medicineId, movement, now);
+  const boxSize =
+    state.medicine.boxSize ?? boxSizeStartingAt((stockOf(state) ?? 0) + movement.quantity);
+  await context.store.insertMovement(medicineId, movement, boxSize, now);
   return synced(context, medicineId);
 }
 
