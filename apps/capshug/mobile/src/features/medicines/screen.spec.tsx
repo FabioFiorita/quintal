@@ -71,6 +71,30 @@ describe("Capshug's Medicines screen", () => {
     await expect.element(page.getByText("Stock runs out in 9 days")).toBeVisible();
   });
 
+  test.each([
+    ["en", "Losartana, 50 mg, 9 of 10 left, Stock runs out in 9 days"],
+    ["pt-BR", "Losartana, 50 mg, 9 de 10 no estoque, O estoque acaba em 9 dias"],
+  ] as const)(
+    "PLT-13: in %s, a screen reader reads a pack's row once, with the medicine's name first",
+    async (locale, spoken) => {
+      await show(<MedicinesRoute />, {
+        locale,
+        before: async (client) => {
+          const made = await add(client, {
+            name: "Losartana",
+            strength: "50 mg",
+            form: "pill",
+            stock: 10,
+          });
+          await client.recordStock(made.id, { id: client.newId(), kind: "adjust", count: 9 });
+        },
+      });
+      await expect
+        .element(page.getByRole("button", { name: spoken, exact: true }))
+        .toBeInTheDocument();
+    },
+  );
+
   test("MED-1: 15 is three rows of 5, 30 is three rows of 5 and 5, and 44 with boxes of 30 is the open box and +1 box", async () => {
     await show(<MedicinesRoute />, {
       before: async (client) => {
