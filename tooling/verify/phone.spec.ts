@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, test } from "vitest";
 import { readLock } from "../checks/machine-lock.ts";
-import { claimEmulator, emulatorLock, releaseEmulator } from "./phone.ts";
+import { claimEmulator, emulatorLock, openArguments, releaseEmulator } from "./phone.ts";
 
 const directories: string[] = [];
 afterEach(() => {
@@ -54,4 +54,23 @@ test("a run takes over an emulator whose previous run exited without stopping", 
   });
   releaseEmulator("emulator-5554", tastik.directory, locks);
   expect(readLock(emulatorLock("emulator-5554", locks))).toBeUndefined();
+});
+
+const app = { packageName: "com.example.app", scheme: "example" };
+
+test("open starts the app cold on this run's Metro, with flags every agent-device accepts", () => {
+  expect(openArguments(app, 39571)).toEqual([
+    "open",
+    "com.example.app",
+    "example://expo-development-client/?url=http%3A%2F%2Flocalhost%3A39571&disableOnboarding=1",
+    "--relaunch",
+  ]);
+});
+
+test("open <path> hands the link to the app it belongs to", () => {
+  expect(openArguments(app, 39571, "/rhythm/months/2026-11")).toEqual([
+    "open",
+    "com.example.app",
+    "example://rhythm/months/2026-11",
+  ]);
 });

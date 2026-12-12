@@ -53,6 +53,22 @@ async function driver(directory: string, args: string[]) {
   ).stdout.trim();
 }
 
+/**
+ * The bound agent-device's arguments that open the app on Metro, or one of its screens by link.
+ * Both name the app: a link alone needs a cloud connection the Device panel's command lacks.
+ */
+export function openArguments(
+  app: Pick<PhoneApp, "packageName" | "scheme">,
+  metroPort: number,
+  path?: string,
+) {
+  if (path) return ["open", app.packageName, `${app.scheme}://${path.replace(/^\//, "")}`];
+  const metro = `http://localhost:${metroPort}`;
+  const launch = `${app.scheme}://expo-development-client/?url=${encodeURIComponent(metro)}&disableOnboarding=1`;
+  // A cold start: the development client crashes when a running app receives its launch link.
+  return ["open", app.packageName, launch, "--relaunch"];
+}
+
 export function emulatorLock(serial: string, directory = machineLockDirectory) {
   return machineLock(`android-${serial}`, directory);
 }
@@ -187,7 +203,7 @@ export class VerifyPhone extends VerifyCli {
   }
 
   protected override targetCommands() {
-    const { name, packageName, scheme, features, logs } = this.#app;
+    const { name, packageName, features, logs } = this.#app;
     const command = (
       usage: string,
       execute: (args: string[], run: VerifyRun) => Promise<unknown>,
@@ -209,12 +225,9 @@ export class VerifyPhone extends VerifyCli {
         await writeFile(join(run.directory, "driver.json"), JSON.stringify(args), { mode: 0o600 });
         return "Bound the agent-device invocation.";
       }),
-      open: command("open [path]", async ([path], run) => {
-        if (path) return driver(run.directory, ["open", `${scheme}://${path.replace(/^\//, "")}`]);
-        const metro = `http://localhost:${run.port}`;
-        const launch = `${scheme}://expo-development-client/?url=${encodeURIComponent(metro)}&disableOnboarding=1`;
-        return driver(run.directory, ["open", packageName, "--foreground", "--launch-url", launch]);
-      }),
+      open: command("open [path]", async ([path], run) =>
+        driver(run.directory, openArguments(this.#app, run.port, path)),
+      ),
       language: command("language <en|pt-BR>", async ([locale], run) => {
         if (locale !== "en" && locale !== "pt-BR")
           throw new Error("Use language en or language pt-BR.");
