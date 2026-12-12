@@ -1,23 +1,23 @@
 # Quintal
 
-The monorepo where the owner builds their apps. Products ship to the web, phones and the desktop, with a server and a marketing site, and every product is built the same way.
+Quintal builds Tastik and Capshug. Read product behavior in code and tests. Keep guidance for decisions they cannot explain.
 
 ## What we never compromise on
 
 1. **Public source.** The code is public under the PolyForm Strict License. Never commit secrets, credentials or private notes.
-2. **One way to do each thing.** Agents copy what they find, so a second pattern spreads. When a new path replaces an old one, move stored data and every caller off the old contract, and delete the old path with the tests and docs that teach it in the same change. Refactor when it makes behavior easier to verify or solves a concrete problem; a measured performance gain can justify more complex internals when the behavior stays independently verifiable.
-3. **A decision isn't done until a check enforces it.** Use the strongest guard: make the wrong thing impossible (the owning API, the types, the module structure, the dependency check), else an Oxlint rule or repository check whose message carries the decision, the reason and the fix, else a behavior test. Prove each guard fails on a planted violation and passes the corrected case. This file keeps only what no check can judge: delete any line a check now covers. The same applies to a mistake that recurs (it happened, or could happen, in a second place, or the owner corrected it twice). When older occurrences need a staged migration, guard new code and record what remains.
+2. **One way to do each thing.** When replacing a contract, migrate stored data and every caller. Remove the old path, tests and docs in the same change. Refactor for a concrete benefit. Justify complex optimizations with measurements and keep behavior independently verifiable.
+3. **Enforce decisions and recurring fixes.** Guard a mistake when it can recur elsewhere or the owner has corrected it twice. Prefer an API, type, module boundary or dependency check that prevents mistakes. Otherwise use a lint or repository check explaining the problem and fix, then a behavior test. Verify that the guard rejects a planted violation and accepts its correction. Guard new code first in staged migrations and record what remains. Remove guidance once a check covers it.
 
 ## Ways to hurt yourself
 
 1. **Approval.** Get production approval once per release. Ask before expanding scope, changing domains or rules, destructive actions or store publication.
-2. **Using another run's resources.** Concurrent runs get their own ports and data; leave what other runs own alone. Steps that need the same simulator or emulator run one at a time.
-3. **Picking an open question yourself.** When a question that sets a pattern for other apps (a tool that does the same job as one the repo uses, styling, structure, a vendor) is unanswered, ask the owner again with a recommendation and list it under the PR's "Open questions". Keep working only on parts that don't depend on it.
+2. **Concurrent runs.** Use separate ports and data. Leave other runs alone. Only one run uses a given simulator or emulator at a time.
+3. **Open questions.** Bring unresolved cross-product choices (tools, style, structure, vendors) to the owner with a recommendation. List them in the PR’s “Open questions” and continue independent work.
 4. **Running whole suites locally.** Run the tests you touched; CI runs the rest.
 
 ## Hit every surface
 
-The common defect is a change that works where it was tested and is missing everywhere else. Before calling product work done, walk this list and say under the PR's "Surfaces" which entries applied:
+Check every affected surface. Report which apply in the PR’s “Surfaces” section.
 
 - **Surfaces.** Web, mobile, desktop, server and marketing site.
 - **Languages.** English and Brazilian Portuguese, in plain words people use.
@@ -55,12 +55,18 @@ The common defect is a change that works where it was tested and is missing ever
 - Fix root causes. Trace a failure to the first place the system went wrong and explain why the repair changes the outcome. If two failed fixes rest on the same assumption, test that assumption directly before a third.
 - Handle a failure properly when people will clearly hit it in normal use. Name a rare failure in one line and leave it at "Try again" until someone reports it; weigh what extra handling costs to maintain.
 - Test behavior users or callers rely on through observable results, with the real filesystem or database when that is what's covered. A bug fix gets a test you saw fail for the intended reason. No coverage target. Fix the cause of a flaky test instead of deleting it, unless another named check covers it; keep sole coverage of authentication, trust, persistence and races. Retries, sleeps and longer timeouts hide the original failure.
-- Verify the outcome that was asked for. Reproduce a bug before editing and repeat the same action after the fix; if it won't reproduce, say what remains unverified. Drive a behavior change through its surface's verify skill with `--app <product>`, exercise each feature its `features` command lists, and say which platform you tested. Use the local adapter for controlled states and the real one to verify the integration. Record a video for a flow or an animation, screenshots for one screen, and the checks that ran for server work. Read back a prose edit.
 - One concern and one owner per PR, kept small, in its own worktree. Open it with the problem in the user's terms and the evidence: the checks you ran, and before-and-after screenshots or a recording attached with `gh pr create --attach`, never committed. Add a small diagram when it helps review. Note rare-case findings in one line and keep the PR moving. Merge only after the checks pass on the current commit. Other agents read the PR's state rather than watching it.
 - When several tasks feed one change, one agent integrates and verifies the result, checks each prerequisite before building on it, and keeps a sequence together when each step depends on seeing the last in the app.
 - A review blocks only on a defect people hit in normal use; incorrect or misleading output or wording; lost or corrupted data; a security, permission or privacy mistake; a change that builds more than the task needs; or a second way of doing something the repo already does. Hypothetical rare failures get at most one line, marked "not blocking", and no request for more tests.
 - When two review rounds in a row find problems the previous fix created, stop patching: rethink the design or bring it to the owner. File findings in code the change didn't touch as issues. A release waits only for problems that would make it worse than the previous one; fix the rest on `main` after it ships.
 - Bring consequential product or architecture choices to the owner with a recommendation. When implementation convenience would make a product harder to use, explain the tradeoff and recommend the better experience.
+
+## Verification
+
+- Reproduce a bug before editing and repeat the same action after the fix. Say what you couldn't verify. Read back prose edits.
+- Use the [web](.agents/skills/verify-web/SKILL.md), [mobile](.agents/skills/verify-mobile/SKILL.md), [desktop](.agents/skills/verify-desktop/SKILL.md) or [site](.agents/skills/verify-site/SKILL.md) skill with `--app <product>`. From `features`, exercise the changed journey and nearby paths it could affect. For shared changes, check representative consumers across affected products and surfaces. Keep full release checks.
+- Use local adapters to control states and real ones to verify integrations. Name the platforms tested. Record flows and animations, capture screenshots for a single screen and list the checks run for server changes.
+- Test phone screens alongside the screen in `screen.spec.tsx` with the app's `useTestScreen` and local client. Add missing native stand-ins to [mobile-testing](packages/mobile-testing/src/native/).
 
 ## Taste
 

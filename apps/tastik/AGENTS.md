@@ -1,59 +1,36 @@
 # Tastik
 
-Tastik keeps the lists people keep: what to buy, what to pack, what a trip cost, what's left to do. Lists have no dates, and each one takes one of five kinds: simple, stepper, calculator, kanban or multi.
+Tastik is a calm place for lists without deadlines. It sits alongside a task manager.
+Keep dates off lists and treat attachments, such as screenshots on a project item, as
+part of the list.
 
-Verify with `--app tastik`: marketing-site changes with the [verify-site skill](../../.agents/skills/verify-site/SKILL.md), web app changes with the [verify-web skill](../../.agents/skills/verify-web/SKILL.md), desktop changes with the [verify-desktop skill](../../.agents/skills/verify-desktop/SKILL.md), and mobile app changes on the Android emulator with the [verify-mobile skill](../../.agents/skills/verify-mobile/SKILL.md). Before a UI pull request, run the [ui-review skill](../../.agents/skills/ui-review/SKILL.md) on each changed screen as the final pass.
+## Design and ownership
 
-Phone screens get a `screen.spec.tsx` beside them that renders the screen with `useTestScreen` from `mobile/src/testing/screen.tsx` and the local client. `vitest.browser.config.ts` uses `phoneScreenTests` from `@quintal/mobile-testing/vitest`, which swaps React Native, Expo Router and Uniwind for the DOM stand-ins in `packages/mobile-testing/src/native/`, so a new stand-in or export goes there.
+- Use the shadcn/ui preset `b1G4EpcTQ` on UI SDK with Lucide icons. Keep Tastik's
+  crisper corners in the [web theme](web/src/theme.css). The site shares that theme
+  and adds only what it needs. Follow the system appearance.
+- Add components with `pnpm shadcn:add <component>`. Build missing pieces in the
+  app's `src/ui` with the same tokens. Shared web controls go in `@quintal/ui/web`.
+- Change shared sign-in and account behavior and test it in
+  [auth](../../packages/auth/src). Tastik's screen tests cover its own wording,
+  hooks, navigation and rows. Pass `onboardingLeftAt` to resume a first-run test
+  partway through.
 
-Sign-in and Account are the shared screens from `@quintal/auth/mobile`, built from the parts in `@quintal/ui/mobile`. Tastik's `src/features/sign-in/screen.tsx` and `src/features/account/screen.tsx` only pass in Tastik's hooks, wording (`useAccountScreenProduct`), analytics and Tastik's own rows: `profile` (the name), `settings` (Subscription, Connected assistants) and `help` (Help and feedback, Legal), each a `Rows` group from `@quintal/ui/mobile`. Change how those screens behave in `packages/auth/src/mobile`, where their tests run against an example product, and keep Tastik's own specs to what Tastik passes in. The shared screens use their own keys (`account.cancel`, `account.signOut`) rather than Tastik's `list.*` or `app.*` ones.
+## Shipping and verification
 
-On the web, sign-in, the first run's account form, forgot password, reset password and Check your email are the shared screens from `@quintal/auth/web`, built from `@quintal/ui/shadcn` and `TextField` from `@quintal/ui/web`. Tastik's `web/src/features/sign-in/pages.tsx` (`useAccountPages`) passes in Tastik's wording, `AppPage` and its router links, and each screen file passes its hooks and where to go after signing in. Change how those screens behave in `packages/auth/src/web`, where their tests run against an example product.
-
-## What Tastik is
-
-- **Purpose.** A calm companion for lists without deadlines: groceries, a trip, splitting a barbecue bill, a side project. It sits next to Reminders, Todoist or TickTick rather than competing with them. Lists have no date property, on purpose. Attachments matter, such as screenshots on a side-project item.
-- **First release.**
-  - The web app at `/app`, which browsers can install. Windows and Linux users get Tastik this way.
-  - The iPhone and iPad app.
-  - The Mac app (Electron) for Apple silicon, signed and notarized, in a DMG and a ZIP on GitHub Releases. There is no Intel build. The Mac app workflow (`.github/workflows/mac-app.yml`) builds, signs and notarizes it on GitHub's macOS runners on request. A run from `main` produces a test artifact. A run from a matching `tastik-v<version>` tag prepares a draft for the owner to publish. A release is a GitHub release tagged `tastik-v<version>` carrying the DMG, the ZIP and `latest-mac.yml` from `desktop/dist/packages`, plus the ZIP's `.blockmap` when it was made, which lets updating to this release download only what changed; without it the app downloads the whole ZIP. The app updates itself from Account: it reads the repository's releases, takes the newest published `tastik-v…` one that carries `latest-mac.yml`, and ignores every other product's release, whichever GitHub marks Latest.
-  - The server under `/api`.
-  - Android doesn't ship, but the Android emulator is the everyday check for the phone app during work.
-- **UI style.** shadcn/ui on the ui-sdk base, from preset `b1G4EpcTQ` taken as it comes, with Lucide icons, except the corners: `web/src/theme.css` sets `--radius` to shadcn's 0.625rem and maps the preset's capsule radius (`rounded-4xl` on buttons, fields and toggles) to `--radius` and `rounded-2xl` and `rounded-3xl` to the card radius, so controls are crisp instead of pill-shaped. Dialogs take `rounded-xl` and icon buttons `rounded-md`. Calm and unhurried, never productivity-styled.
-  - Add a shadcn component with `pnpm shadcn:add <component>`. Components shadcn doesn't have (the board, the stepper) live in each app's `src/ui/` and use the preset's tokens; one that shared web screens also need, like `TextField`, lives in `@quintal/ui/web`.
-  - The preset's tokens, font and base rules live in `web/src/theme.css`. The site's `src/styles/site.css` imports it as `@tastik/web/theme.css` and adds only what the site needs.
-  - The `dark` class follows the system's light or dark setting.
-- **Done.** [checklist.md](checklist.md) lists every first-release feature with the scripted check that proves it. The release is done when every check passes on every surface its entry lists. Then the checklist is deleted.
-
-## Hosting
-
-Each environment is one Worker, built from `server/wrangler.jsonc`, that answers `/api` with the Hono app and serves the web app at `/app` from Workers Static Assets. The marketing site is its own Worker and owns `tastik.fabiofiorita.com`.
-
-- **local:** `wrangler dev` and the test app, with a local D1 per run.
-- **development:** the Worker `tastik-development` owns `dev.tastik.fabiofiorita.com`, with the D1 `tastik-development`. Its data can be wiped. Deploy with `pnpm --filter @tastik/server run deploy:development`, which builds the web app, applies the migrations, deploys and checks that `/api/health` answers the deployed commit. Preview phone builds and packaged desktop apps talk to it.
-- **production:** the Worker `tastik-production` claims `tastik.fabiofiorita.com/api/*`, `/app`, `/app/*`, `/.well-known/oauth-*` and `/.well-known/apple-app-site-association` with zone routes, which take precedence over the site's custom domain, and uses the D1 `tastik`. A single `/app*` pattern would also take site paths such as `/apple-touch-icon.png`. It deploys only through the release workflow, after the owner approves; the [release skill](../../.agents/skills/release/SKILL.md) has the procedure and the way back.
-
-Builds for the development server send nothing to PostHog. They are built with `VITE_TASTIK_INTEGRATIONS=development` (web and desktop) or `EXPO_PUBLIC_TASTIK_INTEGRATIONS=development` (the `preview` profile in `eas.json`), keep analytics and error reports in memory and refuse a PostHog key; on web and desktop, `window.__tastik` reads what they recorded. Only production builds carry the key (`pnpm --filter @tastik/web build:production`, `pnpm --filter @tastik/desktop package:production` and the `production` profile in `eas.json`). To test the PostHog integration itself, build for production on purpose and delete the test events from the project afterwards. posthog-js drops events from automated browsers, so an agent-browser run sends nothing unless it sets a regular user agent and hides `navigator.webdriver`.
-
-AI assistants connect to the MCP server at `/api/mcp` with OAuth. The server also answers `/.well-known/oauth-protected-resource` and `/.well-known/oauth-authorization-server`, so production claims `tastik.fabiofiorita.com/.well-known/oauth-*` with a zone route and `run_worker_first` lists it. Both do the same for `/.well-known/apple-app-site-association`, which tells iPhones and iPads that the phone app shares logins with the site and opens the web paths in `phoneAppWebPaths` from `@tastik/contracts` (Your lists and a list). Everything else, including sign-in, billing and the site, stays in the browser; `server/src/app.spec.ts` pins both. The site serves the rest of `/.well-known`. The consent screen is the web app's `assistantConsentRoute` from `@tastik/contracts`, which the metadata names as the authorization endpoint.
-
-The web app is built with the base `/app/` into `web/dist/app/`, and its `index.html` is copied to the root of `web/dist`: single-page-application fallback serves the root `index.html` for deep links like `/app/lists/<id>`. The Worker runs first for `/api/*` and for `/`, which it redirects to `/app/`.
-
-Each environment has its own secrets, set from the owner's 1Password Environment with `secret pipe Personal TASTIK_… -- pnpm exec wrangler secret put … --env <environment>`. Creating a Cloudflare resource means deleting the earlier one it replaces.
-
-## Subscriptions
-
-Tastik has a hard paywall on the RevenueCat entitlement `tastik_pro`. The check, its cache, the RevenueCat adapters, the error codes and the client's subscription query live in `@quintal/subscriptions`, shared with Capshug; Tastik passes in its entitlement id, products, prices and wording. The server is the only answer to "subscribed", and an outage answers `503 subscription_check_failed`, never the paywall.
-
-- Making or copying a list, Describe a list, Smart Add, sharing a list and any change an assistant makes answer `402 subscription_required` without a subscription.
-- A change inside a list (its items, tags, attachments, name or settings) is backed by the list owner's subscription: invited people accept, decline, edit and leave free while the owner subscribes, and when the owner lapses the list is read-only for everyone. The owner's change then opens the paywall; anyone else's answers `402 owner_subscription_required`, worded in place as "read-only until its owner subscribes again", since subscribing wouldn't unlock someone else's list. Smart Add needs both, since AI requests count against the person asking.
-- Reading stays open: a lapsed subscriber keeps reading their lists and attachments, can copy the lists, and keeps their own view settings (sorting, Show completed).
-- Each list route names its access with `listsContext` (`read`, `personal` or `subscribed`) or `listChangeContext`, which answers `404 list_not_found` to someone not on the list before checking the owner's subscription. Attachment and sharing routes have their own contexts, and MCP tools and assistant uploads use `requireOwnerSubscription` for a change inside a list.
-- An unconfirmed password account opens on Check your email: as the first run's step after the account step when this device reached that step, else on `/verify-email`. Someone signed out opens on the first-run onboarding (`/welcome`), whose account step (then Check your email, for a new email account) comes right before the paywall. An account with no subscription, no lists and no pending invitations goes back to the first run only when this device left it at the account step or later, else to the paywall; one with lists or an invitation opens the lists. `opensOnPaywall` and `opensOnOnboarding` in `@tastik/client` decide it. The 402 redirect, the read-only note and the desktop's browser checkout go straight to the paywall.
-- Account links to where the subscription was bought (`GET /api/subscription/management`): the App Store, or RevenueCat's one-time billing portal link for a web subscription. Deleting an account is never blocked: the server cancels a renewing web subscription and deletes the RevenueCat customer, and the delete confirmation warns that an App Store subscription keeps renewing and offers Manage subscription.
-- After a purchase, call `useRefreshSubscription()` from `@tastik/client`, which asks the server again and reopens the lists.
-- The paywall funnel in analytics: `screen_viewed` with `screen: "paywall"`, then `purchase_started` (`period`), then `purchase_completed` (`period`, `free_trial`). The browser's paywall records `purchase_started` and `purchase_completed`; the desktop, which sends people to the browser to buy, records no purchase events. "I already subscribed" records `subscription_checked` (`active`).
-- The first run is `tastikOnboarding` in `@tastik/client`, shown by `OnboardingFlow` from `@quintal/onboarding/web` and `/mobile`, with its words in `onboardingCopy`. Its funnel comes before the paywall's: `onboarding_started`, `onboarding_step_viewed` for each step, `onboarding_question_answered` (with the answer only for the shared `foundUsQuestion`, as one of its codes; the event schema refuses any other), then `onboarding_completed` when the flow hands over to the paywall, which then records `screen_viewed` with `screen: "paywall"` as usual. The account step adds `onboarding_account_completed` with the sign-in method as a code once the account exists, before its email is confirmed; Check your email, the step after it, sends `onboarding_step_viewed` with kind `confirm`. `onboardingOnDevice` from `@quintal/onboarding/client` keeps where this device left the first run, its answers and the chosen method (`localStorage`, or AsyncStorage on the phone); apart from the found-us code they never leave the device, and `forgetJourneyOnSignOut` clears them, with the edited starter list, when the device signs out. The one exception is an account whose email was never confirmed: signing it out (Use a different email on Check your email) keeps them, so the first run picks up again at the account step. The test harnesses start with nothing saved; pass `onboardingLeftAt` to start part-way.
-- Purchases pass a `PurchasesUserId` as the RevenueCat app user id, and only `purchasesUserId(session)` from `@tastik/client` makes one, so a purchase on any surface lands on the account the server checks. The local client starts subscribed; `createLocalTastikClient({ subscribed: false })` shows the paywall, and its `subscribe()` stands in for a purchase.
-- RevenueCat's Test Store offering holds the site's prices in USD ($14.99 a year, $2.99 a month) with no free trials. Development and preview builds sell through the Test Store with the public SDK key `test_XBakuIvlETSdgBuLJmKPMcWLUkQ`; production builds use the App Store app's key (`appl_`, the `production` profile in `eas.json`) and the Web Billing key (`rcb_`, `build:production` and `package:production`), and the release checks refuse a `test_` key there. Like the PostHog key, these keys are public by design and go into the build config. A Test Store purchase shows a dialog with success, failure and cancel buttons and charges nothing.
-- The mobile app uses `react-native-purchases` 11, because 12 installs on iOS only through Swift Package Manager. A Test Store key in a release-mode build, such as an iPhone preview build, crashes on purpose unless `Purchases.configure` gets `dangerousSettings: { forceAllowTestStoreInReleaseBuilds: true }`. Set it only for builds that never reach the stores.
+- The [first-release checklist](checklist.md) covers the journeys and platforms.
+  Windows and Linux users install the web app. The signed, notarized Mac app is
+  for Apple silicon only. Request Mac builds separately. The owner publishes the draft.
+- The site owns the domain. Keep the [server routes](server/wrangler.jsonc)
+  narrow. A catch-all `/app*` would also take the site's Apple touch icon.
+  Follow the [release workflow](../../.agents/skills/release/SKILL.md). Keep secrets
+  separate per environment. Retire replaced Cloudflare resources with owner approval.
+- Preview builds use the development server. Its data is disposable.
+  Deploy it with `pnpm --filter @tastik/server run deploy:development`.
+  Keep development analytics and error reports local. For a live PostHog check,
+  use a production build and arrange cleanup of test events with the owner.
+  PostHog filters automated browsers. Use a regular user agent and disable
+  `navigator.webdriver` for that check.
+- RevenueCat 12 required Swift Package Manager on iOS when we chose 11. Recheck
+  that constraint before upgrading. Allow the Test Store in release mode only for
+  builds that never reach the stores.
