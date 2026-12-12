@@ -171,6 +171,41 @@ describe("adding a medicine by hand on the phone", () => {
     ]);
   });
 
+  test("ADD-12: while the name is typed, the first two Anvisa names stay in sight above the keyboard and Add", async () => {
+    const { client } = await show(addByHand);
+    const names = [
+      "Losacoron",
+      "Losartana Potássica",
+      "Losartana Potássica + Hidroclorotiazida",
+      "Losartec",
+      "Losartana Potássica Pharlab",
+    ];
+    vi.spyOn(client, "catalogMedicines").mockResolvedValue({
+      medicines: names.map((name, index) => ({
+        name,
+        activeIngredient: "losartana potássica",
+        catalogCode: `10392021${index}`,
+      })),
+    });
+    const room = () =>
+      Number(
+        page
+          .getByTestId("keyboard-aware-scroll")
+          .element()
+          .getAttribute("data-keyboard-bottom-offset"),
+      );
+    await expect.element(textbox("Name")).toBeVisible();
+    const withoutNames = room();
+    await textbox("Name").fill("Losa");
+    await expect.element(button("Losartana Potássica Pharlab")).toBeVisible();
+    const top = (name: string) => button(name).element().getBoundingClientRect().top;
+    const twoNames = top("Losartana Potássica + Hidroclorotiazida") - top("Losacoron");
+    await expect.poll(() => room() - withoutNames).toBeGreaterThanOrEqual(twoNames);
+    expect(room() - withoutNames).toBeLessThan(twoNames + 20);
+    await button("Losacoron").click();
+    await expect.poll(room).toBe(withoutNames);
+  });
+
   test("ADD-12: a name changed after choosing a suggestion, or one Anvisa doesn't know, saves as typed", async () => {
     const { client } = await show(addByHand);
     await textbox("Name").fill("Omep");
