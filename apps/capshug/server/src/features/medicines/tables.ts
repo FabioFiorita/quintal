@@ -74,7 +74,6 @@ export const medicines = sqliteTable(
     alert: text({ enum: alertKinds }).notNull(),
     lowStockDays: integer("low_stock_days").notNull(),
     countsStock: integer("counts_stock", { mode: "boolean" }).notNull(),
-    boxSize: real("box_size"),
     courseEndsAt: text("course_ends_at"),
     courseEndsAtStock: real("course_ends_at_stock"),
     catalogCode: text("catalog_code"),
@@ -82,6 +81,7 @@ export const medicines = sqliteTable(
     version: integer().notNull(),
     createdAt: text("created_at").notNull(),
     updatedAt: text("updated_at").notNull(),
+    boxSize: real("box_size"),
   },
   (table) => [
     index("medicines_person").on(table.personId),
