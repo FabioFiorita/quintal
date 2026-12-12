@@ -9,6 +9,7 @@ import {
 } from "../medicines/domain.ts";
 import { wallTimeOn } from "../medicines/occurrences.pure.ts";
 import { nextDailyNoticeAt } from "../reminders/notices.pure.ts";
+import { nextMonthSummaryAt } from "../rhythm/months.pure.ts";
 
 export function doseMoves(state: MedicineState, timeZone: string, now: string): DoseMove[] {
   return state.doses.flatMap((dose) => {
@@ -33,6 +34,7 @@ export async function followTimeZone(context: DosesContext, timeZone: string) {
     at: now,
     nextPlanAt: nextPlanAt(timeZone, now),
     nextDailyNoticeAt: nextDailyNoticeAt(timeZone, now),
+    nextMonthSummaryAt: nextMonthSummaryAt(timeZone, now),
     doses: states.flatMap((state) => doseMoves(state, timeZone, now)),
   });
   await planAhead(context, context.accountId, now);

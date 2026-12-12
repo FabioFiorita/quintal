@@ -5,6 +5,7 @@ import type {
   Rhythm,
   RhythmChapter,
   RhythmProfile,
+  RhythmMonth,
   ChapterMilestone,
   WriteChapter,
   AlarmCoverage,
@@ -81,6 +82,8 @@ export interface CapshugClient extends AccountClient {
   rhythm(signal?: AbortSignal): Promise<Rhythm>;
   rhythmProfile(signal?: AbortSignal): Promise<RhythmProfile>;
   writeChapter(milestone: ChapterMilestone, input: WriteChapter): Promise<RhythmChapter>;
+  rhythmMonth(month: string, signal?: AbortSignal): Promise<RhythmMonth>;
+  writeMonth(month: string, input: WriteChapter): Promise<RhythmMonth>;
   legacyImportReceipt(signal?: AbortSignal): Promise<LegacyImportReceipt | null>;
   importLegacyData(input: LegacyImportPayload): Promise<LegacyImportResult>;
   listDevices(signal?: AbortSignal): Promise<Devices>;

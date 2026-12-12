@@ -21,6 +21,7 @@ export function updateReminderPreferencesMutationOptions(client: CapshugClient) 
     onMutate: (input, { client: queryClient }) =>
       changeCachedQuery<ReminderPreferences>(queryClient, reminderPreferencesKey, (shown) => ({
         lowStockAlerts: input.lowStockAlerts ?? shown.lowStockAlerts,
+        progressNotifications: input.progressNotifications ?? shown.progressNotifications,
       })),
     onSuccess: (preferences, _input, before, { client: queryClient }) => {
       if (isLastPreferencesChange(queryClient)) {

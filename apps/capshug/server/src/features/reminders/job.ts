@@ -42,16 +42,20 @@ export interface ReminderJobContext extends PushContext {
   reporting: ServerErrorReporting;
 }
 
-interface Outgoing extends Delivery {
+export interface Outgoing extends Delivery {
   message: PushMessage;
 }
+
+export type DeliveryContext = PushContext & {
+  reminders: Pick<ReminderStore, "claim" | "recordTickets">;
+};
 
 function translate(device: ReminderDevice): Translate {
   return (key, values = {}) =>
     translator(device.language)(key, { ...blankReminderValues, ...values });
 }
 
-async function claimAndSend(context: ReminderJobContext, outgoing: Outgoing[], now: string) {
+export async function claimAndSend(context: DeliveryContext, outgoing: Outgoing[], now: string) {
   if (outgoing.length === 0) return;
   const claimed = await context.reminders.claim(
     outgoing.map(({ deviceId, accountId, kind, key }) => ({ deviceId, accountId, kind, key })),

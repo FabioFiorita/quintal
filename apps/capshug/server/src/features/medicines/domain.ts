@@ -62,6 +62,7 @@ export interface TimeZoneMove {
   at: string;
   nextPlanAt: string;
   nextDailyNoticeAt: string;
+  nextMonthSummaryAt: string;
   doses: DoseMove[];
 }
 
@@ -230,6 +231,7 @@ export type MedicinesErrorCode =
   | "refill_not_found"
   | "device_not_found"
   | "chapter_not_found"
+  | "month_not_found"
   | "schedule_starts_after_course_end";
 
 export class MedicinesError extends Error {
@@ -263,6 +265,7 @@ export const statusFor: Record<MedicinesErrorCode, 400 | 401 | 404 | 409 | 429> 
   refill_not_found: 404,
   device_not_found: 404,
   chapter_not_found: 404,
+  month_not_found: 404,
   schedule_starts_after_course_end: 400,
 };
 

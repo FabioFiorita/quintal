@@ -3,10 +3,17 @@ import { drizzle } from "drizzle-orm/d1";
 import { doses } from "../doses/tables.ts";
 import { medicines, people } from "../medicines/tables.ts";
 import type { RhythmStore } from "./domain.ts";
+import type { MonthSummary } from "./months.pure.ts";
+import type { Badge } from "@capshug/contracts";
 import { chapterMilestones, type ChapterFact, type Milestone } from "./chapters.pure.ts";
-import { rhythmChapterSentences, rhythmChapters } from "./tables.ts";
+import {
+  rhythmChapterSentences,
+  rhythmChapters,
+  rhythmMonthSentences,
+  rhythmMonths,
+} from "./tables.ts";
 
-export function rhythmStore(binding: D1Database): RhythmStore {
+export function rhythmStore(binding: D1Database): RhythmStore<Badge> {
   const db = drizzle(binding);
 
   return {
@@ -83,6 +90,46 @@ export function rhythmStore(binding: D1Database): RhythmStore {
         .values({
           accountId,
           milestone: written.milestone,
+          language: written.language,
+          sentences: JSON.stringify(written.sentences),
+          writtenAt: written.writtenAt,
+        })
+        .onConflictDoNothing();
+    },
+    async month(accountId, month) {
+      const [row] = await db
+        .select({ summary: rhythmMonths.summary })
+        .from(rhythmMonths)
+        .where(and(eq(rhythmMonths.accountId, accountId), eq(rhythmMonths.month, month)));
+      return row && (JSON.parse(row.summary) as MonthSummary<Badge>);
+    },
+    async keepMonth(accountId, summary, madeAt) {
+      const inserted = await db
+        .insert(rhythmMonths)
+        .values({ accountId, month: summary.month, summary: JSON.stringify(summary), madeAt })
+        .onConflictDoNothing()
+        .returning({ month: rhythmMonths.month });
+      return inserted.length > 0;
+    },
+    async monthSentences(accountId, month, language) {
+      const [row] = await db
+        .select({ sentences: rhythmMonthSentences.sentences })
+        .from(rhythmMonthSentences)
+        .where(
+          and(
+            eq(rhythmMonthSentences.accountId, accountId),
+            eq(rhythmMonthSentences.month, month),
+            eq(rhythmMonthSentences.language, language),
+          ),
+        );
+      return row && (JSON.parse(row.sentences) as string[]);
+    },
+    async keepMonthSentences(accountId, written) {
+      await db
+        .insert(rhythmMonthSentences)
+        .values({
+          accountId,
+          month: written.month,
           language: written.language,
           sentences: JSON.stringify(written.sentences),
           writtenAt: written.writtenAt,

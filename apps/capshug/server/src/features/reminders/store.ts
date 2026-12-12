@@ -339,12 +339,48 @@ export function reminderStore(binding: D1Database): ReminderStore {
         ),
       );
     },
-    async lowStockAlerts(accountId) {
+    async peopleForMonthSummaries(now, limit) {
+      return db
+        .select({
+          personId: people.id,
+          accountId: people.accountId,
+          timeZone: people.timeZone,
+          progressNotifications: people.progressNotifications,
+          hasDevices: exists(
+            db
+              .select({ id: devices.id })
+              .from(devices)
+              .where(and(eq(devices.accountId, people.accountId), isNull(devices.disabledAt))),
+          ).mapWith(Boolean),
+        })
+        .from(people)
+        .where(lte(people.nextMonthSummaryAt, now))
+        .orderBy(asc(people.nextMonthSummaryAt))
+        .limit(limit);
+    },
+    async setNextMonthSummaries(next) {
+      const byInstant = Map.groupBy(next, ({ at }) => at);
+      await runBatch(
+        db,
+        [...byInstant].flatMap(([at, group]) =>
+          chunks(
+            group.map(({ personId }) => personId),
+            boundParametersPerQuery - 1,
+          ).map((ids) =>
+            db.update(people).set({ nextMonthSummaryAt: at }).where(inArray(people.id, ids)),
+          ),
+        ),
+      );
+    },
+    async preferences(accountId) {
       const [person] = await db
-        .select({ lowStockAlerts: people.lowStockAlerts })
+        .select({
+          lowStockAlerts: people.lowStockAlerts,
+          progressNotifications: people.progressNotifications,
+        })
         .from(people)
         .where(and(eq(people.accountId, accountId), eq(people.isSelf, true)));
-      return person?.lowStockAlerts;
+      return person;
     },
     async planReminderAccount(accountId) {
       const [account] = await db
@@ -354,10 +390,10 @@ export function reminderStore(binding: D1Database): ReminderStore {
         .where(eq(user.id, accountId));
       return account && { createdAt: account.createdAt.toISOString(), timeZone: account.timeZone };
     },
-    async setLowStockAlerts(accountId, on) {
+    async setPreferences(accountId, changes) {
       await db
         .update(people)
-        .set({ lowStockAlerts: on })
+        .set(changes)
         .where(and(eq(people.accountId, accountId), eq(people.isSelf, true)));
     },
   };

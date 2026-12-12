@@ -7,7 +7,7 @@ import { testCapshugDoses } from "../../doses/adapters/testing.ts";
 import { testCapshugDrafts } from "../../drafts/adapters/testing.ts";
 import { testCapshugHistory } from "../../history/adapters/testing.ts";
 import { testCapshugReminders } from "../../reminders/adapters/testing.ts";
-import { testCapshugReports } from "../../reports/adapters/testing.ts";
+import { novemberSummaryAt, testCapshugReports } from "../../reports/adapters/testing.ts";
 import { testCapshugTimeZone } from "../../time-zone/adapters/testing.ts";
 import { createCapshugClient } from "./http.ts";
 import type { CapshugClientSources } from "./local.ts";
@@ -54,7 +54,16 @@ testCapshugDrafts("HTTP client with local D1", async (next) => ({
     },
   },
 }));
-testCapshugReports("HTTP client with local D1", fresh);
+testCapshugReports("HTTP client with local D1", fresh, async (client) => {
+  await client.registerDevice({
+    id: crypto.randomUUID(),
+    pushToken: "ExponentPushToken[phone]",
+    platform: "ios",
+    language: "en",
+    criticalAlertsEnabled: false,
+  });
+  await server.runJob(novemberSummaryAt);
+});
 testCapshugAchievements("HTTP client with local D1", fresh);
 testCapshugReminders("HTTP client with local D1", fresh);
 testCapshugTimeZone("HTTP client with local D1", fresh);

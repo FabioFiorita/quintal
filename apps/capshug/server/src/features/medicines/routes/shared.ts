@@ -2,19 +2,8 @@ import type { ServerErrorReporting } from "@quintal/integrations/server";
 import {
   apiErrorSchema,
   type Badge,
-  deleteReopens,
-  isRunningLow,
-  runsOut,
-  doseTiming,
-  doseVerb,
-  doseWindows,
-  inListOrder,
-  limits,
   medicineSchema,
-  newMedicineDefaults,
   scheduleErrorCodes,
-  unitFits,
-  unitForForm,
   type ApiErrorCode,
 } from "@capshug/contracts";
 import { z } from "@hono/zod-openapi";
@@ -39,13 +28,14 @@ import { createDosesContext, type DoseStore, type DosesContext } from "../../dos
 import type { ReminderStore } from "../../reminders/domain.ts";
 import type { RhythmStore } from "../../rhythm/domain.ts";
 import { MedicinesError, type MedicineStore } from "../domain.ts";
+import { medicineRules } from "../rules.ts";
 
 export interface MedicinesDependencies extends SubscriptionsDependencies, SignedInDependencies {
   medicines: MedicineStore;
   doses: DoseStore;
   reminders: ReminderStore;
   achievements: AchievementStore<Badge>;
-  rhythm: RhythmStore;
+  rhythm: RhythmStore<Badge>;
   imports: ImportStore<Badge>;
   push: PushSender;
   catalog: MedicineCatalog;
@@ -100,22 +90,7 @@ export async function medicinesContext(
   return createDosesContext({
     store: medicines,
     doses,
-    rules: {
-      limits: {
-        medicinesPerAccount: limits.medicinesPerAccount,
-        recentActivity: limits.recentActivity,
-      },
-      unitFits,
-      unitForForm,
-      newMedicineDefaults,
-      doseWindows,
-      doseTiming,
-      deleteReopens,
-      inListOrder,
-      isRunningLow,
-      runsOut,
-      doseVerb,
-    },
+    rules: medicineRules,
     accountId: signedIn,
     now,
     newId: () => crypto.randomUUID(),

@@ -1,0 +1,31 @@
+import {
+  deleteReopens,
+  doseTiming,
+  doseVerb,
+  doseWindows,
+  inListOrder,
+  isRunningLow,
+  limits,
+  newMedicineDefaults,
+  runsOut,
+  unitFits,
+  unitForForm,
+} from "@capshug/contracts";
+import type { MedicineRules } from "./domain.ts";
+
+export const medicineRules: MedicineRules = {
+  limits: {
+    medicinesPerAccount: limits.medicinesPerAccount,
+    recentActivity: limits.recentActivity,
+  },
+  unitFits,
+  unitForForm,
+  newMedicineDefaults,
+  doseWindows,
+  doseTiming,
+  deleteReopens,
+  inListOrder,
+  isRunningLow,
+  runsOut,
+  doseVerb,
+};

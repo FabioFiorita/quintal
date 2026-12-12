@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { badges } from "../achievements/schemas.ts";
 import { localDate, medicineColors } from "../medicines/schemas.ts";
 
 export const dayCompleteness = ["all", "some", "none", "nothingDue"] as const;
@@ -168,7 +169,44 @@ export const rhythmProfileSchema = z.object({
     .describe("Every chapter opened, newest first. Each is opened once and never changes."),
 });
 
+export const summaryMonthSchema = z
+  .string()
+  .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
+  .describe("A calendar month in the person's time zone, as YYYY-MM.");
+
+export const rhythmMonthSchema = z.object({
+  month: summaryMonthSchema,
+  due: count.describe("Scheduled doses due in the month."),
+  onTime: count.describe("Of those, the doses taken on time."),
+  onTimePercent: percent,
+  bestStreak: count.describe("The longest run of days in the month with every dose on time."),
+  difference: z
+    .int()
+    .min(-100)
+    .max(100)
+    .nullable()
+    .describe(
+      "The on-time share minus the month before's, in points; null when the month before had fewer than 10 doses due.",
+    ),
+  badges: z
+    .array(z.enum(badges))
+    .describe("Badges earned during the month, in the order they were earned."),
+  facts: z
+    .array(chapterFactSchema)
+    .max(2)
+    .describe(
+      "Up to two facts about the month for its sentences, picked as a chapter's are, without the longest streak and the on-time share the summary already shows.",
+    ),
+  sentences: z
+    .array(z.string())
+    .nullable()
+    .describe(
+      "One sentence for each fact, written once in the language of Accept-Language and kept, as a chapter's are; null until then.",
+    ),
+});
+
 export type ChapterFact = z.infer<typeof chapterFactSchema>;
+export type RhythmMonth = z.infer<typeof rhythmMonthSchema>;
 export type RhythmChapter = z.infer<typeof rhythmChapterSchema>;
 export type RhythmProfile = z.infer<typeof rhythmProfileSchema>;
 export type WriteChapter = z.infer<typeof writeChapterSchema>;

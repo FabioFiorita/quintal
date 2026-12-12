@@ -151,6 +151,7 @@ export const medicineErrorCodes = [
   "refill_not_found",
   "device_not_found",
   "chapter_not_found",
+  "month_not_found",
   ...scheduleErrorCodes,
 ] as const;
 

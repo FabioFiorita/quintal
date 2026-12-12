@@ -656,6 +656,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -1488,6 +1489,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -1552,6 +1554,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -1616,6 +1619,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -1680,6 +1684,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -1744,6 +1749,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -1808,6 +1814,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -1915,6 +1922,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -1979,6 +1987,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -2043,6 +2052,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -2163,6 +2173,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -2227,6 +2238,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -2450,6 +2462,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -2514,6 +2527,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -2578,6 +2592,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -2903,6 +2918,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -2967,6 +2983,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -3031,6 +3048,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -3095,6 +3113,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -3159,6 +3178,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -3970,6 +3990,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -4034,6 +4055,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -4098,6 +4120,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -4162,6 +4185,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -4226,6 +4250,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -4290,6 +4315,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -4354,6 +4380,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -4436,6 +4463,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -4500,6 +4528,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -4564,6 +4593,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -4628,6 +4658,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -4692,6 +4723,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -4756,6 +4788,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -5278,6 +5311,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -5342,6 +5376,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -5406,6 +5441,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -5470,6 +5506,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -5534,6 +5571,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -5598,6 +5636,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -5662,6 +5701,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -6166,6 +6206,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -6230,6 +6271,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -6294,6 +6336,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -6358,6 +6401,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -6422,6 +6466,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -6486,6 +6531,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -6550,6 +6596,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -7054,6 +7101,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -7118,6 +7166,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -7182,6 +7231,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -7246,6 +7296,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -7310,6 +7361,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -7374,6 +7426,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -7878,6 +7931,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -7942,6 +7996,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -8006,6 +8061,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -8070,6 +8126,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -8134,6 +8191,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -8198,6 +8256,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -8725,6 +8784,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -8789,6 +8849,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -8853,6 +8914,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -8917,6 +8979,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -8981,6 +9044,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -9045,6 +9109,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -9621,6 +9686,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -9685,6 +9751,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -9749,6 +9816,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -9813,6 +9881,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -9877,6 +9946,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -9941,6 +10011,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -10005,6 +10076,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -10542,6 +10614,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -10606,6 +10679,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -10670,6 +10744,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -10734,6 +10809,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -10798,6 +10874,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -10862,6 +10939,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -11364,6 +11442,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -11428,6 +11507,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -11492,6 +11572,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -11556,6 +11637,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -11620,6 +11702,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -12034,6 +12117,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -12098,6 +12182,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -12331,6 +12416,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -12959,6 +13045,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -13023,6 +13110,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -13087,6 +13175,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -13151,6 +13240,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -13215,6 +13305,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -13279,6 +13370,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -13343,6 +13435,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -13966,6 +14059,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -14030,6 +14124,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -14094,6 +14189,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -14158,6 +14254,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -14222,6 +14319,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -14286,6 +14384,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -14350,6 +14449,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -14991,6 +15091,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -15055,6 +15156,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -15119,6 +15221,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -15183,6 +15286,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -15247,6 +15351,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -15311,6 +15416,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -15375,6 +15481,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -15998,6 +16105,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -16062,6 +16170,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -16126,6 +16235,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -16190,6 +16300,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -16254,6 +16365,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -16318,6 +16430,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -16382,6 +16495,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -17011,6 +17125,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -17075,6 +17190,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -17139,6 +17255,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -17203,6 +17320,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -17267,6 +17385,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -17331,6 +17450,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -17395,6 +17515,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -17626,6 +17747,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -17690,6 +17812,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -18324,6 +18447,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -18388,6 +18512,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -18452,6 +18577,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -18516,6 +18642,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -18580,6 +18707,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -18644,6 +18772,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -18708,6 +18837,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -19331,6 +19461,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -19395,6 +19526,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -19459,6 +19591,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -19523,6 +19656,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -19587,6 +19721,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -19651,6 +19786,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -19715,6 +19851,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -19846,6 +19983,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -20016,6 +20154,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -20080,6 +20219,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -20144,6 +20284,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -20228,6 +20369,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -20292,6 +20434,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -20398,6 +20541,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -20462,6 +20606,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -20526,6 +20671,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -20590,6 +20736,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -20640,9 +20787,13 @@
                     "lowStockAlerts": {
                       "type": "boolean",
                       "description": "Whether the daily 10:00 reminder about medicines running low is sent. On until the person turns it off."
+                    },
+                    "progressNotifications": {
+                      "type": "boolean",
+                      "description": "Whether a push announces each new chapter of Your rhythm and the month's summary on the 1st at 9:00. On until the person turns it off. Without it, chapters still open in silence and no summary is made."
                     }
                   },
-                  "required": ["lowStockAlerts"]
+                  "required": ["lowStockAlerts", "progressNotifications"]
                 }
               }
             }
@@ -20677,6 +20828,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -20737,6 +20889,10 @@
                   "lowStockAlerts": {
                     "type": "boolean",
                     "description": "Whether the daily 10:00 reminder about medicines running low is sent. On until the person turns it off."
+                  },
+                  "progressNotifications": {
+                    "type": "boolean",
+                    "description": "Whether a push announces each new chapter of Your rhythm and the month's summary on the 1st at 9:00. On until the person turns it off. Without it, chapters still open in silence and no summary is made."
                   }
                 }
               }
@@ -20754,9 +20910,13 @@
                     "lowStockAlerts": {
                       "type": "boolean",
                       "description": "Whether the daily 10:00 reminder about medicines running low is sent. On until the person turns it off."
+                    },
+                    "progressNotifications": {
+                      "type": "boolean",
+                      "description": "Whether a push announces each new chapter of Your rhythm and the month's summary on the 1st at 9:00. On until the person turns it off. Without it, chapters still open in silence and no summary is made."
                     }
                   },
-                  "required": ["lowStockAlerts"]
+                  "required": ["lowStockAlerts", "progressNotifications"]
                 }
               }
             }
@@ -20791,6 +20951,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -20855,6 +21016,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -20919,6 +21081,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -21025,6 +21188,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -21089,6 +21253,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -21747,6 +21912,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -21811,6 +21977,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -21875,6 +22042,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -21991,6 +22159,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -22055,6 +22224,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -22119,6 +22289,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -22366,6 +22537,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -22725,6 +22897,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -23064,6 +23237,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -23128,6 +23302,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -23192,6 +23367,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -23256,6 +23432,1095 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rhythm/months/{month}": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+              "description": "A calendar month in the person's time zone, as YYYY-MM."
+            },
+            "required": true,
+            "description": "A calendar month in the person's time zone, as YYYY-MM.",
+            "name": "month",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The month's summary, made on the 1st at 9:00 in the person's time zone and announced with a push, with its sentences in the language of Accept-Language once written. Works without a subscription.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "month": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+                      "description": "A calendar month in the person's time zone, as YYYY-MM."
+                    },
+                    "due": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "Scheduled doses due in the month."
+                    },
+                    "onTime": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "Of those, the doses taken on time."
+                    },
+                    "onTimePercent": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "bestStreak": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "The longest run of days in the month with every dose on time."
+                    },
+                    "difference": {
+                      "type": ["integer", "null"],
+                      "minimum": -100,
+                      "maximum": 100,
+                      "description": "The on-time share minus the month before's, in points; null when the month before had fewer than 10 doses due."
+                    },
+                    "badges": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "onTimeTotal10",
+                          "onTimeTotal25",
+                          "onTimeTotal50",
+                          "onTimeTotal100",
+                          "onTimeTotal200",
+                          "onTimeTotal300",
+                          "onTimeTotal400",
+                          "onTimeTotal500",
+                          "onTimeTotal1000",
+                          "onTimeStreak3",
+                          "onTimeStreak7",
+                          "onTimeStreak14",
+                          "onTimeStreak30",
+                          "onTimeStreak60",
+                          "onTimeStreak90",
+                          "onTimeStreak180",
+                          "onTimeStreak365",
+                          "takenTotal10",
+                          "takenTotal25",
+                          "takenTotal50",
+                          "takenTotal100",
+                          "takenTotal200",
+                          "takenTotal300",
+                          "takenTotal400",
+                          "takenTotal500",
+                          "takenTotal1000"
+                        ]
+                      },
+                      "description": "Badges earned during the month, in the order they were earned."
+                    },
+                    "facts": {
+                      "type": "array",
+                      "items": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": ["longestStreak"]
+                              },
+                              "streakDays": {
+                                "type": "integer",
+                                "minimum": 2,
+                                "description": "The longest run of days with every dose on time."
+                              },
+                              "days": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "format": "date",
+                                  "description": "A day on the person's wall calendar, YYYY-MM-DD."
+                                },
+                                "maxItems": 60,
+                                "description": "The days behind the fact, oldest first; at most the last 60."
+                              }
+                            },
+                            "required": ["kind", "streakDays", "days"]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": ["bestTimeOfDay"]
+                              },
+                              "partOfDay": {
+                                "type": "string",
+                                "enum": ["morning", "afternoon", "evening", "night"],
+                                "description": "Morning 5:00 to 12:00, afternoon to 18:00, evening to 22:00, night the rest."
+                              },
+                              "onTimePercent": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 100
+                              },
+                              "days": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "format": "date",
+                                  "description": "A day on the person's wall calendar, YYYY-MM-DD."
+                                },
+                                "maxItems": 60,
+                                "description": "The days behind the fact, oldest first; at most the last 60."
+                              }
+                            },
+                            "required": ["kind", "partOfDay", "onTimePercent", "days"]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": ["hardestWeekday"]
+                              },
+                              "weekday": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 6,
+                                "description": "0 is Sunday."
+                              },
+                              "onTimePercent": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 100
+                              },
+                              "days": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "format": "date",
+                                  "description": "A day on the person's wall calendar, YYYY-MM-DD."
+                                },
+                                "maxItems": 60,
+                                "description": "The days behind the fact, oldest first; at most the last 60."
+                              }
+                            },
+                            "required": ["kind", "weekday", "onTimePercent", "days"]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": ["mostMissed"]
+                              },
+                              "medicineId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "name": {
+                                "type": "string",
+                                "description": "The medicine's name when the chapter opened."
+                              },
+                              "missed": {
+                                "type": "integer",
+                                "minimum": 1
+                              },
+                              "days": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "format": "date",
+                                  "description": "A day on the person's wall calendar, YYYY-MM-DD."
+                                },
+                                "maxItems": 60,
+                                "description": "The days behind the fact, oldest first; at most the last 60."
+                              }
+                            },
+                            "required": ["kind", "medicineId", "name", "missed", "days"]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": ["steadiestMedicine"]
+                              },
+                              "medicineId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "name": {
+                                "type": "string",
+                                "description": "The medicine's name when the chapter opened."
+                              },
+                              "onTimePercent": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 100
+                              },
+                              "days": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "format": "date",
+                                  "description": "A day on the person's wall calendar, YYYY-MM-DD."
+                                },
+                                "maxItems": 60,
+                                "description": "The days behind the fact, oldest first; at most the last 60."
+                              }
+                            },
+                            "required": ["kind", "medicineId", "name", "onTimePercent", "days"]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": ["onTimeShare"]
+                              },
+                              "onTimePercent": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 100
+                              },
+                              "doses": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "description": "Settled scheduled doses up to the milestone."
+                              },
+                              "days": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "format": "date",
+                                  "description": "A day on the person's wall calendar, YYYY-MM-DD."
+                                },
+                                "maxItems": 60,
+                                "description": "The days behind the fact, oldest first; at most the last 60."
+                              }
+                            },
+                            "required": ["kind", "onTimePercent", "doses", "days"]
+                          }
+                        ]
+                      },
+                      "maxItems": 2,
+                      "description": "Up to two facts about the month for its sentences, picked as a chapter's are, without the longest streak and the on-time share the summary already shows."
+                    },
+                    "sentences": {
+                      "type": ["array", "null"],
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "One sentence for each fact, written once in the language of Accept-Language and kept, as a chapter's are; null until then."
+                    }
+                  },
+                  "required": [
+                    "month",
+                    "due",
+                    "onTime",
+                    "onTimePercent",
+                    "bestStreak",
+                    "difference",
+                    "badges",
+                    "facts",
+                    "sentences"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The month isn't YYYY-MM",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "too_many_searches",
+                        "time_zone_required",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "chapter_not_found",
+                        "month_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "too_many_searches",
+                        "time_zone_required",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "chapter_not_found",
+                        "month_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No summary was made for this month (month_not_found)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "too_many_searches",
+                        "time_zone_required",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "chapter_not_found",
+                        "month_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rhythm/months/{month}/sentences": {
+      "post": {
+        "description": "Writes a month summary's sentences once in the language of Accept-Language and keeps them, as a chapter's are: the phone's sentences from Apple's model when they fit the facts, else the server's own model. A month already written answers its kept sentences. Doesn't count against the monthly AI requests and works without a subscription.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+              "description": "A calendar month in the person's time zone, as YYYY-MM."
+            },
+            "required": true,
+            "description": "A calendar month in the person's time zone, as YYYY-MM.",
+            "name": "month",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sentences": {
+                    "type": ["array", "null"],
+                    "items": {
+                      "type": "string",
+                      "maxLength": 500
+                    },
+                    "maxItems": 5,
+                    "description": "The sentences the phone's own model wrote, or null for the server to write them. Sentences that don't fit the facts are set aside and the server writes them instead."
+                  }
+                },
+                "required": ["sentences"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The month with its sentences",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "month": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+                      "description": "A calendar month in the person's time zone, as YYYY-MM."
+                    },
+                    "due": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "Scheduled doses due in the month."
+                    },
+                    "onTime": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "Of those, the doses taken on time."
+                    },
+                    "onTimePercent": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "bestStreak": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "The longest run of days in the month with every dose on time."
+                    },
+                    "difference": {
+                      "type": ["integer", "null"],
+                      "minimum": -100,
+                      "maximum": 100,
+                      "description": "The on-time share minus the month before's, in points; null when the month before had fewer than 10 doses due."
+                    },
+                    "badges": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "onTimeTotal10",
+                          "onTimeTotal25",
+                          "onTimeTotal50",
+                          "onTimeTotal100",
+                          "onTimeTotal200",
+                          "onTimeTotal300",
+                          "onTimeTotal400",
+                          "onTimeTotal500",
+                          "onTimeTotal1000",
+                          "onTimeStreak3",
+                          "onTimeStreak7",
+                          "onTimeStreak14",
+                          "onTimeStreak30",
+                          "onTimeStreak60",
+                          "onTimeStreak90",
+                          "onTimeStreak180",
+                          "onTimeStreak365",
+                          "takenTotal10",
+                          "takenTotal25",
+                          "takenTotal50",
+                          "takenTotal100",
+                          "takenTotal200",
+                          "takenTotal300",
+                          "takenTotal400",
+                          "takenTotal500",
+                          "takenTotal1000"
+                        ]
+                      },
+                      "description": "Badges earned during the month, in the order they were earned."
+                    },
+                    "facts": {
+                      "type": "array",
+                      "items": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": ["longestStreak"]
+                              },
+                              "streakDays": {
+                                "type": "integer",
+                                "minimum": 2,
+                                "description": "The longest run of days with every dose on time."
+                              },
+                              "days": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "format": "date",
+                                  "description": "A day on the person's wall calendar, YYYY-MM-DD."
+                                },
+                                "maxItems": 60,
+                                "description": "The days behind the fact, oldest first; at most the last 60."
+                              }
+                            },
+                            "required": ["kind", "streakDays", "days"]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": ["bestTimeOfDay"]
+                              },
+                              "partOfDay": {
+                                "type": "string",
+                                "enum": ["morning", "afternoon", "evening", "night"],
+                                "description": "Morning 5:00 to 12:00, afternoon to 18:00, evening to 22:00, night the rest."
+                              },
+                              "onTimePercent": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 100
+                              },
+                              "days": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "format": "date",
+                                  "description": "A day on the person's wall calendar, YYYY-MM-DD."
+                                },
+                                "maxItems": 60,
+                                "description": "The days behind the fact, oldest first; at most the last 60."
+                              }
+                            },
+                            "required": ["kind", "partOfDay", "onTimePercent", "days"]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": ["hardestWeekday"]
+                              },
+                              "weekday": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 6,
+                                "description": "0 is Sunday."
+                              },
+                              "onTimePercent": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 100
+                              },
+                              "days": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "format": "date",
+                                  "description": "A day on the person's wall calendar, YYYY-MM-DD."
+                                },
+                                "maxItems": 60,
+                                "description": "The days behind the fact, oldest first; at most the last 60."
+                              }
+                            },
+                            "required": ["kind", "weekday", "onTimePercent", "days"]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": ["mostMissed"]
+                              },
+                              "medicineId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "name": {
+                                "type": "string",
+                                "description": "The medicine's name when the chapter opened."
+                              },
+                              "missed": {
+                                "type": "integer",
+                                "minimum": 1
+                              },
+                              "days": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "format": "date",
+                                  "description": "A day on the person's wall calendar, YYYY-MM-DD."
+                                },
+                                "maxItems": 60,
+                                "description": "The days behind the fact, oldest first; at most the last 60."
+                              }
+                            },
+                            "required": ["kind", "medicineId", "name", "missed", "days"]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": ["steadiestMedicine"]
+                              },
+                              "medicineId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "name": {
+                                "type": "string",
+                                "description": "The medicine's name when the chapter opened."
+                              },
+                              "onTimePercent": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 100
+                              },
+                              "days": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "format": "date",
+                                  "description": "A day on the person's wall calendar, YYYY-MM-DD."
+                                },
+                                "maxItems": 60,
+                                "description": "The days behind the fact, oldest first; at most the last 60."
+                              }
+                            },
+                            "required": ["kind", "medicineId", "name", "onTimePercent", "days"]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": ["onTimeShare"]
+                              },
+                              "onTimePercent": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 100
+                              },
+                              "doses": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "description": "Settled scheduled doses up to the milestone."
+                              },
+                              "days": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "format": "date",
+                                  "description": "A day on the person's wall calendar, YYYY-MM-DD."
+                                },
+                                "maxItems": 60,
+                                "description": "The days behind the fact, oldest first; at most the last 60."
+                              }
+                            },
+                            "required": ["kind", "onTimePercent", "doses", "days"]
+                          }
+                        ]
+                      },
+                      "maxItems": 2,
+                      "description": "Up to two facts about the month for its sentences, picked as a chapter's are, without the longest streak and the on-time share the summary already shows."
+                    },
+                    "sentences": {
+                      "type": ["array", "null"],
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "One sentence for each fact, written once in the language of Accept-Language and kept, as a chapter's are; null until then."
+                    }
+                  },
+                  "required": [
+                    "month",
+                    "due",
+                    "onTime",
+                    "onTimePercent",
+                    "bestStreak",
+                    "difference",
+                    "badges",
+                    "facts",
+                    "sentences"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "too_many_searches",
+                        "time_zone_required",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "chapter_not_found",
+                        "month_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "too_many_searches",
+                        "time_zone_required",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "chapter_not_found",
+                        "month_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No summary was made for this month (month_not_found)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "too_many_searches",
+                        "time_zone_required",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "chapter_not_found",
+                        "month_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The AI failed or wrote sentences that don't fit the facts (ai_failed); the phone shows the summary without them and tries again later",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "too_many_searches",
+                        "time_zone_required",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -23550,6 +24815,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -23676,6 +24942,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -24328,6 +25595,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -24392,6 +25660,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -24456,6 +25725,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",
@@ -24520,6 +25790,7 @@
                         "refill_not_found",
                         "device_not_found",
                         "chapter_not_found",
+                        "month_not_found",
                         "schedule_times_repeat",
                         "schedule_weekdays_need_weeks",
                         "schedule_cycle_needs_every_day",

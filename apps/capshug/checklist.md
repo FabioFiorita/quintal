@@ -817,7 +817,8 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 
 - Does: On the 1st at 9:00 in the person's time zone, a push ("Your November in doses" / "Seu novembro em doses") opens a summary of the month: doses on time, the best streak, the difference from the month before, the badges earned and two sentences written as in RHY-4. Push only, no email. A month with fewer than 10 doses due gets none, and nothing is sent once the plan has ended. Settings gets a "Progress notifications" switch that turns off the milestone pushes (RHY-3) and the summary.
 - Surfaces: ios, server
-- Check: server: the minute schedule on the 1st at 9:00 local → one summary push for last month, and none again on a later run; 9 doses due last month, an ended plan, or Progress notifications off → none; with the switch off the 50th dose opens the chapter without a push.
+- Check: server: the minute schedule on the 1st at 9:00 local → one summary push for last month, and none again on a later run; a run late on the 1st still sends it; 9 doses due last month, an ended plan, or Progress notifications off → none; the month before with 10 doses due gives the difference; the sentences are written once per language (server `rhythm/months.spec.ts`); with the switch off the 50th dose opens the chapter without a push (`rhythm/chapters.spec.ts`).
+  - client: the summary reads back and its sentences are kept once; the switch keeps its value apart from low-stock alerts (client `reports/adapters/testing.ts`, `reminders/adapters/testing.ts`).
   - phone: the summary push opens the summary with the seeded numbers, in English and Portuguese, light and dark; Settings → Progress notifications switches off and stays off after reopening.
 
 ## Widgets, Siri, Shortcuts and Spotlight

@@ -10,6 +10,7 @@ import {
   type ChapterFact,
   type Milestone,
 } from "./chapters.pure.ts";
+import { monthBefore, monthDays, monthSummary, type MonthSummary } from "./months.pure.ts";
 import {
   monthAgainstMonth,
   monthSpans,
@@ -81,20 +82,35 @@ export interface WrittenSentences {
   writtenAt: string;
 }
 
-export interface RhythmStore {
+export interface WrittenMonth {
+  month: string;
+  language: RhythmLanguage;
+  sentences: string[];
+  writtenAt: string;
+}
+
+export interface RhythmStore<Badge extends string = string> {
   takenTimes(accountId: string): Promise<string[]>;
   chapters(accountId: string): Promise<StoredChapter[]>;
   unlock(accountId: string, chapter: StoredChapter): Promise<boolean>;
   sentences(accountId: string, language: RhythmLanguage): Promise<Map<number, string[]>>;
   keepSentences(accountId: string, written: WrittenSentences): Promise<void>;
+  month(accountId: string, month: string): Promise<MonthSummary<Badge> | undefined>;
+  keepMonth(accountId: string, summary: MonthSummary<Badge>, madeAt: string): Promise<boolean>;
+  monthSentences(
+    accountId: string,
+    month: string,
+    language: RhythmLanguage,
+  ): Promise<string[] | undefined>;
+  keepMonthSentences(accountId: string, written: WrittenMonth): Promise<void>;
 }
 
 export interface RhythmChapter extends StoredChapter {
   sentences: string[] | null;
 }
 
-export interface RhythmContext extends DosesContext {
-  rhythm: RhythmStore;
+export interface RhythmContext<Badge extends string = string> extends DosesContext {
+  rhythm: RhythmStore<Badge>;
 }
 
 export interface RhythmProfile {
@@ -189,4 +205,77 @@ export async function writeChapter(
   });
   const first = (await context.rhythm.sentences(context.accountId, language)).get(milestone);
   return { ...chapter, sentences: first ?? sentences };
+}
+
+export interface EarnedInMonth<Badge extends string> {
+  badge: Badge;
+  earnedAt: string;
+}
+
+export async function summarizeMonth<Badge extends string>(
+  context: DosesContext,
+  month: string,
+  timeZone: string,
+  earned: readonly EarnedInMonth<Badge>[],
+): Promise<MonthSummary<Badge> | null> {
+  const { fromDate, toDate } = monthDays(month);
+  const now = context.now();
+  const [states, settled] = await Promise.all([
+    context.store.medicines(context.accountId, dosesSince(now)),
+    settledDoses(
+      context,
+      { timeZone, medicineId: undefined, now },
+      monthDays(monthBefore(month)).fromDate,
+      toDate,
+    ),
+  ]);
+  const badges = earned
+    .filter(({ earnedAt }) => {
+      const date = localDateOf(earnedAt, timeZone);
+      return date >= fromDate && date <= toDate;
+    })
+    .sort((a, b) => a.earnedAt.localeCompare(b.earnedAt))
+    .map(({ badge }) => badge);
+  return monthSummary(
+    month,
+    settled,
+    states.map(({ medicine }) => ({ medicineId: medicine.id, name: medicine.name })),
+    badges,
+  );
+}
+
+export interface RhythmMonth<Badge extends string = string> extends MonthSummary<Badge> {
+  sentences: string[] | null;
+}
+
+export async function readMonth<Badge extends string>(
+  context: RhythmContext<Badge>,
+  month: string,
+  language: RhythmLanguage,
+): Promise<RhythmMonth<Badge>> {
+  const [summary, sentences] = await Promise.all([
+    context.rhythm.month(context.accountId, month),
+    context.rhythm.monthSentences(context.accountId, month, language),
+  ]);
+  if (summary === undefined) throw new MedicinesError("month_not_found");
+  return { ...summary, sentences: sentences ?? null };
+}
+
+export async function writeMonth<Badge extends string>(
+  context: RhythmContext<Badge>,
+  month: string,
+  language: RhythmLanguage,
+  write: (facts: ChapterFact[]) => Promise<string[]>,
+): Promise<RhythmMonth<Badge>> {
+  const read = await readMonth(context, month, language);
+  if (read.sentences !== null) return read;
+  const sentences = read.facts.length === 0 ? [] : await write(read.facts);
+  await context.rhythm.keepMonthSentences(context.accountId, {
+    month,
+    language,
+    sentences,
+    writtenAt: context.now(),
+  });
+  const first = await context.rhythm.monthSentences(context.accountId, month, language);
+  return { ...read, sentences: first ?? sentences };
 }

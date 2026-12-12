@@ -13,6 +13,9 @@ import { doseStore } from "./features/doses/store.ts";
 import { medicineStore } from "./features/medicines/store.ts";
 import { reminderJobName, runReminderJob } from "./features/reminders/job.ts";
 import { reminderStore } from "./features/reminders/store.ts";
+import { monthJobName, sendMonthSummaries } from "./features/rhythm/month-job.ts";
+import { rhythmStore } from "./features/rhythm/store.ts";
+import { achievementStore } from "./features/achievements/store.ts";
 import { syncAnvisaCatalog } from "./integrations/catalog/anvisa-sync.ts";
 import { anvisaCatalogStore } from "./integrations/catalog/store.ts";
 
@@ -52,6 +55,21 @@ export async function runScheduledJobs(
       now,
     ),
   ).then(() => null, caught);
+  const monthJob = await runReportedJob(reporting, monthJobName, () =>
+    sendMonthSummaries(
+      {
+        reminders: reminderStore(db),
+        medicines,
+        doses,
+        rhythm: rhythmStore(db),
+        achievements: achievementStore(db),
+        push,
+        subscriptions: { store: subscriptionStore(db), revenueCat, now: () => now },
+        reporting,
+      },
+      now,
+    ),
+  ).then(() => null, caught);
   const trialJob = await runReportedJob(reporting, trialJobName, () =>
     remindTrialsEnding({
       store: trialReminderStore(db),
@@ -61,7 +79,7 @@ export async function runScheduledJobs(
       now,
     }),
   ).then(() => null, caught);
-  const failed = doseJob ?? reminderJob ?? trialJob;
+  const failed = doseJob ?? reminderJob ?? monthJob ?? trialJob;
   if (failed) throw failed.error;
 }
 

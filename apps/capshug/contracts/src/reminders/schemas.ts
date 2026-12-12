@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { chapterMilestoneSchema } from "../rhythm/schemas.ts";
+import { chapterMilestoneSchema, summaryMonthSchema } from "../rhythm/schemas.ts";
 import { deviceIdSchema, versionSchema } from "@quintal/api/contracts";
 import { doseVersionsSchema } from "../doses/schemas.ts";
 import { instant, limits, timestamp } from "../medicines/schemas.ts";
@@ -96,6 +96,7 @@ export const pushKinds = [
   "low_stock",
   "course_end",
   "rhythm_chapter",
+  "rhythm_month",
 ] as const;
 
 export type PushKind = (typeof pushKinds)[number];
@@ -113,6 +114,10 @@ export const pushDataSchema = z.discriminatedUnion("kind", [
     kind: z.literal("rhythm_chapter"),
     milestone: chapterMilestoneSchema,
   }),
+  z.object({
+    kind: z.literal("rhythm_month"),
+    month: summaryMonthSchema,
+  }),
 ]);
 
 export const reminderPreferencesSchema = z.object({
@@ -120,6 +125,11 @@ export const reminderPreferencesSchema = z.object({
     .boolean()
     .describe(
       "Whether the daily 10:00 reminder about medicines running low is sent. On until the person turns it off.",
+    ),
+  progressNotifications: z
+    .boolean()
+    .describe(
+      "Whether a push announces each new chapter of Your rhythm and the month's summary on the 1st at 9:00. On until the person turns it off. Without it, chapters still open in silence and no summary is made.",
     ),
 });
 
