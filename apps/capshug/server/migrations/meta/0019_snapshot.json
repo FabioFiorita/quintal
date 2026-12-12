@@ -35,22 +35,15 @@
           "name": "achievements_account_id_user_id_fk",
           "tableFrom": "achievements",
           "tableTo": "user",
-          "columnsFrom": [
-            "account_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["account_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "achievements_account_id_badge_pk": {
-          "columns": [
-            "account_id",
-            "badge"
-          ],
+          "columns": ["account_id", "badge"],
           "name": "achievements_account_id_badge_pk"
         }
       },
@@ -183,39 +176,27 @@
       "indexes": {
         "doses_id_unique": {
           "name": "doses_id_unique",
-          "columns": [
-            "id"
-          ],
+          "columns": ["id"],
           "isUnique": true
         },
         "doses_one_per_slot": {
           "name": "doses_one_per_slot",
-          "columns": [
-            "series_id",
-            "local_due"
-          ],
+          "columns": ["series_id", "local_due"],
           "isUnique": true
         },
         "doses_medicine": {
           "name": "doses_medicine",
-          "columns": [
-            "medicine_id",
-            "due_at"
-          ],
+          "columns": ["medicine_id", "due_at"],
           "isUnique": false
         },
         "doses_next_notify": {
           "name": "doses_next_notify",
-          "columns": [
-            "next_notify_at"
-          ],
+          "columns": ["next_notify_at"],
           "isUnique": false
         },
         "doses_missed_after": {
           "name": "doses_missed_after",
-          "columns": [
-            "missed_after"
-          ],
+          "columns": ["missed_after"],
           "isUnique": false,
           "where": "\"doses\".\"status\" = 'pending'"
         }
@@ -225,12 +206,8 @@
           "name": "doses_medicine_id_medicines_id_fk",
           "tableFrom": "doses",
           "tableTo": "medicines",
-          "columnsFrom": [
-            "medicine_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["medicine_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -238,12 +215,8 @@
           "name": "doses_schedule_id_schedules_id_fk",
           "tableFrom": "doses",
           "tableTo": "schedules",
-          "columnsFrom": [
-            "schedule_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["schedule_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -331,12 +304,8 @@
           "name": "legacy_imports_account_id_user_id_fk",
           "tableFrom": "legacy_imports",
           "tableTo": "user",
-          "columnsFrom": [
-            "account_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["account_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -506,16 +475,12 @@
       "indexes": {
         "medicines_id_unique": {
           "name": "medicines_id_unique",
-          "columns": [
-            "id"
-          ],
+          "columns": ["id"],
           "isUnique": true
         },
         "medicines_person": {
           "name": "medicines_person",
-          "columns": [
-            "person_id"
-          ],
+          "columns": ["person_id"],
           "isUnique": false
         }
       },
@@ -524,12 +489,8 @@
           "name": "medicines_person_id_people_id_fk",
           "tableFrom": "medicines",
           "tableTo": "people",
-          "columnsFrom": [
-            "person_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["person_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -585,17 +546,12 @@
       "indexes": {
         "pauses_id_unique": {
           "name": "pauses_id_unique",
-          "columns": [
-            "id"
-          ],
+          "columns": ["id"],
           "isUnique": true
         },
         "pauses_medicine": {
           "name": "pauses_medicine",
-          "columns": [
-            "medicine_id",
-            "starts_at"
-          ],
+          "columns": ["medicine_id", "starts_at"],
           "isUnique": false
         }
       },
@@ -604,12 +560,8 @@
           "name": "pauses_medicine_id_medicines_id_fk",
           "tableFrom": "pauses",
           "tableTo": "medicines",
-          "columnsFrom": [
-            "medicine_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["medicine_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -721,44 +673,32 @@
       "indexes": {
         "people_id_unique": {
           "name": "people_id_unique",
-          "columns": [
-            "id"
-          ],
+          "columns": ["id"],
           "isUnique": true
         },
         "people_account": {
           "name": "people_account",
-          "columns": [
-            "account_id"
-          ],
+          "columns": ["account_id"],
           "isUnique": false
         },
         "people_next_plan": {
           "name": "people_next_plan",
-          "columns": [
-            "next_plan_at"
-          ],
+          "columns": ["next_plan_at"],
           "isUnique": false
         },
         "people_next_daily_notice": {
           "name": "people_next_daily_notice",
-          "columns": [
-            "next_daily_notice_at"
-          ],
+          "columns": ["next_daily_notice_at"],
           "isUnique": false
         },
         "people_next_month_summary": {
           "name": "people_next_month_summary",
-          "columns": [
-            "next_month_summary_at"
-          ],
+          "columns": ["next_month_summary_at"],
           "isUnique": false
         },
         "people_one_self": {
           "name": "people_one_self",
-          "columns": [
-            "account_id"
-          ],
+          "columns": ["account_id"],
           "isUnique": true,
           "where": "\"people\".\"is_self\" = 1"
         }
@@ -768,12 +708,8 @@
           "name": "people_account_id_user_id_fk",
           "tableFrom": "people",
           "tableTo": "user",
-          "columnsFrom": [
-            "account_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["account_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -901,24 +837,17 @@
       "indexes": {
         "schedules_id_unique": {
           "name": "schedules_id_unique",
-          "columns": [
-            "id"
-          ],
+          "columns": ["id"],
           "isUnique": true
         },
         "schedules_medicine": {
           "name": "schedules_medicine",
-          "columns": [
-            "medicine_id",
-            "effective_until"
-          ],
+          "columns": ["medicine_id", "effective_until"],
           "isUnique": false
         },
         "schedules_one_current": {
           "name": "schedules_one_current",
-          "columns": [
-            "series_id"
-          ],
+          "columns": ["series_id"],
           "isUnique": true,
           "where": "\"schedules\".\"effective_until\" is null"
         }
@@ -928,12 +857,8 @@
           "name": "schedules_medicine_id_medicines_id_fk",
           "tableFrom": "schedules",
           "tableTo": "medicines",
-          "columnsFrom": [
-            "medicine_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["medicine_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1019,24 +944,17 @@
       "indexes": {
         "stock_movements_id_unique": {
           "name": "stock_movements_id_unique",
-          "columns": [
-            "id"
-          ],
+          "columns": ["id"],
           "isUnique": true
         },
         "stock_movements_dose_id_unique": {
           "name": "stock_movements_dose_id_unique",
-          "columns": [
-            "dose_id"
-          ],
+          "columns": ["dose_id"],
           "isUnique": true
         },
         "stock_movements_medicine": {
           "name": "stock_movements_medicine",
-          "columns": [
-            "medicine_id",
-            "occurred_at"
-          ],
+          "columns": ["medicine_id", "occurred_at"],
           "isUnique": false
         }
       },
@@ -1045,12 +963,8 @@
           "name": "stock_movements_medicine_id_medicines_id_fk",
           "tableFrom": "stock_movements",
           "tableTo": "medicines",
-          "columnsFrom": [
-            "medicine_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["medicine_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1085,9 +999,7 @@
       "indexes": {
         "alarm_coverage_dose": {
           "name": "alarm_coverage_dose",
-          "columns": [
-            "dose_id"
-          ],
+          "columns": ["dose_id"],
           "isUnique": false
         }
       },
@@ -1096,12 +1008,8 @@
           "name": "alarm_coverage_device_id_devices_id_fk",
           "tableFrom": "alarm_coverage",
           "tableTo": "devices",
-          "columnsFrom": [
-            "device_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["device_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1109,22 +1017,15 @@
           "name": "alarm_coverage_dose_id_doses_id_fk",
           "tableFrom": "alarm_coverage",
           "tableTo": "doses",
-          "columnsFrom": [
-            "dose_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["dose_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "alarm_coverage_device_id_dose_id_pk": {
-          "columns": [
-            "device_id",
-            "dose_id"
-          ],
+          "columns": ["device_id", "dose_id"],
           "name": "alarm_coverage_device_id_dose_id_pk"
         }
       },
@@ -1187,25 +1088,17 @@
       "indexes": {
         "deliveries_once": {
           "name": "deliveries_once",
-          "columns": [
-            "device_id",
-            "key"
-          ],
+          "columns": ["device_id", "key"],
           "isUnique": true
         },
         "deliveries_account": {
           "name": "deliveries_account",
-          "columns": [
-            "account_id",
-            "kind"
-          ],
+          "columns": ["account_id", "kind"],
           "isUnique": false
         },
         "deliveries_created": {
           "name": "deliveries_created",
-          "columns": [
-            "created_at"
-          ],
+          "columns": ["created_at"],
           "isUnique": false
         }
       },
@@ -1214,12 +1107,8 @@
           "name": "deliveries_device_id_devices_id_fk",
           "tableFrom": "deliveries",
           "tableTo": "devices",
-          "columnsFrom": [
-            "device_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["device_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1227,12 +1116,8 @@
           "name": "deliveries_account_id_user_id_fk",
           "tableFrom": "deliveries",
           "tableTo": "user",
-          "columnsFrom": [
-            "account_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["account_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1326,23 +1211,17 @@
       "indexes": {
         "devices_id_unique": {
           "name": "devices_id_unique",
-          "columns": [
-            "id"
-          ],
+          "columns": ["id"],
           "isUnique": true
         },
         "devices_push_token_unique": {
           "name": "devices_push_token_unique",
-          "columns": [
-            "push_token"
-          ],
+          "columns": ["push_token"],
           "isUnique": true
         },
         "devices_account": {
           "name": "devices_account",
-          "columns": [
-            "account_id"
-          ],
+          "columns": ["account_id"],
           "isUnique": false
         }
       },
@@ -1351,12 +1230,8 @@
           "name": "devices_account_id_user_id_fk",
           "tableFrom": "devices",
           "tableTo": "user",
-          "columnsFrom": [
-            "account_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["account_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1415,25 +1290,15 @@
           "name": "rhythm_chapter_sentences_account_id_milestone_rhythm_chapters_account_id_milestone_fk",
           "tableFrom": "rhythm_chapter_sentences",
           "tableTo": "rhythm_chapters",
-          "columnsFrom": [
-            "account_id",
-            "milestone"
-          ],
-          "columnsTo": [
-            "account_id",
-            "milestone"
-          ],
+          "columnsFrom": ["account_id", "milestone"],
+          "columnsTo": ["account_id", "milestone"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "rhythm_chapter_sentences_account_id_milestone_language_pk": {
-          "columns": [
-            "account_id",
-            "milestone",
-            "language"
-          ],
+          "columns": ["account_id", "milestone", "language"],
           "name": "rhythm_chapter_sentences_account_id_milestone_language_pk"
         }
       },
@@ -1478,22 +1343,15 @@
           "name": "rhythm_chapters_account_id_user_id_fk",
           "tableFrom": "rhythm_chapters",
           "tableTo": "user",
-          "columnsFrom": [
-            "account_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["account_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "rhythm_chapters_account_id_milestone_pk": {
-          "columns": [
-            "account_id",
-            "milestone"
-          ],
+          "columns": ["account_id", "milestone"],
           "name": "rhythm_chapters_account_id_milestone_pk"
         }
       },
@@ -1545,25 +1403,15 @@
           "name": "rhythm_month_sentences_account_id_month_rhythm_months_account_id_month_fk",
           "tableFrom": "rhythm_month_sentences",
           "tableTo": "rhythm_months",
-          "columnsFrom": [
-            "account_id",
-            "month"
-          ],
-          "columnsTo": [
-            "account_id",
-            "month"
-          ],
+          "columnsFrom": ["account_id", "month"],
+          "columnsTo": ["account_id", "month"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "rhythm_month_sentences_account_id_month_language_pk": {
-          "columns": [
-            "account_id",
-            "month",
-            "language"
-          ],
+          "columns": ["account_id", "month", "language"],
           "name": "rhythm_month_sentences_account_id_month_language_pk"
         }
       },
@@ -1608,22 +1456,15 @@
           "name": "rhythm_months_account_id_user_id_fk",
           "tableFrom": "rhythm_months",
           "tableTo": "user",
-          "columnsFrom": [
-            "account_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["account_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "rhythm_months_account_id_month_pk": {
-          "columns": [
-            "account_id",
-            "month"
-          ],
+          "columns": ["account_id", "month"],
           "name": "rhythm_months_account_id_month_pk"
         }
       },
@@ -1651,10 +1492,7 @@
       "indexes": {
         "anvisa_medicine_words_registration_number": {
           "name": "anvisa_medicine_words_registration_number",
-          "columns": [
-            "registration_number",
-            "word"
-          ],
+          "columns": ["registration_number", "word"],
           "isUnique": false
         }
       },
@@ -1663,22 +1501,15 @@
           "name": "anvisa_medicine_words_registration_number_anvisa_medicines_registration_number_fk",
           "tableFrom": "anvisa_medicine_words",
           "tableTo": "anvisa_medicines",
-          "columnsFrom": [
-            "registration_number"
-          ],
-          "columnsTo": [
-            "registration_number"
-          ],
+          "columnsFrom": ["registration_number"],
+          "columnsTo": ["registration_number"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "anvisa_medicine_words_word_registration_number_pk": {
-          "columns": [
-            "word",
-            "registration_number"
-          ],
+          "columns": ["word", "registration_number"],
           "name": "anvisa_medicine_words_word_registration_number_pk"
         }
       },
@@ -1720,10 +1551,7 @@
       "indexes": {
         "anvisa_medicines_normalized_name": {
           "name": "anvisa_medicines_normalized_name",
-          "columns": [
-            "normalized_name",
-            "registration_number"
-          ],
+          "columns": ["normalized_name", "registration_number"],
           "isUnique": false
         }
       },
@@ -1885,9 +1713,7 @@
       "indexes": {
         "account_user": {
           "name": "account_user",
-          "columns": [
-            "user_id"
-          ],
+          "columns": ["user_id"],
           "isUnique": false
         }
       },
@@ -1896,12 +1722,8 @@
           "name": "account_user_id_user_id_fk",
           "tableFrom": "account",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1980,16 +1802,12 @@
       "indexes": {
         "session_token_unique": {
           "name": "session_token_unique",
-          "columns": [
-            "token"
-          ],
+          "columns": ["token"],
           "isUnique": true
         },
         "session_user": {
           "name": "session_user",
-          "columns": [
-            "user_id"
-          ],
+          "columns": ["user_id"],
           "isUnique": false
         }
       },
@@ -1998,12 +1816,8 @@
           "name": "session_user_id_user_id_fk",
           "tableFrom": "session",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2070,16 +1884,12 @@
       "indexes": {
         "two_factor_user": {
           "name": "two_factor_user",
-          "columns": [
-            "user_id"
-          ],
+          "columns": ["user_id"],
           "isUnique": false
         },
         "two_factor_secret": {
           "name": "two_factor_secret",
-          "columns": [
-            "secret"
-          ],
+          "columns": ["secret"],
           "isUnique": false
         }
       },
@@ -2088,12 +1898,8 @@
           "name": "two_factor_user_id_user_id_fk",
           "tableFrom": "two_factor",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2181,9 +1987,7 @@
       "indexes": {
         "user_email_unique": {
           "name": "user_email_unique",
-          "columns": [
-            "email"
-          ],
+          "columns": ["email"],
           "isUnique": true
         }
       },
@@ -2241,9 +2045,7 @@
       "indexes": {
         "verification_identifier": {
           "name": "verification_identifier",
-          "columns": [
-            "identifier"
-          ],
+          "columns": ["identifier"],
           "isUnique": false
         }
       },
@@ -2283,22 +2085,15 @@
           "name": "ai_usage_account_id_user_id_fk",
           "tableFrom": "ai_usage",
           "tableTo": "user",
-          "columnsFrom": [
-            "account_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["account_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "ai_usage_account_id_month_pk": {
-          "columns": [
-            "account_id",
-            "month"
-          ],
+          "columns": ["account_id", "month"],
           "name": "ai_usage_account_id_month_pk"
         }
       },
@@ -2340,9 +2135,7 @@
       "indexes": {
         "subscriptions_expires_at": {
           "name": "subscriptions_expires_at",
-          "columns": [
-            "expires_at"
-          ],
+          "columns": ["expires_at"],
           "isUnique": false
         }
       },
@@ -2351,12 +2144,8 @@
           "name": "subscriptions_account_id_user_id_fk",
           "tableFrom": "subscriptions",
           "tableTo": "user",
-          "columnsFrom": [
-            "account_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["account_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2403,22 +2192,15 @@
           "name": "trial_reminders_account_id_user_id_fk",
           "tableFrom": "trial_reminders",
           "tableTo": "user",
-          "columnsFrom": [
-            "account_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["account_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "trial_reminders_account_id_period_ends_at_pk": {
-          "columns": [
-            "account_id",
-            "period_ends_at"
-          ],
+          "columns": ["account_id", "period_ends_at"],
           "name": "trial_reminders_account_id_period_ends_at_pk"
         }
       },
