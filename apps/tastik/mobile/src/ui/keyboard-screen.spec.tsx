@@ -6,10 +6,12 @@ import {
   reportScroll,
   setPlatform,
 } from "@quintal/mobile-testing/react-native";
+import { setKeyboardVisible } from "@quintal/mobile-testing/react-native-keyboard-controller";
 import { setSafeAreaInsets } from "@quintal/mobile-testing/react-native-safe-area-context";
 import { HeaderHeightContext } from "expo-router/react-navigation";
+import { useState } from "react";
 import { describe, expect, test } from "vitest";
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 import { page } from "vitest/browser";
 import { ActionScreen } from "@quintal/ui/mobile";
 import { FormScreen, MainAction, Text } from "./index.ts";
@@ -97,6 +99,54 @@ describe("keyboard on the phone", () => {
     expect(
       Number(scroll.element().getAttribute("data-keyboard-bottom-offset")),
     ).toBeGreaterThanOrEqual(24);
+  });
+
+  function GrowsAboveTheField() {
+    const [lines, setLines] = useState(1);
+    return (
+      <>
+        <Pressable accessibilityRole="button" onPress={() => setLines(12)}>
+          <Text>Grow</Text>
+        </Pressable>
+        {Array.from({ length: lines }, (_, line) => (
+          <Text key={line}>Preview line {line + 1}</Text>
+        ))}
+        <MainAction label="Save" onPress={() => undefined} />
+      </>
+    );
+  }
+
+  const assured = () =>
+    Number(
+      page
+        .getByTestId("keyboard-aware-scroll")
+        .element()
+        .getAttribute("data-focused-input-assured"),
+    );
+
+  test("while typing, content that grows above the field asks the scroll to keep the field above the keyboard and Save", async () => {
+    setKeyboardVisible(true);
+    render(
+      <ActionScreen>
+        <GrowsAboveTheField />
+      </ActionScreen>,
+    );
+    await expect.element(page.getByText("Preview line 1")).toBeVisible();
+    const before = assured();
+    await page.getByRole("button", { name: "Grow" }).click();
+    await expect.element(page.getByText("Preview line 12")).toBeInTheDocument();
+    await expect.poll(assured).toBeGreaterThan(before);
+  });
+
+  test("with the keyboard closed, growing content leaves the scroll where the person put it", async () => {
+    render(
+      <ActionScreen>
+        <GrowsAboveTheField />
+      </ActionScreen>,
+    );
+    await page.getByRole("button", { name: "Grow" }).click();
+    await expect.element(page.getByText("Preview line 12")).toBeInTheDocument();
+    expect(assured()).toBe(0);
   });
 
   test("a screen with a pinned action under another screen leaves that screen's keyboard alone", async () => {
