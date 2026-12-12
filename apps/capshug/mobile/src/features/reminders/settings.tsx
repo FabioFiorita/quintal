@@ -112,10 +112,27 @@ export function RemindersSection() {
           </View>
         </Row>
       ) : null}
+      {preferences ? (
+        <Row>
+          <View className="flex-1">
+            <SwitchRow
+              label={t("reminders.progressNotifications")}
+              value={preferences.progressNotifications}
+              onChange={(progressNotifications) => update.mutate({ progressNotifications })}
+            />
+          </View>
+        </Row>
+      ) : null}
       {update.isError ? (
         <Row>
           <View className="flex-1 py-2">
-            <Text variant="error">{t("reminders.lowStockAlertsFailed")}</Text>
+            <Text variant="error">
+              {t(
+                update.variables?.progressNotifications === undefined
+                  ? "reminders.lowStockAlertsFailed"
+                  : "reminders.progressNotificationsFailed",
+              )}
+            </Text>
           </View>
         </Row>
       ) : null}

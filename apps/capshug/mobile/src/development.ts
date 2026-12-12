@@ -19,7 +19,11 @@ import { createLocalCapshugClient, type LocalCapshugClient } from "@capshug/clie
 import type { Locale } from "@capshug/i18n";
 import { randomUUID } from "expo-crypto";
 import { sampleBoxPhoto, sampleReadings, sampleSentence } from "./development-drafts.ts";
-import { addSampleMedicines, writeSampleChapters } from "./development-medicines.ts";
+import {
+  addSampleMedicines,
+  writeSampleChapters,
+  writeSampleMonth,
+} from "./development-medicines.ts";
 import { oldCapshugPhones } from "./features/import/fixtures.ts";
 import { capshugDevTools } from "./development-tools.ts";
 import type { OnboardingOnDevice } from "@quintal/onboarding/client";
@@ -201,6 +205,7 @@ export function developmentClient(language: string): CapshugClient {
   const dayAfterSamples = client.holdNext("day");
   void addSampleMedicines(client, clock)
     .then(() => writeSampleChapters(client, language))
+    .then(() => writeSampleMonth(client, language))
     .catch((error: unknown) => console.error("CAPSHUG_SAMPLES", error))
     .finally(() => {
       clock.hoursBack = 0;

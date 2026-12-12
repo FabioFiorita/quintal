@@ -12,7 +12,7 @@ import { Section } from "../today/dose-line.tsx";
 
 const targetOf = new Map(badgeTargets.map((entry) => [entry.badge, entry]));
 
-function badgeText(t: Translate, badge: Badge) {
+export function badgeText(t: Translate, badge: Badge) {
   const { track, target } = targetOf.get(badge)!;
   return t(`achievements.${track}`, { target });
 }

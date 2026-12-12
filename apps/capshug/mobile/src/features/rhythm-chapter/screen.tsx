@@ -61,6 +61,7 @@ function Chapter({ chapter, title }: { chapter: RhythmChapter; title: string }) 
               key={fact.kind}
               line={lines[index] ?? factLine(t, locale, fact)}
               days={fact.days}
+              first={index === 0}
               open={open === index}
               onPress={() => setOpen(open === index ? null : index)}
             />
@@ -71,20 +72,22 @@ function Chapter({ chapter, title }: { chapter: RhythmChapter; title: string }) 
   );
 }
 
-function FactLine({
+export function FactLine({
   line,
   days,
+  first,
   open,
   onPress,
 }: {
   line: string;
+  first: boolean;
   days: readonly string[];
   open: boolean;
   onPress: () => void;
 }) {
   const { t, locale } = useLanguage();
   return (
-    <View className="border-b border-border">
+    <View className={first ? "" : "border-t border-border"}>
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}

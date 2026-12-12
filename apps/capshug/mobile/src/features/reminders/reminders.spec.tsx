@@ -459,6 +459,32 @@ describe("SET-2 and SET-3: Reminders in Settings", () => {
       progressNotifications: true,
     });
   });
+
+  test("RHY-5: Progress notifications switch off and stay off after reopening", async () => {
+    const { client } = await show(<RemindersRoute />);
+    const progress = page.getByRole("switch", { name: "Progress notifications" });
+    await expect.element(progress).toBeChecked();
+    await progress.click();
+    await expect.element(progress).not.toBeChecked();
+    await expect
+      .poll(() => client.reminderPreferences())
+      .toEqual({ lowStockAlerts: true, progressNotifications: false });
+    await expect.element(page.getByRole("switch", { name: "Low-stock alerts" })).toBeChecked();
+  });
+
+  test("RHY-5: Progress notifications that don't save say so in Portuguese and keep the switch", async () => {
+    await show(<RemindersRoute />, {
+      locale: "pt-BR",
+      before: async (local) =>
+        local.failNext("updateReminderPreferences", new Error("connection reset")),
+    });
+    const progress = page.getByRole("switch", { name: "Notificações de progresso" });
+    await progress.click();
+    await expect
+      .element(page.getByText("As notificações de progresso não mudaram. Tente de novo."))
+      .toBeVisible();
+    await expect.element(progress).toBeChecked();
+  });
 });
 
 describe("REM-2 and ACC-5: this phone gets reminders while signed in", () => {

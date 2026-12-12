@@ -16,6 +16,11 @@ export default function ReportsLayout() {
         options={{ title: "", headerLargeTitle: false }}
         listeners={{ focus: () => analytics.screenViewed({ screen: "rhythm-chapter", locale }) }}
       />
+      <Stack.Screen
+        name="rhythm/months/[month]"
+        options={{ title: "", headerLargeTitle: false }}
+        listeners={{ focus: () => analytics.screenViewed({ screen: "rhythm-month", locale }) }}
+      />
     </TabStack>
   );
 }
