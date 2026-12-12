@@ -1,13 +1,14 @@
-import { useRouter } from "expo-router";
+import { Linking } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { useWhileMounted } from "../../ui/index.ts";
+import { pushPageLink } from "./push-page.ts";
 
 export function useOpenPushes() {
   const { notifications } = useIntegrations();
-  const router = useRouter();
   useWhileMounted(() =>
     notifications.onOpen((push) => {
-      if (push.kind === "rhythm_chapter") router.navigate(`/rhythm/${push.milestone}`);
+      const link = pushPageLink(push);
+      if (link !== null) void Linking.openURL(link);
     }),
   );
 }

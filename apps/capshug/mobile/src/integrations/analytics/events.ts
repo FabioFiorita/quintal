@@ -24,6 +24,7 @@ export const screens = [
   "history",
   "reports",
   "rhythm-chapter",
+  "rhythm-month",
   "edit-dose",
   "edit-refill",
   "account",

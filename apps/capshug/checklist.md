@@ -805,7 +805,7 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 - Does: Doses taken unlock chapters at 50, 200, 500 and 1,000, on the same scale as the doses-taken badges (ACH-3). Each milestone opens a new chapter and sends a push: "50 doses logged. Your rhythm is ready." ("50 doses registradas. Seu ritmo está pronto."). A chapter has 3 to 5 short sentences about habits, such as the best time of day, the hardest day of the week, the longest streak and the medicine missed most, and tapping a sentence opens the days behind it. Earlier chapters stay visible. Before 50, Reports shows the progress ("32 of 50 doses").
 - Surfaces: ios, server
 - Check: server: the 50th dose taken → one chapter with its facts and one milestone push; the 50th dose taken from two sessions at once → still one chapter and one push; 49 doses → no chapter, and the progress reads 49 of 50 (server `rhythm/chapters.spec.ts`, the facts in `rhythm/chapters.pure.spec.ts`).
-  - phone: 32 doses → "32 of 50 doses to your first chapter"; a chapter → its sentences, and tapping one opens its days; the milestone push opens the chapter (`rhythm-chapter/screen.spec.tsx`, and `integrations/notifications` for a tap that starts the app).
+  - phone: 32 doses → "32 of 50 doses to your first chapter"; a chapter → its sentences, and tapping one opens its days; the milestone push opens the chapter as Capshug's own link through `+native-intent`, like Spotlight (`rhythm-chapter/screen.spec.tsx`, and `integrations/notifications` for a tap that starts the app).
 
 ### RHY-4 How the AI writes
 
@@ -822,7 +822,7 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 - Surfaces: ios, server
 - Check: server: the minute schedule on the 1st at 9:00 local → one summary push for last month, and none again on a later run; a run late on the 1st still sends it; 9 doses due last month, an ended plan, or Progress notifications off → none; the month before with 10 doses due gives the difference; the sentences are written once per language (server `rhythm/months.spec.ts`); with the switch off the 50th dose opens the chapter without a push (`rhythm/chapters.spec.ts`).
   - client: the summary reads back and its sentences are kept once; the switch keeps its value apart from low-stock alerts (client `reports/adapters/testing.ts`, `reminders/adapters/testing.ts`).
-  - phone: the summary push opens the summary with the seeded numbers, in English and Portuguese, light and dark; Settings → Progress notifications switches off and stays off after reopening.
+  - phone: the summary push opens the summary through `+native-intent` with the seeded numbers, its badges and its sentences, or the facts as plain lines when both models fail, in English and Portuguese, light and dark (`rhythm-month/screen.spec.tsx`, the push in `rhythm-chapter/screen.spec.tsx`); Settings → Progress notifications switches off and stays off after reopening (`reminders/reminders.spec.tsx`).
 
 ## Widgets, Siri, Shortcuts and Spotlight
 

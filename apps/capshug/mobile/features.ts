@@ -155,6 +155,12 @@ export function features() {
               empty: t("reports.empty"),
               offline: t("reports.offline"),
             },
+            rhythmMonth: {
+              link: "capshug://rhythm/months/<YYYY-MM of last month>",
+              onTime: t("reports.onTime"),
+              bestStreak: t("rhythm.monthBestStreak"),
+              didntLoad: t("rhythm.monthDidntLoad"),
+            },
             achievements: {
               title: t("achievements.title"),
               next: t("achievements.next"),
@@ -205,6 +211,7 @@ export function features() {
               alarms: t("reminders.alarms"),
               allowAlarms: t("reminders.allowAlarms"),
               lowStockAlerts: t("reminders.lowStockAlerts"),
+              progressNotifications: t("reminders.progressNotifications"),
             },
             help: {
               title: t("settings.help"),

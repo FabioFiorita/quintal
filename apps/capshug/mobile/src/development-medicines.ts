@@ -278,3 +278,13 @@ export async function writeSampleChapters(client: LocalCapshugClient, language: 
     client.chapterModel.answer({ sentences: facts.map((fact) => sampleSentence(writing, fact)) });
   }
 }
+
+export async function writeSampleMonth(client: LocalCapshugClient, language: string) {
+  const writing = language.toLowerCase().startsWith("pt") ? "pt-BR" : "en";
+  const lastMonth = localDay(-new Date().getDate()).slice(0, 7);
+  const summary = await client.summarizeMonth(lastMonth);
+  if (summary === null) return;
+  await client.writeMonth(lastMonth, {
+    sentences: summary.facts.map((fact) => sampleSentence(writing, fact)),
+  });
+}

@@ -62,7 +62,7 @@ export function YourRhythm() {
   );
 }
 
-function Stat({ value, label }: { value: string; label: string }) {
+export function Stat({ value, label }: { value: string; label: string }) {
   return (
     <View accessible accessibilityLabel={`${label}: ${value}`} className="flex-1 gap-0.5">
       <Text variant="heading">{value}</Text>
