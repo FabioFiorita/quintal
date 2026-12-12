@@ -37,10 +37,10 @@ v stop
 ```
 
 `features` prints what the app's code defines: each screen with its address and heading
-in each language, the analytics events and the error report fields. Open each screen at
-1280 px and at 390 or 320 px, in light and dark, and check that `inspect` shows the page
-width equal to the viewport width. Check `v console` and `v errors` before stopping the
-run.
+in each language, the analytics events and the error report fields. Open the selected
+screens in both languages at 1280 px and at 390 or 320 px, in light and dark.
+Check that `inspect` shows the page width equal to the viewport width. Check
+`v console` and `v errors` before stopping the run.
 
 The app picks its language from the browser; add `?verify-locale=pt-BR` (or `en`) to an
 address to choose one. `scheme` switches between light and dark, `offline on` /

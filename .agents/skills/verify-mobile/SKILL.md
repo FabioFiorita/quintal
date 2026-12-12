@@ -51,8 +51,8 @@ opens a screen through the app's link scheme, such as `v open account`. `tap <la
 `type <label> <text>` and `wait <text>` drive the screen through the bound command.
 
 `features` prints what the app's code defines: its screens, each language's titles, the
-analytics events and the error report fields. Check each screen in English and Brazilian
-Portuguese, light and dark. In development the app uses the local client and
+analytics events and the error report fields. Check the selected screens in English and
+Brazilian Portuguese, light and dark. In development the app uses the local client and
 integrations, and `integrations` prints what they recorded, read from the app's log.
 Sign-in offers the store build's buttons, Google on Android and Apple and Google on
 iPhone; with the local client, a build without their client IDs signs in a pretend person.

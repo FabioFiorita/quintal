@@ -41,8 +41,9 @@ v stop
 serves it with `wrangler dev`. The build waits its turn behind other verify builds, needs
 3 GB free and stops at a 3 GB cap. `features` prints what the site's code
 defines: each language's pages and Markdown page, the headline, the prices, the analytics
-events and the error report fields. Check each page at 1280 px and at 390 or 320 px, in
-light and dark. `v inspect` should show the page width equal to the viewport width.
+events and the error report fields. Check the selected pages in both
+languages at 1280 px and at 390 or 320 px, in light and dark.
+`v inspect` should show the page width equal to the viewport width.
 Islands hydrate when they scroll into view, so `hydrated` grows as you scroll. Check
 `v console` and `v errors` before stopping the run.
 
