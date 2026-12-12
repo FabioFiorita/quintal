@@ -38,6 +38,27 @@ function StandInPaywall(events: StorePaywallEvents<string>) {
       </Pressable>
       <Pressable
         accessibilityRole="button"
+        accessibilityLabel="Open the store's sheet"
+        onPress={() => events.onPurchaseStarted("yearly")}
+      >
+        <Text>Open the store's sheet</Text>
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Close the store's sheet"
+        onPress={events.onPurchaseCancelled}
+      >
+        <Text>Close the store's sheet</Text>
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Start a restore"
+        onPress={events.onRestoreStarted}
+      >
+        <Text>Start a restore</Text>
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
         accessibilityLabel="Restore"
         onPress={events.onRestoreCompleted}
       >
@@ -178,6 +199,23 @@ test("Check again is locked while it asks the server, so a second tap neither as
   answer();
   await expect.poll(() => screen.recorded).toEqual([["checked", true]]);
   expect(screen.checks()).toBe(1);
+});
+
+test("I already subscribed is locked while the store sells or restores, and unlocks when the store is done", async () => {
+  const screen = open();
+  const checkAgain = page.getByRole("button", { name: "I already subscribed" });
+  await page.getByRole("button", { name: "Open the store's sheet" }).click();
+  await expect.element(checkAgain).toHaveAttribute("aria-disabled", "true");
+  await checkAgain.click({ force: true });
+  await page.getByRole("button", { name: "Close the store's sheet" }).click();
+  await expect.element(checkAgain).not.toHaveAttribute("aria-disabled", "true");
+  await page.getByRole("button", { name: "Start a restore" }).click();
+  await expect.element(checkAgain).toHaveAttribute("aria-disabled", "true");
+  await page.getByRole("button", { name: "Restore finds nothing" }).click();
+  await expect.element(checkAgain).not.toHaveAttribute("aria-disabled", "true");
+  await page.getByRole("button", { name: "Fail" }).click();
+  await expect.element(checkAgain).not.toHaveAttribute("aria-disabled", "true");
+  expect(screen.checks()).toBe(0);
 });
 
 test("waits for the store to know the account, and offers a retry when it can't", async () => {

@@ -8,6 +8,8 @@ export interface StorePaywallEvents<Plan> {
   onPurchaseStarted: (plan: Plan) => void;
   onPurchaseCompleted: (plan: Plan) => void;
   onPurchaseFailed: () => void;
+  onPurchaseCancelled: () => void;
+  onRestoreStarted: () => void;
   onRestoreCompleted: () => void;
   onNothingRestored: () => void;
   onRestoreFailed: () => void;
@@ -64,6 +66,7 @@ export function StorePaywall<Plan>({
   failure: (retry: () => void) => ReactNode;
 }) {
   const [problem, setProblem] = useState<Problem>();
+  const [storeBusy, setStoreBusy] = useState(false);
   const loggedIn = useQuery({
     queryKey: ["purchases", "logIn", account],
     queryFn: async () => {
@@ -100,19 +103,36 @@ export function StorePaywall<Plan>({
         variables={variables}
         onPurchaseStarted={(plan) => {
           setProblem(undefined);
+          setStoreBusy(true);
           funnel.purchaseStarted(plan);
         }}
         onPurchaseCompleted={(plan) => {
+          setStoreBusy(false);
           funnel.purchaseCompleted(plan);
           void checkSubscription();
         }}
-        onPurchaseFailed={() => setProblem("purchaseFailed")}
+        onPurchaseFailed={() => {
+          setStoreBusy(false);
+          setProblem("purchaseFailed");
+        }}
+        onPurchaseCancelled={() => setStoreBusy(false)}
+        onRestoreStarted={() => {
+          setProblem(undefined);
+          setStoreBusy(true);
+        }}
         onRestoreCompleted={() => {
+          setStoreBusy(false);
           funnel.purchasesRestored();
           void checkSubscription();
         }}
-        onNothingRestored={() => setProblem("notYet")}
-        onRestoreFailed={() => setProblem("restoreFailed")}
+        onNothingRestored={() => {
+          setStoreBusy(false);
+          setProblem("notYet");
+        }}
+        onRestoreFailed={() => {
+          setStoreBusy(false);
+          setProblem("restoreFailed");
+        }}
       />
       <View className="gap-2 px-4 pb-6 pt-2">
         {message ? (
@@ -124,6 +144,7 @@ export function StorePaywall<Plan>({
           kind="secondary"
           label={t("checkAgain")}
           loading={check.isPending}
+          disabled={storeBusy}
           onPress={() =>
             void checkSubscription().then((subscription) => {
               if (subscription) funnel.subscriptionChecked(subscription.active);
