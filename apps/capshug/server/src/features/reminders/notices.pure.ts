@@ -176,7 +176,12 @@ export function endsTomorrow(courseEndsAt: string, timeZone: string, now: string
   return lastDay === addDays(localDateOf(now, timeZone), 1);
 }
 
-export type DeliveryKind = "doses_due" | "doses_follow_up" | "low_stock" | "course_end";
+export type DeliveryKind =
+  | "doses_due"
+  | "doses_follow_up"
+  | "low_stock"
+  | "course_end"
+  | "rhythm_month";
 
 export interface Delivery {
   deviceId: string;

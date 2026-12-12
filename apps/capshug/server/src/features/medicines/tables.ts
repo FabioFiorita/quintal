@@ -39,11 +39,16 @@ export const people = sqliteTable(
     nextPlanAt: text("next_plan_at").notNull().default(planNow),
     nextDailyNoticeAt: text("next_daily_notice_at").notNull().default(planNow),
     lowStockAlerts: integer("low_stock_alerts", { mode: "boolean" }).notNull().default(true),
+    nextMonthSummaryAt: text("next_month_summary_at").notNull().default(planNow),
+    progressNotifications: integer("progress_notifications", { mode: "boolean" })
+      .notNull()
+      .default(true),
   },
   (table) => [
     index("people_account").on(table.accountId),
     index("people_next_plan").on(table.nextPlanAt),
     index("people_next_daily_notice").on(table.nextDailyNoticeAt),
+    index("people_next_month_summary").on(table.nextMonthSummaryAt),
     uniqueIndex("people_one_self")
       .on(table.accountId)
       .where(sql`${table.isSelf} = 1`),

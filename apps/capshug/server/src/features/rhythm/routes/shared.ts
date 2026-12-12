@@ -1,4 +1,11 @@
+import {
+  chapterSentences,
+  chapterWritingRequest,
+  type Badge,
+  type ChapterFact,
+} from "@capshug/contracts";
 import { translator } from "@capshug/i18n";
+import { AiError } from "@quintal/ai/server";
 import { localeFrom } from "@quintal/auth/server";
 import type { Context } from "hono";
 import type { PushMessage } from "../../../integrations/push/messages.ts";
@@ -10,12 +17,30 @@ import type { Milestone } from "../chapters.pure.ts";
 import { unlockChapters, type RhythmContext } from "../domain.ts";
 import type { DoseChanges } from "../../doses/domain.ts";
 
-export function rhythmContext(context: Context<MedicinesEnv>, doses: DosesContext): RhythmContext {
+export function rhythmContext(
+  context: Context<MedicinesEnv>,
+  doses: DosesContext,
+): RhythmContext<Badge> {
   return { ...doses, rhythm: context.env.rhythm };
 }
 
 export function chapterLanguage(context: Context<MedicinesEnv>) {
   return localeFrom(context.req.header("accept-language"));
+}
+
+export function sentencesWriter(
+  context: Context<MedicinesEnv>,
+  fromPhone: string[] | null,
+  language: ReturnType<typeof chapterLanguage>,
+) {
+  return async (facts: ChapterFact[]) => {
+    const kept = fromPhone === null ? null : chapterSentences(facts, fromPhone);
+    if (kept !== null) return kept;
+    const written = await context.env.ai.model.generate(chapterWritingRequest(facts, language));
+    const fitting = chapterSentences(facts, written.sentences);
+    if (fitting === null) throw new AiError("ai_failed");
+    return fitting;
+  };
 }
 
 export function chapterNotice(milestone: Milestone, device: ReminderDevice): PushMessage {
@@ -44,6 +69,8 @@ export async function openChapters(
   const newest = unlocked.at(-1);
   if (newest === undefined) return;
   try {
+    const preferences = await context.env.reminders.preferences(doses.accountId);
+    if (preferences?.progressNotifications === false) return;
     const devices = await context.env.reminders.activeDevices([doses.accountId]);
     await sendPushes(
       context.env,

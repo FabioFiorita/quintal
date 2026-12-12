@@ -1,17 +1,14 @@
 import {
   apiErrorSchema,
   chapterMilestoneSchema,
-  chapterSentences,
-  chapterWritingRequest,
   rhythmChapterSchema,
   writeChapterSchema,
 } from "@capshug/contracts";
 import { createRoute, z } from "@hono/zod-openapi";
-import { AiError } from "@quintal/ai/server";
 import { describeErrors, jsonBody } from "@quintal/api/server";
 import { medicineRoutes, medicinesContext } from "../../medicines/routes/shared.ts";
 import { writeChapter } from "../domain.ts";
-import { chapterLanguage, rhythmContext } from "./shared.ts";
+import { chapterLanguage, rhythmContext, sentencesWriter } from "./shared.ts";
 
 const route = createRoute({
   method: "post",
@@ -45,14 +42,7 @@ export const writeChapterRoute = medicineRoutes().openapi(route, async (context)
     rhythmContext(context, doses),
     milestone,
     language,
-    async (facts) => {
-      const fromPhone = sentences === null ? null : chapterSentences(facts, sentences);
-      if (fromPhone !== null) return fromPhone;
-      const written = await context.env.ai.model.generate(chapterWritingRequest(facts, language));
-      const fitting = chapterSentences(facts, written.sentences);
-      if (fitting === null) throw new AiError("ai_failed");
-      return fitting;
-    },
+    sentencesWriter(context, sentences, language),
   );
   return context.json(chapter, 200);
 });

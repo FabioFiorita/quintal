@@ -124,9 +124,13 @@ export function testCapshugReminders(
     });
 
     test("SET-3: low-stock alerts start on and keep the switch, even before the first medicine", async () => {
-      expect(await client.reminderPreferences()).toEqual({ lowStockAlerts: true });
+      expect(await client.reminderPreferences()).toEqual({
+        lowStockAlerts: true,
+        progressNotifications: true,
+      });
       expect(await client.updateReminderPreferences({ lowStockAlerts: false })).toEqual({
         lowStockAlerts: false,
+        progressNotifications: true,
       });
       await client.createMedicine({
         id: client.newId(),
@@ -134,16 +138,38 @@ export function testCapshugReminders(
         form: "pill",
         schedules: [daily(client.newId(), ["08:00"])],
       });
-      expect(await client.reminderPreferences()).toEqual({ lowStockAlerts: false });
-      expect(await client.updateReminderPreferences({})).toEqual({ lowStockAlerts: false });
+      expect(await client.reminderPreferences()).toEqual({
+        lowStockAlerts: false,
+        progressNotifications: true,
+      });
+      expect(await client.updateReminderPreferences({})).toEqual({
+        lowStockAlerts: false,
+        progressNotifications: true,
+      });
       expect(await client.updateReminderPreferences({ lowStockAlerts: true })).toEqual({
         lowStockAlerts: true,
+        progressNotifications: true,
       });
       await rejectsWith(
         client.updateReminderPreferences({ lowStockAlerts: "off" as unknown as boolean }),
         400,
         "invalid_input",
       );
+    });
+
+    test("RHY-5: Progress notifications start on and keep the switch apart from low-stock alerts", async () => {
+      expect(await client.updateReminderPreferences({ progressNotifications: false })).toEqual({
+        lowStockAlerts: true,
+        progressNotifications: false,
+      });
+      expect(await client.reminderPreferences()).toEqual({
+        lowStockAlerts: true,
+        progressNotifications: false,
+      });
+      expect(await client.updateReminderPreferences({ lowStockAlerts: false })).toEqual({
+        lowStockAlerts: false,
+        progressNotifications: false,
+      });
     });
 
     test("REM-5 and TOD-9: snoozing brings the reminder back later and keeps the version", async () => {

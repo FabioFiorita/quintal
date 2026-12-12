@@ -6,7 +6,7 @@ import { testCapshugHistory } from "../../history/adapters/testing.ts";
 import { testCapshugReminders } from "../../reminders/adapters/testing.ts";
 import { testCapshugReports } from "../../reports/adapters/testing.ts";
 import { testCapshugTimeZone } from "../../time-zone/adapters/testing.ts";
-import { createLocalCapshugClient } from "./local.ts";
+import { createLocalCapshugClient, type LocalCapshugClient } from "./local.ts";
 import { asNeeded, testCapshugCatalog, testCapshugMedicines } from "./testing.ts";
 
 const newId = () => crypto.randomUUID();
@@ -18,7 +18,9 @@ testCapshugDrafts("in-memory client", async (sources) => {
   const client = createLocalCapshugClient(sources);
   return { client, ai: client.ai };
 });
-testCapshugReports("in-memory client", createLocalCapshugClient);
+testCapshugReports("in-memory client", createLocalCapshugClient, async (client) => {
+  await (client as LocalCapshugClient).summarizeMonth("2026-11");
+});
 testCapshugAchievements("in-memory client", createLocalCapshugClient);
 testCapshugReminders("in-memory client", createLocalCapshugClient);
 testCapshugTimeZone("in-memory client", createLocalCapshugClient);

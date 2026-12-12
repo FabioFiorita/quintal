@@ -462,6 +462,7 @@ export default {
   "rhythm.didntLoad": "Your rhythm didn't load.",
   "rhythm.firstChapterReady": "{{doses}} doses logged. Your rhythm is ready.",
   "rhythm.chapterReady": "{{doses}} doses logged. A new chapter of your rhythm is ready.",
+  "rhythm.monthReady": "Your {{month}} in doses",
   "rhythm.habits": "Your habits",
   "rhythm.toFirstChapter": "{{taken}} of {{milestone}} doses to your first chapter",
   "rhythm.toNextChapter": "{{taken}} of {{milestone}} doses to the next chapter",

@@ -16,6 +16,14 @@ export interface PersonForDailyNotice {
   lowStockAlerts: boolean;
 }
 
+export interface PersonForMonthSummary {
+  personId: string;
+  accountId: string;
+  timeZone: string;
+  hasDevices: boolean;
+  progressNotifications: boolean;
+}
+
 export interface PlanReminderAccount {
   createdAt: string;
   timeZone: string;
@@ -45,8 +53,10 @@ export interface ReminderStore {
   forgetDeliveriesBefore(before: string): Promise<void>;
   peopleForDailyNotices(now: string, limit: number): Promise<PersonForDailyNotice[]>;
   setNextDailyNotices(next: { personId: string; at: string }[]): Promise<void>;
-  lowStockAlerts(accountId: string): Promise<boolean | undefined>;
-  setLowStockAlerts(accountId: string, on: boolean): Promise<void>;
+  peopleForMonthSummaries(now: string, limit: number): Promise<PersonForMonthSummary[]>;
+  setNextMonthSummaries(next: { personId: string; at: string }[]): Promise<void>;
+  preferences(accountId: string): Promise<ReminderPreferences | undefined>;
+  setPreferences(accountId: string, changes: Partial<ReminderPreferences>): Promise<void>;
   planReminderAccount(accountId: string): Promise<PlanReminderAccount | undefined>;
 }
 
@@ -122,9 +132,15 @@ export async function reportAlarms(context: DevicesContext, deviceId: string, do
 
 export interface ReminderPreferences {
   lowStockAlerts: boolean;
+  progressNotifications: boolean;
 }
 
-export type PreferenceStore = Pick<ReminderStore, "lowStockAlerts" | "setLowStockAlerts">;
+export const defaultReminderPreferences: ReminderPreferences = {
+  lowStockAlerts: true,
+  progressNotifications: true,
+};
+
+export type PreferenceStore = Pick<ReminderStore, "preferences" | "setPreferences">;
 
 export interface PreferencesContext extends SelfPersonContext {
   reminders: PreferenceStore;
@@ -133,8 +149,7 @@ export interface PreferencesContext extends SelfPersonContext {
 export async function reminderPreferences(
   context: PreferencesContext,
 ): Promise<ReminderPreferences> {
-  const lowStockAlerts = await context.reminders.lowStockAlerts(context.accountId);
-  return { lowStockAlerts: lowStockAlerts ?? true };
+  return (await context.reminders.preferences(context.accountId)) ?? defaultReminderPreferences;
 }
 
 export async function updateReminderPreferences(
@@ -142,9 +157,12 @@ export async function updateReminderPreferences(
   input: Partial<ReminderPreferences>,
   timeZone: string | undefined,
 ): Promise<ReminderPreferences> {
-  if (input.lowStockAlerts !== undefined) {
+  const changes = Object.fromEntries(
+    Object.entries(input).filter(([, value]) => value !== undefined),
+  ) as Partial<ReminderPreferences>;
+  if (Object.keys(changes).length > 0) {
     await selfPerson(context, timeZone);
-    await context.reminders.setLowStockAlerts(context.accountId, input.lowStockAlerts);
+    await context.reminders.setPreferences(context.accountId, changes);
   }
   return reminderPreferences(context);
 }

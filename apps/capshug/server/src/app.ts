@@ -63,6 +63,8 @@ import { getReportRoute } from "./features/reports/routes/get-report.ts";
 import { getRhythmRoute } from "./features/rhythm/routes/get-rhythm.ts";
 import { getRhythmProfileRoute } from "./features/rhythm/routes/get-profile.ts";
 import { writeChapterRoute } from "./features/rhythm/routes/write-chapter.ts";
+import { getRhythmMonthRoute } from "./features/rhythm/routes/get-month.ts";
+import { writeMonthRoute } from "./features/rhythm/routes/write-month.ts";
 
 export function createApp({
   appVersion = capshugAppVersion,
@@ -140,6 +142,8 @@ export function createApp({
     .route("/", getRhythmRoute)
     .route("/", getRhythmProfileRoute)
     .route("/", writeChapterRoute)
+    .route("/", getRhythmMonthRoute)
+    .route("/", writeMonthRoute)
     .route("/", listAchievementsRoute)
     .route("/", getLegacyImportRoute)
     .route("/", importLegacyRoute);

@@ -349,6 +349,7 @@ export function medicineStore(binding: D1Database): MedicineStore {
             timeZone: move.timeZone,
             nextPlanAt: move.nextPlanAt,
             nextDailyNoticeAt: move.nextDailyNoticeAt,
+            nextMonthSummaryAt: move.nextMonthSummaryAt,
             updatedAt: move.at,
           })
           .where(eq(people.id, move.personId)),

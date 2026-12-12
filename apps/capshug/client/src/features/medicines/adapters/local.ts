@@ -41,6 +41,7 @@ import {
   rhythmSchema,
   rhythmChapterSchema,
   rhythmProfileSchema,
+  rhythmMonthSchema,
   writeChapterSchema,
   chapterSentences,
   chapterWritingSchema,
@@ -115,10 +116,14 @@ import {
   suggestCatalogMedicines,
   readReport,
   readReportPdf,
+  readMonth,
   readProfile,
   readRhythm,
+  summarizeMonth,
   unlockChapters,
   writeChapter,
+  writeMonth,
+  type MonthSummary,
   readToday,
   readUpcoming,
   readWidgetMedicines,
@@ -256,7 +261,7 @@ const settled: readonly DoseRecord["status"][] = ["taken", "skipped", "missed"];
 
 function inMemoryDatabase(newId: () => string) {
   let person: Person | undefined;
-  let lowStockAlerts = true;
+  let preferences = { lowStockAlerts: true, progressNotifications: true };
   let medicines: MedicineRecord[] = [];
   let schedules: StoredRevision[] = [];
   let pauses: StoredPause[] = [];
@@ -529,7 +534,7 @@ function inMemoryDatabase(newId: () => string) {
     },
     async deleteOwnedBy() {
       person = undefined;
-      lowStockAlerts = true;
+      preferences = { lowStockAlerts: true, progressNotifications: true };
       medicines = [];
       schedules = [];
       pauses = [];
@@ -784,6 +789,9 @@ function inMemoryDatabase(newId: () => string) {
   let chapterSentencesKept: { milestone: number; language: RhythmLanguage; sentences: string[] }[] =
     [];
 
+  let months: MonthSummary[] = [];
+  let monthSentencesKept: { month: string; language: RhythmLanguage; sentences: string[] }[] = [];
+
   const rhythmStore: RhythmStore = {
     takenTimes: async () =>
       doses
@@ -811,12 +819,27 @@ function inMemoryDatabase(newId: () => string) {
       }
       chapterSentencesKept = [...chapterSentencesKept, { milestone, language, sentences }];
     },
+    month: async (_accountId, month) => months.find((kept) => kept.month === month),
+    async keepMonth(_accountId, summary) {
+      if (months.some(({ month }) => month === summary.month)) return false;
+      months = [...months, summary];
+      return true;
+    },
+    monthSentences: async (_accountId, month, language) =>
+      monthSentencesKept.find((kept) => kept.month === month && kept.language === language)
+        ?.sentences,
+    async keepMonthSentences(_accountId, { month, language, sentences }) {
+      if (monthSentencesKept.some((kept) => kept.month === month && kept.language === language)) {
+        return;
+      }
+      monthSentencesKept = [...monthSentencesKept, { month, language, sentences }];
+    },
   };
 
   const preferenceStore: PreferenceStore = {
-    lowStockAlerts: async () => (person ? lowStockAlerts : undefined),
-    async setLowStockAlerts(_accountId, on) {
-      if (person) lowStockAlerts = on;
+    preferences: async () => (person ? preferences : undefined),
+    async setPreferences(_accountId, changes) {
+      if (person) preferences = { ...preferences, ...changes };
     },
   };
 
@@ -832,6 +855,8 @@ function inMemoryDatabase(newId: () => string) {
       earned = [];
       chapters = [];
       chapterSentencesKept = [];
+      months = [];
+      monthSentencesKept = [];
     },
     forgetImport: () => {
       receipt = undefined;
@@ -1250,6 +1275,37 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
         ),
       );
     },
+    async rhythmMonth(month: string, signal?: AbortSignal) {
+      stopIfAborted(signal);
+      await begin("rhythmMonth");
+      return checked(
+        rhythmMonthSchema,
+        await refusing(() => readMonth(rhythmContext, month, language())),
+      );
+    },
+    async writeMonth(month: string, input: WriteChapter) {
+      await begin("writeMonth");
+      const { sentences } = parse(writeChapterSchema, input);
+      return checked(
+        rhythmMonthSchema,
+        await refusing(() =>
+          writeMonth(rhythmContext, month, language(), async (facts) => {
+            const fromPhone = sentences === null ? null : chapterSentences(facts, sentences);
+            return fromPhone ?? writer.write(facts);
+          }),
+        ),
+      );
+    },
+    async summarizeMonth(month: string) {
+      const summary = await summarizeMonth(
+        context,
+        month,
+        options.timeZone?.() ?? "UTC",
+        await achievementStore.earned(localAccountId),
+      );
+      if (summary !== null) await rhythmStore.keepMonth(localAccountId, summary, now());
+      return summary;
+    },
     async legacyImportReceipt(signal?: AbortSignal) {
       stopIfAborted(signal);
       await begin("legacyImportReceipt");
@@ -1310,6 +1366,7 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     failNext(operation: Operation, error: Error): void;
     ai: DraftModelControls;
     chapterModel: ChapterModelControls;
+    summarizeMonth(month: string): Promise<MonthSummary | null>;
     catalog: { unreachable: boolean };
     requireAccount(): unknown;
     lastEmail: typeof account.lastEmail;

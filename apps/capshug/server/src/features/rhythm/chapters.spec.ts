@@ -226,6 +226,18 @@ test("RHY-3: the 50th dose taken from two sessions at once opens one chapter and
   ]);
 });
 
+test("RHY-5: with Progress notifications off, the 50th dose opens the chapter without a push", async () => {
+  const ana = await signUp();
+  await register(ana, "en", "ExponentPushToken[phone]");
+  const { fiftieth } = await upToFortyNine(ana);
+  await json(await call(ana, "PATCH", "/reminders/preferences", { progressNotifications: false }));
+
+  await take(ana, today, fiftieth);
+
+  expect((await profile(ana)).chapters.map(({ milestone }) => milestone)).toEqual([50]);
+  expect(chapterPushes()).toEqual([]);
+});
+
 test("RHY-3: opening the same chapter twice at once keeps one, and only one opening announces it", async () => {
   const accountId = await newAccount();
   const chapter = { milestone: 50 as const, unlockedAt: evening, facts: [] };

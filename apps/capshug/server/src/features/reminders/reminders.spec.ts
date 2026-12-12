@@ -801,12 +801,18 @@ describe("SET-3: the low-stock alert switch", () => {
       courseEndsAt: "2026-12-06T03:00:00.000Z",
     });
     await register(ana.token);
-    expect(await preferences(ana.token)).toEqual({ lowStockAlerts: true });
+    expect(await preferences(ana.token)).toEqual({
+      lowStockAlerts: true,
+      progressNotifications: true,
+    });
 
     const off = await switchLowStock(ana.token, false);
     expect(off.status).toBe(200);
-    expect(await off.json()).toEqual({ lowStockAlerts: false });
-    expect(await preferences(ana.token)).toEqual({ lowStockAlerts: false });
+    expect(await off.json()).toEqual({ lowStockAlerts: false, progressNotifications: true });
+    expect(await preferences(ana.token)).toEqual({
+      lowStockAlerts: false,
+      progressNotifications: true,
+    });
 
     await runAt(tenAm);
     expect(sent()).toEqual([
@@ -822,7 +828,10 @@ describe("SET-3: the low-stock alert switch", () => {
 
   test("works before the first medicine, which then keeps the choice", async () => {
     const ana = await signUp();
-    expect(await preferences(ana.token)).toEqual({ lowStockAlerts: true });
+    expect(await preferences(ana.token)).toEqual({
+      lowStockAlerts: true,
+      progressNotifications: true,
+    });
 
     const withoutTimeZone = await switchLowStock(ana.token, false);
     expect(withoutTimeZone.status).toBe(400);
@@ -832,7 +841,10 @@ describe("SET-3: the low-stock alert switch", () => {
     await create(ana.token, "Losartana", { stock: 5, schedules: [daily(["21:00"])] });
     await register(ana.token);
     expect(await server.people()).toEqual([{ isSelf: true, timeZone: saoPaulo }]);
-    expect(await preferences(ana.token)).toEqual({ lowStockAlerts: false });
+    expect(await preferences(ana.token)).toEqual({
+      lowStockAlerts: false,
+      progressNotifications: true,
+    });
     await runAt(tenAm);
     expect(sent()).toEqual([]);
   });
@@ -841,10 +853,13 @@ describe("SET-3: the low-stock alert switch", () => {
     server.store.subscribeEveryone = false;
     const ana = await signUp();
 
-    expect(await preferences(ana.token)).toEqual({ lowStockAlerts: true });
+    expect(await preferences(ana.token)).toEqual({
+      lowStockAlerts: true,
+      progressNotifications: true,
+    });
     const off = await switchLowStock(ana.token, false, saoPaulo);
     expect(off.status).toBe(200);
-    expect(await off.json()).toEqual({ lowStockAlerts: false });
+    expect(await off.json()).toEqual({ lowStockAlerts: false, progressNotifications: true });
   });
 
   test("refuses reading or changing the switch without an account", async () => {
@@ -864,7 +879,10 @@ describe("SET-3: the low-stock alert switch", () => {
     const bia = await signUp("bia@example.com");
     await create(bia.token, "Losartana");
     await switchLowStock(ana.token, false, saoPaulo);
-    expect(await preferences(bia.token)).toEqual({ lowStockAlerts: true });
+    expect(await preferences(bia.token)).toEqual({
+      lowStockAlerts: true,
+      progressNotifications: true,
+    });
   });
 });
 

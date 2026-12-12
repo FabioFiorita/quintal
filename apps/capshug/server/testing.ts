@@ -180,6 +180,8 @@ export async function createTestApp(
           | "achievements"
           | "rhythm_chapters"
           | "rhythm_chapter_sentences"
+          | "rhythm_months"
+          | "rhythm_month_sentences"
           | "legacy_imports",
       ) {
         return database.rowsIn(table);

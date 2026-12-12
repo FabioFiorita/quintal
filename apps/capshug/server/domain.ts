@@ -32,14 +32,19 @@ export {
 export type { ReminderDevice } from "./src/features/reminders/notices.pure.ts";
 export { followTimeZone } from "./src/features/time-zone/domain.ts";
 export {
+  readMonth,
   readProfile,
   readRhythm,
+  summarizeMonth,
   unlockChapters,
   writeChapter,
+  writeMonth,
   type RhythmLanguage,
+  type RhythmMonth,
   type RhythmStore,
   type StoredChapter,
 } from "./src/features/rhythm/domain.ts";
+export type { MonthSummary } from "./src/features/rhythm/months.pure.ts";
 export { isMissedBy } from "./src/features/doses/status.pure.ts";
 export { localDateOf } from "./src/features/medicines/occurrences.pure.ts";
 export {

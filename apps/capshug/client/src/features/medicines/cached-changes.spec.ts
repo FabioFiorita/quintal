@@ -263,13 +263,15 @@ test("a new, refilled or deleted medicine changes the medicines in list order wi
 
 test("the low-stock switch shows at once, keeps the server's answer without loading again, and goes back on a failure", async () => {
   const { client, queryClient, loads, preferences } = await openToday();
-  expect(preferences()).toEqual({ lowStockAlerts: true });
+  expect(preferences()).toEqual({ lowStockAlerts: true, progressNotifications: true });
 
   const answer = client.holdNext("updateReminderPreferences");
   const turningOff = send(queryClient, updateReminderPreferencesMutationOptions(client), {
     lowStockAlerts: false,
   });
-  await vi.waitFor(() => expect(preferences()).toEqual({ lowStockAlerts: false }));
+  await vi.waitFor(() =>
+    expect(preferences()).toEqual({ lowStockAlerts: false, progressNotifications: true }),
+  );
   answer();
   await turningOff;
   await settled(queryClient);
@@ -280,5 +282,5 @@ test("the low-stock switch shows at once, keeps the server's answer without load
   await expect(
     send(queryClient, updateReminderPreferencesMutationOptions(client), { lowStockAlerts: true }),
   ).rejects.toThrow("The connection dropped.");
-  expect(preferences()).toEqual({ lowStockAlerts: false });
+  expect(preferences()).toEqual({ lowStockAlerts: false, progressNotifications: true });
 });

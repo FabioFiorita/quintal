@@ -18,6 +18,7 @@ import {
   rhythmSchema,
   rhythmChapterSchema,
   rhythmProfileSchema,
+  rhythmMonthSchema,
   type ChapterMilestone,
   type WriteChapter,
   timeZoneHeader,
@@ -237,6 +238,18 @@ export function createCapshugClient(baseUrl: string, options: CapshugClientOptio
           json: input,
         }),
         rhythmChapterSchema,
+      );
+    },
+    async rhythmMonth(month: string, signal?: AbortSignal) {
+      return read(
+        await api.rhythm.months[":month"].$get({ param: { month } }, { init: { signal } }),
+        rhythmMonthSchema,
+      );
+    },
+    async writeMonth(month: string, input: WriteChapter) {
+      return read(
+        await api.rhythm.months[":month"].sentences.$post({ param: { month }, json: input }),
+        rhythmMonthSchema,
       );
     },
     async legacyImportReceipt(signal?: AbortSignal) {

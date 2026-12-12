@@ -490,6 +490,7 @@ export default {
     "Seu medicamento mais constante é {{name}}, com {{percent}}% no horário",
   "rhythm.factOnTimeShare": "No horário: {{percent}}% de {{doses}} doses",
   "rhythm.chapterReady": "{{doses}} doses registradas. Um novo capítulo do seu ritmo está pronto.",
+  "rhythm.monthReady": "Seu {{month}} em doses",
   "achievements.title": "Conquistas",
   "achievements.onTimeTotal": "{{target}} doses no horário",
   "achievements.onTimeStreak": "{{target}} dias seguidos no horário",

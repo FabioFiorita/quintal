@@ -1,5 +1,6 @@
 import {
   chapterWritingRequest,
+  type ChapterFact,
   type ReportLanguage,
   type RhythmChapter,
   type RhythmProfile,
@@ -22,10 +23,14 @@ export function useRhythmProfile() {
   return useQuery(rhythmProfileQueryOptions(useCapshugClient()));
 }
 
-async function writeWithApple(apple: AppleModel, chapter: RhythmChapter, language: ReportLanguage) {
+export async function writeWithApple(
+  apple: AppleModel | undefined,
+  facts: readonly ChapterFact[],
+  language: ReportLanguage,
+) {
   try {
-    if (!(await apple.isAvailable())) return null;
-    const { sentences } = await apple.generate(chapterWritingRequest(chapter.facts, language));
+    if (apple === undefined || !(await apple.isAvailable())) return null;
+    const { sentences } = await apple.generate(chapterWritingRequest(facts, language));
     return sentences;
   } catch {
     return null;
@@ -39,7 +44,7 @@ export async function writeChapterSentences(
   language: ReportLanguage,
 ): Promise<RhythmChapter> {
   if (chapter.sentences !== null) return chapter;
-  const sentences = apple === undefined ? null : await writeWithApple(apple, chapter, language);
+  const sentences = await writeWithApple(apple, chapter.facts, language);
   return client.writeChapter(chapter.milestone, { sentences });
 }
 
