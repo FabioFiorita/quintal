@@ -1,4 +1,4 @@
-# Deploy the selected product from a checked main commit. Only the approved deploy job
+# Deploy the selected product from a checked main commit. Only the deploy job
 # sees the Cloudflare token. See .agents/skills/release/SKILL.md.
 name: Release
 run-name: Deploy ${{ inputs.product }} to ${{ inputs.environment }}

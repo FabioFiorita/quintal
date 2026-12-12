@@ -292,7 +292,7 @@ export async function deployServer(
   tools.output("url", origin);
   const envArgs = ["--env", options.env];
   const live = liveVersion(tools, cwd, envArgs);
-  // Check under the deployment lock. Another commit may have shipped during approval.
+  // Check under the deployment lock. Another commit may have shipped during the build.
   let previousCommit: string | undefined;
   if (live !== undefined) {
     const health = await tools.fetch(`${origin}/api/health`);
