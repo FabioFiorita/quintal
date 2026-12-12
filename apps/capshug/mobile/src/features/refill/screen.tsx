@@ -12,7 +12,13 @@ import {
   useLanguage,
   useToday,
 } from "../../ui/index.ts";
-import { formatPrice, priceField, readAmount, readPriceCents } from "../medicines/amounts.ts";
+import {
+  amountField,
+  formatPrice,
+  priceField,
+  readAmount,
+  readPriceCents,
+} from "../medicines/amounts.ts";
 import { WithMedicine } from "../medicines/with-medicine.tsx";
 import { problemMessage } from "../medicines/problems.ts";
 import { howMuchLabel } from "../medicines/wording.ts";
@@ -42,7 +48,9 @@ function RefillForm({ medicine }: { medicine: Medicine }) {
   const recordStock = useRecordStock();
   const [refillId] = useState(newId);
   const today = useToday();
-  const [quantity, setQuantity] = useState("");
+  const [quantity, setQuantity] = useState(() =>
+    medicine.boxSize === null ? "" : amountField(medicine.boxSize, locale),
+  );
   const [boughtOn, setBoughtOn] = useState(today);
   const [price, setPrice] = useState("");
   const [problems, setProblems] = useState<Problems>({});

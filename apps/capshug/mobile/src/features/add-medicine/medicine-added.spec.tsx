@@ -29,6 +29,7 @@ function read(name: string): Read {
     times: ["08:00"],
     everyHours: null,
     courseDays: null,
+    boxSize: null,
     notes: null,
   };
 }

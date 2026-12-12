@@ -28,6 +28,7 @@ function read(overrides: Partial<Read> = {}): Read {
     times: ["08:00", "20:00"],
     everyHours: null,
     courseDays: null,
+    boxSize: null,
     notes: null,
     ...overrides,
   };
@@ -174,11 +175,13 @@ describe.each(["en", "pt-BR"] as const)("adding a medicine with AI on the phone 
   test("ADD-1: a box photo fills in the medicine, and Confirm adds it", async () => {
     const { client, photos } = await show(photoStep, {
       locale,
-      before: async (local) => local.ai.answer({ medicines: [read()] }),
+      before: async (local) => local.ai.answer({ medicines: [read({ boxSize: 30 })] }),
     });
     photos.willPick("library", { base64: boxPhoto });
     await button(t("aiAdd.choosePhoto")).click();
     await expect.element(textbox(t("medicineForm.name"))).toHaveValue("Losartana");
+    await expect.element(textbox(t("medicineForm.boxHowMany"))).toHaveValue("30");
+    await expect.element(textbox(t("medicineForm.stockHowMany"))).toHaveValue("30");
     await expect.element(textbox(t("medicineForm.strength"))).toHaveValue("50 mg");
     await expect.element(button(t("form.pill"))).toHaveAttribute("aria-selected", "true");
     await expect.element(pickerField(t("schedule.timeNumber", { number: 2 }))).toHaveValue("20:00");
@@ -189,6 +192,8 @@ describe.each(["en", "pt-BR"] as const)("adding a medicine with AI on the phone 
         name: "Losartana",
         strength: "50 mg",
         form: "pill",
+        stock: 30,
+        boxSize: 30,
         createdVia: "photo",
         schedules: [{ kind: "times", every: 1, unit: "day" }],
       },

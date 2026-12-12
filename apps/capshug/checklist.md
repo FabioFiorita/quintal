@@ -154,10 +154,10 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### ADD-1 Add from a photo of the box or prescription
 
-- Does: Take or pick a photo, and the AI fills in the name, strength, form, amount and times for the user to confirm.
+- Does: Take or pick a photo, and the AI fills in the name, strength, form, amount, times and, when the box says so ("30 comprimidos"), how many come in a full box, for the user to confirm.
 - Surfaces: ios, server
-- Check: phone: pick a fixture box photo with the local AI adapter → the review screen shows the fixture's fields → Confirm → the medicine is on Medicines.
-  - server: POST the photo → a draft that passes the contract.
+- Check: phone: pick a fixture box photo with the local AI adapter → the review screen shows the fixture's fields, with a box of 30 and 30 now → Confirm → the medicine is on Medicines with a box of 30.
+  - server: POST the photo → a draft that passes the contract; a box read as 30 → `boxSize: 30`.
 
 ### ADD-2 Add from a typed sentence
 
@@ -578,9 +578,9 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### STK-4 Refill
 
-- Does: Quantity added, purchase date, and an optional price. The price is opt-in and offers the last price paid. A refill leaves the box size as it is.
+- Does: Quantity added, purchase date, and an optional price. The quantity starts at one box. The price is opt-in and offers the last price paid. A refill leaves the box size as it is.
 - Surfaces: ios, server
-- Check: phone: Refill +30 with R$ 24,90 → stock +30; the next refill offers R$ 24,90.
+- Check: phone: Refill +30 with R$ 24,90 → stock +30; the next refill offers R$ 24,90. A box of 30 with 14 left → Refill offers 30 → Add to stock → 44.
   - server: a box of 30 with 14 left, refill 30 → stock 44, and the box is still 30.
 
 ### STK-5 Price with its currency
@@ -597,9 +597,9 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### STK-7 How much the first stock is
 
-- Does: The form asks how many you have. Leaving it empty means "not counting", rather than 0, so Take still works. The medicine stores how many come in a full box; when counting starts without one, the stock it starts with is the box.
+- Does: The form asks how many come in a full box and how many you have now, which starts at the full box, so a new box needs nothing else typed. Leaving how many you have empty means "not counting", rather than 0, so Take still works. The edit form changes the box size. When counting starts without a box size, the stock it starts with is the box.
 - Surfaces: ios, server
-- Check: phone: save without stock → Take works, and the pack shows "not counting".
+- Check: phone: save without stock → Take works, and the pack shows "not counting". A box of 30 → how many you have now shows 30; change it to 14 → saved as 14 of a box of 30. Edit → box 28 → saved, the stock unchanged.
   - server: 14 in stock with a box of 30 → stock 14, box 30; 10 with no box → box 10; a refill of 30 on one not counting → stock 30, box 30; an edit changes the box and leaves the stock.
 
 ## Pause, archive and treatment end

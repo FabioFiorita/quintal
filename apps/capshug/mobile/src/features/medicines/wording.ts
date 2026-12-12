@@ -53,11 +53,13 @@ export function howMuchLabel(
       | "refill.howMany"
       | "correctStock.howMany"
       | "medicineForm.stockHowMany"
+      | "medicineForm.boxHowMany"
       | "courseEnd.stopAtMany";
     much:
       | "refill.howMuch"
       | "correctStock.howMuch"
       | "medicineForm.stockHowMuch"
+      | "medicineForm.boxHowMuch"
       | "courseEnd.stopAtMuch";
   },
 ) {

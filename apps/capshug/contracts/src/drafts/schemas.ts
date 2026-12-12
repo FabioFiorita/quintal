@@ -56,6 +56,12 @@ export const medicineReadingSchema = z.object({
           .number()
           .nullable()
           .describe("For how many days to take it. Null if no end is given."),
+        boxSize: z
+          .number()
+          .nullable()
+          .describe(
+            'How many come in a full box, in the dose unit, as the box says, such as 30 for "30 comprimidos" or 100 for "100 mL". Null if not given.',
+          ),
         notes: z
           .string()
           .nullable()
@@ -102,6 +108,12 @@ export const medicineDraftSchema = z
       .max(limits.courseDays)
       .nullable()
       .describe("How many days the course lasts; null for no end."),
+    boxSize: z
+      .number()
+      .positive()
+      .max(limits.stock)
+      .nullable()
+      .describe(`How many come in a full box, in the unit. ${missing}`),
     notes: z.string().max(limits.notesLength).nullable(),
     activeIngredient: z
       .string()
@@ -196,6 +208,10 @@ function draftOf(read: MedicineRead): MedicineDraft {
       ? Math.round(read.amount * 1000) / 1000
       : null;
   const times = read.times.map(clockTime).filter((time) => time !== null);
+  const boxSize =
+    read.boxSize !== null && read.boxSize > 0 && read.boxSize <= limits.stock
+      ? Math.round(read.boxSize * 1000) / 1000
+      : null;
   return {
     name: cleanText(read.name, limits.nameLength),
     strength: cleanText(read.strength, limits.strengthLength),
@@ -205,6 +221,7 @@ function draftOf(read: MedicineRead): MedicineDraft {
     times: [...new Set(times)].sort().slice(0, limits.timesPerSchedule),
     everyHours: wholeUpTo(read.everyHours, limits.everyHours),
     courseDays: wholeUpTo(read.courseDays, limits.courseDays),
+    boxSize,
     notes: cleanText(read.notes, limits.notesLength),
     activeIngredient: null,
     catalogCode: null,
