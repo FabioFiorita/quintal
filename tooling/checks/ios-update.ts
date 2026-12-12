@@ -1,9 +1,9 @@
+import { execFileSync } from "node:child_process";
 import { globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { appleAppIds } from "../release/apple-app-ids.ts";
 import { readEasJson, type PhoneApp } from "../release/eas-profile.ts";
-import { introspectExpoConfig } from "./ios-permission-reasons.ts";
 
 export const iosUpdateMessage =
   "Each phone app ships as an update of the app already on the App Store (Capshug's checklist PLT-1), so people keep their listing, ratings and data. That holds only while the release build keeps the live App ID's bundle id, which tooling/release/apple-app-ids.ts records, and the lowest iOS the owner decided for it, which minimumIos in tooling/checks/ios-update.ts records: Capshug needs iOS 27, and people still on iOS 26 keep the old app's last version, which the App Store offers them. Put the bundle id and ios.deploymentTarget in app.config.ts (and deploymentTarget in each targets/*/expo-target.config.json) back to those values. Changing either is the owner's decision; record it in both places in the same change.";
@@ -50,9 +50,27 @@ export function iosUpdateProblems(app: PhoneApp, build: IosBuild) {
   return problems.length ? [...problems, iosUpdateMessage] : [];
 }
 
+// Both values are written in app.config.ts and no config plugin changes them, so the check
+// evaluates that file under the profile's variables instead of starting Expo's CLI, which loads
+// every plugin and took over 5 s on a busy CI runner.
+function iosConfig(mobile: URL, env: Readonly<Record<string, string>>) {
+  const config = new URL("app.config.ts", mobile).href;
+  const output = execFileSync(
+    process.execPath,
+    [
+      "--no-warnings",
+      "--input-type=module",
+      "--eval",
+      `const { default: config } = await import(${JSON.stringify(config)});
+process.stdout.write(JSON.stringify(config.ios ?? {}));`,
+    ],
+    { encoding: "utf8", env: { ...process.env, ...env } },
+  );
+  return JSON.parse(output) as { bundleIdentifier?: string; deploymentTarget?: string };
+}
+
 export function iosReleaseBuild(app: PhoneApp, mobile: URL, profile = "production"): IosBuild {
-  const env = readEasJson(mobile).build[profile]?.env ?? {};
-  const { ios } = introspectExpoConfig(mobile, { ...env, EXPO_NO_DOTENV: "1" });
+  const ios = iosConfig(mobile, readEasJson(mobile).build[profile]?.env ?? {});
   const root = fileURLToPath(mobile);
   const targets = globSync("targets/*/expo-target.config.json", { cwd: root }).map((file) => {
     const { deploymentTarget } = JSON.parse(readFileSync(join(root, file), "utf8")) as {
@@ -61,9 +79,9 @@ export function iosReleaseBuild(app: PhoneApp, mobile: URL, profile = "productio
     return { where: `apps/${app}/mobile/${file}`, target: deploymentTarget };
   });
   return {
-    bundleIdentifier: ios?.bundleIdentifier,
+    bundleIdentifier: ios.bundleIdentifier,
     deploymentTargets: [
-      { where: `apps/${app}/mobile/app.config.ts`, target: ios?.deploymentTarget },
+      { where: `apps/${app}/mobile/app.config.ts`, target: ios.deploymentTarget },
       ...targets,
     ],
   };
