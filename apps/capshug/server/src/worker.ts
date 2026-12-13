@@ -1,5 +1,5 @@
 import { limits } from "@capshug/contracts";
-import { aiUsageStore, createGeminiModel } from "@quintal/ai/server";
+import { aiUsageStore, createOpenAiModel } from "@quintal/ai/server";
 import { perConnection, rateLimits } from "@quintal/api/server";
 import { accountStore, socialSignInFromEnv } from "@quintal/auth/server";
 import { resendEmail } from "@quintal/email";
@@ -59,7 +59,7 @@ export default {
       allowSearch: perConnection(env.CATALOG_SEARCHES),
       now,
       ai: {
-        model: createGeminiModel(env.GEMINI_API_KEY),
+        model: createOpenAiModel(env.OPENAI_API_KEY),
         usage: aiUsageStore(env.DB),
         monthlyLimit: limits.aiDraftsPerMonth,
         now,

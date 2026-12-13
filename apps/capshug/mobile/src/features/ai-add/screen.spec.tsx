@@ -472,7 +472,7 @@ describe.each(["en", "pt-BR"] as const)("asking before the first AI use (%s)", (
     };
   }
 
-  test("SET-6: names Google (Gemini), sends nothing on Not now, goes ahead on Allow and doesn't ask again", async () => {
+  test("SET-6: names OpenAI, sends nothing on Not now, goes ahead on Allow and doesn't ask again", async () => {
     const sent: unknown[] = [];
     const { photos, aiChoice } = await show(
       <AddMedicineFlow>
@@ -493,7 +493,7 @@ describe.each(["en", "pt-BR"] as const)("asking before the first AI use (%s)", (
     await textbox(t("aiAdd.sentence")).fill(sentence);
     await button(t("aiAdd.continue")).click();
     await expect.element(notice().getByRole("paragraph")).toHaveTextContent(t("aiNotice.detail"));
-    expect(t("aiNotice.detail")).toContain("Google (Gemini)");
+    expect(t("aiNotice.detail")).toContain("OpenAI");
     await notice()
       .getByRole("button", { name: t("aiNotice.notNow") })
       .click();
@@ -515,7 +515,7 @@ describe.each(["en", "pt-BR"] as const)("asking before the first AI use (%s)", (
     expect(sent).toHaveLength(2);
   });
 
-  test("SET-6: with Apple's model, the question names Apple and Google", async () => {
+  test("SET-6: with Apple's model, the question names Apple and OpenAI", async () => {
     await show(describeStep, { locale, aiChoice: notAllowed, apple: { available: true } });
     await textbox(t("aiAdd.sentence")).fill(sentence);
     await button(t("aiAdd.continue")).click();
@@ -527,7 +527,7 @@ describe.each(["en", "pt-BR"] as const)("asking before the first AI use (%s)", (
       )
       .toHaveTextContent(t("aiNotice.detailWithApple"));
     expect(t("aiNotice.detailWithApple")).toContain("Private Cloud Compute");
-    expect(t("aiNotice.detailWithApple")).toContain("Google (Gemini)");
+    expect(t("aiNotice.detailWithApple")).toContain("OpenAI");
   });
 
   test("SET-6: the question opens the Privacy Policy before a photo is taken", async () => {

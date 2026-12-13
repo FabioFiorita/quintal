@@ -40,6 +40,18 @@ describe.each([
     });
   });
 
+  test.each([true, false])(
+    "keeps the previous AI setting (%s) but asks again for a new provider",
+    async (enabled) => {
+      const { storage, saved } = made();
+      saved.set(aiChoiceStorageKey, JSON.stringify({ enabled, consented: enabled }));
+      await expect(aiChoiceOnDevice(storage).load()).resolves.toEqual({
+        enabled,
+        consented: false,
+      });
+    },
+  );
+
   test("remembers that sending to the AI provider was allowed, across launches", async () => {
     const { storage } = made();
     await aiChoiceOnDevice(storage).allow();

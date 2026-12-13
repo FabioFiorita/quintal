@@ -236,7 +236,7 @@ export default {
     "Se você começar a semana grátis, o Tastik manda um e-mail, uma vez, dois dias antes de ela terminar, dizendo quando termina e onde gerenciar a assinatura. Para escrever no seu idioma, com a data de onde você está, o Tastik guarda o idioma do seu aparelho e o fuso horário de onde ele se conecta, da última vez que conferiu a sua assinatura. O e-mail não tem publicidade.",
   "privacy.services.title": "Serviços que tratam dados",
   "privacy.services.1":
-    "A Cloudflare roda o Tastik e este site, guarda as contas e as listas e mantém registros técnicos curtos para protegê-los. O Resend envia os e-mails que confirmam o seu endereço, redefinem a sua senha ou avisam antes do fim da semana grátis, e cuida do e-mail de suporte. O PostHog guarda os registros de visitas e erros, nos Estados Unidos. O RevenueCat acompanha as assinaturas. Ele recebe o ID da sua conta e o que você comprou, nunca as suas listas. Quando você cria uma lista a partir de uma descrição ou adiciona itens a partir de uma anotação, o Google Gemini lê o que você escreveu e, numa anotação, o nome e o tipo da lista, para sugerir a lista ou os itens dela. O Google não usa isso para treinar os modelos dele. Os pagamentos passam pela App Store da Apple, pelo Google Play ou, na web, pelo Stripe, que recebem o e-mail e os dados de pagamento que você informar lá.",
+    "A Cloudflare roda o Tastik e este site, guarda as contas e as listas e mantém registros técnicos curtos para protegê-los. O Resend envia os e-mails que confirmam o seu endereço, redefinem a sua senha ou avisam antes do fim da semana grátis, e cuida do e-mail de suporte. O PostHog guarda os registros de visitas e erros, nos Estados Unidos. O RevenueCat acompanha as assinaturas. Ele recebe o ID da sua conta e o que você comprou, nunca as suas listas. Quando você cria uma lista a partir de uma descrição ou adiciona itens a partir de uma anotação, a OpenAI lê o que você escreveu e, numa anotação, o nome e o tipo da lista, para sugerir a lista ou os itens dela. Por padrão, a OpenAI não usa esses dados para treinar seus modelos. Ela pode guardá-los por até 30 dias para detectar abusos. Os pagamentos passam pela App Store da Apple, pelo Google Play ou, na web, pelo Stripe, que recebem o e-mail e os dados de pagamento que você informar lá.",
   "privacy.keep.title": "Por quanto tempo fica guardado",
   "privacy.keep.1":
     "Suas listas ficam guardadas até você apagá-las. Uma lista apagada pode continuar nas cópias de recuperação da Cloudflare por até 30 dias. Os registros de visitas e erros ficam guardados por até um ano e depois são apagados.",
@@ -868,14 +868,14 @@ export default {
   "dictation.error.no_speech": "O Tastik não ouviu nada. Tente de novo.",
   "dictation.error.failed": "O ditado parou. Tente de novo.",
   "smartAdd.action": "Adição inteligente",
-  "aiConsent.title": "Enviar ao Google (Gemini)?",
+  "aiConsent.title": "Enviar para a OpenAI?",
   "aiConsent.detail":
-    "A Adição inteligente e Descrever uma lista enviam o que você digitar ao Google (Gemini), e a Adição inteligente também envia o nome e o tipo da lista. O Google não usa isso para treinar os modelos dele. Você pode desligar os recursos de IA quando quiser.",
+    "A Adição inteligente e Descrever uma lista enviam o que você digitar para a OpenAI, e a Adição inteligente também envia o nome e o tipo da lista. Por padrão, a OpenAI não usa esses dados para treinar seus modelos. Ela pode guardá-los por até 30 dias para detectar abusos. Você pode desligar os recursos de IA quando quiser.",
   "aiConsent.privacy": "Política de Privacidade",
   "aiConsent.notNow": "Agora não",
   "aiConsent.allow": "Permitir",
   "account.aiFeatures": "Recursos de IA",
-  "account.aiFeaturesDetail": "A Adição inteligente e Descrever uma lista usam o Google (Gemini).",
+  "account.aiFeaturesDetail": "A Adição inteligente e Descrever uma lista usam a OpenAI.",
   "appUpdate.title": "Tastik {{version}}",
   "appUpdate.checking": "Procurando atualizações…",
   "appUpdate.current": "Você está com a versão mais recente.",

@@ -32,13 +32,13 @@ describe("the privacy, terms and support pages", () => {
     expect(around("No address here.", supportEmail)).toBeUndefined();
   });
 
-  it("names every service the privacy page promises to", () => {
-    const t = translator("en");
+  it.each(locales)("names the services on the %s privacy page", (locale) => {
+    const t = translator(locale);
     const text = legalPages.privacy.sections
       .flatMap((section) => section.paragraphs)
-      .map((key) => legalText(t, "en", key))
+      .map((key) => legalText(t, locale, key))
       .join(" ");
-    for (const service of ["PostHog", "Resend", "Cloudflare", "RevenueCat", "Stripe"])
+    for (const service of ["PostHog", "Resend", "Cloudflare", "RevenueCat", "Stripe", "OpenAI"])
       expect(text).toContain(service);
   });
 

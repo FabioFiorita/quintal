@@ -1,3 +1,4 @@
+import { useAiChoice } from "@quintal/ai/client";
 import { useRhythmProfile, useWriteChapter } from "@capshug/client";
 import type { RhythmChapter } from "@capshug/contracts";
 import { Stack } from "expo-router";
@@ -36,9 +37,11 @@ export function RhythmChapterScreen({ milestone }: { milestone: number }) {
 
 function useWritten(chapter: RhythmChapter) {
   const { locale } = useLanguage();
-  const { appleModel } = useIntegrations();
+  const { appleModel, aiChoice } = useIntegrations();
+  const choice = useAiChoice(aiChoice);
   const write = useWriteChapter(appleModel);
-  const unwritten = chapter.sentences === null ? `${chapter.milestone}:${locale}` : undefined;
+  const unwritten =
+    choice?.consented && chapter.sentences === null ? `${chapter.milestone}:${locale}` : undefined;
   useWhenReady(unwritten, () => write.mutate({ chapter, language: locale }));
 }
 

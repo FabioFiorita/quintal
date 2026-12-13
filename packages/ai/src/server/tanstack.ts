@@ -1,11 +1,11 @@
 import { chat, type AnyTextAdapter } from "@tanstack/ai";
-import { createGeminiChat, type GeminiTextModel } from "@tanstack/ai-gemini";
+import { createOpenaiChat } from "@tanstack/ai-openai";
 import { z } from "zod";
 import { AiError } from "../models/error.pure.ts";
 import type { AiModel, AiRequest } from "../models/model.ts";
 import { withoutBounds } from "./wire-schema.pure.ts";
 
-export const geminiFlash = "gemini-3.8-flash" satisfies GeminiTextModel;
+export const openaiLuna = "gpt-6-luna";
 
 function userMessage(request: AiRequest<unknown>) {
   return {
@@ -26,6 +26,7 @@ export function createTanStackModel(adapter: AnyTextAdapter): AiModel {
       try {
         const output = await chat({
           adapter,
+          reasoning: "off",
           threadId: crypto.randomUUID(),
           systemPrompts: [request.instructions],
           messages: [userMessage(request)],
@@ -45,8 +46,12 @@ const modelWithoutKey: AiModel = {
   generate: () => Promise.reject(new AiError("ai_failed")),
 };
 
-export function createGeminiModel(apiKey: string | undefined): AiModel {
+export function createOpenAiModel(apiKey: string | undefined): AiModel {
   const key = apiKey?.trim();
   if (!key) return modelWithoutKey;
-  return createTanStackModel(createGeminiChat(geminiFlash, key));
+  return createTanStackModel(
+    createOpenaiChat(openaiLuna, key, {
+      defaultModelOptions: { store: false },
+    }),
+  );
 }

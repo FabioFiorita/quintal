@@ -1,4 +1,4 @@
-import { aiUsageStore, createGeminiModel } from "@quintal/ai/server";
+import { aiUsageStore, createOpenAiModel } from "@quintal/ai/server";
 import { rateLimits } from "@quintal/api/server";
 import { limits, liveSocket, phoneOrigins } from "@tastik/contracts";
 import { createApp, desktopOrigin } from "./app.ts";
@@ -93,7 +93,7 @@ export default {
       limits,
       subscriptions: subscriptionStore(env.DB),
       revenueCat,
-      ai: { model: createGeminiModel(env.GEMINI_API_KEY), usage: aiUsageStore(env.DB) },
+      ai: { model: createOpenAiModel(env.OPENAI_API_KEY), usage: aiUsageStore(env.DB) },
       assistants: assistantStore(env.DB),
       origin,
       reporting: startServerErrorReporting(env.POSTHOG_KEY, (work) => ctx.waitUntil(work)),
