@@ -1,7 +1,8 @@
 import { setRouterHistory } from "@quintal/mobile-testing/expo-router";
 import { setPlatform } from "@quintal/mobile-testing/react-native";
+import { setReducedMotion } from "@quintal/mobile-testing/react-native-reanimated";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
-import { describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { SwipeRow, Text } from "./index.ts";
 
@@ -10,14 +11,39 @@ const libraryDefault = "10";
 
 describe("a row with swipe actions", () => {
   const { render } = useScreenRoot();
+  afterEach(() => setReducedMotion(false));
 
-  const showRow = () =>
+  const showRow = (onPress = vi.fn()) =>
     render(
-      <SwipeRow actions={[{ label: "Delete", danger: true, onPress: () => {} }]}>
+      <SwipeRow actions={[{ label: "Delete", danger: true, onPress }]}>
         <Text>Milk</Text>
       </SwipeRow>,
     );
   const row = () => page.getByTestId("swipe-row");
+
+  test.each([false, true])(
+    "Delete follows the swipe and hides after pressing it (reduced motion: %s)",
+    async (reduced) => {
+      setReducedMotion(reduced);
+      const onDelete = vi.fn();
+      showRow(onDelete);
+      const action = row().getByRole("button", { name: "Delete" });
+      await expect.element(action).toBeInTheDocument();
+      const { swipeTo } = row().element() as HTMLDivElement & {
+        swipeTo: (progress: number) => void;
+      };
+      const opacity = () =>
+        getComputedStyle(action.element().parentElement!.parentElement!).opacity;
+      expect(opacity()).toBe("0");
+      swipeTo(0.5);
+      await expect.poll(opacity).toBe(reduced ? "1" : "0.5");
+      swipeTo(1);
+      await expect.poll(opacity).toBe("1");
+      await action.click();
+      expect(onDelete).toHaveBeenCalledOnce();
+      await expect.poll(opacity).toBe("0");
+    },
+  );
 
   test.each([
     { platform: "ios", version: "26.1", canGoBack: true, fromLeft: outOfReach },

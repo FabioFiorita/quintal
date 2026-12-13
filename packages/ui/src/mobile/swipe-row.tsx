@@ -2,6 +2,7 @@ import { useNavigation } from "expo-router";
 import { useState, type ReactNode } from "react";
 import { Pressable, Text as NativeText, View } from "react-native";
 import ReanimatedSwipeable from "react-native-gesture-handler/ReanimatedSwipeable";
+import { SwipeActions } from "./motion.tsx";
 import { fullScreenBackSwipe } from "./navigation.ts";
 import { currentDevice } from "./stack-options.tsx";
 
@@ -35,27 +36,29 @@ export function SwipeRow({
       friction={2}
       rightThreshold={40}
       overshootRight={false}
-      renderRightActions={(_progress, _translation, swipeable) => (
-        <View className="flex-row gap-2 pl-2">
-          {actions.map(({ label, danger = false, onPress }) => (
-            <Pressable
-              key={label}
-              accessibilityRole="button"
-              accessibilityLabel={label}
-              onPress={() => {
-                swipeable.close();
-                onPress();
-              }}
-              className={`w-22 items-center justify-center rounded-2xl px-2 ${danger ? "bg-destructive" : "bg-muted active:opacity-80"}`}
-            >
-              <NativeText
-                className={`text-center font-sans text-[15px] font-semibold ${danger ? "text-primary-foreground" : "text-foreground"}`}
+      renderRightActions={(progress, _translation, swipeable) => (
+        <SwipeActions progress={progress}>
+          <View className="flex-1 flex-row gap-2 pl-2">
+            {actions.map(({ label, danger = false, onPress }) => (
+              <Pressable
+                key={label}
+                accessibilityRole="button"
+                accessibilityLabel={label}
+                onPress={() => {
+                  swipeable.close();
+                  onPress();
+                }}
+                className={`w-22 items-center justify-center rounded-2xl px-2 ${danger ? "bg-destructive" : "bg-muted active:opacity-80"}`}
               >
-                {label}
-              </NativeText>
-            </Pressable>
-          ))}
-        </View>
+                <NativeText
+                  className={`text-center font-sans text-[15px] font-semibold ${danger ? "text-primary-foreground" : "text-foreground"}`}
+                >
+                  {label}
+                </NativeText>
+              </Pressable>
+            ))}
+          </View>
+        </SwipeActions>
       )}
     >
       {children}

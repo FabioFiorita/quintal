@@ -48,6 +48,10 @@ export function useSharedValue<Value>(initial: Value) {
   };
 }
 
+export function useAnimatedStyle<Style>(style: () => Style) {
+  return style();
+}
+
 export function useAnimatedProps<Props>(props: () => Props) {
   const values = props();
   if (typeof (values as { transform?: unknown }).transform === "string") {
@@ -110,16 +114,18 @@ export const FadeOut = new Movement("FadeOut");
 export const ZoomOut = new Movement("ZoomOut");
 
 function AnimatedView({
+  style,
   entering,
   exiting,
   children,
 }: {
+  style?: { opacity?: number };
   entering?: Movement;
   exiting?: Movement;
   children?: ReactNode;
 }) {
   return (
-    <div data-entering={entering?.describe()} data-exiting={exiting?.describe()}>
+    <div style={style} data-entering={entering?.describe()} data-exiting={exiting?.describe()}>
       {children}
     </div>
   );
