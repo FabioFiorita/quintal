@@ -720,9 +720,9 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### REP-7 Where reports live
 
-- Does: Reports have their own tab, after History, which shows only days. The medicine page shows that medicine's charts (MPG-3). The tabs are Today, Medicines, History and Reports, and each opens Settings from the leading header button.
+- Does: Progress opens on Your rhythm with achievements. Choose Report to filter charts and the shared PDF by period and medicine. History shows only days. The medicine page shows that medicine's charts (MPG-3). The tabs are Today, Medicines, History and Progress, and each opens Settings from the leading header button.
 - Surfaces: ios
-- Check: phone: the Reports tab → the charts; History has no Reports view.
+- Check: phone: Progress → Your rhythm and achievements without filters → Report → filters, sharing and charts. History has no Progress or Reports view.
 
 ## The medicine page
 
@@ -779,9 +779,9 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### ACH-5 Where badges show
 
-- Does: With the reports (REP-7).
+- Does: Under Your rhythm in Progress (REP-7).
 - Surfaces: ios
-- Check: phone: Reports → the earned badges, with the next one and its progress.
+- Check: phone: Progress → the earned badges, with the next one and its progress.
 
 ## Your rhythm
 

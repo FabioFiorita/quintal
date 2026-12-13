@@ -46,6 +46,7 @@ import {
 
 export function ReportsScreen() {
   const { t } = useLanguage();
+  const [view, setView] = useState<"rhythm" | "report">("rhythm");
   const medicines = useMedicines();
   const [period, setPeriod] = useState<ReportPeriod>("week");
   const [chosen, setChosen] = useState<string | null>(null);
@@ -60,24 +61,41 @@ export function ReportsScreen() {
         contentContainerClassName={`${readableWidth} gap-3 px-4 pt-3 pb-10`}
         contentInsetAdjustmentBehavior="automatic"
       >
-        <YourRhythm />
         <Choice
-          label={t("reports.period")}
+          label={t("reports.title")}
           fill
-          options={reportPeriods.map((value) => ({ value, label: t(periodLabels[value]) }))}
-          value={period}
-          onChange={setPeriod}
+          options={[
+            { value: "rhythm", label: t("rhythm.title") },
+            { value: "report", label: t("reports.report") },
+          ]}
+          value={view}
+          onChange={setView}
         />
-        {choices.length > 1 ? (
-          <MedicineFilter
-            choices={choices}
-            chosen={medicine?.id ?? null}
-            chosenName={medicine?.name ?? null}
-            onChange={setChosen}
-          />
-        ) : null}
-        <ReportBody query={query} />
-        <Achievements />
+        {view === "rhythm" ? (
+          <>
+            <YourRhythm />
+            <Achievements />
+          </>
+        ) : (
+          <>
+            <Choice
+              label={t("reports.period")}
+              fill
+              options={reportPeriods.map((value) => ({ value, label: t(periodLabels[value]) }))}
+              value={period}
+              onChange={setPeriod}
+            />
+            {choices.length > 1 ? (
+              <MedicineFilter
+                choices={choices}
+                chosen={medicine?.id ?? null}
+                chosenName={medicine?.name ?? null}
+                onChange={setChosen}
+              />
+            ) : null}
+            <ReportBody query={query} />
+          </>
+        )}
       </ScrollView>
     </>
   );
@@ -202,7 +220,12 @@ function ShareReport({ query, offline }: { query: ReportQuery; offline: boolean 
 
   return (
     <View className="gap-2">
-      <Button label={t("reports.share")} loading={pdf.isPending} onPress={() => void share()} />
+      <Button
+        kind="secondary"
+        label={t("reports.share")}
+        loading={pdf.isPending}
+        onPress={() => void share()}
+      />
       {problem === null ? null : <Text variant="error">{problem}</Text>}
     </View>
   );

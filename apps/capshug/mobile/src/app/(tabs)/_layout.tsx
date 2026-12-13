@@ -25,10 +25,7 @@ export default function TabsLayout() {
         <NativeTabs.Trigger.Label>{t("history.title")}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="(reports)">
-        <NativeTabs.Trigger.Icon
-          sf={{ default: "chart.bar", selected: "chart.bar.fill" }}
-          md="bar_chart"
-        />
+        <NativeTabs.Trigger.Icon sf="chart.line.uptrend.xyaxis" md="trending_up" />
         <NativeTabs.Trigger.Label>{t("reports.title")}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
     </NativeTabs>
