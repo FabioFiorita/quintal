@@ -310,23 +310,18 @@ function inMemoryDatabase(newId: () => string) {
         stockMarks.push({ priceCents, currency });
       }
     }
-    const latestPause = pauses
-      .filter(({ medicineId }) => medicineId === medicine.id)
-      .reduce<StoredPause | null>(
-        (latest, pause) => (latest && latest.startsAt > pause.startsAt ? latest : pause),
-        null,
-      );
     return {
       medicine,
       timeZone: person!.timeZone,
       schedules: current.map(revisionOf),
       stockTotal,
       stockMarks,
-      latestPause: latestPause && {
-        id: latestPause.id,
-        startsAt: latestPause.startsAt,
-        endsAt: latestPause.endsAt,
-      },
+      pauses: pauses
+        .filter(
+          (pause) =>
+            pause.medicineId === medicine.id && (pause.endsAt === null || pause.endsAt >= since),
+        )
+        .reverse(),
       doses: recent.map(withLabel),
       rules: Object.fromEntries([...current, ...referenced].map(({ id, rule }) => [id, rule])),
       anchors,
@@ -593,16 +588,6 @@ function inMemoryDatabase(newId: () => string) {
       });
       await doseStore.applyPlan([{ medicineId, insert, remove: [] }], now);
     },
-    seriesStarted: async (seriesIds) =>
-      Object.fromEntries(
-        seriesIds.map((seriesId) => [
-          seriesId,
-          schedules
-            .filter((revision) => revision.seriesId === seriesId)
-            .map(({ effectiveFrom }) => effectiveFrom)
-            .sort()[0]!,
-        ]),
-      ),
     dosesById: async (_accountId, ids) =>
       doses
         .filter(({ id }) => ids.includes(id))

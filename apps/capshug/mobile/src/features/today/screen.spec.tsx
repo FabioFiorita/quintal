@@ -613,6 +613,30 @@ describe("Capshug's Today screen", () => {
     await expect.element(page.getByText(`Taken early, at ${clock(8)}`)).toBeVisible();
   });
 
+  test("TOD-7: taking an after-last dose late schedules the next dose from the take without a warning", async () => {
+    const { client } = await show(<TodayRoute />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await add(client, "Paracetamol", [], {
+          schedules: [
+            {
+              id: client.newId(),
+              kind: "after_last",
+              startsOn: today,
+              everyHours: 8,
+              first: { time: "08:00", amount: 1 },
+            },
+          ],
+        });
+        vi.setSystemTime(at(15, 30));
+      },
+    });
+    await page.getByRole("button", { name: "Take Paracetamol" }).click();
+    expect(page.getByRole("alertdialog").elements()).toHaveLength(0);
+    await expect.element(page.getByText("Paracetamol taken")).toBeVisible();
+    expect((await client.day(today)).groups.map((group) => group.time)).toEqual(["23:30"]);
+  });
+
   test("TOD-7: every 8 hours, 7 h 30 min late offers to skip and wait for the next dose", async () => {
     const { client } = await show(<TodayRoute />, {
       timeZone: () => timeZone,

@@ -87,7 +87,8 @@ export function useDoseActions(now: string) {
       const { dose, medicine } = row;
       const verb = doseVerb(medicine.form);
       const cancel = { text: t("today.cancel"), style: "cancel" as const };
-      const check = takeCheck(dose, medicine.nextDoseAt, new Date().toISOString());
+      const schedule = medicine.schedules.find(({ id }) => id === dose.scheduleId);
+      const check = takeCheck(dose, medicine.nextDoseAt, new Date().toISOString(), schedule?.kind);
       switch (check.kind) {
         case "early":
           return Alert.alert(

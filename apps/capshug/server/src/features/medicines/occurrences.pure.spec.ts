@@ -128,16 +128,14 @@ test("SCH-10: every 6 hours after the last dose; taken at 09:10, the next is due
   ).toEqual({ at: "2026-12-04T18:10:00.000Z", time: "15:10", amount: 1 });
 });
 
-test("SCH-10: with nothing taken yet, the first dose stays due", () => {
+test("SCH-10: an overdue first dose is no longer a future occurrence", () => {
   const rule = {
     kind: "after_last",
     startsOn: "2026-12-01",
     everyHours: 6,
     first: { time: "08:00", amount: 1 },
   } satisfies ScheduleRule;
-  expect(nextOccurrence(rule, saoPaulo, "2026-12-04T09:10:00-03:00")?.at).toBe(
-    "2026-12-01T11:00:00.000Z",
-  );
+  expect(nextOccurrence(rule, saoPaulo, "2026-12-04T09:10:00-03:00")).toBeNull();
 });
 
 test("SCH-11: an as-needed schedule has no due doses", () => {

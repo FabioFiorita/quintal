@@ -142,7 +142,7 @@ export interface MedicineState {
   schedules: ScheduleRevision[];
   stockTotal: number;
   stockMarks: StockMark[];
-  latestPause: Pause | null;
+  pauses: Pause[];
   doses: DoseRecord[];
   rules: Record<string, ScheduleRule>;
   anchors: Record<string, string>;
@@ -473,7 +473,7 @@ export function planInput(
       archived: medicine.status === "archived",
       finished: isFinished(state, now),
       courseEndsAt: medicine.courseEndsAt,
-      pause: state.latestPause,
+      pauses: state.pauses,
     },
   };
 }
@@ -501,7 +501,7 @@ export function planMedicineDoses(
 export function nextDoseAt(state: MedicineState, now: string) {
   const { medicine } = state;
   if (medicine.status === "archived" || isFinished(state, now)) return null;
-  const pause = pauseInForce(state.latestPause, now);
+  const pause = pauseInForce(state.pauses[0] ?? null, now);
   if (pause && pause.endsAt === null) return null;
   const planned = planMedicineDoses(state, now, now).wanted.find(
     ({ dueAt, existing }) => dueAt >= now && (existing === null || existing.status === "pending"),
@@ -522,7 +522,7 @@ export function nextDoseAt(state: MedicineState, now: string) {
     .filter((at): at is string => at !== null)
     .sort()[0];
   if (next === undefined) return null;
-  if (medicine.courseEndsAt !== null && next > medicine.courseEndsAt) return null;
+  if (medicine.courseEndsAt !== null && next >= medicine.courseEndsAt) return null;
   return next;
 }
 
@@ -537,7 +537,7 @@ export function scheduleView({
 
 export function medicineOf(state: MedicineState, now: string): Medicine {
   const { countsStock: _countsStock, ...medicine } = state.medicine;
-  const pause = medicine.status === "archived" ? null : pauseInForce(state.latestPause, now);
+  const pause = medicine.status === "archived" ? null : pauseInForce(state.pauses[0] ?? null, now);
   return {
     ...medicine,
     status: medicine.status === "paused" && !pause ? "active" : medicine.status,
@@ -556,7 +556,7 @@ function refuseSchedulesAfterEnd(
   courseEndsAt: string | null,
 ) {
   if (courseEndsAt === null) return;
-  const lastDay = localDay(courseEndsAt, timeZone);
+  const lastDay = localDay(new Date(Date.parse(courseEndsAt) - 1).toISOString(), timeZone);
   if (schedules.some(({ startsOn }) => dayNumber(startsOn) > lastDay)) {
     throw new MedicinesError("schedule_starts_after_course_end");
   }
@@ -780,7 +780,7 @@ export async function pauseMedicine(
   if (state.medicine.status === "archived") throw new MedicinesError("medicine_archived");
   const now = context.now();
   if (until !== null && until <= now) throw new MedicinesError("pause_end_passed");
-  const current = pauseInForce(state.latestPause, now);
+  const current = pauseInForce(state.pauses[0] ?? null, now);
   const pause = current
     ? { ...current, endsAt: until }
     : { id: context.newId(), startsAt: now, endsAt: until };
