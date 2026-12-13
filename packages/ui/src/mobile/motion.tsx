@@ -135,10 +135,10 @@ export function Hug({ left, right, width, height, viewBox, delay = 0, apart = fa
 function useSwipeActionProps(progress: SharedValue<number>) {
   const reduced = useReducedMotion();
   const style = useAnimatedStyle(() => {
-    const amount = progress.get();
+    const amount = Math.min(1, Math.max(0, progress.get()));
     return { opacity: reduced && amount > 0 ? 1 : amount };
   });
-  return { className: "flex-row gap-2 pl-2", style };
+  return { style };
 }
 
 export function SwipeActions({

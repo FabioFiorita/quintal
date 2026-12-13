@@ -32,7 +32,8 @@ describe("a row with swipe actions", () => {
       const { swipeTo } = row().element() as HTMLDivElement & {
         swipeTo: (progress: number) => void;
       };
-      const opacity = () => getComputedStyle(action.element().parentElement!).opacity;
+      const opacity = () =>
+        getComputedStyle(action.element().parentElement!.parentElement!).opacity;
       expect(opacity()).toBe("0");
       swipeTo(0.5);
       await expect.poll(opacity).toBe(reduced ? "1" : "0.5");
