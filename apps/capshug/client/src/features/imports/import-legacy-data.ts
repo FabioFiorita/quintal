@@ -7,6 +7,7 @@ import { legacyImportKey } from "./keys.ts";
 
 export function importLegacyDataMutationOptions(client: CapshugClient) {
   return mutationOptions({
+    mutationKey: legacyImportKey,
     mutationFn: (input: LegacyImportPayload) => client.importLegacyData(input),
     onSuccess: async (_result, _input, _context, { client: queryClient }) => {
       await Promise.all([

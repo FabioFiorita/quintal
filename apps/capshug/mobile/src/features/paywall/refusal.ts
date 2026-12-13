@@ -1,14 +1,12 @@
 import {
-  CapshugApiError,
   createCapshugQueryClient,
   subscriptionQueryOptions,
   type CapshugClient,
 } from "@capshug/client";
 import { router } from "expo-router";
+import { requiresSubscription } from "./requires-subscription.ts";
 
-export function requiresSubscription(error: unknown) {
-  return error instanceof CapshugApiError && error.body.error === "subscription_required";
-}
+export { requiresSubscription };
 
 export function openPaywall() {
   router.navigate("/subscribe");

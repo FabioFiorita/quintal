@@ -1,5 +1,11 @@
 import {
+  CapshugApiError,
+  CapshugOfflineError,
+  changeNameMutationOptions,
+  sessionQueryOptions,
   signOutMutationOptions,
+  updateMedicineMutationOptions,
+  updateReminderPreferencesMutationOptions,
   takeDosesMutationOptions,
   type CapshugClient,
 } from "@capshug/client";
@@ -236,4 +242,48 @@ test("REM-9: the switch is explained in plain words, in English and Portuguese",
     title: "Seus remédios com Alarme vão lembrar você com uma notificação",
     body: "Os alarmes não estão permitidos neste aparelho. Para usá-los, permita os alarmes nos ajustes do aparelho e escolha Alarme de novo.",
   });
+});
+
+test.each([
+  new CapshugApiError(402, { error: "subscription_required" }),
+  new CapshugOfflineError(),
+])("REM-9: a refused fallback waits for the next refresh after $name", async (error) => {
+  const { client, keeping, errors, switched } = setUp("denied");
+  await keeping.refresh();
+  await addMedicines(client);
+  const update = vi.spyOn(client, "updateMedicine").mockRejectedValueOnce(error);
+  const list = vi.spyOn(client, "listMedicines");
+  await keeping.refresh();
+  expect(update).toHaveBeenCalledTimes(1);
+  expect(list).toHaveBeenCalledTimes(1);
+  expect(errors.read()).toEqual([]);
+  expect(switched).toEqual([]);
+
+  await keeping.refresh();
+  expect(switched).toEqual([["Varfarina"]]);
+  expect(list).toHaveBeenCalledTimes(2);
+  keeping.stop();
+});
+
+test("REM-9: profile and preference changes skip listMedicines, but a medicine edit refreshes it", async () => {
+  const { client, queryClient, keeping } = setUp();
+  await addMedicines(client);
+  await queryClient.fetchQuery(sessionQueryOptions(client));
+  await keeping.refresh();
+  const [medicine] = await client.listMedicines();
+  if (!medicine) throw new Error("Expected a medicine.");
+  const fetch = vi.spyOn(client, "listMedicines");
+  await new MutationObserver(queryClient, changeNameMutationOptions(client)).mutate({
+    name: "Ana",
+  });
+  await new MutationObserver(queryClient, updateReminderPreferencesMutationOptions(client)).mutate({
+    lowStockAlerts: false,
+  });
+  expect(fetch).not.toHaveBeenCalled();
+  await new MutationObserver(queryClient, updateMedicineMutationOptions(client)).mutate({
+    medicineId: medicine.id,
+    changes: { version: medicine.version, name: "New name" },
+  });
+  await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
+  keeping.stop();
 });

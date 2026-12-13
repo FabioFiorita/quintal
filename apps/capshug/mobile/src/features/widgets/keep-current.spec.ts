@@ -1,5 +1,9 @@
 import {
+  changeNameMutationOptions,
+  sessionQueryOptions,
   signOutMutationOptions,
+  updateMedicineMutationOptions,
+  updateReminderPreferencesMutationOptions,
   takeDosesMutationOptions,
   type CapshugClient,
 } from "@capshug/client";
@@ -95,5 +99,28 @@ test("SYS-1: signing out takes the doses off the widget", async () => {
   expect(savedDoses(widgets)).toHaveLength(2);
   await new MutationObserver(queryClient, signOutMutationOptions(client)).mutate();
   await vi.waitFor(() => expect(widgets.saved()).toBeNull());
+  keeping.stop();
+});
+
+test("SYS-1: profile and preference changes skip widgetSnapshot, but a medicine edit refreshes it", async () => {
+  const { client, queryClient, keeping } = setUp();
+  await addMedicine(client);
+  await queryClient.fetchQuery(sessionQueryOptions(client));
+  await keeping.refresh();
+  const [medicine] = await client.listMedicines();
+  if (!medicine) throw new Error("Expected a medicine.");
+  const fetch = vi.spyOn(client, "widgetSnapshot");
+  await new MutationObserver(queryClient, changeNameMutationOptions(client)).mutate({
+    name: "Ana",
+  });
+  await new MutationObserver(queryClient, updateReminderPreferencesMutationOptions(client)).mutate({
+    lowStockAlerts: false,
+  });
+  expect(fetch).not.toHaveBeenCalled();
+  await new MutationObserver(queryClient, updateMedicineMutationOptions(client)).mutate({
+    medicineId: medicine.id,
+    changes: { version: medicine.version, name: "New name" },
+  });
+  await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
   keeping.stop();
 });
