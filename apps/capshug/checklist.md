@@ -408,11 +408,11 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 - Surfaces: ios
 - Check: phone: Take a dose due in 2 hours → the confirmation appears; Cancel → it is still pending.
 
-### TOD-7 Very late: take or use the next dose
+### TOD-7 Very late: take now or wait for the next dose
 
-- Does: After 90% of the gap to the next dose, Take offers "Take anyway" or "Skip and use next dose". A dose whose next one is further away, such as a weekly dose the morning after, is taken straight away.
+- Does: After 90% of the gap to the next dose, Take offers "Take anyway" or "Skip and wait for" with the next dose’s time. A dose whose next one is further away, such as a weekly dose the morning after, is taken straight away.
 - Surfaces: ios
-- Check: phone: every 8 hours, at 7 h 30 min late → both choices; "Skip and use next dose" → skipped.
+- Check: phone: every 8 hours from 6:00 AM, at 1:30 PM → both choices; "Skip and wait for 2:00 PM" → only the 6:00 AM dose is skipped and the 2:00 PM dose stays pending.
 
 ### TOD-8 Skip
 
