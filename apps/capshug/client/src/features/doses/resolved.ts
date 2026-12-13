@@ -12,7 +12,7 @@ import {
   type CachedChange,
 } from "@quintal/api/client";
 import type { QueryClient, QueryKey } from "@tanstack/react-query";
-import { placeMedicines, undoMedicinesChange } from "../medicines/keys.ts";
+import { medicinesKey, placeMedicines, undoMedicinesChange } from "../medicines/keys.ts";
 import { daysKey } from "./keys.ts";
 
 export type Resolution = { status: "taken"; takenAt: string } | { status: "skipped" };
@@ -103,21 +103,54 @@ export interface ResolvedDoses {
   readonly days: readonly { readonly queryKey: QueryKey; readonly change: CachedChange<Today> }[];
 }
 
+interface StockDose {
+  readonly medicineId: string;
+  readonly amount: number;
+}
+
 export async function changeCachedDays(
   queryClient: QueryClient,
   change: (day: Today) => Today,
+  stockDoses: readonly StockDose[] = [],
+  undo = false,
 ): Promise<ResolvedDoses> {
-  const medicines = startCachedChange(queryClient);
+  const amounts = new Map<string, number>();
+  for (const { medicineId, amount } of stockDoses) {
+    amounts.set(medicineId, (amounts.get(medicineId) ?? 0) + amount);
+  }
+  const medicines =
+    amounts.size === 0
+      ? startCachedChange(queryClient)
+      : changeCachedQuery<Medicines>(queryClient, medicinesKey, (list) =>
+          list.map((medicine) => {
+            const amount = amounts.get(medicine.id);
+            const { stock } = medicine;
+            if (stock === null || amount === undefined) return medicine;
+            const next = undo ? stock + amount : stock - Math.min(amount, Math.max(stock, 0));
+            return { ...medicine, stock: Math.round(next * 1000) / 1000 };
+          }),
+        );
   const days = queryClient.getQueryCache().findAll({ queryKey: daysKey });
-  return {
-    medicines,
-    days: await Promise.all(
-      days.map(async ({ queryKey }) => ({
-        queryKey,
-        change: await changeCachedQuery<Today>(queryClient, queryKey, change),
-      })),
-    ),
-  };
+  const changes = days.map(async ({ queryKey }) => ({
+    queryKey,
+    change: await changeCachedQuery<Today>(queryClient, queryKey, change),
+  }));
+  return { medicines: await medicines, days: await Promise.all(changes) };
+}
+
+function uniqueCachedDoses(
+  queryClient: QueryClient,
+  ids: readonly string[],
+  select: (day: Today) => Dose[],
+) {
+  const doses = new Map<string, Dose>();
+  for (const [, day] of queryClient.getQueriesData<Today>({ queryKey: daysKey })) {
+    if (!day) continue;
+    for (const dose of select(day)) {
+      if (ids.includes(dose.id)) doses.set(dose.id, dose);
+    }
+  }
+  return [...doses.values()];
 }
 
 export function resolveCachedDoses(
@@ -125,7 +158,56 @@ export function resolveCachedDoses(
   doseIds: readonly string[],
   resolution: Resolution,
 ): Promise<ResolvedDoses> {
-  return changeCachedDays(queryClient, (day) => withDosesResolved(day, doseIds, resolution));
+  const taken =
+    resolution.status === "taken"
+      ? uniqueCachedDoses(queryClient, doseIds, (day) => [
+          ...day.groups.flatMap(({ doses }) => doses),
+          ...day.missed,
+        ])
+      : [];
+  return changeCachedDays(queryClient, (day) => withDosesResolved(day, doseIds, resolution), taken);
+}
+
+export function undoCachedDoses(queryClient: QueryClient, doseIds: readonly string[]) {
+  const done = uniqueCachedDoses(queryClient, doseIds, (day) => day.done);
+  const now = new Date().toISOString();
+  return changeCachedDays(
+    queryClient,
+    (day) => {
+      const undone = day.done.filter(({ id }) => doseIds.includes(id));
+      if (!undone.length) return day;
+      const groups = day.groups.map((group) => ({ ...group, doses: [...group.doses] }));
+      const missed = [...day.missed];
+      for (const dose of undone) {
+        if (dose.source === "as_needed") continue;
+        const isMissed = dose.missedAt !== null && dose.missedAt <= now;
+        const reopened: Dose = {
+          ...dose,
+          status: isMissed ? "missed" : doseTiming(dose, now) === "late" ? "late" : "pending",
+          takenAt: null,
+          timing: null,
+          snoozedUntil: null,
+          version: dose.version + 1,
+        };
+        if (isMissed) {
+          missed.push(reopened);
+          continue;
+        }
+        const group = groups.find(({ dueAt }) => dueAt === dose.dueAt);
+        if (group) group.doses.push(reopened);
+        else groups.push({ dueAt: dose.dueAt, time: dose.localDue.slice(11), doses: [reopened] });
+      }
+      return {
+        ...day,
+        done: day.done.filter(({ id }) => !doseIds.includes(id)),
+        groups: groups.sort((a, b) => a.dueAt.localeCompare(b.dueAt)),
+        missed: missed.sort((a, b) => a.dueAt.localeCompare(b.dueAt)),
+        left: groups.reduce((count, { doses }) => count + doses.length, 0),
+      };
+    },
+    done.filter(({ status }) => status === "taken"),
+    true,
+  );
 }
 
 export function restoreCachedDoses(queryClient: QueryClient, resolved: ResolvedDoses | undefined) {

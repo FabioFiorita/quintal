@@ -12,7 +12,7 @@ import { useState } from "react";
 import { Alert } from "react-native";
 import { useClock, useLanguage } from "../../ui/index.ts";
 import { useWhenSubscribed } from "../paywall/gate.ts";
-import { requiresSubscription } from "../paywall/refusal.ts";
+import { changeAlert } from "../medicines/change-alert.ts";
 import { wallTimeOf } from "./clock-time.ts";
 import { problemMessage } from "./problems.ts";
 import { takeCheck } from "./take-check.ts";
@@ -49,10 +49,7 @@ export function useDoseActions(now: string) {
     offered && Date.parse(now) - Date.parse(offered.offeredAt) <= undoForMilliseconds
       ? offered
       : undefined;
-  const failed = (error: unknown) => {
-    if (requiresSubscription(error)) return;
-    Alert.alert(problemMessage(t, error), undefined, [{ text: t("medicines.close") }]);
-  };
+  const failed = changeAlert(t, problemMessage);
 
   function offerUndo(status: Undoable["status"], rows: readonly DoseRow[]) {
     const offer: Undoable = {
@@ -153,7 +150,7 @@ export function useDoseActions(now: string) {
       const ids = new Set(undoable.doseIds);
       const doses = done.filter(({ id }) => ids.has(id));
       setOffered(undefined);
-      if (doses.length > 0) undo.mutate({ doses: versions(doses) }, { onError: failed });
+      if (doses.length > 0) void undo.mutateAsync({ doses: versions(doses) }).catch(failed);
     },
   };
 }

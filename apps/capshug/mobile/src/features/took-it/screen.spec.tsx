@@ -61,7 +61,7 @@ afterEach(() => {
 });
 
 describe("Capshug's Took it screen", () => {
-  const { show } = useTestScreen();
+  const { show, leave } = useTestScreen();
 
   test("TOD-3: a missed dose is taken at the time picked, and the screen closes", async () => {
     const { client } = await show(<TookItScreen doseId={missedId} />, {
@@ -76,8 +76,10 @@ describe("Capshug's Took it screen", () => {
       .toBeVisible();
     await expect.element(page.getByText("50 mg", { exact: true })).toBeVisible();
     await pick(field, "08:40");
+    const answer = client.holdNext("takeDoses");
     await page.getByRole("button", { name: `Took it at ${clock("en", 8, 40)}` }).click();
-    await expect.poll(() => routerNavigations().at(-1)).toBe("back");
+    expect(routerNavigations().at(-1)).toBe("back");
+    answer();
     await expect
       .poll(() => missedDose(client))
       .toMatchObject({
@@ -120,7 +122,7 @@ describe("Capshug's Took it screen", () => {
     expect(page.getByText(/tom(ar|ei|ou)/i).elements()).toHaveLength(0);
   });
 
-  test("a refused save stays open and says why, with the time kept", async () => {
+  test("a refused save alerts after the screen closes", async () => {
     const { client } = await show(<TookItScreen doseId={missedId} />, {
       timeZone: () => timeZone,
       before: async (client) => {
@@ -131,11 +133,11 @@ describe("Capshug's Took it screen", () => {
     const field = pickerField("What time did you take it?");
     await pick(field, "08:40");
     await page.getByRole("button", { name: `Took it at ${clock("en", 8, 40)}` }).click();
+    expect(routerNavigations()).toContain("back");
+    leave();
     await expect
-      .element(page.getByText("This dose changed on another device. Check it and try again."))
-      .toBeVisible();
-    await expect.element(field).toHaveValue("08:40");
-    expect(routerNavigations()).not.toContain("back");
+      .element(page.getByRole("alertdialog"))
+      .toHaveAccessibleName("This dose changed on another device. Check it and try again.");
     expect((await missedDose(client))?.status).toBe("missed");
   });
 

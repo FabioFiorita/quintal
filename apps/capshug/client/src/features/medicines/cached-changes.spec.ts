@@ -1,3 +1,5 @@
+import { takeAsNeededMutationOptions } from "../doses/take-as-needed.ts";
+import { undoDosesMutationOptions } from "../doses/undo-doses.ts";
 import type { Medicines, ReminderPreferences, Today } from "@capshug/contracts";
 import { QueryClient, QueryObserver, type MutationOptions } from "@tanstack/react-query";
 import { afterEach, expect, test, vi } from "vitest";
@@ -112,7 +114,7 @@ test("a taken dose shows as done at once, and the medicines take the server's st
 
   await vi.waitFor(() => expect(day().done).toMatchObject([{ id: morning!.id, status: "taken" }]));
   expect(queryClient.isMutating()).toBe(1);
-  expect(medicines().find(({ id }) => id === losartana.id)?.stock).toBe(30);
+  expect(medicines().find(({ id }) => id === losartana.id)?.stock).toBe(29);
 
   answer();
   await taking;
@@ -284,3 +286,81 @@ test("the low-stock switch shows at once, keeps the server's answer without load
   ).rejects.toThrow("The connection dropped.");
   expect(preferences()).toEqual({ lowStockAlerts: false, progressNotifications: true });
 });
+
+test("undo reopens a group and restores stock before the reply, then rolls both back on refusal", async () => {
+  const { client, queryClient, medicines, day } = await openToday();
+  const dose = day().groups[0]!.doses[0]!;
+  await send(queryClient, takeDosesMutationOptions(client), {
+    doses: [{ id: dose.id, version: dose.version }],
+    takenAt: "2026-12-04T10:00:00.000Z",
+  });
+  const before = { medicines: medicines(), day: day() };
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-04T10:00:00.000Z") });
+  cleanups.push(() => vi.useRealTimers());
+  const answer = client.holdNext("undoDoses");
+  const undo = send(queryClient, undoDosesMutationOptions(client), {
+    doses: [{ id: dose.id, version: dose.version }],
+  });
+  await vi.waitFor(() => expect(day().done).toEqual([]));
+  expect(day().groups[0]?.doses).toMatchObject([{ id: dose.id, takenAt: null, timing: null }]);
+  expect(day().left).toBe(3);
+  expect(medicines().find(({ id }) => id === dose.medicineId)?.stock).toBe(30);
+  answer();
+  await expect(undo).rejects.toMatchObject({ status: 409 });
+  expect({ medicines: medicines(), day: day() }).toEqual(before);
+});
+
+test("as-needed take and undo change the count and Done together before each reply", async () => {
+  const { client, queryClient, medicines, day } = await openToday();
+  const medicine = await send(queryClient, createMedicineMutationOptions(client), {
+    id: client.newId(),
+    name: "Dipirona",
+    form: "pill",
+    stock: 3.3,
+    schedules: [{ id: client.newId(), kind: "as_needed", startsOn: today }],
+  });
+  const stock = () => medicines().find(({ id }) => id === medicine.id)?.stock;
+  const dose = { id: client.newId(), amount: 1.1, takenAt: "2026-12-04T10:00:00.000Z" };
+  const answer = client.holdNext("takeAsNeeded");
+  const take = send(queryClient, takeAsNeededMutationOptions(client), {
+    medicineId: medicine.id,
+    dose,
+  });
+  await vi.waitFor(() => expect(day().done).toMatchObject([{ id: dose.id }]));
+  expect(stock()).toBe(2.2);
+  answer();
+  await take;
+  const release = client.holdNext("undoDoses");
+  const undo = send(queryClient, undoDosesMutationOptions(client), {
+    doses: [{ id: dose.id, version: 1 }],
+  });
+  await vi.waitFor(() => expect(day().done).toEqual([]));
+  expect(stock()).toBe(3.3);
+  expect(day().left).toBe(3);
+  release();
+  await undo;
+  expect({ medicines: medicines(), day: day() }).toEqual(await serverCopy(client));
+});
+
+test.each([
+  [{ kind: "refill", quantity: 2.5 }, 12.5],
+  [{ kind: "adjust", count: 4 }, 4],
+] as const)(
+  "stock changes immediately for %o and rolls back when refused",
+  async (movement, stock) => {
+    const { client, queryClient, vitamin, medicines } = await openToday();
+    const before = medicines();
+    const answer = client.holdNext("recordStock");
+    client.lapse();
+    const saving = send(queryClient, recordStockMutationOptions(client), {
+      medicineId: vitamin.id,
+      movement: { id: client.newId(), ...movement },
+    });
+    await vi.waitFor(() =>
+      expect(medicines().find(({ id }) => id === vitamin.id)?.stock).toBe(stock),
+    );
+    answer();
+    await expect(saving).rejects.toMatchObject({ status: 402 });
+    expect(medicines()).toEqual(before);
+  },
+);

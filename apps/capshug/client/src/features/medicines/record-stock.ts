@@ -10,8 +10,17 @@ export interface RecordStockVariables {
 }
 
 export function recordStockMutationOptions(client: CapshugClient) {
-  return medicineChangeOptions(({ medicineId, movement }: RecordStockVariables) =>
-    client.recordStock(medicineId, movement),
+  return medicineChangeOptions(
+    ({ medicineId, movement }: RecordStockVariables) => client.recordStock(medicineId, movement),
+    ({ medicineId, movement }) => ({
+      medicineId,
+      change: (medicine) => {
+        const count =
+          movement.kind === "adjust" ? movement.count : (medicine.stock ?? 0) + movement.quantity;
+        const stock = Math.round(count * 1000) / 1000;
+        return { ...medicine, stock, boxSize: medicine.boxSize ?? (stock > 0 ? stock : null) };
+      },
+    }),
   );
 }
 

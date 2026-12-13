@@ -220,9 +220,11 @@ describe("Capshug's medicine page", () => {
       `${at}/treatment-limit`,
     ]);
     await button("Actions for Losartana Potássica").click();
+    const answer = client.holdNext("archiveMedicine");
     await sheet().getByRole("button", { name: "Archive" }).click();
-    await expect.poll(routerNavigations).toContain("back");
-    expect(await client.listMedicines()).toMatchObject([{ status: "archived" }]);
+    expect(routerNavigations().at(-1)).toBe("back");
+    answer();
+    await expect.poll(() => client.listMedicines()).toMatchObject([{ status: "archived" }]);
   });
 
   test("MPG-1 and ADD-11: Delete asks first, then goes back", async () => {

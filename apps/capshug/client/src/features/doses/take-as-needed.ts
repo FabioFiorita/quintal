@@ -22,13 +22,16 @@ export function takeAsNeededMutationOptions(client: CapshugClient) {
     mutationFn: ({ medicineId, dose }: TakeAsNeededVariables) =>
       client.takeAsNeeded(medicineId, dose),
     onMutate: ({ medicineId, dose }, { client: queryClient }) =>
-      changeCachedDays(queryClient, (day) =>
-        withAsNeededTaken(day, {
-          id: dose.id,
-          medicineId,
-          amount: dose.amount,
-          takenAt: dose.takenAt,
-        }),
+      changeCachedDays(
+        queryClient,
+        (day) =>
+          withAsNeededTaken(day, {
+            id: dose.id,
+            medicineId,
+            amount: dose.amount,
+            takenAt: dose.takenAt,
+          }),
+        [{ medicineId, amount: dose.amount }],
       ),
     onSuccess: (changes, _variables, changed, { client: queryClient }) =>
       placeDoseChanges(queryClient, changed?.medicines, changes),
