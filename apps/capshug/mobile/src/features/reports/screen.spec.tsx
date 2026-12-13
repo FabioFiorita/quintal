@@ -314,9 +314,7 @@ describe("Capshug's Reports tab", () => {
     await show(<ReportsRoute />);
     await expect.element(chart("10 doses on time: 0 of 10")).toBeInTheDocument();
     await expect.element(page.getByText("Next", { exact: true })).not.toBeInTheDocument();
-    await expect
-      .element(page.getByRole("heading", { name: "Your rhythm" }))
-      .not.toBeInTheDocument();
+    await expect.element(page.getByText("Days in a row on time")).not.toBeInTheDocument();
     await button("Report").click();
     await expect.element(page.getByText("No doses in this period")).toBeVisible();
     await expect.element(button("Year")).toBeVisible();
@@ -352,9 +350,11 @@ describe("Capshug's Reports tab", () => {
     await expect.element(button("Month")).toBeVisible();
   });
 
-  test("RHY-1: Your rhythm opens Reports with the streaks, the on-time share, the doses logged and 12 weeks of days", async () => {
+  test("RHY-1: Your rhythm opens Progress with the streaks, the on-time share, the doses logged and 12 weeks of days", async () => {
     await openReports(show);
-    await expect.element(page.getByRole("heading", { name: "Your rhythm" })).toBeVisible();
+    await expect
+      .element(page.getByRole("heading", { name: "Your rhythm" }))
+      .not.toBeInTheDocument();
     for (const stat of [
       "Days in a row on time: 3",
       "Your record: 4",
@@ -379,7 +379,8 @@ describe("Capshug's Reports tab", () => {
 
   test("RHY-1 and RHY-2 in Portuguese: Seu ritmo reads in Portuguese", async () => {
     await openReports(show, { locale: "pt-BR" });
-    await expect.element(page.getByRole("heading", { name: "Seu ritmo" })).toBeVisible();
+    await expect.element(button("Seu ritmo")).toBeVisible();
+    await expect.element(page.getByRole("heading", { name: "Seu ritmo" })).not.toBeInTheDocument();
     await expect
       .element(page.getByLabelText("Dias seguidos no horário: 3", { exact: true }))
       .toBeVisible();

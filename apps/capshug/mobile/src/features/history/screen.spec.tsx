@@ -199,20 +199,20 @@ describe("Capshug's History screen", () => {
     await expect.element(button(`Losartana, Due at ${clock(20)}`)).toBeVisible();
   });
 
-  test("REP-7: the tabs are Today, Medicines, History and Reports, and History shows only days", async () => {
+  test("REP-7: the tabs are Today, Medicines, History and Progress, and History shows only days", async () => {
     await show(<TabsLayout />);
-    await expect.element(page.getByRole("tab", { name: "Reports" })).toBeVisible();
+    await expect.element(page.getByRole("tab", { name: "Progress" })).toBeVisible();
     expect(
       page
         .getByRole("tab")
         .elements()
         .map((tab) => tab.textContent),
-    ).toEqual(["Today", "Medicines", "History", "Reports"]);
+    ).toEqual(["Today", "Medicines", "History", "Progress"]);
 
     await show(<HistoryRoute />, { timeZone: () => timeZone, before: yesterdayTaken });
     await expect.element(dayField()).toHaveValue(today);
     await expect.element(button("Days")).not.toBeInTheDocument();
-    await expect.element(button("Reports")).not.toBeInTheDocument();
+    await expect.element(button("Progress")).not.toBeInTheDocument();
   });
 
   test.each([
@@ -227,15 +227,15 @@ describe("Capshug's History screen", () => {
       .toHaveAttribute("aria-orientation", orientation);
   });
 
-  test("REP-7 in Portuguese: the tabs read Hoje, Remédios, Histórico and Relatórios", async () => {
+  test("REP-7 in Portuguese: the tabs read Hoje, Remédios, Histórico and Progresso", async () => {
     await show(<TabsLayout />, { locale: "pt-BR" });
-    await expect.element(page.getByRole("tab", { name: "Relatórios" })).toBeVisible();
+    await expect.element(page.getByRole("tab", { name: "Progresso" })).toBeVisible();
     expect(
       page
         .getByRole("tab")
         .elements()
         .map((tab) => tab.textContent),
-    ).toEqual(["Hoje", "Remédios", "Histórico", "Relatórios"]);
+    ).toEqual(["Hoje", "Remédios", "Histórico", "Progresso"]);
   });
 
   test("SCH-11: a dose taken when needed shows how many were taken", async () => {

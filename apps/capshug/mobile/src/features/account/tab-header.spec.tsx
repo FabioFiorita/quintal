@@ -12,7 +12,7 @@ const tabs: readonly [string, ReactNode][] = [
   ["Today", <TodayRoute />],
   ["Medicines", <MedicinesRoute />],
   ["History", <HistoryRoute />],
-  ["Reports", <ReportsRoute />],
+  ["Progress", <ReportsRoute />],
 ];
 
 const headerButtons = () =>

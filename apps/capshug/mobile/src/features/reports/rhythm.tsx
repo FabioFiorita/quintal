@@ -37,7 +37,7 @@ export function YourRhythm() {
   const offline = useIsOffline();
   if (rhythm.isPending && offline) {
     return (
-      <Section title={t("rhythm.title")}>
+      <Section>
         <Text variant="quiet">{t("rhythm.notSaved")}</Text>
       </Section>
     );
@@ -74,7 +74,7 @@ export function Stat({ value, label }: { value: string; label: string }) {
 function Numbers({ rhythm }: { rhythm: Rhythm }) {
   const { t } = useLanguage();
   return (
-    <Section title={t("rhythm.title")}>
+    <Section>
       <View className="gap-4 py-2">
         <View className="flex-row gap-4">
           <Stat value={String(rhythm.streak.current)} label={t("rhythm.currentStreak")} />

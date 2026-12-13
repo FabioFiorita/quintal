@@ -220,7 +220,12 @@ function ShareReport({ query, offline }: { query: ReportQuery; offline: boolean 
 
   return (
     <View className="gap-2">
-      <Button label={t("reports.share")} loading={pdf.isPending} onPress={() => void share()} />
+      <Button
+        kind="secondary"
+        label={t("reports.share")}
+        loading={pdf.isPending}
+        onPress={() => void share()}
+      />
       {problem === null ? null : <Text variant="error">{problem}</Text>}
     </View>
   );
