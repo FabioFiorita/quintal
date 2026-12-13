@@ -1047,14 +1047,14 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
         await refusing(() => readMedicineInfo(context, catalog.catalog, medicineId)),
       );
     },
-    async catalogMedicines(name: string, signal?: AbortSignal) {
+    async catalogMedicines(name: string, signal?: AbortSignal, region?: string) {
       stopIfAborted(signal);
       await controls.runNext("catalogMedicines");
-      const search = parse(catalogSearchSchema, { name });
+      const search = parse(catalogSearchSchema, { name, region });
       stopIfAborted(signal);
       return checked(
         catalogMedicinesSchema,
-        await suggestCatalogMedicines(catalog.catalog, search.name, limits),
+        await suggestCatalogMedicines(catalog.catalog, search.name, limits, search.region),
       );
     },
     async medicineActivity(medicineId: string, signal?: AbortSignal) {
@@ -1089,7 +1089,9 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
               })),
             }
           : drafts.draft();
-      return checked(medicineDraftsSchema, { drafts: await matchCatalog(catalog.catalog, read) });
+      return checked(medicineDraftsSchema, {
+        drafts: await matchCatalog(catalog.catalog, read, source.region),
+      });
     },
     async updateMedicine(medicineId: string, input: UpdateMedicine) {
       await beginChange("updateMedicine");

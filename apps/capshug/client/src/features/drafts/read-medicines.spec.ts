@@ -43,6 +43,17 @@ beforeEach(async () => {
 const names = async (source: Parameters<typeof readMedicines>[2]) =>
   (await readMedicines(client, apple.model, source)).drafts.map(({ name }) => name);
 
+test("Apple and server readings use the same US catalog", async () => {
+  const reading = { medicines: [read({ name: "Tylenol", strength: "500 mg" })] };
+  apple.answer(reading);
+  client.ai.answer(reading);
+  for (const model of [apple.model, undefined]) {
+    expect(
+      (await readMedicines(client, model, { text: "Tylenol 500 mg" }, "US")).drafts,
+    ).toMatchObject([{ catalogCode: "rxterms:1187315", activeIngredient: "acetaminophen" }]);
+  }
+});
+
 test("PLT-15: Apple's model reads a sentence, and the server only matches it in the catalog without using the allowance", async () => {
   client.ai.limitTo(0);
   apple.answer({ medicines: [read()] });

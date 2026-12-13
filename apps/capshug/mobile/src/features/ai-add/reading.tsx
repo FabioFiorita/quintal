@@ -1,3 +1,4 @@
+import { catalogRegion } from "../medicine-form/catalog-region.ts";
 import { useDraftMedicines, useNewId } from "@capshug/client";
 import type { CreatedVia, MedicineSource } from "@capshug/contracts";
 import { useRouter } from "expo-router";
@@ -13,7 +14,7 @@ export function useDraftReading() {
   const router = useRouter();
   const newId = useNewId();
   const today = useToday();
-  const draftMedicines = useDraftMedicines(useIntegrations().appleModel);
+  const draftMedicines = useDraftMedicines(useIntegrations().appleModel, catalogRegion());
   const { setReview } = useAddMedicineFlow();
   const [notice, setNotice] = useState<string>();
   const [lastVia, setLastVia] = useState<CreatedVia>("text");

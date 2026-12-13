@@ -17,7 +17,8 @@ import { monthJobName, sendMonthSummaries } from "./features/rhythm/month-job.ts
 import { rhythmStore } from "./features/rhythm/store.ts";
 import { achievementStore } from "./features/achievements/store.ts";
 import { syncAnvisaCatalog } from "./integrations/catalog/anvisa-sync.ts";
-import { anvisaCatalogStore } from "./integrations/catalog/store.ts";
+import { syncRxTermsCatalog } from "./integrations/catalog/rxterms-sync.ts";
+import { anvisaCatalogStore, rxTermsStore } from "./integrations/catalog/store.ts";
 
 export interface JobDependencies {
   db: D1Database;
@@ -27,6 +28,7 @@ export interface JobDependencies {
   reporting: ServerErrorReporting;
 }
 
+export const rxTermsCron = "0 7 * * *";
 export const catalogSyncCron = "0 6 * * *";
 export const catalogJobName = "catalog";
 export const trialJobName = "trial-reminders";
@@ -88,6 +90,12 @@ export async function runCron(
   dependencies: JobDependencies & { request: typeof fetch },
   now: string,
 ) {
+  if (cron === rxTermsCron) {
+    await runReportedJob(dependencies.reporting, "rxterms", () =>
+      syncRxTermsCatalog(rxTermsStore(dependencies.db), dependencies.request, now),
+    );
+    return;
+  }
   if (cron === catalogSyncCron) {
     await runReportedJob(dependencies.reporting, catalogJobName, () =>
       syncAnvisaCatalog(anvisaCatalogStore(dependencies.db), dependencies.request, now),

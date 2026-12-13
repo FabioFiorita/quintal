@@ -2,6 +2,7 @@ import { z } from "zod";
 import { aiImageSchema } from "@quintal/ai/contracts";
 import { spacedTextSchema } from "@quintal/api/contracts";
 import {
+  catalogRegionSchema,
   doseUnits,
   limits,
   medicineForms,
@@ -142,6 +143,7 @@ export const medicineDraftsSchema = z.object({
 export const draftMedicinesSchema = z
   .union([
     z.strictObject({
+      region: catalogRegionSchema,
       text: spacedTextSchema
         .min(1)
         .max(limits.draftTextLength)
@@ -150,11 +152,13 @@ export const draftMedicinesSchema = z
         ),
     }),
     z.strictObject({
+      region: catalogRegionSchema,
       photo: aiImageSchema
         .extend({ data: aiImageSchema.shape.data.max(base64Length(limits.draftPhotoBytes)) })
         .describe("A photo of a medicine box or a prescription, up to 5 MB."),
     }),
     z.strictObject({
+      region: catalogRegionSchema,
       drafts: z
         .array(medicineDraftSchema.omit({ activeIngredient: true, catalogCode: true }))
         .min(1)

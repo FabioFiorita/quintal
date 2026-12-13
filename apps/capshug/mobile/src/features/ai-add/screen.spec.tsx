@@ -1,3 +1,4 @@
+import { setRegionCode } from "@quintal/mobile-testing/expo-localization";
 import type { MedicineReading } from "@capshug/contracts";
 import { translator } from "@capshug/i18n";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
@@ -97,11 +98,13 @@ const button = (name: string) => page.getByRole("button", { name, exact: true })
 const textbox = (name: string) => page.getByRole("textbox", { name, exact: true });
 
 beforeEach(() => {
+  setRegionCode("BR");
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date("2026-12-04T15:00:00.000Z"));
 });
 
 afterEach(() => {
+  setRegionCode("US");
   vi.useRealTimers();
 });
 
@@ -228,6 +231,21 @@ describe.each(["en", "pt-BR"] as const)("adding a medicine with AI on the phone 
           },
         ],
       },
+    ]);
+  });
+
+  test("ADD-12: US drafts use RxTerms in either app language", async () => {
+    setRegionCode("US");
+    const { client } = await show(describeStep, {
+      locale,
+      before: async (local) =>
+        local.ai.answer({ medicines: [read({ name: "Tylenol", strength: "500 mg" })] }),
+    });
+    await typeSentence();
+    await expect.element(textbox(t("medicineForm.name"))).toHaveValue("Tylenol");
+    await confirmAndClose();
+    expect(await client.listMedicines()).toMatchObject([
+      { activeIngredient: "acetaminophen", catalogCode: "rxterms:1187315" },
     ]);
   });
 
@@ -488,7 +506,7 @@ describe.each(["en", "pt-BR"] as const)("asking before the first AI use (%s)", (
       .getByRole("button", { name: t("aiNotice.allow") })
       .click();
     await expect.element(page.getByText(t("aiAdd.nothingFound"))).toBeVisible();
-    expect(sent).toEqual([{ text: sentence }]);
+    expect(sent).toEqual([{ text: sentence, region: "BR" }]);
     expect(aiChoice.current()).toEqual({ enabled: true, consented: true });
 
     await button(t("aiAdd.choosePhoto")).click();

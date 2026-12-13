@@ -30,6 +30,7 @@
     "@quintal/integrations": "workspace:*",
     "@quintal/subscriptions": "workspace:*",
     "drizzle-orm": "catalog:",
+    "fflate": "catalog:",
     "hono": "catalog:",
     "posthog-node": "catalog:",
     "zod": "catalog:"

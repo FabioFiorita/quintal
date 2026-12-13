@@ -1061,7 +1061,7 @@ export default {
   "remind.medicine": "Metformina 850 mg",
   "catalog.title": "Digite poucas letras. Escolha o remédio.",
   "catalog.lead":
-    "No Brasil, o Capshug sugere nomes do catálogo da Anvisa enquanto você digita, cada um com o princípio ativo. Você também pode adicionar um remédio pela foto da caixa ou falando.",
+    "Enquanto você digita, o Capshug sugere remédios com o princípio ativo. Os nomes vêm da Anvisa no Brasil e do RxTerms nos Estados Unidos. Você também pode adicionar um remédio pela foto da caixa ou falando.",
   "packs.title": "Cada dose estoura uma bolha.",
   "packs.lead":
     "Cada remédio é uma cartela, então você vê de relance o que sobrou. Quando falta menos de uma semana, ela fica âmbar com o botão Repor, e um lembrete avisa que é hora de comprar mais.",
@@ -1142,7 +1142,7 @@ export default {
     "No Capshug, abra Ajustes e escolha Gerenciar assinatura, ou abra o app Ajustes do iPhone, toque no seu nome e depois em Assinaturas. Depois que ela termina, os lembretes continuam por 30 dias e depois param.",
   "support.leaflet.title": "Encontrar a bula de um remédio",
   "support.leaflet.1":
-    "Para um remédio do catálogo da Anvisa, abra o remédio e escolha Bula na Anvisa.",
+    "Abra um remédio do catálogo brasileiro e escolha Bula na Anvisa. As sugestões do RxTerms nos Estados Unidos não incluem bula.",
   "support.report.title": "Enviar um relatório ao médico",
   "support.report.1":
     "Abra Relatórios, escolha o período e o remédio e toque em Compartilhar relatório. O Capshug faz um PDF que você pode enviar ou imprimir.",

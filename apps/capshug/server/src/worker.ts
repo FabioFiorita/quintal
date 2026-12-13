@@ -15,8 +15,8 @@ import { doseStore } from "./features/doses/store.ts";
 import { importStore } from "./features/imports/store.ts";
 import { medicineStore } from "./features/medicines/store.ts";
 import { reminderStore } from "./features/reminders/store.ts";
-import { anvisaCatalog } from "./integrations/catalog/anvisa.ts";
-import { anvisaCatalogStore } from "./integrations/catalog/store.ts";
+import { medicineCatalog } from "./integrations/catalog/medicine-catalog.ts";
+import { anvisaCatalogStore, rxTermsStore } from "./integrations/catalog/store.ts";
 import { expoPush } from "./integrations/push/expo.ts";
 import { runCron } from "./jobs.ts";
 
@@ -55,7 +55,7 @@ export default {
       rhythm: rhythmStore(env.DB),
       imports: importStore(env.DB),
       push: expoPush(),
-      catalog: anvisaCatalog(anvisaCatalogStore(env.DB)),
+      catalog: medicineCatalog(anvisaCatalogStore(env.DB), rxTermsStore(env.DB)),
       allowSearch: perConnection(env.CATALOG_SEARCHES),
       now,
       ai: {

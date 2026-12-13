@@ -2,7 +2,7 @@ import { useSession, useSignIn, useSignOut } from "@capshug/client";
 import type { CreateMedicine } from "@capshug/contracts";
 import { localPassword } from "@quintal/auth/client/local";
 import { Pressable, Text } from "react-native";
-import { setUses24hourClock } from "@quintal/mobile-testing/expo-localization";
+import { setUses24hourClock, setRegionCode } from "@quintal/mobile-testing/expo-localization";
 import { routerNavigations, setRouterHistory } from "@quintal/mobile-testing/expo-router";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -119,11 +119,13 @@ function OnboardingWithSignOut() {
 }
 
 beforeEach(() => {
+  setRegionCode("BR");
   vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
   vi.setSystemTime(new Date("2026-12-09T15:00:00.000Z"));
 });
 
 afterEach(() => {
+  setRegionCode("US");
   vi.useRealTimers();
 });
 

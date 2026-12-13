@@ -90,6 +90,25 @@ test("a signed-out request gets 401 and never reaches the model", async () => {
   expect(server.ai.requests).toEqual([]);
 });
 
+test("server and phone drafts use the device country, with no fallback for Canada", async () => {
+  const token = await signUp();
+  server.catalog.add({
+    name: "Tylenol (Oral Pill)",
+    catalogCode: "rxterms:1187315",
+    activeIngredient: "acetaminophen",
+  });
+  const medicine = { ...phoneDraft, name: "Tylenol", strength: "500 mg" };
+  server.ai.answer({ medicines: [read(medicine)] });
+  for (const source of [{ text: "Tylenol 500 mg" }, { drafts: [medicine] }]) {
+    expect(await draftsOf(await draft(token, { ...source, region: "US" }))).toMatchObject([
+      { catalogCode: "rxterms:1187315", activeIngredient: "acetaminophen" },
+    ]);
+  }
+  expect(await draftsOf(await draft(token, { drafts: [phoneDraft], region: "CA" }))).toMatchObject([
+    { catalogCode: null, activeIngredient: null },
+  ]);
+});
+
 test("ADD-2: a typed sentence answers the expected draft", async () => {
   const token = await signUp();
   server.ai.answer({ medicines: [read({ times: ["20:00", "08:00"] })] });

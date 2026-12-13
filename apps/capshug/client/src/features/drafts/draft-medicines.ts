@@ -5,12 +5,16 @@ import type { CapshugClient } from "../../client.ts";
 import { useCapshugClient } from "../../provider.ts";
 import { readMedicines } from "./read-medicines.ts";
 
-export function draftMedicinesMutationOptions(client: CapshugClient, apple?: AppleModel) {
+export function draftMedicinesMutationOptions(
+  client: CapshugClient,
+  apple?: AppleModel,
+  region?: string,
+) {
   return mutationOptions({
-    mutationFn: (source: MedicineSource) => readMedicines(client, apple, source),
+    mutationFn: (source: MedicineSource) => readMedicines(client, apple, source, region),
   });
 }
 
-export function useDraftMedicines(apple?: AppleModel) {
-  return useMutation(draftMedicinesMutationOptions(useCapshugClient(), apple));
+export function useDraftMedicines(apple?: AppleModel, region?: string) {
+  return useMutation(draftMedicinesMutationOptions(useCapshugClient(), apple, region));
 }

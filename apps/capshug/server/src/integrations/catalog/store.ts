@@ -1,10 +1,18 @@
+import type { RxTermsMedicine } from "./rxterms-file.pure.ts";
 import { and, asc, eq, exists, gt, gte, inArray, lt, sql, type AnyColumn } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { alias } from "drizzle-orm/sqlite-core";
 import { boundParametersPerQuery, chunks } from "../../features/doses/store.ts";
 import type { AnvisaMedicine, CatalogChanges } from "./anvisa-file.pure.ts";
 import { catalogWords } from "./catalog.pure.ts";
-import { anvisaMedicineWords, anvisaMedicines, anvisaSync } from "./tables.ts";
+import {
+  anvisaMedicineWords,
+  anvisaMedicines,
+  anvisaSync,
+  rxTermsMedicines,
+  rxTermsWords,
+  rxTermsSync,
+} from "./tables.ts";
 
 export interface AnvisaSyncState {
   readonly etag: string | null;
@@ -42,7 +50,87 @@ function namedFrom(start: string) {
   return startingWith(anvisaMedicines.normalizedName, start);
 }
 
-const otherWord = alias(anvisaMedicineWords, "other_word");
+function searchStore(
+  binding: D1Database,
+  medicines: typeof anvisaMedicines | typeof rxTermsMedicines,
+  words: typeof anvisaMedicineWords | typeof rxTermsWords,
+) {
+  const db = drizzle(binding);
+  const otherWord = alias(words, "other_word");
+  const code = "rxcui" in medicines ? medicines.rxcui : medicines.registrationNumber;
+  const key = "rxcui" in medicines ? medicines.normalizedName : medicines.registrationNumber;
+  const wordKey = "normalizedName" in words ? words.normalizedName : words.registrationNumber;
+  const otherKey =
+    "normalizedName" in otherWord ? otherWord.normalizedName : otherWord.registrationNumber;
+  const medicineColumns = {
+    code,
+    name: medicines.name,
+    normalizedName: medicines.normalizedName,
+    activeIngredient: medicines.activeIngredient,
+  };
+  return {
+    async findByName(names: readonly string[]) {
+      if (names.length === 0) return null;
+      const [found] = await db
+        .select(medicineColumns)
+        .from(medicines)
+        .where(inArray(medicines.normalizedName, [...names]))
+        .orderBy(sql`length(${medicines.normalizedName}) desc`, asc(code))
+        .limit(1);
+      return found ?? null;
+    },
+    async firstByStartOfName(startOfName: string) {
+      const [found] = await db
+        .select(medicineColumns)
+        .from(medicines)
+        .where(startingWith(medicines.normalizedName, startOfName))
+        .orderBy(asc(medicines.normalizedName), asc(code))
+        .limit(1);
+      return found ?? null;
+    },
+    async firstOfEachNameFrom(start: string, limit: number) {
+      return db
+        .select({
+          ...medicineColumns,
+          code: sql<string>`min(${code})`,
+        })
+        .from(medicines)
+        .where(startingWith(medicines.normalizedName, start))
+        .groupBy(medicines.normalizedName)
+        .orderBy(asc(medicines.normalizedName))
+        .limit(limit);
+    },
+    async firstOfEachNameWithWords(starts: readonly string[], limit: number) {
+      const [leading, ...others] = [...starts].sort(
+        (first, second) => second.length - first.length,
+      );
+      if (leading === undefined) return [];
+      return db
+        .select({
+          ...medicineColumns,
+          code: sql<string>`min(${code})`,
+        })
+        .from(words)
+        .innerJoin(medicines, eq(key, wordKey))
+        .where(
+          and(
+            startingWith(words.word, leading),
+            ...others.map((start) =>
+              exists(
+                db
+                  .select({ word: otherWord.word })
+                  .from(otherWord)
+                  .where(and(eq(otherKey, wordKey), startingWith(otherWord.word, start))),
+              ),
+            ),
+          ),
+        )
+        .groupBy(medicines.normalizedName)
+        .orderBy(asc(medicines.normalizedName))
+        .limit(limit);
+    },
+  };
+}
 
 export function anvisaCatalogStore(binding: D1Database) {
   const db = drizzle(binding);
@@ -109,80 +197,7 @@ export function anvisaCatalogStore(binding: D1Database) {
         ),
       ]);
     },
-    async findByName(names: readonly string[]): Promise<AnvisaMedicine | null> {
-      if (names.length === 0) return null;
-      const [found] = await db
-        .select(medicineColumns)
-        .from(anvisaMedicines)
-        .where(inArray(anvisaMedicines.normalizedName, [...names]))
-        .orderBy(
-          sql`length(${anvisaMedicines.normalizedName}) desc`,
-          asc(anvisaMedicines.registrationNumber),
-        )
-        .limit(1);
-      return found ?? null;
-    },
-    async firstByStartOfName(startOfName: string): Promise<AnvisaMedicine | null> {
-      const [found] = await db
-        .select(medicineColumns)
-        .from(anvisaMedicines)
-        .where(namedFrom(startOfName))
-        .orderBy(asc(anvisaMedicines.normalizedName), asc(anvisaMedicines.registrationNumber))
-        .limit(1);
-      return found ?? null;
-    },
-    async firstOfEachNameFrom(start: string, limit: number): Promise<AnvisaMedicine[]> {
-      return db
-        .select({
-          ...medicineColumns,
-          registrationNumber: sql<string>`min(${anvisaMedicines.registrationNumber})`,
-        })
-        .from(anvisaMedicines)
-        .where(namedFrom(start))
-        .groupBy(anvisaMedicines.normalizedName)
-        .orderBy(asc(anvisaMedicines.normalizedName))
-        .limit(limit);
-    },
-    async firstOfEachNameWithWords(
-      starts: readonly string[],
-      limit: number,
-    ): Promise<AnvisaMedicine[]> {
-      const [leading, ...others] = [...starts].sort(
-        (first, second) => second.length - first.length,
-      );
-      if (leading === undefined) return [];
-      return db
-        .select({
-          ...medicineColumns,
-          registrationNumber: sql<string>`min(${anvisaMedicines.registrationNumber})`,
-        })
-        .from(anvisaMedicineWords)
-        .innerJoin(
-          anvisaMedicines,
-          eq(anvisaMedicines.registrationNumber, anvisaMedicineWords.registrationNumber),
-        )
-        .where(
-          and(
-            startingWith(anvisaMedicineWords.word, leading),
-            ...others.map((start) =>
-              exists(
-                db
-                  .select({ word: otherWord.word })
-                  .from(otherWord)
-                  .where(
-                    and(
-                      eq(otherWord.registrationNumber, anvisaMedicineWords.registrationNumber),
-                      startingWith(otherWord.word, start),
-                    ),
-                  ),
-              ),
-            ),
-          ),
-        )
-        .groupBy(anvisaMedicines.normalizedName)
-        .orderBy(asc(anvisaMedicines.normalizedName))
-        .limit(limit);
-    },
+    ...searchStore(binding, anvisaMedicines, anvisaMedicineWords),
     async startsAnotherIngredient(startOfName: string, activeIngredient: string) {
       const [other] = await db
         .select({ registrationNumber: anvisaMedicines.registrationNumber })
@@ -207,3 +222,39 @@ export function anvisaCatalogStore(binding: D1Database) {
 }
 
 export type AnvisaCatalogStore = ReturnType<typeof anvisaCatalogStore>;
+
+export function rxTermsStore(binding: D1Database) {
+  const db = drizzle(binding);
+  return {
+    ...searchStore(binding, rxTermsMedicines, rxTermsWords),
+    async release() {
+      const [state] = await db.select().from(rxTermsSync);
+      return state?.release;
+    },
+    async replace(rows: RxTermsMedicine[], release: string, syncedAt: string) {
+      await binding.batch([
+        binding.prepare("DELETE FROM rxterms_medicines"),
+        binding.prepare("DELETE FROM rxterms_sync"),
+        ...chunks(rows, 500).flatMap((page) => [
+          binding
+            .prepare(`INSERT INTO rxterms_medicines (rxcui,name,normalized_name,active_ingredient)
+            SELECT value->>'$.rxcui', value->>'$.name', value->>'$.normalizedName', value->>'$.activeIngredient' FROM json_each(?)`)
+            .bind(JSON.stringify(page)),
+          binding
+            .prepare(`INSERT INTO rxterms_words (word,normalized_name)
+            SELECT value->>0, value->>1 FROM json_each(?)`)
+            .bind(
+              JSON.stringify(
+                page.flatMap((row) =>
+                  catalogWords(row.normalizedName).map((word) => [word, row.normalizedName]),
+                ),
+              ),
+            ),
+        ]),
+        binding
+          .prepare("INSERT INTO rxterms_sync (release,synced_at) VALUES (?,?)")
+          .bind(release, syncedAt),
+      ]);
+    },
+  };
+}

@@ -1,3 +1,4 @@
+import { catalogRegion } from "./catalog-region.ts";
 import { useCatalogMedicines } from "@capshug/client";
 import type { CatalogMedicine } from "@capshug/contracts";
 import { useState } from "react";
@@ -17,7 +18,7 @@ export function NameSuggestions({
   onPick: (medicine: CatalogMedicine) => void;
 }) {
   const { t } = useLanguage();
-  const medicines = useCatalogMedicines(chosen === null ? typed : "");
+  const medicines = useCatalogMedicines(chosen === null ? typed : "", catalogRegion());
   const listed = chosen === null ? medicines.length : 0;
   const [listHeight, setListHeight] = useState(0);
   const inSight = Math.min(listed, namesInSightWhileTyping);
@@ -37,7 +38,7 @@ export function NameSuggestions({
       <Rows>
         {medicines.map((medicine) => (
           <Row
-            key={medicine.catalogCode}
+            key={medicine.name}
             label={medicine.name}
             value={medicine.activeIngredient ?? undefined}
             onPress={() => onPick(medicine)}

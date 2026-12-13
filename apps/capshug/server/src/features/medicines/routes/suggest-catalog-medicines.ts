@@ -13,7 +13,7 @@ const route = createRoute({
   method: "get",
   path: "/catalog/medicines",
   description:
-    "Suggests medicine names from Brazil's Anvisa catalog while a name is typed, each with its active ingredient and catalog code. Works before signing in and without a subscription, so the first run can use it; each connection gets a limited number of searches a minute.",
+    "Suggests medicine names from Anvisa in Brazil or RxTerms in the US while a name is typed, each with its active ingredient and catalog code. Works before signing in and without a subscription, so the first run can use it; each connection gets a limited number of searches a minute.",
   request: { query: catalogSearchSchema },
   responses: {
     200: {
@@ -32,6 +32,9 @@ export const suggestCatalogMedicinesRoute = medicineRoutes().openapi(route, asyn
   if (!(await context.env.allowSearch(context.req.raw))) {
     throw new MedicinesError("too_many_searches");
   }
-  const { name } = context.req.valid("query");
-  return context.json(await suggestCatalogMedicines(context.env.catalog, name, limits), 200);
+  const { name, region } = context.req.valid("query");
+  return context.json(
+    await suggestCatalogMedicines(context.env.catalog, name, limits, region),
+    200,
+  );
 });

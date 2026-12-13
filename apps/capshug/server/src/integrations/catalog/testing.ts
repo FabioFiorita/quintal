@@ -352,3 +352,42 @@ export function streamOf(bytes: Uint8Array, chunkSize = bytes.length) {
     },
   });
 }
+
+export const usEntries = [
+  {
+    name: "Tylenol (Oral Pill)",
+    catalogCode: "rxterms:1187315",
+    activeIngredient: "acetaminophen",
+  },
+  {
+    name: "Tylenol (Oral Liquid)",
+    catalogCode: "rxterms:1187310",
+    activeIngredient: "acetaminophen",
+  },
+  {
+    name: "Children's Tylenol (Chewable)",
+    catalogCode: "rxterms:1296526",
+    activeIngredient: "acetaminophen",
+  },
+] as const;
+
+export function testUsCatalog(title: string, setup: () => Promise<MedicineCatalog>) {
+  test(title, async () => {
+    const catalog = await setup();
+    const [pill, liquid, chewable] = usEntries;
+    expect(await catalog.suggest("  TÝLe ", "US")).toEqual([liquid, pill, chewable]);
+    expect(await catalog.suggest("pil tyl", "US")).toEqual([pill]);
+    expect(await catalog.suggest("Tyle", "BR")).toEqual([]);
+    expect(await catalog.suggest("Tyle")).toEqual([]);
+    for (const region of ["CA", "AU", "NZ"]) {
+      expect(await catalog.suggest("Tyle", region)).toEqual([]);
+      expect(await catalog.match("Tylenol", region, "500 mg", "pill")).toBeNull();
+    }
+    expect(await catalog.match("Tylenol", "US", "500 mg", "pill")).toEqual({
+      activeIngredient: pill.activeIngredient,
+      catalogCode: pill.catalogCode,
+    });
+    expect(await catalog.match("Tylenol", "US")).toBeNull();
+    expect(await catalog.leaflet(pill.catalogCode)).toBeNull();
+  });
+}

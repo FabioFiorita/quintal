@@ -52,7 +52,7 @@ export interface CapshugClient extends AccountClient {
   subscriptionManagement(signal?: AbortSignal): Promise<SubscriptionManagement>;
   listMedicines(signal?: AbortSignal): Promise<Medicines>;
   medicineInfo(medicineId: string, signal?: AbortSignal): Promise<MedicineInfo>;
-  catalogMedicines(name: string, signal?: AbortSignal): Promise<CatalogMedicines>;
+  catalogMedicines(name: string, signal?: AbortSignal, region?: string): Promise<CatalogMedicines>;
   medicineActivity(medicineId: string, signal?: AbortSignal): Promise<MedicineActivity>;
   createMedicine(input: CreateMedicine): Promise<Medicine>;
   draftMedicines(input: DraftMedicines): Promise<MedicineDrafts>;

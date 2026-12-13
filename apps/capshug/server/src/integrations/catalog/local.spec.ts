@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { createLocalCatalog, losartanaInCatalog } from "./local.pure.ts";
-import { testMedicineCatalog } from "./testing.ts";
+import { testMedicineCatalog, testUsCatalog, usEntries } from "./testing.ts";
 
 testMedicineCatalog("local catalog", async (entries) => createLocalCatalog(entries).catalog);
 
@@ -21,3 +21,4 @@ test("knows medicines added to it until reset", async () => {
   local.reset();
   expect(await local.catalog.match("Metformina 850 mg")).toBeNull();
 });
+testUsCatalog("US names in memory", async () => createLocalCatalog(usEntries).catalog);

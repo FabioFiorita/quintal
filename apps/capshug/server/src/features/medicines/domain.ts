@@ -937,16 +937,18 @@ export interface MedicineInfo extends CatalogLink {
 interface DraftToMatch extends CatalogLink {
   name: string | null;
   strength: string | null;
+  form?: string | null;
 }
 
 export async function matchCatalog<Draft extends DraftToMatch>(
   catalog: MedicineCatalog,
   drafts: readonly Draft[],
+  region?: string,
 ): Promise<Draft[]> {
   return Promise.all(
     drafts.map(async (draft) => {
       if (draft.name === null) return draft;
-      const found = await catalog.match([draft.name, draft.strength ?? ""].join(" ").trim());
+      const found = await catalog.match(draft.name, region, draft.strength, draft.form);
       return found
         ? { ...draft, activeIngredient: found.activeIngredient, catalogCode: found.catalogCode }
         : draft;
@@ -963,8 +965,9 @@ export async function suggestCatalogMedicines(
   catalog: MedicineCatalog,
   typed: string,
   fits: CatalogFits,
+  region?: string,
 ) {
-  const found = await catalog.suggest(typed);
+  const found = await catalog.suggest(typed, region);
   return {
     medicines: found
       .filter(({ name }) => name.length <= fits.nameLength)

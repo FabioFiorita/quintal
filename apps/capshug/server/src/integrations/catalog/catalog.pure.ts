@@ -13,9 +13,14 @@ export interface CatalogMedicine extends CatalogMatch {
 }
 
 export interface MedicineCatalog {
-  match(name: string): Promise<CatalogMatch | null>;
+  match(
+    name: string,
+    region?: string,
+    strength?: string | null,
+    form?: string | null,
+  ): Promise<CatalogMatch | null>;
   leaflet(catalogCode: string): Promise<Leaflet | null>;
-  suggest(typed: string): Promise<CatalogMedicine[]>;
+  suggest(typed: string, region?: string): Promise<CatalogMedicine[]>;
 }
 
 const anvisaRegistration = /^\d{9}(?:\d{4})?$/;
@@ -90,4 +95,20 @@ export function readableName(name: string) {
       return word.replace(/\p{L}/u, (letter) => letter.toLocaleUpperCase("pt-BR"));
     })
     .join(" ");
+}
+
+const rxTermsRoutes = new Map([
+  ["pill", "oral pill"],
+  ["capsule", "oral pill"],
+  ["injection", "injectable"],
+  ["liquid", "oral liquid"],
+  ["inhaler", "inhalant"],
+  ["patch", "transdermal"],
+  ["cream", "topical"],
+]);
+
+export function rxTermsNames(name: string, form?: string | null) {
+  const key = catalogKey(name);
+  const route = form ? rxTermsRoutes.get(form) : undefined;
+  return route ? [key, `${key} (${route})`] : [key];
 }

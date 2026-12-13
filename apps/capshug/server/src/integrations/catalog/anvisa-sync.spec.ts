@@ -5,12 +5,12 @@ import { createLocalServerErrorReporting } from "@quintal/integrations/server/lo
 import { createLocalRevenueCat } from "@quintal/subscriptions/server";
 import { afterAll, beforeEach, describe, expect, test } from "vitest";
 import { recordStatements } from "../../../testing.ts";
-import { catalogSyncCron, runCron } from "../../jobs.ts";
+import { catalogSyncCron, rxTermsCron, runCron } from "../../jobs.ts";
 import { createLocalPush } from "../push/local.ts";
-import { anvisaCatalog } from "./anvisa.ts";
+import { medicineCatalog } from "./medicine-catalog.ts";
 import { AnvisaFileError } from "./anvisa-file.pure.ts";
 import { anvisaFileUrl, syncAnvisaCatalog } from "./anvisa-sync.ts";
-import { anvisaCatalogStore } from "./store.ts";
+import { anvisaCatalogStore, rxTermsStore } from "./store.ts";
 import {
   anvisaFileText,
   anvisaRows,
@@ -255,7 +255,7 @@ describe("syncing the catalog from Anvisa's open data", () => {
     const store = anvisaCatalogStore(recording.db);
     await syncAnvisaCatalog(store, anvisa(anvisaSample).request, firstRun);
     await syncAnvisaCatalog(store, anvisa([kedaxyl], '"second"').request, nextRun);
-    const catalog = anvisaCatalog(store);
+    const catalog = medicineCatalog(store, rxTermsStore(db));
     await catalog.match("Losartana Potássica 50 mg");
     await catalog.match("Losartana 50 mg");
     await catalog.leaflet("105830828");
@@ -272,7 +272,7 @@ describe("syncing the catalog from Anvisa's open data", () => {
   test("name suggestions read index ranges in name order, and a single letter asks nothing", async () => {
     await syncAnvisaCatalog(anvisaCatalogStore(db), anvisa(anvisaSample).request, firstRun);
     const recording = recordStatements(db);
-    const catalog = anvisaCatalog(anvisaCatalogStore(recording.db));
+    const catalog = medicineCatalog(anvisaCatalogStore(recording.db), rxTermsStore(recording.db));
 
     expect(await catalog.suggest(" l ")).toEqual([]);
     expect(recording.statements).toEqual([]);
@@ -329,9 +329,9 @@ describe("the daily catalog cron", () => {
       ([, list]) => JSON.parse(list ?? "[]") as unknown,
     );
     expect(crons).toEqual([
-      ["* * * * *", catalogSyncCron],
-      ["* * * * *", catalogSyncCron],
-      ["* * * * *", catalogSyncCron],
+      ["* * * * *", catalogSyncCron, rxTermsCron],
+      ["* * * * *", catalogSyncCron, rxTermsCron],
+      ["* * * * *", catalogSyncCron, rxTermsCron],
     ]);
   });
 

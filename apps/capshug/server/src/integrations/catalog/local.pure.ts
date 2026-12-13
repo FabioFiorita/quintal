@@ -3,6 +3,8 @@ import {
   catalogKey,
   catalogWords,
   nameSearch,
+  rxTermsNames,
+  isAnvisaRegistration,
   readableName,
   searchedWords,
   startingFirst,
@@ -26,6 +28,11 @@ export const losartanaInCatalog = {
 
 export const catalogSample: readonly CatalogEntry[] = [
   losartanaInCatalog,
+  {
+    name: "Tylenol (Oral Pill)",
+    activeIngredient: "acetaminophen",
+    catalogCode: "rxterms:1187315",
+  },
   {
     name: "LOSARTANA POTÁSSICA + HIDROCLOROTIAZIDA",
     activeIngredient: "losartana potássica, hidroclorotiazida",
@@ -96,21 +103,38 @@ function suggestions(entries: readonly CatalogEntry[], start: string) {
 }
 
 export function createLocalCatalog(entries: readonly CatalogEntry[] = [losartanaInCatalog]) {
+  function inRegion(region: string) {
+    return local.entries.filter((entry) =>
+      region === "US"
+        ? entry.catalogCode.startsWith("rxterms:")
+        : region === "BR" && !entry.catalogCode.startsWith("rxterms:"),
+    );
+  }
   const local = {
     entries: [...entries],
     unreachable: false,
     searched: [] as string[],
     catalog: {
-      async match(name): Promise<CatalogMatch | null> {
-        local.searched.push(name);
+      async match(
+        name,
+        region = "BR",
+        strength?: string | null,
+        form?: string | null,
+      ): Promise<CatalogMatch | null> {
+        const query = [name, strength].join(" ").trim();
+        local.searched.push(query);
         if (local.unreachable) return null;
-        const found = find(local.entries, name);
+        const entries = inRegion(region);
+        const found =
+          region === "US"
+            ? entries.find((entry) => rxTermsNames(name, form).includes(catalogKey(entry.name)))
+            : find(entries, query);
         return found
           ? { activeIngredient: found.activeIngredient, catalogCode: found.catalogCode }
           : null;
       },
       async leaflet(catalogCode): Promise<Leaflet | null> {
-        if (local.unreachable) return null;
+        if (local.unreachable || !isAnvisaRegistration(catalogCode)) return null;
         const found = local.entries.find((entry) => entry.catalogCode === catalogCode);
         return found
           ? {
@@ -119,10 +143,10 @@ export function createLocalCatalog(entries: readonly CatalogEntry[] = [losartana
             }
           : null;
       },
-      async suggest(typed): Promise<CatalogMedicine[]> {
+      async suggest(typed, region = "BR"): Promise<CatalogMedicine[]> {
         const start = suggestedStart(typed);
         if (local.unreachable || start === null) return [];
-        return suggestions(local.entries, start).map((entry) => ({
+        return suggestions(inRegion(region), start).map((entry) => ({
           name: readableName(entry.name),
           activeIngredient: entry.activeIngredient,
           catalogCode: entry.catalogCode,
