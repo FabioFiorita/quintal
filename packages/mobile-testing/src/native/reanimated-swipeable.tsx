@@ -1,7 +1,6 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
-const still = { value: 0 };
-const methods = { close() {}, openLeft() {}, openRight() {}, reset() {} };
+const still = { get: () => 0 };
 
 export default function ReanimatedSwipeable({
   children,
@@ -15,17 +14,24 @@ export default function ReanimatedSwipeable({
   renderRightActions?: (
     progress: typeof still,
     translation: typeof still,
-    swipeable: typeof methods,
+    swipeable: { close: () => void },
   ) => ReactNode;
 }) {
+  const [progress, setProgress] = useState(0);
+  const handle = (node: HTMLDivElement | null) => {
+    if (node !== null) Object.assign(node, { swipeTo: setProgress });
+  };
   return (
     <div
+      ref={handle}
       data-testid="swipe-row"
       data-drag-from-left={dragOffsetFromLeft}
       data-drag-from-right={dragOffsetFromRight}
     >
       {children}
-      {renderRightActions?.(still, still, methods)}
+      {renderRightActions?.({ get: () => progress }, still, {
+        close: () => setProgress(0),
+      })}
     </div>
   );
 }

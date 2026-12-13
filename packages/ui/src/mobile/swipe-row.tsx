@@ -1,7 +1,8 @@
 import { useNavigation } from "expo-router";
 import { useState, type ReactNode } from "react";
-import { Pressable, Text as NativeText, View } from "react-native";
+import { Pressable, Text as NativeText } from "react-native";
 import ReanimatedSwipeable from "react-native-gesture-handler/ReanimatedSwipeable";
+import { SwipeActions } from "./motion.tsx";
 import { fullScreenBackSwipe } from "./navigation.ts";
 import { currentDevice } from "./stack-options.tsx";
 
@@ -35,8 +36,8 @@ export function SwipeRow({
       friction={2}
       rightThreshold={40}
       overshootRight={false}
-      renderRightActions={(_progress, _translation, swipeable) => (
-        <View className="flex-row gap-2 pl-2">
+      renderRightActions={(progress, _translation, swipeable) => (
+        <SwipeActions progress={progress}>
           {actions.map(({ label, danger = false, onPress }) => (
             <Pressable
               key={label}
@@ -55,7 +56,7 @@ export function SwipeRow({
               </NativeText>
             </Pressable>
           ))}
-        </View>
+        </SwipeActions>
       )}
     >
       {children}

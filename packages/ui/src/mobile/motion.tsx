@@ -6,7 +6,9 @@ import Animated, {
   FadeInLeft,
   FadeInUp,
   FadeOut,
+  type SharedValue,
   useAnimatedProps,
+  useAnimatedStyle,
   useReducedMotion as useSystemReducedMotion,
   useSharedValue,
   withDelay,
@@ -128,6 +130,26 @@ export function Hug({ left, right, width, height, viewBox, delay = 0, apart = fa
       </Svg>
     </View>
   );
+}
+
+function useSwipeActionProps(progress: SharedValue<number>) {
+  const reduced = useReducedMotion();
+  const style = useAnimatedStyle(() => {
+    const amount = progress.get();
+    return { opacity: reduced && amount > 0 ? 1 : amount };
+  });
+  return { className: "flex-row gap-2 pl-2", style };
+}
+
+export function SwipeActions({
+  progress,
+  children,
+}: {
+  progress: SharedValue<number>;
+  children: ReactNode;
+}) {
+  const props = useSwipeActionProps(progress);
+  return <Animated.View {...props}>{children}</Animated.View>;
 }
 
 export type EnterFrom = "below" | "above" | "start" | "small";
