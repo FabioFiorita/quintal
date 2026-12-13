@@ -25538,7 +25538,7 @@
             }
           },
           "201": {
-            "description": "Every medicine, schedule, past dose, refill, pause and badge came in with new ids, and the stock adds up to the old app's count. Open without a subscription; changing the medicines afterwards needs one.",
+            "description": "Every medicine, schedule, past dose, refill, pause and badge came in with new ids, and the stock adds up to the old app's count. Badges and rhythm chapters the imported doses reach are earned, without a notification. Open without a subscription; changing the medicines afterwards needs one.",
             "content": {
               "application/json": {
                 "schema": {

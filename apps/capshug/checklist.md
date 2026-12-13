@@ -980,9 +980,9 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 
 ### IMP-2 Import 5.x data from the phone
 
-- Does: Reads the old app's SQLite database on the phone and uploads medicines, schedules, doses, refills, pauses and badges to the account. A weekly plan keeps its start's weekday, named in the schedule. Data that lived only in iCloud isn't imported. The first run offers it, and Settings → Preferences keeps offering it for 30 days after the phone first opens this version. After the import, Settings says the medicines were brought in, for 30 days.
+- Does: Reads the old app's SQLite database on the phone and uploads medicines, schedules, doses, refills, pauses and badges to the account. A weekly plan keeps its start's weekday, named in the schedule. Data that lived only in iCloud isn't imported. The first run offers it, and Settings → Preferences keeps offering it for 30 days after the phone first opens this version. After the import, Settings says the medicines were brought in, for 30 days. Badges and Your rhythm chapters the imported doses already passed unlock at once, without a notification (owner, 12 Dec 2026).
 - Surfaces: ios, server
-- Check: iOS simulator: the IMP-1 install → Import → the server has the seeded medicine and its doses.
+- Check: iOS simulator: the IMP-1 install → Import → the server has the seeded medicine and its doses, and Reports shows the chapters and badges its doses passed. Server: an import of 120 taken doses opens the 50 chapter and the badges up to 100 taken, and sends no push.
 
 ## Caregiving and people
 

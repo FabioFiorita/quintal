@@ -91,6 +91,7 @@ import {
 import {
   archiveMedicine,
   awardAchievements,
+  awardReachedBadges,
   catalogSample,
   createDosesContext,
   followTimeZone,
@@ -121,6 +122,7 @@ import {
   readRhythm,
   summarizeMonth,
   unlockChapters,
+  unlockReachedChapters,
   writeChapter,
   writeMonth,
   type MonthSummary,
@@ -1307,10 +1309,12 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     async importLegacyData(input: LegacyImportPayload) {
       await begin("importLegacyData");
       const plan = normalizeLegacyImport(parse(legacyImportPayloadSchema, input));
-      return checked(
-        legacyImportResultSchema,
-        await refusing(() => importLegacy(importsContext, plan)),
-      );
+      const result = await refusing(() => importLegacy(importsContext, plan));
+      if (!result.alreadyImported) {
+        await awardReachedBadges(achievementsContext);
+        await unlockReachedChapters(rhythmContext);
+      }
+      return checked(legacyImportResultSchema, result);
     },
     async listDevices(signal?: AbortSignal) {
       stopIfAborted(signal);

@@ -214,7 +214,7 @@ export function testLegacyImport(
       ).toMatchObject({ stock: 7, boxSize: 10 });
     });
 
-    test("30 left after 120 taken doses and no refill is a pack of 30, not one counted from the history", async () => {
+    test("30 left after 120 taken doses and no refill is a pack of 30, and the chapter and badges those doses passed are already open", async () => {
       const taken = Array.from({ length: 120 }, (_, index) => {
         const at = new Date(Date.parse("2026-11-01T12:00:00.000Z") + index * 6 * 3_600_000);
         return {
@@ -243,6 +243,14 @@ export function testLegacyImport(
         badges: [],
       });
       expect(await client.listMedicines()).toMatchObject([{ stock: 30, boxSize: 30 }]);
+      const profile = await client.rhythmProfile();
+      expect(profile).toMatchObject({ takenTotal: 120, next: { milestone: 200 } });
+      expect(profile.chapters.map(({ milestone }) => milestone)).toEqual([50]);
+      expect(
+        (await client.achievements()).earned
+          .map(({ badge }) => badge)
+          .filter((badge) => badge.startsWith("takenTotal")),
+      ).toEqual(["takenTotal10", "takenTotal25", "takenTotal50", "takenTotal100"]);
     });
 
     test("a second try adds nothing and answers the first receipt", async () => {
