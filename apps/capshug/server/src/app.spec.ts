@@ -91,7 +91,12 @@ test("tells iPhones and iPads that the app shares sign-ins with this site, so Au
   expect(response.status).toBe(200);
   expect(response.headers.get("content-type")).toBe("application/json");
   expect(await response.json()).toEqual({
-    webcredentials: { apps: ["9QH8M89WF9.com.fabiofiorita.meuMedicamento"] },
+    webcredentials: {
+      apps: [
+        "9QH8M89WF9.com.fabiofiorita.meuMedicamento",
+        "9QH8M89WF9.com.fabiofiorita.capshug.preview",
+      ],
+    },
   });
 });
 
@@ -123,7 +128,14 @@ test("every environment names the public Apple and Google sign-in IDs, so social
   const environments = workerEnvironments(new URL("../wrangler.jsonc", import.meta.url).href);
   expect(environments.length).toBeGreaterThan(0);
   expect(environments.map(({ env, vars }) => ({ env, vars }))).toEqual(
-    environments.map(({ env }) => ({ env, vars: expect.objectContaining(apple) })),
+    environments.map(({ env }) => ({
+      env,
+      vars: expect.objectContaining(
+        env === "development"
+          ? { ...apple, APPLE_APP_BUNDLE_ID: "com.fabiofiorita.capshug.preview" }
+          : apple,
+      ),
+    })),
   );
 });
 

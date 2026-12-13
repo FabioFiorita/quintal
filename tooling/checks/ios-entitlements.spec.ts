@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { appleAppIds, declaredEntitlements } from "../release/apple-app-ids.ts";
+import { appleAppIdFor, appleAppIds, declaredEntitlements } from "../release/apple-app-ids.ts";
 import { entitlementProblems, withDecision } from "./ios-entitlements.ts";
 
 const tastik = appleAppIds.tastik;
@@ -52,20 +52,21 @@ test("REM-8: only the production build of Capshug declares critical alerts", () 
   const capshug = appleAppIds.capshug;
   const critical = "com.apple.developer.usernotifications.critical-alerts";
   const production = declaredEntitlements(capshug, "production");
-  const preview = declaredEntitlements(capshug, "preview");
+  const previewId = appleAppIdFor("capshug", "preview");
+  const preview = declaredEntitlements(previewId, "preview");
+  const group = "com.apple.security.application-groups";
   expect(production[critical]).toBe(true);
-  expect(critical in preview).toBe(false);
+  expect(previewId.capabilities).not.toHaveProperty("CRITICAL_ALERTS");
+  expect(preview[group]).toEqual(["group.com.fabiofiorita.capshug.preview"]);
   expect(entitlementProblems("production", production, capshug, "production")).toEqual([]);
-  expect(entitlementProblems("preview", preview, capshug, "preview")).toEqual([]);
-  expect(
-    entitlementProblems("preview", { ...preview, [critical]: true }, capshug, "preview"),
-  ).toEqual([
-    expect.stringContaining(
-      `preview declares ${critical} (CRITICAL_ALERTS), which the com.fabiofiorita.meuMedicamento App ID holds but this build deliberately doesn't declare:`,
-    ),
+  expect(entitlementProblems("preview", preview, previewId, "preview")).toEqual([]);
+  expect(entitlementProblems("preview", production, previewId, "preview")).toEqual([
+    expect.stringContaining(group),
+    expect.stringContaining(critical),
   ]);
   expect(entitlementProblems("production", preview, capshug, "production")).toEqual([
-    `production doesn't declare ${critical}, which tooling/release/apple-app-ids.ts lists.`,
+    expect.stringContaining(group),
+    expect.stringContaining(critical),
   ]);
 });
 

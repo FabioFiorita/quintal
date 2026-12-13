@@ -20,6 +20,7 @@
       "channel": "preview",
       "autoIncrement": true,
       "env": {
+        "EXPO_PUBLIC_CAPSHUG_VARIANT": "preview",
         "EXPO_PUBLIC_CAPSHUG_INTEGRATIONS": "development",
         "EXPO_PUBLIC_CAPSHUG_SERVER": "https://dev.capshug.fabiofiorita.com",
         "EXPO_PUBLIC_REVENUECAT_KEY": "test_DThlZmQKgAhbaaHBwcPMOqGoxVT",

@@ -85,6 +85,26 @@ const privateCloudCompute: UndeclaredCapability = {
 const oldWidgets =
   "The old Swift app's widget extension. No build targets it yet; the widgets coming next share data through the same App Group.";
 
+const capshugCapabilities = {
+  APPLE_ID_AUTH: { declares: { "com.apple.developer.applesignin": ["Default"] } },
+  ASSOCIATED_DOMAINS: {
+    declares: {
+      "com.apple.developer.associated-domains": [
+        "webcredentials:capshug.fabiofiorita.com",
+        "webcredentials:dev.capshug.fabiofiorita.com",
+      ],
+    },
+  },
+  IN_APP_PURCHASE: inAppPurchase,
+  PRIVATE_CLOUD_COMPUTE: {
+    declares: { "com.apple.developer.private-cloud-compute": true },
+  },
+  PUSH_NOTIFICATIONS: { declares: { "aps-environment": "development" } },
+  USERNOTIFICATIONS_TIMESENSITIVE: {
+    declares: { "com.apple.developer.usernotifications.time-sensitive": true },
+  },
+};
+
 export const appleAppIds: Record<PhoneApp, AppleAppId> = {
   tastik: {
     bundleIdentifier: "com.fabiofiorita.Tastik",
@@ -131,18 +151,10 @@ export const appleAppIds: Record<PhoneApp, AppleAppId> = {
   capshug: {
     bundleIdentifier: "com.fabiofiorita.meuMedicamento",
     capabilities: {
-      APPLE_ID_AUTH: { declares: { "com.apple.developer.applesignin": ["Default"] } },
+      ...capshugCapabilities,
       APP_GROUPS: {
         declares: {
           "com.apple.security.application-groups": ["group.com.fabiofiorita.meumedicamento"],
-        },
-      },
-      ASSOCIATED_DOMAINS: {
-        declares: {
-          "com.apple.developer.associated-domains": [
-            "webcredentials:capshug.fabiofiorita.com",
-            "webcredentials:dev.capshug.fabiofiorita.com",
-          ],
         },
       },
       CRITICAL_ALERTS: {
@@ -156,14 +168,6 @@ export const appleAppIds: Record<PhoneApp, AppleAppId> = {
         entitlements: iCloudEntitlements,
         reason: iCloudReason,
       },
-      IN_APP_PURCHASE: inAppPurchase,
-      PRIVATE_CLOUD_COMPUTE: {
-        declares: { "com.apple.developer.private-cloud-compute": true },
-      },
-      PUSH_NOTIFICATIONS: { declares: { "aps-environment": "development" } },
-      USERNOTIFICATIONS_TIMESENSITIVE: {
-        declares: { "com.apple.developer.usernotifications.time-sensitive": true },
-      },
     },
     extensions: [
       {
@@ -175,3 +179,28 @@ export const appleAppIds: Record<PhoneApp, AppleAppId> = {
     ],
   },
 };
+
+// Preview needs its own App Group, Time Sensitive Notifications and Private Cloud Compute
+// enabled by the owner before signing. It has no legacy iCloud container or Critical Alerts.
+const capshugPreview: AppleAppId = {
+  bundleIdentifier: "com.fabiofiorita.capshug.preview",
+  capabilities: {
+    ...capshugCapabilities,
+    APP_GROUPS: {
+      declares: {
+        "com.apple.security.application-groups": ["group.com.fabiofiorita.capshug.preview"],
+      },
+    },
+  },
+  extensions: [
+    {
+      bundleIdentifier: "com.fabiofiorita.capshug.preview.meuMedicamentoWidgets",
+      capabilities: ["APP_GROUPS", "IN_APP_PURCHASE"],
+      reason: "Preview widgets share only the preview app's medicines and session.",
+    },
+  ],
+};
+
+export function appleAppIdFor(app: PhoneApp, profile: string) {
+  return app === "capshug" && profile === "preview" ? capshugPreview : appleAppIds[app];
+}

@@ -1,0 +1,15 @@
+{
+  "appleTeamId": "9QH8M89WF9",
+  "store": {
+    "bundleId": "com.fabiofiorita.meuMedicamento",
+    "appGroup": "group.com.fabiofiorita.meumedicamento",
+    "scheme": "capshug",
+    "name": "Capshug"
+  },
+  "preview": {
+    "bundleId": "com.fabiofiorita.capshug.preview",
+    "appGroup": "group.com.fabiofiorita.capshug.preview",
+    "scheme": "capshug-preview",
+    "name": "Capshug Preview"
+  }
+}

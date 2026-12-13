@@ -4,18 +4,17 @@ import { phoneUserAgent, type SessionStore } from "@quintal/auth/client";
 import appVersion from "@capshug/contracts/app-version.json";
 import { capshugRecoveryPaths } from "@capshug/contracts";
 import { createCapshugClient, type CapshugClient } from "@capshug/client";
-import { appleAppIds } from "@capshug/contracts";
 import { randomUUID } from "expo-crypto";
 import { createURL } from "expo-linking";
 import { appleSharedSession } from "@quintal/apple/mobile";
 import { getCalendars } from "expo-localization";
-import appGroup from "../app-group.json" with { type: "json" };
+import { appleTeamId, appGroup, bundleId } from "../identity.ts";
 import { sessionKey } from "./session-key.ts";
 
 const sessionStore: SessionStore = appleSharedSession({
   key: sessionKey,
-  appGroup: appGroup.id,
-  appId: appleAppIds[0],
+  appGroup,
+  appId: `${appleTeamId}.${bundleId}`,
 });
 
 export function deviceTimeZone() {

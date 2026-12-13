@@ -1,11 +1,10 @@
 import { readFileSync } from "node:fs";
 import { nativeSignInPlugins } from "@quintal/auth/native-sign-in/expo-plugins";
 import appVersion from "@capshug/contracts/app-version.json" with { type: "json" };
-import appGroup from "./app-group.json" with { type: "json" };
+import identity from "./identity.json" with { type: "json" };
 import type { ExpoConfig } from "expo/config";
 import { backgroundColors, mobileTokens } from "../../../tooling/lint/mobile-tokens.ts";
 
-const appId = "com.fabiofiorita.meuMedicamento";
 const projectId = "ac43764d-27e0-4347-8650-96dba387a95f";
 const violet = "#6d3be6";
 const headingFont = "Outfit";
@@ -23,7 +22,9 @@ const backgrounds = backgroundColors(
   mobileTokens(readFileSync(new URL("./src/ui/theme.css", import.meta.url), "utf8")),
   "src/ui/theme.css",
 );
-const criticalAlerts = process.env.EXPO_PUBLIC_CAPSHUG_CRITICAL_ALERTS === "on";
+const preview = process.env.EXPO_PUBLIC_CAPSHUG_VARIANT === "preview";
+const { name, scheme, bundleId, appGroup } = preview ? identity.preview : identity.store;
+const criticalAlerts = !preview && process.env.EXPO_PUBLIC_CAPSHUG_CRITICAL_ALERTS === "on";
 const microphoneReason = "Capshug listens when you tap the microphone to say your medicine.";
 const alarmReason = "Capshug rings like an alarm clock at dose time for medicines set to Alarm.";
 
@@ -43,18 +44,18 @@ export const brazilianPermissionReasons = {
 };
 
 const config: ExpoConfig = {
-  name: "Capshug",
+  name,
   slug: "capshug",
   owner: "fabiofiorita",
   version: appVersion.version,
-  scheme: "capshug",
+  scheme,
   platforms: ["ios", "android"],
   userInterfaceStyle: "automatic",
   icon: "./assets/icon.png",
   backgroundColor: backgrounds.light,
   ios: {
-    bundleIdentifier: appId,
-    appleTeamId: "9QH8M89WF9",
+    bundleIdentifier: bundleId,
+    appleTeamId: identity.appleTeamId,
     infoPlist: { CFBundleAllowMixedLocalizations: true, NSAlarmKitUsageDescription: alarmReason },
     appStoreUrl: "https://apps.apple.com/app/id1580757092",
     deploymentTarget: "27.0",
@@ -65,14 +66,14 @@ const config: ExpoConfig = {
     ],
     config: { usesNonExemptEncryption: false },
     entitlements: {
-      "com.apple.security.application-groups": [appGroup.id],
+      "com.apple.security.application-groups": [appGroup],
       "com.apple.developer.usernotifications.time-sensitive": true,
       ...(criticalAlerts ? { "com.apple.developer.usernotifications.critical-alerts": true } : {}),
       "com.apple.developer.private-cloud-compute": true,
     },
   },
   android: {
-    package: appId,
+    package: bundleId,
     adaptiveIcon: {
       foregroundImage: "./assets/adaptive-foreground.png",
       monochromeImage: "./assets/adaptive-foreground.png",
