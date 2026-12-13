@@ -387,6 +387,7 @@ export default {
   "history.refillGone": "This refill was deleted on another device.",
   "history.cannotUndo": "This can't be undone.",
   "reports.title": "Reports",
+  "reports.report": "Report",
   "reports.period": "Period",
   "reports.week": "Week",
   "reports.month": "Month",

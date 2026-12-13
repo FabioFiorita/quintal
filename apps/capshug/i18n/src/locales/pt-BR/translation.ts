@@ -395,6 +395,7 @@ export default {
   "history.refillGone": "Esta reposição foi apagada em outro aparelho.",
   "history.cannotUndo": "Não dá para desfazer.",
   "reports.title": "Relatórios",
+  "reports.report": "Relatório",
   "reports.period": "Período",
   "reports.week": "Semana",
   "reports.month": "Mês",

@@ -94,15 +94,19 @@ const columns = () =>
       /^(?:\w{3} \d+|\d+ de \w+\.?)(?: to [^:]+)?: \d+ /.test(element.ariaLabel ?? ""),
     );
 
-async function openReports(
-  show: ReturnType<typeof useTestScreen>["show"],
-  options: Parameters<ReturnType<typeof useTestScreen>["show"]>[1] = {},
-) {
-  const shown = await show(<ReportsRoute />, {
+type Show = ReturnType<typeof useTestScreen>["show"];
+
+function openReports(show: Show, options: Parameters<Show>[1] = {}) {
+  return show(<ReportsRoute />, {
     timeZone: () => timeZone,
     before: seededDoses,
     ...options,
   });
+}
+
+async function openReport(show: Show, options: Parameters<Show>[1] = {}) {
+  const shown = await openReports(show, options);
+  await button(options.locale === "pt-BR" ? "Relatório" : "Report").click();
   return shown;
 }
 
@@ -119,8 +123,23 @@ afterEach(() => {
 describe("Capshug's Reports tab", () => {
   const { show } = useTestScreen();
 
-  test("REP-3, REP-4, REP-5 and REP-6: the seeded week shows its doses, each medicine, each day and the spending", async () => {
+  test("REP-7: Your rhythm opens without filters and only Report shows the filtered charts", async () => {
     await openReports(show);
+    await expect.element(page.getByRole("heading", { name: "This month" })).toBeVisible();
+    await expect.element(page.getByRole("heading", { name: "Achievements" })).toBeVisible();
+    await expect.element(button("Week")).not.toBeInTheDocument();
+    await expect.element(button("Medicine, All medicines")).not.toBeInTheDocument();
+    await expect.element(button("Share report")).not.toBeInTheDocument();
+    await button("Report").click();
+    await expect.element(button("Share report")).toBeVisible();
+    await expect.element(page.getByRole("heading", { name: "This month" })).not.toBeInTheDocument();
+    await expect
+      .element(page.getByRole("heading", { name: "Achievements" }))
+      .not.toBeInTheDocument();
+  });
+
+  test("REP-3, REP-4, REP-5 and REP-6: the seeded week shows its doses, each medicine, each day and the spending", async () => {
+    await openReport(show);
     await expect
       .element(chart("10 on time, 2 late, 1 missed, 0 skipped. 77% on time"))
       .toBeVisible();
@@ -143,7 +162,7 @@ describe("Capshug's Reports tab", () => {
       .toBeInTheDocument();
     expect(columns()).toHaveLength(7);
     expect(page.getByText("Nov 28", { exact: true }).elements()).toHaveLength(3);
-    expect(page.getByText("Dec 4", { exact: true }).elements()).toHaveLength(4);
+    expect(page.getByText("Dec 4", { exact: true }).elements()).toHaveLength(3);
     await expect.element(total(price("en", 5000))).toBeVisible();
     await expect.element(chart(`Losartana: ${price("en", 5000)}`)).toBeInTheDocument();
     await expect.element(total(price("en", 1000, "USD"))).toBeVisible();
@@ -151,7 +170,7 @@ describe("Capshug's Reports tab", () => {
   });
 
   test("REP-1: each period counts its own doses, by day, by week or by month", async () => {
-    await openReports(show);
+    await openReport(show);
     await expect
       .element(chart("10 on time, 2 late, 1 missed, 0 skipped. 77% on time"))
       .toBeVisible();
@@ -165,7 +184,7 @@ describe("Capshug's Reports tab", () => {
       .element(chart("Nov 21 to Nov 27: 2 on time, 0 late, 0 missed, 0 skipped"))
       .toBeInTheDocument();
     expect(columns()).toHaveLength(26);
-    expect(page.getByText("Dec 4", { exact: true }).elements()).toHaveLength(4);
+    expect(page.getByText("Dec 4", { exact: true }).elements()).toHaveLength(3);
     await button("Year").click();
     await expect
       .element(chart("November 2026: 6 on time, 0 late, 1 missed, 0 skipped"))
@@ -176,7 +195,7 @@ describe("Capshug's Reports tab", () => {
   });
 
   test("REP-2: choosing Losartana narrows every chart to it", async () => {
-    await openReports(show);
+    await openReport(show);
     await button("Medicine, All medicines").click();
     await button("Losartana").click();
     await expect
@@ -196,8 +215,30 @@ describe("Capshug's Reports tab", () => {
     await expect.element(total(price("en", 1000, "USD"))).not.toBeInTheDocument();
   });
 
+  test("returning to Report keeps both filters for the charts and shared PDF", async () => {
+    const { shared, analytics } = await openReport(show);
+    await button("Month").click();
+    await button("Medicine, All medicines").click();
+    await button("Losartana").click();
+    await button("Your rhythm").click();
+    await expect.element(page.getByLabelText("Doses logged: 14", { exact: true })).toBeVisible();
+    await button("Report").click();
+    await expect.element(button("Medicine, Losartana")).toBeVisible();
+    await expect
+      .element(chart("7 on time, 1 late, 1 missed, 0 skipped. 78% on time"))
+      .toBeVisible();
+    await button("Share report").click();
+    await expect.poll(analytics.read).toContainEqual({
+      event: "report_shared",
+      properties: { period: "month", narrowed: true },
+    });
+    const text = new TextDecoder("latin1").decode(shared()[0]!.bytes);
+    expect(text).toContain("Losartana");
+    expect(text).not.toContain("Dipirona");
+  });
+
   test("HIS-5: Share report hands the doctor's PDF to the share sheet", async () => {
-    const { shared, analytics } = await openReports(show);
+    const { shared, analytics } = await openReport(show);
     await button("Share report").click();
     await expect
       .poll(() => shared().map(({ name, type }) => [name, type]))
@@ -211,7 +252,7 @@ describe("Capshug's Reports tab", () => {
   });
 
   test("HIS-5 and REP-3 in Portuguese: the report reads in Portuguese and shares the Portuguese PDF", async () => {
-    const { shared } = await openReports(show, { locale: "pt-BR" });
+    const { shared } = await openReport(show, { locale: "pt-BR" });
     await expect
       .element(chart("10 no horário, 2 com atraso, 1 não tomadas, 0 puladas. 77% no horário"))
       .toBeVisible();
@@ -225,7 +266,7 @@ describe("Capshug's Reports tab", () => {
   });
 
   test("in Portuguese, a report of only a cream reads usadas, not tomadas", async () => {
-    await show(<ReportsRoute />, {
+    await openReport(show, {
       locale: "pt-BR",
       timeZone: () => timeZone,
       before: async (client) => {
@@ -257,7 +298,7 @@ describe("Capshug's Reports tab", () => {
   });
 
   test("a report that can't be made, or made offline, says so and shares nothing", async () => {
-    const { client, shared } = await openReports(show);
+    const { client, shared } = await openReport(show);
     client.failNext("reportPdf", new Error("connection reset"));
     await button("Share report").click();
     await expect.element(page.getByText("The report couldn't be made. Try again.")).toBeVisible();
@@ -269,20 +310,21 @@ describe("Capshug's Reports tab", () => {
     expect(shared()).toEqual([]);
   });
 
-  test("a period with no doses says so, keeps the period picker and leaves out Your rhythm", async () => {
+  test("without doses, Your rhythm shows badge progress and Report keeps the period picker", async () => {
     await show(<ReportsRoute />);
-    await expect.element(page.getByText("No doses in this period")).toBeVisible();
-    await expect.element(button("Year")).toBeVisible();
-    await expect.element(button("Share report")).not.toBeInTheDocument();
     await expect.element(chart("10 doses on time: 0 of 10")).toBeInTheDocument();
     await expect.element(page.getByText("Next", { exact: true })).not.toBeInTheDocument();
     await expect
       .element(page.getByRole("heading", { name: "Your rhythm" }))
       .not.toBeInTheDocument();
+    await button("Report").click();
+    await expect.element(page.getByText("No doses in this period")).toBeVisible();
+    await expect.element(button("Year")).toBeVisible();
+    await expect.element(button("Share report")).not.toBeInTheDocument();
   });
 
   test("a report that fails to load offers Try again", async () => {
-    await openReports(show, {
+    await openReport(show, {
       before: async (client) => {
         await seededDoses(client);
         client.failNext("report", new Error("connection reset"));
@@ -299,14 +341,15 @@ describe("Capshug's Reports tab", () => {
     onlineManager.setOnline(false);
     await show(<ReportsRoute />);
     await expect
+      .element(page.getByText("Your badges show up when you're back online."))
+      .toBeVisible();
+    await button("Report").click();
+    await expect
       .element(
         page.getByText("This report isn't on this phone yet. It shows up when you're back online."),
       )
       .toBeVisible();
     await expect.element(button("Month")).toBeVisible();
-    await expect
-      .element(page.getByText("Your badges show up when you're back online."))
-      .toBeVisible();
   });
 
   test("RHY-1: Your rhythm opens Reports with the streaks, the on-time share, the doses logged and 12 weeks of days", async () => {
@@ -324,6 +367,7 @@ describe("Capshug's Reports tab", () => {
       .element(chart("Last 12 weeks: 8 days with every dose, 1 with some, 0 with none"))
       .toBeVisible();
     await expect.element(page.getByText("Sep 12", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("Dec 4", { exact: true })).toBeVisible();
   });
 
   test("RHY-2: This month shows each medicine's on-time share, with no difference when last month had too few doses", async () => {
@@ -390,10 +434,11 @@ describe("Capshug's Reports tab", () => {
         client.lapse();
       },
     });
+    await expect.element(chart("25 doses on time: 12 of 25")).toBeInTheDocument();
+    await button("Report").click();
     await expect
       .element(chart("10 on time, 2 late, 1 missed, 0 skipped. 77% on time"))
       .toBeVisible();
-    await expect.element(chart("25 doses on time: 12 of 25")).toBeInTheDocument();
   });
 
   test("badges that fail to load offer Try again", async () => {
