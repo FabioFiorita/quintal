@@ -25,7 +25,8 @@ export interface DoseRow {
 
 export interface Undoable {
   readonly status: "taken" | "skipped";
-  readonly doseIds: readonly string[];
+  readonly doses: readonly Dose[];
+  readonly date: string;
   readonly names: readonly string[];
   readonly verb: DoseVerb;
   readonly offeredAt: string;
@@ -35,7 +36,7 @@ const undoForMilliseconds = 10_000;
 
 const versions = (doses: readonly Dose[]) => doses.map(({ id, version }) => ({ id, version }));
 
-export function useDoseActions(now: string) {
+export function useDoseActions(now: string, date: string, timeZone: string | null) {
   const { t } = useLanguage();
   const clock = useClock();
   const router = useRouter();
@@ -54,7 +55,8 @@ export function useDoseActions(now: string) {
   function offerUndo(status: Undoable["status"], rows: readonly DoseRow[]) {
     const offer: Undoable = {
       status,
-      doseIds: rows.map(({ dose }) => dose.id),
+      date,
+      doses: rows.map(({ dose }) => ({ ...dose, status, version: dose.version + 1 })),
       names: rows.map(({ medicine }) => medicine.name),
       verb: doseVerb(...rows.map(({ medicine }) => medicine.form)),
       offeredAt: new Date().toISOString(),
@@ -100,7 +102,7 @@ export function useDoseActions(now: string) {
             ],
           );
         case "veryLate": {
-          const time = clock.writeTime(wallTimeOf(check.nextDoseAt, dose));
+          const time = clock.writeTime(wallTimeOf(check.nextDoseAt, dose, timeZone));
           return Alert.alert(
             t("today.veryLateTitle", { name: medicine.name }),
             t("today.veryLateDetail", { time, context: verb }),
@@ -142,16 +144,19 @@ export function useDoseActions(now: string) {
       ]);
     }),
     tookIt: whenSubscribed((row: DoseRow) => router.navigate(`/doses/${row.dose.id}/taken`)),
-    undo(done: readonly Dose[]) {
+    undo() {
       if (!undoable) return;
       if (Date.now() - Date.parse(undoable.offeredAt) > undoForMilliseconds) {
         setOffered(undefined);
         return;
       }
-      const ids = new Set(undoable.doseIds);
-      const doses = done.filter(({ id }) => ids.has(id));
       setOffered(undefined);
-      if (doses.length > 0) void undo.mutateAsync({ doses: versions(doses) }).catch(failed);
+      void undo
+        .mutateAsync({
+          doses: versions(undoable.doses),
+          restore: { date: undoable.date, doses: undoable.doses },
+        })
+        .catch(failed);
     },
   };
 }

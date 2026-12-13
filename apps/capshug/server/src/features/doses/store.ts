@@ -57,7 +57,10 @@ export function doseStore(binding: D1Database): DoseStore {
             id: sql`${movementId}`.as("id"),
             medicineId: doses.medicineId,
             kind: sql`'dose'`.as("kind"),
-            quantity: sql`${quantity}`.as("quantity"),
+            quantity: sql`-min(${-quantity}, max(0, coalesce((
+              select round(sum(${stockMovements.quantity}), 3) from ${stockMovements}
+              where ${stockMovements.medicineId} = ${doses.medicineId}
+            ), 0)))`.as("quantity"),
             doseId: doses.id,
             priceCents: sql`null`.as("price_cents"),
             currency: sql`null`.as("currency"),

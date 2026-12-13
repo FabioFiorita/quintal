@@ -24,7 +24,7 @@ afterEach(() => {
   for (const cleanup of cleanups.splice(0)) cleanup();
 });
 
-async function openToday() {
+async function openToday(stock = 30) {
   const client = createLocalCapshugClient({
     newId: () => crypto.randomUUID(),
     now: () => "2026-12-04T10:00:00.000Z",
@@ -34,7 +34,7 @@ async function openToday() {
     id: client.newId(),
     name: "Losartana",
     form: "pill",
-    stock: 30,
+    stock,
     schedules: [daily(client.newId(), ["08:00", "20:00"])],
   });
   const vitamin = await client.createMedicine({
@@ -364,3 +364,24 @@ test.each([
     expect(medicines()).toEqual(before);
   },
 );
+
+test.each([0, 0.5])("Undo restores only the available %s pills before the reply", async (stock) => {
+  const { client, queryClient, day, medicines, losartana } = await openToday(stock);
+  const dose = day().groups[0]!.doses[0]!;
+  await send(queryClient, takeDosesMutationOptions(client), {
+    doses: [{ id: dose.id, version: dose.version }],
+    takenAt: "2026-12-04T10:00:00.000Z",
+  });
+  const count = () => medicines().find((m) => m.id === losartana.id)?.stock;
+  expect(count()).toBe(0);
+  const release = client.holdNext("undoDoses");
+  const undo = send(queryClient, undoDosesMutationOptions(client), {
+    doses: [{ id: dose.id, version: dose.version + 1 }],
+  });
+  await vi.waitFor(() => expect(day().done).toEqual([]));
+  const optimistic = count();
+  release();
+  await undo;
+  expect(optimistic).toBe(stock);
+  expect(count()).toBe(stock);
+});

@@ -31,7 +31,7 @@ export function takeAsNeededMutationOptions(client: CapshugClient) {
             amount: dose.amount,
             takenAt: dose.takenAt,
           }),
-        [{ medicineId, amount: dose.amount }],
+        [{ id: dose.id, medicineId, amount: dose.amount }],
       ),
     onSuccess: (changes, _variables, changed, { client: queryClient }) =>
       placeDoseChanges(queryClient, changed?.medicines, changes),

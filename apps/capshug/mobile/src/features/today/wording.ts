@@ -70,9 +70,15 @@ export function spokenRow(medicine: Medicine, facts: readonly (string | null | u
   return [medicine.name, medicine.strength, ...facts].filter(Boolean).join(", ");
 }
 
-export function doneText(t: Translate, clock: Clock, dose: Dose, medicine: Medicine) {
+export function doneText(
+  t: Translate,
+  clock: Clock,
+  dose: Dose,
+  medicine: Medicine,
+  timeZone?: string | null,
+) {
   if (dose.status !== "taken" || dose.takenAt === null) return t("today.skipped");
-  const time = clock.writeTime(wallTimeOf(dose.takenAt, dose));
+  const time = clock.writeTime(wallTimeOf(dose.takenAt, dose, timeZone));
   const context = doseVerb(medicine.form);
   if (dose.timing === "late") return t("today.takenLateAt", { time, context });
   if (dose.timing === "early") return t("today.takenEarlyAt", { time, context });

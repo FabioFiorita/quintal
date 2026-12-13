@@ -561,3 +561,27 @@ test("HIS-4: only the owner's refills can change, never a dose or a correction",
     { stock: 34 },
   ]);
 });
+
+test.each([0, 0.5, null])(
+  "correcting a dose taken with stock %s only charges the extra amount",
+  async (stock) => {
+    const token = await signUp();
+    const made = await create(token, { stock });
+    const [dose] = await take(token, await openDoses(token));
+    if (stock === null) {
+      const response = await call(token, "POST", `/medicines/${made.id}/stock`, {
+        id: crypto.randomUUID(),
+        kind: "adjust",
+        count: 30,
+      });
+      expect(response.ok).toBe(true);
+    } else await refill(token, made.id);
+    const corrected = await edit(token, dose!, { takenAt: "2026-12-04T08:05:00-03:00" });
+    expect(corrected.medicines).toMatchObject([{ stock: 30 }]);
+    const increased = await edit(token, corrected.doses[0]!, { amount: 2 });
+    expect(increased.medicines).toMatchObject([{ stock: 29 }]);
+    expect((await edit(token, increased.doses[0]!, { amount: 1 })).medicines).toMatchObject([
+      { stock: 30 },
+    ]);
+  },
+);

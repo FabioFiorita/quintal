@@ -21,7 +21,11 @@ function clock(locale: string, hours: number, minutes = 0) {
   return new Intl.DateTimeFormat(locale, { timeStyle: "short" }).format(at(hours, minutes));
 }
 
-async function missLosartana(client: LocalCapshugClient, medicine: Partial<CreateMedicine> = {}) {
+async function missLosartana(
+  client: LocalCapshugClient,
+  medicine: Partial<CreateMedicine> = {},
+  times = ["08:00", "09:00"],
+) {
   await client.createMedicine({
     id: client.newId(),
     name: "Losartana",
@@ -33,10 +37,7 @@ async function missLosartana(client: LocalCapshugClient, medicine: Partial<Creat
         id: client.newId(),
         kind: "times",
         startsOn: today,
-        times: [
-          { time: "08:00", amount: 1 },
-          { time: "09:00", amount: 1 },
-        ],
+        times: times.map((time) => ({ time, amount: 1 })),
         every: 1,
         unit: "day",
       },
@@ -62,6 +63,20 @@ afterEach(() => {
 
 describe("Capshug's Took it screen", () => {
   const { show, leave } = useTestScreen();
+
+  test("the default after midnight saves the current minute for yesterday's dose", async () => {
+    const { client } = await show(<TookItScreen doseId={missedId} />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await missLosartana(client, {}, ["23:45"]);
+        vi.setSystemTime(at(24, 10));
+      },
+    });
+    await page.getByRole("button", { name: `Took it at ${clock("en", 0, 10)}` }).click();
+    await expect
+      .poll(async () => (await client.day(today)).done)
+      .toMatchObject([{ takenAt: at(24, 10).toISOString() }]);
+  });
 
   test("TOD-3: a missed dose is taken at the time picked, and the screen closes", async () => {
     const { client } = await show(<TookItScreen doseId={missedId} />, {

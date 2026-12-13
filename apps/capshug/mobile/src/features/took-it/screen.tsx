@@ -58,14 +58,16 @@ export function TookItScreen({ doseId }: { doseId: string }) {
       />
     );
   }
-  return <TookItForm dose={dose} medicine={medicine} take={take} />;
+  return <TookItForm timeZone={day.data.timeZone} dose={dose} medicine={medicine} take={take} />;
 }
 
 function TookItForm({
+  timeZone,
   dose,
   medicine,
   take,
 }: {
+  timeZone: string | null;
   dose: Dose;
   medicine: Medicine;
   take: ReturnType<typeof useTakeDoses>;
@@ -74,9 +76,9 @@ function TookItForm({
   const clock = useClock();
   const router = useRouter();
   const now = useNow();
-  const [time, setTime] = useState(() => wallTimeOf(now, dose));
+  const [time, setTime] = useState(() => wallTimeOf(now, dose, timeZone));
   const [invalid, setInvalid] = useState(false);
-  const takenAt = takenAtFor(time, dose, now);
+  const takenAt = takenAtFor(time, dose, now, timeZone);
   const context = doseVerb(medicine.form);
 
   function save() {

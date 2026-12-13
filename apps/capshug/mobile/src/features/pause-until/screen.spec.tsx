@@ -31,6 +31,38 @@ afterEach(() => {
 describe("pausing a medicine until a date", () => {
   const { show } = useTestScreen();
 
+  test("a past time today keeps the sheet open until the time is corrected", async () => {
+    vi.setSystemTime(new Date(2026, 11, 4, 14));
+    const { client } = await show(<PauseUntilScreen medicineId={medicineId} />, {
+      before: addClonazepam,
+    });
+    await pick(pickerField("Resume on"), "2026-12-04");
+    const save = page.getByRole("button", { name: "Pause", exact: true });
+    await save.click();
+    expect(routerNavigations()).toEqual([]);
+    await expect
+      .element(page.getByText("That moment has already passed. Choose a later one."))
+      .toBeVisible();
+    await pick(pickerField("At"), "14:30");
+    await save.click();
+    expect(routerNavigations()).toEqual(["back"]);
+    await expect.poll(() => client.listMedicines()).toMatchObject([{ status: "paused" }]);
+  });
+
+  test("the current minute is already too early in Portuguese", async () => {
+    vi.setSystemTime(new Date(2026, 11, 4, 8));
+    await show(<PauseUntilScreen medicineId={medicineId} />, {
+      locale: "pt-BR",
+      before: addClonazepam,
+    });
+    await pick(pickerField("Retomar em"), "2026-12-04");
+    await page.getByRole("button", { name: "Pausar", exact: true }).click();
+    await expect
+      .element(page.getByText("Esse horário já passou. Escolha um mais tarde."))
+      .toBeVisible();
+    expect(routerNavigations()).toEqual([]);
+  });
+
   test("LIF-1: pauses until tomorrow at 08:00 to begin with, then closes", async () => {
     const { client } = await show(<PauseUntilScreen medicineId={medicineId} />, {
       now: () => "2026-12-04T15:00:00.000Z",

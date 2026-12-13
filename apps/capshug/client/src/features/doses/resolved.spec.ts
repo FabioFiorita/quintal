@@ -48,9 +48,12 @@ test("a late dose carried over from yesterday leaves today's list without joinin
   };
   const takenAt = "2026-12-04T11:05:00.000Z";
 
+  morning.snoozedUntil = "2026-12-04T11:10:00.000Z";
   const resolved = withDosesResolved(day, [yesterday.id, morning.id], { status: "taken", takenAt });
 
   expect(resolved.groups).toEqual([]);
   expect(resolved.left).toBe(0);
-  expect(resolved.done).toMatchObject([{ id: morning.id, status: "taken", takenAt }]);
+  expect(resolved.done).toMatchObject([
+    { id: morning.id, status: "taken", takenAt, snoozedUntil: null },
+  ]);
 });
