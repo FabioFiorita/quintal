@@ -11,10 +11,12 @@ import { readableWidth } from "./wide-screen.ts";
 export function ActionScreen({
   children,
   header,
+  scrollKey,
   failedSaves = 0,
 }: {
   children: ReactNode;
   header?: ReactNode;
+  scrollKey?: string | number;
   failedSaves?: number;
 }) {
   const scroll = useRef<ScrollViewInstance>(null);
@@ -54,6 +56,7 @@ export function ActionScreen({
     <KeyboardFooterScreen
       scrollRef={scroll}
       sizesRef={sizes}
+      scrollKey={scrollKey}
       header={header ? <View className={readableWidth}>{header}</View> : undefined}
       footer={footer}
     >

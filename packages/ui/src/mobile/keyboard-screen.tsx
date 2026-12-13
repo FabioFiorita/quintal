@@ -150,15 +150,76 @@ function FixedHeader({ children }: { children?: ReactNode }) {
   );
 }
 
+function ScrollBody({
+  scrollRef,
+  sizesRef,
+  inFront,
+  keyboardOpen,
+  footerHeight,
+  onContentBelow,
+  children,
+}: {
+  scrollRef: RefObject<ScrollViewInstance | null>;
+  sizesRef: RefObject<FormSizes>;
+  inFront: boolean;
+  keyboardOpen: boolean;
+  footerHeight: number;
+  onContentBelow: (below: boolean) => void;
+  children: ReactNode;
+}) {
+  const scrolled = useRef(0);
+  const keyboardAware = useRef<KeyboardAwareScrollViewRef | null>(null);
+  const rooms = useKeyboardRooms();
+  const followTypedFieldPastGrowingContent = () => {
+    if (keyboardOpen) keyboardAware.current?.assureFocusedInputVisible();
+  };
+  const measure = () => {
+    const { content, viewport } = sizesRef.current;
+    onContentBelow(content - viewport - scrolled.current > 2);
+  };
+  return (
+    <KeyboardAwareScroll
+      ref={(node) => {
+        scrollRef.current = node;
+        keyboardAware.current = node;
+      }}
+      className="flex-1"
+      contentContainerClassName="px-5 pt-5 pb-6"
+      contentInsetAdjustmentBehavior="automatic"
+      keyboardShouldPersistTaps="handled"
+      enabled={inFront}
+      bottomOffset={footerHeight + footerGap + rooms.total}
+      scrollEventThrottle={16}
+      onScroll={({ nativeEvent }) => {
+        scrolled.current = nativeEvent.contentOffset.y;
+        measure();
+      }}
+      onLayout={({ nativeEvent }) => {
+        sizesRef.current = { ...sizesRef.current, viewport: nativeEvent.layout.height };
+        measure();
+      }}
+      onContentSizeChange={(_width, height) => {
+        sizesRef.current = { ...sizesRef.current, content: height };
+        measure();
+        followTypedFieldPastGrowingContent();
+      }}
+    >
+      <KeyboardRoomContext value={rooms.keep}>{children}</KeyboardRoomContext>
+    </KeyboardAwareScroll>
+  );
+}
+
 export function KeyboardFooterScreen({
   scrollRef,
   sizesRef,
+  scrollKey,
   header,
   children,
   footer,
 }: {
   scrollRef: RefObject<ScrollViewInstance | null>;
   sizesRef: RefObject<FormSizes>;
+  scrollKey?: string | number;
   header?: ReactNode;
   children: ReactNode;
   footer: ReactNode;
@@ -167,48 +228,26 @@ export function KeyboardFooterScreen({
   const [footerHeight, setFooterHeight] = useState(0);
   const underNativeHeader = (use(HeaderHeightContext) ?? 0) > 0;
   const keyboardOpen = useKeyboardState((state) => state.isVisible);
-  const scrolled = useRef(0);
-  const keyboardAware = useRef<KeyboardAwareScrollViewRef | null>(null);
   const [contentBelow, setContentBelow] = useState(false);
-  const rooms = useKeyboardRooms();
-  const followTypedFieldPastGrowingContent = () => {
-    if (keyboardOpen) keyboardAware.current?.assureFocusedInputVisible();
-  };
-  const measure = () => {
-    const { content, viewport } = sizesRef.current;
-    setContentBelow(content - viewport - scrolled.current > 2);
-  };
+  const [lastScrollKey, setLastScrollKey] = useState(scrollKey);
+  if (lastScrollKey !== scrollKey) {
+    setLastScrollKey(scrollKey);
+    setContentBelow(false);
+  }
   return (
     <View className="flex-1 bg-background">
       {header === undefined && underNativeHeader ? null : <FixedHeader>{header}</FixedHeader>}
-      <KeyboardAwareScroll
-        ref={(node) => {
-          scrollRef.current = node;
-          keyboardAware.current = node;
-        }}
-        className="flex-1"
-        contentContainerClassName="px-5 pt-5 pb-6"
-        contentInsetAdjustmentBehavior="automatic"
-        keyboardShouldPersistTaps="handled"
-        enabled={inFront}
-        bottomOffset={footerHeight + footerGap + rooms.total}
-        scrollEventThrottle={16}
-        onScroll={({ nativeEvent }) => {
-          scrolled.current = nativeEvent.contentOffset.y;
-          measure();
-        }}
-        onLayout={({ nativeEvent }) => {
-          sizesRef.current = { ...sizesRef.current, viewport: nativeEvent.layout.height };
-          measure();
-        }}
-        onContentSizeChange={(_width, height) => {
-          sizesRef.current = { ...sizesRef.current, content: height };
-          measure();
-          followTypedFieldPastGrowingContent();
-        }}
+      <ScrollBody
+        key={scrollKey}
+        scrollRef={scrollRef}
+        sizesRef={sizesRef}
+        inFront={inFront}
+        keyboardOpen={keyboardOpen}
+        footerHeight={footerHeight}
+        onContentBelow={setContentBelow}
       >
-        <KeyboardRoomContext value={rooms.keep}>{children}</KeyboardRoomContext>
-      </KeyboardAwareScroll>
+        {children}
+      </ScrollBody>
       <KeyboardFooter inFront={inFront} onHeight={setFooterHeight}>
         <ContentUnderFooter value={keyboardOpen || contentBelow}>{footer}</ContentUnderFooter>
       </KeyboardFooter>
