@@ -1,3 +1,4 @@
+import { Keyboard } from "react-native";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { useExampleOnboarding } from "./testing/example.tsx";
@@ -242,5 +243,29 @@ describe("onboarding on the phone", () => {
     await expect.element(page.getByText("Paywall for packing")).toBeVisible();
     signOut({ forget: false });
     await expect.element(heading()).toHaveTextContent("Save your list");
+  });
+
+  test("moving to another step starts back at the top and dismisses the keyboard", async () => {
+    const dismiss = vi.spyOn(Keyboard, "dismiss");
+    show();
+    const scrollView = () =>
+      page.getByTestId("keyboard-aware-scroll").getByTestId("scroll-view").element();
+    await expect.element(heading()).toHaveTextContent("Lists that keep up with you");
+    const firstScroll = scrollView();
+    firstScroll.scrollTop = 120;
+
+    await pinned("Get started").click();
+    await expect.element(page.getByText("Demo list")).toBeVisible();
+    expect(scrollView()).not.toBe(firstScroll);
+    expect(scrollView().scrollTop).toBe(0);
+    expect(dismiss).toHaveBeenCalledTimes(1);
+
+    const secondScroll = scrollView();
+    secondScroll.scrollTop = 90;
+    await button("Back").click();
+    await expect.element(heading()).toHaveTextContent("Lists that keep up with you");
+    expect(scrollView()).not.toBe(secondScroll);
+    expect(scrollView().scrollTop).toBe(0);
+    expect(dismiss).toHaveBeenCalledTimes(2);
   });
 });

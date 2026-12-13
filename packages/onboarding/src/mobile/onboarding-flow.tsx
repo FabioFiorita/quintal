@@ -13,7 +13,7 @@ import {
   useReportOnce,
 } from "@quintal/ui/mobile";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
-import { View } from "react-native";
+import { Keyboard, View } from "react-native";
 import { answerLimits, type OnboardingFlow as Flow } from "../contracts/index.ts";
 import {
   back,
@@ -128,6 +128,7 @@ function FlowForOneAccount<const Of extends Flow>(props: MobileFlowProps<Of>) {
   }
 
   function apply(move: Move) {
+    if (move.journey.position !== journey.position) Keyboard.dismiss();
     keep(move.journey);
     for (const event of move.events) onEvent(event);
   }
@@ -262,6 +263,7 @@ function FlowForOneAccount<const Of extends Flow>(props: MobileFlowProps<Of>) {
 
   return (
     <ActionScreen
+      scrollKey={journey.position}
       failedSaves={journey.failures}
       header={
         welcome ? undefined : (
