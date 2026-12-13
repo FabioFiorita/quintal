@@ -66,7 +66,7 @@ export function features() {
               tookIt: t("today.tookIt", { context: doseVerb() }),
               undo: t("today.undo"),
               takeAnyway: t("today.takeAnyway", { context: doseVerb() }),
-              useNext: t("today.useNext", { context: doseVerb() }),
+              skipAndWait: t("today.skipAndWait", { time: "…" }),
               willSync: t("today.willSync"),
               subscriptionEnded: t("paywall.ended"),
               remindersOff: t("reminders.off"),

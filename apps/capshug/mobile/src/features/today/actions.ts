@@ -101,22 +101,21 @@ export function useDoseActions(now: string) {
               { text: t("today.takeNow", { context: verb }), onPress: () => recordTaken([row]) },
             ],
           );
-        case "veryLate":
+        case "veryLate": {
+          const time = clock.writeTime(wallTimeOf(check.nextDoseAt, dose));
           return Alert.alert(
             t("today.veryLateTitle", { name: medicine.name }),
-            t("today.veryLateDetail", {
-              time: clock.writeTime(wallTimeOf(check.nextDoseAt, dose)),
-              context: verb,
-            }),
+            t("today.veryLateDetail", { time, context: verb }),
             [
               {
                 text: t("today.takeAnyway", { context: verb }),
                 onPress: () => recordTaken([row]),
               },
-              { text: t("today.useNext", { context: verb }), onPress: () => recordSkipped([row]) },
+              { text: t("today.skipAndWait", { time }), onPress: () => recordSkipped([row]) },
               cancel,
             ],
           );
+        }
         case "take":
           return recordTaken([row]);
       }

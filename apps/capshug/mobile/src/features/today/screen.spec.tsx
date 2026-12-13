@@ -611,7 +611,7 @@ describe("Capshug's Today screen", () => {
     await expect.element(page.getByText(`Taken early, at ${clock(8)}`)).toBeVisible();
   });
 
-  test("TOD-7: every 8 hours, 7 h 30 min late offers to skip and use the next dose", async () => {
+  test("TOD-7: every 8 hours, 7 h 30 min late offers to skip and wait for the next dose", async () => {
     const { client } = await show(<TodayRoute />, {
       timeZone: () => timeZone,
       before: async (client) => {
@@ -645,9 +645,12 @@ describe("Capshug's Today screen", () => {
         .getByRole("button")
         .elements()
         .map((button) => button.textContent),
-    ).toEqual(["Take anyway", "Skip and use next dose", "Cancel"]);
-    await asked.getByRole("button", { name: "Skip and use next dose" }).click();
+    ).toEqual(["Take anyway", `Skip and wait for ${clock(14)}`, "Cancel"]);
+    await asked.getByRole("button", { name: `Skip and wait for ${clock(14)}` }).click();
     await expect.element(page.getByText("Skipped", { exact: true })).toBeVisible();
+    const day = await client.day(today);
+    expect(day.done).toMatchObject([{ status: "skipped", dueAt: at(6).toISOString() }]);
+    expect(day.groups[0]?.time).toBe("14:00");
     await expect.poll(() => stockOf(client, "Paracetamol")).toBe(10);
   });
 
@@ -1367,15 +1370,22 @@ describe("Capshug's Today screen", () => {
         .getByRole("button")
         .elements()
         .map((button) => button.textContent),
-    ).toEqual(["Tomar mesmo assim", "Pular e tomar a próxima", "Cancelar"]);
-    await veryLate.getByRole("button", { name: "Cancelar" }).click();
+    ).toEqual(["Tomar mesmo assim", "Pular e esperar às 08:45", "Cancelar"]);
+    await veryLate.getByRole("button", { name: "Pular e esperar às 08:45" }).click();
+    await expect.element(page.getByText("Pulado", { exact: true })).toBeVisible();
+    const day = await client.day(today);
+    expect(day.done).toMatchObject([{ status: "skipped", dueAt: at(0, 45).toISOString() }]);
+    expect(day.groups.map(({ time }) => time)).toContain("08:45");
 
     await page.getByRole("button", { name: "Tomar Atenolol" }).click();
     const early = page.getByRole("alertdialog", { name: "Tomar Atenolol antes da hora?" });
     await expect.element(early.getByRole("paragraph")).toHaveTextContent("O horário é às 16:00.");
     await early.getByRole("button", { name: "Tomar agora" }).click();
     await expect.element(page.getByText("Tomado antes da hora, às 08:15")).toBeVisible();
-    expect((await client.day(today)).done).toMatchObject([{ status: "taken", timing: "early" }]);
+    expect((await client.day(today)).done).toMatchObject([
+      { status: "skipped" },
+      { status: "taken", timing: "early" },
+    ]);
   });
 
   test("in Portuguese, a day with only a cream used when needed says nothing to use", async () => {
