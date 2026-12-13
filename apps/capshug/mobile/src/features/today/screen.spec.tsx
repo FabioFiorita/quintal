@@ -405,9 +405,11 @@ describe("Capshug's Today screen", () => {
     await expect.poll(() => stockOf(client, "Sinvastatina")).toBe(9);
 
     await expect.element(page.getByText("4 doses taken")).toBeVisible();
+    const answer = client.holdNext("undoDoses");
     await page.getByRole("button", { name: "Undo" }).click();
     await expect.element(page.getByRole("button", { name: "Took all" })).toBeVisible();
     await expect.element(page.getByText("All done for today")).not.toBeInTheDocument();
+    answer();
     await expect.poll(() => stockOf(client, "Sinvastatina")).toBe(10);
     await expect.element(page.getByText("4 doses taken")).not.toBeInTheDocument();
   });

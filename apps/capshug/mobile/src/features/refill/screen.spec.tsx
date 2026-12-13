@@ -1,3 +1,4 @@
+import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import type { LocalCapshugClient } from "@capshug/client/local";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -33,7 +34,10 @@ describe("Capshug's Refill screen", () => {
     });
     await page.getByRole("textbox", { name: "How many did you buy?" }).fill("30");
     await page.getByRole("textbox", { name: "Price in USD (optional)" }).fill("12.5");
+    const answer = client.holdNext("recordStock");
     await page.getByRole("button", { name: "Add to stock" }).click();
+    expect(routerNavigations().at(-1)).toBe("back");
+    answer();
     await expect
       .poll(async () => (await client.listMedicines())[0])
       .toMatchObject({ stock: 35, lastPrice: { priceCents: 1250, currency: "USD" } });
@@ -156,19 +160,17 @@ describe("Capshug's Refill screen", () => {
       .toBeVisible();
   });
 
-  test("offline, says the refill needs a connection and keeps what was typed", async () => {
+  test("offline, closes and alerts that the refill needs a connection", async () => {
     const { client } = await show(<RefillScreen medicineId={medicineId} />, {
       before: (client) => addMetformina(client, medicineId),
     });
     await page.getByRole("textbox", { name: "How many did you buy?" }).fill("30");
     onlineManager.setOnline(false);
     await page.getByRole("button", { name: "Add to stock" }).click();
+    expect(routerNavigations()).toContain("back");
     await expect
-      .element(page.getByText("This change needs a connection. Try again when you're back online."))
-      .toBeVisible();
-    await expect
-      .element(page.getByRole("textbox", { name: "How many did you buy?" }))
-      .toHaveValue("30");
+      .element(page.getByRole("alertdialog"))
+      .toHaveAccessibleName("This change needs a connection. Try again when you're back online.");
     expect((await client.listMedicines())[0]).toMatchObject({ stock: 5 });
   });
 

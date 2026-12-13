@@ -39,10 +39,12 @@ describe("pausing a medicine until a date", () => {
     await expect.element(pickerField("Resume on")).toHaveValue("2026-12-05");
     await expect.element(pickerField("At")).toHaveValue("08:00");
     await pick(pickerField("At"), "21:30");
+    const answer = client.holdNext("pauseMedicine");
     await page.getByRole("button", { name: "Pause", exact: true }).click();
-    await expect.poll(routerNavigations).toEqual(["back"]);
+    expect(routerNavigations().at(-1)).toBe("back");
+    answer();
+    await expect.poll(() => client.listMedicines()).toMatchObject([{ status: "paused" }]);
     const [paused] = await client.listMedicines();
-    expect(paused?.status).toBe("paused");
     expect(paused?.pause?.endsAt).toBe(new Date(2026, 11, 5, 21, 30).toISOString());
   });
 

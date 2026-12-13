@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ActionScreen, MainAction, Text, TextField, useLanguage } from "../../ui/index.ts";
 import { amountField, readAmount } from "../medicines/amounts.ts";
 import { WithMedicine } from "../medicines/with-medicine.tsx";
+import { changeAlert } from "../medicines/change-alert.ts";
 import { problemMessage } from "../medicines/problems.ts";
 import { howMuchLabel } from "../medicines/wording.ts";
 
@@ -27,20 +28,18 @@ function CorrectStockForm({ medicine }: { medicine: Medicine }) {
     medicine.stock === null ? "" : amountField(Math.max(medicine.stock, 0), locale),
   );
   const [problem, setProblem] = useState<string>();
-  const [savingProblem, setSavingProblem] = useState<string>();
 
   function save() {
     const amount = readAmount(count);
     setProblem(amount === null ? t("correctStock.invalid") : undefined);
-    setSavingProblem(undefined);
     if (amount === null) return;
-    recordStock.mutate(
-      { medicineId: medicine.id, movement: { id: correctionId, kind: "adjust", count: amount } },
-      {
-        onSuccess: () => router.back(),
-        onError: (error) => setSavingProblem(problemMessage(t, error)),
-      },
-    );
+    void recordStock
+      .mutateAsync({
+        medicineId: medicine.id,
+        movement: { id: correctionId, kind: "adjust", count: amount },
+      })
+      .catch(changeAlert(t, problemMessage));
+    router.back();
   }
 
   return (
@@ -56,8 +55,7 @@ function CorrectStockForm({ medicine }: { medicine: Medicine }) {
         keyboard="decimal"
         error={problem}
       />
-      {savingProblem ? <Text variant="error">{savingProblem}</Text> : null}
-      <MainAction label={t("correctStock.save")} loading={recordStock.isPending} onPress={save} />
+      <MainAction label={t("correctStock.save")} onPress={save} />
     </ActionScreen>
   );
 }

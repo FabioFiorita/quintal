@@ -1,3 +1,4 @@
+import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import type { LocalCapshugClient } from "@capshug/client/local";
 import type { ReactElement } from "react";
 import { describe, expect, test } from "vitest";
@@ -33,7 +34,10 @@ describe("Capshug's Correct stock screen", () => {
     const count = page.getByRole("textbox", { name: "How many do you have now?" });
     await expect.element(count).toHaveValue("15");
     await count.fill("12");
+    const answer = client.holdNext("recordStock");
     await page.getByRole("button", { name: "Save" }).click();
+    expect(routerNavigations().at(-1)).toBe("back");
+    answer();
     await expect
       .poll(async () => (await client.listMedicines())[0])
       .toMatchObject({ stock: 12, boxSize: 15 });

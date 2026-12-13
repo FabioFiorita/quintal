@@ -1,4 +1,4 @@
-import { useDay, useIsOffline, useMedicines, useTakeDoses } from "@capshug/client";
+import { useDay, useMedicines, useTakeDoses } from "@capshug/client";
 import { doseVerb, type Dose, type Medicine } from "@capshug/contracts";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
@@ -17,6 +17,7 @@ import {
   useToday,
   detailList,
 } from "../../ui/index.ts";
+import { changeAlert } from "../medicines/change-alert.ts";
 import { takenAtFor, wallTimeOf } from "../today/clock-time.ts";
 import { loadProblem, problemMessage } from "../today/problems.ts";
 import { doseFacts, dueTime } from "../today/wording.ts";
@@ -73,7 +74,6 @@ function TookItForm({
   const clock = useClock();
   const router = useRouter();
   const now = useNow();
-  const offline = useIsOffline();
   const [time, setTime] = useState(() => wallTimeOf(now, dose));
   const [invalid, setInvalid] = useState(false);
   const takenAt = takenAtFor(time, dose, now);
@@ -84,11 +84,10 @@ function TookItForm({
       setInvalid(true);
       return;
     }
-    take.mutate(
-      { doses: [{ id: dose.id, version: dose.version }], takenAt },
-      { onSuccess: () => router.back() },
-    );
-    if (offline) router.back();
+    void take
+      .mutateAsync({ doses: [{ id: dose.id, version: dose.version }], takenAt })
+      .catch(changeAlert(t, problemMessage));
+    router.back();
   }
 
   return (
@@ -120,14 +119,12 @@ function TookItForm({
         }}
         error={invalid ? t("tookIt.afterNow") : undefined}
       />
-      {take.isError ? <Text variant="error">{problemMessage(t, take.error)}</Text> : null}
       <MainAction
         label={
           takenAt === null
             ? t("tookIt.title", { context })
             : t("tookIt.save", { time: clock.writeTime(time), context })
         }
-        loading={take.isPending || take.isSuccess}
         onPress={save}
       />
     </ActionScreen>

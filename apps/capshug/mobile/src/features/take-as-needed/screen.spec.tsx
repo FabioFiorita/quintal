@@ -54,11 +54,15 @@ describe("Capshug's Take screen for a medicine taken when needed", () => {
     const amount = page.getByRole("textbox", { name: "How many did you take?" });
     await expect.element(amount).toHaveValue("1");
     await amount.fill("2");
+    const answer = client.holdNext("takeAsNeeded");
     await page.getByRole("button", { name: "Take" }).click();
-    await expect.poll(() => routerNavigations().at(-1)).toBe("back");
-    expect((await client.day(today)).done).toMatchObject([
-      { source: "as_needed", status: "taken", amount: 2, takenAt: minuteOf(at(10)) },
-    ]);
+    expect(routerNavigations().at(-1)).toBe("back");
+    answer();
+    await expect
+      .poll(async () => (await client.day(today)).done)
+      .toMatchObject([
+        { source: "as_needed", status: "taken", amount: 2, takenAt: minuteOf(at(10)) },
+      ]);
     expect(await stock(client)).toBe(8);
   });
 

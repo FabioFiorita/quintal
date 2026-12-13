@@ -20,6 +20,7 @@ import {
   readPriceCents,
 } from "../medicines/amounts.ts";
 import { WithMedicine } from "../medicines/with-medicine.tsx";
+import { changeAlert } from "../medicines/change-alert.ts";
 import { problemMessage } from "../medicines/problems.ts";
 import { howMuchLabel } from "../medicines/wording.ts";
 import { deviceCurrency } from "./currency.ts";
@@ -38,7 +39,6 @@ interface Problems {
   quantity?: string;
   date?: string;
   price?: string;
-  saving?: string;
 }
 
 function RefillForm({ medicine }: { medicine: Medicine }) {
@@ -72,8 +72,8 @@ function RefillForm({ medicine }: { medicine: Medicine }) {
     setProblems(found);
     if (amount === null || amount <= 0 || priceCents === null || futureDate) return;
     const occurredAt = purchasedAt(boughtOn, today);
-    recordStock.mutate(
-      {
+    void recordStock
+      .mutateAsync({
         medicineId: medicine.id,
         movement: {
           id: refillId,
@@ -82,12 +82,9 @@ function RefillForm({ medicine }: { medicine: Medicine }) {
           ...(priceCents === undefined || currency === null ? {} : { priceCents, currency }),
           ...(occurredAt === undefined ? {} : { occurredAt }),
         },
-      },
-      {
-        onSuccess: () => router.back(),
-        onError: (error) => setProblems({ saving: problemMessage(t, error) }),
-      },
-    );
+      })
+      .catch(changeAlert(t, problemMessage));
+    router.back();
   }
 
   return (
@@ -130,8 +127,7 @@ function RefillForm({ medicine }: { medicine: Medicine }) {
           ) : null}
         </>
       )}
-      {problems.saving ? <Text variant="error">{problems.saving}</Text> : null}
-      <MainAction label={t("refill.save")} loading={recordStock.isPending} onPress={save} />
+      <MainAction label={t("refill.save")} onPress={save} />
     </ActionScreen>
   );
 }

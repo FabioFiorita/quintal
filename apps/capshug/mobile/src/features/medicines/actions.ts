@@ -9,7 +9,7 @@ import { useRouter } from "expo-router";
 import { Alert } from "react-native";
 import { useLanguage } from "../../ui/index.ts";
 import { useWhenSubscribed } from "../paywall/gate.ts";
-import { requiresSubscription } from "../paywall/refusal.ts";
+import { changeAlert } from "./change-alert.ts";
 import { problemMessage } from "./problems.ts";
 
 export function useMedicineActions() {
@@ -20,10 +20,7 @@ export function useMedicineActions() {
   const archive = useArchiveMedicine();
   const remove = useDeleteMedicine();
   const whenSubscribed = useWhenSubscribed();
-  const failed = (error: unknown) => {
-    if (requiresSubscription(error)) return;
-    Alert.alert(problemMessage(t, error), undefined, [{ text: t("medicines.close") }]);
-  };
+  const failed = changeAlert(t, problemMessage);
 
   return {
     edit: whenSubscribed((medicine: Medicine) => router.navigate(`/medicines/${medicine.id}/edit`)),
@@ -55,9 +52,10 @@ export function useMedicineActions() {
             },
           ]),
     ),
-    archive: whenSubscribed((medicine: Medicine, onArchived?: () => void) =>
-      archive.mutate(medicine.id, { onSuccess: onArchived, onError: failed }),
-    ),
+    archive: whenSubscribed((medicine: Medicine, onArchived?: () => void) => {
+      void archive.mutateAsync(medicine.id).catch(failed);
+      onArchived?.();
+    }),
     remove: whenSubscribed((medicine: Medicine, onDeleted?: () => void) =>
       Alert.alert(
         t("medicines.deleteConfirm", { name: medicine.name }),

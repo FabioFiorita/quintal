@@ -1,10 +1,11 @@
-import { useIsOffline, useNewId, useTakeAsNeeded } from "@capshug/client";
+import { useNewId, useTakeAsNeeded } from "@capshug/client";
 import { doseVerb, type Medicine } from "@capshug/contracts";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
 import { ActionScreen, MainAction, Text, TextField, useLanguage } from "../../ui/index.ts";
 import { amountField, readAmount } from "../medicines/amounts.ts";
 import { WithMedicine } from "../medicines/with-medicine.tsx";
+import { changeAlert } from "../medicines/change-alert.ts";
 import { problemMessage } from "../today/problems.ts";
 
 export function TakeAsNeededScreen({ medicineId }: { medicineId: string }) {
@@ -20,7 +21,6 @@ function TakeAsNeededForm({ medicine }: { medicine: Medicine }) {
   const { t, locale } = useLanguage();
   const router = useRouter();
   const newId = useNewId();
-  const offline = useIsOffline();
   const take = useTakeAsNeeded();
   const [doseId] = useState(newId);
   const [amount, setAmount] = useState(medicine.unit === "count" ? amountField(1, locale) : "");
@@ -31,14 +31,13 @@ function TakeAsNeededForm({ medicine }: { medicine: Medicine }) {
     const taken = readAmount(amount);
     setInvalid(taken === null || taken <= 0);
     if (taken === null || taken <= 0) return;
-    take.mutate(
-      {
+    void take
+      .mutateAsync({
         medicineId: medicine.id,
         dose: { id: doseId, amount: taken, takenAt: new Date().toISOString() },
-      },
-      { onSuccess: () => router.back() },
-    );
-    if (offline) router.back();
+      })
+      .catch(changeAlert(t, problemMessage));
+    router.back();
   }
 
   return (
@@ -59,8 +58,7 @@ function TakeAsNeededForm({ medicine }: { medicine: Medicine }) {
         keyboard="decimal"
         error={invalid ? t("takeAsNeeded.invalid", { context }) : undefined}
       />
-      {take.isError ? <Text variant="error">{problemMessage(t, take.error)}</Text> : null}
-      <MainAction label={t("today.take", { context })} loading={take.isPending} onPress={save} />
+      <MainAction label={t("today.take", { context })} onPress={save} />
     </ActionScreen>
   );
 }
