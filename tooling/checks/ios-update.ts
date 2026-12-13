@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { appleAppIds } from "../release/apple-app-ids.ts";
+import { appleAppIdFor } from "../release/apple-app-ids.ts";
 import { readEasJson, type PhoneApp } from "../release/eas-profile.ts";
 
 export const iosUpdateMessage =
@@ -11,6 +11,7 @@ export const iosUpdateMessage =
 export const minimumIos: Partial<Record<PhoneApp, string>> = { capshug: "27.0" };
 
 export interface IosBuild {
+  readonly profile?: string;
   readonly bundleIdentifier: string | undefined;
   readonly deploymentTargets: readonly {
     readonly where: string;
@@ -29,13 +30,14 @@ function lower(version: string, than: string) {
 }
 
 export function iosUpdateProblems(app: PhoneApp, build: IosBuild) {
-  const live = appleAppIds[app].bundleIdentifier;
+  const profile = build.profile ?? "production";
+  const expected = appleAppIdFor(app, profile).bundleIdentifier;
   const minimum = minimumIos[app];
   const problems = [
-    ...(build.bundleIdentifier === live
+    ...(build.bundleIdentifier === expected
       ? []
       : [
-          `The ${app} release build's bundle id is ${build.bundleIdentifier ?? "unset"}, but the live app's is ${live}.`,
+          `The ${app} ${profile} build's bundle id is ${build.bundleIdentifier ?? "unset"}, expected ${expected}.`,
         ]),
     ...(minimum === undefined
       ? []
@@ -79,6 +81,7 @@ export function iosReleaseBuild(app: PhoneApp, mobile: URL, profile = "productio
     return { where: `apps/${app}/mobile/${file}`, target: deploymentTarget };
   });
   return {
+    profile,
     bundleIdentifier: ios.bundleIdentifier,
     deploymentTargets: [
       { where: `apps/${app}/mobile/app.config.ts`, target: ios.deploymentTarget },

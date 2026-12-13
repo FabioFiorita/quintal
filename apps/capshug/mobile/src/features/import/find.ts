@@ -7,7 +7,7 @@ import {
 } from "@quintal/import/client";
 import type { OldAppData, OldDatabaseFile } from "@quintal/import/device";
 import type { LegacyImportPayload } from "@capshug/contracts";
-import appGroup from "../../../app-group.json" with { type: "json" };
+import { appGroup } from "../../../identity.ts";
 import { cleanOldCapshug, type OldCapshugSummary } from "./clean.ts";
 
 export const oldCapshugDatabase = "SQLiteData.db";
@@ -60,7 +60,7 @@ export const oldCapshugFile: OldDatabaseFile = {
 
 export const oldCapshug4File: OldDatabaseFile = {
   name: oldCapshug4Store,
-  group: appGroup.id,
+  group: appGroup,
   tables: { ZMEDICATION: ["Z_PK"], ZHISTORIC: ["Z_PK"], ZPRICERECORD: ["Z_PK"] },
 };
 

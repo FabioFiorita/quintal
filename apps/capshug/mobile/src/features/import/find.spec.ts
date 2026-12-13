@@ -6,7 +6,7 @@ import { createPhoneOldAppData } from "@quintal/import/device/mobile";
 import { phoneContainer, writeOldDatabase } from "@quintal/import/device/testing";
 import { legacyImportPayloadSchema, normalizeLegacyImport } from "@capshug/contracts";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import appGroup from "../../../app-group.json" with { type: "json" };
+import { appGroup } from "../../../identity.ts";
 import {
   findOldCapshug,
   oldCapshug4Store,
@@ -57,7 +57,7 @@ function iPhoneWith(fixture: OldAppFixture, layout = capshug501Schema): OldAppDa
       continue;
     }
     const older = name === oldCapshug4Store;
-    writeOldDatabase(older ? container.appGroup(appGroup.id) : container.applicationSupport, {
+    writeOldDatabase(older ? container.appGroup(appGroup) : container.applicationSupport, {
       name,
       schema: older ? capshug4StoreSchema : layout,
       tables,

@@ -26,7 +26,7 @@ test("refuses another bundle id and a lower or missing deployment target, with t
       ],
     }),
   ).toEqual([
-    "The capshug release build's bundle id is com.fabiofiorita.capshug, but the live app's is com.fabiofiorita.meuMedicamento.",
+    "The capshug production build's bundle id is com.fabiofiorita.capshug, expected com.fabiofiorita.meuMedicamento.",
     "apps/capshug/mobile/app.config.ts targets iOS 26.4, but capshug needs iOS 27.0 or later.",
     "apps/capshug/mobile/targets/widget/expo-target.config.json targets iOS unset, but capshug needs iOS 27.0 or later.",
     iosUpdateMessage,
@@ -36,8 +36,25 @@ test("refuses another bundle id and a lower or missing deployment target, with t
 test("Capshug's release build is an update of the live app", () => {
   const build = iosReleaseBuild("capshug", new URL("../../apps/capshug/mobile/", import.meta.url));
   expect(build).toEqual({
+    profile: "production",
     bundleIdentifier: "com.fabiofiorita.meuMedicamento",
     deploymentTargets: [app, widget],
   });
   expect(iosUpdateProblems("capshug", build)).toEqual([]);
+});
+
+test("preview and production cannot ship under each other's bundle IDs", () => {
+  const mobile = new URL("../../apps/capshug/mobile/", import.meta.url);
+  const preview = iosReleaseBuild("capshug", mobile, "preview");
+  expect(preview.bundleIdentifier).toBe("com.fabiofiorita.capshug.preview");
+  expect(iosUpdateProblems("capshug", preview)).toEqual([]);
+  expect(iosUpdateProblems("capshug", { ...preview, profile: "production" })).toContain(
+    iosUpdateMessage,
+  );
+  expect(
+    iosUpdateProblems("capshug", {
+      ...preview,
+      bundleIdentifier: "com.fabiofiorita.meuMedicamento",
+    }),
+  ).toContain(iosUpdateMessage);
 });

@@ -3,7 +3,10 @@ import SwiftUI
 import UIKit
 
 enum Capshug {
-  static let appGroup = "group.com.fabiofiorita.meumedicamento"
+  static let appGroup =
+    Bundle.main.bundleIdentifier?.hasPrefix("com.fabiofiorita.capshug.preview") == true
+    ? "group.com.fabiofiorita.capshug.preview"
+    : "group.com.fabiofiorita.meumedicamento"
   static let sessionKey = "capshug.session"
   static let violet = Color(red: 109 / 255, green: 59 / 255, blue: 230 / 255)
   static let runningLow = Color(

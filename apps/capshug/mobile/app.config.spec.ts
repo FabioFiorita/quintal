@@ -11,7 +11,7 @@ import {
 } from "../../../tooling/checks/ios-permission-reasons.ts";
 import { mobileTokens, themeFont } from "../../../tooling/lint/mobile-tokens.ts";
 import { appleAppIds as appleRegistrations } from "../../../tooling/release/apple-app-ids.ts";
-import appGroup from "./app-group.json" with { type: "json" };
+import { appGroup } from "./identity.ts";
 import { alarmTint } from "./src/integrations/alarms/tint.ts";
 import config, { headingFontFiles, revenueCatPaywallFonts } from "./app.config.ts";
 import { appShortcuts } from "./src/features/widgets/shortcuts.ts";
@@ -25,12 +25,12 @@ function pluginOptions(name: string) {
   return plugin[1] as Record<string, unknown>;
 }
 
-test("every phone build is the one store app, so sign-in, purchases and pushes need one setup", () => {
+test("the default app keeps the store identity", () => {
   expect(config.ios?.bundleIdentifier).toBe("com.fabiofiorita.meuMedicamento");
   expect(config.android?.package).toBe("com.fabiofiorita.meuMedicamento");
-  expect(phoneSchemes, "The server trusts the phone's scheme, so sign-in works from it").toEqual([
+  expect(phoneSchemes, "The server trusts the phone's scheme, so sign-in works from it").toContain(
     config.scheme,
-  ]);
+  );
   expect(config.version).toBe(appVersion.version);
   expect(config.ios?.appStoreUrl).toBe(appStoreUrl);
 });
@@ -81,7 +81,7 @@ test("the phone asks for the camera, photos and microphone with Capshug's reason
 });
 
 test("iOS links the app to every server it signs in to, so 1Password and Passwords offer that site's logins", () => {
-  expect(appleAppIds).toEqual([`${config.ios?.appleTeamId}.${config.ios?.bundleIdentifier}`]);
+  expect(appleAppIds).toContain(`${config.ios?.appleTeamId}.${config.ios?.bundleIdentifier}`);
   expect(config.ios?.associatedDomains).toEqual(
     webCredentialHosts.map((host) => `webcredentials:${host}`),
   );
@@ -128,7 +128,9 @@ test("SYS-1: the Next medicine widget takes the old widget's bundle ID and share
     new URL("./targets/widget/_shared/Capshug.swift", import.meta.url),
     "utf8",
   );
-  expect(swift).toContain(`static let appGroup = "${appGroup.id}"`);
+  expect(swift).toContain(`hasPrefix("com.fabiofiorita.capshug.preview")`);
+  expect(swift).toContain(`? "group.com.fabiofiorita.capshug.preview"`);
+  expect(swift).toContain(`: "${appGroup}"`);
   expect(swift).toContain(`static let sessionKey = "${sessionKey}"`);
   const theme = mobileTokens(readFileSync(new URL("./src/ui/theme.css", import.meta.url), "utf8"));
   for (const variant of [theme.light, theme.dark]) {
