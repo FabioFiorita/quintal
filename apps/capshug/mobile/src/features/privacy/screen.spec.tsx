@@ -9,7 +9,8 @@ const mentions = {
   en: {
     server: "stored on Capshug's server at capshug.fabiofiorita.com",
     ai: "Apple's Private Cloud Compute reads it first",
-    photos: "The photo is deleted right after it's read",
+    openai: "OpenAI reads it",
+    photos: "Capshug discards the photo after reading it",
     analytics: "through PostHog",
     noHealthData: "never carry medicine names, amounts",
     lgpd: "LGPD",
@@ -20,7 +21,8 @@ const mentions = {
   "pt-BR": {
     server: "ficam no servidor do Capshug, em capshug.fabiofiorita.com",
     ai: "o Private Cloud Compute da Apple lê primeiro",
-    photos: "A foto é apagada logo depois da leitura",
+    openai: "a OpenAI lê",
+    photos: "O Capshug descarta a foto após a leitura",
     analytics: "pelo PostHog",
     noHealthData: "nunca levam nomes de remédios, quantidades",
     lgpd: "LGPD",

@@ -233,7 +233,7 @@ export default {
     "If you start the free week, Tastik emails you once, two days before it ends, to say when it ends and where to manage the subscription. To write it in your language, with the date where you are, Tastik keeps your device's language and the time zone it connects from, as of the last time it checked your subscription. The email has no advertising.",
   "privacy.services.title": "Services that handle data",
   "privacy.services.1":
-    "Cloudflare runs Tastik and this site, stores accounts and lists, and keeps short technical logs to protect them. Resend sends the emails that confirm your address, reset your password or remind you before your free week ends, and handles support email. PostHog stores visit and error records, in the United States. RevenueCat keeps track of subscriptions. It gets your account's ID and what you bought, never your lists. When you start a list from a description or add items from a note, Google Gemini reads what you wrote, and for a note the list's name and kind, to suggest the list or its items. Google doesn't use it to train its models. Payments go through Apple's App Store, Google Play or, on the web, Stripe, which get the email and payment details you enter there.",
+    "Cloudflare runs Tastik and this site, stores accounts and lists, and keeps short technical logs to protect them. Resend sends the emails that confirm your address, reset your password or remind you before your free week ends, and handles support email. PostHog stores visit and error records, in the United States. RevenueCat keeps track of subscriptions. It gets your account's ID and what you bought, never your lists. When you start a list from a description or add items from a note, OpenAI reads what you wrote, and for a note the list's name and kind, to suggest the list or its items. OpenAI doesn't use this data for training by default. It may keep it for up to 30 days to detect abuse. Payments go through Apple's App Store, Google Play or, on the web, Stripe, which get the email and payment details you enter there.",
   "privacy.keep.title": "How long it's kept",
   "privacy.keep.1":
     "Your lists stay until you delete them. A deleted list can remain in Cloudflare's recovery copies for up to 30 days. Visit and error records are kept for up to one year, then deleted.",
@@ -856,14 +856,14 @@ export default {
   "dictation.error.no_speech": "Tastik didn't hear anything. Try again.",
   "dictation.error.failed": "Dictation stopped. Try again.",
   "smartAdd.action": "Smart Add",
-  "aiConsent.title": "Send it to Google (Gemini)?",
+  "aiConsent.title": "Send it to OpenAI?",
   "aiConsent.detail":
-    "Smart Add and Describe a list send what you type to Google (Gemini), and Smart Add also sends the list's name and kind. Google doesn't use it to train its models. You can turn AI features off at any time.",
+    "Smart Add and Describe a list send what you type to OpenAI, and Smart Add also sends the list's name and kind. OpenAI doesn't use this data for training by default. It may keep it for up to 30 days to detect abuse. You can turn AI features off at any time.",
   "aiConsent.privacy": "Privacy Policy",
   "aiConsent.notNow": "Not now",
   "aiConsent.allow": "Allow",
   "account.aiFeatures": "AI features",
-  "account.aiFeaturesDetail": "Smart Add and Describe a list use Google (Gemini).",
+  "account.aiFeaturesDetail": "Smart Add and Describe a list use OpenAI.",
   "appUpdate.title": "Tastik {{version}}",
   "appUpdate.checking": "Checking for updates…",
   "appUpdate.current": "You have the latest version.",

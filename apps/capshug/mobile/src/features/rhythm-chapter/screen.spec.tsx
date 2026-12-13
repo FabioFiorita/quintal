@@ -112,6 +112,22 @@ describe("Your rhythm chapters", () => {
     expect(routerNavigations()).toEqual(["/rhythm/50"]);
   });
 
+  test("RHY-4: without consent the chapter shows local facts without sending them for writing", async () => {
+    let writeChapter;
+    await show(<RhythmChapterRoute />, {
+      ...deviceClock,
+      aiChoice: { enabled: true, consented: false },
+      before: async (client) => {
+        await takeDoses(client, 50);
+        writeChapter = vi.spyOn(client, "writeChapter");
+      },
+    });
+    await expect
+      .element(page.getByRole("button", { name: "Longest run on time: 5 days" }))
+      .toBeVisible();
+    expect(writeChapter).not.toHaveBeenCalled();
+  });
+
   test("RHY-4: Apple's model writes the chapter, and a sentence opens the days behind it", async () => {
     let facts: ChapterFact[] = [];
     const harness = await show(<RhythmChapterRoute />, {

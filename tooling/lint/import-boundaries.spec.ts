@@ -104,11 +104,11 @@ const rejected = {
     "packages/ai/src/server/tanstack.ts",
   ],
   "server/src/features/smart-add/vendor.ts": [
-    'import "@tanstack/ai-openai";',
+    'import "@tanstack/openai-base";',
     "packages/ai/src/server/tanstack.ts",
   ],
-  "server/src/features/medicines/gemini.ts": [
-    'import { createGeminiChat } from "@tanstack/ai-gemini";',
+  "server/src/features/medicines/openai.ts": [
+    'import { createOpenaiChat } from "@tanstack/ai-openai";',
     "packages/ai/src/server/tanstack.ts",
   ],
   "server/src/features/medicines/draft.ts": [
@@ -702,8 +702,8 @@ const rejectedInPackages = {
     "only web apps and sites (apps/*/web, apps/*/site)",
   ],
   "src/server/tanstack.ts": ['import "@tanstack/ai";', "packages/ai/src/server/tanstack.ts"],
-  "src/server/gemini.ts": [
-    'import { createGeminiChat } from "@tanstack/ai-gemini";',
+  "src/server/openai.ts": [
+    'import { createOpenaiChat } from "@tanstack/ai-openai";',
     "packages/ai/src/server/tanstack.ts",
   ],
   "src/server/generate.ts": [

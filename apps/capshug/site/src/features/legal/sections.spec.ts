@@ -54,7 +54,7 @@ describe("the privacy, terms and support pages", () => {
         "PostHog",
         "RevenueCat",
         "App Store",
-        "Gemini",
+        "OpenAI",
         "Google",
         "Private Cloud Compute",
         "LGPD",

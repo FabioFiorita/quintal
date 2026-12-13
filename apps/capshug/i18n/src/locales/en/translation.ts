@@ -996,12 +996,12 @@ export default {
   "archived.restore": "Restore",
   "archived.restoreName": "Restore {{name}}",
   "archived.offline": "You're offline. Restoring a medicine needs a connection.",
-  "aiNotice.title": "Send it to Google (Gemini)?",
+  "aiNotice.title": "Send it to OpenAI?",
   "aiNotice.detail":
-    "To fill in the medicine's details, Capshug sends the photo or description you add to Google (Gemini). Google doesn't use it to train its models, and the photo is deleted right after it's read. You can turn AI features off in Settings.",
-  "aiNotice.titleWithApple": "Send it to Apple or Google?",
+    "Capshug sends your photo or description to OpenAI to fill in medicine details. To write rhythm chapters, it sends medicine names and dose statistics. OpenAI doesn't train on this data by default but may keep it for up to 30 days to detect abuse. You can turn AI off in Settings.",
+  "aiNotice.titleWithApple": "Send to Apple or OpenAI?",
   "aiNotice.detailWithApple":
-    "To fill in the medicine's details, Capshug sends the photo or description you add to Apple's Private Cloud Compute, which uses it only to answer and keeps nothing. If Apple can't read it, Capshug sends it to Google (Gemini), which doesn't use it to train its models and deletes the photo right after it's read. You can turn AI features off in Settings.",
+    "Capshug uses Apple's Private Cloud Compute first. It keeps nothing. If Apple can't help, Capshug sends OpenAI your photo or description to fill in medicine details, or medicine names and dose statistics to write rhythm chapters. OpenAI doesn't train on this data by default but may keep it for up to 30 days to detect abuse. You can turn AI off in Settings.",
   "aiNotice.privacy": "Privacy Policy",
   "aiNotice.notNow": "Not now",
   "aiNotice.allow": "Allow",
@@ -1095,12 +1095,12 @@ export default {
   "md.links": "Links",
   "privacy.description": "What Capshug keeps about you, why, and what you can do about it.",
   "privacy.ai.provider":
-    "Capshug's AI providers are Apple's Private Cloud Compute, on an iPhone or iPad with Apple Intelligence, and Google's Gemini API. Each reads the photo or text only to answer Capshug and doesn't use it to train its models. Adding with AI is optional, and you can always enter a medicine by hand.",
+    "With your permission, the same providers can also turn facts about your doses, including medicine names, into sentences for your rhythm chapters. You can always add medicines by hand and read the facts without AI.",
   "privacy.site.title": "This website",
   "privacy.site.1":
     "This website counts page views through PostHog. It records the page and its language, the example schedule you try and the button you press to get the app, and for an error, the message and your browser and system. It sets no cookies and stores nothing on your device, so visits aren't linked to each other or to your account. Cloudflare serves the website.",
   "privacy.services.2":
-    "Apple's Private Cloud Compute and Google's Gemini API read the photos and descriptions you add with AI.",
+    "Apple's Private Cloud Compute and OpenAI process photos and descriptions for medicine entries and dose statistics and medicine names for rhythm chapters.",
   "terms.description": "The terms for using Capshug and this website.",
   "terms.account.2":
     "You can delete your account at any time in Settings. That deletes every medicine, dose and refill in it. An App Store subscription keeps renewing until you cancel it.",
@@ -1129,7 +1129,7 @@ export default {
   "support.delete.1":
     "In Settings, open Sign-in and security and choose Delete account. Your account and every medicine, dose and refill in it are deleted. An App Store subscription keeps renewing until you cancel it.",
   "privacy.title": "Privacy Policy",
-  "privacy.updated": "Updated December 10, 2026",
+  "privacy.updated": "Updated December 13, 2026",
   "privacy.intro":
     "This policy explains what Capshug keeps about you, why, and what you can do about it. It follows Brazil's data protection law, the LGPD.",
   "privacy.who.title": "Who is responsible",
@@ -1149,11 +1149,11 @@ export default {
   "privacy.reminders.title": "Reminders",
   "privacy.reminders.1":
     "The server sends reminders through Expo's push service and Apple's notification service. A reminder includes the medicine's name, so you know what to take.",
-  "privacy.ai.title": "Adding medicines with AI",
+  "privacy.ai.title": "How Capshug uses AI",
   "privacy.ai.1":
-    "When you add a medicine from a photo, by speaking or by describing it, Capshug sends that photo or text to an AI only to fill in the medicine's details for you to check. On an iPhone or iPad with Apple Intelligence, Apple's Private Cloud Compute reads it first. Otherwise, or when Apple can't read it, Google Gemini reads it.",
+    "When you add a medicine from a photo, by speaking or by describing it, Capshug sends that photo or text to an AI only to fill in the medicine's details for you to check. On an iPhone or iPad with Apple Intelligence, Apple's Private Cloud Compute reads it first. Otherwise, or when Apple can't read it, OpenAI reads it.",
   "privacy.ai.2":
-    "The photo is deleted right after it's read. Neither photos nor text are kept or used to train AI.",
+    "Capshug discards the photo after reading it. Apple's Private Cloud Compute keeps nothing. By default, OpenAI doesn't use API data for training, but it may keep it for up to 30 days to detect abuse.",
   "privacy.ai.3":
     "When you speak, your phone's own speech recognition turns it into text before Capshug sees it.",
   "privacy.analytics.title": "Analytics and crash reports",

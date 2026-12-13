@@ -1012,12 +1012,12 @@ export default {
   "archived.restore": "Restaurar",
   "archived.restoreName": "Restaurar {{name}}",
   "archived.offline": "Você está offline. Restaurar um remédio precisa de conexão.",
-  "aiNotice.title": "Enviar ao Google (Gemini)?",
+  "aiNotice.title": "Enviar para a OpenAI?",
   "aiNotice.detail":
-    "Para preencher os dados do remédio, o Capshug envia a foto ou a descrição que você adicionar ao Google (Gemini). O Google não usa isso para treinar os modelos dele, e a foto é apagada logo depois da leitura. Você pode desligar os recursos de IA em Ajustes.",
-  "aiNotice.titleWithApple": "Enviar à Apple ou ao Google?",
+    "O Capshug envia sua foto ou descrição para a OpenAI preencher os dados do remédio. Para escrever os capítulos do seu ritmo, envia nomes de remédios e estatísticas das doses. Por padrão, a OpenAI não usa esses dados para treinar modelos, mas pode guardá-los por até 30 dias para detectar abusos. Você pode desativar a IA em Ajustes.",
+  "aiNotice.titleWithApple": "Enviar para a Apple ou a OpenAI?",
   "aiNotice.detailWithApple":
-    "Para preencher os dados do remédio, o Capshug envia a foto ou a descrição que você adicionar ao Private Cloud Compute da Apple, que usa isso só para responder e não guarda nada. Se a Apple não conseguir ler, o Capshug envia ao Google (Gemini), que não usa isso para treinar os modelos dele e apaga a foto logo depois da leitura. Você pode desligar os recursos de IA em Ajustes.",
+    "O Capshug usa primeiro o Private Cloud Compute da Apple, que não guarda nada. Se a Apple não conseguir responder, o Capshug envia à OpenAI a foto ou descrição para preencher os dados do remédio ou os nomes de remédios e estatísticas das doses para escrever os capítulos do seu ritmo. Por padrão, a OpenAI não usa esses dados para treinar modelos, mas pode guardá-los por até 30 dias para detectar abusos. Você pode desativar a IA em Ajustes.",
   "aiNotice.privacy": "Política de Privacidade",
   "aiNotice.notNow": "Agora não",
   "aiNotice.allow": "Permitir",
@@ -1114,12 +1114,12 @@ export default {
   "md.links": "Links",
   "privacy.description": "O que o Capshug guarda sobre você, por quê, e o que você pode fazer.",
   "privacy.ai.provider":
-    "Os provedores de IA do Capshug são o Private Cloud Compute da Apple, num iPhone ou iPad com Apple Intelligence, e a API Gemini, do Google. Cada um lê a foto ou o texto só para responder ao Capshug e não usa nada disso para treinar seus modelos. Adicionar com IA é opcional, e você sempre pode preencher um remédio à mão.",
+    "Com sua permissão, esses mesmos serviços também podem transformar dados sobre as doses, incluindo nomes de remédios, em frases para os capítulos do seu ritmo. Você sempre pode adicionar remédios à mão e ler os dados sem IA.",
   "privacy.site.title": "Este site",
   "privacy.site.1":
     "Este site conta as visitas às páginas pelo PostHog. Ele registra a página e o idioma, o exemplo de horário que você experimenta e o botão que você toca para baixar o app e, num erro, a mensagem e o seu navegador e sistema. Ele não usa cookies e não guarda nada no seu aparelho, então as visitas não ficam ligadas umas às outras nem à sua conta. A Cloudflare serve o site.",
   "privacy.services.2":
-    "O Private Cloud Compute da Apple e a API Gemini, do Google, leem as fotos e descrições que você adiciona com IA.",
+    "O Private Cloud Compute da Apple e a OpenAI processam fotos e descrições para adicionar remédios e estatísticas das doses e nomes de remédios para escrever os capítulos do seu ritmo.",
   "terms.description": "Os termos de uso do Capshug e deste site.",
   "terms.account.2":
     "Você pode apagar sua conta quando quiser, em Ajustes. Isso apaga todos os remédios, doses e reposições dela. Uma assinatura da App Store continua sendo renovada até você cancelar.",
@@ -1148,7 +1148,7 @@ export default {
   "support.delete.1":
     "Em Ajustes, abra Acesso e segurança e escolha Apagar conta. Sua conta e todos os remédios, doses e reposições dela são apagados. Uma assinatura da App Store continua sendo renovada até você cancelar.",
   "privacy.title": "Política de Privacidade",
-  "privacy.updated": "Atualizada em 10 de dezembro de 2026",
+  "privacy.updated": "Atualizada em 13 de dezembro de 2026",
   "privacy.intro":
     "Esta política explica o que o Capshug guarda sobre você, por quê, e o que você pode fazer a respeito. Ela segue a Lei Geral de Proteção de Dados (LGPD).",
   "privacy.who.title": "Quem é o responsável",
@@ -1168,11 +1168,11 @@ export default {
   "privacy.reminders.title": "Lembretes",
   "privacy.reminders.1":
     "O servidor envia os lembretes pelo serviço de notificações da Expo e da Apple. Cada lembrete traz o nome do remédio, para você saber o que tomar.",
-  "privacy.ai.title": "Adicionar remédios com IA",
+  "privacy.ai.title": "Como o Capshug usa IA",
   "privacy.ai.1":
-    "Quando você adiciona um remédio por foto, falando ou descrevendo, o Capshug envia essa foto ou texto a uma IA só para preencher os dados do remédio para você conferir. Num iPhone ou iPad com Apple Intelligence, o Private Cloud Compute da Apple lê primeiro. Nos outros casos, ou quando a Apple não consegue ler, o Google Gemini lê.",
+    "Quando você adiciona um remédio por foto, falando ou descrevendo, o Capshug envia essa foto ou texto a uma IA só para preencher os dados do remédio para você conferir. Num iPhone ou iPad com Apple Intelligence, o Private Cloud Compute da Apple lê primeiro. Nos outros casos, ou quando a Apple não consegue ler, a OpenAI lê.",
   "privacy.ai.2":
-    "A foto é apagada logo depois da leitura. Fotos e textos não são guardados nem usados para treinar IA.",
+    "O Capshug descarta a foto após a leitura. O Private Cloud Compute da Apple não guarda nada. Por padrão, a OpenAI não usa os dados da API para treinar modelos, mas pode guardá-los por até 30 dias para detectar abusos.",
   "privacy.ai.3":
     "Quando você fala, o reconhecimento de voz do próprio celular transforma a fala em texto antes de o Capshug receber.",
   "privacy.analytics.title": "Estatísticas de uso e relatórios de erro",

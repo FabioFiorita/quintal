@@ -22,13 +22,15 @@ export const aiChoiceStorageKey = "ai-choice";
 
 export const defaultAiChoice: AiChoice = { enabled: true, consented: false };
 
-const storedSchema = z.object({ enabled: z.boolean(), consented: z.boolean() });
+const storedSchema = z.object({ enabled: z.boolean(), openaiConsent: z.boolean().default(false) });
 
 function parseChoice(stored: string | null): AiChoice {
   if (stored === null) return defaultAiChoice;
   try {
     const parsed = storedSchema.safeParse(JSON.parse(stored));
-    return parsed.success ? parsed.data : defaultAiChoice;
+    return parsed.success
+      ? { enabled: parsed.data.enabled, consented: parsed.data.openaiConsent }
+      : defaultAiChoice;
   } catch {
     return defaultAiChoice;
   }
@@ -59,7 +61,10 @@ export function aiChoiceOnDevice(storage: AiChoiceStorage): AiChoiceOnDevice {
   async function save(next: AiChoice) {
     settle(next);
     try {
-      await storage.setItem(aiChoiceStorageKey, JSON.stringify(next));
+      await storage.setItem(
+        aiChoiceStorageKey,
+        JSON.stringify({ enabled: next.enabled, openaiConsent: next.consented }),
+      );
     } catch {
       return;
     }
