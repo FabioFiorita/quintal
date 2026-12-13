@@ -75,6 +75,7 @@ catalog:
   expo-task-manager: 58.0.14
   expo-updates: 58.0.23
   expo-web-browser: 58.1.0
+  fflate: 0.8.3
   jsonc-parser: 3.3.1
   react-native: 0.88.1
   react-native-purchases: 11.1.1

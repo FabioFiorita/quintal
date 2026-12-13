@@ -1860,7 +1860,7 @@
     },
     "/api/medicines/{medicineId}/info": {
       "get": {
-        "description": "Links the medicine to its official leaflet in Anvisa's public search through its catalog code. Works without a subscription.",
+        "description": "Returns a leaflet link only for Anvisa registrations. RxTerms names have no Anvisa leaflet. Works without a subscription.",
         "parameters": [
           {
             "schema": {
@@ -1889,7 +1889,7 @@
                     "leafletUrl": {
                       "type": ["string", "null"],
                       "format": "uri",
-                      "description": "The medicine's official leaflet in Anvisa's public search; null when the medicine isn't linked to a catalog entry or the catalog can't be reached."
+                      "description": "The medicine's official leaflet in Anvisa's public search; null for RxTerms, unlinked medicines or an unavailable catalog."
                     }
                   },
                   "required": ["activeIngredient", "catalogCode", "leafletUrl"],
@@ -2098,8 +2098,19 @@
     },
     "/api/catalog/medicines": {
       "get": {
-        "description": "Suggests medicine names from Brazil's Anvisa catalog while a name is typed, each with its active ingredient and catalog code. Works before signing in and without a subscription, so the first run can use it; each connection gets a limited number of searches a minute.",
+        "description": "Suggests medicine names from Anvisa in Brazil or RxTerms in the US while a name is typed, each with its active ingredient and catalog code. Works before signing in and without a subscription, so the first run can use it; each connection gets a limited number of searches a minute.",
         "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$",
+              "description": "Device country (ISO 3166-1 alpha-2). BR uses Anvisa, US uses RxTerms. Other regions have no catalog. Omitted means BR for older clients."
+            },
+            "required": false,
+            "description": "Device country (ISO 3166-1 alpha-2). BR uses Anvisa, US uses RxTerms. Other regions have no catalog. Omitted means BR for older clients.",
+            "name": "region",
+            "in": "query"
+          },
           {
             "schema": {
               "type": "string",
@@ -2144,7 +2155,7 @@
                     }
                   },
                   "required": ["medicines"],
-                  "description": "Registered medicines in Brazil's Anvisa catalog whose names start with what was typed, then those holding a word that starts with each typed word, one per name, each group in alphabetical order. Empty when none match or the catalog can't be reached."
+                  "description": "Medicines in the selected region's catalog whose names start with what was typed, then those holding a word that starts with each typed word, one per name, each group in alphabetical order. Empty when none match or the catalog can't be reached."
                 }
               }
             }
@@ -2648,6 +2659,11 @@
                   {
                     "type": "object",
                     "properties": {
+                      "region": {
+                        "type": "string",
+                        "pattern": "^[A-Z]{2}$",
+                        "description": "Device country (ISO 3166-1 alpha-2). BR uses Anvisa, US uses RxTerms. Other regions have no catalog. Omitted means BR for older clients."
+                      },
                       "text": {
                         "type": "string",
                         "minLength": 1,
@@ -2661,6 +2677,11 @@
                   {
                     "type": "object",
                     "properties": {
+                      "region": {
+                        "type": "string",
+                        "pattern": "^[A-Z]{2}$",
+                        "description": "Device country (ISO 3166-1 alpha-2). BR uses Anvisa, US uses RxTerms. Other regions have no catalog. Omitted means BR for older clients."
+                      },
                       "photo": {
                         "type": "object",
                         "properties": {
@@ -2684,6 +2705,11 @@
                   {
                     "type": "object",
                     "properties": {
+                      "region": {
+                        "type": "string",
+                        "pattern": "^[A-Z]{2}$",
+                        "description": "Device country (ISO 3166-1 alpha-2). BR uses Anvisa, US uses RxTerms. Other regions have no catalog. Omitted means BR for older clients."
+                      },
                       "drafts": {
                         "type": "array",
                         "items": {

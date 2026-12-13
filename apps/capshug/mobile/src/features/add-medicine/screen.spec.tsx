@@ -1,6 +1,6 @@
 import { CapshugApiError } from "@capshug/client";
 import { scheduleErrorCodes } from "@capshug/contracts";
-import { setUses24hourClock } from "@quintal/mobile-testing/expo-localization";
+import { setUses24hourClock, setRegionCode } from "@quintal/mobile-testing/expo-localization";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { setPlatform } from "@quintal/mobile-testing/react-native";
 import { onlineManager } from "@tanstack/react-query";
@@ -21,11 +21,13 @@ const textbox = (name: string) => page.getByRole("textbox", { name, exact: true 
 const button = (name: string) => page.getByRole("button", { name, exact: true });
 
 beforeEach(() => {
+  setRegionCode("BR");
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date("2026-12-04T15:00:00.000Z"));
 });
 
 afterEach(() => {
+  setRegionCode("US");
   onlineManager.setOnline(true);
   vi.useRealTimers();
 });
@@ -141,6 +143,38 @@ describe("adding a medicine by hand on the phone", () => {
       .toBeVisible();
     expect(await client.listMedicines()).toEqual([]);
   });
+
+  test("ADD-12: a US phone saves the selected RxTerms name and ingredient without a Brazilian leaflet", async () => {
+    setRegionCode("US");
+    const { client } = await show(addByHand);
+    await textbox("Name").fill("Tyle");
+    await button("Tylenol (Oral Pill)").click();
+    await button("As needed").click();
+    await button("Add").click();
+    await expect.poll(routerNavigations).toEqual(["navigation.goBack"]);
+    const [made] = await client.listMedicines();
+    expect(made).toMatchObject({
+      name: "Tylenol (Oral Pill)",
+      activeIngredient: "acetaminophen",
+      catalogCode: "rxterms:1187315",
+    });
+    expect((await client.medicineInfo(made!.id)).leafletUrl).toBeNull();
+  });
+
+  test.each(["CA", "AU", "NZ", null])(
+    "ADD-12: in %s a name stays free text without a catalog request",
+    async (region) => {
+      setRegionCode(region);
+      const { client } = await show(addByHand);
+      const asked = vi.spyOn(client, "catalogMedicines");
+      await textbox("Name").fill("Tylenol");
+      await button("As needed").click();
+      await button("Add").click();
+      await expect.poll(routerNavigations).toEqual(["navigation.goBack"]);
+      expect(asked).not.toHaveBeenCalled();
+      expect(await client.listMedicines()).toMatchObject([{ name: "Tylenol", catalogCode: null }]);
+    },
+  );
 
   test("ADD-12: Anvisa names show under Name as it is typed; one tap fills it, links its ingredient and closes the list", async () => {
     const { client } = await show(addByHand);

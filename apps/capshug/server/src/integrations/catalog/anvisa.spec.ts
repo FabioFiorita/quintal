@@ -2,10 +2,10 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { testDatabase } from "@quintal/api/testing";
 import { afterAll, beforeEach, expect, test } from "vitest";
-import { anvisaCatalog } from "./anvisa.ts";
+import { medicineCatalog } from "./medicine-catalog.ts";
 import { syncAnvisaCatalog } from "./anvisa-sync.ts";
 import { catalogKey, catalogWords } from "./catalog.pure.ts";
-import { anvisaCatalogStore } from "./store.ts";
+import { anvisaCatalogStore, rxTermsStore } from "./store.ts";
 import {
   anvisaFileText,
   anvisaSample,
@@ -40,7 +40,7 @@ testMedicineCatalog("Anvisa's catalog in D1", async (entries) => {
       rowCount: entries.length,
     },
   );
-  return anvisaCatalog(store);
+  return medicineCatalog(store, rxTermsStore(db));
 });
 
 const leafletOf = (registration: string) =>
@@ -53,7 +53,7 @@ test("after the daily sync, matches drafts to real Anvisa registrations", async 
     async () => new Response(streamOf(bytes, 4096)),
     "2026-12-05T06:00:00.000Z",
   );
-  const catalog = anvisaCatalog(store);
+  const catalog = medicineCatalog(store, rxTermsStore(db));
 
   expect(await catalog.match("Losartana 50 mg")).toEqual({
     activeIngredient: "losartana potássica",
@@ -76,7 +76,7 @@ test("after the daily sync, matches drafts to real Anvisa registrations", async 
 });
 
 test("still links a well-formed registration before the first sync", async () => {
-  const catalog = anvisaCatalog(store);
+  const catalog = medicineCatalog(store, rxTermsStore(db));
   expect(await catalog.match("Losartana 50 mg")).toBeNull();
   expect(await catalog.leaflet("105830828")).toEqual({
     leafletUrl: leafletOf("105830828"),
@@ -119,7 +119,7 @@ test("medicines stored before word search are found by any word as soon as the m
         .bind(registrationNumber, name, normalizedName, normalizedName),
     ),
   );
-  const catalog = anvisaCatalog(store);
+  const catalog = medicineCatalog(store, rxTermsStore(db));
   expect(await catalog.suggest("metf")).toEqual([]);
 
   await db.prepare(backfill ?? "").run();

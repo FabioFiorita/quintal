@@ -47,5 +47,8 @@ export const draftMedicinesRoute = medicineRoutes().openapi(route, async (contex
       : draftsFromReading(
           await generateForAccount(context.env.ai, accountId, medicineReadingRequest(input)),
         );
-  return context.json({ drafts: await matchCatalog(context.env.catalog, drafts) }, 200);
+  return context.json(
+    { drafts: await matchCatalog(context.env.catalog, drafts, input.region) },
+    200,
+  );
 });

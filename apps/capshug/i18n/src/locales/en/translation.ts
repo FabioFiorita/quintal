@@ -1043,7 +1043,7 @@ export default {
   "remind.medicine": "Metformin 850 mg",
   "catalog.title": "Type a few letters. Pick the medicine.",
   "catalog.lead":
-    "In Brazil, Capshug suggests names from Anvisa's catalog as you type, each with its active ingredient. You can also add a medicine from a photo of the box or by saying it.",
+    "As you type, Capshug suggests medicines and their active ingredients from RxTerms in the US and Anvisa in Brazil. You can also add a medicine from a photo of the box or by saying it.",
   "packs.title": "Every dose pops a bubble.",
   "packs.lead":
     "Each medicine is a blister pack, so you see what's left at a glance. With less than a week to go, it turns amber with a Refill button, and a reminder tells you it's time to buy more.",
@@ -1123,7 +1123,7 @@ export default {
     "In Capshug, open Settings and choose Manage subscription, or open the Settings app on your iPhone, tap your name, then Subscriptions. After it ends, reminders keep coming for 30 days, then stop.",
   "support.leaflet.title": "Find a medicine's leaflet",
   "support.leaflet.1":
-    "For a medicine from Anvisa's catalog, open it and choose Leaflet on Anvisa.",
+    "Open a medicine from Brazil's catalog and choose Leaflet on Anvisa. US suggestions from RxTerms don't include a leaflet.",
   "support.report.title": "Send your doctor a report",
   "support.report.1":
     "Open Reports, choose the period and the medicine, then Share report. Capshug makes a PDF you can send or print.",

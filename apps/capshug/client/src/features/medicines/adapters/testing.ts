@@ -601,6 +601,11 @@ const dipirona = {
 };
 
 export const catalogForSuite: readonly CatalogEntry[] = [
+  {
+    name: "Tylenol (Oral Pill)",
+    activeIngredient: "acetaminophen",
+    catalogCode: "rxterms:1187315",
+  },
   { ...dipirona, catalogCode: "183260015" },
   dipirona,
   { name: "NOVALGINA", activeIngredient: "dipirona monoidratada", catalogCode: "183260007" },
@@ -627,6 +632,16 @@ export function testCapshugCatalog(
 
     beforeEach(async () => {
       client = await freshClient(catalogForSuite);
+    });
+
+    test("ADD-12: searches only the requested country", async () => {
+      expect((await client.catalogMedicines("tyle", undefined, "US")).medicines).toMatchObject([
+        { catalogCode: "rxterms:1187315" },
+      ]);
+      expect((await client.catalogMedicines("tyle", undefined, "BR")).medicines).toEqual([]);
+      for (const region of ["CA", "AU", "NZ"])
+        expect((await client.catalogMedicines("dipi", undefined, region)).medicines).toEqual([]);
+      await rejectsWith(client.catalogMedicines("tyle", undefined, "USA"), 400, "invalid_input");
     });
 
     test("ADD-12: suggests catalog names as they are typed, once per name, written as on a box", async () => {

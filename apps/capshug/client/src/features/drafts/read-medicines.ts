@@ -31,10 +31,12 @@ export async function readMedicines(
   client: CapshugClient,
   apple: AppleModel | undefined,
   source: MedicineSource,
+  region?: string,
 ): Promise<MedicineDrafts> {
   const drafts = apple === undefined ? null : await readWithApple(apple, source);
-  if (drafts === null) return client.draftMedicines(source);
+  if (drafts === null) return client.draftMedicines({ ...source, region });
   return client.draftMedicines({
+    region,
     drafts: drafts.map(({ activeIngredient: _ingredient, catalogCode: _code, ...draft }) => draft),
   });
 }

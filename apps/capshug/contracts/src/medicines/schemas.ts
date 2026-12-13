@@ -569,12 +569,21 @@ export const medicineInfoSchema = z
       .url()
       .nullable()
       .describe(
-        "The medicine's official leaflet in Anvisa's public search; null when the medicine isn't linked to a catalog entry or the catalog can't be reached.",
+        "The medicine's official leaflet in Anvisa's public search; null for RxTerms, unlinked medicines or an unavailable catalog.",
       ),
   })
   .describe("Where to learn about the medicine from official sources. It carries no advice.");
 
+export const catalogRegionSchema = z
+  .string()
+  .regex(/^[A-Z]{2}$/)
+  .optional()
+  .describe(
+    "Device country (ISO 3166-1 alpha-2). BR uses Anvisa, US uses RxTerms. Other regions have no catalog. Omitted means BR for older clients.",
+  );
+
 export const catalogSearchSchema = z.object({
+  region: catalogRegionSchema,
   name: z
     .string()
     .max(limits.nameLength)
@@ -592,7 +601,7 @@ export const catalogMedicineSchema = z.object({
 export const catalogMedicinesSchema = z
   .object({ medicines: z.array(catalogMedicineSchema) })
   .describe(
-    "Registered medicines in Brazil's Anvisa catalog whose names start with what was typed, then those holding a word that starts with each typed word, one per name, each group in alphabetical order. Empty when none match or the catalog can't be reached.",
+    "Medicines in the selected region's catalog whose names start with what was typed, then those holding a word that starts with each typed word, one per name, each group in alphabetical order. Empty when none match or the catalog can't be reached.",
   );
 
 export type Schedule = z.infer<typeof scheduleSchema>;

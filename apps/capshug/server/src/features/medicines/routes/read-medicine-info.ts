@@ -7,7 +7,7 @@ const route = createRoute({
   method: "get",
   path: "/medicines/{medicineId}/info",
   description:
-    "Links the medicine to its official leaflet in Anvisa's public search through its catalog code. Works without a subscription.",
+    "Returns a leaflet link only for Anvisa registrations. RxTerms names have no Anvisa leaflet. Works without a subscription.",
   request: { params: medicineParams },
   responses: {
     200: {

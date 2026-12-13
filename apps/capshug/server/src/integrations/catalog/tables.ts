@@ -43,3 +43,29 @@ export const anvisaSync = sqliteTable(
   },
   (table) => [check("anvisa_sync_single_row", sql`${table.id} = 1`)],
 );
+
+export const rxTermsMedicines = sqliteTable("rxterms_medicines", {
+  rxcui: text("rxcui").notNull(),
+  name: text().notNull(),
+  normalizedName: text("normalized_name").primaryKey(),
+  activeIngredient: text("active_ingredient").notNull(),
+});
+
+export const rxTermsWords = sqliteTable(
+  "rxterms_words",
+  {
+    word: text().notNull(),
+    normalizedName: text("normalized_name")
+      .notNull()
+      .references(() => rxTermsMedicines.normalizedName, { onDelete: "cascade" }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.word, table.normalizedName] }),
+    index("rxterms_words_name").on(table.normalizedName, table.word),
+  ],
+);
+
+export const rxTermsSync = sqliteTable("rxterms_sync", {
+  release: text().primaryKey(),
+  syncedAt: text("synced_at").notNull(),
+});

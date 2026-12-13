@@ -108,9 +108,9 @@ export function createCapshugClient(baseUrl: string, options: CapshugClientOptio
         medicineInfoSchema,
       );
     },
-    async catalogMedicines(name: string, signal?: AbortSignal) {
+    async catalogMedicines(name: string, signal?: AbortSignal, region?: string) {
       return read(
-        await api.catalog.medicines.$get({ query: { name } }, { init: { signal } }),
+        await api.catalog.medicines.$get({ query: { name, region } }, { init: { signal } }),
         catalogMedicinesSchema,
       );
     },

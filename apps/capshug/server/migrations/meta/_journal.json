@@ -141,6 +141,13 @@
       "when": 1797045011148,
       "tag": "0019_box_size",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1797168466451,
+      "tag": "0020_rxterms_catalog",
+      "breakpoints": true
     }
   ]
 }
