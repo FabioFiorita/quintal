@@ -44,7 +44,6 @@ export interface PlanChanges {
 export interface DoseStore {
   applyPlan(changes: PlanChanges[], now: string): Promise<void>;
   moveToday(medicineId: string, changes: TodaysMove, now: string): Promise<void>;
-  seriesStarted(seriesIds: string[]): Promise<Record<string, string>>;
   dosesById(accountId: string, ids: string[]): Promise<DoseRecord[]>;
   dosesDue(accountId: string, from: string, until: string): Promise<DoseRecord[]>;
   recentDoses(medicineId: string, now: string, limit: number): Promise<DoseRecord[]>;
@@ -151,8 +150,7 @@ async function moveTodaysDoses(context: DosesContext, medicineId: string, series
   const state = await context.store.medicine(context.accountId, medicineId, dosesSince(now));
   if (!state) return;
   const changed = state.schedules.filter(({ seriesId }) => seriesIds.includes(seriesId));
-  const started = await context.doses.seriesStarted(seriesIds);
-  const changes = todaysMove(planInput(state, now, now, now), changed, started);
+  const changes = todaysMove(planInput(state, now, now, now), changed);
   if (changes.move.length + changes.insert.length + changes.remove.length === 0) return;
   await context.doses.moveToday(medicineId, changes, now);
 }
@@ -193,7 +191,7 @@ function doseOf(record: DoseRecord, context: DosesContext, now: string): Dose {
 
 function takingRefused(state: MedicineState, now: string) {
   if (state.medicine.status === "archived") return "medicine_archived" as const;
-  if (pauseInForce(state.latestPause, now)) return "medicine_paused" as const;
+  if (pauseInForce(state.pauses[0] ?? null, now)) return "medicine_paused" as const;
   if (isFinished(state, now)) return "medicine_finished" as const;
   return null;
 }

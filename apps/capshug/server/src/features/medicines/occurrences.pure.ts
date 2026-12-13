@@ -256,9 +256,8 @@ export function nextOccurrence(
 ): Occurrence | null {
   if (rule.kind === "as_needed") return null;
   if (rule.kind === "after_last") {
-    const since = lastTakenAt === null ? "0000-01-01T00:00:00.000Z" : after;
     return (
-      occurrencesBetween(rule, timeZone, since, "9999-12-31T00:00:00.000Z", lastTakenAt)[0] ?? null
+      occurrencesBetween(rule, timeZone, after, "9999-12-31T00:00:00.000Z", lastTakenAt)[0] ?? null
     );
   }
   const searchFrom = Math.max(Date.parse(after), dayNumber(rule.startsOn) * day - day);

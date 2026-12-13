@@ -74,3 +74,9 @@ test("on time and an as-needed dose take straight away", () => {
     "take",
   );
 });
+
+test("after the last dose, taking late resets the interval even with a stale next time", () => {
+  expect(
+    kind(everyEightHours, everyEightHours.dueAt, "2026-12-04T15:30:00.000Z", "after_last"),
+  ).toBe("take");
+});

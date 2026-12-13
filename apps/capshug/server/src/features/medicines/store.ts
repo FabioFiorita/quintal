@@ -20,7 +20,6 @@ import type {
   MedicineRecord,
   MedicineState,
   MedicineStore,
-  Pause,
   ScheduleRevision,
   StockMovement,
 } from "./domain.ts";
@@ -193,7 +192,12 @@ export function medicineStore(binding: D1Database): MedicineStore {
         db
           .select()
           .from(pauses)
-          .where(inArray(pauses.medicineId, owned))
+          .where(
+            and(
+              inArray(pauses.medicineId, owned),
+              or(isNull(pauses.endsAt), gte(pauses.endsAt, dosesSince)),
+            ),
+          )
           .orderBy(desc(pauses.startsAt), desc(pauses.sequence)),
         db
           .select(doseColumns)
@@ -241,7 +245,6 @@ export function medicineStore(binding: D1Database): MedicineStore {
       ]);
     const anchors = Object.fromEntries(anchorRows.map(({ seriesId, at }) => [seriesId, at]));
     return rows.map(({ timeZone, ...medicine }) => {
-      const latest = pauseRows.find((pause) => pause.medicineId === medicine.id);
       const revisions = [...current, ...doseRevisions].filter(
         (row) => row.medicineId === medicine.id,
       );
@@ -260,9 +263,7 @@ export function medicineStore(binding: D1Database): MedicineStore {
         stockMarks: markRows
           .filter((mark) => mark.medicineId === medicine.id)
           .map(({ priceCents, currency }) => ({ priceCents, currency })),
-        latestPause: latest
-          ? ({ id: latest.id, startsAt: latest.startsAt, endsAt: latest.endsAt } satisfies Pause)
-          : null,
+        pauses: pauseRows.filter((pause) => pause.medicineId === medicine.id),
       };
     });
   }

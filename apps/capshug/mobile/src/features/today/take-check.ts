@@ -1,4 +1,4 @@
-import { doseWindows, type Dose } from "@capshug/contracts";
+import { doseWindows, type Dose, type ScheduleInput } from "@capshug/contracts";
 
 const minute = 60_000;
 
@@ -14,10 +14,16 @@ function nextDoseAfter(dose: Dose, nextDoseAt: string | null) {
   return Date.parse(nextDoseAt) > Date.parse(dose.dueAt) ? nextDoseAt : dose.missedAt;
 }
 
-export function takeCheck(dose: Dose, nextDoseAt: string | null, now: string): TakeCheck {
+export function takeCheck(
+  dose: Dose,
+  nextDoseAt: string | null,
+  now: string,
+  scheduleKind?: ScheduleInput["kind"],
+): TakeCheck {
   const due = Date.parse(dose.dueAt);
   const at = Date.parse(now);
   if (due - at > doseWindows.earlyBeforeMinutes * minute) return { kind: "early" };
+  if (scheduleKind === "after_last") return { kind: "take" };
   const next = nextDoseAfter(dose, nextDoseAt);
   if (next === null) return { kind: "take" };
   const gap = Date.parse(next) - due;
