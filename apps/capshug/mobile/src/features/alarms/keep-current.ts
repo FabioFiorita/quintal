@@ -1,5 +1,6 @@
 import {
   CapshugApiError,
+  CapshugOfflineError,
   endsSession,
   updateMedicineMutationOptions,
   type CapshugClient,
@@ -9,6 +10,8 @@ import { isTransient } from "@quintal/api/client";
 import type { AlarmClock, PhoneAlarm } from "@quintal/apple";
 import type { ErrorReporting } from "@quintal/integrations/mobile";
 import { matchQuery, MutationObserver, type QueryClient } from "@tanstack/react-query";
+import { requiresSubscription } from "../paywall/requires-subscription.ts";
+import { onScheduleChange } from "../reminders/schedule-changes.ts";
 import { alarmHorizonMs, coveredDoses, planAlarms, type PlannedAlarm } from "./plan.ts";
 
 export const alarmAccessKey = ["capshug-phone", "alarm-access"] as const;
@@ -89,13 +92,23 @@ export function keepAlarmsCurrent({
     }
   }
 
+  const fallback = { source: "alarm-fallback" };
+
   async function switchToNotifications() {
     const onAlarm = (await client.listMedicines()).filter(({ alert }) => alert === "alarm");
     for (const { id, version } of onAlarm) {
-      await new MutationObserver(queryClient, updateMedicineMutationOptions(client)).mutate({
-        medicineId: id,
-        changes: { version, alert: "notification" },
-      });
+      try {
+        await new MutationObserver(queryClient, {
+          ...updateMedicineMutationOptions(client),
+          meta: fallback,
+        }).mutate({
+          medicineId: id,
+          changes: { version, alert: "notification" },
+        });
+      } catch (error) {
+        if (requiresSubscription(error) || error instanceof CapshugOfflineError) return;
+        throw error;
+      }
     }
     const named = onAlarm.filter(({ status }) => status !== "archived").map(({ name }) => name);
     if (named.length > 0) onSwitchedToNotifications(named);
@@ -135,10 +148,7 @@ export function keepAlarmsCurrent({
     return running;
   }
 
-  const stopChanges = queryClient.getMutationCache().subscribe((event) => {
-    if (event.type !== "updated") return;
-    if (event.action.type === "success" || event.action.type === "error") void refresh();
-  });
+  const stopChanges = onScheduleChange(client, queryClient, refresh, fallback);
   const stopAccess = queryClient.getQueryCache().subscribe((event) => {
     if (event.type !== "updated" || event.action.type !== "success") return;
     if (matchQuery({ queryKey: alarmAccessKey, exact: true }, event.query)) void refresh();

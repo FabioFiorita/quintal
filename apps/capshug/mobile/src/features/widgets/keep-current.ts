@@ -3,6 +3,7 @@ import { isTransient } from "@quintal/api/client";
 import type { WidgetShelf } from "@quintal/apple";
 import type { ErrorReporting } from "@quintal/integrations/mobile";
 import type { QueryClient } from "@tanstack/react-query";
+import { onScheduleChange } from "../reminders/schedule-changes.ts";
 
 export function keepWidgetsCurrent({
   shelf,
@@ -55,10 +56,7 @@ export function keepWidgetsCurrent({
     return running;
   }
 
-  const stopChanges = queryClient.getMutationCache().subscribe((event) => {
-    if (event.type !== "updated") return;
-    if (event.action.type === "success" || event.action.type === "error") void refresh();
-  });
+  const stopChanges = onScheduleChange(client, queryClient, refresh);
   const stopReturns = appReturns(() => void refresh());
   void refresh();
   return {
