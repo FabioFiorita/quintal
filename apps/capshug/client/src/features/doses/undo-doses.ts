@@ -4,17 +4,24 @@ import type { CapshugClient } from "../../client.ts";
 import { useCapshugClient } from "../../provider.ts";
 import { doseChange } from "./keys.ts";
 import { refreshAfterChanges } from "../medicines/keys.ts";
-import { placeDoseChanges, restoreCachedDoses, undoCachedDoses } from "./resolved.ts";
+import {
+  type UndoRestore,
+  placeDoseChanges,
+  restoreCachedDoses,
+  undoCachedDoses,
+} from "./resolved.ts";
 
 export function undoDosesMutationOptions(client: CapshugClient) {
   return mutationOptions({
     ...doseChange,
     mutationKey: [...doseChange.mutationKey, "undo"],
-    mutationFn: (input: DoseVersions) => client.undoDoses(input),
-    onMutate: ({ doses }, { client: queryClient }) =>
+    mutationFn: ({ doses }: DoseVersions & { restore?: UndoRestore }) =>
+      client.undoDoses({ doses }),
+    onMutate: ({ doses, restore }, { client: queryClient }) =>
       undoCachedDoses(
         queryClient,
         doses.map(({ id }) => id),
+        restore,
       ),
     onSuccess: (changes, _variables, before, { client: queryClient }) =>
       placeDoseChanges(queryClient, before?.medicines, changes),

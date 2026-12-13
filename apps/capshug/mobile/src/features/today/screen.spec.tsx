@@ -182,6 +182,39 @@ afterEach(() => {
 describe("Capshug's Today screen", () => {
   const { show } = useTestScreen();
 
+  test.each(["Take", "Skip"])(
+    "Undo after %s reopens yesterday's dose before the reply arrives after midnight",
+    async (action) => {
+      const { client } = await show(<TodayRoute />, {
+        timeZone: () => timeZone,
+        before: async (client) => {
+          await add(client, "Losartana", ["23:45"]);
+          vi.setSystemTime(at(24, 10));
+        },
+      });
+      await expect.element(dueNow()).toBeVisible();
+      await page
+        .getByRole("button", { name: `${action} Losartana` })
+        .first()
+        .click();
+      if (action === "Skip")
+        await page.getByRole("alertdialog").getByRole("button", { name: "Skip" }).click();
+      await expect
+        .poll(async () => (await client.day(today)).done)
+        .toMatchObject([{ status: action === "Take" ? "taken" : "skipped" }]);
+      await expect.element(dueNow()).not.toBeInTheDocument();
+      const release = client.holdNext("undoDoses");
+      await page.getByRole("button", { name: "Undo" }).click();
+      try {
+        await expect.element(dueNow()).toBeVisible();
+      } finally {
+        release();
+      }
+      await expect.poll(async () => (await client.day(today)).done).toEqual([]);
+      expect(await stockOf(client, "Losartana")).toBe(10);
+    },
+  );
+
   test("TOD-1, TOD-4 and TOD-15: later doses fold into one line for each time, under the date alone", async () => {
     await show(<TodayRoute />, {
       timeZone: () => timeZone,

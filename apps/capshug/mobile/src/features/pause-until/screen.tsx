@@ -13,6 +13,7 @@ import {
   Text,
   TimeField,
   useLanguage,
+  useNow,
   useToday,
 } from "../../ui/index.ts";
 import { WithMedicine } from "../medicines/with-medicine.tsx";
@@ -32,18 +33,23 @@ function PauseUntilForm({ medicine }: { medicine: Medicine }) {
   const { t } = useLanguage();
   const router = useRouter();
   const today = useToday();
+  const now = useNow();
   const offline = useIsOffline();
   const pause = usePauseMedicine();
   const [date, setDate] = useState(() => addDays(today, 1));
   const [time, setTime] = useState("08:00");
-  const [dateProblem, setDateProblem] = useState<string>();
+  const [submitted, setSubmitted] = useState(false);
+  const until = atWallClock(date, time);
+  const pastDate = date < today;
+  const pastTime = until <= now;
 
   function save() {
-    const pastDate = date < today;
-    setDateProblem(pastDate ? t("pause.invalidDate") : undefined);
-    if (pastDate) return;
+    if (pastTime) {
+      setSubmitted(true);
+      return;
+    }
     void pause
-      .mutateAsync({ medicineId: medicine.id, until: atWallClock(date, time) })
+      .mutateAsync({ medicineId: medicine.id, until })
       .catch(changeAlert(t, problemMessage));
     router.back();
   }
@@ -54,10 +60,20 @@ function PauseUntilForm({ medicine }: { medicine: Medicine }) {
       <Text variant="name">{medicine.name}</Text>
       <View className="flex-row items-start gap-3">
         <View className="flex-1">
-          <DateField label={t("pause.date")} value={date} onChange={setDate} error={dateProblem} />
+          <DateField
+            label={t("pause.date")}
+            value={date}
+            onChange={setDate}
+            error={submitted && pastDate ? t("pause.invalidDate") : undefined}
+          />
         </View>
         <View className="flex-1">
-          <TimeField label={t("pause.time")} value={time} onChange={setTime} />
+          <TimeField
+            label={t("pause.time")}
+            value={time}
+            onChange={setTime}
+            error={submitted && !pastDate && pastTime ? t("medicines.pauseEndPassed") : undefined}
+          />
         </View>
       </View>
       <MainAction label={t("pause.save")} onPress={save} />

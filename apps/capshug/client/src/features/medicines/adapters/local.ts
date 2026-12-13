@@ -366,13 +366,18 @@ function inMemoryDatabase(newId: () => string) {
     ) {
       return;
     }
+    const available = movements.reduce(
+      (total, movement) =>
+        movement.medicineId === dose.medicineId ? total + movement.quantity : total,
+      0,
+    );
     movements = [
       ...movements,
       {
         id,
         medicineId: dose.medicineId,
         kind: "dose",
-        quantity,
+        quantity: Math.max(quantity, -Math.max(0, Math.round(available * 1000) / 1000)),
         priceCents: null,
         currency: null,
         doseId,

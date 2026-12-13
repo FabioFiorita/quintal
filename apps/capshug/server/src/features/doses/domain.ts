@@ -412,17 +412,12 @@ export async function takeDoses(
   const action = await loadAction(context, asked);
   const { now, doses } = action;
   const at = takenAt !== undefined && takenAt < now ? takenAt : now;
-  const stockLeft = new Map<string, number | null>();
   const writes: DoseWrite[] = [];
   for (const { dose, state, version } of doses) {
     if (dose.status === "taken") continue;
     refuseChanged(dose, version, ["pending", "missed"]);
     refuseTaking(state, now);
-    const stock = stockLeft.has(dose.medicineId)
-      ? (stockLeft.get(dose.medicineId) ?? null)
-      : stockOf(state);
-    const quantity = doseMovement(stock, dose.amount);
-    stockLeft.set(dose.medicineId, stock === null ? null : stock + quantity);
+    const quantity = state.medicine.countsStock ? -dose.amount : 0;
     writes.push({ kind: "take", dose, takenAt: at, movementId: context.newId(), quantity });
   }
   return finish(
@@ -535,7 +530,12 @@ export async function editDose(
   const takenAt = status === "taken" ? (asked < now ? asked : now) : null;
   const movesDue = dose.source === "as_needed" && takenAt !== null;
   const stock = stockOf(state);
-  const ownMovement = stock === null ? 0 : ((await context.doses.movementOf(dose.id)) ?? 0);
+  let quantity = doseMovement(stock, amount);
+  if (dose.status === "taken" && status === "taken") {
+    const previous = (await context.doses.movementOf(dose.id)) ?? 0;
+    const delta = amount - dose.amount;
+    quantity = Math.min(0, previous + doseMovement(stock, delta));
+  }
   const write: DoseWrite = {
     kind: "edit",
     dose,
@@ -545,7 +545,7 @@ export async function editDose(
     dueAt: movesDue ? takenAt : dose.dueAt,
     localDue: movesDue ? localDueOf(takenAt, state.timeZone) : dose.localDue,
     movementId: context.newId(),
-    quantity: doseMovement(stock === null ? null : stock - ownMovement, amount),
+    quantity,
   };
   return finish(context, action, [write], [doseId]);
 }
@@ -608,7 +608,7 @@ export async function takeAsNeeded(
   await context.doses.insertAsNeeded(
     dose,
     context.newId(),
-    doseMovement(stockOf(state), input.amount),
+    state.medicine.countsStock ? -input.amount : 0,
     now,
   );
   return changesFor(context, [input.id], await syncDoses(context, [medicineId]));

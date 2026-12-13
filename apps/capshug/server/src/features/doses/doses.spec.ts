@@ -9,6 +9,7 @@ import {
 } from "@capshug/contracts";
 import { tokenSessionHeader } from "@quintal/auth/contracts";
 import { afterAll, beforeEach, expect, test } from "vitest";
+import { doseStore } from "./store.ts";
 import { createTestApp, testOrigin } from "../../../testing.ts";
 
 const clock = { now: "2026-12-04T10:00:00.000Z" };
@@ -926,3 +927,51 @@ test("adding an earlier time to yesterday's schedule doesn't backfill it", async
     "2026-12-05T10:00",
   );
 });
+
+test.each(["scheduled", "as needed"])(
+  "two concurrent %s takes share the last pill",
+  async (kind) => {
+    const token = await signUp();
+    const made = await create(token, {
+      stock: 1,
+      schedules: [
+        kind === "scheduled"
+          ? daily(["08:00", "09:00"])
+          : { id: crypto.randomUUID(), kind: "as_needed", startsOn: today },
+      ],
+    });
+    const [first, second] = pendingOf(await readToday(token));
+    const path = first ? "/doses/take" : `/medicines/${made.id}/doses`;
+    const body = (dose?: Dose) =>
+      dose ? { doses: versions([dose]) } : { id: crypto.randomUUID(), amount: 1 };
+    const store = doseStore(server.db);
+    async function takeLastPill() {
+      const other = await call(token, "POST", path, body(second));
+      expect(other.ok).toBe(true);
+    }
+    const response = await server.fetchWith(
+      {
+        doses: {
+          ...store,
+          async resolve(...args) {
+            await takeLastPill();
+            return store.resolve(...args);
+          },
+          async insertAsNeeded(...args) {
+            await takeLastPill();
+            return store.insertAsNeeded(...args);
+          },
+        },
+      },
+      `${testOrigin}/api${path}`,
+      {
+        method: "POST",
+        headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+        body: JSON.stringify(body(first)),
+      },
+    );
+    expect(response.ok).toBe(true);
+    expect(await stockOf(token, made.id)).toBe(0);
+    expect((await server.doseMovements(made.id)).map((m) => m.quantity).sort()).toEqual([-1, 0]);
+  },
+);

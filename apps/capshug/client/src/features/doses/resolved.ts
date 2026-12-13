@@ -22,6 +22,7 @@ function resolved(dose: Dose, resolution: Resolution): Dose {
   return {
     ...dose,
     status: resolution.status,
+    snoozedUntil: null,
     takenAt,
     timing: doseTiming(dose, takenAt),
     version: dose.version + 1,
@@ -103,7 +104,15 @@ export interface ResolvedDoses {
   readonly days: readonly { readonly queryKey: QueryKey; readonly change: CachedChange<Today> }[];
 }
 
+export interface UndoRestore {
+  readonly date: string;
+  readonly doses: readonly Dose[];
+}
+
+const lastDeductions = new WeakMap<QueryClient, Map<string, number>>();
+
 interface StockDose {
+  readonly id: string;
   readonly medicineId: string;
   readonly amount: number;
 }
@@ -114,20 +123,29 @@ export async function changeCachedDays(
   stockDoses: readonly StockDose[] = [],
   undo = false,
 ): Promise<ResolvedDoses> {
-  const amounts = new Map<string, number>();
-  for (const { medicineId, amount } of stockDoses) {
-    amounts.set(medicineId, (amounts.get(medicineId) ?? 0) + amount);
-  }
+  const deductions =
+    (undo ? lastDeductions.get(queryClient) : undefined) ?? new Map<string, number>();
+  if (!undo && stockDoses.length) lastDeductions.set(queryClient, deductions);
   const medicines =
-    amounts.size === 0
+    stockDoses.length === 0
       ? startCachedChange(queryClient)
       : changeCachedQuery<Medicines>(queryClient, medicinesKey, (list) =>
           list.map((medicine) => {
-            const amount = amounts.get(medicine.id);
-            const { stock } = medicine;
-            if (stock === null || amount === undefined) return medicine;
-            const next = undo ? stock + amount : stock - Math.min(amount, Math.max(stock, 0));
-            return { ...medicine, stock: Math.round(next * 1000) / 1000 };
+            if (medicine.stock === null) return medicine;
+            let stock = medicine.stock;
+            for (const dose of stockDoses) {
+              if (dose.medicineId !== medicine.id) continue;
+              if (undo) {
+                stock += deductions.get(dose.id) ?? 0;
+              } else {
+                const used = Math.min(dose.amount, Math.max(stock, 0));
+                deductions.set(dose.id, used);
+                stock -= used;
+              }
+            }
+            return stock === medicine.stock
+              ? medicine
+              : { ...medicine, stock: Math.round(stock * 1000) / 1000 };
           }),
         );
   const days = queryClient.getQueryCache().findAll({ queryKey: daysKey });
@@ -168,13 +186,25 @@ export function resolveCachedDoses(
   return changeCachedDays(queryClient, (day) => withDosesResolved(day, doseIds, resolution), taken);
 }
 
-export function undoCachedDoses(queryClient: QueryClient, doseIds: readonly string[]) {
-  const done = uniqueCachedDoses(queryClient, doseIds, (day) => day.done);
+export function undoCachedDoses(
+  queryClient: QueryClient,
+  doseIds: readonly string[],
+  restore?: UndoRestore,
+) {
+  const done = restore?.doses ?? uniqueCachedDoses(queryClient, doseIds, (day) => day.done);
   const now = new Date().toISOString();
   return changeCachedDays(
     queryClient,
     (day) => {
       const undone = day.done.filter(({ id }) => doseIds.includes(id));
+      if (restore?.date === day.date) {
+        const visible = new Set(
+          [...day.done, ...day.missed, ...day.groups.flatMap((group) => group.doses)].map(
+            (dose) => dose.id,
+          ),
+        );
+        undone.push(...restore.doses.filter((dose) => !visible.has(dose.id)));
+      }
       if (!undone.length) return day;
       const groups = day.groups.map((group) => ({ ...group, doses: [...group.doses] }));
       const missed = [...day.missed];

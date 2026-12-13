@@ -178,7 +178,7 @@ function TodayList({
   const clock = useClock();
   const router = useRouter();
   const now = latest(useNow(), readAt);
-  const actions = useDoseActions(now);
+  const actions = useDoseActions(now, day.date, day.timeZone);
   const lapsed = useLapsed();
   const waiting = useDosesWaiting();
   const whenSubscribed = useWhenSubscribed();
@@ -274,7 +274,7 @@ function TodayList({
                 <View className="min-w-0 flex-1">
                   <Text variant="quiet">
                     {t("today.snoozedUntil", {
-                      time: clock.writeTime(wallTimeOf(snoozed.until, snoozed.dose)),
+                      time: clock.writeTime(wallTimeOf(snoozed.until, snoozed.dose, day.timeZone)),
                     })}
                   </Text>
                 </View>
@@ -357,7 +357,7 @@ function TodayList({
                 locale,
                 row.dose,
                 row.medicine,
-                doneText(t, clock, row.dose, row.medicine),
+                doneText(t, clock, row.dose, row.medicine, day.timeZone),
               );
               const willSync = waiting.has(row.dose.id);
               const date = row.dose.localDue.slice(0, 10);
@@ -392,11 +392,7 @@ function TodayList({
           <View className="flex-1">
             <Text>{undoText(t, actions.undoable)}</Text>
           </View>
-          <Button
-            kind="secondary"
-            label={t("today.undo")}
-            onPress={() => actions.undo(plan.done)}
-          />
+          <Button kind="secondary" label={t("today.undo")} onPress={() => actions.undo()} />
         </FloatingBar>
       ) : null}
     </>

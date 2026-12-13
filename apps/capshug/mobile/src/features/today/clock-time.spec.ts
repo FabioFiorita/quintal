@@ -21,3 +21,24 @@ test("HIS-2: a day and time on the person's clock reach the next day after midni
   expect(instantAt("2026-12-05", "00:30", saoPaulo)).toBe("2026-12-05T03:30:00.000Z");
   expect(wallMomentOf("2026-12-05T03:30:00.000Z", saoPaulo)).toBe("2026-12-05T00:30");
 });
+
+test("after midnight, choose today's elapsed times and yesterday's late evening", () => {
+  const due = { localDue: "2026-06-01T23:45", dueAt: "2026-06-02T02:45:00.000Z" };
+  const now = "2026-06-02T03:10:00.000Z";
+  expect(takenAtFor("00:10", due, now)).toBe(now);
+  expect(takenAtFor("23:55", due, now)).toBe("2026-06-02T02:55:00.000Z");
+});
+
+test("Took it uses the offset at the chosen time after the spring clock change", () => {
+  const due = { localDue: "2026-03-08T01:45", dueAt: "2026-03-08T06:45:00.000Z" };
+  const now = "2026-03-08T07:10:00.000Z";
+  expect(wallTimeOf(now, due, "America/New_York")).toBe("03:10");
+  expect(takenAtFor("03:05", due, now, "America/New_York")).toBe("2026-03-08T07:05:00.000Z");
+});
+
+test("the default during the repeated fall hour uses the current minute", () => {
+  const due = { localDue: "2026-11-01T00:45", dueAt: "2026-11-01T04:45:00.000Z" };
+  expect(takenAtFor("01:10", due, "2026-11-01T06:10:37.000Z", "America/New_York")).toBe(
+    "2026-11-01T06:10:00.000Z",
+  );
+});
