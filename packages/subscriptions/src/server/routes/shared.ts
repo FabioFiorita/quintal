@@ -1,11 +1,12 @@
+import type { SignedInDependencies } from "@quintal/api/server";
 import type { SubscriptionErrorCode } from "../../contracts/codes.pure.ts";
 import type { RevenueCat, SubscriptionsContext, SubscriptionStore } from "../domain.ts";
 
-export interface SubscriptionsDependencies {
+export interface SubscriptionsDependencies extends SignedInDependencies {
   subscriptions: SubscriptionStore;
   revenueCat: RevenueCat;
   now: () => string;
-  accountId: (request: Request) => Promise<string | null>;
+  revenueCatWebhookSecret?: string;
 }
 
 export const subscriptionStatus: Record<SubscriptionErrorCode, 402 | 503> = {

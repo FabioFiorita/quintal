@@ -120,6 +120,7 @@ export async function createTestApp(
         return { ...limits, ...overrides.limits?.() };
       },
       subscriptions: subscriptionStore(db),
+      revenueCatWebhookSecret: "test-webhook-secret",
       revenueCat: store.revenueCat,
       rooms: live.rooms,
       liveSecret: testSecret,
@@ -130,6 +131,7 @@ export async function createTestApp(
     };
     return {
       app,
+      db,
       errorReports: errors.read,
       fetchWith: (
         changes: Partial<typeof dependencies>,

@@ -18,6 +18,10 @@ const limitedPaths = new Set([
   "/api/auth/reset-password",
   "/api/auth/change-password",
   "/api/auth/send-verification-email",
+  "/api/auth/delete-user",
+  "/api/auth/two-factor/enable",
+  "/api/auth/two-factor/disable",
+  "/api/auth/two-factor/generate-backup-codes",
   "/api/auth/two-factor/verify-totp",
   "/api/auth/two-factor/verify-backup-code",
 ]);

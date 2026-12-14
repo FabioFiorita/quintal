@@ -25,6 +25,7 @@ export interface Reader {
 }
 
 export interface SubscriptionStore {
+  existingAccounts(ids: readonly string[]): Promise<string[]>;
   get(accountId: string): Promise<StoredSubscription | null>;
   save(accountId: string, subscription: StoredSubscription): Promise<void>;
   rememberReader(accountId: string, reader: Reader): Promise<void>;

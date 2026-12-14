@@ -1,3 +1,4 @@
+import { testSubscriptionRoutes } from "@quintal/subscriptions/server/testing";
 import appVersion from "@capshug/contracts/app-version.json" with { type: "json" };
 import { readFile } from "node:fs/promises";
 import { URL } from "node:url";
@@ -182,3 +183,5 @@ test("production sends server errors to PostHog; development and local runs keep
   );
   expect(keys).toEqual({ development: undefined, production: expect.stringMatching(/^phc_/) });
 });
+
+testSubscriptionRoutes(() => createTestApp({ appVersion: { version: "2.0.0", minimum: "2.0.0" } }));

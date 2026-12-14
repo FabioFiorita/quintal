@@ -17,12 +17,7 @@ import { localeFrom } from "@quintal/auth/server";
 import { z } from "@hono/zod-openapi";
 import type { AiContext } from "@quintal/ai/server";
 import type { Context } from "hono";
-import {
-  describeErrors,
-  signedInAccount,
-  validatedRoutes,
-  type SignedInDependencies,
-} from "@quintal/api/server";
+import { describeErrors, signedInAccount, validatedRoutes } from "@quintal/api/server";
 import {
   inFreeTrial,
   requireSubscription,
@@ -50,7 +45,7 @@ import {
 import type { ListRooms } from "../../live/domain.ts";
 import type { InvitationEmail, SharingContext, SharingStore } from "../../sharing/domain.ts";
 
-export interface ListsDependencies extends SubscriptionsDependencies, SignedInDependencies {
+export interface ListsDependencies extends SubscriptionsDependencies {
   lists: ListStore;
   sharing: SharingStore;
   sendInvitation: (email: InvitationEmail) => Promise<void>;

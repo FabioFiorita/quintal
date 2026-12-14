@@ -264,6 +264,7 @@ export function testTrialReminders(name: string, setup: () => TrialRemindersSetu
         revenueCat: revenueCat.revenueCat,
         now: () => iso(start),
         accountId: async () => "ana",
+        allowChange: async () => true,
       });
       expect(response.status).toBe(200);
       expect(

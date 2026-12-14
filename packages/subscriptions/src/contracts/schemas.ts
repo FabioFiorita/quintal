@@ -39,5 +39,5 @@ export const subscriptionManagementSchema = z.object({
 export type SubscriptionManagement = z.infer<typeof subscriptionManagementSchema>;
 
 export const subscriptionCheckErrorSchema = z.object({
-  error: z.enum(["not_signed_in", ...subscriptionErrorCodes]),
+  error: z.enum(["not_signed_in", "too_many_changes", ...subscriptionErrorCodes]),
 });

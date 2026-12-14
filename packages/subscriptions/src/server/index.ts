@@ -19,6 +19,7 @@ export {
 export { createLocalRevenueCat, localPortal, type LocalRevenueCat } from "./local.ts";
 export { createRevenueCat, type RevenueCatProject } from "./revenuecat.ts";
 export { getSubscriptionManagementRoute } from "./routes/get-subscription-management.ts";
+export { revenueCatWebhookRoute, revenueCatWebhookPath } from "./routes/revenuecat-webhook.ts";
 export { getSubscriptionRoute } from "./routes/get-subscription.ts";
 export {
   subscriptionsContext,

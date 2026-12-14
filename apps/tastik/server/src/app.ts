@@ -17,6 +17,8 @@ import {
 import {
   getSubscriptionManagementRoute,
   getSubscriptionRoute,
+  revenueCatWebhookRoute,
+  revenueCatWebhookPath,
   SubscriptionsError,
   subscriptionStatus,
 } from "@quintal/subscriptions/server";
@@ -114,7 +116,9 @@ export function createApp({ appVersion = tastikAppVersion }: { appVersion?: AppV
       maxAge: 600,
     }),
   );
-  app.use(requireAppVersion(appVersion, { open: accountRecoveryPaths }));
+  app.use(
+    requireAppVersion(appVersion, { open: [...accountRecoveryPaths, revenueCatWebhookPath] }),
+  );
   app.use("/lists/:listId/*", async (context, next) => {
     await next();
     const listId: string | undefined = context.req.param("listId");
@@ -151,6 +155,7 @@ export function createApp({ appVersion = tastikAppVersion }: { appVersion?: AppV
     })
     .route("/", healthRoute(appVersion.version))
     .route("/", authRoute)
+    .route("/", revenueCatWebhookRoute)
     .route("/", getSubscriptionRoute)
     .route("/", getSubscriptionManagementRoute)
     .route("/", listListsRoute)

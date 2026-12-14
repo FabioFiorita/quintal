@@ -92,6 +92,7 @@ export default {
       accountId: auth.accountId,
       limits,
       subscriptions: subscriptionStore(env.DB),
+      revenueCatWebhookSecret: env.REVENUECAT_WEBHOOK_SECRET,
       revenueCat,
       ai: { model: createOpenAiModel(env.OPENAI_API_KEY), usage: aiUsageStore(env.DB) },
       assistants: assistantStore(env.DB),
