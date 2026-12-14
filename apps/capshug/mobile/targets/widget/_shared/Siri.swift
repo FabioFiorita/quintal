@@ -55,11 +55,16 @@ enum Siri {
   }
 
   /// Sends a change and returns the server's answer, or throws what Siri should say instead.
-  static func send(_ client: ActionClient, _ method: String, _ path: String, _ body: [String: Any]? = nil)
+  static func send(_ client: ActionClient, _ path: String, _ body: (any Encodable)? = nil)
     async throws -> Data
   {
-    let json = try body.map { try JSONSerialization.data(withJSONObject: $0) }
-    switch await client.send(method, path, json: json) {
+    let outcome: ActionOutcome
+    if let body {
+      outcome = await client.send("POST", path, body: body)
+    } else {
+      outcome = await client.send("POST", path)
+    }
+    switch outcome {
     case let .done(data):
       await NextMedicine.refresh(with: client)
       WidgetCenter.shared.reloadAllTimelines()
@@ -117,7 +122,7 @@ struct LogDoseIntent: AppIntent {
     guard chosen.asNeeded else { throw SiriReply("siri.noDoseToday", chosen.name) }
     guard let amount, amount > 0 else { throw $amount.needsValueError() }
     _ = try await Siri.send(
-      client, "POST", "api/medicines/\(chosen.id)/doses", ["id": Siri.newId(), "amount": amount])
+      client, "api/medicines/\(chosen.id)/doses", LogDose(id: Siri.newId(), amount: amount))
     return .result(dialog: Siri.dialog("siri.recorded", chosen.name))
   }
 }
@@ -144,19 +149,39 @@ struct RefillIntent: AppIntent {
     let (client, snapshot) = try await Siri.ready()
     let chosen = try Siri.medicine(medicine.id, in: snapshot)
     guard quantity > 0 else { throw $quantity.needsValueError() }
-    var refill: [String: Any] = ["id": Siri.newId(), "kind": "refill", "quantity": quantity]
-    if let price {
-      let cents = NSDecimalNumber(decimal: price.amount * 100).rounding(accordingToBehavior: nil)
-      refill["priceCents"] = cents.intValue
-      refill["currency"] = price.currencyCode
-    }
-    if let date {
-      refill["occurredAt"] = date.formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true))
-    }
-    let data = try await Siri.send(client, "POST", "api/medicines/\(chosen.id)/stock", refill)
+    let refill = Refill(
+      id: Siri.newId(), quantity: quantity,
+      priceCents: price.map {
+        NSDecimalNumber(decimal: $0.amount * 100).rounding(accordingToBehavior: nil).intValue
+      },
+      currency: price?.currencyCode, occurredAt: date)
+    let data = try await Siri.send(client, "api/medicines/\(chosen.id)/stock", refill)
     let stock = (try? JSONDecoder().decode(RefilledMedicine.self, from: data))?.stock
     return .result(
       dialog: Siri.dialog("siri.refilled", chosen.name, (stock ?? quantity).formatted()))
+  }
+}
+
+private struct LogDose: Encodable {
+  let id: String
+  let amount: Double
+}
+
+private struct Refill: Encodable {
+  let id: String
+  let kind = "refill"
+  let quantity: Double
+  let priceCents: Int?
+  let currency: String?
+  let occurredAt: Date?
+}
+
+private struct PauseIndefinitely: Encodable {
+  private enum CodingKeys: CodingKey { case until }
+
+  func encode(to encoder: Encoder) throws {
+    var container = encoder.container(keyedBy: CodingKeys.self)
+    try container.encodeNil(forKey: .until)
   }
 }
 
@@ -196,7 +221,7 @@ struct PauseMedicineIntent: AppIntent {
   func perform() async throws -> some IntentResult & ProvidesDialog {
     let (client, snapshot) = try await Siri.ready()
     let chosen = try Siri.medicine(medicine.id, in: snapshot)
-    _ = try await Siri.send(client, "POST", "api/medicines/\(chosen.id)/pause", ["until": NSNull()])
+    _ = try await Siri.send(client, "api/medicines/\(chosen.id)/pause", PauseIndefinitely())
     return .result(dialog: Siri.dialog("siri.paused", chosen.name))
   }
 }
@@ -213,7 +238,7 @@ struct ResumeMedicineIntent: AppIntent {
   func perform() async throws -> some IntentResult & ProvidesDialog {
     let (client, snapshot) = try await Siri.ready()
     let chosen = try Siri.medicine(medicine.id, in: snapshot)
-    _ = try await Siri.send(client, "POST", "api/medicines/\(chosen.id)/resume")
+    _ = try await Siri.send(client, "api/medicines/\(chosen.id)/resume")
     return .result(dialog: Siri.dialog("siri.resumed", chosen.name))
   }
 }

@@ -1,3 +1,4 @@
+import Combine
 import ExpoModulesCore
 import QuintalAppleKit
 import WidgetKit
@@ -15,26 +16,22 @@ final class AppShortcutsMissingException: GenericException<String>, @unchecked S
 }
 
 public class QuintalAppleModule: Module {
-  private var pageRequests: NSObjectProtocol?
+  private var pageRequests: AnyCancellable?
 
   public func definition() -> ModuleDefinition {
     Name("QuintalApple")
 
     Events("onPageRequested")
 
-    OnStartObserving("onPageRequested") {
-      self.pageRequests = NotificationCenter.default.addObserver(
-        forName: RequestedPages.requested, object: nil, queue: nil
-      ) { [weak self] _ in
-        self?.sendEvent("onPageRequested")
-      }
+    OnStartObserving("onPageRequested") { [weak self] in
+      self?.pageRequests = NotificationCenter.default.publisher(for: RequestedPages.requested)
+        .sink { [weak self] _ in
+          self?.sendEvent("onPageRequested")
+        }
     }
 
-    OnStopObserving("onPageRequested") {
-      if let pageRequests = self.pageRequests {
-        NotificationCenter.default.removeObserver(pageRequests)
-      }
-      self.pageRequests = nil
+    OnStopObserving("onPageRequested") { [weak self] in
+      self?.pageRequests = nil
     }
 
     Function("takeRequestedPage") { () -> String? in

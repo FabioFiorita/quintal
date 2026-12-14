@@ -1,9 +1,12 @@
-import AppIntents
 import Foundation
+
+#if os(iOS)
+import AppIntents
 
 public protocol AlarmTakeIntents: NSObject {
   static func take(alarm: String, doses: String) -> any LiveActivityIntent
 }
+#endif
 
 public struct AlarmDose: Codable, Hashable, Sendable {
   public let id: String

@@ -210,10 +210,7 @@ enum NextMedicine {
       signOut()
       return .signedOut
     }
-    let body = try? JSONSerialization.data(withJSONObject: [
-      "doses": doses.map { ["id": $0.id, "version": $0.version] }
-    ])
-    switch await client.send("POST", "api/doses/take", json: body) {
+    switch await client.send("POST", "api/doses/take", body: ["doses": doses]) {
     case .done:
       problemFile.remove()
       if await refresh(with: client) { return .taken }
