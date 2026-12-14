@@ -174,6 +174,62 @@ test("a request that fails unexpectedly is reported with its route pattern, not 
   ]);
 });
 
+test("an AI provider failure is reported for alerting, while hitting the monthly limit is not", async () => {
+  const signUp = await server.fetch(`${testOrigin}/api/auth/sign-up/email`, {
+    method: "POST",
+    headers: { "content-type": "application/json", [tokenSessionHeader]: "true" },
+    body: JSON.stringify({
+      email: "ai-errors@example.com",
+      password: "correct horse battery",
+      name: "",
+    }),
+  });
+  const token = signUp.headers.get("set-auth-token") ?? "";
+  const requestInit = {
+    method: "POST",
+    headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+    body: JSON.stringify({ text: "Losartana 50 mg at 8am", region: "BR" }),
+  };
+
+  const before = server.errorReports().length;
+  server.ai.unreachable = true;
+  try {
+    const failed = await server.fetch(`${testOrigin}/api/medicines/drafts`, requestInit);
+    expect(failed.status).toBe(503);
+    expect(await failed.json()).toEqual({ error: "ai_failed" });
+  } finally {
+    server.ai.unreachable = false;
+  }
+  expect(server.errorReports().slice(before)).toEqual([
+    {
+      type: "AiError",
+      causes: [],
+      where: "request",
+      task: "POST /api/medicines/drafts",
+    },
+  ]);
+
+  const beforeLimit = server.errorReports().length;
+  const limited = await server.fetchWith(
+    {
+      ai: {
+        model: server.ai.model,
+        usage: {
+          claim: () => Promise.resolve(false),
+          release: () => Promise.resolve(),
+          used: () => Promise.resolve(0),
+        },
+        monthlyLimit: 0,
+        now: () => "2026-12-14T12:00:00.000Z",
+      },
+    },
+    `${testOrigin}/api/medicines/drafts`,
+    requestInit,
+  );
+  expect(limited.status).toBe(429);
+  expect(server.errorReports().slice(beforeLimit)).toEqual([]);
+});
+
 test("production sends server errors to PostHog; development and local runs keep them in the log", () => {
   const keys = Object.fromEntries(
     workerEnvironments(new URL("../wrangler.jsonc", import.meta.url).href).map(({ env, vars }) => [

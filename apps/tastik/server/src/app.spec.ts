@@ -257,6 +257,64 @@ test("a request that fails unexpectedly is reported with its route pattern, not 
   }
 });
 
+test("an AI provider failure is reported for alerting, while hitting the monthly limit is not", async () => {
+  const server = await createTestApp();
+  try {
+    const signUp = await server.fetch(`${testOrigin}/api/auth/sign-up/email`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        [tokenSessionHeader]: "true",
+        [appOriginHeader]: phoneOrigins[0] ?? "",
+      },
+      body: JSON.stringify({
+        email: "tastik-ai@example.com",
+        password: "correct horse battery",
+        name: "",
+      }),
+    });
+    const token = signUp.headers.get("set-auth-token") ?? "";
+    const body = JSON.stringify({ id: crypto.randomUUID(), description: "Weekend packing list" });
+    const headers = {
+      authorization: `Bearer ${token}`,
+      "content-type": "application/json",
+      [appOriginHeader]: phoneOrigins[0] ?? "",
+    };
+
+    server.ai.unreachable = true;
+    const failed = await server.fetch(`${testOrigin}/api/lists/describe`, {
+      method: "POST",
+      headers,
+      body,
+    });
+    expect(failed.status).toBe(503);
+    expect(await failed.json()).toEqual({ error: "ai_failed" });
+    expect(server.errorReports()).toEqual([
+      { type: "AiError", causes: [], where: "request", task: "POST /api/lists/describe" },
+    ]);
+
+    server.ai.unreachable = false;
+    const limited = await server.fetchWith(
+      {
+        ai: {
+          model: server.ai.model,
+          usage: {
+            claim: () => Promise.resolve(false),
+            release: () => Promise.resolve(),
+            used: () => Promise.resolve(0),
+          },
+        },
+      },
+      `${testOrigin}/api/lists/describe`,
+      { method: "POST", headers, body },
+    );
+    expect(limited.status).toBe(429);
+    expect(server.errorReports()).toHaveLength(1);
+  } finally {
+    await server.dispose();
+  }
+});
+
 test("production sends server errors to PostHog; development and local runs keep them in the log", () => {
   const keys = Object.fromEntries(
     workerEnvironments(new URL("../wrangler.jsonc", import.meta.url).href).map(({ env, vars }) => [

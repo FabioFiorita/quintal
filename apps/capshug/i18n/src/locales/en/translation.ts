@@ -785,7 +785,8 @@ export default {
   "aiAdd.offline": "You're offline. Reading a photo or a sentence needs a connection.",
   "aiAdd.limitReached":
     "You've reached this month's limit for reading photos and sentences. It resets on {{date}}.",
-  "aiAdd.failed": "That couldn't be read. Try again, or enter it by hand.",
+  "aiAdd.failed":
+    "AI features are having trouble right now. Wait a moment and try again, or enter it by hand.",
   "aiAdd.nothingFound": "No medicine was found. Try another photo or sentence.",
   "aiAdd.cameraDenied":
     "Capshug can't use the camera. Allow it in your device's settings, or choose a photo.",
