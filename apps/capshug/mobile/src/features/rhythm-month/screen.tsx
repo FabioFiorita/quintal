@@ -1,3 +1,4 @@
+import { useAiChoice } from "@quintal/ai/client";
 import { useRhythmMonth, useWriteMonth } from "@capshug/client";
 import type { RhythmMonth } from "@capshug/contracts";
 import { Stack } from "expo-router";
@@ -38,10 +39,12 @@ export function RhythmMonthScreen({ month }: { month: string }) {
 
 function useWritten(summary: RhythmMonth) {
   const { locale } = useLanguage();
-  const { appleModel } = useIntegrations();
-  const write = useWriteMonth(appleModel);
-  const unwritten = summary.sentences === null ? `${summary.month}:${locale}` : undefined;
-  useWhenReady(unwritten, () => write.mutate({ month: summary, language: locale }));
+  const { aiChoice } = useIntegrations();
+  const choice = useAiChoice(aiChoice);
+  const write = useWriteMonth();
+  const unwritten =
+    choice?.consented && summary.sentences === null ? `${summary.month}:${locale}` : undefined;
+  useWhenReady(unwritten, () => write.mutate(summary));
 }
 
 function Summary({ summary, title }: { summary: RhythmMonth; title: string }) {

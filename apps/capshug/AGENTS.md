@@ -8,9 +8,8 @@ for supported imports and the deferred 4.x decision (IMP-3).
 - Keep the violet and warm coral palette, two-capsule heart, Outfit headings and
   system font for medicine names and doses. This identity takes precedence over
   generic UI guidance. Design for long names and many medicines from the start.
-- Keep medicine data processing consistent with the privacy policy. Apple's model
-  runs on Private Cloud Compute, never on device. Check the
-  [reading tests](client/src/features/drafts/read-medicines.spec.ts) and
+- Keep medicine data processing consistent with the privacy policy. Check the
+  [reading tests](client/src/features/drafts/draft-medicines.spec.ts) and
   [legal copy](i18n/src/legal.ts) together when changing providers.
 - Use the checklist to distinguish shared phone behavior from checks that need
   iOS or a real device. Preview builds disable critical alerts. Verify those

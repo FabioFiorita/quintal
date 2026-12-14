@@ -30,12 +30,9 @@ export function chapterLanguage(context: Context<MedicinesEnv>) {
 
 export function sentencesWriter(
   context: Context<MedicinesEnv>,
-  fromPhone: string[] | null,
   language: ReturnType<typeof chapterLanguage>,
 ) {
   return async (facts: ChapterFact[]) => {
-    const kept = fromPhone === null ? null : chapterSentences(facts, fromPhone);
-    if (kept !== null) return kept;
     const written = await context.env.ai.model.generate(chapterWritingRequest(facts, language));
     const fitting = chapterSentences(facts, written.sentences);
     if (fitting === null) throw new AiError("ai_failed");

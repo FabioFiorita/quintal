@@ -74,14 +74,13 @@ describe("RHY-5: the month's summary", () => {
     vi.useRealTimers();
   });
 
-  test("RHY-5: the summary push's page shows the month's numbers, its badges and Apple's sentences", async () => {
+  test("RHY-5: the summary push's page shows the month's numbers, its badges and its sentences", async () => {
     let summary: MonthSummary | null = null;
     const harness = await show(<RhythmMonthRoute />, {
       ...deviceClock,
-      apple: { available: true, answer: () => ({ sentences: written(summary?.facts ?? []) }) },
       before: async (client) => {
         summary = await liveTwoMonths(client);
-        client.chapterModel.breakDown(true);
+        client.chapterModel.answer({ sentences: written(summary.facts) });
       },
     });
     const { onTime, due, onTimePercent, bestStreak, difference, facts } = summary!;
@@ -98,11 +97,27 @@ describe("RHY-5: the month's summary", () => {
     for (const sentence of written(facts)) {
       await expect.element(page.getByRole("button", { name: sentence })).toBeVisible();
     }
-    expect(harness.apple.requests[0]?.prompt).toContain("Write in English.");
     expect((await harness.client.rhythmMonth("2026-11")).sentences).toEqual(written(facts));
   });
 
-  test("RHY-5 in Portuguese: when both models fail, the facts read as plain lines", async () => {
+  test("RHY-5: without consent the month shows facts without requesting AI writing", async () => {
+    let writeMonth;
+    await show(<RhythmMonthRoute />, {
+      ...deviceClock,
+      aiChoice: { enabled: true, consented: false },
+      before: async (client) => {
+        await liveTwoMonths(client);
+        writeMonth = vi.spyOn(client, "writeMonth");
+      },
+    });
+    await expect.element(page.getByRole("heading", { name: "November 2026" })).toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: /^Your steadiest time is/ }))
+      .toBeVisible();
+    expect(writeMonth).not.toHaveBeenCalled();
+  });
+
+  test("RHY-5 in Portuguese: when the model fails, the facts read as plain lines", async () => {
     let summary: MonthSummary | null = null;
     await show(<RhythmMonthRoute />, {
       ...deviceClock,

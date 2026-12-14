@@ -37,12 +37,12 @@ export function RhythmChapterScreen({ milestone }: { milestone: number }) {
 
 function useWritten(chapter: RhythmChapter) {
   const { locale } = useLanguage();
-  const { appleModel, aiChoice } = useIntegrations();
+  const { aiChoice } = useIntegrations();
   const choice = useAiChoice(aiChoice);
-  const write = useWriteChapter(appleModel);
+  const write = useWriteChapter();
   const unwritten =
     choice?.consented && chapter.sentences === null ? `${chapter.milestone}:${locale}` : undefined;
-  useWhenReady(unwritten, () => write.mutate({ chapter, language: locale }));
+  useWhenReady(unwritten, () => write.mutate(chapter));
 }
 
 function Chapter({ chapter, title }: { chapter: RhythmChapter; title: string }) {

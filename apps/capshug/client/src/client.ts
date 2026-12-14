@@ -7,7 +7,6 @@ import type {
   RhythmProfile,
   RhythmMonth,
   ChapterMilestone,
-  WriteChapter,
   AlarmCoverage,
   CatalogMedicines,
   CourseEnd,
@@ -81,9 +80,9 @@ export interface CapshugClient extends AccountClient {
   achievements(signal?: AbortSignal): Promise<Achievements>;
   rhythm(signal?: AbortSignal): Promise<Rhythm>;
   rhythmProfile(signal?: AbortSignal): Promise<RhythmProfile>;
-  writeChapter(milestone: ChapterMilestone, input: WriteChapter): Promise<RhythmChapter>;
+  writeChapter(milestone: ChapterMilestone): Promise<RhythmChapter>;
   rhythmMonth(month: string, signal?: AbortSignal): Promise<RhythmMonth>;
-  writeMonth(month: string, input: WriteChapter): Promise<RhythmMonth>;
+  writeMonth(month: string): Promise<RhythmMonth>;
   legacyImportReceipt(signal?: AbortSignal): Promise<LegacyImportReceipt | null>;
   importLegacyData(input: LegacyImportPayload): Promise<LegacyImportResult>;
   listDevices(signal?: AbortSignal): Promise<Devices>;

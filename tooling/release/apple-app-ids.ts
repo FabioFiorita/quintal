@@ -1,7 +1,7 @@
 import type { PhoneApp } from "./eas-profile.ts";
 
 /**
- * Every capability each phone app's App ID holds, by App Store Connect's capability type, and
+ * Capabilities relevant to signing each phone app, by App Store Connect's capability type, and
  * which of them the iOS builds declare. Read from App Store Connect on 2026-12-07; read it again
  * with `secret appstore -- asc bundle-ids list --include bundleIdCapabilities`.
  *
@@ -76,12 +76,6 @@ const inAppPurchase: UndeclaredCapability = {
     "Purchases go through RevenueCat and the App Store with no entitlement to declare; Apple turns it on for every App ID.",
 };
 
-const privateCloudCompute: UndeclaredCapability = {
-  entitlements: ["com.apple.developer.private-cloud-compute"],
-  reason:
-    "Tastik's AI runs only on its server. It isn't in Expo's capability list, so no build turns it on or off.",
-};
-
 const oldWidgets =
   "The old Swift app's widget extension. No build targets it yet; the widgets coming next share data through the same App Group.";
 
@@ -96,9 +90,6 @@ const capshugCapabilities = {
     },
   },
   IN_APP_PURCHASE: inAppPurchase,
-  PRIVATE_CLOUD_COMPUTE: {
-    declares: { "com.apple.developer.private-cloud-compute": true },
-  },
   PUSH_NOTIFICATIONS: { declares: { "aps-environment": "development" } },
   USERNOTIFICATIONS_TIMESENSITIVE: {
     declares: { "com.apple.developer.usernotifications.time-sensitive": true },
@@ -129,7 +120,6 @@ export const appleAppIds: Record<PhoneApp, AppleAppId> = {
         reason: iCloudReason,
       },
       IN_APP_PURCHASE: inAppPurchase,
-      PRIVATE_CLOUD_COMPUTE: privateCloudCompute,
       PUSH_NOTIFICATIONS: {
         entitlements: ["aps-environment"],
         reason: "Tastik sends no pushes yet. Declare it with the feature that sends them.",
@@ -180,7 +170,7 @@ export const appleAppIds: Record<PhoneApp, AppleAppId> = {
   },
 };
 
-// Preview needs its own App Group, Time Sensitive Notifications and Private Cloud Compute
+// Preview needs its own App Group and Time Sensitive Notifications
 // enabled by the owner before signing. It has no legacy iCloud container or Critical Alerts.
 const capshugPreview: AppleAppId = {
   bundleIdentifier: "com.fabiofiorita.capshug.preview",

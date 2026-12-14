@@ -15,7 +15,7 @@ const route = createRoute({
   method: "post",
   path: "/medicines/drafts",
   description:
-    "Reads a sentence or a photo with AI and answers one draft per medicine found, each matched against the medicine catalog by its name and strength. A phone whose own AI already read the medicines sends those drafts instead, and the server only matches them against the catalog. Nothing is saved; the phone creates each medicine after the person confirms it.",
+    "Reads a sentence or a photo with AI and answers one draft per medicine found, each matched against the medicine catalog by its name and strength. Nothing is saved; the phone creates each medicine after the person confirms it.",
   request: { body: jsonBody(draftMedicinesSchema) },
   responses: {
     200: {
@@ -35,18 +35,9 @@ const route = createRoute({
 export const draftMedicinesRoute = medicineRoutes().openapi(route, async (context) => {
   const accountId = await signedInAccess(context, "change");
   const input = context.req.valid("json");
-  const { drafts } =
-    "drafts" in input
-      ? {
-          drafts: input.drafts.map((draft) => ({
-            ...draft,
-            activeIngredient: null,
-            catalogCode: null,
-          })),
-        }
-      : draftsFromReading(
-          await generateForAccount(context.env.ai, accountId, medicineReadingRequest(input)),
-        );
+  const { drafts } = draftsFromReading(
+    await generateForAccount(context.env.ai, accountId, medicineReadingRequest(input)),
+  );
   return context.json(
     { drafts: await matchCatalog(context.env.catalog, drafts, input.region) },
     200,

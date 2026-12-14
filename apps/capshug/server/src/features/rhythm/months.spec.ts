@@ -272,7 +272,7 @@ test("RHY-5: the month's sentences are written once per language, outside the mo
   server.ai.answer({ sentences });
 
   const write = () =>
-    call(ana.token, "POST", "/rhythm/months/2026-11/sentences", { sentences: null }, "pt-BR");
+    call(ana.token, "POST", "/rhythm/months/2026-11/sentences", undefined, "pt-BR");
   const written = await json<RhythmMonth>(await write());
   const again = await json<RhythmMonth>(await write());
 

@@ -2649,7 +2649,7 @@
     },
     "/api/medicines/drafts": {
       "post": {
-        "description": "Reads a sentence or a photo with AI and answers one draft per medicine found, each matched against the medicine catalog by its name and strength. A phone whose own AI already read the medicines sends those drafts instead, and the server only matches them against the catalog. Nothing is saved; the phone creates each medicine after the person confirms it.",
+        "description": "Reads a sentence or a photo with AI and answers one draft per medicine found, each matched against the medicine catalog by its name and strength. Nothing is saved; the phone creates each medicine after the person confirms it.",
         "requestBody": {
           "required": true,
           "content": {
@@ -2701,115 +2701,9 @@
                     },
                     "required": ["photo"],
                     "additionalProperties": false
-                  },
-                  {
-                    "type": "object",
-                    "properties": {
-                      "region": {
-                        "type": "string",
-                        "pattern": "^[A-Z]{2}$",
-                        "description": "Device country (ISO 3166-1 alpha-2). BR uses Anvisa, US uses RxTerms. Other regions have no catalog. Omitted means BR for older clients."
-                      },
-                      "drafts": {
-                        "type": "array",
-                        "items": {
-                          "type": "object",
-                          "properties": {
-                            "name": {
-                              "type": ["string", "null"],
-                              "maxLength": 120,
-                              "description": "Null when the AI couldn't read it; the person fills it in before saving."
-                            },
-                            "strength": {
-                              "type": ["string", "null"],
-                              "maxLength": 60,
-                              "description": "Null when the AI couldn't read it; the person fills it in before saving."
-                            },
-                            "form": {
-                              "type": ["string", "null"],
-                              "enum": [
-                                "capsule",
-                                "pill",
-                                "liquid",
-                                "injection",
-                                "inhaler",
-                                "patch",
-                                "suppository",
-                                "drops",
-                                "spray",
-                                "cream",
-                                "powder",
-                                null
-                              ],
-                              "description": "Null when the AI couldn't read it; the person fills it in before saving."
-                            },
-                            "unit": {
-                              "type": ["string", "null"],
-                              "enum": ["count", "ml", "puff", "drop", "spray", "g", "iu", null],
-                              "description": "Always one the form allows. Null only when neither the form nor the unit was read."
-                            },
-                            "amount": {
-                              "type": ["number", "null"],
-                              "exclusiveMinimum": 0,
-                              "maximum": 1000,
-                              "description": "Per dose, in the unit. Null when the AI couldn't read it; the person fills it in before saving."
-                            },
-                            "times": {
-                              "type": "array",
-                              "items": {
-                                "type": "string",
-                                "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
-                                "description": "A time on the person's wall clock, HH:MM, kept through daylight-saving changes."
-                              },
-                              "maxItems": 24,
-                              "description": "Sorted, without repeats. Empty when the AI read no times."
-                            },
-                            "everyHours": {
-                              "type": ["integer", "null"],
-                              "minimum": 1,
-                              "maximum": 168,
-                              "description": "Hours between doses for \"every N hours\" without clock times."
-                            },
-                            "courseDays": {
-                              "type": ["integer", "null"],
-                              "minimum": 1,
-                              "maximum": 365,
-                              "description": "How many days the course lasts; null for no end."
-                            },
-                            "boxSize": {
-                              "type": ["number", "null"],
-                              "exclusiveMinimum": 0,
-                              "maximum": 100000,
-                              "description": "How many come in a full box, in the unit. Null when the AI couldn't read it; the person fills it in before saving."
-                            },
-                            "notes": {
-                              "type": ["string", "null"],
-                              "maxLength": 2000
-                            }
-                          },
-                          "required": [
-                            "name",
-                            "strength",
-                            "form",
-                            "unit",
-                            "amount",
-                            "times",
-                            "everyHours",
-                            "courseDays",
-                            "boxSize",
-                            "notes"
-                          ]
-                        },
-                        "minItems": 1,
-                        "maxItems": 10,
-                        "description": "What the phone's own AI read, already cleaned with draftsFromReading. The server only matches each against the medicine catalog."
-                      }
-                    },
-                    "required": ["drafts"],
-                    "additionalProperties": false
                   }
                 ],
-                "description": "A sentence, a photo, or drafts the phone already read. A sentence or a photo counts against the account's monthly AI allowance unless the model fails; drafts never do."
+                "description": "A sentence or a photo counts against the account's monthly AI allowance unless the model fails."
               }
             }
           }
@@ -22989,7 +22883,7 @@
     },
     "/api/rhythm/chapters/{milestone}/sentences": {
       "post": {
-        "description": "Writes a chapter's sentences once in the language of Accept-Language and keeps them. The phone sends what Apple's model wrote; when it sends null, or sentences that don't fit the facts, the server writes them with its own model. A sentence that uses a number not in its fact is refused. A chapter already written answers its kept sentences without writing again. Doesn't count against the monthly AI requests and works without a subscription.",
+        "description": "Writes a chapter's sentences once in the language of Accept-Language and keeps them. A sentence that uses a number not in its fact is refused. A chapter already written answers its kept sentences without writing again. Doesn't count against the monthly AI requests and works without a subscription.",
         "parameters": [
           {
             "schema": {
@@ -23000,28 +22894,6 @@
             "in": "path"
           }
         ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "sentences": {
-                    "type": ["array", "null"],
-                    "items": {
-                      "type": "string",
-                      "maxLength": 500
-                    },
-                    "maxItems": 5,
-                    "description": "The sentences the phone's own model wrote, or null for the server to write them. Sentences that don't fit the facts are set aside and the server writes them instead."
-                  }
-                },
-                "required": ["sentences"]
-              }
-            }
-          }
-        },
         "responses": {
           "200": {
             "description": "The chapter with its sentences",
@@ -24024,7 +23896,7 @@
     },
     "/api/rhythm/months/{month}/sentences": {
       "post": {
-        "description": "Writes a month summary's sentences once in the language of Accept-Language and keeps them, as a chapter's are: the phone's sentences from Apple's model when they fit the facts, else the server's own model. A month already written answers its kept sentences. Doesn't count against the monthly AI requests and works without a subscription.",
+        "description": "Writes a month summary's sentences once in the language of Accept-Language and keeps them. A month already written answers its kept sentences. Doesn't count against the monthly AI requests and works without a subscription.",
         "parameters": [
           {
             "schema": {
@@ -24038,28 +23910,6 @@
             "in": "path"
           }
         ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "sentences": {
-                    "type": ["array", "null"],
-                    "items": {
-                      "type": "string",
-                      "maxLength": 500
-                    },
-                    "maxItems": 5,
-                    "description": "The sentences the phone's own model wrote, or null for the server to write them. Sentences that don't fit the facts are set aside and the server writes them instead."
-                  }
-                },
-                "required": ["sentences"]
-              }
-            }
-          }
-        },
         "responses": {
           "200": {
             "description": "The month with its sentences",

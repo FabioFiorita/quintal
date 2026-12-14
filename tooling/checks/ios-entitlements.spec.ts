@@ -76,6 +76,7 @@ test("ends a failure with the decision, the reason and the fix, once", () => {
   expect(problems).toHaveLength(3);
   expect(problems[2]).toMatch(/capability sync off .* strip the old apps' iCloud containers/s);
   expect(problems[2]).toContain("change app.config.ts");
+  expect(problems[2]).toContain("tooling/release/apple-app-ids.ts");
   expect(withDecision([])).toEqual([]);
 });
 

@@ -166,7 +166,6 @@ export {
   useWriteMonth,
   writeMonthMutationOptions,
   writeMonthSentences,
-  type WriteMonthVariables,
 } from "./features/reports/months.ts";
 export {
   rhythmProfileQueryOptions,
@@ -174,7 +173,6 @@ export {
   useWriteChapter,
   writeChapterMutationOptions,
   writeChapterSentences,
-  type WriteChapterVariables,
 } from "./features/reports/chapters.ts";
 export { rhythmQueryOptions, useRhythm } from "./features/reports/rhythm.ts";
 export { reportQueryOptions, useReport } from "./features/reports/report.ts";

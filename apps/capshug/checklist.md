@@ -187,7 +187,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### ADD-6 Monthly AI limit per account
 
-- Does: Each account has a monthly limit on adds that go to the server. Adds that run on Apple's model on the phone don't count. After the limit, the manual form still works, and a message says when the limit resets.
+- Does: Each account has a monthly limit on AI medicine readings. After the limit, the manual form still works, and a message says when the limit resets.
 - Surfaces: ios, server
 - Check: server: set the local limit to 2 → the third request answers 429 with `error: "ai_limit_reached"` and the reset date in `resetsAt`.
   - phone: the message shows, and Enter by hand opens the form.
@@ -810,12 +810,10 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 
 ### RHY-4 How the AI writes
 
-- Does: The server picks the facts (numbers, days, times) and the AI only turns them into sentences, each from one fact, with no health advice, diagnosis or guidance about medicines. Apple's model on Private Cloud Compute (iOS 27, never the on-device model) writes first and OpenAI on the server second, as adds do (PLT-15). A response with a number that isn't in the facts is refused. Without AI permission the app shows the facts locally. With permission each chapter is written once in each language and stored on the server, so every device in that language shows the same text. Writing doesn't count against the monthly AI limit (ADD-6). When both models fail, the chapter shows its facts as plain lines the screen writes, and writing is tried again the next time it opens.
+- Does: The server picks the facts (numbers, days, times) and the AI only turns them into sentences, each from one fact, with no health advice, diagnosis or guidance about medicines. OpenAI writes the sentences on the server. A response with a number that isn't in the facts is refused. Without AI permission the app shows the facts locally. With permission each chapter is written once in each language and stored on the server, so every device in that language shows the same text. Writing doesn't count against the monthly AI limit (ADD-6). When the model fails, the chapter shows its facts as plain lines the screen writes, and writing is tried again the next time it opens.
 - Surfaces: ios, server
 - Check: server: sentences with a number not in the facts → refused and not stored; valid sentences → stored, and a second write of the same chapter keeps the first; OpenAI's writing leaves the AI allowance unchanged; the local model failing → the chapter has no sentences and its facts come back (server `rhythm/chapters.spec.ts`).
-  - client: Apple's local model available → the sentences come from it and the server only checks and stores them; failing, unavailable or inventing a number → the server writes them (client `reports/chapters.spec.ts`).
-  - phone: both local models failing → the facts as plain lines, in both languages (`rhythm-chapter/screen.spec.tsx`).
-  - iOS simulator: a chapter written by Apple's model; `EXPO_PUBLIC_CAPSHUG_APPLE_MODEL=fails` → the same chapter written by OpenAI.
+  - phone: the local model failing → the facts as plain lines, in both languages (`rhythm-chapter/screen.spec.tsx`).
 
 ### RHY-5 The month in a summary
 
@@ -823,7 +821,7 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 - Surfaces: ios, server
 - Check: server: the minute schedule on the 1st at 9:00 local → one summary push for last month, and none again on a later run; a run late on the 1st still sends it; 9 doses due last month, an ended plan, or Progress notifications off → none; the month before with 10 doses due gives the difference; the sentences are written once per language (server `rhythm/months.spec.ts`); with the switch off the 50th dose opens the chapter without a push (`rhythm/chapters.spec.ts`).
   - client: the summary reads back and its sentences are kept once; the switch keeps its value apart from low-stock alerts (client `reports/adapters/testing.ts`, `reminders/adapters/testing.ts`).
-  - phone: the summary push opens the summary through `+native-intent` with the seeded numbers, its badges and its sentences, or the facts as plain lines when both models fail, in English and Portuguese, light and dark (`rhythm-month/screen.spec.tsx`, the push in `rhythm-chapter/screen.spec.tsx`); Settings → Progress notifications switches off and stays off after reopening (`reminders/reminders.spec.tsx`).
+  - phone: the summary push opens the summary through `+native-intent` with the seeded numbers, its badges and its sentences, or the facts as plain lines without consent or when the model fails, in English and Portuguese, light and dark (`rhythm-month/screen.spec.tsx`, the push in `rhythm-chapter/screen.spec.tsx`); Settings → Progress notifications switches off and stays off after reopening (`reminders/reminders.spec.tsx`).
 
 ## Widgets, Siri, Shortcuts and Spotlight
 
@@ -909,9 +907,9 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 
 ### SET-6 Privacy policy and terms
 
-- Does: A new policy for Brazil's data law (LGPD) that describes the server, the AI provider and analytics. The phone shows every section of the website's policy and terms except the ones about the website. Before the first AI use on a device, Capshug asks to send the photo or description to OpenAI, or to Apple's Private Cloud Compute and then OpenAI where Apple's model is available (PLT-15), also lists medicine names and dose statistics for rhythm chapters, explains the default training policy and links to the policy; Not now sends nothing, Allow goes ahead and isn't asked again. AI features in Settings → Preferences turns AI off, so Add medicine opens straight on the form, and turning it back on asks again. Capshug discards photos after reading them. OpenAI may keep data for up to 30 days to detect abuse, and analytics never carry medicine names.
+- Does: A new policy for Brazil's data law (LGPD) that describes the server, the AI provider and analytics. The phone shows every section of the website's policy and terms except the ones about the website. Before the first AI use on a device, Capshug asks to send the photo or description to OpenAI, also lists medicine names and dose statistics for rhythm chapters and monthly summaries, explains the default training policy and links to the policy; Not now sends nothing, Allow goes ahead and isn't asked again. AI features (OpenAI) in Settings → Preferences turns AI off, so Add medicine opens straight on the form, and turning it back on asks again. Capshug discards photos after reading them. OpenAI may keep data for up to 30 days to detect abuse, and analytics never carry medicine names.
 - Surfaces: ios
-- Check: phone: open both pages in English and Portuguese → they mention the server, the AI provider and analytics, and show no website-only section. With nothing allowed, Continue on Describe → the question; Not now → no AI request; Allow → the draft is read and the next add doesn't ask. AI features off → `+` opens the form; on again → the three ways return and the next AI add asks.
+- Check: phone: open both pages in English and Portuguese → they mention the server, the AI provider and analytics, and show no website-only section. With nothing allowed, Continue on Describe → the question; Not now → no AI request; Allow → the draft is read and the next add doesn't ask. AI features (OpenAI) off → `+` opens the form; on again → the three ways return and the next AI add asks.
 
 ### SET-7 Account
 
@@ -1063,12 +1061,6 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 - Does: Today shows the last loaded day, and Take, Skip and Snooze are queued until the phone is back online.
 - Surfaces: ios
 - Check: phone: airplane mode → Take → "Will sync" → back online → server: the dose is taken at the original time.
-
-### PLT-15 Apple's model first, OpenAI second
-
-- Does: Apple's Foundation Model on Private Cloud Compute (iOS 27, never the on-device model) is the first AI provider, behind the same AI integration as OpenAI, so adds cost nothing where it runs (the owner is in the App Store Small Business Program, decided 2026-12-10). On an iPhone or iPad with Apple Intelligence, typed, spoken and photo adds go to Apple's model first; a photo goes as an image when the model can see images, otherwise as the text the phone recognizes on it. The server then only matches Apple's drafts against the catalog. When Apple's model is unavailable, fails, or leaves a name or a schedule (times, or every N hours) empty, OpenAI on the server reads the add. Only adds OpenAI reads count against the monthly limit (ADD-6). Android always uses OpenAI. The app declares the private-cloud-compute entitlement, which the App ID holds.
-- Surfaces: ios, server
-- Check: client: the local Apple model "unavailable" → the add goes to the server and counts; "available" → it doesn't, and the catalog still matches; "available" but returning no times, no name or nothing, or failing → the add goes to the server. Server: drafts from the phone are matched in the catalog without the model or the allowance. Phone: a development build with `EXPO_PUBLIC_CAPSHUG_APPLE_MODEL` unset reads a typed sentence with Apple's model on an iPhone; set to `fails` → the same sentence is read by the server.
 
 ### PLT-16 Update required
 

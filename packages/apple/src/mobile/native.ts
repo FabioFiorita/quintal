@@ -1,4 +1,4 @@
-import { requireNativeModule, requireOptionalNativeModule } from "expo";
+import { requireNativeModule } from "expo";
 import * as SecureStore from "expo-secure-store";
 import type { AlarmAccess, AlarmClock } from "./alarms.ts";
 import { sharedSessionStore } from "./session.ts";
@@ -13,8 +13,6 @@ interface QuintalAppleModule {
   requestAlarmAccess(): Promise<AlarmAccess>;
   replaceAlarms(json: string, tint: string, takeIntents: string): Promise<string[]>;
   cancelAlarms(ids: string[]): Promise<void>;
-  appleModelAvailability(): Promise<string>;
-  appleModelRespond(request: string): Promise<string>;
   takeRequestedPage(): string | null;
   addListener(event: "onPageRequested", listener: () => void): { remove(): void };
 }
@@ -96,14 +94,5 @@ export function createAppleAlarmClock({
         takeIntents,
       ),
     cancel: (ids) => native().cancelAlarms([...ids]),
-  };
-}
-
-export function appleFoundationModel() {
-  const module = requireOptionalNativeModule<QuintalAppleModule>("QuintalApple");
-  if (module === null) return null;
-  return {
-    availability: () => module.appleModelAvailability(),
-    respond: (request: string) => module.appleModelRespond(request),
   };
 }

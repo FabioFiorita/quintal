@@ -54,16 +54,21 @@ testCapshugDrafts("HTTP client with local D1", async (next) => ({
     },
   },
 }));
-testCapshugReports("HTTP client with local D1", fresh, async (client) => {
-  await client.registerDevice({
-    id: crypto.randomUUID(),
-    pushToken: "ExponentPushToken[phone]",
-    platform: "ios",
-    language: "en",
-    criticalAlertsEnabled: false,
-  });
-  await server.runJob(novemberSummaryAt);
-});
+testCapshugReports(
+  "HTTP client with local D1",
+  fresh,
+  (_client, sentences) => server.ai.answer({ sentences }),
+  async (client) => {
+    await client.registerDevice({
+      id: crypto.randomUUID(),
+      pushToken: "ExponentPushToken[phone]",
+      platform: "ios",
+      language: "en",
+      criticalAlertsEnabled: false,
+    });
+    await server.runJob(novemberSummaryAt);
+  },
+);
 testCapshugAchievements("HTTP client with local D1", fresh);
 testCapshugReminders("HTTP client with local D1", fresh);
 testCapshugTimeZone("HTTP client with local D1", fresh);

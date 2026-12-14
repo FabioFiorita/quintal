@@ -285,13 +285,8 @@ async function fiftyTaken(token: string) {
   return chapter;
 }
 
-function writeRaw(
-  token: string,
-  sentences: string[] | null,
-  language: RegisterDevice["language"] = "en",
-  milestone = 50,
-) {
-  return call(token, "POST", `/rhythm/chapters/${milestone}/sentences`, { sentences }, language);
+function writeRaw(token: string, language: RegisterDevice["language"] = "en", milestone = 50) {
+  return call(token, "POST", `/rhythm/chapters/${milestone}/sentences`, undefined, language);
 }
 
 function fitting(facts: readonly ChapterFact[], from = "") {
@@ -309,28 +304,15 @@ function fitting(facts: readonly ChapterFact[], from = "") {
   });
 }
 
-test("RHY-4: sentences from Apple's model that fit the facts are kept as the phone wrote them", async () => {
-  const ana = await signUp();
-  const chapter = await fiftyTaken(ana);
-  const sentences = fitting(chapter.facts);
-
-  const written = await json<RhythmChapter>(await writeRaw(ana, sentences));
-
-  expect(written).toEqual({ ...chapter, sentences });
-  expect(server.ai.requests).toEqual([]);
-  expect((await profile(ana)).chapters[0]?.sentences).toEqual(sentences);
-  expect((await profile(ana, "pt-BR")).chapters[0]?.sentences).toBeNull();
-});
-
-test("RHY-4: with nothing from the phone, the server writes once in the asked language, outside the monthly AI limit", async () => {
+test("RHY-4: the server writes once in the asked language, outside the monthly AI limit", async () => {
   const ana = await signUp();
   const chapter = await fiftyTaken(ana);
   server.limitAiTo(0);
   const sentences = fitting(chapter.facts, "Em português: ");
   server.ai.answer({ sentences });
 
-  const written = await json<RhythmChapter>(await writeRaw(ana, null, "pt-BR"));
-  const again = await json<RhythmChapter>(await writeRaw(ana, null, "pt-BR"));
+  const written = await json<RhythmChapter>(await writeRaw(ana, "pt-BR"));
+  const again = await json<RhythmChapter>(await writeRaw(ana, "pt-BR"));
 
   expect(written.sentences).toEqual(sentences);
   expect(again.sentences).toEqual(sentences);
@@ -339,6 +321,7 @@ test("RHY-4: with nothing from the phone, the server writes once in the asked la
   expect(server.ai.requests[0]?.prompt).toContain("Write in Brazilian Portuguese.");
   expect(server.ai.requests[0]?.prompt).toContain("5 days");
   expect((await profile(ana, "pt-BR")).chapters[0]?.sentences).toEqual(sentences);
+  expect((await profile(ana)).chapters[0]?.sentences).toBeNull();
 });
 
 test("RHY-4: every number the request hands the model may be written back", async () => {
@@ -349,11 +332,11 @@ test("RHY-4: every number the request hands the model may be written back", asyn
     .filter((line) => /^\d+\. /.test(line))
     .map((line) => line.replace(/^\d+\. /, ""));
 
-  const written = await json<RhythmChapter>(await writeRaw(ana, echoed));
+  server.ai.answer({ sentences: echoed });
+  const written = await json<RhythmChapter>(await writeRaw(ana));
 
   expect(chapter.facts.map((fact) => fact.kind)).toContain("bestTimeOfDay");
   expect(written.sentences).toEqual(echoed);
-  expect(server.ai.requests).toEqual([]);
 });
 
 test("RHY-4: a number that isn't in the facts is refused, nothing is kept, and the next open writes again", async () => {
@@ -363,7 +346,7 @@ test("RHY-4: a number that isn't in the facts is refused, nothing is kept, and t
   invented[0] = "Your best run was 12 days in a row.";
   server.ai.answer({ sentences: invented });
 
-  const refused = await writeRaw(ana, null);
+  const refused = await writeRaw(ana);
 
   expect(refused.status).toBe(503);
   expect(await refused.json()).toEqual({ error: "ai_failed" });
@@ -372,25 +355,7 @@ test("RHY-4: a number that isn't in the facts is refused, nothing is kept, and t
 
   const sentences = fitting(chapter.facts);
   server.ai.answer({ sentences });
-  expect((await json<RhythmChapter>(await writeRaw(ana, null))).sentences).toEqual(sentences);
-});
-
-test("RHY-4: the phone's sentences with an invented number or a missing fact are set aside for the server's", async () => {
-  const ana = await signUp();
-  const chapter = await fiftyTaken(ana);
-  const sentences = fitting(chapter.facts, "Server: ");
-  server.ai.answer({ sentences }, { sentences });
-
-  const invented = fitting(chapter.facts);
-  invented[1] = "You took 99% on time.";
-  const fromInvented = await json<RhythmChapter>(await writeRaw(ana, invented));
-  const fromShort = await json<RhythmChapter>(
-    await writeRaw(ana, fitting(chapter.facts).slice(1), "pt-BR"),
-  );
-
-  expect(fromInvented.sentences).toEqual(sentences);
-  expect(fromShort.sentences).toEqual(sentences);
-  expect(server.ai.requests).toHaveLength(2);
+  expect((await json<RhythmChapter>(await writeRaw(ana))).sentences).toEqual(sentences);
 });
 
 test("RHY-4: two devices writing at once keep the first sentences, and both get them", async () => {
@@ -398,13 +363,13 @@ test("RHY-4: two devices writing at once keep the first sentences, and both get 
   const tablet = await signIn();
   const chapter = await fiftyTaken(ana);
 
+  server.ai.answer(
+    { sentences: fitting(chapter.facts, "First: ") },
+    { sentences: fitting(chapter.facts, "Second: ") },
+  );
   const [first, second] = await Promise.all([
-    writeRaw(ana, fitting(chapter.facts, "Phone: ")).then((response) =>
-      json<RhythmChapter>(response),
-    ),
-    writeRaw(tablet, fitting(chapter.facts, "Tablet: ")).then((response) =>
-      json<RhythmChapter>(response),
-    ),
+    writeRaw(ana).then((response) => json<RhythmChapter>(response)),
+    writeRaw(tablet).then((response) => json<RhythmChapter>(response)),
   ]);
 
   expect(first.sentences).toEqual(second.sentences);
@@ -416,10 +381,10 @@ test("RHY-4: a chapter not opened yet can't be written", async () => {
   const ana = await signUp();
   await fiftyTaken(ana);
 
-  const response = await writeRaw(ana, null, "en", 200);
+  const response = await writeRaw(ana, "en", 200);
 
   expect(response.status).toBe(404);
   expect(await response.json()).toEqual({ error: "chapter_not_found" });
-  expect((await writeRaw(ana, null, "en", 7)).status).toBe(400);
+  expect((await writeRaw(ana, "en", 7)).status).toBe(400);
   expect(server.ai.requests).toEqual([]);
 });

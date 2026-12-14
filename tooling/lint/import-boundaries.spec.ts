@@ -103,6 +103,10 @@ const rejected = {
     'import { chat } from "@tanstack/ai";',
     "packages/ai/src/server/tanstack.ts",
   ],
+  "mobile/src/features/ai-add/reading.tsx": [
+    'import { chat } from "@tanstack/ai";',
+    "@quintal/ai/server",
+  ],
   "server/src/features/smart-add/vendor.ts": [
     'import "@tanstack/openai-base";',
     "packages/ai/src/server/tanstack.ts",

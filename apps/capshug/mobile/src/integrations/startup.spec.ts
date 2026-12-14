@@ -29,7 +29,6 @@ vi.mock("expo-task-manager", () => ({ defineTask: () => {} }));
 vi.mock("@quintal/apple/mobile", async () => {
   const { noAlarmClock } = await import("@quintal/apple");
   return {
-    appleFoundationModel: () => null,
     cancelAllAlarms: async () => 0,
     createAppleAlarmClock: () => noAlarmClock,
   };

@@ -56,7 +56,6 @@ describe("the privacy, terms and support pages", () => {
         "App Store",
         "OpenAI",
         "Google",
-        "Private Cloud Compute",
         "LGPD",
       ])
         expect(text).toContain(service);
