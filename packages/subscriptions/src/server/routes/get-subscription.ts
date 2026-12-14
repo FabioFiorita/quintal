@@ -17,6 +17,7 @@ const route = createRoute({
     },
     ...describeErrors(subscriptionCheckErrorSchema, {
       401: "Not signed in",
+      429: "Too many requests for this account",
       503: "The subscription couldn't be checked; try again",
     }),
   },
@@ -27,6 +28,9 @@ export const getSubscriptionRoute = new OpenAPIHono<{
 }>().openapi(route, async (context) => {
   const accountId = await context.env.accountId(context.req.raw);
   if (!accountId) return context.json({ error: "not_signed_in" as const }, 401);
+  if (!(await context.env.allowChange(accountId))) {
+    return context.json({ error: "too_many_changes" as const }, 429);
+  }
   const subscription = await freshSubscription(subscriptionsContext(context.env), accountId);
   await context.env.subscriptions.rememberReader(accountId, readerOf(context.req.raw));
   return context.json(subscription, 200);

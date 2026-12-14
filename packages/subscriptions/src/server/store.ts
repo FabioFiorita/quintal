@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, isNull, lt, lte, or } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, isNull, lt, lte, or, sql } from "drizzle-orm";
 import { drizzle, type AnyD1Database } from "drizzle-orm/d1";
 import { rememberReader, user } from "@quintal/auth/server";
 import type { SubscriptionStore } from "./domain.ts";
@@ -8,6 +8,13 @@ import type { TrialReminderStore } from "./trial-reminders.ts";
 export function subscriptionStore(binding: AnyD1Database): SubscriptionStore {
   const db = drizzle(binding);
   return {
+    async existingAccounts(ids) {
+      const rows = await db
+        .select({ id: user.id })
+        .from(user)
+        .where(inArray(user.id, sql`(select value from json_each(${JSON.stringify(ids)}))`));
+      return rows.map(({ id }) => id);
+    },
     async get(accountId) {
       const [row] = await db
         .select()

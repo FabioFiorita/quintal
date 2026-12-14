@@ -66,6 +66,7 @@ export default {
       },
       accountId: auth.accountId,
       subscriptions: subscriptionStore(env.DB),
+      revenueCatWebhookSecret: env.REVENUECAT_WEBHOOK_SECRET,
       revenueCat,
       reporting: startServerErrorReporting(env.POSTHOG_KEY, (work) => ctx.waitUntil(work)),
     });

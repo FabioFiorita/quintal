@@ -22,6 +22,7 @@ const route = createRoute({
       content: { "application/json": { schema: subscriptionManagementSchema } },
     },
     401: error("Not signed in"),
+    429: error("Too many requests for this account"),
     503: error("The subscription couldn't be checked; try again"),
   },
 });
@@ -31,5 +32,8 @@ export const getSubscriptionManagementRoute = new OpenAPIHono<{
 }>().openapi(route, async (context) => {
   const accountId = await context.env.accountId(context.req.raw);
   if (!accountId) return context.json({ error: "not_signed_in" as const }, 401);
+  if (!(await context.env.allowChange(accountId))) {
+    return context.json({ error: "too_many_changes" as const }, 429);
+  }
   return context.json(await subscriptionManagement(context.env.revenueCat, accountId), 200);
 });

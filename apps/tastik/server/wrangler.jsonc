@@ -28,7 +28,13 @@
     "GOOGLE_IOS_CLIENT_ID": "209115797759-l23gc61gd6761b76asg5ong6sg6jr5nr.apps.googleusercontent.com",
   },
   "secrets": {
-    "required": ["BETTER_AUTH_SECRET", "RESEND_API_KEY", "OPENAI_API_KEY", "REVENUECAT_API_KEY"],
+    "required": [
+      "BETTER_AUTH_SECRET",
+      "RESEND_API_KEY",
+      "OPENAI_API_KEY",
+      "REVENUECAT_API_KEY",
+      "REVENUECAT_WEBHOOK_SECRET",
+    ],
   },
   "ratelimits": [
     { "name": "CHANGES", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } },
@@ -67,6 +73,7 @@
           "RESEND_API_KEY",
           "OPENAI_API_KEY",
           "REVENUECAT_API_KEY",
+          "REVENUECAT_WEBHOOK_SECRET",
         ],
       },
       "ratelimits": [
@@ -123,6 +130,7 @@
           "RESEND_API_KEY",
           "OPENAI_API_KEY",
           "REVENUECAT_API_KEY",
+          "REVENUECAT_WEBHOOK_SECRET",
         ],
       },
       "ratelimits": [

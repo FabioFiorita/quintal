@@ -16,6 +16,8 @@ import {
 import {
   getSubscriptionManagementRoute,
   getSubscriptionRoute,
+  revenueCatWebhookRoute,
+  revenueCatWebhookPath,
   SubscriptionsError,
   subscriptionStatus,
 } from "@quintal/subscriptions/server";
@@ -82,7 +84,9 @@ export function createApp({
       maxAge: 600,
     }),
   );
-  app.use(requireAppVersion(appVersion, { open: capshugRecoveryPaths }));
+  app.use(
+    requireAppVersion(appVersion, { open: [...capshugRecoveryPaths, revenueCatWebhookPath] }),
+  );
   return app
     .onError((error, context) => {
       if (error instanceof MedicinesError) {
@@ -102,6 +106,7 @@ export function createApp({
     })
     .route("/", healthRoute(appVersion.version))
     .route("/", authRoute)
+    .route("/", revenueCatWebhookRoute)
     .route("/", getSubscriptionRoute)
     .route("/", getSubscriptionManagementRoute)
     .route("/", listMedicinesRoute)

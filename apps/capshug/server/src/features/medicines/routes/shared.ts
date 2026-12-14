@@ -9,12 +9,7 @@ import {
 import { z } from "@hono/zod-openapi";
 import type { Context } from "hono";
 import type { AiContext } from "@quintal/ai/server";
-import {
-  describeErrors,
-  signedInAccount,
-  validatedRoutes,
-  type SignedInDependencies,
-} from "@quintal/api/server";
+import { describeErrors, signedInAccount, validatedRoutes } from "@quintal/api/server";
 import {
   requireSubscription,
   subscriptionsContext,
@@ -30,7 +25,7 @@ import type { RhythmStore } from "../../rhythm/domain.ts";
 import { MedicinesError, type MedicineStore } from "../domain.ts";
 import { medicineRules } from "../rules.ts";
 
-export interface MedicinesDependencies extends SubscriptionsDependencies, SignedInDependencies {
+export interface MedicinesDependencies extends SubscriptionsDependencies {
   medicines: MedicineStore;
   doses: DoseStore;
   reminders: ReminderStore;

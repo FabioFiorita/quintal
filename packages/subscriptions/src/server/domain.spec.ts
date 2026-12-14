@@ -17,6 +17,7 @@ const iso = (at: number) => new Date(at).toISOString();
 function setup() {
   const rows = new Map<string, StoredSubscription>();
   const store: SubscriptionStore = {
+    existingAccounts: async (ids) => [...ids],
     get: async (accountId) => rows.get(accountId) ?? null,
     save: async (accountId, subscription) => {
       rows.set(accountId, subscription);

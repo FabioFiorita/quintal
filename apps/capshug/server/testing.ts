@@ -135,6 +135,7 @@ export async function createTestApp(
       accountId: auth.accountId,
       allowChange: rateLimits.allowChange,
       subscriptions: subscriptionStore(db),
+      revenueCatWebhookSecret: "test-webhook-secret",
       revenueCat: store.revenueCat,
       reporting: errors.reporting,
     };
