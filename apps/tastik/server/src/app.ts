@@ -148,6 +148,9 @@ export function createApp({ appVersion = tastikAppVersion }: { appVersion?: AppV
         );
       }
       if (error instanceof AiError) {
+        if (error.code === "ai_failed") {
+          reportRequestError(context.env.reporting, context.req, error);
+        }
         return context.json(aiErrorBody(error) satisfies ApiError, aiErrorStatus[error.code]);
       }
       reportRequestError(context.env.reporting, context.req, error);
