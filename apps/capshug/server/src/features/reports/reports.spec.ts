@@ -448,7 +448,7 @@ describe("a seeded account", () => {
         "Dipirona 500 mg | 1 | 1 | 2 | 0 | 25%",
         "Arquivado",
         "Quando precisar",
-        "Tomado quando precisou: 1 vez",
+        "Tomada quando precisou: 1 vez",
         "Página 1 de 1",
       ]),
     );
@@ -482,7 +482,7 @@ describe("a seeded account", () => {
     const portuguese = await pdfLines(
       await call(cia, "GET", "/reports/pdf?period=month&language=pt-BR"),
     );
-    expect(portuguese).toContain("Usado quando precisou: 1 vez");
+    expect(portuguese).toContain("Usada quando precisou: 1 vez");
   });
 
   test("HIS-5: a PDF of only a scheduled cream says used on time and not used", async () => {

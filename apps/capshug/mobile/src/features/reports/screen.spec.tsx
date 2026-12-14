@@ -339,7 +339,7 @@ describe("Capshug's Reports tab", () => {
     onlineManager.setOnline(false);
     await show(<ReportsRoute />);
     await expect
-      .element(page.getByText("Your badges show up when you're back online."))
+      .element(page.getByText("Your achievements show up when you're back online."))
       .toBeVisible();
     await button("Report").click();
     await expect
@@ -449,7 +449,7 @@ describe("Capshug's Reports tab", () => {
         client.failNext("achievements", new Error("connection reset"));
       },
     });
-    await expect.element(page.getByText("Your badges didn't load.")).toBeVisible();
+    await expect.element(page.getByText("Your achievements didn't load.")).toBeVisible();
     await button("Try again").click();
     await expect.element(chart("25 doses on time: 12 of 25")).toBeInTheDocument();
   });

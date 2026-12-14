@@ -255,10 +255,10 @@ describe("Capshug's Edit dose screen", () => {
   test("HIS-3: in Portuguese on a 24-hour phone, a missed dose is corrected to taken at 09:10", async () => {
     setUses24hourClock(true);
     const { client } = await showDose(missedYesterday, "pt-BR");
-    await expect.element(button("Não tomado")).toHaveAttribute("aria-selected", "true");
+    await expect.element(button("Não tomada")).toHaveAttribute("aria-selected", "true");
     await expect.element(page.getByText("Era para 4 de dez. de 2026 às 08:00")).toBeVisible();
     await expect.element(pickerField("Que horas você tomou?")).not.toBeInTheDocument();
-    await button("Tomado").click();
+    await button("Tomada").click();
     const time = pickerField("Que horas você tomou?");
     await expect.element(time).toHaveValue("08:00");
     await pick(time, "09:10");
@@ -270,15 +270,15 @@ describe("Capshug's Edit dose screen", () => {
     expect(await stock(client)).toBe(9);
   });
 
-  test("HIS-3: in Portuguese, a cream reads as não usado and usado, and asks when it was used", async () => {
+  test("HIS-3: in Portuguese, a cream reads as não usada and usada, and asks when it was used", async () => {
     setUses24hourClock(true);
     const { client } = await showDose(creamMissedYesterday, "pt-BR");
-    await expect.element(button("Não usado")).toHaveAttribute("aria-selected", "true");
-    await button("Usado").click();
+    await expect.element(button("Não usada")).toHaveAttribute("aria-selected", "true");
+    await button("Usada").click();
     await pick(pickerField("Que horas você usou?"), "09:10");
     await button("Salvar").click();
     await expect.poll(() => morningOf(client)).toMatchObject({ status: "taken" });
-    expect(page.getByText(/tom(ar|ado|ou)/i).elements()).toHaveLength(0);
+    expect(page.getByText(/tom(ar|ad[ao]|ou)/i).elements()).toHaveLength(0);
   });
 
   test("HIS-3: a missed dose can be marked skipped, and stock stays", async () => {

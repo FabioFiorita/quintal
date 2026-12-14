@@ -778,7 +778,7 @@ describe("REM-12: low stock at 10:00 in the person's time zone", () => {
 
     expect(sent().filter(({ kind }) => kind === "low_stock")).toEqual([
       expect.objectContaining({
-        title: "Running low on medication",
+        title: "Running low on medicines",
         body: "Losartana and Metformina",
       }),
     ]);

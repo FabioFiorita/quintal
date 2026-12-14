@@ -151,7 +151,7 @@ export default {
   "devices.loadFailed": "Your devices didn't load.",
   "devices.tryAgain": "Try again",
   "devices.signOutOneDetail": "It stops getting reminders. Your medicines stay in your account.",
-  "devices.signOutOthersDetail": "This phone stays signed in. The others stop getting reminders.",
+  "devices.signOutOthersDetail": "This device stays signed in. The others stop getting reminders.",
   "twoStep.title": "Two-step sign-in",
   "twoStep.codeLead":
     "Enter the 6-digit code from your authenticator app, or one of your backup codes.",
@@ -491,8 +491,8 @@ export default {
   "achievements.earnedOn": "Earned {{date}}",
   "achievements.next": "Next",
   "achievements.progress": "{{current}} of {{target}}",
-  "achievements.notSaved": "Your badges show up when you're back online.",
-  "achievements.didntLoad": "Your badges didn't load.",
+  "achievements.notSaved": "Your achievements show up when you're back online.",
+  "achievements.didntLoad": "Your achievements didn't load.",
   "editDose.title": "Edit dose",
   "editDose.dueOn": "Due {{day}} at {{time}}",
   "editDose.status": "What happened",
@@ -830,7 +830,7 @@ export default {
   "reminders.wasDue_inject": "{{amount}} was due at {{time}}.",
   "reminders.amountOf": "{{amount}} of {{name}}",
   "reminders.lowStockOne": "Time to refill {{name}}",
-  "reminders.lowStockMany": "Running low on medication",
+  "reminders.lowStockMany": "Running low on medicines",
   "reminders.courseEnd": "{{name}} ends tomorrow",
   "reminders.courseEndBody": "Tomorrow is the last day of this course.",
   "reminders.channel": "Reminders",
@@ -868,7 +868,7 @@ export default {
   "reminders.alarmsSwitchedOne": "{{name}} will remind you with a notification",
   "reminders.alarmsSwitchedMany": "Your Alarm medicines will remind you with a notification",
   "reminders.alarmsSwitchedWhy":
-    "Alarms aren't allowed on this phone. To use them, allow alarms in your device's settings and choose Alarm again.",
+    "Alarms aren't allowed on this device. To use them, allow alarms in your device's settings and choose Alarm again.",
   "reminders.lowStockAlerts": "Low-stock alerts",
   "reminders.lowStockAlertsFailed": "Low-stock alerts didn't change. Try again.",
   "reminders.progressNotifications": "Progress notifications",
@@ -1077,7 +1077,7 @@ export default {
     "iPhone and iPad, with iOS 27 or later. Capshug isn't on Android. One subscription covers both, and your medicines show up on each.",
   "faq.pro": "I bought Pro in the old app. Do I pay again?",
   "faq.pro.answer":
-    "No. Sign in, then tap Restore purchases with the Apple ID that bought Pro. If Pro doesn't come back, write to support and we'll sort it out.",
+    "No. Sign in, then tap Restore purchases with the Apple Account that bought Pro. If Pro doesn't come back, write to support and we'll sort it out.",
   "faq.pro.link": "support",
   "faq.data": "What about my health data?",
   "faq.data.answer":
@@ -1122,7 +1122,7 @@ export default {
     "Open a medicine from Brazil's catalog and choose Leaflet on Anvisa. US suggestions from RxTerms don't include a leaflet.",
   "support.report.title": "Send your doctor a report",
   "support.report.1":
-    "Open Reports, choose the period and the medicine, then Share report. Capshug makes a PDF you can send or print.",
+    "Open Progress, switch to Report, choose the period and the medicine, then tap Share report. Capshug makes a PDF you can send or print.",
   "support.delete.title": "Delete your account",
   "support.delete.1":
     "In Settings, open Sign-in and security and choose Delete account. Your account and every medicine, dose and refill in it are deleted. An App Store subscription keeps renewing until you cancel it.",

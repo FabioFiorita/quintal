@@ -1281,10 +1281,10 @@ describe("Capshug's Today screen", () => {
       .element(asked.getByRole("paragraph"))
       .toHaveTextContent("A dose não conta como tomada, e o estoque não muda.");
     await asked.getByRole("button", { name: "Pular" }).click();
-    await expect.element(page.getByText("Losartana pulado")).toBeVisible();
+    await expect.element(page.getByText("Pulei Losartana")).toBeVisible();
     await page.getByRole("button", { name: "Tomar Metformina" }).first().click();
-    await expect.element(page.getByText("Tomado às 08:00")).toBeVisible();
-    await expect.element(page.getByText("Metformina tomado")).toBeVisible();
+    await expect.element(page.getByText("Tomada às 08:00")).toBeVisible();
+    await expect.element(page.getByText("Tomei Metformina")).toBeVisible();
     await expect
       .element(page.getByRole("heading", { name: "Na hora de tomar" }))
       .not.toBeInTheDocument();
@@ -1412,9 +1412,9 @@ describe("Capshug's Today screen", () => {
         vi.setSystemTime(at(8, 15));
       },
     });
-    await expect.element(page.getByRole("heading", { name: "Não tomados" })).toBeVisible();
+    await expect.element(page.getByRole("heading", { name: "Não tomadas" })).toBeVisible();
     await expect.element(page.getByText("06:00", { exact: true })).toBeVisible();
-    await expect.element(page.getByLabelText(/^Atrasado, era às \d\d:\d\d/)).toBeVisible();
+    await expect.element(page.getByLabelText(/^Atrasada, era às \d\d:\d\d/)).toBeVisible();
     await expect.element(page.getByRole("button", { name: "Tomei Losartana" })).toBeVisible();
 
     await page.getByRole("button", { name: "Tomar Paracetamol" }).first().click();
@@ -1431,7 +1431,7 @@ describe("Capshug's Today screen", () => {
         .map((button) => button.textContent),
     ).toEqual(["Tomar mesmo assim", "Pular e esperar às 08:45", "Cancelar"]);
     await veryLate.getByRole("button", { name: "Pular e esperar às 08:45" }).click();
-    await expect.element(page.getByText("Pulado", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("Pulada", { exact: true })).toBeVisible();
     const day = await client.day(today);
     expect(day.done).toMatchObject([{ status: "skipped", dueAt: at(0, 45).toISOString() }]);
     expect(day.groups.map(({ time }) => time)).toContain("08:45");
@@ -1440,7 +1440,7 @@ describe("Capshug's Today screen", () => {
     const early = page.getByRole("alertdialog", { name: "Tomar Atenolol antes da hora?" });
     await expect.element(early.getByRole("paragraph")).toHaveTextContent("O horário é às 16:00.");
     await early.getByRole("button", { name: "Tomar agora" }).click();
-    await expect.element(page.getByText("Tomado antes da hora, às 08:15")).toBeVisible();
+    await expect.element(page.getByText("Tomada antes da hora, às 08:15")).toBeVisible();
     expect((await client.day(today)).done).toMatchObject([
       { status: "skipped" },
       { status: "taken", timing: "early" },
@@ -1466,7 +1466,7 @@ describe("Capshug's Today screen", () => {
     await expect.element(page.getByRole("button", { name: "Usar Hidratante" })).toBeVisible();
   });
 
-  test("in Portuguese, a cream reads as usado, not tomado, on a 24-hour phone", async () => {
+  test("in Portuguese, a cream reads as usada, not tomada, on a 24-hour phone", async () => {
     setUses24hourClock(true);
     await show(<TodayRoute />, {
       locale: "pt-BR",
@@ -1477,19 +1477,19 @@ describe("Capshug's Today screen", () => {
       },
     });
     await expect.element(page.getByRole("heading", { name: "Na hora de usar" })).toBeVisible();
-    await expect.element(page.getByRole("heading", { name: "Não usados" })).toBeVisible();
+    await expect.element(page.getByRole("heading", { name: "Não usadas" })).toBeVisible();
     await expect.element(page.getByRole("button", { name: "Usei Hidratante" })).toBeVisible();
     await page.getByRole("button", { name: "Usar Hidratante" }).last().click();
     const asked = page.getByRole("alertdialog", { name: "Usar Hidratante antes da hora?" });
     await asked.getByRole("button", { name: "Usar agora" }).click();
     await expect
-      .element(page.getByRole("button", { name: "Hidratante, Usado antes da hora, às 10:15, 1 g" }))
+      .element(page.getByRole("button", { name: "Hidratante, Usada antes da hora, às 10:15, 1 g" }))
       .toBeVisible();
-    await expect.element(page.getByText("Hidratante usado")).toBeVisible();
-    expect(page.getByText(/tom(ar|ei|ado)/i).elements()).toHaveLength(0);
+    await expect.element(page.getByText("Usei Hidratante")).toBeVisible();
+    expect(page.getByText(/tom(ar|ei|ad[ao])/i).elements()).toHaveLength(0);
   });
 
-  test("in Portuguese, a patch reads as aplicado, not tomado", async () => {
+  test("in Portuguese, a patch reads as aplicada, not tomada", async () => {
     await show(<TodayRoute />, {
       locale: "pt-BR",
       timeZone: () => timeZone,
@@ -1500,8 +1500,8 @@ describe("Capshug's Today screen", () => {
     });
     await expect.element(page.getByRole("heading", { name: "Na hora de aplicar" })).toBeVisible();
     await page.getByRole("button", { name: "Aplicar Adesivo" }).click();
-    await expect.element(page.getByText("Adesivo aplicado")).toBeVisible();
-    expect(page.getByText(/tom(ar|ei|ado)/i).elements()).toHaveLength(0);
+    await expect.element(page.getByText("Apliquei Adesivo")).toBeVisible();
+    expect(page.getByText(/tom(ar|ei|ad[ao])/i).elements()).toHaveLength(0);
   });
 
   test("in Portuguese, Took all, all done and Undo offline read in plain words", async () => {
@@ -1518,7 +1518,7 @@ describe("Capshug's Today screen", () => {
     await page.getByRole("button", { name: "Tomei todos" }).click();
     await expect.element(page.getByText("2 doses tomadas")).toBeVisible();
     await expect.element(page.getByRole("heading", { name: "Tudo certo por hoje" })).toBeVisible();
-    await expect.element(page.getByRole("heading", { name: "Feitas" })).toBeVisible();
+    await expect.element(page.getByRole("heading", { name: "Concluídas" })).toBeVisible();
     onlineManager.setOnline(false);
     await page.getByRole("button", { name: "Desfazer" }).click();
     await expect
@@ -1549,7 +1549,7 @@ describe("Capshug's Today screen", () => {
     onlineManager.setOnline(false);
     await page.getByRole("button", { name: "Tomar Losartana" }).click();
     await expect
-      .element(page.getByRole("button", { name: "Losartana, Tomado às 08:10, Vai sincronizar" }))
+      .element(page.getByRole("button", { name: "Losartana, Tomada às 08:10, Vai sincronizar" }))
       .toBeVisible();
   });
 
@@ -1572,7 +1572,7 @@ describe("Capshug's Today screen", () => {
     await expect.element(page.getByText("Nada para tomar hoje")).toBeVisible();
   });
 
-  test("in Portuguese, a taken or skipped dose under Feitas opens Edit dose for that day", async () => {
+  test("in Portuguese, a taken or skipped dose under Concluídas opens Edit dose for that day", async () => {
     setUses24hourClock(true);
     let recorded = { taken: "", skipped: "" };
     await show(<TodayRoute />, {
@@ -1582,10 +1582,10 @@ describe("Capshug's Today screen", () => {
         recorded = await takeLosartanaAndSkipMetformina(client);
       },
     });
-    await expect.element(page.getByRole("heading", { name: "Feitas" })).toBeVisible();
+    await expect.element(page.getByRole("heading", { name: "Concluídas" })).toBeVisible();
     forgetRouterNavigations();
-    await page.getByRole("button", { name: "Losartana, Tomado às 08:00", exact: true }).click();
-    await page.getByRole("button", { name: "Metformina, Pulado", exact: true }).click();
+    await page.getByRole("button", { name: "Losartana, Tomada às 08:00", exact: true }).click();
+    await page.getByRole("button", { name: "Metformina, Pulada", exact: true }).click();
     expect(routerNavigations()).toEqual([
       `/history/${today}/doses/${recorded.taken}`,
       `/history/${today}/doses/${recorded.skipped}`,

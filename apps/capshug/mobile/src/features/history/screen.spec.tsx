@@ -109,8 +109,8 @@ describe("Capshug's History screen", () => {
       before: yesterdayTaken,
     });
     await pick(dayField("Dia"), yesterday);
-    await expect.element(button("Losartana, Tomado às 08:10")).toBeVisible();
-    await expect.element(button("Losartana, Não tomado, era às 20:00")).toBeVisible();
+    await expect.element(button("Losartana, Tomada às 08:10")).toBeVisible();
+    await expect.element(button("Losartana, Não tomada, era às 20:00")).toBeVisible();
     await expect
       .element(button(`Losartana, Compra de 30 por ${price("pt-BR", 2490)}`))
       .toBeVisible();
@@ -122,7 +122,7 @@ describe("Capshug's History screen", () => {
     await expect.element(dayField("Dia")).toHaveValue(today);
   });
 
-  test("in Portuguese, a cream's day reads usado and não usado", async () => {
+  test("in Portuguese, a cream's day reads usada and não usada", async () => {
     setUses24hourClock(true);
     await show(<HistoryRoute />, {
       locale: "pt-BR",
@@ -131,8 +131,8 @@ describe("Capshug's History screen", () => {
         yesterdayTaken(client, { name: "Hidratante", form: "cream", unit: "g", stock: 50 }),
     });
     await pick(dayField("Dia"), yesterday);
-    await expect.element(button("Hidratante, Usado às 08:10, 1 g")).toBeVisible();
-    await expect.element(button("Hidratante, Não usado, era às 20:00, 1 g")).toBeVisible();
+    await expect.element(button("Hidratante, Usada às 08:10, 1 g")).toBeVisible();
+    await expect.element(button("Hidratante, Não usada, era às 20:00, 1 g")).toBeVisible();
   });
 
   test("a day still to come stays on today", async () => {
