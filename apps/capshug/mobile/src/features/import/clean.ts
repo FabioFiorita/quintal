@@ -186,9 +186,7 @@ export function cleanOldCapshug(
       });
       return id;
     };
-    if (medication.schedule_type === "asNeeded" || live.length === 0) {
-      asNeeded();
-    } else {
+    function addLivePlans() {
       const merged = new Map<string, Extract<ScheduleInput, { kind: "times" }>>();
       const sorted = [...live].sort((a, b) => byText(String(a.starts_at), String(b.starts_at)));
       for (const plan of sorted) {
@@ -242,6 +240,11 @@ export function cleanOldCapshug(
         merged.set(key, schedule);
         schedules.push(schedule);
       }
+    }
+    if (medication.schedule_type === "asNeeded" || live.length === 0) {
+      asNeeded();
+    } else {
+      addLivePlans();
       if (schedules.length === 0) asNeeded();
     }
     for (const schedule of schedules) {
@@ -332,12 +335,7 @@ export function cleanOldCapshug(
     return refills.sort((a, b) => byText(a.occurredAt, b.occurredAt));
   }
 
-  const medicines: ImportMedicine[] = [];
-  const ordered = [...rows.medications].sort((a, b) =>
-    byText(instantOf(a.created_at) ?? "", instantOf(b.created_at) ?? ""),
-  );
-  for (const medication of ordered) {
-    const before = { adjusted, leftBehind };
+  function medicineOf(medication: OldRow): ImportMedicine {
     const { schedules, resolve } = schedulesOf(medication);
     const doses = dosesOf(medication, resolve);
     const refills = refillsOf(medication);
@@ -359,7 +357,7 @@ export function cleanOldCapshug(
         ...refills.map(({ occurredAt }) => occurredAt),
       ].sort()[0] ??
       now.toISOString();
-    const medicine: ImportMedicine = {
+    return {
       name: name || unnamed,
       activeIngredient: null,
       strength: limitedText(medication.strength, limits.strengthLength) || null,
@@ -379,6 +377,14 @@ export function cleanOldCapshug(
       refills,
       createdAt,
     };
+  }
+  const medicines: ImportMedicine[] = [];
+  const ordered = [...rows.medications].sort((a, b) =>
+    byText(instantOf(a.created_at) ?? "", instantOf(b.created_at) ?? ""),
+  );
+  for (const medication of ordered) {
+    const before = { adjusted, leftBehind };
+    const medicine = medicineOf(medication);
     const checked = legacyImportPayloadSchema.safeParse({
       sourceVersion: "5.x",
       timeZone,
@@ -387,7 +393,7 @@ export function cleanOldCapshug(
     });
     if (!checked.success) {
       adjusted = before.adjusted;
-      leftBehind = before.leftBehind + 1 + doses.length + refills.length;
+      leftBehind = before.leftBehind + 1 + medicine.doses.length + medicine.refills.length;
       continue;
     }
     medicines.push(medicine);

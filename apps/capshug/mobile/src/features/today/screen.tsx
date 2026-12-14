@@ -30,7 +30,6 @@ import {
 import { writeWeekday } from "../../ui/dates.ts";
 import { TabHeader } from "../account/tab-header.tsx";
 import { useLapsed, useWhenSubscribed } from "../paywall/gate.ts";
-import { openPaywall } from "../paywall/refusal.ts";
 import { RemindersBlocked } from "../reminders/blocked.tsx";
 import { takesAsNeeded } from "../take-as-needed/eligible.ts";
 import { useOpenTakeAsNeeded } from "../take-as-needed/open.ts";
@@ -42,21 +41,15 @@ import {
   isLateBy,
   laterOpenAtFirst,
   nextChangeAt,
-  nextScheduledDose,
   snoozedUntil,
   todayPlan,
   type LaterGroup,
 } from "./plan.ts";
 import { loadProblem } from "./problems.ts";
-import {
-  doneText,
-  doseFacts,
-  dueTime,
-  laterCount,
-  nextDoseText,
-  undoText,
-  spokenRow,
-} from "./wording.ts";
+import { doneText, doseFacts, dueTime, laterCount, undoText, spokenRow } from "./wording.ts";
+
+import { NothingToday } from "./nothing-today.tsx";
+import { SubscriptionEnded } from "./subscription-ended.tsx";
 
 const second = 1000;
 
@@ -207,12 +200,6 @@ function TodayList({
     .filter(takesAsNeeded)
     .sort((a, b) => a.name.localeCompare(b.name, locale, { sensitivity: "base" }));
   const nothingToday = plan.left === 0 && missed.length === 0 && done.length === 0;
-  const nextDoseAt = nothingToday ? nextScheduledDose(medicines, now) : null;
-  const nextDose =
-    nextDoseAt === null
-      ? undefined
-      : nextDoseText(t, locale, clock, day.date, nextDoseAt, day.timeZone ?? undefined);
-  const hasMedicines = medicines.some(({ status }) => status !== "archived");
   const openAtFirst = laterOpenAtFirst(plan);
   const isOpen = (dueAt: string) => toggled[dueAt] ?? openAtFirst.has(dueAt);
 
@@ -228,23 +215,7 @@ function TodayList({
         ) : null}
         <RemindersBlocked medicines={medicines} />
         {nothingToday ? (
-          hasMedicines ? (
-            <EmptyState
-              title={t("today.nothingToday", {
-                context: doseVerb(...medicines.map(({ form }) => form)),
-              })}
-              hint={nextDose}
-            />
-          ) : (
-            <EmptyState title={t("medicines.empty")}>
-              <View className="mt-2 self-stretch">
-                <Button
-                  label={t("medicines.add")}
-                  onPress={whenSubscribed(() => router.navigate("/medicines/add"))}
-                />
-              </View>
-            </EmptyState>
-          )
+          <NothingToday medicines={medicines} day={day} now={now} />
         ) : plan.left === 0 && missed.length === 0 ? (
           <EmptyState title={t("today.allDone")} />
         ) : null}
@@ -396,44 +367,6 @@ function TodayList({
         </FloatingBar>
       ) : null}
     </>
-  );
-}
-
-function SubscriptionEnded({
-  today,
-  stopsOn,
-  neverSubscribed,
-}: {
-  today: string;
-  stopsOn: string | null;
-  neverSubscribed: boolean;
-}) {
-  const { t, locale } = useLanguage();
-  const date =
-    stopsOn === null
-      ? ""
-      : new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", timeZone: "UTC" }).format(
-          Date.parse(`${stopsOn}T00:00:00Z`),
-        );
-  const stopped = stopsOn !== null && stopsOn < today;
-  const body =
-    stopsOn === null
-      ? t("paywall.endedChanges")
-      : neverSubscribed
-        ? stopped
-          ? t("paywall.noPlanStopped")
-          : t("paywall.noPlanBody", { date })
-        : stopped
-          ? t("paywall.endedStopped")
-          : t("paywall.endedBody", { date });
-  return (
-    <View className="gap-3 rounded-2xl border border-border bg-card px-4 py-3">
-      <View className="gap-1">
-        <Text variant="label">{t(neverSubscribed ? "paywall.noPlan" : "paywall.ended")}</Text>
-        <Text variant="quiet">{body}</Text>
-      </View>
-      <Button label={t("paywall.subscribe")} onPress={openPaywall} />
-    </View>
   );
 }
 

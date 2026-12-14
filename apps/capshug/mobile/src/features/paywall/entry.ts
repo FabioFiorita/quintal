@@ -24,23 +24,20 @@ export function entry({
   const unconfirmed = signedIn && !verified;
   const ready = signedIn && verified;
   const imports = ready && importing;
-  const lapsed = ready && !imports && subscription?.active === false;
+  const settled = ready && !imports;
+  const lapsed = settled && subscription?.active === false;
   const newcomer = lapsed && medicineCount === 0;
-  const carriedOver = ready && !imports && syncedOver && subscription?.active === true;
+  const carriedOver = settled && syncedOver && subscription?.active === true;
   const welcomesBack = !signedIn && returning;
   const welcomes = !signedIn || (reachedAccount && (unconfirmed || (newcomer && !returning)));
   const confirmsEmail = unconfirmed && !welcomes;
-  const firstScreen = welcomes
-    ? "/onboarding"
-    : confirmsEmail
-      ? "/verify-email"
-      : imports
-        ? "/import"
-        : carriedOver
-          ? "/kept-purchase"
-          : newcomer
-            ? "/subscribe"
-            : "/";
+  function firstScreen() {
+    if (welcomes) return "/onboarding";
+    if (confirmsEmail) return "/verify-email";
+    if (imports) return "/import";
+    if (carriedOver) return "/kept-purchase";
+    return newcomer ? "/subscribe" : "/";
+  }
   return {
     signsIn: !signedIn,
     confirmsEmail,
@@ -51,7 +48,7 @@ export function entry({
     welcomes,
     welcomesBack,
     carriedOver,
-    reads: ready && !imports && !newcomer && !carriedOver,
-    firstScreen,
+    reads: settled && !newcomer && !carriedOver,
+    firstScreen: firstScreen(),
   } as const;
 }

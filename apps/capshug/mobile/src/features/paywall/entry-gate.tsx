@@ -53,6 +53,7 @@ export function EntryGate({
   const { t } = useLanguage();
   const client = useCapshugClient();
   const ready = signedIn && verified;
+  const verifiedAccount = ready ? account : undefined;
   const subscription = useQuery({ ...subscriptionQueryOptions(client), enabled: ready });
   const lapsed = subscription.data?.active === false;
   const medicines = useQuery({ ...medicinesQueryOptions(client), enabled: ready && lapsed });
@@ -62,7 +63,7 @@ export function EntryGate({
   const { purchases, oldPurchase: oldPurchaseDevice } = useIntegrations();
   const session = useSession().data;
   const oldPurchase = useOldPurchase({
-    account: ready ? account : undefined,
+    account: verifiedAccount,
     user: ready && session ? purchasesUserId(session) : undefined,
     known: !oldMedicines.checking,
     returning: oldDataOnPhone,
@@ -90,7 +91,7 @@ export function EntryGate({
         carriedOver: oldPurchase.carriedOver,
       });
   const subscribed = subscription.data?.active === true;
-  const firstMedicine = useMakeFirstMedicine(ready ? account : undefined, subscribed);
+  const firstMedicine = useMakeFirstMedicine(verifiedAccount, subscribed);
   const opensAddMedicine = boughtBy !== undefined && boughtBy === account && subscribed;
   return (
     <KeepEntry decided={decided} hold={(last) => onImport && !last.imports} label={t("app.title")}>

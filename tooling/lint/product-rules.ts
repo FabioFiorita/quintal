@@ -414,6 +414,21 @@ const cachedWrites = {
   },
 } satisfies Rule;
 
+const noMutationCache = {
+  create(context) {
+    return {
+      CallExpression(node) {
+        if (memberName(node.callee) !== "getMutationCache") return;
+        context.report({
+          node,
+          message:
+            "Unfiltered MutationCache listeners react to background and fallback mutations and can trigger endless retries. Use a filtered subscriber such as onScheduleChange.",
+        });
+      },
+    };
+  },
+} satisfies Rule;
+
 const noFormatToParts = {
   create(context) {
     return {
@@ -597,6 +612,7 @@ export default {
     "form-main-action": formMainAction,
     "button-loading": buttonLoading,
     "cached-writes": cachedWrites,
+    "no-mutation-cache": noMutationCache,
     "no-format-to-parts": noFormatToParts,
     "router-navigate": routerNavigate,
     "window-size": windowSize,

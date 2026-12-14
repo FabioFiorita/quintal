@@ -26,6 +26,13 @@ const hono = /(?:^|\/)hono(?:\/|$)|^@hono\/zod-openapi(?:\/|$)/i;
 
 export const importBoundaries: readonly Boundary[] = [
   {
+    files: `apps/*/site/**/${source}`,
+    mode: "deny",
+    modules: /^@(?:quintal\/(?:auth|subscriptions|ai|onboarding)|[^/]+\/client)(?:\/|$)/,
+    message:
+      "Marketing sites serve static marketing and legal pages. Keep account flows and product features in apps/*/web and password reset handling in @quintal/auth/server.",
+  },
+  {
     files: `${frontend}/**/${source}`,
     unless: { files: `${frontend}/src/integrations/analytics/**` },
     mode: "deny",

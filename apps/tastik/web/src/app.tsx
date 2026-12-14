@@ -1,5 +1,6 @@
 import {
   endsSession,
+  onMutationFailure,
   sessionQueryOptions,
   TastikApiError,
   TastikClientProvider,
@@ -125,9 +126,7 @@ export function createTastikRouter(
     if (!wasSignedIn || signedIn) return;
     if (!event.action.manual) sessionEnded();
   });
-  context.queryClient.getMutationCache().subscribe((event) => {
-    if (event.type === "updated" && event.action.type === "error") redirectFor(event.action.error);
-  });
+  onMutationFailure(context.queryClient, redirectFor);
   return { router, screen };
 }
 

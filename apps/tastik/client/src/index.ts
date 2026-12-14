@@ -64,6 +64,7 @@ export {
 } from "./features/account/two-factor.ts";
 export { endsSession, TastikApiError, TastikContractError, TastikOfflineError } from "./errors.ts";
 export {
+  onMutationFailure,
   createTastikQueryClient,
   type TastikQueryClientOptions,
 } from "./features/offline/query-client.ts";

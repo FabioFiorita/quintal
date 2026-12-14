@@ -1,5 +1,6 @@
 import {
   listsQueryOptions,
+  onMutationFailure,
   opensOnPaywall,
   receivedInvitationsQueryOptions,
   useRefreshSubscription,
@@ -19,7 +20,7 @@ export function OpenPaywallOnRefusal() {
   const invitationsKey = receivedInvitationsQueryOptions(client).queryKey;
   const refresh = useRefreshSubscription();
 
-  useCacheFailures((error) => {
+  useCacheFailures(onMutationFailure, (error) => {
     if (!refusedForSubscription(error) || pathname === "/subscribe" || refresh.isPending) return;
     refresh.mutate(undefined, {
       onSuccess: (subscription) => {
