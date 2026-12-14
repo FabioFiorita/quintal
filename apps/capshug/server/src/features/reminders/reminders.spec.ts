@@ -129,6 +129,7 @@ async function take(token: string, names: Medicine[]) {
     doses: doses.map(({ id, version }) => ({ id, version })),
   });
   expect(response.status).toBe(200);
+  await server.flushBackground();
   return (await response.json()) as DoseChanges;
 }
 
@@ -606,6 +607,42 @@ test("REM-6 and TOD-13: taking a dose clears its reminder on every device with a
     { to: phone.pushToken, silent: { kind: "doses_resolved", doseIds } },
     { to: tablet.pushToken, silent: { kind: "doses_resolved", doseIds } },
   ]);
+});
+
+test.each(["take", "skip"])("%s registers reminder delivery as background work", async (action) => {
+  const { token } = await signUp();
+  await create(token, "Losartana");
+  await register(token);
+  clock.now = eightAm;
+  const doses = (await dueDoses(token)).map(({ id, version }) => ({ id, version }));
+  const delivery = Promise.withResolvers<void>();
+  const pending: Promise<unknown>[] = [];
+  const response = await server.fetchWith(
+    {
+      waitUntil: (work) => {
+        pending.push(work);
+      },
+      push: {
+        ...server.push.push,
+        async send(messages) {
+          await delivery.promise;
+          return server.push.push.send(messages);
+        },
+      },
+    },
+    `${testOrigin}/api/doses/${action}`,
+    {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: JSON.stringify({ doses }),
+    },
+  );
+  expect(response.status).toBe(200);
+  expect(pending).toHaveLength(1);
+  expect(sent()).toEqual([]);
+  delivery.resolve();
+  await Promise.all(pending);
+  expect(sent()).toHaveLength(1);
 });
 
 test("REM-6: a push outage never fails taking a dose", async () => {
@@ -1320,7 +1357,7 @@ describe("a reminder that never reaches the phone is reported", () => {
         return Response.json({ results: {} });
       },
     });
-    const instead = { push: expoPush(expo.request), reporting };
+    const instead = { push: expoPush({ request: expo.request }), reporting };
 
     clock.now = eightAm;
     await server.runJob(eightAm, undefined, instead);

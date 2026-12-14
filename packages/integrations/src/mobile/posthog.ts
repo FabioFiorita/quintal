@@ -1,3 +1,4 @@
+import { safeErrorProperty } from "../error-reporting/exceptions.ts";
 import { PostHog } from "posthog-react-native";
 import type { ZodObject } from "zod";
 import { declaredProperties } from "../analytics/declared-properties.ts";
@@ -95,9 +96,9 @@ export function createPostHogErrorReporting({ key, host }: PostHogProject): Erro
         uuid: event.uuid,
         properties: {
           ...Object.fromEntries(
-            Object.entries(event.properties ?? {}).filter(([name]) =>
-              keptErrorProperties.has(name),
-            ),
+            Object.entries(event.properties ?? {})
+              .filter(([name]) => keptErrorProperties.has(name))
+              .map(safeErrorProperty),
           ),
           $geoip_disable: true,
           $process_person_profile: false,

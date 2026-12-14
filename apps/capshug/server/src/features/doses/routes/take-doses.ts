@@ -32,6 +32,6 @@ export const takeDosesRoute = medicineRoutes().openapi(route, async (context) =>
   const changes = await takeDoses(doseContext, doses, takenAt);
   await awardAchievements(achievementsContext(context, doseContext), changes);
   await openChapters(context, doseContext, changes);
-  await clearResolvedReminders(context, doseContext.accountId, changes);
+  clearResolvedReminders(context, doseContext.accountId, changes);
   return context.json(changes, 200);
 });

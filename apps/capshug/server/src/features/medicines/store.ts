@@ -16,12 +16,13 @@ import {
   sql,
 } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
-import type {
-  MedicineRecord,
-  MedicineState,
-  MedicineStore,
-  ScheduleRevision,
-  StockMovement,
+import {
+  MedicinesError,
+  type MedicineRecord,
+  type MedicineState,
+  type MedicineStore,
+  type ScheduleRevision,
+  type StockMovement,
 } from "./domain.ts";
 import { boundParametersPerQuery, chunks, doseColumns, doseRecordOf } from "../doses/store.ts";
 import { doses } from "../doses/tables.ts";
@@ -417,19 +418,48 @@ export function medicineStore(binding: D1Database): MedicineStore {
       ]);
     },
     async updateMedicine({ id, createdAt: _createdAt, ...values }, changes, at) {
-      await db.batch([
-        db.update(medicines).set(values).where(eq(medicines.id, id)),
+      const current = and(eq(medicines.id, id), eq(medicines.version, values.version - 1));
+      const canEdit = exists(db.select({ id: medicines.id }).from(medicines).where(current));
+      const results = await db.batch([
         db
           .update(schedules)
           .set({ effectiveUntil: at })
-          .where(and(eq(schedules.medicineId, id), inArray(schedules.id, changes.ended))),
+          .where(and(canEdit, eq(schedules.medicineId, id), inArray(schedules.id, changes.ended))),
         ...changes.relabeled.map(({ id: revisionId, label }) =>
-          db.update(schedules).set({ label }).where(eq(schedules.id, revisionId)),
+          db
+            .update(schedules)
+            .set({ label })
+            .where(and(canEdit, eq(schedules.id, revisionId))),
         ),
-        ...changes.started.map((revision) =>
-          db.insert(schedules).values(scheduleValues(id, revision)),
-        ),
+        ...changes.started.map((revision) => {
+          const row = scheduleValues(id, revision);
+          return db.insert(schedules).select(
+            db
+              .select({
+                sequence: sql`null`.as("sequence"),
+                id: sql`${row.id}`.as("id"),
+                seriesId: sql`${row.seriesId}`.as("series_id"),
+                medicineId: medicines.id,
+                kind: sql`${row.kind}`.as("kind"),
+                times: sql`${JSON.stringify(row.times)}`.as("times"),
+                everyN: sql`${row.everyN ?? null}`.as("every_n"),
+                everyUnit: sql`${row.everyUnit ?? null}`.as("every_unit"),
+                weekdays: sql`${row.weekdays ? JSON.stringify(row.weekdays) : null}`.as("weekdays"),
+                cycleOn: sql`${row.cycleOn ?? null}`.as("cycle_on"),
+                cycleOff: sql`${row.cycleOff ?? null}`.as("cycle_off"),
+                startsOn: sql`${row.startsOn}`.as("starts_on"),
+                label: sql`${row.label ?? null}`.as("label"),
+                effectiveFrom: sql`${row.effectiveFrom}`.as("effective_from"),
+                effectiveUntil: sql`${row.effectiveUntil ?? null}`.as("effective_until"),
+                createdAt: sql`${row.createdAt}`.as("created_at"),
+              })
+              .from(medicines)
+              .where(current),
+          );
+        }),
+        db.update(medicines).set(values).where(current),
       ]);
+      if (results.at(-1)?.meta.changes === 0) throw new MedicinesError("medicine_changed");
     },
     async savePause(medicineId, pause, updatedAt) {
       await db.batch([

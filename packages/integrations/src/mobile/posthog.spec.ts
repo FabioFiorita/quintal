@@ -34,25 +34,50 @@ afterEach(() => vi.unstubAllGlobals());
 afterAll(() => hook.deregister());
 
 describe("PostHog error reporting", () => {
-  testErrorReporting(async () => {
-    vi.stubGlobal("__DEV__", true);
-    const { batches } = recordPostHogBatches();
-    const { createPostHogErrorReporting } = await import("./posthog.ts");
-    return {
-      reporting: createPostHogErrorReporting(project),
-      read: () =>
-        batches
-          .filter(({ event }) => event === "$exception")
-          .map(({ properties }) => {
-            const [exception] = properties["$exception_list"] as { value: string }[];
-            return {
-              message: exception?.value,
-              where: properties["where"],
-              fatal: properties["fatal"],
-            };
-          }),
-    };
-  }, phoneContexts);
+  testErrorReporting(
+    async () => {
+      vi.stubGlobal("__DEV__", true);
+      const { batches } = recordPostHogBatches();
+      const { createPostHogErrorReporting } = await import("./posthog.ts");
+      return {
+        reporting: createPostHogErrorReporting(project),
+        read: () =>
+          batches
+            .filter(({ event }) => event === "$exception")
+            .map(({ properties }) => {
+              const [exception] = properties["$exception_list"] as {
+                type: string;
+                value?: string;
+              }[];
+              return {
+                type: exception?.type,
+                message: exception?.value,
+                where: properties["where"],
+                fatal: properties["fatal"],
+              };
+            }),
+      };
+    },
+    phoneContexts,
+    "posthog",
+  );
+});
+
+test("mobile crash reports keep stack frames without messages or URL queries", async () => {
+  vi.stubGlobal("__DEV__", true);
+  const { batches } = recordPostHogBatches();
+  const { createPostHogErrorReporting } = await import("./posthog.ts");
+  const error = new TypeError("Failed to save Losartana for ana@example.com");
+  error.stack = `TypeError: ${error.message}\n    at save (https://example.test/app.js?token=private:12:34)`;
+  createPostHogErrorReporting(project).report(error, phoneContexts[0]);
+  await expect.poll(() => batches.length).toBe(1);
+  expect(batches[0]?.properties["$exception_list"]).toMatchObject([
+    {
+      type: "TypeError",
+      stacktrace: { frames: [{ filename: "https://example.test/app.js", lineno: 12, colno: 34 }] },
+    },
+  ]);
+  expect(JSON.stringify(batches)).not.toMatch(/Losartana|ana@example.com|private/);
 });
 
 describe("PostHog analytics", () => {

@@ -1,7 +1,7 @@
 import { PostHog, type BeforeSendFn } from "posthog-js/no-external";
 import type { ZodObject, z } from "zod";
 import { declaredProperties } from "../analytics/declared-properties.ts";
-import { withoutAddressQueries } from "../error-reporting/addresses.ts";
+import { safeErrorProperty } from "../error-reporting/exceptions.ts";
 import { createErrorReporting, type ErrorReporting } from "../error-reporting/reports.ts";
 
 export interface WebPostHogOptions {
@@ -94,12 +94,7 @@ export function createPostHogErrorReporting<Schema extends ZodObject>(
     if (!event || event.event !== "$exception") return null;
     return {
       ...event,
-      properties: Object.fromEntries(
-        kept(event.properties, keptProperties).map(([name, value]) => [
-          name,
-          name === "$exception_list" ? withoutAddressQueries(value) : value,
-        ]),
-      ),
+      properties: Object.fromEntries(kept(event.properties, keptProperties).map(safeErrorProperty)),
     };
   });
   return createErrorReporting(contextSchema, ({ error, ...context }) =>

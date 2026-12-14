@@ -33,6 +33,7 @@ export interface MedicinesDependencies extends SubscriptionsDependencies {
   rhythm: RhythmStore<Badge>;
   imports: ImportStore<Badge>;
   push: PushSender;
+  waitUntil: (work: Promise<unknown>) => void;
   catalog: MedicineCatalog;
   allowSearch: (request: Request) => Promise<boolean>;
   now: () => string;
