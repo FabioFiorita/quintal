@@ -10,6 +10,80 @@
   },
   "overrides": [
     {
+      "files": ["apps/*/*/src/**/*.{ts,tsx}", "packages/*/src/**/*.{ts,tsx}"],
+      "excludeFiles": [
+        "**/*.spec.{ts,tsx}",
+        "apps/*/i18n/src/locales/**",
+        "packages/ui/src/ui/shadcn/**",
+        "**/*.gen.ts",
+        "apps/tastik/client/src/features/lists/adapters/local.ts",
+        "apps/tastik/mobile/src/features/import/clean.ts",
+        "apps/tastik/mobile/src/features/list/screen.tsx",
+        "apps/tastik/mobile/src/features/lists/problems.ts",
+        "apps/tastik/mobile/src/features/paywall/entry.ts",
+        "apps/tastik/web/src/features/list/item-editor.tsx",
+        "apps/tastik/web/src/features/list/screen.tsx",
+        "apps/tastik/web/src/features/lists/list-dialog.tsx",
+        "apps/tastik/web/src/features/lists/screen.tsx",
+        "apps/tastik/web/src/testing.tsx",
+        "packages/api/src/testing/d1.ts",
+        "packages/auth/src/mobile/sign-in.tsx",
+        "packages/import/src/mobile/import-route.tsx",
+        "packages/import/src/mobile/use-import-offer.ts",
+        "packages/onboarding/src/contracts/flow.ts",
+        "packages/onboarding/src/contracts/journey.ts",
+        "packages/onboarding/src/web/onboarding-flow.tsx"
+      ],
+      "rules": {
+        "eslint/complexity": ["error", 20]
+      }
+    },
+    {
+      "files": ["apps/*/*/src/**/*.{ts,tsx}", "packages/*/src/**/*.{ts,tsx}"],
+      "excludeFiles": [
+        "**/*.spec.{ts,tsx}",
+        "apps/*/i18n/src/locales/**",
+        "packages/ui/src/ui/shadcn/**",
+        "**/*.gen.ts"
+      ],
+      "rules": {
+        "eslint/max-depth": ["error", 4]
+      }
+    },
+    {
+      "files": ["apps/*/*/src/**/*.{ts,tsx}", "packages/*/src/**/*.{ts,tsx}"],
+      "excludeFiles": [
+        "**/*.spec.{ts,tsx}",
+        "apps/*/i18n/src/locales/**",
+        "packages/ui/src/ui/shadcn/**",
+        "**/*.gen.ts",
+        "apps/tastik/client/src/features/lists/adapters/local.ts",
+        "apps/tastik/client/src/features/lists/adapters/testing.ts",
+        "apps/tastik/contracts/src/lists/schemas.ts",
+        "apps/tastik/server/src/features/lists/domain.ts"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 600,
+            "skipBlankLines": true,
+            "skipComments": true
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/*/{mobile,web}/src/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}"],
+      "excludeFiles": [
+        "**/*.spec.*",
+        "apps/capshug/mobile/src/features/reminders/schedule-changes.ts"
+      ],
+      "rules": {
+        "product-rules/no-mutation-cache": "error"
+      }
+    },
+    {
       "files": [
         "apps/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs,astro}",
         "packages/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs,astro}"

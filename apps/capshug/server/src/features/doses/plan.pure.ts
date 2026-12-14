@@ -290,31 +290,37 @@ export interface TodaysMove {
   remove: string[];
 }
 
+function earlierDoses(input: PlanInput, revision: PlanRevision, today: string, remove: string[]) {
+  const { now } = input;
+  const earlier: DoseRecord[] = [];
+  for (const dose of input.doses) {
+    if (
+      dose.source !== "schedule" ||
+      dose.seriesId !== revision.seriesId ||
+      dose.scheduleId === revision.id
+    )
+      continue;
+    if (dose.localDue.startsWith(today)) earlier.push(dose);
+    else if (
+      dose.status === "pending" &&
+      dose.dueAt < now &&
+      dose.missedAfter !== null &&
+      dose.missedAfter > now &&
+      (revision.rule.kind === "as_needed" ||
+        (dose.scheduleId && input.rules[dose.scheduleId]?.kind === "after_last"))
+    )
+      remove.push(dose.id);
+  }
+  return earlier;
+}
+
 export function todaysMove(input: PlanInput, changed: PlanRevision[]): TodaysMove {
   const { timeZone, now } = input;
   const today = localDateOf(now, timeZone);
   const result: TodaysMove = { move: [], insert: [], remove: [] };
   for (const revision of changed) {
     if (revision.rule.kind === "after_last") continue;
-    const earlier: DoseRecord[] = [];
-    for (const dose of input.doses) {
-      if (
-        dose.source !== "schedule" ||
-        dose.seriesId !== revision.seriesId ||
-        dose.scheduleId === revision.id
-      )
-        continue;
-      if (dose.localDue.startsWith(today)) earlier.push(dose);
-      else if (
-        dose.status === "pending" &&
-        dose.dueAt < now &&
-        dose.missedAfter !== null &&
-        dose.missedAfter > now &&
-        (revision.rule.kind === "as_needed" ||
-          (dose.scheduleId && input.rules[dose.scheduleId]?.kind === "after_last"))
-      )
-        result.remove.push(dose.id);
-    }
+    const earlier = earlierDoses(input, revision, today, result.remove);
     const wanted = daySlots(revision.rule, timeZone, today).map((occurrence) =>
       plannedAt(revision, timeZone, occurrence),
     );

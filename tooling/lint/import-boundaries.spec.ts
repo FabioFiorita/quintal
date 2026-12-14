@@ -9,6 +9,18 @@ import { lintRepositoryFiles, lintSamples } from "./lint-snippet.ts";
 const lint = lintSamples();
 
 const rejected = {
+  "site/src/pages/reset.astro": [
+    '---\nimport "@quintal/auth/server";\n---\n<p>Reset</p>',
+    "Marketing sites",
+  ],
+  "site/src/account.ts": [
+    'export type { AccountPages } from "@quintal/auth/web";',
+    "Marketing sites",
+  ],
+  "site/src/plans.ts": ['import "@quintal/subscriptions";', "Marketing sites"],
+  "site/src/draft.ts": ['import "@quintal/ai/contracts";', "Marketing sites"],
+  "site/src/welcome.ts": ['import "@quintal/onboarding";', "Marketing sites"],
+  "site/src/lists.ts": ['import "@example/client";', "Marketing sites"],
   "mobile/src/features/analytics.ts": [
     'import "@example/analytics/adapter";',
     "src/integrations/analytics",
@@ -520,7 +532,8 @@ const accepted = {
   "mobile/src/ui/index.ts": 'export { Button } from "@quintal/ui/mobile";',
   "web/src/features/sign-in/screen.tsx": 'export { SignInScreen } from "@quintal/auth/web";',
   "web/src/features/account/display-name.tsx": 'export { TextField } from "@quintal/ui/web";',
-  "site/src/features/sign-in.tsx": 'export type { AccountPages } from "@quintal/auth/web";',
+  "site/src/features/locale.ts": 'import "@example/i18n";',
+  "web/src/features/account-pages.tsx": 'export type { AccountPages } from "@quintal/auth/web";',
 };
 
 const rejectedImports = lint.apps(

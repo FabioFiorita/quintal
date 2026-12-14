@@ -1,3 +1,4 @@
+import type { QueryClient } from "@tanstack/react-query";
 import { createOfflineQueryClient, type OfflineQueryClientOptions } from "@quintal/api/client";
 import { sessionCheck } from "@quintal/auth/client";
 import type { TastikClient } from "../../client.ts";
@@ -28,4 +29,10 @@ export function createTastikQueryClient(
   queryClient.setMutationDefaults(updateItemChange.mutationKey, updateItemMutationOptions(client));
   watchOpenLists(queryClient, client);
   return queryClient;
+}
+
+export function onMutationFailure(queryClient: QueryClient, failed: (error: unknown) => void) {
+  return queryClient.getMutationCache().subscribe((event) => {
+    if (event.type === "updated" && event.action.type === "error") failed(event.action.error);
+  });
 }

@@ -29,6 +29,18 @@ const jsx = (element: string): Planted => ({
 });
 
 const planted: Record<string, Planted> = {
+  "eslint/complexity": {
+    source: `export function count(n: number) { ${"if (n) n--; ".repeat(20)} return n; }`,
+  },
+  "eslint/max-depth": {
+    source: `export function nested(n: number) { ${"if (n) { ".repeat(5)} return n; ${"}".repeat(5)} }`,
+  },
+  "eslint/max-lines": {
+    source: Array.from({ length: 601 }, (_, i) => `export const n${i} = ${i};`).join("\n"),
+  },
+  "product-rules/no-mutation-cache": {
+    source: "queryClient.getMutationCache().subscribe(refresh);",
+  },
   "typescript/await-thenable": { source: "export async function sample() {\n  await 1;\n}" },
   "eslint/no-empty": { source: "if (globalThis.name) {\n}" },
   "import-boundaries/imports": { source: 'import { posthog } from "posthog-js";\nposthog;' },
@@ -277,11 +289,39 @@ test("each configured rule reports its planted violation in every scope it cover
   expect(missing, lines.join("\n")).toEqual([]);
 });
 
+test("features at the limits pass and only specs can inspect raw mutations here", () => {
+  const directory = `config-rule-${randomUUID()}`;
+  const base = `apps/${directory}/web/src/features`;
+  const files = [
+    {
+      path: `${base}/changes.ts`,
+      source: [
+        `export function watch(n: number) { ${"if (n) n--; ".repeat(19)} return onScheduleChange(refresh); }`,
+        `export function nested(n: number) { ${"if (n) { ".repeat(4)} return n; ${"}".repeat(4)} }`,
+        ...Array.from({ length: 598 }, (_, i) => `export const n${i} = ${i};`),
+      ].join("\n\n"),
+    },
+    {
+      path: `${base}/changes.spec.ts`,
+      source: "queryClient.getMutationCache().subscribe(refresh);",
+    },
+    { path: `${base}/raw.ts`, source: "queryClient.getMutationCache().subscribe(refresh);" },
+  ];
+  const lines = lintFiles(directory, files, ["--disable-nested-config"]);
+  expect(
+    lines.filter((line) => /\((complexity|max-depth|max-lines|no-mutation-cache)\)/.test(line)),
+  ).toEqual([expect.stringContaining(`${base}/raw.ts:`)]);
+});
+
 test("product rules that cover apps also cover shared code in packages/", () => {
   const config = JSON.parse(readFileSync(join(root, ".oxlintrc.json"), "utf8")) as Config;
   const uncovered = config.overrides
     .filter(({ rules }) =>
-      Object.keys(rules).some((rule) => /^(?:product-rules|jsx-a11y|shadcn)\//.test(rule)),
+      Object.keys(rules).some(
+        (rule) =>
+          rule !== "product-rules/no-mutation-cache" &&
+          /^(?:product-rules|jsx-a11y|shadcn)\//.test(rule),
+      ),
     )
     .filter(({ files }) => !files.some((glob) => glob.startsWith("packages/")))
     .map(({ files }) => files.join(", "));
