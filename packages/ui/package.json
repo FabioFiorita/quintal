@@ -27,6 +27,7 @@
     "@ui-sdk/core": "catalog:",
     "@ui-sdk/react": "catalog:",
     "expo": "catalog:",
+    "expo-glass-effect": "catalog:",
     "expo-router": "catalog:",
     "expo-status-bar": "catalog:",
     "expo-system-ui": "catalog:",
@@ -48,6 +49,7 @@
   "peerDependencies": {
     "@tanstack/react-query": "catalog:",
     "@ui-sdk/react": "catalog:",
+    "expo-glass-effect": "catalog:",
     "expo-router": "catalog:",
     "expo-status-bar": "catalog:",
     "expo-system-ui": "catalog:",

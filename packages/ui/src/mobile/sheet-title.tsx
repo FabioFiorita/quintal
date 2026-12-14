@@ -1,6 +1,43 @@
-import { View } from "react-native";
-import { IconButton } from "./icon-button.tsx";
+import { GlassView, isLiquidGlassAvailable } from "expo-glass-effect";
+import { Pressable, View } from "react-native";
+import { withUniwind } from "uniwind";
+import { Icon } from "./icon.tsx";
 import { Text } from "./text.tsx";
+
+const Glass = withUniwind(GlassView);
+
+function SheetCloseButton({ label, onPress }: { label: string; onPress: () => void }) {
+  if (isLiquidGlassAvailable()) {
+    return (
+      <Glass
+        glassEffectStyle="regular"
+        isInteractive
+        className="size-11 items-center justify-center rounded-4xl"
+      >
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={label}
+          hitSlop={10}
+          onPress={onPress}
+          className="size-11 items-center justify-center rounded-4xl"
+        >
+          <Icon name="close" size={20} tone="text" />
+        </Pressable>
+      </Glass>
+    );
+  }
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      hitSlop={10}
+      onPress={onPress}
+      className="size-11 items-center justify-center rounded-4xl border border-border bg-muted/70 active:bg-muted"
+    >
+      <Icon name="close" size={20} tone="text" />
+    </Pressable>
+  );
+}
 
 export function SheetTitle({
   title,
@@ -14,11 +51,14 @@ export function SheetTitle({
   onClose: () => void;
 }) {
   return (
-    <View className="flex-row items-center gap-2 pb-2">
-      <IconButton icon="close" label={closeLabel} onPress={onClose} />
-      <View className="flex-1">
-        <Text variant={variant}>{title}</Text>
+    <View className="flex-row items-center gap-2 pb-3">
+      <SheetCloseButton label={closeLabel} onPress={onClose} />
+      <View className="flex-1 items-center">
+        <Text variant={variant} center>
+          {title}
+        </Text>
       </View>
+      <View aria-hidden className="size-11" />
     </View>
   );
 }

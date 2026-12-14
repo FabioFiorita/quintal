@@ -12,6 +12,7 @@
     "./react-native-safe-area-context": "./src/native/react-native-safe-area-context.tsx",
     "./react-native-reanimated": "./src/native/react-native-reanimated.tsx",
     "./expo-localization": "./src/native/expo-localization.ts",
+    "./expo-glass-effect": "./src/native/expo-glass-effect.tsx",
     "./expo-system-ui": "./src/native/expo-system-ui.ts",
     "./uniwind": "./src/native/uniwind.tsx",
     "./vitest": "./src/vitest.ts",

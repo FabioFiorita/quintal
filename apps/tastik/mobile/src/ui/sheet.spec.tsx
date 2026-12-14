@@ -1,3 +1,4 @@
+import { setLiquidGlassAvailable } from "@quintal/mobile-testing/expo-glass-effect";
 import { Keyboard, setPlatform } from "@quintal/mobile-testing/react-native";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
 import { HeaderHeightContext } from "expo-router/react-navigation";
@@ -54,6 +55,22 @@ describe("a sheet with a text field", () => {
     ).toBeTruthy();
     await closeButtons().last().click();
     expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  test("wraps the left × button in an interactive Liquid Glass circle when iOS Liquid Glass is available", async () => {
+    const onClose = vi.fn();
+    setLiquidGlassAvailable(true);
+    try {
+      showSheet(onClose);
+      const glass = page.getByRole("dialog").getByTestId("glass-view");
+      await expect.element(glass).toBeVisible();
+      await expect.element(glass).toHaveAttribute("data-glass-style", "regular");
+      await expect.element(glass).toHaveAttribute("data-glass-interactive", "true");
+      await glass.getByRole("button", { name: "Close" }).click();
+      expect(onClose).toHaveBeenCalledOnce();
+    } finally {
+      setLiquidGlassAvailable(false);
+    }
   });
 
   test("puts away a keyboard left open behind it when it opens, and leaves it alone while closed", async () => {
