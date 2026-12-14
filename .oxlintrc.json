@@ -339,6 +339,7 @@
       "files": [
         "apps/*/{web,site,mobile}/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}",
         "packages/*/src/mobile/**/*.{ts,tsx}",
+        "packages/*/src/haptics/**/*.{ts,tsx}",
         "packages/*/src/speech/**/*.{ts,tsx}",
         "packages/*/src/review/**/*.{ts,tsx}",
         "packages/*/src/native-sign-in/**/*.{ts,tsx}",
@@ -441,6 +442,7 @@
         "packages/*/src/analytics/**/*.{ts,tsx}",
         "packages/*/src/error-reporting/**/*.{ts,tsx}",
         "packages/*/src/mobile/**/*.{ts,tsx}",
+        "packages/*/src/haptics/**/*.{ts,tsx}",
         "packages/*/src/speech/**/*.{ts,tsx}",
         "packages/*/src/review/**/*.{ts,tsx}",
         "packages/*/src/native-sign-in/**/*.{ts,tsx}",
