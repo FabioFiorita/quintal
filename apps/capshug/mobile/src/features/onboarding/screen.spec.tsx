@@ -838,7 +838,7 @@ describe("Capshug's first run on the phone", () => {
     await button("Continuar").click();
     await button("Continuar").click();
     await button("Tomar Losartana").click();
-    await expect.element(page.getByText("Tomado às 08:00")).toBeVisible();
+    await expect.element(page.getByText("Tomada às 08:00")).toBeVisible();
   });
 
   test("#400: a subscribed account signing in at the account step opens Today, and the first run never completes", async () => {

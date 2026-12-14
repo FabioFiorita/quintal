@@ -368,7 +368,7 @@ describe("Capshug's medicine page", () => {
     await expect.element(page.getByRole("heading", { name: "Doses recentes" })).toBeVisible();
     const doses = rowsIn("Doses recentes");
     expect(doses).toHaveLength(7);
-    expect(doses).toContain("30 de nov., Não tomado, era às 08:00");
+    expect(doses).toContain("30 de nov., Não tomada, era às 08:00");
     expect(rowsIn("Reposições recentes")).toEqual([
       `2 de dez., Compra de 30 por ${price("pt-BR", 3000)}`,
     ]);

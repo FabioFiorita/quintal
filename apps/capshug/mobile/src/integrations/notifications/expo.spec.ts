@@ -277,10 +277,10 @@ describe("expo notifications", () => {
     }).registerCategories({
       channel: "Lembretes",
       take: {
-        take: "Marcar como tomado",
-        use: "Marcar como usado",
-        apply: "Marcar como aplicado",
-        inject: "Marcar como aplicado",
+        take: "Marcar como tomada",
+        use: "Marcar como usada",
+        apply: "Marcar como aplicada",
+        inject: "Marcar como aplicada",
       },
       snooze: { 5: "Adiar 5 min", 15: "Adiar 15 min" },
     });

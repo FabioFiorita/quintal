@@ -693,18 +693,18 @@ describe("REM-5 and REM-6: acting on a reminder", () => {
     await expect
       .poll(() => portuguese.notifications.categories("dose"))
       .toEqual([
-        { id: "take", label: "Marcar como tomado" },
+        { id: "take", label: "Marcar como tomada" },
         { id: "snooze-5", label: "Adiar 5 min" },
         { id: "snooze-15", label: "Adiar 15 min" },
       ]);
     expect(portuguese.notifications.categories("dose_use")).toEqual([
-      { id: "take", label: "Marcar como usado" },
+      { id: "take", label: "Marcar como usada" },
       { id: "snooze-5", label: "Adiar 5 min" },
       { id: "snooze-15", label: "Adiar 15 min" },
     ]);
     expect(portuguese.notifications.categories("dose_inject")?.[0]).toEqual({
       id: "take",
-      label: "Marcar como aplicado",
+      label: "Marcar como aplicada",
     });
     expect(portuguese.notifications.channel()).toBe("Lembretes");
   });
