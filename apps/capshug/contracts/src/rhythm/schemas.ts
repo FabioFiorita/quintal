@@ -148,16 +148,6 @@ export const rhythmChapterSchema = z.object({
     ),
 });
 
-export const writeChapterSchema = z.object({
-  sentences: z
-    .array(z.string().max(500))
-    .max(5)
-    .nullable()
-    .describe(
-      "The sentences the phone's own model wrote, or null for the server to write them. Sentences that don't fit the facts are set aside and the server writes them instead.",
-    ),
-});
-
 export const rhythmProfileSchema = z.object({
   takenTotal: count.describe("Doses taken, ever, late and as-needed ones included."),
   next: z
@@ -209,4 +199,3 @@ export type ChapterFact = z.infer<typeof chapterFactSchema>;
 export type RhythmMonth = z.infer<typeof rhythmMonthSchema>;
 export type RhythmChapter = z.infer<typeof rhythmChapterSchema>;
 export type RhythmProfile = z.infer<typeof rhythmProfileSchema>;
-export type WriteChapter = z.infer<typeof writeChapterSchema>;

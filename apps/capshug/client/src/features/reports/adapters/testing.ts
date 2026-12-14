@@ -53,6 +53,7 @@ export const novemberSummaryAt = "2026-12-01T12:00:00.000Z";
 export function testCapshugReports(
   name: string,
   freshClient: (sources: CapshugClientSources) => CapshugClient | Promise<CapshugClient>,
+  answer: (client: CapshugClient, sentences: string[]) => void,
   summarizeNovember: (client: CapshugClient) => Promise<void>,
 ) {
   describe(name, () => {
@@ -219,7 +220,7 @@ export function testCapshugReports(
       await rejectsWith(client.rhythm(), 401, "not_signed_in");
     });
 
-    test("RHY-3 and RHY-4: the 50th dose opens a chapter, and the phone's sentences are kept once", async () => {
+    test("RHY-3 and RHY-4: the 50th dose opens a chapter, and the server's sentences are kept once", async () => {
       await fiftyTaken(client, clock, async () => {
         expect((await client.rhythmProfile()).chapters).toEqual([]);
       });
@@ -236,12 +237,11 @@ export function testCapshugReports(
             ? `${fact.onTimePercent}% on time.`
             : "A good start.",
       );
-      expect(await client.writeChapter(50, { sentences })).toEqual({ ...chapter, sentences });
-      expect(
-        await client.writeChapter(50, { sentences: sentences.map((line) => `Again: ${line}`) }),
-      ).toMatchObject({ sentences });
+      answer(client, sentences);
+      expect(await client.writeChapter(50)).toEqual({ ...chapter, sentences });
+      expect(await client.writeChapter(50)).toMatchObject({ sentences });
       expect((await client.rhythmProfile()).chapters[0]?.sentences).toEqual(sentences);
-      await rejectsWith(client.writeChapter(200, { sentences: null }), 404, "chapter_not_found");
+      await rejectsWith(client.writeChapter(200), 404, "chapter_not_found");
     });
 
     test("RHY-5: last month's summary reads back, and its sentences are kept once", async () => {
@@ -284,14 +284,11 @@ export function testCapshugReports(
       const sentences = month.facts.map((fact) =>
         "onTimePercent" in fact ? `${fact.onTimePercent}% on time.` : "A good month.",
       );
-      expect(await client.writeMonth("2026-11", { sentences })).toEqual({ ...month, sentences });
-      expect(
-        await client.writeMonth("2026-11", {
-          sentences: sentences.map((line) => `Again: ${line}`),
-        }),
-      ).toMatchObject({ sentences });
+      answer(client, sentences);
+      expect(await client.writeMonth("2026-11")).toEqual({ ...month, sentences });
+      expect(await client.writeMonth("2026-11")).toMatchObject({ sentences });
       expect((await client.rhythmMonth("2026-11")).sentences).toEqual(sentences);
-      await rejectsWith(client.writeMonth("2026-10", { sentences: null }), 404, "month_not_found");
+      await rejectsWith(client.writeMonth("2026-10"), 404, "month_not_found");
     });
 
     test("HIS-5: the doctor's PDF comes back in each language", async () => {

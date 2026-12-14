@@ -128,15 +128,14 @@ describe("Your rhythm chapters", () => {
     expect(writeChapter).not.toHaveBeenCalled();
   });
 
-  test("RHY-4: Apple's model writes the chapter, and a sentence opens the days behind it", async () => {
+  test("RHY-4: the server writes the chapter, and a sentence opens the days behind it", async () => {
     let facts: ChapterFact[] = [];
     const harness = await show(<RhythmChapterRoute />, {
       ...deviceClock,
-      apple: { available: true, answer: () => ({ sentences: written(facts) }) },
       before: async (client) => {
         await takeDoses(client, 50);
-        client.chapterModel.breakDown(true);
         facts = (await client.rhythmProfile()).chapters[0]!.facts;
+        client.chapterModel.answer({ sentences: written(facts) });
       },
     });
     await expect.element(page.getByRole("heading", { name: "50 doses" })).toBeVisible();
@@ -144,7 +143,6 @@ describe("Your rhythm chapters", () => {
       name: "You kept every dose on time 5 days in a row.",
     });
     await expect.element(streak).toBeVisible();
-    expect(harness.apple.requests[0]?.prompt).toContain("Write in English.");
     await expect.element(page.getByText("Dec 2", { exact: true })).not.toBeInTheDocument();
     await streak.click();
     for (const day of ["Nov 30", "Dec 1", "Dec 2", "Dec 3", "Dec 4"]) {
@@ -153,7 +151,7 @@ describe("Your rhythm chapters", () => {
     expect((await harness.client.rhythmProfile()).chapters[0]?.sentences).toEqual(written(facts));
   });
 
-  test("RHY-4: when both models fail, the chapter shows its facts as plain lines", async () => {
+  test("RHY-4: when the model fails, the chapter shows its facts as plain lines", async () => {
     await show(<RhythmChapterRoute />, {
       ...deviceClock,
       before: async (client) => {

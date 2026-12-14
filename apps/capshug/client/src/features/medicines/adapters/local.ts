@@ -42,12 +42,10 @@ import {
   rhythmChapterSchema,
   rhythmProfileSchema,
   rhythmMonthSchema,
-  writeChapterSchema,
   chapterSentences,
   chapterWritingSchema,
   type ChapterFact,
   type ChapterMilestone,
-  type WriteChapter,
   registerDeviceSchema,
   reminderPreferencesSchema,
   deviceSchema,
@@ -1069,16 +1067,7 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     async draftMedicines(input: DraftMedicines) {
       await beginChange("draftMedicines");
       const source = parse(draftMedicinesSchema, input);
-      const { drafts: read } =
-        "drafts" in source
-          ? {
-              drafts: source.drafts.map((draft) => ({
-                ...draft,
-                activeIngredient: null,
-                catalogCode: null,
-              })),
-            }
-          : drafts.draft();
+      const { drafts: read } = drafts.draft();
       return checked(medicineDraftsSchema, {
         drafts: await matchCatalog(catalog.catalog, read, source.region),
       });
@@ -1246,16 +1235,12 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       await begin("rhythmProfile");
       return checked(rhythmProfileSchema, await readProfile(rhythmContext, language()));
     },
-    async writeChapter(milestone: ChapterMilestone, input: WriteChapter) {
+    async writeChapter(milestone: ChapterMilestone) {
       await begin("writeChapter");
-      const { sentences } = parse(writeChapterSchema, input);
       return checked(
         rhythmChapterSchema,
         await refusing(() =>
-          writeChapter(rhythmContext, milestone, language(), async (facts) => {
-            const fromPhone = sentences === null ? null : chapterSentences(facts, sentences);
-            return fromPhone ?? writer.write(facts);
-          }),
+          writeChapter(rhythmContext, milestone, language(), async (facts) => writer.write(facts)),
         ),
       );
     },
@@ -1267,16 +1252,12 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
         await refusing(() => readMonth(rhythmContext, month, language())),
       );
     },
-    async writeMonth(month: string, input: WriteChapter) {
+    async writeMonth(month: string) {
       await begin("writeMonth");
-      const { sentences } = parse(writeChapterSchema, input);
       return checked(
         rhythmMonthSchema,
         await refusing(() =>
-          writeMonth(rhythmContext, month, language(), async (facts) => {
-            const fromPhone = sentences === null ? null : chapterSentences(facts, sentences);
-            return fromPhone ?? writer.write(facts);
-          }),
+          writeMonth(rhythmContext, month, language(), async (facts) => writer.write(facts)),
         ),
       );
     },

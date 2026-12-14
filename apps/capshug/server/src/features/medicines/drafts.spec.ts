@@ -38,19 +38,6 @@ function read(overrides: Partial<Read> = {}): Read {
   };
 }
 
-const phoneDraft = {
-  name: "Losartana",
-  strength: "50 mg",
-  form: "pill",
-  unit: "count",
-  amount: 1,
-  times: ["08:00", "20:00"],
-  everyHours: null,
-  courseDays: null,
-  boxSize: null,
-  notes: null,
-};
-
 async function signUp(email = "ana@example.com") {
   const response = await server.fetch(`${testOrigin}/api/auth/sign-up/email`, {
     method: "POST",
@@ -90,21 +77,19 @@ test("a signed-out request gets 401 and never reaches the model", async () => {
   expect(server.ai.requests).toEqual([]);
 });
 
-test("server and phone drafts use the device country, with no fallback for Canada", async () => {
+test("drafts use the device country, with no fallback for Canada", async () => {
   const token = await signUp();
   server.catalog.add({
     name: "Tylenol (Oral Pill)",
     catalogCode: "rxterms:1187315",
     activeIngredient: "acetaminophen",
   });
-  const medicine = { ...phoneDraft, name: "Tylenol", strength: "500 mg" };
-  server.ai.answer({ medicines: [read(medicine)] });
-  for (const source of [{ text: "Tylenol 500 mg" }, { drafts: [medicine] }]) {
-    expect(await draftsOf(await draft(token, { ...source, region: "US" }))).toMatchObject([
-      { catalogCode: "rxterms:1187315", activeIngredient: "acetaminophen" },
-    ]);
-  }
-  expect(await draftsOf(await draft(token, { drafts: [phoneDraft], region: "CA" }))).toMatchObject([
+  const medicine = { name: "Tylenol", strength: "500 mg" };
+  server.ai.answer({ medicines: [read(medicine)] }, { medicines: [read()] });
+  expect(
+    await draftsOf(await draft(token, { text: "Tylenol 500 mg", region: "US" })),
+  ).toMatchObject([{ catalogCode: "rxterms:1187315", activeIngredient: "acetaminophen" }]);
+  expect(await draftsOf(await draft(token, { text: sentence, region: "CA" }))).toMatchObject([
     { catalogCode: null, activeIngredient: null },
   ]);
 });
@@ -176,47 +161,6 @@ test("ADD-12: a draft without a name isn't looked up in the catalog", async () =
   const [only] = await draftsOf(await draft(token, { text: sentence }));
   expect(only).toMatchObject({ name: null, activeIngredient: null, catalogCode: null });
   expect(server.catalog.searched).toEqual([]);
-});
-
-test("PLT-15: drafts Apple's model read on the phone are matched against the catalog without the server's model or the allowance", async () => {
-  const token = await signUp();
-  server.limitAiTo(0);
-  const [losartana, metformina] = await draftsOf(
-    await draft(token, {
-      drafts: [
-        { ...phoneDraft, name: "Losartana Potássica" },
-        { ...phoneDraft, name: "Metformina", strength: "850 mg", catalogCode: "made-up" },
-      ],
-    }),
-  );
-  expect(losartana).toEqual({
-    ...phoneDraft,
-    name: "Losartana Potássica",
-    activeIngredient: "losartana",
-    catalogCode: losartanaInCatalog.catalogCode,
-  });
-  expect(metformina).toMatchObject({
-    name: "Metformina",
-    activeIngredient: null,
-    catalogCode: null,
-  });
-  expect(server.ai.requests).toEqual([]);
-  expect(await server.rowsIn("ai_usage")).toBe(0);
-});
-
-test("PLT-15: drafts from the phone must fit the draft contract", async () => {
-  const token = await signUp();
-  for (const drafts of [
-    [],
-    Array.from({ length: 11 }, () => phoneDraft),
-    [{ ...phoneDraft, times: ["8h"] }],
-    [{ ...phoneDraft, name: "L".repeat(1000) }],
-  ]) {
-    expect(await errorOf(await draft(token, { drafts }))).toEqual({
-      status: 400,
-      error: "invalid_input",
-    });
-  }
 });
 
 test("ADD-1: a photo of the box answers a draft that passes the contract", async () => {

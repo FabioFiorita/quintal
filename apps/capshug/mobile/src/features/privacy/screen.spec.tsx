@@ -8,8 +8,7 @@ import { useTestScreen } from "../../testing/screen.tsx";
 const mentions = {
   en: {
     server: "stored on Capshug's server at capshug.fabiofiorita.com",
-    ai: "Apple's Private Cloud Compute reads it first",
-    openai: "OpenAI reads it",
+    openai: "sends that photo or text to OpenAI",
     photos: "Capshug discards the photo after reading it",
     analytics: "through PostHog",
     noHealthData: "never carry medicine names, amounts",
@@ -20,8 +19,7 @@ const mentions = {
   },
   "pt-BR": {
     server: "ficam no servidor do Capshug, em capshug.fabiofiorita.com",
-    ai: "o Private Cloud Compute da Apple lê primeiro",
-    openai: "a OpenAI lê",
+    openai: "envia essa foto ou texto para a OpenAI",
     photos: "O Capshug descarta a foto após a leitura",
     analytics: "pelo PostHog",
     noHealthData: "nunca levam nomes de remédios, quantidades",

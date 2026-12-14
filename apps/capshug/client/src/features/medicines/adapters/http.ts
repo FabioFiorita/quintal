@@ -20,7 +20,6 @@ import {
   rhythmProfileSchema,
   rhythmMonthSchema,
   type ChapterMilestone,
-  type WriteChapter,
   timeZoneHeader,
   todaySchema,
   widgetSnapshotSchema,
@@ -231,11 +230,10 @@ export function createCapshugClient(baseUrl: string, options: CapshugClientOptio
         rhythmProfileSchema,
       );
     },
-    async writeChapter(milestone: ChapterMilestone, input: WriteChapter) {
+    async writeChapter(milestone: ChapterMilestone) {
       return read(
         await api.rhythm.chapters[":milestone"].sentences.$post({
           param: { milestone: String(milestone) },
-          json: input,
         }),
         rhythmChapterSchema,
       );
@@ -246,9 +244,9 @@ export function createCapshugClient(baseUrl: string, options: CapshugClientOptio
         rhythmMonthSchema,
       );
     },
-    async writeMonth(month: string, input: WriteChapter) {
+    async writeMonth(month: string) {
       return read(
-        await api.rhythm.months[":month"].sentences.$post({ param: { month }, json: input }),
+        await api.rhythm.months[":month"].sentences.$post({ param: { month } }),
         rhythmMonthSchema,
       );
     },

@@ -5,8 +5,6 @@ const native = vi.hoisted(() => ({
   reloads: 0,
   shortcutUpdates: [] as string[],
   replaced: [] as unknown[][],
-  installed: true,
-  respond: [] as string[],
   requestedPage: null as string | null,
   pageListeners: new Set<() => void>(),
 }));
@@ -37,25 +35,15 @@ vi.mock("expo", () => {
       native.pageListeners.add(listener);
       return { remove: () => native.pageListeners.delete(listener) };
     },
-    appleModelAvailability: async () => "available",
-    async appleModelRespond(request: string) {
-      native.respond.push(request);
-      return '{"name":"Losartana"}';
-    },
   };
   return {
     requireNativeModule: () => module,
-    requireOptionalNativeModule: () => (native.installed ? module : null),
   };
 });
 vi.mock("expo-secure-store", () => ({ AFTER_FIRST_UNLOCK: 0 }));
 
-const {
-  appleFoundationModel,
-  createAppleAlarmClock,
-  createAppleWidgetShelf,
-  followRequestedPages,
-} = await import("./native.ts");
+const { createAppleAlarmClock, createAppleWidgetShelf, followRequestedPages } =
+  await import("./native.ts");
 
 const requestPage = (path: string) => {
   native.requestedPage = path;
@@ -118,16 +106,6 @@ test("REM-10: an alarm hands Swift its doses as one string, the shape the Take i
       "AppAlarmTake",
     ],
   ]);
-});
-
-test("Apple's model goes through the module, and there's none where the module isn't installed", async () => {
-  const model = appleFoundationModel();
-  expect(await model?.availability()).toBe("available");
-  expect(await model?.respond('{"prompt":"Losartana"}')).toBe('{"name":"Losartana"}');
-  expect(native.respond).toEqual(['{"prompt":"Losartana"}']);
-
-  native.installed = false;
-  expect(appleFoundationModel()).toBeNull();
 });
 
 test("SYS-8: the app opens the page an App Intent asked for before JavaScript started, then each new one, until it stops", () => {

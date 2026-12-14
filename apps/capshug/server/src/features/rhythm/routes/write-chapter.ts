@@ -1,11 +1,6 @@
-import {
-  apiErrorSchema,
-  chapterMilestoneSchema,
-  rhythmChapterSchema,
-  writeChapterSchema,
-} from "@capshug/contracts";
+import { apiErrorSchema, chapterMilestoneSchema, rhythmChapterSchema } from "@capshug/contracts";
 import { createRoute, z } from "@hono/zod-openapi";
-import { describeErrors, jsonBody } from "@quintal/api/server";
+import { describeErrors } from "@quintal/api/server";
 import { medicineRoutes, medicinesContext } from "../../medicines/routes/shared.ts";
 import { writeChapter } from "../domain.ts";
 import { chapterLanguage, rhythmContext, sentencesWriter } from "./shared.ts";
@@ -14,10 +9,9 @@ const route = createRoute({
   method: "post",
   path: "/rhythm/chapters/{milestone}/sentences",
   description:
-    "Writes a chapter's sentences once in the language of Accept-Language and keeps them. The phone sends what Apple's model wrote; when it sends null, or sentences that don't fit the facts, the server writes them with its own model. A sentence that uses a number not in its fact is refused. A chapter already written answers its kept sentences without writing again. Doesn't count against the monthly AI requests and works without a subscription.",
+    "Writes a chapter's sentences once in the language of Accept-Language and keeps them. A sentence that uses a number not in its fact is refused. A chapter already written answers its kept sentences without writing again. Doesn't count against the monthly AI requests and works without a subscription.",
   request: {
     params: z.object({ milestone: z.coerce.number().pipe(chapterMilestoneSchema) }),
-    body: jsonBody(writeChapterSchema),
   },
   responses: {
     200: {
@@ -36,13 +30,12 @@ const route = createRoute({
 export const writeChapterRoute = medicineRoutes().openapi(route, async (context) => {
   const doses = await medicinesContext(context, "read");
   const { milestone } = context.req.valid("param");
-  const { sentences } = context.req.valid("json");
   const language = chapterLanguage(context);
   const chapter = await writeChapter(
     rhythmContext(context, doses),
     milestone,
     language,
-    sentencesWriter(context, sentences, language),
+    sentencesWriter(context, language),
   );
   return context.json(chapter, 200);
 });

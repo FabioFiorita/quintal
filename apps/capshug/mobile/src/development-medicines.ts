@@ -285,7 +285,8 @@ export async function writeSampleMonth(client: LocalCapshugClient, language: str
   const lastMonth = localDay(-new Date().getDate()).slice(0, 7);
   const summary = await client.summarizeMonth(lastMonth);
   if (summary === null) return;
-  await client.writeMonth(lastMonth, {
+  client.chapterModel.answer({
     sentences: summary.facts.map((fact) => sampleSentence(writing, fact)),
   });
+  await client.writeMonth(lastMonth);
 }

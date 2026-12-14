@@ -3,7 +3,6 @@ import { useDraftMedicines, useNewId } from "@capshug/client";
 import type { CreatedVia, MedicineSource } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { useIntegrations } from "../../integrations/provider.ts";
 import { Button, MainAction, Text, useLanguage, useToday } from "../../ui/index.ts";
 import { startReview } from "./drafts.ts";
 import { useAddMedicineFlow } from "./flow.tsx";
@@ -14,7 +13,7 @@ export function useDraftReading() {
   const router = useRouter();
   const newId = useNewId();
   const today = useToday();
-  const draftMedicines = useDraftMedicines(useIntegrations().appleModel, catalogRegion());
+  const draftMedicines = useDraftMedicines(catalogRegion());
   const { setReview } = useAddMedicineFlow();
   const [notice, setNotice] = useState<string>();
   const [lastVia, setLastVia] = useState<CreatedVia>("text");

@@ -18,9 +18,14 @@ testCapshugDrafts("in-memory client", async (sources) => {
   const client = createLocalCapshugClient(sources);
   return { client, ai: client.ai };
 });
-testCapshugReports("in-memory client", createLocalCapshugClient, async (client) => {
-  await (client as LocalCapshugClient).summarizeMonth("2026-11");
-});
+testCapshugReports(
+  "in-memory client",
+  createLocalCapshugClient,
+  (client, sentences) => (client as LocalCapshugClient).chapterModel.answer({ sentences }),
+  async (client) => {
+    await (client as LocalCapshugClient).summarizeMonth("2026-11");
+  },
+);
 testCapshugAchievements("in-memory client", createLocalCapshugClient);
 testCapshugReminders("in-memory client", createLocalCapshugClient);
 testCapshugTimeZone("in-memory client", createLocalCapshugClient);

@@ -69,7 +69,6 @@ const config: ExpoConfig = {
       "com.apple.security.application-groups": [appGroup],
       "com.apple.developer.usernotifications.time-sensitive": true,
       ...(criticalAlerts ? { "com.apple.developer.usernotifications.critical-alerts": true } : {}),
-      "com.apple.developer.private-cloud-compute": true,
     },
   },
   android: {
