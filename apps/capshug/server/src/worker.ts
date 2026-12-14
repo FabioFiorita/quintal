@@ -32,6 +32,7 @@ function connectRevenueCat(env: Env) {
 
 export default {
   fetch(request, env, ctx) {
+    const waitUntil = (work: Promise<unknown>) => ctx.waitUntil(work);
     const medicines = medicineStore(env.DB);
     const reminders = reminderStore(env.DB);
     const revenueCat = connectRevenueCat(env);
@@ -54,7 +55,7 @@ export default {
       achievements: achievementStore(env.DB),
       rhythm: rhythmStore(env.DB),
       imports: importStore(env.DB),
-      push: expoPush(),
+      push: expoPush({ accessToken: env.EXPO_PUSH_ACCESS_TOKEN }),
       catalog: medicineCatalog(anvisaCatalogStore(env.DB), rxTermsStore(env.DB)),
       allowSearch: perConnection(env.CATALOG_SEARCHES),
       now,
@@ -68,7 +69,8 @@ export default {
       subscriptions: subscriptionStore(env.DB),
       revenueCatWebhookSecret: env.REVENUECAT_WEBHOOK_SECRET,
       revenueCat,
-      reporting: startServerErrorReporting(env.POSTHOG_KEY, (work) => ctx.waitUntil(work)),
+      waitUntil,
+      reporting: startServerErrorReporting(env.POSTHOG_KEY, waitUntil),
     });
   },
   async scheduled(controller, env, ctx) {
@@ -76,7 +78,7 @@ export default {
       controller.cron,
       {
         db: env.DB,
-        push: expoPush(),
+        push: expoPush({ accessToken: env.EXPO_PUSH_ACCESS_TOKEN }),
         revenueCat: connectRevenueCat(env),
         sendEmail: resendEmail({ apiKey: env.RESEND_API_KEY, from: capshugEmail.from }),
         request: fetch,
@@ -85,4 +87,4 @@ export default {
       new Date(controller.scheduledTime).toISOString(),
     );
   },
-} satisfies ExportedHandler<Env>;
+} satisfies ExportedHandler<Env & { EXPO_PUSH_ACCESS_TOKEN?: string }>;

@@ -12,5 +12,6 @@ describe("local error reporting", () => {
       { where: "screen", fatal: false },
       { where: "app", fatal: true },
     ],
+    "local",
   );
 });

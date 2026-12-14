@@ -9,7 +9,7 @@ export const doseChangesResponse = (description: string) => ({
   content: { "application/json": { schema: doseChangesSchema } },
 });
 
-export async function clearResolvedReminders(
+export function clearResolvedReminders(
   context: Context<MedicinesEnv>,
   accountId: string,
   changes: DoseChanges,
@@ -17,8 +17,10 @@ export async function clearResolvedReminders(
   const resolved = changes.doses
     .filter(({ status }) => status === "taken" || status === "skipped")
     .map(({ id }) => id);
-  await clearReminders(context.env, accountId, resolved, context.env.now(), {
-    where: "request",
-    task: `${context.req.method} ${context.req.routePath}`,
-  });
+  context.env.waitUntil(
+    clearReminders(context.env, accountId, resolved, context.env.now(), {
+      where: "request",
+      task: `${context.req.method} ${context.req.routePath}`,
+    }),
+  );
 }

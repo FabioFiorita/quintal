@@ -10,6 +10,7 @@ import {
 import { tokenSessionHeader } from "@quintal/auth/contracts";
 import { afterAll, beforeEach, expect, test } from "vitest";
 import { createTestApp, testOrigin } from "../../../testing.ts";
+import { medicineStore } from "./store.ts";
 
 const clock = { now: "2026-12-04T10:00:00.000Z" };
 const server = await createTestApp({ now: () => clock.now });
@@ -462,6 +463,47 @@ test("a label-only edit opens no revision, and a dropped schedule ends", async (
       effectiveUntil: clock.now,
     },
   ]);
+});
+
+test("concurrent edits keep only the winning medicine and its schedule revisions", async () => {
+  const token = await signUp();
+  const kept = daily(["08:00"]);
+  const dropped = daily(["12:00"]);
+  const made = await create(token, medicine({ schedules: [kept, dropped] }));
+  const store = medicineStore(server.db);
+  const path = `/medicines/${made.id}`;
+  const winner = daily(["18:00"]);
+  const response = await server.fetchWith(
+    {
+      medicines: {
+        ...store,
+        async updateMedicine(...args) {
+          const other = await call(token, "PATCH", path, {
+            version: 1,
+            name: "Winner",
+            schedules: [kept, dropped, winner],
+          });
+          expect(other.status).toBe(200);
+          return store.updateMedicine(...args);
+        },
+      },
+    },
+    `${testOrigin}/api${path}`,
+    {
+      method: "PATCH",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: JSON.stringify({
+        version: 1,
+        name: "Loser",
+        schedules: [{ ...kept, label: "Breakfast" }, daily(["21:00"])],
+      }),
+    },
+  );
+  expect(await errorOf(response)).toEqual({ status: 409, error: "medicine_changed" });
+  expect(await list(token)).toMatchObject([{ name: "Winner", version: 2 }]);
+  expect(await server.scheduleRevisions(made.id)).toMatchObject(
+    [kept, dropped, winner].map(({ id }) => ({ seriesId: id, label: null, effectiveUntil: null })),
+  );
 });
 
 test("an edit made on an old version answers 409 medicine_changed", async () => {

@@ -58,25 +58,30 @@ describe("PostHog analytics in the browser", () => {
 });
 
 describe("PostHog error reporting in the browser", () => {
-  testErrorReporting(async () => {
-    await commands.recordPostHog();
-    const reporting = createPostHogErrorReporting("phc_contract_test", contextSchema, options());
-    const read = async () =>
-      (await commands.readPostHog())
-        .filter(({ event }) => event === "$exception")
-        .map(({ properties }) => {
-          const [exception] = properties["$exception_list"] as { value: string }[];
-          return {
-            message: exception?.value,
-            where: properties["where"],
-            page: properties["page"],
-          };
-        });
-    return { reporting, read };
-  }, [
-    { where: "page", page: "home" },
-    { where: "promise", page: "support" },
-  ]);
+  testErrorReporting(
+    async () => {
+      await commands.recordPostHog();
+      const reporting = createPostHogErrorReporting("phc_contract_test", contextSchema, options());
+      const read = async () =>
+        (await commands.readPostHog())
+          .filter(({ event }) => event === "$exception")
+          .map(({ properties }) => {
+            const [exception] = properties["$exception_list"] as { type: string; value?: string }[];
+            return {
+              type: exception?.type,
+              message: exception?.value,
+              where: properties["where"],
+              page: properties["page"],
+            };
+          });
+      return { reporting, read };
+    },
+    [
+      { where: "page", page: "home" },
+      { where: "promise", page: "support" },
+    ],
+    "posthog",
+  );
 });
 
 test("each PostHog integration on one page sends only its own allowed properties and no URL", async () => {

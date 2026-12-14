@@ -66,19 +66,10 @@ function receiptOf(receipt: ExpoResult): PushReceipt {
   return { status: "failed", problem: problemOf(receipt) };
 }
 
-async function sendBatch(
-  request: typeof fetch,
-  batch: readonly PushMessage[],
-  timeoutMs: number,
-): Promise<PushOutcome[]> {
+async function sendBatch(post: Post, batch: readonly PushMessage[]): Promise<PushOutcome[]> {
   const failed = batch.map(unreachable);
   try {
-    const response = await request(expoPushUrl, {
-      method: "POST",
-      headers: { accept: "application/json", "content-type": "application/json" },
-      body: JSON.stringify(batch.map(expoMessage)),
-      signal: AbortSignal.timeout(timeoutMs),
-    });
+    const response = await post(expoPushUrl, batch.map(expoMessage));
     if (!response.ok) {
       console.error("Expo refused a batch of pushes", response.status, await response.text());
       return failed;
@@ -91,13 +82,8 @@ async function sendBatch(
   }
 }
 
-async function receiptBatch(request: typeof fetch, tickets: readonly string[], timeoutMs: number) {
-  const response = await request(expoReceiptsUrl, {
-    method: "POST",
-    headers: { accept: "application/json", "content-type": "application/json" },
-    body: JSON.stringify({ ids: tickets }),
-    signal: AbortSignal.timeout(timeoutMs),
-  }).catch((error: unknown) => {
+async function receiptBatch(post: Post, tickets: readonly string[]) {
+  const response = await post(expoReceiptsUrl, { ids: tickets }).catch((error: unknown) => {
     throw Object.assign(new Error("Couldn't reach Expo to read push receipts", { cause: error }), {
       name: pushServiceUnreachable,
     });
@@ -114,21 +100,40 @@ async function receiptBatch(request: typeof fetch, tickets: readonly string[], t
   });
 }
 
-export function expoPush(request: typeof fetch = fetch, timeoutMs = expoTimeoutMs): PushSender {
+type Post = (url: string, body: unknown) => Promise<Response>;
+
+export function expoPush({
+  request = fetch,
+  timeoutMs = expoTimeoutMs,
+  accessToken,
+}: {
+  request?: typeof fetch;
+  timeoutMs?: number;
+  accessToken?: string;
+} = {}): PushSender {
+  const token = accessToken?.trim();
+  const post: Post = (url, body) =>
+    request(url, {
+      method: "POST",
+      headers: {
+        accept: "application/json",
+        "content-type": "application/json",
+        ...(token ? { authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+
   return {
     async send(messages) {
       const outcomes = await Promise.all(
-        inBatches(messages, expoMessagesPerRequest).map((batch) =>
-          sendBatch(request, batch, timeoutMs),
-        ),
+        inBatches(messages, expoMessagesPerRequest).map((batch) => sendBatch(post, batch)),
       );
       return outcomes.flat();
     },
     async receipts(tickets) {
       const read = await Promise.all(
-        inBatches(tickets, expoReceiptsPerRequest).map((batch) =>
-          receiptBatch(request, batch, timeoutMs),
-        ),
+        inBatches(tickets, expoReceiptsPerRequest).map((batch) => receiptBatch(post, batch)),
       );
       return new Map(read.flat());
     },

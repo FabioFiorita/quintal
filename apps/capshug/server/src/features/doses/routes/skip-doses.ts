@@ -27,6 +27,6 @@ export const skipDosesRoute = medicineRoutes().openapi(route, async (context) =>
   const { doses } = context.req.valid("json");
   const doseContext = await medicinesContext(context, "change");
   const changes = await skipDoses(doseContext, doses);
-  await clearResolvedReminders(context, doseContext.accountId, changes);
+  clearResolvedReminders(context, doseContext.accountId, changes);
   return context.json(changes, 200);
 });

@@ -11,15 +11,18 @@ export function testErrorReporting<Context extends object>(
     | (Recorder & { reporting: ErrorReporting<Context> })
     | Promise<Recorder & { reporting: ErrorReporting<Context> }>,
   [first, second]: readonly [Context, Context],
+  destination: "local" | "posthog",
 ) {
-  test("reports each error with its message and where it happened", async () => {
+  test("reports each error with its context and keeps messages local", async () => {
     const { reporting, read } = await create();
     reporting.report(new Error("The screen didn't open"), first);
     reporting.report("Lost the connection", second);
 
+    const details = (message: string) =>
+      destination === "local" ? { message } : { type: "Error", message: undefined };
     await expect.poll(read).toEqual([
-      { message: "The screen didn't open", ...first },
-      { message: "Lost the connection", ...second },
+      { ...details("The screen didn't open"), ...first },
+      { ...details("Lost the connection"), ...second },
     ]);
   });
 }

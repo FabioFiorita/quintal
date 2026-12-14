@@ -118,7 +118,12 @@ export async function createTestApp(
       now,
     };
     const errors = createLocalServerErrorReporting(() => {});
+    const pending: Promise<unknown>[] = [];
+    const flushBackground = () => Promise.all(pending.splice(0));
     const dependencies = {
+      waitUntil(work: Promise<unknown>) {
+        pending.push(work);
+      },
       auth,
       allowAuthAttempt: rateLimits.allowAuthAttempt,
       medicines,
@@ -143,6 +148,7 @@ export async function createTestApp(
       app,
       db,
       errorReports: errors.read,
+      flushBackground,
       fetchWith: (
         changes: Partial<typeof dependencies>,
         input: RequestInfo | URL,
@@ -288,6 +294,7 @@ export async function createTestApp(
         return results;
       },
       async reset() {
+        await flushBackground();
         emails.clear();
         trialEmails.length = 0;
         rateLimits.reset();
@@ -310,7 +317,10 @@ export async function createTestApp(
         });
         return { response, plans: await recording.plans() };
       },
-      dispose: database.dispose,
+      async dispose() {
+        await flushBackground();
+        await database.dispose();
+      },
     };
   } catch (error) {
     await database.dispose();
