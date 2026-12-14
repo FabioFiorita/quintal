@@ -154,11 +154,19 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: "**/*",
-    unless: { files: "apps/*/mobile/src/integrations/haptics/expo.ts" },
+    unless: { files: "packages/integrations/src/haptics/mobile{,.spec}.ts" },
     mode: "deny",
     modules: /^expo-haptics(?:\/|$)/,
     message:
-      "Only mobile src/integrations/haptics/expo.ts imports expo-haptics. Screens call haptics.tap from the integrations, so the local adapter can record each tap in development and tests.",
+      "Only packages/integrations/src/haptics/mobile.ts imports expo-haptics, so both phone apps trigger haptics the same way and the local adapter can record each tap in development builds and tests. A phone app creates it with createExpoHaptics from @quintal/integrations/haptics/mobile and screens call haptics.tap from the integrations.",
+  },
+  {
+    files: "**/*",
+    unless: { files: "apps/*/mobile/**" },
+    mode: "deny",
+    modules: /^@quintal\/integrations\/haptics\/mobile$/,
+    message:
+      "@quintal/integrations/haptics/mobile triggers the phone's haptics, so only phone apps (apps/*/mobile) import it. Everything else takes the Haptics type from @quintal/integrations/haptics, and tests use @quintal/integrations/haptics/local.",
   },
   {
     files: "**/*",

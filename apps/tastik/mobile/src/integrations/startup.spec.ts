@@ -29,7 +29,10 @@ vi.mock("expo-speech-recognition", () => ({
 }));
 vi.mock("expo-haptics", () => ({
   ImpactFeedbackStyle: { Light: "light" },
+  NotificationFeedbackType: { Success: "success" },
   impactAsync: async () => {},
+  selectionAsync: async () => {},
+  notificationAsync: async () => {},
 }));
 
 const device = vi.hoisted(() => new Map<string, string>());

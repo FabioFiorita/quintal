@@ -1,6 +1,7 @@
 import { useCreateMedicine, useIsOffline, useNewId } from "@capshug/client";
 import type { CatalogMedicine } from "@capshug/contracts";
 import { useState } from "react";
+import { useIntegrations } from "../../integrations/provider.ts";
 import {
   ActionScreen,
   MainAction,
@@ -24,6 +25,7 @@ import { NameSuggestions } from "../medicine-form/name-suggestions.tsx";
 
 export function AddMedicineScreen() {
   const { t, locale } = useLanguage();
+  const { haptics } = useIntegrations();
   const { close } = useAddMedicineFlow();
   const newId = useNewId();
   const today = useToday();
@@ -57,6 +59,7 @@ export function AddMedicineScreen() {
     const input = withCatalogMatch(checked.input, chosen);
     createMedicine.mutate(input, {
       onSuccess: () => {
+        haptics.tap("success");
         close();
         void askForReminders([input]);
       },

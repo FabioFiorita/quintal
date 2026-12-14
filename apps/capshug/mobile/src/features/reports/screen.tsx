@@ -46,6 +46,7 @@ import {
 
 export function ReportsScreen() {
   const { t } = useLanguage();
+  const { haptics } = useIntegrations();
   const [view, setView] = useState<"rhythm" | "report">("rhythm");
   const medicines = useMedicines();
   const [period, setPeriod] = useState<ReportPeriod>("week");
@@ -69,7 +70,10 @@ export function ReportsScreen() {
             { value: "report", label: t("reports.report") },
           ]}
           value={view}
-          onChange={setView}
+          onChange={(next) => {
+            haptics.tap("select");
+            setView(next);
+          }}
         />
         {view === "rhythm" ? (
           <>
@@ -83,7 +87,10 @@ export function ReportsScreen() {
               fill
               options={reportPeriods.map((value) => ({ value, label: t(periodLabels[value]) }))}
               value={period}
-              onChange={setPeriod}
+              onChange={(next) => {
+                haptics.tap("select");
+                setPeriod(next);
+              }}
             />
             {choices.length > 1 ? (
               <MedicineFilter

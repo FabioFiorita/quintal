@@ -10,6 +10,7 @@ import {
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert } from "react-native";
+import { useIntegrations } from "../../integrations/provider.ts";
 import { useClock, useLanguage } from "../../ui/index.ts";
 import { useWhenSubscribed } from "../paywall/gate.ts";
 import { changeAlert } from "../medicines/change-alert.ts";
@@ -38,6 +39,7 @@ const versions = (doses: readonly Dose[]) => doses.map(({ id, version }) => ({ i
 
 export function useDoseActions(now: string, date: string, timeZone: string | null) {
   const { t } = useLanguage();
+  const { haptics } = useIntegrations();
   const clock = useClock();
   const router = useRouter();
   const take = useTakeDoses();
@@ -69,6 +71,7 @@ export function useDoseActions(now: string, date: string, timeZone: string | nul
   }
 
   function recordTaken(rows: readonly DoseRow[]) {
+    haptics.tap("success");
     const onError = offerUndo("taken", rows);
     take.mutate(
       { doses: versions(rows.map(({ dose }) => dose)), takenAt: new Date().toISOString() },
@@ -77,6 +80,7 @@ export function useDoseActions(now: string, date: string, timeZone: string | nul
   }
 
   function recordSkipped(rows: readonly DoseRow[]) {
+    haptics.tap("tick");
     const onError = offerUndo("skipped", rows);
     skip.mutate({ doses: versions(rows.map(({ dose }) => dose)) }, { onError });
   }
@@ -133,8 +137,10 @@ export function useDoseActions(now: string, date: string, timeZone: string | nul
     }),
     snooze: whenSubscribed((rows: readonly DoseRow[]) => {
       const doses = versions(rows.map(({ dose }) => dose));
-      const snoozeFor = (minutes: SnoozeMinutes) =>
+      const snoozeFor = (minutes: SnoozeMinutes) => {
+        haptics.tap("tick");
         snooze.mutate({ doses, minutes, snoozedAt: new Date().toISOString() }, { onError: failed });
+      };
       Alert.alert(t("today.snoozeTitle"), undefined, [
         ...snoozeMinutes.map((minutes) => ({
           text: t(`today.snooze${minutes}`),
@@ -150,6 +156,7 @@ export function useDoseActions(now: string, date: string, timeZone: string | nul
         setOffered(undefined);
         return;
       }
+      haptics.tap("tick");
       setOffered(undefined);
       void undo
         .mutateAsync({

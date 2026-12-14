@@ -6,6 +6,9 @@
   "exports": {
     "./error-reporting": "./src/error-reporting/reports.ts",
     "./error-reporting/local": "./src/error-reporting/local.ts",
+    "./haptics": "./src/haptics/haptics.ts",
+    "./haptics/local": "./src/haptics/local.ts",
+    "./haptics/mobile": "./src/haptics/mobile.ts",
     "./mobile": "./src/mobile/index.ts",
     "./mobile/error-context": "./src/mobile/error-reporting.ts",
     "./mobile/local": "./src/mobile/local.ts",
@@ -43,6 +46,7 @@
     "@vitest/browser-playwright": "catalog:",
     "drizzle-orm": "catalog:",
     "expo": "catalog:",
+    "expo-haptics": "catalog:",
     "expo-speech-recognition": "catalog:",
     "expo-store-review": "catalog:",
     "playwright": "catalog:",
@@ -56,6 +60,7 @@
     "vitest": "catalog:"
   },
   "peerDependencies": {
+    "expo-haptics": "catalog:",
     "expo-speech-recognition": "catalog:",
     "expo-store-review": "catalog:",
     "posthog-js": "catalog:",
@@ -66,6 +71,9 @@
     "vite": "catalog:"
   },
   "peerDependenciesMeta": {
+    "expo-haptics": {
+      "optional": true
+    },
     "expo-speech-recognition": {
       "optional": true
     },

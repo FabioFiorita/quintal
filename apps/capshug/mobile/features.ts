@@ -1,6 +1,7 @@
 import { doseVerb } from "@capshug/contracts";
 import { locales, pricing, translator } from "@capshug/i18n";
 import { eventSchemas, screens } from "./src/integrations/analytics/events.ts";
+import { hapticEvents } from "@quintal/integrations/haptics";
 import { errorContextSchema } from "@quintal/integrations/mobile/error-context";
 
 export function features() {
@@ -255,5 +256,6 @@ export function features() {
       Object.entries(eventSchemas).map(([event, schema]) => [event, Object.keys(schema.shape)]),
     ),
     errorReports: Object.keys(errorContextSchema.shape),
+    haptics: hapticEvents,
   };
 }

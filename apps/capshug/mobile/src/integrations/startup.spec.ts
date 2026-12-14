@@ -16,6 +16,13 @@ vi.mock("expo-image-picker", () => ({}));
 vi.mock("expo-speech-recognition", () => ({
   ExpoSpeechRecognitionModule: { isRecognitionAvailable: () => true },
 }));
+vi.mock("expo-haptics", () => ({
+  ImpactFeedbackStyle: { Light: "light" },
+  NotificationFeedbackType: { Success: "success" },
+  impactAsync: async () => {},
+  selectionAsync: async () => {},
+  notificationAsync: async () => {},
+}));
 vi.mock("expo-file-system", () => ({
   Directory: class {
     exists = false;

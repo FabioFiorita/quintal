@@ -24,8 +24,8 @@ import {
 import { createAnalytics, eventSchemas, type Analytics } from "./analytics/events.ts";
 import { createExpoFiles } from "./files/expo.ts";
 import type { DeviceFiles } from "./files/files.ts";
-import { createExpoHaptics } from "./haptics/expo.ts";
-import type { Haptics } from "./haptics/haptics.ts";
+import type { Haptics } from "@quintal/integrations/haptics";
+import { createExpoHaptics } from "@quintal/integrations/haptics/mobile";
 import type { Purchases } from "@quintal/subscriptions/mobile";
 import { createRevenueCatPurchases } from "@quintal/subscriptions/mobile/purchases/revenuecat";
 import { startReviewPrompt } from "./review/prompt.ts";

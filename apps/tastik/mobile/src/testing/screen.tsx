@@ -39,7 +39,7 @@ import { OpenPaywallOnRefusal } from "../features/paywall/open-on-refusal.tsx";
 import { AskForReview } from "../features/review-prompt/ask-for-review.tsx";
 import { createAnalytics } from "../integrations/analytics/events.ts";
 import { createLocalFiles } from "../integrations/files/local.ts";
-import { createLocalHaptics } from "../integrations/haptics/local.ts";
+import { createLocalHaptics } from "@quintal/integrations/haptics/local";
 import { IntegrationsProvider } from "../integrations/provider.ts";
 import { createLocalPurchases } from "@quintal/subscriptions/mobile/purchases/local";
 import { localPaywallLabels } from "../integrations/purchases/local.ts";
