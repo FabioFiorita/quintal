@@ -41,7 +41,9 @@ async function serialOf(directory: string) {
 async function driver(directory: string, args: string[]) {
   const json = await readFile(join(directory, "driver.json"), "utf8").catch(() => "");
   if (!json)
-    throw new Error("Open the emulator in the Device panel and bind its agent-device command.");
+    throw new Error(
+      "Bind an agent-device command for this action or use the launch details from status with your own device tools.",
+    );
   const [file, ...prefix] = JSON.parse(json) as [string, ...string[]];
   return (
     await exec(file, [...prefix, ...args], { cwd: root, timeout: 90_000, maxBuffer: 2_000_000 })
@@ -118,7 +120,7 @@ export class VerifyPhone extends VerifyCli {
     }
     if (devices.length !== 1) {
       throw new Error(
-        `Found ${devices.length} booted emulators. Open one in the Device panel, or set ${this.#app.serialVariable}.`,
+        `Found ${devices.length} booted emulators. Start one with your Android tools, or set ${this.#app.serialVariable}.`,
       );
     }
     return devices[0]!;
@@ -126,8 +128,7 @@ export class VerifyPhone extends VerifyCli {
 
   async #appLogs(serial: string, prefix: string) {
     const pid = await adb(serial, "shell", "pidof", this.#app.packageName).catch(() => "");
-    if (!/^\d+$/.test(pid))
-      throw new Error(`Open ${this.#app.name} with v open to start recording.`);
+    if (!/^\d+$/.test(pid)) throw new Error(`Open ${this.#app.name} to start recording.`);
     const logs = await adb(
       serial,
       "logcat",
@@ -195,8 +196,9 @@ export class VerifyPhone extends VerifyCli {
     if (serial) releaseEmulator(serial, directory);
   }
 
-  protected override async runDetails(directory: string) {
-    return { emulator: await serialOf(directory) };
+  protected override async runDetails(directory: string, port: number) {
+    const [, packageName, launchUrl] = openArguments(this.#app, port);
+    return { emulator: await serialOf(directory), packageName, launchUrl };
   }
 
   protected override targetCommands() {
@@ -239,7 +241,7 @@ export class VerifyPhone extends VerifyCli {
           "--locales",
           locale,
         );
-        return `${name} now runs in ${locale}. Reopen it with v open.`;
+        return `${name} now runs in ${locale}. Reopen the development client.`;
       }),
       scheme: command("scheme <light|dark>", async ([mode], run) => {
         if (mode !== "light" && mode !== "dark")
