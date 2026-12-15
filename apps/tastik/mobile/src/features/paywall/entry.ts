@@ -10,6 +10,7 @@ export interface EntryFacts {
   readonly invitations: readonly ReceivedInvitation[] | undefined;
   readonly reachedAccount: boolean;
   readonly importing: boolean;
+  readonly returning?: boolean;
 }
 
 export function entry({
@@ -20,6 +21,7 @@ export function entry({
   invitations,
   reachedAccount,
   importing,
+  returning = false,
 }: EntryFacts) {
   const unconfirmed = signedIn && !verified;
   const ready = signedIn && verified;
@@ -28,6 +30,7 @@ export function entry({
     ready && subscription && lists && invitations
       ? { subscription, lists, invitations }
       : undefined;
+  const welcomesBack = !signedIn && returning;
   const welcomes =
     !signedIn ||
     (unconfirmed && reachedAccount) ||
@@ -52,6 +55,7 @@ export function entry({
     reads: ready && !imports && !welcomes && !paywall,
     imports,
     welcomes,
+    welcomesBack,
     firstScreen,
   } as const;
 }

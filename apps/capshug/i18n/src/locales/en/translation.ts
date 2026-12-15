@@ -1301,4 +1301,37 @@ export default {
   "import.rowWaiting": "Your medicines are safe on this device",
   "import.rowWaitingDetail": "A future update will import these medicines.",
   "import.rowImported": "Medicines brought in",
+  "welcomeBack.title": "Welcome back to Capshug",
+  "welcomeBack.lead":
+    "Your medicines are still safe on this device. You can bring them into the new app right after you create your account.",
+  "welcomeBack.leadWaiting":
+    "Your medicines are still safe on this device. A future update will bring them into the new app.",
+  "welcomeBack.proNote":
+    "If you bought Pro before, it carries over automatically when you sign in. Nothing to pay again.",
+  "welcomeBack.noteHeading": "A note from Fábio",
+  "welcomeBack.noteOrigin":
+    "I built the first version of Capshug in college to help my dad keep track of his medicines after heart surgery. Seeing it help so many other people along the way has meant the world to me.",
+  "welcomeBack.noteRebuild":
+    "The old version reached limits that made sync bugs and new features hard to fix. I rebuilt Capshug from the ground up with everything I have learned since, so it can stay reliable and keep getting better.",
+  "welcomeBack.signature": "Fábio, creator of Capshug",
+  "welcomeBack.continue": "See what changed",
+  "welcomeBack.whatsNewTitle": "Why an account, and what is new",
+  "welcomeBack.whatsNewLead":
+    "Moving to an account lets Capshug sync reliably across your devices and move much faster on quality and new features.",
+  "welcomeBack.highlightSyncTitle": "Reliable sync and reminders",
+  "welcomeBack.highlightSyncDetail":
+    "Your schedule and dose history stay backed up and in sync across your devices, without the old sync bugs.",
+  "welcomeBack.highlightAiTitle": "Add by photo or voice",
+  "welcomeBack.highlightAiDetail":
+    "Snap a box or label, or just say what you take, and Capshug sets up the schedule for you.",
+  "welcomeBack.highlightProgressTitle": "Clearer progress and reports",
+  "welcomeBack.highlightProgressDetail":
+    "Track adherence over time, watch your stock, and export a clean PDF report for your doctor.",
+  "welcomeBack.createAccount": "Continue to account",
+  "welcomeBack.accountTitle": "Create your account",
+  "welcomeBack.accountSignInTitle": "Sign in to your account",
+  "welcomeBack.accountLead":
+    "Right after this, we will bring your medicines from this device into your account.",
+  "welcomeBack.accountLeadWaiting":
+    "Right after this, you will be ready in the new app. Your old medicines stay safe on this device.",
 } as const;

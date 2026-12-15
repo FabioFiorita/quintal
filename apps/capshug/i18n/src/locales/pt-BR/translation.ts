@@ -1318,4 +1318,37 @@ export default {
   "import.rowWaiting": "Seus remédios estão seguros neste aparelho",
   "import.rowWaitingDetail": "Uma atualização futura vai importar esses remédios.",
   "import.rowImported": "Remédios trazidos",
+  "welcomeBack.title": "Que bom ter você de volta",
+  "welcomeBack.lead":
+    "Seus remédios continuam seguros neste aparelho. Você pode trazer tudo para o novo app logo depois de criar sua conta.",
+  "welcomeBack.leadWaiting":
+    "Seus remédios continuam seguros neste aparelho. Uma atualização futura vai trazer tudo para o novo app.",
+  "welcomeBack.proNote":
+    "Se você já tinha comprado o Pro antes, ele continua valendo automaticamente ao entrar. Sem pagar nada de novo.",
+  "welcomeBack.noteHeading": "Um recado do Fábio",
+  "welcomeBack.noteOrigin":
+    "Criei a primeira versão do Capshug na faculdade para ajudar meu pai a controlar os remédios depois de uma cirurgia cardíaca. Ver o app ajudar tantas outras pessoas ao longo desse tempo significa muito para mim.",
+  "welcomeBack.noteRebuild":
+    "A versão antiga chegou a limites que dificultavam corrigir falhas de sincronização e lançar novidades. Recriei o Capshug do zero com tudo o que aprendi desde então, para ele ficar mais confiável e evoluir muito mais rápido.",
+  "welcomeBack.signature": "Fábio, criador do Capshug",
+  "welcomeBack.continue": "Ver o que mudou",
+  "welcomeBack.whatsNewTitle": "Por que uma conta, e o que há de novo",
+  "welcomeBack.whatsNewLead":
+    "Passar a usar uma conta permite sincronizar tudo com segurança entre aparelhos e entregar mais qualidade e novidades.",
+  "welcomeBack.highlightSyncTitle": "Sincronização e lembretes confiáveis",
+  "welcomeBack.highlightSyncDetail":
+    "Seus horários e seu histórico ficam salvos e atualizados entre seus aparelhos, sem os problemas antigos.",
+  "welcomeBack.highlightAiTitle": "Adicione por foto ou voz",
+  "welcomeBack.highlightAiDetail":
+    "Tire uma foto da caixa ou dite o que você toma, e o Capshug monta os horários para você.",
+  "welcomeBack.highlightProgressTitle": "Progresso claro e relatório médico",
+  "welcomeBack.highlightProgressDetail":
+    "Acompanhe sua constância, controle o estoque e gere um PDF organizado para levar à consulta.",
+  "welcomeBack.createAccount": "Ir para a conta",
+  "welcomeBack.accountTitle": "Crie sua conta",
+  "welcomeBack.accountSignInTitle": "Entre na sua conta",
+  "welcomeBack.accountLead":
+    "Logo em seguida, vamos trazer seus remédios deste aparelho para a sua conta.",
+  "welcomeBack.accountLeadWaiting":
+    "Logo em seguida, você já entra no novo app. Seus remédios antigos continuam seguros neste aparelho.",
 } as const satisfies Record<keyof typeof en, string>;

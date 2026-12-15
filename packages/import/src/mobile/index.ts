@@ -9,3 +9,9 @@ export {
   type ImportWords,
 } from "./import-screen.tsx";
 export { importQueryKey, useImportOffer } from "./use-import-offer.ts";
+export {
+  WelcomeBackFlow,
+  type WelcomeBackAccountMode,
+  type WelcomeBackHighlight,
+  type WelcomeBackWords,
+} from "./welcome-back.tsx";

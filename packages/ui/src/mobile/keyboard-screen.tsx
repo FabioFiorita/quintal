@@ -128,6 +128,31 @@ export function StepRow({ left, children }: { left?: ReactNode; children?: React
   );
 }
 
+export function StepBar({
+  position,
+  count,
+  label,
+}: {
+  position: number;
+  count: number;
+  label: string;
+}) {
+  return (
+    <View
+      accessibilityRole="progressbar"
+      accessibilityValue={{ text: label }}
+      className="h-1.5 flex-1 flex-row gap-1"
+    >
+      {Array.from({ length: count }, (_, index) => (
+        <View
+          key={index}
+          className={`flex-1 rounded-full ${index <= position ? "bg-primary" : "bg-muted"}`}
+        />
+      ))}
+    </View>
+  );
+}
+
 export function FloatingHeader({ children }: { children: ReactNode }) {
   return (
     <BelowTheBars

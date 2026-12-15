@@ -28,6 +28,7 @@ import { useSavedOnboarding } from "./device.ts";
 import { onboardingScene } from "./scenes.tsx";
 import { StarterListEditor } from "./starter-list.tsx";
 import { TryNudge } from "./try-list.tsx";
+import { WelcomeBackScreen } from "./welcome-back.tsx";
 
 function OnboardingPaywall({ complete }: PaywallProps<TastikOnboarding>) {
   return <PaywallScreen accountHeader={false} onSubscribed={complete} />;
@@ -89,6 +90,8 @@ function FirstRun({ saved }: { saved: SavedJourney | null }) {
 export function OnboardingScreen() {
   const { t } = useLanguage();
   const saved = useSavedOnboarding();
+  const { welcomesBack } = useEntry();
+  if (welcomesBack) return <WelcomeBackScreen />;
   if (saved === undefined) return <Loading label={t("app.title")} />;
   return (
     <TryListProvider>

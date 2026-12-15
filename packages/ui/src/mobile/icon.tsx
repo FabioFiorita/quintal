@@ -15,8 +15,10 @@ import {
   Mail,
   Mic,
   Minus,
+  MonitorSmartphone,
   Paperclip,
   Plus,
+  RefreshCw,
   Search,
   Share,
   SkipForward,
@@ -37,6 +39,7 @@ const icons = {
   close: withUniwind(X),
   next: withUniwind(ChevronRight),
   details: withUniwind(Expand),
+  devices: withUniwind(MonitorSmartphone),
   file: withUniwind(File),
   image: withUniwind(Image),
   mail: withUniwind(Mail),
@@ -53,6 +56,7 @@ const icons = {
   sort: withUniwind(ArrowUpDown),
   stop: withUniwind(Square),
   submit: withUniwind(ArrowUp),
+  sync: withUniwind(RefreshCw),
 } as const;
 
 export type IconName = keyof typeof icons;
