@@ -37,16 +37,7 @@ test("a failed install releases only this remote run and preserves the failure",
         `
       node() {
         if [[ $1 == -p ]]; then echo own; return; fi
-        if [[ $1 == */lease.ts ]]; then
-          cat >/dev/null
-          [[ $3 == verify-own ]] || exit 2
-          case "$2" in
-            identify) echo "mine ours" ;;
-            active) return 0 ;;
-            released) [[ -v released && $4 == ours ]] ;;
-          esac
-          return
-        fi
+        if [[ $1 == */lease.ts ]]; then command node "$@"; return $?; fi
         : > "$4"
         sha256sum < "$4" | cut -d' ' -f1
       }
@@ -57,7 +48,14 @@ test("a failed install releases only this remote run and preserves the failure",
       }
       agent-device() { echo "$1" >&2; }
       cloud-install-apk() { echo "install $lease" >&2; return 42; }
-      curl() { cat >/dev/null; }
+      curl() {
+        cat >/dev/null
+        if [[ -v released ]]; then
+          echo '{"leases":[{"runId":"other"}],"devices":[{"id":"ours","state":"deleted"}]}'
+        else
+          echo '{"leases":[{"runId":"other"},{"runId":"verify-own","deviceId":"ours","id":"mine"}]}'
+        fi
+      }
       sleep() { exit 1; }
       source "$1" --app tastik
     `,
