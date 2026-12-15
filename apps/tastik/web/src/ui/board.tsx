@@ -178,7 +178,7 @@ export function BoardCard({
           onClick={open.onOpen}
           className="min-w-0 flex-1 text-left outline-none focus-visible:underline"
         >
-          <span className="block truncate">{label}</span>
+          <span className="block wrap-anywhere">{label}</span>
         </button>
       )}
       {children}

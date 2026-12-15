@@ -75,6 +75,17 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
       .toMatchObject({ amount: -18 });
   });
 
+  test("wraps long kanban titles inside the card", async () => {
+    const name = "I can’t use the QR code when adding a file to " + "a".repeat(70);
+    await openList([{ name: "Kitchen", kind: "kanban", items: [{ name }, { name: "Tiles" }] }]);
+    const title = page.getByText(name, { exact: true });
+    await expect.element(title).toBeVisible();
+    const label = title.element();
+    expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
+    expect(label.scrollHeight).toBeLessThanOrEqual(label.clientHeight);
+    expect(label.clientHeight).toBeGreaterThan(page.getByText("Tiles").element().clientHeight);
+  });
+
   test("moves kanban cards with the keyboard and keeps the order", async () => {
     const { client, listId } = await openList([
       {
