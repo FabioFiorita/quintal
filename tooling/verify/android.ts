@@ -52,7 +52,7 @@ function run(file: string, args: string[], cwd: string) {
     throw new Error(`${file} failed with ${result.signal ?? result.status}.`);
 }
 
-function nativeFingerprint(mobileDirectory: string) {
+export function nativeFingerprint(mobileDirectory: string) {
   const result = spawnSync(
     join(mobileDirectory, "node_modules/.bin/expo-updates"),
     ["fingerprint:generate", "--platform", "android"],
@@ -119,6 +119,5 @@ export async function buildAndroid(mobileDirectory: string) {
 }
 
 if (import.meta.main) {
-  await androidDependencies();
   console.log(await buildAndroid(resolve(process.argv[2] ?? ".")));
 }

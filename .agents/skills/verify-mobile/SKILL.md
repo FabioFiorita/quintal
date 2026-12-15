@@ -6,9 +6,29 @@ description: Verify a product's phone app (Tastik or Capshug, chosen with --app)
 # Verify mobile
 
 The phone apps ship on iPhone and iPad. Android doesn't ship, but the Android emulator on
-Linux is the everyday check for what the phone app shares across platforms. Every command
+Linux is the everyday check for what the phone app shares across platforms. Every local verification command
 names the app with `--app <tastik|capshug>`; each app keeps its own runs under
 `.verify/<app>-mobile`.
+
+## Remote Android development build
+
+Before reserving a remote x86_64 emulator, use the checkout's installed dependencies,
+`gh` with Actions read access and `unzip`. Set `state` to the private run directory and choose a new file.
+
+```sh
+app=tastik # or capshug
+apk="${state:?}/$app.apk"
+sha256=$(node tooling/verify/development-apk.ts download "$app" "$apk") || exit 1
+```
+
+The command verifies the GitHub archive, then prints the APK checksum for installation.
+Only a successful Android development APKs run on main with the same Expo native
+fingerprint qualifies. If the artifact expired, run that workflow on main. If native
+inputs changed on this branch, build locally. Never substitute an older client.
+Use the remote environment's install, forwarding and cleanup steps with the same
+product journeys below.
+
+## Local Android emulator
 
 Use an available Android emulator for shared behavior. In T3, `device_list` then
 `device_open` returns a bound agent-device command. Set `TASTIK_MOBILE_SERIAL` or
@@ -18,8 +38,8 @@ Apple-specific behavior such as widgets, Siri and native glass.
 Without a device, hand off the exact commit and journey for device verification
 before opening the PR. Keep working on independent tasks while waiting.
 
-`start` builds the development APK (the native build is skipped when the lockfile,
-`app.config.ts` and `package.json` are unchanged), installs it, forwards Metro's port
+`start` builds the development APK (the native build is skipped when the Expo native
+fingerprint and emulator architecture match), installs it, forwards Metro's port
 and starts Metro. Builds from every worktree take turns, and a build stops before it
 starts when the machine has under 6 GB free or a one-minute load above 10; free memory
 or wait, then rerun.
