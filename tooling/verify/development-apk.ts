@@ -75,7 +75,7 @@ async function extractApk(zip: string, digest: string, destination: string) {
   return sha256(apk);
 }
 
-export async function download(artifact: Pick<Artifact, "id" | "digest">, destination: string) {
+async function download(artifact: Artifact, destination: string) {
   const dir = await mkdtemp(join(tmpdir(), "android-build-"));
   try {
     const zip = join(dir, "artifact.zip");
