@@ -52,6 +52,7 @@ export function ListDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const { t } = useLanguage();
+  const aiFeatures = useAiFeatures();
   const field = useRef<HTMLInputElement>(null);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -60,7 +61,12 @@ export function ListDialog({
         closeLabel={t("app.close")}
         initialFocus={() => field.current}
       >
-        <ListForm list={list} field={field} onDone={() => onOpenChange(false)} />
+        <ListForm
+          aiFeatures={aiFeatures}
+          list={list}
+          field={field}
+          onDone={() => onOpenChange(false)}
+        />
       </DialogContent>
     </Dialog>
   );
@@ -121,11 +127,13 @@ function changesTo(editing: ListDetail, next: UpdateList): UpdateList {
 }
 
 function ListForm({
+  aiFeatures,
   list,
   field,
   onDone,
 }: {
   list: ListDetail | undefined;
+  aiFeatures: boolean;
   field: RefObject<HTMLInputElement | null>;
   onDone: () => void;
 }) {
@@ -136,7 +144,6 @@ function ListForm({
   const describeList = useDescribeList();
   const update = useUpdateList();
   const newId = useNewId();
-  const aiFeatures = useAiFeatures();
   const consent = useAiConsent();
   const titleId = useId();
   const nameId = useId();
