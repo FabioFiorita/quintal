@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, test } from "vitest";
 import { readLock } from "../checks/machine-lock.ts";
@@ -28,11 +28,17 @@ const tastik = {
   serialVariable: "TASTIK_ANDROID_SERIAL",
 };
 
+test("Android launchers share one per-user lock per serial across checkouts", () => {
+  expect(emulatorLock("emulator-5558")).toBe(
+    join(homedir(), ".cache", "android-emulator-locks", "android-emulator-5558.lock"),
+  );
+});
+
 test("a second run can't take an emulator a live run holds, and learns who holds it", () => {
   const locks = lockDirectory();
   claimEmulator("emulator-5554", capshug, locks);
   expect(() => claimEmulator("emulator-5554", tastik, locks)).toThrow(
-    `emulator-5554 is in use by ${capshug.command} (pid ${process.pid}). Stop that run first, or boot another emulator and set TASTIK_ANDROID_SERIAL.`,
+    `emulator-5554 is in use by ${capshug.command} (pid ${process.pid}). Wait for it or select a free emulator and set TASTIK_ANDROID_SERIAL.`,
   );
   releaseEmulator("emulator-5554", tastik.directory, locks);
   expect(readLock(emulatorLock("emulator-5554", locks))?.owner).toBe(capshug.directory);
