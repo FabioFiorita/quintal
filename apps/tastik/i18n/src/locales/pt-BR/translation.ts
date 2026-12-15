@@ -1040,4 +1040,35 @@ export default {
   "import.rowWaiting": "Suas listas estão seguras neste aparelho",
   "import.rowWaitingDetail": "Uma próxima atualização traz elas.",
   "import.rowImported": "Listas trazidas",
+  "welcomeBack.title": "Que bom ter você de volta",
+  "welcomeBack.lead":
+    "Suas listas continuam seguras neste aparelho. Você pode trazer tudo para o novo app logo depois de criar sua conta.",
+  "welcomeBack.leadWaiting":
+    "Suas listas continuam seguras neste aparelho. Uma próxima atualização vai trazer tudo para o novo app.",
+  "welcomeBack.noteHeading": "Um recado do Fábio",
+  "welcomeBack.noteOrigin":
+    "Criei a primeira versão do Tastik na faculdade para organizar minhas próprias listas. Ver o app ajudar tantas pessoas ao longo desse tempo significa muito para mim.",
+  "welcomeBack.noteRebuild":
+    "A versão antiga chegou a limites que dificultavam corrigir falhas de sincronização e lançar novidades. Recriei o Tastik do zero com tudo o que aprendi desde então, para ele ficar mais confiável e evoluir muito mais rápido.",
+  "welcomeBack.signature": "Fábio, criador do Tastik",
+  "welcomeBack.continue": "Ver o que mudou",
+  "welcomeBack.whatsNewTitle": "Por que uma conta, e o que há de novo",
+  "welcomeBack.whatsNewLead":
+    "Passar a usar uma conta permite sincronizar tudo com segurança onde você estiver e entregar mais qualidade e novidades.",
+  "welcomeBack.highlightDevicesTitle": "iPhone, iPad, Mac e web",
+  "welcomeBack.highlightDevicesDetail":
+    "Abra e edite as mesmas listas no celular, no app para Mac ou em qualquer navegador.",
+  "welcomeBack.highlightSyncTitle": "Sincronização e compartilhamento confiáveis",
+  "welcomeBack.highlightSyncDetail":
+    "Suas listas ficam salvas e atualizam rápido entre seus aparelhos e com quem você convidar.",
+  "welcomeBack.highlightAiTitle": "Jeitos mais práticos de adicionar itens",
+  "welcomeBack.highlightAiDetail":
+    "Conte com IA onde ela ajuda, como ditar itens em voz alta ou adicionar vários de uma vez.",
+  "welcomeBack.createAccount": "Ir para a conta",
+  "welcomeBack.accountTitle": "Crie sua conta",
+  "welcomeBack.accountSignInTitle": "Entre na sua conta",
+  "welcomeBack.accountLead":
+    "Logo em seguida, vamos trazer suas listas deste aparelho para a sua conta.",
+  "welcomeBack.accountLeadWaiting":
+    "Logo em seguida, você já entra no novo app. Suas listas antigas continuam seguras neste aparelho.",
 } as const satisfies Record<keyof typeof en, string>;

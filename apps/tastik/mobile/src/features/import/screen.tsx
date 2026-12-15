@@ -34,7 +34,7 @@ function importWords(t: Translate, number: (value: number) => string): ImportWor
   };
 }
 
-function counts(
+export function importCounts(
   t: Translate,
   number: (value: number) => string,
   { lists, items, tags }: Pick<OldTastikSummary, "lists" | "items" | "tags">,
@@ -47,7 +47,7 @@ function counts(
 }
 
 function receiptCounts(t: Translate, number: (value: number) => string, receipt: V4ImportReceipt) {
-  return counts(t, number, {
+  return importCounts(t, number, {
     lists: receipt.listsCount,
     items: receipt.itemsCount,
     tags: receipt.tagsCount,
@@ -71,7 +71,7 @@ export function ImportScreen() {
     <ImportRoute
       importing={importing}
       words={importWords(t, number)}
-      summary={(summary) => counts(t, number, summary)}
+      summary={(summary) => importCounts(t, number, summary)}
       note={(summary) => (summary.shared > 0 ? t("import.sharedNote") : undefined)}
       receiptView={(receipt) =>
         receipt

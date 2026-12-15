@@ -1027,4 +1027,35 @@ export default {
   "import.rowWaiting": "Your lists are safe on this device",
   "import.rowWaitingDetail": "A coming update brings them in.",
   "import.rowImported": "Lists brought in",
+  "welcomeBack.title": "Welcome back to Tastik",
+  "welcomeBack.lead":
+    "Your lists are still safe on this device. You can bring them into the new app right after you create your account.",
+  "welcomeBack.leadWaiting":
+    "Your lists are still safe on this device. A coming update will bring them into the new app.",
+  "welcomeBack.noteHeading": "A note from Fábio",
+  "welcomeBack.noteOrigin":
+    "I built the first version of Tastik in college to keep my own lists organized. Seeing it help so many people along the way has meant the world to me.",
+  "welcomeBack.noteRebuild":
+    "The old version reached limits that made sync bugs and new features hard to fix. I rebuilt Tastik from the ground up with everything I have learned since, so it can stay reliable and keep getting better.",
+  "welcomeBack.signature": "Fábio, creator of Tastik",
+  "welcomeBack.continue": "See what changed",
+  "welcomeBack.whatsNewTitle": "Why an account, and what is new",
+  "welcomeBack.whatsNewLead":
+    "Moving to an account lets Tastik sync reliably everywhere you use it and move much faster on quality and new features.",
+  "welcomeBack.highlightDevicesTitle": "iPhone, iPad, Mac and the web",
+  "welcomeBack.highlightDevicesDetail":
+    "Open and edit the same lists on your phone, on the Mac app, or in any browser.",
+  "welcomeBack.highlightSyncTitle": "Reliable sync and sharing",
+  "welcomeBack.highlightSyncDetail":
+    "Your lists stay backed up and update quickly across devices and with people you share them with.",
+  "welcomeBack.highlightAiTitle": "Smart ways to add items",
+  "welcomeBack.highlightAiDetail":
+    "Use AI where it helps, like speaking items out loud or adding several at once.",
+  "welcomeBack.createAccount": "Continue to account",
+  "welcomeBack.accountTitle": "Create your account",
+  "welcomeBack.accountSignInTitle": "Sign in to your account",
+  "welcomeBack.accountLead":
+    "Right after this, we will bring your lists from this device into your account.",
+  "welcomeBack.accountLeadWaiting":
+    "Right after this, you will be ready in the new app. Your old lists stay safe on this device.",
 } as const;

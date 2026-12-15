@@ -57,6 +57,7 @@ export function EntryGate({
         invitations: invitations.data,
         reachedAccount: reachedAccount(tastikOnboarding, saved ?? null),
         importing: oldLists.offer.opens !== null,
+        returning: oldLists.oldDataOnPhone === true,
       });
   return (
     <KeepEntry decided={decided} hold={(last) => onImport && !last.imports} label={t("app.title")}>

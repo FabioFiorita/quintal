@@ -39,7 +39,7 @@ function importWords(t: Translate, number: (value: number) => string): ImportWor
   };
 }
 
-function counts(
+export function importCounts(
   t: Translate,
   number: (value: number) => string,
   { medicines, doses, refills, badges }: OldCapshugSummary,
@@ -57,7 +57,7 @@ function receiptCounts(
   number: (value: number) => string,
   receipt: LegacyImportReceipt,
 ) {
-  return counts(t, number, {
+  return importCounts(t, number, {
     medicines: receipt.medicinesCount,
     doses: receipt.dosesCount,
     refills: receipt.refillsCount,
@@ -95,7 +95,7 @@ export function ImportScreen() {
     <ImportRoute
       importing={importing}
       words={importWords(t, number)}
-      summary={(summary) => counts(t, number, summary)}
+      summary={(summary) => importCounts(t, number, summary)}
       receiptView={(receipt) =>
         receipt
           ? { counts: receiptCounts(t, number, receipt), importedOn: day(receipt.importedAt) }

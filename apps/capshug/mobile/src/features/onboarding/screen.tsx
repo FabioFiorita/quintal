@@ -23,6 +23,7 @@ import { FirstRunProvider, useFirstRun } from "./first-run.tsx";
 import { firstRunFlow, type FirstRunFlow } from "./flow.ts";
 import { useShowing } from "./showing.ts";
 import { AnswerOption, FirstRunForm, FirstRunReveal, firstRunScene, TakeNudge } from "./steps.tsx";
+import { WelcomeBackScreen } from "./welcome-back.tsx";
 
 function SavePlan({ choose, mode, onModeChange }: AccountProps<FirstRunFlow>) {
   const { t } = useLanguage();
@@ -96,8 +97,9 @@ export function OnboardingScreen() {
   const { t } = useLanguage();
   const saved = useSavedOnboarding();
   const kept = useFirstMedicineKept();
-  const { ready } = useEntry();
+  const { ready, welcomesBack } = useEntry();
   const signOuts = useSignOuts(ready);
+  if (welcomesBack) return <WelcomeBackScreen />;
   if (saved === undefined || kept === undefined) return <Loading label={t("app.title")} />;
   return (
     <FirstRunProvider key={signOuts} kept={kept}>

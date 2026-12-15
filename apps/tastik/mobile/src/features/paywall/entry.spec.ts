@@ -46,6 +46,7 @@ describe("where the phone app opens", () => {
         reads: false,
         imports: false,
         welcomes: false,
+        welcomesBack: false,
         firstScreen: "/verify-email",
       });
     }
@@ -76,6 +77,7 @@ describe("where the phone app opens", () => {
         reads: false,
         imports: false,
         welcomes: true,
+        welcomesBack: false,
         firstScreen: "/welcome",
       });
     }
@@ -99,6 +101,7 @@ describe("where the phone app opens", () => {
       reads: false,
       imports: false,
       welcomes: true,
+      welcomesBack: false,
       firstScreen: "/welcome",
     });
   });
@@ -118,6 +121,7 @@ describe("where the phone app opens", () => {
       reads: false,
       imports: false,
       welcomes: true,
+      welcomesBack: false,
       firstScreen: "/welcome",
     });
     expect(entry({ ...first, reachedAccount: false, importing: false })).toEqual({
@@ -127,6 +131,7 @@ describe("where the phone app opens", () => {
       reads: false,
       imports: false,
       welcomes: false,
+      welcomesBack: false,
       firstScreen: "/subscribe",
     });
   });
@@ -149,6 +154,7 @@ describe("where the phone app opens", () => {
       reads: true,
       imports: false,
       welcomes: false,
+      welcomesBack: false,
       firstScreen: "/",
     });
   });
@@ -171,6 +177,7 @@ describe("where the phone app opens", () => {
       reads: true,
       imports: false,
       welcomes: false,
+      welcomesBack: false,
       firstScreen: "/",
     });
   });
@@ -207,6 +214,7 @@ describe("where the phone app opens", () => {
       reads: true,
       imports: false,
       welcomes: false,
+      welcomesBack: false,
       firstScreen: "/",
     });
   });
@@ -229,6 +237,7 @@ describe("where the phone app opens", () => {
       reads: true,
       imports: false,
       welcomes: false,
+      welcomesBack: false,
       firstScreen: "/",
     });
   });
@@ -251,6 +260,7 @@ describe("where the phone app opens", () => {
       reads: true,
       imports: false,
       welcomes: false,
+      welcomesBack: false,
       firstScreen: "/",
     });
   });
@@ -274,6 +284,7 @@ describe("where the phone app opens", () => {
         reads: false,
         imports: true,
         welcomes: false,
+        welcomesBack: false,
         firstScreen: "/import",
       });
     }
@@ -293,6 +304,30 @@ describe("where the phone app opens", () => {
     expect(entry({ signedIn: true, verified: false, importing: true, ...facts })).toMatchObject({
       imports: false,
       firstScreen: "/verify-email",
+    });
+  });
+
+  test("signed out with Tastik 4's data on the phone, Welcome back opens in place of the first run", () => {
+    expect(
+      entry({
+        signedIn: false,
+        verified: false,
+        subscription: undefined,
+        lists: undefined,
+        invitations: undefined,
+        reachedAccount: false,
+        importing: false,
+        returning: true,
+      }),
+    ).toEqual({
+      signsIn: true,
+      confirmsEmail: false,
+      ready: false,
+      reads: false,
+      imports: false,
+      welcomes: true,
+      welcomesBack: true,
+      firstScreen: "/welcome",
     });
   });
 });
