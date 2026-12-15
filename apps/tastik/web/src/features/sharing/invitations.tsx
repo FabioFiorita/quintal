@@ -59,7 +59,8 @@ function InvitationRow({
   const refusal = useDeclineInvitation();
   const [askingName, setAskingName] = useState(false);
   const busy = acceptance.isPending || refusal.isPending;
-  const failure = acceptance.error ?? refusal.error;
+  const error = acceptance.error ?? refusal.error;
+  const failure = error && saveFailure(error);
   const list = invitation.list.name;
   const accept = () => acceptance.mutate(invitation.id);
 
@@ -107,7 +108,11 @@ function InvitationRow({
       </Item>
       {failure ? (
         <p role="alert" className="px-1 pt-1 text-sm text-destructive">
-          {t(saveFailure(failure))}
+          {t(
+            failure === "sharing.error.owner_subscription_required"
+              ? "sharing.acceptAfterRenewal"
+              : failure,
+          )}
         </p>
       ) : null}
       <Dialog open={askingName} onOpenChange={setAskingName}>

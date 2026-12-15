@@ -189,13 +189,16 @@ export async function requireOwnerSubscription(
   lists: ListsContext,
   listId: string,
 ) {
-  const ownerId = await listOwner(lists, listId);
+  await checkOwnerSubscription(env, lists.accountId, await listOwner(lists, listId));
+}
+
+async function checkOwnerSubscription(env: ListsDependencies, accountId: string, ownerId: string) {
   try {
     await requireSubscription(subscriptionsContext(env), ownerId);
   } catch (error) {
     const ownerLapsed =
       error instanceof SubscriptionsError && error.code === "subscription_required";
-    if (ownerLapsed && ownerId !== lists.accountId) {
+    if (ownerLapsed && ownerId !== accountId) {
       throw new ListsError("owner_subscription_required");
     }
     throw error;
@@ -242,9 +245,12 @@ export async function sharingContext(
   context: Context<ListsEnv>,
   access: ListsAccess,
 ): Promise<SharingContext> {
+  const lists = await listsContext(context, access);
   return {
-    ...(await listsContext(context, access)),
+    ...lists,
     sharing: context.env.sharing,
+    requireOwnerSubscription: (ownerId) =>
+      checkOwnerSubscription(context.env, lists.accountId, ownerId),
     locale: localeFrom(context.req.header("accept-language")),
     sendInvitation: context.env.sendInvitation,
     rooms: context.env.rooms,

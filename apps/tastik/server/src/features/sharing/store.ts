@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { user } from "@quintal/auth/server";
 import { listPreferences, lists } from "../lists/tables.ts";
@@ -82,13 +82,24 @@ export function sharingStore(binding: D1Database): SharingStore {
       await db.delete(listInvitations).where(eq(listInvitations.id, invitationId));
     },
     async acceptInvitation(invitation, accountId, at) {
-      await db.batch([
+      const pending = eq(listInvitations.id, invitation.id);
+      const [, removed] = await db.batch([
         db
           .insert(listMembers)
-          .values({ listId: invitation.listId, accountId, joinedAt: at })
+          .select(
+            db
+              .select({
+                listId: listInvitations.listId,
+                accountId: sql<string>`${accountId}`.as("account_id"),
+                joinedAt: sql<string>`${at}`.as("joined_at"),
+              })
+              .from(listInvitations)
+              .where(pending),
+          )
           .onConflictDoNothing(),
-        db.delete(listInvitations).where(eq(listInvitations.id, invitation.id)),
+        db.delete(listInvitations).where(pending).returning({ id: listInvitations.id }),
       ]);
+      return removed.length > 0;
     },
     async removeMember(listId, accountId) {
       await db.batch([

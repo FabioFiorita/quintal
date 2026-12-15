@@ -1,6 +1,6 @@
 import { memorySessionStore } from "@quintal/auth/client";
 import { createTestApp } from "@tastik/server/testing";
-import { afterAll, beforeAll, expect, test } from "vitest";
+import { afterAll, beforeAll, expect, test, vi } from "vitest";
 import { TastikApiError, TastikContractError } from "../../../errors.ts";
 import { createTastikClient } from "./http.ts";
 import type { TastikClientSources } from "./local.ts";
@@ -116,6 +116,28 @@ testSmartLists(
     };
   },
 );
+
+test("an invitation cancelled during the owner subscription check cannot grant access", async ({
+  onTestFinished,
+}) => {
+  let now = "2026-01-01T00:00:00.000Z";
+  sources = { now: () => now, newId: () => crypto.randomUUID() };
+  await server.reset();
+  const ana = await people.person("ana@example.com", "Ana");
+  const bea = await people.person("bea@example.com", "Bea");
+  server.store.subscribe((await ana.session())!.account.id, "2026-01-02T00:00:00.000Z");
+  const list = await ana.createList({ id: ana.newId(), name: "Camping", kind: "simple" });
+  const invitation = await ana.invite(list.id, { email: "bea@example.com" });
+  now = "2026-01-03T00:00:00.000Z";
+  const check = vi.spyOn(server.store.revenueCat, "entitlement");
+  onTestFinished(() => check.mockRestore());
+  check.mockImplementationOnce(async () => {
+    await ana.cancelInvitation(list.id, invitation.id);
+    return { active: true, expiresAt: null };
+  });
+  await expect(bea.acceptInvitation(invitation.id)).rejects.toMatchObject({ status: 404 });
+  await expect(bea.getList(list.id)).rejects.toMatchObject({ status: 404 });
+});
 
 test("an invitation emails the invitee once, in the inviter's language, with the list and the owner's name", async () => {
   sources = { now: () => "2026-01-01T00:00:00.000Z", newId: () => crypto.randomUUID() };

@@ -80,6 +80,31 @@ describe.each([700, 320])("sharing a list on a phone at %i pixels", (width) => {
     expect((await ana.getList(list.id)).items.map((item) => item.name)).toEqual(["Lemons", "Eggs"]);
   });
 
+  test.each([
+    ["en", "Accept Groceries", "You can accept this invitation when the owner subscribes again."],
+    [
+      "pt-BR",
+      "Aceitar Groceries",
+      "Você pode aceitar o convite quando quem criou a lista voltar a assinar.",
+    ],
+  ] as const)(
+    "a lapsed owner's invitation stays pending in %s",
+    async (locale, accept, message) => {
+      const { world, ana } = await sharedByAna();
+      ana.lapse();
+      const bea = open("/", {
+        world,
+        account: "bea@example.com",
+        name: "Bea",
+        locale,
+        subscribed: false,
+      });
+      await page.getByRole("button", { name: accept }).click();
+      await expect.element(page.getByRole("alert")).toHaveTextContent(message);
+      expect(await bea.listLists()).toEqual([]);
+    },
+  );
+
   test("declining an invitation removes it without adding the list", async () => {
     const { world } = await sharedByAna();
     await openAsBea(world);
@@ -214,6 +239,13 @@ describe.each([700, 320])("sharing a list on a phone at %i pixels", (width) => {
     await page.getByRole("button", { name: "Share" }).click();
     await expect.element(dialog().getByText("Bea (you)", { exact: true })).toBeVisible();
     await expect.element(heading).toHaveTextContent("Camping");
+    const cancel = dialog().getByRole("button", {
+      name: "Cancel the invitation to cy@example.com",
+    });
+    await expect.element(cancel).toBeVisible();
+    await cancel.click();
+    await expect.element(cancel).not.toBeInTheDocument();
+    expect(await bea.pendingInvitations(camping.id)).toEqual([]);
     await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
   });
 

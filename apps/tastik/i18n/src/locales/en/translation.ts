@@ -801,6 +801,7 @@ export default {
   "sharing.from": "From {{name}}",
   "sharing.accept": "Accept",
   "sharing.decline": "Decline",
+  "sharing.acceptAfterRenewal": "You can accept this invitation when the owner subscribes again.",
   "sharing.acceptName": "Accept {{list}}",
   "sharing.declineName": "Decline {{list}}",
   "sharing.shared": "Shared",
