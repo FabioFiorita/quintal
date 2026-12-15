@@ -8,6 +8,9 @@ import {
   useIsOffline,
   useItemChangeFailure,
   useList,
+  useLists,
+  useV4ActiveLists,
+  v4Editing,
   useSession,
   useListChangeFailure,
 } from "@tastik/client";
@@ -48,6 +51,8 @@ function ListCanvas({ listId }: { listId: string }) {
   const started = search.started === true;
   const navigate = route.useNavigate();
   const list = useList(listId);
+  const lists = useLists();
+  const active = useV4ActiveLists();
   const me = useSession().data?.account.id;
   const itemFailure = useItemChangeFailure(listId);
   const listFailure = useListChangeFailure(listId);
@@ -97,6 +102,7 @@ function ListCanvas({ listId }: { listId: string }) {
     );
   }
 
+  const editingLimit = v4Editing(active.data, lists.data ?? [], detail);
   const total = listTotal(detail.items);
   const showTotal = detail.showTotal && detail.items.some((item) => item.kind === "calculator");
   const filter = detail.tags.some((tag) => tag.id === filterId) ? filterId : undefined;
@@ -169,6 +175,10 @@ function ListCanvas({ listId }: { listId: string }) {
               onFinish={() => setSelection(null)}
             />
           </div>
+        ) : editingLimit && editingLimit !== "editing" ? (
+          <p role="status" className="px-4 pt-3 pb-2 text-sm text-muted-foreground">
+            {t(`v4Free.${editingLimit}`)}
+          </p>
         ) : (
           <AddItemForm
             listId={detail.id}

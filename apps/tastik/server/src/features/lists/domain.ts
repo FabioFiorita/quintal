@@ -203,6 +203,7 @@ export interface ListRules {
 }
 
 export interface ListStore {
+  forV4Owner(accountId: string, listId: string | undefined, reducing: boolean): Promise<ListStore>;
   lists(accountId: string): Promise<ListSummary[]>;
   list(accountId: string, listId: string): Promise<ListAccess | undefined>;
   listOwner(accountId: string, listId: string): Promise<string | undefined>;
@@ -241,14 +242,13 @@ export interface ListStore {
   countLists(ownerId: string): Promise<number>;
   countItems(listId: string): Promise<number>;
   insertList(ownerId: string, list: List): Promise<void>;
-  updateList(list: List): Promise<void>;
+  updateList(list: List, converted?: ItemRecord[]): Promise<void>;
   deleteList(listId: string): Promise<void>;
   deleteOwnedBy(ownerId: string): Promise<void>;
   insertItem(item: Item, before: string | null): Promise<void>;
   insertItems(listId: string, items: Item[], updatedAt: string): Promise<void>;
   itemListId(itemId: string): Promise<string | undefined>;
   itemRecords(listId: string): Promise<ItemRecord[]>;
-  changeListKind(list: List, records: ItemRecord[]): Promise<void>;
   insertListCopy(
     ownerId: string,
     list: List,
@@ -517,7 +517,7 @@ export async function updateList(
         : records
             .filter((record) => record.kind !== kind)
             .map((record) => ({ ...convertedRecord(context.rules, record, kind), updatedAt }));
-    await context.store.changeListKind(next, converted);
+    await context.store.updateList(next, converted);
   }
   return listSummary(context, listId);
 }
