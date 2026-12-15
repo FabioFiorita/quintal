@@ -16,6 +16,8 @@ None.
 
 List what you ran and what you observed.
 
+<!-- For mobile screens add one line per result, starting with "Verified on Android" or "Verified on iOS", followed by the journey, observed result and GitHub attachment URL on the same line. -->
+
 ## Risk
 
 Describe what could go wrong.

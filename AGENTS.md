@@ -63,6 +63,8 @@ Check every affected surface. Report which apply in the PR’s “Surfaces” se
 
 ## Verification
 
+- Exercise changed mobile journeys in the app before opening a PR. Recheck affected flows after edits. If devices are busy or unavailable, continue other work and hand off the check. Missing proof blocks merge.
+
 - Reproduce a bug before editing and repeat the same action after the fix. Say what you couldn't verify. Read back prose edits.
 - Use the [web](.agents/skills/verify-web/SKILL.md), [mobile](.agents/skills/verify-mobile/SKILL.md), [desktop](.agents/skills/verify-desktop/SKILL.md) or [site](.agents/skills/verify-site/SKILL.md) skill with `--app <product>`. From `features`, exercise the changed journey and nearby paths it could affect. For shared changes, check representative consumers across affected products and surfaces. Keep full release checks.
 - Use local adapters to control states and real ones to verify integrations. Name the platforms tested. Record flows and animations, capture screenshots for a single screen and list the checks run for server changes.
