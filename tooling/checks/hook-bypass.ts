@@ -272,7 +272,7 @@ export function hookBypass(script: string): string | undefined {
 export function refusal(reason: string) {
   return [
     `This command ${reason}, which skips the repository's git hooks.`,
-    "The pre-push hook runs the lint, format and type checks, and the commit-msg hook checks the Conventional Commits title; work that skips them reaches GitHub unchecked.",
+    "The pre-push hook runs lint and format checks, and the commit-msg hook checks the Conventional Commits title; work that skips them reaches GitHub unchecked.",
     "Run the command without skipping hooks. If a hook fails, fix what it reports; if it still fails after three attempts, stop and ask the owner.",
   ].join("\n");
 }

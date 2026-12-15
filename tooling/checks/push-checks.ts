@@ -1,16 +1,11 @@
 import { spawnSync } from "node:child_process";
 import { heavyStep, type Need } from "../verify/machine.ts";
 
-/**
- * The pre-push checks. The type check alone starts about five `tsc` processes at 1–2 GB each.
- * On 8 Dec 2026 two pushes ran it at once beside an Android build and two emulators, and the
- * kernel killed an agent. So the checks wait for the machine's build slot, the one the verify
- * builds take, and pushes and builds from every worktree and session take turns.
- */
+// CI typechecks affected packages and their dependents. Keep local pushes out of
+// the parallel TypeScript builds that compete with native builds for memory.
 export const pushChecks = [
   ["pnpm", "lint"],
   ["pnpm", "format:check"],
-  ["pnpm", "typecheck"],
 ] as const;
 
 export const pushChecksNeed: Need = { memoryMiB: 6144 };

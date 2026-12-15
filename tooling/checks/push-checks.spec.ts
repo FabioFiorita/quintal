@@ -14,7 +14,7 @@ vi.mock("../verify/machine.ts", () => ({
   },
 }));
 
-const { pushChecks, runPushChecks } = await import("./push-checks.ts");
+const { runPushChecks } = await import("./push-checks.ts");
 
 test("the pre-push hook runs the push checks, so pushes wait for the machine's build slot", () => {
   const hooks = readFileSync(join(import.meta.dirname, "../../lefthook.yml"), "utf8");
@@ -24,7 +24,7 @@ test("the pre-push hook runs the push checks, so pushes wait for the machine's b
   expect(prePush).toMatch(/^\s+follow: true\s*$/m);
 });
 
-test("the checks run inside the build slot, lint first and the type check last", async () => {
+test("only lint and formatting run inside the local build slot", async () => {
   slot.operations.length = 0;
   const ran: string[] = [];
   const status = await runPushChecks((command) => {
@@ -33,18 +33,18 @@ test("the checks run inside the build slot, lint first and the type check last",
     return 0;
   });
   expect(status).toBe(0);
-  expect(ran).toEqual(pushChecks.map((command) => command.join(" ")));
+  expect(ran).toEqual(["pnpm lint", "pnpm format:check"]);
   expect(slot.operations[0]).toBe("the pre-push checks takes the slot");
   expect(slot.operations.at(-1)).toBe("the pre-push checks frees the slot");
   expect(slot.needs.at(-1)).toEqual({ memoryMiB: 6144 });
 });
 
-test("a failing check stops the push with its status and skips the heavier checks after it", async () => {
+test("a failing check stops the push with its status and skips later checks", async () => {
   const ran: string[] = [];
   const status = await runPushChecks((command) => {
     ran.push(command.join(" "));
-    return command.includes("format:check") ? 2 : 0;
+    return command.includes("lint") ? 2 : 0;
   });
   expect(status).toBe(2);
-  expect(ran).toEqual(["pnpm lint", "pnpm format:check"]);
+  expect(ran).toEqual(["pnpm lint"]);
 });
