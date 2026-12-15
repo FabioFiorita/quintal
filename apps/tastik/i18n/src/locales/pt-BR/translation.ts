@@ -105,19 +105,18 @@ export default {
   "assistant.can.make": "Criar uma lista a partir de uma mensagem, uma receita ou um e-mail",
   "assistant.can.change": "Adicionar, mudar e marcar itens",
   "assistant.can.attach": "Anexar um arquivo, como um cartão de embarque",
-  "assistant.can.find": "Encontrar qualquer coisa que você guarda",
-  "assistant.promise": "Você escolhe se ele só pode ler suas listas ou também mudá-las.",
+  "assistant.can.find": "Encontrar listas e itens",
+  "assistant.promise":
+    "Você escolhe se ele pode só ler ou também fazer alterações. Ele também pode ler listas compartilhadas. Para fazer alterações, você precisa de uma assinatura própria.",
   "price.title": "Uma assinatura, com tudo dentro.",
-  "price.where": "Preço em reais. A App Store mostra o preço do lugar onde você mora.",
+  "price.where": "Preços em reais. Confira o valor final antes de assinar.",
   "price.feature.kinds": "Cinco tipos de lista, do checklist ao kanban",
-  "price.feature.widgets": "Widgets na tela inicial",
-  "price.feature.siri": "Siri e Atalhos",
-  "price.feature.devices": "Suas listas no iPhone, iPad, Mac e na web",
+  "price.feature.devices": "Suas listas no iPhone, no iPad e na web, inclusive no Mac",
   "price.feature.share": "Compartilhe uma lista com a família ou os amigos",
   "price.feature.assistant": "Seu assistente de IA também pode cuidar delas",
   "price.yearlyPlan": "Anual",
   "price.monthlyPlan": "Mensal",
-  "price.freeWeek": "7 dias grátis",
+  "price.freeWeek": "7 dias grátis para quem tem direito",
   "price.perYear": "{{price}} por ano",
   "price.perMonth": "{{price}} por mês",
   "price.worksOut": "Sai a {{price}} por mês",
@@ -131,14 +130,14 @@ export default {
   "price.day7": "Dia 7",
   "price.day7.what": "Começa o plano anual. Se cancelar até um dia antes, nada é cobrado.",
   "price.cancel": "Cancele quando quiser",
-  "landing.start": "Comece sua semana grátis",
-  "landing.trialNote": "7 dias grátis no plano anual. Cancele quando quiser.",
+  "landing.start": "Começar",
+  "landing.trialNote": "Se tiver direito à oferta, teste o plano anual grátis por 7 dias.",
   "landing.appStore": "Baixar na App Store",
   "kinds.title": "Cinco tipos de lista, para tudo que você guarda.",
   "kinds.lead": "Escolha o tipo quando criar a lista. Cada um se move do jeito das coisas dele.",
   "kinds.simple.line": "Para a mala, as tarefas da rua e tudo que você confere.",
   "kinds.stepper.line": "Cada linha guarda um número que você muda no + e no −.",
-  "kinds.calculator.line": "Cada linha é um valor, e a lista soma tudo.",
+  "kinds.calculator.line": "O total soma os valores dos itens desmarcados.",
   "kinds.kanban.line": "Os cartões passam por A fazer, Fazendo e Feito.",
   "kinds.multi.line": "Marcar, contar, somar e avançar na mesma lista.",
   "share.title": "Compartilhe uma lista. Todo mundo vê cada mudança.",
@@ -152,7 +151,7 @@ export default {
   "share.friendAdded": "{{name}} adicionou {{item}}",
   "smart.title": "Escreva do jeito que vier. O Tastik monta os itens.",
   "smart.lead":
-    "Cole uma mensagem ou dite uma anotação, e a adição inteligente transforma tudo em itens, com as quantidades.",
+    "Cole ou dite uma anotação. A Adição inteligente identifica quantidades no Contador e valores na Calculadora. Ela pode usar as etiquetas da lista.",
   "smart.note": "leite, 2 dúzias de ovos, pão e café… ah, e detergente",
   "smart.eggs": "Ovos",
   "faq.title": "Perguntas",
@@ -161,20 +160,22 @@ export default {
     "No dia 5, mandamos um e-mail avisando quando ela termina. No dia 7, começa o plano anual, de {{price}} por ano. Se cancelar até um dia antes do fim, nada é cobrado.",
   "faq.devices": "Funciona no iPhone e no computador?",
   "faq.devices.answer":
-    "Sim. Tem app para iPhone e iPad e o Tastik na web, que abre em qualquer computador. No Android, use pelo navegador. As listas são as mesmas em todos, e uma assinatura vale em todos.",
+    "Sim. Use o app no iPhone ou iPad ou abra o Tastik no navegador do computador ou do Android. Uma assinatura vale em todos os aparelhos.",
+  "faq.offline": "O que posso fazer sem internet?",
+  "faq.offline.answer":
+    "Abra as listas salvas neste aparelho. Você pode marcar itens, mudar contagens e adicionar itens. O Tastik sincroniza essas mudanças quando a conexão volta.",
   "faq.shared": "Preciso pagar para editar uma lista compartilhada?",
   "faq.shared.answer":
-    "Não. Quem você convida só precisa de uma conta para marcar, contar e editar. A lista usa a assinatura de quem a criou.",
+    "No app, você pode editar de graça enquanto a assinatura de quem criou a lista estiver ativa. Para fazer alterações por um assistente, você também precisa de uma assinatura própria.",
   "faq.data": "E os meus dados?",
   "faq.data.answer":
-    "Suas listas ficam na sua conta para aparecer nos seus aparelhos. Nenhum perfil seu é criado para publicidade, e você pode apagar a conta e todas as listas dela quando quiser. A política de privacidade diz o que o Tastik guarda.",
+    "Suas listas ficam na sua conta para aparecer nos seus aparelhos. Nenhum perfil seu é criado para publicidade, e você pode apagar a conta e as listas que você criou quando quiser. A política de privacidade diz o que o Tastik guarda.",
   "faq.data.link": "política de privacidade",
   "faq.cancel": "Posso cancelar?",
   "faq.cancel.answer":
     "Sim, quando quiser. Se assinou no iPhone ou no iPad, cancele nos ajustes da App Store. Se assinou na web, cancele em Conta, no Tastik. Depois que a assinatura acaba, suas listas continuam salvas e você ainda pode abri-las.",
-  "final.title": "Experimente o Tastik por uma semana, de graça.",
-  "final.lead":
-    "Comece agora pela sua primeira lista. Avisamos por e-mail antes de qualquer cobrança.",
+  "final.title": "Crie sua primeira lista.",
+  "final.lead": "Escolha o plano mensal ou anual.",
   "footer.publisher": "Feito por Fábio Fiorita",
   "footer.assistants": "Para assistentes de IA",
   "md.links": "Links",
@@ -192,10 +193,10 @@ export default {
   "guide.otherHow":
     "Se o seu assistente aceita o endereço de um conector, cole o endereço nas configurações dele.",
   "guide.signIn":
-    "Quando o assistente pedir, entre no Tastik, decida o que ele pode fazer e escolha Permitir. Depois peça algo, como “Coloca leite e ovos na lista do mercado.”",
+    "Quando o assistente pedir, entre no Tastik. Escolha o que ele pode fazer e toque em Permitir. Experimente perguntar “O que tem na minha lista de compras?”",
   "guide.disconnect": "Desconectar um assistente",
   "guide.disconnectHow":
-    "No celular ou tablet, abra Ajustes e depois Assistentes. Na web ou no computador, abra Conta e depois Assistentes. Escolha Desconectar ao lado do assistente.",
+    "Desativar a Adição inteligente mantém os assistentes conectados. No celular ou tablet, abra Ajustes e depois Assistentes. Na web ou no computador, abra Conta e depois Assistentes. Escolha Desconectar ao lado do assistente.",
   "guide.summary": "Um resumo do Tastik em texto simples para ferramentas de IA",
   "legal.updated": "Atualizado em {{date}}",
   "privacy.title": "Privacidade",
@@ -213,11 +214,13 @@ export default {
     "Para cada aparelho em que você entra, o Tastik guarda um registro de acesso com o seu endereço IP e navegador, para proteger a sua conta. Sair da conta apaga esse registro. Caso contrário, ele para de valer depois de 7 dias sem uso.",
   "privacy.account.4":
     "Na web, um cookie mantém você conectado. É o único cookie que o próprio Tastik usa, e o site não usa nenhum. Se você assinar pela web, o formulário de pagamento do Stripe pode usar cookies próprios.",
+  "privacy.account.5":
+    "Quando você convida alguém, o Tastik guarda o e-mail da pessoa e envia a ela, pelo Resend, o nome da lista e seu nome ou e-mail. Quem entrar pode ver e editar itens, notas, links, etiquetas e anexos. Os assistentes que essa pessoa conectar também podem ler a lista compartilhada.",
   "privacy.assistants.title": "Assistentes de IA que você conecta",
   "privacy.assistants.1":
     "Quando você conecta um assistente, a empresa que oferece o serviço pode ler suas listas, inclusive as listas compartilhadas, para atender aos seus pedidos. Isso inclui itens, notas, links, etiquetas e detalhes dos arquivos anexados, como nome e tamanho.",
   "privacy.assistants.2":
-    "Se você permitir alterações, o assistente pode enviar listas novas, itens, alterações e arquivos para o Tastik salvar. Quem participa de uma lista compartilhada vê as alterações feitas nela.",
+    "Se você autorizar alterações e tiver uma assinatura própria, o assistente pode criar listas, editar itens e anexar arquivos. Todos que têm acesso à lista compartilhada veem as mudanças.",
   "privacy.assistants.3":
     "O Tastik registra qual assistente você conectou, as permissões que deu, quando fez a conexão e quando o assistente usou sua conta pela última vez. No Tastik, abra Assistentes e escolha Desconectar para apagar esse registro e encerrar o acesso. Suas listas continuam como estão. A política de privacidade do serviço explica como ele guarda e apaga os dados que já recebeu.",
   "privacy.collect.title": "Visitas e erros",
@@ -236,7 +239,15 @@ export default {
     "Se você começar a semana grátis, o Tastik manda um e-mail, uma vez, dois dias antes de ela terminar, dizendo quando termina e onde gerenciar a assinatura. Para escrever no seu idioma, com a data de onde você está, o Tastik guarda o idioma do seu aparelho e o fuso horário de onde ele se conecta, da última vez que conferiu a sua assinatura. O e-mail não tem publicidade.",
   "privacy.services.title": "Serviços que tratam dados",
   "privacy.services.1":
-    "A Cloudflare roda o Tastik e este site, guarda as contas e as listas e mantém registros técnicos curtos para protegê-los. O Resend envia os e-mails que confirmam o seu endereço, redefinem a sua senha ou avisam antes do fim da semana grátis, e cuida do e-mail de suporte. O PostHog guarda os registros de visitas e erros, nos Estados Unidos. O RevenueCat acompanha as assinaturas. Ele recebe o ID da sua conta e o que você comprou, nunca as suas listas. Quando você cria uma lista a partir de uma descrição ou adiciona itens a partir de uma anotação, a OpenAI lê o que você escreveu e, numa anotação, o nome e o tipo da lista, para sugerir a lista ou os itens dela. Por padrão, a OpenAI não usa esses dados para treinar seus modelos. Ela pode guardá-los por até 30 dias para detectar abusos. Os pagamentos passam pela App Store da Apple, pelo Google Play ou, na web, pelo Stripe, que recebem o e-mail e os dados de pagamento que você informar lá.",
+    "A Cloudflare roda o Tastik e este site, guarda as contas e as listas e mantém registros técnicos curtos para protegê-los. O Resend envia os e-mails que confirmam o seu endereço, redefinem a sua senha ou avisam antes do fim da semana grátis, e cuida do e-mail de suporte. O PostHog guarda os registros de visitas e erros, nos Estados Unidos. O RevenueCat acompanha as assinaturas. Ele recebe o ID da sua conta e o que você comprou, nunca as suas listas.",
+  "privacy.services.2":
+    "A App Store da Apple ou, na web, o Stripe processa o pagamento e recebe o e-mail e os dados de pagamento que você informa na compra.",
+  "privacy.services.3":
+    "O aparelho ou navegador transforma sua fala em texto e pode usar um serviço de voz pela internet. O servidor do Tastik não recebe o áudio. Você pode editar o texto antes de enviar.",
+  "privacy.services.4":
+    "Quando você descreve uma lista, o Tastik envia sua descrição à OpenAI. A Adição inteligente envia à OpenAI sua anotação, o nome e o tipo da lista e os nomes de todas as etiquetas dela. Você pode desativar os recursos de IA em Ajustes ou Conta.",
+  "privacy.services.5":
+    "O Tastik pede à OpenAI que não salve as respostas para uso posterior. Por padrão, a OpenAI não usa esses dados para treinar modelos. Ela pode guardar pedidos e respostas por até 30 dias para detectar abusos, ou por mais tempo se a lei exigir ou se for necessário para proteger pessoas ou serviços.",
   "privacy.keep.title": "Por quanto tempo fica guardado",
   "privacy.keep.1":
     "Suas listas ficam guardadas até você apagá-las. Uma lista apagada pode continuar nas cópias de recuperação da Cloudflare por até 30 dias. Os registros de visitas e erros ficam guardados por até um ano e depois são apagados.",
@@ -244,7 +255,9 @@ export default {
   "privacy.rights.1":
     "Pela LGPD e pelo GDPR europeu, você pode perguntar quais dados seus existem, pedir uma cópia ou pedir que sejam corrigidos ou apagados. Escreva para {{email}}.",
   "privacy.rights.2":
-    "Para apagar a sua conta, escolha Apagar conta no Tastik: em Conta, na web ou no computador, ou em Ajustes, em Acesso e segurança, no celular ou tablet. Você também pode escrever do endereço que a sua conta usa ou daquele para onde a Apple encaminha os e-mails. A conta, todas as listas dela e o registro das suas compras no RevenueCat são apagados.",
+    "Para apagar a sua conta, escolha Apagar conta no Tastik: em Conta, na web ou no computador, ou em Ajustes, em Acesso e segurança, no celular ou tablet. Você também pode escrever do endereço que a sua conta usa ou daquele para onde a Apple encaminha os e-mails.",
+  "privacy.rights.3":
+    "Ao apagar sua conta, você apaga as listas que criou. As listas compartilhadas com você continuam com os donos. O Tastik tenta cancelar sua assinatura feita pela web e apagar seu cadastro no RevenueCat. Se o serviço de cobrança estiver fora do ar, o cadastro pode permanecer e as cobranças podem continuar. Cancele antes de apagar a conta. Se precisar de ajuda, escreva para {{email}}.",
   "privacy.changes.title": "Mudanças",
   "privacy.changes.1": "Quando esta página mudar, a data no topo muda também.",
   "terms.title": "Termos",
@@ -256,10 +269,15 @@ export default {
   "terms.account.title": "Sua conta",
   "terms.account.1":
     "Você entra com a Apple, com o Google ou com um e-mail que você consegue ler e uma senha. Guarde a senha só para você e mantenha a caixa de entrada e a sua conta Apple ou Google seguras. Quem entrar em qualquer uma delas consegue entrar na sua conta.",
-  "terms.account.2": "Suas listas são suas. O Tastik as guarda só para mostrá-las a você.",
+  "terms.account.2":
+    "As listas são suas. O Tastik as guarda para sincronizar seus aparelhos e compartilhá-las com quem você convida e com os assistentes que você autoriza. Quem você convida pode editar a lista de graça no app enquanto sua assinatura estiver ativa.",
   "terms.prices.title": "Preços",
   "terms.prices.1":
-    "Os preços mostrados são o que o Tastik cobra. A App Store define o preço final do lugar onde você mora e cuida do pagamento, da renovação e dos reembolsos.",
+    "Confira o preço e a data de renovação antes de assinar. Se tiver direito à oferta, os primeiros sete dias do plano anual são grátis. O plano mensal não tem período grátis. A assinatura se renova automaticamente até você cancelar.",
+  "terms.prices.2":
+    "Gerencie ou cancele assinaturas da App Store nos ajustes de assinaturas da Apple. Apagar sua conta do Tastik não cancela a assinatura da App Store.",
+  "terms.prices.3":
+    "O Stripe processa pagamentos na web. Cancele a assinatura feita pela web em Conta antes de apagar sua conta. O Tastik tenta cancelá-la quando você apaga a conta, mas ela pode se renovar se o serviço de cobrança estiver fora do ar. Se as cobranças continuarem, escreva para {{email}}.",
   "terms.pro.title": "Quem comprou o Tastik Pro",
   "terms.pro.1": "Se você comprou o Tastik Pro antes, a assinatura é grátis para você.",
   "terms.fair.title": "Uso justo",
@@ -694,7 +712,8 @@ export default {
   "connect.returnsTo": "Depois de escolher, você volta para {{host}}.",
   "connect.access": "O que ele pode fazer",
   "assistants.scope.read": "Somente leitura",
-  "connect.readDetail": "Ele vê suas listas, itens, etiquetas e anexos.",
+  "connect.readDetail":
+    "Ele vê suas listas, inclusive as compartilhadas, os itens, as notas, os links, as etiquetas e os nomes e tamanhos dos arquivos anexados.",
   "assistants.scope.read write": "Ler e alterar",
   "connect.readWriteDetail":
     "Ele também pode criar listas, adicionar e mudar itens e anexar arquivos.",

@@ -57,6 +57,19 @@ describe("the privacy, terms and support pages", () => {
     },
   );
 
+  it.each([
+    ["en", "all tag names", "web subscription"],
+    ["pt-BR", "nomes de todas as etiquetas", "assinatura feita pela web"],
+  ] as const)("explains Smart Add data and web billing in %s", (locale, tags, web) => {
+    const paragraphs = (page: "privacy" | "terms") =>
+      legalPages[page].sections
+        .flatMap((section) => section.paragraphs)
+        .map((key) => legalText(translator(locale), locale, key))
+        .join(" ");
+    expect(paragraphs("privacy")).toContain(tags);
+    expect(paragraphs("terms")).toContain(web);
+  });
+
   it("states the fair-use limits the server enforces, written for each language", () => {
     expect(legalText(translator("en"), "en", "terms.fair.1")).toContain(
       "up to 1,000 lists, each with up to 5,000 items",

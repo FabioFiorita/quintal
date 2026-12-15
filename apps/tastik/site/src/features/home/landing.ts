@@ -36,8 +36,6 @@ export function landing(locale: Locale) {
         t("price.feature.kinds"),
         t("price.feature.devices"),
         t("price.feature.share"),
-        t("price.feature.widgets"),
-        t("price.feature.siri"),
         t("price.feature.assistant"),
       ],
     },
@@ -55,6 +53,7 @@ export function landing(locale: Locale) {
   const questions: Question[] = [
     { question: t("faq.afterTrial"), answer: t("faq.afterTrial.answer", { price: price.yearly }) },
     { question: t("faq.devices"), answer: t("faq.devices.answer") },
+    { question: t("faq.offline"), answer: t("faq.offline.answer") },
     { question: t("faq.shared"), answer: t("faq.shared.answer") },
     {
       question: t("faq.data"),
