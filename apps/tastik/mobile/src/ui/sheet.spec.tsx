@@ -49,6 +49,7 @@ describe("a sheet with a text field", () => {
     showSheet(onClose);
     const title = page.getByRole("heading", { name: "New tag" });
     await expect.element(title).toBeVisible();
+    expect(page.getByTestId("glass-view").elements()).toHaveLength(0);
     const close = closeButtons().last().element();
     expect(
       close.compareDocumentPosition(title.element()) & Node.DOCUMENT_POSITION_FOLLOWING,
@@ -64,6 +65,7 @@ describe("a sheet with a text field", () => {
       showSheet(onClose);
       const glass = page.getByRole("dialog").getByTestId("glass-view");
       await expect.element(glass).toBeVisible();
+      expect(glass.element().classList).toContain("rounded-full");
       await expect.element(glass).toHaveAttribute("data-glass-style", "regular");
       await expect.element(glass).toHaveAttribute("data-glass-interactive", "true");
       await glass.getByRole("button", { name: "Close" }).click();

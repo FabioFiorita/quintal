@@ -123,6 +123,7 @@ export function sheetOptions({
     presentation: "modal",
     headerLargeTitle: false,
     headerLeft: close,
+    headerTitleAlign: "center",
     ...(device.platform === "ios" ? {} : { headerStyle: { backgroundColor: surface } }),
     contentStyle: { backgroundColor: surface },
   };

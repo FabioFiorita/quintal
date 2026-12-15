@@ -103,6 +103,7 @@ describe("sheets", () => {
       presentation: "modal",
       headerLargeTitle: false,
       headerLeft: close,
+      headerTitleAlign: "center",
       contentStyle: { backgroundColor: colors.card },
     });
   });
@@ -110,7 +111,7 @@ describe("sheets", () => {
   test("on Android the sheet's bar takes the sheet's surface, so bar and body match", () => {
     expect(
       sheetOptions({ title: "New list", surface: colors.card, close: undefined, device: android }),
-    ).toMatchObject({ headerStyle: { backgroundColor: colors.card } });
+    ).toMatchObject({ headerStyle: { backgroundColor: colors.card }, headerTitleAlign: "center" });
   });
 
   test("a short sheet opens at the height of its content, on iPhone and Android alike, and draws its own title", () => {

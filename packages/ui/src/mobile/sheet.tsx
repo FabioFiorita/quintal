@@ -62,7 +62,7 @@ export function Sheet({
         <Panel
           edges={["bottom"]}
           accessibilityViewIsModal
-          className="max-h-[85%] rounded-t-4xl border border-border bg-card px-4 pt-4 pb-3"
+          className="max-h-[85%] rounded-t-4xl border border-border bg-card px-4 pt-3 pb-3"
         >
           <SheetTitle
             title={title}

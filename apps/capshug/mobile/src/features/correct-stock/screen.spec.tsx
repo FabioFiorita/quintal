@@ -1,4 +1,4 @@
-import { routerNavigations } from "@quintal/mobile-testing/expo-router";
+import { routerNavigations, setRouterHistory } from "@quintal/mobile-testing/expo-router";
 import type { LocalCapshugClient } from "@capshug/client/local";
 import type { ReactElement } from "react";
 import { describe, expect, test } from "vitest";
@@ -44,6 +44,7 @@ describe("Capshug's Correct stock screen", () => {
   });
 
   test("opens at the height of its content, with Save right below the count", async () => {
+    setRouterHistory({ canGoBack: true });
     await show(
       <ShortSheet>
         <CorrectStockScreen medicineId={medicineId} />
@@ -55,6 +56,8 @@ describe("Capshug's Correct stock screen", () => {
     await expect.element(page.getByRole("button", { name: "Save" })).toBeVisible();
     expect(page.getByTestId("scroll-view").elements()).toHaveLength(0);
     expect(page.getByTestId("keyboard-sticky").elements()).toHaveLength(0);
+    await page.getByRole("button", { name: "Close" }).click();
+    expect(routerNavigations().at(-1)).toBe("back");
   });
 
   test("starts counting a medicine that wasn't, in Portuguese", async () => {

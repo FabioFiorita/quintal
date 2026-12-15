@@ -10,6 +10,7 @@ import { ScopedVariables, useCSSVariable, useUniwind } from "uniwind";
 import { useGoBack } from "./first-screen-under.tsx";
 import { IconButton } from "./icon-button.tsx";
 import {
+  liquidGlassHeader,
   navigationTheme,
   pixels,
   sheetOptions,
@@ -20,7 +21,7 @@ import {
   type NavigationColors,
   type SheetHeight,
 } from "./navigation.ts";
-import { SheetTitle } from "./sheet-title.tsx";
+import { SheetCloseButton, SheetTitle } from "./sheet-title.tsx";
 
 export function currentDevice(): Device {
   return { platform: Platform.OS, version: Platform.Version };
@@ -54,7 +55,10 @@ export function useStackOptions({
 
 function CloseSheet({ label }: { label: string }) {
   const close = useGoBack();
-  return <IconButton icon="close" label={label} onPress={close} />;
+  if (liquidGlassHeader(currentDevice())) {
+    return <IconButton icon="close" label={label} onPress={close} />;
+  }
+  return <SheetCloseButton label={label} onPress={close} />;
 }
 
 function SheetSurface({ sheet, children }: { sheet: boolean; children: ReactElement }) {
@@ -86,7 +90,7 @@ function ContentHeightSheetFrame({
           <View className="h-1 w-9 rounded-full bg-muted-foreground/40" />
         </View>
       )}
-      <View className="px-4 pt-4">
+      <View className="px-4 pt-3">
         <SheetTitle title={title} closeLabel={closeLabel} onClose={close} />
       </View>
       <View className="min-h-48">
