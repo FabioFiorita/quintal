@@ -12,8 +12,8 @@ names the app with `--app <tastik|capshug>`; each app keeps its own runs under
 
 ## Remote Android development build
 
-Before reserving a remote x86_64 emulator, use the checkout's installed dependencies,
-`gh` with Actions read access and `unzip`. Set `state` to the private run directory and choose a new file.
+Before reserving a remote x86_64 emulator, use the checkout's installed dependencies
+and `curl`. Set `state` to the private run directory and choose a new file.
 
 ```sh
 app=tastik # or capshug
@@ -21,10 +21,10 @@ apk="${state:?}/$app.apk"
 sha256=$(node tooling/verify/development-apk.ts download "$app" "$apk") || exit 1
 ```
 
-The command verifies the GitHub archive, then prints the APK checksum for installation.
-Only a successful Android development APKs run on main with the same Expo native
-fingerprint qualifies. If the artifact expired, run that workflow on main. If native
-inputs changed on this branch, build locally. Never substitute an older client.
+The command downloads the matching x86_64 client from the public `android-development`
+prerelease, verifies its SHA-256 and prints the checksum for installation. If the exact
+Expo native fingerprint is missing, check the Android development APKs workflow on main.
+If native inputs changed on this branch, build locally. Never substitute an older client.
 Use the remote environment's install, forwarding and cleanup steps with the same
 product journeys below.
 

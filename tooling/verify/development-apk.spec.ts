@@ -1,41 +1,36 @@
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { expect, test } from "vitest";
-import { compatibleArtifact } from "./development-apk.ts";
+import { hasBuild, verifyApk } from "./development-apk.ts";
 
-const artifact = {
-  id: 1,
-  name: "tastik-x86_64-native",
-  expired: false,
-  digest: "sha256:example",
-  workflow_run: { id: 4, head_branch: "main" },
-};
-const run = {
-  path: ".github/workflows/android.yml",
-  event: "push",
-  conclusion: "success",
-  head_repository: { full_name: "FabioFiorita/quintal" },
-};
+const name = "tastik-x86_64-native";
+const file = name + ".apk";
+const digest = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
 
-test("a newer PR artifact cannot displace the compatible main build", () => {
-  const pr = { ...artifact, id: 2, workflow_run: { id: 5, head_branch: "main" } };
-  expect(
-    compatibleArtifact(artifact.name, [pr, artifact], (id) =>
-      id === 5 ? { ...run, event: "pull_request" } : run,
-    ),
-  ).toEqual(artifact);
+test("only the matching client and checksum satisfy the build plan", () => {
+  expect(hasBuild(name, [file, file + ".sha256"])).toBe(true);
+  expect(hasBuild(name, [file, "tastik-x86_64-old.apk.sha256"])).toBe(false);
+  expect(hasBuild(name, ["capshug-x86_64-native.apk", file + ".sha256"])).toBe(false);
 });
 
-test("no fallback to a different native build or untrusted run", () => {
-  for (const candidate of [
-    { ...artifact, expired: true },
-    { ...artifact, name: "capshug-x86_64-native" },
-    { ...artifact, name: "tastik-x86_64-old" },
-    { ...artifact, workflow_run: { id: 4, head_branch: "topic" } },
-  ])
-    expect(compatibleArtifact(artifact.name, [candidate], () => run)).toBeUndefined();
-  for (const other of [
-    { ...run, path: "other.yml" },
-    { ...run, conclusion: "failure" },
-    { ...run, head_repository: { full_name: "fork/quintal" } },
-  ])
-    expect(compatibleArtifact(artifact.name, [artifact], () => other)).toBeUndefined();
+test("only verified bytes reach a new destination", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "verify-apk-"));
+  try {
+    const apk = join(dir, file);
+    const output = join(dir, "client.apk");
+    const checksum = `${digest}  ${file}\n`;
+    await writeFile(apk, "abc");
+    for (const invalid of [
+      checksum.replace(file, "other.apk"),
+      checksum.replace(digest, "0".repeat(64)),
+    ]) {
+      await expect(verifyApk(apk, file, invalid, output)).rejects.toThrow("checksum mismatch");
+    }
+    expect(await verifyApk(apk, file, checksum, output)).toBe(digest);
+    expect(await readFile(output, "utf8")).toBe("abc");
+    await expect(verifyApk(apk, file, checksum, output)).rejects.toMatchObject({ code: "EEXIST" });
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });
