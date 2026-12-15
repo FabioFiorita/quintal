@@ -176,7 +176,7 @@ describe("Capshug's Edit dose screen", () => {
     await expect
       .element(
         asked.getByText(
-          "It comes off your history. What it used goes back to stock. This can't be undone.",
+          "This dose will be removed from your history. Your stock will go back up by one dose. This can't be undone.",
         ),
       )
       .toBeVisible();
@@ -207,7 +207,7 @@ describe("Capshug's Edit dose screen", () => {
     await expect
       .element(
         asked.getByText(
-          "Ela sai do seu histórico. O que ela usou volta para o estoque. Não dá para desfazer.",
+          "Ela sai do seu histórico. A quantidade dessa dose volta para o estoque. Não dá para desfazer.",
         ),
       )
       .toBeVisible();
@@ -226,7 +226,7 @@ describe("Capshug's Edit dose screen", () => {
     await expect
       .element(
         asked.getByText(
-          "It goes back to not taken. What it used goes back to stock. This can't be undone.",
+          "This dose will be marked as not taken yet. Your stock will go back up by one dose. This can't be undone.",
         ),
       )
       .toBeVisible();
@@ -240,7 +240,7 @@ describe("Capshug's Edit dose screen", () => {
     await button("Apagar").click();
     const asked = page.getByRole("alertdialog", { name: "Apagar esta dose de Losartana?" });
     await expect
-      .element(asked.getByText("Ela volta a ficar como não tomada. Não dá para desfazer."))
+      .element(asked.getByText("A dose volta a ficar pendente. Não dá para desfazer."))
       .toBeVisible();
     await asked.getByRole("button", { name: "Apagar" }).click();
     await expect.poll(() => routerNavigations().at(-1)).toBe("back");
@@ -296,7 +296,9 @@ describe("Capshug's Edit dose screen", () => {
     await pick(pickerField("Taken on"), "2026-12-05");
     await pick(pickerField("What time did you take it?"), "23:00");
     await button("Save").click();
-    await expect.element(page.getByText("Choose a time no later than now.")).toBeVisible();
+    await expect
+      .element(page.getByText("Choose the current time or an earlier one."))
+      .toBeVisible();
     expect(edited).not.toHaveBeenCalled();
   });
 
@@ -367,7 +369,7 @@ describe("Capshug's Edit dose screen", () => {
         page
           .getByRole("alertdialog", { name: "Delete this dose of Losartana?" })
           .getByText(
-            "It comes off your history. What it used goes back to stock. This can't be undone.",
+            "This dose will be removed from your history. Your stock will go back up by one dose. This can't be undone.",
           ),
       )
       .toBeVisible();

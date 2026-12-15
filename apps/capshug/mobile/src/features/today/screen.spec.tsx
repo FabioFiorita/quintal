@@ -693,7 +693,7 @@ describe("Capshug's Today screen", () => {
       },
     });
     await page.getByRole("button", { name: "Take Paracetamol" }).first().click();
-    const asked = page.getByRole("alertdialog", { name: "Paracetamol is very late" });
+    const asked = page.getByRole("alertdialog", { name: "Your Paracetamol dose is overdue" });
     await expect
       .element(asked.getByRole("paragraph"))
       .toHaveTextContent(
@@ -759,7 +759,9 @@ describe("Capshug's Today screen", () => {
     await page.getByRole("button", { name: "Take Losartana" }).first().click();
     await expect
       .element(
-        page.getByRole("alertdialog", { name: "Losartana is very late" }).getByRole("paragraph"),
+        page
+          .getByRole("alertdialog", { name: "Your Losartana dose is overdue" })
+          .getByRole("paragraph"),
       )
       .toHaveTextContent(
         `The next dose is at ${clock(8)}. Taking this one now puts the two close together.`,
@@ -1222,9 +1224,7 @@ describe("Capshug's Today screen", () => {
     vi.setSystemTime(at(8));
     await show(<TodayRoute />);
     await expect
-      .element(
-        page.getByText("Today isn't on this phone yet. It shows up when you're back online."),
-      )
+      .element(page.getByText("Today's doses will appear when you're back online."))
       .toBeVisible();
     await expect.element(page.getByText("Friday, December 4")).toBeVisible();
   });
@@ -1238,7 +1238,7 @@ describe("Capshug's Today screen", () => {
         client.failNext("day", new Error("connection reset"));
       },
     });
-    await expect.element(page.getByText("Today didn't load.")).toBeVisible();
+    await expect.element(page.getByText("Today's doses didn't load.")).toBeVisible();
     await expect.element(page.getByText("Friday, December 4")).toBeVisible();
     await page.getByRole("button", { name: "Try again" }).click();
     await expect.element(page.getByRole("button", { name: "Take Losartana" })).toBeVisible();
@@ -1418,7 +1418,9 @@ describe("Capshug's Today screen", () => {
     await expect.element(page.getByRole("button", { name: "Tomei Losartana" })).toBeVisible();
 
     await page.getByRole("button", { name: "Tomar Paracetamol" }).first().click();
-    const veryLate = page.getByRole("alertdialog", { name: "Paracetamol está muito atrasado" });
+    const veryLate = page.getByRole("alertdialog", {
+      name: "A dose de Paracetamol está muito atrasada",
+    });
     await expect
       .element(veryLate.getByRole("paragraph"))
       .toHaveTextContent(
@@ -1429,8 +1431,8 @@ describe("Capshug's Today screen", () => {
         .getByRole("button")
         .elements()
         .map((button) => button.textContent),
-    ).toEqual(["Tomar mesmo assim", "Pular e esperar às 08:45", "Cancelar"]);
-    await veryLate.getByRole("button", { name: "Pular e esperar às 08:45" }).click();
+    ).toEqual(["Tomar mesmo assim", "Pular e esperar até as 08:45", "Cancelar"]);
+    await veryLate.getByRole("button", { name: "Pular e esperar até as 08:45" }).click();
     await expect.element(page.getByText("Pulada", { exact: true })).toBeVisible();
     const day = await client.day(today);
     expect(day.done).toMatchObject([{ status: "skipped", dueAt: at(0, 45).toISOString() }]);
@@ -1567,7 +1569,7 @@ describe("Capshug's Today screen", () => {
         client.failNext("day", new Error("connection reset"));
       },
     });
-    await expect.element(page.getByText("O dia de hoje não carregou.")).toBeVisible();
+    await expect.element(page.getByText("As doses de hoje não carregaram.")).toBeVisible();
     await page.getByRole("button", { name: "Tentar de novo" }).click();
     await expect.element(page.getByText("Nada para tomar hoje")).toBeVisible();
   });

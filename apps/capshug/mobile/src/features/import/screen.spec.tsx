@@ -156,7 +156,7 @@ describe("bringing the old app's medicines into the account", () => {
   test("after a skipped move, the current medicines come in now and the older ones are said to come later", async () => {
     const { client } = await show(<ImportRoute />, { oldApp: oldCapshugPhones.skippedMove });
     const later = page.getByText(
-      "Older medicines that haven't been moved yet come in with a coming update.",
+      "A future update will import the remaining medicines from the old app.",
     );
     await expect.element(later).toBeVisible();
     await button("Bring them in").click();
@@ -181,7 +181,9 @@ describe("bringing the old app's medicines into the account", () => {
       await expect
         .element(page.getByText("Your medicines are safe on this device").first())
         .toBeVisible();
-      await expect.element(page.getByText("A coming update brings them in.")).toBeVisible();
+      await expect
+        .element(page.getByText("A future update will import these medicines."))
+        .toBeVisible();
       await expect.element(page.getByText("Doses in history")).not.toBeInTheDocument();
       await expect.element(page.getByText("Bring them in")).not.toBeInTheDocument();
       expect(await client.legacyImportReceipt()).toBeNull();

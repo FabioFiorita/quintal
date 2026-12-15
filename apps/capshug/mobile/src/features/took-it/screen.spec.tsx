@@ -115,10 +115,12 @@ describe("Capshug's Took it screen", () => {
     await expect.element(field).toHaveValue("09:15");
     await pick(field, "20:15");
     await page.getByRole("button", { name: "Tomei", exact: true }).click();
-    await expect.element(page.getByText("Escolha um horário até agora.")).toBeVisible();
+    await expect.element(page.getByText("Escolha o horário atual ou um anterior.")).toBeVisible();
     expect((await missedDose(client))?.status).toBe("missed");
     await pick(field, "08:40");
-    await expect.element(page.getByText("Escolha um horário até agora.")).not.toBeInTheDocument();
+    await expect
+      .element(page.getByText("Escolha o horário atual ou um anterior."))
+      .not.toBeInTheDocument();
     await expect.element(page.getByRole("button", { name: "Tomei às 08:40" })).toBeVisible();
   });
 

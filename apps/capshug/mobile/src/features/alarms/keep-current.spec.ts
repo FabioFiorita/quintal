@@ -235,11 +235,11 @@ test("REM-9: once alarms are allowed, the doses ring without leaving the app", a
 
 test("REM-9: the switch is explained in plain words, in English and Portuguese", () => {
   expect(switchedNotice(translator("en"), ["Varfarina"])).toEqual({
-    title: "Varfarina will remind you with a notification",
+    title: "You'll get a notification instead of an alarm for Varfarina",
     body: "Alarms aren't allowed on this device. To use them, allow alarms in your device's settings and choose Alarm again.",
   });
   expect(switchedNotice(translator("pt-BR"), ["Varfarina", "Insulina"])).toEqual({
-    title: "Seus remédios com Alarme vão lembrar você com uma notificação",
+    title: "Você vai receber notificações em vez de alarmes",
     body: "Os alarmes não estão permitidos neste aparelho. Para usá-los, permita os alarmes nos ajustes do aparelho e escolha Alarme de novo.",
   });
 });

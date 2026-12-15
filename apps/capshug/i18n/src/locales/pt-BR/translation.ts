@@ -307,7 +307,7 @@ export default {
   "today.takeNow_use": "Usar agora",
   "today.takeNow_apply": "Aplicar agora",
   "today.takeNow_inject": "Aplicar agora",
-  "today.veryLateTitle": "{{name}} está muito atrasado",
+  "today.veryLateTitle": "A dose de {{name}} está muito atrasada",
   "today.veryLateDetail":
     "A próxima dose é às {{time}}. Tomar esta agora deixa as duas muito próximas.",
   "today.veryLateDetail_use":
@@ -320,7 +320,7 @@ export default {
   "today.takeAnyway_use": "Usar mesmo assim",
   "today.takeAnyway_apply": "Aplicar mesmo assim",
   "today.takeAnyway_inject": "Aplicar mesmo assim",
-  "today.skipAndWait": "Pular e esperar às {{time}}",
+  "today.skipAndWait": "Pular e esperar até as {{time}}",
   "today.skipTitle": "Pular {{name}}?",
   "today.skipDetail": "A dose não conta como tomada, e o estoque não muda.",
   "today.skipDetail_use": "A dose não conta como usada, e o estoque não muda.",
@@ -333,9 +333,8 @@ export default {
   "today.snoozedUntil": "Novo lembrete às {{time}}",
   "today.whenNeeded": "Quando precisar",
   "today.willSync": "Vai sincronizar",
-  "today.notSaved":
-    "O dia de hoje ainda não está neste celular. Ele aparece quando você voltar a ficar online.",
-  "today.didntLoad": "O dia de hoje não carregou.",
+  "today.notSaved": "As doses de hoje aparecem quando você voltar a ficar online.",
+  "today.didntLoad": "As doses de hoje não carregaram.",
   "today.doseChanged": "Esta dose mudou em outro aparelho. Confira e tente de novo.",
   "today.doseGone": "Esta dose não está mais na lista de hoje.",
   "today.medicinePaused": "Este remédio está pausado. Retome para marcar as doses.",
@@ -352,7 +351,7 @@ export default {
   "tookIt.save_use": "Usei às {{time}}",
   "tookIt.save_apply": "Apliquei às {{time}}",
   "tookIt.save_inject": "Apliquei às {{time}}",
-  "tookIt.afterNow": "Escolha um horário até agora.",
+  "tookIt.afterNow": "Escolha o horário atual ou um anterior.",
   "takeAsNeeded.title": "Tomar",
   "takeAsNeeded.title_use": "Usar",
   "takeAsNeeded.title_apply": "Aplicar",
@@ -377,10 +376,9 @@ export default {
   "history.doses": "Doses",
   "history.refills": "Reposições",
   "history.empty": "Nada registrado neste dia",
-  "history.notSaved":
-    "Este dia ainda não está neste celular. Ele aparece quando você voltar a ficar online.",
+  "history.notSaved": "O histórico deste dia aparece quando você voltar a ficar online.",
   "history.offline": "Você está offline. Mudanças no histórico precisam de conexão.",
-  "history.didntLoad": "Este dia não carregou.",
+  "history.didntLoad": "O histórico deste dia não carregou.",
   "history.missedAt": "Não tomada, era às {{time}}",
   "history.missedAt_use": "Não usada, era às {{time}}",
   "history.missedAt_apply": "Não aplicada, era às {{time}}",
@@ -532,11 +530,11 @@ export default {
   "editDose.delete": "Apagar",
   "editDose.deleteConfirm": "Apagar esta dose de {{name}}?",
   "editDose.deleteGone": "Ela sai do seu histórico.",
-  "editDose.deleteReopens": "Ela volta a ficar como não tomada.",
-  "editDose.deleteReopens_use": "Ela volta a ficar como não usada.",
-  "editDose.deleteReopens_apply": "Ela volta a ficar como não aplicada.",
-  "editDose.deleteReopens_inject": "Ela volta a ficar como não aplicada.",
-  "editDose.deleteStock": "O que ela usou volta para o estoque.",
+  "editDose.deleteReopens": "A dose volta a ficar pendente.",
+  "editDose.deleteReopens_use": "A dose volta a ficar pendente.",
+  "editDose.deleteReopens_apply": "A dose volta a ficar pendente.",
+  "editDose.deleteReopens_inject": "A dose volta a ficar pendente.",
+  "editDose.deleteStock": "A quantidade dessa dose volta para o estoque.",
   "editRefill.title": "Editar reposição",
   "editRefill.save": "Salvar",
   "editRefill.delete": "Apagar",
@@ -879,8 +877,9 @@ export default {
   "reminders.alarmsOn": "Ativados",
   "reminders.alarmsNotAsked": "Ainda não pedidos",
   "reminders.allowAlarms": "Permitir alarmes",
-  "reminders.alarmsSwitchedOne": "{{name}} vai lembrar você com uma notificação",
-  "reminders.alarmsSwitchedMany": "Seus remédios com Alarme vão lembrar você com uma notificação",
+  "reminders.alarmsSwitchedOne":
+    "Você vai receber uma notificação em vez de um alarme para {{name}}",
+  "reminders.alarmsSwitchedMany": "Você vai receber notificações em vez de alarmes",
   "reminders.alarmsSwitchedWhy":
     "Os alarmes não estão permitidos neste aparelho. Para usá-los, permita os alarmes nos ajustes do aparelho e escolha Alarme de novo.",
   "reminders.lowStockAlerts": "Alertas de estoque baixo",
@@ -1047,8 +1046,7 @@ export default {
   "try.hours.name": "Amoxicilina 500 mg",
   "try.hours.note": "A cada 8 horas a partir da primeira dose, ou o intervalo que você definir.",
   "try.as_needed.name": "Dipirona 500 mg",
-  "try.as_needed.note":
-    "Sem lembretes. Toque em Tomar quando precisar, e a cartela continua contando.",
+  "try.as_needed.note": "Sem lembretes. Toque em Tomar para registrar a dose e ver quanto resta.",
   "try.unsaved": "Experimente. Nada aqui é salvo.",
   "remind.title": "Lembretes que voltam a avisar.",
   "remind.lead":
@@ -1299,7 +1297,7 @@ export default {
   "keptPurchase.continue": "Continuar",
   "import.waitingTitle": "Seus remédios estão seguros neste aparelho",
   "import.waitingBody":
-    "Alguns estão guardados num lugar que esta versão do Capshug ainda não alcança. Uma próxima atualização traz todos juntos.",
+    "Esta versão do Capshug ainda não consegue acessar todos os seus remédios. Uma atualização futura vai importar todos de uma vez.",
   "import.receiptTitle": "Seus remédios já estão aqui",
   "import.receiptBody":
     "Esta conta trouxe os remédios em {{date}}. Cada conta faz isso uma vez, então nada mais foi adicionado.",
@@ -1309,8 +1307,7 @@ export default {
     "1 registro do seu histórico antigo estava incompleto, repetido ou além dos limites do Capshug, então não veio.",
   "import.leftBehind":
     "{{number}} registros do seu histórico antigo estavam incompletos, repetidos ou além dos limites do Capshug, então não vieram.",
-  "import.olderLater":
-    "Remédios mais antigos, que ainda não foram transferidos, chegam numa próxima atualização.",
+  "import.olderLater": "Uma atualização futura vai importar os remédios que faltam do app antigo.",
   "import.medicines": "Remédios",
   "import.doses": "Doses no histórico",
   "import.refills": "Reposições",
@@ -1319,6 +1316,6 @@ export default {
   "import.row": "Trazer seus remédios",
   "import.rowDetail": "Remédios que você guardava neste aparelho antes da atualização.",
   "import.rowWaiting": "Seus remédios estão seguros neste aparelho",
-  "import.rowWaitingDetail": "Uma próxima atualização traz eles.",
+  "import.rowWaitingDetail": "Uma atualização futura vai importar esses remédios.",
   "import.rowImported": "Remédios trazidos",
 } as const satisfies Record<keyof typeof en, string>;
