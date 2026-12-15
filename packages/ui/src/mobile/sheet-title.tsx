@@ -4,7 +4,7 @@ import { withUniwind } from "uniwind";
 import { Icon } from "./icon.tsx";
 import { Text } from "./text.tsx";
 
-const Glass = withUniwind(GlassView);
+const Glass = withUniwind(GlassView, { style: { fromClassName: "className" } });
 
 function SheetCloseButton({ label, onPress }: { label: string; onPress: () => void }) {
   if (isLiquidGlassAvailable()) {

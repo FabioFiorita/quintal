@@ -36,7 +36,10 @@ export function resetAppearance() {
   appearance.variables = { light: {}, dark: {} };
 }
 
-export function withUniwind<Props extends object>(Component: ComponentType<Props>) {
+export function withUniwind<Props extends object>(
+  Component: ComponentType<Props>,
+  _options?: unknown,
+) {
   return Component;
 }
 
