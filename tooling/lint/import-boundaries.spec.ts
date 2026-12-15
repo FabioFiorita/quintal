@@ -211,8 +211,18 @@ const rejected = {
     'import { setBackgroundColorAsync } from "expo-system-ui";',
     "packages/ui/src/ui/hooks/use-window-background.ts",
   ],
-  "mobile/src/features/list/rows.tsx": ['import "expo-haptics";', "haptics/expo.ts"],
-  "mobile/src/integrations/haptics/local.ts": ['import "expo-haptics";', "haptics/expo.ts"],
+  "mobile/src/features/list/rows.tsx": [
+    'import "expo-haptics";',
+    "packages/integrations/src/haptics/mobile.ts",
+  ],
+  "mobile/src/integrations/haptics/local.ts": [
+    'import "expo-haptics";',
+    "packages/integrations/src/haptics/mobile.ts",
+  ],
+  "web/src/integrations/haptics.ts": [
+    'export { createExpoHaptics } from "@quintal/integrations/haptics/mobile";',
+    "only phone apps (apps/*/mobile) import it",
+  ],
   "mobile/src/features/ai-add/screen.tsx": [
     'import "expo-image-picker";',
     "src/integrations/photo-picker/expo.ts",
@@ -455,7 +465,8 @@ const accepted = {
   "mobile/src/ui/charts.tsx": 'import "react-native-svg";',
   "mobile/src/ui/date-time-fields.tsx": 'import "@react-native-community/datetimepicker";',
   "web/src/integrations/purchases/revenuecat.ts": 'import "@revenuecat/purchases-js";',
-  "mobile/src/integrations/haptics/expo.ts": 'import "expo-haptics";',
+  "mobile/src/integrations/haptics.ts":
+    'export { createExpoHaptics } from "@quintal/integrations/haptics/mobile";',
   "mobile/src/integrations/photo-picker/expo.ts": 'import "expo-image-picker";',
   "mobile/src/integrations/share/expo.ts": 'import "expo-sharing";',
   "mobile/src/integrations/notifications/expo.ts":
@@ -589,6 +600,10 @@ const exemptions: Record<string, string[]> = {
     "packages/integrations/src/review/mobile.ts",
     "packages/integrations/src/review/mobile.spec.ts",
   ],
+  "only the shared phone haptics module and its spec may import expo-haptics": [
+    "packages/integrations/src/haptics/mobile.ts",
+    "packages/integrations/src/haptics/mobile.spec.ts",
+  ],
   "only the shared browser PostHog module and its spec may import PostHog's browser SDK": [
     "packages/integrations/src/web/posthog.ts",
     "packages/integrations/src/web/posthog.spec.ts",
@@ -682,6 +697,7 @@ const rejectedInPackages = {
     'import { requestReview } from "expo-store-review";',
     "packages/integrations/src/review/mobile.ts",
   ],
+  "src/haptics/local.ts": ['import "expo-haptics";', "packages/integrations/src/haptics/mobile.ts"],
   "src/mobile/dictation.ts": [
     'export { createWebSpeech } from "@quintal/integrations/speech/web";',
     "only web apps (apps/*/web",

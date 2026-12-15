@@ -1,6 +1,7 @@
 import { importOnDevice } from "@quintal/import/client";
 import { createLocalOldAppData, noOldApp, type OldAppFixture } from "@quintal/import/device/local";
 import { createLocalErrorReporting } from "@quintal/integrations/error-reporting/local";
+import { createLocalHaptics } from "@quintal/integrations/haptics/local";
 import { errorContextSchema } from "@quintal/integrations/mobile";
 import { unpromptedImportEvents } from "@quintal/import/contracts";
 import { createLocalAnalytics } from "@quintal/integrations/mobile/local";
@@ -116,6 +117,7 @@ export function useTestScreen() {
       createLocalAnalytics(createAnalytics),
       unpromptedImportEvents,
     );
+    const haptics = createLocalHaptics();
     const speech = createLocalSpeech(speechOptions);
     const photos = createLocalPhotos();
     const sharing = createLocalSharing();
@@ -150,6 +152,7 @@ export function useTestScreen() {
       nativeSignIn: nativeSignIn.nativeSignIn,
       analytics: analytics.analytics,
       reporting,
+      haptics: haptics.haptics,
       speech: speech.speech,
       photos: photos.photos,
       sharing: sharing.sharing,
@@ -212,6 +215,7 @@ export function useTestScreen() {
       client,
       analytics,
       nativeSignIn,
+      haptics: haptics.read,
       speech,
       photos,
       shared: sharing.shared,

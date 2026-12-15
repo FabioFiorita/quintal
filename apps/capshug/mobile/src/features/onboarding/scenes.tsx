@@ -2,6 +2,7 @@ import { doseVerb, type DoseVerb } from "@capshug/contracts";
 import { ScenePanel } from "@quintal/onboarding/mobile";
 import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
+import { useIntegrations } from "../../integrations/provider.ts";
 import {
   Bubbles,
   CapsuleHeart,
@@ -272,6 +273,7 @@ export function StockScene() {
 
 export function TakeScene() {
   const { t } = useLanguage();
+  const { haptics } = useIntegrations();
   const { draft, taken, take } = useFirstRun();
   const showing = useShowing();
   const time = showing.next ? showing.writeTime(showing.next) : t("onboarding.whenNeeded");
@@ -291,7 +293,10 @@ export function TakeScene() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={`${takeLabel} ${showing.name}`}
-                onPress={take}
+                onPress={() => {
+                  haptics.tap("success");
+                  take();
+                }}
                 className="active:opacity-80"
               >
                 <TakeLook label={takeLabel} />

@@ -2,6 +2,7 @@ import { useNewId, useTakeAsNeeded } from "@capshug/client";
 import { doseVerb, type Medicine } from "@capshug/contracts";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
+import { useIntegrations } from "../../integrations/provider.ts";
 import { ActionScreen, MainAction, Text, TextField, useLanguage } from "../../ui/index.ts";
 import { amountField, readAmount } from "../medicines/amounts.ts";
 import { WithMedicine } from "../medicines/with-medicine.tsx";
@@ -19,6 +20,7 @@ export function TakeAsNeededScreen({ medicineId }: { medicineId: string }) {
 
 function TakeAsNeededForm({ medicine }: { medicine: Medicine }) {
   const { t, locale } = useLanguage();
+  const { haptics } = useIntegrations();
   const router = useRouter();
   const newId = useNewId();
   const take = useTakeAsNeeded();
@@ -31,6 +33,7 @@ function TakeAsNeededForm({ medicine }: { medicine: Medicine }) {
     const taken = readAmount(amount);
     setInvalid(taken === null || taken <= 0);
     if (taken === null || taken <= 0) return;
+    haptics.tap("success");
     void take
       .mutateAsync({
         medicineId: medicine.id,

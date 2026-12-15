@@ -7,6 +7,7 @@ import {
 import type { Medicine } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { Alert } from "react-native";
+import { useIntegrations } from "../../integrations/provider.ts";
 import { useLanguage } from "../../ui/index.ts";
 import { useWhenSubscribed } from "../paywall/gate.ts";
 import { changeAlert } from "./change-alert.ts";
@@ -14,6 +15,7 @@ import { problemMessage } from "./problems.ts";
 
 export function useMedicineActions() {
   const { t } = useLanguage();
+  const { haptics } = useIntegrations();
   const router = useRouter();
   const pause = usePauseMedicine();
   const resume = useResumeMedicine();
@@ -36,23 +38,29 @@ export function useMedicineActions() {
     canPause: (medicine: Medicine) => !medicine.finished,
     pauseLabel: (medicine: Medicine) =>
       medicine.status === "paused" ? t("medicines.resume") : t("medicines.pause"),
-    togglePause: whenSubscribed((medicine: Medicine) =>
-      medicine.status === "paused"
-        ? resume.mutate(medicine.id, { onError: failed })
-        : Alert.alert(t("medicines.pauseHow", { name: medicine.name }), undefined, [
-            { text: t("medicines.cancel"), style: "cancel" },
-            {
-              text: t("medicines.pauseUntilResume"),
-              onPress: () =>
-                pause.mutate({ medicineId: medicine.id, until: null }, { onError: failed }),
-            },
-            {
-              text: t("medicines.pauseUntilDate"),
-              onPress: () => router.navigate(`/medicines/${medicine.id}/pause`),
-            },
-          ]),
-    ),
+    togglePause: whenSubscribed((medicine: Medicine) => {
+      if (medicine.status === "paused") {
+        haptics.tap("tick");
+        resume.mutate(medicine.id, { onError: failed });
+        return;
+      }
+      Alert.alert(t("medicines.pauseHow", { name: medicine.name }), undefined, [
+        { text: t("medicines.cancel"), style: "cancel" },
+        {
+          text: t("medicines.pauseUntilResume"),
+          onPress: () => {
+            haptics.tap("tick");
+            pause.mutate({ medicineId: medicine.id, until: null }, { onError: failed });
+          },
+        },
+        {
+          text: t("medicines.pauseUntilDate"),
+          onPress: () => router.navigate(`/medicines/${medicine.id}/pause`),
+        },
+      ]);
+    }),
     archive: whenSubscribed((medicine: Medicine, onArchived?: () => void) => {
+      haptics.tap("tick");
       void archive.mutateAsync(medicine.id).catch(failed);
       onArchived?.();
     }),
@@ -65,7 +73,14 @@ export function useMedicineActions() {
           {
             text: t("medicines.delete"),
             style: "destructive",
-            onPress: () => remove.mutate(medicine.id, { onSuccess: onDeleted, onError: failed }),
+            onPress: () =>
+              remove.mutate(medicine.id, {
+                onSuccess: () => {
+                  haptics.tap("tick");
+                  onDeleted?.();
+                },
+                onError: failed,
+              }),
           },
         ],
       ),

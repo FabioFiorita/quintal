@@ -2,6 +2,7 @@ import { useNewId, useRecordStock } from "@capshug/client";
 import type { Medicine } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
+import { useIntegrations } from "../../integrations/provider.ts";
 import { ActionScreen, MainAction, Text, TextField, useLanguage } from "../../ui/index.ts";
 import { amountField, readAmount } from "../medicines/amounts.ts";
 import { WithMedicine } from "../medicines/with-medicine.tsx";
@@ -20,6 +21,7 @@ export function CorrectStockScreen({ medicineId }: { medicineId: string }) {
 
 function CorrectStockForm({ medicine }: { medicine: Medicine }) {
   const { t, locale } = useLanguage();
+  const { haptics } = useIntegrations();
   const router = useRouter();
   const newId = useNewId();
   const recordStock = useRecordStock();
@@ -33,6 +35,7 @@ function CorrectStockForm({ medicine }: { medicine: Medicine }) {
     const amount = readAmount(count);
     setProblem(amount === null ? t("correctStock.invalid") : undefined);
     if (amount === null) return;
+    haptics.tap("success");
     void recordStock
       .mutateAsync({
         medicineId: medicine.id,

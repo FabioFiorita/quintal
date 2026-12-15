@@ -10,6 +10,8 @@ import { createNativeSignIn } from "@quintal/auth/native-sign-in/mobile";
 import { Platform } from "react-native";
 import { firstMedicineOnDevice, type FirstMedicineOnDevice } from "@capshug/client";
 import type { Locale } from "@capshug/i18n";
+import type { Haptics } from "@quintal/integrations/haptics";
+import { createExpoHaptics } from "@quintal/integrations/haptics/mobile";
 import { errorContextSchema, type ErrorReporting } from "@quintal/integrations/mobile";
 import {
   createPostHogAnalytics,
@@ -44,6 +46,7 @@ const postHogHost = "https://us.i.posthog.com";
 export interface Integrations {
   analytics: Analytics;
   reporting: ErrorReporting;
+  haptics: Haptics;
   speech: SpeechRecognition;
   photos: PhotoPicker;
   sharing: FileSharing;
@@ -166,6 +169,7 @@ export function startIntegrations(locale: Locale): Integrations {
   if (process.env.EXPO_PUBLIC_CAPSHUG_INTEGRATIONS === "development") {
     return {
       ...keptOnDevice(key),
+      haptics: createExpoHaptics(),
       speech: createExpoSpeech(),
       photos: createExpoPhotos(),
       sharing: createExpoSharing(),
@@ -192,6 +196,7 @@ export function startIntegrations(locale: Locale): Integrations {
       AsyncStorage,
     ),
     reporting: createPostHogErrorReporting({ key, host: postHogHost }),
+    haptics: createExpoHaptics(),
     speech: createExpoSpeech(),
     photos: createExpoPhotos(),
     sharing: createExpoSharing(),

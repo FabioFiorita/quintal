@@ -3,6 +3,7 @@ import { doseVerb, type Dose, type Medicine } from "@capshug/contracts";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
+import { useIntegrations } from "../../integrations/provider.ts";
 import {
   ErrorState,
   Facts,
@@ -73,6 +74,7 @@ function TookItForm({
   take: ReturnType<typeof useTakeDoses>;
 }) {
   const { t, locale } = useLanguage();
+  const { haptics } = useIntegrations();
   const clock = useClock();
   const router = useRouter();
   const now = useNow();
@@ -86,6 +88,7 @@ function TookItForm({
       setInvalid(true);
       return;
     }
+    haptics.tap("success");
     void take
       .mutateAsync({ doses: [{ id: dose.id, version: dose.version }], takenAt })
       .catch(changeAlert(t, problemMessage));

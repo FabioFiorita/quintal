@@ -3,6 +3,7 @@ import type { CreateMedicine } from "@capshug/contracts";
 import type { Translate } from "@capshug/i18n";
 import { useState } from "react";
 import { View } from "react-native";
+import { useIntegrations } from "../../integrations/provider.ts";
 import {
   Button,
   Facts,
@@ -149,6 +150,7 @@ export function DraftReview({
   onRemove: (keys: readonly string[]) => void;
 }) {
   const { t } = useLanguage();
+  const { haptics } = useIntegrations();
   const { close } = useAddMedicineFlow();
   const today = useToday();
   const createMedicine = useCreateMedicine();
@@ -174,6 +176,7 @@ export function DraftReview({
     );
     setSaving(undefined);
     if (error !== undefined) setSaveProblem(problemMessage(t, error));
+    if (saved.length > 0) haptics.tap("success");
     if (saved.length === medicines.length) close();
     else if (saved.length > 0) onRemove(saved);
     void askForReminders(chosen.filter(({ key }) => saved.includes(key)).map(({ input }) => input));

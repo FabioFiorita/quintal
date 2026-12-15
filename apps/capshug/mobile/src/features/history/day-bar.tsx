@@ -1,4 +1,5 @@
 import { Pressable, View } from "react-native";
+import { useIntegrations } from "../../integrations/provider.ts";
 import { addDays, Button, DateField, Icon, useLanguage } from "../../ui/index.ts";
 
 function DayStep({
@@ -35,14 +36,15 @@ export function DayBar({
   onChange: (date: string) => void;
 }) {
   const { t } = useLanguage();
+  const { haptics } = useIntegrations();
   const past = date < today;
+  const stepTo = (next: string) => {
+    haptics.tap("tick");
+    onChange(next);
+  };
   return (
     <View className="flex-row items-center gap-2">
-      <DayStep
-        label={t("history.previousDay")}
-        earlier
-        onPress={() => onChange(addDays(date, -1))}
-      />
+      <DayStep label={t("history.previousDay")} earlier onPress={() => stepTo(addDays(date, -1))} />
       <View className="flex-1">
         <DateField label={t("history.day")} hideLabel value={date} onChange={onChange} />
       </View>
@@ -54,9 +56,9 @@ export function DayBar({
         <DayStep
           label={t("history.nextDay")}
           earlier={false}
-          onPress={() => onChange(addDays(date, 1))}
+          onPress={() => stepTo(addDays(date, 1))}
         />
-        <Button kind="secondary" label={t("history.today")} onPress={() => onChange(today)} />
+        <Button kind="secondary" label={t("history.today")} onPress={() => stepTo(today)} />
       </View>
     </View>
   );

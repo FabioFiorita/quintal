@@ -11,6 +11,7 @@ import { deleteReopens, doseVerb, limits, type Dose, type Medicine } from "@caps
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert, View } from "react-native";
+import { useIntegrations } from "../../integrations/provider.ts";
 import {
   Button,
   Choice,
@@ -116,6 +117,7 @@ function EditDoseForm({
   onDone: () => void;
 }) {
   const { t, locale } = useLanguage();
+  const { haptics } = useIntegrations();
   const clock = useClock();
   const now = useNow();
   const today = useToday();
@@ -162,7 +164,16 @@ function EditDoseForm({
       onDone();
       return;
     }
-    edit.mutate({ doseId: dose.id, edit: change }, { onSuccess: onDone, onError: failed });
+    edit.mutate(
+      { doseId: dose.id, edit: change },
+      {
+        onSuccess: () => {
+          haptics.tap("success");
+          onDone();
+        },
+        onError: failed,
+      },
+    );
   }
 
   function confirmDelete() {
@@ -187,7 +198,13 @@ function EditDoseForm({
           onPress: () =>
             remove.mutate(
               { doses: [{ id: dose.id, version: dose.version }] },
-              { onSuccess: onDone, onError: failed },
+              {
+                onSuccess: () => {
+                  haptics.tap("tick");
+                  onDone();
+                },
+                onError: failed,
+              },
             ),
         },
       ],
@@ -228,7 +245,10 @@ function EditDoseForm({
             label: t(`editDose.status.${value}`, { context: doseVerb(medicine.form) }),
           }))}
           value={status}
-          onChange={setStatus}
+          onChange={(next) => {
+            haptics.tap("select");
+            setStatus(next);
+          }}
         />
       ) : null}
       {status === "taken" ? (

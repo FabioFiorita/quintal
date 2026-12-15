@@ -3,6 +3,7 @@ import type { Medicine } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
+import { useIntegrations } from "../../integrations/provider.ts";
 import {
   MainAction,
   addDays,
@@ -31,6 +32,7 @@ export function PauseUntilScreen({ medicineId }: { medicineId: string }) {
 
 function PauseUntilForm({ medicine }: { medicine: Medicine }) {
   const { t } = useLanguage();
+  const { haptics } = useIntegrations();
   const router = useRouter();
   const today = useToday();
   const now = useNow();
@@ -48,6 +50,7 @@ function PauseUntilForm({ medicine }: { medicine: Medicine }) {
       setSubmitted(true);
       return;
     }
+    haptics.tap("tick");
     void pause
       .mutateAsync({ medicineId: medicine.id, until })
       .catch(changeAlert(t, problemMessage));

@@ -8,6 +8,7 @@ import {
 import type { Medicine } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
+import { useIntegrations } from "../../integrations/provider.ts";
 import {
   ActionScreen,
   MainAction,
@@ -60,6 +61,7 @@ function EditMedicineForm({
   onSaved: () => void;
 }) {
   const { t, locale } = useLanguage();
+  const { haptics } = useIntegrations();
   const newId = useNewId();
   const today = useToday();
   const offline = useIsOffline();
@@ -85,6 +87,7 @@ function EditMedicineForm({
       { medicineId: medicine.id, changes: checked.input },
       {
         onSuccess: () => {
+          haptics.tap("success");
           onSaved();
           void askForReminders([
             {

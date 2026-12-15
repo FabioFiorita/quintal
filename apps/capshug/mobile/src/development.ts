@@ -5,6 +5,7 @@ import {
   createLocalErrorReporting,
   errorDetail,
 } from "@quintal/integrations/error-reporting/local";
+import { createLocalHaptics } from "@quintal/integrations/haptics/local";
 import { errorContextSchema } from "@quintal/integrations/mobile";
 import { createLocalAnalytics } from "@quintal/integrations/mobile/local";
 import type { StoreReview } from "@quintal/integrations/review";
@@ -130,6 +131,9 @@ export function developmentIntegrations(
   const { reporting } = createLocalErrorReporting(errorContextSchema, ({ error, where, fatal }) =>
     console.info(`CAPSHUG_ERROR ${JSON.stringify({ message: error.message, where, fatal })}`),
   );
+  const { haptics } = createLocalHaptics((event) =>
+    console.info(`CAPSHUG_HAPTIC ${JSON.stringify({ event })}`),
+  );
   const { speech } = createLocalSpeech({ reply: { transcript: sampleSentence } });
   const photos = createLocalPhotos();
   const samplePhotos = Array.from({ length: 50 }, () => ({ base64: sampleBoxPhoto }));
@@ -139,6 +143,7 @@ export function developmentIntegrations(
   return {
     analytics,
     reporting,
+    haptics,
     speech,
     photos: photos.photos,
     notifications,

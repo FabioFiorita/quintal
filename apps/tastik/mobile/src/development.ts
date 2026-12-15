@@ -24,7 +24,7 @@ import { createImportDevTools } from "@quintal/import/mobile/dev-tools";
 import { useSession } from "@tastik/client";
 import { oldTastikPhones } from "./features/import/fixtures.ts";
 import { tastikDevTools } from "./development-tools.ts";
-import { createLocalHaptics } from "./integrations/haptics/local.ts";
+import { createLocalHaptics } from "@quintal/integrations/haptics/local";
 import { createLocalPurchases } from "@quintal/subscriptions/mobile/purchases/local";
 import { localPaywallLabels } from "./integrations/purchases/local.ts";
 import type { Integrations } from "./integrations/startup.ts";

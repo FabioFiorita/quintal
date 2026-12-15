@@ -2,6 +2,7 @@ import { useNewId, useRecordStock } from "@capshug/client";
 import type { Medicine } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
+import { useIntegrations } from "../../integrations/provider.ts";
 import {
   Button,
   DateField,
@@ -43,6 +44,7 @@ interface Problems {
 
 function RefillForm({ medicine }: { medicine: Medicine }) {
   const { t, locale } = useLanguage();
+  const { haptics } = useIntegrations();
   const router = useRouter();
   const newId = useNewId();
   const recordStock = useRecordStock();
@@ -71,6 +73,7 @@ function RefillForm({ medicine }: { medicine: Medicine }) {
     };
     setProblems(found);
     if (amount === null || amount <= 0 || priceCents === null || futureDate) return;
+    haptics.tap("success");
     const occurredAt = purchasedAt(boughtOn, today);
     void recordStock
       .mutateAsync({
