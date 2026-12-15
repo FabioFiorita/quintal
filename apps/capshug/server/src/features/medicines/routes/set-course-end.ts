@@ -29,7 +29,7 @@ export const setCourseEndRoute = medicineRoutes().openapi(route, async (context)
   const { medicineId } = context.req.valid("param");
   const end = context.req.valid("json");
   return context.json(
-    await setCourseEnd(await medicinesContext(context, "change"), medicineId, end),
+    await setCourseEnd(await medicinesContext(context, "track"), medicineId, end),
     200,
   );
 });

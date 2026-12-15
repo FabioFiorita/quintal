@@ -1,4 +1,4 @@
-import type { Badge } from "@capshug/contracts";
+import { hasBasicTracking, hasImportedMedicines, type Badge } from "@capshug/contracts";
 import type {
   isMissedBy as missedBy,
   AchievementStore,
@@ -17,6 +17,7 @@ import type {
   StockMark,
 } from "@capshug/server/domain";
 
+import { fail } from "./local-validation.ts";
 import { localRhythm } from "./local-rhythm.ts";
 import { localDevices } from "./local-devices.ts";
 
@@ -111,6 +112,20 @@ export function inMemoryDatabase(newId: () => string, isMissedBy: typeof missedB
       rules: Object.fromEntries([...current, ...referenced].map(({ id, rule }) => [id, rule])),
       anchors,
     };
+  }
+
+  function countNonArchived() {
+    return medicines.filter(({ status }) => status !== "archived").length;
+  }
+
+  function requireSpace(limit: number | undefined) {
+    if (limit !== undefined && countNonArchived() >= limit) {
+      fail(402, "subscription_required");
+    }
+  }
+
+  function archived(medicineId: string) {
+    return medicines.some(({ id, status }) => id === medicineId && status === "archived");
   }
 
   function changeMedicine(medicineId: string, change: Partial<MedicineRecord>) {
@@ -224,8 +239,10 @@ export function inMemoryDatabase(newId: () => string, isMissedBy: typeof missedB
       ),
     movementMedicine: async (movementId) =>
       movements.find(({ id }) => id === movementId)?.medicineId,
-    countMedicines: async () => medicines.length,
-    async insertMedicine(medicine, revisions, firstStock) {
+    countMedicines: async (_accountId, filter) =>
+      filter === "nonArchived" ? countNonArchived() : medicines.length,
+    async insertMedicine(medicine, revisions, firstStock, limit) {
+      requireSpace(limit);
       medicines = [...medicines, medicine];
       schedules = [
         ...schedules,
@@ -235,7 +252,7 @@ export function inMemoryDatabase(newId: () => string, isMissedBy: typeof missedB
         movements = [...movements, { ...firstStock, medicineId: medicine.id, doseId: null }];
       }
     },
-    async updateMedicine({ createdAt: _createdAt, ...medicine }, changes, at) {
+    async updateMedicine({ createdAt: _createdAt, status: _status, ...medicine }, changes, at) {
       changeMedicine(medicine.id, medicine);
       schedules = [
         ...schedules.map((revision) => {
@@ -251,6 +268,7 @@ export function inMemoryDatabase(newId: () => string, isMissedBy: typeof missedB
       ];
     },
     async savePause(medicineId, pause, updatedAt) {
+      if (archived(medicineId)) fail(409, "medicine_archived");
       const saved = pauses.some(({ id }) => id === pause.id);
       pauses = saved
         ? pauses.map((stored) =>
@@ -259,9 +277,11 @@ export function inMemoryDatabase(newId: () => string, isMissedBy: typeof missedB
         : [...pauses, { ...pause, medicineId }];
       changeMedicine(medicineId, { status: "paused", updatedAt });
     },
-    async changeStatus(medicineId, status, updatedAt, endPauseAt) {
-      changeMedicine(medicineId, { status, updatedAt });
-      if (endPauseAt !== null) endOpenPauses(medicineId, endPauseAt);
+    async activate(medicineId, action, at, limit) {
+      if (action === "resume" && archived(medicineId)) fail(409, "medicine_archived");
+      if (action === "restore") requireSpace(limit);
+      changeMedicine(medicineId, { status: "active", updatedAt: at });
+      endOpenPauses(medicineId, at);
     },
     async archive(medicineId, span, updatedAt) {
       endOpenPauses(medicineId, updatedAt);
@@ -543,6 +563,8 @@ export function inMemoryDatabase(newId: () => string, isMissedBy: typeof missedB
     preferenceStore,
     achievementStore,
     importStore,
+    basicTracking: () => hasBasicTracking(receipt, countNonArchived()),
+    returning: () => hasImportedMedicines(receipt),
     rhythmStore,
     forgetAchievements: () => {
       earned = [];

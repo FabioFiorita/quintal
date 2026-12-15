@@ -12,7 +12,7 @@ import {
   useLanguage,
 } from "../../ui/index.ts";
 import { loadProblem, problemMessage } from "../medicines/problems.ts";
-import { useWhenSubscribed } from "../paywall/gate.ts";
+import { useTrackingAccess } from "../paywall/gate.ts";
 import { requiresSubscription } from "../paywall/refusal.ts";
 
 function ArchivedMedicine({
@@ -49,7 +49,7 @@ export function ArchivedMedicinesScreen() {
   const medicines = useMedicines();
   const offline = useIsOffline();
   const restore = useRestoreMedicine();
-  const whenSubscribed = useWhenSubscribed();
+  const access = useTrackingAccess();
   const archived = medicines.data?.filter(({ status }) => status === "archived");
   const failed = (error: unknown) => {
     if (requiresSubscription(error)) return;
@@ -81,7 +81,7 @@ export function ArchivedMedicinesScreen() {
         <ArchivedMedicine
           medicine={item}
           restoring={restore.isPending && restore.variables === item.id}
-          onRestore={whenSubscribed(() => restore.mutate(item.id, { onError: failed }))}
+          onRestore={access.add(() => restore.mutate(item.id, { onError: failed }))}
         />
       )}
       ListHeaderComponent={

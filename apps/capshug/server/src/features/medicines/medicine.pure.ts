@@ -210,6 +210,7 @@ export type MedicinesErrorCode =
   | "too_many_searches"
   | "time_zone_required"
   | "medicine_not_found"
+  | "subscription_required"
   | "medicine_limit_reached"
   | "medicine_changed"
   | "medicine_archived"
@@ -237,8 +238,9 @@ export class MedicinesError extends Error {
   }
 }
 
-export const statusFor: Record<MedicinesErrorCode, 400 | 401 | 404 | 409 | 429> = {
+export const statusFor: Record<MedicinesErrorCode, 400 | 401 | 402 | 404 | 409 | 429> = {
   not_signed_in: 401,
+  subscription_required: 402,
   invalid_input: 400,
   too_many_changes: 429,
   too_many_searches: 429,
@@ -311,19 +313,20 @@ export interface MedicineStore {
   medicineAccount(medicineId: string): Promise<string | undefined>;
   seriesMedicines(seriesIds: string[]): Promise<Map<string, string>>;
   movementMedicine(movementId: string): Promise<string | undefined>;
-  countMedicines(accountId: string): Promise<number>;
+  countMedicines(accountId: string, filter?: "nonArchived"): Promise<number>;
   insertMedicine(
     medicine: MedicineRecord,
     schedules: ScheduleRevision[],
     firstStock: StockMovement | null,
+    medicineLimit?: number,
   ): Promise<void>;
   updateMedicine(medicine: MedicineRecord, changes: RevisionChanges, at: string): Promise<void>;
   savePause(medicineId: string, pause: Pause, updatedAt: string): Promise<void>;
-  changeStatus(
+  activate(
     medicineId: string,
-    status: MedicineStatus,
-    updatedAt: string,
-    endPauseAt: string | null,
+    action: "restore" | "resume",
+    at: string,
+    medicineLimit?: number,
   ): Promise<void>;
   archive(medicineId: string, span: Pause, updatedAt: string): Promise<void>;
   setCourseEnd(medicineId: string, end: CourseEnd, updatedAt: string): Promise<void>;
@@ -343,6 +346,7 @@ export interface MedicineStore {
 }
 
 export interface MedicinesContext {
+  medicineLimit?: number;
   store: MedicineStore;
   rules: MedicineRules;
   accountId: string;

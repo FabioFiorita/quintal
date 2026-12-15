@@ -571,6 +571,50 @@ test("LIF-3 and LIF-4: archive stops doses and keeps the schedules; restore brin
   });
 });
 
+test("a restore that wins the last free slot leaves no part of a concurrent addition", async () => {
+  server.store.subscribeEveryone = false;
+  const token = await signUp();
+  const imported = await call(token, "POST", "/imports/legacy", {
+    sourceVersion: "5.x",
+    timeZone: saoPaulo,
+    medicines: ["active", "archived"].map((status) => ({
+      name: status,
+      form: "pill",
+      status,
+      schedules: [daily(["08:00"])],
+      doses: [],
+      refills: [],
+      createdAt: clock.now,
+    })),
+    badges: [],
+  });
+  expect(imported.status).toBe(201);
+  const archived = (await list(token)).find(({ status }) => status === "archived")!;
+  const store = medicineStore(server.db);
+  const added = medicine({ stock: null });
+  const response = await server.fetchWith(
+    {
+      medicines: {
+        ...store,
+        async insertMedicine(...args) {
+          const restored = await call(token, "POST", `/medicines/${archived.id}/restore`);
+          expect(restored.status).toBe(200);
+          return store.insertMedicine(...args);
+        },
+      },
+    },
+    `${testOrigin}/api/medicines`,
+    {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: JSON.stringify(added),
+    },
+  );
+  expect(await errorOf(response)).toEqual({ status: 402, error: "subscription_required" });
+  expect((await list(token)).map(({ status }) => status)).toEqual(["active", "active"]);
+  expect(await server.scheduleRevisions(added.id)).toEqual([]);
+});
+
 test("LIF-5 and LIF-6: a treatment end on a date or at a stock amount finishes the medicine", async () => {
   const token = await signUp();
   const made = await create(token, medicine({ schedules: [daily(["08:00", "14:00"])] }));

@@ -1,3 +1,4 @@
+import { useTrackingAccess } from "../paywall/gate.ts";
 import {
   alertKinds,
   doseVerb,
@@ -291,21 +292,26 @@ export function NewMedicineFields({
   today: string;
   afterName?: ReactNode;
 }) {
+  const { basic } = useTrackingAccess();
   return (
     <MedicineFields
       draft={draft}
       problem={problem}
-      onChange={(fields) => onChange(withFields(draft, fields))}
+      onChange={(fields) =>
+        onChange(basic ? { ...draft, ...fields, stock: "" } : withFields(draft, fields))
+      }
       newId={newId}
       today={today}
       afterName={afterName}
       afterForm={
-        <StockField
-          value={draft.stock}
-          unit={draft.unit}
-          problem={problem}
-          onChange={(stock) => onChange({ ...draft, stock })}
-        />
+        basic ? null : (
+          <StockField
+            value={draft.stock}
+            unit={draft.unit}
+            problem={problem}
+            onChange={(stock) => onChange({ ...draft, stock })}
+          />
+        )
       }
       afterSchedules={
         <CourseEndFields

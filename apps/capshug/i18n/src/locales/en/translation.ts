@@ -892,6 +892,13 @@ export default {
   "paywall.endedStopped":
     "Reminders have stopped. Subscribe again to get them back, mark doses as taken or change your medicines.",
   "paywall.noPlan": "You don't have a plan yet",
+  "paywall.basic": "Free tracking for up to two medicines",
+  "paywall.archive":
+    "In Medicines, archive the ones you choose until two are left, or subscribe to track them all.",
+  "paywall.archiveBy":
+    "Reminders stop on {{date}}. In Medicines, archive all but two to keep tracking those two for free, or subscribe to track them all.",
+  "paywall.archiveStopped":
+    "Reminders have stopped. In Medicines, archive all but two to get reminders for those two, or subscribe to track them all.",
   "paywall.noPlanBody": "Reminders keep coming until {{date}}. Subscribe to keep them after that.",
   "paywall.noPlanStopped":
     "Reminders have stopped. Subscribe to get them back, mark doses as taken or change your medicines.",
