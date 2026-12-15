@@ -1,28 +1,37 @@
-import { useLists, useSession, useSubscription, useV4ActiveLists } from "@tastik/client";
+import {
+  listsQueryOptions,
+  subscriptionQueryOptions,
+  v4ActiveListsQueryOptions,
+  useSession,
+  useTastikClient,
+} from "@tastik/client";
+import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "@tanstack/react-router";
 import { useLanguage } from "../../language.tsx";
 import { Alert, AlertDescription } from "@quintal/ui/shadcn/alert";
 import { buttonVariants } from "@quintal/ui/shadcn/button";
+
 import { FreeLists } from "./free-lists.tsx";
 
 export function ReadOnlyNote({ className }: { className?: string }) {
-  const signedIn = useSession().data != null;
-  return signedIn ? <AccountNote className={className} /> : null;
-}
-
-function AccountNote({ className }: { className?: string }) {
   const { t } = useLanguage();
-  const subscription = useSubscription();
-  const active = useV4ActiveLists();
-  const lists = useLists().data;
+  const signedIn = useSession().data != null;
+  const client = useTastikClient();
+  const subscription = useQuery({ ...subscriptionQueryOptions(client), enabled: signedIn });
+  const lists = useQuery({ ...listsQueryOptions(client), enabled: signedIn });
+  const active = useQuery({
+    ...v4ActiveListsQueryOptions(client),
+    enabled: signedIn && subscription.data?.active === false,
+  });
   const here = useLocation({ select: (location) => location.href });
-  if (subscription.data?.active !== false || !lists || active.isPending) return null;
-  if (!active.data && !lists.some((list) => list.role === "owner")) return null;
+  if (!signedIn || subscription.data?.active !== false || !lists.data || active.isPending)
+    return null;
+  if (!active.data && !lists.data.some((list) => list.role === "owner")) return null;
   return (
     <Alert role="status" className={className}>
       <div className="flex flex-wrap items-center gap-2">
         {active.data ? (
-          <FreeLists lists={lists} active={active.data} />
+          <FreeLists lists={lists.data} active={active.data} />
         ) : (
           <AlertDescription className="flex-1 basis-52">{t("paywall.readOnly")}</AlertDescription>
         )}

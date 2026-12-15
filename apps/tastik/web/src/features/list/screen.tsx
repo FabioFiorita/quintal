@@ -177,7 +177,13 @@ function ListCanvas({ listId }: { listId: string }) {
           </div>
         ) : editingLimit && editingLimit !== "editing" ? (
           <p role="status" className="px-4 pt-3 pb-2 text-sm text-muted-foreground">
-            {t(`v4Free.${editingLimit}`)}
+            {t(
+              editingLimit === "inactive"
+                ? "v4Free.inactive"
+                : editingLimit === "full"
+                  ? "v4Free.full"
+                  : "v4Free.reduce",
+            )}
           </p>
         ) : (
           <AddItemForm

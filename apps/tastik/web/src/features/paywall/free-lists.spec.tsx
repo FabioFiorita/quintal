@@ -1,7 +1,7 @@
 import { v4Seed } from "@tastik/client/testing";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
-import { useTestApp } from "../../testing.tsx";
+import { openAccountMenu, useTestApp } from "../../testing.tsx";
 
 const button = (name: string) => page.getByRole("button", { name, exact: true });
 const checkbox = (name: string) => page.getByRole("checkbox", { name, exact: false });
@@ -47,6 +47,20 @@ describe("choosing free lists after importing Tastik 4", () => {
     await button("Add").click();
     await expect.element(button("Edit Seeds")).toBeVisible();
     await expect.poll(async () => (await client.v4ActiveLists())?.listIds.length).toBe(3);
+  });
+
+  test("signing out from an imported list leaves the chooser and its contents behind", async () => {
+    const client = await returningUser(v4Seed.lists);
+    await page.getByRole("link", { name: "Groceries" }).click();
+    await expect.element(button("Edit Milk")).toBeVisible();
+    await openAccountMenu();
+    await page.getByRole("menuitem", { name: "Sign out" }).click();
+    await expect
+      .element(page.getByRole("heading", { level: 1 }))
+      .toHaveTextContent("Every list in one place");
+    expect(await client.session()).toBeNull();
+    expect(button("Choose lists").query()).toBeNull();
+    expect(button("Edit Milk").query()).toBeNull();
   });
 
   test("offers extra features when a returning user chooses to subscribe", async () => {
