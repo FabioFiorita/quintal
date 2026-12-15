@@ -12,7 +12,6 @@ on:
 
 permissions:
   contents: read
-  actions: read
 
 jobs:
   apk:
@@ -37,25 +36,46 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: node tooling/verify/development-apk.ts plan "${{ matrix.app }}" >> "$GITHUB_OUTPUT"
+      - name: Check the public download on pull requests
+        if: github.event_name == 'pull_request' && steps.plan.outputs.build == 'false'
+        run: node tooling/verify/development-apk.ts download "${{ matrix.app }}" "$RUNNER_TEMP/client.apk"
       - name: Assemble the emulator development client
-        if: steps.plan.outputs.build == 'true' || github.event_name == 'pull_request'
-        run: pnpm --filter "@${{ matrix.app }}/mobile" android:build
-      - id: upload
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: steps.plan.outputs.build == 'true' || github.event_name == 'pull_request'
+        if: steps.plan.outputs.build == 'true'
+        run: |
+          pnpm --filter "@${{ matrix.app }}/mobile" android:build
+          cp apps/${{ matrix.app }}/mobile/android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/${{ steps.plan.outputs.name }}.apk"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.plan.outputs.build == 'true'
         with:
           name: ${{ steps.plan.outputs.name }}
-          path: apps/${{ matrix.app }}/mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ runner.temp }}/${{ steps.plan.outputs.name }}.apk
           if-no-files-found: error
           compression-level: 0
-          retention-days: ${{ github.event_name == 'pull_request' && 1 || 90 }}
-      # The public REST API can still return 404 immediately after a successful upload.
-      - name: Download the APK from this workflow run
-        if: steps.upload.outcome == 'success'
-        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+          retention-days: 1
+
+  publish:
+    needs: apk
+    if: github.repository == 'FabioFiorita/quintal' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
-          name: ${{ steps.plan.outputs.name }}
-          path: ${{ runner.temp }}/download
-      - name: Verify the downloaded APK matches the build
-        if: steps.upload.outcome == 'success'
-        run: cmp "$RUNNER_TEMP/download/app-debug.apk" apps/${{ matrix.app }}/mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          pattern: "*-x86_64-*"
+          merge-multiple: true
+          path: ${{ runner.temp }}
+      - name: Publish new clients and checksums
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        working-directory: ${{ runner.temp }}
+        shell: bash
+        run: |
+          shopt -s nullglob
+          for apk in *.apk; do
+            [[ "$apk" =~ ^(tastik|capshug)-x86_64-[a-f0-9]{40}\.apk$ ]] || exit 1
+            sha256sum "$apk" > "$apk.sha256"
+            gh release upload android-development "$apk" "$apk.sha256" --clobber
+          done
