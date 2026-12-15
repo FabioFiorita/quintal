@@ -381,7 +381,7 @@ New customers need a subscription. The yearly plan offers a free week to eligibl
 
 ### TOD-2 Due now, with "Took all"
 
-- Does: What is due now is one card, and one button records every dose on it.
+- Does: The Due now card offers Took all for multiple doses only when none needs a timing confirmation. Recheck at the tap so a dose that just became very late still gets an individual choice.
 - Surfaces: ios, server
 - Check: phone: four doses due at 08:00 → Took all → all four taken; server: four doses `taken`, and stock drops for each.
 
