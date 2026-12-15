@@ -9,7 +9,7 @@ fi
 [[ $SIMLOCK_URL =~ ^https://[a-zA-Z0-9.-]+/?$ ]] || { echo "Expected an HTTPS Simlock origin." >&2; exit 2; }
 export -n SIMLOCK_URL SIMLOCK_TOKEN
 unset AGENT_DEVICE_DAEMON_AUTH_TOKEN AGENT_DEVICE_STATE_DIR AGENT_DEVICE_SESSION AGENT_DEVICE_DAEMON_BASE_URL
-for tool in node curl jq sha256sum simlock agent-device cloud-install-apk; do
+for tool in node curl sha256sum simlock agent-device cloud-install-apk; do
   command -v "$tool" >/dev/null || { echo "Missing $tool" >&2; exit 1; }
 done
 app=$2
@@ -28,9 +28,12 @@ ad() {
   NODE_USE_ENV_PROXY=1 AGENT_DEVICE_DAEMON_AUTH_TOKEN="$SIMLOCK_TOKEN" \
     agent-device "$@" --session "$session" --state-dir "$state"
 }
-status_json() {
+skill=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+readonly skill
+check_lease() {
   printf 'Authorization: Bearer %s\n' "$SIMLOCK_TOKEN" |
-    curl -fsS --max-time 10 --proto '=https' -H @- "${SIMLOCK_URL%/}/v1/status"
+    curl -fsS --max-time 10 --proto '=https' -H @- "${SIMLOCK_URL%/}/v1/status" |
+    node "$skill/lease.ts" "$1" "$session" "$device"
 }
 cleanup() {
   set +e
@@ -52,14 +55,11 @@ cleanup() {
   fi
   ad close >/dev/null
   ad disconnect >/dev/null
-  if status_json | jq -e --arg r "$session" 'any(.leases[]; .runId == $r)' >/dev/null; then
+  if check_lease active; then
     sl release --run "$session" >/dev/null
   fi
   for i in {1..20}; do
-    if status_json | jq -e --arg r "$session" --arg d "${device:-}" '
-      (.leases | type == "array") and (.devices | type == "array") and
-      (.leases | all(.runId != $r)) and
-      (.devices | all(.id != $d or .state == "deleted"))' >/dev/null; then
+    if check_lease released; then
       echo "Simlock run $session released. No active device remains for this run."
       rm -rf -- "${state:?}"
       return
@@ -78,17 +78,15 @@ test "$(sha256sum < "$apk" | cut -d' ' -f1)" = "$sha256"
 ad connect proxy --daemon-base-url "${SIMLOCK_URL%/}/v1/agent-device" --run-id "$session"
 connected=1
 ad open --platform android --device "${SIMLOCK_MODEL:-Pixel 8}" --json > "$state/open.json"
-match=$(status_json | jq -ce --arg r "$session" '
-  [.leases[] | select(.runId == $r)] | if length == 1 then .[0] else error("ambiguous or missing lease") end')
-lease=$(jq -er .id <<< "$match")
-device=$(jq -er .deviceId <<< "$match")
+match=$(check_lease identify)
+read -r lease device <<< "$match"
 readonly device lease connected
 SIMLOCK_URL="$SIMLOCK_URL" SIMLOCK_TOKEN="$SIMLOCK_TOKEN" \
   cloud-install-apk "$apk" "$sha256" "$session" "$state"
 launch=$(node .agents/skills/verify-mobile/cli.ts --app "$app" remote-launch)
-port=$(jq -er .port <<< "$launch")
-mapfile -t launch_args < <(jq -r '.open[]' <<< "$launch")
-reopen() { ad "${launch_args[@]}"; }
+mapfile -t launch_args <<< "$launch"
+port=${launch_args[0]}
+reopen() { ad "${launch_args[@]:1}"; }
 (
   cd "$mobile"
   unset CI GH_TOKEN GITHUB_TOKEN NODE_USE_ENV_PROXY SIMLOCK_TOKEN SIMLOCK_URL AGENT_DEVICE_DAEMON_AUTH_TOKEN

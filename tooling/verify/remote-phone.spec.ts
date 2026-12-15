@@ -19,6 +19,7 @@ test("a failed install releases only this remote run and preserves the failure",
         `
       node() {
         if [[ $1 == -p ]]; then echo own; return; fi
+        if [[ $1 != tooling/verify/development-apk.ts ]]; then command node "$@"; return; fi
         : > "$4"
         sha256sum < "$4" | cut -d' ' -f1
       }

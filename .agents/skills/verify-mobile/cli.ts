@@ -11,7 +11,7 @@ if (import.meta.main) {
     if (args[0] === "remote-launch") {
       const { port, release } = await reservePort();
       await release();
-      console.log(JSON.stringify({ port, open: openArguments(app, port) }));
+      console.log([port, ...openArguments(app, port)].join("\n"));
       return 0;
     }
     return new VerifyPhone(app).run(args);
