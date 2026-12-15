@@ -43,7 +43,7 @@ export function featuresCommand(features: URL): VerifyCommand {
   };
 }
 
-async function reservePort() {
+export async function reservePort() {
   const server = createServer().listen(0, "127.0.0.1");
   await once(server, "listening");
   const address = server.address();

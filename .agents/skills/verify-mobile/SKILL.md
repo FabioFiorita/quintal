@@ -10,23 +10,12 @@ Linux is the everyday check for what the phone app shares across platforms. Ever
 names the app with `--app <tastik|capshug>`; each app keeps its own runs under
 `.verify/<app>-mobile`.
 
-## Remote Android development build
+## Choose the device
 
-Before reserving a remote x86_64 emulator, use the checkout's installed dependencies
-and `curl`. Set `state` to the private run directory and choose a new file.
-
-```sh
-app=tastik # or capshug
-apk="${state:?}/$app.apk"
-sha256=$(node tooling/verify/development-apk.ts download "$app" "$apk") || exit 1
-```
-
-The command downloads the matching x86_64 client from the public `android-development`
-prerelease, verifies its SHA-256 and prints the checksum for installation. If the exact
-Expo native fingerprint is missing, check the Android development APKs workflow on main.
-If native inputs changed on this branch, build locally. Never substitute an older client.
-Use the remote environment's install, forwarding and cleanup steps with the same
-product journeys below.
+With a remote Simlock environment, follow [remote Android](remote.md) for the
+entire session, including setup, languages, appearance and cleanup. Skip local
+`doctor`, `start`, `bind` and ADB commands. Use the same feature map and product
+journeys in both environments.
 
 ## Local Android emulator
 
