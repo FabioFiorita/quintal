@@ -260,8 +260,8 @@ function TodayList({
                 ) : null}
               </View>
             ) : null}
-            <View className="flex-row gap-2 pt-2">
-              <View className="flex-1">
+            <View className="flex-row flex-wrap gap-2 pt-2">
+              <View className="grow">
                 <Button
                   kind="secondary"
                   label={t("today.snooze")}
@@ -269,7 +269,7 @@ function TodayList({
                 />
               </View>
               {canTakeTogether(dueNow, now) ? (
-                <View className="flex-1">
+                <View className="grow">
                   <Button
                     kind="secondary"
                     label={t("today.tookAll", {
@@ -298,7 +298,7 @@ function TodayList({
                 <IconButton
                   icon="skip"
                   tone="quiet"
-                  label={t("today.skipNamed", { name: row.medicine.name })}
+                  label={t("today.skipNamed", { name: spokenRow(row.medicine) })}
                   onPress={() => actions.skip(row)}
                 />
                 <Button
@@ -306,7 +306,7 @@ function TodayList({
                   size="compact"
                   label={t("today.tookIt", { context: doseVerb(row.medicine.form) })}
                   accessibilityLabel={t("today.tookItNamed", {
-                    name: row.medicine.name,
+                    name: spokenRow(row.medicine),
                     context: doseVerb(row.medicine.form),
                   })}
                   onPress={() => actions.tookIt(row)}
@@ -394,7 +394,7 @@ function WhenNeeded({ medicines }: { medicines: readonly Medicine[] }) {
             size="compact"
             label={t("today.take", { context: doseVerb(medicine.form) })}
             accessibilityLabel={t("today.takeNamed", {
-              name: medicine.name,
+              name: spokenRow(medicine),
               context: doseVerb(medicine.form),
             })}
             onPress={() => take(medicine)}
@@ -420,7 +420,7 @@ function OpenDoseButtons({
       <IconButton
         icon="skip"
         tone="quiet"
-        label={t("today.skipNamed", { name: row.medicine.name })}
+        label={t("today.skipNamed", { name: spokenRow(row.medicine) })}
         onPress={() => actions.skip(row)}
       />
       <Button
@@ -428,7 +428,7 @@ function OpenDoseButtons({
         size="compact"
         label={t("today.take", { context: doseVerb(row.medicine.form) })}
         accessibilityLabel={t("today.takeNamed", {
-          name: row.medicine.name,
+          name: spokenRow(row.medicine),
           context: doseVerb(row.medicine.form),
         })}
         onPress={() => actions.take(row)}
