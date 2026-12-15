@@ -49,16 +49,13 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: ${{ github.event_name == 'pull_request' && 1 || 90 }}
+      # The public REST API can still return 404 immediately after a successful upload.
+      - name: Download the APK from this workflow run
+        if: steps.upload.outcome == 'success'
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: ${{ steps.plan.outputs.name }}
+          path: ${{ runner.temp }}/download
       - name: Verify the downloaded APK matches the build
         if: steps.upload.outcome == 'success'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          ARTIFACT_ID: ${{ steps.upload.outputs.artifact-id }}
-          ARTIFACT_SHA: ${{ steps.upload.outputs.artifact-digest }}
-        run: |
-          node --input-type=module <<'JS'
-          import { download } from "./tooling/verify/development-apk.ts";
-          const { ARTIFACT_ID, ARTIFACT_SHA, RUNNER_TEMP } = process.env;
-          await download({ id: Number(ARTIFACT_ID), digest: "sha256:" + ARTIFACT_SHA }, RUNNER_TEMP + "/download.apk");
-          JS
-          cmp "$RUNNER_TEMP/download.apk" apps/${{ matrix.app }}/mobile/android/app/build/outputs/apk/debug/app-debug.apk
+        run: cmp "$RUNNER_TEMP/download/app-debug.apk" apps/${{ matrix.app }}/mobile/android/app/build/outputs/apk/debug/app-debug.apk
