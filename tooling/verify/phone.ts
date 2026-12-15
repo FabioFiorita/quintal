@@ -1,15 +1,10 @@
 import { execFile } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import {
-  machineLock,
-  machineLockDirectory,
-  moveLock,
-  releaseLock,
-  tryLock,
-} from "../checks/machine-lock.ts";
+import { machineLock, moveLock, releaseLock, tryLock } from "../checks/machine-lock.ts";
 import { androidDependencies, androidTool, buildAndroid, metroEnvironment } from "./android.ts";
 import { featuresCommand, VerifyCli, type VerifyRun } from "./verify-cli.ts";
 
@@ -69,7 +64,9 @@ export function openArguments(
   return ["open", app.packageName, launch, "--relaunch"];
 }
 
-export function emulatorLock(serial: string, directory = machineLockDirectory) {
+// Other Android launchers use this per-user path and the same pid, owner and command.
+const emulatorLocks = join(homedir(), ".cache", "android-emulator-locks");
+export function emulatorLock(serial: string, directory = emulatorLocks) {
   return machineLock(`android-${serial}`, directory);
 }
 
@@ -80,7 +77,7 @@ export function emulatorLock(serial: string, directory = machineLockDirectory) {
 export function claimEmulator(
   serial: string,
   run: { directory: string; command: string; serialVariable: string },
-  lockDirectory = machineLockDirectory,
+  lockDirectory = emulatorLocks,
 ) {
   const attempt = tryLock(emulatorLock(serial, lockDirectory), {
     pid: process.pid,
@@ -90,7 +87,7 @@ export function claimEmulator(
   if (!attempt.acquired) {
     const { pid, command } = attempt.holder;
     throw new Error(
-      `${serial} is in use by ${command} (pid ${pid}). Stop that run first, or boot another emulator and set ${run.serialVariable}.`,
+      `${serial} is in use by ${command} (pid ${pid}). Wait for it or select a free emulator and set ${run.serialVariable}.`,
     );
   }
 }
@@ -98,7 +95,7 @@ export function claimEmulator(
 export function releaseEmulator(
   serial: string,
   runDirectory: string,
-  lockDirectory = machineLockDirectory,
+  lockDirectory = emulatorLocks,
 ) {
   releaseLock(emulatorLock(serial, lockDirectory), runDirectory);
 }
@@ -154,7 +151,6 @@ export class VerifyPhone extends VerifyCli {
 
   protected async launch(run: VerifyRun) {
     const { mobileDirectory } = this.#app;
-    const apk = await buildAndroid(mobileDirectory);
     const serial = await this.#bootedEmulator();
     claimEmulator(serial, {
       directory: run.directory,
@@ -162,6 +158,7 @@ export class VerifyPhone extends VerifyCli {
       serialVariable: this.#app.serialVariable,
     });
     await writeFile(join(run.directory, "emulator.serial"), serial);
+    const apk = await buildAndroid(mobileDirectory);
     await adb(serial, "install", "-r", apk);
     await adb(serial, "reverse", `tcp:${run.port}`, `tcp:${run.port}`);
     return {

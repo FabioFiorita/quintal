@@ -10,10 +10,13 @@ Linux is the everyday check for what the phone app shares across platforms. Ever
 names the app with `--app <tastik|capshug>`; each app keeps its own runs under
 `.verify/<app>-mobile`.
 
-Open an emulator in T3's Device panel first (`device_list`, then `device_open`); it boots
-the emulator and returns an agent-device command bound to it. With more than one emulator
-booted, set `TASTIK_MOBILE_SERIAL` or `CAPSHUG_MOBILE_SERIAL` to the one you opened. One
-run uses the emulator at a time: if another app's run holds it, wait for it.
+Use an available Android emulator for shared behavior. In T3, `device_list` then
+`device_open` returns a bound agent-device command. Set `TASTIK_MOBILE_SERIAL` or
+`CAPSHUG_MOBILE_SERIAL` to its serial. If busy, choose another suitable Android
+device and its matching driver or wait. Leave other runs alone. Use iOS for
+Apple-specific behavior such as widgets, Siri and native glass.
+Without a device, hand off the exact commit and journey for device verification
+before opening the PR. Keep working on independent tasks while waiting.
 
 `start` builds the development APK (the native build is skipped when the lockfile,
 `app.config.ts` and `package.json` are unchanged), installs it, forwards Metro's port
