@@ -179,9 +179,7 @@ describe("Capshug's History screen", () => {
     onlineManager.setOnline(false);
     await show(<HistoryRoute />);
     await expect
-      .element(
-        page.getByText("This day isn't on this phone yet. It shows up when you're back online."),
-      )
+      .element(page.getByText("Your history for this day will appear when you're back online."))
       .toBeVisible();
     await expect.element(button("Previous day")).toBeVisible();
   });
@@ -194,7 +192,7 @@ describe("Capshug's History screen", () => {
         client.failNext("history", new Error("connection reset"));
       },
     });
-    await expect.element(page.getByText("This day didn't load.")).toBeVisible();
+    await expect.element(page.getByText("Your history for this day didn't load.")).toBeVisible();
     await button("Try again").click();
     await expect.element(button(`Losartana, Due at ${clock(20)}`)).toBeVisible();
   });
