@@ -182,7 +182,7 @@ export abstract class VerifyCli {
     return { status: "ready" };
   }
 
-  protected async runDetails(_directory: string): Promise<Record<string, unknown>> {
+  protected async runDetails(_directory: string, _port: number): Promise<Record<string, unknown>> {
     return {};
   }
 
@@ -236,7 +236,7 @@ export abstract class VerifyCli {
         status: "healthy",
         url: run.url,
         pid,
-        ...(await this.runDetails(directory)),
+        ...(await this.runDetails(directory, run.port)),
       };
     } catch (error) {
       const logs = await this.logs(id);
@@ -281,7 +281,7 @@ export abstract class VerifyCli {
       status,
       url: run.url,
       pid: run.pid,
-      ...(await this.runDetails(run.directory)),
+      ...(await this.runDetails(run.directory, run.port)),
     };
   }
 

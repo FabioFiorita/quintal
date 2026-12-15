@@ -1,71 +1,62 @@
 ---
 name: verify-mobile
-description: Verify a product's phone app (Tastik or Capshug, chosen with --app) on an Android emulator with a development build, Metro and a bound agent-device command, in both languages and light and dark.
+description: Prepare and verify Tastik or Capshug on mobile with local fixtures, feature maps, English and Brazilian Portuguese, light and dark.
 ---
 
 # Verify mobile
 
-The phone apps ship on iPhone and iPad. Android doesn't ship, but the Android emulator on
-Linux is the everyday check for what the phone app shares across platforms. Every local verification command
-names the app with `--app <tastik|capshug>`; each app keeps its own runs under
-`.verify/<app>-mobile`.
+Use Android for shared phone behavior and iOS for Apple-specific behavior such
+as widgets, Siri and native glass. Use the available device tools. Keep each
+run on its own device and ports. If busy, choose another suitable device or
+wait. Hand off the commit and journey if verification is blocked.
 
-## Choose the device
+Start with the feature map from the repository root:
 
-With a remote Simlock environment, follow [remote Android](remote.md) for the
-entire session, including setup, languages, appearance and cleanup. Skip local
-`doctor`, `start`, `bind` and ADB commands. Use the same feature map and product
-journeys in both environments.
+```sh
+app=capshug # or tastik
+run=$app-review
+v() { node .agents/skills/verify-mobile/cli.ts --app "$app" "$@" --run "$run"; }
+v features
+```
+
+For a [remote Android device](remote.md), follow the environment's setup and
+skip the local SDK steps. Both paths use the same product journeys below.
 
 ## Local Android emulator
 
-Use an available Android emulator for shared behavior. In T3, `device_list` then
-`device_open` returns a bound agent-device command. Set `TASTIK_MOBILE_SERIAL` or
-`CAPSHUG_MOBILE_SERIAL` to its serial. If busy, choose another suitable Android
-device and its matching driver or wait. Leave other runs alone. Use iOS for
-Apple-specific behavior such as widgets, Siri and native glass.
-Without a device, hand off the exact commit and journey for device verification
-before opening the PR. Keep working on independent tasks while waiting.
+Boot an emulator with Android Studio or your device tool. When several are
+visible to ADB, set `TASTIK_MOBILE_SERIAL` or `CAPSHUG_MOBILE_SERIAL` to the
+chosen serial. Run `v doctor` then `v start`. The launcher installs a compatible
+development client, forwards the Metro port and starts Metro with local fixtures.
 
-`start` builds the development APK (the native build is skipped when the Expo native
-fingerprint and emulator architecture match), installs it, forwards Metro's port
-and starts Metro. Builds from every worktree take turns, and a build stops before it
-starts when the machine has under 6 GB free or a one-minute load above 10; free memory
-or wait, then rerun.
+Use the returned package name and launch URL to cold-start the client with your
+device tool, or open the installed development client and select the Metro URL.
+`v status` repeats the details. If Expo shows its development menu, dismiss it
+before checking the app. Keep Metro running until assets and evidence are saved.
+Use `v language pt-BR` or `v language en`, then reopen. Read `v integrations`
+for local events. Finish with `v stop` and release only your device.
+
+### Optional agent-device controls
+
+To use the CLI's UI shortcuts, bind a JSON array containing the executable and
+its arguments for this device. Keep private configuration outside version control.
 
 ```sh
-cli=.agents/skills/verify-mobile/cli.ts
-app=capshug
-run=$app-review
-e=".verify/evidence/$run"
-v() { node "$cli" --app "$app" "$@" --run "$run"; }
-v doctor
-v features
-v start
-printf '["%s"]' "<agent-device path from device_open>" > ".verify/$run-driver.json"
-v bind ".verify/$run-driver.json"
+v bind "$driver_file"
 v open
 v snapshot
-v screenshot "$e/home-en-light.png"
-v integrations
-v language pt-BR
-v open
+v screenshot ".verify/evidence/$run/home.png"
 v scheme dark
-v screenshot "$e/home-pt-br-dark.png"
 v scheme light
-v language en
 v close
-v stop
 ```
 
-If Expo opens its development menu on first launch, use `v tap Close`. `open <path>`
-opens a screen through the app's link scheme, such as `v open account`. `tap <label>`,
-`type <label> <text>` and `wait <text>` drive the screen through the bound command.
+## Check the journey
 
 `features` prints what the app's code defines: its screens, each language's titles, the
 analytics events and the error report fields. Check the selected screens in English and
 Brazilian Portuguese, light and dark. In development the app uses the local client and
-integrations, and `integrations` prints what they recorded, read from the app's log.
+integrations, and the app logs record integration events.
 Sign-in offers the store build's buttons, Google on Android and Apple and Google on
 iPhone; with the local client, a build without their client IDs signs in a pretend person.
 A build pointed at a server keeps the real sign-in, which needs the client IDs.
@@ -73,15 +64,9 @@ A build pointed at a server keeps the real sign-in, which needs the client IDs.
 ## Developer section
 
 Development builds end Settings with a Developer section; release builds don't have it.
-Open it with `v open account`. It switches the local client's state at once, with no
+Open Settings or use `v open account` with a bound driver. It switches the local client's state at once, with no
 rebuild and no Metro restart: Free week, Yearly, Monthly, No end date (the state the app
 starts in), Lapsed, New account, and Reset onboarding. Each app's page says what each one shows.
-
-```sh
-v open account
-v tap Lapsed
-v snapshot
-```
 
 ## Apps
 

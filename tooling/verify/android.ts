@@ -29,7 +29,7 @@ export async function androidDependencies() {
       throw new Error(`Missing Android SDK ${name}. Install it in the user's SDK cache first.`);
     });
   }
-  for (const command of ["java", "agent-device", "nice"]) {
+  for (const command of ["java", "nice"]) {
     const result = spawnSync(command, [command === "java" ? "-version" : "--version"]);
     if (result.error || result.status !== 0)
       throw new Error(`Missing ${command}. Add it to PATH first.`);
