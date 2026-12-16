@@ -586,7 +586,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     return kind;
   }
 
-  function createItem(me: Person, listId: string, input: CreateItem): Item {
+  function createItem(me: Person, listId: string, input: CreateItem, onInsert?: () => void): Item {
     const list = findList(me, listId);
     const { id, kind: requested, name, ...fields } = parse(createItemSchema, input);
     const kind = kindIn(list.kind, requested, fields);
@@ -597,6 +597,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     const createdAt = now();
     const created = newItem(list, { id, kind, name, ...fields }, createdAt, me.id);
     replaceList({ ...list, updatedAt: createdAt, records: [...list.records, recordOf(created)] });
+    onInsert?.();
     return checked(itemSchema, created);
   }
 
@@ -993,9 +994,9 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       world.lists = world.lists.filter((list) => list.id !== listId);
       changed(listId);
     },
-    async createItem(listId: string, input: CreateItem) {
+    async createItem(listId: string, input: CreateItem, onInsert?: () => void) {
       const me = await beginListChange("createItem", listId);
-      return createItem(me, listId, input);
+      return createItem(me, listId, input, onInsert);
     },
     async updateItem(listId: string, itemId: string, input: UpdateItem) {
       const me = await beginListChange("updateItem", listId);
@@ -1072,6 +1073,24 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       );
       const list = findList(me, listId);
       const change = parse(bulkItemsSchema, input);
+      if (change.action === "undoAdd") {
+        const current = detail(me, list);
+        if (
+          new Set(change.expected.map((item) => item.id)).size !== change.expected.length ||
+          change.expected.some(({ id, version, updatedAt, state, count }) => {
+            const item = current.items.find((row) => row.id === id);
+            return (
+              !item ||
+              item.version !== version ||
+              item.updatedAt !== updatedAt ||
+              (item.kind === "stepper" ? item.count : null) !== count ||
+              (item.kind === "kanban" ? item.stage : item.done) !== state ||
+              current.attachments.some((a) => a.itemId === id)
+            );
+          })
+        )
+          fail(409, "item_changed");
+      }
       if (change.action === "tag") requireTag(list, change.tagId);
       const updatedAt = now();
       const next = withItems(

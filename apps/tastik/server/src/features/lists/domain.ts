@@ -280,6 +280,11 @@ export interface ListStore {
   renameTag(listId: string, tag: Tag, updatedAt: string): Promise<void>;
   deleteTag(listId: string, tagId: string, updatedAt: string): Promise<void>;
   search(accountId: string, text: string, limit: number): Promise<SearchMatches>;
+  undoAddition(
+    listId: string,
+    expected: Extract<BulkItems, { action: "undoAdd" }>["expected"],
+    updatedAt: string,
+  ): Promise<void>;
   applyItemChanges(
     listId: string,
     changes: { updated: ItemRecord[]; deleted: string[]; updatedAt: string },
@@ -623,7 +628,7 @@ export async function createItem(
   context: ListsContext,
   listId: string,
   input: ItemChanges & { id: string; name: string; kind?: ItemKind },
-): Promise<Item> {
+) {
   const { store, rules } = context;
   const { id, kind: requested, name, ...fields } = input;
   const tagId = fields.tagId ?? null;
@@ -633,11 +638,11 @@ export async function createItem(
   const kind = kindIn(rules, list.kind, requested, fields);
   if (tagId !== null && tagListId !== listId) throw new ListsError("tag_not_found");
   const replayed = await replayedAdd(context, listId, id, itemListId);
-  if (replayed) return replayed;
+  if (replayed) return { item: replayed, created: false };
   if (itemCount >= rules.limits.itemsPerList) throw new ListsError("item_limit_reached");
   const item = freshItem(context, { id, listId, kind, name }, fields, context.now());
   await store.insertItem(item, null);
-  return item;
+  return { item, created: true };
 }
 
 export interface NewItem extends ItemChanges {
@@ -893,6 +898,16 @@ export async function deleteItem(context: ListsContext, listId: string, itemId: 
 
 export type BulkItems =
   | { action: "complete" | "reopen"; itemIds?: string[] }
+  | {
+      action: "undoAdd";
+      expected: {
+        id: string;
+        version: number;
+        updatedAt: string;
+        state: boolean | Stage;
+        count: number | null;
+      }[];
+    }
   | { action: "delete"; itemIds: string[] }
   | { action: "tag"; itemIds: string[]; tagId: string | null }
   | { action: "deleteCompleted" | "reverseSigns" };
@@ -920,6 +935,9 @@ export async function bulkChangeItems(
   let updated: ItemRecord[] = [];
   let deleted: string[] = [];
   switch (change.action) {
+    case "undoAdd":
+      await context.store.undoAddition(listId, change.expected, updatedAt);
+      return getList(context, listId);
     case "complete":
     case "reopen": {
       const done = change.action === "complete";

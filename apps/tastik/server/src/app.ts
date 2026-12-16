@@ -22,7 +22,7 @@ import {
   SubscriptionsError,
   subscriptionStatus,
 } from "@quintal/subscriptions/server";
-import { appleAppIds, phoneAppWebPaths, type ApiError } from "@tastik/contracts";
+import { itemCreatedHeader, appleAppIds, phoneAppWebPaths, type ApiError } from "@tastik/contracts";
 import tastikAppVersion from "@tastik/contracts/app-version.json" with { type: "json" };
 import { AssistantsError, OAuthError } from "./features/assistants/domain.ts";
 import { approveConsentRoute } from "./features/assistants/routes/approve-consent.ts";
@@ -114,7 +114,7 @@ export function createApp({ appVersion = tastikAppVersion }: { appVersion?: AppV
         twoFactorCookieHeader,
         appVersionHeader,
       ],
-      exposeHeaders: ["set-auth-token", twoFactorCookieHeader],
+      exposeHeaders: ["set-auth-token", twoFactorCookieHeader, itemCreatedHeader],
       maxAge: 600,
     }),
   );

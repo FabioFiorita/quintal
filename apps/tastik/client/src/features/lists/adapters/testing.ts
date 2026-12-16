@@ -745,6 +745,112 @@ export function testTastikClient(
       await rejectsWith(client.deleteTag(other.id, home.id), 404, "tag_not_found");
     });
 
+    test.each(["rename", "tick", "step", "price"])(
+      "a lost create response never grants Undo over another writer's %s",
+      async (change) => {
+        const kind = change === "step" ? "stepper" : change === "price" ? "calculator" : "simple";
+        const list = await listOf(kind);
+        const queryClient = createTastikQueryClient(client);
+        const confirmed = vi.fn();
+        const create = client.createItem.bind(client);
+        const response = vi.spyOn(client, "createItem").mockImplementationOnce(async (...args) => {
+          const added = await create(...args);
+          await client.updateItem(
+            list.id,
+            added.id,
+            change === "step"
+              ? { count: 3 }
+              : change === "price"
+                ? { amount: 19.99, version: added.version }
+                : change === "tick"
+                  ? { done: true }
+                  : { name: "Decaf", version: added.version },
+          );
+          throw new TypeError("Lost response");
+        });
+        const add = (name: string) =>
+          queryClient
+            .getMutationCache()
+            .build(queryClient, { ...createItemMutationOptions(client, confirmed), retryDelay: 0 })
+            .execute({ listId: list.id, item: { id: client.newId(), name } });
+        const replayed = await add("Coffee");
+        expect(response).toHaveBeenCalledTimes(2);
+        expect(confirmed.mock.calls).toEqual([[undefined]]);
+        expect(replayed).toMatchObject(
+          change === "step"
+            ? { count: 3 }
+            : change === "price"
+              ? { amount: 19.99 }
+              : change === "tick"
+                ? { done: true }
+                : { name: "Decaf" },
+        );
+        const fresh = await add("Tea");
+        expect(confirmed.mock.calls).toEqual([[undefined], [fresh]]);
+        expect((await client.getList(list.id)).items).toEqual([replayed, fresh]);
+        response.mockRestore();
+        queryClient.clear();
+      },
+    );
+
+    test("undo an addition refuses a changed count even with the current timestamp", async () => {
+      const list = await listOf("stepper");
+      const created = await client.createItem(list.id, {
+        id: client.newId(),
+        name: "Mint",
+        count: 2,
+      });
+      await client.updateItem(list.id, created.id, { count: 3 });
+      const [current] = (await client.getList(list.id)).items;
+      await rejectsWith(
+        client.bulkItems(list.id, {
+          action: "undoAdd",
+          expected: [
+            {
+              id: created.id,
+              version: created.version,
+              updatedAt: current!.updatedAt,
+              state: false,
+              count: 2,
+            },
+          ],
+        }),
+        409,
+        "item_changed",
+      );
+      expect((await client.getList(list.id)).items).toMatchObject([{ name: "Mint", count: 3 }]);
+    });
+
+    test("undo an addition only when the entire batch is unchanged", async () => {
+      const list = await listOf("simple");
+      const add = (name: string) => client.createItem(list.id, { id: client.newId(), name });
+      const a = await add("Tea"),
+        b = await add("Rice");
+      const expected = [a, b].map(({ id, version, updatedAt }) => ({
+        id,
+        version,
+        updatedAt,
+        state: false,
+        count: null,
+      }));
+      await client.updateItem(list.id, b.id, { name: "Beans", version: b.version });
+      await rejectsWith(
+        client.bulkItems(list.id, { action: "undoAdd", expected }),
+        409,
+        "item_changed",
+      );
+      expect((await client.getList(list.id)).items.map((i) => i.name)).toEqual(["Tea", "Beans"]);
+      const c = await add("Salt");
+      const result = await client.bulkItems(list.id, {
+        action: "undoAdd",
+        expected: [
+          expected[0]!,
+          { id: c.id, version: c.version, updatedAt: c.updatedAt, state: false, count: null },
+        ],
+      });
+      expect(result.items.map((i) => i.name)).toEqual(["Beans"]);
+    });
+
     test("tags items in the editor or in bulk, and deleting a tag untags its items", async () => {
       const list = await listOf("simple");
       const other = await listOf("simple");

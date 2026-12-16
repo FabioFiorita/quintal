@@ -1,5 +1,5 @@
 import type { Session } from "@quintal/auth/contracts";
-import type { CreateItem } from "@tastik/contracts";
+import type { CreateItem, Item } from "@tastik/contracts";
 import {
   mutationOptions,
   useMutation,
@@ -26,10 +26,19 @@ export interface CreateItemVariables {
   readonly item: CreateItem;
 }
 
-export function createItemMutationOptions(client: TastikClient) {
+type AdditionReceipt = (inserted: Item | undefined) => void;
+
+export function createItemMutationOptions(client: TastikClient, onReceipt?: AdditionReceipt) {
   return mutationOptions({
     ...addItemChange,
-    mutationFn: ({ listId, item }: CreateItemVariables) => client.createItem(listId, item),
+    mutationFn: async ({ listId, item }: CreateItemVariables) => {
+      let inserted = false;
+      const result = await client.createItem(listId, item, () => {
+        inserted = true;
+      });
+      onReceipt?.(inserted ? result : undefined);
+      return result;
+    },
     onMutate: ({ listId, item }, { client: queryClient }) => {
       checkOfflineV4Change(queryClient, client, listId, "add");
       const addedBy = queryClient.getQueryData<Session | null>(sessionKey)?.account.id ?? null;
@@ -64,14 +73,14 @@ export function createItemMutationOptions(client: TastikClient) {
   });
 }
 
-export function useCreateItem() {
-  return useMutation(createItemMutationOptions(useTastikClient()));
+export function useCreateItem(onReceipt?: AdditionReceipt) {
+  return useMutation(createItemMutationOptions(useTastikClient(), onReceipt));
 }
 
-export function useQuickAdd(listId: string) {
+export function useQuickAdd(listId: string, onAdded?: AdditionReceipt) {
   const cache = useQueryClient().getMutationCache();
   const { mutate } = useMutation({
-    ...createItemMutationOptions(useTastikClient()),
+    ...createItemMutationOptions(useTastikClient(), onAdded),
     meta: { quickAdd: true },
   });
   const [failed] = useMutationState({

@@ -355,6 +355,8 @@ const itemChanges = {
   stage: stage.optional(),
 };
 
+export const itemCreatedHeader = "Tastik-Item-Created";
+
 export const createItemSchema = z.object({
   id: newId.describe("Sending the same add twice to the same list returns the item made first."),
   name: nameSchema,
@@ -417,7 +419,32 @@ const chosenItems = z
   .max(limits.itemsPerList)
   .describe("Ids that are no longer in the list are skipped.");
 
+export function additionSnapshot(item: Item) {
+  return {
+    id: item.id,
+    version: item.version,
+    updatedAt: item.updatedAt,
+    state: item.kind === "kanban" ? item.stage : item.done,
+    count: item.kind === "stepper" ? item.count : null,
+  };
+}
+
 export const bulkItemsSchema = z.discriminatedUnion("action", [
+  z.object({
+    action: z.literal("undoAdd"),
+    expected: z
+      .array(
+        z.object({
+          id: z.uuid(),
+          version: versionSchema,
+          updatedAt: timestamp,
+          state: z.union([z.boolean(), stage]),
+          count: count.nullable(),
+        }),
+      )
+      .min(1)
+      .max(limits.smartAddItems),
+  }),
   z.object({
     action: z.literal("complete"),
     itemIds: chosenItems

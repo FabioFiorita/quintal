@@ -4,6 +4,7 @@ import { drizzle } from "drizzle-orm/d1";
 import { user } from "@quintal/auth/server";
 import type { SQLiteColumn } from "drizzle-orm/sqlite-core";
 import {
+  ListsError,
   itemOf,
   type Item,
   type ItemRecord,
@@ -547,6 +548,37 @@ export function listStore(binding: D1Database, free?: FreeEdit): ListStore {
           .where(and(eq(items.id, item.id), allowed)),
         touchList(item.listId, item.updatedAt),
       ]);
+    },
+    async undoAddition(listId, expected, updatedAt) {
+      const batch = JSON.stringify(expected);
+      const unchanged = sql`(select count(distinct i.id) from json_each(${batch}) e
+        join items i on i.id = json_extract(e.value, '$.id')
+        where i.list_id = ${listId} and i.version = json_extract(e.value, '$.version')
+        and i.updated_at = json_extract(e.value, '$.updatedAt')
+        and (case when i.kind = 'kanban' then i.stage else i.done end) = json_extract(e.value, '$.state')
+        and i.count is json_extract(e.value, '$.count')
+        and not exists (select 1 from attachments a where a.item_id = i.id)) = ${expected.length}`;
+      const [removed] = await db.batch([
+        db
+          .delete(items)
+          .where(
+            and(
+              eq(items.listId, listId),
+              inArray(
+                items.id,
+                expected.map((item) => item.id),
+              ),
+              allowed,
+              unchanged,
+            ),
+          )
+          .returning({ id: items.id }),
+        db
+          .update(lists)
+          .set({ updatedAt })
+          .where(and(eq(lists.id, listId), sql`changes() > 0`)),
+      ]);
+      if (removed.length !== expected.length) throw new ListsError("item_changed");
     },
     async applyItemChanges(listId, { updated, deleted, updatedAt }) {
       const removed = sql`${items.id} in (select value from json_each(${JSON.stringify(deleted)}))`;

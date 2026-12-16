@@ -5911,7 +5911,16 @@
         },
         "responses": {
           "201": {
-            "description": "Item added at the end of the list",
+            "description": "The new item or the current item on replay",
+            "headers": {
+              "Tastik-Item-Created": {
+                "description": "Only present on the original insert, never on replay.",
+                "schema": {
+                  "type": "string",
+                  "enum": ["1"]
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -9364,6 +9373,55 @@
                     "properties": {
                       "action": {
                         "type": "string",
+                        "enum": ["undoAdd"]
+                      },
+                      "expected": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "version": {
+                              "type": "integer",
+                              "minimum": 1
+                            },
+                            "updatedAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "state": {
+                              "anyOf": [
+                                {
+                                  "type": "boolean"
+                                },
+                                {
+                                  "type": "string",
+                                  "enum": ["todo", "doing", "done"]
+                                }
+                              ]
+                            },
+                            "count": {
+                              "type": ["number", "null"],
+                              "minimum": 0,
+                              "maximum": 1000000
+                            }
+                          },
+                          "required": ["id", "version", "updatedAt", "state", "count"]
+                        },
+                        "minItems": 1,
+                        "maxItems": 50
+                      }
+                    },
+                    "required": ["action", "expected"]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
                         "enum": ["complete"]
                       },
                       "itemIds": {
@@ -10151,6 +10209,64 @@
           },
           "404": {
             "description": "The list, item, tag, attachment, invitation or collaborator doesn't exist for this account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "owner_subscription_required",
+                        "starter_list_made",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A fair-use limit or the storage cap was reached, the id is already used, the starter list was made and deleted, the item changed since the edit began, or the person is already on the list",
             "content": {
               "application/json": {
                 "schema": {

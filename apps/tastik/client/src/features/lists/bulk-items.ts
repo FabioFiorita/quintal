@@ -7,6 +7,7 @@ import {
   changeCachedList,
   isLastChangeTo,
   itemChange,
+  refreshListLater,
   settleListChange,
   undoListChange,
 } from "./keys.ts";
@@ -22,14 +23,16 @@ export function bulkItemsMutationOptions(client: TastikClient) {
     mutationFn: ({ listId, change }: BulkItemsVariables) => client.bulkItems(listId, change),
     onMutate: ({ listId, change }, { client: queryClient }) =>
       changeCachedList(queryClient, listId, (detail) =>
-        counted({ ...detail, items: bulkChanged(detail.items, change) }),
+        change.action === "undoAdd"
+          ? detail
+          : counted({ ...detail, items: bulkChanged(detail.items, change) }),
       ),
     onError: (_error, { listId }, before, { client: queryClient }) =>
       undoListChange(queryClient, listId, before),
-    onSuccess: (detail, { listId }, before, { client: queryClient }) => {
+    onSuccess: (detail, { listId, change }, before, { client: queryClient }) => {
       if (isLastChangeTo(queryClient, listId)) {
         settleListChange(queryClient, listId, before, () => detail);
-      }
+      } else if (change.action === "undoAdd") refreshListLater(queryClient, listId);
     },
   });
 }

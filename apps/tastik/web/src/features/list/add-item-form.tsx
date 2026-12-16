@@ -18,6 +18,7 @@ import { Button, IconButton } from "@quintal/ui/web";
 import { Input } from "@quintal/ui/shadcn/input";
 import { useAiConsent, useAiFeatures } from "../ai/consent.tsx";
 import { useDictationField } from "../dictation/field.tsx";
+import { useAdditionUndo } from "./addition-undo.tsx";
 import { aiFailure, saveFailure } from "../saving.ts";
 
 export function AddItemForm({
@@ -32,7 +33,8 @@ export function AddItemForm({
   onDetails: (name: string) => void;
 }) {
   const { t, locale } = useLanguage();
-  const creation = useQuickAdd(listId);
+  const undo = useAdditionUndo(listId);
+  const creation = useQuickAdd(listId, (item) => (item ? undo.added([item]) : undo.dismiss()));
   const smartAdd = useSmartAddItems();
   const tagging = useBulkItems();
   const newId = useNewId();
@@ -90,11 +92,28 @@ export function AddItemForm({
       {
         onSuccess: ({ items }) => {
           setName("");
-          if (tagId === undefined || items.length === 0) return;
-          tagging.mutate({
-            listId,
-            change: { action: "tag", itemIds: items.map((item) => item.id), tagId },
-          });
+          if (items.length === 0) return;
+          if (tagId === undefined) return undo.added(items);
+          tagging.mutate(
+            {
+              listId,
+              change: { action: "tag", itemIds: items.map((item) => item.id), tagId },
+            },
+            {
+              onSuccess: (detail) => {
+                const expected = items.map((created) => {
+                  if (created.tagId === tagId) return created;
+                  const tagged = detail.items.find((item) => item.id === created.id);
+                  return {
+                    ...created,
+                    version: created.version + 1,
+                    updatedAt: tagged?.updatedAt ?? created.updatedAt,
+                  };
+                });
+                undo.added(expected);
+              },
+            },
+          );
         },
       },
     );
@@ -233,6 +252,7 @@ export function AddItemForm({
           </Button>
         </div>
       ) : null}
+      {undo.toast}
       {consent.dialog}
     </>
   );

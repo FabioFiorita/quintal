@@ -13,6 +13,7 @@ import {
   listPreferencesSchema,
   searchResultsSchema,
   tagSchema,
+  itemCreatedHeader,
   itemSchema,
   listDetailSchema,
   listSchema,
@@ -213,8 +214,11 @@ export function createTastikClient(
     async updatePreferences(input: UpdateAccountPreferences) {
       return readResponse(await preferences.$patch({ json: input }), accountPreferencesSchema);
     },
-    async createItem(listId: string, input: CreateItem) {
-      return readResponse(await list.items.$post({ param: { listId }, json: input }), itemSchema);
+    async createItem(listId: string, input: CreateItem, onInsert?: () => void) {
+      const response = await list.items.$post({ param: { listId }, json: input });
+      const result = await readResponse(response, itemSchema);
+      if (response.headers.get(itemCreatedHeader) === "1") onInsert?.();
+      return result;
     },
     async updateItem(listId: string, itemId: string, input: UpdateItem) {
       return readResponse(

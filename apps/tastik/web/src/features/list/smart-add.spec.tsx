@@ -43,6 +43,20 @@ describe.each([1280, 320])("Smart Add at %i pixels", (width) => {
     return { client, listId: summary?.id ?? "" };
   }
 
+  test("undo addition removes the Smart Add batch together", async () => {
+    const { client, listId } = await openGroceries("en", (local) =>
+      local.ai.answer({ items: [draft({ name: "Rice" }), draft({ name: "Milk" })] }),
+    );
+    await field("New item").fill("Rice, Milk");
+    await page.getByRole("button", { name: "Smart Add" }).click();
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await expect.element(page.getByText("2 items added")).toBeVisible();
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
+    await expect
+      .poll(async () => (await client.getList(listId)).items.map((i) => i.name))
+      .toEqual(["Bread"]);
+  });
+
   test("takes a note of 4,000 characters", async () => {
     const { client, listId } = await openGroceries("en", (local) =>
       local.ai.answer({ items: [draft({ name: "Milk" })] }),
@@ -127,7 +141,7 @@ describe.each([1280, 320])("Smart Add at %i pixels", (width) => {
       "Bread",
       "paint the fence",
     ]);
-    expect(page.getByRole("alert").query()).toBeNull();
+    expect(page.getByRole("main").getByRole("alert").query()).toBeNull();
   });
 
   test("names the day the monthly limit resets and keeps what was typed", async () => {
@@ -138,7 +152,7 @@ describe.each([1280, 320])("Smart Add at %i pixels", (width) => {
     await page.getByRole("button", { name: "Smart Add" }).click();
     await page.getByRole("button", { name: "Add", exact: true }).click();
     await expect
-      .element(page.getByRole("alert"))
+      .element(page.getByRole("main").getByRole("alert"))
       .toHaveTextContent("You've reached this month's limit. It resets on January 1.");
     await expect.element(field("New item")).toHaveValue("milk, eggs");
     expect((await client.getList(listId)).items).toHaveLength(1);
@@ -150,36 +164,69 @@ describe.each([1280, 320])("Smart Add at %i pixels", (width) => {
     await page.getByRole("button", { name: "Adição inteligente" }).click();
     await page.getByRole("button", { name: "Adicionar", exact: true }).click();
     await expect
-      .element(page.getByRole("alert"))
+      .element(page.getByRole("main").getByRole("alert"))
       .toHaveTextContent("Você chegou ao limite deste mês. Ele renova em 1 de janeiro.");
     expect(document.documentElement.scrollWidth).toBe(width);
   });
 
-  test("adds the new items to the tag the list is showing", async () => {
-    const tag = { id: "" };
-    const { client, listId } = await openGroceries("en", (local) => {
-      local.ai.answer({ items: [draft({ name: "Basil" }), draft({ name: "Mint" })] });
-      void local.listLists().then(async ([list]) => {
-        tag.id = local.newId();
-        await local.createTag(list?.id ?? "", { id: tag.id, name: "Garden" });
+  test.each(["unchanged", "checked", "renamed", "stepped"])(
+    "Undo after tagging a Smart Add batch when an item is %s",
+    async (change) => {
+      const pending = Promise.withResolvers<void>();
+      const release = Promise.withResolvers<void>();
+      const tag = { id: "" };
+      const { client, listId } = await openGroceries("en", (local) => {
+        local.ai.answer({ items: [draft({ name: "Basil" }), draft({ name: "Mint", count: 2 })] });
+        const bulk = local.bulkItems.bind(local);
+        local.bulkItems = async (id, input) => {
+          if (input.action === "tag") {
+            pending.resolve();
+            await release.promise;
+          }
+          return bulk(id, input);
+        };
+        void local.listLists().then(async ([list]) => {
+          tag.id = local.newId();
+          await local.createTag(list?.id ?? "", { id: tag.id, name: "Garden" });
+        });
       });
-    });
-    await expect.poll(() => tag.id).not.toBe("");
-    await page.getByRole("button", { name: /^Sort and show:/ }).click();
-    await page.getByRole("menuitemradio", { name: "Garden" }).click();
-    await userEvent.keyboard("{Escape}");
-    await field("New item").fill("basil and mint");
-    await page.getByRole("button", { name: "Smart Add" }).click();
-    await page.getByRole("button", { name: "Add", exact: true }).click();
-    await expect.element(page.getByText("Mint", { exact: true })).toBeVisible();
-    await expect
-      .poll(async () =>
-        (await client.getList(listId)).items
-          .filter((item) => item.tagId === tag.id)
-          .map((item) => item.name),
-      )
-      .toEqual(["Basil", "Mint"]);
-  });
+      await expect.poll(() => tag.id).not.toBe("");
+      await page.getByRole("button", { name: /^Sort and show:/ }).click();
+      await page.getByRole("menuitemradio", { name: "Garden" }).click();
+      await userEvent.keyboard("{Escape}");
+      await field("New item").fill("basil and mint");
+      await page.getByRole("button", { name: "Smart Add" }).click();
+      await page.getByRole("button", { name: "Add", exact: true }).click();
+      await pending.promise;
+      const mint = (await client.getList(listId)).items.find((item) => item.name === "Mint")!;
+      if (change === "stepped") await client.updateItem(listId, mint.id, { count: 3 });
+      if (change === "checked") await client.updateItem(listId, mint.id, { done: true });
+      if (change === "renamed")
+        await client.updateItem(listId, mint.id, { name: "Peppermint", version: mint.version });
+      release.resolve();
+      const name = change === "renamed" ? "Peppermint" : "Mint";
+      await expect.element(page.getByText(name, { exact: true })).toBeVisible();
+      await expect
+        .poll(async () =>
+          (await client.getList(listId)).items
+            .filter((item) => item.tagId === tag.id)
+            .map((item) => item.name),
+        )
+        .toEqual(["Basil", name]);
+      await page.getByRole("button", { name: "Undo", exact: true }).click();
+      const expected =
+        change === "unchanged"
+          ? [{ name: "Bread" }]
+          : [
+              { name: "Bread" },
+              { name: "Basil" },
+              { name, count: change === "stepped" ? 3 : 2, done: change === "checked" },
+            ];
+      const refusal = page.getByText("This item changed elsewhere. Review it and save again.");
+      await expect.poll(() => refusal.elements().length > 0).toBe(change !== "unchanged");
+      await expect.poll(async () => (await client.getList(listId)).items).toMatchObject(expected);
+    },
+  );
 
   test("Smart Add is a mode: Enter adds smartly while it's on and plainly once it's off", async () => {
     const { client, listId } = await openGroceries("en", (local) =>
