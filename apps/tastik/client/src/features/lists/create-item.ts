@@ -10,6 +10,7 @@ import type { TastikClient } from "../../client.ts";
 import { checkOfflineV4Change } from "../imports/active-lists.ts";
 import { useTastikClient } from "../../provider.ts";
 import { sessionKey } from "../account/session.ts";
+import { showsQuickAddRetry } from "./change-failure.ts";
 import { counted, newItem, withAddedItem } from "./items.ts";
 import {
   addItemChange,
@@ -78,7 +79,7 @@ export function useQuickAdd(listId: string) {
       mutationKey: addItemChange.mutationKey,
       status: "error",
       predicate: (mutation) =>
-        mutation.meta?.quickAdd === true && changedListId(mutation.state.variables) === listId,
+        showsQuickAddRetry(mutation) && changedListId(mutation.state.variables) === listId,
     },
     select: ({ mutationId, state }) => ({
       mutationId,
