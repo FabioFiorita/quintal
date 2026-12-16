@@ -1040,7 +1040,7 @@ export default {
   "aiNotice.privacy": "Política de Privacidade",
   "aiNotice.notNow": "Agora não",
   "aiNotice.allow": "Permitir",
-  "account.aiFeatures": "Recursos de IA (OpenAI)",
+  "account.aiFeatures": "Recursos de IA",
   "meta.title": "Capshug: lembrete de remédios para iPhone e iPad",
   "meta.description":
     "O Capshug lembra você de tomar cada remédio na hora certa, registra cada dose e avisa quando é hora de repor.",

@@ -272,7 +272,9 @@ describe("Capshug's Settings", () => {
       await expect.element(page.getByRole("button", { name, exact: true })).toBeVisible();
     }
     await expect.element(page.getByRole("heading", { name: "Preferences" })).toBeVisible();
-    await expect.element(page.getByRole("switch", { name: "AI features (OpenAI)" })).toBeVisible();
+    await expect
+      .element(page.getByRole("switch", { name: "AI features", exact: true }))
+      .toBeVisible();
     expect(page.getByRole("button", { name: "Delete account" }).elements()).toEqual([]);
     expect(page.getByRole("button", { name: "Two-step sign-in" }).elements()).toEqual([]);
     await person.click();
