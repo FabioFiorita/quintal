@@ -25,7 +25,7 @@ beforeEach(async () => {
 
 afterAll(async () => server?.dispose());
 
-async function signedIn(email = "ana@example.com") {
+function device() {
   const statuses: number[] = [];
   const client = createCapshugClient(url, {
     language: "en",
@@ -39,6 +39,11 @@ async function signedIn(email = "ana@example.com") {
       return response;
     },
   });
+  return { client, statuses };
+}
+
+async function signedIn(email = "ana@example.com") {
+  const { client, statuses } = device();
   const session = await client.signUp({ email, password: "correct horse battery" });
   return { client, accountId: session.account.id, statuses };
 }
@@ -63,6 +68,20 @@ test("the first import answers 201 and a retry 200, without asking about a subsc
   expect(server.store.checks).toBe(0);
   expect(await server.rowsIn("medicines")).toBe(2);
   expect(await server.rowsIn("legacy_imports")).toBe(1);
+});
+
+test("a second device can track a previously imported medicine after sign-in", async () => {
+  const { client } = await signedIn();
+  await client.importLegacyData(legacySeed);
+  await client.signOut();
+
+  const { client: tablet } = device();
+  await tablet.signIn({ email: "ana@example.com", password: "correct horse battery" });
+  expect(await tablet.legacyImportReceipt()).toMatchObject({ medicinesCount: 2 });
+  const [losartana] = await tablet.listMedicines();
+  expect(await tablet.pauseMedicine(losartana!.id, { until: null })).toMatchObject({
+    status: "paused",
+  });
 });
 
 test("deleting the account deletes its import, so a new account can import again", async () => {

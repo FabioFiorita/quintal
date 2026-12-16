@@ -72,6 +72,7 @@ export {
   listSorts,
   newAccountPreferences,
   listSettingsFor,
+  changesListAppearance,
   newListDefaults,
   newListPreferences,
   updateAccountPreferencesSchema,
@@ -121,6 +122,12 @@ export {
 export { isDone, listTotal } from "./lists/items.pure.ts";
 export { stageAfter, stages, type Stage } from "./lists/stages.pure.ts";
 export {
+  eligibleV4Import,
+  isV4FreeKind,
+  v4FreeLimits,
+  v4InitialLists,
+  v4ActiveListsSchema,
+  type V4ActiveLists,
   normalizeV4Import,
   v4ImportPayloadSchema,
   v4ImportReceiptSchema,

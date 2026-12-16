@@ -30,7 +30,7 @@ export const pauseMedicineRoute = medicineRoutes().openapi(route, async (context
   const { medicineId } = context.req.valid("param");
   const { until } = context.req.valid("json");
   return context.json(
-    await pauseMedicine(await medicinesContext(context, "change"), medicineId, until),
+    await pauseMedicine(await medicinesContext(context, "track"), medicineId, until),
     200,
   );
 });

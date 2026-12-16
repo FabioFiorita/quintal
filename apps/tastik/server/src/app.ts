@@ -45,6 +45,8 @@ import { addAttachmentRoute } from "./features/attachments/routes/add-attachment
 import { attachmentFileRoute } from "./features/attachments/routes/attachment-file.ts";
 import { attachmentThumbnailRoute } from "./features/attachments/routes/attachment-thumbnail.ts";
 import { deleteAttachmentRoute } from "./features/attachments/routes/delete-attachment.ts";
+import { getActiveListsRoute } from "./features/imports/routes/get-active-lists.ts";
+import { setActiveListsRoute } from "./features/imports/routes/set-active-lists.ts";
 import { getV4ImportRoute } from "./features/imports/routes/get-v4-import.ts";
 import { importV4Route } from "./features/imports/routes/import-v4.ts";
 import type { ImportsDependencies } from "./features/imports/routes/shared.ts";
@@ -199,6 +201,8 @@ export function createApp({ appVersion = tastikAppVersion }: { appVersion?: AppV
     .route("/", deleteAttachmentRoute)
     .route("/", getV4ImportRoute)
     .route("/", importV4Route)
+    .route("/", getActiveListsRoute)
+    .route("/", setActiveListsRoute)
     .route("/", registerClientRoute)
     .route("/", oauthConsentRoute)
     .route("/", approveConsentRoute)

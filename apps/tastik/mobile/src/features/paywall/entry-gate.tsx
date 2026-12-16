@@ -1,4 +1,5 @@
 import {
+  v4ActiveListsQueryOptions,
   listsQueryOptions,
   receivedInvitationsQueryOptions,
   subscriptionQueryOptions,
@@ -33,6 +34,7 @@ export function EntryGate({
   const ready = signedIn && verified;
   const subscription = useQuery({ ...subscriptionQueryOptions(client), enabled: ready });
   const unsubscribed = ready && subscription.data?.active === false;
+  const active = useQuery({ ...v4ActiveListsQueryOptions(client), enabled: unsubscribed });
   const lists = useQuery({ ...listsQueryOptions(client), enabled: unsubscribed });
   const invitations = useQuery({
     ...receivedInvitationsQueryOptions(client),
@@ -45,7 +47,7 @@ export function EntryGate({
     saved === undefined ||
     oldLists.checking ||
     (unsubscribed
-      ? firstAnswerPending(lists) || firstAnswerPending(invitations)
+      ? firstAnswerPending(active) || firstAnswerPending(lists) || firstAnswerPending(invitations)
       : firstAnswerPending(subscription));
   const decided = checking
     ? undefined
@@ -54,6 +56,7 @@ export function EntryGate({
         verified,
         subscription: subscription.data,
         lists: lists.data,
+        v4ActiveLists: active.data,
         invitations: invitations.data,
         reachedAccount: reachedAccount(tastikOnboarding, saved ?? null),
         importing: oldLists.offer.opens !== null,

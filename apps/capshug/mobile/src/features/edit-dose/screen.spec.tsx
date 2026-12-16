@@ -1,9 +1,11 @@
+import { useState } from "react";
+import TodayRoute from "../../app/(tabs)/(today)/index.tsx";
 import { setUses24hourClock } from "@quintal/mobile-testing/expo-localization";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
-import { CapshugApiError } from "@capshug/client";
+import { CapshugApiError, historyQueryOptions, useCapshugClient } from "@capshug/client";
 import type { LocalCapshugClient } from "@capshug/client/local";
 import type { CreateMedicine, Dose } from "@capshug/contracts";
-import { focusManager } from "@tanstack/react-query";
+import { focusManager, useQueryClient } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { pick, pickerField } from "../../testing/pickers.ts";
@@ -130,6 +132,73 @@ function appReturns() {
 
 describe("Capshug's Edit dose screen", () => {
   const { show } = useTestScreen();
+
+  test.each([
+    { warm: true, held: true },
+    { warm: false, held: true },
+    { warm: true, held: false },
+    { warm: false, held: false },
+    { warm: true, held: false, readFails: true },
+  ])(
+    "correct Take from Done with cached History $warm and Take in flight $held, retry $readFails",
+    async ({ warm, held, readFails }) => {
+      const { client } = await show(<Correction warm={warm} />, {
+        timeZone: () => timeZone,
+        before: async (client) => {
+          await addLosartana(client);
+          await addLosartana(client, "daily", { name: "Metformina" });
+          vi.setSystemTime(at(4, 8));
+        },
+      });
+      const losartana = (await client.listMedicines()).find((m) => m.name === "Losartana")!;
+      const original = await client.history(day);
+      const target = original.doses.find(
+        (d) => d.localDue.endsWith("08:00") && d.medicineId === losartana.id,
+      )!;
+      const reads = vi.spyOn(client, "history");
+      const take = vi.spyOn(client, "takeDoses");
+      const remove = vi.spyOn(client, "deleteDoses");
+      if (warm) {
+        await button("Prime").click();
+        await reads.mock.results[0]!.value;
+      }
+      const release = held ? client.holdNext("takeDoses") : () => {};
+      try {
+        await button("Take Losartana").first().click();
+        await page.getByRole("button", { name: /Losartana.*Taken at/ }).click();
+        if (!held) await take.mock.results[0]!.value;
+        if (readFails) client.failNext("history", new Error("connection reset"));
+        await button("Show sheet").click();
+        if (held) {
+          await expect.element(page.getByLabelText("Edit dose")).toBeInTheDocument();
+          expect(button("Delete").elements()).toHaveLength(0);
+        }
+      } finally {
+        release();
+      }
+      if (readFails) {
+        await expect.element(button("Try again")).toBeVisible();
+        expect(button("Delete").elements()).toHaveLength(0);
+        await button("Try again").click();
+      }
+      await expect.element(button("Taken")).toHaveAttribute("aria-selected", "true");
+      expect((await client.listMedicines()).find((m) => m.id === losartana.id)?.stock).toBe(9);
+      await button("Delete").click();
+      await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
+      await expect.poll(() => remove.mock.calls.length).toBe(1);
+      expect(remove.mock.calls[0]![0].doses).toEqual([
+        { id: target.id, version: target.version + 1 },
+      ]);
+      await expect.poll(() => routerNavigations().at(-1)).toBe("back");
+      expect(take).toHaveBeenCalledTimes(1);
+      await expect.element(button("Undo")).not.toBeInTheDocument();
+      expect(remove).toHaveBeenCalledTimes(1);
+      expect((await client.listMedicines()).map((m) => m.stock)).toEqual([10, 10]);
+      expect((await client.history(day)).doses).toEqual(
+        original.doses.map((d) => (d.id === target.id ? { ...d, version: d.version + 2 } : d)),
+      );
+    },
+  );
 
   async function showDose(
     seed: (client: LocalCapshugClient) => Promise<Dose>,
@@ -389,4 +458,24 @@ describe("Capshug's Edit dose screen", () => {
 
 function DoseOnDay({ doseId }: { doseId: () => string }) {
   return <EditDoseScreen date={day} doseId={doseId()} />;
+}
+
+function Correction({ warm }: { warm: boolean }) {
+  const [id, open] = useState("");
+  const query = useQueryClient();
+  const client = useCapshugClient();
+  return (
+    <>
+      <TodayRoute />
+      {warm ? (
+        <button type="button" onClick={() => query.fetchQuery(historyQueryOptions(client, day))}>
+          Prime
+        </button>
+      ) : null}
+      <button type="button" onClick={() => open(routerNavigations().at(-1)!.split("/").at(-1)!)}>
+        Show sheet
+      </button>
+      {id ? <EditDoseScreen date={day} doseId={id} /> : null}
+    </>
+  );
 }

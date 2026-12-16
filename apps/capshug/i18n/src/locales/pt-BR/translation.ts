@@ -906,6 +906,13 @@ export default {
   "paywall.endedStopped":
     "Os lembretes pararam. Assine de novo para voltar a recebê-los, marcar doses como tomadas ou mudar seus remédios.",
   "paywall.noPlan": "Você ainda não tem um plano",
+  "paywall.basic": "Acompanhe até dois remédios de graça",
+  "paywall.archive":
+    "Em Remédios, escolha quais arquivar até sobrarem dois ou assine para acompanhar todos.",
+  "paywall.archiveBy":
+    "Os lembretes param em {{date}}. Em Remédios, arquive os que quiser até sobrarem dois para continuar de graça ou assine para acompanhar todos.",
+  "paywall.archiveStopped":
+    "Os lembretes pararam. Em Remédios, arquive os que quiser até sobrarem dois para voltar a receber lembretes ou assine para acompanhar todos.",
   "paywall.noPlanBody": "Os lembretes continuam até {{date}}. Assine para mantê-los depois disso.",
   "paywall.noPlanStopped":
     "Os lembretes pararam. Assine para voltar a recebê-los, marcar doses como tomadas ou mudar seus remédios.",

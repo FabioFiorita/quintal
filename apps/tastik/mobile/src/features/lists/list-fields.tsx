@@ -1,3 +1,4 @@
+import { useV4ActiveLists } from "@tastik/client";
 import {
   listKinds,
   listSettingsFor,
@@ -12,6 +13,7 @@ import { Choice, SwitchRow, Text, TextField, useLanguage } from "../../ui/index.
 import { ListMarkFields } from "./mark-fields.tsx";
 
 export function useListFields(list?: ListDetail) {
+  const free = useV4ActiveLists().data;
   const [name, setName] = useState(list?.name ?? "");
   const [kind, setKind] = useState<ListKind>(list?.kind ?? "simple");
   const [icon, setIcon] = useState<ListIcon>(list?.icon ?? newListDefaults.icon);
@@ -22,6 +24,7 @@ export function useListFields(list?: ListDetail) {
   const [chosenShowTotal, setShowTotal] = useState<boolean | null>(list?.showTotal ?? null);
   const applies = listSettingsFor(kind);
   return {
+    free: Boolean(free && list?.role !== "editor"),
     name,
     setName,
     kind,
@@ -73,12 +76,14 @@ export function ListFields({
         options={listKinds.map((value) => ({ value, label: t(`try.kind.${value}`) }))}
       />
       <Text variant="quiet">{kindNote}</Text>
-      <ListMarkFields
-        icon={fields.icon}
-        color={fields.color}
-        onIconChange={fields.setIcon}
-        onColorChange={fields.setColor}
-      />
+      {fields.free ? null : (
+        <ListMarkFields
+          icon={fields.icon}
+          color={fields.color}
+          onIconChange={fields.setIcon}
+          onColorChange={fields.setColor}
+        />
+      )}
       {fields.applies.hideCheckboxes ? (
         <SwitchRow
           label={t("editList.hideCheckboxes")}

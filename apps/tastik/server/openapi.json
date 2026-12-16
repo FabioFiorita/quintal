@@ -17252,6 +17252,10 @@
                           "type": "string",
                           "enum": ["simple", "stepper", "calculator", "kanban", "multi"]
                         },
+                        "archived": {
+                          "type": "boolean",
+                          "description": "Keep archived lists out of the initial free selection."
+                        },
                         "icon": {
                           "type": "string",
                           "enum": [
@@ -17617,7 +17621,7 @@
             }
           },
           "201": {
-            "description": "Every list, tag and item came in with new ids. Open without a subscription; changing the lists afterwards needs one.",
+            "description": "Every list, tag and item came in with new ids. A nonempty import unlocks limited editing of selected Simple and Stepper lists.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17779,6 +17783,369 @@
           },
           "409": {
             "description": "A fair-use limit or the storage cap was reached, the id is already used, the starter list was made and deleted, the item changed since the edit began, or the person is already on the list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "owner_subscription_required",
+                        "starter_list_made",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes in the last minute",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "owner_subscription_required",
+                        "starter_list_made",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/imports/v4/active-lists": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Lists selected for free editing, or null without a nonempty v4 import.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": ["object", "null"],
+                  "properties": {
+                    "listIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "maxItems": 3
+                    }
+                  },
+                  "required": ["listIds"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "owner_subscription_required",
+                        "starter_list_made",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "listIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "maxItems": 3
+                  }
+                },
+                "required": ["listIds"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The owner's Simple and Stepper lists selected for free editing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "listIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "maxItems": 3
+                    }
+                  },
+                  "required": ["listIds"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid, or the item's kind doesn't belong in the list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "owner_subscription_required",
+                        "starter_list_made",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "owner_subscription_required",
+                        "starter_list_made",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The account has no active subscription (subscription_required), or, for someone else's change inside a list, the list's owner has none (owner_subscription_required)",
             "content": {
               "application/json": {
                 "schema": {
