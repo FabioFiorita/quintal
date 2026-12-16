@@ -2,7 +2,7 @@ import { doseVerb, type Medicine, type Today } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { View } from "react-native";
 import { Button, EmptyState, useClock, useLanguage } from "../../ui/index.ts";
-import { useWhenSubscribed } from "../paywall/gate.ts";
+import { useTrackingAccess } from "../paywall/gate.ts";
 import { nextScheduledDose } from "./plan.ts";
 import { nextDoseText } from "./wording.ts";
 
@@ -17,7 +17,7 @@ export function NothingToday({
 }) {
   const { t, locale } = useLanguage();
   const clock = useClock();
-  const whenSubscribed = useWhenSubscribed();
+  const access = useTrackingAccess();
   const router = useRouter();
   const nextDoseAt = nextScheduledDose(medicines, now);
   const nextDose =
@@ -37,7 +37,7 @@ export function NothingToday({
       <View className="mt-2 self-stretch">
         <Button
           label={t("medicines.add")}
-          onPress={whenSubscribed(() => router.navigate("/medicines/add"))}
+          onPress={access.add(() => router.navigate("/medicines/add"))}
         />
       </View>
     </EmptyState>

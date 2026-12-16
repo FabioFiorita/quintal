@@ -1,7 +1,7 @@
 import { askBeforeAi, useAiChoice } from "@quintal/ai/client";
 import { siteOrigin, sitePath } from "@tastik/i18n/site";
 import { useState } from "react";
-import { useIntegrations } from "../../integrations/index.tsx";
+import { useWorkspace } from "../workspace/dialogs.ts";
 import { useLanguage } from "../../language.tsx";
 import {
   AlertDialog,
@@ -15,12 +15,12 @@ import {
 } from "@quintal/ui/shadcn/alert-dialog";
 
 export function useAiFeatures() {
-  const { aiChoice } = useIntegrations();
+  const { aiChoice } = useWorkspace();
   return useAiChoice(aiChoice)?.enabled === true;
 }
 
 export function useAiConsent() {
-  const { aiChoice } = useIntegrations();
+  const { aiChoice } = useWorkspace();
   const [answer, setAnswer] = useState<((allowed: boolean) => void) | null>(null);
 
   function reply(allowed: boolean) {

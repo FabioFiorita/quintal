@@ -19,6 +19,7 @@ import type { BatchItem } from "drizzle-orm/batch";
 import { drizzle } from "drizzle-orm/d1";
 import { user } from "@quintal/auth/server";
 import { boundParametersPerQuery, chunks } from "../doses/store.ts";
+import { legacyImports } from "../imports/tables.ts";
 import { doses } from "../doses/tables.ts";
 import { medicines, pauses, people, stockMovements } from "../medicines/tables.ts";
 import type { ReminderStore } from "./domain.ts";
@@ -141,6 +142,15 @@ export function reminderStore(binding: D1Database): ReminderStore {
           ),
       );
       const stockTotal = sql`(select coalesce(sum(${stockMovements.quantity}), 0) from ${stockMovements} where ${stockMovements.medicineId} = ${medicines.id})`;
+      const open = inArray(doses.status, ["pending", "missed"]);
+      const accountTimes = db
+        .select({ at: doses.nextNotifyAt, accountId: people.accountId })
+        .from(doses)
+        .innerJoin(medicines, eq(medicines.id, doses.medicineId))
+        .innerJoin(people, eq(people.id, medicines.personId))
+        .where(and(lte(doses.nextNotifyAt, now), open))
+        .orderBy(asc(doses.nextNotifyAt), asc(people.accountId))
+        .limit(limit);
       const rows = await db
         .select({
           doseId: doses.id,
@@ -170,9 +180,8 @@ export function reminderStore(binding: D1Database): ReminderStore {
         .from(doses)
         .innerJoin(medicines, eq(medicines.id, doses.medicineId))
         .innerJoin(people, eq(people.id, medicines.personId))
-        .where(and(lte(doses.nextNotifyAt, now), inArray(doses.status, ["pending", "missed"])))
-        .orderBy(asc(doses.nextNotifyAt))
-        .limit(limit);
+        .where(and(open, sql`(${doses.nextNotifyAt}, ${people.accountId}) in ${accountTimes}`))
+        .orderBy(asc(doses.nextNotifyAt));
       return rows.flatMap(({ nextNotifyAt, ...row }) =>
         nextNotifyAt === null ? [] : [{ ...row, nextNotifyAt }],
       );
@@ -384,11 +393,17 @@ export function reminderStore(binding: D1Database): ReminderStore {
     },
     async planReminderAccount(accountId) {
       const [account] = await db
-        .select({ createdAt: user.createdAt, timeZone: people.timeZone })
+        .select({
+          createdAt: user.createdAt,
+          timeZone: people.timeZone,
+          receipt: { medicinesCount: legacyImports.medicinesCount },
+          nonArchived: sql<number>`(select count(*) from ${medicines} where ${medicines.personId} = ${people.id} and ${medicines.status} != 'archived')`,
+        })
         .from(user)
         .innerJoin(people, and(eq(people.accountId, user.id), eq(people.isSelf, true)))
+        .leftJoin(legacyImports, eq(legacyImports.accountId, user.id))
         .where(eq(user.id, accountId));
-      return account && { createdAt: account.createdAt.toISOString(), timeZone: account.timeZone };
+      return account && { ...account, createdAt: account.createdAt.toISOString() };
     },
     async setPreferences(accountId, changes) {
       await db

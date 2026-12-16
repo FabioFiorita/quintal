@@ -48,7 +48,7 @@ export function DoseLine({
     </>
   );
   return (
-    <View className="min-h-16 flex-row items-center gap-3 py-2">
+    <View className="min-h-16 flex-row flex-wrap items-center justify-end gap-x-3 gap-y-1 py-2">
       {onOpen ? (
         <Pressable
           accessibilityRole="button"
@@ -61,12 +61,12 @@ export function DoseLine({
             .filter(Boolean)
             .join(", ")}
           onPress={onOpen}
-          className="min-w-0 flex-1 flex-row items-center gap-3 self-stretch active:opacity-70"
+          className="min-w-56 flex-1 flex-row items-center gap-3 self-stretch active:opacity-70"
         >
           {about}
         </Pressable>
       ) : (
-        <View className="min-w-0 flex-1 flex-row items-center gap-3">{about}</View>
+        <View className="min-w-56 flex-1 flex-row items-center gap-3">{about}</View>
       )}
       {children ? <View className="flex-row items-center gap-1">{children}</View> : null}
     </View>

@@ -7,6 +7,7 @@ import { deviceChange, refreshDevices } from "./keys.ts";
 export function registerDeviceMutationOptions(client: CapshugClient) {
   return mutationOptions({
     ...deviceChange,
+    networkMode: "always",
     mutationKey: [...deviceChange.mutationKey, "register"],
     mutationFn: (input: RegisterDevice) => client.registerDevice(input),
     onSettled: async (_device, _error, _input, _context, { client: queryClient }) =>

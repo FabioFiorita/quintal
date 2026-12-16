@@ -5,6 +5,7 @@ import {
   doseSources,
   instant,
   type DoseSource,
+  type ScheduleKind,
   limits,
   localDate,
   medicineSchema,
@@ -23,6 +24,23 @@ export const doseWindows = {
 } as const;
 
 const minute = 60_000;
+const veryLateShare = 0.9;
+
+export function takeWindow(
+  dose: { readonly dueAt: string; readonly missedAt: string | null },
+  nextDoseAt: string | null,
+  scheduleKind?: ScheduleKind,
+) {
+  const due = Date.parse(dose.dueAt);
+  const from = due - doseWindows.earlyBeforeMinutes * minute;
+  if (scheduleKind === "after_last" || dose.missedAt === null || nextDoseAt === null)
+    return { from, until: null };
+  const next = Date.parse(nextDoseAt) > due ? nextDoseAt : dose.missedAt;
+  const gap = Date.parse(next) - due;
+  return gap > 0
+    ? { from, until: due + gap * veryLateShare, nextDoseAt: next }
+    : { from, until: null };
+}
 
 export function doseTiming(
   dose: { readonly source: DoseSource; readonly dueAt: string },

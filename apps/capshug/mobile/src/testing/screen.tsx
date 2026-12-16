@@ -177,6 +177,7 @@ export function useTestScreen() {
     const switched: string[][] = [];
     keepAlarmsCurrent({
       clock: alarms.clock,
+      preserveOld: () => notifications.notifications.hasOldAppReminders(),
       client,
       queryClient,
       t: translator(locale),

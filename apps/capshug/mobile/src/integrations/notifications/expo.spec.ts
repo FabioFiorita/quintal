@@ -86,6 +86,7 @@ vi.mock("expo-notifications", () => ({
     phone.categories.set(id, actions);
     return { identifier: id, actions };
   },
+  getAllScheduledNotificationsAsync: async () => phone.scheduled,
   getPresentedNotificationsAsync: async () =>
     phone.shown.map(({ identifier, data }) => notification(identifier, data)),
   cancelAllScheduledNotificationsAsync: async () => {
@@ -101,6 +102,7 @@ vi.mock("expo-notifications", () => ({
 }));
 
 vi.mock("@quintal/apple/mobile", () => ({
+  hasScheduledAlarms: async () => phone.alarms.length > 0,
   cancelAllAlarms: async () => {
     if (phone.alarmsFail) throw new Error("AlarmKit couldn't list the alarms.");
     const cancelled = phone.alarms.length;

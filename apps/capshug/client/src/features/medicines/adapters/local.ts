@@ -5,6 +5,8 @@ import {
   alarmCoverageSchema,
   remindersStopAt,
   badgeTargets,
+  basicMedicineLimit,
+  type ChapterFact,
   courseEndSchema,
   createMedicineSchema,
   doseChangesSchema,
@@ -12,6 +14,7 @@ import {
   isRunningLow,
   runsOut,
   doseTiming,
+  takeWindow,
   doseVerb,
   doseVersionsSchema,
   doseWindows,
@@ -191,38 +194,24 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     runNext: controls.runNext,
     requireAccount: () => account.requireAccount(),
   });
-  const {
-    medicineStore,
-    doseStore,
-    deviceStore,
-    preferenceStore,
-    achievementStore,
-    importStore,
-    rhythmStore,
-    alarmsOf,
-    forgetDevices,
-    forgetAchievements,
-    forgetImport,
-  } = inMemoryDatabase(newId, isMissedBy);
-  const devicesContext = { reminders: deviceStore, accountId: localAccountId, now };
+  const db = inMemoryDatabase(newId, isMissedBy);
+  const devicesContext = { reminders: db.deviceStore, accountId: localAccountId, now };
   const drafts = localDraftModel(now);
   const writer = localChapterModel();
   const language = (): RhythmLanguage =>
     options.language?.().toLowerCase().startsWith("pt") ? "pt-BR" : "en";
   const catalog = createLocalCatalog(options.catalog ?? catalogSample);
   const context = createDosesContext({
-    store: medicineStore,
-    doses: doseStore,
+    store: db.medicineStore,
+    doses: db.doseStore,
     rules: {
-      limits: {
-        medicinesPerAccount: limits.medicinesPerAccount,
-        recentActivity: limits.recentActivity,
-      },
+      limits,
       unitFits,
       unitForForm,
       newMedicineDefaults,
       doseWindows,
       doseTiming,
+      takeWindow,
       deleteReopens,
       inListOrder,
       isRunningLow,
@@ -233,11 +222,11 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     now,
     newId,
   });
-  const achievementsContext = { ...context, achievements: achievementStore, badgeTargets };
-  const preferencesContext = { ...context, reminders: preferenceStore };
-  const importsContext = { ...context, imports: importStore };
+  const achievementsContext = { ...context, achievements: db.achievementStore, badgeTargets };
+  const preferencesContext = { ...context, reminders: db.preferenceStore };
+  const importsContext = { ...context, imports: db.importStore };
 
-  const rhythmContext = { ...context, rhythm: rhythmStore };
+  const rhythmContext = { ...context, rhythm: db.rhythmStore };
 
   async function awarding(changes: DoseChanges) {
     await awardAchievements(achievementsContext, changes);
@@ -245,14 +234,28 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     return changes;
   }
 
-  async function begin(operation: Operation) {
-    await controls.runNext(operation);
-    account.requireAccount();
+  const canTrack = () => subscription.active() || db.basicTracking();
+
+  function requirePaidReport() {
+    if (db.returning()) subscription.requireSubscription();
   }
 
-  async function beginChange(operation: Operation) {
-    await begin(operation);
-    subscription.requireSubscription();
+  async function writeFacts(facts: ChapterFact[]) {
+    requirePaidReport();
+    return writer.write(facts);
+  }
+
+  async function begin(
+    operation: Operation,
+    access: "read" | "track" | "paid" | "archive" = "read",
+  ) {
+    await controls.runNext(operation);
+    account.requireAccount();
+    if (access === "read" || subscription.active()) return context;
+    const allowed =
+      access === "archive" ? db.returning() : access === "track" && db.basicTracking();
+    if (!allowed) subscription.requireSubscription();
+    return { ...context, medicineLimit: basicMedicineLimit };
   }
 
   return {
@@ -262,12 +265,12 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     ...subscription.methods,
     async deleteAccount() {
       await account.methods.deleteAccount();
-      await medicineStore.deleteOwnedBy(localAccountId);
-      forgetDevices();
-      forgetAchievements();
-      forgetImport();
+      await db.medicineStore.deleteOwnedBy(localAccountId);
+      db.forgetDevices();
+      db.forgetAchievements();
+      db.forgetImport();
     },
-    alarmsOf,
+    alarmsOf: db.alarmsOf,
     lastEmail: account.lastEmail,
     anotherDevice: account.anotherDevice,
     openLink: account.openLink,
@@ -317,17 +320,20 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       );
     },
     async createMedicine(input: CreateMedicine) {
-      await beginChange("createMedicine");
+      const access = await begin(
+        "createMedicine",
+        typeof input.stock === "number" ? "paid" : "track",
+      );
       const parsed = parse(createMedicineSchema, input);
       const timeZone = options.timeZone?.() ?? "UTC";
       if (!timeZoneSchema.safeParse(timeZone).success) fail(400, "invalid_input");
       return checked(
         medicineSchema,
-        await refusing(() => createMedicine(context, parsed, timeZone)),
+        await refusing(() => createMedicine(access, parsed, timeZone)),
       );
     },
     async draftMedicines(input: DraftMedicines) {
-      await beginChange("draftMedicines");
+      await begin("draftMedicines", "paid");
       const source = parse(draftMedicinesSchema, input);
       const { drafts: read } = drafts.draft();
       return checked(medicineDraftsSchema, {
@@ -335,7 +341,7 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       });
     },
     async updateMedicine(medicineId: string, input: UpdateMedicine) {
-      await beginChange("updateMedicine");
+      await begin("updateMedicine", "track");
       const changes = parse(updateMedicineSchema, input);
       return checked(
         medicineSchema,
@@ -343,11 +349,11 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       );
     },
     async deleteMedicine(medicineId: string) {
-      await beginChange("deleteMedicine");
+      await begin("deleteMedicine", "track");
       await refusing(() => deleteMedicine(context, medicineId));
     },
     async pauseMedicine(medicineId: string, input: PauseMedicine) {
-      await beginChange("pauseMedicine");
+      await begin("pauseMedicine", "track");
       const { until } = parse(pauseMedicineSchema, input);
       return checked(
         medicineSchema,
@@ -355,24 +361,24 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       );
     },
     async resumeMedicine(medicineId: string) {
-      await beginChange("resumeMedicine");
-      return checked(medicineSchema, await refusing(() => resumeMedicine(context, medicineId)));
+      const access = await begin("resumeMedicine", "track");
+      return checked(medicineSchema, await refusing(() => resumeMedicine(access, medicineId)));
     },
     async archiveMedicine(medicineId: string) {
-      await beginChange("archiveMedicine");
+      await begin("archiveMedicine", "archive");
       return checked(medicineSchema, await refusing(() => archiveMedicine(context, medicineId)));
     },
     async restoreMedicine(medicineId: string) {
-      await beginChange("restoreMedicine");
-      return checked(medicineSchema, await refusing(() => restoreMedicine(context, medicineId)));
+      const access = await begin("restoreMedicine", "track");
+      return checked(medicineSchema, await refusing(() => restoreMedicine(access, medicineId)));
     },
     async setCourseEnd(medicineId: string, input: CourseEnd) {
-      await beginChange("setCourseEnd");
+      await begin("setCourseEnd", "track");
       const end = parse(courseEndSchema, input);
       return checked(medicineSchema, await refusing(() => setCourseEnd(context, medicineId, end)));
     },
     async recordStock(medicineId: string, input: StockMovementInput) {
-      await beginChange("recordStock");
+      await begin("recordStock", "paid");
       const movement = parse(stockMovementInputSchema, input);
       return checked(
         medicineSchema,
@@ -384,16 +390,13 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       await begin("day");
       const query = parse(todayQuerySchema, { date });
       const today = await refusing(() => readToday(context, query.date));
-      const stopsAt = subscription.active() ? null : remindersStopAt(planEndedAt ?? createdAt);
+      const stopsAt = canTrack() ? null : remindersStopAt(planEndedAt ?? createdAt);
       return checked(todaySchema, {
         ...today,
         remindersStopOn: stopsAt === null ? null : localDateOf(stopsAt, today.timeZone ?? "UTC"),
         remindersStopAt: stopsAt,
-        remindersStopReason: subscription.active()
-          ? null
-          : planEndedAt === null
-            ? "never_subscribed"
-            : "plan_ended",
+        remindersStopReason:
+          stopsAt === null ? null : planEndedAt === null ? "never_subscribed" : "plan_ended",
       });
     },
     async widgetSnapshot(signal?: AbortSignal) {
@@ -402,11 +405,11 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       return checked(widgetSnapshotSchema, {
         ...(await refusing(() => readUpcoming(context))),
         medicines: await refusing(() => readWidgetMedicines(context)),
-        subscriptionRequired: !subscription.active(),
+        subscriptionRequired: !canTrack(),
       });
     },
     async takeDoses(input: TakeDoses) {
-      await beginChange("takeDoses");
+      await begin("takeDoses", "track");
       const { doses, takenAt } = parse(takeDosesSchema, input);
       return checked(
         doseChangesSchema,
@@ -414,17 +417,17 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       );
     },
     async skipDoses(input: DoseVersions) {
-      await beginChange("skipDoses");
+      await begin("skipDoses", "track");
       const { doses } = parse(doseVersionsSchema, input);
       return checked(doseChangesSchema, await refusing(() => skipDoses(context, doses)));
     },
     async undoDoses(input: DoseVersions) {
-      await beginChange("undoDoses");
+      await begin("undoDoses", "track");
       const { doses } = parse(doseVersionsSchema, input);
       return checked(doseChangesSchema, await refusing(() => undoDoses(context, doses)));
     },
     async snoozeDoses(input: SnoozeDoses) {
-      await beginChange("snoozeDoses");
+      await begin("snoozeDoses", "track");
       const { doses, minutes, snoozedAt } = parse(snoozeDosesSchema, input);
       return checked(
         doseChangesSchema,
@@ -432,7 +435,7 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       );
     },
     async takeAsNeeded(medicineId: string, input: TakeAsNeeded) {
-      await beginChange("takeAsNeeded");
+      await begin("takeAsNeeded", "track");
       const dose = parse(takeAsNeededSchema, input);
       return checked(
         doseChangesSchema,
@@ -446,7 +449,7 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       return checked(historySchema, await refusing(() => readHistory(context, query.date)));
     },
     async editDose(doseId: string, input: EditDose) {
-      await beginChange("editDose");
+      await begin("editDose", "track");
       const edit = parse(editDoseSchema, input);
       return checked(
         doseChangesSchema,
@@ -454,17 +457,17 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       );
     },
     async deleteDoses(input: DoseVersions) {
-      await beginChange("deleteDoses");
+      await begin("deleteDoses", "track");
       const { doses } = parse(doseVersionsSchema, input);
       return checked(doseChangesSchema, await refusing(() => deleteDoses(context, doses)));
     },
     async editRefill(refillId: string, input: EditRefill) {
-      await beginChange("editRefill");
+      await begin("editRefill", "paid");
       const changes = parse(editRefillSchema, input);
       return checked(medicineSchema, await refusing(() => editRefill(context, refillId, changes)));
     },
     async deleteRefill(refillId: string) {
-      await beginChange("deleteRefill");
+      await begin("deleteRefill", "paid");
       return checked(medicineSchema, await refusing(() => deleteRefill(context, refillId)));
     },
     async report(query: ReportQuery, signal?: AbortSignal) {
@@ -476,6 +479,7 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     async reportPdf(query: ReportPdfQuery, signal?: AbortSignal) {
       stopIfAborted(signal);
       await begin("reportPdf");
+      requirePaidReport();
       const parsed = parse(reportPdfQuerySchema, query);
       const pdf = await refusing(() =>
         readReportPdf(context, parsed, (key, values) => translator(parsed.language)(key, values)),
@@ -501,9 +505,7 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       await begin("writeChapter");
       return checked(
         rhythmChapterSchema,
-        await refusing(() =>
-          writeChapter(rhythmContext, milestone, language(), async (facts) => writer.write(facts)),
-        ),
+        await refusing(() => writeChapter(rhythmContext, milestone, language(), writeFacts)),
       );
     },
     async rhythmMonth(month: string, signal?: AbortSignal) {
@@ -518,9 +520,7 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       await begin("writeMonth");
       return checked(
         rhythmMonthSchema,
-        await refusing(() =>
-          writeMonth(rhythmContext, month, language(), async (facts) => writer.write(facts)),
-        ),
+        await refusing(() => writeMonth(rhythmContext, month, language(), writeFacts)),
       );
     },
     async summarizeMonth(month: string) {
@@ -528,9 +528,9 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
         context,
         month,
         options.timeZone?.() ?? "UTC",
-        await achievementStore.earned(localAccountId),
+        await db.achievementStore.earned(localAccountId),
       );
-      if (summary !== null) await rhythmStore.keepMonth(localAccountId, summary, now());
+      if (summary !== null) await db.rhythmStore.keepMonth(localAccountId, summary, now());
       return summary;
     },
     async legacyImportReceipt(signal?: AbortSignal) {

@@ -85,6 +85,11 @@ enum PhoneAlarms {
     }
   }
 
+  static func hasAlarms() throws -> Bool {
+    guard AlarmManager.shared.authorizationState == .authorized else { return false }
+    return try !AlarmManager.shared.alarms.isEmpty
+  }
+
   static func cancelAll() throws -> Int {
     guard AlarmManager.shared.authorizationState == .authorized else { return 0 }
     let alarms = try AlarmManager.shared.alarms

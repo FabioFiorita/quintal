@@ -7,13 +7,14 @@ import { switchedNotice } from "./switched.ts";
 
 type StartOptions = Omit<
   Parameters<typeof keepAlarmsCurrent>[0],
-  "clock" | "deviceId" | "appReturns" | "now" | "onSwitchedToNotifications"
+  "preserveOld" | "clock" | "deviceId" | "appReturns" | "now" | "onSwitchedToNotifications"
 > & { alarms: AlarmClock; notifications: Notifications };
 
 export function startAlarms({ alarms, notifications, ...options }: StartOptions) {
   const keeping = keepAlarmsCurrent({
     ...options,
     clock: alarms,
+    preserveOld: () => notifications.hasOldAppReminders(),
     onSwitchedToNotifications(names) {
       const { title, body } = switchedNotice(options.t, names);
       Alert.alert(title, body, [

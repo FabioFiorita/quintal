@@ -36,16 +36,6 @@ function doseTime(dueAt: string, timeZone: string, device: ReminderDevice) {
   }).format(Date.parse(dueAt));
 }
 
-function oneEach(notices: readonly DueNotice[]) {
-  const byMedicine = new Map<string, DueNotice>();
-  for (const notice of notices) {
-    if (!byMedicine.has(notice.medicineId)) byMedicine.set(notice.medicineId, notice);
-  }
-  return [...byMedicine.values()].sort((a, b) =>
-    a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
-  );
-}
-
 export function doseNotice(
   t: Translate,
   group: NoticeGroup,
@@ -53,28 +43,30 @@ export function doseNotice(
   device: ReminderDevice,
   stopsOn: string | null,
 ): PushMessage {
-  const medicines = oneEach(notices);
-  const [only] = medicines;
-  const one = medicines.length === 1 && only !== undefined;
+  const [only] = notices;
+  const oneMedicine = only && notices.every(({ medicineId }) => medicineId === only.medicineId);
   const followUp = group.kind === "follow_up";
   const verb = doseVerb(...notices.map(({ form }) => form));
   const amountOf = (notice: DueNotice) => amountWords(t, device.language, notice.amount, notice);
-  const title = one
+  const title = oneMedicine
     ? t(followUp ? "reminders.followUpOne" : "reminders.dueOne", { name: only.name, context: verb })
     : t(followUp ? "reminders.followUpMany" : "reminders.dueMany", { context: verb });
-  const what = one
-    ? [
-        followUp
-          ? t("reminders.wasDue", {
-              amount: amountOf(only),
-              time: doseTime(group.dueAt, only.timeZone, device),
-              context: verb,
-            })
-          : t("reminders.doseOne", { amount: amountOf(only), name: only.name, context: verb }),
-      ]
-    : medicines.map((notice) =>
-        t("reminders.amountOf", { amount: amountOf(notice), name: notice.name }),
-      );
+  const what =
+    notices.length === 1 && only
+      ? [
+          followUp
+            ? t("reminders.wasDue", {
+                amount: amountOf(only),
+                time: doseTime(group.dueAt, only.timeZone, device),
+                context: verb,
+              })
+            : t("reminders.doseOne", { amount: amountOf(only), name: only.name, context: verb }),
+        ]
+      : notices
+          .toSorted((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }))
+          .map((notice) =>
+            t("reminders.amountOf", { amount: amountOf(notice), name: notice.name }),
+          );
   const data: PushData = {
     kind: followUp ? "doses_follow_up" : "doses_due",
     dueAt: group.dueAt,
