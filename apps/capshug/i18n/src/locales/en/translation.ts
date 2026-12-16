@@ -1232,6 +1232,7 @@ export default {
   "widget.runsOutTomorrow": "Stock runs out tomorrow",
   "widget.runsOutInDays": "Stock runs out in {{days}} days",
   "siri.logDose": "Log a dose",
+  "siri.reviewDose": "Dose not recorded. Open Capshug to check the time.",
   "siri.refill": "Refill a medicine",
   "siri.runningLow": "What's running low",
   "siri.pause": "Pause a medicine",

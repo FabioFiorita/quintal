@@ -307,23 +307,6 @@
         }
       }
     },
-    "siri.reviewDose" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dose not recorded. Open Capshug to check the time."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dose não registrada. Abra o Capshug para conferir o horário."
-          }
-        }
-      }
-    },
     "siri.refill" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -388,6 +371,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pronto. %1$@ saiu da pausa."
+          }
+        }
+      }
+    },
+    "siri.reviewDose" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dose not recorded. Open Capshug to check the time."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dose não registrada. Abra o Capshug para conferir o horário."
           }
         }
       }

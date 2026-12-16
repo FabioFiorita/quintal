@@ -1249,6 +1249,7 @@ export default {
   "widget.runsOutTomorrow": "O estoque acaba amanhã",
   "widget.runsOutInDays": "O estoque acaba em {{days}} dias",
   "siri.logDose": "Registrar uma dose",
+  "siri.reviewDose": "Dose não registrada. Abra o Capshug para conferir o horário.",
   "siri.refill": "Repor um remédio",
   "siri.runningLow": "O que está acabando",
   "siri.pause": "Pausar um remédio",
