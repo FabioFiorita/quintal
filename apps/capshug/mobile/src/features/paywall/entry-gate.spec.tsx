@@ -120,6 +120,23 @@ describe("opening the app while the server can't answer", () => {
     await expect.element(page.getByText("Opened /subscribe")).not.toBeInTheDocument();
   });
 
+  test("a failed receipt lookup offers another check before asking someone to subscribe", async () => {
+    await show(<App />, {
+      before: async (client) => {
+        client.lapse();
+        client.failNext(
+          "legacyImportReceipt",
+          new CapshugApiError(503, { error: "subscription_check_failed" }),
+        );
+      },
+    });
+    await expect
+      .element(page.getByText("Capshug couldn't check your subscription just now. Try again."))
+      .toBeVisible();
+    await page.getByRole("button", { name: "Try again" }).click();
+    await expect.element(page.getByText("Opened /subscribe")).toBeVisible();
+  });
+
   test("a lapsed account whose medicines keep failing opens Today instead of the paywall", async () => {
     let medicines = { calls: { count: 0 }, answerFirst: () => {} };
     await show(<App />, {

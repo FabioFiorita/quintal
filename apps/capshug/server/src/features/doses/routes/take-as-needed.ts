@@ -34,7 +34,7 @@ const route = createRoute({
 export const takeAsNeededRoute = medicineRoutes().openapi(route, async (context) => {
   const { medicineId } = context.req.valid("param");
   const input = context.req.valid("json");
-  const doseContext = await medicinesContext(context, "change");
+  const doseContext = await medicinesContext(context, "track");
   const changes = await takeAsNeeded(doseContext, medicineId, input);
   await awardAchievements(achievementsContext(context, doseContext), changes);
   await openChapters(context, doseContext, changes);

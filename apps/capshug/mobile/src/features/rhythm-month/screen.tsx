@@ -1,3 +1,4 @@
+import { useTrackingAccess } from "../paywall/gate.ts";
 import { useAiChoice } from "@quintal/ai/client";
 import { useRhythmMonth, useWriteMonth } from "@capshug/client";
 import type { RhythmMonth } from "@capshug/contracts";
@@ -42,8 +43,11 @@ function useWritten(summary: RhythmMonth) {
   const { aiChoice } = useIntegrations();
   const choice = useAiChoice(aiChoice);
   const write = useWriteMonth();
+  const { canWriteSummary } = useTrackingAccess();
   const unwritten =
-    choice?.consented && summary.sentences === null ? `${summary.month}:${locale}` : undefined;
+    canWriteSummary && choice?.consented && summary.sentences === null
+      ? `${summary.month}:${locale}`
+      : undefined;
   useWhenReady(unwritten, () => write.mutate(summary));
 }
 
