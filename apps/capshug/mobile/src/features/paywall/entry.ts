@@ -12,6 +12,10 @@ export interface EntryFacts {
   readonly carriedOver: boolean;
 }
 
+function hasLifetimeAccess(subscription: Subscription | undefined) {
+  return subscription?.active === true && subscription.expiresAt === null;
+}
+
 export function entry({
   signedIn,
   verified,
@@ -29,7 +33,7 @@ export function entry({
   const settled = ready && !imports;
   const lapsed = settled && subscription?.active === false;
   const newcomer = lapsed && !imported && medicineCount === 0;
-  const carriedOver = settled && syncedOver && subscription?.active === true;
+  const carriedOver = settled && syncedOver && hasLifetimeAccess(subscription);
   const welcomesBack = !signedIn && returning;
   const welcomes = !signedIn || (reachedAccount && (unconfirmed || (newcomer && !returning)));
   const confirmsEmail = unconfirmed && !welcomes;

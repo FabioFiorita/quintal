@@ -318,6 +318,11 @@ describe("adding a medicine by hand on the phone", () => {
     await button("Add").click();
     await expect.element(page.getByText("Enter the medicine's name.")).toBeVisible();
     await expect.element(page.getByText("Enter the dose as a number, up to 1,000.")).toBeVisible();
+    await textbox("Name").fill("Dipi");
+    await button("Dipirona Sódica").click();
+    await expect.element(page.getByText("Enter the medicine's name.")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Enter the dose as a number, up to 1,000.")).toBeVisible();
+    await expect.element(page.getByText("Check the fields marked above.")).toBeVisible();
     await pick(pickerField("Time 2"), "08:00");
     await button("Add").click();
     await expect
@@ -335,6 +340,9 @@ describe("adding a medicine by hand on the phone", () => {
     await button("Add").click();
     await expect.element(page.getByText("Check the fields marked above.")).toBeVisible();
     await expect.element(textbox("Name")).toBeInViewport();
+    await textbox("Name").fill("Dipi");
+    await expect.element(page.getByText("Enter the medicine's name.")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Check the fields marked above.")).not.toBeInTheDocument();
     expect(created).not.toHaveBeenCalled();
   });
 

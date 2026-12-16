@@ -100,7 +100,7 @@ New customers need a subscription. The yearly plan offers a free week to eligibl
 
 ### SUB-5 Old Pro buyers get the subscription free
 
-- Does: An Apple ID that bought the old app's one-time Pro upgrade gets the subscription for good, on iPhone and iPad, with no tap and no Apple ID prompt. When the phone holds the old app's data, the app checks the store silently once per account on that phone, right after sign-in, and opening the app waits for that check. The server's answer decides: an old buyer sees "Your Pro purchase still counts" once, then Today, with no paywall; without Pro, SUB-1 applies. RevenueCat maps the old product to the subscription, proven with a sandbox purchase first.
+- Does: An Apple ID that bought the old app's one-time Pro upgrade gets the subscription for good, on iPhone and iPad, with no tap and no Apple ID prompt. When the phone holds the old app's data, the app checks the store silently once per account on that phone, right after sign-in, and opening the app waits for that check. Only active access with no expiry can show "Your Pro purchase still counts" once. An active plan with an end date opens Today after the import offer, even if the phone remembers a previous purchase. Without Pro, SUB-1 applies. RevenueCat maps the old product to the subscription, proven with a sandbox purchase first.
 - Surfaces: ios, server
 - Check: server: a RevenueCat stub returning a lifetime entitlement → active with no expiry.
   - mobile: the check runs once per account on the phone, only with the old app's data, and a failed check runs again on the next launch.
