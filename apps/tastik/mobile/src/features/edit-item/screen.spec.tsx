@@ -9,6 +9,31 @@ const nextPaint = () => new Promise(requestAnimationFrame);
 describe("editing an item on the phone", () => {
   const { show } = useTestScreen();
 
+  for (const kind of ["stepper", "kanban"] as const)
+    test("keeps newer progress when renaming a " + kind, async () => {
+      const ids = { list: "", item: "" };
+      function Screen() {
+        return <EditItemScreen listId={ids.list} itemId={ids.item} />;
+      }
+      const { client } = await show(<Screen />, {
+        lists: [{ name: "Groceries", kind, items: [{ name: "Rice" }] }],
+        before: async (local) => {
+          ids.list = (await local.listLists())[0]!.id;
+          ids.item = (await local.getList(ids.list)).items[0]!.id;
+        },
+      });
+      await page.getByRole("textbox", { name: "Item name" }).fill("Brown rice");
+      await client.updateItem(
+        ids.list,
+        ids.item,
+        kind === "stepper" ? { count: 6 } : { stage: "done" },
+      );
+      await page.getByRole("button", { name: "Save" }).click();
+      const read = async () => (await client.getList(ids.list)).items[0]!;
+      await expect.poll(async () => (await read()).name).toBe("Brown rice");
+      expect(await read()).toMatchObject(kind === "stepper" ? { count: 6 } : { stage: "done" });
+    });
+
   test("says a failed save at the end of the form, above the pinned Save, not under the name", async () => {
     const ids = { list: "", item: "" };
     function Screen() {

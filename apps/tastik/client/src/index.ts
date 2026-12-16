@@ -169,6 +169,7 @@ export {
   type UpdateItemVariables,
 } from "./features/lists/update-item.ts";
 export {
+  listEdits,
   updateListMutationOptions,
   useUpdateList,
   type UpdateListVariables,

@@ -1,4 +1,4 @@
-import { useList, useUpdateList } from "@tastik/client";
+import { listEdits, useList, useUpdateList } from "@tastik/client";
 import type { ListDetail } from "@tastik/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -17,7 +17,8 @@ function EditListForm({ list }: { list: ListDetail }) {
   const { t } = useLanguage();
   const router = useRouter();
   const updateList = useUpdateList();
-  const fields = useListFields(list);
+  const [original] = useState(list);
+  const fields = useListFields(original);
   const [nameProblem, setNameProblem] = useState<string>();
   const [saveProblem, setSaveProblem] = useState<string>();
   const [failedSaves, setFailedSaves] = useState(0);
@@ -32,10 +33,22 @@ function EditListForm({ list }: { list: ListDetail }) {
     setNameProblem(undefined);
     setSaveProblem(undefined);
     const { kind, icon, color, hideCheckboxes, showTotal } = fields;
+    const changes = listEdits(original, {
+      name: valid,
+      kind,
+      icon,
+      color,
+      hideCheckboxes,
+      showTotal,
+    });
+    if (Object.values(changes).every((change) => change === undefined)) {
+      router.back();
+      return;
+    }
     updateList.mutate(
       {
         listId: list.id,
-        changes: { name: valid, kind, icon, color, hideCheckboxes, showTotal },
+        changes,
       },
       {
         onSuccess: () => router.back(),
