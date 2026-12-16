@@ -840,6 +840,7 @@ export default {
   "reminders.take_inject": "Mark as injected",
   "reminders.snooze5": "Snooze 5 min",
   "reminders.snooze15": "Snooze 15 min",
+  "reminders.checkTime": "Open Capshug to check the time.",
   "reminders.notRecorded": "Dose not recorded",
   "reminders.notSnoozed": "Reminder not snoozed",
   "reminders.needsSubscription": "This needs a subscription. Open Capshug to subscribe.",

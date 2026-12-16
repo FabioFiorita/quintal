@@ -1374,3 +1374,26 @@ describe("a reminder that never reaches the phone is reported", () => {
     expect(sentText).not.toContain("time to take");
   });
 });
+
+test("REM-5: use the first review time in the group and recalculate after a partial take", async () => {
+  const ana = await signUp();
+  const first = await create(ana.token, "A", { schedules: [daily(["08:00", "16:00"])] });
+  await create(ana.token, "B", { schedules: [daily(["08:00", "18:00"])] });
+  await register(ana.token);
+  await runAt(eightAm);
+  expect(server.push.sent[0]?.data).toMatchObject({ reviewAt: minutesAfter(eightAm, 432) });
+  const due = (await today(ana.token)).groups[0]?.doses.find((d) => d.medicineId === first.id);
+  if (!due) throw new Error("No morning dose");
+  expect(
+    (
+      await call(ana.token, "POST", "/doses/take", {
+        doses: [{ id: due.id, version: due.version }],
+      })
+    ).status,
+  ).toBe(200);
+  await runAt(minutesAfter(eightAm, 30));
+  expect(server.push.sent.at(-1)?.data).toMatchObject({
+    kind: "doses_follow_up",
+    reviewAt: minutesAfter(eightAm, 540),
+  });
+});

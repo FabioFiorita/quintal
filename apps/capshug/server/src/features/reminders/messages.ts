@@ -1,4 +1,4 @@
-import { doseCategories, doseVerb, type PushData } from "@capshug/contracts";
+import { doseCategories, doseVerb, takeWindow, type PushData } from "@capshug/contracts";
 import type { PushMessage } from "../../integrations/push/messages.ts";
 import { amountWords } from "../medicines/amount.pure.ts";
 import {
@@ -75,7 +75,14 @@ export function doseNotice(
     : medicines.map((notice) =>
         t("reminders.amountOf", { amount: amountOf(notice), name: notice.name }),
       );
+  const reviewAt = Math.min(
+    ...notices.map(
+      (notice) =>
+        takeWindow(notice, notice.nextDoseAt, notice.scheduleKind ?? undefined).until ?? Infinity,
+    ),
+  );
   const data: PushData = {
+    ...(Number.isFinite(reviewAt) ? { reviewAt: new Date(reviewAt).toISOString() } : {}),
     kind: followUp ? "doses_follow_up" : "doses_due",
     dueAt: group.dueAt,
     doses: notices.map(({ doseId, version }) => ({ id: doseId, version })),
