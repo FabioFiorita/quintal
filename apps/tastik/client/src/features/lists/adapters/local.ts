@@ -586,7 +586,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     return kind;
   }
 
-  function createItem(me: Person, listId: string, input: CreateItem): Item {
+  function createItem(me: Person, listId: string, input: CreateItem, onInsert?: () => void): Item {
     const list = findList(me, listId);
     const { id, kind: requested, name, ...fields } = parse(createItemSchema, input);
     const kind = kindIn(list.kind, requested, fields);
@@ -597,6 +597,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     const createdAt = now();
     const created = newItem(list, { id, kind, name, ...fields }, createdAt, me.id);
     replaceList({ ...list, updatedAt: createdAt, records: [...list.records, recordOf(created)] });
+    onInsert?.();
     return checked(itemSchema, created);
   }
 
@@ -1013,9 +1014,9 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       world.lists = world.lists.filter((list) => list.id !== listId);
       changed(listId);
     },
-    async createItem(listId: string, input: CreateItem) {
+    async createItem(listId: string, input: CreateItem, onInsert?: () => void) {
       const me = await beginListChange("createItem", listId);
-      return createItem(me, listId, input);
+      return createItem(me, listId, input, onInsert);
     },
     async updateItem(listId: string, itemId: string, input: UpdateItem) {
       const me = await beginListChange("updateItem", listId);

@@ -628,7 +628,7 @@ export async function createItem(
   context: ListsContext,
   listId: string,
   input: ItemChanges & { id: string; name: string; kind?: ItemKind },
-): Promise<Item> {
+) {
   const { store, rules } = context;
   const { id, kind: requested, name, ...fields } = input;
   const tagId = fields.tagId ?? null;
@@ -638,11 +638,11 @@ export async function createItem(
   const kind = kindIn(rules, list.kind, requested, fields);
   if (tagId !== null && tagListId !== listId) throw new ListsError("tag_not_found");
   const replayed = await replayedAdd(context, listId, id, itemListId);
-  if (replayed) return replayed;
+  if (replayed) return { item: replayed, created: false };
   if (itemCount >= rules.limits.itemsPerList) throw new ListsError("item_limit_reached");
   const item = freshItem(context, { id, listId, kind, name }, fields, context.now());
   await store.insertItem(item, null);
-  return item;
+  return { item, created: true };
 }
 
 export interface NewItem extends ItemChanges {

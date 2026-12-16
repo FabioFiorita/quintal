@@ -538,6 +538,27 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
     await expect.element(page.getByRole("button", { name: "Desfazer" })).not.toBeInTheDocument();
     expect((await client.getList(listId)).items).toMatchObject([{ name: "Leite" }]);
   });
+  test("a lost response followed by a rename never offers to undo the replay", async () => {
+    const { client, listId } = await openList([
+      { name: "Market", kind: "simple", items: [{ name: "Tea" }] },
+    ]);
+    const write = client.createItem.bind(client);
+    let attempts = 0;
+    client.createItem = async (...args) => {
+      const item = await write(...args);
+      if (++attempts === 1) {
+        await client.updateItem(listId, item.id, { name: "Decaf", version: item.version });
+        throw new TypeError("Lost response");
+      }
+      return item;
+    };
+    await add("Coffee");
+    await expect.element(page.getByText("Decaf", { exact: true })).toBeVisible();
+    expect(attempts).toBe(2);
+    expect(page.getByRole("button", { name: "Undo", exact: true }).query()).toBeNull();
+    expect((await client.getList(listId)).items.map((item) => item.name)).toEqual(["Tea", "Decaf"]);
+  });
+
   test("undo addition is removed on sign out", async () => {
     await openList([{ name: "Market", kind: "simple" }]);
     await add("Milk");

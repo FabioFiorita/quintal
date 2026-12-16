@@ -65,7 +65,7 @@ export interface TastikClient extends AccountClient {
   updateListPreferences(listId: string, input: UpdateListPreferences): Promise<ListPreferences>;
   preferences(signal?: AbortSignal): Promise<AccountPreferences>;
   updatePreferences(input: UpdateAccountPreferences): Promise<AccountPreferences>;
-  createItem(listId: string, input: CreateItem): Promise<Item>;
+  createItem(listId: string, input: CreateItem, onInsert?: () => void): Promise<Item>;
   updateItem(listId: string, itemId: string, input: UpdateItem): Promise<Item>;
   moveItem(listId: string, itemId: string, input: MoveItem): Promise<ListDetail>;
   deleteItem(listId: string, itemId: string): Promise<void>;

@@ -5911,7 +5911,16 @@
         },
         "responses": {
           "201": {
-            "description": "Item added at the end of the list",
+            "description": "The new item or the current item on replay",
+            "headers": {
+              "Tastik-Item-Created": {
+                "description": "Only present on the original insert, never on replay.",
+                "schema": {
+                  "type": "string",
+                  "enum": ["1"]
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
