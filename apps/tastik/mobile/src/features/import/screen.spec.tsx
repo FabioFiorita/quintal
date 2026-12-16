@@ -28,7 +28,7 @@ describe("bringing Tastik 4's lists into the account", () => {
     await expect
       .element(
         page.getByText(
-          "Lists other people shared with you stay with them. Ask them to share again.",
+          "Lists shared with you aren't included. Ask the owners for new invitations.",
         ),
       )
       .toBeVisible();
@@ -123,11 +123,9 @@ describe("bringing Tastik 4's lists into the account", () => {
     expect(await client.listLists()).toHaveLength(before);
   });
 
-  test("after a skipped move, the current lists come in now and the older ones are said to come later", async () => {
+  test("after a skipped move, the current lists come in now and the older ones stay on the device", async () => {
     const { client } = await show(<ImportRoute />, { oldApp: oldTastikPhones.skippedMove });
-    const later = page.getByText(
-      "Older lists that haven't been moved yet come in with a coming update.",
-    );
+    const later = page.getByText("This version of Tastik can't import your older lists.");
     await expect.element(later).toBeVisible();
     await button("Bring them in").click();
     await expect.element(later).toBeVisible();
@@ -143,9 +141,7 @@ describe("bringing Tastik 4's lists into the account", () => {
       </>,
       { oldApp: skippedMoveNothingYet },
     );
-    await expect
-      .element(page.getByText("Your lists are safe on this device").first())
-      .toBeVisible();
+    await expect.element(page.getByText("Your lists are on this device").first()).toBeVisible();
     await expect.element(page.getByText("Bring them in")).not.toBeInTheDocument();
     expect(await client.v4ImportReceipt()).toBeNull();
   });
@@ -153,6 +149,13 @@ describe("bringing Tastik 4's lists into the account", () => {
   test("in Brazilian Portuguese", async () => {
     await show(<ImportRoute />, { oldApp: oldTastikPhones.everyday, locale: "pt-BR" });
     await expect.element(page.getByText("Suas listas de antes da atualização")).toBeVisible();
+    await expect
+      .element(
+        page.getByText(
+          "As listas compartilhadas com você ficam de fora. Peça novos convites a quem criou as listas.",
+        ),
+      )
+      .toBeVisible();
     await button("Trazer as listas").click();
     await expect.element(page.getByText("Suas listas chegaram")).toBeVisible();
   });

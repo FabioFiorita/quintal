@@ -57,4 +57,12 @@ describe("the lists screen on the phone", () => {
     await expect.element(page.getByText("Calculator", { exact: true })).toBeVisible();
     await expect.element(page.getByText("0 of 0 done")).not.toBeInTheDocument();
   });
+
+  test("shows one completed item in Portuguese", async () => {
+    await show(<ListsScreen />, {
+      locale: "pt-BR",
+      lists: [{ name: "Viagem", kind: "simple", items: [{ name: "Passaporte", done: true }] }],
+    });
+    await expect.element(page.getByText("Progresso: 1 de 1", { exact: true })).toBeVisible();
+  });
 });

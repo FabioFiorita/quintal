@@ -19,7 +19,7 @@ export default {
   "try.stage.todo": "A fazer",
   "try.stage.doing": "Fazendo",
   "try.stage.done": "Feito",
-  "try.progress": "{{done}} de {{total}} feitos",
+  "try.progress": "Progresso: {{done}} de {{total}}",
   "try.newItem": "Novo item",
   "try.add": "Adicionar",
   "try.addPlaceholder": "Adicione um item",
@@ -1005,7 +1005,7 @@ export default {
   "onboarding.item.swimsuit": "Roupa de banho",
   "import.offerTitle": "Suas listas de antes da atualização",
   "import.offerBody":
-    "O Tastik encontrou as listas que você tinha neste aparelho antes da atualização. Traga para a sua conta e tenha elas onde você entrar.",
+    "O Tastik encontrou estas listas neste aparelho. Você pode trazê-las para a sua conta e acessá-las em outros aparelhos.",
   "import.bringIn": "Trazer as listas",
   "import.notNow": "Agora não",
   "import.bringing": "Trazendo suas listas",
@@ -1015,9 +1015,9 @@ export default {
   "import.failedBody": "Suas listas continuam neste aparelho. Confira sua conexão e tente de novo.",
   "import.tryAgain": "Tentar de novo",
   "import.continue": "Continuar",
-  "import.waitingTitle": "Suas listas estão seguras neste aparelho",
+  "import.waitingTitle": "Suas listas estão neste aparelho",
   "import.waitingBody":
-    "Algumas estão guardadas onde esta versão do Tastik ainda não alcança. Uma próxima atualização traz todas juntas.",
+    "Esta versão do Tastik não consegue importar essas listas. Você pode continuar usando o app sem elas.",
   "import.receiptTitle": "Suas listas já chegaram",
   "import.receiptBody":
     "Esta conta trouxe as listas em {{date}}. Cada conta faz isso uma vez, então nada mais foi adicionado.",
@@ -1026,10 +1026,9 @@ export default {
   "import.leftBehindOne": "1 lista, item ou etiqueta passou dos limites do Tastik e não veio.",
   "import.leftBehind":
     "{{number}} listas, itens ou etiquetas passaram dos limites do Tastik e não vieram.",
-  "import.olderLater":
-    "Listas mais antigas, que ainda não foram transferidas, chegam numa próxima atualização.",
+  "import.olderLater": "Esta versão do Tastik não consegue importar suas listas mais antigas.",
   "import.sharedNote":
-    "Listas que outras pessoas compartilharam com você ficam com elas. Peça para compartilharem de novo.",
+    "As listas compartilhadas com você ficam de fora. Peça novos convites a quem criou as listas.",
   "import.lists": "Listas",
   "import.items": "Itens",
   "import.tags": "Etiquetas",
@@ -1037,14 +1036,14 @@ export default {
   "import.untitledItem": "Item sem nome",
   "import.row": "Trazer suas listas",
   "import.rowDetail": "Listas que você tinha neste aparelho antes da atualização.",
-  "import.rowWaiting": "Suas listas estão seguras neste aparelho",
-  "import.rowWaitingDetail": "Uma próxima atualização traz elas.",
+  "import.rowWaiting": "Suas listas estão neste aparelho",
+  "import.rowWaitingDetail": "Esta versão não consegue importar essas listas.",
   "import.rowImported": "Listas trazidas",
   "welcomeBack.title": "Que bom ter você de volta",
   "welcomeBack.lead":
-    "Suas listas continuam seguras neste aparelho. Você pode trazer tudo para o novo app logo depois de criar sua conta.",
+    "Suas listas estão neste aparelho. Ao entrar, você pode escolher se quer trazê-las para a sua conta.",
   "welcomeBack.leadWaiting":
-    "Suas listas continuam seguras neste aparelho. Uma próxima atualização vai trazer tudo para o novo app.",
+    "Suas listas estão neste aparelho. Esta versão do Tastik não consegue importá-las.",
   "welcomeBack.noteHeading": "Um recado do Fábio",
   "welcomeBack.noteOrigin":
     "Criei a primeira versão do Tastik na faculdade para organizar minhas próprias listas. Ver o app ajudar tantas pessoas ao longo desse tempo significa muito para mim.",
@@ -1053,22 +1052,20 @@ export default {
   "welcomeBack.signature": "Fábio, criador do Tastik",
   "welcomeBack.continue": "Ver o que mudou",
   "welcomeBack.whatsNewTitle": "Por que uma conta, e o que há de novo",
-  "welcomeBack.whatsNewLead":
-    "Passar a usar uma conta permite sincronizar tudo com segurança onde você estiver e entregar mais qualidade e novidades.",
-  "welcomeBack.highlightDevicesTitle": "iPhone, iPad, Mac e web",
+  "welcomeBack.whatsNewLead": "Sua conta mantém suas listas sincronizadas entre aparelhos.",
+  "welcomeBack.highlightDevicesTitle": "iPhone, iPad e web",
   "welcomeBack.highlightDevicesDetail":
-    "Abra e edite as mesmas listas no celular, no app para Mac ou em qualquer navegador.",
-  "welcomeBack.highlightSyncTitle": "Sincronização e compartilhamento confiáveis",
+    "Entre com a mesma conta para ver suas listas em cada aparelho.",
+  "welcomeBack.highlightSyncTitle": "Compartilhamento de listas",
   "welcomeBack.highlightSyncDetail":
-    "Suas listas ficam salvas e atualizam rápido entre seus aparelhos e com quem você convidar.",
+    "Quem criou a lista precisa enviar novos convites para voltar a compartilhá-la.",
   "welcomeBack.highlightAiTitle": "Jeitos mais práticos de adicionar itens",
   "welcomeBack.highlightAiDetail":
-    "Conte com IA onde ela ajuda, como ditar itens em voz alta ou adicionar vários de uma vez.",
+    "O ditado transforma fala em texto. A Adição inteligente usa IA para separar o texto em itens.",
   "welcomeBack.createAccount": "Ir para a conta",
   "welcomeBack.accountTitle": "Crie sua conta",
   "welcomeBack.accountSignInTitle": "Entre na sua conta",
   "welcomeBack.accountLead":
-    "Logo em seguida, vamos trazer suas listas deste aparelho para a sua conta.",
-  "welcomeBack.accountLeadWaiting":
-    "Logo em seguida, você já entra no novo app. Suas listas antigas continuam seguras neste aparelho.",
+    "Ao entrar, você pode trazer suas listas para a sua conta ou pular essa etapa.",
+  "welcomeBack.accountLeadWaiting": "Você pode usar o Tastik sem importar suas listas antigas.",
 } as const satisfies Record<keyof typeof en, string>;

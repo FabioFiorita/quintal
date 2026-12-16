@@ -993,7 +993,7 @@ export default {
   "onboarding.item.swimsuit": "Swimsuit",
   "import.offerTitle": "Your lists from before the update",
   "import.offerBody":
-    "Tastik found the lists you kept on this device before the update. Bring them into your account to have them wherever you sign in.",
+    "Tastik found these lists on this device. You can add them to your account to access them wherever you sign in.",
   "import.bringIn": "Bring them in",
   "import.notNow": "Not now",
   "import.bringing": "Bringing your lists in",
@@ -1003,9 +1003,9 @@ export default {
   "import.failedBody": "Your lists are still on this device. Check your connection and try again.",
   "import.tryAgain": "Try again",
   "import.continue": "Continue",
-  "import.waitingTitle": "Your lists are safe on this device",
+  "import.waitingTitle": "Your lists are on this device",
   "import.waitingBody":
-    "Some of them are kept where this version of Tastik can't reach yet. A coming update brings them all in together.",
+    "This version of Tastik can't import these lists. You can keep using Tastik without them.",
   "import.receiptTitle": "Your lists are already in",
   "import.receiptBody":
     "This account brought in its lists on {{date}}. Each account does this once, so nothing more was added.",
@@ -1014,9 +1014,8 @@ export default {
   "import.leftBehindOne": "1 list, item or tag went past Tastik's limits and wasn't brought in.",
   "import.leftBehind":
     "{{number}} lists, items or tags went past Tastik's limits and weren't brought in.",
-  "import.olderLater": "Older lists that haven't been moved yet come in with a coming update.",
-  "import.sharedNote":
-    "Lists other people shared with you stay with them. Ask them to share again.",
+  "import.olderLater": "This version of Tastik can't import your older lists.",
+  "import.sharedNote": "Lists shared with you aren't included. Ask the owners for new invitations.",
   "import.lists": "Lists",
   "import.items": "Items",
   "import.tags": "Tags",
@@ -1024,14 +1023,14 @@ export default {
   "import.untitledItem": "Untitled item",
   "import.row": "Bring in your lists",
   "import.rowDetail": "Lists you kept on this device before the update.",
-  "import.rowWaiting": "Your lists are safe on this device",
-  "import.rowWaitingDetail": "A coming update brings them in.",
+  "import.rowWaiting": "Your lists are on this device",
+  "import.rowWaitingDetail": "This version can't import them.",
   "import.rowImported": "Lists brought in",
   "welcomeBack.title": "Welcome back to Tastik",
   "welcomeBack.lead":
-    "Your lists are still safe on this device. You can bring them into the new app right after you create your account.",
+    "Your lists are on this device. After you sign in, you can choose whether to bring them into your account.",
   "welcomeBack.leadWaiting":
-    "Your lists are still safe on this device. A coming update will bring them into the new app.",
+    "Your lists are on this device. This version of Tastik can't import them.",
   "welcomeBack.noteHeading": "A note from Fábio",
   "welcomeBack.noteOrigin":
     "I built the first version of Tastik in college to keep my own lists organized. Seeing it help so many people along the way has meant the world to me.",
@@ -1040,22 +1039,20 @@ export default {
   "welcomeBack.signature": "Fábio, creator of Tastik",
   "welcomeBack.continue": "See what changed",
   "welcomeBack.whatsNewTitle": "Why an account, and what is new",
-  "welcomeBack.whatsNewLead":
-    "Moving to an account lets Tastik sync reliably everywhere you use it and move much faster on quality and new features.",
-  "welcomeBack.highlightDevicesTitle": "iPhone, iPad, Mac and the web",
+  "welcomeBack.whatsNewLead": "Your account keeps your lists in sync across devices.",
+  "welcomeBack.highlightDevicesTitle": "iPhone, iPad and the web",
   "welcomeBack.highlightDevicesDetail":
-    "Open and edit the same lists on your phone, on the Mac app, or in any browser.",
-  "welcomeBack.highlightSyncTitle": "Reliable sync and sharing",
+    "Sign in with the same account to see your lists on each device.",
+  "welcomeBack.highlightSyncTitle": "Sharing your lists",
   "welcomeBack.highlightSyncDetail":
-    "Your lists stay backed up and update quickly across devices and with people you share them with.",
+    "To keep sharing a list, its owner needs to send new invitations.",
   "welcomeBack.highlightAiTitle": "Smart ways to add items",
   "welcomeBack.highlightAiDetail":
-    "Use AI where it helps, like speaking items out loud or adding several at once.",
+    "Dictation turns speech into text. Smart Add uses AI to split text into items.",
   "welcomeBack.createAccount": "Continue to account",
   "welcomeBack.accountTitle": "Create your account",
   "welcomeBack.accountSignInTitle": "Sign in to your account",
   "welcomeBack.accountLead":
-    "Right after this, we will bring your lists from this device into your account.",
-  "welcomeBack.accountLeadWaiting":
-    "Right after this, you will be ready in the new app. Your old lists stay safe on this device.",
+    "After you sign in, you can bring your lists into your account or skip this step.",
+  "welcomeBack.accountLeadWaiting": "You can use Tastik without importing your older lists.",
 } as const;
