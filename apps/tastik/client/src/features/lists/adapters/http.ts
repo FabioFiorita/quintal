@@ -20,6 +20,8 @@ import {
   smartAddResultSchema,
   v4ImportResultSchema,
   v4ImportStatusSchema,
+  v4ActiveListsSchema,
+  type V4ActiveLists,
   type V4ImportPayload,
   connectedAssistantsSchema,
   oauthConsentSchema,
@@ -112,6 +114,18 @@ export function createTastikClient(
       return readResponse(
         await subscription.management.$get(undefined, { init: { signal } }),
         subscriptionManagementSchema,
+      );
+    },
+    async v4ActiveLists(signal?: AbortSignal) {
+      return readResponse(
+        await imports.v4["active-lists"].$get(undefined, { init: { signal } }),
+        v4ActiveListsSchema.nullable(),
+      );
+    },
+    async setV4ActiveLists(input: V4ActiveLists) {
+      return readResponse(
+        await imports.v4["active-lists"].$put({ json: input }),
+        v4ActiveListsSchema,
       );
     },
     async v4ImportReceipt(signal?: AbortSignal) {

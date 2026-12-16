@@ -21,7 +21,7 @@ import {
   type Details,
 } from "../../ui/index.ts";
 import { localDate } from "../../ui/dates.ts";
-import { useWhenSubscribed } from "../paywall/gate.ts";
+import { useTrackingAccess } from "../paywall/gate.ts";
 import { OverTime, Outcomes, Spending } from "../reports/screen.tsx";
 import { doseStatusText, refillText } from "../history/wording.ts";
 import { formatDay } from "../medicines/course.ts";
@@ -168,7 +168,7 @@ function RecentActivity({ medicine }: { medicine: Medicine }) {
   const { t, locale } = useLanguage();
   const clock = useClock();
   const router = useRouter();
-  const whenSubscribed = useWhenSubscribed();
+  const access = useTrackingAccess();
   const activity = useMedicineActivity(medicine.id);
   const offline = useIsOffline();
   if (activity.isPending && offline) {
@@ -202,7 +202,7 @@ function RecentActivity({ medicine }: { medicine: Medicine }) {
                   medicine,
                   doseStatusText(t, clock, dose, medicine),
                 )}
-                onPress={whenSubscribed(() => router.navigate(`/history/${date}/doses/${dose.id}`))}
+                onPress={access.track(() => router.navigate(`/history/${date}/doses/${dose.id}`))}
               />
             );
           })}
@@ -217,7 +217,7 @@ function RecentActivity({ medicine }: { medicine: Medicine }) {
                 key={refill.id}
                 day={formatDay(date, locale)}
                 facts={{ text: refillText(t, locale, refill, medicine) }}
-                onPress={whenSubscribed(() =>
+                onPress={access.paid(() =>
                   router.navigate(`/history/${date}/refills/${refill.id}`),
                 )}
               />

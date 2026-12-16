@@ -44,7 +44,7 @@ const route = createRoute({
 export const smartAddRoute = listRoutes().openapi(route, async (context) => {
   const { listId } = context.req.valid("param");
   const { note } = context.req.valid("json");
-  const lists = await listChangeContext(context, listId);
+  const lists = await listChangeContext(context, listId, "paid");
   await requireSubscription(subscriptionsContext(context.env), lists.accountId);
   const { list, tags } = await listWithRoomForItems(lists, listId);
   const answer = await generateForAccount(

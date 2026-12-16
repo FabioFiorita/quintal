@@ -116,3 +116,17 @@ test("a plan in Apple's billing grace period keeps access while RevenueCat still
   expect(await check("eva")).toBe(true);
   expect(rows.get("eva")).toMatchObject({ active: false, expiresAt: iso(lastSeen) });
 });
+
+test("a check just before expiry cannot confirm a lapse during an outage", async () => {
+  const { local, check, open, change, later } = setup();
+  local.subscribe("ana", iso(start + 30_000));
+  await open("ana");
+  later(31_000);
+  local.unreachable = true;
+  await expect(change("ana")).rejects.toThrow("subscription_check_failed");
+  expect(await check("ana")).toBe(false);
+
+  local.unreachable = false;
+  local.subscribe("ana", iso(start + day));
+  await expect(change("ana")).resolves.toBeUndefined();
+});

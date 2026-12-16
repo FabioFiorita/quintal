@@ -19,7 +19,7 @@ import {
   type Details,
 } from "../../ui/index.ts";
 import { TabHeader } from "../account/tab-header.tsx";
-import { useWhenSubscribed } from "../paywall/gate.ts";
+import { useTrackingAccess } from "../paywall/gate.ts";
 import { Section } from "../today/dose-line.tsx";
 import { DayBar } from "./day-bar.tsx";
 import { loadProblem } from "./problems.ts";
@@ -81,7 +81,7 @@ function DayRecords({
   const { t, locale } = useLanguage();
   const clock = useClock();
   const router = useRouter();
-  const whenSubscribed = useWhenSubscribed();
+  const access = useTrackingAccess();
   const byId = new Map(medicines.map((medicine) => [medicine.id, medicine]));
   const doses = history.doses.flatMap((dose) => {
     const medicine = byId.get(dose.medicineId);
@@ -104,7 +104,7 @@ function DayRecords({
               key={dose.id}
               medicine={medicine}
               facts={historyDoseFacts(t, locale, clock, dose, medicine)}
-              onPress={whenSubscribed(() =>
+              onPress={access.track(() =>
                 router.navigate(`/history/${history.date}/doses/${dose.id}`),
               )}
             />
@@ -118,7 +118,7 @@ function DayRecords({
               key={refill.id}
               medicine={medicine}
               facts={{ text: refillText(t, locale, refill, medicine) }}
-              onPress={whenSubscribed(() =>
+              onPress={access.paid(() =>
                 router.navigate(`/history/${history.date}/refills/${refill.id}`),
               )}
             />

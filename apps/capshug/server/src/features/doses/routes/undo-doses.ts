@@ -25,5 +25,5 @@ const route = createRoute({
 
 export const undoDosesRoute = medicineRoutes().openapi(route, async (context) => {
   const { doses } = context.req.valid("json");
-  return context.json(await undoDoses(await medicinesContext(context, "change"), doses), 200);
+  return context.json(await undoDoses(await medicinesContext(context, "track"), doses), 200);
 });

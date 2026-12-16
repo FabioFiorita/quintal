@@ -4,6 +4,7 @@ export interface EntryFacts {
   readonly signedIn: boolean;
   readonly verified: boolean;
   readonly subscription: Subscription | undefined;
+  readonly imported?: boolean;
   readonly medicineCount: number | undefined;
   readonly reachedAccount: boolean;
   readonly importing: boolean;
@@ -16,6 +17,7 @@ export function entry({
   verified,
   subscription,
   medicineCount,
+  imported,
   reachedAccount,
   importing,
   returning,
@@ -26,7 +28,7 @@ export function entry({
   const imports = ready && importing;
   const settled = ready && !imports;
   const lapsed = settled && subscription?.active === false;
-  const newcomer = lapsed && medicineCount === 0;
+  const newcomer = lapsed && !imported && medicineCount === 0;
   const carriedOver = settled && syncedOver && subscription?.active === true;
   const welcomesBack = !signedIn && returning;
   const welcomes = !signedIn || (reachedAccount && (unconfirmed || (newcomer && !returning)));

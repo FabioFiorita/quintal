@@ -19,11 +19,11 @@ export function NewListScreen() {
   const createList = useCreateList();
   const describeList = useDescribeList();
   const newId = useNewId();
-  const aiFeatures = useAiFeatures();
+  const fields = useListFields();
+  const aiFeatures = useAiFeatures() && !fields.free;
   const afterConsent = useAiConsent();
   const [chosenWay, setWay] = useState<Way>("describe");
   const way: Way = aiFeatures ? chosenWay : "name";
-  const fields = useListFields();
   const [description, setDescription] = useState("");
   const [problem, setProblem] = useState<string>();
   const pending = createList.isPending || describeList.isPending;

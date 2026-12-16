@@ -26,13 +26,13 @@ export function Stepper({
   onValueChange: (value: number) => void;
 }) {
   const button = buttonVariants({ variant: "outline", size: "icon-sm" });
+  const stepsToZero = Math.ceil(value / step);
   return (
     <NumberInput
-      value={value}
+      value={stepsToZero}
       min={0}
-      step={step}
       locale={locale}
-      onValueChange={(next) => onValueChange(next ?? 0)}
+      onValueChange={(next) => onValueChange(next ? value + (next - stepsToZero) * step : 0)}
     >
       <NumberInputGroup className="flex items-center gap-1.5">
         <NumberInputDecrement aria-label={fewer} className={button}>

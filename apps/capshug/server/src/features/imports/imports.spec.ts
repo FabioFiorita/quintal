@@ -11,7 +11,7 @@ import type {
   Today,
 } from "@capshug/contracts";
 import { tokenSessionHeader } from "@quintal/auth/contracts";
-import { afterAll, beforeEach, expect, test } from "vitest";
+import { afterAll, beforeEach, expect, test, vi } from "vitest";
 import { createTestApp, testOrigin } from "../../../testing.ts";
 
 const evening = "2026-12-04T22:00:00.000Z";
@@ -512,7 +512,52 @@ test("a save that loses a race with another import adds nothing", async () => {
   expect(await rowCounts()).toEqual(before);
 });
 
-test("SUB-1: an account that never paid imports and reads everything, and changes still ask for a subscription", async () => {
+test("an imported routine keeps actionable dose reminders beyond the free month", async ({
+  onTestFinished,
+}) => {
+  vi.useFakeTimers({ toFake: ["Date"], now: Date.parse(evening) });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  server.store.subscribeEveryone = false;
+  const { token } = await signUp();
+  await json(
+    await call(token, "POST", "/imports/legacy", {
+      ...fiveSeed,
+      medicines: fiveSeed.medicines.slice(0, 1),
+    }),
+    201,
+  );
+  const day = await json<Today>(await call(token, "GET", "/today?date=2026-12-04"));
+  expect(day.remindersStopAt).toBeNull();
+  await json(
+    await call(token, "POST", "/devices", {
+      id: crypto.randomUUID(),
+      pushToken: "ExponentPushToken[legacy]",
+      platform: "ios",
+      language: "pt-BR",
+      criticalAlertsEnabled: false,
+    }),
+  );
+  clock.now = "2027-01-12T11:00:00.000Z";
+  await server.runJob(clock.now);
+  const alert = server.push.sent.find(
+    (message) => message.kind === "alert" && message.data.kind === "doses_due",
+  );
+  expect(alert).toMatchObject({
+    category: expect.any(String),
+    body: expect.stringContaining("Losartana"),
+  });
+  if (alert?.kind !== "alert" || alert.data.kind !== "doses_due")
+    throw new Error("Missing reminder");
+  await json(await call(token, "POST", "/doses/take", { doses: alert.data.doses }));
+  server.push.sent.length = 0;
+  clock.now = "2027-01-12T11:30:00.000Z";
+  await server.runJob(clock.now);
+  expect(server.push.sent.filter((message) => message.kind === "alert")).toEqual([]);
+});
+
+test("SUB-1: above two non-archived medicines, reads and reminder grace continue until the person archives or subscribes", async () => {
   server.store.subscribeEveryone = false;
   const ana = await signUp();
   await json(await call(ana.token, "POST", "/imports/legacy", fiveSeed), 201);
@@ -531,6 +576,9 @@ test("SUB-1: an account that never paid imports and reads everything, and change
   ).toHaveLength(2);
   expect(server.store.checks).toBe(0);
 
+  const widget = () =>
+    call(ana.token, "GET", "/widgets/snapshot").then((response) => json(response));
+  expect(await widget()).toMatchObject({ subscriptionRequired: true });
   const [taken] = day.doses;
   for (const [method, path, body] of [
     ["PATCH", `/medicines/${losartana.id}`, { version: losartana.version, name: "Losartan" }],
@@ -545,6 +593,13 @@ test("SUB-1: an account that never paid imports and reads everything, and change
       error: "subscription_required",
     });
   }
+  await json(
+    await call(ana.token, "POST", `/medicines/${byName(medicines, "Vitamina D").id}/archive`),
+  );
+  expect(await widget()).toMatchObject({ subscriptionRequired: false });
+  expect(await json(await call(ana.token, "GET", "/history?date=2026-12-02"))).toMatchObject({
+    doses: day.doses,
+  });
 });
 
 test("asks for a sign-in", async () => {
@@ -706,6 +761,27 @@ test("IMP-2: chapters and badges the old app's doses already passed unlock at im
     [10, 25, 50, 100].map((count) => ({ badge: `takenTotal${count}`, earnedAt: evening })),
   );
   expect(server.push.sent.filter(({ kind }) => kind === "alert")).toEqual([]);
+});
+
+test("a returning user keeps written chapters but needs a plan to generate new ones", async () => {
+  server.store.subscribeEveryone = false;
+  const { token, accountId } = await signUp();
+  await importOne(token, { stock: 30, doses: takenEverySixHours(120) });
+  const write = () => call(token, "POST", "/rhythm/chapters/50/sentences");
+  await json(await write(), 402);
+  expect(server.ai.requests).toHaveLength(0);
+  server.store.subscribe(accountId, "2027-01-01T00:00:00.000Z");
+  await server.forgetSubscription(accountId);
+  const profile = await json<RhythmProfile>(await call(token, "GET", "/rhythm/profile"));
+  const sentences = profile.chapters[0]!.facts.map((_, index) =>
+    index === 0 ? "First fact." : "Another fact.",
+  );
+  server.ai.answer({ sentences });
+  expect(await json(await write())).toMatchObject({ sentences });
+  server.store.subscribers.delete(accountId);
+  await server.forgetSubscription(accountId);
+  expect(await json(await write())).toMatchObject({ sentences });
+  expect(server.ai.requests).toHaveLength(1);
 });
 
 test("an imported medicine with 30 left after 120 taken doses and no refill is a box of 30, not 150", async () => {

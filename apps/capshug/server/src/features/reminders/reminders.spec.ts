@@ -15,6 +15,7 @@ import { createPostHogServerErrorReporting } from "@quintal/integrations/server/
 import { createTestApp, testOrigin } from "../../../testing.ts";
 import { expoPush } from "../../integrations/push/expo.ts";
 import { fakeExpoApi } from "../../integrations/push/testing.ts";
+import { noticesPerRun } from "./job.ts";
 
 const start = "2026-12-04T10:00:00.000Z";
 const clock = { now: start };
@@ -58,7 +59,7 @@ function call(token: string, method: string, path: string, body?: unknown) {
   });
 }
 
-function daily(times: string[]): ScheduleInput {
+function daily(times: string[]): Extract<ScheduleInput, { kind: "times" }> {
   return {
     id: crypto.randomUUID(),
     kind: "times",
@@ -397,6 +398,55 @@ test("REM-3: three doses at 08:00 share one push that lists all three", async ()
       body: "1 comprimido de Atorvastatina\n1 comprimido de Losartana\n1 comprimido de Metformina",
     }),
   ]);
+});
+
+test("REM-3 and REM-4: the last account on a full page gets every dose, then only those still open", async () => {
+  const other = await signUp("other@example.com");
+  const earlier = await create(other.token, "Earlier", { schedules: [daily(["07:59"])] });
+  const earlierDoses = noticesPerRun - 2;
+  await server.db
+    .prepare(`
+      WITH RECURSIVE copies(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM copies WHERE n < ?)
+      INSERT INTO doses (id, medicine_id, schedule_id, series_id, local_due, due_at, amount,
+        status, source, missed_after, next_notify_at, version, created_at, updated_at)
+      SELECT id || n, medicine_id, schedule_id, series_id || n, local_due, due_at, amount,
+        status, source, missed_after, next_notify_at, version, created_at, updated_at
+      FROM doses, copies WHERE medicine_id = ? AND due_at = ?
+    `)
+    .bind(earlierDoses - 1, earlier.id, minutesAfter(eightAm, -1))
+    .run();
+
+  const { token } = await signUp();
+  const taken = await create(token, "Ana");
+  await create(token, "Bia");
+  await create(token, "Cris");
+  await create(token, "Dani");
+  await register(token);
+  await register(token, { language: "pt-BR" });
+
+  async function expectGroup(kind: "doses_due" | "doses_follow_up", names: string[]) {
+    const open = (await dueDoses(token)).map(({ id, version }) => ({ id, version }));
+    expect(open).toHaveLength(names.length);
+    expect(server.push.sent.splice(0)).toMatchObject(
+      ["1 pill of", "1 comprimido de"].map((amount) => ({
+        body: names.map((name) => `${amount} ${name}`).join("\n"),
+        data: { kind, doses: expect.arrayContaining(open) },
+      })),
+    );
+  }
+
+  await runAt(eightAm);
+  await expectGroup("doses_due", ["Ana", "Bia", "Cris", "Dani"]);
+  await runAt(minutesAfter(eightAm, 1));
+  expect(sent()).toEqual([]);
+
+  clock.now = minutesAfter(eightAm, 10);
+  await take(token, [taken]);
+  sent();
+  await runAt(minutesAfter(eightAm, 30));
+  await expectGroup("doses_follow_up", ["Bia", "Cris", "Dani"]);
+  await runAt(minutesAfter(eightAm, 31));
+  expect(sent()).toEqual([]);
 });
 
 test("REM-1 and REM-4: a dose taken before its time gets no reminder and no follow-up", async () => {
@@ -1373,4 +1423,37 @@ describe("a reminder that never reaches the phone is reported", () => {
     expect(sentText).not.toContain("Losartana");
     expect(sentText).not.toContain("time to take");
   });
+});
+
+test("REM-3 and REM-4: both amounts on one medicine are visible and taken together", async () => {
+  const { token } = await signUp();
+  await create(token, "Mira", {
+    stock: 30,
+    schedules: [
+      daily(["08:00"]),
+      { ...daily(["08:00"]), unit: "week", weekdays: [5], times: [{ time: "08:00", amount: 2 }] },
+    ],
+  });
+  await register(token);
+  const portuguese = await register(token, { language: "pt-BR" });
+
+  await runAt(eightAm);
+  await runAt(minutesAfter(eightAm, 30));
+  expect(server.push.sent).toHaveLength(4);
+  for (const message of server.push.sent) {
+    if (message.kind !== "alert" || !("doses" in message.data)) throw new Error("Expected doses");
+    expect(message.data.doses).toHaveLength(2);
+    expect(message.title).toContain("Mira");
+    expect(message.body?.split("\n").sort()).toEqual(
+      message.token === portuguese.pushToken
+        ? ["1 comprimido de Mira", "2 comprimidos de Mira"]
+        : ["1 pill of Mira", "2 pills of Mira"],
+    );
+  }
+  const followUp = server.push.sent.at(-1)!;
+  if (!("doses" in followUp.data)) throw new Error("Expected a dose action");
+  expect((await call(token, "POST", "/doses/take", { doses: followUp.data.doses })).status).toBe(
+    200,
+  );
+  expect(await (await call(token, "GET", "/medicines")).json()).toMatchObject([{ stock: 27 }]);
 });

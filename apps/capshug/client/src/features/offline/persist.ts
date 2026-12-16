@@ -1,5 +1,6 @@
 import {
   doseVersionsSchema,
+  legacyImportStatusSchema,
   medicinesSchema,
   snoozeDosesSchema,
   takeAsNeededSchema,
@@ -13,6 +14,7 @@ import {
   type OfflineStorage,
 } from "@quintal/api/client";
 import { offlineAccount } from "@quintal/auth/client";
+import { subscriptionSchema } from "@quintal/subscriptions/contracts";
 import type { QueryClient, QueryKey } from "@tanstack/react-query";
 import { z } from "zod";
 import { CapshugOfflineError } from "../../errors.ts";
@@ -31,6 +33,8 @@ export const offlineStorageKey = "capshug-offline";
 function keptQuery(queryKey: QueryKey): z.ZodType | undefined {
   const [app, name, date, ...rest] = queryKey;
   if (app !== "capshug" || rest.length > 0) return undefined;
+  if (name === "subscription" && date === undefined) return subscriptionSchema;
+  if (name === "imports" && date === "legacy") return legacyImportStatusSchema.shape.receipt;
   if (name === "medicines" && date === undefined) return medicinesSchema;
   if (name === "day" && todayQuerySchema.shape.date.safeParse(date).success) return todaySchema;
   return undefined;
