@@ -6,6 +6,7 @@ import {
 import { offlineAccount } from "@quintal/auth/client";
 import { subscriptionSchema } from "@quintal/subscriptions/contracts";
 import {
+  v4ActiveListsSchema,
   accountPreferencesSchema,
   createItemSchema,
   listDetailSchema,
@@ -29,6 +30,7 @@ function keptQuery(queryKey: QueryKey): z.ZodType | undefined {
   if (app !== "tastik" || rest.length > 0) return undefined;
   if (name === "lists") return id === undefined ? listsSchema : listDetailSchema;
   if (id !== undefined) return undefined;
+  if (name === "v4-active-lists") return v4ActiveListsSchema.nullable();
   if (name === "preferences") return accountPreferencesSchema;
   if (name === "subscription") return subscriptionSchema;
   return undefined;

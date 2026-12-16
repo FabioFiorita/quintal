@@ -1,4 +1,5 @@
 import {
+  v4ActiveListsQueryOptions,
   listsQueryOptions,
   onMutationFailure,
   opensOnPaywall,
@@ -27,7 +28,13 @@ export function OpenPaywallOnRefusal() {
         const lists = queryClient.getQueryData(listsKey);
         const invitations = queryClient.getQueryData(invitationsKey);
         if (subscription.active) return;
-        if (lists && invitations && opensOnPaywall({ subscription, lists, invitations })) return;
+        const v4ActiveLists = queryClient.getQueryData(v4ActiveListsQueryOptions(client).queryKey);
+        if (
+          lists &&
+          invitations &&
+          opensOnPaywall({ subscription, lists, invitations, v4ActiveLists })
+        )
+          return;
         router.navigate("/subscribe");
       },
     });

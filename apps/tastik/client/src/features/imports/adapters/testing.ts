@@ -4,102 +4,13 @@ import type { TastikClient } from "../../../client.ts";
 import type { TastikClientSources } from "../../lists/adapters/local.ts";
 import { rejectsWith, testLimits } from "../../lists/adapters/testing.ts";
 
+import { at, item, list, v4Seed } from "./fixtures.ts";
+export { v4Seed };
+
 export interface V4ImportSetup {
   client: TastikClient;
   subscribe: () => void | Promise<void>;
 }
-
-const at = (day: number) => `2024-03-${String(day).padStart(2, "0")}T12:00:00.000Z`;
-
-type V4List = V4ImportPayload["lists"][number];
-type V4Item = V4List["items"][number];
-type Defaulted = "notes" | "url" | "tag";
-type ItemFields = V4Item extends infer Kind
-  ? Kind extends V4Item
-    ? Omit<Kind, Defaulted | "name" | "createdAt" | "updatedAt"> & Partial<Pick<Kind, Defaulted>>
-    : never
-  : never;
-
-function item(name: string, day: number, fields: ItemFields): V4Item {
-  return {
-    name,
-    notes: "",
-    url: null,
-    tag: null,
-    createdAt: at(day),
-    updatedAt: at(day),
-    ...fields,
-  };
-}
-
-function list(name: string, day: number, fields: Pick<V4List, "kind"> & Partial<V4List>): V4List {
-  return {
-    name,
-    icon: "list",
-    color: "stone",
-    hideCheckboxes: false,
-    showTotal: false,
-    showCompleted: true,
-    itemSort: { by: "manual", ascending: true },
-    tags: [],
-    items: [],
-    createdAt: at(day),
-    updatedAt: at(day + 1),
-    ...fields,
-  };
-}
-
-export const v4Seed = {
-  lists: [
-    list("Groceries", 1, {
-      kind: "stepper",
-      icon: "cart",
-      color: "green",
-      tags: ["Dairy", "dairy", "Fruit"],
-      items: [
-        item("Milk", 1, { kind: "stepper", done: false, count: -2, step: 1, tag: "DAIRY" }),
-        item("Apples", 2, { kind: "stepper", done: true, count: 3.5, step: 0.5, tag: "Fruit" }),
-        item("Bread", 3, { kind: "stepper", done: false, count: -0.5, step: 1, tag: "Bakery" }),
-      ],
-    }),
-    list("Trip costs", 5, {
-      kind: "calculator",
-      icon: "plane",
-      color: "sky",
-      hideCheckboxes: true,
-      showTotal: true,
-      items: [
-        item("Hotel", 5, {
-          kind: "calculator",
-          done: false,
-          amount: 420,
-          notes: "Two nights",
-          url: "https://example.com/booking",
-        }),
-        item("Refund", 6, { kind: "calculator", done: true, amount: -12 }),
-      ],
-    }),
-    list("Side project", 8, {
-      kind: "kanban",
-      items: [
-        item("Design", 8, { kind: "kanban", stage: "doing" }),
-        item("Ship", 9, { kind: "kanban", stage: "todo" }),
-      ],
-    }),
-    list("Weekend", 12, {
-      kind: "multi",
-      showCompleted: false,
-      itemSort: { by: "name", ascending: false },
-      tags: ["Bags"],
-      items: [
-        item("Passport", 12, { kind: "simple", done: true, tag: "bags" }),
-        item("Socks", 13, { kind: "stepper", done: false, count: -1, step: 2 }),
-        item("Taxi", 14, { kind: "calculator", done: false, amount: 18.5 }),
-        item("Visa", 15, { kind: "kanban", stage: "done" }),
-      ],
-    }),
-  ],
-} satisfies V4ImportPayload;
 
 export function testV4Import(
   name: string,
@@ -113,12 +24,16 @@ export function testV4Import(
     beforeEach(async () => {
       let sequence = 0;
       setup = await signedInWithoutSubscription({
-        limits: testLimits,
+        limits: { ...testLimits, itemsPerList: 150, tagsPerList: 10 },
         now: () => start,
         newId: () => `00000000-0000-4000-8000-${String(++sequence).padStart(12, "0")}`,
       });
       client = setup.client;
     });
+
+    function needsSubscription(change: Promise<unknown>) {
+      return rejectsWith(change, 402, "subscription_required");
+    }
 
     const receipt = {
       importedAt: start,
@@ -213,10 +128,149 @@ export function testV4Import(
       expect(await client.listLists()).toEqual(before);
     });
 
-    test("imported lists read without a subscription, and changing them asks for one", async () => {
+    test("an empty import doesn't unlock free lists", async () => {
+      expect(await client.v4ActiveLists()).toBeNull();
+      await client.importV4Data({ lists: [] });
+      expect(await client.v4ActiveLists()).toBeNull();
+      await needsSubscription(client.setV4ActiveLists({ listIds: [] }));
+      await needsSubscription(
+        client.createList({ id: client.newId(), name: "Packing", kind: "simple" }),
+      );
+    });
+
+    test("switching the editable lists preserves the others and survives an import retry", async () => {
+      const payload = {
+        lists: [
+          list("Archive", 1, { kind: "simple", archived: true }),
+          list("Shopping", 2, { kind: "stepper" }),
+          list("Packing", 3, { kind: "simple" }),
+          list("Clothes", 4, { kind: "simple" }),
+          list("Projects", 5, { kind: "simple" }),
+        ],
+      };
+      await client.importV4Data(payload);
+      const [projects, clothes, packing, shopping, archive] = await client.listLists();
+      await rejectsWith(
+        client.setV4ActiveLists({
+          listIds: [shopping!.id, packing!.id, clothes!.id, projects!.id],
+        }),
+        400,
+        "invalid_input",
+      );
+      expect(await client.v4ActiveLists()).toEqual({
+        listIds: [shopping!.id, packing!.id, clothes!.id],
+      });
+      await needsSubscription(client.updateList(projects!.id, { name: "Work" }));
+      await needsSubscription(
+        client.createList({ id: client.newId(), name: "Extra", kind: "simple" }),
+      );
+      const chosen = { listIds: [projects!.id, archive!.id] };
+      expect(await client.setV4ActiveLists(chosen)).toEqual(chosen);
+      await client.importV4Data(payload);
+      expect(await client.v4ActiveLists()).toEqual(chosen);
+      await client.updateList(projects!.id, { name: "Work" });
+      await needsSubscription(client.deleteList(packing!.id));
+      expect((await client.getList(packing!.id)).name).toBe("Packing");
+      await client.deleteList(archive!.id);
+      const added = await client.createList({ id: client.newId(), name: "Home", kind: "stepper" });
+      expect(await client.v4ActiveLists()).toEqual({ listIds: [projects!.id, added.id] });
+      await setup.subscribe();
+      await client.updateList(added.id, { kind: "calculator" });
+      expect(await client.v4ActiveLists()).toEqual({ listIds: [projects!.id] });
+    });
+
+    test("checked items count across active lists and removing them makes room", async () => {
+      await client.importV4Data({
+        lists: [
+          list("Packing", 1, {
+            kind: "simple",
+            items: Array.from({ length: 101 }, (_, index) =>
+              item(String(index), 1, { kind: "simple", done: index < 2 }),
+            ),
+          }),
+          list("Home", 2, { kind: "simple" }),
+        ],
+      });
+      const [home, packing] = await client.listLists();
+      const first = (await client.getList(packing!.id)).items[0]!;
+      await needsSubscription(client.updateItem(packing!.id, first.id, { done: false }));
+      await client.bulkItems(packing!.id, { action: "deleteCompleted" });
+      const input = { id: client.newId(), name: "Milk", done: true };
+      const added = await client.createItem(home!.id, input);
+      expect(await client.createItem(home!.id, input)).toEqual(added);
+      await needsSubscription(client.duplicateItem(home!.id, added.id, { id: client.newId() }));
+      await needsSubscription(client.createItem(packing!.id, { id: client.newId(), name: "Bag" }));
+      await client.updateItem(home!.id, added.id, { done: false });
+      await client.setV4ActiveLists({ listIds: [home!.id] });
+      await client.duplicateItem(home!.id, added.id, { id: client.newId() });
+      expect((await client.getList(packing!.id)).items).toHaveLength(99);
+    });
+
+    test("too many tags only restrict their own list until the owner removes some", async () => {
+      await client.importV4Data({
+        lists: [
+          list("Packing", 1, { kind: "simple", tags: ["A", "B", "C", "D"] }),
+          list("Home", 2, { kind: "simple" }),
+        ],
+      });
+      const [home, packing] = await client.listLists();
+      await client.createTag(home!.id, { id: client.newId(), name: "Kitchen" });
+      const tags = (await client.getList(packing!.id)).tags;
+      expect(tags).toHaveLength(4);
+      await needsSubscription(client.renameTag(packing!.id, tags[0]!.id, { name: "New" }));
+      await client.deleteTag(packing!.id, tags[0]!.id);
+      await needsSubscription(client.createTag(packing!.id, { id: client.newId(), name: "New" }));
+      await client.renameTag(packing!.id, tags[1]!.id, { name: "New" });
+    });
+
+    test("free lists keep imported icons and colors but changing either needs a subscription", async () => {
+      await client.importV4Data(v4Seed);
+      const groceries = (await client.listLists()).find((entry) => entry.kind === "stepper")!;
+      const renamed = { name: "Market", icon: "cart", color: "green" } as const;
+      expect(await client.updateList(groceries.id, renamed)).toMatchObject(renamed);
+      const home = { id: client.newId(), name: "Home", kind: "simple" } as const;
+      for (const change of [{ icon: "plane" }, { color: "sky" }] as const) {
+        await needsSubscription(client.createList({ ...home, ...change }));
+        await needsSubscription(client.updateList(groceries.id, change));
+      }
+      expect(await client.getList(groceries.id)).toMatchObject(renamed);
+      await client.createList({ ...home, icon: "list", color: "stone" });
+      await setup.subscribe();
+      expect(await client.updateList(home.id, { icon: "plane", color: "sky" })).toMatchObject({
+        icon: "plane",
+        color: "sky",
+      });
+    });
+
+    test("an importer can keep using a Stepper without unlocking paid features", async () => {
+      await client.importV4Data(v4Seed);
+      const groceries = (await client.listLists()).find((entry) => entry.kind === "stepper")!;
+      const milk = (await client.getList(groceries.id)).items[0]!;
+      expect(await client.updateItem(groceries.id, milk.id, { count: 2 })).toMatchObject({
+        count: 2,
+      });
+      expect(await client.v4ActiveLists()).toEqual({ listIds: [groceries.id] });
+      for (const change of [
+        () => client.updateList(groceries.id, { kind: "multi" }),
+        () => client.createList({ id: client.newId(), name: "Trip", kind: "calculator" }),
+        () => client.smartAddItems(groceries.id, { note: "milk and eggs" }),
+        () => client.invite(groceries.id, { email: "friend@example.com" }),
+        () =>
+          client.addAttachment(groceries.id, milk.id, {
+            id: client.newId(),
+            name: "note.txt",
+            file: new Blob(["milk"], { type: "text/plain" }),
+          }),
+      ]) {
+        await needsSubscription(change());
+      }
+    });
+
+    test("imported premium lists read without a subscription, and changing them asks for one", async () => {
       await client.importV4Data(v4Seed);
       const [weekend] = await client.listLists();
       const detail = await client.getList(weekend!.id);
+      await rejectsWith(client.setV4ActiveLists({ listIds: [detail.id] }), 400, "invalid_input");
       const passport = detail.items[0]!;
       for (const change of [
         () => client.updateList(detail.id, { name: "Packed" }),
@@ -224,7 +278,7 @@ export function testV4Import(
         () => client.updateItem(detail.id, passport.id, { done: false }),
         () => client.deleteList(detail.id),
       ]) {
-        await rejectsWith(change(), 402, "subscription_required");
+        await needsSubscription(change());
       }
       await setup.subscribe();
       await client.updateItem(detail.id, passport.id, { done: false });
@@ -257,6 +311,8 @@ export function testV4Import(
 
     test("asks for a sign-in", async () => {
       await client.signOut();
+      await rejectsWith(client.v4ActiveLists(), 401, "not_signed_in");
+      await rejectsWith(client.setV4ActiveLists({ listIds: [] }), 401, "not_signed_in");
       await rejectsWith(client.v4ImportReceipt(), 401, "not_signed_in");
       await rejectsWith(client.importV4Data(v4Seed), 401, "not_signed_in");
     });

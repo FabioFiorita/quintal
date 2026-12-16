@@ -252,6 +252,14 @@ export {
   useSubscription,
   useSubscriptionManagement,
 } from "./features/subscription/subscription.ts";
+export {
+  useV4ActiveLists,
+  useSetV4ActiveLists,
+  v4ActiveListsQueryOptions,
+  v4ListChoices,
+  v4Editing,
+  v4ItemCount,
+} from "./features/imports/active-lists.ts";
 export { importV4DataMutationOptions, useImportV4Data } from "./features/imports/import-v4-data.ts";
 export {
   useV4ImportReceipt,
