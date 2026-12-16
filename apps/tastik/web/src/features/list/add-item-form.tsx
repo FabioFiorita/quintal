@@ -101,10 +101,16 @@ export function AddItemForm({
             },
             {
               onSuccess: (detail) => {
-                const tagged = detail.items.filter((item) =>
-                  items.some((created) => created.id === item.id),
-                );
-                if (tagged.length === items.length) undo.added(tagged);
+                const expected = items.map((created) => {
+                  if (created.tagId === tagId) return created;
+                  const tagged = detail.items.find((item) => item.id === created.id);
+                  return {
+                    ...created,
+                    version: created.version + 1,
+                    updatedAt: tagged?.updatedAt ?? created.updatedAt,
+                  };
+                });
+                undo.added(expected);
               },
             },
           );

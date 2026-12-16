@@ -169,31 +169,66 @@ describe.each([1280, 320])("Smart Add at %i pixels", (width) => {
     expect(document.documentElement.scrollWidth).toBe(width);
   });
 
-  test("adds the new items to the tag the list is showing", async () => {
-    const tag = { id: "" };
-    const { client, listId } = await openGroceries("en", (local) => {
-      local.ai.answer({ items: [draft({ name: "Basil" }), draft({ name: "Mint" })] });
-      void local.listLists().then(async ([list]) => {
-        tag.id = local.newId();
-        await local.createTag(list?.id ?? "", { id: tag.id, name: "Garden" });
+  test.each(["unchanged", "checked", "renamed"])(
+    "Undo after tagging a Smart Add batch when an item is %s",
+    async (change) => {
+      const pending = Promise.withResolvers<void>();
+      const release = Promise.withResolvers<void>();
+      const tag = { id: "" };
+      const { client, listId } = await openGroceries("en", (local) => {
+        local.ai.answer({ items: [draft({ name: "Basil" }), draft({ name: "Mint" })] });
+        const bulk = local.bulkItems.bind(local);
+        local.bulkItems = async (id, input) => {
+          if (input.action === "tag") {
+            pending.resolve();
+            await release.promise;
+          }
+          return bulk(id, input);
+        };
+        void local.listLists().then(async ([list]) => {
+          tag.id = local.newId();
+          await local.createTag(list?.id ?? "", { id: tag.id, name: "Garden" });
+        });
       });
-    });
-    await expect.poll(() => tag.id).not.toBe("");
-    await page.getByRole("button", { name: /^Sort and show:/ }).click();
-    await page.getByRole("menuitemradio", { name: "Garden" }).click();
-    await userEvent.keyboard("{Escape}");
-    await field("New item").fill("basil and mint");
-    await page.getByRole("button", { name: "Smart Add" }).click();
-    await page.getByRole("button", { name: "Add", exact: true }).click();
-    await expect.element(page.getByText("Mint", { exact: true })).toBeVisible();
-    await expect
-      .poll(async () =>
-        (await client.getList(listId)).items
-          .filter((item) => item.tagId === tag.id)
-          .map((item) => item.name),
-      )
-      .toEqual(["Basil", "Mint"]);
-  });
+      await expect.poll(() => tag.id).not.toBe("");
+      await page.getByRole("button", { name: /^Sort and show:/ }).click();
+      await page.getByRole("menuitemradio", { name: "Garden" }).click();
+      await userEvent.keyboard("{Escape}");
+      await field("New item").fill("basil and mint");
+      await page.getByRole("button", { name: "Smart Add" }).click();
+      await page.getByRole("button", { name: "Add", exact: true }).click();
+      await pending.promise;
+      const mint = (await client.getList(listId)).items.find((item) => item.name === "Mint")!;
+      if (change === "checked") await client.updateItem(listId, mint.id, { done: true });
+      if (change === "renamed")
+        await client.updateItem(listId, mint.id, { name: "Peppermint", version: mint.version });
+      release.resolve();
+      const name = change === "renamed" ? "Peppermint" : "Mint";
+      await expect.element(page.getByText(name, { exact: true })).toBeVisible();
+      await expect
+        .poll(async () =>
+          (await client.getList(listId)).items
+            .filter((item) => item.tagId === tag.id)
+            .map((item) => item.name),
+        )
+        .toEqual(["Basil", name]);
+      await page.getByRole("button", { name: "Undo", exact: true }).click();
+      if (change === "unchanged") {
+        await expect
+          .poll(async () => (await client.getList(listId)).items.map((item) => item.name))
+          .toEqual(["Bread"]);
+      } else {
+        await expect
+          .element(page.getByText("This item changed elsewhere. Review it and save again.").first())
+          .toBeVisible();
+        expect((await client.getList(listId)).items).toMatchObject([
+          { name: "Bread" },
+          { name: "Basil" },
+          { name, done: change === "checked" },
+        ]);
+      }
+    },
+  );
 
   test("Smart Add is a mode: Enter adds smartly while it's on and plainly once it's off", async () => {
     const { client, listId } = await openGroceries("en", (local) =>

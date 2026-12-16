@@ -20,7 +20,7 @@ export default {
   "try.progress": "{{done}} of {{total}} done",
   "try.newItem": "New item",
   "list.itemAdded": "1 item added",
-  "list.itemsAdded": "{{count}} items added",
+  "list.itemsAdded": "{{number}} items added",
   "list.undoAdd": "Undo",
   "list.additions": "Added items",
   "try.add": "Add",
