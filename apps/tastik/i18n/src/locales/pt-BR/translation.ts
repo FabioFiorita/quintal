@@ -1003,30 +1003,26 @@ export default {
   "onboarding.item.charger": "Carregador",
   "onboarding.item.sunscreen": "Protetor solar",
   "onboarding.item.swimsuit": "Roupa de banho",
-  "import.offerTitle": "Suas listas de antes da atualização",
+  "import.offerTitle": "Listas neste aparelho",
   "import.offerBody":
     "O Tastik encontrou estas listas neste aparelho. Você pode trazê-las para a sua conta e acessá-las em outros aparelhos.",
   "import.bringIn": "Trazer as listas",
   "import.notNow": "Agora não",
   "import.bringing": "Trazendo suas listas",
-  "import.doneTitle": "Suas listas chegaram",
-  "import.doneBody": "Agora elas estão na sua conta, em todos os aparelhos onde você entrar.",
+  "import.doneTitle": "Importação concluída",
+  "import.doneBody": "As listas indicadas aqui já estão na sua conta.",
   "import.failedTitle": "Suas listas não chegaram",
   "import.failedBody": "Suas listas continuam neste aparelho. Confira sua conexão e tente de novo.",
   "import.tryAgain": "Tentar de novo",
   "import.continue": "Continuar",
-  "import.waitingTitle": "Suas listas estão neste aparelho",
-  "import.waitingBody":
-    "Esta versão do Tastik não consegue importar essas listas. Você pode continuar usando o app sem elas.",
-  "import.receiptTitle": "Suas listas já chegaram",
+  "import.receiptTitle": "Importação já realizada",
   "import.receiptBody":
-    "Esta conta trouxe as listas em {{date}}. Cada conta faz isso uma vez, então nada mais foi adicionado.",
+    "Esta conta importou as listas indicadas aqui em {{date}}. Cada conta pode importar uma vez.",
   "import.adjustedOne": "1 nome, nota ou número mudou para caber.",
   "import.adjusted": "{{number}} nomes, notas ou números mudaram para caber.",
   "import.leftBehindOne": "1 lista, item ou etiqueta passou dos limites do Tastik e não veio.",
   "import.leftBehind":
     "{{number}} listas, itens ou etiquetas passaram dos limites do Tastik e não vieram.",
-  "import.olderLater": "Esta versão do Tastik não consegue importar suas listas mais antigas.",
   "import.sharedNote":
     "As listas compartilhadas com você ficam de fora. Peça novos convites a quem criou as listas.",
   "import.lists": "Listas",
@@ -1035,15 +1031,10 @@ export default {
   "import.untitledList": "Lista sem nome",
   "import.untitledItem": "Item sem nome",
   "import.row": "Trazer suas listas",
-  "import.rowDetail": "Listas que você tinha neste aparelho antes da atualização.",
-  "import.rowWaiting": "Suas listas estão neste aparelho",
-  "import.rowWaitingDetail": "Esta versão não consegue importar essas listas.",
+  "import.rowDetail": "Veja quais listas você pode trazer para a sua conta.",
   "import.rowImported": "Listas trazidas",
   "welcomeBack.title": "Que bom ter você de volta",
-  "welcomeBack.lead":
-    "Suas listas estão neste aparelho. Ao entrar, você pode escolher se quer trazê-las para a sua conta.",
-  "welcomeBack.leadWaiting":
-    "Suas listas estão neste aparelho. Esta versão do Tastik não consegue importá-las.",
+  "welcomeBack.lead": "Ao entrar, você pode escolher se quer trazer estas listas para a sua conta.",
   "welcomeBack.noteHeading": "Um recado do Fábio",
   "welcomeBack.noteOrigin":
     "Criei a primeira versão do Tastik na faculdade para organizar minhas próprias listas. Ver o app ajudar tantas pessoas ao longo desse tempo significa muito para mim.",
@@ -1066,6 +1057,5 @@ export default {
   "welcomeBack.accountTitle": "Crie sua conta",
   "welcomeBack.accountSignInTitle": "Entre na sua conta",
   "welcomeBack.accountLead":
-    "Ao entrar, você pode trazer suas listas para a sua conta ou pular essa etapa.",
-  "welcomeBack.accountLeadWaiting": "Você pode usar o Tastik sem importar suas listas antigas.",
+    "Ao entrar, você pode trazer estas listas para a sua conta ou pular essa etapa.",
 } as const satisfies Record<keyof typeof en, string>;

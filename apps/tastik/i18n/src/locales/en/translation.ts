@@ -991,30 +991,26 @@ export default {
   "onboarding.item.charger": "Charger",
   "onboarding.item.sunscreen": "Sunscreen",
   "onboarding.item.swimsuit": "Swimsuit",
-  "import.offerTitle": "Your lists from before the update",
+  "import.offerTitle": "Lists on this device",
   "import.offerBody":
     "Tastik found these lists on this device. You can add them to your account to access them wherever you sign in.",
   "import.bringIn": "Bring them in",
   "import.notNow": "Not now",
   "import.bringing": "Bringing your lists in",
-  "import.doneTitle": "Your lists are in",
-  "import.doneBody": "They're in your account now, on every device where you sign in.",
+  "import.doneTitle": "Import complete",
+  "import.doneBody": "The lists shown here are now in your account.",
   "import.failedTitle": "Your lists didn't come in",
   "import.failedBody": "Your lists are still on this device. Check your connection and try again.",
   "import.tryAgain": "Try again",
   "import.continue": "Continue",
-  "import.waitingTitle": "Your lists are on this device",
-  "import.waitingBody":
-    "This version of Tastik can't import these lists. You can keep using Tastik without them.",
-  "import.receiptTitle": "Your lists are already in",
+  "import.receiptTitle": "Already imported",
   "import.receiptBody":
-    "This account brought in its lists on {{date}}. Each account does this once, so nothing more was added.",
+    "This account imported the lists shown here on {{date}}. Each account can import once.",
   "import.adjustedOne": "1 name, note or number was changed to fit.",
   "import.adjusted": "{{number}} names, notes or numbers were changed to fit.",
   "import.leftBehindOne": "1 list, item or tag went past Tastik's limits and wasn't brought in.",
   "import.leftBehind":
     "{{number}} lists, items or tags went past Tastik's limits and weren't brought in.",
-  "import.olderLater": "This version of Tastik can't import your older lists.",
   "import.sharedNote": "Lists shared with you aren't included. Ask the owners for new invitations.",
   "import.lists": "Lists",
   "import.items": "Items",
@@ -1022,15 +1018,11 @@ export default {
   "import.untitledList": "Untitled list",
   "import.untitledItem": "Untitled item",
   "import.row": "Bring in your lists",
-  "import.rowDetail": "Lists you kept on this device before the update.",
-  "import.rowWaiting": "Your lists are on this device",
-  "import.rowWaitingDetail": "This version can't import them.",
+  "import.rowDetail": "See which lists you can add to your account.",
   "import.rowImported": "Lists brought in",
   "welcomeBack.title": "Welcome back to Tastik",
   "welcomeBack.lead":
-    "Your lists are on this device. After you sign in, you can choose whether to bring them into your account.",
-  "welcomeBack.leadWaiting":
-    "Your lists are on this device. This version of Tastik can't import them.",
+    "After you sign in, you can choose whether to add these lists to your account.",
   "welcomeBack.noteHeading": "A note from Fábio",
   "welcomeBack.noteOrigin":
     "I built the first version of Tastik in college to keep my own lists organized. Seeing it help so many people along the way has meant the world to me.",
@@ -1053,6 +1045,5 @@ export default {
   "welcomeBack.accountTitle": "Create your account",
   "welcomeBack.accountSignInTitle": "Sign in to your account",
   "welcomeBack.accountLead":
-    "After you sign in, you can bring your lists into your account or skip this step.",
-  "welcomeBack.accountLeadWaiting": "You can use Tastik without importing your older lists.",
+    "After you sign in, you can add these lists to your account or skip this step.",
 } as const;
