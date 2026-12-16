@@ -332,6 +332,19 @@ export default {
   "paywall.continueInBrowser":
     "Termine de assinar no navegador e depois volte aqui para verificar de novo.",
   "paywall.yourLists": "Suas listas",
+  "v4Free.upgrade": "Assine para usar todos os recursos",
+  "paywall.changeRequired": "Você precisa de uma assinatura para fazer essa alteração.",
+  "v4Free.full": "Você chegou a 100 itens. Apague um item ou assine para adicionar mais.",
+  "v4Free.summary": "Você pode editar até 3 listas dos tipos Simples ou Contador de graça.",
+  "v4Free.choose": "Escolher listas",
+  "v4Free.limits":
+    "São até 100 itens no total, incluindo os concluídos, e 3 etiquetas por lista. Você ainda pode ler e copiar as outras listas.",
+  "v4Free.reduce":
+    "Remova os itens ou etiquetas que passam do limite para continuar editando ou assine.",
+  "v4Free.empty": "Crie uma lista do tipo Simples ou Contador para começar.",
+  "v4Free.failed": "Não foi possível salvar sua escolha. Tente de novo.",
+  "v4Free.usage": "{{lists}} de 3 listas, {{items}} de 100 itens",
+  "v4Free.inactive": "Esta lista está só para leitura.",
   "paywall.readOnly": "Suas próprias listas ficam só para leitura até você assinar.",
   "paywall.subscribe": "Assinar",
   "paywall.notYet":

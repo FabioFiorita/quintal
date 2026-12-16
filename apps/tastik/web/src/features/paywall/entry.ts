@@ -6,6 +6,7 @@ import {
   receivedInvitationsQueryOptions,
   subscriptionQueryOptions,
   tastikOnboarding,
+  v4ActiveListsQueryOptions,
 } from "@tastik/client";
 import type { TastikServices } from "../../app.tsx";
 
@@ -23,11 +24,12 @@ export async function firstScreen({
   try {
     const subscription = await queryClient.ensureQueryData(subscriptionQueryOptions(client));
     if (subscription.active) return "lists";
-    const [lists, invitations] = await Promise.all([
+    const [lists, invitations, v4ActiveLists] = await Promise.all([
       queryClient.ensureQueryData(listsQueryOptions(client)),
       queryClient.ensureQueryData(receivedInvitationsQueryOptions(client)),
+      queryClient.ensureQueryData(v4ActiveListsQueryOptions(client)),
     ]);
-    const account = { subscription, lists, invitations };
+    const account = { subscription, lists, invitations, v4ActiveLists };
     if (!opensOnPaywall(account)) return "lists";
     const reached = reachedAccount(tastikOnboarding, await onboarding.saved());
     return opensOnOnboarding(account, reached) ? "onboarding" : "paywall";
