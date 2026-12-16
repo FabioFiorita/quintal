@@ -45,7 +45,7 @@ function ItemRow({ item }: { item: TryItem }) {
         ) : null}
       </View>
       {item.kind === "stepper" ? <Pill label={number(item.count)} /> : null}
-      {item.kind === "calculator" ? <Pill label={number(item.amount)} /> : null}
+      {item.kind === "calculator" ? <Pill label={numbers(locale, "amount")(item.amount)} /> : null}
     </Row>
   );
 }

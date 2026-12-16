@@ -46,7 +46,7 @@ describe("the pages for AI assistants", () => {
 
   it("writes amounts and totals the way each language does", () => {
     expect(homeMarkdown("en", site)).toContain("- [ ] Drinks: 118.5");
-    expect(homeMarkdown("pt-BR", site)).toContain("- [ ] Bebidas: 118,5");
+    expect(homeMarkdown("pt-BR", site)).toContain("- [ ] Bebidas: 118,50");
     expect(homeMarkdown("en", site)).toContain("- Total: 53.5");
   });
 

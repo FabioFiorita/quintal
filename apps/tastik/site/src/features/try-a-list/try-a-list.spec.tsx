@@ -4,7 +4,7 @@ import { TryAList } from "./try-a-list.tsx";
 
 it.each([
   ["en", "Drinks, amount", "118.5"],
-  ["pt-BR", "Bebidas, valor", "118,5"],
+  ["pt-BR", "Bebidas, valor", "118,50"],
 ] as const)("offers an inline amount button in %s", (locale, label, value) => {
   const html = renderToStaticMarkup(<TryAList locale={locale} />);
   const buttons = [...html.matchAll(/<button[^>]*aria-label="([^"]+)"[^>]*>([^<]*)<\/button>/g)];

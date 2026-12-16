@@ -225,9 +225,9 @@ function ItemEditor({
   changedElsewhere: boolean;
   onChangedElsewhere: () => void;
 }) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const router = useRouter();
-  const [draft, setDraft] = useState(() => draftOf(item, item.kind));
+  const [draft, setDraft] = useState(() => draftOf(item, item.kind, "", null, locale));
   const [original] = useState(item);
   const [problem, setProblem] = useState<Problem>();
   const [failedSaves, setFailedSaves] = useState(0);

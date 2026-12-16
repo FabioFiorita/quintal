@@ -37,7 +37,6 @@ export function TryListScene({ name }: { name: StarterListName }) {
   const id = useId();
   const list = useTryList(name);
   const words = starterListWords(t);
-  const number = numbers(locale);
   const { kind, icon, color } = starterLists[name];
 
   return (
@@ -47,7 +46,7 @@ export function TryListScene({ name }: { name: StarterListName }) {
         <span className="flex-1 truncate font-medium">{words.names[name]}</span>
         <span className="text-sm text-muted-foreground tabular-nums">
           {kind === "calculator"
-            ? `${t("try.total")} ${number(list.total)}`
+            ? `${t("try.total")} ${numbers(locale, "amount")(list.total)}`
             : t("try.progress", { done: list.done, total: list.items.length })}
         </span>
       </div>
@@ -99,7 +98,7 @@ export function TryListScene({ name }: { name: StarterListName }) {
                 />
               ) : null}
               {item.kind === "calculator" ? (
-                <span className="tabular-nums">{number(item.amount)}</span>
+                <span className="tabular-nums">{numbers(locale, "amount")(item.amount)}</span>
               ) : null}
             </li>
           );

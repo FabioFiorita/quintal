@@ -128,7 +128,7 @@ export function ItemRow({
           ) : null}
           {item.kind === "calculator" ? (
             <Pill
-              label={number(item.amount)}
+              label={numbers(locale, "amount")(item.amount)}
               accessibilityLabel={t("list.editItem", { name: item.name })}
               onPress={edit}
             />

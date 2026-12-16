@@ -471,6 +471,7 @@ function ItemForm({
         <form.Field name="amount">
           {(field) => (
             <NumberField
+              amount
               label={t("list.amountField")}
               value={field.state.value}
               locale={locale}
