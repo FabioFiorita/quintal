@@ -88,6 +88,7 @@ export type TextFieldProps = {
   ref?: Ref<TextInputInstance>;
   next?: RefObject<TextInputInstance | null>;
   keepRoom?: boolean;
+  onAccessibilityEscape?: () => void;
   onFocusChange?: (focused: boolean) => void;
 } & (
   | {
@@ -117,7 +118,7 @@ function returnKey(
   }
   return {
     submitBehavior: onSubmit ? "submit" : "blurAndSubmit",
-    returnKeyType: "done",
+    returnKeyType: onSubmit && (lines === "composer" || lines === "note") ? "send" : "done",
     onSubmitEditing: onSubmit,
   } as const;
 }
@@ -148,6 +149,7 @@ export function TextField({
   ref,
   next,
   keepRoom = false,
+  onAccessibilityEscape,
   onFocusChange,
 }: TextFieldProps) {
   const quiet = useCSSVariable("--color-muted-foreground");
@@ -169,6 +171,7 @@ export function TextField({
         <TextInput
           ref={ref}
           accessibilityLabel={label}
+          onAccessibilityEscape={onAccessibilityEscape}
           value={value}
           onChangeText={onChange}
           onFocus={() => changeFocus(true)}

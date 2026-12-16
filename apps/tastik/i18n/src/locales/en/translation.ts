@@ -24,7 +24,6 @@ export default {
   "capture.undoBatch": "Undo batch",
   "capture.organize": "Organize",
   "capture.literal": "Add as written",
-  "capture.done": "Done",
   "capture.review": "Review items",
   "capture.quantity": "Quantity",
   "capture.item": "Item",

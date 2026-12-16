@@ -19,7 +19,6 @@ import {
   Text,
   TextField,
   useRenderAgainAt,
-  useKeyboardOpen,
   useLanguage,
 } from "../../ui/index.ts";
 import { useAiConsent, useAiFeatures } from "../ai/consent.ts";
@@ -43,7 +42,6 @@ export function AddItem({
   const { t, locale } = useLanguage();
   const router = useRouter();
   const input = useRef<TextInputInstance>(null);
-  const keyboardOpen = useKeyboardOpen();
   const [draft, setDraft] = useState(emptyDraft);
   const { name, amount } = draft;
   const [review, setReview] = useState<Review & { draft: typeof draft }>();
@@ -74,7 +72,7 @@ export function AddItem({
   });
 
   const multi = /[,;\n]|\s+(and|e)\s+/i.test(name) || name.length > 16;
-  function done() {
+  function dismissKeyboard() {
     dictation.cancel();
     input.current?.blur();
     Keyboard.dismiss();
@@ -126,7 +124,7 @@ export function AddItem({
       }
       return;
     }
-    done();
+    dismissKeyboard();
     setProblem(undefined);
     void afterConsent(() => sendToSmartAdd(parsed.data.note));
   }
@@ -247,6 +245,7 @@ export function AddItem({
         <View className={multi ? "w-full" : "flex-1"}>
           <TextField
             ref={input}
+            onAccessibilityEscape={dismissKeyboard}
             label={t("try.addPlaceholder")}
             hideLabel
             value={name}
@@ -254,18 +253,15 @@ export function AddItem({
             lines={multi ? "note" : "composer"}
             placeholder={dictation.placeholder(t("try.addPlaceholder"))}
             onSubmit={name.trim() ? add : undefined}
-            trailing={multi || !keyboardOpen ? undefined : <Done done={done} />}
           />
         </View>
         <Actions
           multi={multi}
           mic={dictation.mic}
-          keyboardOpen={keyboardOpen}
           hasText={!!name.trim()}
           canOrganize={aiFeatures && !review && !manualPrice}
           busy={smartAdd.isPending}
           add={add}
-          done={done}
           organize={addSmartly}
           details={openDetails}
         />
@@ -278,23 +274,19 @@ export function AddItem({
 function Actions({
   multi,
   mic,
-  keyboardOpen,
   hasText,
   canOrganize,
   busy,
   add,
-  done,
   details,
   organize,
 }: {
   multi: boolean;
   mic: React.ReactNode;
-  keyboardOpen: boolean;
   hasText: boolean;
   canOrganize: boolean;
   busy: boolean;
   add: () => void;
-  done: () => void;
   details: () => void;
   organize: () => void;
 }) {
@@ -309,7 +301,6 @@ function Actions({
         disabled={busy}
         onPress={details}
       />
-      {multi && keyboardOpen ? <Done done={done} /> : null}
       {multi ? <View className="flex-1" /> : null}
       {hasText && canOrganize ? (
         multi ? (
@@ -344,10 +335,6 @@ function useToast() {
     setToast(batch && { batch, until: Date.now() + 7000 });
   }
   return { last, remember };
-}
-function Done({ done }: { done: () => void }) {
-  const { t } = useLanguage();
-  return <IconButton icon="close" label={t("capture.done")} tone="quiet" onPress={done} />;
 }
 function UndoToast({
   last,

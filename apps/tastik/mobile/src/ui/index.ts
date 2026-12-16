@@ -47,7 +47,6 @@ export {
   useWhenReady,
   useWideScreen,
   FloatingHeader,
-  useKeyboardOpen,
   StepRow,
   paywallRoute,
   useFirstInStack,

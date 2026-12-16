@@ -26,7 +26,6 @@ export default {
   "capture.undoBatch": "Desfazer lote",
   "capture.organize": "Organizar",
   "capture.literal": "Adicionar como está",
-  "capture.done": "Concluir",
   "capture.review": "Confira os itens",
   "capture.quantity": "Quantidade",
   "capture.item": "Item",

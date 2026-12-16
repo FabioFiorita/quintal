@@ -23,10 +23,6 @@ const KeyboardAwareScroll = withUniwind(KeyboardAwareScrollView);
 const BelowTheBars = withUniwind(SafeAreaView);
 const footerGap = 28;
 
-export function useKeyboardOpen() {
-  return useKeyboardState((state) => state.isVisible);
-}
-
 export function KeyboardTracking({ children }: { children: ReactNode }) {
   return <KeyboardProvider>{children}</KeyboardProvider>;
 }
@@ -266,7 +262,7 @@ export function KeyboardFooterScreen({
   const inFront = useIsFocused();
   const [footerHeight, setFooterHeight] = useState(0);
   const underNativeHeader = (use(HeaderHeightContext) ?? 0) > 0;
-  const keyboardOpen = useKeyboardOpen();
+  const keyboardOpen = useKeyboardState((state) => state.isVisible);
   const [contentBelow, setContentBelow] = useState(false);
   const [lastScrollKey, setLastScrollKey] = useState(scrollKey);
   if (lastScrollKey !== scrollKey) {

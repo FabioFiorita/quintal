@@ -145,11 +145,13 @@ describe("quick add on the phone", () => {
         await show(list, { locale, lists: [groceries], speech: { reply: { transcript: "Sal" } } });
         const entry = field(placeholder);
         await entry.fill("Pera");
+        expect(button(done).query()).toBeNull();
         const input = entry.element();
         await entry.fill("Pera, sal");
         expect(entry.element()).toBe(input);
         expect(input).toHaveFocus();
-        const labels = [mic, details, done, organize, literal];
+        expect(button(done).query()).toBeNull();
+        const labels = [mic, details, organize, literal];
         expect(
           page
             .getByRole("button")
@@ -157,7 +159,7 @@ describe("quick add on the phone", () => {
             .map((el) => el.getAttribute("aria-label"))
             .filter((name) => labels.some((label) => label === name)),
         ).toEqual(labels);
-        await button(done).click();
+        input.blur();
         expect(input).not.toHaveFocus();
         await expect.element(entry).toHaveValue("Pera, sal");
       } finally {
@@ -165,20 +167,6 @@ describe("quick add on the phone", () => {
       }
     });
   }
-
-  test("Done dismisses the visible keyboard without clearing a draft", async () => {
-    setKeyboardVisible(true);
-    try {
-      await show(list, { lists: [groceries] });
-      const entry = field("Add an item");
-      await entry.fill("Coffee");
-      await button("Done").click();
-      expect(entry.element()).not.toHaveFocus();
-      await expect.element(entry).toHaveValue("Coffee");
-    } finally {
-      setKeyboardVisible(false);
-    }
-  });
 
   test("Undo keeps a subsequently stepped quantity and the next draft", async () => {
     const { client } = await show(list, {
