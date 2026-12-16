@@ -217,3 +217,58 @@ test("both phone apps' preview and production profiles pass", () => {
     expect(updateEnv(production, real, {}).problems).toEqual([]);
   }
 });
+
+const artifact = [
+  "--local-ipa",
+  "release.ipa",
+  "--build-number",
+  "17",
+  "--ipa-sha256",
+  "a".repeat(64),
+];
+test("keeps local proof out of EAS and refuses incomplete or unchecked proof", () => {
+  const parse = (...args: string[]) =>
+    parseOtaArgs([
+      "--app",
+      "capshug",
+      "--channel",
+      "production",
+      "--owner-approved-production",
+      ...args,
+    ]);
+  expect(parse(...artifact).easArgs).toEqual([]);
+  expect(() => parse(...artifact.slice(0, 4))).toThrow("ipa-sha256");
+  expect(() => parse(...artifact, "--skip-fingerprint-check")).toThrow("skip");
+  expect(() => parse(...artifact, "--input-dir", "other")).toThrow("message");
+});
+
+test("a file that differs from the upload cannot publish or fall back to a cloud build", () => {
+  const options = parseOtaArgs([
+    "--app",
+    "capshug",
+    "--channel",
+    "production",
+    "--owner-approved-production",
+    ...artifact,
+  ]);
+  const app = new URL("../../apps/capshug/mobile/", import.meta.url);
+  const calls: string[] = [];
+  const run: Run = (command, args) => {
+    calls.push(command);
+    return {
+      status: 0,
+      stdout: JSON.stringify(
+        args.includes("runtimeversion:resolve")
+          ? { runtimeVersion: "abc" }
+          : { ios: { appleTeamId: "ABCDEFGHIJ" } },
+      ),
+    };
+  };
+  expect(() =>
+    publishUpdate(
+      { ...options, localIpa: { path: import.meta.filename, build: "17", sha256: "a".repeat(64) } },
+      { mobile: app, eas: readEasJson(app), shell: {}, run },
+    ),
+  ).toThrow("SHA-256");
+  expect(calls).toEqual(["pnpm", "pnpm"]);
+});
