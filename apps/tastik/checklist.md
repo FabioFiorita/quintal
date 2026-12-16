@@ -558,7 +558,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### SHR-14 Invited people edit for free
 
-- Does: The owner's subscription covers a shared list. Someone invited to it sees the invitation, accepts or declines it, edits items, tags and attachments, and leaves it without subscribing. Their own lists, copies of the shared list, Describe a list and Smart Add still need their own subscription. When the owner's subscription lapses, the list is read-only for everyone on it.
+- Does: The owner's subscription covers a shared list. Someone invited to it sees the invitation, accepts or declines it, edits items, tags and attachments, and leaves it without subscribing. Their own lists outside the v4 allowance, duplicates, Describe a list and Smart Add still need their own subscription. When the owner’s subscription lapses, invited editors lose write access. The owner needs paid access or an eligible v4 list to edit.
 - Surfaces: web, ios, desktop, server
 - Check: server: B without a subscription accepts A's invitation and adds, edits and deletes items, tags and attachments; B's new list and B's copy of A's list answer 402 `subscription_required`; A lapses → B's change answers 402 `owner_subscription_required` and A's answers 402 `subscription_required`.
   - web and phone: B with no subscription, no lists and A's invitation opens the lists, not onboarding or the paywall, accepts and adds an item.
@@ -625,7 +625,8 @@ This file is temporary. Each entry is one feature of the first release, with the
   - Negative stepper values become 0, and the import says how many rows changed.
   - A second try returns the first receipt ("You can import once into this account").
   - Lists shared with you over iCloud aren't included; their owners import and share again.
-  - Someone who never paid can import and read before subscribing. Editing needs the subscription or the free week.
+  - A successful import with at least one list, including a previous import, keeps the account’s free allowance on every device. A new account or an empty receipt gets no allowance. Restoring lifetime Pro is separate.
+  - Choose up to three owned Simple or Stepper lists. Count up to 100 items across them, including completed items, and three tags per list. Received lists do not count. Other lists stay readable and copyable. Keep excess data and allow reductions. Recheck queued changes on reconnect. Starting a share, adding attachments to owned lists, custom icons and colors, and AI still require paid access.
 - Surfaces: ios, server
 - Check: server: a seeded import payload → the counts match; the same payload again → the same receipt.
   - iOS simulator: a seeded v4 install → sign in → Import → the server's list, item and tag counts match the seed.
@@ -904,7 +905,7 @@ Not in the first release:
 | ----------------------------------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------- |
 | `lists.name`, `type` (simple, calculator, stepper, kanban, multi) | list name, kind                   | A blank name becomes "Untitled List".                                                 |
 | `lists.icon` (SF Symbol), `color` (hex integer)                   | icon, colour                      | Symbols map to the Lucide set; colours to the nearest of the palette.                 |
-| `lists.status` (active, archived)                                 | —                                 | Archived lists import as ordinary lists.                                              |
+| `lists.status` (active, archived)                                 | —                                 | Archived lists start unselected. Earlier imports lost this flag.                      |
 | `lists.sort_by`, `sort_ascending`, `show_completed`               | per-person list preferences       | LST-11, LST-14                                                                        |
 | `lists.hide_checkbox`, `show_total`                               | list settings                     | LST-12, LST-13                                                                        |
 | `list_tags.name`                                                  | tag                               | Duplicates merge, ignoring case.                                                      |

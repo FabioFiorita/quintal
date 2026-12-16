@@ -17,7 +17,7 @@ const route = createRoute({
   responses: {
     201: {
       description:
-        "Every list, tag and item came in with new ids. Open without a subscription; changing the lists afterwards needs one.",
+        "Every list, tag and item came in with new ids. A nonempty import unlocks limited editing of selected Simple and Stepper lists.",
       content: { "application/json": { schema: v4ImportResultSchema } },
     },
     200: {

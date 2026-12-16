@@ -34,6 +34,7 @@ export type PlannedItem =
   | (PlannedItemBase & { kind: "kanban"; stage: Stage });
 
 export interface PlannedList {
+  archived?: boolean;
   name: string;
   kind: ListKind;
   icon: ListIcon;
@@ -53,6 +54,7 @@ export interface V4ImportPlan {
 }
 
 export interface ImportedList {
+  archived?: boolean;
   list: List;
   preferences: ListPreferences;
   tags: Tag[];
@@ -60,6 +62,8 @@ export interface ImportedList {
 }
 
 export interface ImportStore {
+  activeLists(accountId: string): Promise<string[]>;
+  setActiveLists(accountId: string, listIds: string[]): Promise<boolean>;
   receipt(accountId: string): Promise<V4ImportReceipt | undefined>;
   countLists(ownerId: string): Promise<number>;
   saveImport(
@@ -87,7 +91,7 @@ function recordOf(
 }
 
 function importedList(context: ImportsContext, planned: PlannedList): ImportedList {
-  const { preferences, tags: tagNames, items, ...settings } = planned;
+  const { archived = false, preferences, tags: tagNames, items, ...settings } = planned;
   const list: List = { ...settings, id: context.newId() };
   const tags = tagNames.map((name) => ({ id: context.newId(), name }));
   const records = items.map((item) =>
@@ -98,7 +102,7 @@ function importedList(context: ImportsContext, planned: PlannedList): ImportedLi
       addedBy: context.accountId,
     }),
   );
-  return { list, preferences, tags, records };
+  return { archived, list, preferences, tags, records };
 }
 
 export async function v4ImportReceipt(context: ImportsContext) {
