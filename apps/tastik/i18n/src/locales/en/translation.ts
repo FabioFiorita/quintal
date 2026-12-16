@@ -901,7 +901,7 @@ export default {
   "aiConsent.notNow": "Not now",
   "aiConsent.allow": "Allow",
   "account.aiFeatures": "AI features",
-  "account.aiFeaturesDetail": "Smart Add and Describe a list use OpenAI.",
+  "account.aiFeaturesDetail": "Smart Add and Describe a list",
   "appUpdate.title": "Tastik {{version}}",
   "appUpdate.checking": "Checking for updates…",
   "appUpdate.current": "You have the latest version.",
