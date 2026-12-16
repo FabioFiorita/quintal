@@ -102,6 +102,7 @@ test("PPL-1: the first medicine sets up one self person in the phone's time zone
   expect(await errorOf(withoutZone)).toEqual({ status: 400, error: "time_zone_required" });
 
   const made = await create(token, medicine());
+  expect(await server.people()).toEqual([{ isSelf: true, timeZone: saoPaulo }]);
   await create(token, medicine(), "Europe/Lisbon");
   expect(await server.people()).toEqual([{ isSelf: true, timeZone: saoPaulo }]);
   expect(made.nextDoseAt).toBe("2026-12-04T11:00:00.000Z");

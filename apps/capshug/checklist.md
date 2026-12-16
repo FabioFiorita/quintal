@@ -985,11 +985,11 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 
 ## Caregiving and people
 
-### PPL-1 Each account starts with one person
+### PPL-1 One person per account from the first medicine
 
-- Does: The `people` table exists from day one, with one person for the account holder, so caregiving needs no data migration later.
+- Does: When the first medicine is saved, Capshug creates one person for the account holder using the phone’s time zone. Later medicines use that same person.
 - Surfaces: server
-- Check: server: sign up → one person with `is_self: true` and the phone's time zone.
+- Check: server: sign up → save a medicine → one person with `is_self: true` and the phone’s time zone. Save another medicine from a different time zone → still one person with the original time zone.
 
 ## Platform
 

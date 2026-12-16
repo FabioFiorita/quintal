@@ -141,6 +141,15 @@ export function reminderStore(binding: D1Database): ReminderStore {
           ),
       );
       const stockTotal = sql`(select coalesce(sum(${stockMovements.quantity}), 0) from ${stockMovements} where ${stockMovements.medicineId} = ${medicines.id})`;
+      const open = inArray(doses.status, ["pending", "missed"]);
+      const accountTimes = db
+        .select({ at: doses.nextNotifyAt, accountId: people.accountId })
+        .from(doses)
+        .innerJoin(medicines, eq(medicines.id, doses.medicineId))
+        .innerJoin(people, eq(people.id, medicines.personId))
+        .where(and(lte(doses.nextNotifyAt, now), open))
+        .orderBy(asc(doses.nextNotifyAt), asc(people.accountId))
+        .limit(limit);
       const rows = await db
         .select({
           doseId: doses.id,
@@ -170,9 +179,8 @@ export function reminderStore(binding: D1Database): ReminderStore {
         .from(doses)
         .innerJoin(medicines, eq(medicines.id, doses.medicineId))
         .innerJoin(people, eq(people.id, medicines.personId))
-        .where(and(lte(doses.nextNotifyAt, now), inArray(doses.status, ["pending", "missed"])))
-        .orderBy(asc(doses.nextNotifyAt))
-        .limit(limit);
+        .where(and(open, sql`(${doses.nextNotifyAt}, ${people.accountId}) in ${accountTimes}`))
+        .orderBy(asc(doses.nextNotifyAt));
       return rows.flatMap(({ nextNotifyAt, ...row }) =>
         nextNotifyAt === null ? [] : [{ ...row, nextNotifyAt }],
       );
