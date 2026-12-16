@@ -19,7 +19,9 @@ export function useListFields(list?: ListDetail) {
   const [hideCheckboxes, setHideCheckboxes] = useState(
     list?.hideCheckboxes ?? newListDefaults.hideCheckboxes,
   );
-  const [chosenShowTotal, setShowTotal] = useState<boolean | null>(list?.showTotal ?? null);
+  const [chosenShowTotal, setShowTotal] = useState<boolean | null>(
+    list && listSettingsFor(list.kind).showTotal ? list.showTotal : null,
+  );
   const applies = listSettingsFor(kind);
   return {
     name,

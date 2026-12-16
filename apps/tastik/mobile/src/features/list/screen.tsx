@@ -152,12 +152,7 @@ export function ListDetailScreen({
           />
         </ScrollView>
       ) : null}
-      <ListViewSheet
-        listId={listId}
-        preferences={detail.preferences}
-        open={viewing}
-        onClose={() => setViewing(false)}
-      />
+      <ListViewSheet detail={detail} open={viewing} onClose={() => setViewing(false)} />
       <ListMenu
         detail={detail}
         open={menuOpen}

@@ -7,6 +7,29 @@ import { ListDetailScreen } from "./screen.tsx";
 describe("a list on the phone", () => {
   const { show } = useTestScreen();
 
+  test("shows an imported mixed list's hidden total only after the owner asks", async () => {
+    const { client } = await show(
+      <FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />,
+      {
+        lists: [
+          {
+            name: "Weekend",
+            kind: "multi",
+            showTotal: false,
+            items: [{ kind: "calculator", name: "Coffee", amount: 24 }],
+          },
+        ],
+      },
+    );
+    await page.getByRole("button", { name: "Sort and show" }).click();
+    const total = page.getByRole("switch", { name: "Show the total" });
+    expect(total.element()).not.toBeChecked();
+    await total.click();
+    await expect.poll(async () => (await client.listLists())[0]?.showTotal).toBe(true);
+    await page.getByRole("button", { name: "Close" }).first().click();
+    await expect.element(page.getByText("Total", { exact: true })).toBeVisible();
+  });
+
   test("SHR-11: pulling down an open list shows items added elsewhere", async () => {
     const ids = { list: "" };
     const { client } = await show(
