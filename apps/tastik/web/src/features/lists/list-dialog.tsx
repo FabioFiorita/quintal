@@ -106,7 +106,7 @@ const editedList = ({ name, kind, icon, color, hideCheckboxes, showTotal }: List
     icon,
     color,
     hideCheckboxes,
-    showTotal: showTotal ?? undefined,
+    showTotal: showTotal ?? (listSettingsFor(kind).showsTotalWhenNew ? true : undefined),
   });
 
 function checkList(value: ListValues, list: ListDetail | undefined, aiFeatures: boolean) {
@@ -165,7 +165,8 @@ function ListForm({
     icon: list?.icon ?? newListDefaults.icon,
     color: list?.color ?? newListDefaults.color,
     hideCheckboxes: list?.hideCheckboxes ?? newListDefaults.hideCheckboxes,
-    showTotal: list?.showTotal ?? null,
+    showTotal:
+      list && (list.showTotal || listSettingsFor(list.kind).showTotal) ? list.showTotal : null,
   };
   const form = useForm({
     defaultValues,

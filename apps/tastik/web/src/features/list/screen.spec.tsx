@@ -243,6 +243,39 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
       .toEqual(["done", "todo"]);
   });
 
+  test("shows the total by default when changing Simple to Calculator", async () => {
+    const { client, listId } = await openList([
+      { name: "Trip", kind: "simple", items: [{ name: "Train" }] },
+    ]);
+    await fromListMenu("Edit list");
+    await page.getByRole("radio", { name: "Calculator" }).click();
+    await expect.element(page.getByRole("switch", { name: "Show the total" })).toBeChecked();
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await page.getByRole("button", { name: "Train, amount" }).click();
+    await userEvent.keyboard("50{Enter}");
+    await expect.element(page.getByText("Total", { exact: true })).toBeVisible();
+    await expect.poll(async () => (await client.getList(listId)).showTotal).toBe(true);
+  });
+
+  test("keeps a hidden Multi total until the owner turns it on from Sort and show", async () => {
+    const { client, listId } = await openList([
+      {
+        name: "Trip",
+        kind: "multi",
+        showTotal: false,
+        items: [{ name: "Train", kind: "calculator", amount: 50 }],
+      },
+    ]);
+    await fromListMenu("Edit list");
+    await page.getByRole("radio", { name: "Calculator" }).click();
+    await expect.element(page.getByRole("switch", { name: "Show the total" })).not.toBeChecked();
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await page.getByRole("button", { name: /^Sort and show:/ }).click();
+    await page.getByRole("menuitemcheckbox", { name: "Show the total" }).click();
+    await expect.element(page.getByText("Total", { exact: true })).toBeVisible();
+    await expect.poll(async () => (await client.getList(listId)).showTotal).toBe(true);
+  });
+
   test("hides the checkboxes and the total when asked", async () => {
     const { client, listId } = await openList([
       { name: "Trip costs", kind: "calculator", items: [{ name: "Flat", amount: 420 }] },
