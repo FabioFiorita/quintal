@@ -143,13 +143,12 @@ export function AddItem({
       },
     });
   }
-  function clearNote() {
-    // A paused review may finish after another draft with identical text.
+  function consumeReviewedDraft() {
     setDraft((current) => (current === review?.draft ? emptyDraft : current));
   }
   function saved(items: Item[], text: string, confirmed: boolean) {
     remember(confirmed ? { items, text } : undefined);
-    clearNote();
+    consumeReviewedDraft();
     setReview(undefined);
     onAdded(items.at(-1)!.id);
   }
@@ -234,7 +233,7 @@ export function AddItem({
           listId={listId}
           review={review}
           onCancel={() => setReview(undefined)}
-          onPause={clearNote}
+          onPause={consumeReviewedDraft}
           onSaved={(items, confirmed) => saved(items, review.note, confirmed)}
           undo={(items, complete) => undo({ items, text: review.note }, complete)}
         />
