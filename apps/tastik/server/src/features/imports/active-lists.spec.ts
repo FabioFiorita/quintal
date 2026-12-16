@@ -151,17 +151,16 @@ test("an editor cannot select a shared list or use either owner's allowance ther
   const [listId] = await server.imports.activeLists(owner.accountId);
   const own = await server.imports.activeLists(editor.accountId);
   const createdAt = "2026-03-01T00:00:00.000Z";
-  await sharingStore(server.db).acceptInvitation(
-    {
-      id: crypto.randomUUID(),
-      listId: listId!,
-      email,
-      invitedBy: owner.accountId,
-      createdAt,
-    },
-    editor.accountId,
+  const sharing = sharingStore(server.db);
+  const invitation = {
+    id: crypto.randomUUID(),
+    listId: listId!,
+    email,
+    invitedBy: owner.accountId,
     createdAt,
-  );
+  };
+  await sharing.insertInvitation(invitation);
+  expect(await sharing.acceptInvitation(invitation, editor.accountId, createdAt)).toBe(true);
   expect((await editor.call("GET", `/lists/${listId}`)).status).toBe(200);
   expect(
     (await editor.call("PUT", "/imports/v4/active-lists", { listIds: [...own, listId] })).status,
