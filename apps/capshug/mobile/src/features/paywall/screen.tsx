@@ -73,6 +73,7 @@ export function PaywallScreen({
   const user = purchasesUserId(session);
   return (
     <StorePaywall<PlanChoice>
+      prefix="capshug"
       account={user}
       logIn={() => purchases.logIn(user)}
       Paywall={purchases.Paywall}

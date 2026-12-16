@@ -41,6 +41,7 @@ export type PaywallText = "checkAgain" | "notYet" | "purchaseFailed" | "restoreF
 type Problem = "purchaseFailed" | "restoreFailed" | "notYet" | undefined;
 
 export function StorePaywall<Plan>({
+  prefix,
   account,
   logIn,
   Paywall,
@@ -53,6 +54,7 @@ export function StorePaywall<Plan>({
   loading,
   failure,
 }: {
+  prefix: string;
   account: string;
   logIn: () => Promise<void>;
   Paywall: ComponentType<StorePaywallProps<Plan>>;
@@ -68,7 +70,7 @@ export function StorePaywall<Plan>({
   const [problem, setProblem] = useState<Problem>();
   const [storeBusy, setStoreBusy] = useState(false);
   const loggedIn = useQuery({
-    queryKey: ["purchases", "logIn", account],
+    queryKey: [prefix, "purchases", "logIn", account],
     queryFn: async () => {
       await logIn();
       return account;

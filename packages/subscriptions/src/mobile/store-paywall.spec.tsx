@@ -1,3 +1,4 @@
+import { sessionQueryOptions } from "@quintal/auth/client";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
 import { QueryClient, QueryClientProvider, useMutation } from "@tanstack/react-query";
 import { Pressable, Text } from "react-native";
@@ -85,6 +86,8 @@ function StandInPaywall(events: StorePaywallEvents<string>) {
 const { render } = useScreenRoot();
 
 function open({
+  account = "account-one",
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } }),
   logIn = async () => {},
   answers = [] as Subscription[],
   answered = Promise.resolve(),
@@ -101,7 +104,8 @@ function open({
     });
     return (
       <StorePaywall
-        account="account-one"
+        prefix="example"
+        account={account}
         logIn={logIn}
         Paywall={StandInPaywall}
         check={check}
@@ -123,9 +127,7 @@ function open({
     );
   }
   render(
-    <QueryClientProvider
-      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
-    >
+    <QueryClientProvider client={client}>
       <Screen />
     </QueryClientProvider>,
   );
@@ -228,4 +230,60 @@ test("waits for the store to know the account, and offers a retry when it can't"
   });
   await page.getByRole("button", { name: "Try again" }).click();
   await expect.element(page.getByRole("button", { name: "Buy yearly" })).toBeVisible();
+});
+
+test("returning to a previous account waits for a fresh store login, including after a failure", async () => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  async function session(id: string | null) {
+    await client.fetchQuery(
+      sessionQueryOptions(
+        {
+          session: async () =>
+            id
+              ? {
+                  account: {
+                    id,
+                    email: "qa@example.com",
+                    name: "QA",
+                    emailVerified: true,
+                    twoFactorEnabled: false,
+                  },
+                }
+              : null,
+        },
+        { prefix: "example" },
+      ),
+    );
+  }
+  const buy = page.getByRole("button", { name: "Buy yearly" });
+  const restore = page.getByRole("button", { name: "Restore", exact: true });
+  for (const account of ["A", "B"]) {
+    await session(account);
+    open({ client, account });
+    await expect.element(buy).toBeVisible();
+    render(null);
+    await expect.element(buy).not.toBeInTheDocument();
+    await session(null);
+  }
+  await session("A");
+  const login = Promise.withResolvers<void>();
+  let calls = 0;
+  open({
+    client,
+    account: "A",
+    logIn: async () => {
+      if (++calls === 1) await login.promise;
+    },
+  });
+  await expect.poll(() => calls).toBe(1);
+  expect(buy.query()).toBeNull();
+  expect(restore.query()).toBeNull();
+  login.reject(new Error("offline"));
+  const retry = page.getByRole("button", { name: "Try again" });
+  await expect.element(retry).toBeVisible();
+  expect(restore.query()).toBeNull();
+  await retry.click();
+  await expect.element(buy).toBeVisible();
+  await expect.element(restore).toBeVisible();
+  expect(calls).toBe(2);
 });
