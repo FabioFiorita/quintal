@@ -112,7 +112,8 @@ test("the full check plans every shard with every package except the root", () =
     { shard: "repo", packages: [] },
     { shard: "shared", packages: ["@quintal/tooling", "@quintal/ui"] },
     { shard: "tastik-web", packages: ["@tastik/web"] },
-    { shard: "tastik-web-webkit", packages: ["@tastik/web"] },
+    { shard: "tastik-web-webkit-1", packages: ["@tastik/web"] },
+    { shard: "tastik-web-webkit-2", packages: ["@tastik/web"] },
     {
       shard: "tastik",
       packages: ["@tastik/contracts", "@tastik/desktop", "@tastik/server"],
@@ -127,21 +128,22 @@ test("a change plans only the shards that own affected packages, plus repository
   ).toEqual([
     { shard: "repo", packages: [] },
     { shard: "tastik-web", packages: ["@tastik/web"] },
-    { shard: "tastik-web-webkit", packages: ["@tastik/web"] },
+    { shard: "tastik-web-webkit-1", packages: ["@tastik/web"] },
+    { shard: "tastik-web-webkit-2", packages: ["@tastik/web"] },
     { shard: "tastik", packages: ["@tastik/desktop"] },
   ]);
 });
 
 test.each(["packages/ui/src/button.tsx", "apps/tastik/contracts/src/lists/schemas.ts"])(
-  "a change to %s, which the web app depends on, plans both web browser shards",
+  "a change to %s, which the web app depends on, plans all web browser shards",
   (path) => {
     expect(plannedShards([path])).toEqual(
-      expect.arrayContaining(["tastik-web", "tastik-web-webkit"]),
+      expect.arrayContaining(["tastik-web", "tastik-web-webkit-1", "tastik-web-webkit-2"]),
     );
   },
 );
 
-test("a Capshug change plans neither web browser shard", () => {
+test("a Capshug change plans no web browser shards", () => {
   expect(plannedShards(["apps/capshug/server/src/app.ts"])).toEqual(["repo", "capshug"]);
 });
 
@@ -189,14 +191,15 @@ test.each(workspacePackages.map((pkg) => [pkg.name, pkg] as const))(
   },
 );
 
-test("the real web app is checked in both browser shards whenever a dependency changes", () => {
+test("the real web app is checked in all browser shards whenever a dependency changes", () => {
   const workspace = readWorkspace();
   for (const path of ["packages/ui/package.json", "apps/tastik/contracts/package.json"]) {
     const planned = planShards(affectedPackages([path], workspace), workspace);
     expect(planned).toEqual(
       expect.arrayContaining([
         { shard: "tastik-web", packages: ["@tastik/web"] },
-        { shard: "tastik-web-webkit", packages: ["@tastik/web"] },
+        { shard: "tastik-web-webkit-1", packages: ["@tastik/web"] },
+        { shard: "tastik-web-webkit-2", packages: ["@tastik/web"] },
       ]),
     );
   }
