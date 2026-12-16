@@ -912,6 +912,7 @@ export default {
   "paywall.checkAgain": "Já assinei",
   "paywall.notYet":
     "O Capshug ainda não encontrou uma assinatura nesta conta. Se você acabou de assinar, verifique de novo daqui a pouco.",
+  "paywall.subscribeOrRestore": "Assinar ou restaurar compras",
   "paywall.subscribe": "Assinar",
   "paywall.required": "Assine para fazer alterações.",
   "paywall.ended": "Sua assinatura terminou",
@@ -1315,9 +1316,6 @@ export default {
     "Seus remédios continuam neste aparelho. Confira sua conexão e tente de novo. Até lá, acompanhe seus horários por conta própria.",
   "import.tryAgain": "Tentar de novo",
   "import.continue": "Continuar",
-  "keptPurchase.title": "Sua compra do Pro continua valendo",
-  "keptPurchase.lead": "Não há nada a pagar, nem agora nem depois.",
-  "keptPurchase.continue": "Continuar",
   "import.waitingTitle": "Seus remédios estão seguros neste aparelho",
   "import.waitingBody":
     "Esta versão ainda não consegue importar esses remédios. Confira seus horários e configure os lembretes manualmente.",

@@ -26,10 +26,6 @@ vi.mock("react-native-purchases", () => {
       store.calls.push("getOfferings");
       return { all: store.offerings };
     }
-    static async syncPurchasesForResult() {
-      store.calls.push("syncPurchasesForResult");
-      return { customerInfo: {} };
-    }
     static async restorePurchases() {
       store.calls.push("restorePurchases");
     }
@@ -106,6 +102,7 @@ describe("RevenueCat purchases on the phone", () => {
     await purchases.logIn(accountOne);
     await purchases.logIn(accountOne);
     await purchases.logIn(accountTwo);
+    await purchases.logIn(accountOne);
     expect(store.calls).toEqual([
       {
         configure: {
@@ -116,25 +113,7 @@ describe("RevenueCat purchases on the phone", () => {
       },
       "isConfigured",
       { logIn: "account-two" },
-    ]);
-  });
-
-  test("brings in what the Apple ID already bought for the account, without the sign-in prompt a restore can raise", async () => {
-    const purchases = testStore();
-    await purchases.sync(accountOne);
-    await purchases.sync(accountTwo);
-    expect(store.calls).toEqual([
-      {
-        configure: {
-          apiKey: "test_key",
-          appUserID: "account-one",
-          dangerousSettings: { forceAllowTestStoreInReleaseBuilds: true },
-        },
-      },
-      "isConfigured",
-      "syncPurchasesForResult",
-      { logIn: "account-two" },
-      "syncPurchasesForResult",
+      { logIn: "account-one" },
     ]);
   });
 

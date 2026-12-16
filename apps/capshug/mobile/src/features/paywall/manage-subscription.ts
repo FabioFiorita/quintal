@@ -12,7 +12,7 @@ export function useManageSubscription() {
     management: useSubscriptionManagement().data,
     words: {
       section: t("account.subscription"),
-      subscribe: t("paywall.subscribe"),
+      subscribe: t("paywall.subscribeOrRestore"),
       plans: { yearly: t("subscription.yearly"), monthly: t("subscription.monthly") },
       renews: (date) => t("subscription.renews", { date }),
       trialEnds: (date) => t("subscription.trialEnds", { date }),

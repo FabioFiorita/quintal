@@ -85,10 +85,6 @@ export function createLocalPurchases({
     async logIn(account) {
       user = account;
     },
-    async sync(account) {
-      user = account;
-      if (restorable) onBought?.();
-    },
     Paywall,
   };
   return {

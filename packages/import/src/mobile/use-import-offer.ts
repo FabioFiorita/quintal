@@ -90,6 +90,7 @@ export function useImportOffer<Payload, Summary, Receipt, Key extends readonly u
   const onPhone = found.isError ? false : found.data && found.data.kind !== "none";
   return {
     oldDataOnPhone: onPhone,
+    seen,
     found: found.data,
     receipt: server.data,
     offer,

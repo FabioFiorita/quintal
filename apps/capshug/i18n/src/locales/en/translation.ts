@@ -899,6 +899,7 @@ export default {
   "paywall.checkAgain": "I already subscribed",
   "paywall.notYet":
     "Capshug doesn't see a subscription on this account yet. If you just subscribed, check again in a moment.",
+  "paywall.subscribeOrRestore": "Subscribe or restore purchases",
   "paywall.subscribe": "Subscribe",
   "paywall.required": "Subscribe to make changes.",
   "paywall.ended": "Your subscription ended",
@@ -1299,9 +1300,6 @@ export default {
     "Your medicines are still on this device. Check your connection and try again. Until then, check your schedule yourself.",
   "import.tryAgain": "Try again",
   "import.continue": "Continue",
-  "keptPurchase.title": "Your Pro purchase still counts",
-  "keptPurchase.lead": "There's nothing to pay, now or later.",
-  "keptPurchase.continue": "Continue",
   "import.waitingTitle": "Your medicines are safe on this device",
   "import.waitingBody":
     "This version can’t import these medicines yet. Check your schedule and set up reminders manually.",
