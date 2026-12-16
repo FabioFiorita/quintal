@@ -273,7 +273,7 @@ export default {
     "As listas são suas. O Tastik as guarda para sincronizar seus aparelhos e compartilhá-las com quem você convida e com os assistentes que você autoriza. Quem você convida pode editar a lista de graça no app enquanto sua assinatura estiver ativa.",
   "terms.prices.title": "Preços",
   "terms.prices.1":
-    "Confira o preço e a data de renovação antes de assinar. Se tiver direito à oferta, os primeiros sete dias do plano anual são grátis. O plano mensal não tem período grátis. A assinatura se renova automaticamente até você cancelar.",
+    "Confira o preço e a data de renovação antes de assinar. Na App Store, quem tem direito à oferta ganha sete dias grátis no plano anual. O plano mensal não tem período grátis. Na web, confira a oferta na tela de pagamento. A assinatura se renova automaticamente até você cancelar.",
   "terms.prices.2":
     "Gerencie ou cancele assinaturas da App Store nos ajustes de assinaturas da Apple. Apagar sua conta do Tastik não cancela a assinatura da App Store.",
   "terms.prices.3":

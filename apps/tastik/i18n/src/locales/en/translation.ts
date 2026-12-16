@@ -272,7 +272,7 @@ export default {
     "Your lists belong to you. Tastik stores them to sync your devices and share them with people you invite and assistants you authorize. Guests can edit the shared list for free in the app while your subscription is active.",
   "terms.prices.title": "Prices",
   "terms.prices.1":
-    "Check the price and renewal date before subscribing. If you’re eligible, the yearly plan starts with seven days free. The monthly plan has no trial. Your subscription renews automatically until you cancel.",
+    "Check the price and renewal date before subscribing. On the App Store, eligible subscribers get seven days free on the yearly plan. The monthly plan has no trial. On the web, check the offer at checkout. Your subscription renews automatically until you cancel.",
   "terms.prices.2":
     "Manage or cancel App Store purchases in Apple’s subscription settings. Deleting your Tastik account doesn’t cancel an App Store subscription.",
   "terms.prices.3":

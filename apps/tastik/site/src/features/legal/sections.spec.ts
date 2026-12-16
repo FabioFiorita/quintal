@@ -68,6 +68,7 @@ describe("the privacy, terms and support pages", () => {
         .join(" ");
     expect(paragraphs("privacy")).toContain(tags);
     expect(paragraphs("terms")).toContain(web);
+    expect(legalText(translator(locale), locale, "terms.prices.1")).toContain("App Store");
   });
 
   it("states the fair-use limits the server enforces, written for each language", () => {
