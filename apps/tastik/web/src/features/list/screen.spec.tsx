@@ -520,7 +520,9 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
     const input = page.getByRole("textbox", { name: "New item" });
     await input.fill("Coffee");
     await undo.click();
-    await expect.element(saveMessage("This item changed elsewhere. Review it and save again.")).toBeVisible();
+    await expect
+      .element(saveMessage("This item changed elsewhere. Review it and save again."))
+      .toBeVisible();
     await expect.element(page.getByRole("checkbox", { name: "Milk" })).toBeChecked();
     await expect.element(input).toHaveValue("Coffee");
     expect((await client.getList(listId)).items).toMatchObject([{ name: "Milk", done: true }]);
