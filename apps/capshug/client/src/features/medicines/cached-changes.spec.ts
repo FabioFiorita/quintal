@@ -385,3 +385,41 @@ test.each([0, 0.5])("Undo restores only the available %s pills before the reply"
   expect(optimistic).toBe(stock);
   expect(count()).toBe(stock);
 });
+
+test("a quick Resume reaches storage after the held Pause", async () => {
+  const { client, queryClient, losartana, medicines } = await openToday();
+  const status = () => medicines().find((m) => m.id === losartana.id)?.status;
+  const release = client.holdNext("pauseMedicine");
+  const first = send(queryClient, pauseMedicineMutationOptions(client), {
+    medicineId: losartana.id,
+    until: null,
+  });
+  await vi.waitFor(() => expect(status()).toBe("paused"));
+  const second = send(queryClient, resumeMedicineMutationOptions(client), losartana.id);
+  await vi.waitFor(() => expect(status()).toBe("active"));
+  release();
+  await Promise.all([first, second]);
+  expect((await client.listMedicines()).find((m) => m.id === losartana.id)?.status).toBe("active");
+  expect(medicines()).toEqual(await client.listMedicines());
+});
+
+test("a quick correction counts stock after a held Take", async () => {
+  const { client, queryClient, day, medicines, losartana } = await openToday();
+  const dose = day().groups[0]!.doses[0]!;
+  const release = client.holdNext("takeDoses");
+  const first = send(queryClient, takeDosesMutationOptions(client), {
+    doses: [{ id: dose.id, version: dose.version }],
+    takenAt: "2026-12-04T10:00:00.000Z",
+  });
+  const stock = () => medicines().find((m) => m.id === losartana.id)?.stock;
+  await vi.waitFor(() => expect(stock()).toBe(29));
+  const second = send(queryClient, recordStockMutationOptions(client), {
+    medicineId: losartana.id,
+    movement: { id: client.newId(), kind: "adjust", count: 8 },
+  });
+  await vi.waitFor(() => expect(stock()).toBe(8));
+  release();
+  await Promise.all([first, second]);
+  expect((await client.listMedicines()).find((m) => m.id === losartana.id)?.stock).toBe(8);
+  expect(medicines()).toEqual(await client.listMedicines());
+});

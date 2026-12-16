@@ -1,3 +1,4 @@
+import { doseChange } from "../doses/keys.ts";
 import type { Medicine } from "@capshug/contracts";
 import { startCachedChange } from "@quintal/api/client";
 import { mutationOptions } from "@tanstack/react-query";
@@ -21,6 +22,7 @@ export function medicineChangeOptions<Variables>(
 ) {
   return mutationOptions({
     mutationKey: change.mutationKey,
+    scope: doseChange.scope,
     mutationFn: send,
     onMutate: (variables: Variables, { client: queryClient }) => {
       if (!foresee) return startCachedChange(queryClient);

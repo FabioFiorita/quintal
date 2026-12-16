@@ -1,3 +1,4 @@
+import { oldRemindersKey } from "../reminders/old-reminders.ts";
 import {
   CapshugApiError,
   CapshugOfflineError,
@@ -22,7 +23,7 @@ import { switchedNotice } from "./switched.ts";
 
 const phoneId = "00000000-0000-4000-8000-00000000f001";
 
-function setUp(access: AlarmAccess = "allowed") {
+function setUp(access: AlarmAccess = "allowed", preserveOld = async () => false) {
   let made = 0;
   const client = createLocalCapshugClient({
     now: () => "2026-12-04T10:00:00.000Z",
@@ -42,6 +43,7 @@ function setUp(access: AlarmAccess = "allowed") {
   let returnToApp = () => {};
   const keeping = keepAlarmsCurrent({
     clock: alarms.clock,
+    preserveOld,
     client,
     queryClient,
     t: translator("en"),
@@ -107,6 +109,24 @@ async function addMedicines(client: CapshugClient) {
 
 const times = (alarms: ReturnType<typeof createLocalAlarmClock>) =>
   alarms.scheduled().map(({ at }) => at);
+
+test("REM-17: alarm replacement waits for the handoff, including on a return to the app", async () => {
+  let preserving = true;
+  const { client, alarms, keeping, returnToApp, queryClient } = setUp(
+    "allowed",
+    async () => preserving,
+  );
+  const replace = vi.spyOn(alarms.clock, "replace");
+  await addMedicines(client);
+  await register(client);
+  returnToApp();
+  await keeping.refresh();
+  expect(replace).not.toHaveBeenCalled();
+  preserving = false;
+  queryClient.setQueryData(oldRemindersKey, false);
+  await vi.waitFor(() => expect(times(alarms)).toHaveLength(2));
+  keeping.stop();
+});
 
 test("REM-9: the next 24 hours of Alarm doses ring on this phone, which tells the server they're covered", async () => {
   const { client, queryClient, alarms, errors, keeping, reports, returnToApp } = setUp();

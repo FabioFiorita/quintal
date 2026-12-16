@@ -101,20 +101,26 @@ export async function freshSubscription(context: SubscriptionsContext, accountId
     : { active: false, expiresAt: null };
 }
 
+function recentlyInactive(stored: StoredSubscription | null, now: number) {
+  return (
+    stored !== null && !stored.active && now - Date.parse(stored.checkedAt) < recheckInactiveAfterMs
+  );
+}
+
 export async function requireSubscription(context: SubscriptionsContext, accountId: string) {
   const now = Date.parse(context.now());
   const stored = await context.store.get(accountId);
   if (stored && stillActive(stored, now)) return;
-  const recentlyChecked = stored && now - Date.parse(stored.checkedAt) < recheckInactiveAfterMs;
-  const entitlement = recentlyChecked ? stored : await checkStore(context, accountId);
-  if (!stillActive(entitlement, now)) throw new SubscriptionsError("subscription_required");
+  if (recentlyInactive(stored, now) || !stillActive(await checkStore(context, accountId), now)) {
+    throw new SubscriptionsError("subscription_required");
+  }
 }
 
 export async function confirmedLapsed(context: SubscriptionsContext, accountId: string) {
   const now = Date.parse(context.now());
   const stored = await context.store.get(accountId);
   if (stored && stillActive(stored, now)) return false;
-  if (stored && now - Date.parse(stored.checkedAt) < recheckInactiveAfterMs) return true;
+  if (recentlyInactive(stored, now)) return true;
   try {
     return !stillActive(await checkStore(context, accountId), now);
   } catch (error) {

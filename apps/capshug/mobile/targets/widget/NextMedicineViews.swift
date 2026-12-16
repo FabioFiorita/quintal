@@ -85,7 +85,7 @@ private struct NextDoseSmall: View {
           .font(.caption2)
           .lineLimit(3)
       }
-      if open.canTake {
+      if open.canTake(dose) {
         Button(intent: TakeDoseIntent(doseId: dose.id, version: dose.version)) {
           Text("widget.take")
             .frame(maxWidth: .infinity)
@@ -170,7 +170,7 @@ private struct DoseRow: View {
         }
       }
       Spacer(minLength: 0)
-      if dueNext, open.canTake {
+      if dueNext, open.canTake(dose) {
         Button(intent: TakeDoseIntent(doseId: dose.id, version: dose.version)) {
           Text("widget.take")
             .font(.subheadline.weight(.semibold))

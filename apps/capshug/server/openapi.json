@@ -12325,6 +12325,16 @@
                             "type": "string",
                             "format": "date-time"
                           },
+                          "takeFrom": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "First instant Take needs no early confirmation."
+                          },
+                          "takeUntil": {
+                            "type": ["string", "null"],
+                            "format": "date-time",
+                            "description": "From this instant, review timing in Today. Null when no late confirmation is needed."
+                          },
                           "missedAt": {
                             "type": ["string", "null"],
                             "format": "date-time",
@@ -12338,6 +12348,8 @@
                           "name",
                           "localDue",
                           "dueAt",
+                          "takeFrom",
+                          "takeUntil",
                           "missedAt"
                         ]
                       },

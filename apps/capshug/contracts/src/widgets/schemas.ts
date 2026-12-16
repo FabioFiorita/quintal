@@ -35,6 +35,12 @@ export const widgetDoseSchema = z.object({
     .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/)
     .describe("The due date and time on the person's wall clock, YYYY-MM-DDTHH:MM."),
   dueAt: instant,
+  takeFrom: instant.describe("First instant Take needs no early confirmation."),
+  takeUntil: instant
+    .nullable()
+    .describe(
+      "From this instant, review timing in Today. Null when no late confirmation is needed.",
+    ),
   missedAt: instant
     .nullable()
     .describe(

@@ -3,13 +3,14 @@ import {
   importLegacyDataMutationOptions,
   useCapshugClient,
 } from "@capshug/client";
-import type { LegacyImportReceipt } from "@capshug/contracts";
+import { hasImportedMedicines, type LegacyImportReceipt } from "@capshug/contracts";
 import type { Locale, Translate } from "@capshug/i18n";
 import { ImportRoute, ImportRow, type ImportCount, type ImportWords } from "@quintal/import/mobile";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { useLanguage } from "../../ui/index.ts";
+import { useRememberImportHere } from "../reminders/old-reminders.ts";
 import { useAskForReminders } from "../reminders/permission.ts";
 import type { OldCapshugSummary } from "./clean.ts";
 import { useCapshugImport } from "./offer.ts";
@@ -89,6 +90,7 @@ export function ImportScreen() {
   const client = useCapshugClient();
   const importing = useCapshugImport({ enabled: true });
   const send = useMutation({ ...importLegacyDataMutationOptions(client), networkMode: "always" });
+  const rememberImportHere = useRememberImportHere();
   const askForReminders = useAskForReminders();
   const { number, day } = formats(locale);
   return (
@@ -103,6 +105,16 @@ export function ImportScreen() {
       }
       send={async (payload) => {
         const result = await send.mutateAsync(payload);
+        const source = importing.found;
+        if (
+          !result.alreadyImported &&
+          hasImportedMedicines(result) &&
+          source?.kind === "ready" &&
+          !source.olderLater &&
+          source.summary.missingMedicines === undefined
+        ) {
+          await rememberImportHere();
+        }
         return {
           alreadyImported: result.alreadyImported,
           importedOn: day(result.importedAt),

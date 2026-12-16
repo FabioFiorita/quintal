@@ -12,7 +12,11 @@ import {
   subscriptionStore,
   trialReminderStore,
 } from "@quintal/subscriptions/server";
-import { deleteAccountData } from "./features/accounts/delete-account-data.ts";
+import { customerDeletionStore } from "./features/accounts/store.ts";
+import {
+  deleteAccountData,
+  retryCustomerDeletions,
+} from "./features/accounts/delete-account-data.ts";
 import {
   resendAccountEmails,
   tastikDesktopSignIn,
@@ -72,7 +76,7 @@ export default {
       trustedOrigins: [origin, desktopOrigin, ...phoneOrigins],
       sendAccountEmail: resendAccountEmails(env.RESEND_API_KEY),
       emailConfirmedPage: tastikEmailConfirmed,
-      deleteAccountData: deleteAccountData(lists, revenueCat),
+      deleteAccountData: deleteAccountData(lists, revenueCat, customerDeletionStore(env.DB)),
       socialSignIn: socialSignInFromEnv(env),
       desktopSignIn: tastikDesktopSignIn,
     });
@@ -103,6 +107,9 @@ export default {
   async scheduled(controller, env, ctx) {
     const reporting = startServerErrorReporting(env.POSTHOG_KEY, (work) => ctx.waitUntil(work));
     const jobs = await Promise.allSettled([
+      runReportedJob(reporting, "customer-deletions", () =>
+        retryCustomerDeletions(customerDeletionStore(env.DB), connectRevenueCat(env)),
+      ),
       runReportedJob(reporting, "deleted-files", () =>
         removeDeletedFiles({ store: attachmentStore(env.DB), files: r2Files(env.FILES) }),
       ),

@@ -178,7 +178,7 @@ export function testNotifications(
     expect(phone.delivered()).toEqual([dueAtNine]);
   });
 
-  test("REM-17: the first launch cancels the alarms and reminders the old app left, and new pushes still arrive", async () => {
+  test("REM-17: a successful handoff cancels the alarms and reminders the old app left, and new pushes still arrive", async () => {
     const phone = await create("granted");
     phone.schedule({
       alarms: ["1d6f0b52-3c1e-4f0a-9a57-1c2b3d4e5f60", "2e7a1c63-4d2f-4a1b-8b68-2d3c4e5f6a71"],
@@ -189,7 +189,9 @@ export function testNotifications(
       ],
     });
     phone.deliver(dueAtEight);
+    expect(await phone.notifications.hasOldAppReminders()).toBe(true);
     await phone.notifications.clearOldAppReminders();
+    expect(await phone.notifications.hasOldAppReminders()).toBe(false);
     expect(phone.scheduled()).toEqual({ alarms: [], notifications: [] });
     expect(phone.delivered()).toEqual([dueAtEight]);
   });

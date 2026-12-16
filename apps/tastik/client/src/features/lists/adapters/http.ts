@@ -242,12 +242,15 @@ export function createTastikClient(
     },
     async smartAddItems(listId: string, input: SmartAdd) {
       return readResponse(
-        await list.items["smart-add"].$post({ param: { listId }, json: input }),
+        await list.items["smart-add-openai-v1"].$post({ param: { listId }, json: input }),
         smartAddResultSchema,
       );
     },
     async describeList(input: DescribeList) {
-      return readResponse(await lists.describe.$post({ json: input }), listDetailSchema);
+      return readResponse(
+        await lists["describe-openai-v1"].$post({ json: input }),
+        listDetailSchema,
+      );
     },
     async createStarterList(input: CreateStarterList) {
       return readResponse(await lists.starter.$post({ json: input }), listDetailSchema);

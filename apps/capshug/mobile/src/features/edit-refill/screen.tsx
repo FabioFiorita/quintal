@@ -28,7 +28,7 @@ import { localDate } from "../../ui/dates.ts";
 import { loadProblem, problemMessage } from "../history/problems.ts";
 import { amountField, priceField, readAmount, readPriceCents } from "../medicines/amounts.ts";
 import { howMuchLabel, quantityText } from "../medicines/wording.ts";
-import { deviceCurrency } from "../refill/currency.ts";
+import { deviceCurrency, priceCurrency } from "../refill/currency.ts";
 
 export function EditRefillScreen({ date, refillId }: { date: string; refillId: string }) {
   const { t } = useLanguage();
@@ -196,7 +196,7 @@ function EditRefillForm({
       />
       {currency === null ? null : (
         <TextField
-          label={t("refill.price", { currency })}
+          label={t("refill.price", { currency: priceCurrency(currency, locale) })}
           value={price}
           onChange={setPrice}
           keyboard="decimal"

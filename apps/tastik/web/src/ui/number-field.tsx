@@ -28,7 +28,7 @@ export function NumberField({
         locale={locale}
         min={min}
         max={max}
-        step={1}
+        step={0.001}
         format={{ maximumFractionDigits: 3 }}
         onValueChange={(next) => onValueChange(next)}
       >
