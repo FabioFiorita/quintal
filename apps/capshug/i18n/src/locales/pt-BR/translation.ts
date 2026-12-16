@@ -408,14 +408,17 @@ export default {
   "reports.missed_inject": "Não aplicadas",
   "reports.skipped": "Puladas",
   "reports.onTimeShare": "no horário",
-  "reports.outcomes":
-    "{{onTime}} no horário, {{late}} com atraso, {{missed}} não tomadas, {{skipped}} puladas",
-  "reports.outcomes_use":
-    "{{onTime}} no horário, {{late}} com atraso, {{missed}} não usadas, {{skipped}} puladas",
-  "reports.outcomes_apply":
-    "{{onTime}} no horário, {{late}} com atraso, {{missed}} não aplicadas, {{skipped}} puladas",
-  "reports.outcomes_inject":
-    "{{onTime}} no horário, {{late}} com atraso, {{missed}} não aplicadas, {{skipped}} puladas",
+  "reports.outcomes": "{{onTime}} no horário, {{late}} com atraso, {{missed}}, {{skipped}}",
+  "reports.missedOne": "1 dose não tomada",
+  "reports.missedOne_use": "1 dose não usada",
+  "reports.missedOne_apply": "1 dose não aplicada",
+  "reports.missedOne_inject": "1 dose não aplicada",
+  "reports.skippedOne": "1 dose pulada",
+  "reports.missedMany": "{{number}} doses não tomadas",
+  "reports.missedMany_use": "{{number}} doses não usadas",
+  "reports.missedMany_apply": "{{number}} doses não aplicadas",
+  "reports.missedMany_inject": "{{number}} doses não aplicadas",
+  "reports.skippedMany": "{{number}} doses puladas",
   "reports.onTimePercent": "{{percent}}% no horário",
   "reports.asNeededOne": "Tomada quando precisou 1 vez",
   "reports.asNeededOne_use": "Usada quando precisou 1 vez",
