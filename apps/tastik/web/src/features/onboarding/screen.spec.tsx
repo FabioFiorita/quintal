@@ -69,7 +69,7 @@ const words = {
     demoLead: "Marque um item ou mude uma contagem.",
     nudge: "Experimente uma vez para continuar.",
     more: "Copos de água, mais",
-    tried: "1 de 3 feitos",
+    tried: "Progresso: 1 de 3",
     listsMost: "Qual vai ser sua primeira lista?",
     listsMostLead: "O Tastik monta para você.",
     counts: "Contagens e hábitos",

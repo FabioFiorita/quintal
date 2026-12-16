@@ -3,6 +3,7 @@ import {
   usePaywallList,
   useRefreshSubscription,
   useSession,
+  useV4ActiveLists,
 } from "@tastik/client";
 import { getRouteApi, useRouteContext, useRouter } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
@@ -74,6 +75,12 @@ function Problem({ children }: { children: string }) {
   );
 }
 
+function PaywallTitle() {
+  const { t } = useLanguage();
+  const freeLists = useV4ActiveLists().data;
+  return t(freeLists ? "v4Free.upgrade" : "paywall.title");
+}
+
 function PaywallHere({
   purchases,
   onSubscribed,
@@ -128,7 +135,7 @@ function PaywallHere({
     >
       {progress ? <div className="grid h-10 items-center px-6">{progress}</div> : null}
       <h1 id="paywall-title" className="sr-only">
-        {t("paywall.title")}
+        <PaywallTitle />
       </h1>
       {failed ? (
         <Alert variant="destructive">
@@ -190,7 +197,7 @@ function SubscribeInBrowser({
           id="paywall-title"
           className="font-heading text-3xl font-semibold tracking-tight sm:text-4xl"
         >
-          {t("paywall.title")}
+          <PaywallTitle />
         </h1>
         <p className="text-muted-foreground sm:text-lg">{t("price.title")}</p>
       </header>

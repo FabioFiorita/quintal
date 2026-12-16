@@ -6,6 +6,7 @@ import {
   useHistory,
   useIsOffline,
   useMedicines,
+  useRecordingDose,
 } from "@capshug/client";
 import { deleteReopens, doseVerb, limits, type Dose, type Medicine } from "@capshug/contracts";
 import { useRouter } from "expo-router";
@@ -16,6 +17,7 @@ import {
   Button,
   Choice,
   DateField,
+  EmptyState,
   ErrorState,
   Facts,
   ActionScreen,
@@ -50,6 +52,20 @@ const isChanged = (error: unknown) =>
 
 export function EditDoseScreen({ date, doseId }: { date: string; doseId: string }) {
   const { t } = useLanguage();
+  const recording = useRecordingDose(doseId);
+  const offline = useIsOffline();
+  if (recording) {
+    return offline ? (
+      <EmptyState title={t("history.offline")} />
+    ) : (
+      <Loading label={t("editDose.title")} />
+    );
+  }
+  return <RecordedDose date={date} doseId={doseId} />;
+}
+
+function RecordedDose({ date, doseId }: { date: string; doseId: string }) {
+  const { t } = useLanguage();
   const router = useRouter();
   const history = useHistory(date);
   const medicines = useMedicines();
@@ -59,10 +75,13 @@ export function EditDoseScreen({ date, doseId }: { date: string; doseId: string 
     setClosing(true);
     router.back();
   };
-  if (closing || history.isPending || medicines.isPending) {
+  const [opened, setOpened] = useState(false);
+  const opening = !opened && history.isFetching;
+  if (!opened && history.isSuccess && !history.isFetching) setOpened(true);
+  if (closing || opening || history.isPending || medicines.isPending) {
     return <Loading label={t("editDose.title")} />;
   }
-  if (!history.data || !medicines.data) {
+  if ((!opened && history.isError) || !history.data || !medicines.data) {
     return (
       <ErrorState
         title={loadProblem(t, history.error ?? medicines.error)}

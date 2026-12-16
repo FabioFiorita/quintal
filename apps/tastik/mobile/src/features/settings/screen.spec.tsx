@@ -122,14 +122,14 @@ describe("Tastik's Settings", () => {
     },
   );
 
-  test("says deleting cancels a web subscription, without offering to manage it first", async () => {
+  test("warns that automatic cancellation can fail before deleting a web subscriber’s account", async () => {
     await show(<SecurityRoute />, { subscribedThrough: "web", locale: "pt-BR" });
     await page.getByRole("button", { name: "Apagar conta" }).click();
     const asked = page.getByRole("alertdialog", { name: "Apagar sua conta?" });
     await expect
       .element(asked.getByRole("paragraph"))
       .toHaveTextContent(
-        "O Tastik apaga a conta you@example.com e todas as listas dela. Não dá para desfazer. Apagar a conta também cancela sua assinatura.",
+        "O Tastik apaga a conta you@example.com e todas as listas dela. Não dá para desfazer. Cancele primeiro a assinatura feita pela web para evitar outra cobrança. O cancelamento automático pode falhar.",
       );
     expect(
       asked

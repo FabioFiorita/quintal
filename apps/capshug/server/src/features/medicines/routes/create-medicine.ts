@@ -32,7 +32,11 @@ export const createMedicineRoute = medicineRoutes().openapi(route, async (contex
   const input = context.req.valid("json");
   const timeZone = context.req.valid("header")[timeZoneHeader];
   return context.json(
-    await createMedicine(await medicinesContext(context, "change"), input, timeZone),
+    await createMedicine(
+      await medicinesContext(context, input.stock == null ? "add" : "change"),
+      input,
+      timeZone,
+    ),
     201,
   );
 });

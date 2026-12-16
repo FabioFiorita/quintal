@@ -50,14 +50,41 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
 
   test("counts stepper items up by their step", async () => {
     const { client, listId } = await openList([
-      { name: "Groceries", kind: "stepper", items: [{ name: "Eggs", count: 6, step: 6 }] },
+      { name: "Groceries", kind: "stepper", items: [{ name: "Eggs", count: 1, step: 6 }] },
     ]);
     await page.getByRole("button", { name: "Eggs, more" }).click();
-    await expect.element(page.getByText("12", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("7", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Edit Eggs" }).click();
+    await page.getByRole("textbox", { name: "Step" }).fill("0.5");
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await page.getByRole("button", { name: "Eggs, fewer" }).click();
+    await expect.element(page.getByText("6.5", { exact: true })).toBeVisible();
     await expect
       .poll(async () => (await client.getList(listId)).items[0])
-      .toMatchObject({ count: 12 });
+      .toMatchObject({ count: 6.5 });
   });
+
+  test.each([
+    ["en", "Edit Phone", "Amount", "Save", "19.99"],
+    ["pt-BR", "Editar Phone", "Valor", "Salvar", "19,99"],
+  ] as const)(
+    "keeps cents when the %s item editor loses focus",
+    async (locale, edit, label, save, value) => {
+      const { client, listId } = await openList(
+        [{ name: "Bills", kind: "calculator", items: [{ name: "Phone" }] }],
+        locale,
+      );
+      await page.getByRole("button", { name: edit }).click();
+      const amount = page.getByRole("textbox", { name: label, exact: true });
+      await amount.fill(value);
+      await userEvent.keyboard("{Tab}");
+      await expect.element(amount).toHaveValue(value);
+      await page.getByRole("button", { name: save, exact: true }).click();
+      await expect
+        .poll(async () => (await client.getList(listId)).items[0])
+        .toMatchObject({ amount: 19.99 });
+    },
+  );
 
   test("adds up amounts and writes a refund with a minus sign", async () => {
     const { client, listId } = await openList([
@@ -214,6 +241,39 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
         (await client.getList(listId)).items.map((item) => item.kind === "kanban" && item.stage),
       )
       .toEqual(["done", "todo"]);
+  });
+
+  test("shows the total by default when changing Simple to Calculator", async () => {
+    const { client, listId } = await openList([
+      { name: "Trip", kind: "simple", items: [{ name: "Train" }] },
+    ]);
+    await fromListMenu("Edit list");
+    await page.getByRole("radio", { name: "Calculator" }).click();
+    await expect.element(page.getByRole("switch", { name: "Show the total" })).toBeChecked();
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await page.getByRole("button", { name: "Train, amount" }).click();
+    await userEvent.keyboard("50{Enter}");
+    await expect.element(page.getByText("Total", { exact: true })).toBeVisible();
+    await expect.poll(async () => (await client.getList(listId)).showTotal).toBe(true);
+  });
+
+  test("keeps a hidden Multi total until the owner turns it on from Sort and show", async () => {
+    const { client, listId } = await openList([
+      {
+        name: "Trip",
+        kind: "multi",
+        showTotal: false,
+        items: [{ name: "Train", kind: "calculator", amount: 50 }],
+      },
+    ]);
+    await fromListMenu("Edit list");
+    await page.getByRole("radio", { name: "Calculator" }).click();
+    await expect.element(page.getByRole("switch", { name: "Show the total" })).not.toBeChecked();
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await page.getByRole("button", { name: /^Sort and show:/ }).click();
+    await page.getByRole("menuitemcheckbox", { name: "Show the total" }).click();
+    await expect.element(page.getByText("Total", { exact: true })).toBeVisible();
+    await expect.poll(async () => (await client.getList(listId)).showTotal).toBe(true);
   });
 
   test("hides the checkboxes and the total when asked", async () => {
@@ -462,7 +522,7 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
       [{ name: "Custos", kind: "calculator", items: [{ name: "Reembolso", amount: -18.5 }] }],
       "pt-BR",
     );
-    await expect.element(page.getByText("0 de 1 feitos", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("Progresso: 0 de 1", { exact: true })).toBeVisible();
     await expect
       .element(page.getByRole("button", { name: "Reembolso, valor" }))
       .toHaveTextContent("−18,5");

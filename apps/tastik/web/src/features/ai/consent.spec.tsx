@@ -3,7 +3,7 @@ import type { ItemDraft, SmartAddDraft } from "@tastik/contracts";
 import { translator, type Locale } from "@tastik/i18n";
 import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { useTestApp } from "../../testing.tsx";
+import { openAccountMenu, useTestApp } from "../../testing.tsx";
 
 type LocalClient = ReturnType<typeof createLocalTastikClient>;
 
@@ -173,5 +173,36 @@ describe.each([
       .element(page.getByRole("alertdialog", { name: t("aiConsent.title") }))
       .toBeVisible();
     expect(sent).toEqual([]);
+  });
+});
+
+describe("sharing a browser", () => {
+  const { open, state } = useTestApp(1280);
+
+  test("asks the next account before sending a description", async () => {
+    const sent: string[] = [];
+    const client = open("/", { before: (local) => countAiRequests(local, sent) });
+    await openAccountMenu();
+    expect(state.aiChoice.current()?.consented).toBe(true);
+    await page.getByRole("menuitem", { name: "Sign out" }).click();
+    await page.getByRole("button", { name: "I already have an account" }).click();
+
+    const email = "ana@example.com";
+    const password = "correct horse battery";
+    await client.signUp({ email, password });
+    await client.openLink(client.lastEmail(email, "verify_email")!.link);
+    await client.signOut();
+    await page.getByRole("textbox", { name: "Email" }).fill(email);
+    await page.getByLabelText("Password").fill(password);
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await page.getByRole("button", { name: "New list" }).first().click();
+    await page.getByRole("button", { name: "Describe it" }).click();
+    await page.getByRole("textbox", { name: translator("en")("lists.description") }).fill("Trip");
+    await page.getByRole("button", { name: "Create", exact: true }).click();
+    await expect
+      .poll(() => sent.length > 0 || page.getByRole("alertdialog").elements().length > 0)
+      .toBe(true);
+    expect(sent).toEqual([]);
+    await expect.element(page.getByRole("alertdialog")).toBeVisible();
   });
 });

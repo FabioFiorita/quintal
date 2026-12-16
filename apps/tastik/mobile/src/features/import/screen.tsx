@@ -22,15 +22,12 @@ function importWords(t: Translate, number: (value: number) => string): ImportWor
     failedBody: t("import.failedBody"),
     tryAgain: t("import.tryAgain"),
     continue: t("import.continue"),
-    waitingTitle: t("import.waitingTitle"),
-    waitingBody: t("import.waitingBody"),
     receiptTitle: t("import.receiptTitle"),
     receiptBody: (date) => t("import.receiptBody", { date }),
     adjusted: (count) =>
       count === 1 ? t("import.adjustedOne") : t("import.adjusted", { number: number(count) }),
     leftBehind: (count) =>
       count === 1 ? t("import.leftBehindOne") : t("import.leftBehind", { number: number(count) }),
-    olderLater: t("import.olderLater"),
   };
 }
 
@@ -103,8 +100,6 @@ export function ImportSection() {
       words={{
         offer: t("import.row"),
         offerDetail: t("import.rowDetail"),
-        waiting: t("import.rowWaiting"),
-        waitingDetail: t("import.rowWaitingDetail"),
         imported: t("import.rowImported"),
       }}
       importedOn={importedAt ? calendarDays(locale)(importedAt) : undefined}

@@ -26,7 +26,15 @@ export const bulkItemsRoute = listRoutes().openapi(route, async (context) => {
   const { listId } = context.req.valid("param");
   const change = context.req.valid("json");
   return context.json(
-    await bulkChangeItems(await listChangeContext(context, listId), listId, change),
+    await bulkChangeItems(
+      await listChangeContext(
+        context,
+        listId,
+        change.action === "delete" || change.action === "deleteCompleted" ? "reduce" : "edit",
+      ),
+      listId,
+      change,
+    ),
     200,
   );
 });

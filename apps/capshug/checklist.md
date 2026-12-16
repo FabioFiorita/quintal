@@ -68,14 +68,15 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ## Subscription and paywall
 
-A hard paywall with a free week on the yearly plan, as in Tastik. There is no free plan.
+New customers need a subscription. The yearly plan offers a free week to eligible customers.
 
 ### SUB-1 Hard paywall
 
-- Does: Without the subscription the app shows the paywall. Reads keep working, and every change answers `402 subscription_required`. Someone who used the old app for free can import their data and read it before subscribing, and a one-time screen explains the change.
+- Does: New customers see the paywall. An account with a successful import of at least one medicine keeps basic tracking on every device, including earlier imports. Up to two non-archived medicines, it can manage medicines, record and correct doses and keep dose reminders. Paused and finished medicines count. Above two it keeps existing reads and reminder grace and can choose what to archive or subscribe. Nothing is selected or deleted automatically. Stock management, new PDFs and new AI text or drafts still require a subscription for these accounts. Existing reports and saved text remain readable.
 - Surfaces: ios, server
 - Check: server: no entitlement → `GET /api/medicines` succeeds, and `POST /api/medicines` returns 402.
   - phone: the local client with `subscribed: false` → the paywall; `subscribe()` → Today opens.
+  - phone and server: skip or fail the import → no benefit. Retry successfully with three medicines → archive one by hand → Take, Skip and Undo work. Adding or restoring a third, changing stock and generating a PDF still open the paywall. Sign in on another phone → the same benefit.
 
 ### SUB-2 Yearly plan with the first week free
 
@@ -99,11 +100,11 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### SUB-5 Old Pro buyers get the subscription free
 
-- Does: An Apple ID that bought the old app's one-time Pro upgrade gets the subscription for good, on iPhone and iPad, with no tap and no Apple ID prompt. When the phone holds the old app's data, the app checks the store silently once per account on that phone, right after sign-in, and opening the app waits for that check. The server's answer decides: an old buyer sees "Your Pro purchase still counts" once, then Today, with no paywall; anyone else lands where a new account with no plan lands. RevenueCat maps the old product to the subscription, proven with a sandbox purchase first.
+- Does: An Apple ID that bought the old app's one-time Pro upgrade gets the subscription for good, on iPhone and iPad, with no tap and no Apple ID prompt. When the phone holds the old app's data, the app checks the store silently once per account on that phone, right after sign-in, and opening the app waits for that check. The server's answer decides: an old buyer sees "Your Pro purchase still counts" once, then Today, with no paywall; without Pro, SUB-1 applies. RevenueCat maps the old product to the subscription, proven with a sandbox purchase first.
 - Surfaces: ios, server
 - Check: server: a RevenueCat stub returning a lifetime entitlement → active with no expiry.
   - mobile: the check runs once per account on the phone, only with the old app's data, and a failed check runs again on the next launch.
-  - mobile: an old buyer sees the kept-purchase screen, then Today, with no paywall; someone who never bought reaches the paywall.
+  - mobile: an old buyer sees the kept-purchase screen, then Today, with no paywall; someone who never bought and skips the import reaches the paywall.
   - Integration: a sandbox Apple ID owning the old product → sign in on a phone with the old app's data → full access, with no Restore.
 
 ### SUB-6 Restore purchases
@@ -138,7 +139,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### SUB-12 When the subscription ends
 
-- Does: A lapsed subscriber keeps reading Today, Medicines, History and Reports. Taking, adding, editing, pausing and deleting medicines open the paywall; deleting the account stays free. Dose reminders keep coming for 30 days after the plan's last known end (30 days after sign-up for an account that never had a plan), without Take or Snooze, each with the date they stop, and Today names the same date. Low-stock and course-end pushes get no such 30 days: they stop as soon as the plan isn't active, and an account that never had a plan gets none. After that nothing is sent and nothing is deleted; subscribing again resumes reminders. A reminder that came while the plan was active and is acted on after it ended saves nothing, and a notification says the dose wasn't recorded (or the reminder wasn't snoozed) because it needs a subscription. Apple's billing grace period is on and still counts as active.
+- Does: Outside the import and Pro exceptions in SUB-1 and SUB-5, a lapsed subscriber keeps reading Today, Medicines, History and Reports. Taking, adding, editing, pausing and deleting medicines open the paywall; deleting the account stays free. Dose reminders keep coming for 30 days after the plan's last known end (30 days after sign-up for an account that never had a plan), without Take or Snooze, each with the date they stop, and Today names the same date. Low-stock and course-end pushes get no such 30 days: they stop as soon as the plan isn't active, and an account that never had a plan gets none. After that nothing is sent and nothing is deleted; subscribing again resumes reminders. A reminder that came while the plan was active and is acted on after it ended saves nothing, and a notification says the dose wasn't recorded (or the reminder wasn't snoozed) because it needs a subscription. Apple's billing grace period is on and still counts as active.
 - Surfaces: ios, server
 - Check: server: an expired entitlement → reads succeed, changes return 402, dose reminders carry "Reminders stop on <date>." with no actions until 30 days after the stored end, then none are sent, and resubscribing brings back the actions; a never-paid account stops 30 days after it was created; low-stock and course-end pushes stop at once while dose reminders go on; a store check that finds the plan inactive keeps the last known end. A plan RevenueCat still lists after its end date (Apple's billing grace period) keeps access, and the server asks RevenueCat again within the hour (`packages/subscriptions/src/server/domain.spec.ts`).
   - phone: Mark as taken or Snooze on an older reminder after the plan ended leaves the dose as it was and shows the "Dose not recorded" or "Reminder not snoozed" notification, in both languages (`apps/capshug/mobile/src/features/reminders/reminders.spec.tsx`).
@@ -985,11 +986,11 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 
 ## Caregiving and people
 
-### PPL-1 Each account starts with one person
+### PPL-1 One person per account from the first medicine
 
-- Does: The `people` table exists from day one, with one person for the account holder, so caregiving needs no data migration later.
+- Does: When the first medicine is saved, Capshug creates one person for the account holder using the phone’s time zone. Later medicines use that same person.
 - Surfaces: server
-- Check: server: sign up → one person with `is_self: true` and the phone's time zone.
+- Check: server: sign up → save a medicine → one person with `is_self: true` and the phone’s time zone. Save another medicine from a different time zone → still one person with the original time zone.
 
 ## Platform
 

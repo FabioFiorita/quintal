@@ -1,6 +1,7 @@
 import type { BrowserSignIn } from "@quintal/auth/web";
 import type { AppVersionGate } from "@quintal/api/client";
-import { aiChoiceOnDevice, type AiChoice, type AiChoiceOnDevice } from "@quintal/ai/client";
+import { accountAiChoice } from "./integrations/startup.ts";
+import type { AiChoice, AiChoiceOnDevice } from "@quintal/ai/client";
 import { socialProviders } from "@quintal/auth/contracts";
 import { memoryStorage, onboardingOnDevice } from "@quintal/onboarding/client";
 import type { SavedJourney } from "@quintal/onboarding/contracts";
@@ -132,11 +133,19 @@ export function useTestApp(width: number) {
     state.opened = [];
     state.left = [];
     state.speech = createLocalSpeech("listen" in speech ? {} : speech);
-    state.aiChoice = aiChoiceOnDevice(memoryStorage());
-    if (aiChoice.consented) void state.aiChoice.allow();
-    if (!aiChoice.enabled) void state.aiChoice.setEnabled(false);
+    const storage = memoryStorage();
+    let firstAccount = true;
     const integrations = {
-      aiChoice: state.aiChoice,
+      aiChoice: (accountId: string) => {
+        const choice = accountAiChoice(storage, accountId);
+        if (firstAccount) {
+          if (aiChoice.consented) void choice.allow();
+          if (!aiChoice.enabled) void choice.setEnabled(false);
+          firstAccount = false;
+        }
+        state.aiChoice = choice;
+        return choice;
+      },
       speech: "listen" in speech ? speech : state.speech.speech,
       analytics: state.analytics.analytics,
       reporting: state.errors.reporting,

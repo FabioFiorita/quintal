@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, test } from "vitest";
 import type { CapshugClient } from "../../../client.ts";
 import type { CapshugClientSources } from "../../medicines/adapters/local.ts";
 import {
+  asNeeded,
   rejectsWith,
   saoPaulo,
   sequentialIds,
@@ -246,6 +247,7 @@ export function testLegacyImport(
       const profile = await client.rhythmProfile();
       expect(profile).toMatchObject({ takenTotal: 120, next: { milestone: 200 } });
       expect(profile.chapters.map(({ milestone }) => milestone)).toEqual([50]);
+      await rejectsWith(client.writeChapter(50), 402, "subscription_required");
       expect(
         (await client.achievements()).earned
           .map(({ badge }) => badge)
@@ -271,17 +273,106 @@ export function testLegacyImport(
       expect(await client.listMedicines()).toEqual(before);
     });
 
-    test("SUB-1: imported medicines read without a subscription, and changing them asks for one", async () => {
+    function addMedicine(stock: number | null = null) {
+      return client.createMedicine({
+        id: client.newId(),
+        name: "Vitamina D",
+        stock,
+        form: "pill",
+        schedules: [asNeeded(client.newId())],
+      });
+    }
+
+    test("an import with no medicines leaves the subscription requirement in place", async () => {
+      await client.importLegacyData({ ...legacySeed, medicines: [] });
+      await rejectsWith(addMedicine(), 402, "subscription_required");
+      expect((await client.day("2026-12-04")).remindersStopReason).toBe("never_subscribed");
+    });
+
+    test("returning users keep reminders and can take, undo and skip without subscribing", async () => {
+      await client.importLegacyData(legacySeed);
+      const today = await client.day("2026-12-04");
+      expect(today.remindersStopAt).toBeNull();
+      expect(today.remindersStopReason).toBeNull();
+      expect((await client.widgetSnapshot()).subscriptionRequired).toBe(false);
+      const [due] = today.groups.flatMap(({ doses }) => doses);
+      const taken = await client.takeDoses({ doses: [due!] });
+      expect(taken.doses[0]?.status).toBe("taken");
+      const undone = await client.undoDoses({ doses: taken.doses });
+      await client.skipDoses({ doses: undone.doses });
+      expect((await client.history("2026-12-04")).doses).toContainEqual(
+        expect.objectContaining({ id: due!.id, status: "skipped" }),
+      );
+    });
+
+    test("paused medicines count toward two, archived ones free a place until restored", async () => {
+      await client.importLegacyData(legacySeed);
+      const [losartana, dipirona] = await client.listMedicines();
+      await client.updateMedicine(losartana!.id, { version: losartana!.version, name: "Losar" });
+      await rejectsWith(addMedicine(), 402, "subscription_required");
+      await client.archiveMedicine(dipirona!.id);
+      const added = await addMedicine();
+      await rejectsWith(client.restoreMedicine(dipirona!.id), 402, "subscription_required");
+      await client.archiveMedicine(added.id);
+      expect(await client.restoreMedicine(dipirona!.id)).toMatchObject({ status: "active" });
+      await setup.subscribe();
+      await client.restoreMedicine(added.id);
+      expect(
+        (await client.listMedicines()).filter(({ status }) => status !== "archived"),
+      ).toHaveLength(3);
+    });
+
+    test("all three imported medicines stay until the person chooses one to archive", async () => {
+      const third = {
+        ...legacySeed.medicines[1]!,
+        name: "Vitamina D",
+        schedules: [asNeeded(client.newId())],
+        doses: [],
+      };
+      await client.importLegacyData({ ...legacySeed, medicines: [...legacySeed.medicines, third] });
+      const medicines = await client.listMedicines();
+      expect(medicines.filter(({ status }) => status !== "archived")).toHaveLength(3);
+      const day = await client.day("2026-12-04");
+      expect(day.remindersStopReason).toBe("never_subscribed");
+      const [due] = day.groups.flatMap(({ doses }) => doses);
+      await rejectsWith(client.takeDoses({ doses: [due!] }), 402, "subscription_required");
+      const extra = medicines.find(({ name }) => name === third.name)!;
+      await rejectsWith(client.deleteMedicine(extra.id), 402, "subscription_required");
+      await client.archiveMedicine(extra.id);
+      expect((await client.day("2026-12-04")).remindersStopAt).toBeNull();
+      expect((await client.takeDoses({ doses: [due!] })).doses[0]?.status).toBe("taken");
+      expect(await client.listMedicines()).toContainEqual(
+        expect.objectContaining({ id: extra.id, status: "archived" }),
+      );
+    });
+
+    test("starting a medicine with counted stock needs a subscription, even at zero", async () => {
+      await client.importLegacyData({ ...legacySeed, medicines: [legacySeed.medicines[0]!] });
+      await rejectsWith(addMedicine(0), 402, "subscription_required");
+      await rejectsWith(addMedicine(30), 402, "subscription_required");
+      expect(await client.listMedicines()).toHaveLength(1);
+      await setup.subscribe();
+      expect(await addMedicine(30)).toMatchObject({ stock: 30 });
+    });
+
+    test("a successful import does not unlock paid features", async () => {
       await client.importLegacyData(legacySeed);
       const [losartana] = await client.listMedicines();
-      const [taken] = (await client.history("2026-12-03")).doses;
-      for (const change of [
-        () => client.updateMedicine(losartana!.id, { version: losartana!.version, name: "Losar" }),
-        () => client.recordStock(losartana!.id, { id: client.newId(), kind: "adjust", count: 5 }),
-        () => client.editDose(taken!.id, { version: taken!.version, status: "skipped" }),
-      ]) {
-        await rejectsWith(change(), 402, "subscription_required");
-      }
+      await rejectsWith(
+        client.reportPdf({ period: "week", language: "en" }),
+        402,
+        "subscription_required",
+      );
+      await rejectsWith(
+        client.draftMedicines({ text: "Dipirona 500 mg" }),
+        402,
+        "subscription_required",
+      );
+      await rejectsWith(
+        client.recordStock(losartana!.id, { id: client.newId(), kind: "adjust", count: 5 }),
+        402,
+        "subscription_required",
+      );
       await setup.subscribe();
       expect(
         await client.recordStock(losartana!.id, { id: client.newId(), kind: "adjust", count: 5 }),
@@ -292,6 +383,9 @@ export function testLegacyImport(
       const { timeZone: _timeZone, ...withoutTimeZone } = legacySeed;
       await rejectsWith(client.importLegacyData(withoutTimeZone), 400, "time_zone_required");
       expect(await client.legacyImportReceipt()).toBeNull();
+      await rejectsWith(addMedicine(), 402, "subscription_required");
+      await client.importLegacyData(legacySeed);
+      expect((await client.day("2026-12-04")).remindersStopAt).toBeNull();
     });
 
     test("asks for a sign-in", async () => {

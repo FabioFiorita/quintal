@@ -13,10 +13,13 @@ import { snoozeDosesMutationOptions } from "../doses/snooze-doses.ts";
 import { takeAsNeededMutationOptions } from "../doses/take-as-needed.ts";
 import { takeDosesMutationOptions } from "../doses/take-doses.ts";
 import { undoDosesMutationOptions } from "../doses/undo-doses.ts";
+import { legacySeed } from "../imports/adapters/testing.ts";
+import { legacyImportReceiptQueryOptions } from "../imports/legacy-import-receipt.ts";
 import { createCapshugClient } from "../medicines/adapters/http.ts";
 import { daily } from "../medicines/adapters/testing.ts";
 import { medicinesQueryOptions } from "../medicines/medicines.ts";
 import { updateMedicineMutationOptions } from "../medicines/update-medicine.ts";
+import { subscriptionQueryOptions } from "../subscription/subscription.ts";
 import { keepOffline } from "./persist.ts";
 import { createCapshugQueryClient } from "./query-client.ts";
 import { memoryOfflineStorage } from "./testing.ts";
@@ -77,6 +80,44 @@ async function medicineWithTwoDoses() {
   const [morning, evening] = day.groups.flatMap(({ doses }) => doses);
   return { made, morning: morning!, evening: evening! };
 }
+
+test.each([
+  { active: false, imported: false },
+  { active: false, imported: true },
+  { active: true, imported: true },
+])(
+  "offline reopen keeps access until sign-out (active: $active, imported: $imported)",
+  async ({ active, imported }) => {
+    server.store.subscribeEveryone = active;
+    const storage = memoryOfflineStorage();
+    const stop = await keepOffline(queryClient, storage, { throttleTime: 0 });
+    if (imported) await client.importLegacyData(legacySeed);
+    await queryClient.fetchQuery(sessionQueryOptions(client));
+    const receipt = legacyImportReceiptQueryOptions(client);
+    const subscription = subscriptionQueryOptions(client);
+    const lastPlan = await queryClient.fetchQuery(subscription);
+    expect(lastPlan.active).toBe(active);
+    const lastReceipt = await queryClient.fetchQuery(receipt);
+    await vi.waitFor(() =>
+      expect(storage.saved()?.clientState.queries.map(({ queryKey }) => queryKey)).toContainEqual(
+        receipt.queryKey,
+      ),
+    );
+    stop();
+    queryClient.clear();
+
+    onlineManager.setOnline(false);
+    queryClient = createCapshugQueryClient(client);
+    const stopReopened = await keepOffline(queryClient, storage, { throttleTime: 0 });
+    expect(queryClient.getQueryData(receipt.queryKey)).toEqual(lastReceipt);
+    expect(queryClient.getQueryData(subscription.queryKey)).toEqual(lastPlan);
+    onlineManager.setOnline(true);
+    await run(signOutMutationOptions(client), undefined);
+    expect(queryClient.getQueryData(receipt.queryKey)).toBeUndefined();
+    expect(queryClient.getQueryData(subscription.queryKey)).toBeUndefined();
+    stopReopened();
+  },
+);
 
 test("PLT-14: a dose taken offline shows as taken, waits on the phone, and is sent at the time it was taken", async () => {
   const { made, morning } = await medicineWithTwoDoses();
