@@ -19,7 +19,7 @@ function row(entry: Item, locale: Locale): string {
     case "stepper":
       return `- [${entry.done ? "x" : " "}] ${entry.name}: ${number(entry.value)}`;
     case "calculator":
-      return `- [${entry.done ? "x" : " "}] ${entry.name}: ${number(entry.amount)}`;
+      return `- [${entry.done ? "x" : " "}] ${entry.name}: ${numbers(locale, "amount")(entry.amount)}`;
     case "kanban":
       return `- ${entry.name} (${t(`try.stage.${entry.stage}`)})`;
   }
@@ -27,7 +27,6 @@ function row(entry: Item, locale: Locale): string {
 
 function example(heading: string, list: List, locale: Locale): string[] {
   const t = translator(locale);
-  const number = numbers(locale);
   return [
     `### ${heading} (${t(`try.kind.${list.type}`)})`,
     "",
@@ -36,7 +35,9 @@ function example(heading: string, list: List, locale: Locale): string[] {
     `${list.name}:`,
     "",
     ...list.items.map((entry) => row(entry, locale)),
-    ...(list.total ? [`- ${t("try.total")}: ${number(listTotal(list.items))}`] : []),
+    ...(list.total
+      ? [`- ${t("try.total")}: ${numbers(locale, "amount")(listTotal(list.items))}`]
+      : []),
     "",
   ];
 }

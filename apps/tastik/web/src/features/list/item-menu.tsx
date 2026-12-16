@@ -84,7 +84,8 @@ export function useItemActions({
     copies.push({
       key: "copyValue",
       label: t("item.copyValue"),
-      onSelect: () => copy(numbers(locale)(value)),
+      onSelect: () =>
+        copy(numbers(locale, item.kind === "calculator" ? "amount" : undefined)(value)),
     });
   }
 

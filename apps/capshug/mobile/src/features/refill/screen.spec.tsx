@@ -64,7 +64,7 @@ describe("Capshug's Refill screen", () => {
       .toMatchObject({ stock: 44, boxSize: 30 });
   });
 
-  test("offers the last price paid, in its currency, in Portuguese", async () => {
+  test("clears only corrected refill errors when reusing the last price in Portuguese", async () => {
     const { client } = await show(<RefillScreen medicineId={medicineId} />, {
       locale: "pt-BR",
       before: async (client) => {
@@ -76,17 +76,37 @@ describe("Capshug's Refill screen", () => {
           priceCents: 2490,
           currency: "BRL",
         });
+        const [medicine] = await client.listMedicines();
+        await client.updateMedicine(medicineId, { version: medicine!.version, boxSize: null });
       },
     });
-    await page.getByRole("button", { name: "O mesmo da última vez, R$ 24,90" }).click();
+    const record = vi.spyOn(client, "recordStock");
+    const save = page.getByRole("button", { name: "Adicionar ao estoque" });
+    const price = page.getByRole("textbox", { name: "Preço em R$ (opcional)" });
+    const invalidQuantity = page.getByText("Digite quanto você comprou em números.");
+    const invalidPrice = page.getByText("Digite o preço em números, como 24,90.");
     await expect
-      .element(page.getByRole("textbox", { name: "Preço em R$ (opcional)" }))
-      .toHaveValue("24,90");
-    await page.getByRole("textbox", { name: "Quantos você comprou?" }).fill("30");
-    await page.getByRole("button", { name: "Adicionar ao estoque" }).click();
+      .element(page.getByRole("textbox", { name: "Quantos você comprou?" }))
+      .toHaveValue("");
+    await price.fill("24,");
+    await save.click();
+    await expect.element(invalidQuantity).toBeVisible();
+    await expect.element(invalidPrice).toBeVisible();
+    await page.getByRole("textbox", { name: "Quantos você comprou?" }).fill("20");
+    await expect.element(invalidQuantity).not.toBeInTheDocument();
+    await expect.element(invalidPrice).toBeVisible();
+    await page.getByRole("button", { name: "O mesmo da última vez, R$ 24,90" }).click();
+    await expect.element(price).toHaveValue("24,90");
+    await expect.element(invalidPrice).not.toBeInTheDocument();
+    expect(record).not.toHaveBeenCalled();
+    await save.click();
     await expect
       .poll(async () => (await client.listMedicines())[0])
-      .toMatchObject({ stock: 65, lastPrice: { priceCents: 2490, currency: "BRL" } });
+      .toMatchObject({ stock: 55, lastPrice: { priceCents: 2490, currency: "BRL" } });
+    expect(record).toHaveBeenCalledExactlyOnceWith(
+      medicineId,
+      expect.objectContaining({ quantity: 20, priceCents: 2490, currency: "BRL" }),
+    );
   });
 
   test("asks for a number, and the price stays optional", async () => {

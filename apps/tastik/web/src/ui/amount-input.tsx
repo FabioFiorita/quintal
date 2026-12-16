@@ -39,7 +39,7 @@ export function AmountInput({
       min={min}
       max={max}
       step={0.01}
-      format={{ maximumFractionDigits: 2 }}
+      format={{ minimumFractionDigits: locale === "pt-BR" ? 2 : 0, maximumFractionDigits: 2 }}
       onValueCommit={(next) => {
         setEditing(undefined);
         if (next !== null && next !== editing.value) editing.onCommit(next);

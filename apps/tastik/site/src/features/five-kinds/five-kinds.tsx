@@ -105,7 +105,7 @@ const calculatorSteps = [2, 3, 4, 4];
 
 function CalculatorDemo({ locale }: { locale: Locale }) {
   const t = translator(locale);
-  const number = numbers(locale);
+  const number = numbers(locale, "amount");
   const items = [
     t("example.calculator.flat"),
     t("example.calculator.train"),

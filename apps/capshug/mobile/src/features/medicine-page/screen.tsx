@@ -294,16 +294,19 @@ function Charts({ medicineId }: { medicineId: string }) {
   const empty = outcomes.total === 0 && outcomes.asNeeded === 0 && spending.length === 0;
   return (
     <>
-      <View className="gap-1 pt-2">
-        {heading}
-        {empty ? <Text variant="quiet">{t("reports.empty")}</Text> : null}
-        {streakDays > 0 ? (
+      {streakDays > 0 ? (
+        <View className="gap-1 pt-2">
+          <Text variant="heading">{t("medicinePage.currentStreak")}</Text>
           <Text variant="quiet">
             {streakDays === 1
               ? t("medicinePage.streakOne")
               : t("medicinePage.streakMany", { days: streakDays })}
           </Text>
-        ) : null}
+        </View>
+      ) : null}
+      <View className="gap-1 pt-2">
+        {heading}
+        {empty ? <Text variant="quiet">{t("reports.empty")}</Text> : null}
       </View>
       <Outcomes report={report.data} />
       <OverTime report={report.data} />

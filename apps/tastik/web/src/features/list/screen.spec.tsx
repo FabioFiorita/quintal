@@ -111,6 +111,33 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
     },
   );
 
+  test("shows Brazilian cents in the row, total and both editors", async () => {
+    await openList(
+      [
+        {
+          name: "Mercado",
+          kind: "calculator",
+          items: [
+            { name: "Café", amount: 24.9 },
+            { name: "Pão", amount: 1 },
+          ],
+        },
+      ],
+      "pt-BR",
+    );
+    await expect.element(page.getByText("25,90", { exact: true })).toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "Café, valor" }))
+      .toHaveTextContent("24,90");
+    await page.getByRole("button", { name: "Café, valor" }).click();
+    await expect.element(page.getByRole("textbox", { name: "Café, valor" })).toHaveValue("24,90");
+    await userEvent.keyboard("{Enter}");
+    await page.getByRole("button", { name: "Editar Café" }).click();
+    await expect
+      .element(page.getByRole("textbox", { name: "Valor", exact: true }))
+      .toHaveValue("24,90");
+  });
+
   test("adds up amounts and writes a refund with a minus sign", async () => {
     const { client, listId } = await openList([
       { name: "Trip costs", kind: "calculator", items: [{ name: "Flat", amount: 420 }] },
@@ -669,7 +696,7 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
     await expect.element(page.getByText("Progresso: 0 de 1", { exact: true })).toBeVisible();
     await expect
       .element(page.getByRole("button", { name: "Reembolso, valor" }))
-      .toHaveTextContent("−18,5");
+      .toHaveTextContent("−18,50");
     await expect.element(page.getByRole("button", { name: "Mais ações" })).toBeVisible();
     await expect.element(page.getByRole("button", { name: /^Ordenar e mostrar:/ })).toBeVisible();
   });

@@ -927,7 +927,7 @@ export default {
   "aiConsent.notNow": "Agora não",
   "aiConsent.allow": "Permitir",
   "account.aiFeatures": "Recursos de IA",
-  "account.aiFeaturesDetail": "A Adição inteligente e Descrever uma lista usam a OpenAI.",
+  "account.aiFeaturesDetail": "Adição inteligente e Descrever uma lista",
   "appUpdate.title": "Tastik {{version}}",
   "appUpdate.checking": "Procurando atualizações…",
   "appUpdate.current": "Você está com a versão mais recente.",

@@ -9,6 +9,7 @@ export function NumberField({
   min,
   max,
   invalid,
+  amount,
   onValueChange,
 }: {
   label: string;
@@ -17,6 +18,7 @@ export function NumberField({
   min: number;
   max: number;
   invalid?: boolean;
+  amount?: boolean;
   onValueChange: (value: number | null) => void;
 }) {
   const id = useId();
@@ -29,7 +31,10 @@ export function NumberField({
         min={min}
         max={max}
         step={0.001}
-        format={{ maximumFractionDigits: 3 }}
+        format={{
+          minimumFractionDigits: amount && locale === "pt-BR" ? 2 : 0,
+          maximumFractionDigits: 3,
+        }}
         onValueChange={(next) => onValueChange(next)}
       >
         <NumberInputControl

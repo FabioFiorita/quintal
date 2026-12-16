@@ -30,7 +30,6 @@ export function ItemRow({
 }) {
   const { t, locale } = useLanguage();
   const update = useUpdateItem();
-  const number = numbers(locale);
   const change = (changes: Parameters<typeof update.mutate>[0]["changes"]) =>
     update.mutate({ listId: item.listId, itemId: item.id, changes });
   const done = isDone(item);
@@ -93,7 +92,7 @@ export function ItemRow({
       {item.kind === "calculator" ? (
         <AmountInput
           value={item.amount}
-          text={number(item.amount)}
+          text={numbers(locale, "amount")(item.amount)}
           locale={locale}
           label={t("list.amount", { name: item.name })}
           min={-limits.amount}
