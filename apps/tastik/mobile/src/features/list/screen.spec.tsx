@@ -399,7 +399,7 @@ describe("a list on the phone", () => {
     const shown = new Set<string>();
     const blinks: string[] = [];
     const watch = new MutationObserver(() => {
-      const text = document.body.textContent ?? "";
+      const text = page.getByTestId("list").query()?.textContent ?? "";
       for (const name of ["Milk", "Eggs"]) {
         if (text.includes(name)) shown.add(name);
         else if (shown.has(name)) blinks.push(`${name} disappeared`);
