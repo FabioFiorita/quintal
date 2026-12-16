@@ -4,6 +4,7 @@
   "license": "PolyForm-Strict-1.0.0",
   "type": "module",
   "exports": {
+    "./amount-input": "./src/ui/amount-input.tsx",
     "./theme.css": "./src/theme.css"
   },
   "scripts": {
