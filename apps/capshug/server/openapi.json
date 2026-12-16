@@ -8383,6 +8383,22 @@
                     "type": ["number", "null"],
                     "minimum": 0,
                     "maximum": 100000
+                  },
+                  "expected": {
+                    "type": "object",
+                    "properties": {
+                      "courseEndsAt": {
+                        "type": ["string", "null"],
+                        "format": "date-time",
+                        "description": "Any offset; stored and answered in UTC."
+                      },
+                      "courseEndsAtStock": {
+                        "type": ["number", "null"],
+                        "minimum": 0,
+                        "maximum": 100000
+                      }
+                    },
+                    "required": ["courseEndsAt", "courseEndsAtStock"]
                   }
                 },
                 "required": ["courseEndsAt", "courseEndsAtStock"]
@@ -9074,6 +9090,71 @@
               }
             }
           },
+          "409": {
+            "description": "The fair-use limit was reached, an id is already used, the medicine or dose changed since the device saw it, or the medicine is paused, archived or finished",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "too_many_searches",
+                        "time_zone_required",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "chapter_not_found",
+                        "month_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
           "429": {
             "description": "Too many changes in the last minute",
             "content": {
@@ -9272,6 +9353,9 @@
                       "kind": {
                         "type": "string",
                         "enum": ["adjust"]
+                      },
+                      "expectedStock": {
+                        "type": ["number", "null"]
                       },
                       "count": {
                         "type": "number",
@@ -10199,6 +10283,9 @@
                     "exclusiveMinimum": 0,
                     "maximum": 100000
                   },
+                  "expectedQuantity": {
+                    "type": "number"
+                  },
                   "priceCents": {
                     "type": ["integer", "null"],
                     "minimum": 0,
@@ -10841,6 +10928,71 @@
           },
           "404": {
             "description": "The medicine, dose, refill or device doesn't exist for this account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "too_many_searches",
+                        "time_zone_required",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "chapter_not_found",
+                        "month_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The fair-use limit was reached, an id is already used, the medicine or dose changed since the device saw it, or the medicine is paused, archived or finished",
             "content": {
               "application/json": {
                 "schema": {

@@ -410,10 +410,12 @@ export const updateMedicineSchema = z
   })
   .refine(unitFitsForm);
 
-export const courseEndSchema = z.object({
+const courseEndValues = z.object({
   courseEndsAt: timestamp.nullable(),
   courseEndsAtStock: stockCount.nullable(),
 });
+
+export const courseEndSchema = courseEndValues.extend({ expected: courseEndValues.optional() });
 
 export const pauseMedicineSchema = z.object({
   until: timestamp
@@ -447,6 +449,7 @@ export const stockMovementInputSchema = z.discriminatedUnion("kind", [
   z.object({
     id: deviceIdSchema.describe("Sending the same correction twice records it once."),
     kind: z.literal("adjust"),
+    expectedStock: z.number().nullable().optional(),
     count: stockCount.describe("How many there actually are; the server records the difference."),
     occurredAt: timestamp.optional(),
   }),
@@ -464,6 +467,7 @@ export const refillSchema = z.object({
 export const editRefillSchema = z
   .object({
     quantity: stockAdded.optional(),
+    expectedQuantity: z.number().optional(),
     ...refillPrice,
     occurredAt: timestamp.optional(),
   })

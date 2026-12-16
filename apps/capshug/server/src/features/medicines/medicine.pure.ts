@@ -164,6 +164,7 @@ export interface Refill {
 }
 
 export interface RefillChanges {
+  expectedQuantity?: number;
   quantity?: number;
   priceCents?: number | null;
   currency?: string | null;
@@ -179,7 +180,13 @@ export type StockInput =
       currency?: string | null;
       occurredAt?: string;
     }
-  | { id: string; kind: "adjust"; count: number; occurredAt?: string };
+  | {
+      id: string;
+      kind: "adjust";
+      count: number;
+      expectedStock?: number | null;
+      occurredAt?: string;
+    };
 
 export interface CourseEnd {
   courseEndsAt: string | null;
@@ -334,17 +341,23 @@ export interface MedicineStore {
     medicineLimit?: number,
   ): Promise<void>;
   archive(medicineId: string, span: Pause, updatedAt: string): Promise<void>;
-  setCourseEnd(medicineId: string, end: CourseEnd, updatedAt: string): Promise<void>;
+  setCourseEnd(
+    medicineId: string,
+    end: CourseEnd,
+    updatedAt: string,
+    expected?: CourseEnd,
+  ): Promise<void>;
   insertMovement(
     medicineId: string,
     movement: StockMovement,
     boxSize: number | null,
     updatedAt: string,
+    expectedStock?: number | null,
   ): Promise<void>;
   refills(accountId: string, from: string, until: string): Promise<Refill[]>;
   refill(accountId: string, refillId: string): Promise<Refill | undefined>;
   recentRefills(medicineId: string, limit: number): Promise<Refill[]>;
-  updateRefill(refill: Refill, correction: StockMovement | null): Promise<void>;
+  updateRefill(refill: Refill, correction: StockMovement | null, previous: Refill): Promise<void>;
   deleteRefill(refill: Refill, correction: StockMovement | null): Promise<void>;
   deleteMedicine(medicineId: string): Promise<void>;
   deleteOwnedBy(accountId: string): Promise<void>;

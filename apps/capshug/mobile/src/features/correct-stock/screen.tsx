@@ -13,7 +13,7 @@ import { howMuchLabel } from "../medicines/wording.ts";
 export function CorrectStockScreen({ medicineId }: { medicineId: string }) {
   const { t } = useLanguage();
   return (
-    <WithMedicine medicineId={medicineId} title={t("correctStock.title")}>
+    <WithMedicine waitForRefresh medicineId={medicineId} title={t("correctStock.title")}>
       {(medicine) => <CorrectStockForm medicine={medicine} />}
     </WithMedicine>
   );
@@ -25,6 +25,7 @@ function CorrectStockForm({ medicine }: { medicine: Medicine }) {
   const router = useRouter();
   const newId = useNewId();
   const recordStock = useRecordStock();
+  const [expectedStock] = useState(medicine.stock);
   const [correctionId] = useState(newId);
   const [count, setCount] = useState(
     medicine.stock === null ? "" : amountField(Math.max(medicine.stock, 0), locale),
@@ -39,7 +40,7 @@ function CorrectStockForm({ medicine }: { medicine: Medicine }) {
     void recordStock
       .mutateAsync({
         medicineId: medicine.id,
-        movement: { id: correctionId, kind: "adjust", count: amount },
+        movement: { id: correctionId, kind: "adjust", count: amount, expectedStock },
       })
       .catch(changeAlert(t, problemMessage));
     router.back();

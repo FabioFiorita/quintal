@@ -1,4 +1,4 @@
-import { useIsOffline, useSetCourseEnd } from "@capshug/client";
+import { CapshugApiError, useEditConflict, useIsOffline, useSetCourseEnd } from "@capshug/client";
 import type { Medicine } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -18,19 +18,36 @@ import { problemMessage } from "../medicines/problems.ts";
 
 export function TreatmentLimitScreen({ medicineId }: { medicineId: string }) {
   const { t } = useLanguage();
+  const conflict = useEditConflict();
   return (
-    <WithMedicine medicineId={medicineId} title={t("courseEnd.title")}>
-      {(medicine) => <TreatmentLimitForm medicine={medicine} />}
+    <WithMedicine waitForRefresh medicineId={medicineId} title={t("courseEnd.title")}>
+      {(medicine) => (
+        <TreatmentLimitForm
+          key={conflict.formKey(medicine.version)}
+          medicine={medicine}
+          conflict={conflict}
+        />
+      )}
     </WithMedicine>
   );
 }
 
-function TreatmentLimitForm({ medicine }: { medicine: Medicine }) {
+function TreatmentLimitForm({
+  medicine,
+  conflict,
+}: {
+  medicine: Medicine;
+  conflict: ReturnType<typeof useEditConflict>;
+}) {
   const { t, locale } = useLanguage();
   const router = useRouter();
   const today = useToday();
   const offline = useIsOffline();
   const setCourseEnd = useSetCourseEnd();
+  const [expected] = useState({
+    courseEndsAt: medicine.courseEndsAt,
+    courseEndsAtStock: medicine.courseEndsAtStock,
+  });
   const [draft, setDraft] = useState(() => courseEndDraftOf(medicine, locale));
   const [problems, setProblems] = useState<Problems>({});
   const [saveProblem, setSaveProblem] = useState<string>();
@@ -44,16 +61,20 @@ function TreatmentLimitForm({ medicine }: { medicine: Medicine }) {
     }
     setProblems({});
     setCourseEnd.mutate(
-      { medicineId: medicine.id, end: checked.input },
+      { medicineId: medicine.id, end: { ...checked.input, expected } },
       {
         onSuccess: () => router.back(),
-        onError: (error) => setSaveProblem(problemMessage(t, error)),
+        onError: (error) =>
+          error instanceof CapshugApiError && error.body.error === "medicine_changed"
+            ? conflict.reload()
+            : setSaveProblem(problemMessage(t, error)),
       },
     );
   }
 
   return (
     <ActionScreen>
+      {conflict.changedElsewhere ? <Text variant="error">{t("medicines.changed")}</Text> : null}
       {offline ? <OfflineNote>{t("medicineForm.offline")}</OfflineNote> : null}
       <Text variant="name">{medicine.name}</Text>
       <CourseEndFields

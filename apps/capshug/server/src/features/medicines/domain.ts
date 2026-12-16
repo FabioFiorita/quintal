@@ -299,9 +299,15 @@ export async function restoreMedicine(context: MedicinesContext, medicineId: str
 export async function setCourseEnd(
   context: MedicinesContext,
   medicineId: string,
-  end: CourseEnd,
+  { expected, ...end }: CourseEnd & { expected?: CourseEnd },
 ): Promise<Medicine> {
   const state = await ownedMedicine(context, medicineId);
+  if (
+    expected &&
+    (expected.courseEndsAt !== state.medicine.courseEndsAt ||
+      expected.courseEndsAtStock !== state.medicine.courseEndsAtStock)
+  )
+    throw new MedicinesError("medicine_changed");
   if (end.courseEndsAtStock !== null && !state.medicine.countsStock) {
     throw new MedicinesError("course_end_needs_stock");
   }
@@ -310,7 +316,7 @@ export async function setCourseEnd(
     state.schedules.map(({ rule }) => rule),
     end.courseEndsAt,
   );
-  await context.store.setCourseEnd(medicineId, end, context.now());
+  await context.store.setCourseEnd(medicineId, end, context.now(), expected);
   return synced(context, medicineId);
 }
 
@@ -324,6 +330,9 @@ export async function recordStock(
   if (recordedOn === medicineId) return medicineOf(state, context.now());
   if (recordedOn !== undefined) throw new MedicinesError("id_taken");
   const now = context.now();
+  const expectedStock = input.kind === "adjust" ? input.expectedStock : undefined;
+  if (expectedStock !== undefined && expectedStock !== stockOf(state))
+    throw new MedicinesError("medicine_changed");
   const movement: StockMovement =
     input.kind === "refill"
       ? {
@@ -344,7 +353,7 @@ export async function recordStock(
         };
   const boxSize =
     state.medicine.boxSize ?? boxSizeStartingAt((stockOf(state) ?? 0) + movement.quantity);
-  await context.store.insertMovement(medicineId, movement, boxSize, now);
+  await context.store.insertMovement(medicineId, movement, boxSize, now, expectedStock);
   return synced(context, medicineId);
 }
 
@@ -380,6 +389,8 @@ export async function editRefill(
   changes: RefillChanges,
 ): Promise<Medicine> {
   const refill = await ownedRefill(context, refillId);
+  if (changes.expectedQuantity !== undefined && changes.expectedQuantity !== refill.quantity)
+    throw new MedicinesError("medicine_changed");
   const quantity = changes.quantity ?? refill.quantity;
   await context.store.updateRefill(
     {
@@ -390,6 +401,7 @@ export async function editRefill(
       occurredAt: changes.occurredAt ?? refill.occurredAt,
     },
     await correctionToZero(context, refill, quantity),
+    refill,
   );
   return synced(context, refill.medicineId);
 }

@@ -53,6 +53,23 @@ afterEach(() => {
 describe("Capshug's Edit refill screen", () => {
   const { show } = useTestScreen();
 
+  test("a conflicting quantity reloads the saved refill before a retry", async () => {
+    const { client } = await show(<EditRefillScreen date={day} refillId={refillId} />, {
+      timeZone: () => timeZone,
+      before: refilled,
+    });
+    const quantity = page.getByRole("textbox", { name: "How many did you buy?" });
+    await expect.element(quantity).toHaveValue("30");
+    await quantity.fill("25");
+    await client.editRefill(refillId, { quantity: 20 });
+    await button("Save").click();
+    await expect.element(quantity).toHaveValue("20");
+    expect(await stock(client)).toBe(25);
+    await quantity.fill("22");
+    await button("Save").click();
+    await expect.poll(() => stock(client)).toBe(27);
+  });
+
   test("HIS-4: a refill of 30 changed to 20 takes 10 off the stock", async () => {
     const { client } = await show(<EditRefillScreen date={day} refillId={refillId} />, {
       timeZone: () => timeZone,

@@ -17,6 +17,7 @@ import {
   sql,
   type SQL,
 } from "drizzle-orm";
+import type { CourseEnd, Refill } from "./medicine.pure.ts";
 import { drizzle } from "drizzle-orm/d1";
 import type { SQLiteTable } from "drizzle-orm/sqlite-core";
 import {
@@ -29,7 +30,15 @@ import {
 } from "./domain.ts";
 import { boundParametersPerQuery, chunks, doseColumns, doseRecordOf } from "../doses/store.ts";
 import { doses } from "../doses/tables.ts";
-import { medicines, pauses, people, schedules, stockMovements } from "./tables.ts";
+import {
+  medicineColumns,
+  refillColumns,
+  medicines,
+  pauses,
+  people,
+  schedules,
+  stockMovements,
+} from "./tables.ts";
 
 type ScheduleRow = typeof schedules.$inferSelect;
 type ScheduleValues = typeof schedules.$inferInsert;
@@ -103,38 +112,32 @@ export function scheduleValues(medicineId: string, revision: ScheduleRevision): 
   }
 }
 
-const refillColumns = {
-  id: stockMovements.id,
-  medicineId: stockMovements.medicineId,
-  quantity: stockMovements.quantity,
-  priceCents: stockMovements.priceCents,
-  currency: stockMovements.currency,
-  occurredAt: stockMovements.occurredAt,
-};
+function currentCourse(medicineId: string, expected?: CourseEnd) {
+  return and(
+    eq(medicines.id, medicineId),
+    expected &&
+      sql`${medicines.courseEndsAt} is ${expected.courseEndsAt} and ${medicines.courseEndsAtStock} is ${expected.courseEndsAtStock}`,
+  );
+}
 
-const medicineColumns = {
-  id: medicines.id,
-  personId: medicines.personId,
-  name: medicines.name,
-  activeIngredient: medicines.activeIngredient,
-  strength: medicines.strength,
-  form: medicines.form,
-  unit: medicines.unit,
-  color: medicines.color,
-  notes: medicines.notes,
-  status: medicines.status,
-  alert: medicines.alert,
-  lowStockDays: medicines.lowStockDays,
-  countsStock: medicines.countsStock,
-  boxSize: medicines.boxSize,
-  courseEndsAt: medicines.courseEndsAt,
-  courseEndsAtStock: medicines.courseEndsAtStock,
-  catalogCode: medicines.catalogCode,
-  createdVia: medicines.createdVia,
-  version: medicines.version,
-  createdAt: medicines.createdAt,
-  updatedAt: medicines.updatedAt,
-};
+function currentStock(medicineId: string, count: number | null) {
+  const current = sql`(select case when ${medicines.countsStock} then
+        (select round(coalesce(sum(${stockMovements.quantity}),0),3) from ${stockMovements} where ${stockMovements.medicineId} = ${medicineId})
+        end from ${medicines} where ${medicines.id} = ${medicineId})`;
+  return sql`${current} is ${count}`;
+}
+
+function currentRefill({ id, medicineId }: Refill, previous?: Refill) {
+  return and(
+    eq(stockMovements.id, id),
+    eq(stockMovements.medicineId, medicineId),
+    eq(stockMovements.kind, "refill"),
+    previous && eq(stockMovements.quantity, previous.quantity),
+    previous && eq(stockMovements.occurredAt, previous.occurredAt),
+    previous &&
+      sql`${stockMovements.priceCents} is ${previous.priceCents} and ${stockMovements.currency} is ${previous.currency}`,
+  );
+}
 
 export function medicineStore(binding: D1Database): MedicineStore {
   const db = drizzle(binding);
@@ -287,9 +290,11 @@ export function medicineStore(binding: D1Database): MedicineStore {
   function correctionInsert(medicineId: string, correction: StockMovement | null) {
     return correction
       ? [
-          db
-            .insert(stockMovements)
-            .values({ ...correction, medicineId, createdAt: correction.occurredAt }),
+          insertWhen(
+            stockMovements,
+            { ...correction, medicineId, createdAt: correction.occurredAt },
+            sql`changes() = 1`,
+          ),
         ]
       : [];
   }
@@ -500,20 +505,25 @@ export function medicineStore(binding: D1Database): MedicineStore {
           .where(eq(medicines.id, medicineId)),
       ]);
     },
-    async setCourseEnd(medicineId, end, updatedAt) {
-      await db
+    async setCourseEnd(medicineId, end, updatedAt, expected) {
+      const result = await db
         .update(medicines)
         .set({ ...end, updatedAt })
-        .where(eq(medicines.id, medicineId));
+        .where(currentCourse(medicineId, expected));
+      if (!result.meta.changes) throw new MedicinesError("medicine_changed");
     },
-    async insertMovement(medicineId, movement, boxSize, updatedAt) {
-      await db.batch([
-        db.insert(stockMovements).values({ ...movement, medicineId, createdAt: updatedAt }),
+    async insertMovement(medicineId, movement, boxSize, updatedAt, expectedStock) {
+      const row = { ...movement, medicineId, createdAt: updatedAt };
+      const [result] = await db.batch([
+        expectedStock === undefined
+          ? db.insert(stockMovements).values(row)
+          : insertWhen(stockMovements, row, currentStock(medicineId, expectedStock)),
         db
           .update(medicines)
           .set({ countsStock: true, boxSize, updatedAt })
-          .where(eq(medicines.id, medicineId)),
+          .where(and(eq(medicines.id, medicineId), sql`changes() = 1`)),
       ]);
+      if (!result.meta.changes) throw new MedicinesError("medicine_changed");
     },
     async refills(accountId, from, until) {
       return db
@@ -550,33 +560,21 @@ export function medicineStore(binding: D1Database): MedicineStore {
         .orderBy(desc(stockMovements.occurredAt), desc(stockMovements.sequence))
         .limit(limit);
     },
-    async updateRefill({ id, medicineId, quantity, priceCents, currency, occurredAt }, correction) {
-      await db.batch([
+    async updateRefill(refill, correction, previous) {
+      const { medicineId, quantity, priceCents, currency, occurredAt } = refill;
+      const [result] = await db.batch([
         db
           .update(stockMovements)
           .set({ quantity, priceCents, currency, occurredAt })
-          .where(
-            and(
-              eq(stockMovements.id, id),
-              eq(stockMovements.medicineId, medicineId),
-              eq(stockMovements.kind, "refill"),
-            ),
-          ),
+          .where(currentRefill(refill, previous)),
         ...correctionInsert(medicineId, correction),
       ]);
+      if (!result.meta.changes) throw new MedicinesError("medicine_changed");
     },
-    async deleteRefill({ id, medicineId }, correction) {
+    async deleteRefill(refill, correction) {
       await db.batch([
-        db
-          .delete(stockMovements)
-          .where(
-            and(
-              eq(stockMovements.id, id),
-              eq(stockMovements.medicineId, medicineId),
-              eq(stockMovements.kind, "refill"),
-            ),
-          ),
-        ...correctionInsert(medicineId, correction),
+        db.delete(stockMovements).where(currentRefill(refill)),
+        ...correctionInsert(refill.medicineId, correction),
       ]);
     },
     async deleteMedicine(medicineId) {

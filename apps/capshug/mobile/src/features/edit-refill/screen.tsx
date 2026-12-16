@@ -1,4 +1,6 @@
 import {
+  CapshugApiError,
+  useEditConflict,
   useDeleteRefill,
   useEditRefill,
   useHistory,
@@ -32,14 +34,17 @@ import { deviceCurrency, priceCurrency } from "../refill/currency.ts";
 
 export function EditRefillScreen({ date, refillId }: { date: string; refillId: string }) {
   const { t } = useLanguage();
+  const conflict = useEditConflict();
   const router = useRouter();
   const history = useHistory(date);
   const medicines = useMedicines();
   const [closing, setClosing] = useState(false);
-  if (closing || history.isPending || medicines.isPending) {
+  const [opened, setOpened] = useState(false);
+  if (!opened && history.isSuccess && !history.isFetching) setOpened(true);
+  if (closing || (!opened && history.isFetching) || history.isPending || medicines.isPending) {
     return <Loading label={t("editRefill.title")} />;
   }
-  if (!history.data || !medicines.data) {
+  if ((!opened && history.isError) || !history.data || !medicines.data) {
     return (
       <ErrorState
         title={loadProblem(t, history.error ?? medicines.error)}
@@ -64,6 +69,8 @@ export function EditRefillScreen({ date, refillId }: { date: string; refillId: s
   }
   return (
     <EditRefillForm
+      key={conflict.formKey(refill.quantity)}
+      conflict={conflict}
       refill={refill}
       medicine={medicine}
       timeZone={history.data.timeZone}
@@ -93,11 +100,13 @@ function priceChange(refill: Refill, cents: number | undefined, currency: string
 }
 
 function EditRefillForm({
-  refill,
+  refill: initialRefill,
+  conflict,
   medicine,
   timeZone,
   onDone,
 }: {
+  conflict: ReturnType<typeof useEditConflict>;
   refill: Refill;
   medicine: Medicine;
   timeZone: string | null;
@@ -109,6 +118,7 @@ function EditRefillForm({
   const offline = useIsOffline();
   const edit = useEditRefill();
   const remove = useDeleteRefill();
+  const [refill] = useState(initialRefill);
   const [boughtBefore] = useState(() =>
     localDate(Date.parse(refill.occurredAt), timeZone ?? undefined),
   );
@@ -120,7 +130,10 @@ function EditRefillForm({
   const [problems, setProblems] = useState<Problems>({});
   const [failedSaves, setFailedSaves] = useState(0);
   const currency = refill.currency ?? medicine.lastPrice?.currency ?? deviceCurrency();
-  const failed = (error: unknown) => setProblems({ saving: problemMessage(t, error) });
+  const failed = (error: unknown) =>
+    error instanceof CapshugApiError && error.body.error === "medicine_changed"
+      ? conflict.reload()
+      : setProblems({ saving: problemMessage(t, error) });
 
   function save() {
     const amount = readAmount(quantity);
@@ -140,7 +153,9 @@ function EditRefillForm({
       return;
     }
     const changes: EditRefill = {
-      ...(amount === refill.quantity ? {} : { quantity: amount }),
+      ...(amount === refill.quantity
+        ? {}
+        : { quantity: amount, expectedQuantity: refill.quantity }),
       ...(boughtOn === boughtBefore
         ? {}
         : { occurredAt: boughtOn === today ? now : atWallClock(boughtOn, "12:00") }),
@@ -179,6 +194,7 @@ function EditRefillForm({
 
   return (
     <ActionScreen failedSaves={failedSaves}>
+      {conflict.changedElsewhere ? <Text variant="error">{t("medicines.changed")}</Text> : null}
       {offline ? <OfflineNote>{t("history.offline")}</OfflineNote> : null}
       <Text variant="name">{medicine.name}</Text>
       <TextField
