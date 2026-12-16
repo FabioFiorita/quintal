@@ -2,6 +2,7 @@ import type { Session } from "@quintal/auth/contracts";
 import type { CreateItem } from "@tastik/contracts";
 import { mutationOptions, useMutation } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
+import { checkOfflineV4Change } from "../imports/active-lists.ts";
 import { useTastikClient } from "../../provider.ts";
 import { sessionKey } from "../account/session.ts";
 import { counted, newItem, withAddedItem } from "./items.ts";
@@ -23,6 +24,7 @@ export function createItemMutationOptions(client: TastikClient) {
     ...addItemChange,
     mutationFn: ({ listId, item }: CreateItemVariables) => client.createItem(listId, item),
     onMutate: ({ listId, item }, { client: queryClient }) => {
+      checkOfflineV4Change(queryClient, client, listId, "add");
       const addedBy = queryClient.getQueryData<Session | null>(sessionKey)?.account.id ?? null;
       return changeCachedList(queryClient, listId, (detail) =>
         detail.items.some((entry) => entry.id === item.id)
