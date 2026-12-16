@@ -17,7 +17,7 @@ import {
   useLanguage,
   useToday,
 } from "../../ui/index.ts";
-import { medicineDraftOf, updateInput, type Problems } from "../medicine-form/draft.ts";
+import { medicineDraftOf, updateInput } from "../medicine-form/draft.ts";
 import { MedicineFields } from "../medicine-form/fields.tsx";
 import { problemText } from "../medicine-form/problems.ts";
 import { WithMedicine } from "../medicines/with-medicine.tsx";
@@ -68,21 +68,18 @@ function EditMedicineForm({
   const [startedOn] = useState(medicine.version);
   const askForReminders = useAskForReminders();
   const [draft, setDraft] = useState(() => medicineDraftOf(medicine, locale));
-  const [problems, setProblems] = useState<Problems>({});
   const [saveProblem, setSaveProblem] = useState<string>();
   const [failedSaves, setFailedSaves] = useState(0);
-  const problem = problemText(t, locale, problems);
+  const checked = updateInput(draft, medicine, startedOn);
+  const invalid = failedSaves > 0 && !checked.ok;
+  const problem = problemText(t, locale, invalid ? checked.problems : {});
 
   function save() {
-    const checked = updateInput(draft, medicine, startedOn);
     setSaveProblem(undefined);
     if (!checked.ok) {
-      setProblems(checked.problems);
-      setSaveProblem(t("medicineForm.checkFields"));
       setFailedSaves(failedSaves + 1);
       return;
     }
-    setProblems({});
     update.mutate(
       { medicineId: medicine.id, changes: checked.input },
       {
@@ -118,6 +115,7 @@ function EditMedicineForm({
         newId={newId}
         today={today}
       />
+      {invalid ? <Text variant="error">{t("medicineForm.checkFields")}</Text> : null}
       {saveProblem ? <Text variant="error">{saveProblem}</Text> : null}
       <MainAction label={t("medicineForm.save")} loading={update.isPending} onPress={save} />
     </ActionScreen>
