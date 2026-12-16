@@ -620,10 +620,10 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 - Does: Once, on the iPhone or iPad that has the v4 data, right after sign-in and before the rest of onboarding and the paywall.
   - Reads v4's local SQLite (lists, tags, items and their settings) from a copy, so the old files stay untouched.
-  - People whose 3.x lists are still on the device, never moved by v4, bring their 4.x lists in now and are told the older ones come later; with no 4.x lists yet, or no 4.x database because they updated from 3.x without opening v4, they're told their lists are safe on this device, on the first run and in Settings. The 3.x lists need the App Group import with its own import and receipt, since the account's one import holds the 4.x lists.
+  - With only pre-v4 data, show normal onboarding with no import offer in Settings. With mixed stores, count and import only supported v4 lists, items and tags. Leave earlier stores untouched.
   - Shows "Lists: n / Items: n" and imports them with new IDs.
   - Negative stepper values become 0, and the import says how many rows changed.
-  - A second try returns the first receipt ("You can import once into this account").
+  - A second try shows the original receipt without adding the lists again.
   - Lists shared with you over iCloud aren't included; their owners import and share again.
   - A successful import with at least one list, including a previous import, keeps the account’s free allowance on every device. A new account or an empty receipt gets no allowance. Restoring lifetime Pro is separate.
   - Choose up to three owned Simple or Stepper lists. Count up to 100 items across them, including completed items, and three tags per list. Received lists do not count. Other lists stay readable and copyable. Keep excess data and allow reductions. Recheck queued changes on reconnect. Starting a share, adding attachments to owned lists, custom icons and colors, and AI still require paid access.

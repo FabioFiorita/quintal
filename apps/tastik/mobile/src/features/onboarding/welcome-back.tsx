@@ -48,12 +48,11 @@ export function WelcomeBackScreen() {
   const { t, locale } = useLanguage();
   const router = useRouter();
   const { found } = useTastikImport({ enabled: false });
-  const waiting = found?.kind === "waiting";
-  const held = found && found.kind !== "none" ? found.summary : null;
+  const held = found?.kind === "ready" ? found.summary : null;
   const summary = held ? importCounts(t, numbers(locale), held) : [];
   const words: WelcomeBackWords = {
     title: t("welcomeBack.title"),
-    lead: waiting ? t("welcomeBack.leadWaiting") : t("welcomeBack.lead"),
+    lead: t("welcomeBack.lead"),
     noteHeading: t("welcomeBack.noteHeading"),
     noteParagraphs: [t("welcomeBack.noteOrigin"), t("welcomeBack.noteRebuild")],
     signature: t("welcomeBack.signature"),
@@ -81,7 +80,7 @@ export function WelcomeBackScreen() {
     createAccount: t("welcomeBack.createAccount"),
     accountTitle: t("welcomeBack.accountTitle"),
     accountSignInTitle: t("welcomeBack.accountSignInTitle"),
-    accountLead: waiting ? t("welcomeBack.accountLeadWaiting") : t("welcomeBack.accountLead"),
+    accountLead: t("welcomeBack.accountLead"),
     back: t("onboarding.back"),
     position: (position, total) => t("onboarding.position", { position, total }),
   };

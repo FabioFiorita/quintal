@@ -461,7 +461,7 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
       [{ name: "Custos", kind: "calculator", items: [{ name: "Reembolso", amount: -18.5 }] }],
       "pt-BR",
     );
-    await expect.element(page.getByText("0 de 1 feitos", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("Progresso: 0 de 1", { exact: true })).toBeVisible();
     await expect
       .element(page.getByRole("button", { name: "Reembolso, valor" }))
       .toHaveTextContent("−18,5");
