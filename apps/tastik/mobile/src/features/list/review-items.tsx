@@ -1,6 +1,6 @@
 import { useCreateItem, useIsOffline } from "@tastik/client";
 import { limits, type CreateItem, type Item } from "@tastik/contracts";
-import { numbers } from "@tastik/i18n";
+import { amountInput, numbers } from "@tastik/i18n";
 import { useRef, useState } from "react";
 import { View } from "react-native";
 import { Button, IconButton, Sheet, Text, TextField, useLanguage } from "../../ui/index.ts";
@@ -49,10 +49,10 @@ export function ReviewItems({
     review.items.map((item) => ({
       item,
       name: item.name,
-      value: String(item.kind === "calculator" ? (item.amount ?? 0) : (item.count ?? 1)).replace(
-        ".",
-        locale === "pt-BR" ? "," : ".",
-      ),
+      value:
+        item.kind === "calculator"
+          ? amountInput(item.amount ?? 0, locale)
+          : String(item.count ?? 1).replace(".", locale === "pt-BR" ? "," : "."),
     })),
   );
   const [saved, setSaved] = useState<Item[]>([]);

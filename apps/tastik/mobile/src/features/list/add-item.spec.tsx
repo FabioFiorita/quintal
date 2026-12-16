@@ -226,6 +226,7 @@ describe("quick add on the phone", () => {
     const entry = field("Adicione um item");
     await entry.fill("Café");
     await button("Organizar").click();
+    await expect.element(field("Valor 1")).toHaveValue("18,00");
     await field("Valor 1").fill("19,99");
     await button("Fechar").last().click();
     await expect.element(entry).toHaveValue("Café");
