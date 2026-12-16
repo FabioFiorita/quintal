@@ -1026,7 +1026,7 @@ export default {
   "aiNotice.privacy": "Privacy Policy",
   "aiNotice.notNow": "Not now",
   "aiNotice.allow": "Allow",
-  "account.aiFeatures": "AI features (OpenAI)",
+  "account.aiFeatures": "AI features",
   "meta.title": "Capshug: medicine reminders for iPhone and iPad",
   "meta.description":
     "Capshug reminds you to take each medicine on time, keeps track of every dose and tells you when to refill.",
