@@ -552,7 +552,8 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
       }
       return item;
     };
-    await add("Coffee");
+    await page.getByRole("textbox", { name: "New item" }).fill("Coffee");
+    await userEvent.keyboard("{Enter}");
     await expect.element(page.getByText("Decaf", { exact: true })).toBeVisible();
     expect(attempts).toBe(2);
     expect(page.getByRole("button", { name: "Undo", exact: true }).query()).toBeNull();
