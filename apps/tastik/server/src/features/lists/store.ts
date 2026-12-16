@@ -1,3 +1,4 @@
+import { listWrites, type FreeEdit } from "./writes/store.ts";
 import { and, asc, count, desc, eq, exists, gt, inArray, isNull, max, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { user } from "@quintal/auth/server";
@@ -6,7 +7,6 @@ import {
   itemOf,
   type Item,
   type ItemRecord,
-  type List,
   type ListPreferences,
   type ListStore,
 } from "./domain.ts";
@@ -73,8 +73,10 @@ export function listPreferenceValues(
   };
 }
 
-export function listStore(binding: D1Database): ListStore {
+export function listStore(binding: D1Database, free?: FreeEdit): ListStore {
   const db = drizzle(binding);
+
+  const { allowed, write, verifyOwner, insertList, updateList, add } = listWrites(db, free);
 
   function accessibleBy(accountId: string) {
     return or(
@@ -107,13 +109,11 @@ export function listStore(binding: D1Database): ListStore {
     };
   }
 
-  function updateListRow(list: List) {
-    const { id, createdAt: _createdAt, ...values } = list;
-    return db.update(lists).set(values).where(eq(lists.id, id));
-  }
-
   function touchList(listId: string, updatedAt: string) {
-    return db.update(lists).set({ updatedAt }).where(eq(lists.id, listId));
+    return db
+      .update(lists)
+      .set({ updatedAt })
+      .where(and(eq(lists.id, listId), allowed));
   }
 
   function listQuery(accountId: string, listId: string) {
@@ -225,6 +225,11 @@ export function listStore(binding: D1Database): ListStore {
   }
 
   return {
+    async forV4Owner(accountId, listId, reducing) {
+      const edit = { accountId, listId, reducing };
+      await verifyOwner(edit);
+      return listStore(binding, edit);
+    },
     async lists(accountId) {
       return db
         .select({
@@ -341,20 +346,10 @@ export function listStore(binding: D1Database): ListStore {
       const [row] = await itemListIdQuery(itemId);
       return row?.listId;
     },
-    async insertList(ownerId, list: List) {
-      await db.insert(lists).values({ ...list, ownerId });
-    },
-    async updateList(list) {
-      await updateListRow(list);
-    },
+    insertList,
+    updateList,
     async itemRecords(listId) {
       return (await itemsQuery(listId)).map(toRecord);
-    },
-    async changeListKind(list, records) {
-      await db.batch([
-        updateListRow(list),
-        ...records.map(({ id, ...record }) => db.update(items).set(record).where(eq(items.id, id))),
-      ]);
     },
     async attachments(listId) {
       return attachmentsQuery(listId);
@@ -420,27 +415,25 @@ export function listStore(binding: D1Database): ListStore {
       return row?.listId;
     },
     async insertTag(listId, tag, updatedAt) {
-      await db.batch([
-        db.insert(tags).values({ ...tag, listId, nameKey: nameKey(tag.name) }),
-        touchList(listId, updatedAt),
-      ]);
+      const row = { ...tag, listId, nameKey: nameKey(tag.name) };
+      await add(tags, row, listId, updatedAt);
     },
     async renameTag(listId, tag, updatedAt) {
-      await db.batch([
+      await write([
         db
           .update(tags)
           .set({ name: tag.name, nameKey: nameKey(tag.name) })
-          .where(eq(tags.id, tag.id)),
+          .where(and(eq(tags.id, tag.id), allowed)),
         touchList(listId, updatedAt),
       ]);
     },
     async deleteTag(listId, tagId, updatedAt) {
-      await db.batch([
+      await write([
         db
           .update(items)
           .set({ tagId: null, updatedAt })
-          .where(and(eq(items.listId, listId), eq(items.tagId, tagId))),
-        db.delete(tags).where(eq(tags.id, tagId)),
+          .where(and(eq(items.listId, listId), eq(items.tagId, tagId), allowed)),
+        db.delete(tags).where(and(eq(tags.id, tagId), allowed)),
         touchList(listId, updatedAt),
       ]);
     },
@@ -483,13 +476,13 @@ export function listStore(binding: D1Database): ListStore {
       };
     },
     async deleteList(listId) {
-      await db.batch([
-        db.delete(listMembers).where(eq(listMembers.listId, listId)),
-        db.delete(listInvitations).where(eq(listInvitations.listId, listId)),
-        db.delete(tags).where(eq(tags.listId, listId)),
-        db.delete(listPreferences).where(eq(listPreferences.listId, listId)),
-        db.delete(items).where(eq(items.listId, listId)),
-        db.delete(lists).where(eq(lists.id, listId)),
+      await write([
+        db.delete(listMembers).where(and(eq(listMembers.listId, listId), allowed)),
+        db.delete(listInvitations).where(and(eq(listInvitations.listId, listId), allowed)),
+        db.delete(tags).where(and(eq(tags.listId, listId), allowed)),
+        db.delete(listPreferences).where(and(eq(listPreferences.listId, listId), allowed)),
+        db.delete(items).where(and(eq(items.listId, listId), allowed)),
+        db.delete(lists).where(and(eq(lists.id, listId), allowed)),
       ]);
     },
     async deleteOwnedBy(ownerId) {
@@ -509,18 +502,16 @@ export function listStore(binding: D1Database): ListStore {
     },
     async insertItem(item, before) {
       const at = before === null ? endOf(item.listId) : await position(item.listId, before);
-      await db.batch([
-        db.insert(items).values({
-          ...ownKindValues(item),
-          id: item.id,
-          listId: item.listId,
-          kind: item.kind,
-          addedBy: item.addedBy,
-          position: at,
-          createdAt: item.createdAt,
-        }),
-        touchList(item.listId, item.updatedAt),
-      ]);
+      const row = {
+        ...ownKindValues(item),
+        id: item.id,
+        listId: item.listId,
+        kind: item.kind,
+        addedBy: item.addedBy,
+        position: at,
+        createdAt: item.createdAt,
+      };
+      await add(items, row, item.listId, item.updatedAt);
     },
     async insertItems(listId, added, updatedAt) {
       await db.batch([
@@ -539,31 +530,40 @@ export function listStore(binding: D1Database): ListStore {
       ]);
     },
     async updateItem({ id, ...record }) {
-      await db.batch([
-        db.update(items).set(record).where(eq(items.id, id)),
+      await write([
+        db
+          .update(items)
+          .set(record)
+          .where(and(eq(items.id, id), allowed)),
         touchList(record.listId, record.updatedAt),
       ]);
     },
     async moveItem(item, before) {
       const at = before === null ? endOf(item.listId) : await position(item.listId, before);
-      await db.batch([
+      await write([
         db
           .update(items)
           .set({ ...ownKindValues(item), position: at })
-          .where(eq(items.id, item.id)),
+          .where(and(eq(items.id, item.id), allowed)),
         touchList(item.listId, item.updatedAt),
       ]);
     },
     async applyItemChanges(listId, { updated, deleted, updatedAt }) {
-      await db.batch([
+      const removed = sql`${items.id} in (select value from json_each(${JSON.stringify(deleted)}))`;
+      await write([
         touchList(listId, updatedAt),
-        db.delete(items).where(and(eq(items.listId, listId), inArray(items.id, deleted))),
-        ...updated.map(({ id, ...record }) => db.update(items).set(record).where(eq(items.id, id))),
+        db.delete(items).where(and(eq(items.listId, listId), removed, allowed)),
+        ...updated.map(({ id, ...record }) =>
+          db
+            .update(items)
+            .set(record)
+            .where(and(eq(items.id, id), allowed)),
+        ),
       ]);
     },
     async deleteItem(listId, itemId, updatedAt) {
-      await db.batch([
-        db.delete(items).where(and(eq(items.listId, listId), eq(items.id, itemId))),
+      await write([
+        db.delete(items).where(and(eq(items.listId, listId), eq(items.id, itemId), allowed)),
         touchList(listId, updatedAt),
       ]);
     },
