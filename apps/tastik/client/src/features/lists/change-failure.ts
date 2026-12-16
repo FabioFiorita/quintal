@@ -1,8 +1,16 @@
-import { useMutationState, type MutationState } from "@tanstack/react-query";
+import { useMutationState, type Mutation, type MutationState } from "@tanstack/react-query";
 import { useState } from "react";
+import { TastikApiError } from "../../errors.ts";
 import { changedListId, itemChange, listChange } from "./keys.ts";
 
 type ChangeState = Pick<MutationState, "status" | "error" | "submittedAt" | "variables">;
+
+export function showsQuickAddRetry({ meta, state }: Mutation) {
+  return (
+    meta?.quickAdd === true &&
+    !(state.error instanceof TastikApiError && state.error.status === 402)
+  );
+}
 
 export function latestChangeFailure(
   changes: readonly ChangeState[],
@@ -21,7 +29,8 @@ function useChangeFailure(mutationKey: readonly unknown[], listId: string) {
   const [since] = useState(() => Date.now());
   const changes = useMutationState({
     filters: { mutationKey },
-    select: ({ state }): ChangeState => state,
+    select: (mutation): ChangeState =>
+      showsQuickAddRetry(mutation) ? { ...mutation.state, error: null } : mutation.state,
   });
   return latestChangeFailure(changes, listId, since);
 }

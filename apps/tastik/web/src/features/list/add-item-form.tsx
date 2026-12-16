@@ -1,4 +1,4 @@
-import { useBulkItems, useCreateItem, useNewId, useSmartAddItems } from "@tastik/client";
+import { useBulkItems, useQuickAdd, useNewId, useSmartAddItems } from "@tastik/client";
 import {
   createItemSchema,
   itemKinds,
@@ -14,11 +14,11 @@ import { useLanguage } from "../../language.tsx";
 import { PlusIcon, SparklesIcon } from "../../ui/icons.ts";
 import { MenuSelect } from "../../ui/menu-select.tsx";
 import { useShortcut } from "../../ui/shortcuts.ts";
-import { IconButton } from "@quintal/ui/web";
+import { Button, IconButton } from "@quintal/ui/web";
 import { Input } from "@quintal/ui/shadcn/input";
 import { useAiConsent, useAiFeatures } from "../ai/consent.tsx";
 import { useDictationField } from "../dictation/field.tsx";
-import { aiFailure } from "../saving.ts";
+import { aiFailure, saveFailure } from "../saving.ts";
 
 export function AddItemForm({
   listId,
@@ -32,7 +32,7 @@ export function AddItemForm({
   onDetails: (name: string) => void;
 }) {
   const { t, locale } = useLanguage();
-  const creation = useCreateItem();
+  const creation = useQuickAdd(listId);
   const smartAdd = useSmartAddItems();
   const tagging = useBulkItems();
   const newId = useNewId();
@@ -217,6 +217,22 @@ export function AddItemForm({
           </p>
         ) : null}
       </form>
+      {creation.failed ? (
+        <div className="flex flex-wrap items-center gap-2 px-4 pb-2 text-sm">
+          <div className="min-w-0 flex-1 basis-48">
+            <p className="truncate">{creation.failed.variables.item.name}</p>
+            <p role="alert" className="text-destructive">
+              {t(saveFailure(creation.failed.error))}
+            </p>
+          </div>
+          <Button size="sm" onClick={creation.retry}>
+            {t("app.retry")}
+          </Button>
+          <Button size="sm" variant="ghost" onClick={creation.dismiss}>
+            {t("app.close")}
+          </Button>
+        </div>
+      ) : null}
       {consent.dialog}
     </>
   );

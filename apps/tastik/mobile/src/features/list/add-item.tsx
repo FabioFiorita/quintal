@@ -1,10 +1,10 @@
-import { useBulkItems, useCreateItem, useNewId, useSmartAddItems } from "@tastik/client";
+import { useBulkItems, useQuickAdd, useNewId, useSmartAddItems } from "@tastik/client";
 import { itemKinds, limits, smartAddSchema, type ItemKind, type ListKind } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
 import { useState } from "react";
 import { View } from "react-native";
 import { useRouter } from "expo-router";
-import { Choice, IconButton, Text, TextField, useLanguage } from "../../ui/index.ts";
+import { Button, Choice, IconButton, Text, TextField, useLanguage } from "../../ui/index.ts";
 import { useAiConsent, useAiFeatures } from "../ai/consent.ts";
 import { useDictationField } from "../dictation/field.tsx";
 import { aiProblemMessage, changeProblem, parseAmount, validName } from "../lists/problems.ts";
@@ -26,7 +26,7 @@ export function AddItem({
 }) {
   const { t, locale } = useLanguage();
   const router = useRouter();
-  const createItem = useCreateItem();
+  const createItem = useQuickAdd(listId);
   const smartAdd = useSmartAddItems();
   const tagging = useBulkItems();
   const aiFeatures = useAiFeatures();
@@ -146,6 +146,21 @@ export function AddItem({
 
   return (
     <View className="gap-2.5">
+      {createItem.failed ? (
+        <View className="gap-1">
+          <Text lines={1}>{createItem.failed.variables.item.name}</Text>
+          <Text variant="error">{changeProblem(t, createItem.failed.error)}</Text>
+          <View className="flex-row gap-2">
+            <Button size="compact" label={t("app.retry")} onPress={createItem.retry} />
+            <Button
+              kind="secondary"
+              size="compact"
+              label={t("app.close")}
+              onPress={createItem.dismiss}
+            />
+          </View>
+        </View>
+      ) : null}
       {listKind === "multi" ? (
         <Choice
           label={t("list.itemKind")}

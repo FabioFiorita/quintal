@@ -77,6 +77,7 @@ export { useItemChangeFailure, useListChangeFailure } from "./features/lists/cha
 export {
   createItemMutationOptions,
   useCreateItem,
+  useQuickAdd,
   type CreateItemVariables,
 } from "./features/lists/create-item.ts";
 export { createListMutationOptions, useCreateList } from "./features/lists/create-list.ts";
