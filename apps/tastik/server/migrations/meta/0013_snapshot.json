@@ -1,33 +1,9 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "24bf3d8b-4381-4ec4-8d93-badf3a992c9e",
+  "id": "d5bfbb03-ad22-4556-abe0-6401f6292733",
   "prevId": "98f925ed-81b4-47ac-ab27-ec262cafec1e",
   "tables": {
-    "pending_customer_deletions": {
-      "name": "pending_customer_deletions",
-      "columns": {
-        "account_id": {
-          "name": "account_id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "attempted_at": {
-          "name": "attempted_at",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
     "assistant_tokens": {
       "name": "assistant_tokens",
       "columns": {
@@ -531,6 +507,67 @@
         }
       },
       "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "v4_active_lists": {
+      "name": "v4_active_lists",
+      "columns": {
+        "sequence": {
+          "name": "sequence",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "account_id": {
+          "name": "account_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "list_id": {
+          "name": "list_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "v4_active_lists_list_id_unique": {
+          "name": "v4_active_lists_list_id_unique",
+          "columns": ["list_id"],
+          "isUnique": true
+        },
+        "v4_active_lists_account": {
+          "name": "v4_active_lists_account",
+          "columns": ["account_id"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "v4_active_lists_account_id_v4_imports_account_id_fk": {
+          "name": "v4_active_lists_account_id_v4_imports_account_id_fk",
+          "tableFrom": "v4_active_lists",
+          "tableTo": "v4_imports",
+          "columnsFrom": ["account_id"],
+          "columnsTo": ["account_id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "v4_active_lists_list_id_lists_id_fk": {
+          "name": "v4_active_lists_list_id_lists_id_fk",
+          "tableFrom": "v4_active_lists",
+          "tableTo": "lists",
+          "columnsFrom": ["list_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "checkConstraints": {}

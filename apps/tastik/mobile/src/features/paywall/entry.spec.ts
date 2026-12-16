@@ -21,6 +21,20 @@ const invitation = {
 } as const;
 
 describe("where the phone app opens", () => {
+  test("deleting the last list after a qualifying import still opens Your lists", () => {
+    const account = {
+      signedIn: true,
+      verified: true,
+      subscription: lapsed,
+      lists: [],
+      invitations: [],
+      reachedAccount: false,
+      importing: false,
+    };
+    expect(entry({ ...account, v4ActiveLists: { listIds: [] } }).firstScreen).toBe("/");
+    expect(entry({ ...account, v4ActiveLists: null }).firstScreen).toBe("/subscribe");
+  });
+
   test("an unconfirmed email opens on Check your email, before the paywall or the lists, when this device's first run never reached the account step", () => {
     for (const facts of [
       { subscription: lapsed, lists: [], invitations: [], reachedAccount: false, importing: false },
