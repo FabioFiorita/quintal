@@ -1,22 +1,27 @@
 import {
   signOutMutationOptions,
+  sessionQueryOptions,
   useCapshugClient,
+  registerDeviceMutationOptions,
   useRegisterDevice,
   useSession,
   type CapshugClient,
 } from "@capshug/client";
 import { doseVerbs } from "@capshug/contracts";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Platform } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { useLanguage, useWhenReady } from "../../ui/index.ts";
+import { useOldReminders } from "./old-reminders.ts";
 import { useCriticalAlerts, useNotificationPermission } from "./permission.ts";
 
+const signingOut = ["capshug", "sign-out-here"] as const;
 const registeredAs = new WeakMap<CapshugClient, string>();
 
-export function useRemindersOnThisDevice() {
+export function useRegistration() {
+  const queryClient = useQueryClient();
   const { locale } = useLanguage();
-  const { notifications, reporting } = useIntegrations();
+  const { notifications } = useIntegrations();
   const client = useCapshugClient();
   const account = useSession().data?.account.id;
   const { status } = useNotificationPermission();
@@ -27,26 +32,44 @@ export function useRemindersOnThisDevice() {
       ? `${account}:${locale}:${critical}`
       : undefined;
 
-  async function register(accountLanguageAndCritical: string) {
+  function current() {
+    return (
+      account !== undefined &&
+      queryClient.isMutating({ mutationKey: signingOut }) === 0 &&
+      queryClient.getQueryData(sessionQueryOptions(client).queryKey)?.account.id === account
+    );
+  }
+
+  async function register() {
+    if (!ready || !current()) return false;
     const pushToken = await notifications.getPushToken();
-    if (pushToken === null) return;
-    const registration = `${accountLanguageAndCritical}:${pushToken}`;
-    if (registeredAs.get(client) === registration) return;
+    if (pushToken === null || !current()) return false;
+    const registration = `${ready}:${pushToken}`;
+    if (registeredAs.get(client) === registration) return true;
+    const id = await notifications.deviceId();
+    if ((await notifications.permission()) !== "granted" || !current()) return false;
     await registerDevice.mutateAsync({
-      id: await notifications.deviceId(),
+      id,
       pushToken,
       platform: Platform.OS === "android" ? "android" : "ios",
       language: locale,
       criticalAlertsEnabled: critical === "on",
       reminderVerbs: [...doseVerbs],
     });
+    if (!current()) return false;
     registeredAs.set(client, registration);
+    return true;
   }
 
-  useWhenReady(ready, (key) => {
-    register(key).catch((error: unknown) =>
-      reporting.report(error, { where: "app", fatal: false }),
-    );
+  return { ready, register, current };
+}
+
+export function useRemindersOnThisDevice() {
+  const { reporting } = useIntegrations();
+  const { ready, register } = useRegistration();
+  const old = useOldReminders();
+  useWhenReady(old.data === false ? ready : undefined, () => {
+    register().catch((error: unknown) => reporting.report(error, { where: "app", fatal: false }));
   });
 }
 
@@ -65,9 +88,12 @@ function useStopRemindersHere() {
 }
 
 export function useSignOutHere() {
+  const client = useCapshugClient();
   const stopRemindersHere = useStopRemindersHere();
   return useMutation({
-    ...signOutMutationOptions(useCapshugClient()),
+    ...signOutMutationOptions(client),
+    mutationKey: signingOut,
+    scope: registerDeviceMutationOptions(client).scope,
     mutationFn: () => stopRemindersHere((client) => client.signOut()),
   });
 }

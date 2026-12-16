@@ -843,6 +843,13 @@ export default {
   "reminders.notRecorded": "Dose not recorded",
   "reminders.notSnoozed": "Reminder not snoozed",
   "reminders.needsSubscription": "This needs a subscription. Open Capshug to subscribe.",
+  "reminders.beforeUpdate": "Reminders from before the update",
+  "reminders.beforeUpdateDetail":
+    "Old reminders may still go off. Check your schedule until reminders for this account are ready.",
+  "reminders.replaceTitle": "Replace old reminders?",
+  "reminders.replaceDetail":
+    "This device will stop using the old reminders and use only the schedule in this account.",
+  "reminders.replace": "Replace reminders",
   "reminders.off": "Reminders are off",
   "reminders.offBody":
     "Capshug can't remind you to take your medicines. Allow notifications in your device's settings.",
@@ -1276,10 +1283,10 @@ export default {
   "import.bringing": "Bringing your medicines in",
   "import.doneTitle": "Your medicines are in",
   "import.doneBody":
-    "They're in your account now. Reminders come from Capshug from here on, so the old app's reminders on this device were turned off.",
+    "They’re in your account. Open Today to check your schedule and finish setting up reminders.",
   "import.failedTitle": "Your medicines didn't come in",
   "import.failedBody":
-    "Your medicines are still on this device. Check your connection and try again.",
+    "Your medicines are still on this device. Check your connection and try again. Until then, check your schedule yourself.",
   "import.tryAgain": "Try again",
   "import.continue": "Continue",
   "keptPurchase.title": "Your Pro purchase still counts",
@@ -1287,7 +1294,7 @@ export default {
   "keptPurchase.continue": "Continue",
   "import.waitingTitle": "Your medicines are safe on this device",
   "import.waitingBody":
-    "This version of Capshug can't access all your medicines yet. A future update will import them together.",
+    "This version can’t import these medicines yet. Check your schedule and set up reminders manually.",
   "import.receiptTitle": "Your medicines are already in",
   "import.receiptBody":
     "This account brought in its medicines on {{date}}. Each account does this once, so nothing more was added.",
@@ -1297,7 +1304,8 @@ export default {
     "1 entry from your old history was incomplete, repeated or past Capshug's limits, so it wasn't brought in.",
   "import.leftBehind":
     "{{number}} entries from your old history were incomplete, repeated or past Capshug's limits, so they weren't brought in.",
-  "import.olderLater": "A future update will import the remaining medicines from the old app.",
+  "import.olderLater":
+    "Some medicines couldn’t be imported. Check your schedule and add any that are missing.",
   "import.medicines": "Medicines",
   "import.doses": "Doses in history",
   "import.refills": "Refills",
@@ -1306,15 +1314,15 @@ export default {
   "import.row": "Bring in your medicines",
   "import.rowDetail": "Medicines you kept on this device before the update.",
   "import.rowWaiting": "Your medicines are safe on this device",
-  "import.rowWaitingDetail": "A future update will import these medicines.",
+  "import.rowWaitingDetail": "This version can’t import these medicines yet.",
   "import.rowImported": "Medicines brought in",
   "welcomeBack.title": "Welcome back to Capshug",
   "welcomeBack.lead":
-    "Your medicines are still safe on this device. You can bring them into the new app right after you create your account.",
+    "Sign in or create an account to bring over your medicines. Check your schedule until reminders are set up.",
   "welcomeBack.leadWaiting":
-    "Your medicines are still safe on this device. A future update will bring them into the new app.",
+    "Your medicines are still on this device. This version can’t import them yet. Check your schedule and set up reminders manually.",
   "welcomeBack.proNote":
-    "If you bought Pro before, it carries over automatically when you sign in. Nothing to pay again.",
+    "Already bought Pro? Sign in first. If Pro is missing, tap Restore purchases with the Apple Account you used to buy it.",
   "welcomeBack.noteHeading": "A note from Fábio",
   "welcomeBack.noteOrigin":
     "I built the first version of Capshug in college to help my dad keep track of his medicines after heart surgery. Seeing it help so many other people along the way has meant the world to me.",
@@ -1327,10 +1335,10 @@ export default {
     "Moving to an account lets Capshug sync reliably across your devices and move much faster on quality and new features.",
   "welcomeBack.highlightSyncTitle": "Reliable sync and reminders",
   "welcomeBack.highlightSyncDetail":
-    "Your schedule and dose history stay backed up and in sync across your devices, without the old sync bugs.",
+    "With an internet connection, Capshug syncs your schedule and dose history across your devices.",
   "welcomeBack.highlightAiTitle": "Add by photo or voice",
   "welcomeBack.highlightAiDetail":
-    "Snap a box or label, or just say what you take, and Capshug sets up the schedule for you.",
+    "Take a photo of the box or say what you take. Review the suggested times before saving.",
   "welcomeBack.highlightProgressTitle": "Clearer progress and reports",
   "welcomeBack.highlightProgressDetail":
     "Track adherence over time, watch your stock, and export a clean PDF report for your doctor.",
