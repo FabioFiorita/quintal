@@ -9,7 +9,7 @@ import {
 } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Alert } from "react-native";
+import { Alert, Platform, type AlertButton } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { useClock, useLanguage } from "../../ui/index.ts";
 import { useTrackingAccess } from "../paywall/gate.ts";
@@ -17,7 +17,12 @@ import { changeAlert } from "../medicines/change-alert.ts";
 import { wallTimeOf } from "./clock-time.ts";
 import { problemMessage } from "./problems.ts";
 import { takeCheck } from "./take-check.ts";
-import { dueTime } from "./wording.ts";
+import { dueTime, spokenRow } from "./wording.ts";
+
+function confirmDose(title: string, detail: string, buttons: AlertButton[]) {
+  if (Platform.OS === "android") Alert.alert("", `${title}\n\n${detail}`, buttons);
+  else Alert.alert(title, detail, buttons);
+}
 
 export interface DoseRow {
   readonly dose: Dose;
@@ -68,7 +73,7 @@ export function useDoseActions(now: string, date: string, timeZone: string | nul
       status,
       date,
       doses: rows.map(({ dose }) => ({ ...dose, status, version: dose.version + 1 })),
-      names: rows.map(({ medicine }) => medicine.name),
+      names: rows.map(({ medicine }) => spokenRow(medicine)),
       verb: doseVerb(...rows.map(({ medicine }) => medicine.form)),
       offeredAt: new Date().toISOString(),
     };
@@ -105,8 +110,8 @@ export function useDoseActions(now: string, date: string, timeZone: string | nul
       const check = checkRow(row, new Date().toISOString());
       switch (check.kind) {
         case "early":
-          return Alert.alert(
-            t("today.earlyTitle", { name: medicine.name, context: verb }),
+          return confirmDose(
+            t("today.earlyTitle", { name: spokenRow(medicine), context: verb }),
             t("today.earlyDetail", { time: dueTime(clock, dose) }),
             [
               cancel,
@@ -115,8 +120,8 @@ export function useDoseActions(now: string, date: string, timeZone: string | nul
           );
         case "veryLate": {
           const time = clock.writeTime(wallTimeOf(check.nextDoseAt, dose, timeZone));
-          return Alert.alert(
-            t("today.veryLateTitle", { name: medicine.name }),
+          return confirmDose(
+            t("today.veryLateTitle", { name: spokenRow(medicine) }),
             t("today.veryLateDetail", { time, context: verb }),
             [
               {
@@ -140,8 +145,8 @@ export function useDoseActions(now: string, date: string, timeZone: string | nul
       recordTaken(rows);
     }),
     skip: access.track((row: DoseRow) => {
-      Alert.alert(
-        t("today.skipTitle", { name: row.medicine.name }),
+      confirmDose(
+        t("today.skipTitle", { name: spokenRow(row.medicine) }),
         t("today.skipDetail", { context: doseVerb(row.medicine.form) }),
         [
           { text: t("today.cancel"), style: "cancel" },

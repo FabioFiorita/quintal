@@ -66,7 +66,7 @@ export function doseFacts(
   return { text: when, value: amountText(t, locale, dose, medicine), note: dose.label };
 }
 
-export function spokenRow(medicine: Medicine, facts: readonly (string | null | undefined)[]) {
+export function spokenRow(medicine: Medicine, facts: readonly (string | null | undefined)[] = []) {
   return [medicine.name, medicine.strength, ...facts].filter(Boolean).join(", ");
 }
 
