@@ -745,6 +745,35 @@ export function testTastikClient(
       await rejectsWith(client.deleteTag(other.id, home.id), 404, "tag_not_found");
     });
 
+    test("undo an addition only when the entire batch is unchanged", async () => {
+      const list = await listOf("simple");
+      const add = (name: string) => client.createItem(list.id, { id: client.newId(), name });
+      const a = await add("Tea"),
+        b = await add("Rice");
+      const expected = [a, b].map(({ id, version, updatedAt }) => ({
+        id,
+        version,
+        updatedAt,
+        state: false,
+      }));
+      await client.updateItem(list.id, b.id, { name: "Beans", version: b.version });
+      await rejectsWith(
+        client.bulkItems(list.id, { action: "undoAdd", expected }),
+        409,
+        "item_changed",
+      );
+      expect((await client.getList(list.id)).items.map((i) => i.name)).toEqual(["Tea", "Beans"]);
+      const c = await add("Salt");
+      const result = await client.bulkItems(list.id, {
+        action: "undoAdd",
+        expected: [
+          expected[0]!,
+          { id: c.id, version: c.version, updatedAt: c.updatedAt, state: false },
+        ],
+      });
+      expect(result.items.map((i) => i.name)).toEqual(["Beans"]);
+    });
+
     test("tags items in the editor or in bulk, and deleting a tag untags its items", async () => {
       const list = await listOf("simple");
       const other = await listOf("simple");

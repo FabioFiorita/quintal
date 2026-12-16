@@ -43,6 +43,20 @@ describe.each([1280, 320])("Smart Add at %i pixels", (width) => {
     return { client, listId: summary?.id ?? "" };
   }
 
+  test("undo addition removes the Smart Add batch together", async () => {
+    const { client, listId } = await openGroceries("en", (local) =>
+      local.ai.answer({ items: [draft({ name: "Rice" }), draft({ name: "Milk" })] }),
+    );
+    await field("New item").fill("Rice, Milk");
+    await page.getByRole("button", { name: "Smart Add" }).click();
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await expect.element(page.getByText("2 items added")).toBeVisible();
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
+    await expect
+      .poll(async () => (await client.getList(listId)).items.map((i) => i.name))
+      .toEqual(["Bread"]);
+  });
+
   test("takes a note of 4,000 characters", async () => {
     const { client, listId } = await openGroceries("en", (local) =>
       local.ai.answer({ items: [draft({ name: "Milk" })] }),
@@ -127,7 +141,7 @@ describe.each([1280, 320])("Smart Add at %i pixels", (width) => {
       "Bread",
       "paint the fence",
     ]);
-    expect(page.getByRole("alert").query()).toBeNull();
+    expect(page.getByRole("main").getByRole("alert").query()).toBeNull();
   });
 
   test("names the day the monthly limit resets and keeps what was typed", async () => {
@@ -138,7 +152,7 @@ describe.each([1280, 320])("Smart Add at %i pixels", (width) => {
     await page.getByRole("button", { name: "Smart Add" }).click();
     await page.getByRole("button", { name: "Add", exact: true }).click();
     await expect
-      .element(page.getByRole("alert"))
+      .element(page.getByRole("main").getByRole("alert"))
       .toHaveTextContent("You've reached this month's limit. It resets on January 1.");
     await expect.element(field("New item")).toHaveValue("milk, eggs");
     expect((await client.getList(listId)).items).toHaveLength(1);
@@ -150,7 +164,7 @@ describe.each([1280, 320])("Smart Add at %i pixels", (width) => {
     await page.getByRole("button", { name: "Adição inteligente" }).click();
     await page.getByRole("button", { name: "Adicionar", exact: true }).click();
     await expect
-      .element(page.getByRole("alert"))
+      .element(page.getByRole("main").getByRole("alert"))
       .toHaveTextContent("Você chegou ao limite deste mês. Ele renova em 1 de janeiro.");
     expect(document.documentElement.scrollWidth).toBe(width);
   });

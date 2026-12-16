@@ -1072,6 +1072,23 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       );
       const list = findList(me, listId);
       const change = parse(bulkItemsSchema, input);
+      if (change.action === "undoAdd") {
+        const current = detail(me, list);
+        if (
+          new Set(change.expected.map((item) => item.id)).size !== change.expected.length ||
+          change.expected.some(({ id, version, updatedAt, state }) => {
+            const item = current.items.find((row) => row.id === id);
+            return (
+              !item ||
+              item.version !== version ||
+              item.updatedAt !== updatedAt ||
+              (item.kind === "kanban" ? item.stage : item.done) !== state ||
+              current.attachments.some((a) => a.itemId === id)
+            );
+          })
+        )
+          fail(409, "item_changed");
+      }
       if (change.action === "tag") requireTag(list, change.tagId);
       const updatedAt = now();
       const next = withItems(

@@ -187,6 +187,7 @@ function ListCanvas({ listId }: { listId: string }) {
           </p>
         ) : (
           <AddItemForm
+            key={me}
             listId={detail.id}
             listKind={detail.kind}
             tagId={filter}

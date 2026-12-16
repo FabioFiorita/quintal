@@ -276,6 +276,8 @@ export function bulkChanged(items: readonly Item[], change: BulkItems, updatedAt
       return items.map((item) =>
         chosen(item) ? stamped(item, ticked(item, change.action === "complete")) : item,
       );
+    case "undoAdd":
+      return items.filter((item) => !change.expected.some((row) => row.id === item.id));
     case "delete":
       return items.filter((item) => !chosen(item));
     case "tag":

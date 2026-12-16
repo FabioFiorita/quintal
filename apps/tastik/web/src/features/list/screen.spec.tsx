@@ -2,7 +2,7 @@ import { TastikApiError } from "@tastik/client";
 import type { ListSeed } from "@tastik/client/local";
 import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { dropConnection, useTestApp } from "../../testing.tsx";
+import { dropConnection, openAccountMenu, useTestApp } from "../../testing.tsx";
 
 describe.each([1280, 320])("a list at %i pixels", (width) => {
   const { state, open } = useTestApp(width);
@@ -487,6 +487,80 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
     await page.getByRole("menuitem", { name: "Delete" }).click();
     await expect.element(saveMessage(tooFast)).toBeVisible();
     await expect.element(page.getByText("Order the sink", { exact: true })).toBeVisible();
+  });
+
+  test("undo addition keeps the previous row, next draft and focus", async () => {
+    const { client, listId } = await openList([
+      { name: "Market", kind: "simple", items: [{ name: "Tea" }] },
+    ]);
+    const entry = page.getByRole("textbox", { name: "New item" });
+    for (const name of ["Milk", "Salt"]) {
+      await entry.fill(name);
+      await userEvent.keyboard("{Enter}");
+      await expect.element(page.getByRole("checkbox", { name })).toBeVisible();
+    }
+    await entry.fill("Pears");
+    expect(entry.element()).toHaveFocus();
+    const undo = page.getByRole("button", { name: "Undo", exact: true });
+    await expect.element(undo).toBeVisible();
+    await undo.click();
+    await expect
+      .poll(async () => (await client.getList(listId)).items.map((i) => i.name))
+      .toEqual(["Tea", "Milk"]);
+    await expect.element(entry).toHaveValue("Pears");
+  });
+
+  test("undo addition refuses a changed item and keeps the next draft", async () => {
+    const { client, listId } = await openList([{ name: "Market", kind: "simple" }]);
+    await add("Milk");
+    const undo = page.getByRole("button", { name: "Undo", exact: true });
+    await expect.element(undo).toBeVisible();
+    const [milk] = (await client.getList(listId)).items;
+    await client.updateItem(listId, milk!.id, { done: true });
+    const input = page.getByRole("textbox", { name: "New item" });
+    await input.fill("Coffee");
+    await undo.click();
+    await expect.element(saveMessage("This item changed elsewhere. Review it and save again.")).toBeVisible();
+    await expect.element(page.getByRole("checkbox", { name: "Milk" })).toBeChecked();
+    await expect.element(input).toHaveValue("Coffee");
+    expect((await client.getList(listId)).items).toMatchObject([{ name: "Milk", done: true }]);
+  });
+
+  test("undo addition can be dismissed in Portuguese without deleting", async () => {
+    const { client, listId } = await openList([{ name: "Mercado", kind: "simple" }], "pt-BR");
+    await page.getByRole("textbox", { name: "Novo item" }).fill("Leite");
+    await userEvent.keyboard("{Enter}");
+    const region = page.getByRole("region", { name: "Itens adicionados" });
+    await expect.element(region.getByRole("button", { name: "Desfazer" })).toBeVisible();
+    await region.getByRole("button", { name: "Fechar", exact: true }).click();
+    await expect.element(page.getByRole("button", { name: "Desfazer" })).not.toBeInTheDocument();
+    expect((await client.getList(listId)).items).toMatchObject([{ name: "Leite" }]);
+  });
+  test("undo addition is removed on sign out", async () => {
+    await openList([{ name: "Market", kind: "simple" }]);
+    await add("Milk");
+    const undo = page.getByRole("button", { name: "Undo", exact: true });
+    await expect.element(undo).toBeVisible();
+    await openAccountMenu();
+    await page.getByRole("menuitem", { name: "Sign out" }).click();
+    await expect
+      .element(page.getByRole("button", { name: "I already have an account" }))
+      .toBeVisible();
+    await expect.element(undo).not.toBeInTheDocument();
+  });
+
+  test("undo addition leaves with its list", async () => {
+    const { client, listId } = await openList([
+      { name: "Market", kind: "simple" },
+      { name: "Trips", kind: "simple" },
+    ]);
+    await add("Milk");
+    const undo = page.getByRole("button", { name: "Undo", exact: true });
+    await expect.element(undo).toBeVisible();
+    const other = (await client.listLists()).find((list) => list.id !== listId)!;
+    await state.router.router.navigate({ to: "/lists/$listId", params: { listId: other.id } });
+    await expect.element(undo).not.toBeInTheDocument();
+    expect((await client.getList(listId)).items).toMatchObject([{ name: "Milk" }]);
   });
 
   test("can retry a refused add without undoing a newer tick or replacing the next draft", async () => {

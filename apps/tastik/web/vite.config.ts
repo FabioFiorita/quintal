@@ -9,6 +9,7 @@ import { installableApp } from "./vite-service-worker.ts";
 export default defineConfig({
   base: process.env.TASTIK_WEB_BASE ?? "/app/",
   cacheDir: process.env.TASTIK_WEB_CACHE_DIR,
+  optimizeDeps: { include: ["@ui-sdk/react/toast"] },
   plugins: [
     tanstackRouter({ target: "react" }),
     react(),

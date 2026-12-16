@@ -1,5 +1,5 @@
 import type { Session } from "@quintal/auth/contracts";
-import type { CreateItem } from "@tastik/contracts";
+import type { CreateItem, Item } from "@tastik/contracts";
 import {
   mutationOptions,
   useMutation,
@@ -68,10 +68,15 @@ export function useCreateItem() {
   return useMutation(createItemMutationOptions(useTastikClient()));
 }
 
-export function useQuickAdd(listId: string) {
+export function useQuickAdd(listId: string, onAdded?: (item: Item) => void) {
   const cache = useQueryClient().getMutationCache();
+  const options = createItemMutationOptions(useTastikClient());
   const { mutate } = useMutation({
-    ...createItemMutationOptions(useTastikClient()),
+    ...options,
+    onSuccess: (item, variables, before, context) => {
+      options.onSuccess?.(item, variables, before, context);
+      onAdded?.(item);
+    },
     meta: { quickAdd: true },
   });
   const [failed] = useMutationState({

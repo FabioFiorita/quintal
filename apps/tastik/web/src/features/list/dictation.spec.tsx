@@ -52,10 +52,10 @@ describe.each([1280, 320])("dictation in quick add at %i pixels", (width) => {
     await openTrip({ speech: { reply: { error: "permission_denied" } } });
     await page.getByRole("button", { name: "Dictate" }).click();
     await expect
-      .element(page.getByRole("alert"))
+      .element(page.getByRole("main").getByRole("alert"))
       .toHaveTextContent("Allow the microphone to dictate.");
     await field("New item").fill("Sunscreen");
-    expect(page.getByRole("alert").query()).toBeNull();
+    expect(page.getByRole("main").getByRole("alert").query()).toBeNull();
   });
 
   test("hides the mic where the browser can't recognize speech", async () => {
@@ -79,7 +79,7 @@ describe.each([1280, 320])("dictation in quick add at %i pixels", (width) => {
     await openTrip({ locale: "pt-BR", speech: { reply: { error: "no_speech" } } });
     await page.getByRole("button", { name: "Ditar" }).click();
     await expect
-      .element(page.getByRole("alert"))
+      .element(page.getByRole("main").getByRole("alert"))
       .toHaveTextContent("O Tastik não ouviu nada. Tente de novo.");
     expect(state.speech.read()).toEqual([{ call: "listen", language: "pt-BR", locale: "pt-BR" }]);
   });

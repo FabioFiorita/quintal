@@ -280,6 +280,11 @@ export interface ListStore {
   renameTag(listId: string, tag: Tag, updatedAt: string): Promise<void>;
   deleteTag(listId: string, tagId: string, updatedAt: string): Promise<void>;
   search(accountId: string, text: string, limit: number): Promise<SearchMatches>;
+  undoAddition(
+    listId: string,
+    expected: Extract<BulkItems, { action: "undoAdd" }>["expected"],
+    updatedAt: string,
+  ): Promise<void>;
   applyItemChanges(
     listId: string,
     changes: { updated: ItemRecord[]; deleted: string[]; updatedAt: string },
@@ -893,6 +898,10 @@ export async function deleteItem(context: ListsContext, listId: string, itemId: 
 
 export type BulkItems =
   | { action: "complete" | "reopen"; itemIds?: string[] }
+  | {
+      action: "undoAdd";
+      expected: { id: string; version: number; updatedAt: string; state: boolean | Stage }[];
+    }
   | { action: "delete"; itemIds: string[] }
   | { action: "tag"; itemIds: string[]; tagId: string | null }
   | { action: "deleteCompleted" | "reverseSigns" };
@@ -920,6 +929,9 @@ export async function bulkChangeItems(
   let updated: ItemRecord[] = [];
   let deleted: string[] = [];
   switch (change.action) {
+    case "undoAdd":
+      await context.store.undoAddition(listId, change.expected, updatedAt);
+      return getList(context, listId);
     case "complete":
     case "reopen": {
       const done = change.action === "complete";

@@ -419,6 +419,20 @@ const chosenItems = z
 
 export const bulkItemsSchema = z.discriminatedUnion("action", [
   z.object({
+    action: z.literal("undoAdd"),
+    expected: z
+      .array(
+        z.object({
+          id: z.uuid(),
+          version: versionSchema,
+          updatedAt: timestamp,
+          state: z.union([z.boolean(), stage]),
+        }),
+      )
+      .min(1)
+      .max(limits.smartAddItems),
+  }),
+  z.object({
     action: z.literal("complete"),
     itemIds: chosenItems
       .optional()
