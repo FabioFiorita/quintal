@@ -1,3 +1,4 @@
+import AccountRoute from "../../app/account/index.tsx";
 import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-testing/expo-router";
 import {
   CapshugApiError,
@@ -422,6 +423,24 @@ describe("Capshug's Today screen", () => {
     expect(page.getByRole("button", { name: "Take Omeprazol" }).elements()).toHaveLength(0);
   });
 
+  test("PLT-13: Take and Skip distinguish different strengths of the same medicine", async () => {
+    const strengths = ["25 mg", "50 mg"];
+    await show(<TodayRoute />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        for (const strength of strengths) await add(client, "Losartana", ["08:00"], { strength });
+        vi.setSystemTime(at(8));
+      },
+    });
+    await expect.element(page.getByText("25 mg", { exact: true })).toBeVisible();
+    for (const strength of strengths) {
+      for (const action of ["Skip", "Take"]) {
+        const name = `${action} Losartana, ${strength}`;
+        expect(page.getByRole("button", { name, exact: true }).elements()).toHaveLength(1);
+      }
+    }
+  });
+
   test("TOD-2 and TOD-12: Took all records every dose due now, and Undo returns them with their stock", async () => {
     const { client } = await show(<TodayRoute />, {
       timeZone: () => timeZone,
@@ -465,11 +484,11 @@ describe("Capshug's Today screen", () => {
     expect(
       page.getByLabelText(`Late, due at ${clock(8)}`, { exact: true }).elements(),
     ).toHaveLength(2);
-    await page.getByRole("button", { name: "Take Losartana" }).click();
+    await page.getByRole("button", { name: "Take Losartana, 50 mg" }).click();
     await expect
       .element(page.getByText(`Taken late, at ${clock(8, 40)}`, { exact: true }))
       .toBeVisible();
-    await expect.element(page.getByText("Losartana taken")).toBeVisible();
+    await expect.element(page.getByText("Losartana, 50 mg taken")).toBeVisible();
     await expect.element(page.getByRole("button", { name: "Take Metformina" })).toBeVisible();
     expect(page.getByLabelText(/^Late, due at /).elements()).toHaveLength(1);
     await expect.element(page.getByRole("button", { name: "Took all" })).not.toBeInTheDocument();
@@ -1133,6 +1152,42 @@ describe("Capshug's Today screen", () => {
     expect(routerNavigations()).toEqual(["/subscribe"]);
     await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
     expect((await client.day(today)).groups[0]?.doses[0]?.snoozedUntil).toBeNull();
+  });
+
+  test("signing out warns about a pending dose and Cancel keeps it for sync", async () => {
+    const { client } = await show(
+      <>
+        <TodayRoute />
+        <AccountRoute />
+      </>,
+      {
+        timeZone: () => timeZone,
+        before: async (local) => {
+          await add(local, "Losartana", ["08:00"]);
+          vi.setSystemTime(at(8, 10));
+        },
+      },
+    );
+    const signOut = page.getByRole("button", { name: "Sign out", exact: true });
+    const dialog = page.getByRole("alertdialog");
+    await expect.element(page.getByRole("button", { name: "Take Losartana" })).toBeVisible();
+    onlineManager.setOnline(false);
+    await page.getByRole("button", { name: "Take Losartana" }).click();
+    await expect.element(page.getByRole("button", { name: /Will sync/ })).toBeVisible();
+    await signOut.click();
+    await expect
+      .element(dialog.getByRole("paragraph"))
+      .toHaveTextContent(
+        "Dose changes that haven’t synced will be lost. To keep them, cancel and wait for them to sync.",
+      );
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    onlineManager.setOnline(true);
+    await expect.poll(async () => (await client.day(today)).done).toHaveLength(1);
+    await expect.element(page.getByRole("button", { name: /Will sync/ })).not.toBeInTheDocument();
+    await signOut.click();
+    await expect
+      .element(dialog.getByRole("paragraph"))
+      .toHaveTextContent("Your medicines stay in your account.");
   });
 
   test("offline, Take is saved for later, and Undo says it needs a connection", async () => {

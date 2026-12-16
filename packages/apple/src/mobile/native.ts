@@ -8,6 +8,7 @@ interface QuintalAppleModule {
   writeAppGroupFile(appGroup: string, name: string, contents: string | null): Promise<void>;
   reloadAllTimelines(): void;
   updateAppShortcuts(shortcuts: string): void;
+  hasScheduledAlarms(): Promise<boolean>;
   cancelAllAlarms(): Promise<number>;
   alarmAccess(): Promise<AlarmAccess>;
   requestAlarmAccess(): Promise<AlarmAccess>;
@@ -66,6 +67,10 @@ export function followRequestedPages(open: (path: string) => void): () => void {
   const subscription = module.addListener("onPageRequested", openWaiting);
   openWaiting();
   return () => subscription.remove();
+}
+
+export function hasScheduledAlarms() {
+  return native().hasScheduledAlarms();
 }
 
 export function cancelAllAlarms() {

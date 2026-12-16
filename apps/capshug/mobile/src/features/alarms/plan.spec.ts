@@ -128,3 +128,15 @@ test("REM-9: a dose already taken or skipped, or of a paused medicine, doesn't r
     expect.objectContaining({ id: due.id, doses: [{ id: due.id, version: 1 }] }),
   ]);
 });
+
+test("REM-10: an alarm carries the same review boundary as Today", () => {
+  const noon = dose(varfarina.id, "2026-12-04T12:00:00.000Z", {
+    missedAt: "2026-12-04T20:00:00.000Z",
+  });
+  const other = dose(insulina.id, noon.dueAt);
+  const later = dose(varfarina.id, "2026-12-04T20:00:00.000Z");
+  expect(planAlarms([day([noon, other, later])], medicines, now)[0]?.doses).toEqual([
+    { id: noon.id, version: 1, reviewAt: "2026-12-04T19:12:00.000Z" },
+    { id: other.id, version: 1 },
+  ]);
+});

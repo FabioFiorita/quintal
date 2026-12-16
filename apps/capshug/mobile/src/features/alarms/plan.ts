@@ -2,6 +2,7 @@ import {
   doseReminderAt,
   doseVerb,
   limits,
+  takeWindow,
   type DoseVerb,
   type Medicine,
   type Today,
@@ -12,13 +13,14 @@ export const alarmHorizonMs = 24 * 60 * 60 * 1000;
 export interface PlannedAlarm {
   id: string;
   at: string;
-  doses: { id: string; version: number }[];
+  doses: { id: string; version: number; reviewAt?: string }[];
   medicineIds: string[];
   verb: DoseVerb;
   take: boolean;
 }
 
-type AlarmMedicine = Pick<Medicine, "id" | "alert" | "form" | "status">;
+type AlarmMedicine = Pick<Medicine, "id" | "alert" | "form" | "status"> &
+  Partial<Pick<Medicine, "schedules">>;
 
 export function planAlarms(
   days: readonly Pick<Today, "groups" | "remindersStopAt">[],
@@ -31,6 +33,10 @@ export function planAlarms(
       .map((medicine) => [medicine.id, medicine]),
   );
   const until = Date.parse(now) + alarmHorizonMs;
+  const pending = days
+    .flatMap((day) => day.groups.flatMap((group) => group.doses))
+    .filter((dose) => dose.status === "pending")
+    .sort((a, b) => a.dueAt.localeCompare(b.dueAt));
   const seen = new Set<string>();
   const plans: PlannedAlarm[] = [];
   let covered = 0;
@@ -55,7 +61,19 @@ export function planAlarms(
       plans.push({
         id: ids[0] ?? "",
         at: group.dueAt,
-        doses: doses.map(({ id, version }) => ({ id, version })),
+        doses: doses.map((dose) => {
+          const { id, version, medicineId, scheduleId } = dose;
+          const kind = byId
+            .get(medicineId)
+            ?.schedules?.find((schedule) => schedule.id === scheduleId)?.kind;
+          const next = pending.find(
+            (item) => item.medicineId === medicineId && item.dueAt > dose.dueAt,
+          );
+          const { until } = takeWindow(dose, next?.dueAt ?? null, kind);
+          return until === null
+            ? { id, version }
+            : { id, version, reviewAt: new Date(until).toISOString() };
+        }),
         medicineIds,
         verb: doseVerb(...medicineIds.flatMap((id) => byId.get(id)?.form ?? [])),
         take: reminder === "with_actions",

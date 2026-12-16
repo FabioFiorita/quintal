@@ -54,13 +54,21 @@ export function listenForReminders({
 }) {
   const report = (error: unknown) => reporting.report(error, { where: "app", fatal: false });
 
-  async function act({ action, reminder: { doses } }: ActionResponse) {
+  async function act({ action, reminder: { doses, reviewAt } }: ActionResponse) {
+    const at = new Date().toISOString();
     await ready;
     await notifications.dismissNotifications(doses.map(({ id }) => id));
     if (action.kind === "take") {
+      if (reviewAt && at >= reviewAt) {
+        await notifications.showNotice({
+          title: t("reminders.notRecorded"),
+          body: t("reminders.checkTime"),
+        });
+        return;
+      }
       await new MutationObserver(queryClient, takeDosesMutationOptions(client)).mutate({
         doses,
-        takenAt: new Date().toISOString(),
+        takenAt: at,
       });
       return;
     }
@@ -71,7 +79,6 @@ export function listenForReminders({
     });
   }
 
-  notifications.clearOldAppReminders().catch(report);
   notifications.registerCategories(reminderLabels(t)).catch(report);
   const stopActions = notifications.onActionResponse((response) =>
     act(response).catch(async (error: unknown) => {

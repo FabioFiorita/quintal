@@ -118,9 +118,22 @@ test("deleting a web subscriber's account stops the renewal and deletes the Reve
   expect(server.store.deleted).toEqual([accountId]);
 });
 
-test("deleting an account goes through while RevenueCat is down", async () => {
-  const { client } = await signedIn();
+test("deletion survives an outage and stops web renewal once RevenueCat recovers", async () => {
+  const { client, accountId } = await signedIn();
+  server.store.subscribe(accountId, new Date(start + minutes(60)).toISOString(), "web");
   server.store.unreachable = true;
   await client.deleteAccount();
   expect(await server.rowsIn("user")).toBe(0);
+  expect(await server.rowsIn("session")).toBe(0);
+
+  await expect(server.retryCustomerDeletions()).rejects.toThrow(
+    "RevenueCat customer deletion failed",
+  );
+  expect(server.store.deleted).toEqual([]);
+  server.store.unreachable = false;
+  await server.retryCustomerDeletions();
+  expect([...server.store.cancelled]).toEqual([`local-${accountId}`]);
+  expect(server.store.deleted).toEqual([accountId]);
+  await server.retryCustomerDeletions();
+  expect(server.store.deleted).toEqual([accountId]);
 });

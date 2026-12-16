@@ -1,6 +1,7 @@
 import {
   deleteReopens,
   doseTiming,
+  takeWindow,
   doseVerb,
   doseWindows,
   inListOrder,
@@ -23,6 +24,7 @@ export const medicineRules: MedicineRules = {
   newMedicineDefaults,
   doseWindows,
   doseTiming,
+  takeWindow,
   deleteReopens,
   inListOrder,
   isRunningLow,

@@ -21,7 +21,7 @@ import { user } from "@quintal/auth/server";
 import { boundParametersPerQuery, chunks } from "../doses/store.ts";
 import { legacyImports } from "../imports/tables.ts";
 import { doses } from "../doses/tables.ts";
-import { medicines, pauses, people, stockMovements } from "../medicines/tables.ts";
+import { medicines, pauses, people, schedules, stockMovements } from "../medicines/tables.ts";
 import type { ReminderStore } from "./domain.ts";
 import { deliveryId } from "./notices.pure.ts";
 import { alarmCoverage, deliveries, devices } from "./tables.ts";
@@ -164,6 +164,11 @@ export function reminderStore(binding: D1Database): ReminderStore {
           timeZone: people.timeZone,
           alert: medicines.alert,
           dueAt: doses.dueAt,
+          missedAt: doses.missedAfter,
+          scheduleKind: schedules.kind,
+          nextDoseAt: sql<string | null>`(select min(upcoming.due_at) from doses upcoming
+            where upcoming.medicine_id = ${doses.medicineId} and upcoming.status = 'pending'
+              and upcoming.due_at > ${doses.dueAt})`,
           nextNotifyAt: doses.nextNotifyAt,
           snoozedUntil: doses.snoozedUntil,
           takeable: sql<number>`${and(
@@ -180,6 +185,7 @@ export function reminderStore(binding: D1Database): ReminderStore {
         .from(doses)
         .innerJoin(medicines, eq(medicines.id, doses.medicineId))
         .innerJoin(people, eq(people.id, medicines.personId))
+        .leftJoin(schedules, eq(schedules.id, doses.scheduleId))
         .where(and(open, sql`(${doses.nextNotifyAt}, ${people.accountId}) in ${accountTimes}`))
         .orderBy(asc(doses.nextNotifyAt));
       return rows.flatMap(({ nextNotifyAt, ...row }) =>

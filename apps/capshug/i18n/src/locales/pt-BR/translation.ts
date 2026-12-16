@@ -126,14 +126,16 @@ export default {
     "Vamos enviar um link para o e-mail que você usa com a Apple. Depois de escolher a senha, entre de novo em cada um dos seus aparelhos.",
   "signInMethods.passwordSentApple": "Enviamos o link para o e-mail que você usa com a Apple.",
   "signInMethods.inUseApple":
-    "Esta conta Apple já tem sua própria conta no Capshug. Para usá-la aqui, entre com a Apple, apague aquela conta em Ajustes e depois volte para adicioná-la.",
+    "Esta Conta Apple já está vinculada a outra conta do Capshug. Continue entrando nesta conta como antes.",
   "signInMethods.inUseGoogle":
-    "Esta conta do Google já tem sua própria conta no Capshug. Para usá-la aqui, entre com o Google, apague aquela conta em Ajustes e depois volte para adicioná-la.",
+    "Esta conta do Google já está vinculada a outra conta do Capshug. Continue entrando nesta conta como antes.",
   "signUp.passwordHint": "Pelo menos 8 caracteres.",
   "signUp.submit": "Criar conta",
   "signUp.toSignIn": "Já tenho conta",
   "signOut.confirm": "Sair de {{email}}?",
   "signOut.detail": "Seus remédios continuam na sua conta.",
+  "signOut.unsynced":
+    "Você vai perder as alterações de doses que ainda não foram sincronizadas. Para mantê-las, cancele e aguarde a sincronização.",
   "changePassword.title": "Alterar senha",
   "changePassword.current": "Senha atual",
   "changePassword.new": "Nova senha",
@@ -408,14 +410,17 @@ export default {
   "reports.missed_inject": "Não aplicadas",
   "reports.skipped": "Puladas",
   "reports.onTimeShare": "no horário",
-  "reports.outcomes":
-    "{{onTime}} no horário, {{late}} com atraso, {{missed}} não tomadas, {{skipped}} puladas",
-  "reports.outcomes_use":
-    "{{onTime}} no horário, {{late}} com atraso, {{missed}} não usadas, {{skipped}} puladas",
-  "reports.outcomes_apply":
-    "{{onTime}} no horário, {{late}} com atraso, {{missed}} não aplicadas, {{skipped}} puladas",
-  "reports.outcomes_inject":
-    "{{onTime}} no horário, {{late}} com atraso, {{missed}} não aplicadas, {{skipped}} puladas",
+  "reports.outcomes": "{{onTime}} no horário, {{late}} com atraso, {{missed}}, {{skipped}}",
+  "reports.missedOne": "1 dose não tomada",
+  "reports.missedOne_use": "1 dose não usada",
+  "reports.missedOne_apply": "1 dose não aplicada",
+  "reports.missedOne_inject": "1 dose não aplicada",
+  "reports.skippedOne": "1 dose pulada",
+  "reports.missedMany": "{{number}} doses não tomadas",
+  "reports.missedMany_use": "{{number}} doses não usadas",
+  "reports.missedMany_apply": "{{number}} doses não aplicadas",
+  "reports.missedMany_inject": "{{number}} doses não aplicadas",
+  "reports.skippedMany": "{{number}} doses puladas",
   "reports.onTimePercent": "{{percent}}% no horário",
   "reports.asNeededOne": "Tomada quando precisou 1 vez",
   "reports.asNeededOne_use": "Usada quando precisou 1 vez",
@@ -853,9 +858,17 @@ export default {
   "reminders.take_inject": "Marcar como aplicada",
   "reminders.snooze5": "Adiar 5 min",
   "reminders.snooze15": "Adiar 15 min",
+  "reminders.checkTime": "Abra o Capshug para conferir o horário.",
   "reminders.notRecorded": "Dose não registrada",
   "reminders.notSnoozed": "Lembrete não adiado",
   "reminders.needsSubscription": "É preciso ter uma assinatura. Abra o Capshug para assinar.",
+  "reminders.beforeUpdate": "Lembretes anteriores à atualização",
+  "reminders.beforeUpdateDetail":
+    "Os lembretes antigos ainda podem tocar. Confira seus horários até que os lembretes desta conta estejam prontos.",
+  "reminders.replaceTitle": "Substituir os lembretes antigos?",
+  "reminders.replaceDetail":
+    "Este aparelho vai usar só os horários desta conta e cancelar os lembretes antigos.",
+  "reminders.replace": "Substituir lembretes",
   "reminders.off": "Lembretes desligados",
   "reminders.offBody":
     "O Capshug não consegue lembrar você de tomar seus remédios. Permita as notificações nos ajustes do aparelho.",
@@ -1250,6 +1263,7 @@ export default {
   "widget.runsOutTomorrow": "O estoque acaba amanhã",
   "widget.runsOutInDays": "O estoque acaba em {{days}} dias",
   "siri.logDose": "Registrar uma dose",
+  "siri.reviewDose": "Dose não registrada. Abra o Capshug para conferir o horário.",
   "siri.refill": "Repor um remédio",
   "siri.runningLow": "O que está acabando",
   "siri.pause": "Pausar um remédio",
@@ -1294,10 +1308,10 @@ export default {
   "import.bringing": "Trazendo seus remédios",
   "import.doneTitle": "Seus remédios chegaram",
   "import.doneBody":
-    "Eles já estão na sua conta. Daqui em diante os lembretes vêm do Capshug, então os lembretes do app antigo neste aparelho foram desligados.",
+    "Eles já estão na sua conta. Abra a tela Hoje para conferir os horários e terminar de configurar os lembretes.",
   "import.failedTitle": "Seus remédios não vieram",
   "import.failedBody":
-    "Seus remédios continuam neste aparelho. Confira sua conexão e tente de novo.",
+    "Seus remédios continuam neste aparelho. Confira sua conexão e tente de novo. Até lá, acompanhe seus horários por conta própria.",
   "import.tryAgain": "Tentar de novo",
   "import.continue": "Continuar",
   "keptPurchase.title": "Sua compra do Pro continua valendo",
@@ -1305,7 +1319,7 @@ export default {
   "keptPurchase.continue": "Continuar",
   "import.waitingTitle": "Seus remédios estão seguros neste aparelho",
   "import.waitingBody":
-    "Esta versão do Capshug ainda não consegue acessar todos os seus remédios. Uma atualização futura vai importar todos de uma vez.",
+    "Esta versão ainda não consegue importar esses remédios. Confira seus horários e configure os lembretes manualmente.",
   "import.receiptTitle": "Seus remédios já estão aqui",
   "import.receiptBody":
     "Esta conta trouxe os remédios em {{date}}. Cada conta faz isso uma vez, então nada mais foi adicionado.",
@@ -1315,7 +1329,8 @@ export default {
     "1 registro do seu histórico antigo estava incompleto, repetido ou além dos limites do Capshug, então não veio.",
   "import.leftBehind":
     "{{number}} registros do seu histórico antigo estavam incompletos, repetidos ou além dos limites do Capshug, então não vieram.",
-  "import.olderLater": "Uma atualização futura vai importar os remédios que faltam do app antigo.",
+  "import.olderLater":
+    "Alguns remédios não foram importados. Confira seus horários e cadastre os que faltam.",
   "import.medicines": "Remédios",
   "import.doses": "Doses no histórico",
   "import.refills": "Reposições",
@@ -1324,15 +1339,15 @@ export default {
   "import.row": "Trazer seus remédios",
   "import.rowDetail": "Remédios que você guardava neste aparelho antes da atualização.",
   "import.rowWaiting": "Seus remédios estão seguros neste aparelho",
-  "import.rowWaitingDetail": "Uma atualização futura vai importar esses remédios.",
+  "import.rowWaitingDetail": "Esta versão ainda não consegue importar esses remédios.",
   "import.rowImported": "Remédios trazidos",
   "welcomeBack.title": "Que bom ter você de volta",
   "welcomeBack.lead":
-    "Seus remédios continuam seguros neste aparelho. Você pode trazer tudo para o novo app logo depois de criar sua conta.",
+    "Entre ou crie uma conta para trazer seus remédios. Confira seus horários até configurar os lembretes.",
   "welcomeBack.leadWaiting":
-    "Seus remédios continuam seguros neste aparelho. Uma atualização futura vai trazer tudo para o novo app.",
+    "Seus remédios continuam neste aparelho. Esta versão ainda não consegue importá-los. Confira seus horários e configure os lembretes manualmente.",
   "welcomeBack.proNote":
-    "Se você já tinha comprado o Pro antes, ele continua valendo automaticamente ao entrar. Sem pagar nada de novo.",
+    "Já comprou o Pro? Entre na sua conta. Se o Pro não aparecer, toque em Restaurar compras com a Conta Apple usada na compra.",
   "welcomeBack.noteHeading": "Um recado do Fábio",
   "welcomeBack.noteOrigin":
     "Criei a primeira versão do Capshug na faculdade para ajudar meu pai a controlar os remédios depois de uma cirurgia cardíaca. Ver o app ajudar tantas outras pessoas ao longo desse tempo significa muito para mim.",
@@ -1345,10 +1360,10 @@ export default {
     "Passar a usar uma conta permite sincronizar tudo com segurança entre aparelhos e entregar mais qualidade e novidades.",
   "welcomeBack.highlightSyncTitle": "Sincronização e lembretes confiáveis",
   "welcomeBack.highlightSyncDetail":
-    "Seus horários e seu histórico ficam salvos e atualizados entre seus aparelhos, sem os problemas antigos.",
+    "Com internet, o Capshug sincroniza seus horários e o histórico de doses entre seus aparelhos.",
   "welcomeBack.highlightAiTitle": "Adicione por foto ou voz",
   "welcomeBack.highlightAiDetail":
-    "Tire uma foto da caixa ou dite o que você toma, e o Capshug monta os horários para você.",
+    "Fotografe a embalagem ou diga o que você toma. Confira os horários sugeridos antes de salvar.",
   "welcomeBack.highlightProgressTitle": "Progresso claro e relatório médico",
   "welcomeBack.highlightProgressDetail":
     "Acompanhe sua constância, controle o estoque e gere um PDF organizado para levar à consulta.",

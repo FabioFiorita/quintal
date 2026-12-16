@@ -6,9 +6,7 @@ export function DoseName({ name, strength }: { name: string; strength?: string |
   return (
     <View className="flex-row flex-wrap items-baseline gap-x-1">
       <View className="max-w-full">
-        <Text variant="label" lines={2}>
-          {name}
-        </Text>
+        <Text variant="label">{name}</Text>
       </View>
       {strength ? <Text variant="quiet">{strength}</Text> : null}
     </View>

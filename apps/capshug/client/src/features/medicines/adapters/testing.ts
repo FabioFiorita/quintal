@@ -619,6 +619,10 @@ export function testCapshugMedicines(
       ]);
       const [next] = doses;
       if (!next) throw new Error("The widget listed no dose.");
+      expect(next).toMatchObject({
+        takeFrom: "2026-12-04T10:30:00.000Z",
+        takeUntil: "2026-12-04T21:48:00.000Z",
+      });
       await client.takeDoses({ doses: [{ id: next.id, version: next.version }] });
       expect((await client.widgetSnapshot()).doses.map(({ localDue }) => localDue)).toEqual([
         "2026-12-04T20:00",

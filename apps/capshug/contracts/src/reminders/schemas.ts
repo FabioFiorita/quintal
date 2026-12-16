@@ -105,6 +105,7 @@ export const pushDataSchema = z.discriminatedUnion("kind", [
   z.object({
     kind: z.enum(["doses_due", "doses_follow_up"]),
     dueAt: instant,
+    reviewAt: instant.optional(),
     doses: z.array(doseKeySchema).min(1),
   }),
   z.object({ kind: z.literal("doses_resolved"), doseIds: z.array(z.uuid()).min(1) }),

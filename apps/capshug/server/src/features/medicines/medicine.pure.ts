@@ -288,6 +288,11 @@ export interface MedicineRules {
     createdVia: CreatedVia;
   };
   doseWindows: DoseWindows;
+  takeWindow: (
+    dose: { dueAt: string; missedAt: string | null },
+    nextDoseAt: string | null,
+    scheduleKind?: ScheduleRule["kind"],
+  ) => { from: number; until: number | null };
   inListOrder: (medicines: Medicine[]) => Medicine[];
   isRunningLow: (medicine: Medicine) => boolean;
   runsOut: (medicine: Medicine) => RunsOut | null;

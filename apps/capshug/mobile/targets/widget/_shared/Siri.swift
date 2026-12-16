@@ -105,6 +105,8 @@ struct LogDoseIntent: AppIntent {
     let chosen = try Siri.medicine(medicine.id, in: snapshot)
     if chosen.paused { throw SiriReply("siri.medicinePaused", chosen.name) }
     if let dose = Siri.doseToday(of: chosen.id, in: snapshot) {
+      if snapshot.subscriptionRequired { throw SiriReply("widget.subscribe") }
+      guard dose.canTake(at: .now) else { throw SiriReply("siri.reviewDose") }
       switch await NextMedicine.take(doses: [AlarmDose(id: dose.id, version: dose.version)]) {
       case .taken:
         WidgetCenter.shared.reloadAllTimelines()
