@@ -1,8 +1,9 @@
 import { mutationOptions, useMutation } from "@tanstack/react-query";
-import type { UpdateListPreferences } from "@tastik/contracts";
+import { changeCachedQuery, settleCachedQuery } from "@quintal/api/client";
+import type { ListDetail, UpdateListPreferences } from "@tastik/contracts";
 import type { TastikClient } from "../../client.ts";
 import { useTastikClient } from "../../provider.ts";
-import { changeCachedList, listChange, restoreCachedList } from "./keys.ts";
+import { listChange, listKey, refreshListLater } from "./keys.ts";
 
 export interface UpdateListPreferencesVariables {
   readonly listId: string;
@@ -12,15 +13,25 @@ export interface UpdateListPreferencesVariables {
 export function updateListPreferencesMutationOptions(client: TastikClient) {
   return mutationOptions({
     ...listChange,
+    scope: { id: "tastik-list-preferences" },
     mutationFn: ({ listId, changes }: UpdateListPreferencesVariables) =>
       client.updateListPreferences(listId, changes),
     onMutate: ({ listId, changes }, { client: queryClient }) =>
-      changeCachedList(queryClient, listId, (detail) => ({
+      changeCachedQuery<ListDetail>(queryClient, listKey(listId), (detail) => ({
         ...detail,
         preferences: { ...detail.preferences, ...changes },
       })),
-    onError: (_error, { listId }, snapshot, { client: queryClient }) =>
-      restoreCachedList(queryClient, listId, snapshot),
+    onError: (_error, { listId }, snapshot, { client: queryClient }) => {
+      const key = listKey(listId);
+      const current = queryClient.getQueryData<ListDetail>(key);
+      if (current && snapshot?.previous) {
+        settleCachedQuery(queryClient, key, snapshot, {
+          ...current,
+          preferences: snapshot.previous.preferences,
+        });
+      }
+      refreshListLater(queryClient, listId);
+    },
   });
 }
 
