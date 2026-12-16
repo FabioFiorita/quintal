@@ -21,7 +21,7 @@ function useChangeFailure(mutationKey: readonly unknown[], listId: string) {
   const [since] = useState(() => Date.now());
   const changes = useMutationState({
     filters: { mutationKey },
-    select: ({ state }): ChangeState => state,
+    select: ({ state, meta }): ChangeState => (meta?.quickAdd ? { ...state, error: null } : state),
   });
   return latestChangeFailure(changes, listId, since);
 }

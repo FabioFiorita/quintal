@@ -1,6 +1,11 @@
 import type { Session } from "@quintal/auth/contracts";
 import type { CreateItem } from "@tastik/contracts";
-import { mutationOptions, useMutation } from "@tanstack/react-query";
+import {
+  mutationOptions,
+  useMutation,
+  useMutationState,
+  useQueryClient,
+} from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { useTastikClient } from "../../provider.ts";
 import { sessionKey } from "../account/session.ts";
@@ -8,9 +13,10 @@ import { counted, newItem, withAddedItem } from "./items.ts";
 import {
   addItemChange,
   changeCachedList,
+  changedListId,
   isLastChangeToItem,
   settleListChange,
-  undoListChange,
+  refreshListLater,
 } from "./keys.ts";
 
 export interface CreateItemVariables {
@@ -33,8 +39,20 @@ export function createItemMutationOptions(client: TastikClient) {
             }),
       );
     },
-    onError: (_error, { listId }, before, { client: queryClient }) =>
-      undoListChange(queryClient, listId, before),
+    onError: (_error, { listId, item }, before, { client: queryClient }) => {
+      if (
+        before?.detail.previous &&
+        !before.detail.previous.items.some((entry) => entry.id === item.id)
+      ) {
+        settleListChange(queryClient, listId, before, (detail) =>
+          counted({
+            ...detail,
+            items: detail.items.filter((entry) => entry.id !== item.id),
+          }),
+        );
+      }
+      refreshListLater(queryClient, listId);
+    },
     onSuccess: (added, { listId }, before, { client: queryClient }) => {
       if (isLastChangeToItem(queryClient, listId, added.id)) {
         settleListChange(queryClient, listId, before, (detail) => withAddedItem(detail, added));
@@ -45,4 +63,35 @@ export function createItemMutationOptions(client: TastikClient) {
 
 export function useCreateItem() {
   return useMutation(createItemMutationOptions(useTastikClient()));
+}
+
+export function useQuickAdd(listId: string) {
+  const cache = useQueryClient().getMutationCache();
+  const { mutate } = useMutation({
+    ...createItemMutationOptions(useTastikClient()),
+    meta: { quickAdd: true },
+  });
+  const [failed] = useMutationState({
+    filters: {
+      mutationKey: addItemChange.mutationKey,
+      status: "error",
+      predicate: (mutation) =>
+        mutation.meta?.quickAdd === true && changedListId(mutation.state.variables) === listId,
+    },
+    select: ({ mutationId, state }) => ({
+      mutationId,
+      error: state.error,
+      variables: state.variables as CreateItemVariables,
+    }),
+  });
+  function dismiss() {
+    const failure = cache.getAll().find((entry) => entry.mutationId === failed?.mutationId);
+    if (failure) cache.remove(failure);
+  }
+  function retry() {
+    if (!failed) return;
+    dismiss();
+    mutate(failed.variables);
+  }
+  return { mutate, failed, dismiss, retry };
 }

@@ -391,6 +391,34 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
     await expect.element(page.getByText("Order the sink", { exact: true })).toBeVisible();
   });
 
+  test("can retry a refused add without undoing a newer tick or replacing the next draft", async () => {
+    const lists = [{ name: "Groceries", kind: "simple" as const, items: [{ name: "Eggs" }] }];
+    const { client, listId } = await openList(lists);
+    const field = page.getByRole("textbox", { name: "New item" });
+    const gate = Promise.withResolvers<never>();
+    const tick = client.holdNext("updateItem");
+    const original = client.createItem.bind(client);
+    client.createItem = () => gate.promise;
+    await field.fill("Rice");
+    await userEvent.keyboard("{Enter}");
+    await expect.element(page.getByText("Rice", { exact: true })).toBeVisible();
+    const eggs = page.getByRole("checkbox", { name: "Eggs" });
+    await eggs.click();
+    await expect.element(eggs).toBeChecked();
+    await field.fill("Tea");
+    client.createItem = original;
+    gate.reject(new TastikApiError(409, { error: "item_limit_reached" }));
+    await expect.element(page.getByRole("checkbox", { name: "Rice" })).not.toBeInTheDocument();
+    expect(eggs.element().getAttribute("aria-checked")).toBe("true");
+    tick();
+    await page.getByRole("button", { name: "Try again" }).click();
+    await expect
+      .poll(async () => (await client.getList(listId)).items)
+      .toMatchObject([{ name: "Eggs", done: true }, { name: "Rice" }]);
+    await expect.element(field).toHaveValue("Tea");
+    await expect.element(page.getByRole("button", { name: "Try again" })).not.toBeInTheDocument();
+  });
+
   test("says once, under the add field, why a new item didn't save", async () => {
     const { client, listId } = await openList([
       { name: "Groceries", kind: "simple", items: [{ name: "Eggs" }] },
@@ -399,7 +427,7 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
     client.failNext("createItem", new TastikApiError(409, { error: "item_limit_reached" }));
     await page.getByRole("textbox", { name: "New item" }).fill("Milk");
     await userEvent.keyboard("{Enter}");
-    await expect.element(page.getByText("Milk", { exact: true })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("checkbox", { name: "Milk" })).not.toBeInTheDocument();
     const messages = page.getByRole("region", { name: "Groceries" }).getByRole("alert");
     await expect.poll(() => messages.elements().length).toBeGreaterThan(0);
     const alerts = messages.elements();
@@ -409,7 +437,7 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
     expect(field.compareDocumentPosition(alerts[0]!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(alerts[0]!.compareDocumentPosition(eggs)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
 
-    await add("Milk");
+    await page.getByRole("button", { name: "Try again" }).click();
     await expect.element(messages).not.toBeInTheDocument();
     expect((await client.getList(listId)).items.map((item) => item.name)).toContain("Milk");
   });

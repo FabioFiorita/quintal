@@ -1,3 +1,4 @@
+import { TastikApiError } from "@tastik/client";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -316,6 +317,37 @@ describe("a list on the phone", () => {
     await page.getByRole("button", { name: "Duplicate" }).click();
     await asking.getByRole("button", { name: "Duplicate" }).click();
     await expect.poll(names).toEqual(["Landing", "Landing", "Logo", "Logo"]);
+  });
+
+  test("can retry a refused add without undoing a newer tick or replacing the next draft", async () => {
+    const lists = [{ name: "Groceries", kind: "simple" as const, items: [{ name: "Eggs" }] }];
+    const { client } = await show(<FirstList screen={(id) => <ListDetailScreen listId={id} />} />, {
+      lists,
+    });
+    const listId = (await client.listLists())[0]!.id;
+    const field = page.getByRole("textbox", { name: "Add an item" });
+    const gate = Promise.withResolvers<never>();
+    const tick = client.holdNext("updateItem");
+    const original = client.createItem.bind(client);
+    client.createItem = () => gate.promise;
+    await field.fill("Rice");
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await expect.element(page.getByText("Rice", { exact: true })).toBeVisible();
+    const eggs = page.getByRole("checkbox", { name: "Eggs" });
+    await eggs.click();
+    await expect.element(eggs).toBeChecked();
+    await field.fill("Tea");
+    client.createItem = original;
+    gate.reject(new TastikApiError(409, { error: "item_limit_reached" }));
+    await expect.element(page.getByRole("checkbox", { name: "Rice" })).not.toBeInTheDocument();
+    expect(eggs.element().getAttribute("aria-checked")).toBe("true");
+    tick();
+    await page.getByRole("button", { name: "Try again" }).click();
+    await expect
+      .poll(async () => (await client.getList(listId)).items)
+      .toMatchObject([{ name: "Eggs", done: true }, { name: "Rice" }]);
+    await expect.element(field).toHaveValue("Tea");
+    await expect.element(page.getByRole("button", { name: "Try again" })).not.toBeInTheDocument();
   });
 
   test("adding the first and second items never blanks the list or replaces the add field", async () => {
