@@ -139,7 +139,7 @@ describe("Capshug's medicine page", () => {
     await expect
       .element(chart("7 on time, 1 late, 1 missed, 0 skipped. 78% on time"))
       .toBeVisible();
-    await expect.element(page.getByText("3 days in a row on time")).toBeVisible();
+    await expect.element(page.getByText("3 days with scheduled doses")).toBeVisible();
     await expect
       .element(chart("Dec 1: 0 on time, 1 late, 0 missed, 0 skipped"))
       .toBeInTheDocument();
@@ -154,6 +154,22 @@ describe("Capshug's medicine page", () => {
         .elements()
         .filter((label) => !label.closest('[role="button"]')),
     ).toHaveLength(2);
+  });
+
+  test("MPG-4: an on-time streak can predate an empty 30-day report", async () => {
+    await show(<MedicinePageScreen medicineId={losartanaId} />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await seeded(client);
+        await client.pauseMedicine(losartanaId, { until: null });
+        vi.setSystemTime(new Date(2027, 0, 10, 12));
+      },
+    });
+    await expect.element(page.getByText("No doses in this period")).toBeVisible();
+    await expect
+      .element(page.getByRole("heading", { name: "Current on-time streak" }))
+      .toBeVisible();
+    await expect.element(page.getByText("3 days with scheduled doses")).toBeVisible();
   });
 
   test("MPG-2: Leaflet on Anvisa opens the medicine's official leaflet", async () => {

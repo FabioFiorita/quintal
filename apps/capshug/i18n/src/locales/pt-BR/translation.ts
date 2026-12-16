@@ -453,8 +453,9 @@ export default {
   "medicinePage.learn": "Sobre o remédio",
   "medicinePage.leaflet": "Bula na Anvisa",
   "medicinePage.lastDays": "Últimos 30 dias",
-  "medicinePage.streakOne": "1 dia seguido no horário",
-  "medicinePage.streakMany": "{{days}} dias seguidos no horário",
+  "medicinePage.currentStreak": "Sequência atual de doses no horário",
+  "medicinePage.streakOne": "1 dia com doses programadas",
+  "medicinePage.streakMany": "{{days}} dias com doses programadas",
   "medicinePage.recentDoses": "Doses recentes",
   "medicinePage.recentRefills": "Reposições recentes",
   "medicinePage.recentNotSaved":
