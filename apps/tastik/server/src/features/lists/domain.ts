@@ -900,7 +900,13 @@ export type BulkItems =
   | { action: "complete" | "reopen"; itemIds?: string[] }
   | {
       action: "undoAdd";
-      expected: { id: string; version: number; updatedAt: string; state: boolean | Stage }[];
+      expected: {
+        id: string;
+        version: number;
+        updatedAt: string;
+        state: boolean | Stage;
+        count: number | null;
+      }[];
     }
   | { action: "delete"; itemIds: string[] }
   | { action: "tag"; itemIds: string[]; tagId: string | null }

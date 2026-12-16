@@ -169,14 +169,14 @@ describe.each([1280, 320])("Smart Add at %i pixels", (width) => {
     expect(document.documentElement.scrollWidth).toBe(width);
   });
 
-  test.each(["unchanged", "checked", "renamed"])(
+  test.each(["unchanged", "checked", "renamed", "stepped"])(
     "Undo after tagging a Smart Add batch when an item is %s",
     async (change) => {
       const pending = Promise.withResolvers<void>();
       const release = Promise.withResolvers<void>();
       const tag = { id: "" };
       const { client, listId } = await openGroceries("en", (local) => {
-        local.ai.answer({ items: [draft({ name: "Basil" }), draft({ name: "Mint" })] });
+        local.ai.answer({ items: [draft({ name: "Basil" }), draft({ name: "Mint", count: 2 })] });
         const bulk = local.bulkItems.bind(local);
         local.bulkItems = async (id, input) => {
           if (input.action === "tag") {
@@ -199,6 +199,7 @@ describe.each([1280, 320])("Smart Add at %i pixels", (width) => {
       await page.getByRole("button", { name: "Add", exact: true }).click();
       await pending.promise;
       const mint = (await client.getList(listId)).items.find((item) => item.name === "Mint")!;
+      if (change === "stepped") await client.updateItem(listId, mint.id, { count: 3 });
       if (change === "checked") await client.updateItem(listId, mint.id, { done: true });
       if (change === "renamed")
         await client.updateItem(listId, mint.id, { name: "Peppermint", version: mint.version });
@@ -216,7 +217,11 @@ describe.each([1280, 320])("Smart Add at %i pixels", (width) => {
       const expected =
         change === "unchanged"
           ? [{ name: "Bread" }]
-          : [{ name: "Bread" }, { name: "Basil" }, { name, done: change === "checked" }];
+          : [
+              { name: "Bread" },
+              { name: "Basil" },
+              { name, count: change === "stepped" ? 3 : 2, done: change === "checked" },
+            ];
       const refusal = page.getByText("This item changed elsewhere. Review it and save again.");
       await expect.poll(() => refusal.elements().length > 0).toBe(change !== "unchanged");
       await expect.poll(async () => (await client.getList(listId)).items).toMatchObject(expected);

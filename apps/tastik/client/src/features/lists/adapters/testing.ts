@@ -745,6 +745,34 @@ export function testTastikClient(
       await rejectsWith(client.deleteTag(other.id, home.id), 404, "tag_not_found");
     });
 
+    test("undo an addition refuses a changed count even with the current timestamp", async () => {
+      const list = await listOf("stepper");
+      const created = await client.createItem(list.id, {
+        id: client.newId(),
+        name: "Mint",
+        count: 2,
+      });
+      await client.updateItem(list.id, created.id, { count: 3 });
+      const [current] = (await client.getList(list.id)).items;
+      await rejectsWith(
+        client.bulkItems(list.id, {
+          action: "undoAdd",
+          expected: [
+            {
+              id: created.id,
+              version: created.version,
+              updatedAt: current!.updatedAt,
+              state: false,
+              count: 2,
+            },
+          ],
+        }),
+        409,
+        "item_changed",
+      );
+      expect((await client.getList(list.id)).items).toMatchObject([{ name: "Mint", count: 3 }]);
+    });
+
     test("undo an addition only when the entire batch is unchanged", async () => {
       const list = await listOf("simple");
       const add = (name: string) => client.createItem(list.id, { id: client.newId(), name });
@@ -755,6 +783,7 @@ export function testTastikClient(
         version,
         updatedAt,
         state: false,
+        count: null,
       }));
       await client.updateItem(list.id, b.id, { name: "Beans", version: b.version });
       await rejectsWith(
@@ -768,7 +797,7 @@ export function testTastikClient(
         action: "undoAdd",
         expected: [
           expected[0]!,
-          { id: c.id, version: c.version, updatedAt: c.updatedAt, state: false },
+          { id: c.id, version: c.version, updatedAt: c.updatedAt, state: false, count: null },
         ],
       });
       expect(result.items.map((i) => i.name)).toEqual(["Beans"]);

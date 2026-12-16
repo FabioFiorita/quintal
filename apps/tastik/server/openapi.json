@@ -9393,9 +9393,14 @@
                                   "enum": ["todo", "doing", "done"]
                                 }
                               ]
+                            },
+                            "count": {
+                              "type": ["number", "null"],
+                              "minimum": 0,
+                              "maximum": 1000000
                             }
                           },
-                          "required": ["id", "version", "updatedAt", "state"]
+                          "required": ["id", "version", "updatedAt", "state", "count"]
                         },
                         "minItems": 1,
                         "maxItems": 50

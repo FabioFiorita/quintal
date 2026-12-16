@@ -1076,12 +1076,13 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
         const current = detail(me, list);
         if (
           new Set(change.expected.map((item) => item.id)).size !== change.expected.length ||
-          change.expected.some(({ id, version, updatedAt, state }) => {
+          change.expected.some(({ id, version, updatedAt, state, count }) => {
             const item = current.items.find((row) => row.id === id);
             return (
               !item ||
               item.version !== version ||
               item.updatedAt !== updatedAt ||
+              (item.kind === "stepper" ? item.count : null) !== count ||
               (item.kind === "kanban" ? item.stage : item.done) !== state ||
               current.attachments.some((a) => a.itemId === id)
             );

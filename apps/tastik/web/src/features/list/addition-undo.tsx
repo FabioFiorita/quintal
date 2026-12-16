@@ -8,7 +8,7 @@ import {
   ToastTitle,
 } from "@quintal/ui/shadcn/toast";
 import { useBulkItems } from "@tastik/client";
-import type { Item } from "@tastik/contracts";
+import { additionSnapshot, type Item } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
 import { useState } from "react";
 import { useLanguage } from "../../language.tsx";
@@ -18,12 +18,7 @@ export function useAdditionUndo(listId: string) {
   const remove = useBulkItems();
   const [toaster] = useState(() => createToaster({ duration: 8000 }));
   function added(items: readonly Item[]) {
-    const expected = items.map((item) => ({
-      id: item.id,
-      version: item.version,
-      updatedAt: item.updatedAt,
-      state: item.kind === "kanban" ? item.stage : item.done,
-    }));
+    const expected = items.map(additionSnapshot);
     toaster({
       id: "addition",
       title:

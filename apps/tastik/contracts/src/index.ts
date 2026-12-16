@@ -31,6 +31,7 @@ export {
   type Attachment,
   hasThumbnail,
   isImage,
+  additionSnapshot,
   bulkItemsSchema,
   describedListAnswerSchema,
   describeListSchema,

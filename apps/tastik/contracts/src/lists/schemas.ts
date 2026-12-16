@@ -417,6 +417,16 @@ const chosenItems = z
   .max(limits.itemsPerList)
   .describe("Ids that are no longer in the list are skipped.");
 
+export function additionSnapshot(item: Item) {
+  return {
+    id: item.id,
+    version: item.version,
+    updatedAt: item.updatedAt,
+    state: item.kind === "kanban" ? item.stage : item.done,
+    count: item.kind === "stepper" ? item.count : null,
+  };
+}
+
 export const bulkItemsSchema = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("undoAdd"),
@@ -427,6 +437,7 @@ export const bulkItemsSchema = z.discriminatedUnion("action", [
           version: versionSchema,
           updatedAt: timestamp,
           state: z.union([z.boolean(), stage]),
+          count: count.nullable(),
         }),
       )
       .min(1)
