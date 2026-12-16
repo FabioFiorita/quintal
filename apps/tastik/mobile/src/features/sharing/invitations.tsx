@@ -1,4 +1,5 @@
 import {
+  TastikApiError,
   useAcceptInvitation,
   useDeclineInvitation,
   useReceivedInvitations,
@@ -32,7 +33,11 @@ function InvitationCard({ invitation }: { invitation: ReceivedInvitation }) {
   const refusal = useDeclineInvitation();
   const [askingName, setAskingName] = useState(false);
   const busy = acceptance.isPending || refusal.isPending;
-  const failure = changeProblem(t, acceptance.error ?? refusal.error);
+  const failure =
+    acceptance.error instanceof TastikApiError &&
+    acceptance.error.body.error === "owner_subscription_required"
+      ? t("sharing.acceptAfterRenewal")
+      : changeProblem(t, acceptance.error ?? refusal.error);
   const list = invitation.list.name;
   const accept = () => acceptance.mutate(invitation.id);
 
