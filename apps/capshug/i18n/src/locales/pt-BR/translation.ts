@@ -126,14 +126,16 @@ export default {
     "Vamos enviar um link para o e-mail que você usa com a Apple. Depois de escolher a senha, entre de novo em cada um dos seus aparelhos.",
   "signInMethods.passwordSentApple": "Enviamos o link para o e-mail que você usa com a Apple.",
   "signInMethods.inUseApple":
-    "Esta conta Apple já tem sua própria conta no Capshug. Para usá-la aqui, entre com a Apple, apague aquela conta em Ajustes e depois volte para adicioná-la.",
+    "Esta Conta Apple já está vinculada a outra conta do Capshug. Continue entrando nesta conta como antes.",
   "signInMethods.inUseGoogle":
-    "Esta conta do Google já tem sua própria conta no Capshug. Para usá-la aqui, entre com o Google, apague aquela conta em Ajustes e depois volte para adicioná-la.",
+    "Esta conta do Google já está vinculada a outra conta do Capshug. Continue entrando nesta conta como antes.",
   "signUp.passwordHint": "Pelo menos 8 caracteres.",
   "signUp.submit": "Criar conta",
   "signUp.toSignIn": "Já tenho conta",
   "signOut.confirm": "Sair de {{email}}?",
   "signOut.detail": "Seus remédios continuam na sua conta.",
+  "signOut.unsynced":
+    "Você vai perder as alterações de doses que ainda não foram sincronizadas. Para mantê-las, cancele e aguarde a sincronização.",
   "changePassword.title": "Alterar senha",
   "changePassword.current": "Senha atual",
   "changePassword.new": "Nova senha",

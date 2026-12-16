@@ -124,14 +124,16 @@ export default {
     "We'll email a link to the address you use with Apple. After you choose the password, sign in again on each of your devices.",
   "signInMethods.passwordSentApple": "We sent the link to the address you use with Apple.",
   "signInMethods.inUseApple":
-    "This Apple account already has its own Capshug account. To use it here, sign in with Apple, delete that account in Settings, then come back and add it.",
+    "This Apple account is linked to another Capshug account. Keep using your current sign-in method here.",
   "signInMethods.inUseGoogle":
-    "This Google account already has its own Capshug account. To use it here, sign in with Google, delete that account in Settings, then come back and add it.",
+    "This Google account is linked to another Capshug account. Keep using your current sign-in method here.",
   "signUp.passwordHint": "At least 8 characters.",
   "signUp.submit": "Create account",
   "signUp.toSignIn": "I already have an account",
   "signOut.confirm": "Sign out of {{email}}?",
   "signOut.detail": "Your medicines stay in your account.",
+  "signOut.unsynced":
+    "Dose changes that haven’t synced will be lost. To keep them, cancel and wait for them to sync.",
   "changePassword.title": "Change password",
   "changePassword.current": "Current password",
   "changePassword.new": "New password",
