@@ -37,8 +37,8 @@ export function DetailLines({ details, lead }: { details: Details; lead?: ReactN
   return (
     <>
       {first ? (
-        <View className="flex-row items-center justify-between gap-3">
-          <View className="min-w-0 shrink">{first}</View>
+        <View className="flex-row flex-wrap items-center justify-between gap-x-1.5">
+          <View className="max-w-full">{first}</View>
           {value}
         </View>
       ) : (

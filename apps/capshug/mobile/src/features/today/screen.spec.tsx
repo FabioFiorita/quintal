@@ -719,7 +719,7 @@ describe("Capshug's Today screen", () => {
     expect((await client.day(today)).groups.map((group) => group.time)).toEqual(["23:30"]);
   });
 
-  test("TOD-2: Took all rechecks the time if Today stayed open", async () => {
+  async function showBeforeTimingReview() {
     const { client } = await show(<TodayRoute />, {
       timeZone: () => timeZone,
       before: async (client) => {
@@ -730,8 +730,23 @@ describe("Capshug's Today screen", () => {
     });
     const all = page.getByRole("button", { name: "Took all" });
     await expect.element(all).toBeVisible();
+    await expect.element(all).toBeEnabled();
+    return { all, client };
+  }
+
+  test("TOD-2: Took all disappears when Today refreshes at the review boundary", async () => {
+    const { all, client } = await showBeforeTimingReview();
+    appReturns(at(13, 30));
+    await expect.element(all).not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "Take Vitamina D" })).toBeVisible();
+    expect((await client.day(today)).done).toHaveLength(0);
+  });
+
+  test("TOD-2: Took all rechecks the time if Today stayed open", async () => {
+    const { all, client } = await showBeforeTimingReview();
+    const visibleButton = all.element() as HTMLButtonElement;
     vi.setSystemTime(at(13, 30));
-    await all.click();
+    visibleButton.click();
     await expect
       .element(page.getByRole("alertdialog", { name: "Check the timing of each dose separately." }))
       .toBeVisible();

@@ -1,3 +1,4 @@
+import { verifyLocalIpa, type LocalIpa } from "./local-ipa.ts";
 import { spawnSync } from "node:child_process";
 import {
   phoneApps,
@@ -9,6 +10,7 @@ import {
 } from "./eas-profile.ts";
 
 export interface OtaOptions {
+  readonly localIpa?: LocalIpa;
   readonly app: PhoneApp;
   readonly channel: string;
   readonly skipFingerprintCheck: boolean;
@@ -17,11 +19,12 @@ export interface OtaOptions {
 }
 
 const usage =
-  "Usage: node tooling/release/ota.ts --app <tastik|capshug> --channel <preview> [--skip-fingerprint-check] [--owner-approved-production] [eas update options, such as --message]";
+  "Usage: node tooling/release/ota.ts --app <tastik|capshug> --channel <preview|production> [--skip-fingerprint-check | --local-ipa <path> --build-number <number> --ipa-sha256 <digest>] [--owner-approved-production] [eas update options, such as --message]";
 
 const ownedByScript = ["--channel", "--branch", "--environment", "--platform", "-p"];
 
 export function parseOtaArgs(argv: readonly string[]): OtaOptions {
+  let path, build, sha256;
   let app: string | undefined;
   let channel: string | undefined;
   let skipFingerprintCheck = false;
@@ -31,7 +34,10 @@ export function parseOtaArgs(argv: readonly string[]): OtaOptions {
     const argument = argv[index] ?? "";
     const [flag = "", inline] = argument.split(/=(.*)/s);
     const value = () => inline ?? argv[++index];
-    if (flag === "--app") app = value();
+    if (flag === "--local-ipa") path = value() ?? "";
+    else if (flag === "--build-number") build = value() ?? "";
+    else if (flag === "--ipa-sha256") sha256 = value() ?? "";
+    else if (flag === "--app") app = value();
     else if (flag === "--channel") channel = value();
     else if (argument === "--skip-fingerprint-check") skipFingerprintCheck = true;
     else if (argument === "--owner-approved-production") ownerApprovedProduction = true;
@@ -44,7 +50,25 @@ export function parseOtaArgs(argv: readonly string[]): OtaOptions {
   if (!phoneApps.includes(app as PhoneApp))
     throw new Error(`Name the app with --app ${phoneApps.join(" or ")}. ${usage}`);
   if (!channel) throw new Error(`Name the channel with --channel. ${usage}`);
+  let localIpa;
+  if (path !== undefined || build !== undefined || sha256 !== undefined) {
+    if (!path || !build || !/^\d+$/.test(build) || !sha256 || !/^[a-f0-9]{64}$/.test(sha256))
+      throw new Error(
+        "Supply --local-ipa, --build-number and --ipa-sha256 from the upload record.",
+      );
+    if (skipFingerprintCheck || channel !== "production")
+      throw new Error(
+        "Local IPA verification requires production and cannot skip the fingerprint check.",
+      );
+    if (
+      easArgs.length &&
+      (easArgs.length !== 2 || easArgs[0] !== "--message" || easArgs[1]?.startsWith("-"))
+    )
+      throw new Error("Only --message is supported with a local IPA.");
+    localIpa = { path, build, sha256 };
+  }
   return {
+    ...(localIpa ? { localIpa } : {}),
     app: app as PhoneApp,
     channel,
     skipFingerprintCheck,
@@ -159,29 +183,36 @@ export function publishUpdate(
         ),
       ) as { runtimeVersion: string }
     ).runtimeVersion;
-    const builds = JSON.parse(
-      output(
-        run,
-        "eas",
-        [
-          "build:list",
-          "--channel",
-          options.channel,
-          "--platform",
-          "ios",
-          "--status",
-          "finished",
-          "--limit",
-          "1",
-          "--json",
-          "--non-interactive",
-        ],
-        mobile,
-        env,
-      ),
-    ) as ListedBuild[];
-    const problem = fingerprintProblem(options, local, builds);
-    if (problem) throw new Error(problem);
+    if (options.localIpa) {
+      const config = JSON.parse(
+        output(run, "pnpm", ["exec", "expo", "config", "--type", "public", "--json"], mobile, env),
+      );
+      verifyLocalIpa(options.localIpa, config, local, options.channel);
+    } else {
+      const builds = JSON.parse(
+        output(
+          run,
+          "eas",
+          [
+            "build:list",
+            "--channel",
+            options.channel,
+            "--platform",
+            "ios",
+            "--status",
+            "finished",
+            "--limit",
+            "1",
+            "--json",
+            "--non-interactive",
+          ],
+          mobile,
+          env,
+        ),
+      ) as ListedBuild[];
+      const problem = fingerprintProblem(options, local, builds);
+      if (problem) throw new Error(problem);
+    }
   }
   return (
     run(

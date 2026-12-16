@@ -39,7 +39,8 @@ export const shards = [
   "repo",
   "shared",
   "tastik-web",
-  "tastik-web-webkit",
+  "tastik-web-webkit-1",
+  "tastik-web-webkit-2",
   "tastik",
   "capshug",
 ] as const;
@@ -64,9 +65,13 @@ const packageShards: Record<
     owns: (directory) => directory === "apps/tastik/web",
     scripts: ["typecheck", "test:without-webkit"],
   },
-  "tastik-web-webkit": {
+  "tastik-web-webkit-1": {
     owns: (directory) => directory === "apps/tastik/web",
-    scripts: ["test:webkit"],
+    scripts: ["test:webkit:1"],
+  },
+  "tastik-web-webkit-2": {
+    owns: (directory) => directory === "apps/tastik/web",
+    scripts: ["test:webkit:2"],
   },
   tastik: {
     owns: (directory) => directory.startsWith("apps/tastik/") && directory !== "apps/tastik/web",
