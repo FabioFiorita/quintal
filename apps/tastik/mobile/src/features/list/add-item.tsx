@@ -247,7 +247,7 @@ export function AddItem({
             hideLabel
             value={name}
             onChange={rename}
-            lines={multi ? "composer" : "one"}
+            lines="composer"
             placeholder={dictation.placeholder(t("try.addPlaceholder"))}
             onSubmit={name.trim() ? add : undefined}
             trailing={multi || !keyboardOpen ? undefined : <Done done={done} />}

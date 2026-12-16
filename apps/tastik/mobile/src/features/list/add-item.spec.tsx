@@ -117,6 +117,16 @@ describe("quick add on the phone", () => {
     await expect.element(field("Amount")).toHaveValue("12.50");
   });
 
+  test("typing through expansion and clearing a long note keeps focus", async () => {
+    await show(list, { lists: [groceries] });
+    const entry = field("Add an item");
+    await entry.click();
+    await entry.fill("milk and eggs");
+    await expect.element(entry).toHaveFocus();
+    await entry.fill("");
+    await expect.element(entry).toHaveFocus();
+  });
+
   test("Done dismisses the visible keyboard without clearing a draft", async () => {
     setKeyboardVisible(true);
     try {
