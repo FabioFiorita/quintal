@@ -213,20 +213,13 @@ describe.each([1280, 320])("Smart Add at %i pixels", (width) => {
         )
         .toEqual(["Basil", name]);
       await page.getByRole("button", { name: "Undo", exact: true }).click();
-      if (change === "unchanged") {
-        await expect
-          .poll(async () => (await client.getList(listId)).items.map((item) => item.name))
-          .toEqual(["Bread"]);
-      } else {
-        await expect
-          .element(page.getByText("This item changed elsewhere. Review it and save again.").first())
-          .toBeVisible();
-        expect((await client.getList(listId)).items).toMatchObject([
-          { name: "Bread" },
-          { name: "Basil" },
-          { name, done: change === "checked" },
-        ]);
-      }
+      const expected =
+        change === "unchanged"
+          ? [{ name: "Bread" }]
+          : [{ name: "Bread" }, { name: "Basil" }, { name, done: change === "checked" }];
+      const refusal = page.getByText("This item changed elsewhere. Review it and save again.");
+      await expect.poll(() => refusal.elements().length > 0).toBe(change !== "unchanged");
+      await expect.poll(async () => (await client.getList(listId)).items).toMatchObject(expected);
     },
   );
 
