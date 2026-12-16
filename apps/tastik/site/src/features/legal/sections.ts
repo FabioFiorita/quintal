@@ -22,7 +22,7 @@ export const legalPages: Record<LegalPage, LegalContent> = {
     title: "privacy.title",
     description: "privacy.description",
     intro: "privacy.intro",
-    updated: "2026-12-12",
+    updated: "2026-12-15",
     sections: [
       { title: "privacy.who.title", paragraphs: ["privacy.who.1"] },
       {
@@ -32,6 +32,7 @@ export const legalPages: Record<LegalPage, LegalContent> = {
           "privacy.account.2",
           "privacy.account.3",
           "privacy.account.4",
+          "privacy.account.5",
         ],
       },
       {
@@ -48,9 +49,21 @@ export const legalPages: Record<LegalPage, LegalContent> = {
         ],
       },
       { title: "privacy.email.title", paragraphs: ["privacy.email.1", "privacy.email.2"] },
-      { title: "privacy.services.title", paragraphs: ["privacy.services.1"] },
+      {
+        title: "privacy.services.title",
+        paragraphs: [
+          "privacy.services.1",
+          "privacy.services.2",
+          "privacy.services.3",
+          "privacy.services.4",
+          "privacy.services.5",
+        ],
+      },
       { title: "privacy.keep.title", paragraphs: ["privacy.keep.1"] },
-      { title: "privacy.rights.title", paragraphs: ["privacy.rights.1", "privacy.rights.2"] },
+      {
+        title: "privacy.rights.title",
+        paragraphs: ["privacy.rights.1", "privacy.rights.2", "privacy.rights.3"],
+      },
       { title: "privacy.changes.title", paragraphs: ["privacy.changes.1"] },
     ],
   },
@@ -58,11 +71,14 @@ export const legalPages: Record<LegalPage, LegalContent> = {
     title: "terms.title",
     description: "terms.description",
     intro: "terms.intro",
-    updated: "2026-12-09",
+    updated: "2026-12-15",
     sections: [
       { title: "terms.site.title", paragraphs: ["terms.site.1", "terms.site.2"] },
       { title: "terms.account.title", paragraphs: ["terms.account.1", "terms.account.2"] },
-      { title: "terms.prices.title", paragraphs: ["terms.prices.1"] },
+      {
+        title: "terms.prices.title",
+        paragraphs: ["terms.prices.1", "terms.prices.2", "terms.prices.3"],
+      },
       { title: "terms.pro.title", paragraphs: ["terms.pro.1"] },
       { title: "terms.fair.title", paragraphs: ["terms.fair.1"] },
       { title: "terms.use.title", paragraphs: ["terms.use.1"] },

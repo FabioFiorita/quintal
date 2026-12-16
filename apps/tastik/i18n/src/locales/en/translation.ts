@@ -104,19 +104,18 @@ export default {
   "assistant.can.make": "Make a list from a message, a recipe or an email",
   "assistant.can.change": "Add, change and tick off items",
   "assistant.can.attach": "Attach a file, such as a boarding pass",
-  "assistant.can.find": "Find anything you keep",
-  "assistant.promise": "You choose whether it can only read your lists, or change them too.",
+  "assistant.can.find": "Find lists and items",
+  "assistant.promise":
+    "You choose whether it can read or also make changes. It can read shared lists too. Changes require your own subscription.",
   "price.title": "One subscription, with everything in it.",
-  "price.where": "Price in US dollars. The App Store shows the price where you live.",
+  "price.where": "Prices in US dollars. Check the final price at checkout.",
   "price.feature.kinds": "Five kinds of list, from checklists to kanban",
-  "price.feature.widgets": "Widgets on your home screen",
-  "price.feature.siri": "Siri and Shortcuts",
-  "price.feature.devices": "Your lists on iPhone, iPad, Mac and the web",
+  "price.feature.devices": "Your lists on iPhone, iPad and the web, including on Mac",
   "price.feature.share": "Share a list with family or friends",
   "price.feature.assistant": "Your AI assistant can keep them too",
   "price.yearlyPlan": "Yearly",
   "price.monthlyPlan": "Monthly",
-  "price.freeWeek": "7 days free",
+  "price.freeWeek": "7 days free if eligible",
   "price.perYear": "{{price}} a year",
   "price.perMonth": "{{price}} a month",
   "price.worksOut": "Works out to {{price}} a month",
@@ -130,14 +129,14 @@ export default {
   "price.day7": "Day 7",
   "price.day7.what": "The yearly plan starts. Cancel at least a day before and you pay nothing.",
   "price.cancel": "Cancel any time",
-  "landing.start": "Start your free week",
-  "landing.trialNote": "7 days free on the yearly plan. Cancel any time.",
+  "landing.start": "Get started",
+  "landing.trialNote": "If eligible, try the yearly plan free for 7 days.",
   "landing.appStore": "Download on the App Store",
   "kinds.title": "Five kinds of list, for everything you keep.",
   "kinds.lead": "Pick a kind when you make a list. Each one moves the way its things do.",
   "kinds.simple.line": "For packing, errands and anything you check off.",
   "kinds.stepper.line": "Each row keeps a number you change with + and −.",
-  "kinds.calculator.line": "Each row is an amount, and the list adds them up.",
+  "kinds.calculator.line": "The total adds up the amounts you haven’t ticked off.",
   "kinds.kanban.line": "Cards go from To do to Doing to Done.",
   "kinds.multi.line": "Tick, count, add up and move along in one list.",
   "share.title": "Share a list. Everyone sees each change.",
@@ -151,7 +150,7 @@ export default {
   "share.friendAdded": "{{name}} added {{item}}",
   "smart.title": "Write it however it comes. Tastik makes the items.",
   "smart.lead":
-    "Paste a message or dictate a note, and Smart Add turns it into items, with the amounts.",
+    "Paste or dictate a note. Smart Add picks out counts in Stepper lists and amounts in Calculator lists. It can use tags already on the list.",
   "smart.note": "milk, 2 dozen eggs, bread and coffee… oh, and dish soap",
   "smart.eggs": "Eggs",
   "faq.title": "Questions",
@@ -160,19 +159,22 @@ export default {
     "On day 5 we email you to say when it ends. On day 7 the yearly plan starts, at {{price}} a year. Cancel at least a day before it ends and you pay nothing.",
   "faq.devices": "Does it work on iPhone and on my computer?",
   "faq.devices.answer":
-    "Yes. There's an app for iPhone and iPad, and Tastik on the web, which opens on any computer. On Android, use it in the browser. Your lists are the same everywhere, and one subscription covers them all.",
+    "Yes. Use the iPhone or iPad app, or open Tastik in a browser on your computer or Android phone. One subscription covers all your devices.",
+  "faq.offline": "What can I do offline?",
+  "faq.offline.answer":
+    "Open lists saved on this device. You can tick items, change counts and add items. Tastik syncs those changes when you reconnect.",
   "faq.shared": "Do I have to pay to edit a shared list?",
   "faq.shared.answer":
-    "No. People you invite only need an account to tick, count and edit. The list runs on the subscription of the person who made it.",
+    "In the app, you can edit for free while the owner’s subscription is active. To make changes through an assistant, you also need your own subscription.",
   "faq.data": "What about my data?",
   "faq.data.answer":
-    "Your lists stay in your account so they show up on your devices. No profile of you is built for advertising, and you can delete your account and every list in it whenever you like. The privacy policy says what Tastik keeps.",
+    "Your lists stay in your account so they show up on your devices. No profile of you is built for advertising, and you can delete your account and the lists you own whenever you like. The privacy policy says what Tastik keeps.",
   "faq.data.link": "privacy policy",
   "faq.cancel": "Can I cancel?",
   "faq.cancel.answer":
     "Yes, any time. If you subscribed on iPhone or iPad, cancel in the App Store settings. If you subscribed on the web, cancel from Account in Tastik. After it ends, your lists stay saved and you can still open them.",
-  "final.title": "Try Tastik free for a week.",
-  "final.lead": "Make your first list now. We email you before anything is charged.",
+  "final.title": "Make your first list.",
+  "final.lead": "Choose a monthly or yearly plan.",
   "footer.publisher": "Made by Fábio Fiorita",
   "footer.assistants": "For AI assistants",
   "md.links": "Links",
@@ -189,10 +191,10 @@ export default {
   "guide.other": "Other assistants",
   "guide.otherHow": "If your assistant accepts a connector address, paste it in its settings.",
   "guide.signIn":
-    "When your assistant asks, sign in to Tastik, pick what it can do and choose Allow. Then ask it something, like “Add milk and eggs to my groceries list.”",
+    "Sign in to Tastik when prompted. Choose what the assistant can do and select Allow. Try asking “What’s on my grocery list?”",
   "guide.disconnect": "Disconnect an assistant",
   "guide.disconnectHow":
-    "On your phone or tablet, open Settings, then Assistants. On the web or your computer, open Account, then Assistants. Choose Disconnect next to the assistant.",
+    "Turning off Smart Add leaves assistants connected. On your phone or tablet, open Settings, then Assistants. On the web or your computer, open Account, then Assistants. Choose Disconnect next to the assistant.",
   "guide.summary": "A plain-text summary of Tastik for AI tools",
   "legal.updated": "Last updated {{date}}",
   "privacy.title": "Privacy",
@@ -210,11 +212,13 @@ export default {
     "For each device you sign in on, Tastik keeps a sign-in record with your IP address and browser, to protect your account. Signing out deletes it. Otherwise, it stops working after 7 days without use.",
   "privacy.account.4":
     "On the web, a cookie keeps you signed in. It's the only cookie Tastik itself sets, and the website sets none. If you subscribe on the web, the payment form from Stripe may set its own cookies.",
+  "privacy.account.5":
+    "When you invite someone, Tastik saves their email address and uses Resend to send them the list name and your name or email address. People who join can see and edit items, notes, links, tags and attachments. Assistants they connect can read the shared list too.",
   "privacy.assistants.title": "AI assistants you connect",
   "privacy.assistants.1":
     "When you connect an assistant, its provider can read your lists, including shared lists, to answer your requests. This includes items, notes, links, tags and details about attached files, such as their names and sizes.",
   "privacy.assistants.2":
-    "If you allow changes, the assistant can send Tastik new lists, items, edits and files to save. Everyone on a shared list can see changes to it.",
+    "If you allow changes and have your own subscription, the assistant can create lists, edit items and attach files. Everyone on a shared list can see changes to it.",
   "privacy.assistants.3":
     "Tastik keeps a record of which assistant you connected, its permissions, when you connected it and when it last used your account. In Tastik, open Assistants and choose Disconnect to delete that record and stop access. This leaves your lists intact. The provider’s own privacy policy explains how it keeps and deletes data it already received.",
   "privacy.collect.title": "Visits and errors",
@@ -233,7 +237,15 @@ export default {
     "If you start the free week, Tastik emails you once, two days before it ends, to say when it ends and where to manage the subscription. To write it in your language, with the date where you are, Tastik keeps your device's language and the time zone it connects from, as of the last time it checked your subscription. The email has no advertising.",
   "privacy.services.title": "Services that handle data",
   "privacy.services.1":
-    "Cloudflare runs Tastik and this site, stores accounts and lists, and keeps short technical logs to protect them. Resend sends the emails that confirm your address, reset your password or remind you before your free week ends, and handles support email. PostHog stores visit and error records, in the United States. RevenueCat keeps track of subscriptions. It gets your account's ID and what you bought, never your lists. When you start a list from a description or add items from a note, OpenAI reads what you wrote, and for a note the list's name and kind, to suggest the list or its items. OpenAI doesn't use this data for training by default. It may keep it for up to 30 days to detect abuse. Payments go through Apple's App Store, Google Play or, on the web, Stripe, which get the email and payment details you enter there.",
+    "Cloudflare runs Tastik and this site, stores accounts and lists, and keeps short technical logs to protect them. Resend sends the emails that confirm your address, reset your password or remind you before your free week ends, and handles support email. PostHog stores visit and error records, in the United States. RevenueCat keeps track of subscriptions. It gets your account's ID and what you bought, never your lists.",
+  "privacy.services.2":
+    "Apple’s App Store or, on the web, Stripe processes payments and receives the email address and payment details you enter at checkout.",
+  "privacy.services.3":
+    "Your device or browser turns speech into text and may use an online speech service. Tastik’s server doesn’t receive the audio. You can edit the text before sending it.",
+  "privacy.services.4":
+    "When you describe a list, Tastik sends your description to OpenAI. Smart Add sends OpenAI your note, the list’s name and type, and all tag names on that list. You can turn off AI features in Settings or Account.",
+  "privacy.services.5":
+    "Tastik asks OpenAI not to save responses for later use. By default, OpenAI doesn’t train its models on this data. It may keep requests and responses for up to 30 days to detect abuse, or longer if required by law or needed to protect people or services.",
   "privacy.keep.title": "How long it's kept",
   "privacy.keep.1":
     "Your lists stay until you delete them. A deleted list can remain in Cloudflare's recovery copies for up to 30 days. Visit and error records are kept for up to one year, then deleted.",
@@ -241,7 +253,9 @@ export default {
   "privacy.rights.1":
     "Under Brazil's LGPD and Europe's GDPR, you can ask what data about you exists, get a copy, or have it corrected or deleted. Write to {{email}}.",
   "privacy.rights.2":
-    "To delete your account, choose Delete account in Tastik: in Account on the web or your computer, or in Settings, under Sign-in and security, on your phone or tablet. You can also write from the address your account uses, or from the one Apple forwards to. Your account, every list in it and RevenueCat's record of your purchases are deleted.",
+    "To delete your account, choose Delete account in Tastik: in Account on the web or your computer, or in Settings, under Sign-in and security, on your phone or tablet. You can also write from the address your account uses, or from the one Apple forwards to.",
+  "privacy.rights.3":
+    "Deleting your account removes the lists you own. Lists shared with you stay with their owners. Tastik tries to cancel your web subscription and delete your RevenueCat customer record. If the billing service is unavailable, your record may remain and charges may continue. Cancel before deleting your account. For help, write to {{email}}.",
   "privacy.changes.title": "Changes",
   "privacy.changes.1": "When this page changes, the date at the top changes too.",
   "terms.title": "Terms",
@@ -254,10 +268,15 @@ export default {
   "terms.account.title": "Your account",
   "terms.account.1":
     "You sign in with Apple, with Google, or with an email address you can read and a password. Keep the password to yourself, and your inbox and your Apple or Google account safe. Anyone who gets into any of them can get into your account.",
-  "terms.account.2": "Your lists are yours. Tastik stores them only to show them to you.",
+  "terms.account.2":
+    "Your lists belong to you. Tastik stores them to sync your devices and share them with people you invite and assistants you authorize. Guests can edit the shared list for free in the app while your subscription is active.",
   "terms.prices.title": "Prices",
   "terms.prices.1":
-    "The prices shown are what Tastik charges. The App Store sets the final price where you live and handles payment, renewal and refunds.",
+    "Check the price and renewal date before subscribing. On the App Store, eligible subscribers get seven days free on the yearly plan. The monthly plan has no trial. On the web, check the offer at checkout. Your subscription renews automatically until you cancel.",
+  "terms.prices.2":
+    "Manage or cancel App Store purchases in Apple’s subscription settings. Deleting your Tastik account doesn’t cancel an App Store subscription.",
+  "terms.prices.3":
+    "Stripe processes web payments. Cancel your web subscription in Account before deleting your account. Tastik tries to cancel it when you delete your account, but if the billing service is unavailable, it may renew. If charges continue, write to {{email}}.",
   "terms.pro.title": "Earlier Tastik Pro buyers",
   "terms.pro.1": "If you bought Tastik Pro before, the subscription is free for you.",
   "terms.fair.title": "Fair use",
@@ -700,7 +719,8 @@ export default {
   "connect.returnsTo": "After you choose, you go back to {{host}}.",
   "connect.access": "What it can do",
   "assistants.scope.read": "Read only",
-  "connect.readDetail": "It sees your lists, items, tags and attachments.",
+  "connect.readDetail":
+    "It sees your lists, including shared lists, items, notes, links, tags and the names and sizes of attached files.",
   "assistants.scope.read write": "Read and change",
   "connect.readWriteDetail": "It can also make lists, add and change items and attach files.",
   "connect.readOnlyNow": "Until you subscribe, it can only read your lists.",

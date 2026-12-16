@@ -10,7 +10,7 @@ export function structuredData(locale: Locale, site: URL): string {
     url: new URL(sitePath(locale, "home"), site).href,
     inLanguage: locale,
     applicationCategory: "ProductivityApplication",
-    operatingSystem: "iOS, iPadOS, macOS, Web",
+    operatingSystem: "iOS, iPadOS, Web",
     image: new URL("/tastik-icon.png", site).href,
     author: { "@type": "Person", name: "Fábio Fiorita" },
   }).replaceAll("<", "\\u003c");

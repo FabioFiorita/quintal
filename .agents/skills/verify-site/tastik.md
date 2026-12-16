@@ -3,7 +3,7 @@
 Use `--app tastik` with the [verify-site skill](SKILL.md). The home page's hero has a
 playable list with five everyday chips, each opening a kind of list; `features` prints each
 chip with its kind and example rows, and where each call to action leads. On a phone width
-the sticky bar with Start your free week appears once the hero's button scrolls away.
+the sticky bar with Get started appears once the hero's button scrolls away.
 
 ```sh
 v open /
@@ -16,8 +16,8 @@ v press Space
 v press ArrowRight
 v press Space
 v board
-v call-to-action hero "Mac app"
-v call-to-action price "Start your free week"
+v call-to-action hero "Get started"
+v call-to-action price "Get started"
 v throw probe
 v integrations
 ```
