@@ -29,6 +29,7 @@ export const oldTastikFiles: readonly OldDatabaseFile[] = [
         "icon",
         "color",
         "type",
+        "status",
         "sort_by",
         "sort_ascending",
         "show_completed",

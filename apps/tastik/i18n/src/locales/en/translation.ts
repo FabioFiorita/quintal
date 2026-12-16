@@ -328,6 +328,18 @@ export default {
   "paywall.continueInBrowser":
     "Finish subscribing in your browser, then come back and check again.",
   "paywall.yourLists": "Your lists",
+  "v4Free.upgrade": "Subscribe for all features",
+  "paywall.changeRequired": "You need a subscription for this change.",
+  "v4Free.full": "You’ve reached 100 items. Remove an item or subscribe to add more.",
+  "v4Free.summary": "You can edit up to 3 Simple or Stepper lists for free.",
+  "v4Free.choose": "Choose lists",
+  "v4Free.limits":
+    "Keep up to 100 items across these lists, including completed items, and 3 tags per list. You can still read and copy your other lists.",
+  "v4Free.reduce": "Remove extra items or tags to keep editing, or subscribe.",
+  "v4Free.empty": "Create a Simple or Stepper list to get started.",
+  "v4Free.failed": "Your choices didn’t save. Try again.",
+  "v4Free.usage": "{{lists}} of 3 lists, {{items}} of 100 items",
+  "v4Free.inactive": "This list is read-only.",
   "paywall.readOnly": "Your own lists are read-only until you subscribe.",
   "paywall.subscribe": "Subscribe",
   "paywall.notYet":

@@ -4,6 +4,7 @@ import {
   apiErrorWithAiSchema,
   hasThumbnail,
   isDone,
+  isV4FreeKind,
   itemFields,
   listSettingsFor,
   newAccountPreferences,
@@ -28,6 +29,7 @@ import {
 import {
   listOwner,
   ListsError,
+  type ListKind,
   type ListRules,
   type ListsErrorCode,
   type ListsContext,
@@ -205,13 +207,41 @@ async function checkOwnerSubscription(env: ListsDependencies, accountId: string,
   }
 }
 
+export async function createListContext(context: Context<ListsEnv>, kind: ListKind) {
+  const lists = await signedInListsContext(context);
+  try {
+    await requireSubscription(subscriptionsContext(context.env), lists.accountId);
+    return lists;
+  } catch (error) {
+    if (
+      !(error instanceof SubscriptionsError && error.code === "subscription_required") ||
+      !isV4FreeKind(kind)
+    )
+      throw error;
+    return { ...lists, store: await lists.store.forV4Owner(lists.accountId, undefined, false) };
+  }
+}
+
 export async function listChangeContext(
   context: Context<ListsEnv>,
   listId: string,
+  access: "edit" | "reduce" | "paid" = "edit",
 ): Promise<ListsContext> {
   const lists = await signedInListsContext(context);
-  await requireOwnerSubscription(context.env, lists, listId);
-  return lists;
+  try {
+    await requireOwnerSubscription(context.env, lists, listId);
+    return lists;
+  } catch (error) {
+    if (
+      !(error instanceof SubscriptionsError && error.code === "subscription_required") ||
+      access === "paid"
+    )
+      throw error;
+    return {
+      ...lists,
+      store: await lists.store.forV4Owner(lists.accountId, listId, access === "reduce"),
+    };
+  }
 }
 
 export function accountAttachmentsContext(
@@ -237,7 +267,7 @@ export async function attachmentChangeContext(
   context: Context<ListsEnv>,
   listId: string,
 ): Promise<AttachmentsContext> {
-  const { accountId } = await listChangeContext(context, listId);
+  const { accountId } = await listChangeContext(context, listId, "paid");
   return accountAttachmentsContext(context.env, accountId);
 }
 
