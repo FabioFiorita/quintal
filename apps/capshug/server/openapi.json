@@ -12574,6 +12574,13 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "applied": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Dose IDs actually taken or skipped by this request, excluding earlier recordings."
+                    },
                     "doses": {
                       "type": "array",
                       "items": {
@@ -13588,6 +13595,13 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "applied": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Dose IDs actually taken or skipped by this request, excluding earlier recordings."
+                    },
                     "doses": {
                       "type": "array",
                       "items": {
@@ -14620,6 +14634,13 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "applied": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Dose IDs actually taken or skipped by this request, excluding earlier recordings."
+                    },
                     "doses": {
                       "type": "array",
                       "items": {
@@ -15634,6 +15655,13 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "applied": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Dose IDs actually taken or skipped by this request, excluding earlier recordings."
+                    },
                     "doses": {
                       "type": "array",
                       "items": {
@@ -16654,6 +16682,13 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "applied": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Dose IDs actually taken or skipped by this request, excluding earlier recordings."
+                    },
                     "doses": {
                       "type": "array",
                       "items": {
@@ -17976,6 +18011,13 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "applied": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Dose IDs actually taken or skipped by this request, excluding earlier recordings."
+                    },
                     "doses": {
                       "type": "array",
                       "items": {
@@ -18990,6 +19032,13 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "applied": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Dose IDs actually taken or skipped by this request, excluding earlier recordings."
+                    },
                     "doses": {
                       "type": "array",
                       "items": {

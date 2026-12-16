@@ -3,6 +3,7 @@ import {
   doseVerb,
   snoozeMinutes,
   type Dose,
+  type DoseChanges,
   type DoseVerb,
   type Medicine,
   type SnoozeMinutes,
@@ -39,6 +40,7 @@ export function canTakeTogether(rows: readonly DoseRow[], at: string) {
 }
 
 export interface Undoable {
+  readonly recording: Promise<DoseChanges>;
   readonly status: "taken" | "skipped";
   readonly doses: readonly Dose[];
   readonly date: string;
@@ -68,35 +70,52 @@ export function useDoseActions(now: string, date: string, timeZone: string | nul
       : undefined;
   const failed = changeAlert(t, problemMessage);
 
-  function offerUndo(status: Undoable["status"], rows: readonly DoseRow[]) {
-    const offer: Undoable = {
+  function offerUndo(
+    status: Undoable["status"],
+    rows: readonly DoseRow[],
+    recording: Promise<DoseChanges>,
+  ) {
+    const offeredAt = new Date().toISOString();
+    const offer = (selected: readonly DoseRow[]): Undoable => ({
       status,
+      recording,
       date,
-      doses: rows.map(({ dose }) => ({ ...dose, status, version: dose.version + 1 })),
-      names: rows.map(({ medicine }) => spokenRow(medicine)),
-      verb: doseVerb(...rows.map(({ medicine }) => medicine.form)),
-      offeredAt: new Date().toISOString(),
-    };
-    setOffered(offer);
-    return (error: unknown) => {
-      setOffered((current) => (current === offer ? undefined : current));
-      failed(error);
-    };
+      doses: selected.map(({ dose }) => ({ ...dose, status, version: dose.version + 1 })),
+      names: selected.map(({ medicine }) => spokenRow(medicine)),
+      verb: doseVerb(...selected.map(({ medicine }) => medicine.form)),
+      offeredAt,
+    });
+    const pending = offer(rows);
+    setOffered(pending);
+    void recording.then(
+      ({ applied }) => {
+        const confirmed = rows.filter(({ dose }) => applied?.includes(dose.id));
+        setOffered((current) =>
+          current === pending ? (confirmed.length ? offer(confirmed) : undefined) : current,
+        );
+      },
+      (error: unknown) => {
+        setOffered((current) => (current === pending ? undefined : current));
+        failed(error);
+      },
+    );
   }
 
   function recordTaken(rows: readonly DoseRow[]) {
     haptics.tap("success");
-    const onError = offerUndo("taken", rows);
-    take.mutate(
-      { doses: versions(rows.map(({ dose }) => dose)), takenAt: new Date().toISOString() },
-      { onError },
+    offerUndo(
+      "taken",
+      rows,
+      take.mutateAsync({
+        doses: versions(rows.map(({ dose }) => dose)),
+        takenAt: new Date().toISOString(),
+      }),
     );
   }
 
   function recordSkipped(rows: readonly DoseRow[]) {
     haptics.tap("tick");
-    const onError = offerUndo("skipped", rows);
-    skip.mutate({ doses: versions(rows.map(({ dose }) => dose)) }, { onError });
+    offerUndo("skipped", rows, skip.mutateAsync({ doses: versions(rows.map(({ dose }) => dose)) }));
   }
 
   return {
@@ -158,7 +177,9 @@ export function useDoseActions(now: string, date: string, timeZone: string | nul
       const doses = versions(rows.map(({ dose }) => dose));
       const snoozeFor = (minutes: SnoozeMinutes) => {
         haptics.tap("tick");
-        snooze.mutate({ doses, minutes, snoozedAt: new Date().toISOString() }, { onError: failed });
+        void snooze
+          .mutateAsync({ doses, minutes, snoozedAt: new Date().toISOString() })
+          .catch(failed);
       };
       Alert.alert(t("today.snoozeTitle"), undefined, [
         ...snoozeMinutes.map((minutes) => ({
@@ -180,7 +201,7 @@ export function useDoseActions(now: string, date: string, timeZone: string | nul
       void undo
         .mutateAsync({
           doses: versions(undoable.doses),
-          restore: { date: undoable.date, doses: undoable.doses },
+          restore: { recording: undoable.recording, date: undoable.date, doses: undoable.doses },
         })
         .catch(failed);
     },
