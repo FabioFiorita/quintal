@@ -34,8 +34,8 @@ export function DoseLine({
     <>
       <MedicineMark form={medicine.form} color={medicine.color} />
       <View className="min-w-0 flex-1 gap-0.5">
-        <View className="flex-row items-start gap-2">
-          <View className="min-w-0 flex-1">
+        <View className="flex-row flex-wrap items-start gap-x-2">
+          <View className="max-w-full grow">
             <DoseName name={medicine.name} strength={medicine.strength} />
           </View>
           {trailing ? <Text variant="quiet">{trailing}</Text> : null}
