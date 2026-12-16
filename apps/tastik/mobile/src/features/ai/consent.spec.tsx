@@ -72,6 +72,9 @@ describe.each(["en", "pt-BR"] as const)(
         },
       });
       expect(t("aiConsent.detail")).toContain("OpenAI");
+      expect(t("aiConsent.detail")).toContain(
+        locale === "en" ? "tag names" : "nomes das etiquetas",
+      );
       await button(t("smartAdd.action")).click();
       await quickAdd().fill("milk");
       await button(t("try.add")).click();
