@@ -1,7 +1,7 @@
 import { useCreateItem, useIsOffline } from "@tastik/client";
 import { limits, type CreateItem, type Item } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { View } from "react-native";
 import { Button, IconButton, Sheet, Text, TextField, useLanguage } from "../../ui/index.ts";
 import { changeProblem, parseAmount, parseQuantity, validName } from "../lists/problems.ts";
@@ -35,12 +35,15 @@ export function ReviewItems({
   listId: string;
   review: Review;
   onCancel: () => void;
-  onSaved: (items: Item[]) => void;
+  onSaved: (items: Item[], confirmed: boolean) => void;
   onPause: () => void;
   undo: (items: Item[], complete: () => void) => void;
 }) {
   const { t, locale } = useLanguage();
-  const create = useCreateItem();
+  const confirmed = useRef(true);
+  const create = useCreateItem((inserted) => {
+    if (!inserted) confirmed.current = false;
+  });
   const offline = useIsOffline();
   const [rows, setRows] = useState(() =>
     review.items.map((item) => ({
@@ -53,7 +56,7 @@ export function ReviewItems({
     })),
   );
   const [saved, setSaved] = useState<Item[]>([]);
-  const [paused, pause] = useState(false);
+  const [paused, pause] = useState<"review" | "resume" | "undo">("review");
   const [problem, warn] = useState<string>();
   const [busy, lock] = useState(false);
   const parsed = rows.map(corrected);
@@ -65,7 +68,7 @@ export function ReviewItems({
     if (busy) return;
     if (!saved.length) return onCancel();
     onPause();
-    pause(true);
+    pause(confirmed.current ? "undo" : "resume");
   }
   function save() {
     if (busy || !valid || offline) return;
@@ -73,7 +76,7 @@ export function ReviewItems({
     warn(undefined);
     function next(done: Item[]) {
       const item = parsed[done.length];
-      if (!item) return onSaved(done);
+      if (!item) return onSaved(done, confirmed.current);
       create.mutate(
         { listId, item },
         {
@@ -91,16 +94,18 @@ export function ReviewItems({
     }
     next(saved);
   }
-  if (paused)
+  if (paused !== "review")
     return (
       <View className="flex-row items-center justify-between gap-1">
-        <Button size="compact" label={t("capture.resume")} onPress={() => pause(false)} />
-        <Button
-          size="compact"
-          kind="secondary"
-          label={t("capture.undoBatch")}
-          onPress={() => undo(saved, onCancel)}
-        />
+        <Button size="compact" label={t("capture.resume")} onPress={() => pause("review")} />
+        {paused === "undo" ? (
+          <Button
+            size="compact"
+            kind="secondary"
+            label={t("capture.undoBatch")}
+            onPress={() => undo(saved, onCancel)}
+          />
+        ) : null}
       </View>
     );
   return (

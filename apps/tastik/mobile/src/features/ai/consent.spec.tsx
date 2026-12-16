@@ -72,6 +72,7 @@ describe.each(["en", "pt-BR"] as const)(
         },
       });
       expect(t("aiConsent.detail")).toContain("OpenAI");
+      expect(t("aiConsent.detail")).toContain(t("capture.organize"));
       expect(t("aiConsent.detail")).toContain(
         locale === "en" ? "tag names" : "nomes das etiquetas",
       );

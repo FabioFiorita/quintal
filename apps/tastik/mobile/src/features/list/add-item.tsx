@@ -27,6 +27,7 @@ import { useDictationField } from "../dictation/field.tsx";
 import { aiProblemMessage, changeProblem, parseAmount, validName } from "../lists/problems.ts";
 
 import { ReviewItems, type Review } from "./review-items.tsx";
+const emptyDraft = { name: "", amount: "" };
 type Batch = { items: Item[]; text: string };
 export function AddItem({
   listId,
@@ -43,17 +44,22 @@ export function AddItem({
   const router = useRouter();
   const input = useRef<TextInputInstance>(null);
   const keyboardOpen = useKeyboardOpen();
-  const [review, setReview] = useState<Review>();
+  const [draft, setDraft] = useState(emptyDraft);
+  const { name, amount } = draft;
+  const [review, setReview] = useState<Review & { draft: typeof draft }>();
   const { last, remember } = useToast();
-  const createItem = useQuickAdd(listId, (item) => remember({ items: [item], text: item.name }));
+  const createItem = useQuickAdd(listId, (item) =>
+    remember(item ? { items: [item], text: item.name } : undefined),
+  );
   const smartAdd = usePreviewItems(listId);
   const remove = useBulkItems();
   const aiFeatures = useAiFeatures();
   const afterConsent = useAiConsent();
 
   const newId = useNewId();
-  const [name, setName] = useState("");
-  const [amount, setAmount] = useState("");
+  function setName(name: string) {
+    setDraft((current) => ({ ...current, name }));
+  }
   const [kind, setKind] = useState<ItemKind>("simple");
   const [problem, setProblem] = useState<string>();
   const itemKind: ItemKind = listKind === "multi" ? kind : listKind;
@@ -95,8 +101,7 @@ export function AddItem({
     dictation.cancel();
     dictation.dismiss();
     setProblem(undefined);
-    setName("");
-    setAmount("");
+    setDraft(emptyDraft);
     const id = newId();
     createItem.mutate({
       listId,
@@ -111,7 +116,9 @@ export function AddItem({
     onAdded(id);
   }
 
+  const manualPrice = itemKind === "calculator" && !!amount.trim();
   function addSmartly() {
+    if (manualPrice) return;
     const parsed = smartAddSchema.safeParse({ note: name });
     if (!parsed.success) {
       if (parsed.error.issues.some((issue) => issue.code === "too_big")) {
@@ -128,6 +135,7 @@ export function AddItem({
     smartAdd.mutate(note, {
       onSuccess: ({ items, cut }) => {
         setReview({
+          draft,
           note,
           cut,
           items: items.map((item) => ({ ...item, id: newId(), tagId: tagId ?? item.tagId })),
@@ -136,10 +144,11 @@ export function AddItem({
     });
   }
   function clearNote() {
-    setName((current) => (current.trim() === review?.note ? "" : current));
+    // A paused review may finish after another draft with identical text.
+    setDraft((current) => (current === review?.draft ? emptyDraft : current));
   }
-  function saved(items: Item[], text: string) {
-    remember({ items, text });
+  function saved(items: Item[], text: string, confirmed: boolean) {
+    remember(confirmed ? { items, text } : undefined);
     clearNote();
     setReview(undefined);
     onAdded(items.at(-1)!.id);
@@ -152,7 +161,9 @@ export function AddItem({
       { listId, change: { action: "undoAdd", expected } },
       {
         onSuccess: () => {
-          setName((current) => current || batch.text);
+          setDraft((current) =>
+            current.name || current.amount ? current : { name: batch.text, amount: "" },
+          );
           if (complete) complete();
         },
       },
@@ -162,9 +173,14 @@ export function AddItem({
     dictation.cancel();
     router.navigate({
       pathname: "/lists/[listId]/new-item",
-      params: { listId, name, ...(tagId === undefined ? {} : { tagId }) },
+      params: {
+        listId,
+        name,
+        ...(manualPrice ? { amount } : {}),
+        ...(tagId === undefined ? {} : { tagId }),
+      },
     });
-    setName("");
+    setDraft(emptyDraft);
   }
 
   const note = problem
@@ -204,7 +220,10 @@ export function AddItem({
           label={t("list.amountField")}
           hideLabel
           value={amount}
-          onChange={setAmount}
+          onChange={(value) => {
+            setDraft((current) => ({ ...current, amount: value }));
+            smartAdd.reset();
+          }}
           placeholder={t("list.amountField")}
           keyboard="decimal"
           onSubmit={name.trim() ? add : undefined}
@@ -216,7 +235,7 @@ export function AddItem({
           review={review}
           onCancel={() => setReview(undefined)}
           onPause={clearNote}
-          onSaved={(items) => saved(items, review.note)}
+          onSaved={(items, confirmed) => saved(items, review.note, confirmed)}
           undo={(items, complete) => undo({ items, text: review.note }, complete)}
         />
       ) : null}
@@ -240,7 +259,7 @@ export function AddItem({
           mic={dictation.mic}
           keyboardOpen={keyboardOpen}
           hasText={!!name.trim()}
-          canOrganize={aiFeatures && !review}
+          canOrganize={aiFeatures && !review && !manualPrice}
           busy={smartAdd.isPending}
           add={add}
           done={done}

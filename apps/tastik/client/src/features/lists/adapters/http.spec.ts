@@ -252,7 +252,7 @@ test("a client holding its own session never sends the server's cookie", async (
   expect(new Set(sent)).toEqual(new Set(["omit"]));
 });
 
-test("requests from clients that asked about Gemini never reach OpenAI", async () => {
+test("unversioned generation routes never reach OpenAI", async () => {
   sources = { now: () => "2026-01-15T10:00:00.000Z", newId: () => crypto.randomUUID() };
   await server.reset();
   const session = memorySessionStore();
