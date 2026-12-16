@@ -1,5 +1,12 @@
 import { useState, type ReactNode, type Ref, type RefObject } from "react";
-import { TextInput, View, type TextInputInstance, type TextInputProps } from "react-native";
+import {
+  Platform,
+  Text as NativeText,
+  TextInput,
+  View,
+  type TextInputInstance,
+  type TextInputProps,
+} from "react-native";
 import { useCSSVariable } from "uniwind";
 import { useKeepRoomAboveKeyboard } from "./keyboard-room.ts";
 import { LinkLook } from "./text-link.tsx";
@@ -146,6 +153,7 @@ export function TextField({
   const [focused, setFocused] = useState(false);
   const [height, setHeight] = useState(0);
   useKeepRoomAboveKeyboard(keepRoom && height > 0 ? height + fieldGap : 0);
+  const sizeFromValue = lines === "composer" && Platform.OS === "ios";
   const box = `min-h-12 border ${lineStyles[lines].shape} bg-input/30 pl-4 ${trailing ? "pr-12" : "pr-4"} font-sans text-[17px] text-foreground ${error ? "border-destructive" : "border-input"}`;
   const changeFocus = (now: boolean) => {
     setFocused(now);
@@ -168,8 +176,13 @@ export function TextField({
           {...keyboards[keyboard]}
           autoFocus={autoFocus}
           multiline={lineStyles[lines].multiline}
-          className={box}
+          className={sizeFromValue ? `${box} absolute inset-0` : box}
         />
+        {sizeFromValue ? (
+          <NativeText aria-hidden pointerEvents="none" className={`${box} opacity-0`}>
+            {value}
+          </NativeText>
+        ) : null}
         {trailing ? <View className="absolute right-1 flex-row">{trailing}</View> : null}
       </View>
       {error ? <FieldProblem text={error} focused={focused} /> : null}
