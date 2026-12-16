@@ -33,7 +33,7 @@ import { useTrackingAccess } from "../paywall/gate.ts";
 import { RemindersBlocked } from "../reminders/blocked.tsx";
 import { takesAsNeeded } from "../take-as-needed/eligible.ts";
 import { useOpenTakeAsNeeded } from "../take-as-needed/open.ts";
-import { useDoseActions, type DoseActions, type DoseRow } from "./actions.ts";
+import { canTakeTogether, useDoseActions, type DoseActions, type DoseRow } from "./actions.ts";
 import { useFollowPhoneTimeZone } from "./follow-time-zone.ts";
 import { DoseLine, Section } from "./dose-line.tsx";
 import { wallTimeOf } from "./clock-time.ts";
@@ -275,7 +275,7 @@ function TodayList({
                   onPress={() => actions.snooze(dueNow)}
                 />
               </View>
-              {dueNow.length > 1 ? (
+              {canTakeTogether(dueNow, now) ? (
                 <View className="flex-1">
                   <Button
                     kind="secondary"

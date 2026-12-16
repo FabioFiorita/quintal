@@ -670,6 +670,25 @@ describe("Capshug's Today screen", () => {
     expect((await client.day(today)).groups.map((group) => group.time)).toEqual(["23:30"]);
   });
 
+  test("TOD-2: Took all rechecks the time if Today stayed open", async () => {
+    const { client } = await show(<TodayRoute />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await add(client, "Losartana", ["06:00", "14:00"]);
+        await add(client, "Vitamina D", ["13:00"]);
+        vi.setSystemTime(at(13));
+      },
+    });
+    const all = page.getByRole("button", { name: "Took all" });
+    await expect.element(all).toBeVisible();
+    vi.setSystemTime(at(13, 30));
+    await all.click();
+    await expect
+      .element(page.getByRole("alertdialog", { name: "Check the timing of each dose separately." }))
+      .toBeVisible();
+    expect((await client.day(today)).done).toHaveLength(0);
+  });
+
   test("TOD-7: every 8 hours, 7 h 30 min late offers to skip and wait for the next dose", async () => {
     const { client } = await show(<TodayRoute />, {
       timeZone: () => timeZone,
@@ -689,9 +708,12 @@ describe("Capshug's Today screen", () => {
             },
           ],
         });
+        await add(client, "Losartana", ["13:30"]);
         vi.setSystemTime(at(13, 30));
       },
     });
+    await expect.element(page.getByRole("button", { name: "Take Losartana" })).toBeVisible();
+    expect(page.getByRole("button", { name: "Took all" }).elements()).toHaveLength(0);
     await page.getByRole("button", { name: "Take Paracetamol" }).first().click();
     const asked = page.getByRole("alertdialog", { name: "Your Paracetamol dose is overdue" });
     await expect
@@ -709,7 +731,7 @@ describe("Capshug's Today screen", () => {
     await expect.element(page.getByText("Skipped", { exact: true })).toBeVisible();
     const day = await client.day(today);
     expect(day.done).toMatchObject([{ status: "skipped", dueAt: at(6).toISOString() }]);
-    expect(day.groups[0]?.time).toBe("14:00");
+    expect(day.groups.map(({ time }) => time)).toEqual(["13:30", "14:00", "22:00"]);
     await expect.poll(() => stockOf(client, "Paracetamol")).toBe(10);
   });
 
