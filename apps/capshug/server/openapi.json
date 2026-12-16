@@ -12325,6 +12325,16 @@
                             "type": "string",
                             "format": "date-time"
                           },
+                          "takeFrom": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "First instant Take needs no early confirmation."
+                          },
+                          "takeUntil": {
+                            "type": ["string", "null"],
+                            "format": "date-time",
+                            "description": "From this instant, review timing in Today. Null when no late confirmation is needed."
+                          },
                           "missedAt": {
                             "type": ["string", "null"],
                             "format": "date-time",
@@ -12338,6 +12348,8 @@
                           "name",
                           "localDue",
                           "dueAt",
+                          "takeFrom",
+                          "takeUntil",
                           "missedAt"
                         ]
                       },
@@ -22319,8 +22331,138 @@
               }
             }
           },
+          "402": {
+            "description": "The account has no active subscription",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "too_many_searches",
+                        "time_zone_required",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "chapter_not_found",
+                        "month_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
           "404": {
             "description": "The medicine, dose, refill or device doesn't exist for this account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "too_many_searches",
+                        "time_zone_required",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "chapter_not_found",
+                        "month_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The subscription couldn't be checked; try again",
             "content": {
               "application/json": {
                 "schema": {
@@ -22997,7 +23139,7 @@
     },
     "/api/rhythm/chapters/{milestone}/sentences": {
       "post": {
-        "description": "Writes a chapter's sentences once in the language of Accept-Language and keeps them. A sentence that uses a number not in its fact is refused. A chapter already written answers its kept sentences without writing again. Doesn't count against the monthly AI requests and works without a subscription.",
+        "description": "Writes a chapter's sentences once in the language of Accept-Language and keeps them. A sentence that uses a number not in its fact is refused. A chapter already written answers its kept sentences without writing again. Doesn't count against the monthly AI requests. Generating new text for an account with imported medicines requires a subscription.",
         "parameters": [
           {
             "schema": {
@@ -23312,6 +23454,71 @@
           },
           "401": {
             "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "too_many_searches",
+                        "time_zone_required",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "chapter_not_found",
+                        "month_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Generating new text requires a subscription for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -24010,7 +24217,7 @@
     },
     "/api/rhythm/months/{month}/sentences": {
       "post": {
-        "description": "Writes a month summary's sentences once in the language of Accept-Language and keeps them. A month already written answers its kept sentences. Doesn't count against the monthly AI requests and works without a subscription.",
+        "description": "Writes a month summary's sentences once in the language of Accept-Language and keeps them. A month already written answers its kept sentences. Doesn't count against the monthly AI requests. Generating new text for an account with imported medicines requires a subscription.",
         "parameters": [
           {
             "schema": {
@@ -24378,6 +24585,71 @@
           },
           "401": {
             "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "too_many_searches",
+                        "time_zone_required",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "chapter_not_found",
+                        "month_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Generating new text requires a subscription for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -25528,7 +25800,7 @@
             }
           },
           "201": {
-            "description": "Every medicine, schedule, past dose, refill, pause and badge came in with new ids, and the stock adds up to the old app's count. Badges and rhythm chapters the imported doses reach are earned, without a notification. Open without a subscription; changing the medicines afterwards needs one.",
+            "description": "Every medicine, schedule, past dose, refill, pause and badge came in with new ids, and the stock adds up to the old app's count. Badges and rhythm chapters the imported doses reach are earned, without a notification. Open without a subscription; importing at least one medicine keeps basic tracking for up to two non-archived medicines.",
             "content": {
               "application/json": {
                 "schema": {

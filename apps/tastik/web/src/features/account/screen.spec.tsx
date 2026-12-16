@@ -234,7 +234,7 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
     },
   );
 
-  test("a web subscriber manages it in the billing portal, and deleting cancels it", async () => {
+  test("a web subscriber can manage billing and sees the risk of another charge before deletion", async () => {
     open("/account", { subscribedThrough: "web" });
     await tab("Subscription").click();
     await expect
@@ -244,7 +244,11 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
     await deleteAccount().click();
     const dialog = page.getByRole("alertdialog");
     await expect
-      .element(dialog.getByText("Deleting also cancels your subscription."))
+      .element(
+        dialog.getByText(
+          "Cancel your web subscription first to avoid another charge. Automatic cancellation can fail.",
+        ),
+      )
       .toBeVisible();
     await expect
       .element(dialog.getByRole("link", { name: "Manage subscription" }))

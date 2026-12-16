@@ -131,7 +131,7 @@ describe("Capshug's Edit refill screen", () => {
       before: refilled,
     });
     const edited = vi.spyOn(client, "editRefill");
-    const price = page.getByRole("textbox", { name: "Preço em BRL (opcional)" });
+    const price = page.getByRole("textbox", { name: "Preço em R$ (opcional)" });
     await expect.element(price).toHaveValue("24,90");
     await price.fill("");
     await pick(pickerField("Comprado em"), "2026-12-02");

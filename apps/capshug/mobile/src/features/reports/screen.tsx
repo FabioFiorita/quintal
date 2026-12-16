@@ -1,3 +1,4 @@
+import { useTrackingAccess } from "../paywall/gate.ts";
 import { useIsOffline, useMedicines, useReport, useReportPdf } from "@capshug/client";
 import {
   doseVerb,
@@ -204,6 +205,7 @@ function ShareReport({ query, offline }: { query: ReportQuery; offline: boolean 
   const { t, locale } = useLanguage();
   const { sharing, analytics } = useIntegrations();
   const pdf = useReportPdf();
+  const { generate } = useTrackingAccess();
   const [problem, setProblem] = useState<string | null>(null);
 
   async function share() {
@@ -231,7 +233,7 @@ function ShareReport({ query, offline }: { query: ReportQuery; offline: boolean 
         kind="secondary"
         label={t("reports.share")}
         loading={pdf.isPending}
-        onPress={() => void share()}
+        onPress={generate(() => void share())}
       />
       {problem === null ? null : <Text variant="error">{problem}</Text>}
     </View>

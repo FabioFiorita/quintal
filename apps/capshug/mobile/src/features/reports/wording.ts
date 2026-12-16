@@ -43,7 +43,16 @@ export function outcomesText(
   { onTime, late, missed, skipped }: Outcomes,
   verb: DoseVerb,
 ) {
-  return t("reports.outcomes", { onTime, late, missed, skipped, context: verb });
+  return t("reports.outcomes", {
+    onTime,
+    late,
+    missed:
+      missed === 1
+        ? t("reports.missedOne", { context: verb })
+        : t("reports.missedMany", { number: missed, context: verb }),
+    skipped:
+      skipped === 1 ? t("reports.skippedOne") : t("reports.skippedMany", { number: skipped }),
+  });
 }
 
 export function dosesText(t: Translate, number: number) {

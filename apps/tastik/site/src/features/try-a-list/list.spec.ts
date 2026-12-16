@@ -10,6 +10,7 @@ import {
   check,
   count,
   listTypes,
+  setAmount,
   openList,
   progress,
   type List,
@@ -64,6 +65,17 @@ describe("the lists people can try", () => {
       ],
     });
     expect(listTotal(list.items)).toBeCloseTo(432.8);
+  });
+
+  it("includes edited cents only while the item is unticked", () => {
+    const list = addItem(openList("calculator", examples.split), "Ice");
+    const ice = list.items.at(-1);
+    if (!ice) throw new Error("Ice should have been added.");
+    const edited = setAmount(list, ice.id, 4.27);
+    expect(listTotal(edited.items)).toBeCloseTo(57.77);
+    const ticked = check(edited, ice.id, true);
+    expect(listTotal(ticked.items)).toBeCloseTo(53.5);
+    expect(listTotal(check(ticked, ice.id, false).items)).toBeCloseTo(57.77);
   });
 
   it("takes a ticked cost off the total, as the app does", () => {

@@ -32,6 +32,7 @@ export interface OldCapshugRows {
 }
 
 export interface OldCapshugSummary {
+  missingMedicines?: number;
   medicines: number;
   doses: number;
   refills: number;
@@ -452,6 +453,9 @@ export function cleanOldCapshug(
     payload,
     summary: {
       medicines: plan.medicines.length,
+      ...(rows.medications.length > plan.medicines.length
+        ? { missingMedicines: rows.medications.length - plan.medicines.length }
+        : {}),
       doses: count(({ doses }) => doses.length),
       refills: count(({ refills }) => refills.length),
       badges: plan.badges.length,

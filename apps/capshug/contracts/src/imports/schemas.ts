@@ -166,6 +166,21 @@ export const legacyImportStatusSchema = z.object({
 
 export type LegacyImportPayload = z.input<typeof legacyImportPayloadSchema>;
 export type LegacyImportReceipt = z.infer<typeof legacyImportReceiptSchema>;
+export const basicMedicineLimit = 2;
+
+export function hasImportedMedicines(
+  receipt: Pick<LegacyImportReceipt, "medicinesCount"> | null | undefined,
+) {
+  return (receipt?.medicinesCount ?? 0) > 0;
+}
+
+export function hasBasicTracking(
+  receipt: Pick<LegacyImportReceipt, "medicinesCount"> | null | undefined,
+  nonArchived: number,
+) {
+  return hasImportedMedicines(receipt) && nonArchived <= basicMedicineLimit;
+}
+
 export type LegacyImportResult = z.infer<typeof legacyImportResultSchema>;
 export type LegacyImportStatus = z.infer<typeof legacyImportStatusSchema>;
 

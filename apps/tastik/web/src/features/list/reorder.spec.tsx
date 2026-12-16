@@ -1,7 +1,7 @@
 import type { ListSeed } from "@tastik/client/local";
 import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { useTestApp } from "../../testing.tsx";
+import { openAccountMenu, useTestApp } from "../../testing.tsx";
 
 describe.each([1280, 320])("putting items in your own order at %i pixels", (width) => {
   const { state, open } = useTestApp(width);
@@ -38,6 +38,11 @@ describe.each([1280, 320])("putting items in your own order at %i pixels", (widt
     await expect.element(page.getByText("Dropped Bags, 1 of 3.")).toBeInTheDocument();
     await expect.poll(names).toEqual(["Bags", "Tickets", "Hotel"]);
     expect(rowNames()).toEqual(["Bags", "Tickets", "Hotel"]);
+
+    await openAccountMenu();
+    await page.getByRole("menuitem", { name: "Sign out" }).click();
+    await expect.element(page.getByText("Every list in one place")).toBeVisible();
+    expect(document.body.textContent).not.toContain("Dropped Bags");
   });
 
   test("keeps the new order in a bottom-first view", async () => {

@@ -6,7 +6,7 @@ import ImportRoute from "../../app/import.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { createLocalOldAppData } from "@quintal/import/device/local";
 import { findOldTastik } from "./find.ts";
-import { oldTastikPhones, skippedMoveNothingYet } from "./fixtures.ts";
+import { oldTastikPhones } from "./fixtures.ts";
 
 const button = (name: string) => page.getByRole("button", { name, exact: true });
 const imports = (entries: readonly { event: string }[]) =>
@@ -21,20 +21,20 @@ describe("bringing Tastik 4's lists into the account", () => {
 
   test("IMP-1, IMP-2: the offer says what this phone holds, and the same lists arrive in the account", async () => {
     const { client, analytics } = await show(<ImportRoute />, { oldApp: oldTastikPhones.everyday });
-    await expect.element(page.getByText("Your lists from before the update")).toBeVisible();
+    await expect.element(page.getByText("Lists on this device")).toBeVisible();
     await expect.element(page.getByText("6", { exact: true })).toBeVisible();
     await expect.element(page.getByText("12", { exact: true })).toBeVisible();
     await expect.element(page.getByText("3", { exact: true })).toBeVisible();
     await expect
       .element(
         page.getByText(
-          "Lists other people shared with you stay with them. Ask them to share again.",
+          "Lists shared with you aren't included. Ask the owners for new invitations.",
         ),
       )
       .toBeVisible();
 
     await button("Bring them in").click();
-    await expect.element(page.getByText("Your lists are in")).toBeVisible();
+    await expect.element(page.getByText("Import complete")).toBeVisible();
     const lists = await client.listLists();
     expect(lists.map((list) => list.name).sort()).toEqual([
       "Groceries",
@@ -64,7 +64,7 @@ describe("bringing Tastik 4's lists into the account", () => {
     const adjusted = "12 names, notes or numbers were changed to fit.";
     await expect.element(page.getByText(adjusted)).toBeVisible();
     await button("Bring them in").click();
-    await expect.element(page.getByText("Your lists are in")).toBeVisible();
+    await expect.element(page.getByText("Import complete")).toBeVisible();
     await expect.element(page.getByText(adjusted)).toBeVisible();
   });
 
@@ -79,7 +79,7 @@ describe("bringing Tastik 4's lists into the account", () => {
     expect(await client.v4ImportReceipt()).toBeNull();
 
     await button("Try again").click();
-    await expect.element(page.getByText("Your lists are in")).toBeVisible();
+    await expect.element(page.getByText("Import complete")).toBeVisible();
     expect(await client.listLists()).toHaveLength(6);
     expect(analytics.read().find(({ event }) => event === "import_failed")).toEqual({
       event: "import_failed",
@@ -118,43 +118,46 @@ describe("bringing Tastik 4's lists into the account", () => {
       },
     });
     const before = (await client.listLists()).length;
-    await expect.element(page.getByText("Your lists are already in")).toBeVisible();
+    await expect.element(page.getByText("Already imported")).toBeVisible();
     await expect.element(page.getByText("Bring them in")).not.toBeInTheDocument();
     expect(await client.listLists()).toHaveLength(before);
   });
 
-  test("after a skipped move, the current lists come in now and the older ones are said to come later", async () => {
-    const { client } = await show(<ImportRoute />, { oldApp: oldTastikPhones.skippedMove });
-    const later = page.getByText(
-      "Older lists that haven't been moved yet come in with a coming update.",
-    );
-    await expect.element(later).toBeVisible();
-    await button("Bring them in").click();
-    await expect.element(later).toBeVisible();
-    expect(await client.v4ImportReceipt()).not.toBeNull();
-    expect((await client.listLists()).length).toBeGreaterThan(0);
-  });
-
-  test("after a skipped move with nothing current yet, the lists wait and nothing is sent", async () => {
+  test("Settings has no offer and a direct import exits without supported data", async () => {
     const { client } = await show(
       <>
         <ImportRoute />
         <AccountRoute />
       </>,
-      { oldApp: skippedMoveNothingYet },
+      { oldApp: oldTastikPhones.unsupported },
     );
-    await expect
-      .element(page.getByText("Your lists are safe on this device").first())
-      .toBeVisible();
-    await expect.element(page.getByText("Bring them in")).not.toBeInTheDocument();
+    await expect.poll(routerNavigations).toEqual(["/"]);
+    await expect.element(page.getByText("Bring in your lists")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Your lists are on this device")).not.toBeInTheDocument();
     expect(await client.v4ImportReceipt()).toBeNull();
   });
 
   test("in Brazilian Portuguese", async () => {
-    await show(<ImportRoute />, { oldApp: oldTastikPhones.everyday, locale: "pt-BR" });
-    await expect.element(page.getByText("Suas listas de antes da atualização")).toBeVisible();
+    const { client } = await show(<ImportRoute />, {
+      oldApp: oldTastikPhones.mixed,
+      locale: "pt-BR",
+    });
+    await expect.element(page.getByText("Listas neste aparelho")).toBeVisible();
+    await expect
+      .element(
+        page.getByText(
+          "As listas compartilhadas com você ficam de fora. Peça novos convites a quem criou as listas.",
+        ),
+      )
+      .toBeVisible();
+    await expect.element(page.getByText(/listas mais antigas/)).not.toBeInTheDocument();
     await button("Trazer as listas").click();
-    await expect.element(page.getByText("Suas listas chegaram")).toBeVisible();
+    await expect.element(page.getByText("Importação concluída")).toBeVisible();
+    expect(await client.v4ImportReceipt()).toMatchObject({
+      listsCount: 6,
+      itemsCount: 12,
+      tagsCount: 3,
+    });
   });
 
   test("a phone without Tastik 4 shows nothing about it in Settings", async () => {

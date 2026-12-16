@@ -68,14 +68,15 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ## Subscription and paywall
 
-A hard paywall with a free week on the yearly plan, as in Tastik. There is no free plan.
+New customers need a subscription. The yearly plan offers a free week to eligible customers.
 
 ### SUB-1 Hard paywall
 
-- Does: Without the subscription the app shows the paywall. Reads keep working, and every change answers `402 subscription_required`. Someone who used the old app for free can import their data and read it before subscribing, and a one-time screen explains the change.
+- Does: New customers see the paywall. An account with a successful import of at least one medicine keeps basic tracking on every device, including earlier imports. Up to two non-archived medicines, it can manage medicines, record and correct doses and keep dose reminders. Paused and finished medicines count. Above two it keeps existing reads and reminder grace and can choose what to archive or subscribe. Nothing is selected or deleted automatically. Stock management, new PDFs and new AI text or drafts still require a subscription for these accounts. Existing reports and saved text remain readable.
 - Surfaces: ios, server
 - Check: server: no entitlement → `GET /api/medicines` succeeds, and `POST /api/medicines` returns 402.
   - phone: the local client with `subscribed: false` → the paywall; `subscribe()` → Today opens.
+  - phone and server: skip or fail the import → no benefit. Retry successfully with three medicines → archive one by hand → Take, Skip and Undo work. Adding or restoring a third, changing stock and generating a PDF still open the paywall. Sign in on another phone → the same benefit.
 
 ### SUB-2 Yearly plan with the first week free
 
@@ -99,11 +100,11 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### SUB-5 Old Pro buyers get the subscription free
 
-- Does: An Apple ID that bought the old app's one-time Pro upgrade gets the subscription for good, on iPhone and iPad, with no tap and no Apple ID prompt. When the phone holds the old app's data, the app checks the store silently once per account on that phone, right after sign-in, and opening the app waits for that check. The server's answer decides: an old buyer sees "Your Pro purchase still counts" once, then Today, with no paywall; anyone else lands where a new account with no plan lands. RevenueCat maps the old product to the subscription, proven with a sandbox purchase first.
+- Does: An Apple ID that bought the old app's one-time Pro upgrade gets the subscription for good, on iPhone and iPad, with no tap and no Apple ID prompt. When the phone holds the old app's data, the app checks the store silently once per account on that phone, right after sign-in, and opening the app waits for that check. The server's answer decides: an old buyer sees "Your Pro purchase still counts" once, then Today, with no paywall; without Pro, SUB-1 applies. RevenueCat maps the old product to the subscription, proven with a sandbox purchase first.
 - Surfaces: ios, server
 - Check: server: a RevenueCat stub returning a lifetime entitlement → active with no expiry.
   - mobile: the check runs once per account on the phone, only with the old app's data, and a failed check runs again on the next launch.
-  - mobile: an old buyer sees the kept-purchase screen, then Today, with no paywall; someone who never bought reaches the paywall.
+  - mobile: an old buyer sees the kept-purchase screen, then Today, with no paywall; someone who never bought and skips the import reaches the paywall.
   - Integration: a sandbox Apple ID owning the old product → sign in on a phone with the old app's data → full access, with no Restore.
 
 ### SUB-6 Restore purchases
@@ -138,7 +139,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### SUB-12 When the subscription ends
 
-- Does: A lapsed subscriber keeps reading Today, Medicines, History and Reports. Taking, adding, editing, pausing and deleting medicines open the paywall; deleting the account stays free. Dose reminders keep coming for 30 days after the plan's last known end (30 days after sign-up for an account that never had a plan), without Take or Snooze, each with the date they stop, and Today names the same date. Low-stock and course-end pushes get no such 30 days: they stop as soon as the plan isn't active, and an account that never had a plan gets none. After that nothing is sent and nothing is deleted; subscribing again resumes reminders. A reminder that came while the plan was active and is acted on after it ended saves nothing, and a notification says the dose wasn't recorded (or the reminder wasn't snoozed) because it needs a subscription. Apple's billing grace period is on and still counts as active.
+- Does: Outside the import and Pro exceptions in SUB-1 and SUB-5, a lapsed subscriber keeps reading Today, Medicines, History and Reports. Taking, adding, editing, pausing and deleting medicines open the paywall; deleting the account stays free. Dose reminders keep coming for 30 days after the plan's last known end (30 days after sign-up for an account that never had a plan), without Take or Snooze, each with the date they stop, and Today names the same date. Low-stock and course-end pushes get no such 30 days: they stop as soon as the plan isn't active, and an account that never had a plan gets none. After that nothing is sent and nothing is deleted; subscribing again resumes reminders. A reminder that came while the plan was active and is acted on after it ended saves nothing, and a notification says the dose wasn't recorded (or the reminder wasn't snoozed) because it needs a subscription. Apple's billing grace period is on and still counts as active.
 - Surfaces: ios, server
 - Check: server: an expired entitlement → reads succeed, changes return 402, dose reminders carry "Reminders stop on <date>." with no actions until 30 days after the stored end, then none are sent, and resubscribing brings back the actions; a never-paid account stops 30 days after it was created; low-stock and course-end pushes stop at once while dose reminders go on; a store check that finds the plan inactive keeps the last known end. A plan RevenueCat still lists after its end date (Apple's billing grace period) keeps access, and the server asks RevenueCat again within the hour (`packages/subscriptions/src/server/domain.spec.ts`).
   - phone: Mark as taken or Snooze on an older reminder after the plan ended leaves the dose as it was and shows the "Dose not recorded" or "Reminder not snoozed" notification, in both languages (`apps/capshug/mobile/src/features/reminders/reminders.spec.tsx`).
@@ -380,7 +381,7 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### TOD-2 Due now, with "Took all"
 
-- Does: What is due now is one card, and one button records every dose on it.
+- Does: The Due now card offers Took all for multiple doses only when none needs a timing confirmation. Recheck at the tap so a dose that just became very late still gets an individual choice.
 - Surfaces: ios, server
 - Check: phone: four doses due at 08:00 → Took all → all four taken; server: four doses `taken`, and stock drops for each.
 
@@ -491,9 +492,9 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### REM-5 Actions on the reminder
 
-- Does: "Mark as taken", "Snooze 5 min" and "Snooze 15 min", from the lock screen without opening the app. A snooze replaces the follow-up.
+- Does: "Mark as taken", "Snooze 5 min" and "Snooze 15 min", from the lock screen without opening the app. A snooze replaces the follow-up. If any dose needs Today’s timing review, Mark as taken records none of the group and asks you to open Capshug to check the time.
 - Surfaces: ios, server
-- Check: phone: a push from the local server → Mark as taken → server: the dose is taken. Snooze 5 → the push comes again 5 minutes later, with no follow-up.
+- Check: phone: a push from the local server → Mark as taken → server: the dose is taken. Snooze 5 → the push comes again 5 minutes later, with no follow-up. Keep an 08:00 notification for a medicine also due at 16:00. At 15:12, Mark as taken leaves the whole group unchanged and shows a notice. Snooze still works.
 
 ### REM-6 Clear the reminder on other devices
 
@@ -528,9 +529,10 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 
 ### REM-10 Take from the alarm
 
-- Does: The alarm's Mark as taken button stops the alarm and records the dose without opening the app.
+- Does: The alarm's Mark as taken button stops the alarm and records the dose without opening the app unless Today would ask about the time. Then the whole group stays unchanged and the alarm opens Today where iOS permits.
 - Surfaces: ios, server
 - Check: iOS simulator: let the alarm ring → Mark as taken (in the Dynamic Island; simulator screenshots don't show it, the accessibility tree does) → the alarm stops and the server has the dose taken.
+  - Keep a grouped alarm until one dose needs timing review. Mark as taken stops it without recording either dose. Check that Today opens when allowed.
   - phone: the alarm hands Swift its doses in the shape the Take intent reads (`packages/apple/src/mobile/native.spec.ts`).
 
 ### REM-12 Low-stock alert
@@ -551,11 +553,11 @@ A hard paywall with a free week on the yearly plan, as in Tastik. There is no fr
 - Surfaces: server
 - Check: server: pause a medicine, then POST "Mark as taken" from an old reminder → 409 with `code: "medicine_paused"`, and no dose is recorded.
 
-### REM-17 Clear what the old app left scheduled
+### REM-17 Keep reminders during an upgrade
 
-- Does: The first time Capshug opens after the update, cancel every AlarmKit alarm and local notification the old app scheduled ahead, whether or not the medicines are brought in, so a dose taken early doesn't ring and no dose reminds twice. It runs once per install, so Capshug's own alarms (REM-9) stay; schedule them only after it has run. Nothing happens on Android.
-- Surfaces: ios
-- Check: iOS simulator: install the old app with an Alarm medicine due in 10 minutes, update to Capshug and open it → no alarm or pending local notification is left, and only the server's reminder arrives; open it again → nothing changes.
+- Does: Leave the old app’s scheduled reminders in place during sign-in, Not now, failed import and notification denial. Explain that delivery depends on the phone and people should check their schedules. After a successful import from this phone, switch only when this account has a scheduled dose eligible for reminders and the phone has registered successfully. Starting fresh, importing elsewhere or leaving medicines behind requires explicit confirmation before replacing old reminders. Once switched, keep the new alarms and remove them on sign-out. Android has no legacy schedules.
+- Surfaces: ios, server
+- Check: iOS simulator: install the old app with a dose due in 10 minutes, update and stop before import → the old reminder remains. Retry a failed import and restore denied permission → this phone registers and only the replacement reminds. Reopen → no duplicates. Start fresh → Cancel keeps old reminders, Replace switches them. Sign out → no reminders for the previous account.
 
 ## Stock and refills
 
@@ -839,15 +841,15 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 
 ### SYS-3 Take from the widget
 
-- Does: The widget's Take button records the dose.
+- Does: The widget shows Take only when Today would record the dose without a timing warning. The dose stays visible outside that window. Tapping a stale button checks the time again before recording.
 - Surfaces: ios, server
-- Check: iOS simulator: Take on the widget → server: the dose is taken; the widget moves on to the next dose.
+- Check: iOS simulator: schedule 08:00 and 16:00 → both widgets show the 08:00 dose without Take before 07:30 and with Take at 07:30. Leave it pending until 15:12 → Take disappears and a stale tap records nothing. Take within the window → the server records the dose and the widget moves on.
 
 ### SYS-4 Siri: log a dose
 
-- Does: "I took my Losartana in Capshug". It asks for the amount on as-needed medicines.
+- Does: "I took my Losartana in Capshug". Siri directs the person to check the time in Capshug when Today would ask about timing. It asks for the amount on as-needed medicines.
 - Surfaces: ios, server
-- Check: iOS simulator: run the shortcut from the Shortcuts app → server: the dose is taken.
+- Check: iOS simulator: run the shortcut from the Shortcuts app → server: the dose is taken. Repeat with an early or very late dose → Siri explains in both languages that nothing was recorded and the dose stays pending.
 
 ### SYS-5 Siri: refill
 
@@ -973,7 +975,7 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 
 ### IMP-1 The update leaves the old data alone
 
-- Does: Capshug never deletes or moves the old database files, so the import can run again if it fails. People whose 4.x medicines are still on the device, never moved by 5.x, bring their 5.x medicines in now and are told the older ones come later; with no 5.x medicines yet, or no 5.x database because they updated from 4.x without opening 5.x, they're told their medicines are safe on this device, on the first run and in Settings. The 4.x medicines need the App Group import with its own import and receipt, since the account's one import holds the 5.x medicines.
+- Does: Capshug never deletes or moves the old database files, so the import can run again if it fails. People whose 4.x medicines are still on the device, never moved by 5.x, bring their 5.x medicines in now and are asked to check their schedules and add any missing medicines; with no 5.x medicines yet, or no 5.x database because they updated from 4.x without opening 5.x, they're told their medicines are safe on this device, on the first run and in Settings. The 4.x medicines need the App Group import with its own import and receipt, since the account's one import holds the 5.x medicines.
 - Surfaces: ios
 - Check: iOS simulator: install a build of the old app, add a medicine, install Capshug over it → the old database file is still in the app's folder.
 
@@ -1058,9 +1060,9 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 
 ### PLT-14 Working with no connection
 
-- Does: Today shows the last loaded day, and Take, Skip and Snooze are queued until the phone is back online.
+- Does: Today shows the last loaded day, and Take, Skip and Snooze are queued until the phone is back online. Signing out warns when dose changes are waiting to sync. Cancel keeps them on the phone.
 - Surfaces: ios
-- Check: phone: airplane mode → Take → "Will sync" → back online → server: the dose is taken at the original time.
+- Check: phone: airplane mode → Take → "Will sync" → Sign out → warning → Cancel → back online → server: the dose is taken at the original time.
 
 ### PLT-16 Update required
 

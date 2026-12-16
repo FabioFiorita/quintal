@@ -1010,7 +1010,7 @@
         }
       }
     },
-    "/api/lists/describe": {
+    "/api/lists/describe-openai-v1": {
       "post": {
         "requestBody": {
           "required": true,
@@ -10326,7 +10326,7 @@
         }
       }
     },
-    "/api/lists/{listId}/items/smart-add": {
+    "/api/lists/{listId}/items/smart-add-openai-v1": {
       "post": {
         "parameters": [
           {

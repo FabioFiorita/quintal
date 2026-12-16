@@ -7,7 +7,7 @@ import WidgetKit
 struct TakeAlarmDosesIntent: LiveActivityIntent {
   static let title: LocalizedStringResource = "widget.take"
   static let isDiscoverable = false
-  static let supportedModes: IntentModes = .background
+  static let supportedModes: IntentModes = [.background, .foreground(.dynamic)]
 
   @Parameter(title: "widget.alarm")
   var alarm: String
@@ -26,7 +26,17 @@ struct TakeAlarmDosesIntent: LiveActivityIntent {
     if let id = UUID(uuidString: alarm) {
       try? AlarmManager.shared.stop(id: id)
     }
-    await NextMedicine.take(doses: AlarmDose.decode(doses))
+    let group = AlarmDose.decode(doses)
+    if AlarmDose.needsReview(group, at: .now) {
+      // The alarm intent can report background even when the app is already on screen.
+      // Queue Today first so a cancelled foreground request can't swallow the route.
+      RequestedPages.open("/(tabs)/(today)")
+      if systemContext.currentMode == .background && systemContext.currentMode.canContinueInForeground {
+        try await continueInForeground()
+      }
+      return .result()
+    }
+    await NextMedicine.take(doses: group.map { AlarmDose(id: $0.id, version: $0.version) })
     WidgetCenter.shared.reloadAllTimelines()
     return .result()
   }

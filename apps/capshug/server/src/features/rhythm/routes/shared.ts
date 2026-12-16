@@ -10,7 +10,7 @@ import { localeFrom } from "@quintal/auth/server";
 import type { Context } from "hono";
 import type { PushMessage } from "../../../integrations/push/messages.ts";
 import type { DosesContext } from "../../doses/domain.ts";
-import type { MedicinesEnv } from "../../medicines/routes/shared.ts";
+import { requireGenerationAccess, type MedicinesEnv } from "../../medicines/routes/shared.ts";
 import type { ReminderDevice } from "../../reminders/notices.pure.ts";
 import { sendPushes } from "../../reminders/push.ts";
 import type { Milestone } from "../chapters.pure.ts";
@@ -29,10 +29,12 @@ export function chapterLanguage(context: Context<MedicinesEnv>) {
 }
 
 export function sentencesWriter(
+  accountId: string,
   context: Context<MedicinesEnv>,
   language: ReturnType<typeof chapterLanguage>,
 ) {
   return async (facts: ChapterFact[]) => {
+    await requireGenerationAccess(context.env, accountId);
     const written = await context.env.ai.model.generate(chapterWritingRequest(facts, language));
     const fitting = chapterSentences(facts, written.sentences);
     if (fitting === null) throw new AiError("ai_failed");

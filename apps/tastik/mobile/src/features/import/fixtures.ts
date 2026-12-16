@@ -1,6 +1,6 @@
 import type { OldAppFixture } from "@quintal/import/device/local";
 import type { OldRow } from "@quintal/import/device";
-import { oldTastik3Store, oldTastikDatabase, oldTastikFlags, oldTastikSyncFile } from "./find.ts";
+import { oldTastikDatabase, oldTastikSyncFile } from "./find.ts";
 
 const june = (day: number, hour = 10) => Date.UTC(2026, 5, day, hour);
 
@@ -142,18 +142,19 @@ export const edgeLists = {
   ],
 };
 
-const settled = { [oldTastikFlags.moved]: true, [oldTastikFlags.offered]: true };
+export const oldTastik3Store = "default.store";
+
+const olderFiles = { [oldTastik3Store]: { ZTASK: [{ Z_PK: 1, ZTITLE: "Older list" }] } };
+const currentFiles = { [oldTastikDatabase]: everydayLists, [oldTastikSyncFile]: everydaySync };
 
 export const oldTastikPhones = {
-  everyday: {
-    files: { [oldTastikDatabase]: everydayLists, [oldTastikSyncFile]: everydaySync },
-    settings: settled,
+  everyday: { files: currentFiles, settings: {} },
+  untidy: { files: { [oldTastikDatabase]: untidyLists }, settings: {} },
+  mixed: {
+    files: { ...currentFiles, ...olderFiles },
+    settings: { has_migrated_legacy_data: false, has_seen_legacy_migration_prompt: true },
   },
-  untidy: { files: { [oldTastikDatabase]: untidyLists }, settings: settled },
-  skippedMove: {
-    files: { [oldTastikDatabase]: everydayLists, [oldTastikSyncFile]: everydaySync },
-    settings: { [oldTastikFlags.moved]: false, [oldTastikFlags.offered]: true },
-  },
+  unsupported: { files: olderFiles, settings: {} },
   none: { files: {}, settings: {} },
 } satisfies Record<string, OldAppFixture>;
 
@@ -161,24 +162,5 @@ export type OldTastikPhone = keyof typeof oldTastikPhones;
 
 export const edgeTastikPhone: OldAppFixture = {
   files: { [oldTastikDatabase]: edgeLists },
-  settings: settled,
-};
-
-export const tastik3StillOnDevice: OldAppFixture = {
-  files: {
-    [oldTastikDatabase]: everydayLists,
-    [oldTastikSyncFile]: everydaySync,
-    [oldTastik3Store]: { ZTASK: [{ Z_PK: 1, ZTITLE: "Groceries" }] },
-  },
-  settings: { [oldTastikFlags.moved]: false },
-};
-
-export const tastik3EmptyStore: OldAppFixture = {
-  ...tastik3StillOnDevice,
-  files: { ...tastik3StillOnDevice.files, [oldTastik3Store]: {} },
-};
-
-export const skippedMoveNothingYet: OldAppFixture = {
-  ...oldTastikPhones.skippedMove,
-  files: { [oldTastikDatabase]: {} },
+  settings: {},
 };

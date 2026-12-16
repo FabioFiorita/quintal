@@ -93,6 +93,9 @@ export function createLocalNotifications({
     async showNotice(notice) {
       notices.push(notice);
     },
+    async hasOldAppReminders() {
+      return !oldAppCleared && (alarms.length > 0 || scheduled.length > 0);
+    },
     async clearOldAppReminders() {
       if (oldAppCleared) return;
       alarms = [];

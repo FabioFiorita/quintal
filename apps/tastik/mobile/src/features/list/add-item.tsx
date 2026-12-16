@@ -163,7 +163,7 @@ export function AddItem({
           onChange={setAmount}
           placeholder={t("list.amountField")}
           keyboard="decimal"
-          onSubmit={submit}
+          onSubmit={name.trim() ? submit : undefined}
         />
       ) : null}
       <View className="flex-row items-center gap-1.5">
@@ -185,7 +185,7 @@ export function AddItem({
             placeholder={dictation.placeholder(
               t(smart ? "smartAdd.placeholder" : "try.addPlaceholder"),
             )}
-            onSubmit={submit}
+            onSubmit={name.trim() ? submit : undefined}
             trailing={dictation.mic}
           />
         </View>

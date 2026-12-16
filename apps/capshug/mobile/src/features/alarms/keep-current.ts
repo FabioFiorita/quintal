@@ -10,6 +10,7 @@ import { isTransient } from "@quintal/api/client";
 import type { AlarmClock, PhoneAlarm } from "@quintal/apple";
 import type { ErrorReporting } from "@quintal/integrations/mobile";
 import { matchQuery, MutationObserver, type QueryClient } from "@tanstack/react-query";
+import { oldRemindersKey } from "../reminders/old-reminders.ts";
 import { requiresSubscription } from "../paywall/requires-subscription.ts";
 import { onScheduleChange } from "../reminders/schedule-changes.ts";
 import { alarmHorizonMs, coveredDoses, planAlarms, type PlannedAlarm } from "./plan.ts";
@@ -44,6 +45,7 @@ function notRegisteredHere(error: unknown) {
 
 export function keepAlarmsCurrent({
   clock,
+  preserveOld,
   client,
   queryClient,
   t,
@@ -55,6 +57,7 @@ export function keepAlarmsCurrent({
   now = () => Date.now(),
 }: {
   clock: AlarmClock;
+  preserveOld: () => Promise<boolean>;
   client: CapshugClient;
   queryClient: QueryClient;
   t: Translate;
@@ -115,6 +118,7 @@ export function keepAlarmsCurrent({
   }
 
   async function write() {
+    if (await preserveOld()) return;
     const access = await clock.access();
     if (access === "unsupported") return;
     try {
@@ -151,7 +155,12 @@ export function keepAlarmsCurrent({
   const stopChanges = onScheduleChange(client, queryClient, refresh, fallback);
   const stopAccess = queryClient.getQueryCache().subscribe((event) => {
     if (event.type !== "updated" || event.action.type !== "success") return;
-    if (matchQuery({ queryKey: alarmAccessKey, exact: true }, event.query)) void refresh();
+    if (
+      matchQuery({ queryKey: alarmAccessKey, exact: true }, event.query) ||
+      (event.query.state.data === false &&
+        matchQuery({ queryKey: oldRemindersKey, exact: true }, event.query))
+    )
+      void refresh();
   });
   const stopReturns = appReturns(() => void refresh());
   void refresh();

@@ -1,5 +1,11 @@
 import type { AmountWording } from "../medicines/amount.pure.ts";
-import type { AlertKind, DoseUnit, DoseVerb, MedicineForm } from "../medicines/domain.ts";
+import type {
+  AlertKind,
+  DoseUnit,
+  DoseVerb,
+  MedicineForm,
+  ScheduleInput,
+} from "../medicines/domain.ts";
 import { addDays, localDateOf, localDueOf, wallTimeOn } from "../medicines/occurrences.pure.ts";
 
 export const followUpAfterMinutes = 30;
@@ -20,6 +26,9 @@ export interface DueNotice {
   timeZone: string;
   alert: AlertKind;
   dueAt: string;
+  missedAt: string | null;
+  scheduleKind: ScheduleInput["kind"] | null;
+  nextDoseAt: string | null;
   nextNotifyAt: string;
   snoozedUntil: string | null;
   takeable: boolean;

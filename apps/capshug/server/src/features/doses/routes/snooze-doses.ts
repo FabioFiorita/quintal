@@ -26,7 +26,7 @@ const route = createRoute({
 export const snoozeDosesRoute = medicineRoutes().openapi(route, async (context) => {
   const { doses, minutes, snoozedAt } = context.req.valid("json");
   return context.json(
-    await snoozeDoses(await medicinesContext(context, "change"), doses, minutes, snoozedAt),
+    await snoozeDoses(await medicinesContext(context, "track"), doses, minutes, snoozedAt),
     200,
   );
 });

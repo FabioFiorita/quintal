@@ -3,6 +3,7 @@ export type AlarmAccess = "unsupported" | "not_asked" | "denied" | "allowed";
 export interface AlarmDose {
   readonly id: string;
   readonly version: number;
+  readonly reviewAt?: string;
 }
 
 export interface PhoneAlarm {
