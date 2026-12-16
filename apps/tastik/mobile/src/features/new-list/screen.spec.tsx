@@ -1,5 +1,6 @@
 import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { TastikApiError } from "@tastik/client";
+import { v4Seed } from "@tastik/client/testing";
 import type { ItemDraft } from "@tastik/contracts";
 import { beforeEach, describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -174,6 +175,28 @@ describe("a new list on the phone", () => {
     await new Promise(requestAnimationFrame);
     expect(await client.listLists()).toEqual([]);
     expect(routerNavigations()).toEqual([]);
+  });
+
+  test("returning accounts can make a basic list by name without paid customizations", async () => {
+    const { client } = await show(<NewListScreen />, {
+      subscribed: false,
+      before: async (local) => {
+        await local.importV4Data(v4Seed);
+      },
+    });
+    await page.getByRole("textbox", { name: "List name" }).fill("Market");
+    expect(page.getByRole("button", { name: english.describe }).query()).toBeNull();
+    expect(page.getByLabelText("Plane", { exact: true }).query()).toBeNull();
+    expect(page.getByLabelText("Teal", { exact: true }).query()).toBeNull();
+    await page.getByRole("button", { name: "Create", exact: true }).click();
+    await expect
+      .poll(async () => {
+        const selected = await client.v4ActiveLists();
+        return (await client.listLists())
+          .filter((list) => selected?.listIds.includes(list.id))
+          .map((list) => list.name);
+      })
+      .toEqual(["Market", "Groceries"]);
   });
 
   test("names a list with the icon and colour picked for it", async () => {

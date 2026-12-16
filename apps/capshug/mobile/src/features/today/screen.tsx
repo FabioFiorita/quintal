@@ -195,6 +195,13 @@ function TodayList({
   const dueNow = rows(plan.dueNow);
   const missed = rows(plan.missed);
   const done = rows(plan.done);
+  const undoable = actions.undoable?.doses.every(
+    (dose) =>
+      !dose.localDue.startsWith(day.date) ||
+      day.done.some(({ id, version }) => id === dose.id && version === dose.version),
+  )
+    ? actions.undoable
+    : undefined;
   const whenNeeded = medicines
     .filter(takesAsNeeded)
     .sort((a, b) => a.name.localeCompare(b.name, locale, { sensitivity: "base" }));
@@ -364,10 +371,10 @@ function TodayList({
           </Section>
         ) : null}
       </TodayPage>
-      {actions.undoable ? (
+      {undoable ? (
         <FloatingBar>
           <View className="flex-1">
-            <Text>{undoText(t, actions.undoable)}</Text>
+            <Text>{undoText(t, undoable)}</Text>
           </View>
           <Button kind="secondary" label={t("today.undo")} onPress={() => actions.undo()} />
         </FloatingBar>

@@ -1,6 +1,9 @@
 import { onlineManager, QueryObserver, type QueryClient } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { TastikApiError, TastikOfflineError } from "../../errors.ts";
+import { subscriptionQueryOptions } from "../subscription/subscription.ts";
+import { v4Seed } from "../imports/adapters/fixtures.ts";
+import { v4ActiveListsQueryOptions } from "../imports/active-lists.ts";
 import { changeNameMutationOptions } from "../account/change-name.ts";
 import { sessionKey, sessionQueryOptions } from "../account/session.ts";
 import { signOutMutationOptions } from "../account/sign-out.ts";
@@ -79,6 +82,86 @@ test("keeps a tick that was still sending when the app closed, and sends it agai
     true,
   );
 });
+
+test("does not queue a tick for a known read-only imported list", async () => {
+  const returning = createLocalTastikClient({ subscribed: false });
+  await returning.importV4Data(v4Seed);
+  const cache = createTastikQueryClient(returning);
+  const id = (await returning.v4ActiveLists())!.listIds[0]!;
+  await returning.setV4ActiveLists({ listIds: [] });
+  await cache.fetchQuery(subscriptionQueryOptions(returning));
+  await cache.fetchQuery(v4ActiveListsQueryOptions(returning));
+  const detail = listQueryOptions(returning, id);
+  const original = await cache.fetchQuery(detail);
+  onlineManager.setOnline(false);
+  const mutation = cache.getMutationCache().build(cache, updateItemMutationOptions(returning));
+  const tick = mutation.execute({
+    listId: id,
+    itemId: original.items[0]!.id,
+    changes: { done: true },
+  });
+  try {
+    await expect(tick).rejects.toMatchObject({ status: 402 });
+    expect(cache.getQueryData(detail.queryKey)).toEqual(original);
+  } finally {
+    cache.clear();
+  }
+});
+
+test.each([true, false])(
+  "rechecks an offline add after reopening with the imported list still selected: %s",
+  async (selected) => {
+    const returning = createLocalTastikClient({ subscribed: false });
+    await returning.importV4Data(v4Seed);
+    const active = v4ActiveListsQueryOptions(returning);
+    const before = createTastikQueryClient(returning);
+    const storage = memoryOfflineStorage();
+    await before.fetchQuery(sessionQueryOptions(returning));
+    const selection = await before.fetchQuery(active);
+    const id = selection!.listIds[0]!;
+    const detail = listQueryOptions(returning, id);
+    await before.fetchQuery(detail);
+    const stop = await keepOffline(before, storage, { throttleTime: 0 });
+    onlineManager.setOnline(false);
+    const item = { id: returning.newId(), name: "Pears" };
+    void before
+      .getMutationCache()
+      .build(before, createItemMutationOptions(returning))
+      .execute({ listId: id, item })
+      .catch(() => undefined);
+    await vi.waitFor(() => expect(storage.saved()?.clientState.mutations).toHaveLength(1));
+    stop();
+    before.clear();
+    const reopened = createTastikQueryClient(returning);
+    const stopReopened = await keepOffline(reopened, storage, { throttleTime: 0 });
+    reopened.mount();
+    const stopDetail = new QueryObserver(reopened, detail).subscribe(() => {});
+    const stopActive = new QueryObserver(reopened, active).subscribe(() => {});
+    try {
+      expect(reopened.getQueryData(active.queryKey)).toEqual(selection);
+      expect(reopened.getQueryData(detail.queryKey)?.items.at(-1)).toMatchObject(item);
+      if (!selected) await returning.setV4ActiveLists({ listIds: [] });
+      onlineManager.setOnline(true);
+      await vi.waitFor(() => expect(reopened.isMutating()).toBe(0));
+      expect(
+        (await returning.getList(id)).items.filter((entry) => entry.id === item.id),
+      ).toHaveLength(selected ? 1 : 0);
+      if (!selected)
+        await vi.waitFor(() => {
+          expect(reopened.getQueryData(active.queryKey)).toEqual({ listIds: [] });
+          expect(reopened.getQueryData(detail.queryKey)?.items).not.toContainEqual(
+            expect.objectContaining(item),
+          );
+        });
+    } finally {
+      stopDetail();
+      stopActive();
+      stopReopened();
+      reopened.unmount();
+      reopened.clear();
+    }
+  },
+);
 
 test("restores only what still matches the contracts", async () => {
   const storage = memoryOfflineStorage();

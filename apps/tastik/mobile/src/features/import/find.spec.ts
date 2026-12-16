@@ -159,7 +159,7 @@ describe.each(Object.entries(phones))("old Tastik lists read from %s", (_, phone
         { name: "Bike ride", kind: "simple", done: true },
       ],
     });
-    expect(byName.get("Old ideas")).toMatchObject({ icon: "list", color: "green" });
+    expect(byName.get("Old ideas")).toMatchObject({ icon: "list", color: "green", archived: true });
     expect(byName.get("Welcome to Tastik")).toMatchObject({ icon: "star", color: "blue" });
   });
 
