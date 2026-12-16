@@ -107,12 +107,12 @@ This file is temporary. Each entry is one feature of the first release, with the
 ### ACC-12 Delete account (site promises this)
 
 - Does: "Delete your account?" deletes the account and every list it owns, and revokes Sign in with Apple tokens.
-  - With an active App Store subscription, the screen first says "Your subscription keeps renewing until you cancel it" and offers Manage subscription. With a web subscription, it says "Deleting also cancels your subscription."
+  - With an active App Store subscription, the screen first says "Your subscription keeps renewing until you cancel it" and offers Manage subscription. With a renewing web subscription, it recommends cancelling first because automatic cancellation can fail.
   - A web subscription is cancelled, if RevenueCat's API allows it.
   - The customer is deleted from RevenueCat.
 - Surfaces: web, ios, desktop, server
 - Check: server: an Apple-signed account deletes → `GET /api/auth/get-session` returns no session, its lists are gone, and the stubbed Apple revoke and RevenueCat delete were called.
-  - web: an App Store subscriber sees the renewal warning and Manage subscription before Delete; a web subscriber sees that deleting cancels it.
+  - web: an App Store subscriber sees the renewal warning and Manage subscription before Delete; a web subscriber sees the risk of another charge and can cancel the deletion.
 
 ## Subscriptions and paywall
 
@@ -558,7 +558,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### SHR-14 Invited people edit for free
 
-- Does: The owner's subscription covers a shared list. Someone invited to it sees the invitation, accepts or declines it, edits items, tags and attachments, and leaves it without subscribing. Their own lists, copies of the shared list, Describe a list and Smart Add still need their own subscription. When the owner's subscription lapses, the list is read-only for everyone on it.
+- Does: The owner's subscription covers a shared list. Someone invited to it sees the invitation, accepts or declines it, edits items, tags and attachments, and leaves it without subscribing. Their own lists outside the v4 allowance, duplicates, Describe a list and Smart Add still need their own subscription. When the owner’s subscription lapses, invited editors lose write access. The owner needs paid access or an eligible v4 list to edit.
 - Surfaces: web, ios, desktop, server
 - Check: server: B without a subscription accepts A's invitation and adds, edits and deletes items, tags and attachments; B's new list and B's copy of A's list answer 402 `subscription_required`; A lapses → B's change answers 402 `owner_subscription_required` and A's answers 402 `subscription_required`.
   - web and phone: B with no subscription, no lists and A's invitation opens the lists, not onboarding or the paywall, accepts and adds an item.
@@ -620,12 +620,13 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 - Does: Once, on the iPhone or iPad that has the v4 data, right after sign-in and before the rest of onboarding and the paywall.
   - Reads v4's local SQLite (lists, tags, items and their settings) from a copy, so the old files stay untouched.
-  - People whose 3.x lists are still on the device, never moved by v4, bring their 4.x lists in now and are told the older ones come later; with no 4.x lists yet, or no 4.x database because they updated from 3.x without opening v4, they're told their lists are safe on this device, on the first run and in Settings. The 3.x lists need the App Group import with its own import and receipt, since the account's one import holds the 4.x lists.
+  - With only pre-v4 data, show normal onboarding with no import offer in Settings. With mixed stores, count and import only supported v4 lists, items and tags. Leave earlier stores untouched.
   - Shows "Lists: n / Items: n" and imports them with new IDs.
   - Negative stepper values become 0, and the import says how many rows changed.
-  - A second try returns the first receipt ("You can import once into this account").
+  - A second try shows the original receipt without adding the lists again.
   - Lists shared with you over iCloud aren't included; their owners import and share again.
-  - Someone who never paid can import and read before subscribing. Editing needs the subscription or the free week.
+  - A successful import with at least one list, including a previous import, keeps the account’s free allowance on every device. A new account or an empty receipt gets no allowance. Restoring lifetime Pro is separate.
+  - Choose up to three owned Simple or Stepper lists. Count up to 100 items across them, including completed items, and three tags per list. Received lists do not count. Other lists stay readable and copyable. Keep excess data and allow reductions. Recheck queued changes on reconnect. Starting a share, adding attachments to owned lists, custom icons and colors, and AI still require paid access.
 - Surfaces: ios, server
 - Check: server: a seeded import payload → the counts match; the same payload again → the same receipt.
   - iOS simulator: a seeded v4 install → sign in → Import → the server's list, item and tag counts match the seed.
@@ -904,7 +905,7 @@ Not in the first release:
 | ----------------------------------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------- |
 | `lists.name`, `type` (simple, calculator, stepper, kanban, multi) | list name, kind                   | A blank name becomes "Untitled List".                                                 |
 | `lists.icon` (SF Symbol), `color` (hex integer)                   | icon, colour                      | Symbols map to the Lucide set; colours to the nearest of the palette.                 |
-| `lists.status` (active, archived)                                 | —                                 | Archived lists import as ordinary lists.                                              |
+| `lists.status` (active, archived)                                 | —                                 | Archived lists start unselected. Earlier imports lost this flag.                      |
 | `lists.sort_by`, `sort_ascending`, `show_completed`               | per-person list preferences       | LST-11, LST-14                                                                        |
 | `lists.hide_checkbox`, `show_total`                               | list settings                     | LST-12, LST-13                                                                        |
 | `list_tags.name`                                                  | tag                               | Duplicates merge, ignoring case.                                                      |

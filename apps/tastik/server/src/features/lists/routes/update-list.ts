@@ -1,4 +1,4 @@
-import { listSchema, updateListSchema } from "@tastik/contracts";
+import { isV4FreeKind, listSchema, updateListSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { updateList } from "../domain.ts";
@@ -27,7 +27,15 @@ export const updateListRoute = listRoutes().openapi(route, async (context) => {
   const { listId } = context.req.valid("param");
   const changes = context.req.valid("json");
   return context.json(
-    await updateList(await listChangeContext(context, listId), listId, changes),
+    await updateList(
+      await listChangeContext(
+        context,
+        listId,
+        changes.kind && !isV4FreeKind(changes.kind) ? "paid" : "edit",
+      ),
+      listId,
+      changes,
+    ),
     200,
   );
 });

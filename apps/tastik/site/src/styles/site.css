@@ -1,6 +1,7 @@
 @import "@tastik/web/theme.css";
 
 @source "../../../../../packages/landing/src";
+@source "../../../web/src/ui/amount-input.tsx";
 
 @theme {
   --font-weight-title: 700;

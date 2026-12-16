@@ -4,8 +4,8 @@ import type { ImportOffer } from "../client/offer.ts";
 export interface ImportRowWords {
   readonly offer: string;
   readonly offerDetail: string;
-  readonly waiting: string;
-  readonly waitingDetail: string;
+  readonly waiting?: string;
+  readonly waitingDetail?: string;
   readonly imported: string;
 }
 
@@ -24,6 +24,8 @@ export function ImportRow({
   if (row === "offer") {
     return <LinkRow label={words.offer} detail={words.offerDetail} onPress={onOpen} />;
   }
-  if (row === "waiting") return <InfoRow label={words.waiting} detail={words.waitingDetail} />;
+  if (row === "waiting") {
+    return words.waiting ? <InfoRow label={words.waiting} detail={words.waitingDetail} /> : null;
+  }
   return <InfoRow label={words.imported} value={importedOn} />;
 }

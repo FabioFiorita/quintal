@@ -29,13 +29,13 @@ export interface ImportWords {
   readonly failedBody: string;
   readonly tryAgain: string;
   readonly continue: string;
-  readonly waitingTitle: string;
-  readonly waitingBody: string;
+  readonly waitingTitle?: string;
+  readonly waitingBody?: string;
   readonly receiptTitle: string;
   readonly receiptBody: (importedOn: string) => string;
   readonly adjusted: (count: number) => string;
   readonly leftBehind: (count: number) => string;
-  readonly olderLater: string;
+  readonly olderLater?: string;
 }
 
 export interface ImportScreenEvents {
@@ -179,6 +179,7 @@ export function ImportScreen({
   }
 
   if (state === "waiting") {
+    if (!words.waitingTitle || !words.waitingBody) return null;
     return (
       <ActionScreen>
         <Message title={words.waitingTitle} body={words.waitingBody} />

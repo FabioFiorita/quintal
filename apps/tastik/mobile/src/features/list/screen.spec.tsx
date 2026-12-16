@@ -7,6 +7,29 @@ import { ListDetailScreen } from "./screen.tsx";
 describe("a list on the phone", () => {
   const { show } = useTestScreen();
 
+  test("shows an imported mixed list's hidden total only after the owner asks", async () => {
+    const { client } = await show(
+      <FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />,
+      {
+        lists: [
+          {
+            name: "Weekend",
+            kind: "multi",
+            showTotal: false,
+            items: [{ kind: "calculator", name: "Coffee", amount: 24 }],
+          },
+        ],
+      },
+    );
+    await page.getByRole("button", { name: "Sort and show" }).click();
+    const total = page.getByRole("switch", { name: "Show the total" });
+    expect(total.element()).not.toBeChecked();
+    await total.click();
+    await expect.poll(async () => (await client.listLists())[0]?.showTotal).toBe(true);
+    await page.getByRole("button", { name: "Close" }).first().click();
+    await expect.element(page.getByText("Total", { exact: true })).toBeVisible();
+  });
+
   test("SHR-11: pulling down an open list shows items added elsewhere", async () => {
     const ids = { list: "" };
     const { client } = await show(
@@ -24,6 +47,21 @@ describe("a list on the phone", () => {
     await expect.element(control).toBeInTheDocument();
     (control.element() as unknown as { pull: () => void }).pull();
     await expect.element(page.getByText("Lawn")).toBeVisible();
+  });
+
+  test("keeps typing after each add and closes the keyboard on empty Done", async () => {
+    await show(<FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />, {
+      lists: [{ name: "Groceries", kind: "simple" }],
+    });
+    const input = page.getByRole("textbox", { name: "Add an item" });
+    await input.click();
+    for (const item of ["Milk", "Bread"]) {
+      await userEvent.keyboard(`${item}{Enter}`);
+      await expect.element(page.getByText(item, { exact: true })).toBeVisible();
+      expect(input.element()).toHaveFocus();
+    }
+    await userEvent.keyboard("{Enter}");
+    expect(input.element()).not.toHaveFocus();
   });
 
   test("a kanban item in a multi list starts, then is marked done, and stays done", async () => {

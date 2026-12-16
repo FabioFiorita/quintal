@@ -1,4 +1,4 @@
-import { aiChoiceOnDevice, type AiChoiceOnDevice } from "@quintal/ai/client";
+import { aiChoiceOnDevice, type AiChoiceOnDevice, type AiChoiceStorage } from "@quintal/ai/client";
 import type { SpeechRecognition } from "@quintal/integrations/speech";
 import type { LocalSpeechReply } from "@quintal/integrations/speech/local";
 import type { Locale } from "@tastik/i18n";
@@ -12,7 +12,14 @@ export interface Integrations {
   reporting: ErrorReporting;
   purchases: Purchases;
   speech: SpeechRecognition;
-  aiChoice: AiChoiceOnDevice;
+  aiChoice: (accountId: string) => AiChoiceOnDevice;
+}
+
+export function accountAiChoice(storage: AiChoiceStorage, accountId: string) {
+  return aiChoiceOnDevice({
+    getItem: (key) => storage.getItem(`${key}:${accountId}`),
+    setItem: (key, value) => storage.setItem(`${key}:${accountId}`, value),
+  });
 }
 
 declare global {
@@ -64,7 +71,7 @@ export async function startIntegrations({
 }): Promise<Integrations> {
   const integrations = {
     ...(await integrationsFor({ locale, onLocalPurchase })),
-    aiChoice: aiChoiceOnDevice(localStorage),
+    aiChoice: (accountId: string) => accountAiChoice(localStorage, accountId),
   };
   if (checkout === undefined) return integrations;
   const { checkoutInBrowser } = await import("./purchases/checkout-in-browser.ts");
