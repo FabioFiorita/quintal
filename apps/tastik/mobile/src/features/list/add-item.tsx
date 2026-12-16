@@ -8,7 +8,7 @@ import {
   type ItemKind,
   type ListKind,
 } from "@tastik/contracts";
-import { numbers } from "@tastik/i18n";
+import { amountInput, numbers } from "@tastik/i18n";
 import { useRef, useState } from "react";
 import { Keyboard, View, type TextInputInstance } from "react-native";
 import { useRouter } from "expo-router";
@@ -27,7 +27,7 @@ import { aiProblemMessage, changeProblem, parseAmount, validName } from "../list
 
 import { ReviewItems, type Review } from "./review-items.tsx";
 const emptyDraft = { name: "", amount: "" };
-type Batch = { items: Item[]; text: string };
+type Batch = { items: Item[]; text: string; literalAmount?: number };
 export function AddItem({
   listId,
   listKind,
@@ -47,7 +47,15 @@ export function AddItem({
   const [review, setReview] = useState<Review & { draft: typeof draft }>();
   const { last, remember } = useToast();
   const createItem = useQuickAdd(listId, (item) =>
-    remember(item ? { items: [item], text: item.name } : undefined),
+    remember(
+      item
+        ? {
+            items: [item],
+            text: item.name,
+            literalAmount: item.kind === "calculator" ? item.amount : undefined,
+          }
+        : undefined,
+    ),
   );
   const smartAdd = usePreviewItems(listId);
   const remove = useBulkItems();
@@ -158,9 +166,14 @@ export function AddItem({
       { listId, change: { action: "undoAdd", expected } },
       {
         onSuccess: () => {
-          setDraft((current) =>
-            current.name || current.amount ? current : { name: batch.text, amount: "" },
-          );
+          setDraft((current) => {
+            if (current.name || current.amount) return current;
+            const amount =
+              itemKind === "calculator" && batch.literalAmount !== undefined
+                ? amountInput(batch.literalAmount, locale)
+                : "";
+            return { name: batch.text, amount };
+          });
           if (complete) complete();
         },
       },

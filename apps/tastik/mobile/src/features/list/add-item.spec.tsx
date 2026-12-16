@@ -243,6 +243,54 @@ describe("quick add on the phone", () => {
     },
   );
 
+  test.each([
+    ["pt-BR", "Adicione um item", "Valor", "19,99", "Adicionar", "Desfazer", 19.99],
+    ["en", "Add an item", "Amount", "24.90", "Add", "Undo", 24.9],
+    ["pt-BR", "Adicione um item", "Valor", "-12,30", "Adicionar", "Desfazer", -12.3],
+  ] as const)(
+    "Undo restores the literal price for a corrected name in %s (%s, %s, %s)",
+    async (locale, placeholder, amount, price, add, undo, expected) => {
+      const { client } = await show(list, {
+        locale,
+        lists: [{ name: "Market", kind: "calculator" }],
+      });
+      const entry = field(placeholder);
+      await entry.fill("Café");
+      await field(amount).fill(price);
+      await button(add).click();
+      await button(undo).click();
+      await expect.element(entry).toHaveValue("Café");
+      await entry.fill("Café especial");
+      await button(add).click();
+      await expect.element(field(amount)).toHaveValue("");
+      await entry.fill("Leite");
+      await button(add).click();
+      await expect.poll(() => itemNames(client)).toEqual(["Café especial", "Leite"]);
+      const [summary] = await client.listLists();
+      expect((await client.getList(summary!.id)).items).toMatchObject([
+        { name: "Café especial", amount: expected },
+        { name: "Leite", amount: 0 },
+      ]);
+    },
+  );
+
+  test("Undo leaves a newer priced draft intact", async () => {
+    const { client } = await show(list, {
+      locale: "pt-BR",
+      lists: [{ name: "Market", kind: "calculator" }],
+    });
+    const entry = field("Adicione um item");
+    await entry.fill("Café");
+    await field("Valor").fill("19,99");
+    await button("Adicionar").click();
+    await entry.fill("Leite");
+    await field("Valor").fill("2,50");
+    await button("Desfazer").click();
+    await expect.poll(() => itemNames(client)).toEqual([]);
+    await expect.element(entry).toHaveValue("Leite");
+    await expect.element(field("Valor")).toHaveValue("2,50");
+  });
+
   test("a price corrected in review belongs only to the reviewed item", async () => {
     const answer = { items: [draft({ name: "Café", amount: 18 })] };
     const { client } = await show(list, {
