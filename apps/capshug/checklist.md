@@ -840,15 +840,15 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 
 ### SYS-3 Take from the widget
 
-- Does: The widget's Take button records the dose.
+- Does: The widget shows Take only when Today would record the dose without a timing warning. The dose stays visible outside that window. Tapping a stale button checks the time again before recording.
 - Surfaces: ios, server
-- Check: iOS simulator: Take on the widget → server: the dose is taken; the widget moves on to the next dose.
+- Check: iOS simulator: schedule 08:00 and 16:00 → both widgets show the 08:00 dose without Take before 07:30 and with Take at 07:30. Leave it pending until 15:12 → Take disappears and a stale tap records nothing. Take within the window → the server records the dose and the widget moves on.
 
 ### SYS-4 Siri: log a dose
 
-- Does: "I took my Losartana in Capshug". It asks for the amount on as-needed medicines.
+- Does: "I took my Losartana in Capshug". Siri directs the person to check the time in Capshug when Today would ask about timing. It asks for the amount on as-needed medicines.
 - Surfaces: ios, server
-- Check: iOS simulator: run the shortcut from the Shortcuts app → server: the dose is taken.
+- Check: iOS simulator: run the shortcut from the Shortcuts app → server: the dose is taken. Repeat with an early or very late dose → Siri explains in both languages that nothing was recorded and the dose stays pending.
 
 ### SYS-5 Siri: refill
 

@@ -144,6 +144,29 @@ test("SYS-1: in Tokyo the same instant is the next late morning, so its 08:00 is
   expect(read.doses[0]?.dueAt).toBe("2026-12-04T23:00:00.000Z");
 });
 
+test("SYS-3 and SYS-4: only offer Take between Today’s early and very late warnings", async () => {
+  const token = await signUp();
+  await create(token, "Losartana", ["08:00", "16:00"]);
+  await create(token, "Metformina", ["08:00"]);
+
+  const [morning, dailyDose] = (await snapshot(token)).doses;
+  expect(morning).toMatchObject({
+    name: "Losartana",
+    dueAt: "2026-12-04T11:00:00.000Z",
+    takeFrom: "2026-12-04T10:30:00.000Z",
+    takeUntil: "2026-12-04T18:12:00.000Z",
+  });
+
+  expect(dailyDose).toMatchObject({
+    name: "Metformina",
+    takeFrom: "2026-12-04T10:30:00.000Z",
+    takeUntil: "2026-12-05T08:36:00.000Z",
+  });
+
+  clock.now = "2026-12-04T18:30:00.000Z";
+  expect((await snapshot(token)).doses[0]).toEqual(morning);
+});
+
 test("SYS-3: a dose taken leaves the widget, and a paused medicine isn't offered", async () => {
   const token = await signUp();
   await create(token, "Losartana", ["08:00"]);
