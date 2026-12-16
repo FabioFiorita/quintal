@@ -44,5 +44,5 @@ export function useAdditionUndo(listId: string) {
       )}
     </ToastRegion>
   );
-  return { added, toast };
+  return { added, toast, dismiss: () => toaster.dismiss("addition") };
 }

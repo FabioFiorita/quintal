@@ -355,6 +355,8 @@ const itemChanges = {
   stage: stage.optional(),
 };
 
+export const itemCreatedHeader = "Tastik-Item-Created";
+
 export const createItemSchema = z.object({
   id: newId.describe("Sending the same add twice to the same list returns the item made first."),
   name: nameSchema,

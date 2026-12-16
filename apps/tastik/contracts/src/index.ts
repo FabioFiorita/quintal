@@ -90,6 +90,7 @@ export {
   apiErrorCodes,
   apiErrorSchema,
   apiErrorWithAiSchema,
+  itemCreatedHeader,
   createItemSchema,
   createListSchema,
   invalidNameCode,

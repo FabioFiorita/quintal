@@ -1,4 +1,4 @@
-import { createItemSchema, itemSchema } from "@tastik/contracts";
+import { itemCreatedHeader, createItemSchema, itemSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { createItem } from "../domain.ts";
@@ -10,7 +10,13 @@ const route = createRoute({
   request: { params: listParams, body: jsonBody(createItemSchema) },
   responses: {
     201: {
-      description: "Item added at the end of the list",
+      description: "The new item or the current item on replay",
+      headers: {
+        [itemCreatedHeader]: {
+          description: "Only present on the original insert, never on replay.",
+          schema: { type: "string", enum: ["1"] },
+        },
+      },
       content: { "application/json": { schema: itemSchema } },
     },
     400: errorResponses[400],
@@ -26,8 +32,11 @@ const route = createRoute({
 export const createItemRoute = listRoutes().openapi(route, async (context) => {
   const { listId } = context.req.valid("param");
   const input = context.req.valid("json");
-  return context.json(
-    await createItem(await listChangeContext(context, listId), listId, input),
-    201,
+  const { item, created } = await createItem(
+    await listChangeContext(context, listId),
+    listId,
+    input,
   );
+  if (created) context.header(itemCreatedHeader, "1");
+  return context.json(item, 201);
 });

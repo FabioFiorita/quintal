@@ -34,7 +34,7 @@ export function AddItemForm({
 }) {
   const { t, locale } = useLanguage();
   const undo = useAdditionUndo(listId);
-  const creation = useQuickAdd(listId, (item) => undo.added([item]));
+  const creation = useQuickAdd(listId, (item) => (item ? undo.added([item]) : undo.dismiss()));
   const smartAdd = useSmartAddItems();
   const tagging = useBulkItems();
   const newId = useNewId();

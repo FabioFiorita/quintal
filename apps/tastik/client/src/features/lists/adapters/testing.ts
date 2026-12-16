@@ -745,6 +745,54 @@ export function testTastikClient(
       await rejectsWith(client.deleteTag(other.id, home.id), 404, "tag_not_found");
     });
 
+    test.each(["rename", "tick", "step", "price"])(
+      "a lost create response never grants Undo over another writer's %s",
+      async (change) => {
+        const kind = change === "step" ? "stepper" : change === "price" ? "calculator" : "simple";
+        const list = await listOf(kind);
+        const queryClient = createTastikQueryClient(client);
+        const confirmed = vi.fn();
+        const create = client.createItem.bind(client);
+        const response = vi.spyOn(client, "createItem").mockImplementationOnce(async (...args) => {
+          const added = await create(...args);
+          await client.updateItem(
+            list.id,
+            added.id,
+            change === "step"
+              ? { count: 3 }
+              : change === "price"
+                ? { amount: 19.99, version: added.version }
+                : change === "tick"
+                  ? { done: true }
+                  : { name: "Decaf", version: added.version },
+          );
+          throw new TypeError("Lost response");
+        });
+        const add = (name: string) =>
+          queryClient
+            .getMutationCache()
+            .build(queryClient, { ...createItemMutationOptions(client, confirmed), retryDelay: 0 })
+            .execute({ listId: list.id, item: { id: client.newId(), name } });
+        const replayed = await add("Coffee");
+        expect(response).toHaveBeenCalledTimes(2);
+        expect(confirmed.mock.calls).toEqual([[undefined]]);
+        expect(replayed).toMatchObject(
+          change === "step"
+            ? { count: 3 }
+            : change === "price"
+              ? { amount: 19.99 }
+              : change === "tick"
+                ? { done: true }
+                : { name: "Decaf" },
+        );
+        const fresh = await add("Tea");
+        expect(confirmed.mock.calls).toEqual([[undefined], [fresh]]);
+        expect((await client.getList(list.id)).items).toEqual([replayed, fresh]);
+        response.mockRestore();
+        queryClient.clear();
+      },
+    );
+
     test("undo an addition refuses a changed count even with the current timestamp", async () => {
       const list = await listOf("stepper");
       const created = await client.createItem(list.id, {
