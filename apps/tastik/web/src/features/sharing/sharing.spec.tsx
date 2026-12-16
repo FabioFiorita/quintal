@@ -6,6 +6,7 @@ import { useTestApp } from "../../testing.tsx";
 
 describe.each([700, 320])("sharing a list on a phone at %i pixels", (width) => {
   const { state, open } = useTestApp(width);
+  const messages = () => page.getByRole("alert").filter({ hasText: /\S/ });
   const dialog = () => page.getByRole("dialog");
   const confirm = (name: string) =>
     page.getByRole("alertdialog").getByRole("button", { name, exact: true }).click();
@@ -100,7 +101,7 @@ describe.each([700, 320])("sharing a list on a phone at %i pixels", (width) => {
         subscribed: false,
       });
       await page.getByRole("button", { name: accept }).click();
-      await expect.element(page.getByRole("alert")).toHaveTextContent(message);
+      await expect.element(messages()).toHaveTextContent(message);
       expect(await bea.listLists()).toEqual([]);
     },
   );
@@ -226,7 +227,7 @@ describe.each([700, 320])("sharing a list on a phone at %i pixels", (width) => {
       .toHaveAccessibleDescription("Simple, Shared, 0 of 1 done");
     await expect.element(heading).toHaveTextContent("Your lists");
     await expect.element(page.getByRole("button", { name: "Accept Party" })).toBeVisible();
-    await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+    await expect.element(messages()).not.toBeInTheDocument();
 
     await page.getByRole("link", { name: "Groceries", exact: true }).click();
     await expect.element(page.getByText("Lemons")).toBeVisible();
@@ -246,7 +247,7 @@ describe.each([700, 320])("sharing a list on a phone at %i pixels", (width) => {
     await cancel.click();
     await expect.element(cancel).not.toBeInTheDocument();
     expect(await bea.pendingInvitations(camping.id)).toEqual([]);
-    await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+    await expect.element(messages()).not.toBeInTheDocument();
   });
 
   test.each([
@@ -271,11 +272,13 @@ describe.each([700, 320])("sharing a list on a phone at %i pixels", (width) => {
       await expect.element(page.getByText("Lemons")).toBeVisible();
 
       await page.getByRole("checkbox", { name: "Lemons" }).click();
-      await expect.element(page.getByRole("alert")).toHaveTextContent(readOnly);
+      await expect.element(messages()).toBeVisible();
+      await expect.element(messages()).toHaveTextContent(readOnly);
       await page.getByRole("textbox", { name: newItem }).fill("Eggs");
       await userEvent.keyboard("{Enter}");
       await expect.element(page.getByText("Eggs", { exact: true })).not.toBeInTheDocument();
-      await expect.element(page.getByRole("alert")).toHaveTextContent(readOnly);
+      await expect.element(messages()).toBeVisible();
+      await expect.element(messages()).toHaveTextContent(readOnly);
 
       expect(state.router.router.state.location.pathname).toBe(`/lists/${list.id}`);
       expect((await ana.getList(list.id)).items.map((item) => [item.name, isDone(item)])).toEqual([
