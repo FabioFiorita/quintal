@@ -6,7 +6,7 @@ import {
   BottomBar,
   HomeIndicatorRoom,
   KeyboardFooterScreen,
-  useHeaderOverlap,
+  useKeyboardHeight,
 } from "./keyboard-screen.tsx";
 import { createPinnedAction, PinnedFooter } from "./pinned-action.tsx";
 import { PinnedActionContext } from "./pinned-context.ts";
@@ -30,8 +30,8 @@ export function ActionScreen({
   const [spots] = useState<ProblemSpots>(() => new Set());
   const [pinned] = useState(createPinnedAction);
   const contentHeight = useContentHeightSheet();
-  const hiddenTop = useHeaderOverlap();
-  useRevealProblems(failedSaves, scroll, content, spots, sizes, hiddenTop);
+  const keyboardHeight = useKeyboardHeight();
+  useRevealProblems(failedSaves, scroll, content, spots, sizes, keyboardHeight);
   const fields = (
     <View ref={content} className={`${readableWidth} gap-5`}>
       <ProblemSpotsContext value={spots}>

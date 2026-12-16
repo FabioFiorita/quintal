@@ -11,7 +11,7 @@ import {
   type KeyboardAwareScrollViewRef,
 } from "react-native-keyboard-controller";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { withUniwind } from "uniwind";
+import { ScopedVariables, withUniwind } from "uniwind";
 import type { FormSizes } from "../ui/hooks/use-reveal-problems.ts";
 import { KeyboardRoomContext, useKeyboardRooms } from "./keyboard-room.ts";
 import { headerOverlap, keyboardOffset } from "./navigation.ts";
@@ -53,6 +53,10 @@ export function KeyboardScreen({ children, footer }: { children: ReactNode; foot
       ) : null}
     </View>
   );
+}
+
+export function useKeyboardHeight() {
+  return useKeyboardState((state) => state.height);
 }
 
 export function useHeaderOverlap() {
@@ -192,6 +196,7 @@ function ScrollBody({
   onContentBelow: (below: boolean) => void;
   children: ReactNode;
 }) {
+  const headerHeight = useHeaderOverlap();
   const scrolled = useRef(0);
   const keyboardAware = useRef<KeyboardAwareScrollViewRef | null>(null);
   const rooms = useKeyboardRooms();
@@ -210,8 +215,7 @@ function ScrollBody({
       }}
       className="flex-1"
       contentContainerClassName="px-5 pt-5 pb-6"
-      contentInsetAdjustmentBehavior="automatic"
-      scrollToOverflowEnabled
+      contentInsetAdjustmentBehavior={headerHeight > 0 ? "never" : "automatic"}
       keyboardShouldPersistTaps="handled"
       enabled={inFront}
       bottomOffset={footerHeight + footerGap + rooms.total}
@@ -230,6 +234,11 @@ function ScrollBody({
         followTypedFieldPastGrowingContent();
       }}
     >
+      {headerHeight > 0 ? (
+        <ScopedVariables variables={{ "--header-height": headerHeight }}>
+          <View className="h-[var(--header-height)]" />
+        </ScopedVariables>
+      ) : null}
       <KeyboardRoomContext value={rooms.keep}>{children}</KeyboardRoomContext>
     </KeyboardAwareScroll>
   );
