@@ -1,3 +1,4 @@
+export { aiChoices } from "./features/account/ai-choice.ts";
 export type { NewAttachment, TastikClient } from "./client.ts";
 export {
   addAttachmentMutationOptions,

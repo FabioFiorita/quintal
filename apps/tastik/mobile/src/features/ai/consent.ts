@@ -1,18 +1,25 @@
 import { askBeforeAi, useAiChoice } from "@quintal/ai/client";
 import { askOnPhone } from "@quintal/ai/mobile";
+import { useSession } from "@tastik/client";
 import { siteOrigin, sitePath } from "@tastik/i18n/site";
 import { Linking } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { useLanguage } from "../../ui/index.ts";
 
-export function useAiFeatures() {
+export function useAccountAiChoice() {
   const { aiChoice } = useIntegrations();
+  const accountId = useSession().data?.account.id;
+  return aiChoice(accountId ?? "");
+}
+
+export function useAiFeatures() {
+  const aiChoice = useAccountAiChoice();
   return useAiChoice(aiChoice)?.enabled === true;
 }
 
 export function useAiConsent() {
   const { t, locale } = useLanguage();
-  const { aiChoice } = useIntegrations();
+  const aiChoice = useAccountAiChoice();
 
   return async function afterConsent(proceed: () => void) {
     const ask = () =>

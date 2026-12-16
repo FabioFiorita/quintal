@@ -858,7 +858,7 @@ export default {
   "smartAdd.action": "Smart Add",
   "aiConsent.title": "Send it to OpenAI?",
   "aiConsent.detail":
-    "Smart Add and Describe a list send what you type to OpenAI, and Smart Add also sends the list's name and kind. OpenAI doesn't use this data for training by default. It may keep it for up to 30 days to detect abuse. You can turn AI features off at any time.",
+    "Smart Add and Describe a list send what you type to OpenAI, and Smart Add also sends the list's name, kind and all tag names. OpenAI doesn't use this data for training by default. It may keep it for up to 30 days to detect abuse. You can turn AI features off at any time.",
   "aiConsent.privacy": "Privacy Policy",
   "aiConsent.notNow": "Not now",
   "aiConsent.allow": "Allow",

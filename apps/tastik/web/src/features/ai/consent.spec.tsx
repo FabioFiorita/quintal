@@ -69,6 +69,7 @@ describe.each([
     await button(t("try.add")).click();
     await expect.element(question().getByText(t("aiConsent.detail"))).toBeVisible();
     expect(t("aiConsent.detail")).toContain("OpenAI");
+    expect(t("aiConsent.detail")).toContain(locale === "en" ? "tag names" : "nomes das etiquetas");
     await question()
       .getByRole("button", { name: t("aiConsent.notNow") })
       .click();

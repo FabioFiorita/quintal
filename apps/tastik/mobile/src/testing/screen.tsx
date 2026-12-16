@@ -10,7 +10,7 @@ import {
   type LocalNativeSignInOptions,
 } from "@quintal/auth/native-sign-in/local";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
-import { aiChoiceOnDevice, type AiChoice } from "@quintal/ai/client";
+import { type AiChoice } from "@quintal/ai/client";
 import { importOnDevice } from "@quintal/import/client";
 import { createLocalOldAppData, noOldApp, type OldAppFixture } from "@quintal/import/device/local";
 import {
@@ -21,6 +21,7 @@ import {
 import type { SavedJourney } from "@quintal/onboarding/contracts";
 import {
   createTastikQueryClient,
+  aiChoices,
   sessionQueryOptions,
   starterListOnDevice,
   tastikOnboarding,
@@ -108,7 +109,8 @@ export function useTestScreen() {
     if (onboardingLeftAt) await onboarding.save(onboardingLeftAt);
     const starterList = starterListOnDevice(memoryStorage());
     if (starterListLeft) await starterList.save(starterListLeft);
-    const deviceAiChoice = aiChoiceOnDevice(memoryStorage());
+    const choices = aiChoices(memoryStorage());
+    const deviceAiChoice = choices((await client.session())?.account.id ?? "");
     if (aiChoice.consented) await deviceAiChoice.allow();
     if (!aiChoice.enabled) await deviceAiChoice.setEnabled(false);
     const storeReview = createLocalStoreReview();
@@ -125,7 +127,7 @@ export function useTestScreen() {
       nativeSignIn: nativeSignIn.nativeSignIn,
       onboarding,
       starterList,
-      aiChoice: deviceAiChoice,
+      aiChoice: choices,
       speech: speech.speech,
       analytics: analytics.analytics,
       reporting: errors.reporting,

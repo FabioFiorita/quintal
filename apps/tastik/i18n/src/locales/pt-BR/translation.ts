@@ -870,7 +870,7 @@ export default {
   "smartAdd.action": "Adição inteligente",
   "aiConsent.title": "Enviar para a OpenAI?",
   "aiConsent.detail":
-    "A Adição inteligente e Descrever uma lista enviam o que você digitar para a OpenAI, e a Adição inteligente também envia o nome e o tipo da lista. Por padrão, a OpenAI não usa esses dados para treinar seus modelos. Ela pode guardá-los por até 30 dias para detectar abusos. Você pode desligar os recursos de IA quando quiser.",
+    "A Adição inteligente e Descrever uma lista enviam o que você digitar para a OpenAI, e a Adição inteligente também envia o nome e o tipo da lista e os nomes das etiquetas. Por padrão, a OpenAI não usa esses dados para treinar seus modelos. Ela pode guardá-los por até 30 dias para detectar abusos. Você pode desligar os recursos de IA quando quiser.",
   "aiConsent.privacy": "Política de Privacidade",
   "aiConsent.notNow": "Agora não",
   "aiConsent.allow": "Permitir",

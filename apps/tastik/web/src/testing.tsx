@@ -1,11 +1,11 @@
 import type { BrowserSignIn } from "@quintal/auth/web";
 import type { AppVersionGate } from "@quintal/api/client";
-import { accountAiChoice } from "./integrations/startup.ts";
 import type { AiChoice, AiChoiceOnDevice } from "@quintal/ai/client";
 import { socialProviders } from "@quintal/auth/contracts";
 import { memoryStorage, onboardingOnDevice } from "@quintal/onboarding/client";
 import type { SavedJourney } from "@quintal/onboarding/contracts";
 import {
+  aiChoices,
   createTastikQueryClient,
   starterListOnDevice,
   tastikOnboarding,
@@ -133,11 +133,11 @@ export function useTestApp(width: number) {
     state.opened = [];
     state.left = [];
     state.speech = createLocalSpeech("listen" in speech ? {} : speech);
-    const storage = memoryStorage();
+    const choices = aiChoices(memoryStorage());
     let firstAccount = true;
     const integrations = {
       aiChoice: (accountId: string) => {
-        const choice = accountAiChoice(storage, accountId);
+        const choice = choices(accountId);
         if (firstAccount) {
           if (aiChoice.consented) void choice.allow();
           if (!aiChoice.enabled) void choice.setEnabled(false);

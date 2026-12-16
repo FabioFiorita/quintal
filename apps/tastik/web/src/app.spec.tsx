@@ -1,6 +1,10 @@
-import { accountAiChoice } from "./integrations/startup.ts";
 import { memoryStorage, onboardingOnDevice } from "@quintal/onboarding/client";
-import { createTastikQueryClient, starterListOnDevice, tastikOnboarding } from "@tastik/client";
+import {
+  aiChoices,
+  createTastikQueryClient,
+  starterListOnDevice,
+  tastikOnboarding,
+} from "@tastik/client";
 import { createLocalTastikClient } from "@tastik/client/local";
 import type { Locale } from "@tastik/i18n";
 import { createMemoryHistory } from "@tanstack/react-router";
@@ -40,7 +44,7 @@ describe.each([1280, 320])("the app shell at %i pixels", (width) => {
       reporting: errors.reporting,
       purchases: createLocalPurchases({ locale }).purchases,
       speech: createLocalSpeech().speech,
-      aiChoice: (accountId: string) => accountAiChoice(memoryStorage(), accountId),
+      aiChoice: aiChoices(memoryStorage()),
     };
     const client = createLocalTastikClient();
     const queryClient = createTastikQueryClient(client);

@@ -176,3 +176,17 @@ test("a preview build names a crash on the error screen, and a release build doe
   vi.stubEnv("EXPO_PUBLIC_POSTHOG_KEY", "phc_mobile_contract_test");
   expect(startIntegrations("en").errorDetail).toBeUndefined();
 });
+
+test("never reuses device consent or another account's consent for sending tag names", async () => {
+  vi.stubGlobal("__DEV__", false);
+  vi.stubEnv("EXPO_PUBLIC_REVENUECAT_KEY", "test_key");
+  vi.stubEnv("EXPO_PUBLIC_TASTIK_INTEGRATIONS", "development");
+  const { startIntegrations } = await import("./startup.ts");
+  device.set("ai-choice", JSON.stringify({ enabled: true, openaiConsent: true }));
+  const choice = startIntegrations("en").aiChoice;
+  const first = choice("first");
+  expect((await first.load()).consented).toBe(false);
+  await first.allow();
+  expect((await choice("second").load()).consented).toBe(false);
+  expect((await startIntegrations("pt-BR").aiChoice("first").load()).consented).toBe(true);
+});

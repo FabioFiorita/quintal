@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { aiChoiceOnDevice, type AiChoiceOnDevice } from "@quintal/ai/client";
+
 import { importOnDevice, type ImportOnDevice } from "@quintal/import/client";
 import type { OldAppData } from "@quintal/import/device";
 import { createPhoneOldAppData } from "@quintal/import/device/mobile";
@@ -9,7 +9,12 @@ import type { NativeSignIn } from "@quintal/auth/native-sign-in";
 import { createNativeSignIn } from "@quintal/auth/native-sign-in/mobile";
 import { Platform } from "react-native";
 import { onboardingOnDevice, type OnboardingOnDevice } from "@quintal/onboarding/client";
-import { starterListOnDevice, tastikOnboarding, type StarterListOnDevice } from "@tastik/client";
+import {
+  aiChoices,
+  starterListOnDevice,
+  tastikOnboarding,
+  type StarterListOnDevice,
+} from "@tastik/client";
 import type { Locale } from "@tastik/i18n";
 import { errorContextSchema, type ErrorReporting } from "@quintal/integrations/mobile";
 import type { ReviewPrompt } from "@quintal/integrations/review";
@@ -42,7 +47,7 @@ export interface Integrations {
   speech: SpeechRecognition;
   onboarding: OnboardingOnDevice;
   starterList: StarterListOnDevice;
-  aiChoice: AiChoiceOnDevice;
+  aiChoice: ReturnType<typeof aiChoices>;
   reviewPrompt: ReviewPrompt;
   oldAppData: OldAppData;
   importDevice: ImportOnDevice;
@@ -128,7 +133,7 @@ export function startIntegrations(locale: Locale): Integrations {
       ),
       onboarding,
       starterList: starterListOnDevice(AsyncStorage),
-      aiChoice: aiChoiceOnDevice(AsyncStorage),
+      aiChoice: aiChoices(AsyncStorage),
       reviewPrompt: startReviewPrompt(development().developmentStoreReview(), AsyncStorage),
       devTools: development().developmentDevTools(onboarding),
       oldAppData: oldApp.oldAppData,
@@ -146,7 +151,7 @@ export function startIntegrations(locale: Locale): Integrations {
       speech: createExpoSpeech(),
       onboarding: onboardingOnDevice(AsyncStorage, tastikOnboarding),
       starterList: starterListOnDevice(AsyncStorage),
-      aiChoice: aiChoiceOnDevice(AsyncStorage),
+      aiChoice: aiChoices(AsyncStorage),
       oldAppData: phoneOldAppData(),
       importDevice: onDevice(),
     };
@@ -169,7 +174,7 @@ export function startIntegrations(locale: Locale): Integrations {
     speech: createExpoSpeech(),
     onboarding: onboardingOnDevice(AsyncStorage, tastikOnboarding),
     starterList: starterListOnDevice(AsyncStorage),
-    aiChoice: aiChoiceOnDevice(AsyncStorage),
+    aiChoice: aiChoices(AsyncStorage),
     reviewPrompt: startReviewPrompt(createExpoStoreReview(), AsyncStorage),
     oldAppData: phoneOldAppData(),
     importDevice: onDevice(),
