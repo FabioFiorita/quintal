@@ -1,4 +1,4 @@
-import { remindersStopAt, type RemindersStopReason } from "@capshug/contracts";
+import { hasBasicTracking, remindersStopAt, type RemindersStopReason } from "@capshug/contracts";
 import {
   confirmedLapsed,
   entitled,
@@ -23,7 +23,7 @@ async function stopAfterPlan(
   accountId: string,
 ): Promise<RemindersStop | null> {
   const account = await context.reminders.planReminderAccount(accountId);
-  if (!account) return null;
+  if (!account || hasBasicTracking(account.receipt, account.nonArchived)) return null;
   const ended = (await context.subscriptions.store.get(accountId))?.expiresAt ?? null;
   const at = remindersStopAt(ended ?? account.createdAt);
   return {

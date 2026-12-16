@@ -1,6 +1,9 @@
 import type { ServerErrorReporting } from "@quintal/integrations/server";
 import {
   apiErrorSchema,
+  basicMedicineLimit,
+  hasBasicTracking,
+  hasImportedMedicines,
   type Badge,
   medicineSchema,
   scheduleErrorCodes,
@@ -11,6 +14,7 @@ import type { Context } from "hono";
 import type { AiContext } from "@quintal/ai/server";
 import { describeErrors, signedInAccount, validatedRoutes } from "@quintal/api/server";
 import {
+  SubscriptionsError,
   requireSubscription,
   subscriptionsContext,
   type SubscriptionsDependencies,
@@ -77,17 +81,56 @@ export async function signedInAccess(context: Context<MedicinesEnv>, access: Med
   return accountId;
 }
 
+export async function requireGenerationAccess(env: MedicinesDependencies, accountId: string) {
+  if (hasImportedMedicines(await env.imports.receipt(accountId))) {
+    await requireSubscription(subscriptionsContext(env), accountId);
+  }
+}
+
+async function trackingLimit(
+  env: MedicinesDependencies,
+  accountId: string,
+  access: "track" | "archive" | "add",
+) {
+  const receipt = await env.imports.receipt(accountId);
+  if (hasImportedMedicines(receipt)) {
+    if (access === "archive") return;
+    if (
+      access === "track" &&
+      hasBasicTracking(receipt, await env.medicines.countMedicines(accountId, "nonArchived"))
+    )
+      return;
+    if (access === "add") {
+      try {
+        await requireSubscription(subscriptionsContext(env), accountId);
+        return;
+      } catch (error) {
+        if (error instanceof SubscriptionsError && error.code === "subscription_required")
+          return basicMedicineLimit;
+        throw error;
+      }
+    }
+  }
+  await requireSubscription(subscriptionsContext(env), accountId);
+}
+
 export async function medicinesContext(
   context: Context<MedicinesEnv>,
-  access: MedicinesAccess,
+  access: MedicinesAccess | "track" | "archive" | "add" | "generate",
 ): Promise<DosesContext> {
   const { medicines, doses, now } = context.env;
-  const signedIn = await signedInAccess(context, access);
+  const signedIn = await signedInAccess(context, access === "change" ? "change" : "read");
+  if (access === "generate") await requireGenerationAccess(context.env, signedIn);
+  const medicineLimit =
+    access === "track" || access === "archive" || access === "add"
+      ? await trackingLimit(context.env, signedIn, access)
+      : undefined;
   return createDosesContext({
     store: medicines,
     doses,
     rules: medicineRules,
     accountId: signedIn,
+    ...(medicineLimit === undefined ? {} : { medicineLimit }),
     now,
     newId: () => crypto.randomUUID(),
   });

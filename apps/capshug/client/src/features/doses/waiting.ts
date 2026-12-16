@@ -1,6 +1,7 @@
 import { useChangesWaiting } from "@quintal/api/client";
+import { matchMutation, useIsMutating } from "@tanstack/react-query";
 import { z } from "zod";
-import { doseChange } from "./keys.ts";
+import { doseChange, takeDosesChange, skipDosesChange, takeAsNeededChange } from "./keys.ts";
 
 const changedDoses = z.union([
   z
@@ -16,4 +17,16 @@ function doseIds(variables: unknown) {
 
 export function useDosesWaiting(): ReadonlySet<string> {
   return new Set(useChangesWaiting(doseChange.mutationKey, doseIds).flat());
+}
+
+export function useRecordingDose(id: string) {
+  return (
+    useIsMutating({
+      mutationKey: doseChange.mutationKey,
+      predicate: (mutation) =>
+        [takeDosesChange, skipDosesChange, takeAsNeededChange].some((change) =>
+          matchMutation(change, mutation),
+        ) && doseIds(mutation.state.variables).includes(id),
+    }) > 0
+  );
 }

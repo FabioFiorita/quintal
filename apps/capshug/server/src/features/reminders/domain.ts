@@ -25,6 +25,8 @@ export interface PersonForMonthSummary {
 }
 
 export interface PlanReminderAccount {
+  nonArchived: number;
+  receipt: { medicinesCount: number } | null;
   createdAt: string;
   timeZone: string;
 }

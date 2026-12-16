@@ -4,6 +4,7 @@ import {
   desc,
   eq,
   exists,
+  getTableColumns,
   gt,
   gte,
   inArray,
@@ -14,8 +15,10 @@ import {
   ne,
   or,
   sql,
+  type SQL,
 } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
+import type { SQLiteTable } from "drizzle-orm/sqlite-core";
 import {
   MedicinesError,
   type MedicineRecord,
@@ -136,12 +139,29 @@ const medicineColumns = {
 export function medicineStore(binding: D1Database): MedicineStore {
   const db = drizzle(binding);
 
-  function ownedBy(accountId: string) {
+  function insertWhen<Table extends SQLiteTable>(
+    table: Table,
+    row: Table["$inferInsert"],
+    condition: SQL,
+  ) {
+    const fields: Record<string, unknown> = row;
+    const values = Object.entries(getTableColumns(table)).map(([key, column]) =>
+      sql.param(fields[key] ?? null, column),
+    );
+    return db.insert(table).select(sql`select ${sql.join(values, sql`, `)} where ${condition}`);
+  }
+
+  function hasRoom(personId: string | SQL, limit: number) {
+    return sql`(select count(*) from ${medicines}
+      where ${medicines.personId} = ${personId} and ${medicines.status} != 'archived') < ${limit}`;
+  }
+
+  function ownedBy(accountId: string, filter?: SQL) {
     return db
       .select({ id: medicines.id })
       .from(medicines)
       .innerJoin(people, eq(people.id, medicines.personId))
-      .where(eq(people.accountId, accountId));
+      .where(and(eq(people.accountId, accountId), filter));
   }
 
   async function load(
@@ -149,14 +169,9 @@ export function medicineStore(binding: D1Database): MedicineStore {
     dosesSince: string,
     medicineId?: string,
   ): Promise<MedicineState[]> {
-    const mine = medicineId
-      ? and(eq(people.accountId, accountId), eq(medicines.id, medicineId))
-      : eq(people.accountId, accountId);
-    const owned = db
-      .select({ id: medicines.id })
-      .from(medicines)
-      .innerJoin(people, eq(people.id, medicines.personId))
-      .where(mine);
+    const byId = medicineId ? eq(medicines.id, medicineId) : undefined;
+    const mine = and(eq(people.accountId, accountId), byId);
+    const owned = ownedBy(accountId, byId);
     const recentDoses = and(
       inArray(doses.medicineId, owned),
       or(gte(doses.dueAt, dosesSince), eq(doses.status, "pending")),
@@ -279,12 +294,13 @@ export function medicineStore(binding: D1Database): MedicineStore {
       : [];
   }
 
-  function endOpenPauses(medicineId: string, at: string) {
+  function endOpenPauses(medicineId: string, at: string, condition?: SQL) {
     return db
       .update(pauses)
       .set({ endsAt: at })
       .where(
         and(
+          condition,
           eq(pauses.medicineId, medicineId),
           lte(pauses.startsAt, at),
           or(isNull(pauses.endsAt), gt(pauses.endsAt, at)),
@@ -396,28 +412,35 @@ export function medicineStore(binding: D1Database): MedicineStore {
         .where(eq(stockMovements.id, movementId));
       return row?.medicineId;
     },
-    async countMedicines(accountId) {
+    async countMedicines(accountId, filter) {
+      const where = filter === "nonArchived" ? ne(medicines.status, "archived") : undefined;
       const [row] = await db
         .select({ total: sql<number>`count(*)` })
-        .from(ownedBy(accountId).as("owned"));
+        .from(ownedBy(accountId, where).as("owned"));
       return row?.total ?? 0;
     },
-    async insertMedicine(medicine, revisions, firstStock) {
-      await db.batch([
-        db.insert(medicines).values(medicine),
+    async insertMedicine(medicine, revisions, firstStock, medicineLimit) {
+      const previousRowInserted = sql`changes() = 1`;
+      const [result] = await db.batch([
+        medicineLimit === undefined
+          ? db.insert(medicines).values(medicine)
+          : insertWhen(medicines, medicine, hasRoom(medicine.personId, medicineLimit)),
         ...revisions.map((revision) =>
-          db.insert(schedules).values(scheduleValues(medicine.id, revision)),
+          insertWhen(schedules, scheduleValues(medicine.id, revision), previousRowInserted),
         ),
         ...(firstStock
           ? [
-              db
-                .insert(stockMovements)
-                .values({ ...firstStock, medicineId: medicine.id, createdAt: medicine.createdAt }),
+              insertWhen(
+                stockMovements,
+                { ...firstStock, medicineId: medicine.id, createdAt: medicine.createdAt },
+                previousRowInserted,
+              ),
             ]
           : []),
       ]);
+      if (result.meta.changes === 0) throw new MedicinesError("subscription_required");
     },
-    async updateMedicine({ id, createdAt: _createdAt, ...values }, changes, at) {
+    async updateMedicine({ id, createdAt: _createdAt, status: _status, ...values }, changes, at) {
       const current = and(eq(medicines.id, id), eq(medicines.version, values.version - 1));
       const canEdit = exists(db.select({ id: medicines.id }).from(medicines).where(current));
       const results = await db.batch([
@@ -431,53 +454,41 @@ export function medicineStore(binding: D1Database): MedicineStore {
             .set({ label })
             .where(and(canEdit, eq(schedules.id, revisionId))),
         ),
-        ...changes.started.map((revision) => {
-          const row = scheduleValues(id, revision);
-          return db.insert(schedules).select(
-            db
-              .select({
-                sequence: sql`null`.as("sequence"),
-                id: sql`${row.id}`.as("id"),
-                seriesId: sql`${row.seriesId}`.as("series_id"),
-                medicineId: medicines.id,
-                kind: sql`${row.kind}`.as("kind"),
-                times: sql`${JSON.stringify(row.times)}`.as("times"),
-                everyN: sql`${row.everyN ?? null}`.as("every_n"),
-                everyUnit: sql`${row.everyUnit ?? null}`.as("every_unit"),
-                weekdays: sql`${row.weekdays ? JSON.stringify(row.weekdays) : null}`.as("weekdays"),
-                cycleOn: sql`${row.cycleOn ?? null}`.as("cycle_on"),
-                cycleOff: sql`${row.cycleOff ?? null}`.as("cycle_off"),
-                startsOn: sql`${row.startsOn}`.as("starts_on"),
-                label: sql`${row.label ?? null}`.as("label"),
-                effectiveFrom: sql`${row.effectiveFrom}`.as("effective_from"),
-                effectiveUntil: sql`${row.effectiveUntil ?? null}`.as("effective_until"),
-                createdAt: sql`${row.createdAt}`.as("created_at"),
-              })
-              .from(medicines)
-              .where(current),
-          );
-        }),
+        ...changes.started.map((revision) =>
+          insertWhen(schedules, scheduleValues(id, revision), canEdit),
+        ),
         db.update(medicines).set(values).where(current),
       ]);
       if (results.at(-1)?.meta.changes === 0) throw new MedicinesError("medicine_changed");
     },
     async savePause(medicineId, pause, updatedAt) {
-      await db.batch([
-        db
-          .insert(pauses)
-          .values({ ...pause, medicineId })
-          .onConflictDoUpdate({ target: pauses.id, set: { endsAt: pause.endsAt } }),
+      const current = and(eq(medicines.id, medicineId), ne(medicines.status, "archived"));
+      const canPause = exists(db.select({ id: medicines.id }).from(medicines).where(current));
+      const [, result] = await db.batch([
+        insertWhen(pauses, { ...pause, medicineId }, canPause).onConflictDoUpdate({
+          target: pauses.id,
+          set: { endsAt: pause.endsAt },
+        }),
+        db.update(medicines).set({ status: "paused", updatedAt }).where(current),
+      ]);
+      if (result.meta.changes === 0) throw new MedicinesError("medicine_archived");
+    },
+    async activate(medicineId, action, at, medicineLimit) {
+      const personId = sql`(select person_id from ${medicines} where id = ${medicineId})`;
+      const canRestore = medicineLimit === undefined ? undefined : hasRoom(personId, medicineLimit);
+      const allowed = action === "resume" ? ne(medicines.status, "archived") : canRestore;
+      const [result] = await db.batch([
         db
           .update(medicines)
-          .set({ status: "paused", updatedAt })
-          .where(eq(medicines.id, medicineId)),
+          .set({ status: "active", updatedAt: at })
+          .where(and(eq(medicines.id, medicineId), allowed)),
+        endOpenPauses(medicineId, at, sql`changes() = 1`),
       ]);
-    },
-    async changeStatus(medicineId, status, updatedAt, endPauseAt) {
-      await db.batch([
-        db.update(medicines).set({ status, updatedAt }).where(eq(medicines.id, medicineId)),
-        ...(endPauseAt === null ? [] : [endOpenPauses(medicineId, endPauseAt)]),
-      ]);
+      if (result.meta.changes === 0) {
+        throw new MedicinesError(
+          action === "resume" ? "medicine_archived" : "subscription_required",
+        );
+      }
     },
     async archive(medicineId, span, updatedAt) {
       await db.batch([

@@ -1,4 +1,4 @@
-import { useUpdateListPreferences } from "@tastik/client";
+import { useUpdateList, useUpdateListPreferences } from "@tastik/client";
 import { itemSorts, type ListDetail } from "@tastik/contracts";
 import { useLanguage } from "../../language.tsx";
 import { sortWording } from "../sorting.ts";
@@ -25,6 +25,7 @@ export function ListView({
 }) {
   const { t } = useLanguage();
   const update = useUpdateListPreferences();
+  const updateList = useUpdateList();
   const { itemSort, showCompleted } = list.preferences;
   const wording = sortWording(t, itemSort);
   const sortable = list.kind !== "kanban";
@@ -54,6 +55,16 @@ export function ListView({
           >
             {t("list.showCompleted")}
           </DropdownMenuCheckboxItem>
+          {list.role === "owner" && list.items.some((item) => item.kind === "calculator") ? (
+            <DropdownMenuCheckboxItem
+              checked={list.showTotal}
+              onCheckedChange={(next) =>
+                updateList.mutate({ listId: list.id, changes: { showTotal: next === true } })
+              }
+            >
+              {t("editList.showTotal")}
+            </DropdownMenuCheckboxItem>
+          ) : null}
         </>
       ) : null}
       {list.tags.length === 0 ? null : (

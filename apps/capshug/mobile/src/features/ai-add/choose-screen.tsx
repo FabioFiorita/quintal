@@ -1,3 +1,4 @@
+import { useTrackingAccess } from "../paywall/gate.ts";
 import { useIsOffline } from "@capshug/client";
 import { useAiChoice } from "@quintal/ai/client";
 import { useRouter } from "expo-router";
@@ -15,9 +16,10 @@ const stepOf = {
 
 export function ChooseScreen() {
   const { aiChoice } = useIntegrations();
+  const { basic } = useTrackingAccess();
   const choice = useAiChoice(aiChoice);
   if (choice === undefined) return null;
-  if (!choice.enabled) return <AddMedicineScreen />;
+  if (basic || !choice.enabled) return <AddMedicineScreen />;
   return <MethodScreen />;
 }
 

@@ -240,6 +240,9 @@ export {
   type TrackProgress,
 } from "./achievements/schemas.ts";
 export {
+  basicMedicineLimit,
+  hasBasicTracking,
+  hasImportedMedicines,
   legacyDoseStatuses,
   legacyImportPayloadSchema,
   legacyImportReceiptSchema,

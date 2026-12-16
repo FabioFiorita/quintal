@@ -13,6 +13,7 @@ import { listsQueryOptions } from "../lists.ts";
 import { updateItemMutationOptions } from "../update-item.ts";
 import type { TastikClientSources } from "./local.ts";
 
+export { v4Seed } from "../../imports/adapters/fixtures.ts";
 export { testFileTransport, type FileServer } from "./file-transport-testing.ts";
 
 export const onePixelPng = Uint8Array.from(

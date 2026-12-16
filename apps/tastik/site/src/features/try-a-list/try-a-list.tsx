@@ -1,8 +1,9 @@
 "use client";
 
 import { ChoiceChips, type Choice } from "@quintal/landing/web";
-import { isDone, listTotal } from "@tastik/contracts";
+import { isDone, limits, listTotal } from "@tastik/contracts";
 import { translator, type Locale, numbers } from "@tastik/i18n";
+import { AmountInput } from "@tastik/web/amount-input";
 import { useState, type FormEvent } from "react";
 import { Button } from "@quintal/ui/shadcn/button";
 import { Card, CardContent } from "@quintal/ui/shadcn/card";
@@ -29,6 +30,7 @@ import {
   count,
   openList,
   progress,
+  setAmount,
   type Item,
   type List,
 } from "./list.ts";
@@ -131,7 +133,15 @@ export function TryAList({ locale }: { locale: Locale }) {
           />
         ) : null}
         {entry.kind === "calculator" ? (
-          <span className="font-semibold">{number(entry.amount)}</span>
+          <AmountInput
+            value={entry.amount}
+            text={number(entry.amount)}
+            locale={locale}
+            label={t("list.amount", { name: entry.name })}
+            min={-limits.amount}
+            max={limits.amount}
+            onCommit={(amount) => change(setAmount(list, entry.id, amount))}
+          />
         ) : null}
       </li>
     );

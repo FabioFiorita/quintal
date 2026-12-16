@@ -20,7 +20,7 @@ const route = createRoute({
   responses: {
     201: {
       description:
-        "Every medicine, schedule, past dose, refill, pause and badge came in with new ids, and the stock adds up to the old app's count. Badges and rhythm chapters the imported doses reach are earned, without a notification. Open without a subscription; changing the medicines afterwards needs one.",
+        "Every medicine, schedule, past dose, refill, pause and badge came in with new ids, and the stock adds up to the old app's count. Badges and rhythm chapters the imported doses reach are earned, without a notification. Open without a subscription; importing at least one medicine keeps basic tracking for up to two non-archived medicines.",
       content: { "application/json": { schema: legacyImportResultSchema } },
     },
     200: {
