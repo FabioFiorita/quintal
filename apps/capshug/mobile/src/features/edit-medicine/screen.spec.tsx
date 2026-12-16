@@ -191,6 +191,9 @@ describe("editing a medicine on the phone", () => {
     await expect.element(page.getByText("Enter the medicine's name.")).toBeVisible();
     await expect.element(page.getByText("Check the fields marked above.")).toBeVisible();
     await expect.element(textbox("Name")).toBeInViewport();
+    await textbox("Name").fill("Dipi");
+    await expect.element(page.getByText("Enter the medicine's name.")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Check the fields marked above.")).not.toBeInTheDocument();
     expect(updated).not.toHaveBeenCalled();
   });
 

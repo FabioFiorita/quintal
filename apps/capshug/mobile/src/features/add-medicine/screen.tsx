@@ -10,12 +10,7 @@ import {
   useLanguage,
   useToday,
 } from "../../ui/index.ts";
-import {
-  createInput,
-  newMedicineDraft,
-  withCatalogMatch,
-  type Problems,
-} from "../medicine-form/draft.ts";
+import { createInput, newMedicineDraft, withCatalogMatch } from "../medicine-form/draft.ts";
 import { NewMedicineFields } from "../medicine-form/fields.tsx";
 import { problemText } from "../medicine-form/problems.ts";
 import { problemMessage } from "../medicines/problems.ts";
@@ -34,11 +29,12 @@ export function AddMedicineScreen() {
   const askForReminders = useAskForReminders();
   const [medicineId] = useState(newId);
   const [draft, setDraft] = useState(() => newMedicineDraft(newId(), newId(), today));
-  const [problems, setProblems] = useState<Problems>({});
   const [saveProblem, setSaveProblem] = useState<string>();
   const [failedSaves, setFailedSaves] = useState(0);
   const [picked, setPicked] = useState<CatalogMedicine | null>(null);
-  const problem = problemText(t, locale, problems);
+  const checked = createInput(draft, medicineId, today);
+  const invalid = failedSaves > 0 && !checked.ok;
+  const problem = problemText(t, locale, invalid ? checked.problems : {});
   const chosen = picked?.name === draft.name ? picked : null;
 
   function pick(medicine: CatalogMedicine) {
@@ -47,15 +43,11 @@ export function AddMedicineScreen() {
   }
 
   function save() {
-    const checked = createInput(draft, medicineId, today);
     setSaveProblem(undefined);
     if (!checked.ok) {
-      setProblems(checked.problems);
-      setSaveProblem(t("medicineForm.checkFields"));
       setFailedSaves(failedSaves + 1);
       return;
     }
-    setProblems({});
     const input = withCatalogMatch(checked.input, chosen);
     createMedicine.mutate(input, {
       onSuccess: () => {
@@ -78,6 +70,7 @@ export function AddMedicineScreen() {
         today={today}
         afterName={<NameSuggestions typed={draft.name} chosen={chosen} onPick={pick} />}
       />
+      {invalid ? <Text variant="error">{t("medicineForm.checkFields")}</Text> : null}
       {saveProblem ? <Text variant="error">{saveProblem}</Text> : null}
       <MainAction
         label={t("medicineForm.create")}

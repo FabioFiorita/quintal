@@ -2,7 +2,12 @@ import { useRef, useState, type ReactNode } from "react";
 import { View, type HostInstance, type ScrollViewInstance } from "react-native";
 import { useRevealProblems, type FormSizes } from "../ui/hooks/use-reveal-problems.ts";
 import { ProblemSpotsContext, type ProblemSpots } from "./form-problems.ts";
-import { BottomBar, HomeIndicatorRoom, KeyboardFooterScreen } from "./keyboard-screen.tsx";
+import {
+  BottomBar,
+  HomeIndicatorRoom,
+  KeyboardFooterScreen,
+  useHeaderOverlap,
+} from "./keyboard-screen.tsx";
 import { createPinnedAction, PinnedFooter } from "./pinned-action.tsx";
 import { PinnedActionContext } from "./pinned-context.ts";
 import { useContentHeightSheet } from "./stack-options.tsx";
@@ -25,7 +30,8 @@ export function ActionScreen({
   const [spots] = useState<ProblemSpots>(() => new Set());
   const [pinned] = useState(createPinnedAction);
   const contentHeight = useContentHeightSheet();
-  useRevealProblems(failedSaves, scroll, content, spots, sizes);
+  const hiddenTop = useHeaderOverlap();
+  useRevealProblems(failedSaves, scroll, content, spots, sizes, hiddenTop);
   const fields = (
     <View ref={content} className={`${readableWidth} gap-5`}>
       <ProblemSpotsContext value={spots}>

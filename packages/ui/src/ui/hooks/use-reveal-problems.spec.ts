@@ -18,3 +18,8 @@ test("a problem in the last screenful stops at the form's end instead of scrolli
 test("a form that fits on the screen doesn't move", () => {
   expect(revealOffset(400, { content: 600, viewport: 700 })).toBeUndefined();
 });
+
+test("a translucent header leaves the first field and its label visible", () => {
+  expect(revealOffset(50, longForm, 70)).toBe(-70);
+  expect(revealOffset(900, longForm, 70)).toBe(710);
+});

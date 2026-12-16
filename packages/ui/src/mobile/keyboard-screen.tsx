@@ -211,6 +211,7 @@ function ScrollBody({
       className="flex-1"
       contentContainerClassName="px-5 pt-5 pb-6"
       contentInsetAdjustmentBehavior="automatic"
+      scrollToOverflowEnabled
       keyboardShouldPersistTaps="handled"
       enabled={inFront}
       bottomOffset={footerHeight + footerGap + rooms.total}

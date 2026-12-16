@@ -8,10 +8,10 @@ export interface FormSizes {
   readonly viewport: number;
 }
 
-export function revealOffset(problemTop: number, { content, viewport }: FormSizes) {
+export function revealOffset(problemTop: number, { content, viewport }: FormSizes, hiddenTop = 0) {
   const end = content - viewport;
-  if (end <= 0) return undefined;
-  return Math.min(Math.max(problemTop - roomAboveProblem, 0), end);
+  if (end <= -hiddenTop) return undefined;
+  return Math.min(Math.max(problemTop - roomAboveProblem, 0) - hiddenTop, end);
 }
 
 export function useRevealProblems(
@@ -20,6 +20,7 @@ export function useRevealProblems(
   content: RefObject<HostInstance | null>,
   spots: ReadonlySet<HostInstance>,
   sizes: RefObject<FormSizes>,
+  hiddenTop = 0,
 ) {
   useLayoutEffect(() => {
     const container = content.current;
@@ -29,7 +30,7 @@ export function useRevealProblems(
     const measured = () => {
       waiting -= 1;
       if (waiting > 0 || top === Number.POSITIVE_INFINITY) return;
-      const y = revealOffset(top, sizes.current);
+      const y = revealOffset(top, sizes.current, hiddenTop);
       if (y !== undefined) scroll.current?.scrollTo({ y, animated: true });
     };
     for (const spot of spots) {
