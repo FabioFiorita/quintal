@@ -19,13 +19,13 @@ export function AmountInput({
   max: number;
   onCommit: (value: number) => void;
 }) {
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState<{ value: number; onCommit: typeof onCommit }>();
   if (!editing) {
     return (
       <button
         type="button"
         aria-label={label}
-        onClick={() => setEditing(true)}
+        onClick={() => setEditing({ value, onCommit })}
         className={buttonVariants({ variant: "ghost", className: "font-semibold tabular-nums" })}
       >
         {text}
@@ -34,15 +34,15 @@ export function AmountInput({
   }
   return (
     <NumberInput
-      defaultValue={value}
+      defaultValue={editing.value}
       locale={locale}
       min={min}
       max={max}
       step={0.01}
       format={{ maximumFractionDigits: 2 }}
       onValueCommit={(next) => {
-        setEditing(false);
-        if (next !== null && next !== value) onCommit(next);
+        setEditing(undefined);
+        if (next !== null && next !== editing.value) editing.onCommit(next);
       }}
     >
       <NumberInputControl
@@ -51,7 +51,7 @@ export function AmountInput({
           element?.select();
         }}
         aria-label={label}
-        onBlur={() => setEditing(false)}
+        onBlur={() => setEditing(undefined)}
         className="h-9 w-32 rounded-4xl border border-input bg-input/30 px-3 text-right font-semibold tabular-nums outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
       />
     </NumberInput>
