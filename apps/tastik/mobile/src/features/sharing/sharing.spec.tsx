@@ -25,6 +25,35 @@ describe("sharing a list on the phone", () => {
     return { world, ana, list };
   }
 
+  test.each([
+    ["en", "Accept Groceries", "You can accept this invitation when the owner subscribes again."],
+    [
+      "pt-BR",
+      "Aceitar Groceries",
+      "Você pode aceitar o convite quando quem criou a lista voltar a assinar.",
+    ],
+  ] as const)(
+    "explains a pending invitation after lapse in %s",
+    async (locale, accept, message) => {
+      const { world, ana } = await sharedByAna();
+      ana.lapse();
+      const { client } = await show(<ListsScreen />, {
+        world,
+        locale,
+        account: "bea@example.com",
+        name: "Bea",
+      });
+      await page.getByRole("button", { name: accept }).click();
+      await expect.element(page.getByText(message)).toBeVisible();
+      expect(await client.listLists()).toEqual([]);
+      await page
+        .getByRole("button", { name: locale === "en" ? "Decline Groceries" : "Recusar Groceries" })
+        .click();
+      await expect.element(page.getByText(message)).not.toBeInTheDocument();
+      expect(await client.receivedInvitations()).toEqual([]);
+    },
+  );
+
   test("the invited person accepts from their lists, and the list shows as shared", async () => {
     const { world, ana, list } = await sharedByAna();
     await show(<ListsScreen />, { world, account: "bea@example.com", name: "Bea" });
