@@ -144,7 +144,10 @@ test("REM-9: the next 24 hours of Alarm doses ring on this phone, which tells th
     id: expect.any(String),
     at: "2026-12-04T11:00:00.000Z",
     title: "It's time to take Varfarina",
-    take: { label: "Mark as taken", doses: [{ id: first?.id, version: 1 }] },
+    take: {
+      label: "Mark as taken",
+      doses: [{ id: first?.id, version: 1, reviewAt: "2026-12-04T21:48:00.000Z" }],
+    },
   });
   expect(reports.at(-1)).toEqual(alarms.scheduled().map(({ id }) => id));
 

@@ -21,6 +21,13 @@ import Testing
 }
 
 @Suite struct AlarmDoseTests {
+  @Test func reviewWholeAlarm() {
+    let doses = AlarmDose.decode(
+      #"[{"id":"a","version":1},{"id":"b","version":2,"reviewAt":"1970-01-01T00:00:02.000Z"}]"#)
+    #expect(!AlarmDose.needsReview(doses, at: Date(timeIntervalSince1970: 1)))
+    #expect(AlarmDose.needsReview(doses, at: Date(timeIntervalSince1970: 2)))
+  }
+
   @Test func doses() {
     #expect(AlarmDose.decode(#"[{"id":"a","version":3},{"id":"b","version":4}]"#) == [
       AlarmDose(id: "a", version: 3), AlarmDose(id: "b", version: 4),

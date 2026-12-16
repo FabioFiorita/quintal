@@ -8,3 +8,9 @@ test("SYS-8: a medicine tapped in Spotlight enters Capshug as a link that +nativ
   expect(redirectSystemPath({ path: link, initial: true })).toBe(link);
   expect(redirectSystemPath({ path: link, initial: false })).toBe(link);
 });
+
+test("REM-10: an alarm can request Today even while another tab is open", () => {
+  const link = requestedPageLink("/(tabs)/(today)");
+  expect(redirectSystemPath({ path: link, initial: false })).toBe("capshug://(tabs)/(today)");
+  expect(redirectSystemPath({ path: link, initial: true })).toBe(link);
+});

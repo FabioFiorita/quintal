@@ -822,6 +822,32 @@ describe("REM-5 and REM-6: acting on a reminder", () => {
     };
   }
 
+  test.each(["en", "pt-BR"] as const)(
+    "REM-5: at review time leave the whole group untouched (%s)",
+    async (locale) => {
+      const { client, notifications, reminder, other, ids } = await dueAtEight(locale);
+      if (reminder.kind !== "doses_due" || other.kind !== "doses_due")
+        throw new Error("Expected morning reminders");
+      const group = {
+        ...reminder,
+        doses: [...reminder.doses, ...other.doses],
+        reviewAt: at(15, 12).toISOString(),
+      };
+      vi.setSystemTime(at(15, 12));
+      await notifications.respond("take", group);
+      expect((await client.day(today)).done).toEqual([]);
+      expect(notifications.notices()).toEqual([
+        locale === "en"
+          ? { title: "Dose not recorded", body: "Open Capshug to check the time." }
+          : { title: "Dose não registrada", body: "Abra o Capshug para conferir o horário." },
+      ]);
+      await notifications.respond("snooze-5", group);
+      await expect
+        .poll(() => doseOf(client, ids.losartana))
+        .toMatchObject({ snoozedUntil: aroundMinute(15, 17) });
+    },
+  );
+
   test("REM-5: Mark as taken records the dose and Today shows it taken", async () => {
     const { client, notifications, reminder, ids } = await dueAtEight();
     notifications.deliver(reminder);

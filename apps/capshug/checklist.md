@@ -492,9 +492,9 @@ New customers need a subscription. The yearly plan offers a free week to eligibl
 
 ### REM-5 Actions on the reminder
 
-- Does: "Mark as taken", "Snooze 5 min" and "Snooze 15 min", from the lock screen without opening the app. A snooze replaces the follow-up.
+- Does: "Mark as taken", "Snooze 5 min" and "Snooze 15 min", from the lock screen without opening the app. A snooze replaces the follow-up. If any dose needs Today’s timing review, Mark as taken records none of the group and asks you to open Capshug to check the time.
 - Surfaces: ios, server
-- Check: phone: a push from the local server → Mark as taken → server: the dose is taken. Snooze 5 → the push comes again 5 minutes later, with no follow-up.
+- Check: phone: a push from the local server → Mark as taken → server: the dose is taken. Snooze 5 → the push comes again 5 minutes later, with no follow-up. Keep an 08:00 notification for a medicine also due at 16:00. At 15:12, Mark as taken leaves the whole group unchanged and shows a notice. Snooze still works.
 
 ### REM-6 Clear the reminder on other devices
 
@@ -529,9 +529,10 @@ New customers need a subscription. The yearly plan offers a free week to eligibl
 
 ### REM-10 Take from the alarm
 
-- Does: The alarm's Mark as taken button stops the alarm and records the dose without opening the app.
+- Does: The alarm's Mark as taken button stops the alarm and records the dose without opening the app unless Today would ask about the time. Then the whole group stays unchanged and the alarm opens Today where iOS permits.
 - Surfaces: ios, server
 - Check: iOS simulator: let the alarm ring → Mark as taken (in the Dynamic Island; simulator screenshots don't show it, the accessibility tree does) → the alarm stops and the server has the dose taken.
+  - Keep a grouped alarm until one dose needs timing review. Mark as taken stops it without recording either dose. Check that Today opens when allowed.
   - phone: the alarm hands Swift its doses in the shape the Take intent reads (`packages/apple/src/mobile/native.spec.ts`).
 
 ### REM-12 Low-stock alert
