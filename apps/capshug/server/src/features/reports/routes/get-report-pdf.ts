@@ -16,14 +16,16 @@ const route = createRoute({
     },
     400: errorResponses[400],
     401: errorResponses[401],
+    402: errorResponses[402],
     404: errorResponses[404],
+    503: errorResponses[503],
   },
 });
 
 export const getReportPdfRoute = medicineRoutes().openapi(route, async (context) => {
   const query = context.req.valid("query");
   const { fileName, bytes } = await readReportPdf(
-    await medicinesContext(context, "read"),
+    await medicinesContext(context, "generate"),
     query,
     (key, values) => translator(query.language)(key, values),
   );

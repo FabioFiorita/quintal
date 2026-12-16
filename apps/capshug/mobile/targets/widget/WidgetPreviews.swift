@@ -11,9 +11,10 @@ private enum Sample {
     doses: [
       WidgetDose(
         id: "dose", version: 1, medicineId: medicine.id, name: medicine.name,
-        localDue: "08:00", dueAt: now.addingTimeInterval(600), missedAt: nil)
+        localDue: "08:00", dueAt: now.addingTimeInterval(600), missedAt: nil,
+        takeFrom: now.addingTimeInterval(-1200), takeUntil: nil)
     ],
-    calendar: .current, day: Calendar.current.startOfDay(for: now),
+    calendar: .current, date: now,
     problem: nil, problemDoseId: nil)
 }
 

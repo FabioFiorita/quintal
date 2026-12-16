@@ -16,7 +16,7 @@ import {
   UserIcon,
 } from "../../ui/icons.ts";
 import { SettingsGroup, SettingsRow, SettingsSection } from "../../ui/settings.tsx";
-import { useIntegrations } from "../../integrations/index.tsx";
+import { useWorkspace } from "../workspace/dialogs.ts";
 import { useAiChoice } from "@quintal/ai/client";
 import { Switch } from "@quintal/ui/shadcn/switch";
 import { Button } from "@quintal/ui/web";
@@ -280,7 +280,7 @@ function SubscriptionPanel() {
 
 function AiFeatures() {
   const { t } = useLanguage();
-  const { aiChoice } = useIntegrations();
+  const { aiChoice } = useWorkspace();
   const choice = useAiChoice(aiChoice);
   const switchId = useId();
   if (choice === undefined) return null;

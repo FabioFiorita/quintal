@@ -12,7 +12,7 @@ import { useState } from "react";
 import { Alert } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { useClock, useLanguage } from "../../ui/index.ts";
-import { useWhenSubscribed } from "../paywall/gate.ts";
+import { useTrackingAccess } from "../paywall/gate.ts";
 import { changeAlert } from "../medicines/change-alert.ts";
 import { wallTimeOf } from "./clock-time.ts";
 import { problemMessage } from "./problems.ts";
@@ -22,6 +22,15 @@ import { dueTime } from "./wording.ts";
 export interface DoseRow {
   readonly dose: Dose;
   readonly medicine: Medicine;
+}
+
+function checkRow({ medicine, dose }: DoseRow, at: string) {
+  const schedule = medicine.schedules.find(({ id }) => id === dose.scheduleId);
+  return takeCheck(dose, medicine.nextDoseAt, at, schedule?.kind);
+}
+
+export function canTakeTogether(rows: readonly DoseRow[], at: string) {
+  return rows.length > 1 && rows.every((row) => checkRow(row, at).kind === "take");
 }
 
 export interface Undoable {
@@ -46,7 +55,7 @@ export function useDoseActions(now: string, date: string, timeZone: string | nul
   const skip = useSkipDoses();
   const undo = useUndoDoses();
   const snooze = useSnoozeDoses();
-  const whenSubscribed = useWhenSubscribed();
+  const access = useTrackingAccess();
   const [offered, setOffered] = useState<Undoable>();
   const undoable =
     offered && Date.parse(now) - Date.parse(offered.offeredAt) <= undoForMilliseconds
@@ -89,12 +98,11 @@ export function useDoseActions(now: string, date: string, timeZone: string | nul
     undoable,
     undoEndsAt: undoable ? Date.parse(undoable.offeredAt) + undoForMilliseconds : null,
     dismissUndo: () => setOffered(undefined),
-    take: whenSubscribed((row: DoseRow) => {
+    take: access.track((row: DoseRow) => {
       const { dose, medicine } = row;
       const verb = doseVerb(medicine.form);
       const cancel = { text: t("today.cancel"), style: "cancel" as const };
-      const schedule = medicine.schedules.find(({ id }) => id === dose.scheduleId);
-      const check = takeCheck(dose, medicine.nextDoseAt, new Date().toISOString(), schedule?.kind);
+      const check = checkRow(row, new Date().toISOString());
       switch (check.kind) {
         case "early":
           return Alert.alert(
@@ -124,8 +132,14 @@ export function useDoseActions(now: string, date: string, timeZone: string | nul
           return recordTaken([row]);
       }
     }),
-    takeAll: whenSubscribed((rows: readonly DoseRow[]) => recordTaken(rows)),
-    skip: whenSubscribed((row: DoseRow) => {
+    takeAll: access.track((rows: readonly DoseRow[]) => {
+      if (!canTakeTogether(rows, new Date().toISOString())) {
+        Alert.alert(t("today.reviewSeparately"));
+        return;
+      }
+      recordTaken(rows);
+    }),
+    skip: access.track((row: DoseRow) => {
       Alert.alert(
         t("today.skipTitle", { name: row.medicine.name }),
         t("today.skipDetail", { context: doseVerb(row.medicine.form) }),
@@ -135,7 +149,7 @@ export function useDoseActions(now: string, date: string, timeZone: string | nul
         ],
       );
     }),
-    snooze: whenSubscribed((rows: readonly DoseRow[]) => {
+    snooze: access.track((rows: readonly DoseRow[]) => {
       const doses = versions(rows.map(({ dose }) => dose));
       const snoozeFor = (minutes: SnoozeMinutes) => {
         haptics.tap("tick");
@@ -149,7 +163,7 @@ export function useDoseActions(now: string, date: string, timeZone: string | nul
         { text: t("today.cancel"), style: "cancel" as const },
       ]);
     }),
-    tookIt: whenSubscribed((row: DoseRow) => router.navigate(`/doses/${row.dose.id}/taken`)),
+    tookIt: access.track((row: DoseRow) => router.navigate(`/doses/${row.dose.id}/taken`)),
     undo() {
       if (!undoable) return;
       if (Date.now() - Date.parse(undoable.offeredAt) > undoForMilliseconds) {

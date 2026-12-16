@@ -26,7 +26,7 @@ const route = createRoute({
 export const archiveMedicineRoute = medicineRoutes().openapi(route, async (context) => {
   const { medicineId } = context.req.valid("param");
   return context.json(
-    await archiveMedicine(await medicinesContext(context, "change"), medicineId),
+    await archiveMedicine(await medicinesContext(context, "archive"), medicineId),
     200,
   );
 });

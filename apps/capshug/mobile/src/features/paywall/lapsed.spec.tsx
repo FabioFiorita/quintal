@@ -47,6 +47,75 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+async function returning(client: LocalCapshugClient, names: string[]) {
+  await client.importLegacyData({
+    sourceVersion: "5.x",
+    timeZone,
+    badges: [],
+    medicines: names.map((name) => ({
+      name,
+      form: "pill",
+      status: "active",
+      createdAt: "2026-11-01T12:00:00.000Z",
+      stock: 10,
+      doses: [],
+      refills: [],
+      schedules: [
+        {
+          id: client.newId(),
+          kind: "times",
+          startsOn: "2026-12-04",
+          times: [{ time: "08:00", amount: 1 }],
+          every: 1,
+          unit: "day",
+        },
+      ],
+    })),
+  });
+  client.lapse({ hadPlan: false });
+  vi.setSystemTime(new Date(2026, 11, 4, 8, 5));
+}
+
+describe("returning without a plan", () => {
+  const { show } = useTestScreen();
+  test("IMP-2: Today keeps Take and Undo after importing", async () => {
+    const { client } = await show(<TodayRoute />, {
+      timeZone: () => timeZone,
+      before: (client) => returning(client, ["Losartana"]),
+    });
+    await page.getByRole("button", { name: "Take Losartana" }).click();
+    await expect.poll(() => stock(client)).toBe(9);
+    await page.getByRole("button", { name: "Undo" }).click();
+    await expect.poll(() => stock(client)).toBe(10);
+    expect(routerNavigations()).toEqual([]);
+  });
+  test("IMP-2: archiving down to two unlocks editing but keeps a third medicine paid", async () => {
+    const { client } = await show(<MedicinesRoute />, {
+      locale: "pt-BR",
+      before: (client) => returning(client, ["Losartana", "Aspirina", "Dipirona"]),
+    });
+    const actions = page.getByRole("button", { name: "Ações de Losartana" });
+    await actions.click();
+    await page.getByRole("button", { name: "Editar" }).click();
+    expect(routerNavigations()).toEqual(["/subscribe"]);
+    await page.getByRole("button", { name: "Ações de Aspirina" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Arquivar" }).click();
+    await expect
+      .element(page.getByRole("button", { name: "Ações de Aspirina" }))
+      .not.toBeInTheDocument();
+    await page.getByRole("button", { name: "Adicionar remédio" }).click();
+    await actions.click();
+    await page.getByRole("button", { name: "Editar" }).click();
+    const medicines = await client.listMedicines();
+    expect(medicines).toHaveLength(3);
+    expect(routerNavigations()).toEqual([
+      "/subscribe",
+      "/subscribe",
+      `/medicines/${medicines.find((m) => m.name === "Losartana")?.id}/edit`,
+    ]);
+  });
+});
+
 describe("when the subscription ends", () => {
   const { show } = useTestScreen();
 

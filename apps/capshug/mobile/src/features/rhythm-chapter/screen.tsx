@@ -1,3 +1,4 @@
+import { useTrackingAccess } from "../paywall/gate.ts";
 import { useAiChoice } from "@quintal/ai/client";
 import { useRhythmProfile, useWriteChapter } from "@capshug/client";
 import type { RhythmChapter } from "@capshug/contracts";
@@ -40,8 +41,11 @@ function useWritten(chapter: RhythmChapter) {
   const { aiChoice } = useIntegrations();
   const choice = useAiChoice(aiChoice);
   const write = useWriteChapter();
+  const { canWriteSummary } = useTrackingAccess();
   const unwritten =
-    choice?.consented && chapter.sentences === null ? `${chapter.milestone}:${locale}` : undefined;
+    canWriteSummary && choice?.consented && chapter.sentences === null
+      ? `${chapter.milestone}:${locale}`
+      : undefined;
   useWhenReady(unwritten, () => write.mutate(chapter));
 }
 

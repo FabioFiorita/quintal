@@ -51,7 +51,8 @@ export function developmentDevTools(onboarding: OnboardingOnDevice) {
 const oldTastikPhoneLabels = {
   everyday: "Tastik 4 lists",
   untidy: "Untidy Tastik 4 lists",
-  skippedMove: "Skipped the move to Tastik 4",
+  mixed: "Mixed data",
+  unsupported: "No supported lists",
   none: "No old app",
 } as const;
 

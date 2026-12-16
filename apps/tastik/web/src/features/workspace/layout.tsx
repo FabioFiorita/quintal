@@ -1,4 +1,4 @@
-import { useRefreshLists, type ListView } from "@tastik/client";
+import { useRefreshLists, useSession, type ListView } from "@tastik/client";
 import { Outlet } from "@tanstack/react-router";
 import { useState } from "react";
 import { useIntegrations } from "../../integrations/index.tsx";
@@ -6,12 +6,21 @@ import { useLanguage } from "../../language.tsx";
 import { AccountDialog } from "../account/dialog.tsx";
 import { ListDialog } from "../lists/list-dialog.tsx";
 import { SearchDialog } from "../search/search-dialog.tsx";
+import { useClearAnnouncementsOnUnmount } from "../../ui/hooks/announcements.ts";
 import { useShortcut } from "../../ui/shortcuts.ts";
 import { SidebarInset, SidebarProvider } from "@quintal/ui/shadcn/sidebar";
 import { WorkspaceDialogsContext, type AccountSection } from "./dialogs.ts";
 import { WorkspaceSidebar } from "./sidebar.tsx";
 
 export function Workspace() {
+  const accountId = useSession().data?.account.id;
+  return accountId ? <AccountWorkspace key={accountId} accountId={accountId} /> : null;
+}
+
+function AccountWorkspace({ accountId }: { accountId: string }) {
+  const { aiChoice, analytics } = useIntegrations();
+  const [choice] = useState(() => aiChoice(accountId));
+  useClearAnnouncementsOnUnmount();
   const [searching, setSearching] = useState(false);
   const [creating, setCreating] = useState(false);
   const [account, setAccount] = useState<{ open: boolean; section: AccountSection }>({
@@ -19,7 +28,6 @@ export function Workspace() {
     section: "profile",
   });
   const [listView, setListView] = useState<ListView>("all");
-  const { analytics } = useIntegrations();
   const { locale } = useLanguage();
   useShortcut("mod+k", () => setSearching(true));
   useShortcut("mod+f", () => setSearching(true));
@@ -29,6 +37,7 @@ export function Workspace() {
   return (
     <WorkspaceDialogsContext
       value={{
+        aiChoice: choice,
         openSearch: () => setSearching(true),
         openNewList: () => setCreating(true),
         openAccount: (section) => {

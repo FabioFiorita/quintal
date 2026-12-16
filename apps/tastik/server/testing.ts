@@ -11,7 +11,11 @@ import {
   type SocialSignInOptions,
 } from "@quintal/auth/server";
 import type { ListsDependencies } from "./src/features/lists/routes/shared.ts";
-import { deleteAccountData } from "./src/features/accounts/delete-account-data.ts";
+import { customerDeletionStore } from "./src/features/accounts/store.ts";
+import {
+  deleteAccountData,
+  retryCustomerDeletions,
+} from "./src/features/accounts/delete-account-data.ts";
 import { tastikDesktopSignIn, tastikEmailConfirmed } from "./src/features/accounts/email.ts";
 import { importStore } from "./src/features/imports/store.ts";
 import { listStore } from "./src/features/lists/store.ts";
@@ -97,7 +101,7 @@ export async function createTestApp(
       trustedOrigins: [testOrigin, desktopOrigin, ...phoneOrigins],
       sendAccountEmail: emails.send,
       emailConfirmedPage: tastikEmailConfirmed,
-      deleteAccountData: deleteAccountData(lists, store.revenueCat),
+      deleteAccountData: deleteAccountData(lists, store.revenueCat, customerDeletionStore(db)),
       socialSignIn: overrides.socialSignIn,
       desktopSignIn: tastikDesktopSignIn,
     });
@@ -174,6 +178,8 @@ export async function createTestApp(
         const listed = await worker.env.FILES.list();
         return listed.objects.map((object) => object.key).sort();
       },
+      retryCustomerDeletions: () =>
+        retryCustomerDeletions(customerDeletionStore(db), store.revenueCat),
       removeDeletedFiles: (options: { perRound?: number } = {}) =>
         removeDeletedFiles({
           store: dependencies.attachments,

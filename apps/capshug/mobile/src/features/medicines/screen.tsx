@@ -15,7 +15,7 @@ import {
 import { TabHeader } from "../account/tab-header.tsx";
 import { ActionsSheet } from "./actions-sheet.tsx";
 import { useMedicineActions } from "./actions.ts";
-import { useWhenSubscribed } from "../paywall/gate.ts";
+import { useTrackingAccess } from "../paywall/gate.ts";
 import { MedicinePack } from "./medicine-pack.tsx";
 import { loadProblem } from "./problems.ts";
 
@@ -28,7 +28,7 @@ export function MedicinesScreen() {
   const [actingOn, setActingOn] = useState<string>();
   const listed = medicines.data?.filter(({ status }) => status !== "archived");
   const acting = listed?.find(({ id }) => id === actingOn);
-  const addMedicine = useWhenSubscribed()(() => router.navigate("/medicines/add"));
+  const addMedicine = useTrackingAccess().add(() => router.navigate("/medicines/add"));
 
   return (
     <>

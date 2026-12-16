@@ -254,7 +254,9 @@ describe("Capshug's Reports tab", () => {
   test("HIS-5 and REP-3 in Portuguese: the report reads in Portuguese and shares the Portuguese PDF", async () => {
     const { shared } = await openReport(show, { locale: "pt-BR" });
     await expect
-      .element(chart("10 no horário, 2 com atraso, 1 não tomadas, 0 puladas. 77% no horário"))
+      .element(
+        chart("10 no horário, 2 com atraso, 1 dose não tomada, 0 doses puladas. 77% no horário"),
+      )
       .toBeVisible();
     await expect.element(page.getByText("Não tomadas", { exact: true })).toBeVisible();
     await expect.element(total(price("pt-BR", 5000))).toBeVisible();
@@ -289,10 +291,12 @@ describe("Capshug's Reports tab", () => {
     });
     await expect.element(page.getByText("Não usadas", { exact: true })).toBeVisible();
     await expect
-      .element(chart("1 no horário, 0 com atraso, 2 não usadas, 0 puladas. 33% no horário"))
+      .element(
+        chart("1 no horário, 0 com atraso, 2 doses não usadas, 0 doses puladas. 33% no horário"),
+      )
       .toBeVisible();
     await expect
-      .element(chart("Hidratante: 1 no horário, 0 com atraso, 2 não usadas, 0 puladas"))
+      .element(chart("Hidratante: 1 no horário, 0 com atraso, 2 doses não usadas, 0 doses puladas"))
       .toBeInTheDocument();
     expect(page.getByText("Não tomadas", { exact: true }).elements()).toHaveLength(0);
   });

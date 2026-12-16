@@ -1,3 +1,5 @@
+import { createLocalOldAppData } from "@quintal/import/device/local";
+import { findOldCapshug } from "../import/find.ts";
 import type { LocalCapshugClient } from "@capshug/client/local";
 import type { AlertKind, PushData, ScheduleInput, Today } from "@capshug/contracts";
 import { localPassword } from "@quintal/auth/client/local";
@@ -7,6 +9,8 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import TabsLayout from "../../app/(tabs)/_layout.tsx";
 import TodayRoute from "../../app/(tabs)/(today)/index.tsx";
+import ImportRoute from "../../app/import.tsx";
+import { oldCapshugPhones } from "../import/fixtures.ts";
 import AccountRoute from "../../app/account/index.tsx";
 import RemindersRoute from "../../app/account/reminders.tsx";
 import ManualRoute from "../../app/medicines/add/manual.tsx";
@@ -544,16 +548,251 @@ describe("REM-2 and ACC-5: this phone gets reminders while signed in", () => {
 describe("REM-17: what the old app left scheduled", () => {
   const { show } = useTestScreen();
 
-  test("opening the app cancels the old app's alarms and reminders, without bringing the medicines in", async () => {
-    const { notifications } = await show(<TodayRoute />, {
-      notifications: {
-        leftByOldApp: {
-          alarms: ["1d6f0b52-3c1e-4f0a-9a57-1c2b3d4e5f60"],
-          notifications: ["itsmedtime.7a2d9b5f-3b9c-4b68-8e1d-2a3f4e5d6c7b"],
+  const leftByOldApp = {
+    alarms: ["1d6f0b52-3c1e-4f0a-9a57-1c2b3d4e5f60"],
+    notifications: ["itsmedtime.7a2d9b5f-3b9c-4b68-8e1d-2a3f4e5d6c7b"],
+  };
+
+  test("opening Today before import preserves the old app's reminders", async () => {
+    const { notifications, client } = await show(
+      <>
+        <TabsLayout />
+        <TodayRoute />
+      </>,
+      {
+        notifications: { leftByOldApp, permission: "granted" },
+      },
+    );
+    await expect.element(page.getByRole("button", { name: "Settings" })).toBeVisible();
+    expect(notifications.scheduled()).toEqual(leftByOldApp);
+    expect(await client.listDevices()).toEqual([]);
+  });
+  test("Today offers a way back after Not now", async () => {
+    await show(
+      <>
+        <TabsLayout />
+        <ImportRoute />
+        <TodayRoute />
+      </>,
+      {
+        notifications: { leftByOldApp, permission: "granted" },
+        oldApp: oldCapshugPhones.everyday,
+      },
+    );
+    await button("Not now").click();
+    await expect.poll(routerNavigations).toEqual(["/"]);
+    await button("Bring in your medicines").click();
+    await expect.poll(routerNavigations).toEqual(["/", "/import"]);
+  });
+
+  test("Not now and signing out leave the unclaimed reminders alone", async () => {
+    const { client, notifications } = await show(
+      <>
+        <TabsLayout />
+        <ImportRoute />
+        <TodayRoute />
+        <AccountRoute />
+      </>,
+      {
+        notifications: { leftByOldApp, permission: "granted" },
+        oldApp: oldCapshugPhones.everyday,
+      },
+    );
+    await button("Not now").click();
+    await expect.poll(routerNavigations).toEqual(["/"]);
+    expect(notifications.scheduled()).toEqual(leftByOldApp);
+    expect(await client.listDevices()).toEqual([]);
+    await button("Sign out").click();
+    await page
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "Sign out", exact: true })
+      .click();
+    await expect.poll(() => client.session()).toBeNull();
+    expect(notifications.scheduled()).toEqual(leftByOldApp);
+  });
+
+  test("signing out during registration prevents a late switch and removes the device last", async () => {
+    const { client, notifications } = await show(
+      <>
+        <TabsLayout />
+        <TodayRoute />
+        <AccountRoute />
+      </>,
+      {
+        notifications: { leftByOldApp, permission: "granted" },
+        before: (local) => add(local, "Mira"),
+      },
+    );
+    const finish = client.holdNext("registerDevice");
+    const registering = vi.spyOn(client, "registerDevice");
+    const remove = vi.spyOn(client, "removeDevice");
+    await button("Replace reminders").click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Replace reminders" }).click();
+    await expect.poll(() => registering.mock.calls.length).toBe(1);
+    await button("Sign out").click();
+    await page
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "Sign out", exact: true })
+      .click();
+    try {
+      expect(remove).not.toHaveBeenCalled();
+    } finally {
+      finish();
+    }
+    await expect.poll(() => client.session()).toBeNull();
+    expect(notifications.scheduled()).toEqual(leftByOldApp);
+    await client.signIn({ email: "you@example.com", password: localPassword });
+    expect(await client.listDevices()).toEqual([]);
+  });
+
+  test("an import on another phone cannot silently replace this phone's reminders", async () => {
+    const { notifications, client } = await show(
+      <>
+        <TabsLayout />
+        <TodayRoute />
+      </>,
+      {
+        notifications: { leftByOldApp, permission: "granted" },
+        before: async (local) => {
+          const other = await findOldCapshug(
+            createLocalOldAppData(oldCapshugPhones.everyday).data,
+            {
+              now: at(8, 0),
+              timeZone,
+              currency: "BRL",
+              unnamed: "Unnamed medicine",
+              newId: local.newId,
+            },
+          );
+          if (other.kind !== "ready") throw new Error("Expected a phone with medicines");
+          await local.importLegacyData(other.payload);
         },
       },
-    });
+    );
+    await expect.element(button("Replace reminders")).toBeVisible();
+    expect(notifications.scheduled()).toEqual(leftByOldApp);
+    expect(await client.listDevices()).toEqual([]);
+  });
+
+  test("an incomplete move leaves reminders in place for the medicines still on this phone", async () => {
+    const { notifications, client } = await show(
+      <>
+        <TabsLayout />
+        <ImportRoute />
+        <TodayRoute />
+      </>,
+      {
+        oldApp: oldCapshugPhones.skippedMove,
+        notifications: { leftByOldApp, permission: "granted" },
+      },
+    );
+    await button("Bring them in").click();
+    await expect.element(page.getByText("Your medicines are in")).toBeVisible();
+    await expect.element(button("Replace reminders")).toBeVisible();
+    expect(notifications.scheduled()).toEqual(leftByOldApp);
+    expect(await client.listDevices()).toEqual([]);
+  });
+
+  test("a retry replaces the old reminders only after this phone registers", async () => {
+    const { notifications, client } = await show(
+      <>
+        <TabsLayout />
+        <ImportRoute />
+        <TodayRoute />
+      </>,
+      {
+        notifications: { leftByOldApp, permission: "granted" },
+        oldApp: oldCapshugPhones.everyday,
+      },
+    );
+    client.failNext("importLegacyData", new TypeError("offline"));
+    await button("Bring them in").click();
+    await expect.element(page.getByText("Your medicines didn't come in")).toBeVisible();
+    expect(notifications.scheduled()).toEqual(leftByOldApp);
+    client.failNext("registerDevice", new TypeError("registration failed"));
+    await button("Try again").click();
+    await expect.element(page.getByText("Your medicines are in")).toBeVisible();
+    await expect.element(button("Try again")).toBeVisible();
+    expect(notifications.scheduled()).toEqual(leftByOldApp);
+    expect(await client.listDevices()).toEqual([]);
+    await button("Try again").click();
     await expect.poll(() => notifications.scheduled()).toEqual({ alarms: [], notifications: [] });
+    expect(await client.listDevices()).toHaveLength(1);
+    appReturns();
+    await expect
+      .element(page.getByText("Reminders from before the update"))
+      .not.toBeInTheDocument();
+    expect(await client.listDevices()).toHaveLength(1);
+  });
+
+  test("revoking permission while registration is in flight preserves the old schedule", async () => {
+    const { notifications, client } = await show(
+      <>
+        <TabsLayout />
+        <TodayRoute />
+      </>,
+      {
+        notifications: { leftByOldApp, permission: "granted" },
+        before: (local) => add(local, "Mira"),
+      },
+    );
+    const release = client.holdNext("registerDevice");
+    const registering = vi.spyOn(client, "registerDevice");
+    await button("Replace reminders").click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Replace reminders" }).click();
+    await expect.poll(() => registering.mock.calls.length).toBe(1);
+    notifications.setPermission("denied");
+    release();
+    await expect.poll(() => client.listDevices()).toHaveLength(1);
+    appReturns();
+    await expect.element(button("Open device settings")).toBeVisible();
+    expect(notifications.scheduled()).toEqual(leftByOldApp);
+  });
+
+  test("denying notifications keeps the old reminders until permission returns", async () => {
+    const { notifications, client } = await show(
+      <>
+        <TabsLayout />
+        <ImportRoute />
+        <TodayRoute />
+      </>,
+      {
+        notifications: { leftByOldApp, permission: "denied" },
+        oldApp: oldCapshugPhones.everyday,
+      },
+    );
+    await button("Bring them in").click();
+    await expect.element(page.getByText("Your medicines are in")).toBeVisible();
+    await expect.element(button("Open device settings")).toBeVisible();
+    expect(notifications.scheduled()).toEqual(leftByOldApp);
+    expect(await client.listDevices()).toHaveLength(0);
+    notifications.setPermission("granted");
+    appReturns();
+    await expect.poll(() => notifications.scheduled()).toEqual({ alarms: [], notifications: [] });
+    expect(await client.listDevices()).toHaveLength(1);
+  });
+
+  test("starting fresh in Portuguese needs confirmation and cancellation preserves the old reminders", async () => {
+    const { notifications, client } = await show(
+      <>
+        <TabsLayout />
+        <TodayRoute />
+      </>,
+      {
+        locale: "pt-BR",
+        notifications: { leftByOldApp, permission: "granted" },
+        before: (local) => add(local, "Mira"),
+      },
+    );
+    await button("Substituir lembretes").click();
+    const dialog = page.getByRole("alertdialog");
+    await dialog.getByRole("button", { name: "Cancelar" }).click();
+    expect(notifications.scheduled()).toEqual(leftByOldApp);
+    expect(await client.listDevices()).toEqual([]);
+    await button("Substituir lembretes").click();
+    await dialog.getByRole("button", { name: "Substituir lembretes" }).click();
+    await expect.poll(() => notifications.scheduled()).toEqual({ alarms: [], notifications: [] });
+    expect(await client.listDevices()).toHaveLength(1);
   });
 });
 

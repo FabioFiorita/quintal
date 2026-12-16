@@ -24,7 +24,7 @@ import { WithMedicine } from "../medicines/with-medicine.tsx";
 import { changeAlert } from "../medicines/change-alert.ts";
 import { problemMessage } from "../medicines/problems.ts";
 import { howMuchLabel } from "../medicines/wording.ts";
-import { deviceCurrency } from "./currency.ts";
+import { deviceCurrency, priceCurrency } from "./currency.ts";
 import { purchasedAt } from "./purchased-at.ts";
 
 export function RefillScreen({ medicineId }: { medicineId: string }) {
@@ -109,7 +109,7 @@ function RefillForm({ medicine }: { medicine: Medicine }) {
       {currency === null ? null : (
         <>
           <TextField
-            label={t("refill.price", { currency })}
+            label={t("refill.price", { currency: priceCurrency(currency, locale) })}
             value={price}
             onChange={setPrice}
             keyboard="decimal"

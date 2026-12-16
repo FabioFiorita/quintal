@@ -153,10 +153,10 @@ describe("bringing the old app's medicines into the account", () => {
     expect(await client.listMedicines()).toHaveLength(before);
   });
 
-  test("after a skipped move, the current medicines come in now and the older ones are said to come later", async () => {
+  test("after a skipped move, import the current medicines and flag the ones still missing", async () => {
     const { client } = await show(<ImportRoute />, { oldApp: oldCapshugPhones.skippedMove });
     const later = page.getByText(
-      "A future update will import the remaining medicines from the old app.",
+      "Some medicines couldn’t be imported. Check your schedule and add any that are missing.",
     );
     await expect.element(later).toBeVisible();
     await button("Bring them in").click();
@@ -182,7 +182,7 @@ describe("bringing the old app's medicines into the account", () => {
         .element(page.getByText("Your medicines are safe on this device").first())
         .toBeVisible();
       await expect
-        .element(page.getByText("A future update will import these medicines."))
+        .element(page.getByText("This version can’t import these medicines yet."))
         .toBeVisible();
       await expect.element(page.getByText("Doses in history")).not.toBeInTheDocument();
       await expect.element(page.getByText("Bring them in")).not.toBeInTheDocument();

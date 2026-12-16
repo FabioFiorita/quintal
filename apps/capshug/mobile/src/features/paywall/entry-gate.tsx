@@ -1,16 +1,15 @@
 import {
-  medicinesQueryOptions,
   purchasesUserId,
   subscriptionQueryOptions,
   useCapshugClient,
   useSession,
 } from "@capshug/client";
+import { useAccessQueries } from "./gate.ts";
 import { useOldPurchase } from "@quintal/subscriptions/mobile";
 import { reachedAccount } from "@quintal/onboarding/contracts";
-import { useQuery } from "@tanstack/react-query";
 import { usePathname } from "expo-router";
 import { createContext, use, useState, type ReactNode } from "react";
-import { entryDecision, firstAnswerPending, useLanguage } from "../../ui/index.ts";
+import { entryDecision, ErrorState, useLanguage } from "../../ui/index.ts";
 import { firstRunFlow } from "../onboarding/flow.ts";
 import { useSavedOnboarding } from "../onboarding/device.ts";
 import { useMakeFirstMedicine } from "../onboarding/first-medicine.ts";
@@ -54,9 +53,7 @@ export function EntryGate({
   const client = useCapshugClient();
   const ready = signedIn && verified;
   const verifiedAccount = ready ? account : undefined;
-  const subscription = useQuery({ ...subscriptionQueryOptions(client), enabled: ready });
-  const lapsed = subscription.data?.active === false;
-  const medicines = useQuery({ ...medicinesQueryOptions(client), enabled: ready && lapsed });
+  const access = useAccessQueries(ready);
   const saved = useSavedOnboarding();
   const oldMedicines = useCapshugImport({ enabled: ready });
   const oldDataOnPhone = oldMedicines.oldDataOnPhone === true;
@@ -74,25 +71,32 @@ export function EntryGate({
   const returning = oldDataOnPhone || oldPurchase.returning;
   const onImport = usePathname() === "/import";
   const checking =
-    saved === undefined ||
-    oldMedicines.checking ||
-    oldPurchase.checking ||
-    firstAnswerPending(lapsed ? medicines : subscription);
+    saved === undefined || oldMedicines.checking || oldPurchase.checking || access.checking;
   const decided = checking
     ? undefined
     : entry({
         signedIn,
         verified,
-        subscription: subscription.data,
-        medicineCount: medicines.data?.length,
+        subscription: access.subscription,
+        imported: access.imported,
+        medicineCount: access.medicines?.length,
         reachedAccount: reachedAccount(firstRunFlow, saved ?? null),
         importing: oldMedicines.offer.opens !== null,
         returning,
         carriedOver: oldPurchase.carriedOver,
       });
-  const subscribed = subscription.data?.active === true;
+  const subscribed = access.subscription?.active === true;
   const firstMedicine = useMakeFirstMedicine(verifiedAccount, subscribed);
   const opensAddMedicine = boughtBy !== undefined && boughtBy === account && subscribed;
+  if (decided?.newcomer && access.retry) {
+    return (
+      <ErrorState
+        title={t("subscription.checkFailed")}
+        retryLabel={t("app.retry")}
+        onRetry={access.retry}
+      />
+    );
+  }
   return (
     <KeepEntry decided={decided} hold={(last) => onImport && !last.imports} label={t("app.title")}>
       {(opens) => (

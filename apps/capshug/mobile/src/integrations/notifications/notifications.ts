@@ -44,6 +44,7 @@ export interface Notifications {
   onSilentClear(listener: (doseIds: readonly string[]) => Promise<void> | void): () => void;
   dismissNotifications(doseIds: readonly string[]): Promise<void>;
   showNotice(notice: Notice): Promise<void>;
+  hasOldAppReminders(): Promise<boolean>;
   clearOldAppReminders(): Promise<void>;
   openSystemSettings(): Promise<void>;
 }

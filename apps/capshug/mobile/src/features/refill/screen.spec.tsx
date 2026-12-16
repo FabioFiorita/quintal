@@ -80,7 +80,7 @@ describe("Capshug's Refill screen", () => {
     });
     await page.getByRole("button", { name: "O mesmo da última vez, R$ 24,90" }).click();
     await expect
-      .element(page.getByRole("textbox", { name: "Preço em BRL (opcional)" }))
+      .element(page.getByRole("textbox", { name: "Preço em R$ (opcional)" }))
       .toHaveValue("24,90");
     await page.getByRole("textbox", { name: "Quantos você comprou?" }).fill("30");
     await page.getByRole("button", { name: "Adicionar ao estoque" }).click();

@@ -85,6 +85,7 @@ export {
   doseStates,
   deleteReopens,
   doseTiming,
+  takeWindow,
   doseTimings,
   doseVersionsSchema,
   doseWindows,
@@ -240,6 +241,9 @@ export {
   type TrackProgress,
 } from "./achievements/schemas.ts";
 export {
+  basicMedicineLimit,
+  hasBasicTracking,
+  hasImportedMedicines,
   legacyDoseStatuses,
   legacyImportPayloadSchema,
   legacyImportReceiptSchema,

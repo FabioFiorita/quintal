@@ -201,6 +201,8 @@ export async function readToday(
 }
 
 export interface UpcomingDose {
+  takeFrom: string;
+  takeUntil: string | null;
   id: string;
   version: number;
   medicineId: string;
@@ -221,12 +223,29 @@ export async function readUpcoming(
   const doses: UpcomingDose[] = [];
   for (const state of await settledStates(context, dosesSince(now))) {
     if (takingRefused(state, now) !== null) continue;
+    const pending = state.doses
+      .filter(({ status, dueAt }) => status === "pending" && dueAt >= now)
+      .map(({ dueAt }) => dueAt)
+      .sort();
     for (const record of state.doses) {
       const dose = doseOf(record, context, now);
       if (dose.status !== "pending" && dose.status !== "late") continue;
       if (dose.dueAt >= until) continue;
       const { id, version, medicineId, localDue, dueAt, missedAt } = dose;
-      doses.push({ id, version, medicineId, name: state.medicine.name, localDue, dueAt, missedAt });
+      const next = pending.find((at) => at > dueAt) ?? null;
+      const schedule = state.schedules.find(({ seriesId }) => seriesId === record.seriesId);
+      const { from, until: reviewAt } = context.rules.takeWindow(dose, next, schedule?.rule.kind);
+      doses.push({
+        id,
+        version,
+        medicineId,
+        name: state.medicine.name,
+        localDue,
+        dueAt,
+        missedAt,
+        takeFrom: new Date(from).toISOString(),
+        takeUntil: reviewAt === null ? null : new Date(reviewAt).toISOString(),
+      });
     }
   }
   doses.sort(

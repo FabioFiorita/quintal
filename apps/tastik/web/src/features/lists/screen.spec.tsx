@@ -82,7 +82,7 @@ describe.each([700, 320])("the lists screen on a phone at %i pixels", (width) =>
     const listRow = row("Viagem a Lisboa e Porto com a família toda no fim de setembro");
     await expect
       .element(listRow)
-      .toHaveAccessibleDescription("Contador, Compartilhada, 0 de 6 feitos");
+      .toHaveAccessibleDescription("Contador, Compartilhada, Progresso: 0 de 6");
     const box = (text: string) =>
       listRow.getByText(text, { exact: true }).element().getBoundingClientRect();
     const name = listRow
@@ -95,7 +95,7 @@ describe.each([700, 320])("the lists screen on a phone at %i pixels", (width) =>
     const room = name.parentElement!.getBoundingClientRect().width;
     expect(Math.round(wraps ? title.width : room)).toBe(Math.round(room));
     const kind = box("Contador");
-    const progress = box("0 de 6 feitos");
+    const progress = box("Progresso: 0 de 6");
     const shared = listRow.element().querySelector("svg.lucide-users")!.getBoundingClientRect();
     for (const fact of [kind, shared, progress])
       expect(fact.top).toBeGreaterThanOrEqual(title.bottom);

@@ -185,7 +185,7 @@ export async function createMedicine(
           occurredAt: now,
         }
       : null;
-  await store.insertMedicine(medicine, started, firstStock);
+  await store.insertMedicine(medicine, started, firstStock, context.medicineLimit);
   return synced(context, medicine.id);
 }
 
@@ -272,7 +272,7 @@ export async function resumeMedicine(context: MedicinesContext, medicineId: stri
   const state = await ownedMedicine(context, medicineId);
   if (state.medicine.status === "archived") throw new MedicinesError("medicine_archived");
   const now = context.now();
-  await context.store.changeStatus(medicineId, "active", now, now);
+  await context.store.activate(medicineId, "resume", now);
   return synced(context, medicineId);
 }
 
@@ -292,7 +292,7 @@ export async function restoreMedicine(context: MedicinesContext, medicineId: str
   const state = await ownedMedicine(context, medicineId);
   if (state.medicine.status !== "archived") return medicineOf(state, context.now());
   const now = context.now();
-  await context.store.changeStatus(medicineId, "active", now, now);
+  await context.store.activate(medicineId, "restore", now, context.medicineLimit);
   return synced(context, medicineId);
 }
 

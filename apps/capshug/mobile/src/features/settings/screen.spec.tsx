@@ -1,3 +1,4 @@
+import { localIdToken, localPassword } from "@quintal/auth/client/local";
 import type { LocalCapshugClient } from "@capshug/client/local";
 import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { translator } from "@capshug/i18n";
@@ -23,6 +24,40 @@ async function archive(client: LocalCapshugClient, name: string) {
 
 describe("Capshug's Settings", () => {
   const { show } = useTestScreen();
+
+  test.each([
+    {
+      locale: "en",
+      provider: "google",
+      label: "Connect Google",
+      message:
+        "This Google account is linked to another Capshug account. Keep using your current sign-in method here.",
+    },
+    {
+      locale: "pt-BR",
+      provider: "apple",
+      label: "Conectar Apple",
+      message:
+        "Esta Conta Apple já está vinculada a outra conta do Capshug. Continue entrando nesta conta como antes.",
+    },
+  ] as const)(
+    "keeps both accounts safe when $provider is already linked",
+    async ({ locale, provider, label, message }) => {
+      const identity = { subject: "existing", email: "other@example.com" };
+      await show(<SecurityRoute />, {
+        locale,
+        nativeSignIn: { identities: { [provider]: identity } },
+        before: async (local) => {
+          await local.signOut();
+          await local.signInWithIdToken({ provider, idToken: localIdToken(provider, identity) });
+          await local.signOut();
+          await local.signIn({ email: "you@example.com", password: localPassword });
+        },
+      });
+      await page.getByRole("button", { name: label, exact: true }).click();
+      await expect.element(page.getByText(message)).toBeVisible();
+    },
+  );
 
   test("SUB-9: shows when the plan renews, and Manage subscription opens the store", async () => {
     const openURL = vi.spyOn(Linking, "openURL");
