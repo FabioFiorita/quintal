@@ -9,18 +9,11 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import appGroup from "../../../app-group.json" with { type: "json" };
 import {
   findOldTastik,
-  oldTastik3Store,
   oldTastikDatabase,
   oldTastikSyncFile,
   type FoundOldTastik,
 } from "./find.ts";
-import {
-  edgeTastikPhone,
-  oldTastikPhones,
-  skippedMoveNothingYet,
-  tastik3EmptyStore,
-  tastik3StillOnDevice,
-} from "./fixtures.ts";
+import { edgeTastikPhone, oldTastik3Store, oldTastikPhones } from "./fixtures.ts";
 import {
   oldTastikFunctions,
   tastik3StoreSchema,
@@ -159,7 +152,7 @@ describe.each(Object.entries(phones))("old Tastik lists read from %s", (_, phone
         { name: "Bike ride", kind: "simple", done: true },
       ],
     });
-    expect(byName.get("Old ideas")).toMatchObject({ icon: "list", color: "green" });
+    expect(byName.get("Old ideas")).toMatchObject({ icon: "list", color: "green", archived: true });
     expect(byName.get("Welcome to Tastik")).toMatchObject({ icon: "star", color: "blue" });
   });
 
@@ -199,37 +192,22 @@ describe.each(Object.entries(phones))("old Tastik lists read from %s", (_, phone
     expect(cut.map((text) => text?.length)).toEqual([119, 119, 119, 9_999]);
   });
 
-  test("offers the 4.x lists now when the person skipped 4.0.0's move of their 3.x lists, which come later", async () => {
-    const found = await findOldTastik(phoneWith(oldTastikPhones.skippedMove), options);
-    expect(found).toMatchObject({ kind: "ready", olderLater: true });
+  test("only counts supported lists, including when earlier settings are unreadable", async () => {
+    const expected = await findOldTastik(phoneWith(oldTastikPhones.everyday), options);
+    for (const settings of [oldTastikPhones.mixed.settings, null]) {
+      const phone = phoneWith({ ...oldTastikPhones.mixed, settings });
+      expect(await findOldTastik(phone, options)).toEqual(expected);
+    }
   });
 
-  test("waits when the person skipped the move and has no 4.x lists yet", async () => {
-    const found = await findOldTastik(phoneWith(skippedMoveNothingYet), options);
-    expect(found).toMatchObject({ kind: "waiting", stores: "current-and-older" });
-  });
-
-  test("offers the 4.x lists now when 3.x lists are still on the device and 4.0.0 never moved them, as after 4.1.0 or a restore", async () => {
-    const found = await findOldTastik(phoneWith(tastik3StillOnDevice), options);
-    expect(found).toMatchObject({ kind: "ready", olderLater: true });
-    const without = { ...tastik3StillOnDevice, files: oldTastikPhones.everyday.files };
-    expect(await findOldTastik(phoneWith(without), options)).toMatchObject({
-      kind: "ready",
-      olderLater: false,
-    });
-  });
-
-  test("goes ahead when the 3.x store 4.0.0 opens on every launch is empty", async () => {
-    const found = await findOldTastik(phoneWith(tastik3EmptyStore), options);
-    expect(found).toMatchObject({ kind: "ready", olderLater: false });
-  });
-
-  test("waits when the old app's flags can't be read, rather than guessing", async () => {
-    const unreadable = { ...oldTastikPhones.everyday, settings: null };
-    await expect(findOldTastik(phoneWith(unreadable), options)).resolves.toMatchObject({
-      kind: "waiting",
-      stores: "unknown",
-    });
+  test("no supported lists means no offer, even with an empty v4 database", async () => {
+    for (const files of [
+      oldTastikPhones.unsupported.files,
+      { ...oldTastikPhones.unsupported.files, [oldTastikDatabase]: {} },
+    ]) {
+      const phone = phoneWith({ files, settings: oldTastikPhones.mixed.settings });
+      expect(await findOldTastik(phone, options)).toMatchObject({ kind: "none" });
+    }
   });
 
   test("finds nothing on a phone without the old Tastik, or with no lists in it", async () => {
@@ -248,24 +226,10 @@ describe.each(Object.entries(phones))("old Tastik lists read from %s", (_, phone
   test("says in fixed codes what the check found on each kind of phone", async () => {
     const checked = async (phone: OldAppFixture) =>
       (await findOldTastik(phoneWith(phone), options)).checked;
-    const only3 = {
-      files: { [oldTastik3Store]: tastik3StillOnDevice.files[oldTastik3Store] ?? {} },
-      settings: {},
-    };
     expect(await checked(oldTastikPhones.none)).toEqual({
       result: "no_file",
       currentStore: "missing",
       olderStore: "none",
-      stores: "not_read",
-    });
-    await expect(findOldTastik(phoneWith(only3), options)).resolves.toMatchObject({
-      kind: "waiting",
-      summary: null,
-    });
-    expect(await checked(only3)).toEqual({
-      result: "waiting",
-      currentStore: "missing",
-      olderStore: "has_data",
       stores: "not_read",
     });
     const empty = {
@@ -283,24 +247,6 @@ describe.each(Object.entries(phones))("old Tastik lists read from %s", (_, phone
       currentStore: "has_data",
       olderStore: "none",
       stores: "current",
-    });
-    expect(await checked(tastik3StillOnDevice)).toEqual({
-      result: "ready",
-      currentStore: "has_data",
-      olderStore: "has_data",
-      stores: "current-and-older",
-    });
-    expect(await checked(skippedMoveNothingYet)).toEqual({
-      result: "waiting",
-      currentStore: "empty",
-      olderStore: "none",
-      stores: "current-and-older",
-    });
-    expect(await checked({ ...oldTastikPhones.everyday, settings: null })).toEqual({
-      result: "waiting",
-      currentStore: "has_data",
-      olderStore: "none",
-      stores: "unknown",
     });
   });
 

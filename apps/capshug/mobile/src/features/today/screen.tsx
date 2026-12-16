@@ -29,7 +29,7 @@ import {
 } from "../../ui/index.ts";
 import { writeWeekday } from "../../ui/dates.ts";
 import { TabHeader } from "../account/tab-header.tsx";
-import { useLapsed, useWhenSubscribed } from "../paywall/gate.ts";
+import { useTrackingAccess } from "../paywall/gate.ts";
 import { RemindersBlocked } from "../reminders/blocked.tsx";
 import { takesAsNeeded } from "../take-as-needed/eligible.ts";
 import { useOpenTakeAsNeeded } from "../take-as-needed/open.ts";
@@ -172,9 +172,8 @@ function TodayList({
   const router = useRouter();
   const now = latest(useNow(), readAt);
   const actions = useDoseActions(now, day.date, day.timeZone);
-  const lapsed = useLapsed();
   const waiting = useDosesWaiting();
-  const whenSubscribed = useWhenSubscribed();
+  const access = useTrackingAccess();
   const openMedicine = useOpenMedicine();
   const [toggled, setToggled] = useState<Readonly<Record<string, boolean>>>({});
   const byId = new Map(medicines.map((medicine) => [medicine.id, medicine]));
@@ -196,6 +195,13 @@ function TodayList({
   const dueNow = rows(plan.dueNow);
   const missed = rows(plan.missed);
   const done = rows(plan.done);
+  const undoable = actions.undoable?.doses.every(
+    (dose) =>
+      !dose.localDue.startsWith(day.date) ||
+      day.done.some(({ id, version }) => id === dose.id && version === dose.version),
+  )
+    ? actions.undoable
+    : undefined;
   const whenNeeded = medicines
     .filter(takesAsNeeded)
     .sort((a, b) => a.name.localeCompare(b.name, locale, { sensitivity: "base" }));
@@ -206,8 +212,15 @@ function TodayList({
   return (
     <>
       <TodayPage date={day.date} onScrollBeginDrag={actions.dismissUndo}>
-        {lapsed ? (
+        {access.retry ? (
+          <ErrorState
+            title={t("subscription.checkFailed")}
+            retryLabel={t("app.retry")}
+            onRetry={access.retry}
+          />
+        ) : access.readOnly ? (
           <SubscriptionEnded
+            overLimit={access.overLimit}
             today={day.date}
             stopsOn={day.remindersStopOn}
             neverSubscribed={day.remindersStopReason === "never_subscribed"}
@@ -340,7 +353,7 @@ function TodayList({
                     ...detailList(facts),
                     willSync ? t("today.willSync") : null,
                   ])}
-                  onPress={whenSubscribed(() =>
+                  onPress={access.track(() =>
                     router.navigate(`/history/${date}/doses/${row.dose.id}`),
                   )}
                   className="active:opacity-70"
@@ -358,10 +371,10 @@ function TodayList({
           </Section>
         ) : null}
       </TodayPage>
-      {actions.undoable ? (
+      {undoable ? (
         <FloatingBar>
           <View className="flex-1">
-            <Text>{undoText(t, actions.undoable)}</Text>
+            <Text>{undoText(t, undoable)}</Text>
           </View>
           <Button kind="secondary" label={t("today.undo")} onPress={() => actions.undo()} />
         </FloatingBar>

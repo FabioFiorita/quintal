@@ -45,6 +45,10 @@ const v4ListSchema = z
   .object({
     name: nameSchema,
     kind: z.enum(listKinds),
+    archived: z
+      .boolean()
+      .optional()
+      .describe("Keep archived lists out of the initial free selection."),
     icon: z.enum(listIcons),
     color: z.enum(listColors),
     hideCheckboxes: z.boolean(),
@@ -99,6 +103,33 @@ export const v4ImportResultSchema = v4ImportReceiptSchema.extend({
     ),
 });
 
+export const v4FreeLimits = { lists: 3, items: 100, tags: 3 } as const;
+
+export const v4ActiveListsSchema = z.object({
+  listIds: z
+    .array(z.uuid())
+    .max(v4FreeLimits.lists)
+    .refine((ids) => new Set(ids).size === ids.length),
+});
+export type V4ActiveLists = z.infer<typeof v4ActiveListsSchema>;
+
+export function eligibleV4Import(receipt: Pick<V4ImportReceipt, "listsCount"> | null | undefined) {
+  return (receipt?.listsCount ?? 0) > 0;
+}
+
+export function isV4FreeKind(kind: ListKind) {
+  return kind === "simple" || kind === "stepper";
+}
+
+export function v4InitialLists(
+  lists: readonly { id: string; kind: ListKind; archived?: boolean }[],
+) {
+  return lists
+    .filter((list) => !list.archived && isV4FreeKind(list.kind))
+    .slice(0, v4FreeLimits.lists)
+    .map((list) => list.id);
+}
+
 export const v4ImportStatusSchema = z.object({
   receipt: v4ImportReceiptSchema
     .nullable()
@@ -126,6 +157,7 @@ export type ImportedItem =
   | (ImportedItemBase & { kind: "kanban"; stage: Stage });
 
 export interface ImportedList {
+  archived?: boolean;
   name: string;
   kind: ListKind;
   icon: ListIcon;

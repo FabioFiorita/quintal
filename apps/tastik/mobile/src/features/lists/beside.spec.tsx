@@ -39,7 +39,13 @@ describe("an open list on a wide screen", () => {
     await expect
       .element(page.getByRole("button", { name: "Open Groceries" }))
       .toHaveAttribute("aria-selected", "true");
-    await page.getByRole("button", { name: "Open Lisbon trip" }).click();
+    const trip = page.getByRole("button", { name: "Open Lisbon trip" });
+    await page.getByPlaceholder("Add an item").click();
+    expect(page.getByTestId("list").filter({ has: trip }).element()).toHaveAttribute(
+      "data-keyboard-taps",
+      "handled",
+    );
+    await trip.click();
     expect(routerReplacements()).toEqual([`/lists/${ids.trip}`]);
   });
 

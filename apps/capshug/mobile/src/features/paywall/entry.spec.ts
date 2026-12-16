@@ -295,6 +295,7 @@ describe("where the phone app opens", () => {
       firstScreen: "/",
     });
     expect(entry({ ...facts, medicineCount: 0 }).firstScreen).toBe("/subscribe");
+    expect(entry({ ...facts, medicineCount: 0, imported: true }).firstScreen).toBe("/");
   });
 
   test("someone coming back from the old app without a purchase lands where a new account with no plan lands, and skipping the import opens the paywall", () => {

@@ -1,11 +1,12 @@
 import type { Subscription } from "@quintal/subscriptions/contracts";
 import { opensOnOnboarding, opensOnPaywall } from "@tastik/client";
-import type { Lists, ReceivedInvitation } from "@tastik/contracts";
+import type { V4ActiveLists, Lists, ReceivedInvitation } from "@tastik/contracts";
 
 export interface EntryFacts {
   readonly signedIn: boolean;
   readonly verified: boolean;
   readonly subscription: Subscription | undefined;
+  readonly v4ActiveLists?: V4ActiveLists | null;
   readonly lists: Lists | undefined;
   readonly invitations: readonly ReceivedInvitation[] | undefined;
   readonly reachedAccount: boolean;
@@ -17,6 +18,7 @@ export function entry({
   signedIn,
   verified,
   subscription,
+  v4ActiveLists,
   lists,
   invitations,
   reachedAccount,
@@ -28,7 +30,7 @@ export function entry({
   const imports = ready && importing;
   const account =
     ready && subscription && lists && invitations
-      ? { subscription, lists, invitations }
+      ? { subscription, lists, invitations, v4ActiveLists }
       : undefined;
   const welcomesBack = !signedIn && returning;
   const welcomes =

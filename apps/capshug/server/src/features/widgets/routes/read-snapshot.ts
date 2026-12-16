@@ -1,4 +1,4 @@
-import { widgetSnapshotSchema } from "@capshug/contracts";
+import { hasBasicTracking, widgetSnapshotSchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { confirmedLapsed, subscriptionsContext } from "@quintal/subscriptions/server";
 import { readUpcoming } from "../../doses/domain.ts";
@@ -24,10 +24,12 @@ export const readWidgetSnapshotRoute = medicineRoutes().openapi(route, async (co
     {
       ...(await readUpcoming(doses)),
       medicines: await readWidgetMedicines(doses),
-      subscriptionRequired: await confirmedLapsed(
-        subscriptionsContext(context.env),
-        doses.accountId,
-      ),
+      subscriptionRequired:
+        (await confirmedLapsed(subscriptionsContext(context.env), doses.accountId)) &&
+        !hasBasicTracking(
+          await context.env.imports.receipt(doses.accountId),
+          await doses.store.countMedicines(doses.accountId, "nonArchived"),
+        ),
     },
     200,
   );

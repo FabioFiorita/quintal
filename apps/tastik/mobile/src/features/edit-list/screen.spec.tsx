@@ -53,8 +53,7 @@ describe("editing a list on the phone", () => {
     await page.getByLabelText("Kanban", { exact: true }).click();
     await expect.element(hide).not.toBeInTheDocument();
     await page.getByLabelText("Calculator", { exact: true }).click();
-    await expect.element(total).not.toBeChecked();
-    await total.click();
+    expect(total.element()).toBeChecked();
     await page.getByRole("button", { name: "Save" }).click();
     await expect
       .poll(async () => (await client.listLists())[0])
