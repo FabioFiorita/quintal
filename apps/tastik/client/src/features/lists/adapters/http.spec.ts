@@ -25,10 +25,10 @@ beforeAll(async () => {
 
 afterAll(async () => server?.dispose());
 
-async function signedIn(email: string) {
+async function signedIn(email: string, session = memorySessionStore()) {
   const client = createTastikClient(url, {
     fetch: server.fetch,
-    session: memorySessionStore(),
+    session,
     newId: () => sources.newId(),
     openLiveSocket: server.openLiveSocket,
   });
@@ -228,6 +228,30 @@ test("a client holding its own session never sends the server's cookie", async (
   await client.signOut();
   expect(sent.length).toBeGreaterThanOrEqual(4);
   expect(new Set(sent)).toEqual(new Set(["omit"]));
+});
+
+test("requests from clients that asked about Gemini never reach OpenAI", async () => {
+  sources = { now: () => "2026-01-15T10:00:00.000Z", newId: () => crypto.randomUUID() };
+  await server.reset();
+  const session = memorySessionStore();
+  const client = await signedIn("ada@example.com", session);
+  const list = await client.createList({ id: client.newId(), name: "Groceries", kind: "simple" });
+  const headers = {
+    authorization: `Bearer ${await session.get()}`,
+    "content-type": "application/json",
+  };
+  const smartAdd = await server.fetch(`${url}/api/lists/${list.id}/items/smart-add`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ note: "milk" }),
+  });
+  const describe = await server.fetch(`${url}/api/lists/describe`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ id: client.newId(), description: "Weekend packing list" }),
+  });
+  expect(server.ai.requests).toHaveLength(0);
+  expect([smartAdd.status, describe.status]).toEqual([404, 404]);
 });
 
 test("Smart Add asks the model with the list's name, kind and tags, and tells the list's room", async () => {

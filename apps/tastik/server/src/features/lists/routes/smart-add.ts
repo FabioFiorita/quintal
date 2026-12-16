@@ -23,7 +23,7 @@ import {
 
 const route = createRoute({
   method: "post",
-  path: "/lists/{listId}/items/smart-add",
+  path: "/lists/{listId}/items/smart-add-openai-v1",
   request: { params: listParams, body: jsonBody(smartAddSchema) },
   responses: {
     201: {
