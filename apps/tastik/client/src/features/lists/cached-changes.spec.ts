@@ -384,3 +384,60 @@ test("a change someone else made during a view setting save loads once the save 
   await saving;
   await vi.waitFor(() => expect(detail().items[0]?.name).toBe("Brown eggs"));
 });
+
+test("keeps the latest visibility choice when the first save is slow", async () => {
+  const { client, queryClient, listId, detail } = await openGroceries({ live: true });
+  const change = (showCompleted: boolean) =>
+    send(queryClient, updateListPreferencesMutationOptions(client), {
+      listId,
+      changes: { showCompleted },
+    });
+  const release = client.holdNext("updateListPreferences");
+  const first = change(false);
+  await vi.waitFor(() => expect(detail().preferences.showCompleted).toBe(false));
+  const second = change(true);
+  await vi.waitFor(() => expect(detail().preferences.showCompleted).toBe(true));
+  release();
+  await Promise.all([first, second]);
+  expect((await client.getList(listId)).preferences.showCompleted).toBe(true);
+});
+test("a refused view change leaves another list's new count alone", async () => {
+  const { client, queryClient, listId, detail } = await openGroceries({ live: true });
+  const other = await client.createList({ id: client.newId(), kind: "simple", name: "Kitchen" });
+  await queryClient.fetchQuery(listsQueryOptions(client));
+  await queryClient.fetchQuery(listQueryOptions(client, other.id));
+  const refusal = Promise.withResolvers<never>();
+  vi.spyOn(client, "updateListPreferences").mockImplementationOnce(() => refusal.promise);
+  const saving = send(queryClient, updateListPreferencesMutationOptions(client), {
+    listId,
+    changes: { showCompleted: false },
+  });
+  await vi.waitFor(() => expect(detail().preferences.showCompleted).toBe(false));
+  await send(queryClient, createItemMutationOptions(client), {
+    listId: other.id,
+    item: { name: "Coffee", id: client.newId() },
+  });
+  refusal.reject(new Error("refused"));
+  await expect(saving).rejects.toThrow("refused");
+  expect(detail().preferences.showCompleted).toBe(true);
+  expect(cached(queryClient, other.id).summary()?.itemCount).toBe(1);
+});
+
+test("keeps the last total setting when the first save is slow", async () => {
+  const { client, queryClient, listId, detail } = await openGroceries({ live: true });
+  await send(queryClient, updateListMutationOptions(client), {
+    listId,
+    changes: { kind: "calculator", showTotal: true },
+  });
+  await vi.waitFor(() => expect(queryClient.isFetching()).toBe(0));
+  const change = (showTotal: boolean) =>
+    send(queryClient, updateListMutationOptions(client), { listId, changes: { showTotal } });
+  const release = client.holdNext("updateList");
+  const first = change(false);
+  await vi.waitFor(() => expect(detail().showTotal).toBe(false));
+  const second = change(true);
+  await vi.waitFor(() => expect(detail().showTotal).toBe(true));
+  release();
+  await Promise.all([first, second]);
+  expect((await client.getList(listId)).showTotal).toBe(true);
+});

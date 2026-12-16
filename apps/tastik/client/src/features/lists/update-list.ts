@@ -49,6 +49,7 @@ function kindBefore(listId: string, before: CachedListChange | undefined) {
 export function updateListMutationOptions(client: TastikClient) {
   return mutationOptions({
     ...listChange,
+    scope: { id: "tastik-update-list" },
     mutationFn: ({ listId, changes }: UpdateListVariables) => client.updateList(listId, changes),
     onMutate: ({ listId, changes }, { client: queryClient }) =>
       changeCachedList(
