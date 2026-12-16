@@ -165,6 +165,38 @@ describe("Capshug's Edit refill screen", () => {
     expect(await stock(client)).toBe(35);
   });
 
+  test("HIS-4: correcting a price clears only its warning and keeps the draft", async () => {
+    const { client } = await show(<EditRefillScreen date={day} refillId={refillId} />, {
+      locale: "pt-BR",
+      timeZone: () => timeZone,
+      before: refilled,
+    });
+    const edited = vi.spyOn(client, "editRefill");
+    const price = page.getByRole("textbox", { name: "Preço em R$ (opcional)" });
+    const quantity = page.getByRole("textbox", { name: "Quantos você comprou?" });
+    const priceError = page.getByText("Digite o preço em números, como 24,90.");
+    const quantityError = page.getByText("Digite quanto você comprou em números.");
+    await expect.element(price).toHaveValue("24,90");
+    await quantity.fill("");
+    await price.fill("24,");
+    await button("Salvar").click();
+    await expect.element(priceError).toBeVisible();
+    await price.fill("15,50");
+    await expect.element(priceError).not.toBeInTheDocument();
+    await expect.element(quantityError).toBeVisible();
+    await quantity.fill("20");
+    await expect.element(quantityError).not.toBeInTheDocument();
+    await expect.element(price).toHaveValue("15,50");
+    expect(edited).not.toHaveBeenCalled();
+    await button("Salvar").click();
+    await expect.poll(() => routerNavigations().at(-1)).toBe("back");
+    expect(edited).toHaveBeenCalledTimes(1);
+    expect((await client.history(day)).refills).toMatchObject([
+      { id: refillId, quantity: 20, priceCents: 1550, currency: "BRL" },
+    ]);
+    expect(await stock(client)).toBe(25);
+  });
+
   test("in Portuguese, a day still to come and a word for the amount are refused", async () => {
     const { client } = await show(<EditRefillScreen date={day} refillId={refillId} />, {
       locale: "pt-BR",
