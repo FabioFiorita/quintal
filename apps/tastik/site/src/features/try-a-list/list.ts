@@ -125,6 +125,10 @@ export function count(list: List, id: string, value: number): List {
   );
 }
 
+export function setAmount(list: List, id: string, amount: number): List {
+  return update(list, id, (entry) => (entry.kind === "calculator" ? { ...entry, amount } : entry));
+}
+
 export function advance(list: List, id: string): List {
   return update(list, id, (entry) =>
     entry.kind === "kanban" ? { ...entry, stage: stageAfter(entry.stage) ?? entry.stage } : entry,

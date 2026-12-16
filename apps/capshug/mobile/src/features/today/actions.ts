@@ -24,6 +24,15 @@ export interface DoseRow {
   readonly medicine: Medicine;
 }
 
+function checkRow({ medicine, dose }: DoseRow, at: string) {
+  const schedule = medicine.schedules.find(({ id }) => id === dose.scheduleId);
+  return takeCheck(dose, medicine.nextDoseAt, at, schedule?.kind);
+}
+
+export function canTakeTogether(rows: readonly DoseRow[], at: string) {
+  return rows.length > 1 && rows.every((row) => checkRow(row, at).kind === "take");
+}
+
 export interface Undoable {
   readonly status: "taken" | "skipped";
   readonly doses: readonly Dose[];
@@ -93,8 +102,7 @@ export function useDoseActions(now: string, date: string, timeZone: string | nul
       const { dose, medicine } = row;
       const verb = doseVerb(medicine.form);
       const cancel = { text: t("today.cancel"), style: "cancel" as const };
-      const schedule = medicine.schedules.find(({ id }) => id === dose.scheduleId);
-      const check = takeCheck(dose, medicine.nextDoseAt, new Date().toISOString(), schedule?.kind);
+      const check = checkRow(row, new Date().toISOString());
       switch (check.kind) {
         case "early":
           return Alert.alert(
@@ -124,7 +132,13 @@ export function useDoseActions(now: string, date: string, timeZone: string | nul
           return recordTaken([row]);
       }
     }),
-    takeAll: access.track((rows: readonly DoseRow[]) => recordTaken(rows)),
+    takeAll: access.track((rows: readonly DoseRow[]) => {
+      if (!canTakeTogether(rows, new Date().toISOString())) {
+        Alert.alert(t("today.reviewSeparately"));
+        return;
+      }
+      recordTaken(rows);
+    }),
     skip: access.track((row: DoseRow) => {
       Alert.alert(
         t("today.skipTitle", { name: row.medicine.name }),

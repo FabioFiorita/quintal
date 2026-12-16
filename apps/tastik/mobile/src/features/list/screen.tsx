@@ -7,6 +7,9 @@ import {
   useIsOffline,
   useItemChangeFailure,
   useList,
+  useLists,
+  useV4ActiveLists,
+  v4Editing,
   placement,
   useMoveItem,
   usePreferences,
@@ -59,6 +62,8 @@ export function ListDetailScreen({
   const router = useRouter();
   const navigation = useNavigation();
   const list = useList(listId);
+  const active = useV4ActiveLists().data;
+  const lists = useLists().data;
   const me = useSession().data?.account.id;
   const changeFailure = changeProblem(t, useItemChangeFailure(listId));
   const offline = useIsOffline();
@@ -97,6 +102,7 @@ export function ListDetailScreen({
     );
   }
 
+  const free = v4Editing(active, lists ?? [], detail);
   const filter = detail.tags.some((tag) => tag.id === filterId) ? filterId : undefined;
   const items = taggedWith(visibleItems(detail.items, detail.preferences), filter);
   const selected = selection ? stillSelected(selection, items) : undefined;
@@ -122,7 +128,7 @@ export function ListDetailScreen({
         }}
       />
       <OfflineNote />
-      <ReadOnlyNote />
+      <ReadOnlyNote detail={detail} />
       {started ? <MadeListNote /> : null}
       {detail.itemCount === 0 ? null : (
         <Text variant="quiet">
@@ -152,12 +158,7 @@ export function ListDetailScreen({
           />
         </ScrollView>
       ) : null}
-      <ListViewSheet
-        listId={listId}
-        preferences={detail.preferences}
-        open={viewing}
-        onClose={() => setViewing(false)}
-      />
+      <ListViewSheet detail={detail} open={viewing} onClose={() => setViewing(false)} />
       <ListMenu
         detail={detail}
         open={menuOpen}
@@ -173,7 +174,9 @@ export function ListDetailScreen({
       {menuProblem ? <Text variant="error">{menuProblem}</Text> : null}
       {selected ? (
         <SelectBar detail={detail} itemIds={selected} onDone={() => setSelection(undefined)} />
-      ) : (
+      ) : free === "full" ? (
+        <Text variant="quiet">{t("v4Free.full")}</Text>
+      ) : free === "inactive" || free === "reduce" ? null : (
         <AddItem
           listId={listId}
           listKind={detail.kind}

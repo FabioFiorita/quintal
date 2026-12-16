@@ -6,7 +6,7 @@ import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import WelcomeRoute from "../../app/welcome.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
-import { oldTastikPhones, skippedMoveNothingYet } from "../import/fixtures.ts";
+import { oldTastikPhones } from "../import/fixtures.ts";
 import { EntryGate } from "../paywall/entry-gate.tsx";
 
 const button = (name: string) => page.getByRole("button", { name, exact: true });
@@ -40,7 +40,7 @@ describe("Tastik welcome back for returning users", () => {
     await expect
       .element(
         page.getByText(
-          "Your lists are still safe on this device. You can bring them into the new app right after you create your account.",
+          "After you sign in, you can choose whether to add these lists to your account.",
         ),
       )
       .toBeVisible();
@@ -48,11 +48,24 @@ describe("Tastik welcome back for returning users", () => {
 
     await button("See what changed").click();
     await expect.element(title("Why an account, and what is new")).toBeVisible();
-    await expect.element(page.getByText("iPhone, iPad, Mac and the web")).toBeVisible();
-    await expect.element(page.getByText("Reliable sync and sharing")).toBeVisible();
-    await expect.element(page.getByText("Smart ways to add items")).toBeVisible();
+    await expect.element(page.getByText("iPhone, iPad and the web")).toBeVisible();
+    await expect.element(page.getByText("Sharing your lists")).toBeVisible();
+    await expect
+      .element(
+        page.getByText(
+          "Dictation turns speech into text. Smart Add uses AI to split text into items.",
+        ),
+      )
+      .toBeVisible();
 
     await button("Continue to account").click();
+    await expect
+      .element(
+        page.getByText(
+          "After you sign in, you can add these lists to your account or skip this step.",
+        ),
+      )
+      .toBeVisible();
     await expect.element(title("Create your account")).toBeVisible();
     await button("I already have an account").click();
     await expect.element(title("Sign in to your account")).toBeVisible();
@@ -79,19 +92,46 @@ describe("Tastik welcome back for returning users", () => {
     expect(routerNavigations()).toContain("/sign-in");
   });
 
-  test("adjusts the reassurance when the old database waits for a coming update", async () => {
+  test("explains sharing and optional import in Portuguese", async () => {
     await show(<TastikEntry />, {
-      oldApp: skippedMoveNothingYet,
+      locale: "pt-BR",
+      oldApp: oldTastikPhones.everyday,
       before: (client) => client.signOut(),
     });
-
-    await expect.element(title("Welcome back to Tastik")).toBeVisible();
+    await button("Ver o que mudou").click();
     await expect
       .element(
         page.getByText(
-          "Your lists are still safe on this device. A coming update will bring them into the new app.",
+          "Quem criou a lista precisa enviar novos convites para voltar a compartilhá-la.",
         ),
       )
       .toBeVisible();
+    await expect
+      .element(
+        page.getByText(
+          "O ditado transforma fala em texto. A Adição inteligente usa IA para separar o texto em itens.",
+        ),
+      )
+      .toBeVisible();
+    await button("Ir para a conta").click();
+    await expect
+      .element(
+        page.getByText(
+          "Ao entrar, você pode trazer estas listas para a sua conta ou pular essa etapa.",
+        ),
+      )
+      .toBeVisible();
+  });
+
+  test.each([
+    ["en", "Every list in one place"],
+    ["pt-BR", "Todas as suas listas num só lugar"],
+  ] as const)("starts normal onboarding without supported lists (%s)", async (locale, heading) => {
+    await show(<TastikEntry />, {
+      locale,
+      oldApp: oldTastikPhones.unsupported,
+      before: (client) => client.signOut(),
+    });
+    await expect.element(title(heading)).toBeVisible();
   });
 });

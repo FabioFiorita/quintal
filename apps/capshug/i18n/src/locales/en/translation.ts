@@ -244,6 +244,7 @@ export default {
   "today.take_apply": "Apply",
   "today.take_inject": "Inject",
   "today.skip": "Skip",
+  "today.reviewSeparately": "Check the timing of each dose separately.",
   "today.tookAll": "Took all",
   "today.tookAll_use": "Used all",
   "today.tookAll_apply": "Applied all",

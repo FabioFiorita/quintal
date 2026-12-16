@@ -381,7 +381,7 @@ New customers need a subscription. The yearly plan offers a free week to eligibl
 
 ### TOD-2 Due now, with "Took all"
 
-- Does: What is due now is one card, and one button records every dose on it.
+- Does: The Due now card offers Took all for multiple doses only when none needs a timing confirmation. Recheck at the tap so a dose that just became very late still gets an individual choice.
 - Surfaces: ios, server
 - Check: phone: four doses due at 08:00 → Took all → all four taken; server: four doses `taken`, and stock drops for each.
 
@@ -987,11 +987,11 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 
 ## Caregiving and people
 
-### PPL-1 Each account starts with one person
+### PPL-1 One person per account from the first medicine
 
-- Does: The `people` table exists from day one, with one person for the account holder, so caregiving needs no data migration later.
+- Does: When the first medicine is saved, Capshug creates one person for the account holder using the phone’s time zone. Later medicines use that same person.
 - Surfaces: server
-- Check: server: sign up → one person with `is_self: true` and the phone's time zone.
+- Check: server: sign up → save a medicine → one person with `is_self: true` and the phone’s time zone. Save another medicine from a different time zone → still one person with the original time zone.
 
 ## Platform
 

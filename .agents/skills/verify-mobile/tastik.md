@@ -68,9 +68,9 @@ on an iPhone without Tastik 4, holds nothing.
 
 - **On this phone**: This phone, Tastik 4 lists (6 lists, 12 items, 3 tags and one
   list someone shared), Untidy Tastik 4 lists (rows that need cleaning: 12 change to
-  fit), Skipped the move to Tastik 4 (lists wait on the phone; nothing is sent) and No
-  old app. Picking one forgets this phone's answer and restarts the app, which opens
-  the offer before anything else.
+  fit), Mixed data (only the six supported lists are offered), No supported lists
+  (normal onboarding when signed out, no import row in Settings) and No old app.
+  Picking one forgets this phone's answer and restarts the app.
 - **Fail the next import**: the next Bring them in fails as if the connection dropped;
   Try again sends it.
 - **Forget this phone's answer**: brings the offer back at once, so an account that

@@ -250,6 +250,7 @@ export default {
   "today.take_apply": "Aplicar",
   "today.take_inject": "Aplicar",
   "today.skip": "Pular",
+  "today.reviewSeparately": "Confira o horário de cada dose separadamente.",
   "today.tookAll": "Tomei todos",
   "today.tookAll_use": "Usei todos",
   "today.tookAll_apply": "Apliquei todos",

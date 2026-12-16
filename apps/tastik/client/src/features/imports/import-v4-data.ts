@@ -1,3 +1,4 @@
+import { v4ActiveListsKey } from "./active-lists.ts";
 import type { V4ImportPayload } from "@tastik/contracts";
 import { mutationOptions, useMutation } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
@@ -11,6 +12,7 @@ export function importV4DataMutationOptions(client: TastikClient) {
     onSuccess: async (_result, _input, _context, { client: queryClient }) => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: v4ImportKey }),
+        queryClient.invalidateQueries({ queryKey: v4ActiveListsKey }),
         refreshLists(queryClient),
       ]);
     },

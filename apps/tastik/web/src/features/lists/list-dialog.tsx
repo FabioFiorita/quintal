@@ -1,4 +1,10 @@
-import { useCreateList, useDescribeList, useNewId, useUpdateList } from "@tastik/client";
+import {
+  useCreateList,
+  useDescribeList,
+  useNewId,
+  useUpdateList,
+  useV4ActiveLists,
+} from "@tastik/client";
 import {
   createListSchema,
   describeListSchema,
@@ -100,7 +106,7 @@ const editedList = ({ name, kind, icon, color, hideCheckboxes, showTotal }: List
     icon,
     color,
     hideCheckboxes,
-    showTotal: showTotal ?? undefined,
+    showTotal: showTotal ?? (listSettingsFor(kind).showsTotalWhenNew ? true : undefined),
   });
 
 function checkList(value: ListValues, list: ListDetail | undefined, aiFeatures: boolean) {
@@ -137,6 +143,8 @@ function ListForm({
   const update = useUpdateList();
   const newId = useNewId();
   const aiFeatures = useAiFeatures();
+  const freeLists = useV4ActiveLists().data;
+  const canCustomize = !freeLists || list?.role === "editor";
   const consent = useAiConsent();
   const titleId = useId();
   const nameId = useId();
@@ -150,14 +158,15 @@ function ListForm({
   }
 
   const defaultValues: ListValues = {
-    way: "describe",
+    way: freeLists ? "name" : "describe",
     description: "",
     name: list?.name ?? "",
     kind: list?.kind ?? "simple",
     icon: list?.icon ?? newListDefaults.icon,
     color: list?.color ?? newListDefaults.color,
     hideCheckboxes: list?.hideCheckboxes ?? newListDefaults.hideCheckboxes,
-    showTotal: list?.showTotal ?? null,
+    showTotal:
+      list && (list.showTotal || listSettingsFor(list.kind).showTotal) ? list.showTotal : null,
   };
   const form = useForm({
     defaultValues,
@@ -320,40 +329,44 @@ function ListForm({
                 <p className="text-sm text-muted-foreground">{t("editList.kindChange")}</p>
               )}
             </FieldSet>
-            <FieldSet>
-              <FieldLegend variant="label">{t("editList.icon")}</FieldLegend>
-              <form.Field name="icon">
-                {(choice) => (
-                  <ChoiceGrid
-                    label={t("editList.icon")}
-                    value={choice.state.value}
-                    options={listIcons.map((value) => ({
-                      value,
-                      label: t(`listIcon.${value}`),
-                      content: <ListGlyph glyph={value} />,
-                    }))}
-                    onValueChange={choice.handleChange}
-                  />
-                )}
-              </form.Field>
-            </FieldSet>
-            <FieldSet>
-              <FieldLegend variant="label">{t("editList.color")}</FieldLegend>
-              <form.Field name="color">
-                {(choice) => (
-                  <ChoiceGrid
-                    label={t("editList.color")}
-                    value={choice.state.value}
-                    options={listColors.map((value) => ({
-                      value,
-                      label: t(`listColor.${value}`),
-                      content: <ToneDot tone={value} />,
-                    }))}
-                    onValueChange={choice.handleChange}
-                  />
-                )}
-              </form.Field>
-            </FieldSet>
+            {canCustomize ? (
+              <>
+                <FieldSet>
+                  <FieldLegend variant="label">{t("editList.icon")}</FieldLegend>
+                  <form.Field name="icon">
+                    {(choice) => (
+                      <ChoiceGrid
+                        label={t("editList.icon")}
+                        value={choice.state.value}
+                        options={listIcons.map((value) => ({
+                          value,
+                          label: t(`listIcon.${value}`),
+                          content: <ListGlyph glyph={value} />,
+                        }))}
+                        onValueChange={choice.handleChange}
+                      />
+                    )}
+                  </form.Field>
+                </FieldSet>
+                <FieldSet>
+                  <FieldLegend variant="label">{t("editList.color")}</FieldLegend>
+                  <form.Field name="color">
+                    {(choice) => (
+                      <ChoiceGrid
+                        label={t("editList.color")}
+                        value={choice.state.value}
+                        options={listColors.map((value) => ({
+                          value,
+                          label: t(`listColor.${value}`),
+                          content: <ToneDot tone={value} />,
+                        }))}
+                        onValueChange={choice.handleChange}
+                      />
+                    )}
+                  </form.Field>
+                </FieldSet>
+              </>
+            ) : null}
             {applies.hideCheckboxes || applies.showTotal ? (
               <div className="grid gap-4">
                 {applies.hideCheckboxes ? (

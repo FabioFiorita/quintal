@@ -33,7 +33,7 @@ import { useTrackingAccess } from "../paywall/gate.ts";
 import { RemindersBlocked } from "../reminders/blocked.tsx";
 import { takesAsNeeded } from "../take-as-needed/eligible.ts";
 import { useOpenTakeAsNeeded } from "../take-as-needed/open.ts";
-import { useDoseActions, type DoseActions, type DoseRow } from "./actions.ts";
+import { canTakeTogether, useDoseActions, type DoseActions, type DoseRow } from "./actions.ts";
 import { useFollowPhoneTimeZone } from "./follow-time-zone.ts";
 import { DoseLine, Section } from "./dose-line.tsx";
 import { wallTimeOf } from "./clock-time.ts";
@@ -195,6 +195,13 @@ function TodayList({
   const dueNow = rows(plan.dueNow);
   const missed = rows(plan.missed);
   const done = rows(plan.done);
+  const undoable = actions.undoable?.doses.every(
+    (dose) =>
+      !dose.localDue.startsWith(day.date) ||
+      day.done.some(({ id, version }) => id === dose.id && version === dose.version),
+  )
+    ? actions.undoable
+    : undefined;
   const whenNeeded = medicines
     .filter(takesAsNeeded)
     .sort((a, b) => a.name.localeCompare(b.name, locale, { sensitivity: "base" }));
@@ -268,7 +275,7 @@ function TodayList({
                   onPress={() => actions.snooze(dueNow)}
                 />
               </View>
-              {dueNow.length > 1 ? (
+              {canTakeTogether(dueNow, now) ? (
                 <View className="flex-1">
                   <Button
                     kind="secondary"
@@ -364,10 +371,10 @@ function TodayList({
           </Section>
         ) : null}
       </TodayPage>
-      {actions.undoable ? (
+      {undoable ? (
         <FloatingBar>
           <View className="flex-1">
-            <Text>{undoText(t, actions.undoable)}</Text>
+            <Text>{undoText(t, undoable)}</Text>
           </View>
           <Button kind="secondary" label={t("today.undo")} onPress={() => actions.undo()} />
         </FloatingBar>
