@@ -552,11 +552,11 @@ New customers need a subscription. The yearly plan offers a free week to eligibl
 - Surfaces: server
 - Check: server: pause a medicine, then POST "Mark as taken" from an old reminder → 409 with `code: "medicine_paused"`, and no dose is recorded.
 
-### REM-17 Clear what the old app left scheduled
+### REM-17 Keep reminders during an upgrade
 
-- Does: The first time Capshug opens after the update, cancel every AlarmKit alarm and local notification the old app scheduled ahead, whether or not the medicines are brought in, so a dose taken early doesn't ring and no dose reminds twice. It runs once per install, so Capshug's own alarms (REM-9) stay; schedule them only after it has run. Nothing happens on Android.
-- Surfaces: ios
-- Check: iOS simulator: install the old app with an Alarm medicine due in 10 minutes, update to Capshug and open it → no alarm or pending local notification is left, and only the server's reminder arrives; open it again → nothing changes.
+- Does: Leave the old app’s scheduled reminders in place during sign-in, Not now, failed import and notification denial. Explain that delivery depends on the phone and people should check their schedules. After a successful import from this phone, switch only when this account has a scheduled dose eligible for reminders and the phone has registered successfully. Starting fresh, importing elsewhere or leaving medicines behind requires explicit confirmation before replacing old reminders. Once switched, keep the new alarms and remove them on sign-out. Android has no legacy schedules.
+- Surfaces: ios, server
+- Check: iOS simulator: install the old app with a dose due in 10 minutes, update and stop before import → the old reminder remains. Retry a failed import and restore denied permission → this phone registers and only the replacement reminds. Reopen → no duplicates. Start fresh → Cancel keeps old reminders, Replace switches them. Sign out → no reminders for the previous account.
 
 ## Stock and refills
 
@@ -974,7 +974,7 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 
 ### IMP-1 The update leaves the old data alone
 
-- Does: Capshug never deletes or moves the old database files, so the import can run again if it fails. People whose 4.x medicines are still on the device, never moved by 5.x, bring their 5.x medicines in now and are told the older ones come later; with no 5.x medicines yet, or no 5.x database because they updated from 4.x without opening 5.x, they're told their medicines are safe on this device, on the first run and in Settings. The 4.x medicines need the App Group import with its own import and receipt, since the account's one import holds the 5.x medicines.
+- Does: Capshug never deletes or moves the old database files, so the import can run again if it fails. People whose 4.x medicines are still on the device, never moved by 5.x, bring their 5.x medicines in now and are asked to check their schedules and add any missing medicines; with no 5.x medicines yet, or no 5.x database because they updated from 4.x without opening 5.x, they're told their medicines are safe on this device, on the first run and in Settings. The 4.x medicines need the App Group import with its own import and receipt, since the account's one import holds the 5.x medicines.
 - Surfaces: ios
 - Check: iOS simulator: install a build of the old app, add a medicine, install Capshug over it → the old database file is still in the app's folder.
 

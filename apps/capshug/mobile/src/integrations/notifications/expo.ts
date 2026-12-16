@@ -1,4 +1,4 @@
-import { cancelAllAlarms } from "@quintal/apple/mobile";
+import { cancelAllAlarms, hasScheduledAlarms } from "@quintal/apple/mobile";
 import * as ExpoNotifications from "expo-notifications";
 import * as TaskManager from "expo-task-manager";
 import { doseVerbs } from "@capshug/contracts";
@@ -196,6 +196,13 @@ export function createExpoNotifications({
         content: { title, body },
         trigger: { channelId: reminderChannel },
       });
+    },
+    async hasOldAppReminders() {
+      if (Platform.OS !== "ios" || (await storage.getItem(oldAppClearedKey))) return false;
+      if ((await ExpoNotifications.getAllScheduledNotificationsAsync()).length > 0) return true;
+      if (await hasScheduledAlarms()) return true;
+      await storage.setItem(oldAppClearedKey, "true");
+      return false;
     },
     async clearOldAppReminders() {
       if (Platform.OS !== "ios" || (await storage.getItem(oldAppClearedKey))) return;

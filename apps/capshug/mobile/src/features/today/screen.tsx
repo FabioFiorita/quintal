@@ -226,7 +226,7 @@ function TodayList({
             neverSubscribed={day.remindersStopReason === "never_subscribed"}
           />
         ) : null}
-        <RemindersBlocked medicines={medicines} />
+        <RemindersBlocked medicines={medicines} stopsAt={day.remindersStopAt} />
         {nothingToday ? (
           <NothingToday medicines={medicines} day={day} now={now} />
         ) : plan.left === 0 && missed.length === 0 ? (

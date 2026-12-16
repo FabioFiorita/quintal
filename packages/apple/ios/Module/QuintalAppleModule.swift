@@ -85,6 +85,11 @@ public class QuintalAppleModule: Module {
       PhoneAlarms.cancel(ids)
     }
 
+    AsyncFunction("hasScheduledAlarms") { () -> Bool in
+      guard #available(iOS 26.1, *) else { return false }
+      return try PhoneAlarms.hasAlarms()
+    }
+
     AsyncFunction("cancelAllAlarms") { () -> Int in
       guard #available(iOS 26.1, *) else { return 0 }
       return try PhoneAlarms.cancelAll()

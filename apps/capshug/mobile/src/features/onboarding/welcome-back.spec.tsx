@@ -43,7 +43,7 @@ describe("Capshug welcome back for returning users", () => {
     await expect
       .element(
         page.getByText(
-          "Your medicines are still safe on this device. You can bring them into the new app right after you create your account.",
+          "Sign in or create an account to bring over your medicines. Check your schedule until reminders are set up.",
         ),
       )
       .toBeVisible();
@@ -52,7 +52,7 @@ describe("Capshug welcome back for returning users", () => {
     await expect
       .element(
         page.getByText(
-          "If you bought Pro before, it carries over automatically when you sign in. Nothing to pay again.",
+          "Already bought Pro? Sign in first. If Pro is missing, tap Restore purchases with the Apple Account you used to buy it.",
         ),
       )
       .toBeVisible();
@@ -100,7 +100,7 @@ describe("Capshug welcome back for returning users", () => {
     await expect
       .element(
         page.getByText(
-          "Your medicines are still safe on this device. A future update will bring them into the new app.",
+          "Your medicines are still on this device. This version can’t import them yet. Check your schedule and set up reminders manually.",
         ),
       )
       .toBeVisible();
