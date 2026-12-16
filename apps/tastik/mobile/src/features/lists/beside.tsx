@@ -22,6 +22,7 @@ function ListsSidebar({ openListId }: { openListId: string }) {
   const sort = (preferences.data ?? newAccountPreferences).listSort;
   return (
     <FlatList
+      keyboardShouldPersistTaps="handled"
       data={sortedLists(lists.data ?? [], sort)}
       keyExtractor={(list) => list.id}
       renderItem={({ item }) => <SidebarList list={item} open={item.id === openListId} />}

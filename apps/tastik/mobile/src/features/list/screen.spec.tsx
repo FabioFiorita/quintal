@@ -26,6 +26,21 @@ describe("a list on the phone", () => {
     await expect.element(page.getByText("Lawn")).toBeVisible();
   });
 
+  test("keeps typing after each add and closes the keyboard on empty Done", async () => {
+    await show(<FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />, {
+      lists: [{ name: "Groceries", kind: "simple" }],
+    });
+    const input = page.getByRole("textbox", { name: "Add an item" });
+    await input.click();
+    for (const item of ["Milk", "Bread"]) {
+      await userEvent.keyboard(`${item}{Enter}`);
+      await expect.element(page.getByText(item, { exact: true })).toBeVisible();
+      expect(input.element()).toHaveFocus();
+    }
+    await userEvent.keyboard("{Enter}");
+    expect(input.element()).not.toHaveFocus();
+  });
+
   test("a kanban item in a multi list starts, then is marked done, and stays done", async () => {
     await show(<FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />, {
       lists: [

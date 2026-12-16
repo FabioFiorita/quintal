@@ -370,6 +370,7 @@ export function FlatList<Item>({
   ListEmptyComponent,
   ListFooterComponent,
   keyboardDismissMode,
+  keyboardShouldPersistTaps,
   refreshControl,
 }: {
   data: readonly Item[];
@@ -379,6 +380,7 @@ export function FlatList<Item>({
   ListEmptyComponent?: ReactNode;
   ListFooterComponent?: ReactNode;
   keyboardDismissMode?: "none" | "on-drag" | "interactive";
+  keyboardShouldPersistTaps?: "always" | "never" | "handled";
   refreshControl?: ReactNode;
   contentInsetAdjustmentBehavior?: "automatic" | "never";
   scrollToOverflowEnabled?: boolean;
@@ -407,7 +409,12 @@ export function FlatList<Item>({
     return hostRef<HTMLDivElement>(undefined)(node);
   };
   return (
-    <div ref={scroller} data-testid="list" data-keyboard-dismiss={keyboardDismissMode}>
+    <div
+      ref={scroller}
+      data-testid="list"
+      data-keyboard-taps={keyboardShouldPersistTaps}
+      data-keyboard-dismiss={keyboardDismissMode}
+    >
       <div ref={inner}>
         {refreshControl}
         {ListHeaderComponent}
