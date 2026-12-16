@@ -58,7 +58,7 @@ function call(token: string, method: string, path: string, body?: unknown) {
   });
 }
 
-function daily(times: string[]): ScheduleInput {
+function daily(times: string[]): Extract<ScheduleInput, { kind: "times" }> {
   return {
     id: crypto.randomUUID(),
     kind: "times",
@@ -1373,4 +1373,37 @@ describe("a reminder that never reaches the phone is reported", () => {
     expect(sentText).not.toContain("Losartana");
     expect(sentText).not.toContain("time to take");
   });
+});
+
+test("REM-3 and REM-4: both amounts on one medicine are visible and taken together", async () => {
+  const { token } = await signUp();
+  await create(token, "Mira", {
+    stock: 30,
+    schedules: [
+      daily(["08:00"]),
+      { ...daily(["08:00"]), unit: "week", weekdays: [5], times: [{ time: "08:00", amount: 2 }] },
+    ],
+  });
+  await register(token);
+  const portuguese = await register(token, { language: "pt-BR" });
+
+  await runAt(eightAm);
+  await runAt(minutesAfter(eightAm, 30));
+  expect(server.push.sent).toHaveLength(4);
+  for (const message of server.push.sent) {
+    if (message.kind !== "alert" || !("doses" in message.data)) throw new Error("Expected doses");
+    expect(message.data.doses).toHaveLength(2);
+    expect(message.title).toContain("Mira");
+    expect(message.body?.split("\n").sort()).toEqual(
+      message.token === portuguese.pushToken
+        ? ["1 comprimido de Mira", "2 comprimidos de Mira"]
+        : ["1 pill of Mira", "2 pills of Mira"],
+    );
+  }
+  const followUp = server.push.sent.at(-1)!;
+  if (!("doses" in followUp.data)) throw new Error("Expected a dose action");
+  expect((await call(token, "POST", "/doses/take", { doses: followUp.data.doses })).status).toBe(
+    200,
+  );
+  expect(await (await call(token, "GET", "/medicines")).json()).toMatchObject([{ stock: 27 }]);
 });
