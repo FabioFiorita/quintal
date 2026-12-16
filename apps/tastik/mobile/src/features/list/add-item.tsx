@@ -326,7 +326,7 @@ function Actions({
       ) : null}
       <IconButton
         icon="submit"
-        size="field"
+        size={multi ? "inset" : "field"}
         loading={busy}
         label={t(multi ? "capture.literal" : "try.add")}
         kind="primary"

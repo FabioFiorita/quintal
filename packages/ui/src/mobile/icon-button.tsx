@@ -30,27 +30,31 @@ export function IconButton({
   label: string;
   onPress: () => void;
   kind?: keyof typeof kinds;
-  size?: "default" | "field";
+  size?: "default" | "field" | "inset";
   tone?: IconTone;
   selected?: boolean;
   disabled?: boolean;
   loading?: boolean;
 }) {
+  const inset = size === "inset" && kind === "primary";
   const press = pressState({ loading, disabled });
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected, ...press.accessibilityState }}
-      hitSlop={10}
+      hitSlop={inset ? 0 : 10}
       onPress={onPress}
       disabled={press.disabled}
-      className={`${size === "field" ? "size-12" : "size-10"} items-center justify-center rounded-4xl ${kinds[kind].box} ${selected ? kinds[kind].selected : ""} ${press.dimmed}`}
+      className={`${size === "default" ? "size-10" : "size-12"} items-center justify-center rounded-4xl ${inset ? "active:opacity-80" : kinds[kind].box} ${selected ? kinds[kind].selected : ""} ${press.dimmed}`}
     >
+      {inset ? (
+        <View pointerEvents="none" className="absolute inset-1.5 rounded-4xl bg-primary" />
+      ) : null}
       <View className={press.content}>
         <Icon
           name={icon}
-          size={22}
+          size={inset ? 18 : 22}
           tone={selected ? "brand" : (tone ?? (kind === "primary" ? "onAction" : "text"))}
         />
       </View>
