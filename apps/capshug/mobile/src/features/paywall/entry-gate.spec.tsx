@@ -266,6 +266,22 @@ function ReturningApp() {
 describe("SUB-5: coming back from the old app", () => {
   const { show } = useTestScreen();
 
+  test("an expiring plan found during sync opens Today after the import offer", async () => {
+    setRouterHistory({ pathname: "/import" });
+    const { client } = await show(<ReturningApp />, {
+      oldApp: oldCapshugPhones.everyday,
+      subscribed: false,
+      subscribedUntil: "2030-01-01T00:00:00.000Z",
+      storeHoldsPurchase: true,
+    });
+    await page.getByRole("button", { name: "Not now", exact: true }).click();
+    await expect.element(page.getByText("Under the import: /", { exact: true })).toBeVisible();
+    expect(await client.subscription()).toEqual({
+      active: true,
+      expiresAt: "2030-01-01T00:00:00.000Z",
+    });
+  });
+
   test("an old Pro buyer is told the purchase still counts, then opens Today with no paywall", async () => {
     setRouterHistory({ pathname: "/import" });
     const { client } = await show(<ReturningApp />, {
@@ -319,6 +335,20 @@ async function afterTheImport(
 
 describe("SUB-5: the next launch, once the import is answered and the old data is no longer read", () => {
   const { show } = useTestScreen();
+
+  test("a remembered purchase cannot turn a current trial into lifetime Pro", async () => {
+    const phone = memoryStorage();
+    await show(<ReturningApp />, {
+      phone,
+      inFreeTrial: true,
+      subscribedUntil: "2030-01-01T00:00:00.000Z",
+      before: async (client) => {
+        const account = (await client.session())?.account.id ?? "";
+        await oldPurchaseOnDevice(phone, "capshug").synced(account, true);
+      },
+    });
+    await expect.element(page.getByText("Under the import: /", { exact: true })).toBeVisible();
+  });
 
   test("a check that did not finish runs again and carries the old purchase over", async () => {
     const phone = memoryStorage();
