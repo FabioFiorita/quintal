@@ -775,7 +775,8 @@ export function testTastikClient(
             .execute({ listId: list.id, item: { id: client.newId(), name } });
         const replayed = await add("Coffee");
         expect(response).toHaveBeenCalledTimes(2);
-        expect(confirmed.mock.calls).toEqual([[undefined]]);
+        const first = [undefined, { id: replayed.id, name: "Coffee" }];
+        expect(confirmed.mock.calls).toEqual([first]);
         expect(replayed).toMatchObject(
           change === "step"
             ? { count: 3 }
@@ -786,7 +787,7 @@ export function testTastikClient(
                 : { name: "Decaf" },
         );
         const fresh = await add("Tea");
-        expect(confirmed.mock.calls).toEqual([[undefined], [fresh]]);
+        expect(confirmed.mock.calls).toEqual([first, [fresh, { id: fresh.id, name: "Tea" }]]);
         expect((await client.getList(list.id)).items).toEqual([replayed, fresh]);
         response.mockRestore();
         queryClient.clear();

@@ -274,6 +274,30 @@ describe("quick add on the phone", () => {
     },
   );
 
+  test.each([
+    ["pt-BR", "Adicione um item", "Valor", "Adicionar como está", "Desfazer", "Organizar", "0,00"],
+    ["en", "Add an item", "Amount", "Add as written", "Undo", "Organize", "0"],
+  ] as const)(
+    "Undo distinguishes a manual zero from a blank calculator amount in %s",
+    async (locale, placeholder, amount, add, undo, organize, zero) => {
+      await show(list, { locale, lists: [{ name: "Market", kind: "calculator" }] });
+      const entry = field(placeholder);
+      await entry.fill("Café e leite");
+      await field(amount).fill("0");
+      await button(add).click();
+      await button(undo).click();
+      await expect.element(field(amount)).toHaveValue(zero);
+      expect(button(organize).query()).toBeNull();
+
+      await field(amount).fill("");
+      await button(add).click();
+      await button(undo).click();
+      await expect.element(entry).toHaveValue("Café e leite");
+      await expect.element(field(amount)).toHaveValue("");
+      await expect.element(button(organize)).toBeVisible();
+    },
+  );
+
   test("Undo leaves a newer priced draft intact", async () => {
     const { client } = await show(list, {
       locale: "pt-BR",

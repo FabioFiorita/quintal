@@ -46,13 +46,13 @@ export function AddItem({
   const { name, amount } = draft;
   const [review, setReview] = useState<Review & { draft: typeof draft }>();
   const { last, remember } = useToast();
-  const createItem = useQuickAdd(listId, (item) =>
+  const createItem = useQuickAdd(listId, (item, submitted) =>
     remember(
       item
         ? {
             items: [item],
             text: item.name,
-            literalAmount: item.kind === "calculator" ? item.amount : undefined,
+            literalAmount: submitted.amount,
           }
         : undefined,
     ),
@@ -69,6 +69,7 @@ export function AddItem({
   const [kind, setKind] = useState<ItemKind>("simple");
   const [problem, setProblem] = useState<string>();
   const itemKind: ItemKind = listKind === "multi" ? kind : listKind;
+  const manualPrice = itemKind === "calculator" && !!amount.trim();
   const dictation = useDictationField({
     text: name,
     onText: setName,
@@ -99,8 +100,8 @@ export function AddItem({
       setProblem(name.trim() ? t("lists.invalidName") : undefined);
       return;
     }
-    const value = itemKind === "calculator" ? parseAmount(amount || "0") : undefined;
-    if (itemKind === "calculator" && value === undefined) {
+    const value = manualPrice ? parseAmount(amount) : undefined;
+    if (manualPrice && value === undefined) {
       setProblem(t("error.invalidNumber"));
       return;
     }
@@ -122,7 +123,6 @@ export function AddItem({
     onAdded(id);
   }
 
-  const manualPrice = itemKind === "calculator" && !!amount.trim();
   function addSmartly() {
     if (manualPrice) return;
     const parsed = smartAddSchema.safeParse({ note: name });
