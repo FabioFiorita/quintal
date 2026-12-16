@@ -140,7 +140,7 @@ Store, ship an over-the-air update; otherwise build a new binary.
 
 - **Update.** After the owner approves this update:
   `node tooling/release/ota.ts --app <product> --channel production --owner-approved-production --message "<what changed>"`.
-  It refuses an update whose fingerprint no store build has.
+  By default it checks the latest finished cloud build. For a local production build, confirm the processed build in App Store Connect and add `--local-ipa <file> --build-number <number> --ipa-sha256 <digest-from-upload>` on macOS. The wrapper verifies the signed app and its embedded fingerprint. The channel reaches every compatible install.
 - **Binary.** `pnpm build:ios --profile production` from `apps/<product>/mobile`, never the EAS
   command itself, which would reset the App IDs' capabilities. Upload it to TestFlight; the
   owner tries it there and submits it for review.
