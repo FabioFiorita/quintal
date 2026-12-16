@@ -2,7 +2,7 @@ import { TastikApiError } from "@tastik/client";
 import type { ListSeed } from "@tastik/client/local";
 import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { dropConnection, openAccountMenu, useTestApp } from "../../testing.tsx";
+import { dropConnection, useTestApp } from "../../testing.tsx";
 
 describe.each([1280, 320])("a list at %i pixels", (width) => {
   const { state, open } = useTestApp(width);
@@ -565,7 +565,15 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
     await add("Milk");
     const undo = page.getByRole("button", { name: "Undo", exact: true });
     await expect.element(undo).toBeVisible();
-    await openAccountMenu();
+    if (width < 768) {
+      await page.getByRole("button", { name: "Show or hide your lists" }).click();
+    }
+    const account = page.getByRole("button", { name: /^Your account:/ });
+    await expect.element(account).toBeVisible();
+    const box = account.element().getBoundingClientRect();
+    const center = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+    expect(account.element().contains(center)).toBe(true);
+    await account.click();
     await page.getByRole("menuitem", { name: "Sign out" }).click();
     await expect
       .element(page.getByRole("button", { name: "I already have an account" }))
