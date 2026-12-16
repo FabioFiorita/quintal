@@ -50,10 +50,12 @@ Check every affected surface. Report which apply in the PR’s “Surfaces” se
 
 ## Working here
 
+**Own the outcome.** Continue until you verify the requested result, including delegated work. Before stopping at a milestone, ask what “keep going” would mean. Do that work if authorized. If blocked, continue independent work.
+
 - **Scripts are the interface.** Packages expose `typecheck` and `test`; the root runs `pnpm lint` and `pnpm format`. Keep a script when someone will run it again to make work reliable or a check reproducible.
 - If a check still fails after three attempts at fixing it, stop and ask the owner.
-- Fix root causes. Trace a failure to the first place the system went wrong and explain why the repair changes the outcome. If two failed fixes rest on the same assumption, test that assumption directly before a third.
-- Handle a failure properly when people will clearly hit it in normal use. Name a rare failure in one line and leave it at "Try again" until someone reports it; weigh what extra handling costs to maintain.
+- Trace failures to their cause and explain why the fix works. If two fixes share a failed assumption, test it before a third.
+- Handle common failures. For rare ones, offer "Try again" and note them in one line until reported. Weigh extra handling against maintenance cost.
 - Test behavior users or callers rely on through observable results, with the real filesystem or database when that is what's covered. A bug fix gets a test you saw fail for the intended reason. No coverage target. Fix the cause of a flaky test instead of deleting it, unless another named check covers it; keep sole coverage of authentication, trust, persistence and races. Retries, sleeps and longer timeouts hide the original failure.
 - One concern and one owner per PR, kept small, in its own worktree. Open it with the problem in the user's terms and the evidence: the checks you ran, and before-and-after screenshots or a recording attached with `gh pr create --attach`, never committed. Add a small diagram when it helps review. Note rare-case findings in one line and keep the PR moving. Merge only after the checks pass on the current commit. Other agents read the PR's state rather than watching it.
 - When several tasks feed one change, one agent integrates and verifies the result, checks each prerequisite before building on it, and keeps a sequence together when each step depends on seeing the last in the app.
