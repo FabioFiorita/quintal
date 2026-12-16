@@ -6,6 +6,31 @@ import { dropConnection, useTestApp } from "../../testing.tsx";
 
 describe.each([1280, 320])("a list at %i pixels", (width) => {
   const { state, open } = useTestApp(width);
+
+  test("keeps a newer amount when the list refreshes during inline editing", async () => {
+    const { client, listId } = await openList([
+      {
+        name: "Trip",
+        kind: "calculator",
+        showTotal: true,
+        items: [
+          { name: "Train", amount: 10 },
+          { name: "Taxi", amount: 3 },
+        ],
+      },
+    ]);
+    const [train] = (await client.getList(listId)).items;
+    await page.getByRole("button", { name: "Train, amount" }).click();
+    await userEvent.keyboard("14");
+    await client.updateItem(listId, train!.id, { amount: 25, version: train!.version });
+    await expect.element(page.getByText("28", { exact: true })).toBeVisible();
+    await userEvent.keyboard("{Enter}");
+    await expect.element(page.getByRole("button", { name: "Train, amount" })).toBeVisible();
+    expect((await client.getList(listId)).items[0]).toMatchObject({ amount: 25 });
+    await expect
+      .element(page.getByText("This item changed elsewhere. Review it and save again."))
+      .toBeVisible();
+  });
   const heading = () => page.getByRole("heading", { level: 1 });
   const saveMessage = (text: string) => page.getByRole("alert").filter({ hasText: text });
   const didntSave = "That didn't save. Try again.";
