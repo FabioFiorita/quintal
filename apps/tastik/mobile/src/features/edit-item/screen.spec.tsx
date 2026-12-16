@@ -9,6 +9,30 @@ const nextPaint = () => new Promise(requestAnimationFrame);
 describe("editing an item on the phone", () => {
   const { show } = useTestScreen();
 
+  test("reopens a Brazilian amount with cents and keeps comma input editable", async () => {
+    const ids = { list: "", item: "" };
+    function Screen() {
+      return <EditItemScreen listId={ids.list} itemId={ids.item} />;
+    }
+    const { client } = await show(<Screen />, {
+      locale: "pt-BR",
+      lists: [{ name: "Mercado", kind: "calculator", items: [{ name: "Café", amount: 24.9 }] }],
+      before: async (local) => {
+        ids.list = (await local.listLists())[0]!.id;
+        ids.item = (await local.getList(ids.list)).items[0]!.id;
+      },
+    });
+    const amount = page.getByRole("textbox", { name: "Valor" });
+    await expect.element(amount).toHaveValue("24,90");
+    await amount.fill("18,");
+    await expect.element(amount).toHaveValue("18,");
+    await amount.fill("18,50");
+    await page.getByRole("button", { name: "Salvar" }).click();
+    await expect
+      .poll(async () => (await client.getList(ids.list)).items[0])
+      .toMatchObject({ amount: 18.5 });
+  });
+
   for (const kind of ["stepper", "kanban"] as const)
     test("keeps newer progress when renaming a " + kind, async () => {
       const ids = { list: "", item: "" };

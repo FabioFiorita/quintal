@@ -42,7 +42,7 @@ export function ItemMenu({
   const newId = useNewId();
   const list = useList(item.listId);
   const hasFiles = attachmentsOf(list.data?.attachments ?? [], item.id).length > 0;
-  const value = itemValue(item, numbers(locale));
+  const value = itemValue(item, numbers(locale, item.kind === "calculator" ? "amount" : undefined));
   const act = (action: () => void) => () => {
     onClose();
     action();

@@ -138,7 +138,7 @@ export function ListDetailScreen({
       {detail.showTotal ? (
         <View className="flex-row items-center justify-between rounded-2xl border border-border bg-card px-4 py-3">
           <Text variant="label">{t("try.total")}</Text>
-          <Text variant="title">{number(listTotal(detail.items))}</Text>
+          <Text variant="title">{numbers(locale, "amount")(listTotal(detail.items))}</Text>
         </View>
       ) : null}
       {detail.tags.length > 0 ? (

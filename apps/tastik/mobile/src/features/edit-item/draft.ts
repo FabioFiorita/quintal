@@ -1,4 +1,5 @@
 import { limits, newItemDefaults, type Item, type ItemKind, type Stage } from "@tastik/contracts";
+import { amountInput, type Locale } from "@tastik/i18n";
 import { parseAmount, parseQuantity, validName } from "../lists/problems.ts";
 
 export interface ItemDraft {
@@ -32,6 +33,7 @@ export function draftOf(
   kind: ItemKind,
   name = "",
   tagId: string | null = null,
+  locale?: Locale,
 ): ItemDraft {
   return {
     name: item?.name ?? name,
@@ -40,7 +42,10 @@ export function draftOf(
     kind: item?.kind ?? kind,
     count: String(item?.kind === "stepper" ? item.count : newItemDefaults.stepper.count),
     step: String(item?.kind === "stepper" ? item.step : newItemDefaults.stepper.step),
-    amount: String(item?.kind === "calculator" ? item.amount : newItemDefaults.calculator.amount),
+    amount:
+      item?.kind === "calculator"
+        ? amountInput(item.amount, locale)
+        : String(newItemDefaults.calculator.amount),
     stage: item?.kind === "kanban" ? item.stage : newItemDefaults.kanban.stage,
     tagId: item ? item.tagId : tagId,
   };

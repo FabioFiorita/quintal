@@ -135,7 +135,7 @@ export function TryAList({ locale }: { locale: Locale }) {
         {entry.kind === "calculator" ? (
           <AmountInput
             value={entry.amount}
-            text={number(entry.amount)}
+            text={numbers(locale, "amount")(entry.amount)}
             locale={locale}
             label={t("list.amount", { name: entry.name })}
             min={-limits.amount}
@@ -205,7 +205,7 @@ export function TryAList({ locale }: { locale: Locale }) {
               <span>{t("try.total")}</span>
               <RollingNumber
                 value={listTotal(list.items)}
-                text={number(listTotal(list.items))}
+                text={numbers(locale, "amount")(listTotal(list.items))}
                 className="text-primary"
               />
             </p>

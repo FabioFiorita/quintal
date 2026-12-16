@@ -41,7 +41,7 @@ export function TryListScene({ name }: { name: StarterListName }) {
         <View className="flex-1" />
         <Text variant="quiet">
           {kind === "calculator"
-            ? `${t("try.total")} ${number(list.total)}`
+            ? `${t("try.total")} ${numbers(locale, "amount")(list.total)}`
             : t("try.progress", { done: list.done, total: list.items.length })}
         </Text>
       </View>
@@ -92,7 +92,9 @@ export function TryListScene({ name }: { name: StarterListName }) {
                   }}
                 />
               ) : null}
-              {item.kind === "calculator" ? <Pill label={number(item.amount)} /> : null}
+              {item.kind === "calculator" ? (
+                <Pill label={numbers(locale, "amount")(item.amount)} />
+              ) : null}
             </Row>
           );
         })}

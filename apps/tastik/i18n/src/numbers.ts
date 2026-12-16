@@ -1,7 +1,19 @@
 import type { Locale } from "./locales.ts";
 
-export function numbers(locale: Locale): (value: number) => string {
-  const format = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+export function amountInput(value: number, locale: Locale = "en"): string {
+  if (locale === "en") return String(value);
+  return value.toLocaleString(locale, {
+    useGrouping: false,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 20,
+  });
+}
+
+export function numbers(locale: Locale, kind?: "amount"): (value: number) => string {
+  const format = new Intl.NumberFormat(locale, {
+    minimumFractionDigits: kind === "amount" && locale === "pt-BR" ? 2 : 0,
+    maximumFractionDigits: 2,
+  });
   return (value) => format.format(value).replace("-", "−");
 }
 

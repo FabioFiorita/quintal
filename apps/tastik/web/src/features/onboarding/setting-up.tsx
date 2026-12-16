@@ -59,7 +59,7 @@ export function SettingUpScene({ name }: { name: StarterListName }) {
                   <span className="tabular-nums">{number(item.count)}</span>
                 ) : null}
                 {item.kind === "calculator" ? (
-                  <span className="tabular-nums">{number(item.amount)}</span>
+                  <span className="tabular-nums">{numbers(locale, "amount")(item.amount)}</span>
                 ) : null}
               </li>
             );

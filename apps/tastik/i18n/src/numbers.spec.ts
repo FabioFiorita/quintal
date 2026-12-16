@@ -1,7 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { fileSizes, numbers } from "./numbers.ts";
+import { amountInput, fileSizes, numbers } from "./numbers.ts";
 
 describe("numbers", () => {
+  it("formats Brazilian amounts separately from quantities and keeps editable precision", () => {
+    expect(numbers("pt-BR", "amount")(1500)).toBe("1.500,00");
+    expect(numbers("pt-BR")(1.5)).toBe("1,5");
+    expect(amountInput(1500.5, "pt-BR")).toBe("1500,50");
+    expect(amountInput(-1.125, "pt-BR")).toBe("-1,125");
+    expect(amountInput(0, "pt-BR")).toBe("0,00");
+    expect(amountInput(24.9, "en")).toBe("24.9");
+  });
+
   it("writes a negative amount with a minus sign, not a hyphen", () => {
     expect(numbers("en")(-24)).toBe("−24");
     expect(numbers("pt-BR")(-36.8)).toBe("−36,8");
