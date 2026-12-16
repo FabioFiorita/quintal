@@ -484,7 +484,8 @@ export default {
   "deleteAccount.detail":
     "O Tastik apaga a conta {{email}} e todas as listas dela. Não dá para desfazer.",
   "deleteAccount.keepsRenewing": "Sua assinatura continua sendo renovada até você cancelar.",
-  "deleteAccount.cancelsWeb": "Apagar a conta também cancela sua assinatura.",
+  "deleteAccount.cancelsWeb":
+    "Cancele primeiro a assinatura feita pela web para evitar outra cobrança. O cancelamento automático pode falhar.",
   "subscription.manage": "Gerenciar assinatura",
   "subscription.renews": "Sua assinatura renova em {{date}}.",
   "subscription.ends": "Sua assinatura termina em {{date}}.",

@@ -476,7 +476,8 @@ export default {
   "deleteAccount.keep": "Keep my account",
   "deleteAccount.detail": "Tastik deletes {{email}} and every list in it. This can't be undone.",
   "deleteAccount.keepsRenewing": "Your subscription keeps renewing until you cancel it.",
-  "deleteAccount.cancelsWeb": "Deleting also cancels your subscription.",
+  "deleteAccount.cancelsWeb":
+    "Cancel your web subscription first to avoid another charge. Automatic cancellation can fail.",
   "subscription.manage": "Manage subscription",
   "subscription.renews": "Your subscription renews on {{date}}.",
   "subscription.ends": "Your subscription ends on {{date}}.",

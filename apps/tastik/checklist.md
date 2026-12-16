@@ -107,12 +107,12 @@ This file is temporary. Each entry is one feature of the first release, with the
 ### ACC-12 Delete account (site promises this)
 
 - Does: "Delete your account?" deletes the account and every list it owns, and revokes Sign in with Apple tokens.
-  - With an active App Store subscription, the screen first says "Your subscription keeps renewing until you cancel it" and offers Manage subscription. With a web subscription, it says "Deleting also cancels your subscription."
+  - With an active App Store subscription, the screen first says "Your subscription keeps renewing until you cancel it" and offers Manage subscription. With a renewing web subscription, it recommends cancelling first because automatic cancellation can fail.
   - A web subscription is cancelled, if RevenueCat's API allows it.
   - The customer is deleted from RevenueCat.
 - Surfaces: web, ios, desktop, server
 - Check: server: an Apple-signed account deletes → `GET /api/auth/get-session` returns no session, its lists are gone, and the stubbed Apple revoke and RevenueCat delete were called.
-  - web: an App Store subscriber sees the renewal warning and Manage subscription before Delete; a web subscriber sees that deleting cancels it.
+  - web: an App Store subscriber sees the renewal warning and Manage subscription before Delete; a web subscriber sees the risk of another charge and can cancel the deletion.
 
 ## Subscriptions and paywall
 
