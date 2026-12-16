@@ -50,7 +50,7 @@ export interface DoseStore {
   recentDoses(medicineId: string, now: string, limit: number): Promise<DoseRecord[]>;
   movementOf(doseId: string): Promise<number | undefined>;
   doseAccount(doseId: string): Promise<string | undefined>;
-  resolve(writes: DoseWrite[], now: string): Promise<void>;
+  resolve(writes: DoseWrite[], now: string): Promise<string[]>;
   insertAsNeeded(
     dose: DoseRecord,
     movementId: string,
@@ -103,6 +103,7 @@ export interface MedicineActivity {
 }
 
 export interface DoseChanges {
+  applied?: string[];
   doses: Dose[];
   medicines: Medicine[];
 }
@@ -316,9 +317,11 @@ async function finish(
   writes: DoseWrite[],
   doseIds: string[],
 ) {
-  if (writes.length === 0) return changesFor(context, doseIds, action.states);
-  await context.doses.resolve(writes, context.now());
-  return changesFor(context, doseIds, await syncDoses(context, action.medicineIds));
+  if (writes.length === 0)
+    return { ...(await changesFor(context, doseIds, action.states)), applied: [] };
+  const applied = await context.doses.resolve(writes, context.now());
+  const changes = await changesFor(context, doseIds, await syncDoses(context, action.medicineIds));
+  return { ...changes, applied };
 }
 
 function refuseChanged(dose: DoseRecord, version: number, from: DoseRecord["status"][]) {

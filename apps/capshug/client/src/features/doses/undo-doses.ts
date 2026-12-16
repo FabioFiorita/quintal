@@ -1,5 +1,6 @@
 import type { DoseVersions } from "@capshug/contracts";
 import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { CapshugApiError } from "../../errors.ts";
 import type { CapshugClient } from "../../client.ts";
 import { useCapshugClient } from "../../provider.ts";
 import { doseChange } from "./keys.ts";
@@ -15,8 +16,14 @@ export function undoDosesMutationOptions(client: CapshugClient) {
   return mutationOptions({
     ...doseChange,
     mutationKey: [...doseChange.mutationKey, "undo"],
-    mutationFn: ({ doses }: DoseVersions & { restore?: UndoRestore }) =>
-      client.undoDoses({ doses }),
+    mutationFn: async ({ doses, restore }: DoseVersions & { restore?: UndoRestore }) => {
+      if (!restore) return client.undoDoses({ doses });
+      const result = await restore.recording.catch(() => undefined);
+      if (!result) return { doses: [], medicines: [] };
+      const confirmed = doses.filter(({ id }) => result.applied?.includes(id));
+      if (!confirmed.length) throw new CapshugApiError(409, { error: "dose_changed" });
+      return client.undoDoses({ doses: confirmed });
+    },
     onMutate: ({ doses, restore }, { client: queryClient }) =>
       undoCachedDoses(
         queryClient,

@@ -13,7 +13,7 @@ import {
 } from "@quintal/api/client";
 import type { QueryClient, QueryKey } from "@tanstack/react-query";
 import { medicinesKey, placeMedicines, undoMedicinesChange } from "../medicines/keys.ts";
-import { daysKey } from "./keys.ts";
+import { daysKey, doseChange } from "./keys.ts";
 
 export type Resolution = { status: "taken"; takenAt: string } | { status: "skipped" };
 
@@ -105,6 +105,7 @@ export interface ResolvedDoses {
 }
 
 export interface UndoRestore {
+  readonly recording: Promise<DoseChanges>;
   readonly date: string;
   readonly doses: readonly Dose[];
 }
@@ -241,6 +242,10 @@ export function undoCachedDoses(
 }
 
 export function restoreCachedDoses(queryClient: QueryClient, resolved: ResolvedDoses | undefined) {
+  if (queryClient.isMutating(doseChange) > 1) {
+    undoMedicinesChange(queryClient, undefined);
+    return;
+  }
   for (const { queryKey, change } of resolved?.days ?? []) {
     restoreCachedQuery(queryClient, queryKey, change);
   }

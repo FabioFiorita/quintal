@@ -1,12 +1,13 @@
 import {
   dayQueryOptions,
+  doseChange,
   useCapshugClient,
   useDosesWaiting,
   useIsOffline,
   useMedicines,
 } from "@capshug/client";
 import { doseVerb, type Dose, type Medicine, type Today } from "@capshug/contracts";
-import { useQuery } from "@tanstack/react-query";
+import { useIsMutating, useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useState, type ReactNode } from "react";
 import { Pressable, ScrollView, View } from "react-native";
@@ -54,9 +55,14 @@ import { SubscriptionEnded } from "./subscription-ended.tsx";
 const second = 1000;
 
 function useDayAsItChanges(date: string) {
+  const recording = useIsMutating(doseChange) > 0;
   return useQuery({
     ...dayQueryOptions(useCapshugClient(), date),
+    refetchOnMount: !recording,
+    refetchOnWindowFocus: !recording,
+    refetchOnReconnect: !recording,
     refetchInterval: ({ state }) => {
+      if (recording) return false;
       const now = new Date();
       const midnight = new Date(now).setHours(24, 0, 0, 0);
       const next = state.data ? nextChangeAt(state.data, now.toISOString()) : null;

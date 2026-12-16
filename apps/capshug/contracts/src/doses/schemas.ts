@@ -159,6 +159,10 @@ export const takeAsNeededSchema = z.object({
 });
 
 export const doseChangesSchema = z.object({
+  applied: z
+    .array(z.string())
+    .optional()
+    .describe("Dose IDs actually taken or skipped by this request, excluding earlier recordings."),
   doses: z
     .array(doseSchema)
     .describe("The doses after the change. An undone as-needed dose is gone."),

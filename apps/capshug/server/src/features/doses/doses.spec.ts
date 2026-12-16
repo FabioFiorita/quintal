@@ -975,3 +975,36 @@ test.each(["scheduled", "as needed"])(
     expect((await server.doseMovements(made.id)).map((m) => m.quantity).sort()).toEqual([-1, 0]);
   },
 );
+
+test.each(["take", "skip"])(
+  "%s reports only the doses this request actually changed",
+  async (action) => {
+    const token = await signUp();
+    await create(token, { stock: 10, schedules: [daily(["08:00", "09:00"])] });
+    const pending = pendingOf(await readToday(token));
+    const path = "/doses/" + action;
+    const body = { doses: versions(pending) };
+    const store = doseStore(server.db);
+    const response = await server.fetchWith(
+      {
+        doses: {
+          ...store,
+          async resolve(...args) {
+            const other = await call(token, "POST", path, { doses: body.doses.slice(0, 1) });
+            expect(other.ok).toBe(true);
+            return store.resolve(...args);
+          },
+        },
+      },
+      testOrigin + "/api" + path,
+      {
+        method: "POST",
+        headers: { authorization: "Bearer " + token, "content-type": "application/json" },
+        body: JSON.stringify(body),
+      },
+    );
+    expect(await response.json()).toMatchObject({ applied: [pending[1]?.id] });
+    const retry = await call(token, "POST", path, body);
+    expect(await retry.json()).toMatchObject({ applied: [] });
+  },
+);

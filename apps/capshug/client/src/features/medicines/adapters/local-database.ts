@@ -401,8 +401,21 @@ export function inMemoryDatabase(newId: () => string, isMissedBy: typeof missedB
     doseAccount: async (doseId) =>
       doses.some(({ id }) => id === doseId) ? localAccountId : undefined,
     async resolve(writes) {
+      const applied: string[] = [];
       for (const write of writes) {
         const { dose } = write;
+        if (write.kind === "take" || write.kind === "skip") {
+          if (
+            !doses.some(
+              (stored) =>
+                stored.id === dose.id &&
+                stored.version === dose.version &&
+                (stored.status === "pending" || stored.status === "missed"),
+            )
+          )
+            continue;
+          applied.push(dose.id);
+        }
         switch (write.kind) {
           case "take":
             changeDose(dose, ["pending", "missed"], {
@@ -465,6 +478,7 @@ export function inMemoryDatabase(newId: () => string, isMissedBy: typeof missedB
           }
         }
       }
+      return applied;
     },
     async insertAsNeeded({ label: _label, ...dose }, movementId, quantity) {
       if (!doses.some(({ id }) => id === dose.id)) doses = [...doses, dose];

@@ -207,7 +207,19 @@ export function doseStore(binding: D1Database): DoseStore {
       return row?.accountId;
     },
     async resolve(writes, now) {
-      const statements = writes.flatMap((write): BatchItem<"sqlite">[] => {
+      const recordings = new Map<number, string>();
+      const statements: BatchItem<"sqlite">[] = [];
+      for (const write of writes) {
+        if (write.kind === "take" || write.kind === "skip")
+          recordings.set(statements.length, write.dose.id);
+        statements.push(...statementsFor(write));
+      }
+      const [first, ...rest] = statements;
+      if (!first) return [];
+      const results = await db.batch([first, ...rest]);
+      return [...recordings].flatMap(([index, id]) => (results[index]?.meta.changes ? [id] : []));
+
+      function statementsFor(write: (typeof writes)[number]): BatchItem<"sqlite">[] {
         const { dose } = write;
         const current = and(eq(doses.id, dose.id), eq(doses.version, dose.version));
         switch (write.kind) {
@@ -325,9 +337,7 @@ export function doseStore(binding: D1Database): DoseStore {
             ];
           }
         }
-      });
-      const [first, ...rest] = statements;
-      if (first) await db.batch([first, ...rest]);
+      }
     },
     async insertAsNeeded(dose, movementId, quantity, now) {
       await db.batch([

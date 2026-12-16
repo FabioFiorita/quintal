@@ -422,6 +422,36 @@ describe("Capshug's Today screen", () => {
     expect(page.getByRole("button", { name: "Take Omeprazol" }).elements()).toHaveLength(0);
   });
 
+  test("Undo during Took all leaves another device's earlier Take alone", async () => {
+    const { client } = await show(<TodayRoute />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        for (const name of morning) await add(client, name, ["08:00"]);
+        vi.setSystemTime(at(8, 5));
+      },
+    });
+    await expect.element(page.getByRole("button", { name: "Took all" })).toBeVisible();
+    const [dose] = (await client.day(today)).groups.flatMap((group) => group.doses);
+    if (!dose) throw new Error("missing dose");
+    const release = client.holdNext("takeDoses");
+    await page.getByRole("button", { name: "Took all" }).click();
+    await page.getByRole("button", { name: "Undo" }).click();
+    await client.takeDoses({
+      doses: [{ id: dose.id, version: dose.version }],
+      takenAt: at(8, 5).toISOString(),
+    });
+    release();
+    await expect
+      .poll(
+        async () =>
+          (await client.day(today)).groups
+            .flatMap((group) => group.doses)
+            .filter((d) => d.version === 3).length,
+      )
+      .toBe(3);
+    expect((await client.day(today)).done).toMatchObject([{ id: dose.id, status: "taken" }]);
+  });
+
   test("TOD-2 and TOD-12: Took all records every dose due now, and Undo returns them with their stock", async () => {
     const { client } = await show(<TodayRoute />, {
       timeZone: () => timeZone,
@@ -821,6 +851,36 @@ describe("Capshug's Today screen", () => {
     await expect.element(page.getByText("Losartana taken")).not.toBeInTheDocument();
     await expect.element(page.getByText(`Taken at ${clock(8)}`)).toBeVisible();
     expect(await stockOf(client, "Losartana")).toBe(9);
+  });
+
+  test("returning while two doses save keeps the second Take and reports a failed first Take", async () => {
+    const { client } = await show(<TodayRoute />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await add(client, "Losartana", ["08:00"]);
+        await add(client, "Metformina", ["08:00"]);
+        vi.setSystemTime(at(8));
+      },
+    });
+    const gate = Promise.withResolvers<void>();
+    vi.spyOn(client, "takeDoses").mockImplementationOnce(async () => {
+      await gate.promise;
+      throw new CapshugApiError(409, { error: "dose_changed" });
+    });
+    const release = client.holdNext("takeDoses");
+    await page.getByRole("button", { name: "Take Losartana" }).click();
+    await page.getByRole("button", { name: "Take Metformina" }).click();
+    const second = page.getByRole("button", { name: /Metformina, Taken at/ });
+    await expect.element(second).toBeVisible();
+    appReturns();
+    gate.resolve();
+    await expect
+      .element(page.getByRole("alertdialog"))
+      .toHaveAccessibleName("This dose changed on another device. Check it and try again.");
+    await expect.element(second).toBeInTheDocument();
+    release();
+    await expect.poll(() => stockOf(client, "Metformina")).toBe(9);
+    expect(await stockOf(client, "Losartana")).toBe(10);
   });
 
   test("a refused Take says why and offers no Undo", async () => {
