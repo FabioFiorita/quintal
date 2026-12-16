@@ -55,23 +55,26 @@ function RefillForm({ medicine }: { medicine: Medicine }) {
   );
   const [boughtOn, setBoughtOn] = useState(today);
   const [price, setPrice] = useState("");
-  const [problems, setProblems] = useState<Problems>({});
+  const [submitted, setSubmitted] = useState(false);
   const currency = medicine.lastPrice?.currency ?? deviceCurrency();
   const lastPrice = medicine.lastPrice ? priceField(medicine.lastPrice.priceCents, locale) : null;
 
+  const amount = readAmount(quantity);
+  const priceCents = price.trim() === "" ? undefined : readPriceCents(price);
+  const futureDate = boughtOn > today;
+  const problems: Problems = submitted
+    ? {
+        quantity: amount === null || amount <= 0 ? t("refill.invalidQuantity") : undefined,
+        date: futureDate ? t("refill.invalidDate") : undefined,
+        price:
+          priceCents === null
+            ? t("refill.invalidPrice", { example: priceField(2490, locale) })
+            : undefined,
+      }
+    : {};
+
   function save() {
-    const amount = readAmount(quantity);
-    const priceCents = price.trim() === "" ? undefined : readPriceCents(price);
-    const futureDate = boughtOn > today;
-    const found: Problems = {
-      quantity: amount === null || amount <= 0 ? t("refill.invalidQuantity") : undefined,
-      date: futureDate ? t("refill.invalidDate") : undefined,
-      price:
-        priceCents === null
-          ? t("refill.invalidPrice", { example: priceField(2490, locale) })
-          : undefined,
-    };
-    setProblems(found);
+    setSubmitted(true);
     if (amount === null || amount <= 0 || priceCents === null || futureDate) return;
     haptics.tap("success");
     const occurredAt = purchasedAt(boughtOn, today);
