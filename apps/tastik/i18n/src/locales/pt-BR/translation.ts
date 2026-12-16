@@ -826,6 +826,8 @@ export default {
   "sharing.from": "De {{name}}",
   "sharing.accept": "Aceitar",
   "sharing.decline": "Recusar",
+  "sharing.acceptAfterRenewal":
+    "Você pode aceitar o convite quando quem criou a lista voltar a assinar.",
   "sharing.acceptName": "Aceitar {{list}}",
   "sharing.declineName": "Recusar {{list}}",
   "sharing.shared": "Compartilhada",

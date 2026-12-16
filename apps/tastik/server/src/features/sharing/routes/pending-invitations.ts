@@ -18,17 +18,12 @@ const route = createRoute({
       content: { "application/json": { schema: invitationsSchema } },
     },
     401: errorResponses[401],
-    402: errorResponses[402],
     403: errorResponses[403],
     404: errorResponses[404],
-    503: errorResponses[503],
   },
 });
 
 export const pendingInvitationsRoute = listRoutes().openapi(route, async (context) => {
   const { listId } = context.req.valid("param");
-  return context.json(
-    await pendingInvitations(await sharingContext(context, "subscribed"), listId),
-    200,
-  );
+  return context.json(await pendingInvitations(await sharingContext(context, "read"), listId), 200);
 });

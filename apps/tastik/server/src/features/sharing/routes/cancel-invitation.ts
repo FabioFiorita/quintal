@@ -9,16 +9,14 @@ const route = createRoute({
   responses: {
     204: { description: "Invitation withdrawn" },
     401: errorResponses[401],
-    402: errorResponses[402],
     403: errorResponses[403],
     404: errorResponses[404],
     429: errorResponses[429],
-    503: errorResponses[503],
   },
 });
 
 export const cancelInvitationRoute = listRoutes().openapi(route, async (context) => {
   const { listId, invitationId } = context.req.valid("param");
-  await cancelInvitation(await sharingContext(context, "subscribed"), listId, invitationId);
+  await cancelInvitation(await sharingContext(context, "personal"), listId, invitationId);
   return context.body(null, 204);
 });

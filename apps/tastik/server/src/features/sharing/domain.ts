@@ -51,13 +51,14 @@ export interface SharingStore {
   invitationsFor(email: string): Promise<ReceivedInvitation[]>;
   insertInvitation(invitation: InvitationRecord): Promise<void>;
   deleteInvitation(invitationId: string): Promise<void>;
-  acceptInvitation(invitation: InvitationRecord, accountId: string, at: string): Promise<void>;
+  acceptInvitation(invitation: InvitationRecord, accountId: string, at: string): Promise<boolean>;
   removeMember(listId: string, accountId: string): Promise<void>;
   stopSharing(listId: string): Promise<void>;
 }
 
 export interface SharingContext extends ListsContext {
   sharing: SharingStore;
+  requireOwnerSubscription(ownerId: string): Promise<void>;
   locale: InvitationLocale;
   sendInvitation(email: InvitationEmail): Promise<void>;
   rooms: ListRooms;
@@ -151,7 +152,13 @@ export async function acceptInvitation(
 ): Promise<ListSummary> {
   const { account, invitation } = await invitationFor(context, invitationId);
   if (!account.emailVerified) throw new ListsError("email_not_verified");
-  await context.sharing.acceptInvitation(invitation, context.accountId, context.now());
+  await context.requireOwnerSubscription(invitation.invitedBy);
+  const accepted = await context.sharing.acceptInvitation(
+    invitation,
+    context.accountId,
+    context.now(),
+  );
+  if (!accepted) throw new ListsError("invitation_not_found");
   context.rooms.changed(invitation.listId);
   return listSummary(context, invitation.listId);
 }

@@ -345,6 +345,46 @@ export function testTastikSharing(
       );
     });
 
+    test("a lapsed owner can remove an editor but cannot invite anyone", async () => {
+      const { list, invitation } = await sharedList();
+      await bea.acceptInvitation(invitation.id);
+      await people.lapse(ana, [bea]);
+      await rejectsWith(
+        ana.invite(list.id, { email: "cy@example.com" }),
+        402,
+        "subscription_required",
+      );
+      await ana.removeCollaborator(list.id, await idOf(bea));
+      await rejectsWith(bea.getList(list.id), 404, "list_not_found");
+    });
+
+    test("a lapsed owner can see and cancel a pending invitation", async () => {
+      const { list, invitation } = await sharedList();
+      await people.lapse(ana, [bea]);
+      expect(await ana.pendingInvitations(list.id)).toEqual([invitation]);
+      await ana.cancelInvitation(list.id, invitation.id);
+      await rejectsWith(bea.acceptInvitation(invitation.id), 404, "invitation_not_found");
+    });
+
+    test("a lapsed owner can stop sharing with editors and invitees together", async () => {
+      const { list, invitation } = await sharedList();
+      await bea.acceptInvitation(invitation.id);
+      await ana.invite(list.id, { email: "cy@example.com" });
+      await people.lapse(ana, [bea]);
+      await ana.stopSharing(list.id);
+      await rejectsWith(bea.getList(list.id), 404, "list_not_found");
+      expect(await ana.pendingInvitations(list.id)).toEqual([]);
+    });
+
+    test("an invitation from a lapsed owner can be declined but cannot grant access", async () => {
+      const { list, invitation } = await sharedList();
+      await people.lapse(ana, [bea]);
+      await rejectsWith(bea.acceptInvitation(invitation.id), 402, "owner_subscription_required");
+      await rejectsWith(bea.getList(list.id), 404, "list_not_found");
+      await bea.declineInvitation(invitation.id);
+      expect(await ana.pendingInvitations(list.id)).toEqual([]);
+    });
+
     test("the owner cancels a pending invitation", async () => {
       const { list, invitation } = await sharedList();
       await ana.cancelInvitation(list.id, invitation.id);

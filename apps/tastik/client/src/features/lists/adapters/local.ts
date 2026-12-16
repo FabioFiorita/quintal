@@ -1280,6 +1280,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       const me = await begin("acceptInvitation");
       const list = invitationFor(me, invitationId);
       if (!me.emailVerified) fail(403, "email_not_verified");
+      if (world.subscribed.get(list.owner)?.() === false) fail(402, "owner_subscription_required");
       const joined = canOpen(list, me.id)
         ? list.editors
         : [...list.editors, { id: me.id, joinedAt: now() }];
@@ -1309,11 +1310,11 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     },
     async pendingInvitations(listId: string, signal?: AbortSignal) {
       stopIfAborted(signal);
-      const me = await beginSubscribed("pendingInvitations");
+      const me = await begin("pendingInvitations");
       return checked(invitationsSchema, ownersList(me, listId).invitations);
     },
     async cancelInvitation(listId: string, invitationId: string) {
-      const me = await beginSubscribed("cancelInvitation");
+      const me = await begin("cancelInvitation");
       const list = ownersList(me, listId);
       if (!list.invitations.some((invitation) => invitation.id === invitationId)) {
         fail(404, "invitation_not_found");
@@ -1321,7 +1322,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       replaceList(withoutInvitation(list, invitationId));
     },
     async removeCollaborator(listId: string, accountId: string) {
-      const me = await beginSubscribed("removeCollaborator");
+      const me = await begin("removeCollaborator");
       const list = ownersList(me, listId);
       if (!list.editors.some((editor) => editor.id === accountId)) {
         fail(404, "collaborator_not_found");
@@ -1337,7 +1338,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       replaceList(withoutEditors(list, (editor) => editor === me.id));
     },
     async stopSharing(listId: string) {
-      const me = await beginSubscribed("stopSharing");
+      const me = await begin("stopSharing");
       const list = ownersList(me, listId);
       removedFrom(
         listId,
