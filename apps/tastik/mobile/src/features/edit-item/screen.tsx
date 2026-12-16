@@ -228,7 +228,7 @@ function ItemEditor({
   const { t } = useLanguage();
   const router = useRouter();
   const [draft, setDraft] = useState(() => draftOf(item, item.kind));
-  const [startedOn] = useState(item.version);
+  const [original] = useState(item);
   const [problem, setProblem] = useState<Problem>();
   const [failedSaves, setFailedSaves] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -245,15 +245,18 @@ function ItemEditor({
       return;
     }
     setProblem(undefined);
-    const { kind, ...rest } = fields;
+    const { kind, count, stage, ...rest } = fields;
+    const changedKind = kind !== original.kind;
     updateItem.mutate(
       {
         listId: item.listId,
         itemId: item.id,
         changes: {
           ...rest,
-          ...(listKind === "multi" ? { kind } : {}),
-          version: startedOn,
+          ...(listKind === "multi" && changedKind ? { kind } : {}),
+          count: original.kind === "stepper" && count === original.count ? undefined : count,
+          stage: original.kind === "kanban" && stage === original.stage ? undefined : stage,
+          version: original.version,
         },
       },
       {

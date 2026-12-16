@@ -1,4 +1,5 @@
 import {
+  listEdits,
   useCreateList,
   useDescribeList,
   useNewId,
@@ -18,11 +19,10 @@ import {
   type ListDetail,
   type ListIcon,
   type ListKind,
-  type UpdateList,
 } from "@tastik/contracts";
 import { useForm, useStore } from "@tanstack/react-form";
 import { useNavigate } from "@tanstack/react-router";
-import { useId, useRef, type RefObject } from "react";
+import { useId, useRef, useState, type RefObject } from "react";
 import { useIntegrations } from "../../integrations/index.tsx";
 import { useLanguage } from "../../language.tsx";
 import { ChoiceGrid } from "../../ui/choice-grid.tsx";
@@ -120,18 +120,6 @@ function checkList(value: ListValues, list: ListDetail | undefined, aiFeatures: 
   return aiFeatures && value.way === "describe" ? describedList(value) : newList(value);
 }
 
-function changesTo(editing: ListDetail, next: UpdateList): UpdateList {
-  const changed = <Value,>(after: Value, before: Value) => (after === before ? undefined : after);
-  return {
-    name: changed(next.name, editing.name),
-    kind: changed(next.kind, editing.kind),
-    icon: changed(next.icon, editing.icon),
-    color: changed(next.color, editing.color),
-    hideCheckboxes: changed(next.hideCheckboxes, editing.hideCheckboxes),
-    showTotal: changed(next.showTotal, editing.showTotal),
-  };
-}
-
 function ListForm({
   aiFeatures,
   list,
@@ -149,6 +137,7 @@ function ListForm({
   const creation = useCreateList();
   const describeList = useDescribeList();
   const update = useUpdateList();
+  const [original] = useState(list);
   const newId = useNewId();
   const freeLists = useV4ActiveLists().data;
   const canCustomize = !freeLists || list?.role === "editor";
@@ -179,13 +168,13 @@ function ListForm({
     defaultValues,
     validators: { onSubmit: ({ value }) => fieldErrors(checkList(value, list, aiFeatures)) },
     onSubmit: ({ value }) => {
-      if (list !== undefined) {
+      if (original !== undefined) {
         const parsed = editedList(value);
         if (!parsed.success) return;
-        const changes = changesTo(list, parsed.data);
+        const changes = listEdits(original, parsed.data);
         onDone();
         if (Object.values(changes).some((change) => change !== undefined)) {
-          update.mutate({ listId: list.id, changes });
+          update.mutate({ listId: original.id, changes });
         }
         return;
       }

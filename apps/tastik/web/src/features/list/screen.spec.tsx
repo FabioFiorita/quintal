@@ -395,6 +395,19 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
       .toBeVisible();
   });
 
+  test("renaming a list preserves a conversion made while the dialog was open", async () => {
+    const { client, listId } = await openList([
+      { name: "Trip", kind: "simple", items: [{ name: "Train" }] },
+    ]);
+    await fromListMenu("Edit list");
+    await page.getByRole("textbox", { name: "Name" }).fill("Journey");
+    await client.updateList(listId, { kind: "calculator", showTotal: true });
+    await expect.poll(() => document.querySelector('[aria-label="Train, amount"]')).not.toBeNull();
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect.poll(async () => (await client.getList(listId)).name).toBe("Journey");
+    expect(await client.getList(listId)).toMatchObject({ kind: "calculator", showTotal: true });
+  });
+
   test("renames the list in Edit list", async () => {
     const { client, listId } = await openList([{ name: "Lisbon", kind: "simple" }]);
     await fromListMenu("Edit list");
