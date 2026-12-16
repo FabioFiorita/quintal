@@ -239,7 +239,11 @@ export function AddItem({
         />
       ) : null}
       <UndoToast last={last} busy={remove.isPending} undo={() => last && undo(last)} />
-      <View className={multi ? "gap-1" : "flex-row items-center gap-1"}>
+      <View
+        className={
+          multi ? "rounded-2xl border border-input bg-input/30 pb-2" : "flex-row items-center gap-1"
+        }
+      >
         <View className={multi ? "w-full" : "flex-1"}>
           <TextField
             ref={input}
@@ -247,7 +251,7 @@ export function AddItem({
             hideLabel
             value={name}
             onChange={rename}
-            lines="composer"
+            lines={multi ? "note" : "composer"}
             placeholder={dictation.placeholder(t("try.addPlaceholder"))}
             onSubmit={name.trim() ? add : undefined}
             trailing={multi || !keyboardOpen ? undefined : <Done done={done} />}
@@ -296,20 +300,20 @@ function Actions({
 }) {
   const { t } = useLanguage();
   return (
-    <View className="flex-row items-center gap-1">
+    <View className={multi ? "flex-row items-center gap-1 px-2" : "flex-row items-center gap-1"}>
       {mic}
+      <IconButton
+        icon="details"
+        tone={multi ? "quiet" : undefined}
+        label={t("editItem.newTitle")}
+        disabled={busy}
+        onPress={details}
+      />
       {multi && keyboardOpen ? <Done done={done} /> : null}
       {multi ? <View className="flex-1" /> : null}
-      <IconButton icon="details" label={t("editItem.newTitle")} disabled={busy} onPress={details} />
       {hasText && canOrganize ? (
         multi ? (
-          <Button
-            size="compact"
-            kind="secondary"
-            label={t("capture.organize")}
-            onPress={organize}
-            disabled={busy}
-          />
+          <Button kind="quiet" label={t("capture.organize")} onPress={organize} disabled={busy} />
         ) : (
           <IconButton
             icon="smartAdd"

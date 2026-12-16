@@ -13,6 +13,11 @@ const kinds = {
     label: "text-foreground",
     spinner: "accent-foreground",
   },
+  quiet: {
+    box: "active:bg-muted",
+    label: "text-foreground",
+    spinner: "accent-foreground",
+  },
   danger: {
     box: "border border-transparent bg-destructive/10 active:bg-destructive/20 dark:bg-destructive/20 dark:active:bg-destructive/30",
     label: "text-destructive",
@@ -21,7 +26,7 @@ const kinds = {
 } as const;
 
 const sizes = {
-  regular: { box: "min-h-12 rounded-4xl px-5", label: "text-[17px]", hitSlop: 0 },
+  regular: { box: "min-h-12 rounded-4xl", label: "text-[17px]", hitSlop: 0 },
   compact: { box: "min-h-9 rounded-4xl px-4", label: "text-[15px]", hitSlop: 6 },
 } as const;
 
@@ -64,6 +69,7 @@ export function Button({
   if (kind === "primary" && insideActionScreen && (typeof __DEV__ === "undefined" || __DEV__)) {
     throw new Error(inlineMainActionMessage);
   }
+  const padding = size === "compact" ? "" : kind === "quiet" ? "px-2 shrink" : "px-5";
   const press = pressState({ loading, disabled });
   return (
     <Pressable
@@ -73,7 +79,7 @@ export function Button({
       disabled={press.disabled}
       hitSlop={sizes[size].hitSlop}
       onPress={onPress}
-      className={`items-center justify-center ${sizes[size].box} ${kinds[kind].box} ${press.dimmed}`}
+      className={`items-center justify-center ${padding} ${sizes[size].box} ${kinds[kind].box} ${press.dimmed}`}
     >
       <Text
         className={`font-sans font-semibold ${sizes[size].label} ${kinds[kind].label} ${press.content}`}

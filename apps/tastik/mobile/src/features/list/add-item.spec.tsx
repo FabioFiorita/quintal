@@ -127,6 +127,45 @@ describe("quick add on the phone", () => {
     await expect.element(entry).toHaveFocus();
   });
 
+  for (const [locale, placeholder, mic, details, done, organize, literal] of [
+    ["en", "Add an item", "Dictate", "New item", "Done", "Organize", "Add as written"],
+    [
+      "pt-BR",
+      "Adicione um item",
+      "Ditar",
+      "Novo item",
+      "Concluir",
+      "Organizar",
+      "Adicionar como está",
+    ],
+  ] as const) {
+    test(`expanded note keeps focus and groups editing before submission in ${locale}`, async () => {
+      setKeyboardVisible(true);
+      try {
+        await show(list, { locale, lists: [groceries], speech: { reply: { transcript: "Sal" } } });
+        const entry = field(placeholder);
+        await entry.fill("Pera");
+        const input = entry.element();
+        await entry.fill("Pera, sal");
+        expect(entry.element()).toBe(input);
+        expect(input).toHaveFocus();
+        const labels = [mic, details, done, organize, literal];
+        expect(
+          page
+            .getByRole("button")
+            .elements()
+            .map((el) => el.getAttribute("aria-label"))
+            .filter((name) => labels.some((label) => label === name)),
+        ).toEqual(labels);
+        await button(done).click();
+        expect(input).not.toHaveFocus();
+        await expect.element(entry).toHaveValue("Pera, sal");
+      } finally {
+        setKeyboardVisible(false);
+      }
+    });
+  }
+
   test("Done dismisses the visible keyboard without clearing a draft", async () => {
     setKeyboardVisible(true);
     try {

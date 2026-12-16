@@ -60,6 +60,7 @@ const keyboards = {
 
 const lineStyles = {
   one: { multiline: false, shape: "rounded-4xl" },
+  note: { multiline: true, shape: "max-h-32 pt-3 pb-2" },
   composer: { multiline: true, shape: "max-h-32 rounded-4xl py-3" },
   wrap: { multiline: true, shape: "rounded-4xl py-3" },
   paragraph: { multiline: true, shape: "min-h-24 rounded-2xl py-3" },
@@ -153,8 +154,10 @@ export function TextField({
   const [focused, setFocused] = useState(false);
   const [height, setHeight] = useState(0);
   useKeepRoomAboveKeyboard(keepRoom && height > 0 ? height + fieldGap : 0);
-  const sizeFromValue = lines === "composer" && Platform.OS === "ios";
-  const box = `min-h-12 border ${lineStyles[lines].shape} bg-input/30 pl-4 ${trailing ? "pr-12" : "pr-4"} font-sans text-[17px] text-foreground ${error ? "border-destructive" : "border-input"}`;
+  const sizeFromValue = (lines === "composer" || lines === "note") && Platform.OS === "ios";
+  const frame =
+    lines === "note" ? "" : `border bg-input/30 ${error ? "border-destructive" : "border-input"}`;
+  const box = `min-h-12 ${frame} ${lineStyles[lines].shape} pl-4 ${trailing ? "pr-12" : "pr-4"} font-sans text-[17px] text-foreground`;
   const changeFocus = (now: boolean) => {
     setFocused(now);
     onFocusChange?.(now);
