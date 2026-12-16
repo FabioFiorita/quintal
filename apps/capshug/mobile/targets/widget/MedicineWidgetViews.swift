@@ -122,7 +122,7 @@ private struct TakeNext: View {
             .font(.caption2)
             .lineLimit(3)
         }
-        if open.canTake {
+        if open.canTake(open.next) {
           Button(intent: TakeDoseIntent(doseId: open.next.id, version: open.next.version)) {
             Text("widget.take")
               .frame(maxWidth: .infinity)

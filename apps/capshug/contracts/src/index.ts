@@ -85,6 +85,7 @@ export {
   doseStates,
   deleteReopens,
   doseTiming,
+  takeWindow,
   doseTimings,
   doseVersionsSchema,
   doseWindows,

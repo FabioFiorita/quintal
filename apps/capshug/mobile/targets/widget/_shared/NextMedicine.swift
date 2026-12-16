@@ -10,6 +10,14 @@ struct WidgetDose: Codable, Hashable, Sendable {
   let localDue: String
   let dueAt: Date
   let missedAt: Date?
+  let takeFrom: Date?
+  let takeUntil: Date?
+
+  func canTake(at date: Date) -> Bool {
+    guard let takeFrom, date >= takeFrom else { return false }
+    if let takeUntil, date >= takeUntil { return false }
+    return missedAt.map { date < $0 } ?? true
+  }
 }
 
 enum RunsOut: Codable, Hashable, Sendable {
@@ -105,7 +113,7 @@ struct NextMedicineEntry: TimelineEntry {
 struct OpenDoses {
   let doses: [WidgetDose]
   let calendar: Calendar
-  let day: Date
+  let date: Date
   let problem: TakeProblem?
   let problemDoseId: String?
 
@@ -113,10 +121,12 @@ struct OpenDoses {
   /// The doses due at the same time as the next one: the ones Take is for.
   var dueNext: [WidgetDose] { doses.filter { $0.dueAt == next.dueAt } }
   var timeZone: TimeZone { calendar.timeZone }
-  var canTake: Bool { problem != .subscribe }
+  func canTake(_ dose: WidgetDose) -> Bool {
+    problem != .subscribe && dose.canTake(at: date)
+  }
 
   func isTomorrow(_ dose: WidgetDose) -> Bool {
-    calendar.startOfDay(for: dose.dueAt) > day
+    calendar.startOfDay(for: dose.dueAt) > calendar.startOfDay(for: date)
   }
 }
 
@@ -141,7 +151,9 @@ enum NextMedicine {
     calendar.timeZone = timeZone
     let noted = notedProblem()
     let midnight = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now))
-    let changes = snapshot.doses.compactMap(\.missedAt) + [midnight].compactMap { $0 }
+    let changes = snapshot.doses.flatMap { dose in
+      [dose.takeFrom, dose.takeUntil, dose.missedAt].compactMap { $0 }
+    } + [midnight].compactMap { $0 }
     let dates = [now] + Set(changes.filter { $0 > now }).sorted().prefix(48)
     return dates.map { date in
       NextMedicineEntry(
@@ -161,7 +173,7 @@ enum NextMedicine {
       OpenDoses(
         doses: open,
         calendar: calendar,
-        day: calendar.startOfDay(for: date),
+        date: date,
         problem: snapshot.subscriptionRequired ? .subscribe : notedOpen?.problem,
         problemDoseId: snapshot.subscriptionRequired ? nil : notedOpen?.doseId))
   }
@@ -177,7 +189,7 @@ enum NextMedicine {
 
   static func refreshIfOld(now: Date) async {
     guard let saved = saved(), let client = client(for: saved) else { return }
-    if saved.snapshot.medicines != nil,
+    if saved.snapshot.medicines != nil, saved.snapshot.doses.allSatisfy({ $0.takeFrom != nil }),
       let writtenAt = SnapshotShelf.modifiedAt(appGroup: Capshug.appGroup),
       now.timeIntervalSince(writtenAt) < freshFor
     {
