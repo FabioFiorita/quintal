@@ -50,14 +50,41 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
 
   test("counts stepper items up by their step", async () => {
     const { client, listId } = await openList([
-      { name: "Groceries", kind: "stepper", items: [{ name: "Eggs", count: 6, step: 6 }] },
+      { name: "Groceries", kind: "stepper", items: [{ name: "Eggs", count: 1, step: 6 }] },
     ]);
     await page.getByRole("button", { name: "Eggs, more" }).click();
-    await expect.element(page.getByText("12", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("7", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Edit Eggs" }).click();
+    await page.getByRole("textbox", { name: "Step" }).fill("0.5");
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await page.getByRole("button", { name: "Eggs, fewer" }).click();
+    await expect.element(page.getByText("6.5", { exact: true })).toBeVisible();
     await expect
       .poll(async () => (await client.getList(listId)).items[0])
-      .toMatchObject({ count: 12 });
+      .toMatchObject({ count: 6.5 });
   });
+
+  test.each([
+    ["en", "Edit Phone", "Amount", "Save", "19.99"],
+    ["pt-BR", "Editar Phone", "Valor", "Salvar", "19,99"],
+  ] as const)(
+    "keeps cents when the %s item editor loses focus",
+    async (locale, edit, label, save, value) => {
+      const { client, listId } = await openList(
+        [{ name: "Bills", kind: "calculator", items: [{ name: "Phone" }] }],
+        locale,
+      );
+      await page.getByRole("button", { name: edit }).click();
+      const amount = page.getByRole("textbox", { name: label, exact: true });
+      await amount.fill(value);
+      await userEvent.keyboard("{Tab}");
+      await expect.element(amount).toHaveValue(value);
+      await page.getByRole("button", { name: save, exact: true }).click();
+      await expect
+        .poll(async () => (await client.getList(listId)).items[0])
+        .toMatchObject({ amount: 19.99 });
+    },
+  );
 
   test("adds up amounts and writes a refund with a minus sign", async () => {
     const { client, listId } = await openList([
