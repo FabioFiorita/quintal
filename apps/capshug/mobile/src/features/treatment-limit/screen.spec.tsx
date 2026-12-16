@@ -35,6 +35,22 @@ afterEach(() => {
 describe("a medicine's treatment limit", () => {
   const { show } = useTestScreen();
 
+  test("a conflicting treatment limit shows the newer end date before a retry", async () => {
+    const { client } = await show(<TreatmentLimitScreen medicineId={medicineId} />, {
+      before: (local) => addAmoxicilina(local),
+    });
+    const field = textbox("Stop when this many are left (optional)");
+    await field.fill("2");
+    const courseEndsAt = new Date(2026, 11, 11).toISOString();
+    await client.setCourseEnd(medicineId, { courseEndsAt, courseEndsAtStock: null });
+    await save();
+    await expect.element(pickerField("Last day of treatment (optional)")).toHaveValue("2026-12-10");
+    await field.fill("1");
+    await save();
+    await expect.poll(routerNavigations).toEqual(["back"]);
+    expect(await client.listMedicines()).toMatchObject([{ courseEndsAt, courseEndsAtStock: 1 }]);
+  });
+
   test("LIF-5 and LIF-6: ends after a last day or at an amount left, then closes", async () => {
     const { client } = await show(<TreatmentLimitScreen medicineId={medicineId} />, {
       before: (local) => addAmoxicilina(local),

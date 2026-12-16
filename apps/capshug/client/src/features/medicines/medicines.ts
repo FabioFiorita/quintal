@@ -1,7 +1,8 @@
-import { queryOptions, useQuery } from "@tanstack/react-query";
+import { queryOptions, useIsMutating, useQuery } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
 import { useCapshugClient } from "../../provider.ts";
-import { medicinesKey } from "./keys.ts";
+import { doseChange } from "../doses/keys.ts";
+import { medicineChange, medicinesKey } from "./keys.ts";
 
 export function medicinesQueryOptions(client: CapshugClient) {
   return queryOptions({
@@ -10,13 +11,25 @@ export function medicinesQueryOptions(client: CapshugClient) {
   });
 }
 
+function useMedicineReads() {
+  const doses = useIsMutating(doseChange);
+  const medicines = useIsMutating(medicineChange);
+  const refresh = doses + medicines === 0;
+  return {
+    ...medicinesQueryOptions(useCapshugClient()),
+    refetchOnMount: refresh,
+    refetchOnReconnect: refresh,
+    refetchOnWindowFocus: refresh,
+  };
+}
+
 export function useMedicines() {
-  return useQuery(medicinesQueryOptions(useCapshugClient()));
+  return useQuery(useMedicineReads());
 }
 
 export function useMedicine(medicineId: string) {
   return useQuery({
-    ...medicinesQueryOptions(useCapshugClient()),
+    ...useMedicineReads(),
     select: (medicines) => medicines.find(({ id }) => id === medicineId),
   });
 }

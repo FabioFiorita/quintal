@@ -20,6 +20,7 @@ const route = createRoute({
     401: errorResponses[401],
     402: errorResponses[402],
     404: errorResponses[404],
+    409: errorResponses[409],
     429: errorResponses[429],
     503: errorResponses[503],
   },

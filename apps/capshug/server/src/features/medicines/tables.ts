@@ -157,3 +157,36 @@ export const stockMovements = sqliteTable(
     ),
   ],
 );
+
+export const refillColumns = {
+  id: stockMovements.id,
+  medicineId: stockMovements.medicineId,
+  quantity: stockMovements.quantity,
+  priceCents: stockMovements.priceCents,
+  currency: stockMovements.currency,
+  occurredAt: stockMovements.occurredAt,
+};
+
+export const medicineColumns = {
+  id: medicines.id,
+  personId: medicines.personId,
+  name: medicines.name,
+  activeIngredient: medicines.activeIngredient,
+  strength: medicines.strength,
+  form: medicines.form,
+  unit: medicines.unit,
+  color: medicines.color,
+  notes: medicines.notes,
+  status: medicines.status,
+  alert: medicines.alert,
+  lowStockDays: medicines.lowStockDays,
+  countsStock: medicines.countsStock,
+  boxSize: medicines.boxSize,
+  courseEndsAt: medicines.courseEndsAt,
+  courseEndsAtStock: medicines.courseEndsAtStock,
+  catalogCode: medicines.catalogCode,
+  createdVia: medicines.createdVia,
+  version: medicines.version,
+  createdAt: medicines.createdAt,
+  updatedAt: medicines.updatedAt,
+};
