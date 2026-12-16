@@ -1,6 +1,6 @@
 import { setKeyboardVisible } from "@quintal/mobile-testing/react-native-keyboard-controller";
 import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-testing/expo-router";
-import { TastikApiError } from "@tastik/client";
+import { TastikApiError, TastikContractError } from "@tastik/client";
 import type { ListSeed } from "@tastik/client/local";
 import type { SmartAddDraft } from "@tastik/contracts";
 import { beforeEach, describe, expect, test } from "vitest";
@@ -151,6 +151,22 @@ describe("quick add on the phone", () => {
       { name: "Milk", count: 3 },
     ]);
     await expect.element(entry).toHaveValue("Tea");
+  });
+
+  test("an older server without preview leaves literal entry available", async () => {
+    const { client } = await show(list, {
+      lists: [groceries],
+      before: async (local) =>
+        local.failNext("previewItems", new TastikContractError(404, "Not found")),
+    });
+    const entry = field("Add an item");
+    await entry.fill("Bread, milk");
+    await button("Organize").click();
+    await expect.element(page.getByText("That didn't save. Try again.")).toBeVisible();
+    await expect.element(entry).toHaveValue("Bread, milk");
+    expect(await itemNames(client)).toEqual(["Bread"]);
+    await button("Add as written").click();
+    await expect.poll(() => itemNames(client)).toEqual(["Bread", "Bread, milk"]);
   });
 
   test("Expand opens the full item form with what was typed", async () => {

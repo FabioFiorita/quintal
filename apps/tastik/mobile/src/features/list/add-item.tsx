@@ -1,4 +1,3 @@
-import { useKeyboardState } from "react-native-keyboard-controller";
 import { useBulkItems, useQuickAdd, useNewId, usePreviewItems } from "@tastik/client";
 import {
   additionSnapshot,
@@ -20,6 +19,7 @@ import {
   Text,
   TextField,
   useRenderAgainAt,
+  useKeyboardOpen,
   useLanguage,
 } from "../../ui/index.ts";
 import { useAiConsent, useAiFeatures } from "../ai/consent.ts";
@@ -42,7 +42,7 @@ export function AddItem({
   const { t, locale } = useLanguage();
   const router = useRouter();
   const input = useRef<TextInputInstance>(null);
-  const keyboardOpen = useKeyboardState((state) => state.isVisible);
+  const keyboardOpen = useKeyboardOpen();
   const [review, setReview] = useState<Review>();
   const { last, remember } = useToast();
   const createItem = useQuickAdd(listId, (item) => remember({ items: [item], text: item.name }));

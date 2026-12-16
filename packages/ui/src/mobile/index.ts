@@ -56,6 +56,7 @@ export { usePullToRefresh } from "./pull-to-refresh.tsx";
 export { ActionRow, InfoRow, LinkRow, Row, Rows } from "./rows.tsx";
 export {
   FloatingHeader,
+  useKeyboardOpen,
   KeyboardScreen,
   StepBar,
   StepRow,
