@@ -12,9 +12,9 @@ import {
   createStarterListSchema,
   type CreateStarterList,
   itemFromDraft,
-  noteAsItem,
   smartAddAnswerSchema,
-  firstSmartAddDrafts,
+  previewDrafts,
+  itemPreviewSchema,
   smartAddResultSchema,
   smartAddSchema,
   type DescribeList,
@@ -614,6 +614,26 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     return answer.data;
   }
 
+  async function propose(
+    operation: "previewItems" | "smartAddItems",
+    listId: string,
+    input: SmartAdd,
+  ) {
+    const me = await beginListChange(operation, listId, "paid");
+    subscription.requireSubscription();
+    const list = findList(me, listId);
+    const { note } = parse(smartAddSchema, input);
+    if (list.records.length >= itemsPerList) fail(409, "item_limit_reached");
+    const answer = generate(me, smartAddAnswerSchema);
+    const preview = previewDrafts(
+      list.kind,
+      note,
+      answer?.items,
+      (name) => list.tags.find((tag) => sameName(tag.name, name))?.id,
+    );
+    return { me, list, preview: checked(itemPreviewSchema, preview) };
+  }
+
   function withNewItems(me: Person, list: StoredList, items: readonly NewItem[]) {
     if (list.records.length + items.length > itemsPerList) fail(409, "item_limit_reached");
     const createdAt = now();
@@ -1197,33 +1217,15 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
         records: list.records.filter((record) => record.id !== itemId),
       });
     },
+    async previewItems(listId: string, input: SmartAdd) {
+      const { preview } = await propose("previewItems", listId, input);
+      return preview;
+    },
     async smartAddItems(listId: string, input: SmartAdd) {
-      const me = await beginListChange("smartAddItems", listId, "paid");
-      subscription.requireSubscription();
-      const list = findList(me, listId);
-      const { note } = parse(smartAddSchema, input);
-      if (list.records.length >= itemsPerList) fail(409, "item_limit_reached");
-      const answer = generate(me, smartAddAnswerSchema);
-      const first = answer ? firstSmartAddDrafts(answer.items) : undefined;
-      const { next, created } = withNewItems(
-        me,
-        list,
-        first
-          ? first.drafts.map((draft) =>
-              itemFromDraft(
-                list.kind,
-                draft,
-                (name) => list.tags.find((tag) => sameName(tag.name, name))?.id,
-              ),
-            )
-          : [noteAsItem(list.kind, note)],
-      );
+      const { me, list, preview } = await propose("smartAddItems", listId, input);
+      const { next, created } = withNewItems(me, list, preview.items);
       replaceList(next);
-      return checked(smartAddResultSchema, {
-        items: created,
-        fallback: first === undefined,
-        cut: first?.cut ?? false,
-      });
+      return checked(smartAddResultSchema, { ...preview, items: created });
     },
     async describeList(input: DescribeList) {
       const me = await beginSubscribed("describeList");

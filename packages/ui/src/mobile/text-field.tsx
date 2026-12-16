@@ -53,6 +53,7 @@ const keyboards = {
 
 const lineStyles = {
   one: { multiline: false, shape: "rounded-4xl" },
+  composer: { multiline: true, shape: "max-h-32 rounded-4xl py-3" },
   wrap: { multiline: true, shape: "rounded-4xl py-3" },
   paragraph: { multiline: true, shape: "min-h-24 rounded-2xl py-3" },
 } as const;

@@ -10,7 +10,7 @@ export function MadeListNote() {
       {trial === undefined ? null : (
         <Text>{trial ? t("onboarding.made.trial") : t("onboarding.made.subscribed")}</Text>
       )}
-      <Text variant="quiet">{t("onboarding.made.smartAdd")}</Text>
+      <Text variant="quiet">{t("capture.intro")}</Text>
     </View>
   );
 }

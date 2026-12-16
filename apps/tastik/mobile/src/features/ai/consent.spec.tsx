@@ -31,11 +31,11 @@ const notAllowed = { enabled: true, consented: false };
 const list = <FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />;
 
 function countAiRequests(local: LocalClient, sent: string[]) {
-  const smartAddItems = local.smartAddItems.bind(local);
+  const previewItems = local.previewItems.bind(local);
   const describeList = local.describeList.bind(local);
-  local.smartAddItems = (listId, input) => {
+  local.previewItems = (listId, input) => {
     sent.push(`smart add: ${input.note}`);
-    return smartAddItems(listId, input);
+    return previewItems(listId, input);
   };
   local.describeList = (input) => {
     sent.push(`describe: ${input.description}`);
@@ -75,9 +75,8 @@ describe.each(["en", "pt-BR"] as const)(
       expect(t("aiConsent.detail")).toContain(
         locale === "en" ? "tag names" : "nomes das etiquetas",
       );
-      await button(t("smartAdd.action")).click();
       await quickAdd().fill("milk");
-      await button(t("try.add")).click();
+      await button(t("capture.organize")).click();
       await expect
         .element(question().getByRole("paragraph"))
         .toHaveTextContent(t("aiConsent.detail"));
@@ -89,15 +88,17 @@ describe.each(["en", "pt-BR"] as const)(
       expect(aiChoice.current()).toEqual(notAllowed);
       await expect.element(quickAdd()).toHaveValue("milk");
 
-      await button(t("try.add")).click();
+      await button(t("capture.organize")).click();
       await question()
         .getByRole("button", { name: t("aiConsent.allow") })
         .click();
+      await button(t("list.save")).click();
       await expect.poll(() => itemNames(client)).toEqual(["Bread", "Milk"]);
       expect(sent).toEqual(["smart add: milk"]);
 
       await quickAdd().fill("eggs");
-      await button(t("try.add")).click();
+      await button(t("capture.organize")).click();
+      await button(t("list.save")).click();
       await expect.poll(() => itemNames(client)).toEqual(["Bread", "Milk", "Eggs"]);
       expect(question().elements()).toHaveLength(0);
     });
@@ -158,22 +159,21 @@ describe.each(["en", "pt-BR"] as const)("AI features in Account on the phone (%s
         before: async (local) => countAiRequests(local, sent),
       },
     );
-    await expect.element(button(t("smartAdd.action"))).toBeVisible();
+    await page.getByRole("textbox", { name: t("try.addPlaceholder") }).fill("milk");
+    await expect.element(button(t("capture.organize"))).toBeVisible();
     await expect.element(button(t("lists.describeIt"))).toBeVisible();
 
     await aiFeatures().click();
     await expect.element(aiFeatures()).not.toBeChecked();
-    await expect.element(button(t("smartAdd.action"))).not.toBeInTheDocument();
+    await expect.element(button(t("capture.organize"))).not.toBeInTheDocument();
     await expect.element(button(t("lists.describeIt"))).not.toBeInTheDocument();
     await expect.element(page.getByRole("textbox", { name: t("lists.name") })).toBeVisible();
     expect(aiChoice.current()).toEqual({ enabled: false, consented: false });
 
     await aiFeatures().click();
-    await expect.element(button(t("smartAdd.action"))).toBeVisible();
+    await expect.element(button(t("capture.organize"))).toBeVisible();
     await expect.element(button(t("lists.describeIt"))).toBeVisible();
-    await button(t("smartAdd.action")).click();
-    await page.getByRole("textbox", { name: t("try.addPlaceholder") }).fill("milk");
-    await button(t("try.add")).click();
+    await button(t("capture.organize")).click();
     await expect
       .element(page.getByRole("alertdialog", { name: t("aiConsent.title") }))
       .toBeVisible();

@@ -35,6 +35,7 @@ export {
   SwitchRow,
   Text,
   TextField,
+  useRenderAgainAt,
   TextLink,
   UpdateRequired,
   useReportOnce,

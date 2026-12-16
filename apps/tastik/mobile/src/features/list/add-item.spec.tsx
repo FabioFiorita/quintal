@@ -1,3 +1,4 @@
+import { setKeyboardVisible } from "@quintal/mobile-testing/react-native-keyboard-controller";
 import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { TastikApiError } from "@tastik/client";
 import type { ListSeed } from "@tastik/client/local";
@@ -44,37 +45,112 @@ describe("quick add on the phone", () => {
     return (await client.getList(summary?.id ?? "")).items.map((item) => item.name);
   }
 
-  test("the arrow adds the typed name as one plain item while Smart Add is off", async () => {
+  test("the arrow adds the typed name as one plain item without organizing it", async () => {
     const { client } = await show(list, { lists: [groceries] });
     await expect.element(button("Add")).toHaveAttribute("aria-disabled", "true");
-    await expect.element(button("Smart Add")).toHaveAttribute("aria-selected", "false");
+    expect(button("Organize").query()).toBeNull();
     await field("Add an item").fill("milk, eggs");
-    await button("Add").click();
+    await button("Add as written").click();
     await expect.element(field("Add an item")).toHaveValue("");
     await expect.poll(() => itemNames(client)).toEqual(["Bread", "milk, eggs"]);
   });
 
-  test("Smart Add is a toggle that changes what the arrow does", async () => {
+  test("review is explicit and cancellable, corrections save once and Undo leaves other rows", async () => {
+    const answer = { items: [draft({ name: "Milk" }), draft({ name: "Eggs", count: 6 })] };
     const { client } = await show(list, {
       lists: [groceries],
-      before: async (local) =>
-        local.ai.answer({ items: [draft({ name: "Milk" }), draft({ name: "Eggs" })] }),
+      before: async (local) => local.ai.answer(answer, answer),
     });
-    await button("Smart Add").click();
-    await expect.element(button("Smart Add")).toHaveAttribute("aria-selected", "true");
-    await expect
-      .element(field("Add an item"))
-      .toHaveAttribute("placeholder", "Describe your items…");
+    const entry = field("Add an item");
+    await entry.fill("milk, eggs");
+    await button("Organize").click();
+    await expect.element(field("Quantity 2")).toHaveValue("6");
+    expect(await itemNames(client)).toEqual(["Bread"]);
+    await button("Close").last().click();
+    await expect.element(entry).toHaveValue("milk, eggs");
+    await button("Organize").click();
+    await field("Quantity 2").fill("8");
+    await field("Item 2").fill("Eggs XL");
+    await button("Save").click();
+    await expect.poll(() => itemNames(client)).toEqual(["Bread", "Milk", "Eggs XL"]);
+    await button("Undo").click();
+    await expect.poll(() => itemNames(client)).toEqual(["Bread"]);
+    await expect.element(entry).toHaveValue("milk, eggs");
+    await button("Add as written").click();
+    await expect.poll(() => itemNames(client)).toEqual(["Bread", "milk, eggs"]);
+  });
+
+  test("a partial save resumes with corrections and never repeats a saved item", async () => {
+    const { client } = await show(list, {
+      lists: [groceries],
+      before: async (local) => {
+        local.ai.answer({ items: [draft({ name: "Milk" }), draft({ name: "Eggs", count: 6 })] });
+        const create = local.createItem.bind(local);
+        let reject = true;
+        local.createItem = async (id, item) => {
+          if (item.name === "Large eggs" && reject) {
+            reject = false;
+            throw new TastikApiError(409, { error: "item_limit_reached" });
+          }
+          return create(id, item);
+        };
+      },
+    });
     await field("Add an item").fill("milk, eggs");
+    await button("Organize").click();
+    await field("Item 2").fill("Large eggs");
+    await button("Save").click();
+    await expect.element(button("Try again")).toBeVisible();
+    await button("Close").last().click();
+    expect(await itemNames(client)).toEqual(["Bread", "Milk"]);
+    await field("Add an item").fill("Tea");
+    await button("Resume review").click();
+    await expect.element(field("Item 2")).toHaveValue("Large eggs");
+    await button("Try again").click();
+    await expect.poll(() => itemNames(client)).toEqual(["Bread", "Milk", "Large eggs"]);
+    await button("Undo").click();
+    await expect.poll(() => itemNames(client)).toEqual(["Bread"]);
+    await expect.element(field("Add an item")).toHaveValue("Tea");
+  });
+
+  test("Done dismisses the visible keyboard without clearing a draft", async () => {
+    setKeyboardVisible(true);
+    try {
+      await show(list, { lists: [groceries] });
+      const entry = field("Add an item");
+      await entry.fill("Coffee");
+      await button("Done").click();
+      expect(entry.element()).not.toHaveFocus();
+      await expect.element(entry).toHaveValue("Coffee");
+    } finally {
+      setKeyboardVisible(false);
+    }
+  });
+
+  test("Undo keeps a subsequently stepped quantity and the next draft", async () => {
+    const { client } = await show(list, {
+      lists: [{ name: "Groceries", kind: "stepper", items: [{ name: "Bread" }] }],
+    });
+    const entry = field("Add an item");
+    await entry.fill("Milk");
     await button("Add").click();
-    await expect.poll(() => itemNames(client)).toEqual(["Bread", "Milk", "Eggs"]);
-    await expect.element(button("Smart Add")).toHaveAttribute("aria-disabled", "false");
-    await expect.element(button("Smart Add")).toHaveAttribute("aria-selected", "true");
-    await button("Smart Add").click();
-    await expect.element(button("Smart Add")).toHaveAttribute("aria-selected", "false");
-    await field("Add an item").fill("butter, jam");
-    await button("Add").click();
-    await expect.poll(() => itemNames(client)).toEqual(["Bread", "Milk", "Eggs", "butter, jam"]);
+    await expect.element(button("Undo")).toBeVisible();
+    const [summary] = await client.listLists();
+    const milk = (await client.getList(summary!.id)).items.find((row) => row.name === "Milk")!;
+    await client.updateItem(summary!.id, milk.id, { count: 3 });
+    await entry.fill("Tea");
+    await button("Undo").click();
+    await expect
+      .element(page.getByText("This item changed elsewhere. Review it and save again.").first())
+      .toBeVisible();
+    expect(
+      page.getByText("This item changed elsewhere. Review it and save again.").elements(),
+    ).toHaveLength(1);
+    expect((await client.getList(summary!.id)).items).toMatchObject([
+      { name: "Bread" },
+      { name: "Milk", count: 3 },
+    ]);
+    await expect.element(entry).toHaveValue("Tea");
   });
 
   test("Expand opens the full item form with what was typed", async () => {
@@ -103,9 +179,9 @@ describe("quick add on the phone", () => {
           ],
         }),
     });
-    await button("Smart Add").click();
     await field("Add an item").fill("milk, a dozen eggs, coffee 8.90");
-    await button("Add").click();
+    await button("Organize").click();
+    await button("Save").click();
     await expect.element(page.getByText("Coffee", { exact: true })).toBeVisible();
     await expect.element(field("Add an item")).toHaveValue("");
     const [summary] = await client.listLists();
@@ -119,9 +195,9 @@ describe("quick add on the phone", () => {
 
   test("Smart Add keeps the note as one plain item when the model fails", async () => {
     await show(list, { lists: [groceries] });
-    await button("Smart Add").click();
     await field("Add an item").fill("paint the fence");
-    await button("Add").click();
+    await button("Organize").click();
+    await button("Save").click();
     await expect.element(page.getByText("paint the fence", { exact: true })).toBeVisible();
     await expect.element(field("Add an item")).toHaveValue("");
   });
@@ -131,15 +207,15 @@ describe("quick add on the phone", () => {
       lists: [groceries],
       before: async (local) => local.ai.answer({ items: [draft({ name: "Milk" })] }),
     });
-    await button("Smart Add").click();
     await field("Add an item").fill(noteOf(4_000));
-    await button("Add").click();
+    await button("Organize").click();
+    await button("Save").click();
     await expect.element(page.getByText("Milk", { exact: true })).toBeVisible();
     await expect.element(field("Add an item")).toHaveValue("");
     expect(await itemNames(client)).toEqual(["Bread", "Milk"]);
   });
 
-  test("Smart Add says in Portuguese when only the first 50 items were added", async () => {
+  test("Smart Add says in Portuguese when only the first 50 items can be reviewed", async () => {
     const { client } = await show(list, {
       locale: "pt-BR",
       lists: [groceries],
@@ -148,21 +224,17 @@ describe("quick add on the phone", () => {
           items: Array.from({ length: 51 }, (_, index) => draft({ name: `Coisa ${index + 1}` })),
         }),
     });
-    await button("Adição inteligente").click();
     await field("Adicione um item").fill("uma lista bem longa");
-    await button("Adicionar").click();
-    await expect
-      .element(page.getByText("Só os primeiros 50 itens foram adicionados."))
-      .toBeVisible();
-    expect(await itemNames(client)).toHaveLength(51);
+    await button("Organizar").click();
+    await expect.element(page.getByText("Confira os primeiros 50 itens.")).toBeVisible();
+    expect(await itemNames(client)).toEqual(["Bread"]);
   });
 
   test("Smart Add says when a note is over its 4,000 characters, keeps it, and adds nothing", async () => {
     const { client } = await show(list, { lists: [groceries] });
     const long = noteOf(4_001);
-    await button("Smart Add").click();
     await field("Add an item").fill(long);
-    await button("Add").click();
+    await button("Organize").click();
     await expect
       .element(
         page.getByText(
@@ -177,11 +249,10 @@ describe("quick add on the phone", () => {
   test("Smart Add names the day the monthly limit resets and keeps the note", async () => {
     await show(list, {
       lists: [groceries],
-      before: async (local) => local.failNext("smartAddItems", limitReached),
+      before: async (local) => local.failNext("previewItems", limitReached),
     });
-    await button("Smart Add").click();
     await field("Add an item").fill("milk, eggs");
-    await button("Add").click();
+    await button("Organize").click();
     await expect
       .element(page.getByText("You've reached this month's limit. It resets on January 1."))
       .toBeVisible();
@@ -217,7 +288,8 @@ describe("quick add on the phone", () => {
     await show(list, { lists: [groceries], speech: { supported: false } });
     await expect.element(field("Add an item")).toBeVisible();
     expect(button("Dictate").query()).toBeNull();
-    await expect.element(button("Smart Add")).toBeVisible();
+    await field("Add an item").fill("milk");
+    await expect.element(button("Organize")).toBeVisible();
   });
 
   test("speaks Brazilian Portuguese", async () => {
@@ -225,7 +297,7 @@ describe("quick add on the phone", () => {
       locale: "pt-BR",
       lists: [groceries],
       speech: { reply: { error: "permission_denied" } },
-      before: async (local) => local.failNext("smartAddItems", limitReached),
+      before: async (local) => local.failNext("previewItems", limitReached),
     });
     await button("Ditar").click();
     await expect.element(page.getByText("Permita o microfone para ditar.")).toBeVisible();
@@ -233,13 +305,8 @@ describe("quick add on the phone", () => {
     await field("Adicione um item").fill("manteiga");
     await button("Adicionar").click();
     await expect.poll(() => itemNames(client)).toEqual(["Bread", "manteiga"]);
-    await button("Adição inteligente").click();
-    await expect.element(button("Adição inteligente")).toHaveAttribute("aria-selected", "true");
-    await expect
-      .element(field("Adicione um item"))
-      .toHaveAttribute("placeholder", "Descreva os itens…");
     await field("Adicione um item").fill("leite, ovos");
-    await button("Adicionar").click();
+    await button("Organizar").click();
     await expect
       .element(page.getByText("Você chegou ao limite deste mês. Ele renova em 1 de janeiro."))
       .toBeVisible();

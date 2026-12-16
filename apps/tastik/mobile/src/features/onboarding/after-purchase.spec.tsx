@@ -21,8 +21,8 @@ function edited(): CreateStarterList {
 }
 
 const smartAdd = {
-  en: "Add anything. Type a few things at once and Smart Add splits them.",
-  "pt-BR": "Adicione qualquer coisa. Digite várias de uma vez e a adição inteligente separa.",
+  en: "Type a few items and tap Organize to review them before saving.",
+  "pt-BR": "Digite alguns itens e toque em Organizar para conferir antes de salvar.",
 } as const;
 
 describe("the first list, after the purchase, on the phone", () => {

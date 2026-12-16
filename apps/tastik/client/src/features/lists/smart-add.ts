@@ -35,3 +35,12 @@ export function smartAddMutationOptions(client: TastikClient) {
 export function useSmartAddItems() {
   return useMutation(smartAddMutationOptions(useTastikClient()));
 }
+
+export function usePreviewItems(listId: string) {
+  const client = useTastikClient();
+  return useMutation({
+    mutationFn: (note: string) => client.previewItems(listId, { note }),
+    retry: false,
+    networkMode: "always",
+  });
+}

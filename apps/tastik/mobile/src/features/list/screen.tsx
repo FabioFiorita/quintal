@@ -74,7 +74,6 @@ export function ListDetailScreen({
   const [viewing, setViewing] = useState(false);
   const [filterId, setFilterId] = useState(tagId);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [smartAdd, setSmartAdd] = useState(false);
   const [menuProblem, setMenuProblem] = useState<string>();
   const [selection, setSelection] = useState<ReadonlySet<string>>();
   const [added, setAdded] = useState<string>();
@@ -178,11 +177,10 @@ export function ListDetailScreen({
         <Text variant="quiet">{t("v4Free.full")}</Text>
       ) : free === "inactive" || free === "reduce" ? null : (
         <AddItem
+          key={JSON.stringify([me, listId])}
           listId={listId}
           listKind={detail.kind}
           tagId={filter}
-          smart={smartAdd}
-          onSmartChange={setSmartAdd}
           onAdded={setAdded}
         />
       )}

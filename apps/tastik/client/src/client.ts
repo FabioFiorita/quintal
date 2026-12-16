@@ -28,6 +28,7 @@ import type {
   DescribeList,
   CreateStarterList,
   SmartAdd,
+  ItemPreview,
   SmartAddResult,
   V4ActiveLists,
   V4ImportPayload,
@@ -70,6 +71,7 @@ export interface TastikClient extends AccountClient {
   deleteItem(listId: string, itemId: string): Promise<void>;
   duplicateItem(listId: string, itemId: string, input: DuplicateItem): Promise<Item>;
   bulkItems(listId: string, input: BulkItems): Promise<ListDetail>;
+  previewItems(listId: string, input: SmartAdd): Promise<ItemPreview>;
   smartAddItems(listId: string, input: SmartAdd): Promise<SmartAddResult>;
   describeList(input: DescribeList): Promise<ListDetail>;
   createStarterList(input: CreateStarterList): Promise<ListDetail>;

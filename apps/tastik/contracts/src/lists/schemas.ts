@@ -488,6 +488,16 @@ export const smartAddSchema = z.object({
     .describe('What the person typed or pasted, such as "milk, a dozen eggs, 2 coffee 8.90".'),
 });
 
+export const itemPreviewSchema = z.object({
+  items: z
+    .array(createItemSchema.omit({ id: true }))
+    .min(1)
+    .max(limits.smartAddItems),
+  fallback: z.boolean(),
+  cut: z.boolean(),
+});
+export type ItemPreview = z.infer<typeof itemPreviewSchema>;
+
 export const smartAddResultSchema = z.object({
   items: z
     .array(itemSchema)
@@ -636,6 +646,21 @@ export function firstSmartAddDrafts(drafts: readonly SmartAddDraft[]) {
   return {
     drafts: drafts.slice(0, limits.smartAddItems),
     cut: drafts.length > limits.smartAddItems,
+  };
+}
+
+export function previewDrafts(
+  kind: ListKind,
+  note: string,
+  drafts: readonly SmartAddDraft[] | undefined,
+  tagIdNamed: TagIdNamed,
+): ItemPreview {
+  if (!drafts) return { items: [noteAsItem(kind, note)], fallback: true, cut: false };
+  const first = firstSmartAddDrafts(drafts);
+  return {
+    items: first.drafts.map((draft) => itemFromDraft(kind, draft, tagIdNamed)),
+    fallback: false,
+    cut: first.cut,
   };
 }
 

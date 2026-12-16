@@ -20,6 +20,7 @@ export function IconButton({
   label,
   onPress,
   kind = "plain",
+  size = "default",
   tone,
   selected = false,
   disabled = false,
@@ -29,6 +30,7 @@ export function IconButton({
   label: string;
   onPress: () => void;
   kind?: keyof typeof kinds;
+  size?: "default" | "field";
   tone?: IconTone;
   selected?: boolean;
   disabled?: boolean;
@@ -43,7 +45,7 @@ export function IconButton({
       hitSlop={10}
       onPress={onPress}
       disabled={press.disabled}
-      className={`size-10 items-center justify-center rounded-4xl ${kinds[kind].box} ${selected ? kinds[kind].selected : ""} ${press.dimmed}`}
+      className={`${size === "field" ? "size-12" : "size-10"} items-center justify-center rounded-4xl ${kinds[kind].box} ${selected ? kinds[kind].selected : ""} ${press.dimmed}`}
     >
       <View className={press.content}>
         <Icon
