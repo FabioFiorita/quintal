@@ -377,7 +377,7 @@ New customers need a subscription. The yearly plan offers a free week to eligibl
 
 - Does: Pending doses are grouped by time, not by medicine.
 - Surfaces: ios
-- Check: phone: four medicines at 08:00 and two at 20:00 → one 08:00 group and one 20:00 group.
+- Check: phone: four medicines at 08:00 and two at 20:00 → one 08:00 group and one 20:00 group. At 402 points with standard text, check that Skip and Take sit beside short names in Due now and the expanded group in both languages. With narrow space or accessibility text, check that actions wrap and two strengths of the same long name remain readable.
 
 ### TOD-2 Due now, with "Took all"
 
