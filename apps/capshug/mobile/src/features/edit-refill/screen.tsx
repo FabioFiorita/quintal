@@ -86,7 +86,6 @@ interface Problems {
   quantity?: string;
   date?: string;
   price?: string;
-  saving?: string;
 }
 
 function priceChange(refill: Refill, cents: number | undefined, currency: string | null) {
@@ -127,27 +126,31 @@ function EditRefillForm({
   const [price, setPrice] = useState(() =>
     refill.priceCents === null ? "" : priceField(refill.priceCents, locale),
   );
-  const [problems, setProblems] = useState<Problems>({});
+  const [saveProblem, setSaveProblem] = useState<string>();
   const [failedSaves, setFailedSaves] = useState(0);
   const currency = refill.currency ?? medicine.lastPrice?.currency ?? deviceCurrency();
   const failed = (error: unknown) =>
     error instanceof CapshugApiError && error.body.error === "medicine_changed"
       ? conflict.reload()
-      : setProblems({ saving: problemMessage(t, error) });
+      : setSaveProblem(problemMessage(t, error));
+
+  const amount = readAmount(quantity);
+  const cents = price.trim() === "" ? undefined : readPriceCents(price);
+  const futureDate = boughtOn > today;
+  const problems: Problems =
+    failedSaves > 0
+      ? {
+          quantity: amount === null || amount <= 0 ? t("refill.invalidQuantity") : undefined,
+          date: futureDate ? t("refill.invalidDate") : undefined,
+          price:
+            cents === null
+              ? t("refill.invalidPrice", { example: priceField(2490, locale) })
+              : undefined,
+        }
+      : {};
 
   function save() {
-    const amount = readAmount(quantity);
-    const cents = price.trim() === "" ? undefined : readPriceCents(price);
-    const futureDate = boughtOn > today;
-    const found: Problems = {
-      quantity: amount === null || amount <= 0 ? t("refill.invalidQuantity") : undefined,
-      date: futureDate ? t("refill.invalidDate") : undefined,
-      price:
-        cents === null
-          ? t("refill.invalidPrice", { example: priceField(2490, locale) })
-          : undefined,
-    };
-    setProblems(found);
+    setSaveProblem(undefined);
     if (amount === null || amount <= 0 || cents === null || futureDate) {
       setFailedSaves(failedSaves + 1);
       return;
@@ -219,7 +222,7 @@ function EditRefillForm({
           error={problems.price}
         />
       )}
-      {problems.saving ? <Text variant="error">{problems.saving}</Text> : null}
+      {saveProblem ? <Text variant="error">{saveProblem}</Text> : null}
       <MainAction
         label={t("editRefill.save")}
         disabled={remove.isPending}
