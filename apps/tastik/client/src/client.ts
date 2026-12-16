@@ -29,6 +29,7 @@ import type {
   CreateStarterList,
   SmartAdd,
   SmartAddResult,
+  V4ActiveLists,
   V4ImportPayload,
   V4ImportReceipt,
   V4ImportResult,
@@ -101,6 +102,8 @@ export interface TastikClient extends AccountClient {
   deleteAttachment(listId: string, itemId: string, attachmentId: string): Promise<void>;
   subscription(signal?: AbortSignal): Promise<Subscription>;
   subscriptionManagement(signal?: AbortSignal): Promise<SubscriptionManagement>;
+  v4ActiveLists(signal?: AbortSignal): Promise<V4ActiveLists | null>;
+  setV4ActiveLists(input: V4ActiveLists): Promise<V4ActiveLists>;
   v4ImportReceipt(signal?: AbortSignal): Promise<V4ImportReceipt | null>;
   importV4Data(input: V4ImportPayload): Promise<V4ImportResult>;
   oauthConsentDetails(request: OAuthAuthorizeRequest, signal?: AbortSignal): Promise<OAuthConsent>;

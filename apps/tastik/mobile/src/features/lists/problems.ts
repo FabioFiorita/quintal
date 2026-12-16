@@ -51,7 +51,7 @@ export function problemMessage(
     case "invalid_input":
       return t("lists.invalidName");
     case "subscription_required":
-      return t("paywall.title");
+      return t("paywall.changeRequired");
     case "subscription_check_failed":
       return t("subscription.checkFailed");
     case "forbidden":
