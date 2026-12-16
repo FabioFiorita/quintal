@@ -1,8 +1,13 @@
 import { CapshugApiError } from "@capshug/client";
 import type { LocalCapshugClient } from "@capshug/client/local";
-import { routerNavigations } from "@quintal/mobile-testing/expo-router";
+import {
+  routerNavigations,
+  routerReplacements,
+  setRouterHistory,
+} from "@quintal/mobile-testing/expo-router";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
+import SubscribeRoute from "../../app/subscribe.tsx";
 import TodayRoute from "../../app/(tabs)/(today)/index.tsx";
 import MedicinesRoute from "../../app/(tabs)/(medicines)/medicines.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
@@ -78,6 +83,19 @@ async function returning(client: LocalCapshugClient, names: string[]) {
 
 describe("returning without a plan", () => {
   const { show } = useTestScreen();
+  test("IMP-2: closing Settings after import leaves the first-screen paywall for Today", async () => {
+    setRouterHistory({ focused: true, canGoBack: false });
+    await show(<SubscribeRoute />, { before: (client) => returning(client, ["Losartana"]) });
+    await expect.poll(routerReplacements).toEqual(["/"]);
+  });
+
+  test("IMP-2: a paid feature can still show plans over imported medicines", async () => {
+    setRouterHistory({ focused: true, canGoBack: true });
+    await show(<SubscribeRoute />, { before: (client) => returning(client, ["Losartana"]) });
+    await expect.element(page.getByText("Losartana")).toBeVisible();
+    expect(routerNavigations()).toEqual([]);
+  });
+
   test("IMP-2: Today keeps Take and Undo after importing", async () => {
     const { client } = await show(<TodayRoute />, {
       timeZone: () => timeZone,

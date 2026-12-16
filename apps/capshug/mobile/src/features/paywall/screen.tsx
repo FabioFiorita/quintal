@@ -19,7 +19,7 @@ import {
 import { problemMessage } from "../account/problems.ts";
 import { AccountButton } from "../account/tab-header.tsx";
 import { useFirstMedicineKept } from "../onboarding/first-medicine.ts";
-import { useNoteFirstPlanBought } from "./entry-gate.tsx";
+import { useEntry, useNoteFirstPlanBought } from "./entry-gate.tsx";
 
 const wording = {
   checkAgain: "paywall.checkAgain",
@@ -38,7 +38,10 @@ function AccountHeader() {
 }
 
 export function SubscribeScreen() {
-  useCloseWhenSubscribed(useSubscription().data?.active === true, "account");
+  const subscribed = useSubscription().data?.active === true;
+  const first = useFirstInStack();
+  const { reads } = useEntry();
+  useCloseWhenSubscribed(subscribed || (first && reads), "account");
   return <PaywallScreen />;
 }
 
