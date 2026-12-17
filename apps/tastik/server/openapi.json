@@ -10442,6 +10442,542 @@
         }
       }
     },
+    "/api/lists/{listId}/items/preview-openai-v1": {
+      "post": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "listId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "note": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4000,
+                    "description": "What the person typed or pasted, such as \"milk, a dozen eggs, 2 coffee 8.90\"."
+                  }
+                },
+                "required": ["note"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Editable suggestions without writing any list items",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "description": "Trimmed and whitespace-collapsed before the 1–120 character check."
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": ["simple", "stepper", "calculator", "kanban"],
+                            "description": "Defaults to the list's kind, or simple in a multi list."
+                          },
+                          "notes": {
+                            "type": "string",
+                            "maxLength": 10000
+                          },
+                          "url": {
+                            "type": ["string", "null"],
+                            "maxLength": 2048,
+                            "description": "An http or https link; null for none."
+                          },
+                          "tagId": {
+                            "type": ["string", "null"],
+                            "format": "uuid"
+                          },
+                          "done": {
+                            "type": "boolean"
+                          },
+                          "count": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1000000
+                          },
+                          "step": {
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "maximum": 1000
+                          },
+                          "amount": {
+                            "type": "number",
+                            "minimum": -1000000000,
+                            "maximum": 1000000000
+                          },
+                          "stage": {
+                            "type": "string",
+                            "enum": ["todo", "doing", "done"]
+                          }
+                        },
+                        "required": ["name"]
+                      },
+                      "minItems": 1,
+                      "maxItems": 50
+                    },
+                    "fallback": {
+                      "type": "boolean"
+                    },
+                    "cut": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": ["items", "fallback", "cut"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid, or the item's kind doesn't belong in the list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "owner_subscription_required",
+                        "starter_list_made",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "owner_subscription_required",
+                        "starter_list_made",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The account has no active subscription (subscription_required), or, for someone else's change inside a list, the list's owner has none (owner_subscription_required)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "owner_subscription_required",
+                        "starter_list_made",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The list, item, tag, attachment, invitation or collaborator doesn't exist for this account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "owner_subscription_required",
+                        "starter_list_made",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A fair-use limit or the storage cap was reached, the id is already used, the starter list was made and deleted, the item changed since the edit began, or the person is already on the list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "owner_subscription_required",
+                        "starter_list_made",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes in the last minute, or the account used this month's AI requests (ai_limit_reached, with resetsAt)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "enum": [
+                            "not_signed_in",
+                            "invalid_input",
+                            "list_not_found",
+                            "item_not_found",
+                            "item_kind_not_allowed",
+                            "list_limit_reached",
+                            "item_limit_reached",
+                            "too_many_changes",
+                            "id_taken",
+                            "item_changed",
+                            "tag_not_found",
+                            "tag_name_taken",
+                            "tag_limit_reached",
+                            "forbidden",
+                            "email_not_verified",
+                            "invitation_not_found",
+                            "collaborator_not_found",
+                            "already_on_list",
+                            "collaborator_limit_reached",
+                            "attachment_not_found",
+                            "file_too_large",
+                            "storage_limit_exceeded",
+                            "owner_subscription_required",
+                            "starter_list_made",
+                            "invalid_email",
+                            "invalid_password",
+                            "email_taken",
+                            "wrong_email_or_password",
+                            "invalid_reset_link",
+                            "wrong_password",
+                            "wrong_code",
+                            "sign_in_expired",
+                            "too_many_requests",
+                            "invalid_name",
+                            "sign_in_method_taken",
+                            "subscription_required",
+                            "subscription_check_failed",
+                            "assistant_not_found",
+                            "oauth_request_invalid",
+                            "upload_link_expired",
+                            "ai_failed"
+                          ]
+                        }
+                      },
+                      "required": ["error"]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "enum": ["ai_limit_reached"]
+                        },
+                        "resetsAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "When the account's monthly AI allowance starts over: the start of next month, in UTC."
+                        }
+                      },
+                      "required": ["error", "resetsAt"]
+                    }
+                  ],
+                  "description": "Smart Add and Describe a list may also refuse with ai_limit_reached or ai_failed."
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The subscription couldn't be checked; try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "owner_subscription_required",
+                        "starter_list_made",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/lists/{listId}/items/smart-add-openai-v1": {
       "post": {
         "parameters": [

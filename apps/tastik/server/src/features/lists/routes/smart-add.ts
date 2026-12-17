@@ -1,7 +1,7 @@
+import type { Context } from "hono";
 import {
-  firstSmartAddDrafts,
-  itemFromDraft,
-  noteAsItem,
+  previewDrafts,
+  itemPreviewSchema,
   smartAddResultSchema,
   smartAddSchema,
 } from "@tastik/contracts";
@@ -13,6 +13,7 @@ import { requireSubscription, subscriptionsContext } from "@quintal/subscription
 import { smartAddRequest } from "../ai.ts";
 import { addItems, listWithRoomForItems, tagIdNamed } from "../domain.ts";
 import {
+  type ListsEnv,
   aiContext,
   aiErrorResponses,
   errorResponses,
@@ -41,9 +42,26 @@ const route = createRoute({
   },
 });
 
-export const smartAddRoute = listRoutes().openapi(route, async (context) => {
-  const { listId } = context.req.valid("param");
-  const { note } = context.req.valid("json");
+const previewRoute = createRoute({
+  method: "post",
+  path: "/lists/{listId}/items/preview-openai-v1",
+  request: route.request,
+  responses: {
+    200: {
+      description: "Editable suggestions without writing any list items",
+      content: { "application/json": { schema: itemPreviewSchema } },
+    },
+    400: errorResponses[400],
+    401: errorResponses[401],
+    402: errorResponses[402],
+    404: errorResponses[404],
+    409: errorResponses[409],
+    429: aiErrorResponses[429],
+    503: errorResponses[503],
+  },
+});
+
+async function propose(context: Context<ListsEnv>, listId: string, note: string) {
   const lists = await listChangeContext(context, listId, "paid");
   await requireSubscription(subscriptionsContext(context.env), lists.accountId);
   const { list, tags } = await listWithRoomForItems(lists, listId);
@@ -55,13 +73,18 @@ export const smartAddRoute = listRoutes().openapi(route, async (context) => {
     if (error instanceof AiError && error.code === aiFailedCode) return undefined;
     throw error;
   });
-  const first = answer ? firstSmartAddDrafts(answer.items) : undefined;
-  const items = await addItems(
-    lists,
-    listId,
-    first
-      ? first.drafts.map((draft) => itemFromDraft(list.kind, draft, tagIdNamed(tags)))
-      : [noteAsItem(list.kind, note)],
-  );
-  return context.json({ items, fallback: first === undefined, cut: first?.cut ?? false }, 201);
-});
+  return { lists, preview: previewDrafts(list.kind, note, answer?.items, tagIdNamed(tags)) };
+}
+
+export const smartAddRoute = listRoutes()
+  .openapi(previewRoute, async (context) => {
+    const { listId } = context.req.valid("param");
+    const { preview } = await propose(context, listId, context.req.valid("json").note);
+    return context.json(preview, 200);
+  })
+  .openapi(route, async (context) => {
+    const { listId } = context.req.valid("param");
+    const { lists, preview } = await propose(context, listId, context.req.valid("json").note);
+    const items = await addItems(lists, listId, preview.items);
+    return context.json({ ...preview, items }, 201);
+  });

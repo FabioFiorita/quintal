@@ -1,5 +1,12 @@
 import { useState, type ReactNode, type Ref, type RefObject } from "react";
-import { TextInput, View, type TextInputInstance, type TextInputProps } from "react-native";
+import {
+  Platform,
+  Text as NativeText,
+  TextInput,
+  View,
+  type TextInputInstance,
+  type TextInputProps,
+} from "react-native";
 import { useCSSVariable } from "uniwind";
 import { useKeepRoomAboveKeyboard } from "./keyboard-room.ts";
 import { LinkLook } from "./text-link.tsx";
@@ -53,6 +60,7 @@ const keyboards = {
 
 const lineStyles = {
   one: { multiline: false, shape: "rounded-4xl" },
+  note: { multiline: true, shape: "max-h-32 pt-3 pb-2" },
   wrap: { multiline: true, shape: "rounded-4xl py-3" },
   paragraph: { multiline: true, shape: "min-h-24 rounded-2xl py-3" },
 } as const;
@@ -79,6 +87,7 @@ export type TextFieldProps = {
   ref?: Ref<TextInputInstance>;
   next?: RefObject<TextInputInstance | null>;
   keepRoom?: boolean;
+  onAccessibilityEscape?: () => void;
   onFocusChange?: (focused: boolean) => void;
 } & (
   | {
@@ -108,7 +117,7 @@ function returnKey(
   }
   return {
     submitBehavior: onSubmit ? "submit" : "blurAndSubmit",
-    returnKeyType: "done",
+    returnKeyType: onSubmit && lines === "note" ? "send" : "done",
     onSubmitEditing: onSubmit,
   } as const;
 }
@@ -139,13 +148,17 @@ export function TextField({
   ref,
   next,
   keepRoom = false,
+  onAccessibilityEscape,
   onFocusChange,
 }: TextFieldProps) {
   const quiet = useCSSVariable("--color-muted-foreground");
   const [focused, setFocused] = useState(false);
   const [height, setHeight] = useState(0);
   useKeepRoomAboveKeyboard(keepRoom && height > 0 ? height + fieldGap : 0);
-  const box = `min-h-12 border ${lineStyles[lines].shape} bg-input/30 pl-4 ${trailing ? "pr-12" : "pr-4"} font-sans text-[17px] text-foreground ${error ? "border-destructive" : "border-input"}`;
+  const sizeFromValue = lines === "note" && Platform.OS === "ios";
+  const frame =
+    lines === "note" ? "" : `border bg-input/30 ${error ? "border-destructive" : "border-input"}`;
+  const box = `min-h-12 ${frame} ${lineStyles[lines].shape} pl-4 ${trailing ? "pr-12" : "pr-4"} font-sans text-[17px] text-foreground`;
   const changeFocus = (now: boolean) => {
     setFocused(now);
     onFocusChange?.(now);
@@ -157,6 +170,7 @@ export function TextField({
         <TextInput
           ref={ref}
           accessibilityLabel={label}
+          onAccessibilityEscape={onAccessibilityEscape}
           value={value}
           onChangeText={onChange}
           onFocus={() => changeFocus(true)}
@@ -167,8 +181,13 @@ export function TextField({
           {...keyboards[keyboard]}
           autoFocus={autoFocus}
           multiline={lineStyles[lines].multiline}
-          className={box}
+          className={sizeFromValue ? `${box} absolute inset-0` : box}
         />
+        {sizeFromValue ? (
+          <NativeText aria-hidden pointerEvents="none" className={`${box} opacity-0`}>
+            {value}
+          </NativeText>
+        ) : null}
         {trailing ? <View className="absolute right-1 flex-row">{trailing}</View> : null}
       </View>
       {error ? <FieldProblem text={error} focused={focused} /> : null}

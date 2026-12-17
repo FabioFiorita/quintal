@@ -65,10 +65,12 @@ export function EditItemScreen({ listId, itemId }: { listId: string; itemId: str
 export function NewItemScreen({
   listId,
   name,
+  amount,
   tagId,
 }: {
   listId: string;
   name?: string;
+  amount?: string;
   tagId?: string;
 }) {
   const { t } = useLanguage();
@@ -81,6 +83,7 @@ export function NewItemScreen({
       listKind={list.data.kind}
       tags={list.data.tags}
       name={name}
+      amount={amount}
       tagId={tag?.id ?? null}
     />
   );
@@ -310,12 +313,14 @@ function NewItemForm({
   listKind,
   tags,
   name,
+  amount,
   tagId,
 }: {
   listId: string;
   listKind: ListKind;
   tags: readonly Tag[];
   name?: string;
+  amount?: string;
   tagId: string | null;
 }) {
   const { t } = useLanguage();
@@ -325,7 +330,9 @@ function NewItemForm({
   const newId = useNewId();
   const [itemId, setItemId] = useState(newId);
   const [draft, setDraft] = useState(() =>
-    draftOf(undefined, listKind === "multi" ? "simple" : listKind, name, tagId),
+    amount !== undefined && (listKind === "multi" || listKind === "calculator")
+      ? { ...draftOf(undefined, "calculator", name, tagId), amount }
+      : draftOf(undefined, listKind === "multi" ? "simple" : listKind, name, tagId),
   );
   const [pending, setPending] = useState<readonly PickedFile[]>([]);
   const [another, setAnother] = useState(false);

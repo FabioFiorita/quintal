@@ -179,6 +179,7 @@ export {
 export { searchable, searchQueryOptions, useSearch } from "./features/lists/search.ts";
 export {
   smartAddMutationOptions,
+  usePreviewItems,
   useSmartAddItems,
   type SmartAddVariables,
 } from "./features/lists/smart-add.ts";

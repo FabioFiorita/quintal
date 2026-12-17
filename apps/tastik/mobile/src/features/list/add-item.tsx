@@ -1,43 +1,75 @@
-import { useBulkItems, useQuickAdd, useNewId, useSmartAddItems } from "@tastik/client";
-import { itemKinds, limits, smartAddSchema, type ItemKind, type ListKind } from "@tastik/contracts";
-import { numbers } from "@tastik/i18n";
-import { useState } from "react";
-import { View } from "react-native";
+import { useBulkItems, useQuickAdd, useNewId, usePreviewItems } from "@tastik/client";
+import {
+  additionSnapshot,
+  itemKinds,
+  limits,
+  smartAddSchema,
+  type Item,
+  type ItemKind,
+  type ListKind,
+} from "@tastik/contracts";
+import { amountInput, numbers } from "@tastik/i18n";
+import { useRef, useState } from "react";
+import { Keyboard, View, type TextInputInstance } from "react-native";
 import { useRouter } from "expo-router";
-import { Button, Choice, IconButton, Text, TextField, useLanguage } from "../../ui/index.ts";
+import {
+  Button,
+  Choice,
+  IconButton,
+  Text,
+  TextField,
+  useRenderAgainAt,
+  useLanguage,
+} from "../../ui/index.ts";
 import { useAiConsent, useAiFeatures } from "../ai/consent.ts";
 import { useDictationField } from "../dictation/field.tsx";
 import { aiProblemMessage, changeProblem, parseAmount, validName } from "../lists/problems.ts";
 
+import { ReviewItems, type Review } from "./review-items.tsx";
+const emptyDraft = { name: "", amount: "" };
+type Batch = { items: Item[]; text: string; literalAmount?: number };
 export function AddItem({
   listId,
   listKind,
   tagId,
-  smart: smartChosen,
-  onSmartChange,
   onAdded,
 }: {
   listId: string;
   listKind: ListKind;
   tagId?: string;
-  smart: boolean;
-  onSmartChange: (smart: boolean) => void;
   onAdded: (itemId: string) => void;
 }) {
   const { t, locale } = useLanguage();
   const router = useRouter();
-  const createItem = useQuickAdd(listId);
-  const smartAdd = useSmartAddItems();
-  const tagging = useBulkItems();
+  const input = useRef<TextInputInstance>(null);
+  const [draft, setDraft] = useState(emptyDraft);
+  const { name, amount } = draft;
+  const [review, setReview] = useState<Review & { draft: typeof draft }>();
+  const { last, remember } = useToast();
+  const createItem = useQuickAdd(listId, (item, submitted) =>
+    remember(
+      item
+        ? {
+            items: [item],
+            text: item.name,
+            literalAmount: submitted.amount,
+          }
+        : undefined,
+    ),
+  );
+  const smartAdd = usePreviewItems(listId);
+  const remove = useBulkItems();
   const aiFeatures = useAiFeatures();
   const afterConsent = useAiConsent();
-  const smart = aiFeatures && smartChosen;
+
   const newId = useNewId();
-  const [name, setName] = useState("");
-  const [amount, setAmount] = useState("");
+  function setName(name: string) {
+    setDraft((current) => ({ ...current, name }));
+  }
   const [kind, setKind] = useState<ItemKind>("simple");
   const [problem, setProblem] = useState<string>();
   const itemKind: ItemKind = listKind === "multi" ? kind : listKind;
+  const manualPrice = itemKind === "calculator" && !!amount.trim();
   const dictation = useDictationField({
     text: name,
     onText: setName,
@@ -48,34 +80,35 @@ export function AddItem({
     disabled: smartAdd.isPending,
   });
 
+  const longNote = /[,;\n]|\s+(and|e)\s+/i.test(name) || name.length > 16;
+  function dismissKeyboard() {
+    dictation.cancel();
+    input.current?.blur();
+    Keyboard.dismiss();
+  }
   function rename(next: string) {
+    setProblem(undefined);
     setName(next);
     dictation.dismiss();
     if (smartAdd.isError) smartAdd.reset();
   }
 
-  function submit() {
-    if (smartAdd.isPending) return;
-    if (smart) addSmartly();
-    else add();
-  }
-
   function add() {
+    if (smartAdd.isPending) return;
     const valid = validName(name);
     if (!valid) {
       setProblem(name.trim() ? t("lists.invalidName") : undefined);
       return;
     }
-    const value = itemKind === "calculator" ? parseAmount(amount || "0") : undefined;
-    if (itemKind === "calculator" && value === undefined) {
+    const value = manualPrice ? parseAmount(amount) : undefined;
+    if (manualPrice && value === undefined) {
       setProblem(t("error.invalidNumber"));
       return;
     }
     dictation.cancel();
     dictation.dismiss();
     setProblem(undefined);
-    setName("");
-    setAmount("");
+    setDraft(emptyDraft);
     const id = newId();
     createItem.mutate({
       listId,
@@ -91,6 +124,7 @@ export function AddItem({
   }
 
   function addSmartly() {
+    if (manualPrice) return;
     const parsed = smartAddSchema.safeParse({ note: name });
     if (!parsed.success) {
       if (parsed.error.issues.some((issue) => issue.code === "too_big")) {
@@ -98,51 +132,72 @@ export function AddItem({
       }
       return;
     }
-    dictation.cancel();
+    dismissKeyboard();
     setProblem(undefined);
     void afterConsent(() => sendToSmartAdd(parsed.data.note));
   }
 
   function sendToSmartAdd(note: string) {
-    smartAdd.mutate(
-      { listId, note },
+    smartAdd.mutate(note, {
+      onSuccess: ({ items, cut }) => {
+        setReview({
+          draft,
+          note,
+          cut,
+          items: items.map((item) => ({ ...item, id: newId(), tagId: tagId ?? item.tagId })),
+        });
+      },
+    });
+  }
+  function consumeReviewedDraft() {
+    setDraft((current) => (current === review?.draft ? emptyDraft : current));
+  }
+  function saved(items: Item[], text: string, confirmed: boolean) {
+    remember(confirmed ? { items, text } : undefined);
+    consumeReviewedDraft();
+    setReview(undefined);
+    onAdded(items.at(-1)!.id);
+  }
+  function undo(batch: Batch, complete?: () => void) {
+    if (remove.isPending) return;
+    if (!complete) remember(undefined);
+    const expected = batch.items.map(additionSnapshot);
+    remove.mutate(
+      { listId, change: { action: "undoAdd", expected } },
       {
-        onSuccess: ({ items }) => {
-          setName("");
-          const last = items.at(-1);
-          if (last) onAdded(last.id);
-          if (tagId === undefined || items.length === 0) return;
-          tagging.mutate({
-            listId,
-            change: { action: "tag", itemIds: items.map((item) => item.id), tagId },
+        onSuccess: () => {
+          setDraft((current) => {
+            if (current.name || current.amount) return current;
+            const amount =
+              itemKind === "calculator" && batch.literalAmount !== undefined
+                ? amountInput(batch.literalAmount, locale)
+                : "";
+            return { name: batch.text, amount };
           });
+          if (complete) complete();
         },
       },
     );
   }
-
-  function toggleSmartAdd() {
-    onSmartChange(!smart);
-    setProblem(undefined);
-    smartAdd.reset();
-  }
-
   function openDetails() {
     dictation.cancel();
     router.navigate({
       pathname: "/lists/[listId]/new-item",
-      params: { listId, name, ...(tagId === undefined ? {} : { tagId }) },
+      params: {
+        listId,
+        name,
+        ...(manualPrice ? { amount } : {}),
+        ...(tagId === undefined ? {} : { tagId }),
+      },
     });
-    setName("");
+    setDraft(emptyDraft);
   }
 
   const note = problem
     ? problem
     : smartAdd.isError
       ? aiProblemMessage(t, locale, smartAdd.error)
-      : tagging.isError
-        ? changeProblem(t, tagging.error)
-        : dictation.problem;
+      : dictation.problem;
 
   return (
     <View className="gap-2.5">
@@ -170,57 +225,145 @@ export function AddItem({
           options={itemKinds.map((value) => ({ value, label: t(`try.kind.${value}`) }))}
         />
       ) : null}
-      {itemKind === "calculator" && !smart ? (
+      {itemKind === "calculator" ? (
         <TextField
           label={t("list.amountField")}
           hideLabel
           value={amount}
-          onChange={setAmount}
+          onChange={(value) => {
+            setDraft((current) => ({ ...current, amount: value }));
+            smartAdd.reset();
+          }}
           placeholder={t("list.amountField")}
           keyboard="decimal"
-          onSubmit={name.trim() ? submit : undefined}
+          onSubmit={name.trim() ? add : undefined}
         />
       ) : null}
-      <View className="flex-row items-center gap-1.5">
-        {aiFeatures ? (
-          <IconButton
-            icon="smartAdd"
-            label={t("smartAdd.action")}
-            selected={smart}
-            disabled={smartAdd.isPending}
-            onPress={toggleSmartAdd}
-          />
-        ) : null}
-        <View className="flex-1">
-          <TextField
-            label={t("try.addPlaceholder")}
-            hideLabel
-            value={name}
-            onChange={rename}
-            placeholder={dictation.placeholder(
-              t(smart ? "smartAdd.placeholder" : "try.addPlaceholder"),
-            )}
-            onSubmit={name.trim() ? submit : undefined}
-            trailing={dictation.mic}
-          />
-        </View>
-        <IconButton icon="details" label={t("editItem.newTitle")} onPress={openDetails} />
-        <IconButton
-          icon="submit"
-          kind="primary"
-          label={t("try.add")}
-          disabled={name.trim() === ""}
-          loading={smartAdd.isPending}
-          onPress={submit}
+      {review ? (
+        <ReviewItems
+          listId={listId}
+          review={review}
+          onCancel={() => setReview(undefined)}
+          onPause={consumeReviewedDraft}
+          onSaved={(items, confirmed) => saved(items, review.note, confirmed)}
+          undo={(items, complete) => undo({ items, text: review.note }, complete)}
+        />
+      ) : null}
+      <UndoToast last={last} busy={remove.isPending} undo={() => last && undo(last)} />
+      <View className="rounded-2xl border border-input bg-input/30 pb-2">
+        <TextField
+          ref={input}
+          onAccessibilityEscape={dismissKeyboard}
+          label={t("try.addPlaceholder")}
+          hideLabel
+          value={name}
+          onChange={rename}
+          lines="note"
+          placeholder={dictation.placeholder(t("try.addPlaceholder"))}
+          onSubmit={name.trim() ? add : undefined}
+        />
+        <Actions
+          literal={longNote}
+          mic={dictation.mic}
+          hasText={!!name.trim()}
+          canOrganize={aiFeatures && !review && !manualPrice}
+          busy={smartAdd.isPending}
+          add={add}
+          organize={addSmartly}
+          details={openDetails}
         />
       </View>
-      {note !== undefined ? (
-        <Text variant="error">{note}</Text>
-      ) : smartAdd.data?.cut ? (
-        <Text variant="quiet">
-          {t("smartAdd.cut", { number: numbers(locale)(limits.smartAddItems) })}
-        </Text>
-      ) : null}
+      {note ? <Text variant="error">{note}</Text> : null}
     </View>
+  );
+}
+
+function Actions({
+  literal,
+  mic,
+  hasText,
+  canOrganize,
+  busy,
+  add,
+  details,
+  organize,
+}: {
+  literal: boolean;
+  mic: React.ReactNode;
+  hasText: boolean;
+  canOrganize: boolean;
+  busy: boolean;
+  add: () => void;
+  details: () => void;
+  organize: () => void;
+}) {
+  const { t } = useLanguage();
+  return (
+    <View className="flex-row items-center gap-1 px-2">
+      {mic}
+      <IconButton
+        icon="details"
+        tone="quiet"
+        label={t("editItem.newTitle")}
+        disabled={busy}
+        onPress={details}
+      />
+      <View className="flex-1" />
+      {hasText && canOrganize ? (
+        <Button kind="quiet" label={t("capture.organize")} onPress={organize} disabled={busy} />
+      ) : null}
+      <IconButton
+        icon="submit"
+        size="inset"
+        loading={busy}
+        label={t(literal ? "capture.literal" : "try.add")}
+        kind="primary"
+        disabled={!hasText || busy}
+        onPress={add}
+      />
+    </View>
+  );
+}
+function useToast() {
+  const [toast, setToast] = useState<{ batch: Batch; until: number }>();
+  useRenderAgainAt(toast?.until ?? null);
+  const last = toast && toast.until > Date.now() ? toast.batch : undefined;
+  function remember(batch: Batch | undefined) {
+    setToast(batch && { batch, until: Date.now() + 7000 });
+  }
+  return { last, remember };
+}
+function UndoToast({
+  last,
+  busy,
+  undo,
+}: {
+  last: Batch | undefined;
+  busy: boolean;
+  undo: () => void;
+}) {
+  const { t, locale } = useLanguage();
+  return (
+    <>
+      {last ? (
+        <View
+          accessibilityLiveRegion="polite"
+          className="flex-row self-center items-center gap-3 rounded-full border border-border bg-card pl-4 pr-1 py-1"
+        >
+          <Text variant="quiet">
+            {last.items.length === 1
+              ? t("list.itemAdded")
+              : t("list.itemsAdded", { number: numbers(locale)(last.items.length) })}
+          </Text>
+          <Button
+            size="compact"
+            kind="secondary"
+            label={t("list.undoAdd")}
+            disabled={busy}
+            onPress={undo}
+          />
+        </View>
+      ) : null}
+    </>
   );
 }

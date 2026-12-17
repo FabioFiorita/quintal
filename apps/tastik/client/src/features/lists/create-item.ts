@@ -26,7 +26,7 @@ export interface CreateItemVariables {
   readonly item: CreateItem;
 }
 
-type AdditionReceipt = (inserted: Item | undefined) => void;
+type AdditionReceipt = (inserted: Item | undefined, submitted: CreateItem) => void;
 
 export function createItemMutationOptions(client: TastikClient, onReceipt?: AdditionReceipt) {
   return mutationOptions({
@@ -36,7 +36,7 @@ export function createItemMutationOptions(client: TastikClient, onReceipt?: Addi
       const result = await client.createItem(listId, item, () => {
         inserted = true;
       });
-      onReceipt?.(inserted ? result : undefined);
+      onReceipt?.(inserted ? result : undefined, item);
       return result;
     },
     onMutate: ({ listId, item }, { client: queryClient }) => {

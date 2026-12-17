@@ -48,6 +48,29 @@ export function testSmartLists(
       ana = await setup.person("ana@example.com", "Ana");
     });
 
+    test("preview proposes typed rows without writing and saves a retried correction once", async () => {
+      const list = await ana.createList({ id: ana.newId(), name: "Market", kind: "multi" });
+      const tag = await ana.createTag(list.id, { id: ana.newId(), name: "Food" });
+      setup.model.answer({
+        items: [
+          draft({ name: "Milk", count: 2, tag: "Food" }),
+          draft({ name: "Coffee", amount: 3.5 }),
+        ],
+      });
+      const result = await ana.previewItems(list.id, { note: "milk and coffee" });
+      expect(result.items).toMatchObject([
+        { name: "Milk", count: 2, tagId: tag.id, kind: "stepper" },
+        { name: "Coffee", amount: 3.5, kind: "calculator" },
+      ]);
+      expect((await ana.getList(list.id)).items).toEqual([]);
+      const changed = { ...result.items[0]!, id: ana.newId(), count: 4 };
+      await ana.createItem(list.id, changed);
+      await ana.createItem(list.id, changed);
+      expect((await ana.getList(list.id)).items).toMatchObject([
+        { name: "Milk", count: 4, tagId: tag.id },
+      ]);
+    });
+
     test("Smart Add turns a messy note into typed items with their values", async () => {
       const list = await ana.createList({ id: ana.newId(), name: "Groceries", kind: "multi" });
       await ana.createItem(list.id, { id: ana.newId(), name: "Bread" });
@@ -258,6 +281,7 @@ export function testSmartLists(
       const list = await ana.createList({ id: ana.newId(), name: "Groceries", kind: "simple" });
       await setup.lapse(ana, []);
       setup.model.answer({ items: [draft({ name: "Milk" })] });
+      await rejectsWith(ana.previewItems(list.id, { note: "milk" }), 402, "subscription_required");
       await rejectsWith(ana.smartAddItems(list.id, { note: "milk" }), 402, "subscription_required");
       await rejectsWith(
         ana.describeList({ id: ana.newId(), description: "Packing for a beach weekend" }),
@@ -275,6 +299,7 @@ export function testSmartLists(
       await bea.acceptInvitation(invitation.id);
       await setup.lapse(bea, [ana]);
       setup.model.answer({ items: [draft({ name: "Milk" })] });
+      await rejectsWith(bea.previewItems(list.id, { note: "milk" }), 402, "subscription_required");
       await rejectsWith(bea.smartAddItems(list.id, { note: "milk" }), 402, "subscription_required");
       expect((await ana.getList(list.id)).items).toEqual([]);
     });
@@ -286,6 +311,11 @@ export function testSmartLists(
       await bea.acceptInvitation(invitation.id);
       await setup.lapse(ana, [bea]);
       setup.model.answer({ items: [draft({ name: "Milk" })] });
+      await rejectsWith(
+        bea.previewItems(list.id, { note: "milk" }),
+        402,
+        "owner_subscription_required",
+      );
       await rejectsWith(
         bea.smartAddItems(list.id, { note: "milk" }),
         402,

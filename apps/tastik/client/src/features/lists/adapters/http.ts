@@ -18,6 +18,7 @@ import {
   listDetailSchema,
   listSchema,
   listsSchema,
+  itemPreviewSchema,
   smartAddResultSchema,
   v4ImportResultSchema,
   v4ImportStatusSchema,
@@ -242,6 +243,12 @@ export function createTastikClient(
       return readResponse(
         await list.items.bulk.$post({ param: { listId }, json: input }),
         listDetailSchema,
+      );
+    },
+    async previewItems(listId: string, input: SmartAdd) {
+      return readResponse(
+        await list.items["preview-openai-v1"].$post({ param: { listId }, json: input }),
+        itemPreviewSchema,
       );
     },
     async smartAddItems(listId: string, input: SmartAdd) {
