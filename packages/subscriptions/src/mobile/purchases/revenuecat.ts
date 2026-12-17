@@ -100,10 +100,6 @@ export function createRevenueCatPurchases(
 
   return {
     logIn,
-    async sync(user) {
-      await logIn(user);
-      await Purchases.syncPurchasesForResult();
-    },
     Paywall,
   };
 }

@@ -8,7 +8,6 @@ import {
 import { localPassword } from "@quintal/auth/client/local";
 import { importOnDevice } from "@quintal/import/client";
 import { memoryStorage, type DeviceStorage } from "@quintal/onboarding/client";
-import { oldPurchaseOnDevice } from "@quintal/subscriptions/mobile";
 import { forgetRouterNavigations, setRouterHistory } from "@quintal/mobile-testing/expo-router";
 import type { LocalCapshugClient } from "@capshug/client/local";
 import { useState } from "react";
@@ -16,7 +15,6 @@ import { Pressable, Text } from "react-native";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import ImportRoute from "../../app/import.tsx";
-import KeptPurchaseRoute from "../../app/kept-purchase.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { oldCapshugPhones } from "../import/fixtures.ts";
 import { EntryGate } from "./entry-gate.tsx";
@@ -250,13 +248,7 @@ function ReturningApp() {
         account={session.data?.account.id}
         verified={session.data?.account.emailVerified === true}
       >
-        {({ firstScreen }) =>
-          firstScreen === "/kept-purchase" ? (
-            <KeptPurchaseRoute />
-          ) : (
-            <Text>{`Under the import: ${firstScreen}`}</Text>
-          )
-        }
+        {({ firstScreen }) => <Text>{`Under the import: ${firstScreen}`}</Text>}
       </EntryGate>
       <ImportRoute />
     </>
@@ -266,37 +258,48 @@ function ReturningApp() {
 describe("SUB-5: coming back from the old app", () => {
   const { show } = useTestScreen();
 
-  test("an expiring plan found during sync opens Today after the import offer", async () => {
+  test.each([null, "2030-01-01T00:00:00.000Z"])(
+    "linked access with expiry %s opens Today after import",
+    async (expiresAt) => {
+      setRouterHistory({ pathname: "/import" });
+      const { client } = await show(<ReturningApp />, {
+        oldApp: oldCapshugPhones.everyday,
+        subscribedUntil: expiresAt ?? undefined,
+      });
+      await page.getByRole("button", { name: "Not now", exact: true }).click();
+      await expect.element(page.getByText("Under the import: /", { exact: true })).toBeVisible();
+      expect(await client.subscription()).toEqual({ active: true, expiresAt });
+    },
+  );
+
+  test("an unlinked store purchase stays unclaimed when someone skips import", async () => {
     setRouterHistory({ pathname: "/import" });
     const { client } = await show(<ReturningApp />, {
       oldApp: oldCapshugPhones.everyday,
       subscribed: false,
-      subscribedUntil: "2030-01-01T00:00:00.000Z",
       storeHoldsPurchase: true,
-    });
-    await page.getByRole("button", { name: "Not now", exact: true }).click();
-    await expect.element(page.getByText("Under the import: /", { exact: true })).toBeVisible();
-    expect(await client.subscription()).toEqual({
-      active: true,
-      expiresAt: "2030-01-01T00:00:00.000Z",
-    });
-  });
-
-  test("an old Pro buyer is told the purchase still counts, then opens Today with no paywall", async () => {
-    setRouterHistory({ pathname: "/import" });
-    const { client } = await show(<ReturningApp />, {
-      oldApp: oldCapshugPhones.everyday,
-      storeHoldsPurchase: true,
-      before: async (client) => client.lapse(),
     });
     await expect.element(page.getByText("Under the import: /import")).toBeVisible();
     await page.getByRole("button", { name: "Not now", exact: true }).click();
-    await expect.element(page.getByText("Your Pro purchase still counts")).toBeVisible();
-    expect((await client.subscription()).active).toBe(true);
-    setRouterHistory({ pathname: "/kept-purchase" });
-    await page.getByRole("button", { name: "Continue", exact: true }).click();
-    await expect.element(page.getByText("Under the import: /")).toBeVisible();
-    await expect.element(page.getByText("Under the import: /subscribe")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Under the import: /import")).not.toBeInTheDocument();
+    expect((await client.subscription()).active).toBe(false);
+    await expect.element(page.getByText("Under the import: /subscribe")).toBeVisible();
+  });
+
+  test("retrying import keeps basic access separate from an unclaimed purchase", async () => {
+    setRouterHistory({ pathname: "/import" });
+    const { client } = await show(<ReturningApp />, {
+      oldApp: oldCapshugPhones.everyday,
+      subscribed: false,
+      storeHoldsPurchase: true,
+    });
+    client.failNext("importLegacyData", new TypeError("Network request failed"));
+    await page.getByRole("button", { name: "Bring them in" }).click();
+    await page.getByRole("button", { name: "Try again" }).click();
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect.element(page.getByText("Under the import: /", { exact: true })).toBeVisible();
+    expect((await client.subscription()).active).toBe(false);
+    expect(await client.legacyImportReceipt()).toMatchObject({ medicinesCount: 5 });
   });
 
   test("someone who never bought Pro lands on the paywall, like any new account with no plan", async () => {
@@ -320,57 +323,26 @@ describe("SUB-5: coming back from the old app", () => {
   });
 });
 
-async function afterTheImport(
-  client: LocalCapshugClient,
-  phone: DeviceStorage,
-  synced?: "nothing",
-) {
+async function afterTheImport(client: LocalCapshugClient, phone: DeviceStorage) {
   client.lapse();
   const account = (await client.session())?.account.id ?? "";
   await importOnDevice(phone, "capshug").remember(account, "seen");
-  const oldPurchase = oldPurchaseOnDevice(phone, "capshug");
-  await oldPurchase.returning(account);
-  if (synced) await oldPurchase.synced(account, false);
 }
 
 describe("SUB-5: the next launch, once the import is answered and the old data is no longer read", () => {
   const { show } = useTestScreen();
 
-  test("a remembered purchase cannot turn a current trial into lifetime Pro", async () => {
-    const phone = memoryStorage();
-    await show(<ReturningApp />, {
-      phone,
-      inFreeTrial: true,
-      subscribedUntil: "2030-01-01T00:00:00.000Z",
-      before: async (client) => {
-        const account = (await client.session())?.account.id ?? "";
-        await oldPurchaseOnDevice(phone, "capshug").synced(account, true);
-      },
-    });
-    await expect.element(page.getByText("Under the import: /", { exact: true })).toBeVisible();
-  });
-
-  test("a check that did not finish runs again and carries the old purchase over", async () => {
+  test("a store purchase remains unclaimed on relaunch after the import was answered", async () => {
     const phone = memoryStorage();
     await show(<ReturningApp />, {
       oldApp: oldCapshugPhones.everyday,
+      phone,
       storeHoldsPurchase: true,
-      phone,
-      before: (client) => afterTheImport(client, phone),
-    });
-    await expect.element(page.getByText("Your Pro purchase still counts")).toBeVisible();
-  });
-
-  test("someone from the old app who never bought Pro still lands on the paywall, not the first run", async () => {
-    const phone = memoryStorage();
-    await show(<ReturningApp />, {
-      oldApp: oldCapshugPhones.everyday,
-      phone,
       onboardingLeftAt: {
         step: "paywall",
         answers: { medicines: ["one_or_two"], trouble: ["forgetting"], found_us: ["google"] },
       },
-      before: (client) => afterTheImport(client, phone, "nothing"),
+      before: (client) => afterTheImport(client, phone),
     });
     await expect.element(page.getByText("Under the import: /subscribe")).toBeVisible();
   });

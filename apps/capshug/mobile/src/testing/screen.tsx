@@ -53,7 +53,6 @@ import { createLocalAlarmClock } from "@quintal/apple/local";
 import { keepAlarmsCurrent } from "../features/alarms/keep-current.ts";
 import { createLocalPhotos } from "../integrations/photo-picker/local.ts";
 import { IntegrationsProvider } from "../integrations/provider.ts";
-import { oldPurchaseOnDevice } from "@quintal/subscriptions/mobile";
 import { createLocalPurchases } from "@quintal/subscriptions/mobile/purchases/local";
 import { localPaywallLabels } from "../integrations/purchases/local.ts";
 import { startReviewPrompt } from "../integrations/review/prompt.ts";
@@ -136,7 +135,6 @@ export function useTestScreen() {
     const alarms = createLocalAlarmClock(alarmOptions);
     const oldAppData = createLocalOldAppData(oldApp);
     const importDevice = importOnDevice(phone, "capshug");
-    const oldPurchase = oldPurchaseOnDevice(phone, "capshug");
     if (storeHoldsPurchase) purchases.storeHoldsPurchase();
     const errorReporting = createLocalErrorReporting(errorContextSchema);
     const reporting = errorReporting.reporting;
@@ -164,7 +162,6 @@ export function useTestScreen() {
       alarms: alarms.clock,
       oldAppData: oldAppData.data,
       importDevice,
-      oldPurchase,
       reviewPrompt: {
         recordAction() {
           review.actions += 1;

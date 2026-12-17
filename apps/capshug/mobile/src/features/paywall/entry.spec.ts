@@ -1,16 +1,12 @@
 import { describe, expect, test } from "vitest";
 import { entry as decide, type EntryFacts } from "./entry.ts";
 
-function entry(
-  facts: Omit<EntryFacts, "returning" | "carriedOver"> &
-    Partial<Pick<EntryFacts, "returning" | "carriedOver">>,
-) {
-  return decide({ returning: false, carriedOver: false, ...facts });
+function entry(facts: Omit<EntryFacts, "returning"> & Partial<Pick<EntryFacts, "returning">>) {
+  return decide({ returning: false, ...facts });
 }
 
 const lapsed = { active: false, expiresAt: null };
 const active = { active: true, expiresAt: "2027-01-04T10:00:00.000Z" };
-const forGood = { active: true, expiresAt: null };
 
 describe("where the phone app opens", () => {
   test("an unconfirmed email opens on Check your email, before the paywall or Today, when this device's first run never reached the account step", () => {
@@ -34,7 +30,6 @@ describe("where the phone app opens", () => {
         reads: false,
         imports: false,
         welcomesBack: false,
-        carriedOver: false,
         firstScreen: "/verify-email",
       });
     }
@@ -61,7 +56,6 @@ describe("where the phone app opens", () => {
           newcomer: false,
           welcomes: true,
           welcomesBack: false,
-          carriedOver: false,
           reads: false,
           imports: false,
           firstScreen: "/onboarding",
@@ -90,7 +84,6 @@ describe("where the phone app opens", () => {
       reads: false,
       imports: false,
       welcomesBack: false,
-      carriedOver: false,
       firstScreen: "/onboarding",
     });
   });
@@ -107,7 +100,6 @@ describe("where the phone app opens", () => {
       reads: false,
       imports: false,
       welcomesBack: false,
-      carriedOver: false,
       firstScreen: "/onboarding",
     });
     expect(entry({ ...first, reachedAccount: false, importing: false }).firstScreen).toBe(
@@ -135,7 +127,6 @@ describe("where the phone app opens", () => {
       reads: true,
       imports: false,
       welcomesBack: false,
-      carriedOver: false,
       firstScreen: "/",
     });
   });
@@ -160,7 +151,6 @@ describe("where the phone app opens", () => {
       reads: true,
       imports: false,
       welcomesBack: false,
-      carriedOver: false,
       firstScreen: "/",
     });
   });
@@ -185,7 +175,6 @@ describe("where the phone app opens", () => {
       reads: true,
       imports: false,
       welcomesBack: false,
-      carriedOver: false,
       firstScreen: "/",
     });
   });
@@ -206,7 +195,6 @@ describe("where the phone app opens", () => {
         welcomes: false,
         reads: false,
         welcomesBack: false,
-        carriedOver: false,
         firstScreen: "/import",
       });
     }
@@ -242,40 +230,9 @@ describe("where the phone app opens", () => {
       newcomer: false,
       welcomes: true,
       welcomesBack: true,
-      carriedOver: false,
       reads: false,
       imports: false,
       firstScreen: "/onboarding",
-    });
-  });
-
-  test("SUB-5: an old buyer, after the import, hears once that the purchase still counts, then opens Today and never the paywall", () => {
-    const facts = {
-      signedIn: true,
-      verified: true,
-      subscription: forGood,
-      medicineCount: 3,
-      reachedAccount: false,
-      returning: true,
-    };
-    expect(entry({ ...facts, importing: true, carriedOver: true }).firstScreen).toBe("/import");
-    expect(entry({ ...facts, importing: false, carriedOver: true })).toEqual({
-      signsIn: false,
-      confirmsEmail: false,
-      ready: true,
-      lapsed: false,
-      newcomer: false,
-      welcomes: false,
-      welcomesBack: false,
-      carriedOver: true,
-      reads: false,
-      imports: false,
-      firstScreen: "/kept-purchase",
-    });
-    expect(entry({ ...facts, importing: false, carriedOver: false })).toMatchObject({
-      lapsed: false,
-      reads: true,
-      firstScreen: "/",
     });
   });
 
@@ -287,10 +244,8 @@ describe("where the phone app opens", () => {
       reachedAccount: false,
       importing: false,
       returning: true,
-      carriedOver: true,
     };
     expect(entry({ ...facts, medicineCount: 3 })).toMatchObject({
-      carriedOver: false,
       lapsed: true,
       firstScreen: "/",
     });
@@ -305,7 +260,6 @@ describe("where the phone app opens", () => {
       subscription: lapsed,
       importing: false,
       returning: true,
-      carriedOver: false,
     };
     expect(entry({ ...facts, medicineCount: 3, reachedAccount: false })).toMatchObject({
       lapsed: true,

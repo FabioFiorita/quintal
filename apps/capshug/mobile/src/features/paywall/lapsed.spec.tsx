@@ -7,6 +7,7 @@ import {
 } from "@quintal/mobile-testing/expo-router";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
+import AccountRoute from "../../app/account/index.tsx";
 import SubscribeRoute from "../../app/subscribe.tsx";
 import TodayRoute from "../../app/(tabs)/(today)/index.tsx";
 import MedicinesRoute from "../../app/(tabs)/(medicines)/medicines.tsx";
@@ -83,6 +84,18 @@ async function returning(client: LocalCapshugClient, names: string[]) {
 
 describe("returning without a plan", () => {
   const { show } = useTestScreen();
+  test("SUB-6: basic tracking keeps an explicit path to restore purchases", async () => {
+    const { client } = await show(<AccountRoute />, {
+      before: (client) => returning(client, ["Losartana"]),
+      storeHoldsPurchase: true,
+    });
+    const row = page.getByRole("button", { name: "Subscribe or restore purchases" });
+    await expect.element(row.getByText("Free tracking for up to two medicines")).toBeVisible();
+    await row.click();
+    expect(routerNavigations()).toEqual(["/subscribe"]);
+    expect((await client.subscription()).active).toBe(false);
+  });
+
   test("IMP-2: closing Settings after import leaves the first-screen paywall for Today", async () => {
     setRouterHistory({ focused: true, canGoBack: false });
     await show(<SubscribeRoute />, { before: (client) => returning(client, ["Losartana"]) });

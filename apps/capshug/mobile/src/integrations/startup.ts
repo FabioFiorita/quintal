@@ -32,10 +32,7 @@ import type { Notifications } from "./notifications/notifications.ts";
 import { createExpoPhotos } from "./photo-picker/expo.ts";
 import type { PhotoPicker } from "./photo-picker/photos.ts";
 import type { Purchases } from "@quintal/subscriptions/mobile";
-import {
-  oldPurchaseOnDevice,
-  type OldPurchaseOnDevice,
-} from "@quintal/subscriptions/mobile/old-purchase";
+
 import { createRevenueCatPurchases } from "@quintal/subscriptions/mobile/purchases/revenuecat";
 import { startReviewPrompt } from "./review/prompt.ts";
 import { createExpoSharing } from "./share/expo.ts";
@@ -60,7 +57,6 @@ export interface Integrations {
   reviewPrompt: ReviewPrompt;
   oldAppData: OldAppData;
   importDevice: ImportOnDevice;
-  oldPurchase: OldPurchaseOnDevice;
   devTools?: DevTools;
   importDevTools?: ImportDevTools;
   errorDetail?: (error: Error) => string;
@@ -109,10 +105,6 @@ function onDevice() {
   return importOnDevice(AsyncStorage, "capshug");
 }
 
-function oldPurchaseOnPhone() {
-  return oldPurchaseOnDevice(AsyncStorage, "capshug");
-}
-
 function keptOnDevice(
   key: string | undefined,
 ): Pick<Integrations, "analytics" | "reporting" | "reviewPrompt" | "errorDetail"> {
@@ -159,10 +151,9 @@ export function startIntegrations(locale: Locale): Integrations {
       firstMedicine,
       aiChoice,
       reviewPrompt: startReviewPrompt(development().developmentStoreReview(), AsyncStorage),
-      devTools: development().developmentDevTools(onboarding, firstMedicine, oldPurchaseOnPhone()),
+      devTools: development().developmentDevTools(onboarding, firstMedicine),
       oldAppData: oldApp.oldAppData,
       importDevice,
-      oldPurchase: oldPurchaseOnPhone(),
       importDevTools: oldApp.importDevTools,
     };
   }
@@ -182,7 +173,6 @@ export function startIntegrations(locale: Locale): Integrations {
       alarms: phoneAlarms(),
       oldAppData: phoneOldAppData(),
       importDevice: onDevice(),
-      oldPurchase: oldPurchaseOnPhone(),
     };
   }
   if (!key) {
@@ -210,6 +200,5 @@ export function startIntegrations(locale: Locale): Integrations {
     reviewPrompt: startReviewPrompt(createExpoStoreReview(), AsyncStorage),
     oldAppData: phoneOldAppData(),
     importDevice: onDevice(),
-    oldPurchase: oldPurchaseOnPhone(),
   };
 }

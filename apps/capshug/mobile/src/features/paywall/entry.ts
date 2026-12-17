@@ -9,11 +9,6 @@ export interface EntryFacts {
   readonly reachedAccount: boolean;
   readonly importing: boolean;
   readonly returning: boolean;
-  readonly carriedOver: boolean;
-}
-
-function hasLifetimeAccess(subscription: Subscription | undefined) {
-  return subscription?.active === true && subscription.expiresAt === null;
 }
 
 export function entry({
@@ -25,7 +20,6 @@ export function entry({
   reachedAccount,
   importing,
   returning,
-  carriedOver: syncedOver,
 }: EntryFacts) {
   const unconfirmed = signedIn && !verified;
   const ready = signedIn && verified;
@@ -33,7 +27,6 @@ export function entry({
   const settled = ready && !imports;
   const lapsed = settled && subscription?.active === false;
   const newcomer = lapsed && !imported && medicineCount === 0;
-  const carriedOver = settled && syncedOver && hasLifetimeAccess(subscription);
   const welcomesBack = !signedIn && returning;
   const welcomes = !signedIn || (reachedAccount && (unconfirmed || (newcomer && !returning)));
   const confirmsEmail = unconfirmed && !welcomes;
@@ -41,7 +34,6 @@ export function entry({
     if (welcomes) return "/onboarding";
     if (confirmsEmail) return "/verify-email";
     if (imports) return "/import";
-    if (carriedOver) return "/kept-purchase";
     return newcomer ? "/subscribe" : "/";
   }
   return {
@@ -53,8 +45,7 @@ export function entry({
     newcomer,
     welcomes,
     welcomesBack,
-    carriedOver,
-    reads: settled && !newcomer && !carriedOver,
+    reads: settled && !newcomer,
     firstScreen: firstScreen(),
   } as const;
 }

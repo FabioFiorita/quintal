@@ -120,8 +120,16 @@ describe("Capshug's Settings", () => {
   });
 
   test.each([
-    { locale: "en", subscribe: "Subscribe", none: "You don't have a subscription." },
-    { locale: "pt-BR", subscribe: "Assinar", none: "Você não tem uma assinatura." },
+    {
+      locale: "en",
+      subscribe: "Subscribe or restore purchases",
+      none: "You don't have a subscription.",
+    },
+    {
+      locale: "pt-BR",
+      subscribe: "Assinar ou restaurar compras",
+      none: "Você não tem uma assinatura.",
+    },
   ] as const)(
     "a lapsed account offers Subscribe, which opens the paywall ($locale)",
     async ({ locale, subscribe, none }) => {
