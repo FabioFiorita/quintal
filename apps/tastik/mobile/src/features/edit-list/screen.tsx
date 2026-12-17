@@ -4,7 +4,7 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { ActionScreen, Loading, MainAction, Text, useLanguage } from "../../ui/index.ts";
 import { ListFields, useListFields } from "../lists/list-fields.tsx";
-import { changeProblem, validName } from "../lists/problems.ts";
+import { changeProblem } from "../lists/problems.ts";
 
 export function EditListScreen({ listId }: { listId: string }) {
   const { t } = useLanguage();
@@ -19,18 +19,15 @@ function EditListForm({ list }: { list: ListDetail }) {
   const updateList = useUpdateList();
   const [original] = useState(list);
   const fields = useListFields(original);
-  const [nameProblem, setNameProblem] = useState<string>();
   const [saveProblem, setSaveProblem] = useState<string>();
   const [failedSaves, setFailedSaves] = useState(0);
 
   function save() {
-    const valid = validName(fields.name);
+    const valid = fields.validateName();
     if (!valid) {
-      setNameProblem(t("lists.invalidName"));
       setFailedSaves(failedSaves + 1);
       return;
     }
-    setNameProblem(undefined);
     setSaveProblem(undefined);
     const { kind, icon, color, hideCheckboxes, showTotal } = fields;
     const changes = listEdits(original, {
@@ -64,7 +61,6 @@ function EditListForm({ list }: { list: ListDetail }) {
     <ActionScreen failedSaves={failedSaves}>
       <ListFields
         fields={fields}
-        nameProblem={nameProblem}
         kindNote={
           fields.kind === list.kind ? t(`lists.kindHint.${fields.kind}`) : t("editList.kindChange")
         }
