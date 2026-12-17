@@ -33,6 +33,20 @@ describe("a new list on the phone", () => {
     await page.getByRole("button", { name: label, exact: true }).click();
   }
 
+  test("keeps a failed creation visible while editing the name", async () => {
+    await show(<NewListScreen />, {
+      before: async (local) => local.failNext("createList", new TypeError("offline")),
+    });
+    await nameByHand();
+    const name = page.getByRole("textbox", { name: "List name" });
+    await name.fill("Trip");
+    await page.getByRole("button", { name: "Create", exact: true }).click();
+    const problem = page.getByText("Something went wrong.");
+    await expect.element(problem).toBeVisible();
+    await name.fill("Journey");
+    await expect.element(problem).toBeVisible();
+  });
+
   test("offers Describe a list first, and starts on it, when AI features are on", async () => {
     await show(<NewListScreen />);
     const describeWay = page.getByRole("button", { name: english.describe, exact: true });
@@ -217,6 +231,7 @@ describe("a new list on the phone", () => {
     {
       locale: "en",
       nameIt: "Name a list",
+      warning: "Give it a name, up to 120 characters.",
       name: "List name",
       kanban: "Kanban",
       multi: "Multi",
@@ -228,6 +243,7 @@ describe("a new list on the phone", () => {
     {
       locale: "pt-BR",
       nameIt: "Nomear uma lista",
+      warning: "Dê um nome, com até 120 caracteres.",
       name: "Nome da lista",
       kanban: "Kanban",
       multi: "Misto",
@@ -253,11 +269,17 @@ describe("a new list on the phone", () => {
       await expect.element(total).toBeChecked();
       await total.click();
       await hide.click();
-      await page.getByRole("textbox", { name: w.name }).fill("Trip costs");
-      await page.getByRole("button", { name: w.create, exact: true }).click();
+      const create = page.getByRole("button", { name: w.create, exact: true });
+      await create.click();
+      await expect.element(page.getByText(w.warning)).toBeVisible();
+      await page.getByRole("textbox", { name: w.name }).fill("Café 2026");
+      expect(page.getByText(w.warning).query()).toBeNull();
+      await create.click();
       await expect
-        .poll(async () => (await client.listLists())[0])
-        .toMatchObject({ kind: "calculator", hideCheckboxes: true, showTotal: false });
+        .poll(() => client.listLists())
+        .toMatchObject([
+          { name: "Café 2026", kind: "calculator", hideCheckboxes: true, showTotal: false },
+        ]);
     },
   );
 

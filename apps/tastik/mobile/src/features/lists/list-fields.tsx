@@ -11,10 +11,12 @@ import {
 import { useState } from "react";
 import { Choice, SwitchRow, Text, TextField, useLanguage } from "../../ui/index.ts";
 import { ListMarkFields } from "./mark-fields.tsx";
+import { validName } from "./problems.ts";
 
 export function useListFields(list?: ListDetail) {
   const free = useV4ActiveLists().data;
   const [name, setName] = useState(list?.name ?? "");
+  const [invalidName, setInvalidName] = useState(false);
   const [kind, setKind] = useState<ListKind>(list?.kind ?? "simple");
   const [icon, setIcon] = useState<ListIcon>(list?.icon ?? newListDefaults.icon);
   const [color, setColor] = useState<ListColor>(list?.color ?? newListDefaults.color);
@@ -28,7 +30,16 @@ export function useListFields(list?: ListDetail) {
   return {
     free: Boolean(free && list?.role !== "editor"),
     name,
-    setName,
+    invalidName,
+    setName: (value: string) => {
+      setName(value);
+      if (invalidName && validName(value)) setInvalidName(false);
+    },
+    validateName() {
+      const valid = validName(name);
+      setInvalidName(!valid);
+      return valid;
+    },
     kind,
     setKind,
     icon,
@@ -68,7 +79,7 @@ export function ListFields({
         value={fields.name}
         onChange={fields.setName}
         placeholder={namePlaceholder}
-        error={nameProblem}
+        error={fields.invalidName ? t("lists.invalidName") : nameProblem}
       />
       <Text variant="label">{t("try.kinds")}</Text>
       <Choice

@@ -7,7 +7,7 @@ import { ActionScreen, Choice, MainAction, TextField, useLanguage } from "../../
 import { useAiConsent, useAiFeatures } from "../ai/consent.ts";
 import { useDictationField } from "../dictation/field.tsx";
 import { ListFields, useListFields } from "../lists/list-fields.tsx";
-import { aiProblemMessage, changeProblem, validName } from "../lists/problems.ts";
+import { aiProblemMessage, changeProblem } from "../lists/problems.ts";
 
 const ways = ["describe", "name"] as const;
 type Way = (typeof ways)[number];
@@ -55,11 +55,8 @@ export function NewListScreen() {
       );
       return;
     }
-    const valid = validName(fields.name);
-    if (!valid) {
-      setProblem(t("lists.invalidName"));
-      return;
-    }
+    const valid = fields.validateName();
+    if (!valid) return;
     setProblem(undefined);
     createList.mutate(
       {
