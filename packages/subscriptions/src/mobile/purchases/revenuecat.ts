@@ -80,7 +80,14 @@ export function createRevenueCatPurchases(
     });
   }
 
-  async function logIn(user: PurchasesUserId) {
+  let pendingLogin = Promise.resolve();
+  function logIn(user: PurchasesUserId) {
+    const login = pendingLogin.then(() => identify(user));
+    pendingLogin = login.catch(() => {});
+    return login;
+  }
+
+  async function identify(user: PurchasesUserId) {
     if (current === undefined) {
       Purchases.configure({
         apiKey,

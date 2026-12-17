@@ -6,6 +6,7 @@ import { accountOne, accountTwo, testPurchases } from "./testing.ts";
 const store = vi.hoisted(() => ({
   calls: [] as unknown[],
   starts: true,
+  delayedLogin: undefined as Promise<void> | undefined,
   offerings: {} as Record<string, { identifier: string }>,
 }));
 
@@ -17,6 +18,7 @@ vi.mock("react-native-purchases", () => {
     }
     static async logIn(user: string) {
       store.calls.push({ logIn: user });
+      await store.delayedLogin;
     }
     static async isConfigured() {
       store.calls.push("isConfigured");
@@ -41,6 +43,7 @@ vi.mock("react-native-purchases-ui", () => ({
 beforeEach(() => {
   store.calls.length = 0;
   store.starts = true;
+  store.delayedLogin = undefined;
   store.offerings = { paywall_a_preview: { identifier: "paywall_a_preview" } };
   vi.stubGlobal("__DEV__", true);
 });
@@ -95,6 +98,19 @@ const annual = (introPrice: { price: number } | null) => ({
 });
 
 describe("RevenueCat purchases on the phone", () => {
+  test("a delayed switch cannot finish under the next account's paywall", async () => {
+    const purchases = testStore();
+    await purchases.logIn(accountOne);
+    const delay = Promise.withResolvers<void>();
+    store.delayedLogin = delay.promise;
+    const second = purchases.logIn(accountTwo);
+    await expect.poll(() => store.calls.at(-1)).toEqual({ logIn: "account-two" });
+    const back = purchases.logIn(accountOne);
+    delay.resolve();
+    await Promise.all([second, back]);
+    expect(store.calls.at(-1)).toEqual({ logIn: "account-one" });
+  });
+
   testPurchases(testStore);
 
   test("knows the buyer as the account the server checks, and switches when the account changes", async () => {
