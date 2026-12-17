@@ -31,8 +31,13 @@ export function releaseTarget(trigger: Trigger, versionOf: (product: Product) =>
   if (trigger.macBuild && (product !== "tastik" || environment !== "production"))
     throw new Error("Only Tastik has a signed Mac build.");
   if (trigger.macBuild && trigger.refType === "tag") {
-    if (trigger.refName !== `tastik-v${version}`)
-      throw new Error(`The Mac release tag must match tastik-v${version}.`);
+    const beta = trigger.refName.match(/-beta\.([1-9]\d*)$/)?.[1];
+    const desktopVersion = beta ? `${version}-beta.${beta}` : version;
+    if (trigger.refName !== `tastik-v${desktopVersion}`)
+      throw new Error(
+        `The Mac release tag must match tastik-v${version} or tastik-v${version}-beta.N.`,
+      );
+    return { product, version: desktopVersion, environment };
   } else if (trigger.refType !== "branch" || trigger.refName !== "main") {
     throw new Error("Deploy from main.");
   }

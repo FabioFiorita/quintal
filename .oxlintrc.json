@@ -97,7 +97,11 @@
         "apps/*/*/src/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs,astro}",
         "packages/*/src/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs,astro}"
       ],
-      "excludeFiles": ["**/*.spec.{ts,tsx}", "packages/ui/src/ui/hooks/use-render-again-at.ts"],
+      "excludeFiles": [
+        "**/*.spec.{ts,tsx}",
+        "packages/ui/src/ui/hooks/use-render-again-at.ts",
+        "apps/tastik/desktop/src/update-scheduler.mjs"
+      ],
       "rules": {
         "product-rules/no-ad-hoc-timers": "error"
       }

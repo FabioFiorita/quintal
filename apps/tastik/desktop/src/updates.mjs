@@ -25,16 +25,16 @@ function nextPage(link) {
 /** @typedef {(url: string, init?: RequestInit) => Promise<Response>} Fetch */
 
 /**
- * @param {{ releases: string, channel: string, fetch: Fetch }} options
+ * @param {{ releases: string, channel: string, fetch: Fetch, includeBetas?: boolean }} options
  * @returns {Promise<{ version: string, feed: string } | undefined>}
  */
-export async function newestRelease({ releases, channel, fetch }) {
+export async function newestRelease({ releases, channel, fetch, includeBetas = false }) {
   /** @type {string | undefined} */
   let page = releases;
   for (let count = 0; page !== undefined && count < mostPages; count++) {
     const response = await fetch(page, { headers: { accept: "application/vnd.github+json" } });
     if (!response.ok) throw new Error(`The release list answered ${response.status}.`);
-    const newest = newestListed(releasesSchema.parse(await response.json()), channel);
+    const newest = newestListed(releasesSchema.parse(await response.json()), channel, includeBetas);
     if (newest !== undefined) {
       return {
         version: newest.version,
@@ -46,7 +46,7 @@ export async function newestRelease({ releases, channel, fetch }) {
   return undefined;
 }
 
-/** @typedef {{ setFeedURL(options: { provider: "generic", url: string }): void, checkForUpdates(): Promise<{ isUpdateAvailable: boolean, updateInfo: { version: string } } | null>, downloadUpdate(): Promise<unknown>, quitAndInstall(): void, on(event: "error" | "update-downloaded", listener: (error: Error) => void): unknown }} Updater */
+/** @typedef {{ setFeedURL(options: { provider: "generic", url: string, channel: string }): void, checkForUpdates(): Promise<{ isUpdateAvailable: boolean, updateInfo: { version: string } } | null>, downloadUpdate(): Promise<unknown>, quitAndInstall(): void, on(event: "error" | "update-downloaded", listener: (error: Error) => void): unknown }} Updater */
 
 /** @typedef {import("@tastik/contracts/desktop").AppUpdateState} AppUpdateState */
 
@@ -67,8 +67,6 @@ export function appUpdates({ feed, running, fetch, receive }) {
   };
   const status = () => state.status;
   const busy = () => ["checking", "downloading", "restarting"].includes(status());
-  /** @type {string | undefined} */
-  let offered;
   let downloaded = false;
   const failInstalling = () => {
     publish({ status: "failed", step: downloaded ? "install" : "download" });
@@ -79,53 +77,53 @@ export function appUpdates({ feed, running, fetch, receive }) {
   });
   feed?.updater.on("error", (error) => {
     console.error(error);
-    if (status() === "downloading" || status() === "restarting") failInstalling();
+    if (status() === "downloading" || status() === "ready" || status() === "restarting")
+      failInstalling();
   });
 
   return {
     read: () => state,
 
     async check() {
-      if (feed === undefined || busy()) return;
+      if (feed === undefined || busy() || status() === "ready") return;
       const { updater, releases, channel } = feed;
       publish({ status: "checking" });
       try {
-        const release = await newestRelease({ releases, channel, fetch });
+        const release = await newestRelease({
+          releases,
+          channel,
+          fetch,
+          includeBetas: semver.prerelease(running)?.[0] === "beta",
+        });
         if (release === undefined || !semver.gt(release.version, running)) {
           publish({ status: "current" });
           return;
         }
-        updater.setFeedURL({ provider: "generic", url: release.feed });
+        updater.setFeedURL({
+          provider: "generic",
+          url: release.feed,
+          channel: semver.prerelease(release.version) ? "beta" : "latest",
+        });
         const result = await updater.checkForUpdates();
-        if (result === null) publish({ status: "unavailable" });
-        else if (result.isUpdateAvailable) {
-          offered = result.updateInfo.version;
-          publish({ status: "available", version: offered });
-        } else publish({ status: "current" });
+        if (result === null) return publish({ status: "unavailable" });
+        if (result.updateInfo.version !== release.version)
+          throw new Error("The update metadata does not match the release tag.");
+        if (!result.isUpdateAvailable) return publish({ status: "current" });
+        downloaded = false;
+        publish({ status: "downloading", version: release.version });
+        await updater.downloadUpdate();
+        if (status() === "downloading") publish({ status: "ready", version: release.version });
       } catch (error) {
         console.error(error);
-        publish({ status: "failed", step: "check" });
+        if (status() === "downloading") failInstalling();
+        else if (status() === "checking") publish({ status: "failed", step: "check" });
       }
     },
 
     async install() {
-      const again = state.status === "failed" && state.step === "install";
-      if (feed === undefined || offered === undefined) return;
-      if (state.status !== "available" && !again) return;
-      const { updater } = feed;
-      const version = offered;
-      downloaded = false;
-      publish({ status: "downloading", version });
-      try {
-        await updater.downloadUpdate();
-      } catch (error) {
-        console.error(error);
-        if (status() === "downloading") failInstalling();
-        return;
-      }
-      if (status() !== "downloading") return;
-      publish({ status: "restarting", version });
-      updater.quitAndInstall();
+      if (feed === undefined || state.status !== "ready") return;
+      publish({ status: "restarting", version: state.version });
+      feed.updater.quitAndInstall();
     },
   };
 }

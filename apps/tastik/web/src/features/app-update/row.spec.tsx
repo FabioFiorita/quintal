@@ -50,15 +50,17 @@ describe.each([1280, 360])("the app update row at %i pixels", (width) => {
     expect(document.documentElement.scrollWidth).toBe(width);
   });
 
-  test("offers a newer version, then shows it downloading and restarting", async () => {
-    const updates = desktopUpdates({ status: "available", version: "5.0.1" });
+  test("shows the background download and offers an optional restart", async () => {
+    const updates = desktopUpdates({ status: "downloading", version: "5.0.1" });
     open("/account", { desktop: true, appUpdates: updates.bridge });
-    await expect.element(row()).toHaveTextContent("Version 5.0.1 is available.");
-    await page.getByRole("button", { name: "Update and restart" }).click();
-    expect(updates.calls.installs).toBe(1);
-    updates.send({ status: "downloading", version: "5.0.1" });
     await expect.element(row()).toHaveTextContent("Downloading version 5.0.1…");
-    expect(page.getByRole("button", { name: "Update and restart" }).query()).toBeNull();
+    expect(page.getByRole("button", { name: "Restart now" }).query()).toBeNull();
+    updates.send({ status: "ready", version: "5.0.1" });
+    await expect
+      .element(row())
+      .toHaveTextContent("Version 5.0.1 is ready. It will install when you quit Tastik.");
+    await page.getByRole("button", { name: "Restart now" }).click();
+    expect(updates.calls.installs).toBe(1);
     updates.send({ status: "restarting", version: "5.0.1" });
     await expect.element(row()).toHaveTextContent("Restarting to finish the update…");
     expect(updates.calls.checks).toBe(0);
@@ -85,8 +87,8 @@ describe.each([1280, 360])("the app update row at %i pixels", (width) => {
         "Tastik couldn't install the update. Move it to your Applications folder, open it again, then try again.",
       );
     await page.getByRole("button", { name: "Try again" }).click();
-    expect(updates.calls.installs).toBe(1);
-    expect(updates.calls.checks).toBe(0);
+    expect(updates.calls.installs).toBe(0);
+    expect(updates.calls.checks).toBe(1);
     expect(document.documentElement.scrollWidth).toBe(width);
   });
 
@@ -102,16 +104,18 @@ describe.each([1280, 360])("the app update row at %i pixels", (width) => {
     const updates = desktopUpdates({ status: "current" });
     open("/account", { desktop: true, appUpdates: updates.bridge });
     await expect.element(row()).toHaveTextContent("You have the latest version.");
-    updates.send({ status: "available" });
+    updates.send({ status: "ready" });
     updates.send({ status: "explode" });
     await expect.element(row()).toHaveTextContent("You have the latest version.");
   });
 
   test("speaks Brazilian Portuguese", async () => {
-    const updates = desktopUpdates({ status: "available", version: "5.0.1" });
+    const updates = desktopUpdates({ status: "ready", version: "5.0.1" });
     open("/account", { locale: "pt-BR", desktop: true, appUpdates: updates.bridge });
-    await expect.element(row()).toHaveTextContent("A versão 5.0.1 está disponível.");
-    await expect.element(page.getByRole("button", { name: "Atualizar e reiniciar" })).toBeVisible();
+    await expect
+      .element(row())
+      .toHaveTextContent("A versão 5.0.1 está pronta. Ela será instalada ao sair do Tastik.");
+    await expect.element(page.getByRole("button", { name: "Reiniciar agora" })).toBeVisible();
     updates.send({ status: "failed", step: "download" });
     await expect.element(row()).toHaveTextContent("A atualização não foi baixada.");
     await expect.element(page.getByRole("button", { name: "Tentar de novo" })).toBeVisible();

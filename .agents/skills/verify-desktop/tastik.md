@@ -97,7 +97,11 @@ Package a newer version from the same `dist/app` with `electron-builder --linux 
 --publish never --config electron-builder.json --config.extraMetadata.version=<newer>`
 and serve its AppImage and `latest-linux.yml` under a `tastik-v<newer>` release. Put a
 newer release of another product, such as `capshug-v9.9.9`, at the top of the list; the
-app must ignore it. `start --packaged` the older AppImage and open `/account`.
+app must ignore it. `start --packaged` the older AppImage and verify a download before
+opening `/account`. Quit normally, then reopen and check the installed version. Repeat
+with **Restart now**. For beta builds, package with `--version <version>-beta.1`, serve
+the next numbered beta as a prerelease with `beta-linux.yml`, then offer the stable
+version with `latest-linux.yml`. Stable builds must ignore betas.
 
 The AppImage updater replaces the AppImage and starts the new one without the run's
 arguments, so it opens without the debugging port, the headless switch or the run's

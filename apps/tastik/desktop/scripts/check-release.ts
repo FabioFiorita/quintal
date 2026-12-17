@@ -120,6 +120,16 @@ async function checkRelease(image: string) {
   await run("hdiutil", ["attach", "-readonly", "-nobrowse", "-mountpoint", mount, image]);
   try {
     const app = join(mount, "Tastik.app");
+    const version = (
+      await run("plutil", [
+        "-extract",
+        "CFBundleShortVersionString",
+        "raw",
+        join(app, "Contents/Info.plist"),
+      ])
+    ).trim();
+    if (!image.endsWith(`Tastik-${version}-arm64.dmg`))
+      throw new Error(`The signed app version ${version} does not match ${image}.`);
     await run("codesign", ["--verify", "--deep", "--strict", "--verbose=2", app]);
     const signed = signatureProblem(await run("codesign", ["--display", "--verbose=2", app]));
     if (signed) throw new Error(signed);

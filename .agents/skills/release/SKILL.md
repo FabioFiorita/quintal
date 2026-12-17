@@ -127,7 +127,9 @@ on GitHub's macOS runners.
 5. **Only for a tag**, puts the DMG, the ZIP, its `.blockmap` and `latest-mac.yml` on the tag's draft GitHub
    Release, replacing whatever the draft held. It refuses a release that is already published.
 
-The owner publishes the draft once the release workflow has passed; that is when the download
+For a Mac beta, append `-beta.N` to the tag, for example `tastik-v5.0.0-beta.1`. Use a new positive number for each build. The workflow creates a new prerelease draft with `beta-mac.yml` and refuses to replace it. Install the first beta manually. Only beta installations see these updates. They return to stable on installing a final release.
+
+For stable releases, the owner publishes the draft once the release workflow has passed; that is when the download
 page and the app's updater see it. Rebuild the draft with "Re-run all jobs" on the run.
 
 When it fails: an installed copy never moves back a version. Turn the release back into a

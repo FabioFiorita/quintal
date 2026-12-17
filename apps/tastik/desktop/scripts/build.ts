@@ -59,7 +59,10 @@ export interface ReleaseFeed {
 export async function buildDesktop(
   directory: string,
   server: DesktopServer,
-  { releases = null }: { releases?: ReleaseFeed | null } = {},
+  {
+    releases = null,
+    version = appVersion.version,
+  }: { releases?: ReleaseFeed | null; version?: string } = {},
 ) {
   const origin = serverOrigin(server);
   const integrations = server === "production" ? "" : server === "development" ? server : "local";
@@ -90,7 +93,7 @@ export async function buildDesktop(
     JSON.stringify({
       name: "tastik",
       productName: "Tastik",
-      version: appVersion.version,
+      version,
       description: "Lists that tick, count, add up and move along.",
       author: "Fábio Fiorita",
       license: "PolyForm-Strict-1.0.0",

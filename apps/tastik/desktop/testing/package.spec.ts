@@ -230,9 +230,11 @@ async function macPackages(files: Record<string, string>) {
 }
 
 const latestMac = (...zips: string[]) =>
-  ["version: 5.0.0", "files:", ...zips.flatMap((zip) => [`  - url: ${zip}`, "    size: 1"])].join(
-    "\n",
-  );
+  [
+    `version: ${appVersion.version}`,
+    "files:",
+    ...zips.flatMap((zip) => [`  - url: ${zip}`, "    size: 1"]),
+  ].join("\n");
 
 test("refuses a Mac package whose update file is missing or doesn't name its one Apple silicon ZIP", async () => {
   const zip = "Tastik-5.0.0-arm64-mac.zip";
@@ -258,6 +260,27 @@ test("refuses a Mac package whose update file is missing or doesn't name its one
     const found = await macUpdateProblem(packages);
     if (problem === undefined) expect(found).toBeUndefined();
     else expect(found).toMatch(problem);
+    await rm(packages, { recursive: true });
+  }
+});
+
+test("a beta needs its own Mac channel with the tagged version", async () => {
+  const version = `${appVersion.version}-beta.2`;
+  const archive = `Tastik-${version}-arm64-mac.zip`;
+  const packages = await macPackages({
+    "beta-mac.yml": latestMac(archive).replace(
+      `version: ${appVersion.version}`,
+      `version: ${version}`,
+    ),
+    [archive]: "",
+  });
+  try {
+    expect(await macUpdateProblem(packages, version)).toBeUndefined();
+    expect(await macUpdateProblem(packages, `${appVersion.version}-beta.3`)).toContain(
+      "must describe",
+    );
+    expect(await macUpdateProblem(packages)).toContain("latest-mac.yml is missing");
+  } finally {
     await rm(packages, { recursive: true });
   }
 });
