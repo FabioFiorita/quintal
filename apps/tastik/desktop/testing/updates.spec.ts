@@ -3,8 +3,9 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import type { AppUpdateState } from "@tastik/contracts/desktop";
 import semver from "semver";
-import { afterEach, beforeEach, expect, test } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { releaseTag } from "@tastik/contracts/releases";
+import { startUpdateChecks } from "../src/update-scheduler.mjs";
 import { appUpdates, channelFile, type Updater } from "../src/updates.mjs";
 
 interface Release {
@@ -50,7 +51,7 @@ beforeEach(async () => {
       );
       return;
     }
-    const download = url.pathname.match(/^\/download\/[a-z]+-v([^/]+)\/latest-mac\.yml$/);
+    const download = url.pathname.match(/^\/download\/[a-z]+-v([^/]+)\/(?:latest|beta)-mac\.yml$/);
     if (download) {
       response.end(`version: ${download[1]}\nfiles:\n  - url: Tastik-${download[1]}-mac.zip\n`);
       return;
@@ -70,21 +71,26 @@ function genericFeedUpdater(running: string) {
     events.emit("update-downloaded");
     return Promise.resolve([]);
   };
+  let channel = "latest";
+  const success = download;
   const updater: Updater = {
-    setFeedURL: ({ url }) => {
+    setFeedURL: ({ url, channel: name }) => {
+      channel = name;
       calls.feeds.push(url);
     },
     checkForUpdates: async () => {
       const feed = calls.feeds.at(-1);
       if (feed === undefined) throw new Error("No feed was set.");
-      const response = await fetch(new URL("latest-mac.yml", feed));
-      if (!response.ok) throw new Error(`Cannot find latest-mac.yml: ${response.status}`);
+      const response = await fetch(new URL(`${channel}-mac.yml`, feed));
+      if (!response.ok) throw new Error(`Cannot find ${channel}-mac.yml: ${response.status}`);
       const version = (await response.text()).match(/^version: (.+)$/m)?.[1] ?? "";
       return { isUpdateAvailable: semver.gt(version, running), updateInfo: { version } };
     },
     downloadUpdate: () => {
       calls.downloads += 1;
-      return download();
+      const attempt = download;
+      download = success;
+      return attempt();
     },
     quitAndInstall: () => {
       calls.installs += 1;
@@ -130,13 +136,14 @@ test("ignores a newer release of another product, even the one GitHub marks Late
   expect(calls.feeds).toEqual([]);
 });
 
-test("offers a newer Tastik release found under another product's newer release", async () => {
+test("stages a newer Tastik release found under another product's newer release", async () => {
   pages = [[release("capshug-v9.9.9"), release(releaseTag("5.0.1")), release(releaseTag("5.0.0"))]];
   const { updates, states, calls } = open("5.0.0");
   await updates.check();
-  expect(states).toEqual([{ status: "checking" }, { status: "available", version: "5.0.1" }]);
+  expect(calls.downloads).toBe(1);
+  expect(states.at(-1)).toEqual({ status: "ready", version: "5.0.1" });
   expect(calls.feeds).toEqual([`${origin}/download/tastik-v5.0.1/`]);
-  expect(calls.downloads).toBe(0);
+  expect(calls.installs).toBe(0);
 });
 
 test("keeps looking past a full page of other products' releases", async () => {
@@ -146,7 +153,7 @@ test("keeps looking past a full page of other products' releases", async () => {
   ];
   const { updates, states } = open("5.0.0");
   await updates.check();
-  expect(states.at(-1)).toEqual({ status: "available", version: "5.0.1" });
+  expect(states.at(-1)).toEqual({ status: "ready", version: "5.0.1" });
   expect(listRequests).toBe(2);
 });
 
@@ -163,7 +170,7 @@ test("skips drafts, prereleases and Tastik releases without this platform's upda
   ];
   const { updates, states, calls } = open("5.0.0");
   await updates.check();
-  expect(states.at(-1)).toEqual({ status: "available", version: "5.0.2" });
+  expect(states.at(-1)).toEqual({ status: "ready", version: "5.0.2" });
   expect(calls.feeds).toEqual([`${origin}/download/tastik-v5.0.2/`]);
 });
 
@@ -193,18 +200,19 @@ test("ends a failed check in failed, and the next check starts over", async () =
   expect(states).toEqual([{ status: "checking" }, { status: "failed", step: "check" }]);
   listStatus = 200;
   await updates.check();
-  expect(states.at(-1)).toEqual({ status: "available", version: "5.0.1" });
+  expect(states.at(-1)).toEqual({ status: "ready", version: "5.0.1" });
 });
 
-test("downloads the update on request, then restarts into it", async () => {
+test("only restarts on request", async () => {
   pages = [[release(releaseTag("5.0.1"))]];
   const { updates, states, calls } = open("5.0.0");
   await updates.install();
   expect(calls.downloads).toBe(0);
   await updates.check();
   await updates.install();
-  expect(states.slice(2)).toEqual([
+  expect(states.slice(1)).toEqual([
     { status: "downloading", version: "5.0.1" },
+    { status: "ready", version: "5.0.1" },
     { status: "restarting", version: "5.0.1" },
   ]);
   expect(calls.installs).toBe(1);
@@ -216,13 +224,13 @@ test("ends a failed download in failed without installing, and a new check offer
   failDownload();
   await updates.check();
   await updates.install();
-  expect(states.slice(2)).toEqual([
+  expect(states.slice(1)).toEqual([
     { status: "downloading", version: "5.0.1" },
     { status: "failed", step: "download" },
   ]);
   expect(calls.installs).toBe(0);
   await updates.check();
-  expect(states.at(-1)).toEqual({ status: "available", version: "5.0.1" });
+  expect(states.at(-1)).toEqual({ status: "ready", version: "5.0.1" });
 });
 
 test("says the update didn't install when the installer refuses it while restarting", async () => {
@@ -234,49 +242,88 @@ test("says the update didn't install when the installer refuses it while restart
   expect(updates.read()).toEqual({ status: "failed", step: "install" });
 });
 
-test("says the update didn't install when the installer refuses a downloaded update, and Try again installs it without checking", async () => {
+test("says the update didn't install when the installer refuses a downloaded update, and rechecks on retry", async () => {
   pages = [[release(releaseTag("5.0.1"))]];
   const { updates, states, calls, refuseInstall } = open("5.0.0");
-  await updates.check();
   refuseInstall();
-  await updates.install();
-  expect(states.slice(2)).toEqual([
+  await updates.check();
+  expect(states.slice(1)).toEqual([
     { status: "downloading", version: "5.0.1" },
     { status: "failed", step: "install" },
   ]);
   expect(calls.installs).toBe(0);
   const listed = listRequests;
-  await updates.install();
+  await updates.check();
   expect(calls.downloads).toBe(2);
-  expect(calls.feeds).toHaveLength(1);
-  expect(listRequests).toBe(listed);
+  expect(calls.feeds).toHaveLength(2);
+  expect(listRequests).toBe(listed + 1);
   expect(states.at(-2)).toEqual({ status: "downloading", version: "5.0.1" });
 });
 
-test("only installs again after an install failure, not after a failed download", async () => {
-  pages = [[release(releaseTag("5.0.1"))]];
-  const { updates, calls, failDownload } = open("5.0.0");
-  await updates.check();
-  failDownload();
-  await updates.install();
-  expect(updates.read()).toEqual({ status: "failed", step: "download" });
-  await updates.install();
-  expect(calls.downloads).toBe(1);
+test("checks on launch and every six hours until quit", () => {
+  vi.useFakeTimers();
+  try {
+    const check = vi.fn(async () => {});
+    const stop = startUpdateChecks(check);
+    expect(check).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(6 * 60 * 60 * 1000);
+    expect(check).toHaveBeenCalledTimes(2);
+    stop();
+    vi.advanceTimersByTime(6 * 60 * 60 * 1000);
+    expect(check).toHaveBeenCalledTimes(2);
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
-test("ignores a check while an update is downloading", async () => {
+test("does not overlap checks or replace a staged update", async () => {
   pages = [[release(releaseTag("5.0.1"))]];
-  const { updates, states } = open("5.0.0");
+  const { updates, calls } = open();
+  await Promise.all([updates.check(), updates.check()]);
   await updates.check();
-  const installing = updates.install();
+  expect(listRequests).toBe(1);
+  expect(calls.downloads).toBe(1);
+  expect(calls.installs).toBe(0);
+});
+
+test("refuses metadata for a different release", async () => {
+  pages = [[release(releaseTag("5.0.1"))]];
+  const { updates, calls, updater } = open();
+  updater.checkForUpdates = async () => ({
+    isUpdateAvailable: true,
+    updateInfo: { version: "6.0.0-beta.1" },
+  });
   await updates.check();
-  await installing;
-  expect(states.map((state) => state.status)).toEqual([
-    "checking",
-    "available",
-    "downloading",
-    "restarting",
-  ]);
+  expect(updates.read()).toEqual({ status: "failed", step: "check" });
+  expect(calls.downloads).toBe(0);
+});
+
+test("only beta builds follow numbered beta releases and they graduate to stable", async () => {
+  const beta = (version: string) => ({
+    ...release(releaseTag(version), ["beta-mac.yml"]),
+    prerelease: true,
+  });
+  pages = [
+    [
+      beta("5.0.0-beta.10"),
+      beta("5.0.0-beta.9"),
+      beta("6.0.0-rc.1"),
+      beta("6.0.0-beta.0"),
+      { ...beta("7.0.0-beta.1"), draft: true },
+    ],
+  ];
+  const stable = open("4.9.0");
+  await stable.updates.check();
+  expect(stable.calls.downloads).toBe(0);
+  const older = open("5.0.0-beta.9");
+  await older.updates.check();
+  expect(older.updates.read()).toEqual({ status: "ready", version: "5.0.0-beta.10" });
+  const current = open("5.0.0-beta.10");
+  await current.updates.check();
+  expect(current.calls.downloads).toBe(0);
+  pages[0]?.push(release("tastik-v5.0.0"));
+  await current.updates.check();
+  expect(current.updates.read()).toEqual({ status: "ready", version: "5.0.0" });
 });
 
 test("reads the Mac update file on a Mac and the AppImage one on Linux", () => {

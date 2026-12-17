@@ -37,11 +37,11 @@ function AppUpdateRow({ updates }: { updates: AppUpdateStore }) {
     case "current":
       description = t("appUpdate.current");
       break;
-    case "available":
-      description = t("appUpdate.available", { version: state.version });
+    case "ready":
+      description = t("appUpdate.ready", { version: state.version });
       action = (
         <Button type="button" onClick={() => void updates.install()}>
-          {t("appUpdate.install")}
+          {t("appUpdate.restart")}
         </Button>
       );
       break;
@@ -54,11 +54,7 @@ function AppUpdateRow({ updates }: { updates: AppUpdateStore }) {
     case "failed":
       description = t(failures[state.step]);
       action = (
-        <Button
-          variant="outline"
-          type="button"
-          onClick={() => void (state.step === "install" ? updates.install() : updates.check())}
-        >
+        <Button variant="outline" type="button" onClick={() => void updates.check()}>
           {t("app.retry")}
         </Button>
       );

@@ -7,7 +7,7 @@ export const appUpdateStateSchema = z.discriminatedUnion("status", [
   z.object({ status: z.literal("idle") }),
   z.object({ status: z.literal("checking") }),
   z.object({ status: z.literal("current") }),
-  z.object({ status: z.literal("available"), version }),
+  z.object({ status: z.literal("ready"), version }),
   z.object({ status: z.literal("downloading"), version }),
   z.object({ status: z.literal("restarting"), version }),
   z.object({ status: z.literal("failed"), step: z.enum(["check", "download", "install"]) }),

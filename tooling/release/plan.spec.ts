@@ -49,6 +49,12 @@ test("builds Tastik on demand from main or its exact Mac release tag", () => {
   expect(target(mac).version).toBe("5.0.1");
   expect(target({ ...mac, refType: "tag", refName: "tastik-v5.0.1" }).version).toBe("5.0.1");
   expect(() => target({ ...mac, refType: "tag", refName: "tastik-v5.0.2" })).toThrow("must match");
+  const tag = (version: string) =>
+    target({ ...mac, refType: "tag", refName: `tastik-v${version}` });
+  expect(tag("5.0.1-beta.12").version).toBe("5.0.1-beta.12");
+  for (const name of ["5.0.2-beta.1", "5.0.1-beta.0", "5.0.1-beta.01", "5.0.1-rc.1"]) {
+    expect(() => tag(name)).toThrow("must match");
+  }
   expect(() => target({ ...mac, product: "capshug" })).toThrow("Only Tastik");
 });
 

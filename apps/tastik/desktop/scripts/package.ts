@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs, promisify } from "node:util";
 import { buildDesktop, desktopDirectory, refuseInMemoryClient, type ReleaseFeed } from "./build.ts";
+import appVersion from "@tastik/contracts/app-version.json" with { type: "json" };
 import { appContentsProblem } from "./contents.ts";
 
 const exec = promisify(execFile);
@@ -81,14 +82,23 @@ export function releasesProblem({ server, notarize, releases }: ReleaseFlags) {
   return "--releases points the app at a test release list, so a production or notarized build packaged with it would never see Tastik's GitHub releases and would never update. Package production and notarized builds without --releases.";
 }
 
-const macUpdateFile = "latest-mac.yml";
+export function macChannel(version: string) {
+  if (version === appVersion.version) return "latest-mac.yml";
+  const suffix = version.slice(appVersion.version.length);
+  if (version.startsWith(appVersion.version) && /^-beta\.[1-9]\d*$/.test(suffix))
+    return "beta-mac.yml";
+  throw new Error("Use the app version, optionally followed by -beta.N.");
+}
 
-export async function macUpdateProblem(packages: string) {
+export async function macUpdateProblem(packages: string, version = appVersion.version) {
+  const macUpdateFile = macChannel(version);
   const file = join(packages, macUpdateFile);
   const text = await readFile(file, "utf8").catch(() => undefined);
   if (text === undefined) {
     return `${file} is missing. The Mac app finds each update through it, so a release without it tells everyone they have the latest version. Keep the Mac zip target and the publish entry in electron-builder.json.`;
   }
+  if (!text.split(/\r?\n/).includes(`version: ${version}`))
+    return `${macUpdateFile} must describe ${version}.`;
   const urls = [...text.matchAll(/^\s*-\s+url:\s*(\S+)\s*$/gm)].map(([, url]) => url ?? "");
   const zips = urls.filter((url) => url.endsWith(".zip"));
   const [zip] = zips;
@@ -143,8 +153,10 @@ async function packageDesktop() {
       notarize: { type: "boolean" },
       server: { type: "string", default: "development" },
       releases: { type: "string" },
+      version: { type: "string", default: appVersion.version },
     },
   });
+  const macUpdateFile = macChannel(values.version);
   const targets = platformTargets(values, process.platform);
 
   const server = values.server;
@@ -166,6 +178,7 @@ async function packageDesktop() {
   ) as { version: string };
 
   await buildDesktop(join(desktopDirectory, "dist/app"), server, {
+    version: values.version,
     releases: releaseFeed(server, values.releases),
   });
   await rm(join(desktopDirectory, "dist/packages", macUpdateFile), { force: true });
@@ -201,7 +214,7 @@ async function packageDesktop() {
   }
   await refuseBundledPackages(join(desktopDirectory, "dist/packages"), targets);
   if (targets.includes("--mac")) {
-    const problem = await macUpdateProblem(join(desktopDirectory, "dist/packages"));
+    const problem = await macUpdateProblem(join(desktopDirectory, "dist/packages"), values.version);
     if (problem) throw new Error(problem);
   }
   console.log("Packaged Tastik desktop in dist/packages.");

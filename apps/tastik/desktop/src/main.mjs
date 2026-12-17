@@ -8,6 +8,7 @@ import { desktopSession, isToken } from "./session.mjs";
 import { desktopSignIn, isSignInLink, isSignInProvider } from "./sign-in.mjs";
 import { releases, server } from "./settings.mjs";
 import { titleBarArgument, titleBarFor } from "./title-bar.mjs";
+import { startUpdateChecks } from "./update-scheduler.mjs";
 import { appUpdates, channelFile, versionArgument } from "./updates.mjs";
 
 const signInArgument = "--tastik-sign-in-in-browser";
@@ -62,6 +63,7 @@ function releaseFeed() {
   const updater = electronUpdater.autoUpdater;
   if (!updater.isUpdaterActive()) return undefined;
   updater.autoDownload = false;
+  updater.autoInstallOnAppQuit = true;
   return { updater, releases: releases.list, channel };
 }
 
@@ -158,11 +160,14 @@ void app
     ipcMain.handle("sign-in:cancel", (event) => {
       if (fromApp(event)) signIn?.cancel();
     });
+    const feed = releaseFeed();
     const updates = appUpdates({
-      feed: releaseFeed(),
+      feed,
       running: app.getVersion(),
       fetch: (url, init) => net.fetch(url, init),
-      receive: (state) => window?.webContents.send("updates:state", state),
+      receive: (state) => {
+        if (window && !window.isDestroyed()) window.webContents.send("updates:state", state);
+      },
     });
     ipcMain.handle("updates:read", (event) => (fromApp(event) ? updates.read() : null));
     ipcMain.handle("updates:check", (event) => (fromApp(event) ? updates.check() : undefined));
@@ -222,6 +227,11 @@ void app
     window.webContents.on("will-redirect", (event) => event.preventDefault());
     await window.loadURL(new URL(startPath ?? "/", appUrl).href);
     window.show();
+    if (feed)
+      app.once(
+        "will-quit",
+        startUpdateChecks(() => updates.check()),
+      );
   })
   .catch((error) => {
     console.error(error);
