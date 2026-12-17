@@ -61,7 +61,6 @@ const keyboards = {
 const lineStyles = {
   one: { multiline: false, shape: "rounded-4xl" },
   note: { multiline: true, shape: "max-h-32 pt-3 pb-2" },
-  composer: { multiline: true, shape: "max-h-32 rounded-4xl py-3" },
   wrap: { multiline: true, shape: "rounded-4xl py-3" },
   paragraph: { multiline: true, shape: "min-h-24 rounded-2xl py-3" },
 } as const;
@@ -118,7 +117,7 @@ function returnKey(
   }
   return {
     submitBehavior: onSubmit ? "submit" : "blurAndSubmit",
-    returnKeyType: onSubmit && (lines === "composer" || lines === "note") ? "send" : "done",
+    returnKeyType: onSubmit && lines === "note" ? "send" : "done",
     onSubmitEditing: onSubmit,
   } as const;
 }
@@ -156,7 +155,7 @@ export function TextField({
   const [focused, setFocused] = useState(false);
   const [height, setHeight] = useState(0);
   useKeepRoomAboveKeyboard(keepRoom && height > 0 ? height + fieldGap : 0);
-  const sizeFromValue = (lines === "composer" || lines === "note") && Platform.OS === "ios";
+  const sizeFromValue = lines === "note" && Platform.OS === "ios";
   const frame =
     lines === "note" ? "" : `border bg-input/30 ${error ? "border-destructive" : "border-input"}`;
   const box = `min-h-12 ${frame} ${lineStyles[lines].shape} pl-4 ${trailing ? "pr-12" : "pr-4"} font-sans text-[17px] text-foreground`;

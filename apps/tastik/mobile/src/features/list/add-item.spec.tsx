@@ -145,6 +145,7 @@ describe("quick add on the phone", () => {
         await show(list, { locale, lists: [groceries], speech: { reply: { transcript: "Sal" } } });
         const entry = field(placeholder);
         await entry.fill("Pera");
+        expect(page.getByText(organize, { exact: true }).query()).not.toBeNull();
         expect(button(done).query()).toBeNull();
         const input = entry.element();
         await entry.fill("Pera, sal");

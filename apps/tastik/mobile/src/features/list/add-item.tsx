@@ -80,7 +80,7 @@ export function AddItem({
     disabled: smartAdd.isPending,
   });
 
-  const multi = /[,;\n]|\s+(and|e)\s+/i.test(name) || name.length > 16;
+  const longNote = /[,;\n]|\s+(and|e)\s+/i.test(name) || name.length > 16;
   function dismissKeyboard() {
     dictation.cancel();
     input.current?.blur();
@@ -250,26 +250,20 @@ export function AddItem({
         />
       ) : null}
       <UndoToast last={last} busy={remove.isPending} undo={() => last && undo(last)} />
-      <View
-        className={
-          multi ? "rounded-2xl border border-input bg-input/30 pb-2" : "flex-row items-center gap-1"
-        }
-      >
-        <View className={multi ? "w-full" : "flex-1"}>
-          <TextField
-            ref={input}
-            onAccessibilityEscape={dismissKeyboard}
-            label={t("try.addPlaceholder")}
-            hideLabel
-            value={name}
-            onChange={rename}
-            lines={multi ? "note" : "composer"}
-            placeholder={dictation.placeholder(t("try.addPlaceholder"))}
-            onSubmit={name.trim() ? add : undefined}
-          />
-        </View>
+      <View className="rounded-2xl border border-input bg-input/30 pb-2">
+        <TextField
+          ref={input}
+          onAccessibilityEscape={dismissKeyboard}
+          label={t("try.addPlaceholder")}
+          hideLabel
+          value={name}
+          onChange={rename}
+          lines="note"
+          placeholder={dictation.placeholder(t("try.addPlaceholder"))}
+          onSubmit={name.trim() ? add : undefined}
+        />
         <Actions
-          multi={multi}
+          literal={longNote}
           mic={dictation.mic}
           hasText={!!name.trim()}
           canOrganize={aiFeatures && !review && !manualPrice}
@@ -285,7 +279,7 @@ export function AddItem({
 }
 
 function Actions({
-  multi,
+  literal,
   mic,
   hasText,
   canOrganize,
@@ -294,7 +288,7 @@ function Actions({
   details,
   organize,
 }: {
-  multi: boolean;
+  literal: boolean;
   mic: React.ReactNode;
   hasText: boolean;
   canOrganize: boolean;
@@ -305,34 +299,24 @@ function Actions({
 }) {
   const { t } = useLanguage();
   return (
-    <View className={multi ? "flex-row items-center gap-1 px-2" : "flex-row items-center gap-1"}>
+    <View className="flex-row items-center gap-1 px-2">
       {mic}
       <IconButton
         icon="details"
-        tone={multi ? "quiet" : undefined}
+        tone="quiet"
         label={t("editItem.newTitle")}
         disabled={busy}
         onPress={details}
       />
-      {multi ? <View className="flex-1" /> : null}
+      <View className="flex-1" />
       {hasText && canOrganize ? (
-        multi ? (
-          <Button kind="quiet" label={t("capture.organize")} onPress={organize} disabled={busy} />
-        ) : (
-          <IconButton
-            icon="smartAdd"
-            tone="quiet"
-            label={t("capture.organize")}
-            onPress={organize}
-            disabled={busy}
-          />
-        )
+        <Button kind="quiet" label={t("capture.organize")} onPress={organize} disabled={busy} />
       ) : null}
       <IconButton
         icon="submit"
-        size={multi ? "inset" : "field"}
+        size="inset"
         loading={busy}
-        label={t(multi ? "capture.literal" : "try.add")}
+        label={t(literal ? "capture.literal" : "try.add")}
         kind="primary"
         disabled={!hasText || busy}
         onPress={add}
