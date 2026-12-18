@@ -1021,9 +1021,9 @@ export default {
   "archived.restore": "Restore",
   "archived.restoreName": "Restore {{name}}",
   "archived.offline": "You're offline. Restoring a medicine needs a connection.",
-  "aiNotice.title": "Send it to Claude?",
+  "aiNotice.title": "Allow AI features?",
   "aiNotice.detail":
-    "Capshug sends your photo or description to Claude, an AI made by Anthropic, to fill in medicine details. To write rhythm chapters and monthly summaries, it sends medicine names and dose statistics. By default, Anthropic doesn't train on this data and deletes it within 30 days, unless it's flagged for misuse or the law requires keeping it longer. You can turn AI off in Settings.",
+    "To fill in a medicine, Capshug sends your photo or description to our AI provider, Anthropic. To write your rhythm chapters and monthly summaries, it sends medicine names and dose statistics. You can turn this off in Settings.",
   "aiNotice.privacy": "Privacy Policy",
   "aiNotice.notNow": "Not now",
   "aiNotice.allow": "Allow",
@@ -1122,7 +1122,7 @@ export default {
   "privacy.site.1":
     "This website counts page views through PostHog. It records the page and its language, the example schedule you try and the button you press to get the app, and for an error, the message and your browser and system. It sets no cookies and stores nothing on your device, so visits aren't linked to each other or to your account. Cloudflare serves the website.",
   "privacy.services.2":
-    "Anthropic, the company behind Claude, processes photos and descriptions for medicine entries and dose statistics and medicine names for rhythm chapters and monthly summaries.",
+    "Anthropic, our AI provider, processes photos and descriptions for medicine entries and dose statistics and medicine names for rhythm chapters and monthly summaries.",
   "terms.description": "The terms for using Capshug and this website.",
   "terms.account.2":
     "You can delete your account at any time in Settings. That deletes every medicine, dose and refill in it. An App Store subscription keeps renewing until you cancel it.",

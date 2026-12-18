@@ -54,12 +54,12 @@ describe("the privacy, terms and support pages", () => {
         "PostHog",
         "RevenueCat",
         "App Store",
-        "Claude",
         "Anthropic",
         "Google",
         "LGPD",
       ])
         expect(text).toContain(service);
+      expect(text).not.toContain("Claude");
       expect(text).toContain("capshug.fabiofiorita.com");
     }
   });

@@ -1035,9 +1035,9 @@ export default {
   "archived.restore": "Restaurar",
   "archived.restoreName": "Restaurar {{name}}",
   "archived.offline": "Você está offline. Restaurar um remédio precisa de conexão.",
-  "aiNotice.title": "Enviar para o Claude?",
+  "aiNotice.title": "Permitir os recursos de IA?",
   "aiNotice.detail":
-    "O Capshug envia sua foto ou descrição para o Claude, uma IA feita pela Anthropic, preencher os dados do remédio. Para escrever os capítulos e resumos mensais do seu ritmo, envia nomes de remédios e estatísticas das doses. Por padrão, a Anthropic não usa esses dados para treinar modelos e os apaga em até 30 dias, a não ser que sejam sinalizados por uso indevido ou que a lei exija guardá-los por mais tempo. Você pode desativar a IA em Ajustes.",
+    "Para preencher um remédio, o Capshug envia sua foto ou descrição à Anthropic, nossa fornecedora de IA. Para escrever os capítulos e resumos mensais do seu ritmo, envia nomes de remédios e estatísticas das doses. Você pode desativar isso em Ajustes.",
   "aiNotice.privacy": "Política de Privacidade",
   "aiNotice.notNow": "Agora não",
   "aiNotice.allow": "Permitir",
@@ -1138,7 +1138,7 @@ export default {
   "privacy.site.1":
     "Este site conta as visitas às páginas pelo PostHog. Ele registra a página e o idioma, o exemplo de horário que você experimenta e o botão que você toca para baixar o app e, num erro, a mensagem e o seu navegador e sistema. Ele não usa cookies e não guarda nada no seu aparelho, então as visitas não ficam ligadas umas às outras nem à sua conta. A Cloudflare serve o site.",
   "privacy.services.2":
-    "A Anthropic, empresa que faz o Claude, processa fotos e descrições para adicionar remédios e estatísticas das doses e nomes de remédios para escrever os capítulos e resumos mensais do seu ritmo.",
+    "A Anthropic, nossa fornecedora de IA, processa fotos e descrições para adicionar remédios e estatísticas das doses e nomes de remédios para escrever os capítulos e resumos mensais do seu ritmo.",
   "terms.description": "Os termos de uso do Capshug e deste site.",
   "terms.account.2":
     "Você pode apagar sua conta quando quiser, em Ajustes. Isso apaga todos os remédios, doses e reposições dela. Uma assinatura da App Store continua sendo renovada até você cancelar.",

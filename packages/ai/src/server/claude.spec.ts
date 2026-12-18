@@ -9,7 +9,7 @@ import { testAiModel, type SentRequest } from "../models/testing.ts";
 
 const requestSchema = z.strictObject({
   model: z.literal("claude-haiku-5-5"),
-  max_tokens: z.literal(128_000),
+  max_tokens: z.literal(16_000),
   thinking: z.strictObject({ type: z.literal("disabled") }),
   system: z.array(z.strictObject({ type: z.literal("text"), text: z.string() })),
   messages: z.tuple([

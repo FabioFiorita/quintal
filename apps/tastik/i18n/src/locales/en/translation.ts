@@ -259,9 +259,9 @@ export default {
   "privacy.services.3":
     "Your device or browser turns speech into text and may use an online speech service. Tastik’s server doesn’t receive the audio. You can edit the text before sending it.",
   "privacy.services.4":
-    "When you describe a list, Tastik sends your description to Claude, an AI made by Anthropic. Smart Add sends Claude your note, the list’s name and type, and all tag names on that list. You can turn off AI features in Settings or Account.",
+    "When you describe a list, Tastik sends your description to our AI provider, Anthropic. Smart Add sends it your note, the list’s name and type, and all tag names on that list. You can turn off AI features in Settings or Account.",
   "privacy.services.5":
-    "By default, Anthropic doesn’t use what Tastik sends, or Claude’s answers, to train its models, and deletes both within 30 days. If Anthropic’s systems flag something as breaking its usage policy, it can keep it for up to 2 years. It may also keep data longer when the law requires it or to act on misuse.",
+    "By default, Anthropic doesn’t use what Tastik sends, or the AI’s answers, to train its models, and deletes both within 30 days. If Anthropic’s systems flag something as breaking its usage policy, it can keep it for up to 2 years. It may also keep data longer when the law requires it or to act on misuse.",
   "privacy.keep.title": "How long it's kept",
   "privacy.keep.1":
     "Your lists stay until you delete them. A deleted list can remain in Cloudflare's recovery copies for up to 30 days. Visit and error records are kept for up to one year, then deleted.",
@@ -906,9 +906,9 @@ export default {
   "dictation.error.no_speech": "Tastik didn't hear anything. Try again.",
   "dictation.error.failed": "Dictation stopped. Try again.",
   "smartAdd.action": "Smart Add",
-  "aiConsent.title": "Send it to Claude?",
+  "aiConsent.title": "Allow AI features?",
   "aiConsent.detail":
-    "Smart Add (Organize on mobile) sends your note, the list’s name and type, and all tag names to Claude, an AI made by Anthropic. Describe a list sends only your description. By default, Anthropic doesn't train on this data and deletes it within 30 days, unless it's flagged for misuse or the law requires keeping it longer. You can turn AI features off at any time.",
+    "For Smart Add (Organize on mobile), Tastik sends your note, the list’s name and type, and all its tag names to our AI provider, Anthropic. For Describe a list, it sends only your description. You can turn this off in Settings or Account.",
   "aiConsent.privacy": "Privacy Policy",
   "aiConsent.notNow": "Not now",
   "aiConsent.allow": "Allow",
