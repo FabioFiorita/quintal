@@ -94,7 +94,7 @@ describe("agentTextProblems", () => {
     write("AGENTS.md", `${goodAgents}${filler}`);
     write("apps/demo/AGENTS.md", filler);
     expect(agentTextProblems(root)).toEqual([
-      expect.stringMatching(/^AGENTS\.md is \d+ bytes, over its 9728-byte budget\./),
+      expect.stringMatching(/^AGENTS\.md is \d+ bytes, over its 6656-byte budget\./),
     ]);
   });
 

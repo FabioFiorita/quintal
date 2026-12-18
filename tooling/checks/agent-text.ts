@@ -2,7 +2,7 @@ import { existsSync, globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 export const agentTextGlobs = ["AGENTS.md", "apps/*/AGENTS.md", ".agents/skills/**/*.md"];
-export const rootAgentsBudget = 9_728;
+export const rootAgentsBudget = 6_656;
 
 const repoPathPrefixes = ["apps/", "packages/", "tooling/", ".agents/"];
 const removedReference = "hello-reference";
