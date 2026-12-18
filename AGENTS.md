@@ -1,6 +1,6 @@
 # Quintal
 
-Quintal builds Tastik and Capshug. The code and tests explain what the products do. This file holds what is particular to this repository, and the owner's general working rules load from his fstack plugin.
+Quintal builds Tastik and Capshug. The code and tests explain what the products do. This file holds what is particular to this repository, and the owner's sessions also load his general ones from a private plugin.
 
 ## Before you start
 
