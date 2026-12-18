@@ -282,7 +282,7 @@ test("an AI provider failure is reported for alerting, while hitting the monthly
     };
 
     server.ai.unreachable = true;
-    const failed = await server.fetch(`${testOrigin}/api/lists/describe-openai-v1`, {
+    const failed = await server.fetch(`${testOrigin}/api/lists/describe-claude-v1`, {
       method: "POST",
       headers,
       body,
@@ -290,7 +290,7 @@ test("an AI provider failure is reported for alerting, while hitting the monthly
     expect(failed.status).toBe(503);
     expect(await failed.json()).toEqual({ error: "ai_failed" });
     expect(server.errorReports()).toEqual([
-      { type: "AiError", causes: [], where: "request", task: "POST /api/lists/describe-openai-v1" },
+      { type: "AiError", causes: [], where: "request", task: "POST /api/lists/describe-claude-v1" },
     ]);
 
     server.ai.unreachable = false;
@@ -305,7 +305,7 @@ test("an AI provider failure is reported for alerting, while hitting the monthly
           },
         },
       },
-      `${testOrigin}/api/lists/describe-openai-v1`,
+      `${testOrigin}/api/lists/describe-claude-v1`,
       { method: "POST", headers, body },
     );
     expect(limited.status).toBe(429);

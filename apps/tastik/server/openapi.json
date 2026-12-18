@@ -1010,7 +1010,7 @@
         }
       }
     },
-    "/api/lists/describe-openai-v1": {
+    "/api/lists/describe-claude-v1": {
       "post": {
         "requestBody": {
           "required": true,
@@ -10442,7 +10442,7 @@
         }
       }
     },
-    "/api/lists/{listId}/items/preview-openai-v1": {
+    "/api/lists/{listId}/items/preview-claude-v1": {
       "post": {
         "parameters": [
           {
@@ -10978,7 +10978,7 @@
         }
       }
     },
-    "/api/lists/{listId}/items/smart-add-openai-v1": {
+    "/api/lists/{listId}/items/smart-add-claude-v1": {
       "post": {
         "parameters": [
           {

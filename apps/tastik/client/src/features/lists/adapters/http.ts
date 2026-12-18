@@ -247,19 +247,19 @@ export function createTastikClient(
     },
     async previewItems(listId: string, input: SmartAdd) {
       return readResponse(
-        await list.items["preview-openai-v1"].$post({ param: { listId }, json: input }),
+        await list.items["preview-claude-v1"].$post({ param: { listId }, json: input }),
         itemPreviewSchema,
       );
     },
     async smartAddItems(listId: string, input: SmartAdd) {
       return readResponse(
-        await list.items["smart-add-openai-v1"].$post({ param: { listId }, json: input }),
+        await list.items["smart-add-claude-v1"].$post({ param: { listId }, json: input }),
         smartAddResultSchema,
       );
     },
     async describeList(input: DescribeList) {
       return readResponse(
-        await lists["describe-openai-v1"].$post({ json: input }),
+        await lists["describe-claude-v1"].$post({ json: input }),
         listDetailSchema,
       );
     },

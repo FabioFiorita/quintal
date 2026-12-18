@@ -40,11 +40,16 @@ describe.each([
     });
   });
 
-  test.each([true, false])(
-    "keeps the previous AI setting (%s) but asks again for a new provider",
-    async (enabled) => {
+  test.each([
+    ["consented", true],
+    ["consented", false],
+    ["openaiConsent", true],
+    ["openaiConsent", false],
+  ])(
+    "a choice saved for an earlier provider (%s) keeps AI on or off (%s) but asks again before Claude",
+    async (consentField, enabled) => {
       const { storage, saved } = made();
-      saved.set(aiChoiceStorageKey, JSON.stringify({ enabled, consented: enabled }));
+      saved.set(aiChoiceStorageKey, JSON.stringify({ enabled, [consentField]: enabled }));
       await expect(aiChoiceOnDevice(storage).load()).resolves.toEqual({
         enabled,
         consented: false,

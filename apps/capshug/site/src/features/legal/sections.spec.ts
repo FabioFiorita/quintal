@@ -54,7 +54,8 @@ describe("the privacy, terms and support pages", () => {
         "PostHog",
         "RevenueCat",
         "App Store",
-        "OpenAI",
+        "Claude",
+        "Anthropic",
         "Google",
         "LGPD",
       ])

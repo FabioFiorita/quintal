@@ -31,7 +31,7 @@
     "required": [
       "BETTER_AUTH_SECRET",
       "RESEND_API_KEY",
-      "OPENAI_API_KEY",
+      "ANTHROPIC_API_KEY",
       "REVENUECAT_API_KEY",
       "REVENUECAT_WEBHOOK_SECRET",
     ],
@@ -71,7 +71,7 @@
         "required": [
           "BETTER_AUTH_SECRET",
           "RESEND_API_KEY",
-          "OPENAI_API_KEY",
+          "ANTHROPIC_API_KEY",
           "REVENUECAT_API_KEY",
           "REVENUECAT_WEBHOOK_SECRET",
         ],
@@ -128,7 +128,7 @@
         "required": [
           "BETTER_AUTH_SECRET",
           "RESEND_API_KEY",
-          "OPENAI_API_KEY",
+          "ANTHROPIC_API_KEY",
           "REVENUECAT_API_KEY",
           "REVENUECAT_WEBHOOK_SECRET",
         ],

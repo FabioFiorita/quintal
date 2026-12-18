@@ -460,7 +460,7 @@ describe.each(["en", "pt-BR"] as const)("asking before the first AI use (%s)", (
     };
   }
 
-  test("SET-6: names OpenAI, sends nothing on Not now, goes ahead on Allow and doesn't ask again", async () => {
+  test("SET-6: names Claude and Anthropic, sends nothing on Not now, goes ahead on Allow and doesn't ask again", async () => {
     const sent: unknown[] = [];
     const { photos, aiChoice } = await show(
       <AddMedicineFlow>
@@ -481,7 +481,7 @@ describe.each(["en", "pt-BR"] as const)("asking before the first AI use (%s)", (
     await textbox(t("aiAdd.sentence")).fill(sentence);
     await button(t("aiAdd.continue")).click();
     await expect.element(notice().getByRole("paragraph")).toHaveTextContent(t("aiNotice.detail"));
-    expect(t("aiNotice.detail")).toContain("OpenAI");
+    expect(t("aiNotice.detail")).toMatch(/Claude.*Anthropic/);
     await notice()
       .getByRole("button", { name: t("aiNotice.notNow") })
       .click();

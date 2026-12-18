@@ -148,7 +148,7 @@ export const importBoundaries: readonly Boundary[] = [
     unless: { files: "packages/ai/src/server/tanstack{,.spec}.ts" },
     mode: "deny",
     modules:
-      /^(?:@tanstack\/(?:ai(?:-[^/]+)?|openai-base)|openai|@anthropic-ai\/sdk|@google\/genai|@google\/generative-ai|@mistralai\/mistralai|groq-sdk|cohere-ai|ai|@ai-sdk\/[^/]+)(?:\/|$)/,
+      /^(?:@tanstack\/ai(?:-[^/]+)?|openai|@anthropic-ai\/sdk|@google\/genai|@google\/generative-ai|@mistralai\/mistralai|groq-sdk|cohere-ai|ai|@ai-sdk\/[^/]+)(?:\/|$)/,
     message:
       "Only packages/ai/src/server/tanstack.ts imports TanStack AI, and no file imports a model vendor's SDK. Use @quintal/ai/server for AI requests and its local model for tests. A new server vendor plugs into @quintal/ai as a TanStack AI adapter.",
   },

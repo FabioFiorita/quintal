@@ -1,11 +1,10 @@
 import { chat, type AnyTextAdapter } from "@tanstack/ai";
-import { createOpenaiChat } from "@tanstack/ai-openai";
+import { createAnthropicChat } from "@tanstack/ai-anthropic";
 import { z } from "zod";
 import { AiError } from "../models/error.pure.ts";
 import type { AiModel, AiRequest } from "../models/model.ts";
-import { withoutBounds } from "./wire-schema.pure.ts";
 
-export const openaiLuna = "gpt-6-luna";
+export const claudeModel = "claude-haiku-5-5";
 
 function userMessage(request: AiRequest<unknown>) {
   return {
@@ -24,16 +23,26 @@ export function createTanStackModel(adapter: AnyTextAdapter): AiModel {
   return {
     async generate(request) {
       try {
+        let finishReason: string | null = null;
         const output = await chat({
           adapter,
           reasoning: "off",
+          promptCache: "none",
           threadId: crypto.randomUUID(),
           systemPrompts: [request.instructions],
           messages: [userMessage(request)],
-          outputSchema: withoutBounds(
-            z.toJSONSchema(request.schema, { target: "draft-07", io: "input" }),
-          ),
+          middleware: [
+            {
+              onFinish: (_context, finished) => {
+                finishReason = finished.finishReason;
+              },
+            },
+          ],
+          outputSchema: z.toJSONSchema(request.schema, { target: "draft-07", io: "input" }),
         });
+        if (finishReason === "content_filter") {
+          throw new Error("The model refused, so any text it returned is incomplete.");
+        }
         return request.schema.parse(output);
       } catch (cause) {
         throw new AiError("ai_failed", { cause });
@@ -46,12 +55,8 @@ const modelWithoutKey: AiModel = {
   generate: () => Promise.reject(new AiError("ai_failed")),
 };
 
-export function createOpenAiModel(apiKey: string | undefined): AiModel {
+export function createClaudeModel(apiKey: string | undefined): AiModel {
   const key = apiKey?.trim();
   if (!key) return modelWithoutKey;
-  return createTanStackModel(
-    createOpenaiChat(openaiLuna, key, {
-      defaultModelOptions: { store: false },
-    }),
-  );
+  return createTanStackModel(createAnthropicChat(claudeModel, key));
 }
