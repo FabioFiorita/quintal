@@ -225,7 +225,7 @@ export default {
   "privacy.account.2":
     "With Apple, Tastik gets your name, if you choose to share it, and your email address or, if you choose Hide My Email, an address from Apple that forwards to yours. With Google, it gets your name, your email address and a link to your profile picture. With either, Tastik keeps what Apple or Google sends to confirm the sign-in. With a password, Tastik stores it only in a scrambled form that can't be turned back into it, and emails you a link to confirm your address. Tastik emails another link when you ask to reset your password. A reset link works once, for 1 hour. If you turn on two-step sign-in, Tastik also keeps the key your authenticator app uses and your backup codes, both encrypted.",
   "privacy.account.3":
-    "For each device you sign in on, Tastik keeps a sign-in record with your IP address and browser, to protect your account. Signing out deletes it. Otherwise, it stops working after 7 days without use.",
+    "For each device you sign in on, Tastik keeps a sign-in record with your IP address and browser, to protect your account. Signing out deletes it. Otherwise, it stops working after 90 days without use.",
   "privacy.account.4":
     "On the web, a cookie keeps you signed in. It's the only cookie Tastik itself sets, and the website sets none. If you subscribe on the web, the payment form from Stripe may set its own cookies.",
   "privacy.account.5":
