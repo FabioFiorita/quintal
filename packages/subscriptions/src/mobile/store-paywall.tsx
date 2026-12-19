@@ -143,7 +143,7 @@ export function StorePaywall<Plan>({
       />
       <View className="gap-2 px-4 pb-6 pt-2">
         {message ? (
-          <Text variant="error" center>
+          <Text variant="error" center largestScale={1.6}>
             {message}
           </Text>
         ) : null}

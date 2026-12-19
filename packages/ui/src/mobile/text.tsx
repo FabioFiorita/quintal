@@ -32,6 +32,7 @@ export function Text({
   struck = false,
   lines,
   selectable = false,
+  largestScale,
 }: {
   variant?: keyof typeof variants;
   children: ReactNode;
@@ -39,6 +40,7 @@ export function Text({
   struck?: boolean;
   lines?: number;
   selectable?: boolean;
+  largestScale?: number;
 }) {
   const problemSpot = useProblemSpot(variant === "error");
   return (
@@ -47,6 +49,7 @@ export function Text({
       key={struck ? "struck" : "plain"}
       numberOfLines={lines}
       selectable={selectable}
+      maxFontSizeMultiplier={largestScale}
       textBreakStrategy="balanced"
       lineBreakStrategyIOS="push-out"
       className={`${variants[variant]} ${center ? "text-center" : ""} ${struck ? "text-muted-foreground line-through" : ""}`}
