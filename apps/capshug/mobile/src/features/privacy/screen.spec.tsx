@@ -19,6 +19,9 @@ const mentions = {
     deletion: "choose Delete account in Settings, under Sign-in and security",
     contact: "support@capshug.fabiofiorita.com",
     signIn: "a sign-in record with its IP address",
+    agreement: "You agree to this when you create your account",
+    copies: "copies of the database for up to 30 days",
+    place: "The database is in North America",
   },
   "pt-BR": {
     tracking: "verificar se sua conta tem direito ao acompanhamento gratuito",
@@ -33,6 +36,9 @@ const mentions = {
     deletion: "escolha Apagar conta em Ajustes, em Acesso e segurança",
     contact: "support@capshug.fabiofiorita.com",
     signIn: "um registro de acesso com o endereço IP",
+    agreement: "Você concorda com isso ao criar a conta",
+    copies: "cópias automáticas do banco de dados por até 30 dias",
+    place: "O banco de dados fica na América do Norte",
   },
 } as const;
 

@@ -168,6 +168,9 @@ export function ScrollView({
       scrollTo: ({ y = 0 }: { y?: number }) => {
         if (node) node.scrollTop = y;
       },
+      scrollToEnd: () => {
+        if (node) node.scrollTop = node.scrollHeight;
+      },
     })(node);
     if (node === null) return release;
     const sizes = new ResizeObserver(() => {
@@ -498,6 +501,22 @@ export function emitKeyboard(event: KeyboardEventName) {
 export const AppState = {
   currentState: "active",
   addEventListener: () => ({ remove: () => {} }),
+};
+
+let announcements: string[] = [];
+
+export function screenReaderAnnouncements(): readonly string[] {
+  return announcements;
+}
+
+export function forgetScreenReaderAnnouncements() {
+  announcements = [];
+}
+
+export const AccessibilityInfo = {
+  announceForAccessibility: (words: string) => {
+    announcements.push(words);
+  },
 };
 
 interface AlertButton {

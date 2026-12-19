@@ -128,6 +128,9 @@ export default {
   "signInMethods.inUseGoogle":
     "This Google account is linked to another Capshug account. Keep using your current sign-in method here.",
   "signUp.passwordHint": "At least 8 characters.",
+  "signUp.agreement":
+    "I agree that Capshug can store my medicines and doses to remind me and show my history.",
+  "signUp.agreementProblem": "Tick the box to create your account.",
   "signUp.submit": "Create account",
   "signUp.toSignIn": "I already have an account",
   "signOut.confirm": "Sign out of {{email}}?",
@@ -1109,7 +1112,7 @@ export default {
     "On day 5 we email you to say when it ends. On day 7 the yearly plan starts, at {{price}} a year. Cancel at least a day before it ends and you pay nothing.",
   "faq.devices": "Which devices does it work on?",
   "faq.devices.answer":
-    "iPhone and iPad, with iOS 27 or later. Capshug isn't on Android. One subscription covers both, and your medicines show up on each.",
+    "iPhone and iPad, with iOS 26.1 or later. Capshug isn't on Android. One subscription covers both, and your medicines show up on each.",
   "faq.pro": "I bought Pro in the old app. Do I pay again?",
   "faq.pro.answer":
     "No. Sign in, then tap Restore purchases with the Apple Account that bought Pro. If Pro doesn't come back, write to support and we'll sort it out.",
@@ -1180,7 +1183,7 @@ export default {
   "privacy.server.2":
     "You sign in with Apple, with Google, or with your email address and a password. With Apple, the server gets your name, if you choose to share it, and your email address or, if you choose Hide My Email, an address from Apple that forwards to yours. With Google, it gets your name, your email address and a link to your profile picture. With either, it keeps what Apple or Google sends to confirm the sign-in. A password is kept only in a scrambled form that can't be turned back into it. If you turn on two-step sign-in, the server also keeps the key your authenticator app uses and your backup codes, encrypted.",
   "privacy.server.3":
-    "The LGPD treats health information such as your medicines and doses as sensitive. Capshug uses it for reminders, stock, history, reports and the optional AI features below. Capshug never sells this information or uses it for advertising.",
+    "The LGPD treats health information such as your medicines and doses as sensitive. Capshug uses it for reminders, stock, history, reports and the optional AI features below. You agree to this when you create your account, and the AI features ask for permission separately. You can withdraw at any time by deleting your account. Capshug never sells this information or uses it for advertising.",
   "privacy.server.4":
     "For each phone you sign in on, the server keeps a sign-in record with its IP address and system, to protect your account, plus the phone's notification address and time zone, so reminders reach it at the right hour. Signing out deletes them.",
   "privacy.server.5":
@@ -1206,11 +1209,13 @@ export default {
   "privacy.services.title": "Services that handle data",
   "privacy.services.1":
     "Cloudflare runs the server and stores your account and medicines. Resend sends account emails and the reminder before your free week ends, and handles support email. Expo and Apple deliver reminders. PostHog stores analytics and crash reports, in the United States. RevenueCat keeps track of your subscription with your account's ID and what you bought, never your medicines. The App Store handles payment.",
+  "privacy.services.3":
+    "The database is in North America, and these services work mainly from the United States. By contract, Cloudflare and Anthropic must take security measures to protect what Capshug sends them, and can use it only to run their services or when the law requires it.",
   "privacy.rights.title": "Your rights",
   "privacy.rights.1":
     "Under the LGPD, you can ask what data about you exists, get a copy, correct it or have it deleted. Write to {{email}}.",
   "privacy.rights.2":
-    "To delete your account at any time, choose Delete account in Settings, under Sign-in and security. Your account and every medicine, dose and refill in it are deleted.",
+    "To delete your account at any time, choose Delete account in Settings, under Sign-in and security. Your account and every medicine, dose and refill in it are deleted. Cloudflare keeps automatic copies of the database for up to 30 days. After that, those copies are gone too.",
   "privacy.changes.title": "Changes",
   "privacy.changes.1": "When this policy changes, the date at the top changes too.",
   "terms.title": "Terms of Use",
@@ -1296,6 +1301,7 @@ export default {
   "siri.nothingLow": "Nothing is running low.",
   "siri.oneLow": "{{name}} is running low.",
   "siri.manyLow": "Running low: {{names}}.",
+  "siri.confirmPause": "Pause {{name}}? Its reminders stop until you resume it.",
   "siri.paused": "Done. {{name}} is paused until you resume it.",
   "siri.resumed": "Done. {{name}} is back on its schedule.",
   "siri.gone": "That medicine isn't in Capshug anymore.",

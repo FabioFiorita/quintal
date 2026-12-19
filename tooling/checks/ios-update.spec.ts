@@ -1,17 +1,17 @@
 import { expect, test } from "vitest";
 import { iosReleaseBuild, iosUpdateMessage, iosUpdateProblems } from "./ios-update.ts";
 
-const app = { where: "apps/capshug/mobile/app.config.ts", target: "27.0" };
+const app = { where: "apps/capshug/mobile/app.config.ts", target: "26.1" };
 const widget = {
   where: "apps/capshug/mobile/targets/widget/expo-target.config.json",
-  target: "27.0",
+  target: "26.1",
 };
 
-test("passes the live bundle id on iOS 27 or later", () => {
+test("passes the live bundle id on iOS 26.1 or later", () => {
   expect(
     iosUpdateProblems("capshug", {
       bundleIdentifier: "com.fabiofiorita.meuMedicamento",
-      deploymentTargets: [app, { ...widget, target: "27.2" }],
+      deploymentTargets: [app, { ...widget, target: "26.4" }],
     }),
   ).toEqual([]);
 });
@@ -21,14 +21,14 @@ test("refuses another bundle id and a lower or missing deployment target, with t
     iosUpdateProblems("capshug", {
       bundleIdentifier: "com.fabiofiorita.capshug",
       deploymentTargets: [
-        { ...app, target: "26.4" },
+        { ...app, target: "26.0" },
         { ...widget, target: undefined },
       ],
     }),
   ).toEqual([
     "The capshug production build's bundle id is com.fabiofiorita.capshug, expected com.fabiofiorita.meuMedicamento.",
-    "apps/capshug/mobile/app.config.ts targets iOS 26.4, but capshug needs iOS 27.0 or later.",
-    "apps/capshug/mobile/targets/widget/expo-target.config.json targets iOS unset, but capshug needs iOS 27.0 or later.",
+    "apps/capshug/mobile/app.config.ts targets iOS 26.0, but capshug needs iOS 26.1 or later.",
+    "apps/capshug/mobile/targets/widget/expo-target.config.json targets iOS unset, but capshug needs iOS 26.1 or later.",
     iosUpdateMessage,
   ]);
 });

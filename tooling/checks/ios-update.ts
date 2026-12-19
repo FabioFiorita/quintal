@@ -6,10 +6,10 @@ import { appleAppIdFor } from "../release/apple-app-ids.ts";
 import { readEasJson, type PhoneApp } from "../release/eas-profile.ts";
 
 export const iosUpdateMessage =
-  "Each phone app ships as an update of the app already on the App Store (Capshug's checklist PLT-1), so people keep their listing, ratings and data. That holds only while the release build keeps the live App ID's bundle id, which tooling/release/apple-app-ids.ts records, and the lowest iOS the owner decided for it, which minimumIos in tooling/checks/ios-update.ts records: Capshug needs iOS 27, and people still on iOS 26 keep the old app's last version, which the App Store offers them; Tastik needs iOS 26.1, the version the owner chose for both apps. Put the bundle id and ios.deploymentTarget in app.config.ts (and deploymentTarget in each targets/*/expo-target.config.json) back to those values. Changing either is the owner's decision; record it in both places in the same change.";
+  "Each phone app ships as an update of the app already on the App Store (Capshug's checklist PLT-1), so people keep their listing, ratings and data. That holds only while the release build keeps the live App ID's bundle id, which tooling/release/apple-app-ids.ts records, and the lowest iOS the owner decided for it, which minimumIos in tooling/checks/ios-update.ts records: Capshug and Tastik need iOS 26.1, the version the owner chose for both apps. Put the bundle id and ios.deploymentTarget in app.config.ts (and deploymentTarget in each targets/*/expo-target.config.json) back to those values. Changing either is the owner's decision; record it in both places in the same change.";
 
 export const minimumIos: Partial<Record<PhoneApp, string>> = {
-  capshug: "27.0",
+  capshug: "26.1",
   tastik: "26.1",
 };
 

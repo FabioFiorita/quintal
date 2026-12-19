@@ -18,7 +18,7 @@ import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { useAccountScreenProduct } from "../account/product.ts";
-import { LoadingWhile, useLanguage } from "../../ui/index.ts";
+import { LoadingWhile, TextLink, useLanguage } from "../../ui/index.ts";
 
 function SignInFields() {
   const { analytics, nativeSignIn } = useIntegrations();
@@ -51,11 +51,17 @@ export function CreateAccountForm({
   mode: SignInMode;
   onModeChange: (mode: SignInMode) => void;
 }) {
+  const { t } = useLanguage();
   const { analytics, nativeSignIn } = useIntegrations();
   const router = useRouter();
   const signInWithIdToken = useSignInWithIdToken();
   return (
     <SignInForm
+      agreement={{
+        label: t("signUp.agreement"),
+        problem: t("signUp.agreementProblem"),
+        policy: <TextLink label={t("privacy.title")} href="/privacy" />,
+      }}
       product={useAccountScreenProduct()}
       signIn={useSignIn()}
       signUp={useSignUp()}

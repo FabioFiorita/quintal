@@ -130,6 +130,9 @@ export default {
   "signInMethods.inUseGoogle":
     "Esta conta do Google já está vinculada a outra conta do Capshug. Continue entrando nesta conta como antes.",
   "signUp.passwordHint": "Pelo menos 8 caracteres.",
+  "signUp.agreement":
+    "Concordo que o Capshug guarde meus remédios e doses para me lembrar e mostrar meu histórico.",
+  "signUp.agreementProblem": "Marque a caixa para criar sua conta.",
   "signUp.submit": "Criar conta",
   "signUp.toSignIn": "Já tenho conta",
   "signOut.confirm": "Sair de {{email}}?",
@@ -1126,7 +1129,7 @@ export default {
     "No dia 5, mandamos um e-mail dizendo quando ela termina. No dia 7, começa o plano anual, por {{price}} por ano. Cancele até um dia antes do fim e você não paga nada.",
   "faq.devices": "Funciona em quais aparelhos?",
   "faq.devices.answer":
-    "No iPhone e no iPad, com iOS 27 ou mais recente. O Capshug não tem versão para Android. Uma assinatura vale nos dois, e seus remédios aparecem em cada um.",
+    "No iPhone e no iPad, com iOS 26.1 ou mais recente. O Capshug não tem versão para Android. Uma assinatura vale nos dois, e seus remédios aparecem em cada um.",
   "faq.pro": "Comprei o Pro no app antigo. Pago de novo?",
   "faq.pro.answer":
     "Não. Entre na sua conta e toque em Restaurar compras com a Conta Apple que comprou o Pro. Se o Pro não voltar, escreva para o suporte e a gente resolve.",
@@ -1198,7 +1201,7 @@ export default {
   "privacy.server.2":
     "Você entra com a Apple, com o Google ou com seu e-mail e uma senha. Com a Apple, o servidor recebe seu nome, se você escolher compartilhar, e seu e-mail ou, se você escolher Ocultar Meu E-mail, um endereço da Apple que encaminha para o seu. Com o Google, recebe seu nome, seu e-mail e um link para sua foto de perfil. Nos dois casos, guarda o que a Apple ou o Google enviam para confirmar o acesso. A senha fica guardada só de forma embaralhada, que não pode ser revertida. Se você ativar a verificação em duas etapas, o servidor também guarda a chave que seu app autenticador usa e seus códigos reserva, criptografados.",
   "privacy.server.3":
-    "A LGPD trata informações de saúde, como seus remédios e doses, como dados sensíveis. O Capshug usa esses dados nos lembretes, no controle de estoque, no histórico, nos relatórios e nos recursos opcionais de IA descritos abaixo. O Capshug nunca vende esses dados nem os usa para publicidade.",
+    "A LGPD trata informações de saúde, como seus remédios e doses, como dados sensíveis. O Capshug usa esses dados nos lembretes, no controle de estoque, no histórico, nos relatórios e nos recursos opcionais de IA descritos abaixo. Você concorda com isso ao criar a conta, e os recursos de IA pedem uma permissão à parte. Você pode voltar atrás a qualquer momento, apagando a conta. O Capshug nunca vende esses dados nem os usa para publicidade.",
   "privacy.server.4":
     "Para cada celular em que você entra, o servidor guarda um registro de acesso com o endereço IP e o sistema, para proteger sua conta, além do endereço de notificações e do fuso horário do celular, para os lembretes chegarem na hora certa. Sair da conta apaga esses dados.",
   "privacy.server.5":
@@ -1224,11 +1227,13 @@ export default {
   "privacy.services.title": "Serviços que tratam dados",
   "privacy.services.1":
     "A Cloudflare roda o servidor e guarda sua conta e seus remédios. O Resend envia os e-mails da conta e o aviso antes do fim da semana grátis, e recebe os e-mails de suporte. A Expo e a Apple entregam os lembretes. O PostHog guarda as estatísticas e os relatórios de erro, nos Estados Unidos. O RevenueCat acompanha sua assinatura com o identificador da sua conta e o que você comprou, nunca seus remédios. A App Store cuida do pagamento.",
+  "privacy.services.3":
+    "O banco de dados fica na América do Norte, e esses serviços funcionam principalmente nos Estados Unidos. Por contrato, a Cloudflare e a Anthropic precisam adotar medidas de segurança para proteger o que o Capshug envia e só podem usar isso para manter os serviços delas funcionando ou quando a lei exigir.",
   "privacy.rights.title": "Seus direitos",
   "privacy.rights.1":
     "Pela LGPD, você pode perguntar quais dados seus existem, pedir uma cópia, corrigir ou pedir que sejam apagados. Escreva para {{email}}.",
   "privacy.rights.2":
-    "Para apagar sua conta a qualquer momento, escolha Apagar conta em Ajustes, em Acesso e segurança. Sua conta e todos os remédios, doses e reposições dela são apagados.",
+    "Para apagar sua conta a qualquer momento, escolha Apagar conta em Ajustes, em Acesso e segurança. Sua conta e todos os remédios, doses e reposições dela são apagados. A Cloudflare guarda cópias automáticas do banco de dados por até 30 dias. Depois disso, essas cópias também são apagadas.",
   "privacy.changes.title": "Mudanças",
   "privacy.changes.1": "Quando esta política mudar, a data no topo também muda.",
   "terms.title": "Termos de Uso",
@@ -1314,6 +1319,7 @@ export default {
   "siri.nothingLow": "Nenhum remédio está acabando.",
   "siri.oneLow": "O estoque de {{name}} está acabando.",
   "siri.manyLow": "Estoque acabando: {{names}}.",
+  "siri.confirmPause": "Pausar {{name}}? Os lembretes param até você retomar.",
   "siri.paused": "Pronto. {{name}} está em pausa até você retomar.",
   "siri.resumed": "Pronto. {{name}} saiu da pausa.",
   "siri.gone": "Esse remédio não está mais no Capshug.",

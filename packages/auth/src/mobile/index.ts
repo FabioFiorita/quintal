@@ -29,6 +29,7 @@ export {
   SignInForm,
   type SignInFormProps,
   type SignInStart,
+  type SignUpAgreement,
   type SignInMode,
   SignInScreen,
   type SignInScreenProps,

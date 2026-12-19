@@ -106,6 +106,12 @@ export function KeyboardStickyView({
   );
 }
 
+export const KeyboardController = {
+  dismiss: async () => {
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  },
+};
+
 export function useKeyboardState<T>(select: (state: { isVisible: boolean; height: number }) => T) {
   return select({ isVisible: keyboardVisible, height: keyboardVisible ? 336 : 0 });
 }

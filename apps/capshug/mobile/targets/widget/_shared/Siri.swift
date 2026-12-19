@@ -1,3 +1,7 @@
+// Only in the app. iOS runs an action that the widget also has inside the widget while the app is
+// closed, and there it finds no App Shortcuts and refuses. CI compiles only the widget, so it sets
+// CHECK_APP_SWIFT to check this file too.
+#if canImport(ExpoModulesCore) || CHECK_APP_SWIFT
 import AppIntents
 import Foundation
 import QuintalAppleKit
@@ -158,7 +162,8 @@ struct RunningLowIntent: AppIntent {
   }
 }
 
-/// "Pause Losartana in Capshug": pauses until the person resumes it.
+/// "Pause Losartana in Capshug": asks first, then pauses until the person resumes it. iPhone search
+/// shows this action under the medicine's name, where a tap looks like it opens the medicine.
 struct PauseMedicineIntent: AppIntent {
   static let title: LocalizedStringResource = "siri.pause"
 
@@ -170,6 +175,7 @@ struct PauseMedicineIntent: AppIntent {
   func perform() async throws -> some IntentResult & ProvidesDialog {
     let snapshot = try await Siri.freshSnapshot()
     let chosen = try Siri.medicine(medicine.id, in: snapshot)
+    try await requestConfirmation(dialog: Siri.dialog("siri.confirmPause", chosen.name))
     _ = try await NextMedicine.store.change(
       "POST", "api/medicines/\(chosen.id)/pause", PauseIndefinitely())
     return .result(dialog: Siri.dialog("siri.paused", chosen.name))
@@ -261,3 +267,4 @@ final class CapshugShortcutsRefresh: NSObject, AppShortcutsRefresh {
     Task { await Spotlight.show(medicines.map(MedicineEntity.init)) { "/medicines/\($0.id)" } }
   }
 }
+#endif

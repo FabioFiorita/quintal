@@ -44,6 +44,7 @@ import {
   SignInForm,
   SignInScreen,
   TwoStepCodeScreen,
+  type SignInFormProps,
   type SignInStart,
   type SignInMode,
   type SignInScreenProps,
@@ -75,6 +76,7 @@ function ExampleSignIn({
   brand,
   social,
   startIn,
+  agreement,
   onStart,
 }: {
   client: LocalClient;
@@ -84,6 +86,7 @@ function ExampleSignIn({
   brand?: SignInScreenProps["brand"];
   social?: SocialProviders;
   startIn?: SignInMode;
+  agreement?: SignInFormProps["agreement"];
   onStart: (method: SignInStart) => void;
 }) {
   const socialSignIn = useMutation(signInWithIdTokenMutationOptions(client, scope));
@@ -101,7 +104,13 @@ function ExampleSignIn({
   if (startIn) {
     return (
       <ActionScreen>
-        <SignInForm {...form} signUp={signUp} mode={mode} onModeChange={setMode} />
+        <SignInForm
+          {...form}
+          signUp={signUp}
+          mode={mode}
+          onModeChange={setMode}
+          agreement={agreement}
+        />
       </ActionScreen>
     );
   }
@@ -273,9 +282,10 @@ export function useAccountTestScreen() {
       brand?: SignInScreenProps["brand"];
       social?: SocialProviders;
       startIn?: SignInMode;
+      agreement?: SignInFormProps["agreement"];
     } = {},
   ) {
-    const { brand, social, startIn, ...rest } = options;
+    const { brand, social, startIn, agreement, ...rest } = options;
     const { client, locale, show } = await start(rest, true);
     const signedIn: string[] = [];
     const steps: SignedOutStep[] = [];
@@ -289,6 +299,7 @@ export function useAccountTestScreen() {
         brand={brand}
         social={social}
         startIn={startIn}
+        agreement={agreement}
         onStart={(method) => started.push(method)}
       />,
     );

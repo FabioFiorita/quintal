@@ -5,6 +5,12 @@ export type ProblemSpots = Set<HostInstance>;
 
 export const ProblemSpotsContext = createContext<ProblemSpots | null>(null);
 
+export const RevealProblemsContext = createContext<() => Promise<void>>(async () => {});
+
+export function useShowProblems() {
+  return use(RevealProblemsContext);
+}
+
 export function useProblemSpot(isProblem: boolean) {
   const spots = use(ProblemSpotsContext);
   if (!isProblem || spots === null) return undefined;

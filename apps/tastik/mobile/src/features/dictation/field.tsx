@@ -6,11 +6,13 @@ export function useDictationField({
   text,
   onText,
   onStart,
+  onHeard,
   disabled,
 }: {
   text: string;
   onText: (text: string) => void;
   onStart?: () => void;
+  onHeard?: (text: string) => void;
   disabled: boolean;
 }) {
   const { t, locale } = useLanguage();
@@ -24,7 +26,16 @@ export function useDictationField({
     }
     const typed = text.trim();
     onStart?.();
-    dictation.start((heard) => onText(typed === "" ? heard : `${typed} ${heard}`));
+    let said = "";
+    dictation.start(
+      (heard) => {
+        said = typed === "" ? heard : `${typed} ${heard}`;
+        onText(said);
+      },
+      () => {
+        if (said !== "") onHeard?.(said);
+      },
+    );
   }
 
   return {
