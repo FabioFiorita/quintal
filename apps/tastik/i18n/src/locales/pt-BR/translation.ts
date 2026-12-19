@@ -245,7 +245,7 @@ export default {
   "privacy.collect.2":
     "Numa visita: a página ou tela que você abriu, o idioma, cada tipo de lista que você testou ou criou e, no site, o botão que você tocou para usar o Tastik. Nos apps, também: as etapas que você abre ao configurar o Tastik pela primeira vez, como você diz que conheceu o Tastik, se você entra com Apple, Google ou e-mail, o plano que você escolhe ou assina e se ele tem dias grátis, se você restaura uma compra ou tem uma assinatura ativa, e quando você conecta um assistente, e se ele pode mudar suas listas, ou desconecta um.",
   "privacy.collect.3":
-    "Num erro: a mensagem de erro, a página onde aconteceu e o seu navegador e sistema, com as versões, para que ele seja corrigido.",
+    "Num erro, para que ele seja corrigido: o tipo de erro e o ponto do código onde aconteceu, nunca a mensagem, além do seu sistema e da versão dele. O site, o app da web e o app de computador registram também a página onde aconteceu e o seu navegador, com a versão. O app de celular registra também a versão do próprio app e se o erro fez o app fechar.",
   "privacy.collect.4":
     "Nenhum perfil seu é criado para publicidade, e o Tastik não acompanha você em outros sites.",
   "privacy.email.title": "E-mail",
