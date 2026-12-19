@@ -4,7 +4,7 @@ Describe the change and the problem it solves in the user's terms.
 
 ## Open questions
 
-<!-- List each question only the owner can answer as a bullet, with your recommendation. The PR can't merge while this section lists one, or without this heading. When the owner answers, quote their words above and delete the question. -->
+<!-- List each question only the owner can answer as a bullet, with your recommendation. The PR can't merge while this section lists one. When the owner answers, quote their words above and delete the question. -->
 
 None.
 
@@ -16,7 +16,7 @@ None.
 
 List what you ran and what you observed.
 
-<!-- For mobile screens add one line per result, starting with "Verified on Android" or "Verified on iOS", followed by the journey, observed result and GitHub attachment URL on the same line. -->
+<!-- For a changed mobile screen, name the platform and the journey you ran in the app, what you saw, and attach a screenshot or recording. -->
 
 ## Risk
 

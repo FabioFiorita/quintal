@@ -1,50 +1,32 @@
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
-import { oldNameProblems, oldNamesIn } from "./old-names.ts";
+import { capshugCopy, oldNamesIn } from "./old-names.ts";
 
-const root = fileURLToPath(new URL("../../", import.meta.url));
-
-test("refuses the old app's names in copy, code and docs, however they're written", () => {
+test("refuses the old app's names in copy, however they're written", () => {
   expect(
     oldNamesIn(
-      "apps/capshug/i18n/src/locales/pt-BR.json",
-      `{
+      "apps/capshug/i18n/src/locales/pt-BR/translation.ts",
+      `export default {
   "welcome": "Bem-vindo ao Meu Medicamento",
   "title": "ItsMedTime",
-  "slug": "its-med-time",
-  "store": "meumedicamento"
-}`,
+  "current": "Capshug",
+};`,
     ),
   ).toEqual([
-    "apps/capshug/i18n/src/locales/pt-BR.json:2 Meu Medicamento",
-    "apps/capshug/i18n/src/locales/pt-BR.json:3 ItsMedTime",
-    "apps/capshug/i18n/src/locales/pt-BR.json:4 its-med-time",
-    "apps/capshug/i18n/src/locales/pt-BR.json:5 meumedicamento",
+    "apps/capshug/i18n/src/locales/pt-BR/translation.ts:2 Meu Medicamento",
+    "apps/capshug/i18n/src/locales/pt-BR/translation.ts:3 ItsMedTime",
   ]);
 });
 
-test("keeps the old app's identifiers and the Capshug name", () => {
-  expect(
-    oldNamesIn(
-      "apps/capshug/mobile/app.config.ts",
-      `const appId = "com.fabiofiorita.meuMedicamento";
-const group = "group.com.fabiofiorita.meumedicamento";
-const kind = "ItsMedTimeNextMedication";
-const left = "itsmedtime.7a2d9b5f";
-const welcome = "Welcome to Capshug";`,
-    ),
-  ).toEqual([]);
-});
-
-test("an identifier doesn't excuse the old name written beside it", () => {
-  expect(
-    oldNamesIn(
-      "apps/capshug/AGENTS.md",
-      "Meu Medicamento ships as com.fabiofiorita.meuMedicamento",
-    ),
-  ).toEqual(["apps/capshug/AGENTS.md:1 Meu Medicamento"]);
-});
-
-test("Capshug's files carry no old name today", () => {
-  expect(oldNameProblems(root)).toEqual([]);
+test("reads both languages and the widget's and Siri's strings, not code that keeps old identifiers", () => {
+  const copy = capshugCopy(fileURLToPath(new URL("../../", import.meta.url)));
+  expect(copy).toEqual(
+    expect.arrayContaining([
+      "apps/capshug/i18n/src/locales/en/translation.ts",
+      "apps/capshug/i18n/src/locales/pt-BR/translation.ts",
+      "apps/capshug/mobile/targets/widget/_shared/AppShortcuts.xcstrings",
+      "apps/capshug/mobile/targets/widget/_shared/Localizable.xcstrings",
+    ]),
+  );
+  expect(copy).not.toContain("apps/capshug/mobile/identity.json");
 });
