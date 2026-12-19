@@ -379,6 +379,7 @@ export default {
   "v4Free.failed": "Não foi possível salvar sua escolha. Tente de novo.",
   "v4Free.usage": "{{lists}} de 3 listas, {{items}} de 100 itens",
   "v4Free.inactive": "Esta lista está só para leitura.",
+  "v4Free.boughtPro": "Já comprou o Pro? Ele continua valendo.",
   "paywall.readOnly": "Suas próprias listas ficam só para leitura até você assinar.",
   "paywall.subscribe": "Assinar",
   "paywall.notYet":
@@ -1086,6 +1087,8 @@ export default {
   "import.rowImported": "Listas trazidas",
   "welcomeBack.title": "Que bom ter você de volta",
   "welcomeBack.lead": "Ao entrar, você pode escolher se quer trazer estas listas para a sua conta.",
+  "welcomeBack.proNote":
+    "Já comprou o Pro? Ele continua valendo. Depois de entrar na sua conta, toque em Restaurar compras com a Conta Apple usada na compra.",
   "welcomeBack.noteHeading": "Um recado do Fábio",
   "welcomeBack.noteOrigin":
     "Criei a primeira versão do Tastik na faculdade para organizar minhas próprias listas. Ver o app ajudar tantas pessoas ao longo desse tempo significa muito para mim.",

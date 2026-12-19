@@ -3,7 +3,7 @@ import {
   routerNavigations,
   setRouterHistory,
 } from "@quintal/mobile-testing/expo-router";
-import { TastikApiError, useSubscription } from "@tastik/client";
+import { TastikApiError, useLists, useSubscription } from "@tastik/client";
 import { isDone } from "@tastik/contracts";
 import {
   createLocalTastikClient,
@@ -12,7 +12,10 @@ import {
 } from "@tastik/client/local";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
+import { createLocalOldAppData } from "@quintal/import/device/local";
 import { FirstList, useTestScreen } from "../../testing/screen.tsx";
+import { findOldTastik } from "../import/find.ts";
+import { oldTastikPhones } from "../import/fixtures.ts";
 import { ListDetailScreen } from "../list/screen.tsx";
 import { ListsScreen } from "../lists/screen.tsx";
 import { SubscribeScreen } from "./screen.tsx";
@@ -265,5 +268,58 @@ describe("PAY-1: a lapsed subscriber on the phone", () => {
     await expect.element(page.getByRole("button", { name: "Settings" })).toBeVisible();
     await page.getByRole("button", { name: "$2.99 a month" }).click();
     await expect.poll(routerNavigations).toEqual(["/"]);
+  });
+
+  async function bringsInOldLists(client: ReturnType<typeof createLocalTastikClient>) {
+    const found = await findOldTastik(createLocalOldAppData(oldTastikPhones.everyday).data, {
+      now: new Date("2026-01-01T00:00:00Z"),
+      untitled: { list: "Untitled list", item: "Untitled item" },
+    });
+    if (found.kind !== "ready") throw new Error("Expected v4 lists");
+    await client.importV4Data(found.payload);
+  }
+
+  function ListNamed({ name }: { name: string }) {
+    const id = useLists().data?.find((entry) => entry.name === name)?.id;
+    return id === undefined ? null : <ListDetailScreen listId={id} />;
+  }
+
+  test("an old Pro buyer restores Pro from a list that can't be free, and can change it again", async () => {
+    const { analytics, purchases } = await show(<ListNamed name="Kitchen redo" />, {
+      subscribed: false,
+      before: bringsInOldLists,
+    });
+    const restore = page.getByRole("button", { name: "Restore purchases" });
+    await expect.element(page.getByText("Bought Pro before? It still counts.")).toBeVisible();
+    expect(page.getByRole("button", { name: "Choose lists" }).elements()).toEqual([]);
+
+    await restore.click();
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent(
+        "Tastik doesn't see a subscription on this account yet. If you just subscribed, check again in a moment.",
+      );
+    purchases.nextRestore("failed");
+    await restore.click();
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent("Tastik couldn't restore your purchases. Try again.");
+    expect(analytics.read()).not.toContainEqual({ event: "purchases_restored", properties: {} });
+
+    purchases.storeHoldsPurchase();
+    await restore.click();
+    await expect.element(page.getByRole("textbox", { name: wording.en.newItem })).toBeVisible();
+    await expect.element(restore).not.toBeInTheDocument();
+    expect(analytics.read()).toContainEqual({ event: "purchases_restored", properties: {} });
+  });
+
+  test("a read-only list that can be free offers both Choose lists and Restore purchases", async () => {
+    await show(<ListNamed name="Old ideas" />, {
+      locale: "pt-BR",
+      subscribed: false,
+      before: bringsInOldLists,
+    });
+    await expect.element(page.getByRole("button", { name: "Escolher listas" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Restaurar compras" })).toBeVisible();
   });
 });
