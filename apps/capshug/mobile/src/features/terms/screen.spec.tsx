@@ -8,8 +8,10 @@ import { useTestScreen } from "../../testing/screen.tsx";
 
 const mentions = {
   en: {
+    tracking: "Paused medicines count",
     advice: "Capshug doesn't give medical advice",
     reminders: "A reminder can arrive late or not at all",
+    pro: "Restore purchases",
     store: "The App Store sets the final price",
     law: "the laws of Brazil",
     server: "what Capshug keeps on its server",
@@ -18,8 +20,10 @@ const mentions = {
     contact: "support@capshug.fabiofiorita.com",
   },
   "pt-BR": {
+    tracking: "Remédios pausados entram na conta",
     advice: "O Capshug não dá orientação médica",
     reminders: "Um lembrete pode atrasar ou não chegar",
+    pro: "Restaurar compras",
     store: "A App Store define o preço final",
     law: "as leis do Brasil",
     server: "o que o Capshug guarda no servidor",

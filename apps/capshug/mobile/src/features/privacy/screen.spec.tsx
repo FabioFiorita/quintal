@@ -7,7 +7,9 @@ import { useTestScreen } from "../../testing/screen.tsx";
 
 const mentions = {
   en: {
+    tracking: "check whether your account qualifies for free tracking",
     server: "stored on Capshug's server at capshug.fabiofiorita.com",
+    choice: "turn off AI features in Settings",
     openai: "sends that photo or text to OpenAI",
     photos: "Capshug discards the photo after reading it",
     analytics: "through PostHog",
@@ -18,7 +20,9 @@ const mentions = {
     signIn: "a sign-in record with its IP address",
   },
   "pt-BR": {
+    tracking: "verificar se sua conta tem direito ao acompanhamento gratuito",
     server: "ficam no servidor do Capshug, em capshug.fabiofiorita.com",
+    choice: "desative Recursos de IA em Ajustes",
     openai: "envia essa foto ou texto para a OpenAI",
     photos: "O Capshug descarta a foto após a leitura",
     analytics: "pelo PostHog",
