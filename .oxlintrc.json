@@ -75,10 +75,7 @@
     },
     {
       "files": ["apps/*/{mobile,web}/src/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}"],
-      "excludeFiles": [
-        "**/*.spec.*",
-        "apps/capshug/mobile/src/features/reminders/schedule-changes.ts"
-      ],
+      "excludeFiles": ["**/*.spec.*"],
       "rules": {
         "product-rules/no-mutation-cache": "error"
       }

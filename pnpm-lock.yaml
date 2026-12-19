@@ -1746,6 +1746,13 @@ importers:
         version: 4.169.0(@types/node@24.19.4)(vitest@5.1.2)
 
   packages/apple:
+    dependencies:
+      '@quintal/api':
+        specifier: workspace:*
+        version: link:../api
+      '@tanstack/react-query':
+        specifier: 'catalog:'
+        version: 5.108.4(@types/react@19.3.3)(react@19.3.1)
     devDependencies:
       '@types/node':
         specifier: 'catalog:'

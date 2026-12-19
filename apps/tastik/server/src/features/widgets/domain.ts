@@ -2,11 +2,9 @@ import type { RecentList } from "../lists/domain.ts";
 
 export interface WidgetLists {
   accountId: string;
-  recentLists(): Promise<RecentList[]>;
-  /** The server confirmed this account's plan ended. */
-  planEnded(accountId: string): Promise<boolean>;
-  /** The lists the account still changes without a plan. */
-  freeLists(): Promise<readonly string[]>;
+  recentLists: () => Promise<RecentList[]>;
+  planEnded: (accountId: string) => Promise<boolean>;
+  freeLists: () => Promise<readonly string[]>;
 }
 
 export async function readWidgetLists({
