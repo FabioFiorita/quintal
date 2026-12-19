@@ -1,4 +1,12 @@
-import { ActionScreen, Button, InfoRow, Loading, MainAction, Rows, Text } from "@quintal/ui/mobile";
+import {
+  ActionScreen,
+  InfoRow,
+  Loading,
+  MainAction,
+  Rows,
+  SecondaryAction,
+  Text,
+} from "@quintal/ui/mobile";
 import { useState } from "react";
 import { View } from "react-native";
 import type { ImportReport, ImportScreenState } from "../client/offer.ts";
@@ -161,7 +169,7 @@ export function ImportScreen({
       <ActionScreen>
         <Message title={words.failedTitle} body={words.failedBody} />
         <MainAction label={words.tryAgain} onPress={bringIn} />
-        <Button label={words.notNow} kind="secondary" onPress={onNotNow} />
+        <SecondaryAction label={words.notNow} onPress={onNotNow} />
       </ActionScreen>
     );
   }
@@ -195,7 +203,7 @@ export function ImportScreen({
       <Counts counts={summary} />
       <Notes words={words} report={report} note={note} olderLater={olderLater} />
       <MainAction label={words.bringIn} onPress={bringIn} />
-      <Button label={words.notNow} kind="secondary" onPress={onNotNow} />
+      <SecondaryAction label={words.notNow} onPress={onNotNow} />
     </ActionScreen>
   );
 }
