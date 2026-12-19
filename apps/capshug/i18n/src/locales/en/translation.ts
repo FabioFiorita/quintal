@@ -1296,6 +1296,7 @@ export default {
   "siri.nothingLow": "Nothing is running low.",
   "siri.oneLow": "{{name}} is running low.",
   "siri.manyLow": "Running low: {{names}}.",
+  "siri.confirmPause": "Pause {{name}}? Its reminders stop until you resume it.",
   "siri.paused": "Done. {{name}} is paused until you resume it.",
   "siri.resumed": "Done. {{name}} is back on its schedule.",
   "siri.gone": "That medicine isn't in Capshug anymore.",

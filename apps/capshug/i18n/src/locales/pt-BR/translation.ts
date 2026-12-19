@@ -1314,6 +1314,7 @@ export default {
   "siri.nothingLow": "Nenhum remédio está acabando.",
   "siri.oneLow": "O estoque de {{name}} está acabando.",
   "siri.manyLow": "Estoque acabando: {{names}}.",
+  "siri.confirmPause": "Pausar {{name}}? Os lembretes param até você retomar.",
   "siri.paused": "Pronto. {{name}} está em pausa até você retomar.",
   "siri.resumed": "Pronto. {{name}} saiu da pausa.",
   "siri.gone": "Esse remédio não está mais no Capshug.",

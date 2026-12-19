@@ -18,6 +18,23 @@
         }
       }
     },
+    "siri.confirmPause" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause %1$@? Its reminders stop until you resume it."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausar %1$@? Os lembretes param até você retomar."
+          }
+        }
+      }
+    },
     "siri.date" : {
       "extractionState" : "manual",
       "localizations" : {
