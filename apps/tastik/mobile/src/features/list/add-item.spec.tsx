@@ -1,9 +1,7 @@
-import { setKeyboardVisible } from "@quintal/mobile-testing/react-native-keyboard-controller";
-import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { TastikApiError, TastikContractError } from "@tastik/client";
 import type { ListSeed } from "@tastik/client/local";
 import type { SmartAddDraft } from "@tastik/contracts";
-import { beforeEach, describe, expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { FirstList, useTestScreen } from "../../testing/screen.tsx";
 import { ListDetailScreen } from "./screen.tsx";
@@ -28,364 +26,131 @@ const limitReached = new TastikApiError(429, {
 });
 const list = <FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />;
 
-const noteOf = (length: number) => "milk, eggs, ".repeat(400).slice(0, length);
-
 describe("quick add on the phone", () => {
   const { show } = useTestScreen();
   const field = (name: string) => page.getByRole("textbox", { name });
   const button = (name: string) => page.getByRole("button", { name, exact: true });
+  const understood = (label: string) => page.getByLabelText(label, { exact: true });
 
-  beforeEach(() => forgetRouterNavigations());
-
-  async function itemNames(client: {
+  type Client = {
     listLists(): Promise<{ id: string }[]>;
     getList(id: string): Promise<{ items: { name: string }[] }>;
-  }) {
+  };
+  async function items(client: Client) {
     const [summary] = await client.listLists();
-    return (await client.getList(summary?.id ?? "")).items.map((item) => item.name);
+    return (await client.getList(summary?.id ?? "")).items;
   }
+  const itemNames = async (client: Client) => (await items(client)).map((item) => item.name);
+  const listOf = (kind: ListSeed["kind"], name = "Market"): ListSeed => ({ name, kind });
 
-  test("the arrow adds the typed name as one plain item without organizing it", async () => {
+  test("one item is added as it was typed, and the arrow shows only with something to add", async () => {
     const { client } = await show(list, { lists: [groceries] });
-    await expect.element(button("Add")).toHaveAttribute("aria-disabled", "true");
-    expect(button("Organize").query()).toBeNull();
-    await field("Add an item").fill("milk, eggs");
-    await button("Add as written").click();
+    expect(button("Add").query()).toBeNull();
+    await field("Add an item").fill("milk");
+    await button("Add").click();
     await expect.element(field("Add an item")).toHaveValue("");
-    await expect.poll(() => itemNames(client)).toEqual(["Bread", "milk, eggs"]);
+    await expect.poll(() => itemNames(client)).toEqual(["Bread", "milk"]);
   });
 
-  test("review is explicit and cancellable, corrections save once and Undo leaves other rows", async () => {
-    const answer = { items: [draft({ name: "Milk" }), draft({ name: "Eggs", count: 6 })] };
-    const { client } = await show(list, {
-      lists: [groceries],
-      before: async (local) => local.ai.answer(answer, answer),
-    });
-    const entry = field("Add an item");
-    await entry.fill("milk, eggs");
-    await button("Organize").click();
-    await expect.element(field("Quantity 2")).toHaveValue("6");
-    expect(await itemNames(client)).toEqual(["Bread"]);
-    await button("Close").last().click();
-    await expect.element(entry).toHaveValue("milk, eggs");
-    await button("Organize").click();
-    await field("Quantity 2").fill("8");
-    await field("Item 2").fill("Eggs XL");
-    await button("Save").click();
-    await expect.poll(() => itemNames(client)).toEqual(["Bread", "Milk", "Eggs XL"]);
-    await button("Undo").click();
-    await expect.poll(() => itemNames(client)).toEqual(["Bread"]);
-    await expect.element(entry).toHaveValue("milk, eggs");
-    await button("Add as written").click();
-    await expect.poll(() => itemNames(client)).toEqual(["Bread", "milk, eggs"]);
-  });
-
-  test("a partial save resumes with corrections and never repeats a saved item", async () => {
-    const { client } = await show(list, {
-      lists: [groceries],
-      before: async (local) => {
-        local.ai.answer({ items: [draft({ name: "Milk" }), draft({ name: "Eggs", count: 6 })] });
-        const create = local.createItem.bind(local);
-        let reject = true;
-        local.createItem = async (id, item, onInsert) => {
-          if (item.name === "Large eggs" && reject) {
-            reject = false;
-            throw new TastikApiError(409, { error: "item_limit_reached" });
-          }
-          return create(id, item, onInsert);
-        };
-      },
-    });
-    await field("Add an item").fill("milk, eggs");
-    await button("Organize").click();
-    await field("Item 2").fill("Large eggs");
-    await button("Save").click();
-    await expect.element(button("Try again")).toBeVisible();
-    await button("Close").last().click();
-    expect(await itemNames(client)).toEqual(["Bread", "Milk"]);
-    await page.getByText("Calculator", { exact: true }).click();
-    await field("Add an item").fill("milk, eggs");
-    await field("Amount").fill("12.50");
-    await button("Resume review").click();
-    await expect.element(field("Item 2")).toHaveValue("Large eggs");
-    await button("Try again").click();
-    await expect.poll(() => itemNames(client)).toEqual(["Bread", "Milk", "Large eggs"]);
-    await expect.element(field("Add an item")).toHaveValue("milk, eggs");
-    await button("Undo").click();
-    await expect.poll(() => itemNames(client)).toEqual(["Bread"]);
-    await expect.element(field("Add an item")).toHaveValue("milk, eggs");
-    await expect.element(field("Amount")).toHaveValue("12.50");
-  });
-
-  test("typing through expansion and clearing a long note keeps focus", async () => {
-    await show(list, { lists: [groceries] });
-    const entry = field("Add an item");
-    await entry.click();
-    await entry.fill("milk and eggs");
-    await expect.element(entry).toHaveFocus();
-    await entry.fill("");
-    await expect.element(entry).toHaveFocus();
-  });
-
-  for (const [locale, placeholder, mic, details, done, organize, literal] of [
-    ["en", "Add an item", "Dictate", "New item", "Done", "Organize", "Add as written"],
+  test.each([
+    ["en", "Add an item", "Milk, 6 eggs and 2 breads", "Add 3 items", ["Milk", "Eggs", "Breads"]],
     [
       "pt-BR",
       "Adicione um item",
-      "Ditar",
-      "Novo item",
-      "Concluir",
-      "Organizar",
-      "Adicionar como está",
+      "Leite, 6 ovos e 2 pães",
+      "Adicionar 3 itens",
+      ["Leite", "Ovos", "Pães"],
     ],
-  ] as const) {
-    test(`expanded note keeps focus and groups editing before submission in ${locale}`, async () => {
-      setKeyboardVisible(true);
-      try {
-        await show(list, { locale, lists: [groceries], speech: { reply: { transcript: "Sal" } } });
-        const entry = field(placeholder);
-        await entry.fill("Pera");
-        expect(page.getByText(organize, { exact: true }).query()).not.toBeNull();
-        expect(button(done).query()).toBeNull();
-        const input = entry.element();
-        await entry.fill("Pera, sal");
-        expect(entry.element()).toBe(input);
-        expect(input).toHaveFocus();
-        expect(button(done).query()).toBeNull();
-        const labels = [mic, details, organize, literal];
-        expect(
-          page
-            .getByRole("button")
-            .elements()
-            .map((el) => el.getAttribute("aria-label"))
-            .filter((name) => labels.some((label) => label === name)),
-        ).toEqual(labels);
-        input.blur();
-        expect(input).not.toHaveFocus();
-        await expect.element(entry).toHaveValue("Pera, sal");
-      } finally {
-        setKeyboardVisible(false);
-      }
-    });
-  }
+  ] as const)(
+    "several items in one go show up before they're added, with their quantities, in %s",
+    async (locale, placeholder, typed, add, names) => {
+      const { client } = await show(list, { locale, lists: [listOf("stepper")] });
+      await field(placeholder).fill(typed);
+      await expect.element(understood(`${names[0]}, 1`)).toBeVisible();
+      await expect.element(understood(`${names[1]}, 6`)).toBeVisible();
+      await expect.element(understood(`${names[2]}, 2`)).toBeVisible();
+      expect(await itemNames(client)).toEqual([]);
+      await button(add).click();
+      await expect.poll(() => itemNames(client)).toEqual(names);
+      expect(await items(client)).toMatchObject([{ count: 1 }, { count: 6 }, { count: 2 }]);
+      await expect.element(field(placeholder)).toHaveValue("");
+    },
+  );
 
-  test("Undo keeps a subsequently stepped quantity and the next draft", async () => {
-    const { client } = await show(list, {
-      lists: [{ name: "Groceries", kind: "stepper", items: [{ name: "Bread" }] }],
-    });
+  test.each([
+    ["pt-BR", "Adicione um item", "Almoço 45, Uber 23,50", "68,50", "Uber, 23,50"],
+    ["en", "Add an item", "Lunch 45, Uber 23.50", "68.5", "Uber, 23.5"],
+  ] as const)(
+    "a list with prices reads them and shows their sum in %s",
+    async (locale, placeholder, typed, sum, uber) => {
+      const { client } = await show(list, { locale, lists: [listOf("calculator")] });
+      await field(placeholder).fill(typed);
+      await expect.element(page.getByText(sum, { exact: true })).toBeVisible();
+      await expect.element(understood(uber)).toBeVisible();
+      await page.getByRole("button", { name: / 2 / }).click();
+      await expect.poll(() => items(client)).toMatchObject([{ amount: 45 }, { amount: 23.5 }]);
+    },
+  );
+
+  test("text that only looks like several items can be added as one", async () => {
+    const { client } = await show(list, { lists: [listOf("simple")] });
+    await field("Add an item").fill("paint, sand and varnish the door");
+    await button("As one item").click();
+    await button("Add").click();
+    await expect.poll(() => itemNames(client)).toEqual(["paint, sand and varnish the door"]);
+  });
+
+  test("Undo takes back everything added together and returns the text", async () => {
+    const { client } = await show(list, { lists: [groceries] });
+    await field("Add an item").fill("milk, 6 eggs");
+    await button("Add 2 items").click();
+    await expect.element(page.getByText("2 items added")).toBeVisible();
+    await button("Undo").click();
+    await expect.poll(() => itemNames(client)).toEqual(["Bread"]);
+    await expect.element(field("Add an item")).toHaveValue("milk, 6 eggs");
+  });
+
+  test("Undo keeps a quantity changed since, and the next item being typed", async () => {
+    const { client } = await show(list, { lists: [listOf("stepper")] });
     const entry = field("Add an item");
     await entry.fill("Milk");
     await button("Add").click();
     await expect.element(button("Undo")).toBeVisible();
     const [summary] = await client.listLists();
-    const milk = (await client.getList(summary!.id)).items.find((row) => row.name === "Milk")!;
-    await client.updateItem(summary!.id, milk.id, { count: 3 });
+    const [milk] = (await client.getList(summary!.id)).items;
+    await client.updateItem(summary!.id, milk!.id, { count: 3 });
     await entry.fill("Tea");
     await button("Undo").click();
     await expect
-      .element(page.getByText("This item changed elsewhere. Review it and save again.").first())
+      .element(page.getByText("This item changed elsewhere. Review it and save again."))
       .toBeVisible();
-    expect(
-      page.getByText("This item changed elsewhere. Review it and save again.").elements(),
-    ).toHaveLength(1);
-    expect((await client.getList(summary!.id)).items).toMatchObject([
-      { name: "Bread" },
-      { name: "Milk", count: 3 },
-    ]);
+    expect(await items(client)).toMatchObject([{ name: "Milk", count: 3 }]);
     await expect.element(entry).toHaveValue("Tea");
   });
 
-  test("an older server without preview leaves literal entry available", async () => {
+  test("an item that didn't save stays with Try again while the others and the next text go on", async () => {
     const { client } = await show(list, {
-      lists: [groceries],
+      locale: "pt-BR",
+      lists: [listOf("calculator")],
       before: async (local) =>
-        local.failNext("previewItems", new TastikContractError(404, "Not found")),
-    });
-    const entry = field("Add an item");
-    await entry.fill("Bread, milk");
-    await button("Organize").click();
-    await expect.element(page.getByText("That didn't save. Try again.")).toBeVisible();
-    await expect.element(entry).toHaveValue("Bread, milk");
-    expect(await itemNames(client)).toEqual(["Bread"]);
-    await button("Add as written").click();
-    await expect.poll(() => itemNames(client)).toEqual(["Bread", "Bread, milk"]);
-  });
-
-  test.each([
-    ["pt-BR", "Adicione um item", "Valor", "19,99", "Organizar", "Adicionar", "Tentar de novo"],
-    ["en", "Add an item", "Amount", "19.99", "Organize", "Add", "Try again"],
-  ] as const)(
-    "an explicit amount stays with the literal item through retry in %s",
-    async (locale, placeholder, amount, price, organize, add, retry) => {
-      const { client } = await show(list, {
-        locale,
-        lists: [{ name: "Market", kind: "calculator" }],
-        before: async (local) =>
-          local.failNext("createItem", new TastikApiError(409, { error: "item_limit_reached" })),
-      });
-      const entry = field(placeholder);
-      await entry.fill("Café");
-      await field(amount).fill(price);
-      expect(button(organize).query()).toBeNull();
-      await button(add).click();
-      await expect.element(button(retry)).toBeVisible();
-      await expect.element(field(amount)).toHaveValue("");
-      await entry.fill("Leite");
-      await button(retry).click();
-      await expect.poll(() => itemNames(client)).toEqual(["Café"]);
-      await expect.element(entry).toHaveValue("Leite");
-      await button(add).click();
-      await expect.poll(() => itemNames(client)).toEqual(["Café", "Leite"]);
-      const [summary] = await client.listLists();
-      expect((await client.getList(summary!.id)).items).toMatchObject([
-        { name: "Café", amount: 19.99 },
-        { name: "Leite", amount: 0 },
-      ]);
-    },
-  );
-
-  test.each([
-    ["pt-BR", "Adicione um item", "Valor", "19,99", "Adicionar", "Desfazer", 19.99],
-    ["en", "Add an item", "Amount", "24.90", "Add", "Undo", 24.9],
-    ["pt-BR", "Adicione um item", "Valor", "-12,30", "Adicionar", "Desfazer", -12.3],
-  ] as const)(
-    "Undo restores the literal price for a corrected name in %s (%s, %s, %s)",
-    async (locale, placeholder, amount, price, add, undo, expected) => {
-      const { client } = await show(list, {
-        locale,
-        lists: [{ name: "Market", kind: "calculator" }],
-      });
-      const entry = field(placeholder);
-      await entry.fill("Café");
-      await field(amount).fill(price);
-      await button(add).click();
-      await button(undo).click();
-      await expect.element(entry).toHaveValue("Café");
-      await entry.fill("Café especial");
-      await button(add).click();
-      await expect.element(field(amount)).toHaveValue("");
-      await entry.fill("Leite");
-      await button(add).click();
-      await expect.poll(() => itemNames(client)).toEqual(["Café especial", "Leite"]);
-      const [summary] = await client.listLists();
-      expect((await client.getList(summary!.id)).items).toMatchObject([
-        { name: "Café especial", amount: expected },
-        { name: "Leite", amount: 0 },
-      ]);
-    },
-  );
-
-  test.each([
-    ["pt-BR", "Adicione um item", "Valor", "Adicionar como está", "Desfazer", "Organizar", "0,00"],
-    ["en", "Add an item", "Amount", "Add as written", "Undo", "Organize", "0"],
-  ] as const)(
-    "Undo distinguishes a manual zero from a blank calculator amount in %s",
-    async (locale, placeholder, amount, add, undo, organize, zero) => {
-      await show(list, { locale, lists: [{ name: "Market", kind: "calculator" }] });
-      const entry = field(placeholder);
-      await entry.fill("Café e leite");
-      await field(amount).fill("0");
-      await button(add).click();
-      await button(undo).click();
-      await expect.element(field(amount)).toHaveValue(zero);
-      expect(button(organize).query()).toBeNull();
-
-      await field(amount).fill("");
-      await button(add).click();
-      await button(undo).click();
-      await expect.element(entry).toHaveValue("Café e leite");
-      await expect.element(field(amount)).toHaveValue("");
-      await expect.element(button(organize)).toBeVisible();
-    },
-  );
-
-  test("Undo leaves a newer priced draft intact", async () => {
-    const { client } = await show(list, {
-      locale: "pt-BR",
-      lists: [{ name: "Market", kind: "calculator" }],
+        local.failNext("createItem", new TastikApiError(409, { error: "item_limit_reached" })),
     });
     const entry = field("Adicione um item");
-    await entry.fill("Café");
-    await field("Valor").fill("19,99");
-    await button("Adicionar").click();
+    await entry.fill("Café 19,99, pão 8");
+    await button("Adicionar 2 itens").click();
+    await expect.element(button("Tentar de novo")).toBeVisible();
+    await expect.poll(() => itemNames(client)).toEqual(["Pão"]);
     await entry.fill("Leite");
-    await field("Valor").fill("2,50");
-    await button("Desfazer").click();
-    await expect.poll(() => itemNames(client)).toEqual([]);
+    await button("Tentar de novo").click();
+    await expect.poll(() => itemNames(client)).toEqual(["Pão", "Café"]);
+    expect((await items(client)).at(-1)).toMatchObject({ amount: 19.99 });
     await expect.element(entry).toHaveValue("Leite");
-    await expect.element(field("Valor")).toHaveValue("2,50");
   });
 
-  test("a price corrected in review belongs only to the reviewed item", async () => {
-    const answer = { items: [draft({ name: "Café", amount: 18 })] };
+  test("an answer lost on the way never offers to undo what someone else changed", async () => {
     const { client } = await show(list, {
-      locale: "pt-BR",
-      lists: [{ name: "Mercado", kind: "calculator" }],
-      before: async (local) => local.ai.answer(answer, answer),
-    });
-    const entry = field("Adicione um item");
-    await entry.fill("Café");
-    await button("Organizar").click();
-    await expect.element(field("Valor 1")).toHaveValue("18,00");
-    await field("Valor 1").fill("19,99");
-    await button("Fechar").last().click();
-    await expect.element(entry).toHaveValue("Café");
-    await expect.element(field("Valor")).toHaveValue("");
-    expect(await itemNames(client)).toEqual([]);
-    await button("Organizar").click();
-    await field("Valor 1").fill("19,99");
-    await button("Salvar").click();
-    await expect.element(entry).toHaveValue("");
-    await entry.fill("Leite");
-    await button("Adicionar").click();
-    await expect.poll(() => itemNames(client)).toEqual(["Café", "Leite"]);
-    const [summary] = await client.listLists();
-    expect((await client.getList(summary!.id)).items).toMatchObject([
-      { name: "Café", amount: 19.99 },
-      { name: "Leite", amount: 0 },
-    ]);
-  });
-
-  test("a mixed list keeps the hidden price on cancel and consumes it with its note", async () => {
-    const answer = { items: [draft({ name: "Café", kind: "simple" })] };
-    const { client } = await show(list, {
-      locale: "pt-BR",
-      lists: [groceries],
-      before: async (local) => local.ai.answer(answer, answer),
-    });
-    const choose = (name: string) => page.getByText(name, { exact: true }).click();
-    const entry = field("Adicione um item");
-    await choose("Calculadora");
-    await entry.fill("Café");
-    await field("Valor").fill("19,99");
-    await choose("Simples");
-    await button("Organizar").click();
-    await button("Fechar").last().click();
-    await choose("Calculadora");
-    await expect.element(field("Valor")).toHaveValue("19,99");
-    await choose("Simples");
-    await button("Organizar").click();
-    await button("Salvar").click();
-    await expect.element(entry).toHaveValue("");
-    await entry.fill("Leite");
-    await choose("Calculadora");
-    await expect.element(field("Valor")).toHaveValue("");
-    await button("Adicionar").click();
-    await expect.poll(() => itemNames(client)).toEqual(["Bread", "Café", "Leite"]);
-    const [summary] = await client.listLists();
-    expect((await client.getList(summary!.id)).items.at(-1)).toMatchObject({
-      name: "Leite",
-      amount: 0,
-    });
-  });
-
-  test("a replay in review preserves the other writer's price and suppresses batch Undo", async () => {
-    const { client } = await show(list, {
-      lists: [{ name: "Market", kind: "calculator" }],
+      lists: [listOf("calculator")],
       before: async (local) => {
-        local.ai.answer({
-          items: [draft({ name: "Coffee", amount: 5 }), draft({ name: "Milk", amount: 2 })],
-        });
         const write = local.createItem.bind(local);
         let lost = true;
         local.createItem = async (...args) => {
@@ -399,182 +164,263 @@ describe("quick add on the phone", () => {
         };
       },
     });
-    const entry = field("Add an item");
-    await entry.fill("Coffee and Milk");
-    await button("Organize").click();
-    await button("Save").click();
-    await expect.element(entry).toHaveValue("");
+    await field("Add an item").fill("Coffee 5, milk 2");
+    await button("Add 2 items").click();
+    await expect
+      .poll(() => items(client), { timeout: 5000 })
+      .toMatchObject([
+        { name: "Coffee", amount: 19.99 },
+        { name: "Milk", amount: 2 },
+      ]);
     expect(button("Undo").query()).toBeNull();
-    const [summary] = await client.listLists();
-    expect((await client.getList(summary!.id)).items).toMatchObject([
-      { name: "Coffee", amount: 19.99 },
-      { name: "Milk", amount: 2 },
-    ]);
   });
 
-  test("Expand opens the full item form with what was typed", async () => {
-    const { client } = await show(list, { lists: [groceries] });
-    await field("Add an item").fill("Olive oil");
-    await button("New item").click();
-    const [summary] = await client.listLists();
-    expect(routerNavigations()).toEqual([
-      {
-        pathname: "/lists/[listId]/new-item",
-        params: { listId: summary?.id, name: "Olive oil" },
-      },
-    ]);
-    await expect.element(field("Add an item")).toHaveValue("");
+  test("a long pasted list goes in fifty at a time and the rest stays in the field", async () => {
+    const { client } = await show(list, { lists: [listOf("simple")] });
+    await field("Add an item").fill(
+      Array.from({ length: 53 }, (_, index) => `Thing ${index + 1}`).join(", "),
+    );
+    await button("Add 53 items").click();
+    await expect.element(field("Add an item")).toHaveValue("Thing 51, Thing 52, Thing 53");
+    await expect.poll(() => itemNames(client)).toHaveLength(50);
   });
 
-  test("Smart Add turns a messy note into typed items with their values", async () => {
-    const { client } = await show(list, {
-      lists: [groceries],
-      before: async (local) =>
-        local.ai.answer({
-          items: [
-            draft({ name: "Milk" }),
-            draft({ name: "Eggs", count: 12 }),
-            draft({ name: "Coffee", kind: "calculator", amount: 8.9 }),
-          ],
-        }),
-    });
-    await field("Add an item").fill("milk, a dozen eggs, coffee 8.90");
-    await button("Organize").click();
-    await button("Save").click();
-    await expect.element(page.getByText("Coffee", { exact: true })).toBeVisible();
-    await expect.element(field("Add an item")).toHaveValue("");
-    const [summary] = await client.listLists();
-    expect((await client.getList(summary?.id ?? "")).items).toEqual([
-      expect.objectContaining({ name: "Bread" }),
-      expect.objectContaining({ name: "Milk", kind: "simple" }),
-      expect.objectContaining({ name: "Eggs", kind: "stepper", count: 12 }),
-      expect.objectContaining({ name: "Coffee", kind: "calculator", amount: 8.9 }),
-    ]);
-  });
-
-  test("Smart Add says AI features aren't available when the model fails, and keeps the note as one plain item", async () => {
+  test("the arrow on the left hides the keyboard and keeps the text", async () => {
     await show(list, { lists: [groceries] });
-    await field("Add an item").fill("paint the fence");
-    await button("Organize").click();
-    await expect
-      .element(
-        page.getByText(
-          "AI features aren't available right now. Your text became one item. Edit it, or add items one by one.",
-        ),
-      )
-      .toBeVisible();
-    await button("Save").click();
-    await expect.element(page.getByText("paint the fence", { exact: true })).toBeVisible();
-    await expect.element(field("Add an item")).toHaveValue("");
+    const entry = field("Add an item");
+    expect(button("Hide keyboard").query()).toBeNull();
+    await entry.fill("milk");
+    await expect.element(entry).toHaveFocus();
+    await button("Hide keyboard").click();
+    await expect.element(entry).not.toHaveFocus();
+    await expect.element(entry).toHaveValue("milk");
   });
 
-  test("Smart Add takes a note of 4,000 characters", async () => {
-    const { client } = await show(list, {
-      lists: [groceries],
-      before: async (local) => local.ai.answer({ items: [draft({ name: "Milk" })] }),
+  describe("organizing with AI", () => {
+    const messy = "I need milk a dozen eggs and some coffee 8.90";
+
+    test("is offered only for text the phone can't split by itself", async () => {
+      await show(list, { lists: [groceries] });
+      await field("Add an item").fill("milk, 6 eggs, coffee 8.90");
+      await expect.element(button("Add 3 items")).toBeVisible();
+      expect(button("Organize").query()).toBeNull();
+      await field("Add an item").fill(messy);
+      await expect.element(button("Organize")).toBeVisible();
     });
-    await field("Add an item").fill(noteOf(4_000));
-    await button("Organize").click();
-    await button("Save").click();
-    await expect.element(page.getByText("Milk", { exact: true })).toBeVisible();
-    await expect.element(field("Add an item")).toHaveValue("");
-    expect(await itemNames(client)).toEqual(["Bread", "Milk"]);
-  });
 
-  test("Smart Add says in Portuguese when only the first 50 items can be reviewed", async () => {
-    const { client } = await show(list, {
-      locale: "pt-BR",
-      lists: [groceries],
-      before: async (local) =>
-        local.ai.answer({
-          items: Array.from({ length: 51 }, (_, index) => draft({ name: `Coisa ${index + 1}` })),
-        }),
+    test("is offered for several items in a list with tags, so each can get its tag", async () => {
+      await show(list, {
+        lists: [groceries],
+        before: async (local) => {
+          const [summary] = await local.listLists();
+          await local.createTag(summary!.id, { id: crypto.randomUUID(), name: "Dairy" });
+        },
+      });
+      await field("Add an item").fill("milk, cheese");
+      await expect.element(button("Organize")).toBeVisible();
     });
-    await field("Adicione um item").fill("uma lista bem longa");
-    await button("Organizar").click();
-    await expect.element(page.getByText("Confira os primeiros 50 itens.")).toBeVisible();
-    expect(await itemNames(client)).toEqual(["Bread"]);
-  });
 
-  test("Smart Add says when a note is over its 4,000 characters, keeps it, and adds nothing", async () => {
-    const { client } = await show(list, { lists: [groceries] });
-    const long = noteOf(4_001);
-    await field("Add an item").fill(long);
-    await button("Organize").click();
-    await expect
-      .element(
-        page.getByText(
-          "Smart Add takes up to 4,000 characters at a time. Shorten the text or add it in parts.",
-        ),
-      )
-      .toBeVisible();
-    await expect.element(field("Add an item")).toHaveValue(long);
-    expect(await itemNames(client)).toEqual(["Bread"]);
-  });
-
-  test("Smart Add names the day the monthly limit resets and keeps the note", async () => {
-    await show(list, {
-      lists: [groceries],
-      before: async (local) => local.failNext("previewItems", limitReached),
+    test("rewrites the text, shows each item and adds nothing until the arrow", async () => {
+      const { client } = await show(list, {
+        lists: [groceries],
+        before: async (local) =>
+          local.ai.answer({
+            items: [
+              draft({ name: "Milk", notes: "For the weekend" }),
+              draft({ name: "Eggs", count: 12 }),
+              draft({ name: "Coffee", amount: 8.9 }),
+            ],
+          }),
+      });
+      const entry = field("Add an item");
+      await entry.fill(messy);
+      await button("Organize").click();
+      await expect.element(entry).toHaveValue("Milk, 12 Eggs, Coffee 8.90");
+      await expect.element(understood("Milk, For the weekend")).toBeVisible();
+      expect(await itemNames(client)).toEqual(["Bread"]);
+      await entry.fill("Milk, 6 Eggs, Coffee 8.90");
+      await button("Add 3 items").click();
+      await expect
+        .poll(() => items(client))
+        .toMatchObject([
+          { name: "Bread" },
+          { name: "Milk", kind: "simple", notes: "For the weekend" },
+          { name: "Eggs", kind: "stepper", count: 6 },
+          { name: "Coffee", kind: "calculator", amount: 8.9 },
+        ]);
     });
-    await field("Add an item").fill("milk, eggs");
-    await button("Organize").click();
-    await expect
-      .element(page.getByText("You've reached this month's limit. It resets on January 1."))
-      .toBeVisible();
-    await expect.element(field("Add an item")).toHaveValue("milk, eggs");
-  });
 
-  test("the mic in the field fills quick add with what was said", async () => {
-    const { speech } = await show(list, {
-      lists: [groceries],
-      speech: { reply: { transcript: "milk" } },
+    test("can go back to the person's own words", async () => {
+      await show(list, {
+        lists: [groceries],
+        before: async (local) => local.ai.answer({ items: [draft({ name: "Milk and more" })] }),
+      });
+      const entry = field("Add an item");
+      await entry.fill(messy);
+      await button("Organize").click();
+      await expect.element(entry).toHaveValue("Milk and more");
+      await button("Back to what I wrote").click();
+      await expect.element(entry).toHaveValue(messy);
+      await expect.element(button("Organize")).toBeVisible();
     });
-    await field("Add an item").fill("oat");
-    await button("Dictate").click();
-    await expect.element(field("Add an item")).toHaveValue("oat milk");
-    await expect.element(button("Dictate")).toHaveAttribute("aria-selected", "false");
-    expect(speech.read()).toEqual([{ call: "listen", language: "en", locale: "en-US" }]);
-  });
 
-  test("the mic shows it is listening and a second tap stops it", async () => {
-    const { speech } = await show(list, { lists: [groceries] });
-    await button("Dictate").click();
-    await expect.element(button("Stop dictating")).toHaveAttribute("aria-selected", "true");
-    await expect.element(field("Add an item")).toHaveAttribute("placeholder", "Listening…");
-    await button("Stop dictating").click();
-    await expect.element(button("Dictate")).toHaveAttribute("aria-selected", "false");
-    expect(speech.read()).toEqual([
-      { call: "listen", language: "en", locale: "en-US" },
-      { call: "stop" },
-    ]);
-  });
+    test.each([
+      [
+        "en",
+        "Add an item",
+        "Organize",
+        "AI features aren't available right now. You can add this as it is.",
+      ],
+      [
+        "pt-BR",
+        "Adicione um item",
+        "Organizar",
+        "Os recursos de IA não estão disponíveis agora. Você pode adicionar assim mesmo.",
+      ],
+    ] as const)(
+      "says when AI isn't available and keeps the text ready to add in %s",
+      async (locale, placeholder, organize, message) => {
+        const { client } = await show(list, { locale, lists: [groceries] });
+        const note = "wash the car and then call the school about the trip";
+        await field(placeholder).fill(note);
+        await button(organize).click();
+        await expect.element(page.getByText(message)).toBeVisible();
+        await expect.element(field(placeholder)).toHaveValue(note);
+        await page.getByRole("button", { name: /^(Add|Adicionar)$/ }).click();
+        await expect.poll(() => itemNames(client)).toEqual(["Bread", note]);
+      },
+    );
 
-  test("there's no mic where the phone can't recognize speech", async () => {
-    await show(list, { lists: [groceries], speech: { supported: false } });
-    await expect.element(field("Add an item")).toBeVisible();
-    expect(button("Dictate").query()).toBeNull();
-    await field("Add an item").fill("milk");
-    await expect.element(button("Organize")).toBeVisible();
-  });
+    test.each([
+      [
+        "en",
+        "Add an item",
+        "Organize",
+        "You've reached this month's limit. It resets on January 1.",
+      ],
+      [
+        "pt-BR",
+        "Adicione um item",
+        "Organizar",
+        "Você chegou ao limite deste mês. Ele renova em 1 de janeiro.",
+      ],
+    ] as const)(
+      "names the day the monthly limit resets in %s",
+      async (locale, placeholder, organize, message) => {
+        await show(list, {
+          locale,
+          lists: [groceries],
+          before: async (local) => local.failNext("previewItems", limitReached),
+        });
+        await field(placeholder).fill(messy);
+        await button(organize).click();
+        await expect.element(page.getByText(message)).toBeVisible();
+        await expect.element(field(placeholder)).toHaveValue(messy);
+      },
+    );
 
-  test("speaks Brazilian Portuguese", async () => {
-    const { client, speech } = await show(list, {
-      locale: "pt-BR",
-      lists: [groceries],
-      speech: { reply: { error: "permission_denied" } },
-      before: async (local) => local.failNext("previewItems", limitReached),
+    test("leaves the text alone when the server can't organize it", async () => {
+      await show(list, {
+        lists: [groceries],
+        before: async (local) =>
+          local.failNext("previewItems", new TastikContractError(404, "Not found")),
+      });
+      await field("Add an item").fill(messy);
+      await button("Organize").click();
+      await expect.element(page.getByText("That didn't save. Try again.")).toBeVisible();
+      await expect.element(field("Add an item")).toHaveValue(messy);
     });
-    await button("Ditar").click();
-    await expect.element(page.getByText("Permita o microfone para ditar.")).toBeVisible();
-    expect(speech.read()).toEqual([{ call: "listen", language: "pt-BR", locale: "pt-BR" }]);
-    await field("Adicione um item").fill("manteiga");
-    await button("Adicionar").click();
-    await expect.poll(() => itemNames(client)).toEqual(["Bread", "manteiga"]);
-    await field("Adicione um item").fill("leite, ovos");
-    await button("Organizar").click();
-    await expect
-      .element(page.getByText("Você chegou ao limite deste mês. Ele renova em 1 de janeiro."))
-      .toBeVisible();
+
+    test("says when only the first 50 items came back", async () => {
+      await show(list, {
+        locale: "pt-BR",
+        lists: [groceries],
+        before: async (local) =>
+          local.ai.answer({
+            items: Array.from({ length: 51 }, (_, index) => draft({ name: `Coisa ${index + 1}` })),
+          }),
+      });
+      await field("Adicione um item").fill("uma lista bem longa de coisas para comprar");
+      await button("Organizar").click();
+      await expect.element(page.getByText("Só os primeiros 50 itens estão aqui.")).toBeVisible();
+      await expect.element(button("Adicionar 50 itens")).toBeVisible();
+    });
+
+    test("says when the text is over 4,000 characters and keeps it", async () => {
+      await show(list, { lists: [groceries] });
+      const long = "milk eggs and bread for us ".repeat(160);
+      await field("Add an item").fill(long);
+      await button("Organize").click();
+      await expect
+        .element(
+          page.getByText(
+            "Smart Add takes up to 4,000 characters at a time. Shorten the text or add it in parts.",
+          ),
+        )
+        .toBeVisible();
+      await expect.element(field("Add an item")).toHaveValue(long);
+    });
+  });
+
+  describe("speaking", () => {
+    test("fills the field with what was said, ready to add", async () => {
+      const { client, speech } = await show(list, {
+        lists: [groceries],
+        speech: { reply: { transcript: "oat milk" } },
+      });
+      await button("Dictate").click();
+      await expect.element(field("Add an item")).toHaveValue("oat milk");
+      expect(speech.read()).toEqual([{ call: "listen", language: "en", locale: "en-US" }]);
+      await button("Add").click();
+      await expect.poll(() => itemNames(client)).toEqual(["Bread", "oat milk"]);
+    });
+
+    test.each([
+      ["organizes a messy sentence by itself once AI was allowed", true, "Milk, 12 Eggs"],
+      ["waits for a tap when AI was never allowed", false, "I need milk twelve eggs please"],
+    ])("%s", async (_name, consented, value) => {
+      await show(list, {
+        lists: [groceries],
+        aiChoice: { enabled: true, consented },
+        speech: { reply: { transcript: "I need milk twelve eggs please" } },
+        before: async (local) =>
+          local.ai.answer({
+            items: [draft({ name: "Milk" }), draft({ name: "Eggs", count: 12 })],
+          }),
+      });
+      await button("Dictate").click();
+      await expect.element(field("Add an item")).toHaveValue(value);
+      await expect.element(button(consented ? "Back to what I wrote" : "Organize")).toBeVisible();
+    });
+
+    test("shows it is listening, and a second tap stops it", async () => {
+      const { speech } = await show(list, { lists: [groceries] });
+      await button("Dictate").click();
+      await expect.element(button("Stop dictating")).toHaveAttribute("aria-selected", "true");
+      await expect.element(field("Add an item")).toHaveAttribute("placeholder", "Listening…");
+      await button("Stop dictating").click();
+      await expect.element(button("Dictate")).toHaveAttribute("aria-selected", "false");
+      expect(speech.read()).toEqual([
+        { call: "listen", language: "en", locale: "en-US" },
+        { call: "stop" },
+      ]);
+    });
+
+    test("says in Portuguese when the microphone isn't allowed", async () => {
+      const { speech } = await show(list, {
+        locale: "pt-BR",
+        lists: [groceries],
+        speech: { reply: { error: "permission_denied" } },
+      });
+      await button("Ditar").click();
+      await expect.element(page.getByText("Permita o microfone para ditar.")).toBeVisible();
+      expect(speech.read()).toEqual([{ call: "listen", language: "pt-BR", locale: "pt-BR" }]);
+    });
+
+    test("has no mic where the phone can't recognize speech", async () => {
+      await show(list, { lists: [groceries], speech: { supported: false } });
+      await expect.element(field("Add an item")).toBeVisible();
+      expect(button("Dictate").query()).toBeNull();
+    });
   });
 });

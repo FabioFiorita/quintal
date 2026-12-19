@@ -27,6 +27,8 @@ const beachWeekend = {
   icon: "luggage",
   items: ["Sunscreen", "Towels", "Swimsuit", "Flip-flops"].map(draft),
 };
+const milkNote = "We are almost out of milk again";
+const eggsNote = "Get some eggs for the weekend too";
 const notAllowed = { enabled: true, consented: false };
 const list = <FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />;
 
@@ -77,7 +79,7 @@ describe.each(["en", "pt-BR"] as const)(
       expect(t("aiConsent.detail")).toContain(
         locale === "en" ? "tag names" : "nomes das etiquetas",
       );
-      await quickAdd().fill("milk");
+      await quickAdd().fill(milkNote);
       await button(t("capture.organize")).click();
       await expect
         .element(question().getByRole("paragraph"))
@@ -88,19 +90,19 @@ describe.each(["en", "pt-BR"] as const)(
       await expect.element(question()).not.toBeInTheDocument();
       expect(sent).toEqual([]);
       expect(aiChoice.current()).toEqual(notAllowed);
-      await expect.element(quickAdd()).toHaveValue("milk");
+      await expect.element(quickAdd()).toHaveValue(milkNote);
 
       await button(t("capture.organize")).click();
       await question()
         .getByRole("button", { name: t("aiConsent.allow") })
         .click();
-      await button(t("list.save")).click();
+      await button(t("try.add")).click();
       await expect.poll(() => itemNames(client)).toEqual(["Bread", "Milk"]);
-      expect(sent).toEqual(["smart add: milk"]);
+      expect(sent).toEqual([`smart add: ${milkNote}`]);
 
-      await quickAdd().fill("eggs");
+      await quickAdd().fill(eggsNote);
       await button(t("capture.organize")).click();
-      await button(t("list.save")).click();
+      await button(t("try.add")).click();
       await expect.poll(() => itemNames(client)).toEqual(["Bread", "Milk", "Eggs"]);
       expect(question().elements()).toHaveLength(0);
     });
@@ -161,7 +163,7 @@ describe.each(["en", "pt-BR"] as const)("AI features in Account on the phone (%s
         before: async (local) => countAiRequests(local, sent),
       },
     );
-    await page.getByRole("textbox", { name: t("try.addPlaceholder") }).fill("milk");
+    await page.getByRole("textbox", { name: t("try.addPlaceholder") }).fill(milkNote);
     await expect.element(button(t("capture.organize"))).toBeVisible();
     await expect.element(button(t("lists.describeIt"))).toBeVisible();
 

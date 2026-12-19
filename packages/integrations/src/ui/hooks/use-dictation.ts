@@ -10,7 +10,7 @@ export interface Dictation {
   readonly supported: boolean;
   readonly listening: boolean;
   readonly problem: SpeechErrorCode | undefined;
-  start(onText: (text: string) => void): void;
+  start(onText: (text: string) => void, onFinish?: () => void): void;
   stop(): void;
   cancel(): void;
   dismiss(): void;
@@ -18,6 +18,7 @@ export interface Dictation {
 
 export function useDictation(speech: SpeechRecognition, language: SpeechLanguage): Dictation {
   const session = useRef<SpeechSession | undefined>(undefined);
+  const cancelled = useRef(false);
   const mounted = useRef(true);
   const [listening, setListening] = useState(false);
   const [problem, setProblem] = useState<SpeechErrorCode>();
@@ -31,8 +32,9 @@ export function useDictation(speech: SpeechRecognition, language: SpeechLanguage
     };
   }, []);
 
-  function start(onText: (text: string) => void) {
+  function start(onText: (text: string) => void, onFinish?: () => void) {
     if (listening) return;
+    cancelled.current = false;
     let ended = false;
     setProblem(undefined);
     setListening(true);
@@ -45,6 +47,7 @@ export function useDictation(speech: SpeechRecognition, language: SpeechLanguage
           ended = true;
           session.current = undefined;
           setListening(false);
+          if (!cancelled.current) onFinish?.();
         },
       })
       .then((opened) => {
@@ -59,7 +62,10 @@ export function useDictation(speech: SpeechRecognition, language: SpeechLanguage
     problem,
     start,
     stop: () => session.current?.stop(),
-    cancel: () => session.current?.cancel(),
+    cancel: () => {
+      cancelled.current = true;
+      session.current?.cancel();
+    },
     dismiss: () => setProblem(undefined),
   };
 }
