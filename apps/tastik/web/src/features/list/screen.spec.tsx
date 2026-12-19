@@ -1,4 +1,4 @@
-import { TastikApiError } from "@tastik/client";
+import { TastikApiError, TastikContractError } from "@tastik/client";
 import type { ListSeed } from "@tastik/client/local";
 import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -453,28 +453,42 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
     expect(await client.listLists()).toEqual([]);
   });
 
-  test("tries a tick again, then says it didn't save, puts it back, and clears the message once a change saves", async () => {
+  test("keeps a tick and tries it again while the connection fails, then saves it", async () => {
     const { client, listId } = await openList([
       { name: "Groceries", kind: "simple", items: [{ name: "Eggs" }, { name: "Milk" }] },
     ]);
     const eggs = page.getByRole("checkbox", { name: "Eggs" });
     const connection = dropConnection(client, ["updateItem"]);
     await eggs.click();
+    await expect.poll(() => connection.failures("updateItem")).toBeGreaterThan(1);
+    await expect.element(eggs).toBeChecked();
+    await expect.element(saveMessage(didntSave)).not.toBeInTheDocument();
+    connection.restore();
+    await expect.poll(async () => (await client.getList(listId)).doneCount).toBe(1);
+    await expect.element(eggs).toBeChecked();
+  });
+
+  test("says a refused tick didn't save, puts it back, and clears the message once a change saves", async () => {
+    const { client, listId } = await openList([
+      { name: "Groceries", kind: "simple", items: [{ name: "Eggs" }, { name: "Milk" }] },
+    ]);
+    const eggs = page.getByRole("checkbox", { name: "Eggs" });
+    client.failNext("updateItem", new TastikContractError(404, "Not found"));
+    await eggs.click();
     await expect.element(saveMessage(didntSave)).toBeVisible();
     await expect.element(eggs).not.toBeChecked();
-    expect(connection.failures("updateItem")).toBe(4);
-    connection.restore();
     await page.getByRole("checkbox", { name: "Milk" }).click();
     await expect.element(saveMessage(didntSave)).not.toBeInTheDocument();
     expect((await client.getList(listId)).doneCount).toBe(1);
   });
 
-  test("keeps the list on screen when the connection drops during a change", async () => {
+  test("keeps the list on screen when a change fails and the list can't reload", async () => {
     const { client } = await openList([
       { name: "Groceries", kind: "simple", items: [{ name: "Eggs" }, { name: "Milk" }] },
     ]);
     await expect.element(page.getByRole("checkbox", { name: "Eggs" })).toBeVisible();
-    const connection = dropConnection(client, ["updateItem", "getList", "listLists"]);
+    const connection = dropConnection(client, ["getList", "listLists"]);
+    client.failNext("updateItem", new TastikContractError(404, "Not found"));
     await page.getByRole("checkbox", { name: "Eggs" }).click();
     await expect.poll(() => connection.failures("getList")).toBeGreaterThan(0);
     await expect.element(saveMessage(didntSave)).toBeVisible();
