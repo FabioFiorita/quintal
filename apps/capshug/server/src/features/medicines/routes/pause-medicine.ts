@@ -3,11 +3,11 @@ import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { pauseMedicine } from "../domain.ts";
 import {
+  changeAlarms,
   errorResponses,
   medicineParams,
   medicineResponse,
   medicineRoutes,
-  medicinesContext,
 } from "./shared.ts";
 
 const route = createRoute({
@@ -30,7 +30,9 @@ export const pauseMedicineRoute = medicineRoutes().openapi(route, async (context
   const { medicineId } = context.req.valid("param");
   const { until } = context.req.valid("json");
   return context.json(
-    await pauseMedicine(await medicinesContext(context, "track"), medicineId, until),
+    await changeAlarms(context, "track", medicineId, async (medicines) =>
+      pauseMedicine(medicines, medicineId, until),
+    ),
     200,
   );
 });

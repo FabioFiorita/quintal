@@ -1,11 +1,11 @@
 import { createRoute } from "@hono/zod-openapi";
 import { archiveMedicine } from "../domain.ts";
 import {
+  changeAlarms,
   errorResponses,
   medicineParams,
   medicineResponse,
   medicineRoutes,
-  medicinesContext,
 } from "./shared.ts";
 
 const route = createRoute({
@@ -26,7 +26,9 @@ const route = createRoute({
 export const archiveMedicineRoute = medicineRoutes().openapi(route, async (context) => {
   const { medicineId } = context.req.valid("param");
   return context.json(
-    await archiveMedicine(await medicinesContext(context, "archive"), medicineId),
+    await changeAlarms(context, "archive", medicineId, async (medicines) =>
+      archiveMedicine(medicines, medicineId),
+    ),
     200,
   );
 });
