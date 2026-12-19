@@ -59,6 +59,8 @@ const stores: Record<string, Store> = {
   rc_billing: "web",
 };
 
+const answerWithinMs = 5_000;
+
 const inactive: Entitlement = { active: false, expiresAt: null };
 
 function failed(): never {
@@ -77,7 +79,8 @@ export function createRevenueCat(
   async function call(url: string, init: RequestInit = {}) {
     const headers = new Headers(init.headers);
     headers.set("authorization", `Bearer ${apiKey}`);
-    return request(url, { ...init, headers }).catch(failed);
+    const signal = AbortSignal.timeout(answerWithinMs);
+    return request(url, { ...init, headers, signal }).catch(failed);
   }
 
   async function read<Schema extends z.ZodType>(response: Response, schema: Schema) {

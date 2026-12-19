@@ -374,7 +374,9 @@ describe("the daily catalog cron", () => {
       reporting: errors.reporting,
     };
 
-    await expect(runCron(catalogSyncCron, dependencies, firstRun)).rejects.toThrow(AnvisaFileError);
+    await expect(runCron(catalogSyncCron, dependencies, firstRun)).rejects.toMatchObject({
+      name: "AnvisaFileError",
+    });
     expect(errors.read()).toEqual([
       { type: "AnvisaFileError", causes: [], where: "job", task: "catalog" },
     ]);

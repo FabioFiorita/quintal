@@ -88,6 +88,18 @@ export async function runReportedJob<Result>(
     return await run();
   } catch (error) {
     reportJobError(reporting, job, error);
-    throw error;
+    throw reportableError(error);
+  }
+}
+
+export function keepValuesOutOfLogs(log: Pick<Console, "error" | "warn"> = console) {
+  for (const level of ["error", "warn"] as const) {
+    const write = log[level].bind(log);
+    log[level] = (...entries: unknown[]) =>
+      write(
+        ...entries.map((entry) =>
+          typeof entry === "object" && entry !== null ? reportableError(entry) : entry,
+        ),
+      );
   }
 }

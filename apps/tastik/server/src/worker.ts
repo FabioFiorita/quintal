@@ -4,7 +4,7 @@ import { limits, liveSocket, phoneOrigins } from "@tastik/contracts";
 import { createApp, desktopOrigin } from "./app.ts";
 import { accountStore, createAuth, socialSignInFromEnv } from "@quintal/auth/server";
 import { resendEmail } from "@quintal/email";
-import { runReportedJob } from "@quintal/integrations/server";
+import { keepValuesOutOfLogs, runReportedJob } from "@quintal/integrations/server";
 import { startServerErrorReporting } from "@quintal/integrations/server/posthog";
 import {
   createRevenueCat,
@@ -38,6 +38,8 @@ import { removeExpiredAccess } from "./features/assistants/job.ts";
 import { assistantStore } from "./features/assistants/store.ts";
 
 export { ListRoom } from "./features/live/room.ts";
+
+keepValuesOutOfLogs();
 
 const app = createApp();
 

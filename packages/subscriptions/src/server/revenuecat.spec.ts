@@ -1,6 +1,6 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import type { PlanPeriod, Store } from "../contracts/codes.pure.ts";
-import { forgetCustomer, subscriptionManagement } from "./domain.ts";
+import { confirmedLapsed, forgetCustomer, subscriptionManagement } from "./domain.ts";
 import { createLocalRevenueCat } from "./local.ts";
 import { createRevenueCat } from "./revenuecat.ts";
 import { testRevenueCat } from "./testing.ts";
@@ -212,6 +212,41 @@ test("an unexpected answer or no connection is a failed check", async () => {
   await expect(offline.entitlement("a")).rejects.toMatchObject({
     code: "subscription_check_failed",
   });
+});
+
+test("a slow answer stops after five seconds and never counts as unsubscribed", async () => {
+  const timeLimit = new AbortController();
+  const timeout = vi.spyOn(AbortSignal, "timeout").mockReturnValue(timeLimit.signal);
+  const slow = createRevenueCat(
+    project,
+    (_input, init) =>
+      new Promise((_resolve, reject) => {
+        init?.signal?.addEventListener("abort", () => reject(timeLimit.signal.reason));
+      }),
+  );
+  const save = vi.fn(async () => {});
+  const lapsed = confirmedLapsed(
+    {
+      store: {
+        existingAccounts: async (ids) => [...ids],
+        get: async () => ({
+          active: true,
+          expiresAt: "2026-12-01T00:00:00.000Z",
+          checkedAt: "2026-11-01T00:00:00.000Z",
+        }),
+        save,
+        rememberReader: async () => {},
+      },
+      revenueCat: slow,
+      now: () => "2026-12-02T00:00:00.000Z",
+    },
+    "a",
+  );
+  await vi.waitFor(() => expect(timeout).toHaveBeenCalledWith(5_000));
+  timeLimit.abort();
+  await expect(lapsed).resolves.toBe(false);
+  expect(save).not.toHaveBeenCalled();
+  timeout.mockRestore();
 });
 
 test("forgetting a customer cancels a renewing web subscription, then deletes the customer", async () => {
