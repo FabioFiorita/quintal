@@ -150,6 +150,7 @@ export function StorePaywall<Plan>({
         <Button
           kind="secondary"
           label={t("checkAgain")}
+          largestScale={1.6}
           loading={check.isPending}
           disabled={storeBusy}
           onPress={() => void checkSubscription(funnel.subscriptionChecked)}
