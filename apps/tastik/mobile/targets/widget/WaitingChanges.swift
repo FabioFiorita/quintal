@@ -75,10 +75,13 @@ extension WidgetList {
 }
 
 /// Makes the widget's changes one at a time: saved first, so the widget shows them without a
-/// connection, then sent.
+/// connection, then sent. iOS draws the widget again only once this is over, so on a weak
+/// connection a change is left waiting instead of holding the widget back.
 actor ListChanges {
   static let shared = ListChanges()
+  private static let patience: TimeInterval = 3
   private var sending = false
+  private var gaveUpAt: Date?
 
   /// The saved lists with the waiting changes on top. Nothing when nobody is signed in.
   static func shown() -> ListSnapshot? {
@@ -86,7 +89,7 @@ actor ListChanges {
   }
 
   func make(_ action: ItemAction, listId: String, itemId: String) async {
-    guard let saved = TastikLists.store.saved(), let client = TastikLists.store.client(for: saved),
+    guard let saved = TastikLists.store.saved(), var client = TastikLists.store.client(for: saved),
       let list = Self.shown()?.lists.first(where: { $0.id == listId }), !list.readOnly,
       let item = list.items.first(where: { $0.id == itemId }),
       let change = action.change(of: item)
@@ -94,6 +97,7 @@ actor ListChanges {
     var waiting = WaitingChanges.read()
     waiting.add(WaitingChange(listId: listId, itemId: itemId, change: change))
     WaitingChanges.write(waiting)
+    client.timeout = Self.patience
     if await sendWaiting(with: client) { await TastikLists.store.refresh(with: client) }
   }
 
@@ -103,6 +107,8 @@ actor ListChanges {
       WaitingChanges.write([])
       return
     }
+    // The redraw right after a tap that couldn't be sent shows it without trying again.
+    if let gaveUpAt, now.timeIntervalSince(gaveUpAt) < Self.patience { return }
     guard let client = TastikLists.store.client(for: saved) else { return }
     let sent = await sendWaiting(with: client)
     if sent || !TastikLists.store.isFresh(at: now) {
@@ -129,6 +135,7 @@ actor ListChanges {
         WaitingChanges.write([])
         return false
       case .refused(status: 429, code: _), .refused(status: 500..., code: _), .offline, .failed:
+        gaveUpAt = .now
         return answered
       case .refused:
         break
