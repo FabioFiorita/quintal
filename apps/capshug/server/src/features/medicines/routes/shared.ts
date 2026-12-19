@@ -4,6 +4,7 @@ import {
   basicMedicineLimit,
   hasBasicTracking,
   hasImportedMedicines,
+  limits,
   type Badge,
   medicineSchema,
   scheduleErrorCodes,
@@ -25,6 +26,7 @@ import type { AchievementStore } from "../../achievements/domain.ts";
 import type { ImportStore } from "../../imports/domain.ts";
 import { createDosesContext, type DoseStore, type DosesContext } from "../../doses/domain.ts";
 import type { ReminderStore } from "../../reminders/domain.ts";
+import { clearReminders } from "../../reminders/push.ts";
 import type { RhythmStore } from "../../rhythm/domain.ts";
 import { MedicinesError, type MedicineStore } from "../domain.ts";
 import { medicineRules } from "../rules.ts";
@@ -134,4 +136,40 @@ export async function medicinesContext(
     now,
     newId: () => crypto.randomUUID(),
   });
+}
+
+async function alarmsAhead(context: DosesContext, medicineId: string, now: string) {
+  const state = await context.store.medicine(context.accountId, medicineId, now);
+  if (state?.medicine.alert !== "alarm") return [];
+  return state.doses
+    .filter(
+      ({ status, source, dueAt }) => status === "pending" && source === "schedule" && dueAt > now,
+    )
+    .sort((a, b) => a.dueAt.localeCompare(b.dueAt));
+}
+
+export async function changeAlarms<Result>(
+  context: Context<MedicinesEnv>,
+  access: "track" | "archive",
+  medicineId: string,
+  change: (medicines: DosesContext) => Promise<Result>,
+) {
+  const { env, req } = context;
+  const medicines = await medicinesContext(context, access);
+  const now = medicines.now();
+  const before = await alarmsAhead(medicines, medicineId, now);
+  const result = await change(medicines);
+  if (before.length > 0) env.waitUntil(clearEndedAlarms());
+  return result;
+
+  async function clearEndedAlarms() {
+    const kept = new Map(
+      (await alarmsAhead(medicines, medicineId, now)).map(({ id, dueAt }) => [id, dueAt]),
+    );
+    const ended = before.filter(({ id, dueAt }) => kept.get(id) !== dueAt).map(({ id }) => id);
+    await clearReminders(env, medicines.accountId, ended.slice(0, limits.dosesPerAction), now, {
+      where: "request",
+      task: `${req.method} ${req.routePath}`,
+    });
+  }
 }

@@ -753,6 +753,128 @@ describe("REM-9: alarm mode", () => {
     ]);
   });
 
+  describe("a change on another phone reaches the alarms a closed one holds", () => {
+    async function ahead(token: string, medicine: Medicine) {
+      const days = await Promise.all(
+        ["2026-12-04", "2026-12-05", "2026-12-06", "2026-12-07"].map(async (date) => {
+          const response = await call(token, "GET", `/today?date=${date}`);
+          expect(response.status).toBe(200);
+          return (await response.json()) as Today;
+        }),
+      );
+      return days
+        .flatMap(({ groups }) => groups.flatMap(({ doses }) => doses))
+        .filter(({ medicineId, dueAt }) => medicineId === medicine.id && dueAt > clock.now);
+    }
+
+    async function change(token: string, method: string, path: string, body?: unknown) {
+      const response = await call(token, method, path, body);
+      expect(response.ok).toBe(true);
+      await server.flushBackground();
+    }
+
+    const silences = (doses: { id: string }[], ...phones: { pushToken: string }[]) =>
+      phones.map(({ pushToken }) => ({
+        to: pushToken,
+        silent: { kind: "doses_resolved", doseIds: doses.map(({ id }) => id) },
+      }));
+
+    async function alarmOnTwoPhones(alert: "alarm" | "notification" = "alarm") {
+      const { token } = await signUp();
+      const medicine = await create(token, "Varfarina", {
+        alert,
+        schedules: [daily(["08:00", "20:00"])],
+      });
+      await create(token, "Losartana", { alert });
+      const phones = [await register(token), await register(token)];
+      const doses = await ahead(token, medicine);
+      expect(doses.length).toBeGreaterThan(5);
+      return { token, medicine, phones, doses, path: `/medicines/${medicine.id}` };
+    }
+
+    const endings = [
+      ["pausing", "POST", "/pause", () => ({ until: null })],
+      ["archiving", "POST", "/archive", () => undefined],
+      ["deleting", "DELETE", "", () => undefined],
+      [
+        "moving off Alarm",
+        "PATCH",
+        "",
+        ({ version }: Medicine) => ({ version, alert: "notification" }),
+      ],
+    ] as const;
+
+    test.each(endings)(
+      "%s: each phone gets one silent push naming the medicine's alarms ahead",
+      async (_, method, action, body) => {
+        const { token, medicine, phones, doses, path } = await alarmOnTwoPhones();
+
+        await change(token, method, `${path}${action}`, body(medicine));
+
+        expect(sent()).toEqual(silences(doses, ...phones));
+      },
+    );
+
+    test.each(endings)(
+      "%s: a medicine without an alarm sends none",
+      async (_, method, action, body) => {
+        const { token, medicine, path } = await alarmOnTwoPhones("notification");
+
+        await change(token, method, `${path}${action}`, body(medicine));
+
+        expect(sent()).toEqual([]);
+      },
+    );
+
+    test("a new evening time leaves today's morning alarm alone", async () => {
+      const { token, medicine, phones, doses, path } = await alarmOnTwoPhones();
+
+      await change(token, "PATCH", path, {
+        version: medicine.version,
+        schedules: [{ ...daily(["08:00", "21:00"]), id: medicine.schedules[0]?.id }],
+      });
+
+      expect(doses[0]?.dueAt).toBe(eightAm);
+      expect(sent()).toEqual(silences(doses.slice(1), ...phones));
+    });
+
+    test("a pause with an end and a treatment end name only the alarms they end", async () => {
+      const { token, phones, doses, path } = await alarmOnTwoPhones();
+      const tomorrowNoon = "2026-12-05T15:00:00.000Z";
+
+      await change(token, "PUT", `${path}/course-end`, {
+        courseEndsAt: tomorrowNoon,
+        courseEndsAtStock: null,
+      });
+      expect(sent()).toEqual(
+        silences(
+          doses.filter(({ dueAt }) => dueAt > tomorrowNoon),
+          ...phones,
+        ),
+      );
+
+      await change(token, "POST", `${path}/pause`, { until: tomorrowNoon });
+      expect(sent()).toEqual(
+        silences(
+          doses.filter(({ dueAt }) => dueAt < tomorrowNoon),
+          ...phones,
+        ),
+      );
+    });
+
+    test("a change that leaves every alarm as it was, and resuming, send none", async () => {
+      const { token, medicine, path } = await alarmOnTwoPhones();
+
+      await change(token, "PATCH", path, { version: medicine.version, color: "green" });
+      expect(sent()).toEqual([]);
+
+      await change(token, "POST", `${path}/pause`, { until: null });
+      sent();
+      await change(token, "POST", `${path}/resume`);
+      expect(sent()).toEqual([]);
+    });
+  });
+
   test("an alarm reported by a device whose token was rejected covers nothing", async () => {
     const ana = await signUp();
     await create(ana.token, "Varfarina", {
