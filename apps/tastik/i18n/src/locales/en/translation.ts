@@ -375,6 +375,7 @@ export default {
   "v4Free.failed": "Your choices didn’t save. Try again.",
   "v4Free.usage": "{{lists}} of 3 lists, {{items}} of 100 items",
   "v4Free.inactive": "This list is read-only.",
+  "v4Free.boughtPro": "Bought Pro before? It still counts.",
   "paywall.readOnly": "Your own lists are read-only until you subscribe.",
   "paywall.subscribe": "Subscribe",
   "paywall.notYet":
@@ -1073,6 +1074,8 @@ export default {
   "welcomeBack.title": "Welcome back to Tastik",
   "welcomeBack.lead":
     "After you sign in, you can choose whether to add these lists to your account.",
+  "welcomeBack.proNote":
+    "Bought Pro before? It still counts. After you sign in, tap Restore purchases with the Apple Account you used to buy it.",
   "welcomeBack.noteHeading": "A note from Fábio",
   "welcomeBack.noteOrigin":
     "I built the first version of Tastik in college to keep my own lists organized. Seeing it help so many people along the way has meant the world to me.",

@@ -53,6 +53,7 @@ export function WelcomeBackScreen() {
   const words: WelcomeBackWords = {
     title: t("welcomeBack.title"),
     lead: t("welcomeBack.lead"),
+    proNote: t("welcomeBack.proNote"),
     noteHeading: t("welcomeBack.noteHeading"),
     noteParagraphs: [t("welcomeBack.noteOrigin"), t("welcomeBack.noteRebuild")],
     signature: t("welcomeBack.signature"),
