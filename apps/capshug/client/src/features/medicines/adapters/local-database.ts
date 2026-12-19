@@ -504,6 +504,7 @@ export function inMemoryDatabase(newId: () => string, isMissedBy: typeof missedB
       if (!doses.some(({ id }) => id === dose.id)) doses = [...doses, dose];
       recordDoseMovement(dose.id, movementId, quantity, 1);
     },
+    historyImportedAt: async () => (receipt?.dosesCount ? receipt.importedAt : undefined),
     async recordMissed(now) {
       doses = doses.map((dose) =>
         isMissedBy(withLabel(dose), now) ? { ...dose, status: "missed" } : dose,

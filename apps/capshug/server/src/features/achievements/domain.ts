@@ -1,6 +1,12 @@
 import type { DoseChanges, DosesContext } from "../doses/domain.ts";
 import { localDateOf } from "../medicines/occurrences.pure.ts";
-import { streakDays, takenOutcome, type TakenDose } from "../reports/domain.ts";
+import {
+  doseScope,
+  streakDays,
+  takenOutcome,
+  withImportedDays,
+  type TakenDose,
+} from "../reports/domain.ts";
 import {
   achievementsOf,
   badgesReached,
@@ -23,14 +29,15 @@ export interface AchievementsContext<Badge extends string> extends DosesContext 
 
 async function countsOf<Badge extends string>(
   context: AchievementsContext<Badge>,
+  importedDays: boolean,
 ): Promise<AchievementCounts> {
-  const now = context.now();
   const person = await context.store.selfPerson(context.accountId);
   if (!person) return { onTimeTotal: 0, onTimeStreak: 0, takenTotal: 0 };
-  const scope = { timeZone: person.timeZone, medicineId: undefined, now };
+  const counted = await doseScope(context, person.timeZone);
+  const scope = importedDays ? withImportedDays(counted) : counted;
   const [taken, onTimeStreak] = await Promise.all([
     context.achievements.takenDoses(context.accountId),
-    streakDays(context, scope, localDateOf(now, person.timeZone)),
+    streakDays(context, scope, localDateOf(scope.now, scope.timeZone)),
   ]);
   const onTime = taken.filter((dose) => takenOutcome(context, dose) === "onTime");
   return { onTimeTotal: onTime.length, onTimeStreak, takenTotal: taken.length };
@@ -40,7 +47,7 @@ export async function readAchievements<Badge extends string>(
   context: AchievementsContext<Badge>,
 ): Promise<Achievements<Badge>> {
   const [counts, earned] = await Promise.all([
-    countsOf(context),
+    countsOf(context, false),
     context.achievements.earned(context.accountId),
   ]);
   return achievementsOf(context.badgeTargets, counts, earned);
@@ -56,8 +63,9 @@ export async function awardAchievements<Badge extends string>(
 
 export async function awardReachedBadges<Badge extends string>(
   context: AchievementsContext<Badge>,
+  importedDays = false,
 ) {
-  const reached = badgesReached(context.badgeTargets, await countsOf(context));
+  const reached = badgesReached(context.badgeTargets, await countsOf(context, importedDays));
   if (reached.length > 0) {
     await context.achievements.award(context.accountId, reached, context.now());
   }

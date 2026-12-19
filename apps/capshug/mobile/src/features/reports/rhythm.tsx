@@ -72,7 +72,7 @@ export function Stat({ value, label }: { value: string; label: string }) {
 }
 
 function Numbers({ rhythm }: { rhythm: Rhythm }) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   return (
     <Section>
       <View className="gap-4 py-2">
@@ -89,6 +89,11 @@ function Numbers({ rhythm }: { rhythm: Rhythm }) {
         </View>
       </View>
       <Calendar days={rhythm.calendar} />
+      {rhythm.countsFrom === null ? null : (
+        <Text variant="quiet">
+          {t("rhythm.countsFrom", { from: calendarDay(locale, rhythm.countsFrom) })}
+        </Text>
+      )}
     </Section>
   );
 }

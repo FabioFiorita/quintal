@@ -22,7 +22,7 @@ import {
 } from "../../ui/index.ts";
 import { localDate } from "../../ui/dates.ts";
 import { useTrackingAccess } from "../paywall/gate.ts";
-import { OverTime, Outcomes, Spending } from "../reports/screen.tsx";
+import { CountsFrom, OverTime, Outcomes, Spending } from "../reports/screen.tsx";
 import { doseStatusText, refillText } from "../history/wording.ts";
 import { formatDay } from "../medicines/course.ts";
 import { ActionsSheet } from "../medicines/actions-sheet.tsx";
@@ -306,6 +306,7 @@ function Charts({ medicineId }: { medicineId: string }) {
       ) : null}
       <View className="gap-1 pt-2">
         {heading}
+        <CountsFrom report={report.data} />
         {empty ? <Text variant="quiet">{t("reports.empty")}</Text> : null}
       </View>
       <Outcomes report={report.data} />

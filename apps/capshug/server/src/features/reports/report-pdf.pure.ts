@@ -12,6 +12,7 @@ export type ReportPdfWording =
   | "reportPdf.title"
   | `reportPdf.period.${ReportPeriod}`
   | "reportPdf.range"
+  | "reportPdf.countsFrom"
   | "reportPdf.summary"
   | "reportPdf.onTimeOne"
   | "reportPdf.onTimeMany"
@@ -377,6 +378,15 @@ export function reportPdf(
     softInk,
     18,
   );
+  if (report.countsFrom !== null) {
+    layout.line(
+      11,
+      "regular",
+      t("reportPdf.countsFrom", { from: formatDate(wording, report.countsFrom) }),
+      softInk,
+      18,
+    );
+  }
   layout.down(14);
   layout.line(13, "bold", t("reportPdf.summary"), ink, 18);
   layout.line(11, "regular", onTimeLine(wording, outcomes), ink, 18);

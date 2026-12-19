@@ -44,6 +44,7 @@ function reportWith(medicines: ReportMedicineFacts[]) {
     period: "week",
     medicineId: null,
     today: "2026-12-04",
+    countsFrom: null,
     timeZone: "America/Sao_Paulo",
     medicines,
     doses: [],

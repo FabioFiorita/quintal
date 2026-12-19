@@ -1,6 +1,7 @@
-import { and, asc, desc, eq, gte, inArray, lt, lte, ne, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, inArray, lt, lte, ne, or, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import { drizzle } from "drizzle-orm/d1";
+import { legacyImports } from "../imports/tables.ts";
 import { medicines, people, schedules, stockMovements } from "../medicines/tables.ts";
 import { nextNotifyAfterUndo } from "../reminders/notices.pure.ts";
 import type { DoseStore } from "./domain.ts";
@@ -174,6 +175,13 @@ export function doseStore(binding: D1Database): DoseStore {
         )
         .orderBy(asc(doses.dueAt), asc(doses.sequence));
       return rows.map(doseRecordOf);
+    },
+    async historyImportedAt(accountId) {
+      const [row] = await db
+        .select({ importedAt: legacyImports.importedAt })
+        .from(legacyImports)
+        .where(and(eq(legacyImports.accountId, accountId), gt(legacyImports.dosesCount, 0)));
+      return row?.importedAt;
     },
     async recentDoses(medicineId, now, limit) {
       const rows = await db

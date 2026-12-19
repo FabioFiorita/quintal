@@ -1,7 +1,14 @@
 import type { DoseChanges, DosesContext } from "../doses/domain.ts";
 import { dosesSince, MedicinesError } from "../medicines/domain.ts";
 import { addDays, localDateOf } from "../medicines/occurrences.pure.ts";
-import { settledDoses, streakDays } from "../reports/domain.ts";
+import {
+  countedDoses,
+  doseScope,
+  settledDoses,
+  startsAfter,
+  streakDays,
+  withImportedDays,
+} from "../reports/domain.ts";
 import { longestStreak, streakLookbackDays } from "../reports/report.pure.ts";
 import {
   chapterFacts,
@@ -16,6 +23,7 @@ import {
   monthSpans,
   onTimeShare,
   rhythmCalendar,
+  rhythmCalendarDays,
   takenCount,
   type Rhythm,
 } from "./rhythm.pure.ts";
@@ -32,11 +40,11 @@ export async function readRhythm(context: DosesContext): Promise<Rhythm> {
   ]);
   const timeZone = person?.timeZone ?? utc;
   const today = localDateOf(now, timeZone);
-  const scope = { timeZone, medicineId: undefined, now };
+  const scope = await doseScope(context, timeZone);
   const settled = person
-    ? await settledDoses(context, scope, firstDay, addDays(today, takenEarlyDays))
+    ? await settledDoses(context, withImportedDays(scope), firstDay, addDays(today, takenEarlyDays))
     : [];
-  const past = settled.filter(({ date }) => date <= today);
+  const past = countedDoses(scope, settled).filter(({ date }) => date <= today);
   const lookbackStart = addDays(today, 1 - streakLookbackDays);
   const current = person
     ? await streakDays(context, scope, today, {
@@ -48,6 +56,7 @@ export async function readRhythm(context: DosesContext): Promise<Rhythm> {
   return {
     today,
     timeZone: person?.timeZone ?? null,
+    countsFrom: startsAfter(scope, addDays(today, 1 - rhythmCalendarDays)),
     streak: { current, longest: Math.max(current, longestStreak(past)) },
     onTimePercent: onTimeShare(past),
     takenTotal: takenCount(settled),
@@ -144,19 +153,17 @@ export async function unlockReachedChapters(context: RhythmContext): Promise<Mil
   ]);
   const timeZone = person?.timeZone ?? utc;
   const today = localDateOf(now, timeZone);
-  const settled = await settledDoses(
-    context,
-    { timeZone, medicineId: undefined, now },
-    firstDay,
-    today,
-  );
+  const scope = await doseScope(context, timeZone);
+  const settled = await settledDoses(context, withImportedDays(scope), firstDay, today);
   const named = states.map(({ medicine }) => ({ medicineId: medicine.id, name: medicine.name }));
   const unlocked: Milestone[] = [];
   for (const milestone of reached) {
     const reachedAt = takenTimes[milestone - 1] ?? now;
     const reachedOn = localDateOf(reachedAt, timeZone);
+    const reachedBeforeImport = scope.countsFrom !== null && reachedOn <= scope.countsFrom;
+    const doses = reachedBeforeImport ? settled : countedDoses(scope, settled);
     const facts = chapterFacts(
-      settled.filter(({ date }) => date <= reachedOn),
+      doses.filter(({ date }) => date <= reachedOn),
       named,
     );
     if (await context.rhythm.unlock(context.accountId, { milestone, unlockedAt: now, facts })) {
@@ -228,7 +235,7 @@ export async function summarizeMonth<Badge extends string>(
     context.store.medicines(context.accountId, dosesSince(now)),
     settledDoses(
       context,
-      { timeZone, medicineId: undefined, now },
+      await doseScope(context, timeZone),
       monthDays(monthBefore(month)).fromDate,
       toDate,
     ),

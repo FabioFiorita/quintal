@@ -39,7 +39,7 @@ export const importLegacyRoute = medicineRoutes().openapi(route, async (context)
   const imports = await importsContext(context);
   const result = await importLegacy(imports, plan);
   if (result.alreadyImported) return context.json(result, 200);
-  await awardReachedBadges(achievementsContext(context, imports));
+  await awardReachedBadges(achievementsContext(context, imports), true);
   await unlockReachedChapters(rhythmContext(context, imports));
   return context.json(result, 201);
 });
