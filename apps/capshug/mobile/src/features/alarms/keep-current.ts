@@ -10,14 +10,15 @@ import { isTransient } from "@quintal/api/client";
 import type { AlarmClock, PhoneAlarm } from "@quintal/apple";
 import type { ErrorReporting } from "@quintal/integrations/mobile";
 import { matchQuery, MutationObserver, type QueryClient } from "@tanstack/react-query";
+import { addDays, localDate } from "../../ui/dates.ts";
 import { oldRemindersKey } from "../reminders/old-reminders.ts";
 import { requiresSubscription } from "../paywall/requires-subscription.ts";
 import { onScheduleChange } from "../reminders/schedule-changes.ts";
-import { alarmHorizonMs, coveredDoses, planAlarms, type PlannedAlarm } from "./plan.ts";
+import { alarmHorizonDays, coveredDoses, planAlarms, type PlannedAlarm } from "./plan.ts";
 
 export const alarmAccessKey = ["capshug-phone", "alarm-access"] as const;
 
-const localDate = (at: number) => new Intl.DateTimeFormat("en-CA").format(at);
+const daysToLoad = Array.from({ length: alarmHorizonDays + 2 }, (_, index) => index - 1);
 
 export function phoneAlarm(
   t: Translate,
@@ -76,7 +77,7 @@ export function keepAlarmsCurrent({
     const at = now();
     const [medicines, ...days] = await Promise.all([
       client.listMedicines(),
-      ...[-alarmHorizonMs, 0, alarmHorizonMs].map((offset) => client.day(localDate(at + offset))),
+      ...daysToLoad.map((days) => client.day(addDays(localDate(at), days))),
     ]);
     const plans = planAlarms(days, medicines, new Date(at).toISOString());
     const names = new Map(medicines.map(({ id, name }) => [id, name]));
