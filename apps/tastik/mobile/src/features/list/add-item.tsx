@@ -1,10 +1,19 @@
 import { useAiChoice } from "@quintal/ai/client";
-import { typedItems, typedText, useNewId, usePreviewItems, worthOrganizing } from "@tastik/client";
+import {
+  typedItems,
+  typedText,
+  useIsOffline,
+  useNewId,
+  usePreviewItems,
+  worthOrganizing,
+} from "@tastik/client";
 import { limits, noteAsItem, smartAddSchema, type ListKind, type NewItem } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
+import { useNavigation, useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { Keyboard, Pressable, View, type TextInputInstance } from "react-native";
 import { Icon, IconButton, Text, TextField, useLanguage } from "../../ui/index.ts";
+import { useIntegrations } from "../../integrations/provider.ts";
 import { useAccountAiChoice, useAiConsent } from "../ai/consent.ts";
 import { useDictationField } from "../dictation/field.tsx";
 import { aiProblemMessage, validName } from "../lists/problems.ts";
@@ -34,7 +43,12 @@ export function AddItem({
   onAdded: (itemId: string) => void;
 }) {
   const { t, locale } = useLanguage();
+  const router = useRouter();
+  const navigation = useNavigation();
+  const offline = useIsOffline();
+  const { haptics } = useIntegrations();
   const input = useRef<TextInputInstance>(null);
+  const openOnceSaved = useRef<string>(undefined);
   const [draft, setDraft] = useState(emptyDraft);
   const [focused, setFocused] = useState(false);
   const [problem, setProblem] = useState<string>();
@@ -67,6 +81,7 @@ export function AddItem({
     return couldBeTagged || worthOrganizing(found, listKind);
   }
   const items = itemsIn(draft);
+  const opensWhenHeld = items.length === 1 && !offline;
   const ready = items.length > 0 && !dictation.listening;
 
   function clearNotes() {
@@ -75,6 +90,7 @@ export function AddItem({
     organizer.reset();
   }
   function write(text: string) {
+    if (text !== "") openOnceSaved.current = undefined;
     setDraft((current) => ({ ...(text.trim() === "" ? emptyDraft : current), text }));
   }
   function rename(text: string) {
@@ -92,7 +108,12 @@ export function AddItem({
     Keyboard.dismiss();
   }
 
-  function add() {
+  function openDetails(itemId: string) {
+    hideKeyboard();
+    router.navigate(`/lists/${listId}/items/${itemId}`);
+  }
+
+  function add({ opens = false } = {}) {
     if (organizer.isPending || items.length === 0) return;
     const batch = items.slice(0, limits.smartAddItems).map((item) => ({
       ...item,
@@ -109,8 +130,15 @@ export function AddItem({
     clearNotes();
     const rest = items.slice(limits.smartAddItems);
     setDraft(rest.length === 0 ? emptyDraft : { ...draft, text: textOf(rest) });
-    additions.add(batch, draft);
-    onAdded(batch.at(-1)!.id);
+    const { id } = batch.at(-1)!;
+    openOnceSaved.current = opens ? id : undefined;
+    if (opens) hideKeyboard();
+    additions.add(batch, draft, () => {
+      if (openOnceSaved.current !== id) return;
+      openOnceSaved.current = undefined;
+      if (navigation.isFocused()) openDetails(id);
+    });
+    onAdded(id);
   }
 
   function textOf(written: readonly NewItem[]) {
@@ -153,7 +181,7 @@ export function AddItem({
 
   return (
     <View className="gap-2.5">
-      <AddedNote additions={additions} />
+      <AddedNote additions={additions} onDetails={openDetails} />
       <View className="overflow-hidden rounded-2xl border border-input bg-card">
         {ready && !draft.asOne && saysMoreThanItsText(items) ? (
           <UnderstoodItems
@@ -191,7 +219,7 @@ export function AddItem({
               onChange={rename}
               lines="note"
               placeholder={dictation.placeholder(placeholder)}
-              onSubmit={ready ? add : undefined}
+              onSubmit={ready ? () => add() : undefined}
             />
           </View>
           <OrganizeButton
@@ -212,7 +240,11 @@ export function AddItem({
                   : t("capture.addAll", { number: numbers(locale)(items.length) })
               }
               disabled={organizer.isPending}
-              onPress={add}
+              onPress={() => add()}
+              onHold={() => {
+                if (opensWhenHeld) haptics.tap("step");
+              }}
+              onHoldEnd={() => add({ opens: opensWhenHeld })}
             />
           ) : (
             <View className="p-1">{dictation.mic}</View>

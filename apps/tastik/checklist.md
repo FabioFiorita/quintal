@@ -305,6 +305,8 @@ This file is temporary. Each entry is one feature of the first release, with the
 - Check: add 3 items in a row without leaving the field → 3 rows in order.
   - phone: "milk, 6 eggs" in a Stepper list → two rows above the text, then 2 items added with counts 1 and 6; Undo → both go and the text is back.
   - phone: the arrow at the left of the field hides the keyboard and keeps the text.
+  - phone: add one item → the note offers Details beside Undo, and Details opens the item's page; add two together → only Undo. The note goes away after 10 seconds.
+  - phone: hold the send button with one item typed and let go → it's added and its page opens; with several, or offline → only added.
 
 ### ITM-2 Tick and untick
 

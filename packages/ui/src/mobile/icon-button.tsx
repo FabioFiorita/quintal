@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { Pressable, View } from "react-native";
 import { ButtonSpinner, pressState } from "./button.tsx";
 import { Icon, type IconName, type IconTone } from "./icon.tsx";
@@ -19,6 +20,8 @@ export function IconButton({
   icon,
   label,
   onPress,
+  onHold,
+  onHoldEnd,
   kind = "plain",
   size = "default",
   tone,
@@ -29,6 +32,8 @@ export function IconButton({
   icon: IconName;
   label: string;
   onPress: () => void;
+  onHold?: () => void;
+  onHoldEnd?: () => void;
   kind?: keyof typeof kinds;
   size?: "default" | "field" | "inset";
   tone?: IconTone;
@@ -39,6 +44,16 @@ export function IconButton({
   const inset = size === "inset";
   const primary = kind === "primary";
   const press = pressState({ loading, disabled });
+  const held = useRef(false);
+  function hold() {
+    held.current = true;
+    onHold?.();
+  }
+  function letGo() {
+    if (!held.current) return;
+    held.current = false;
+    onHoldEnd?.();
+  }
   return (
     <Pressable
       accessibilityRole="button"
@@ -46,6 +61,8 @@ export function IconButton({
       accessibilityState={{ selected, ...press.accessibilityState }}
       hitSlop={inset ? 0 : 10}
       onPress={onPress}
+      onLongPress={onHoldEnd ? hold : undefined}
+      onPressOut={letGo}
       disabled={press.disabled}
       className={`${size === "default" ? "size-10" : "size-12"} items-center justify-center rounded-4xl ${inset ? "active:opacity-80" : `${kinds[kind].box} ${selected ? kinds[kind].selected : ""}`} ${press.dimmed}`}
     >

@@ -206,6 +206,7 @@ function stackRoutes() {
 
 const navigation = {
   goBack: () => remove("navigation.goBack"),
+  isFocused: () => history.focused ?? true,
   getState: () => {
     const routes = stackRoutes();
     return { index: routes.length - 1, routes };
