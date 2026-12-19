@@ -47,7 +47,7 @@ above it. A thin line tops the bar while fields continue under it or the keyboar
 open, and goes away once everything fits above it. A failed save scrolls to its message at the end of the form. Stop sharing
 and Leave stay with the members, and someone who can't invite sees no bar at the
 bottom of Sharing. The import offer pins Bring them in, Try again or Continue the same way,
-with Not now under the text. Renaming a tag and the display name asked before sharing open
+with Not now right below. Renaming a tag and the display name asked before sharing open
 as sheets at the height of their content, with Save under the field.
 
 ## Kanban
