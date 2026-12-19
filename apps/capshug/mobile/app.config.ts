@@ -58,7 +58,7 @@ const config: ExpoConfig = {
     appleTeamId: identity.appleTeamId,
     infoPlist: { CFBundleAllowMixedLocalizations: true, NSAlarmKitUsageDescription: alarmReason },
     appStoreUrl: "https://apps.apple.com/app/id1580757092",
-    deploymentTarget: "27.0",
+    deploymentTarget: "26.1",
     supportsTablet: true,
     associatedDomains: [
       "webcredentials:capshug.fabiofiorita.com",
