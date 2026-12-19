@@ -143,10 +143,13 @@ export function AddItem({
   const trouble =
     problem ??
     (organizer.isError ? aiProblemMessage(t, locale, organizer.error) : dictation.problem);
-  const placeholder =
-    listKind === "stepper" || listKind === "calculator"
-      ? t(`capture.placeholder.${listKind}`)
-      : t("try.addPlaceholder");
+  const placeholder = {
+    simple: t("try.addPlaceholder"),
+    stepper: t("capture.placeholder.stepper"),
+    calculator: t("capture.placeholder.calculator"),
+    kanban: t("try.addPlaceholder"),
+    multi: t("try.addPlaceholder"),
+  }[listKind];
 
   return (
     <View className="gap-2.5">
