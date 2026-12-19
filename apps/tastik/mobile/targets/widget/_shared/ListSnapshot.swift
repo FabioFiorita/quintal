@@ -1,7 +1,7 @@
 import Foundation
 import QuintalAppleKit
 
-enum Stage: String, Codable, Sendable {
+enum Stage: String, Codable, CaseIterable, Sendable {
   case todo
   case doing
   case done
