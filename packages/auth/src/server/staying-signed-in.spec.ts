@@ -46,7 +46,8 @@ afterAll(async () => {
 async function call(path: string, headers: Headers, init: RequestInit = {}) {
   const response = await server.fetch(`${testOrigin}/api/auth${path}`, { ...init, headers });
   expect(response.status, path).toBe(200);
-  if (!(tokenSessionHeader in headers)) await expectNoToken(path, response, headers);
+  if (!(tokenSessionHeader in headers) || "cookie" in headers)
+    await expectNoToken(path, response, headers);
   return response;
 }
 
@@ -145,8 +146,11 @@ test.each(signInPaths)(
   },
 );
 
-test("a signed-in browser never reads its session token, whatever it asks for", async () => {
-  const browsing = { ...browser, cookie: cookieIn(await signUp(browser)) };
+test.each([
+  ["as it is", {}],
+  ["from a script that claims to be an app", { [tokenSessionHeader]: "true" }],
+])("a signed-in browser never reads its session token, %s", async (_case, claim) => {
+  const browsing = { ...browser, ...claim, cookie: cookieIn(await signUp(browser)) };
   expect(sessionTokenIn(browsing.cookie)).toEqual(expect.any(String));
   for (const path of ["/get-session", "/list-sessions", "/signed-in-devices", "/list-accounts"]) {
     expect(await (await call(path, browsing)).json(), path).not.toBeNull();

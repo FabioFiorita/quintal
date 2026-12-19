@@ -55,7 +55,7 @@ async function withoutSessionToken(response: Response) {
 
 async function withTokensOnlyForApps(response: Response, request: Request) {
   if (new URL(request.url).pathname === desktopSignInPaths.token) return response;
-  const keepsToken = request.headers.has(tokenSessionHeader);
+  const keepsToken = request.headers.has(tokenSessionHeader) && !request.headers.has("cookie");
   const pending = pendingTwoFactorCookie(response);
   if (keepsToken && !pending) return response;
   const answer = new Response(
