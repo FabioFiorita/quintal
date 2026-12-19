@@ -43,18 +43,21 @@ afterAll(async () => {
   vi.unstubAllGlobals();
 });
 
-async function post(path: string, body: unknown, headers: Headers) {
-  const response = await server.fetch(`${testOrigin}/api/auth${path}`, {
-    method: "POST",
-    headers: { "content-type": "application/json", ...headers },
-    body: JSON.stringify(body),
-  });
+async function call(path: string, headers: Headers, init: RequestInit = {}) {
+  const response = await server.fetch(`${testOrigin}/api/auth${path}`, { ...init, headers });
   expect(response.status, path).toBe(200);
+  if (!(tokenSessionHeader in headers)) await expectNoToken(path, response, headers);
   return response;
 }
 
-const checkSession = (headers: Headers) =>
-  server.fetch(`${testOrigin}/api/auth/get-session`, { headers });
+const post = (path: string, body: unknown, headers: Headers) =>
+  call(
+    path,
+    { "content-type": "application/json", ...headers },
+    { method: "POST", body: JSON.stringify(body) },
+  );
+
+const checkSession = (headers: Headers) => call("/get-session", headers);
 
 const tokenIn = (response: Response) => response.headers.get("set-auth-token");
 const cookieIn = (response: Response) =>
@@ -62,6 +65,16 @@ const cookieIn = (response: Response) =>
     .getSetCookie()
     .map((cookie) => cookie.split(";")[0])
     .join("; ");
+const sessionTokenIn = (cookie = "") =>
+  /session_token=([^.;]+)/.exec(decodeURIComponent(cookie))?.[1] ?? [];
+
+async function expectNoToken(path: string, response: Response, { cookie }: Headers) {
+  const tokens = [sessionTokenIn(cookie), sessionTokenIn(cookieIn(response))].flat();
+  const headers = [...response.headers].filter(([name]) => name !== "set-cookie");
+  const readable = `${JSON.stringify(headers)} ${await response.clone().text()}`;
+  for (const token of tokens) expect(readable, path).not.toContain(token);
+}
+
 const bearerIn = (response: Response) => ({ authorization: `Bearer ${tokenIn(response)}` });
 
 const signUp = (headers: Headers) => post("/sign-up/email", { ...ana, name: "" }, headers);
@@ -131,6 +144,25 @@ test.each(signInPaths)(
     });
   },
 );
+
+test("a signed-in browser never reads its session token, whatever it asks for", async () => {
+  const browsing = { ...browser, cookie: cookieIn(await signUp(browser)) };
+  expect(sessionTokenIn(browsing.cookie)).toEqual(expect.any(String));
+  for (const path of ["/get-session", "/list-sessions", "/signed-in-devices", "/list-accounts"]) {
+    expect(await (await call(path, browsing)).json(), path).not.toBeNull();
+  }
+  await post("/update-user", { name: "Ana" }, browsing);
+  const changed = await post(
+    "/change-password",
+    {
+      currentPassword: ana.password,
+      newPassword: "a brand new password",
+      revokeOtherSessions: true,
+    },
+    browsing,
+  );
+  expect(await signedIn({ cookie: cookieIn(changed) })).toBe(true);
+});
 
 const day = 24 * 60 * 60 * 1000;
 
