@@ -261,7 +261,7 @@ export default {
   "privacy.services.4":
     "When you describe a list, Tastik sends your description to our AI provider, Anthropic. Smart Add sends it your note, the list’s name and type, and all tag names on that list. You can turn off AI features in Settings or Account.",
   "privacy.services.5":
-    "By default, Anthropic doesn’t use what Tastik sends, or the AI’s answers, to train its models, and deletes both within 30 days. If Anthropic’s systems flag something as breaking its usage policy, it can keep it for up to 2 years. It may also keep data longer when the law requires it or to act on misuse.",
+    "By default, Anthropic doesn’t train its models on this data. It may keep requests and responses for up to 30 days, or longer if required by law or needed to protect people or services.",
   "privacy.keep.title": "How long it's kept",
   "privacy.keep.1":
     "Your lists stay until you delete them. A deleted list can remain in Cloudflare's recovery copies for up to 30 days. Visit and error records are kept for up to one year, then deleted.",

@@ -794,7 +794,7 @@ export default {
   "aiAdd.limitReached":
     "You've reached this month's limit for reading photos and sentences. It resets on {{date}}.",
   "aiAdd.failed":
-    "AI features are having trouble right now. Wait a moment and try again, or enter it by hand.",
+    "AI features aren't available right now. Enter the medicine by hand, or try again later.",
   "aiAdd.nothingFound": "No medicine was found. Try another photo or sentence.",
   "aiAdd.cameraDenied":
     "Capshug can't use the camera. Allow it in your device's settings, or choose a photo.",

@@ -263,7 +263,7 @@ export default {
   "privacy.services.4":
     "Quando você descreve uma lista, o Tastik envia sua descrição à Anthropic, nossa fornecedora de IA. A Adição inteligente envia a ela sua anotação, o nome e o tipo da lista e os nomes de todas as etiquetas dela. Você pode desativar os recursos de IA em Ajustes ou Conta.",
   "privacy.services.5":
-    "Por padrão, a Anthropic não usa o que o Tastik envia, nem as respostas da IA, para treinar modelos, e apaga tudo em até 30 dias. Se os sistemas da Anthropic sinalizarem algo como violação da política de uso dela, ela pode guardar isso por até 2 anos. Ela também pode guardar dados por mais tempo quando a lei exigir ou para agir contra o uso indevido.",
+    "Por padrão, a Anthropic não usa esses dados para treinar modelos. Ela pode guardar pedidos e respostas por até 30 dias, ou por mais tempo se a lei exigir ou se for necessário para proteger pessoas ou serviços.",
   "privacy.keep.title": "Por quanto tempo fica guardado",
   "privacy.keep.1":
     "Suas listas ficam guardadas até você apagá-las. Uma lista apagada pode continuar nas cópias de recuperação da Cloudflare por até 30 dias. Os registros de visitas e erros ficam guardados por até um ano e depois são apagados.",

@@ -88,7 +88,7 @@ describe("a new list on the phone", () => {
     );
   });
 
-  test("says Tastik couldn't make the list when the model fails", async () => {
+  test("says Tastik couldn't make the list when the model fails, and a list can still be named", async () => {
     const { client } = await show(<NewListScreen />);
     await describeList("Packing for a beach weekend");
     await expect
@@ -96,6 +96,10 @@ describe("a new list on the phone", () => {
       .toBeVisible();
     expect(await client.listLists()).toEqual([]);
     expect(routerNavigations()).toEqual([]);
+    await nameByHand();
+    await page.getByRole("textbox", { name: "List name" }).fill("Beach weekend");
+    await page.getByRole("button", { name: "Create", exact: true }).click();
+    await expect.poll(() => client.listLists()).toMatchObject([{ name: "Beach weekend" }]);
   });
 
   test("names the day the monthly limit resets", async () => {

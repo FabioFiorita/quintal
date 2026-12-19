@@ -805,7 +805,7 @@ export default {
   "aiAdd.limitReached":
     "Você chegou ao limite do mês para ler fotos e frases. Ele renova em {{date}}.",
   "aiAdd.failed":
-    "Os recursos de IA estão com problema no momento. Tente de novo em breve ou adicione à mão.",
+    "Os recursos de IA não estão disponíveis agora. Adicione o remédio à mão ou tente de novo mais tarde.",
   "aiAdd.nothingFound": "Nenhum remédio encontrado. Tente outra foto ou frase.",
   "aiAdd.cameraDenied":
     "O Capshug não pode usar a câmera. Permita nos ajustes do aparelho ou escolha uma foto.",

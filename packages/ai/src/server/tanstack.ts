@@ -1,7 +1,7 @@
 import { chat, type AnyTextAdapter } from "@tanstack/ai";
 import { createAnthropicChat } from "@tanstack/ai-anthropic";
 import { z } from "zod";
-import { AiError } from "../models/error.pure.ts";
+import { AiError, ClaudeOutOfCredit } from "../models/error.pure.ts";
 import type { AiModel, AiRequest } from "../models/model.ts";
 
 export const claudeModel = "claude-haiku-5-5";
@@ -18,6 +18,10 @@ function userMessage(request: AiRequest<unknown>) {
       })),
     ],
   };
+}
+
+function outOfCredit(cause: unknown) {
+  return cause instanceof Error && /credit balance is too low/i.test(cause.message);
 }
 
 export function createTanStackModel(adapter: AnyTextAdapter): AiModel {
@@ -47,6 +51,7 @@ export function createTanStackModel(adapter: AnyTextAdapter): AiModel {
         }
         return request.schema.parse(output);
       } catch (cause) {
+        if (outOfCredit(cause)) throw new ClaudeOutOfCredit({ cause });
         throw new AiError("ai_failed", { cause });
       }
     },

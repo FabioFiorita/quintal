@@ -144,6 +144,27 @@ describe("the Claude model's key", () => {
   );
 });
 
+test("an account without credit fails under its own name, after one request", async () => {
+  claude.answers.push(
+    Response.json(
+      {
+        type: "error",
+        error: {
+          type: "invalid_request_error",
+          message:
+            "Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.",
+        },
+      },
+      { status: 400, headers: { "x-should-retry": "false" } },
+    ),
+  );
+  await expect(createClaudeModel("claude-key").generate(okRequest)).rejects.toMatchObject({
+    name: "ClaudeOutOfCredit",
+    code: "ai_failed",
+  });
+  expect(claude.fetch).toHaveBeenCalledOnce();
+});
+
 describe("an answer Claude didn't finish, sent with HTTP 200", () => {
   test.each([
     ["a refusal before any text", "", "refusal"],

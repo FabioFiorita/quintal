@@ -293,6 +293,27 @@ test("an AI provider failure is reported for alerting, while hitting the monthly
       { type: "AiError", causes: [], where: "request", task: "POST /api/lists/describe-claude-v1" },
     ]);
 
+    const list = { id: crypto.randomUUID(), name: "Groceries", kind: "simple" };
+    const post = (path: string, sent: unknown) =>
+      server.fetch(`${testOrigin}/api/lists${path}`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(sent),
+      });
+    expect((await post("", list)).status).toBe(201);
+    for (const path of ["smart-add-claude-v1", "preview-claude-v1"]) {
+      const kept = await post(`/${list.id}/items/${path}`, { note: "milk" });
+      expect(await kept.json()).toMatchObject({ fallback: true, items: [{ name: "milk" }] });
+    }
+    expect(server.errorReports().slice(1)).toEqual(
+      ["smart-add-claude-v1", "preview-claude-v1"].map((path) => ({
+        type: "AiError",
+        causes: [],
+        where: "request",
+        task: `POST /api/lists/:listId/items/${path}`,
+      })),
+    );
+
     server.ai.unreachable = false;
     const limited = await server.fetchWith(
       {
@@ -309,7 +330,7 @@ test("an AI provider failure is reported for alerting, while hitting the monthly
       { method: "POST", headers, body },
     );
     expect(limited.status).toBe(429);
-    expect(server.errorReports()).toHaveLength(1);
+    expect(server.errorReports()).toHaveLength(3);
   } finally {
     await server.dispose();
   }
