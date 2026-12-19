@@ -1117,7 +1117,7 @@ export default {
   "md.links": "Links",
   "privacy.description": "What Capshug keeps about you, why, and what you can do about it.",
   "privacy.ai.provider":
-    "With your permission, OpenAI can also turn facts about your doses, including medicine names, into sentences for your rhythm chapters and monthly summaries. You can always add medicines by hand and read the facts without AI.",
+    "The same permission covers rhythm chapters and monthly summaries. When you open one, Capshug can send medicine names and dose statistics to OpenAI to write the summary. The server saves the sentences so you can read them again.",
   "privacy.site.title": "This website",
   "privacy.site.1":
     "This website counts page views through PostHog. It records the page and its language, the example schedule you try and the button you press to get the app, and for an error, the message and your browser and system. It sets no cookies and stores nothing on your device, so visits aren't linked to each other or to your account. Cloudflare serves the website.",
@@ -1127,7 +1127,7 @@ export default {
   "terms.account.2":
     "You can delete your account at any time in Settings. That deletes every medicine, dose and refill in it. An App Store subscription keeps renewing until you cancel it.",
   "terms.subscription.2":
-    "When a subscription ends, you can still read your medicines and history, and nothing is deleted. Reminders for the medicines you saved keep coming for 30 days, then stop. Subscribe again to get them back, mark doses as taken or change your medicines.",
+    "If your subscription ends, you can still view your medicines and history. The following limits apply unless you own Pro. Reminders for the medicines you saved keep coming for 30 days, then stop. During those 30 days you can't mark doses from a reminder. Subscribe again to edit medicines, log doses or manage stock.",
   "terms.site.title": "This website",
   "terms.site.1":
     "These terms also cover this website. You can read, share and link to it. Don't present its text or design as your own.",
@@ -1151,38 +1151,42 @@ export default {
   "support.delete.1":
     "In Settings, open Sign-in and security and choose Delete account. Your account and every medicine, dose and refill in it are deleted. An App Store subscription keeps renewing until you cancel it.",
   "privacy.title": "Privacy Policy",
-  "privacy.updated": "Updated December 14, 2026",
+  "privacy.updated": "Updated December 15, 2026",
   "privacy.intro":
-    "This policy explains what Capshug keeps about you, why, and what you can do about it. It follows Brazil's data protection law, the LGPD.",
+    "This policy explains how Capshug uses your data and what rights you have under Brazil's data protection law (LGPD).",
   "privacy.who.title": "Who is responsible",
   "privacy.who.1":
     "Fábio Fiorita makes Capshug and is responsible for your data. Write to {{email}} about anything in this policy.",
   "privacy.server.title": "What the server keeps",
   "privacy.server.1":
-    "Your medicines, schedules, dose history, refills and account are stored on Capshug's server at {{server}}, so they sync between your devices and reminders arrive on time.",
+    "Your account, medicines, schedules, dose history and refills are stored on Capshug's server at {{server}} so you can use them across devices.",
+  "privacy.import":
+    "If you import data from the old app, the server saves it in your account. To avoid importing it twice, it also records when you imported it, the source version and how many medicines, schedules, doses, refills and badges came over. The old files stay on your device.",
   "privacy.server.2":
     "You sign in with Apple, with Google, or with your email address and a password. With Apple, the server gets your name, if you choose to share it, and your email address or, if you choose Hide My Email, an address from Apple that forwards to yours. With Google, it gets your name, your email address and a link to your profile picture. With either, it keeps what Apple or Google sends to confirm the sign-in. A password is kept only in a scrambled form that can't be turned back into it. If you turn on two-step sign-in, the server also keeps the key your authenticator app uses and your backup codes, encrypted.",
   "privacy.server.3":
-    "Medicines and doses are health information, which the LGPD treats as sensitive. Capshug uses them only to remind you, show your history and reports, and keep track of your stock. They're never sold or used for advertising.",
+    "The LGPD treats health information such as your medicines and doses as sensitive. Capshug uses it for reminders, stock, history, reports and the optional AI features below. Capshug never sells this information or uses it for advertising.",
   "privacy.server.4":
     "For each phone you sign in on, the server keeps a sign-in record with its IP address and system, to protect your account, plus the phone's notification address and time zone, so reminders reach it at the right hour. Signing out deletes them.",
   "privacy.server.5":
     "If you start the free week, Capshug emails you once, two days before it ends, to say when it ends and where to manage the subscription. To write it in your language, with the date where you are, the server keeps your phone's language and the time zone it connects from, as of the last time it checked your subscription. The email has no advertising.",
   "privacy.reminders.title": "Reminders",
   "privacy.reminders.1":
-    "The server sends reminders through Expo's push service and Apple's notification service. A reminder includes the medicine's name, so you know what to take.",
+    "The server sends reminders through Expo's push service and Apple's notification service. A dose reminder can include the medicine's name, so you know what to take.",
   "privacy.ai.title": "How Capshug uses AI",
   "privacy.ai.1":
-    "When you add a medicine from a photo, by speaking or by describing it, Capshug sends that photo or text to OpenAI to fill in the medicine's details for you to check.",
+    "The app asks for permission before it first sends data to OpenAI on this device. If you allow it and add a medicine by photo or description, Capshug sends that photo or text to OpenAI. Check the details before saving.",
+  "privacy.choice":
+    "To stop new requests on this device, turn off AI features (OpenAI) in Settings. This leaves saved summaries in your account. You can enter medicines by hand and read dose statistics without AI.",
   "privacy.ai.2":
-    "Capshug discards the photo after reading it. By default, OpenAI doesn't use API data for training, but it may keep it for up to 30 days to detect abuse.",
+    "Capshug discards the photo after reading it and asks OpenAI not to store the response. By default, OpenAI doesn't train models on API data. Its abuse monitoring logs may include requests and responses for up to 30 days, or longer for legal or safety reasons.",
   "privacy.ai.3":
-    "When you speak, your phone's own speech recognition turns it into text before Capshug sees it.",
+    "If you dictate a description, your phone's speech service turns your voice into text. Depending on the device, that service may process audio online. Capshug sends the text to OpenAI, without the audio.",
   "privacy.analytics.title": "Analytics and crash reports",
   "privacy.analytics.1":
-    "Capshug counts which screens are opened and which doses are taken, and records crashes, through PostHog, to improve the app. PostHog gets only a random ID kept on your phone, never your account or email.",
+    "Capshug collects usage statistics and error reports through PostHog to improve the app. The app uses a random ID on your phone instead of your account ID or email.",
   "privacy.analytics.2":
-    "They never carry medicine names, amounts, times, your onboarding answers or other health details. They record which screen or step you opened, its language, which plan you chose and, for each dose taken, only whether it was on time or late, and, for the move from the old app, only whether its data was found on this phone and whether it came in. A crash records the error and your phone's system.",
+    "Usage events never carry medicine names, amounts, times or your onboarding answers. They record screens and steps, language, sign-in, import results, how you added a medicine, the report period and whether you filtered it, purchases and subscription status. For each dose you mark as taken, they record only whether it was on time or late. Error reports include the error and your phone's system or the server task that failed.",
   "privacy.analytics.3": "No profile of you is built for advertising.",
   "privacy.services.title": "Services that handle data",
   "privacy.services.1":
@@ -1195,7 +1199,7 @@ export default {
   "privacy.changes.title": "Changes",
   "privacy.changes.1": "When this policy changes, the date at the top changes too.",
   "terms.title": "Terms of Use",
-  "terms.updated": "Updated December 7, 2026",
+  "terms.updated": "Updated December 15, 2026",
   "terms.intro": "These terms cover using Capshug on your phone and its server.",
   "terms.what.title": "What Capshug is",
   "terms.what.1":
@@ -1207,13 +1211,15 @@ export default {
     "A reminder can arrive late or not at all, for example when your phone is off or offline. Don't rely on Capshug alone for a dose you can't miss.",
   "terms.data.title": "Your data",
   "terms.data.1":
-    "The Privacy Policy explains what Capshug keeps on its server, what it sends to its AI provider when you add a medicine with AI, and what its analytics record.",
+    "The Privacy Policy explains what Capshug keeps on its server, what it sends to its AI provider with your permission for medicine entries and summaries, and what its analytics record.",
   "terms.account.title": "Your account",
   "terms.account.1":
-    "Keep your password to yourself and your inbox safe. Anyone with either can get into your account. Your medicines are yours, and Capshug stores them only to remind you and show them to you.",
+    "Keep your password private and protect your email account. Anyone who signs in to your account can see your medicines and dose history.",
   "terms.subscription.title": "Subscription",
+  "terms.pro":
+    "If you bought Pro in the old app, you don't need a subscription. If your purchase doesn't appear after sign-in, choose Restore purchases with the Apple Account you used to buy Pro. Importing medicines is separate from restoring Pro.",
   "terms.subscription.1":
-    "Capshug needs a subscription. The App Store sets the final price where you live and handles payment, renewal, the free trial and refunds. You can cancel at any time in the App Store's subscription settings.",
+    "A subscription gives you full access. The App Store sets the final price where you live and handles payment and refunds. If you qualify for a free trial, it turns into a paid subscription unless you cancel. Subscriptions renew automatically. You can cancel at any time in the App Store's subscription settings. To avoid a charge, cancel at least 24 hours before the trial or current period ends.",
   "terms.fair.title": "Fair use",
   "terms.fair.1":
     "Each account can read a limited number of photos and descriptions with AI each month. Past that, Capshug asks you to wait or to add medicines by hand. Don't try to break Capshug or overload it. An account that does may be closed.",
