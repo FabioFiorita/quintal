@@ -52,7 +52,6 @@ function byStage(items: readonly ItemSource[]) {
   );
 }
 
-/** One list as the widget shows it: the rows the phone app would show first, in the same order. */
 export function widgetList<Kind extends string, Icon extends string, Color extends string>(
   list: ListSource<Kind, Icon, Color>,
   items: readonly ItemSource[],

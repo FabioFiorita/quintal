@@ -1,20 +1,8 @@
-import { createAppleWidgetShelf } from "@quintal/apple/mobile";
-import { focusManager } from "@tanstack/react-query";
-import { Platform } from "react-native";
+import { keepAppleWidgetsCurrent } from "@quintal/apple/mobile";
 import { appGroup } from "../../../identity.ts";
-import { keepWidgetsCurrent } from "./keep-current.ts";
 import { appShortcuts } from "./shortcuts.ts";
+import { doseWidgetSource, type WidgetSourceOptions } from "./source.ts";
 
-type StartOptions = Omit<Parameters<typeof keepWidgetsCurrent>[0], "shelf" | "appReturns">;
-
-export function startWidgets(options: StartOptions) {
-  if (Platform.OS !== "ios") return;
-  keepWidgetsCurrent({
-    ...options,
-    shelf: createAppleWidgetShelf(appGroup, { shortcuts: appShortcuts }),
-    appReturns: (onReturn) =>
-      focusManager.subscribe((focused) => {
-        if (focused) onReturn();
-      }),
-  });
+export function startWidgets(options: WidgetSourceOptions) {
+  keepAppleWidgetsCurrent(doseWidgetSource(options), { appGroup, shortcuts: appShortcuts });
 }

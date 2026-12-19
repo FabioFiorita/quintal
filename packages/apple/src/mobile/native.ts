@@ -1,6 +1,9 @@
+import { focusManager } from "@tanstack/react-query";
 import { requireNativeModule } from "expo";
 import * as SecureStore from "expo-secure-store";
+import { Linking, Platform } from "react-native";
 import type { AlarmAccess, AlarmClock } from "./alarms.ts";
+import { keepWidgetsCurrent, type WidgetSource } from "./keep-current.ts";
 import { sharedSessionStore } from "./session.ts";
 import { widgetProblemFile, widgetSnapshotFile, type WidgetShelf } from "./widgets.ts";
 
@@ -58,7 +61,27 @@ export function createAppleWidgetShelf(
   };
 }
 
-export function followRequestedPages(open: (path: string) => void): () => void {
+export function keepAppleWidgetsCurrent(
+  source: WidgetSource,
+  { appGroup, shortcuts }: { appGroup: string; shortcuts?: string },
+) {
+  if (Platform.OS !== "ios") return;
+  keepWidgetsCurrent({
+    ...source,
+    shelf: createAppleWidgetShelf(appGroup, { shortcuts }),
+    appReturns: (onReturn) =>
+      focusManager.subscribe((focused) => {
+        if (focused) onReturn();
+      }),
+  });
+}
+
+export function openRequestedPages(linkTo: (path: string) => string): () => void {
+  if (Platform.OS !== "ios") return () => {};
+  return followRequestedPages((path) => void Linking.openURL(linkTo(path)));
+}
+
+function followRequestedPages(open: (path: string) => void): () => void {
   const module = native();
   const openWaiting = () => {
     const path = module.takeRequestedPage();
