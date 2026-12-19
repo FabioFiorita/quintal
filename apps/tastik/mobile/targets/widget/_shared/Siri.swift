@@ -1,3 +1,7 @@
+// Only in the app. iOS runs an action that the widget also has inside the widget while the app is
+// closed, and there it finds no App Shortcuts and refuses. CI compiles only the widget, so it sets
+// CHECK_APP_SWIFT to check this file too.
+#if canImport(ExpoModulesCore) || CHECK_APP_SWIFT
 import AppIntents
 import Foundation
 import QuintalAppleKit
@@ -349,3 +353,4 @@ final class TastikShortcutsRefresh: NSObject, AppShortcutsRefresh {
     TastikShortcuts.updateAppShortcutParameters()
   }
 }
+#endif
