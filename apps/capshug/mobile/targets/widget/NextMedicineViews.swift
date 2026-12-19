@@ -1,3 +1,4 @@
+import QuintalAppleKit
 import SwiftUI
 import WidgetKit
 
@@ -7,14 +8,10 @@ struct NextMedicineView: View {
 
   var body: some View {
     switch (entry.state, family) {
-    case (.signedOut, .accessoryInline):
-      Text("widget.signIn")
-    case (.nothingToTake, .accessoryInline):
-      Text("widget.nothingToTake")
     case (.signedOut, _):
-      message("widget.signIn")
+      WidgetMessage("widget.signIn")
     case (.nothingToTake, _):
-      message("widget.nothingToTake")
+      WidgetMessage("widget.nothingToTake")
     case let (.doses(open), .accessoryInline):
       Text(verbatim: "\(open.next.dueAt.formatted(time(open.timeZone))) · \(open.next.name)")
     case let (.doses(open), .accessoryRectangular):
@@ -28,13 +25,6 @@ struct NextMedicineView: View {
     case let (.doses(open), _):
       NextDoseSmall(open: open)
     }
-  }
-
-  private func message(_ key: LocalizedStringKey) -> some View {
-    Text(key)
-      .font(family == .accessoryRectangular ? .headline : .subheadline)
-      .foregroundStyle(.secondary)
-      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
   }
 }
 
