@@ -686,6 +686,26 @@ describe("Capshug's first run on the phone", () => {
     expect(routerNavigations()).toEqual([]);
   });
 
+  test("on the first run's paywall, a purchase the server can't see yet says so and keeps the plans, and checking again opens Today", async () => {
+    const { client } = await show(<OnboardingOrElsewhere />, {
+      subscribed: false,
+      onboardingLeftAt: { ...atAccount, step: "paywall" },
+      firstMedicineKept: keptOmeprazol,
+    });
+    const check = vi
+      .spyOn(client, "subscription")
+      .mockResolvedValue({ active: false, expiresAt: null });
+    await page.getByRole("button", { name: "$3.99 a month" }).click();
+    const said =
+      "Capshug doesn't see a subscription on this account yet. If you just subscribed, check again in a moment.";
+    await expect.element(page.getByRole("alert")).toHaveTextContent(said);
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    await expect.element(page.getByRole("alert")).toHaveTextContent(said);
+    check.mockRestore();
+    await page.getByRole("button", { name: "I already subscribed" }).click();
+    await expect.element(page.getByText("Opened /")).toBeVisible();
+  });
+
   test("on the first run's paywall, Check again that finds a subscription finishes the first run, even when Today closes it before the reload ends", async () => {
     const { analytics, client, onboarding } = await show(<OnboardingOrElsewhere />, {
       subscribed: false,

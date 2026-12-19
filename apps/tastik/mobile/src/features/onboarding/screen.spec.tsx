@@ -1,7 +1,13 @@
 import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { localPassword } from "@quintal/auth/client/local";
 import type { SavedJourney } from "@quintal/onboarding/contracts";
-import { tastikOnboarding, useSession, useSignIn, useSignOut } from "@tastik/client";
+import {
+  TastikApiError,
+  tastikOnboarding,
+  useSession,
+  useSignIn,
+  useSignOut,
+} from "@tastik/client";
 import { Pressable, Text } from "react-native";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -664,6 +670,41 @@ describe("onboarding on the phone", () => {
       expect(events.filter((event) => event === "onboarding_completed")).toHaveLength(1);
       expect(events.indexOf(before)).toBeLessThan(events.indexOf("onboarding_completed"));
       expect(routerNavigations()).toEqual([]);
+    },
+  );
+
+  test.each([
+    {
+      answer: "has no subscription yet",
+      words:
+        "Tastik doesn't see a subscription on this account yet. If you just subscribed, check again in a moment.",
+    },
+    {
+      answer: "doesn't answer",
+      words: "Tastik couldn't check your subscription just now. Try again.",
+    },
+  ])(
+    "after buying, when the server $answer, the plans stay and say so, and checking again opens the lists",
+    async ({ answer, words }) => {
+      const { client } = await show(<WelcomeOrElsewhere />, {
+        subscribed: false,
+        onboardingLeftAt: atPaywall,
+      });
+      await expect.element(button("Restore purchases")).toBeVisible();
+      const check = vi.spyOn(client, "subscription");
+      if (answer === "doesn't answer") {
+        check.mockRejectedValue(new TastikApiError(503, { error: "subscription_check_failed" }));
+      } else {
+        check.mockResolvedValue({ active: false, expiresAt: null });
+      }
+      await button("$14.99 a year, first week free").click();
+      await expect.element(page.getByRole("alert")).toHaveTextContent(words);
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      await expect.element(page.getByRole("alert")).toHaveTextContent(words);
+      expect(page.getByText("Opened /subscribe").query()).toBeNull();
+      check.mockRestore();
+      await button("I already subscribed").click();
+      await expect.element(page.getByText("Opened /")).toBeVisible();
     },
   );
 });
