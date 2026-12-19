@@ -11,20 +11,21 @@ import {
   firstListName,
   TryListProvider,
   useRefreshSubscription,
-  useSession,
   useTriedLists,
   type TastikOnboarding,
 } from "@tastik/client";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import type { ReactNode } from "react";
 import { useIntegrations } from "../../integrations/provider.ts";
-import { Loading, LoadingWhile, useLanguage } from "../../ui/index.ts";
+import { Loading, useLanguage } from "../../ui/index.ts";
 import { useEntry } from "../paywall/entry-gate.tsx";
 import { AccountButton } from "../account/button.tsx";
 import { PaywallScreen } from "../paywall/screen.tsx";
+import { OnboardingAccount } from "./account.tsx";
 import { AnswerMark } from "./answer-mark.tsx";
-import { CreateAccountForm } from "../sign-in/screen.tsx";
 import { VerifyEmailScreen } from "../verify-email/screen.tsx";
 import { useSavedOnboarding } from "./device.ts";
+import { InvitedScreen } from "./invited.tsx";
 import { onboardingScene } from "./scenes.tsx";
 import { StarterListEditor } from "./starter-list.tsx";
 import { TryNudge } from "./try-list.tsx";
@@ -39,20 +40,18 @@ function ConfirmEmail({ progress }: ConfirmProps) {
 }
 
 function SaveList({ choose, mode, onModeChange }: AccountProps<TastikOnboarding>) {
-  const { t } = useLanguage();
-  const session = useSession();
-  const { ready } = useEntry();
-  return (
-    <LoadingWhile
-      waiting={session.data?.account.emailVerified === true && !ready}
-      label={t("app.title")}
-    >
-      <CreateAccountForm onStart={choose} mode={mode} onModeChange={onModeChange} />
-    </LoadingWhile>
-  );
+  return <OnboardingAccount onStart={choose} mode={mode} onModeChange={onModeChange} />;
 }
 
-function FirstRun({ saved }: { saved: SavedJourney | null }) {
+export function FirstRun({
+  saved,
+  settings,
+  leftOut = [],
+}: {
+  saved: SavedJourney | null;
+  settings: ReactNode;
+  leftOut?: readonly TastikOnboarding["steps"][number]["id"][];
+}) {
   const { t } = useLanguage();
   const { analytics, onboarding } = useIntegrations();
   const router = useRouter();
@@ -76,7 +75,8 @@ function FirstRun({ saved }: { saved: SavedJourney | null }) {
       saved={saved}
       onSave={(journey) => void onboarding.save(journey)}
       accountReady={ready}
-      settings={<AccountButton />}
+      settings={settings}
+      leftOut={leftOut}
       onSignIn={() => router.navigate("/sign-in")}
       onEvent={(event) => analytics.onboarding(event)}
       onComplete={() => {
@@ -90,12 +90,14 @@ function FirstRun({ saved }: { saved: SavedJourney | null }) {
 export function OnboardingScreen() {
   const { t } = useLanguage();
   const saved = useSavedOnboarding();
-  const { welcomesBack } = useEntry();
+  const { signsIn, welcomesBack } = useEntry();
+  const { invited } = useLocalSearchParams<{ invited?: string }>();
+  if (signsIn && invited) return <InvitedScreen />;
   if (welcomesBack) return <WelcomeBackScreen />;
   if (saved === undefined) return <Loading label={t("app.title")} />;
   return (
     <TryListProvider>
-      <FirstRun saved={saved} />
+      <FirstRun saved={saved} settings={<AccountButton />} />
     </TryListProvider>
   );
 }

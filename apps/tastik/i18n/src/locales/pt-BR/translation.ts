@@ -953,6 +953,8 @@ export default {
   "onboarding.back": "Voltar",
   "onboarding.start": "Começar",
   "onboarding.signIn": "Já tenho conta",
+  "onboarding.invited.lead":
+    "Uma lista compartilhada está esperando por você. Use o e-mail que recebeu o convite.",
   "onboarding.saveList.title": "Salve sua lista",
   "onboarding.saveList.lead": "Crie sua conta para ter a lista no iPhone, iPad, Mac e na web.",
   "onboarding.saveList.signInTitle": "Entre para ver suas listas",

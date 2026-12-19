@@ -112,16 +112,20 @@ async function tastikAssociation() {
   return (await createApp().request(appleAppSiteAssociationPath)).json();
 }
 
-test.each(["/app", "/app/", "/app/?lang=pt-BR", "/app/lists/0b6f3c2e-list", "/app/lists/abc/"])(
-  "a tapped link to %s opens the Tastik phone app instead of the web",
-  async (path) => {
-    for (const host of webCredentialHosts) {
-      expect(appsOpeningLink(await tastikAssociation(), `https://${host}${path}`)).toEqual([
-        ...appleAppIds,
-      ]);
-    }
-  },
-);
+test.each([
+  "/app",
+  "/app/",
+  "/app/?lang=pt-BR",
+  "/app/?invited=1",
+  "/app/lists/0b6f3c2e-list",
+  "/app/lists/abc/",
+])("a tapped link to %s opens the Tastik phone app instead of the web", async (path) => {
+  for (const host of webCredentialHosts) {
+    expect(appsOpeningLink(await tastikAssociation(), `https://${host}${path}`)).toEqual([
+      ...appleAppIds,
+    ]);
+  }
+});
 
 const webOnly = [
   "/api/auth/verify-email?token=abc&callbackURL=/app/",

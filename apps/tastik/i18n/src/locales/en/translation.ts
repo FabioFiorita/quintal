@@ -940,6 +940,8 @@ export default {
   "onboarding.back": "Back",
   "onboarding.start": "Get started",
   "onboarding.signIn": "I already have an account",
+  "onboarding.invited.lead":
+    "A shared list is waiting for you. Use the email address that got the invitation.",
   "onboarding.saveList.title": "Save your list",
   "onboarding.saveList.lead":
     "Create your account to keep it on your iPhone, iPad, Mac and the web.",
