@@ -823,6 +823,8 @@ export default {
   "aiAdd.noSpeech": "Nada foi ouvido. Tente de novo ou digite.",
   "aiAdd.speechFailed": "Parou de ouvir. Tente de novo ou digite.",
   "aiAdd.check": "Confira antes de adicionar",
+  "aiAdd.checkPackage":
+    "Confira os dados com a embalagem. Em caso de dúvida, pergunte ao seu médico ou farmacêutico.",
   "aiAdd.untitled": "Remédio {{number}}",
   "aiAdd.edit": "Editar {{name}}",
   "aiAdd.remove": "Remover {{name}}",
@@ -937,6 +939,8 @@ export default {
     "Os lembretes param em {{date}}. Em Remédios, arquive os que quiser até sobrarem dois para continuar de graça ou assine para acompanhar todos.",
   "paywall.archiveStopped":
     "Os lembretes pararam. Em Remédios, arquive os que quiser até sobrarem dois para voltar a receber lembretes ou assine para acompanhar todos.",
+  "paywall.hadPro":
+    "Comprou o Pro antes da atualização? Toque em Assinar para ver os planos e depois em Restaurar compras.",
   "paywall.noPlanBody": "Os lembretes continuam até {{date}}. Assine para mantê-los depois disso.",
   "paywall.noPlanStopped":
     "Os lembretes pararam. Assine para voltar a recebê-los, marcar doses como tomadas ou mudar seus remédios.",

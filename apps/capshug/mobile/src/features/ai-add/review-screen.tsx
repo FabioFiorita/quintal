@@ -1,5 +1,5 @@
 import { useIsOffline } from "@capshug/client";
-import { ActionScreen, OfflineNote, useLanguage } from "../../ui/index.ts";
+import { ActionScreen, OfflineNote, Text, useLanguage } from "../../ui/index.ts";
 import { useAddMedicineFlow } from "./flow.tsx";
 import { DraftReview } from "./review.tsx";
 
@@ -11,6 +11,7 @@ export function ReviewScreen() {
   return (
     <ActionScreen>
       {offline ? <OfflineNote>{t("medicineForm.offline")}</OfflineNote> : null}
+      <Text variant="quiet">{t("aiAdd.checkPackage")}</Text>
       <DraftReview
         review={review}
         onChange={(changed) =>

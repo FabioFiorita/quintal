@@ -43,6 +43,7 @@ export function SubscriptionEnded({
           {t(overLimit ? "paywall.basic" : neverSubscribed ? "paywall.noPlan" : "paywall.ended")}
         </Text>
         <Text variant="quiet">{body}</Text>
+        {overLimit ? <Text variant="quiet">{t("paywall.hadPro")}</Text> : null}
       </View>
       <Button label={t("paywall.subscribe")} onPress={openPaywall} />
     </View>
