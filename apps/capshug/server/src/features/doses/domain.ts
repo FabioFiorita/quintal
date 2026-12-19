@@ -57,6 +57,7 @@ export interface DoseStore {
     quantity: number,
     now: string,
   ): Promise<void>;
+  historyImportedAt(accountId: string): Promise<string | undefined>;
   recordMissed(now: string, scope: { accountId: string } | { limit: number }): Promise<void>;
 }
 

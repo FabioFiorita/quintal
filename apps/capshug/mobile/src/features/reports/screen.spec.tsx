@@ -397,6 +397,75 @@ describe("Capshug's Reports tab", () => {
     await expect.element(page.getByRole("heading", { name: "Este mês" })).toBeVisible();
   });
 
+  test.each([
+    {
+      locale: "en" as const,
+      rhythm:
+        "Streaks and on-time doses count from Dec 3, when your history came in from the old app.",
+      onTime: "On time: 100%",
+      logged: "Doses logged: 21",
+      view: "Report",
+      report: "Doses count from Dec 3, when your history came in from the old app.",
+      chart: "1 on time, 0 late, 0 missed, 0 skipped. 100% on time",
+    },
+    {
+      locale: "pt-BR" as const,
+      rhythm:
+        "Os dias seguidos e as doses no horário contam a partir de 3 de dez., quando seu histórico veio do app antigo.",
+      onTime: "No horário: 100%",
+      logged: "Doses registradas: 21",
+      view: "Relatório",
+      report: "As doses contam a partir de 3 de dez., quando seu histórico veio do app antigo.",
+      chart: "1 no horário, 0 com atraso, 0 doses não tomadas, 0 doses puladas. 100% no horário",
+    },
+  ])(
+    "IMP-2: after an import, the numbers say from which day they count ($locale)",
+    async (words) => {
+      await show(<ReportsRoute />, {
+        locale: words.locale,
+        timeZone: () => timeZone,
+        before: async (client) => {
+          vi.setSystemTime(on(12, 3, 7));
+          const scheduleId = client.newId();
+          await client.importLegacyData({
+            sourceVersion: "5.x",
+            timeZone,
+            badges: [],
+            medicines: [
+              {
+                name: "Losartana",
+                form: "pill",
+                status: "active",
+                createdAt: on(11, 1, 7).toISOString(),
+                refills: [],
+                schedules: [{ ...daily(client, "08:00", "2026-11-01"), id: scheduleId }],
+                doses: Array.from({ length: 20 }, (_, index) => {
+                  const at = on(11, index + 1, 8).toISOString();
+                  return {
+                    scheduleId,
+                    dueAt: at,
+                    takenAt: at,
+                    amount: 1,
+                    status: "taken" as const,
+                  };
+                }),
+              },
+            ],
+          });
+          const [losartana] = await client.listMedicines();
+          vi.setSystemTime(on(12, 3, 10));
+          await take(client, losartana!.id, on(12, 3, 8));
+        },
+      });
+      await expect.element(page.getByText(words.rhythm)).toBeVisible();
+      await expect.element(page.getByLabelText(words.onTime, { exact: true })).toBeVisible();
+      await expect.element(page.getByLabelText(words.logged, { exact: true })).toBeVisible();
+      await button(words.view).click();
+      await expect.element(page.getByText(words.report)).toBeVisible();
+      await expect.element(chart(words.chart)).toBeVisible();
+    },
+  );
+
   test("Your rhythm that fails to load offers Try again", async () => {
     await openReports(show, {
       before: async (client) => {

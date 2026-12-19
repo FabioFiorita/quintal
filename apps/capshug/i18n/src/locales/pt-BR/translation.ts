@@ -443,6 +443,8 @@ export default {
   "reports.shareOffline": "Você está offline. Compartilhar o relatório precisa de conexão.",
   "reports.shareFailed": "O relatório não foi gerado. Tente de novo.",
   "reports.empty": "Nenhuma dose neste período",
+  "reports.countsFrom":
+    "As doses contam a partir de {{from}}, quando seu histórico veio do app antigo.",
   "reports.notSaved":
     "Este relatório ainda não está neste celular. Ele aparece quando você voltar a ficar online.",
   "reports.offline": "Você está offline. O relatório se atualiza quando voltar a ficar online.",
@@ -476,6 +478,8 @@ export default {
   "rhythm.thisMonth": "Este mês",
   "rhythm.fromLastMonth": "{{difference}}% em relação ao mês passado",
   "rhythm.sameAsLastMonth": "Igual ao mês passado",
+  "rhythm.countsFrom":
+    "Os dias seguidos e as doses no horário contam a partir de {{from}}, quando seu histórico veio do app antigo.",
   "rhythm.notSaved": "Seu ritmo aparece quando você voltar a ficar online.",
   "rhythm.didntLoad": "Seu ritmo não carregou.",
   "rhythm.firstChapterReady": "{{doses}} doses registradas. Seu ritmo está pronto.",
@@ -713,6 +717,8 @@ export default {
   "reportPdf.period.six_months": "Últimos 6 meses",
   "reportPdf.period.year": "Últimos 12 meses",
   "reportPdf.range": "{{period}}: de {{from}} a {{to}}",
+  "reportPdf.countsFrom":
+    "As doses contam a partir de {{from}}, quando o histórico veio do app antigo.",
   "reportPdf.summary": "Resumo",
   "reportPdf.onTimeOne": "Tomadas no horário: {{percent}}% ({{onTime}} de 1 dose)",
   "reportPdf.onTimeOne_use": "Usadas no horário: {{percent}}% ({{onTime}} de 1 dose)",

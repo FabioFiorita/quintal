@@ -36,6 +36,7 @@ import { YourRhythm } from "./rhythm.tsx";
 import {
   asNeededText,
   bucketText,
+  calendarDay,
   dosesText,
   edgeText,
   outcomeKinds,
@@ -186,6 +187,7 @@ function ReportBody({ query }: { query: ReportQuery }) {
   return (
     <>
       {offline ? <OfflineNote>{t("reports.offline")}</OfflineNote> : null}
+      <CountsFrom report={report.data} />
       {empty ? (
         <EmptyState title={t("reports.empty")} />
       ) : (
@@ -242,6 +244,16 @@ function ShareReport({ query, offline }: { query: ReportQuery; offline: boolean 
 
 function scheduledVerb(report: Report) {
   return doseVerb(...report.byMedicine.filter(({ total }) => total > 0).map(({ form }) => form));
+}
+
+export function CountsFrom({ report }: { report: Report }) {
+  const { t, locale } = useLanguage();
+  if (report.countsFrom === null) return null;
+  return (
+    <Text variant="quiet">
+      {t("reports.countsFrom", { from: calendarDay(locale, report.countsFrom) })}
+    </Text>
+  );
 }
 
 export function Outcomes({ report }: { report: Report }) {

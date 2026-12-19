@@ -176,12 +176,11 @@ export function testLegacyImport(
         "2026-12-04T20:00",
       ]);
 
-      expect((await client.report({ period: "week" })).outcomes).toMatchObject({
-        onTime: 1,
-        late: 1,
-        skipped: 1,
-        asNeeded: 1,
+      expect(await client.report({ period: "week" })).toMatchObject({
+        countsFrom: "2026-12-04",
+        outcomes: { onTime: 0, late: 0, skipped: 1, asNeeded: 0 },
       });
+      expect(await client.rhythm()).toMatchObject({ countsFrom: "2026-12-04", takenTotal: 3 });
       expect((await client.achievements()).earned).toEqual([
         { badge: "takenTotal10", earnedAt: "2026-11-20T12:00:00.000Z" },
       ]);

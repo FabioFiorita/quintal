@@ -24,6 +24,7 @@ export interface RhythmMedicine {
 export interface Rhythm {
   today: string;
   timeZone: string | null;
+  countsFrom: string | null;
   streak: { current: number; longest: number };
   onTimePercent: number | null;
   takenTotal: number;

@@ -7,11 +7,13 @@ import type {
   Medicine,
   RegisterDevice,
   Report,
+  Rhythm,
   RhythmProfile,
   Today,
 } from "@capshug/contracts";
 import { tokenSessionHeader } from "@quintal/auth/contracts";
-import { afterAll, beforeEach, expect, test, vi } from "vitest";
+import { extractText, getDocumentProxy } from "unpdf";
+import { afterAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { createTestApp, testOrigin } from "../../../testing.ts";
 
 const evening = "2026-12-04T22:00:00.000Z";
@@ -351,11 +353,11 @@ test("IMP-2: a 5.x import brings in medicines, schedules, doses, refills, pauses
 
   const report = await json<Report>(await call(ana.token, "GET", "/reports?period=month"));
   expect(report.outcomes).toMatchObject({
-    onTime: 3,
-    late: 1,
-    skipped: 1,
-    missed: 1,
-    asNeeded: 2,
+    onTime: 1,
+    late: 0,
+    skipped: 0,
+    missed: 0,
+    asNeeded: 0,
   });
   expect(report.spending).toEqual([
     expect.objectContaining({ currency: "BRL", totalCents: 2590 + 1500 }),
@@ -570,7 +572,7 @@ test("SUB-1: above two non-archived medicines, reads and reminder grace continue
   expect(day.doses).toHaveLength(2);
   expect(
     (await json<Report>(await call(ana.token, "GET", "/reports?period=month"))).outcomes,
-  ).toMatchObject({ onTime: 3, late: 1 });
+  ).toMatchObject({ onTime: 1, late: 0 });
   expect(
     (await json<Achievements>(await call(ana.token, "GET", "/achievements"))).earned,
   ).toHaveLength(2);
@@ -761,6 +763,109 @@ test("IMP-2: chapters and badges the old app's doses already passed unlock at im
     [10, 25, 50, 100].map((count) => ({ badge: `takenTotal${count}`, earnedAt: evening })),
   );
   expect(server.push.sent.filter(({ kind }) => kind === "alert")).toEqual([]);
+});
+
+describe("IMP-2: numbers start on the day of the import", () => {
+  const onTimeTwiceADay = (days: number) =>
+    Array.from({ length: days }, (_, index) => {
+      const day = new Date(Date.parse("2026-12-03T00:00:00.000Z") - index * 86_400_000)
+        .toISOString()
+        .slice(0, 10);
+      return [`${day}T11:00:00.000Z`, `${day}T23:00:00.000Z`].map((at) =>
+        dose(ids.losartana, at, "taken", at),
+      );
+    }).flat();
+  const twiceADay: LegacyMedicine["schedules"] = [
+    {
+      id: ids.losartana,
+      kind: "times",
+      startsOn: "2026-11-01",
+      times: [
+        { time: "08:00", amount: 1 },
+        { time: "20:00", amount: 1 },
+      ],
+      every: 1,
+      unit: "day",
+    },
+  ];
+
+  async function pdfText(token: string, language: string) {
+    const response = await call(token, "GET", `/reports/pdf?period=month&language=${language}`);
+    expect(response.status).toBe(200);
+    const pdf = await getDocumentProxy(new Uint8Array(await response.arrayBuffer()));
+    const { text } = await extractText(pdf, { mergePages: true });
+    return text;
+  }
+
+  test("old days with only taken doses raise no percentage, streak or calendar day, in Reports, Your rhythm and the PDF alike", async () => {
+    const { token } = await signUp();
+    const medicine = await importOne(token, { schedules: twiceADay, doses: onTimeTwiceADay(30) });
+    clock.now = "2026-12-06T01:00:00.000Z";
+
+    const report = await json<Report>(await call(token, "GET", "/reports?period=month"));
+    expect(report).toMatchObject({
+      countsFrom: "2026-12-04",
+      streakDays: 0,
+      outcomes: { onTime: 0, missed: 3, total: 3, onTimePercent: 0 },
+    });
+    expect(
+      await json<Report>(
+        await call(token, "GET", `/reports?period=month&medicineId=${medicine.id}`),
+      ),
+    ).toMatchObject({ outcomes: { total: 3, onTimePercent: 0 } });
+
+    const rhythm = await json<Rhythm>(await call(token, "GET", "/rhythm"));
+    expect(rhythm).toMatchObject({
+      countsFrom: "2026-12-04",
+      onTimePercent: 0,
+      streak: { current: 0, longest: 0 },
+      takenTotal: 60,
+    });
+    expect(rhythm.calendar.filter(({ due }) => due > 0).map(({ date }) => date)).toEqual([
+      "2026-12-04",
+      "2026-12-05",
+    ]);
+
+    expect(await pdfText(token, "en")).toContain("0% (0 of 3 doses)");
+    expect(await pdfText(token, "en")).toContain("Doses count from Dec 4, 2026");
+    expect(await pdfText(token, "pt-BR")).toContain("As doses contam a partir de 04/12/2026");
+  });
+
+  test("old doses stay in History, and the badges and chapter they earned stay earned", async () => {
+    const { token } = await signUp();
+    await importOne(token, { schedules: twiceADay, doses: onTimeTwiceADay(30) });
+
+    const day = await json<History>(await call(token, "GET", "/history?date=2026-12-02"));
+    expect(day.doses.map(({ status }) => status)).toEqual(["taken", "taken"]);
+    const { earned, progress } = await json<Achievements>(
+      await call(token, "GET", "/achievements"),
+    );
+    expect(earned.map(({ badge }) => badge)).toEqual(
+      expect.arrayContaining(["onTimeTotal50", "onTimeStreak14", "takenTotal50"]),
+    );
+    expect(progress.onTimeStreak.current).toBe(0);
+    const profile = await json<RhythmProfile>(await call(token, "GET", "/rhythm/profile"));
+    expect(profile.chapters.map(({ milestone }) => milestone)).toEqual([50]);
+    expect(profile.chapters[0]!.facts.length).toBeGreaterThanOrEqual(3);
+  });
+
+  test("a period that begins after the import says nothing about it", async () => {
+    const { token } = await signUp();
+    await importOne(token, { schedules: twiceADay, doses: onTimeTwiceADay(30) });
+    clock.now = "2026-12-10T22:00:00.000Z";
+    expect(await json<Report>(await call(token, "GET", "/reports?period=week"))).toMatchObject({
+      fromDate: "2026-12-04",
+      countsFrom: null,
+    });
+  });
+
+  test("an import that brought no doses changes no number", async () => {
+    const { token } = await signUp();
+    await importOne(token, { schedules: twiceADay, doses: [] });
+    expect(await json<Report>(await call(token, "GET", "/reports?period=month"))).toMatchObject({
+      countsFrom: null,
+    });
+  });
 });
 
 test("a returning user keeps written chapters but needs a plan to generate new ones", async () => {

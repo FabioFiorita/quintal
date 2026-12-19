@@ -90,6 +90,11 @@ export const reportSchema = z.object({
   medicineId: z.uuid().nullable(),
   fromDate: localDate,
   toDate: localDate.describe("Today on the person's wall calendar."),
+  countsFrom: localDate
+    .nullable()
+    .describe(
+      "For an account with doses imported from the old app, the day of the import, when the period starts before it: doses due earlier are in no count, because the old app never saved the missed ones. Otherwise null.",
+    ),
   timeZone: z
     .string()
     .nullable()

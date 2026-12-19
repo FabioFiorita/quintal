@@ -45,6 +45,11 @@ export const rhythmSchema = z.object({
     .string()
     .nullable()
     .describe("The person's time zone; null before the first medicine, when days follow UTC."),
+  countsFrom: localDate
+    .nullable()
+    .describe(
+      "For an account with doses imported from the old app, the day of the import, while the calendar starts before it. The streak, the on-time share, the calendar and the months leave out doses due earlier, because the old app never saved the missed ones; takenTotal keeps them. Otherwise null.",
+    ),
   streak: z.object({
     current: count.describe(
       "The on-time streak achievements count: days in a row up to today with every settled scheduled dose taken on time. A late, missed or skipped dose ends it; a day with nothing settled neither counts nor ends it. Counts back at most 366 days.",

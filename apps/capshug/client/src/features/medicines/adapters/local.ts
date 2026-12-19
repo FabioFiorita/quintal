@@ -546,7 +546,7 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       const plan = normalizeLegacyImport(parse(legacyImportPayloadSchema, input));
       const result = await refusing(() => importLegacy(importsContext, plan));
       if (!result.alreadyImported) {
-        await awardReachedBadges(achievementsContext);
+        await awardReachedBadges(achievementsContext, true);
         await unlockReachedChapters(rhythmContext);
       }
       return checked(legacyImportResultSchema, result);

@@ -79,6 +79,33 @@ export interface DoseScope {
   timeZone: string;
   medicineId: string | undefined;
   now: string;
+  countsFrom: string | null;
+}
+
+export async function doseScope(
+  context: DosesContext,
+  timeZone: string,
+  medicineId?: string,
+): Promise<DoseScope> {
+  const importedAt = await context.doses.historyImportedAt(context.accountId);
+  return {
+    timeZone,
+    medicineId,
+    now: context.now(),
+    countsFrom: importedAt === undefined ? null : localDateOf(importedAt, timeZone),
+  };
+}
+
+export function withImportedDays(scope: DoseScope): DoseScope {
+  return { ...scope, countsFrom: null };
+}
+
+export function countedDoses({ countsFrom }: DoseScope, doses: readonly SettledDose[]) {
+  return countsFrom === null ? [...doses] : doses.filter(({ date }) => date >= countsFrom);
+}
+
+export function startsAfter({ countsFrom }: DoseScope, firstDay: string) {
+  return countsFrom !== null && countsFrom > firstDay ? countsFrom : null;
 }
 
 export async function settledDoses(
@@ -92,7 +119,7 @@ export async function settledDoses(
     startOfDay(addDays(from, -1), scope.timeZone),
     startOfDay(addDays(to, 2), scope.timeZone),
   );
-  return records.flatMap((record) => {
+  const settled = records.flatMap((record): SettledDose[] => {
     const date = record.localDue.slice(0, 10);
     if (date < from || date > to) return [];
     if (scope.medicineId !== undefined && record.medicineId !== scope.medicineId) return [];
@@ -101,6 +128,7 @@ export async function settledDoses(
       ? []
       : [{ medicineId: record.medicineId, date, time: record.localDue.slice(11, 16), outcome }];
   });
+  return countedDoses(scope, settled);
 }
 
 async function pricedRefills(
@@ -153,7 +181,7 @@ export async function readReport(context: DosesContext, query: ReportQuery): Pro
   const timeZone = person?.timeZone ?? utc;
   const today = localDateOf(now, timeZone);
   const fromDate = reportBuckets(query.period, today)[0]?.startDate ?? today;
-  const scope = { timeZone, medicineId: query.medicineId, now };
+  const scope = await doseScope(context, timeZone, query.medicineId);
   const [doses, refills] = person
     ? await Promise.all([
         settledDoses(context, scope, fromDate, today),
@@ -165,6 +193,7 @@ export async function readReport(context: DosesContext, query: ReportQuery): Pro
     medicineId: query.medicineId ?? null,
     today,
     timeZone: person?.timeZone ?? null,
+    countsFrom: startsAfter(scope, fromDate),
     medicines: states.map(factsOf),
     doses,
     refills,

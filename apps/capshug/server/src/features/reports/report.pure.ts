@@ -61,6 +61,7 @@ export interface Report {
   medicineId: string | null;
   fromDate: string;
   toDate: string;
+  countsFrom: string | null;
   timeZone: string | null;
   outcomes: Outcomes;
   streakDays: number;
@@ -198,6 +199,7 @@ export interface ReportInput {
   medicineId: string | null;
   today: string;
   timeZone: string | null;
+  countsFrom: string | null;
   medicines: readonly ReportMedicineFacts[];
   doses: readonly SettledDose[];
   refills: readonly PricedRefill[];
@@ -234,6 +236,7 @@ export function buildReport(input: ReportInput): Report {
     medicineId: input.medicineId,
     fromDate,
     toDate: input.today,
+    countsFrom: input.countsFrom,
     timeZone: input.timeZone,
     outcomes: outcomesOf(overall),
     streakDays: input.streakDays,
