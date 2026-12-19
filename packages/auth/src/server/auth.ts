@@ -59,6 +59,7 @@ export interface AuthOptions {
   onDevicesSignedOut?: OnDevicesSignedOut;
 }
 
+const signedInLifetime = 90 * 24 * 60 * 60;
 const resetLinkLifetime = 60 * 60;
 const socialSignInPath = "/api/auth/sign-in/social";
 const addSignInMethodPath = "/api/auth/link-social";
@@ -231,6 +232,7 @@ export function createAuth({
     socialProviders: socialProviders(socialSignIn),
     advanced: { disableOriginCheck: false },
     session: {
+      expiresIn: signedInLifetime,
       freshAge: 0,
       additionalFields: { deviceId: { type: "string", required: false, input: false } },
     },
@@ -319,7 +321,11 @@ export function createAuth({
     },
     emailConfirmed: emailConfirmedPage,
     accountId: async (request: Request) => {
-      const result = await auth.api.getSession({ headers: request.headers });
+      const usesCookie = !request.headers.has("authorization");
+      const result = await auth.api.getSession({
+        headers: request.headers,
+        query: { disableRefresh: usesCookie },
+      });
       return result?.user.id ?? null;
     },
   };
