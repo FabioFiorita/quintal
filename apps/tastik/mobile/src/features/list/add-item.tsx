@@ -262,6 +262,7 @@ export function AddItem({
       <View className="rounded-2xl border border-input bg-input/30 pb-2">
         <TextField
           ref={input}
+          autoFocus={opened}
           onAccessibilityEscape={dismissKeyboard}
           label={t("try.addPlaceholder")}
           hideLabel
