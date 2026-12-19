@@ -257,6 +257,7 @@ struct CapshugShortcuts: AppShortcutsProvider {
 final class CapshugShortcutsRefresh: NSObject, AppShortcutsRefresh {
   static func refresh() {
     CapshugShortcuts.updateAppShortcutParameters()
-    Task { await MedicineSpotlight.index() }
+    let medicines = NextMedicine.store.saved()?.snapshot.medicines ?? []
+    Task { await Spotlight.show(medicines.map(MedicineEntity.init)) }
   }
 }
