@@ -21616,6 +21616,11 @@
                       "format": "date",
                       "description": "Today on the person's wall calendar."
                     },
+                    "countsFrom": {
+                      "type": ["string", "null"],
+                      "format": "date",
+                      "description": "For an account with doses imported from the old app, the day of the import, when the period starts before it: doses due earlier are in no count, because the old app never saved the missed ones. Otherwise null."
+                    },
                     "timeZone": {
                       "type": ["string", "null"],
                       "description": "The person's time zone; null before the first medicine, when days follow UTC."
@@ -22144,6 +22149,7 @@
                     "medicineId",
                     "fromDate",
                     "toDate",
+                    "countsFrom",
                     "timeZone",
                     "outcomes",
                     "streakDays",
@@ -22749,6 +22755,11 @@
                       "type": ["string", "null"],
                       "description": "The person's time zone; null before the first medicine, when days follow UTC."
                     },
+                    "countsFrom": {
+                      "type": ["string", "null"],
+                      "format": "date",
+                      "description": "For an account with doses imported from the old app, the day of the import, while the calendar starts before it. The streak, the on-time share, the calendar and the months leave out doses due earlier, because the old app never saved the missed ones; takenTotal keeps them. Otherwise null."
+                    },
                     "streak": {
                       "type": "object",
                       "properties": {
@@ -22900,6 +22911,7 @@
                   "required": [
                     "today",
                     "timeZone",
+                    "countsFrom",
                     "streak",
                     "onTimePercent",
                     "takenTotal",
