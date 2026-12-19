@@ -53,7 +53,7 @@ const config: ExpoConfig = {
     appleTeamId: "9QH8M89WF9",
     infoPlist: { CFBundleAllowMixedLocalizations: true },
     appStoreUrl: "https://apps.apple.com/app/id6459197048",
-    deploymentTarget: "26.1",
+    deploymentTarget: "27.0",
     supportsTablet: true,
     associatedDomains: [
       "webcredentials:tastik.fabiofiorita.com",
