@@ -1,5 +1,4 @@
 import AppIntents
-import CoreSpotlight
 import Foundation
 import QuintalAppleKit
 
@@ -55,16 +54,5 @@ struct OpenMedicineIntent: OpenIntent {
   func perform() async throws -> some IntentResult {
     RequestedPages.open("/medicines/\(target.id)")
     return .result()
-  }
-}
-
-enum MedicineSpotlight {
-  /// Puts the snapshot's medicines in Spotlight in place of the ones there before, so a medicine
-  /// archived, deleted or signed out of leaves it.
-  static func index() async {
-    let medicines = NextMedicine.store.saved()?.snapshot.medicines ?? []
-    let index = CSSearchableIndex.default()
-    try? await index.deleteAppEntities(ofType: MedicineEntity.self)
-    try? await index.indexAppEntities(medicines.map(MedicineEntity.init))
   }
 }

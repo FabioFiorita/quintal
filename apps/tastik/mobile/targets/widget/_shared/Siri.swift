@@ -346,11 +346,14 @@ struct TastikShortcuts: AppShortcutsProvider {
 }
 
 /// Has Siri read the lists again after the app saves a new snapshot, so "Open Groceries" knows a
-/// list made since.
+/// list made since, and puts the same lists in iPhone search.
 @objc(TastikShortcutsRefresh)
 final class TastikShortcutsRefresh: NSObject, AppShortcutsRefresh {
   static func refresh() {
+    let lists = TastikLists.store.saved()?.snapshot.lists ?? []
+    guard AppShortcutNames.changed(to: lists.map { "\($0.id) \($0.name)" }) else { return }
     TastikShortcuts.updateAppShortcutParameters()
+    Task { await Spotlight.show(lists.map(TastikListEntity.init)) { "/lists/\($0.id)" } }
   }
 }
 #endif
