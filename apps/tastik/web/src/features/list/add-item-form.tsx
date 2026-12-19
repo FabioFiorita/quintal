@@ -230,6 +230,10 @@ export function AddItemForm({
           <p role="alert" className="text-sm text-destructive">
             {problem}
           </p>
+        ) : smartAdd.data?.fallback ? (
+          <p role="status" className="text-sm text-muted-foreground">
+            {t("smartAdd.asOneItem")}
+          </p>
         ) : smartAdd.data?.cut ? (
           <p role="status" className="text-sm text-muted-foreground">
             {t("smartAdd.cut", { number: numbers(locale)(limits.smartAddItems) })}

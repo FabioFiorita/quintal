@@ -227,7 +227,7 @@ export default {
   "privacy.account.2":
     "Com a Apple, o Tastik recebe o seu nome, se você escolher compartilhar, e o seu e-mail ou, se você escolher Ocultar Meu E-mail, um endereço da Apple que encaminha para o seu. Com o Google, recebe o seu nome, o seu e-mail e um link para a sua foto de perfil. Nos dois casos, o Tastik guarda o que a Apple ou o Google enviam para confirmar o acesso. Com senha, o Tastik guarda a senha só de um jeito embaralhado, que não dá para transformar de volta nela, e envia um link para o seu e-mail para confirmar o endereço. O Tastik envia outro link quando você pede para redefinir a senha. O link de redefinição vale uma vez, por 1 hora. Se você ativar a verificação em duas etapas, o Tastik também guarda a chave que o seu app autenticador usa e os seus códigos de backup, os dois criptografados.",
   "privacy.account.3":
-    "Para cada aparelho em que você entra, o Tastik guarda um registro de acesso com o seu endereço IP e navegador, para proteger a sua conta. Sair da conta apaga esse registro. Caso contrário, ele para de valer depois de 7 dias sem uso.",
+    "Para cada aparelho em que você entra, o Tastik guarda um registro de acesso com o seu endereço IP e navegador, para proteger a sua conta. Sair da conta apaga esse registro. Caso contrário, ele para de valer depois de 90 dias sem uso.",
   "privacy.account.4":
     "Na web, um cookie mantém você conectado. É o único cookie que o próprio Tastik usa, e o site não usa nenhum. Se você assinar pela web, o formulário de pagamento do Stripe pode usar cookies próprios.",
   "privacy.account.5":
@@ -245,7 +245,7 @@ export default {
   "privacy.collect.2":
     "Numa visita: a página ou tela que você abriu, o idioma, cada tipo de lista que você testou ou criou e, no site, o botão que você tocou para usar o Tastik. Nos apps, também: as etapas que você abre ao configurar o Tastik pela primeira vez, como você diz que conheceu o Tastik, se você entra com Apple, Google ou e-mail, o plano que você escolhe ou assina e se ele tem dias grátis, se você restaura uma compra ou tem uma assinatura ativa, e quando você conecta um assistente, e se ele pode mudar suas listas, ou desconecta um.",
   "privacy.collect.3":
-    "Num erro: a mensagem de erro, a página onde aconteceu e o seu navegador e sistema, com as versões, para que ele seja corrigido.",
+    "Num erro, para que ele seja corrigido: o tipo de erro e o ponto do código onde aconteceu, nunca a mensagem, além do seu sistema e da versão dele. O site, o app da web e o app de computador registram também a página onde aconteceu e o seu navegador, com a versão. O app de celular registra também a versão do próprio app e se o erro fez o app fechar.",
   "privacy.collect.4":
     "Nenhum perfil seu é criado para publicidade, e o Tastik não acompanha você em outros sites.",
   "privacy.email.title": "E-mail",
@@ -261,9 +261,9 @@ export default {
   "privacy.services.3":
     "O aparelho ou navegador transforma sua fala em texto e pode usar um serviço de voz pela internet. O servidor do Tastik não recebe o áudio. Você pode editar o texto antes de enviar.",
   "privacy.services.4":
-    "Quando você descreve uma lista, o Tastik envia sua descrição à OpenAI. A Adição inteligente envia à OpenAI sua anotação, o nome e o tipo da lista e os nomes de todas as etiquetas dela. Você pode desativar os recursos de IA em Ajustes ou Conta.",
+    "Quando você descreve uma lista, o Tastik envia sua descrição à Anthropic, nossa fornecedora de IA. A Adição inteligente envia a ela sua anotação, o nome e o tipo da lista e os nomes de todas as etiquetas dela. Você pode desativar os recursos de IA em Ajustes ou Conta.",
   "privacy.services.5":
-    "O Tastik pede à OpenAI que não salve as respostas para uso posterior. Por padrão, a OpenAI não usa esses dados para treinar modelos. Ela pode guardar pedidos e respostas por até 30 dias para detectar abusos, ou por mais tempo se a lei exigir ou se for necessário para proteger pessoas ou serviços.",
+    "Por padrão, a Anthropic não usa o que o Tastik envia, nem as respostas da IA, para treinar modelos, e apaga tudo em até 30 dias. Se os sistemas da Anthropic sinalizarem algo como violação da política de uso dela, ela pode guardar isso por até 2 anos. Ela também pode guardar dados por mais tempo quando a lei exigir ou para agir contra o uso indevido.",
   "privacy.keep.title": "Por quanto tempo fica guardado",
   "privacy.keep.1":
     "Suas listas ficam guardadas até você apagá-las. Uma lista apagada pode continuar nas cópias de recuperação da Cloudflare por até 30 dias. Os registros de visitas e erros ficam guardados por até um ano e depois são apagados.",
@@ -379,6 +379,7 @@ export default {
   "v4Free.failed": "Não foi possível salvar sua escolha. Tente de novo.",
   "v4Free.usage": "{{lists}} de 3 listas, {{items}} de 100 itens",
   "v4Free.inactive": "Esta lista está só para leitura.",
+  "v4Free.boughtPro": "Já comprou o Pro? Ele continua valendo.",
   "paywall.readOnly": "Suas próprias listas ficam só para leitura até você assinar.",
   "paywall.subscribe": "Assinar",
   "paywall.notYet":
@@ -678,6 +679,8 @@ export default {
   "smartAdd.placeholder": "Descreva os itens…",
   "smartAdd.tooLong":
     "A adição inteligente aceita até {{number}} caracteres por vez. Encurte o texto ou adicione em partes.",
+  "smartAdd.asOneItem":
+    "Os recursos de IA não estão disponíveis agora. Seu texto virou um item só. Edite-o ou adicione os itens um a um.",
   "smartAdd.cut": "Só os primeiros {{number}} itens foram adicionados.",
   "list.addShortcut": "Adicionar (Enter)",
   "account.everything": "Sua conta e suas listas",
@@ -919,9 +922,9 @@ export default {
   "dictation.error.no_speech": "O Tastik não ouviu nada. Tente de novo.",
   "dictation.error.failed": "O ditado parou. Tente de novo.",
   "smartAdd.action": "Adição inteligente",
-  "aiConsent.title": "Enviar para a OpenAI?",
+  "aiConsent.title": "Permitir os recursos de IA?",
   "aiConsent.detail":
-    "A Adição inteligente (Organizar no celular ou tablet) envia à OpenAI sua anotação, o nome e o tipo da lista e todos os nomes das etiquetas. Descrever uma lista envia apenas a descrição. Por padrão, a OpenAI não usa esses dados para treinar seus modelos. Ela pode guardá-los por até 30 dias para detectar abusos. Você pode desligar os recursos de IA quando quiser.",
+    "Na Adição inteligente (Organizar no celular ou tablet), o Tastik envia sua anotação, o nome e o tipo da lista e todos os nomes das etiquetas dela à Anthropic, nossa fornecedora de IA. Em Descrever uma lista, envia apenas sua descrição. Você pode desativar isso em Ajustes ou Conta.",
   "aiConsent.privacy": "Política de Privacidade",
   "aiConsent.notNow": "Agora não",
   "aiConsent.allow": "Permitir",
@@ -943,12 +946,15 @@ export default {
   "lists.describeIt": "Descrever uma lista",
   "lists.description": "Descrição",
   "lists.descriptionPlaceholder": "Mala para um fim de semana na praia",
-  "lists.describeFailed": "O Tastik não conseguiu criar essa lista. Tente de novo.",
+  "lists.describeFailed":
+    "Os recursos de IA não estão disponíveis agora. Crie a lista pelo nome ou tente de novo mais tarde.",
   "ai.limitReached": "Você chegou ao limite deste mês. Ele renova em {{date}}.",
   "onboarding.continue": "Continuar",
   "onboarding.back": "Voltar",
   "onboarding.start": "Começar",
   "onboarding.signIn": "Já tenho conta",
+  "onboarding.invited.lead":
+    "Uma lista compartilhada está esperando por você. Use o e-mail que recebeu o convite.",
   "onboarding.saveList.title": "Salve sua lista",
   "onboarding.saveList.lead": "Crie sua conta para ter a lista no iPhone, iPad, Mac e na web.",
   "onboarding.saveList.signInTitle": "Entre para ver suas listas",
@@ -1086,6 +1092,8 @@ export default {
   "import.rowImported": "Listas trazidas",
   "welcomeBack.title": "Que bom ter você de volta",
   "welcomeBack.lead": "Ao entrar, você pode escolher se quer trazer estas listas para a sua conta.",
+  "welcomeBack.proNote":
+    "Já comprou o Pro? Ele continua valendo. Depois de entrar na sua conta, toque em Restaurar compras com a Conta Apple usada na compra.",
   "welcomeBack.noteHeading": "Um recado do Fábio",
   "welcomeBack.noteOrigin":
     "Criei a primeira versão do Tastik na faculdade para organizar minhas próprias listas. Ver o app ajudar tantas pessoas ao longo desse tempo significa muito para mim.",

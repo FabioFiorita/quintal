@@ -1,9 +1,17 @@
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { TastikContractError } from "@tastik/client";
-import { describe, expect, test } from "vitest";
+import { focusManager } from "@tanstack/react-query";
+import { afterEach, describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { EditItemScreen, NewItemScreen } from "./screen.tsx";
+
+afterEach(() => focusManager.setFocused(undefined));
+
+function returnToApp() {
+  focusManager.setFocused(false);
+  focusManager.setFocused(true);
+}
 
 const nextPaint = () => new Promise(requestAnimationFrame);
 
@@ -228,6 +236,19 @@ describe("editing an item on the phone", () => {
       .click();
     await expect.poll(items).toEqual([]);
     await expect.poll(() => routerNavigations().slice(before)).toEqual(["back"]);
+  });
+
+  test("says an item deleted elsewhere is gone, with the way back to the lists", async () => {
+    const { client, ids } = await showItem({ withFile: false });
+    await expect
+      .element(page.getByRole("textbox", { name: "Item name" }))
+      .toHaveValue("Landing page");
+    await client.deleteItem(ids.list, ids.item);
+    returnToApp();
+    await expect.element(page.getByText("This item was deleted.")).toBeVisible();
+    const before = routerNavigations().length;
+    await page.getByRole("button", { name: "Back to your lists" }).click();
+    expect(routerNavigations().slice(before)).toEqual(["/"]);
   });
 
   test("picks a tag, or adds one from a single row, without repeating Tag", async () => {

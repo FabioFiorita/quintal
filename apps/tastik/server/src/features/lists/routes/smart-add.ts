@@ -9,6 +9,7 @@ import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { aiFailedCode } from "@quintal/ai/contracts";
 import { AiError, generateForAccount } from "@quintal/ai/server";
+import { reportRequestError } from "@quintal/integrations/server";
 import { requireSubscription, subscriptionsContext } from "@quintal/subscriptions/server";
 import { smartAddRequest } from "../ai.ts";
 import { addItems, listWithRoomForItems, tagIdNamed } from "../domain.ts";
@@ -24,7 +25,7 @@ import {
 
 const route = createRoute({
   method: "post",
-  path: "/lists/{listId}/items/smart-add-openai-v1",
+  path: "/lists/{listId}/items/smart-add-claude-v1",
   request: { params: listParams, body: jsonBody(smartAddSchema) },
   responses: {
     201: {
@@ -44,7 +45,7 @@ const route = createRoute({
 
 const previewRoute = createRoute({
   method: "post",
-  path: "/lists/{listId}/items/preview-openai-v1",
+  path: "/lists/{listId}/items/preview-claude-v1",
   request: route.request,
   responses: {
     200: {
@@ -70,8 +71,9 @@ async function propose(context: Context<ListsEnv>, listId: string, note: string)
     lists.accountId,
     smartAddRequest(list, tags, note),
   ).catch((error: unknown) => {
-    if (error instanceof AiError && error.code === aiFailedCode) return undefined;
-    throw error;
+    if (!(error instanceof AiError) || error.code !== aiFailedCode) throw error;
+    reportRequestError(context.env.reporting, context.req, error);
+    return undefined;
   });
   return { lists, preview: previewDrafts(list.kind, note, answer?.items, tagIdNamed(tags)) };
 }

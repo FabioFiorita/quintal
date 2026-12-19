@@ -618,7 +618,7 @@ describe("Capshug's first run on the phone", () => {
     async (locale, names) => {
       await show(<OnboardingRoute />, { ...signedOut, locale });
       for (const name of names) {
-        await expect.element(page.getByText(new RegExp(`\\s${name}$`, "u"))).toBeVisible();
+        await expect.element(page.getByText(name, { exact: true })).toBeVisible();
       }
     },
   );

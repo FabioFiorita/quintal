@@ -15,6 +15,7 @@ function useSubscriptionState() {
 export function tastikDevTools(
   client: () => LocalTastikClient | undefined,
   onboarding: OnboardingOnDevice,
+  holdOldPurchase?: () => Promise<void>,
 ) {
   return createDevTools({
     useSubscriptionState,
@@ -25,6 +26,7 @@ export function tastikDevTools(
         subscribe: local.subscribe,
         lapse: local.lapse,
         forgetOnboarding: () => onboarding.forget(),
+        holdOldPurchase,
         deleteEverything: async () => {
           for (const { id } of await local.listLists()) await local.deleteList(id);
           local.forgetStarterList();

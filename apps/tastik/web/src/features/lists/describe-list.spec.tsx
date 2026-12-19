@@ -57,12 +57,14 @@ describe.each([1280, 320])("Describe a list at %i pixels", (width) => {
     expect(document.documentElement.scrollWidth).toBe(width);
   });
 
-  test("says Tastik couldn't make the list when the model fails, and keeps the description", async () => {
+  test("says AI features aren't available when the model fails, and keeps the description", async () => {
     const client = open("/");
     await describeList("Packing for a beach weekend");
     await expect
       .element(page.getByRole("alert"))
-      .toHaveTextContent("Tastik couldn't make that list. Try again.");
+      .toHaveTextContent(
+        "AI features aren't available right now. Create the list by name, or try again later.",
+      );
     await expect
       .element(page.getByRole("textbox", { name: "Description" }))
       .toHaveValue("Packing for a beach weekend");
@@ -179,7 +181,9 @@ describe.each([1280, 320])("Describe a list at %i pixels", (width) => {
     await describeList("Mala para a praia", portuguese);
     await expect
       .element(page.getByRole("alert"))
-      .toHaveTextContent("O Tastik não conseguiu criar essa lista. Tente de novo.");
+      .toHaveTextContent(
+        "Os recursos de IA não estão disponíveis agora. Crie a lista pelo nome ou tente de novo mais tarde.",
+      );
     expect(document.documentElement.scrollWidth).toBe(width);
   });
 });

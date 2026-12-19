@@ -14,5 +14,6 @@ export type PaywallProps = StorePaywallProps<PlanChoice>;
 
 export interface Purchases {
   logIn(user: PurchasesUserId): Promise<void>;
+  restore(user: PurchasesUserId): Promise<boolean>;
   Paywall: ComponentType<PaywallProps>;
 }

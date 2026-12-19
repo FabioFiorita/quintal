@@ -452,10 +452,17 @@ describe("quick add on the phone", () => {
     ]);
   });
 
-  test("Smart Add keeps the note as one plain item when the model fails", async () => {
+  test("Smart Add says AI features aren't available when the model fails, and keeps the note as one plain item", async () => {
     await show(list, { lists: [groceries] });
     await field("Add an item").fill("paint the fence");
     await button("Organize").click();
+    await expect
+      .element(
+        page.getByText(
+          "AI features aren't available right now. Your text became one item. Edit it, or add items one by one.",
+        ),
+      )
+      .toBeVisible();
     await button("Save").click();
     await expect.element(page.getByText("paint the fence", { exact: true })).toBeVisible();
     await expect.element(field("Add an item")).toHaveValue("");

@@ -17,7 +17,7 @@
     "@quintal/auth": "workspace:*",
     "@quintal/ui": "workspace:*",
     "@tanstack/ai": "catalog:",
-    "@tanstack/ai-openai": "catalog:",
+    "@tanstack/ai-anthropic": "catalog:",
     "drizzle-orm": "catalog:",
     "react": "catalog:",
     "react-native": "catalog:",

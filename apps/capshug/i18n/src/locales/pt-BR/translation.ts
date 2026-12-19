@@ -814,7 +814,7 @@ export default {
   "aiAdd.limitReached":
     "Você chegou ao limite do mês para ler fotos e frases. Ele renova em {{date}}.",
   "aiAdd.failed":
-    "Os recursos de IA estão com problema no momento. Tente de novo em breve ou adicione à mão.",
+    "Os recursos de IA não estão disponíveis agora. Adicione o remédio à mão ou tente de novo mais tarde.",
   "aiAdd.nothingFound": "Nenhum remédio encontrado. Tente outra foto ou frase.",
   "aiAdd.cameraDenied":
     "O Capshug não pode usar a câmera. Permita nos ajustes do aparelho ou escolha uma foto.",
@@ -972,11 +972,11 @@ export default {
   "onboarding.welcome.progress": "{{done}} de {{total}} tomadas",
   "onboarding.welcome.allDone": "Tudo em dia hoje",
   "onboarding.welcome.first": "Losartana",
-  "onboarding.welcome.firstDetail": "1 comprimido de 50 mg",
+  "onboarding.welcome.firstDetail": "50 mg",
   "onboarding.welcome.second": "Metformina",
-  "onboarding.welcome.secondDetail": "1 comprimido de 850 mg",
+  "onboarding.welcome.secondDetail": "850 mg",
   "onboarding.welcome.third": "Vitamina D",
-  "onboarding.welcome.thirdDetail": "1 cápsula de 2.000 UI",
+  "onboarding.welcome.thirdDetail": "2.000 UI",
   "onboarding.taken": "Tomada",
   "onboarding.taken_use": "Usada",
   "onboarding.taken_apply": "Aplicada",
@@ -1048,9 +1048,9 @@ export default {
   "archived.restore": "Restaurar",
   "archived.restoreName": "Restaurar {{name}}",
   "archived.offline": "Você está offline. Restaurar um remédio precisa de conexão.",
-  "aiNotice.title": "Enviar para a OpenAI?",
+  "aiNotice.title": "Permitir os recursos de IA?",
   "aiNotice.detail":
-    "O Capshug envia sua foto ou descrição para a OpenAI preencher os dados do remédio. Para escrever os capítulos e resumos mensais do seu ritmo, envia nomes de remédios e estatísticas das doses. Por padrão, a OpenAI não usa esses dados para treinar modelos, mas pode guardá-los por até 30 dias para detectar abusos. Você pode desativar a IA em Ajustes.",
+    "Para preencher um remédio, o Capshug envia sua foto ou descrição à Anthropic, nossa fornecedora de IA. Para escrever os capítulos e resumos mensais do seu ritmo, envia nomes de remédios e estatísticas das doses. Você pode desativar isso em Ajustes.",
   "aiNotice.privacy": "Política de Privacidade",
   "aiNotice.notNow": "Agora não",
   "aiNotice.allow": "Permitir",
@@ -1146,12 +1146,12 @@ export default {
   "md.links": "Links",
   "privacy.description": "O que o Capshug guarda sobre você, por quê, e o que você pode fazer.",
   "privacy.ai.provider":
-    "A mesma permissão vale para os capítulos e resumos mensais do seu ritmo. Ao abrir um deles, o Capshug pode enviar nomes de remédios e estatísticas de doses à OpenAI para escrever o texto. O servidor guarda as frases para você reler.",
+    "A mesma permissão vale para os capítulos e resumos mensais do seu ritmo. Ao abrir um deles, o Capshug pode enviar nomes de remédios e estatísticas de doses à Anthropic para escrever o texto. O servidor guarda as frases para você reler.",
   "privacy.site.title": "Este site",
   "privacy.site.1":
     "Este site conta as visitas às páginas pelo PostHog. Ele registra a página e o idioma, o exemplo de horário que você experimenta e o botão que você toca para baixar o app e, num erro, a mensagem e o seu navegador e sistema. Ele não usa cookies e não guarda nada no seu aparelho, então as visitas não ficam ligadas umas às outras nem à sua conta. A Cloudflare serve o site.",
   "privacy.services.2":
-    "A OpenAI processa fotos e descrições para adicionar remédios e estatísticas das doses e nomes de remédios para escrever os capítulos e resumos mensais do seu ritmo.",
+    "A Anthropic, nossa fornecedora de IA, processa fotos e descrições para adicionar remédios e estatísticas das doses e nomes de remédios para escrever os capítulos e resumos mensais do seu ritmo.",
   "terms.description": "Os termos de uso do Capshug e deste site.",
   "terms.account.2":
     "Você pode apagar sua conta quando quiser, em Ajustes. Isso apaga todos os remédios, doses e reposições dela. Uma assinatura da App Store continua sendo renovada até você cancelar.",
@@ -1208,13 +1208,13 @@ export default {
     "O servidor envia os lembretes pelo serviço de notificações da Expo e da Apple. Um lembrete de dose pode trazer o nome do remédio, para você saber o que tomar.",
   "privacy.ai.title": "Como o Capshug usa IA",
   "privacy.ai.1":
-    "O app pede sua permissão antes de enviar dados à OpenAI pela primeira vez neste aparelho. Se você permitir e adicionar um remédio por foto ou descrição, o Capshug envia essa foto ou texto para a OpenAI. Confira os dados antes de salvar.",
+    "O app pede sua permissão antes de enviar dados à Anthropic, nossa fornecedora de IA, pela primeira vez neste aparelho. Se você permitir e adicionar um remédio por foto ou descrição, o Capshug envia essa foto ou texto para a Anthropic. Confira os dados antes de salvar.",
   "privacy.choice":
     "Para interromper novos envios neste aparelho, desative Recursos de IA em Ajustes. Os resumos já salvos continuam na sua conta. Você pode cadastrar remédios à mão e consultar as estatísticas de doses sem IA.",
   "privacy.ai.2":
-    "O Capshug descarta a foto após a leitura e pede à OpenAI que não armazene a resposta. Por padrão, a OpenAI não usa dados da API para treinar modelos. Para detectar abusos, pode guardar pedidos e respostas nos registros por até 30 dias ou por mais tempo por motivos legais ou de segurança.",
+    "O Capshug descarta a foto após a leitura. Por padrão, a Anthropic não usa o que o Capshug envia, nem as respostas da IA, para treinar modelos, e apaga tudo em até 30 dias. Se os sistemas da Anthropic sinalizarem algo como violação da política de uso dela, ela pode guardar isso por até 2 anos. Ela também pode guardar dados por mais tempo quando a lei exigir ou para agir contra o uso indevido.",
   "privacy.ai.3":
-    "Se você ditar a descrição, o serviço de voz do celular transforma a fala em texto. Dependendo do aparelho, esse serviço pode processar o áudio pela internet. O Capshug envia o texto à OpenAI sem o áudio.",
+    "Se você ditar a descrição, o serviço de voz do celular transforma a fala em texto. Dependendo do aparelho, esse serviço pode processar o áudio pela internet. O Capshug envia o texto à Anthropic sem o áudio.",
   "privacy.analytics.title": "Estatísticas de uso e relatórios de erro",
   "privacy.analytics.1":
     "O Capshug coleta estatísticas de uso e relatórios de erro pelo PostHog para melhorar o app. O app usa um identificador aleatório no celular em vez do identificador da conta ou do e-mail.",
