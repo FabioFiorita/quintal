@@ -30,6 +30,7 @@ export { AppRoot } from "./app-root.tsx";
 export { AppleLogo, GoogleLogo } from "./brand-logos.tsx";
 export { Button } from "./button.tsx";
 export { OpenFirstScreenOnUnknownLink } from "./not-found.tsx";
+export { CheckboxRow } from "./checkbox-row.tsx";
 export { Choice, MultiChoice } from "./choice.tsx";
 export { ChoiceCards, type ChoiceCard } from "./choice-cards.tsx";
 export { ChoiceMark, type ChoiceGlyph } from "./choice-mark.tsx";
@@ -44,6 +45,7 @@ export {
   useFirstInStack,
   useGoBack,
 } from "./first-screen-under.tsx";
+export { useShowProblems } from "./form-problems.ts";
 export { FormScreen } from "./form-screen.tsx";
 export { MainAction, SecondaryAction, type MainActionProps } from "./pinned-action.tsx";
 export { Icon, type IconName } from "./icon.tsx";

@@ -47,7 +47,10 @@ export const privacyPolicy: LegalDocument = {
       paragraphs: ["privacy.analytics.1", "privacy.analytics.2", "privacy.analytics.3"],
     },
     { title: "privacy.site.title", paragraphs: ["privacy.site.1"], websiteOnly: true },
-    { title: "privacy.services.title", paragraphs: ["privacy.services.1", "privacy.services.2"] },
+    {
+      title: "privacy.services.title",
+      paragraphs: ["privacy.services.1", "privacy.services.2", "privacy.services.3"],
+    },
     { title: "privacy.rights.title", paragraphs: ["privacy.rights.1", "privacy.rights.2"] },
     { title: "privacy.changes.title", paragraphs: ["privacy.changes.1"] },
   ],

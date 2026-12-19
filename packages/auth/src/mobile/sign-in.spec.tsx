@@ -1,3 +1,4 @@
+import { screenReaderAnnouncements } from "@quintal/mobile-testing/react-native";
 import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import {
@@ -551,6 +552,90 @@ describe("sign-in on the phone", () => {
       answer(null);
       await expect.element(google).toBeEnabled();
       expect(page.getByLabelText("Password").elements()).toEqual([]);
+    });
+
+    describe("when the product asks for a yes before creating an account", () => {
+      const agreement = {
+        label: "I agree that Example can store my lists.",
+        problem: "Tick the box to create your account.",
+        policy: <a href="#policy">Privacy Policy</a>,
+      };
+      const agree = () => page.getByRole("checkbox", { name: agreement.label });
+      const newAccount = {
+        Apple: () => page.getByRole("button", { name: "Continue with Apple" }).click(),
+        Google: () => page.getByRole("button", { name: "Continue with Google" }).click(),
+        email: () => page.getByRole("button", { name: "Create account" }).click(),
+      };
+
+      test.each(["Apple", "Google", "email"] as const)(
+        "%s starts nothing until the box is ticked, says so on screen and to screen readers, then creates the account",
+        async (way) => {
+          const { social, asked } = providers(signedInAs);
+          const { client, signedIn, started } = await showSignIn({
+            social,
+            startIn: "signUp",
+            agreement,
+          });
+          await expect.element(agree()).not.toBeChecked();
+          expect(
+            above(agree(), page.getByRole("button", { name: /Apple/ }).element()),
+          ).toBeTruthy();
+          await expect.element(page.getByRole("link", { name: "Privacy Policy" })).toBeVisible();
+          if (way === "email") {
+            await page.getByRole("textbox", { name: "Email" }).fill("new@example.com");
+            await page.getByLabelText("Password").fill("long enough password");
+          }
+          await newAccount[way]();
+          await expect.element(page.getByRole("alert")).toHaveTextContent(agreement.problem);
+          expect(screenReaderAnnouncements()).toEqual([agreement.problem]);
+          expect({ asked, started, signedIn }).toEqual({ asked: [], started: [], signedIn: [] });
+          expect(await client.session()).toBeNull();
+
+          await agree().click();
+          await expect.element(agree()).toBeChecked();
+          await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+          await newAccount[way]();
+          await expect.poll(() => signedIn).toEqual(["signed_in"]);
+          expect(await client.session()).not.toBeNull();
+        },
+      );
+
+      test("a box scrolled out of view comes back with its problem, on every try", async () => {
+        const { social } = providers(signedInAs);
+        const policy = <div style={{ height: 600 }}>{agreement.policy}</div>;
+        await showSignIn({ social, startIn: "signUp", agreement: { ...agreement, policy } });
+        await page.viewport(375, 300);
+        await page.getByRole("textbox", { name: "Email" }).fill("new@example.com");
+        const form = page.getByTestId("scroll-view");
+        for (const attempt of ["first", "second"]) {
+          form.element().scrollTop = form.element().scrollHeight;
+          await expect
+            .poll(() => form.element().scrollTop, { message: attempt })
+            .toBeGreaterThan(0);
+          await newAccount.email();
+          await expect.poll(() => form.element().scrollTop, { message: attempt }).toBe(0);
+        }
+      });
+
+      test("signing in shows no box and needs none", async () => {
+        const { social } = providers(signedInAs);
+        const { signedIn } = await showSignIn({ social, startIn: "signUp", agreement });
+        await page.getByRole("button", { name: "I already have an account" }).click();
+        await expect.element(agree()).not.toBeInTheDocument();
+        await expect
+          .element(page.getByRole("link", { name: "Privacy Policy" }))
+          .not.toBeInTheDocument();
+        await page.getByRole("button", { name: "Continue with Apple" }).click();
+        await expect.poll(() => signedIn).toEqual(["signed_in"]);
+      });
+    });
+
+    test("creating an account asks for no yes when the product passes none", async () => {
+      const { social } = providers(signedInAs);
+      const { signedIn } = await showSignIn({ social, startIn: "signUp" });
+      await page.getByRole("button", { name: "Continue with Apple" }).click();
+      await expect.poll(() => signedIn).toEqual(["signed_in"]);
+      expect(page.getByRole("checkbox").elements()).toEqual([]);
     });
 
     test("shows no provider buttons when the product passes none", async () => {

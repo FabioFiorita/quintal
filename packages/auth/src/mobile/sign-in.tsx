@@ -1,15 +1,17 @@
 import {
   ActionScreen,
+  CheckboxRow,
   MainAction,
   ProviderButton,
   Rise,
   SecondaryAction,
   Text,
   TextField,
+  useShowProblems,
 } from "@quintal/ui/mobile";
 import { Stack } from "expo-router";
 import { useRef, useState, type ReactNode } from "react";
-import { View, type TextInputInstance } from "react-native";
+import { AccessibilityInfo, View, type TextInputInstance } from "react-native";
 import {
   emailErrorCodes,
   emailSchema,
@@ -57,10 +59,17 @@ export interface SignInScreenProps extends EmailSignInProps {
   brand?: { name: string; logo: ReactNode };
 }
 
+export interface SignUpAgreement {
+  readonly label: string;
+  readonly problem: string;
+  readonly policy: ReactNode;
+}
+
 export interface SignInFormProps extends EmailSignInProps {
   signUp: AccountMutation<Credentials, Session>;
   mode: SignInMode;
   onModeChange: (mode: SignInMode) => void;
+  agreement?: SignUpAgreement;
 }
 
 function useEmailField(product: AccountScreenProduct, initial = "") {
@@ -107,8 +116,9 @@ function EmailSignIn({
   mode,
   onModeChange,
   onStart,
+  agreement,
 }: EmailSignInProps & { mode: SignInMode } & Partial<
-    Pick<SignInFormProps, "signUp" | "onModeChange">
+    Pick<SignInFormProps, "signUp" | "onModeChange" | "agreement">
   >) {
   const t = wordsFor(product);
   const emailInput = useRef<TextInputInstance>(null);
@@ -120,6 +130,10 @@ function EmailSignIn({
   const [socialProblem, setSocialProblem] = useState<string>();
   const [emailFocused, setEmailFocused] = useState(false);
   const [emailTapped, setEmailTapped] = useState(false);
+  const showProblems = useShowProblems();
+  const [agreed, setAgreed] = useState(false);
+  const [agreementProblem, setAgreementProblem] = useState<string>();
+  const signingUp = signUp !== undefined && mode === "signUp";
   const busy = working !== undefined || signIn.isPending || signUp?.isPending === true;
 
   function switchTo(next: SignInMode) {
@@ -127,10 +141,19 @@ function EmailSignIn({
     setProblem(undefined);
     setEmailProblem(undefined);
     setSocialProblem(undefined);
+    setAgreementProblem(undefined);
+  }
+
+  function needsAgreement() {
+    if (!signingUp || !agreement || agreed) return false;
+    setAgreementProblem(agreement.problem);
+    AccessibilityInfo.announceForAccessibility(agreement.problem);
+    void showProblems();
+    return true;
   }
 
   async function continueWith(provider: SocialProvider) {
-    if (busy || !social) return;
+    if (busy || !social || needsAgreement()) return;
     setProblem(undefined);
     setEmailProblem(undefined);
     setSocialProblem(undefined);
@@ -162,7 +185,7 @@ function EmailSignIn({
   }
 
   function submit() {
-    if (busy) return;
+    if (busy || needsAgreement()) return;
     setProblem(undefined);
     setSocialProblem(undefined);
     const address = validEmail();
@@ -196,7 +219,6 @@ function EmailSignIn({
     });
   }
 
-  const signingUp = signUp !== undefined && mode === "signUp";
   const providers = socialProviders.filter((provider) => social?.providers.includes(provider));
   const steersToProviders = signingUp && providers.length > 0;
   const passwordWaits = steersToProviders && email.trim() === "" && !emailTapped;
@@ -231,6 +253,20 @@ function EmailSignIn({
   );
   return (
     <View className="gap-5">
+      {signingUp && agreement ? (
+        <View className="gap-2">
+          <CheckboxRow
+            label={agreement.label}
+            checked={agreed}
+            error={agreementProblem}
+            onChange={(checked) => {
+              setAgreed(checked);
+              setAgreementProblem(undefined);
+            }}
+          />
+          <View className="pl-9">{agreement.policy}</View>
+        </View>
+      ) : null}
       {providers.map((provider) => (
         <ProviderButton
           key={provider}

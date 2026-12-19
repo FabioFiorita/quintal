@@ -18,6 +18,8 @@ const steps = 12;
 const button = (name: string) => page.getByRole("button", { name, exact: true });
 const checkbox = (name: string) => page.getByRole("checkbox", { name, exact: true });
 const textbox = (name: string) => page.getByRole("textbox", { name, exact: true });
+const agree =
+  "I agree that Capshug can store my medicines and doses to remind me and show my history.";
 const title = (name: string) => page.getByRole("heading", { name, exact: true });
 
 function viewed(step: string, kind: string, position: number) {
@@ -222,6 +224,12 @@ describe("Capshug's first run on the phone", () => {
     expect(purchases.read()).toEqual([]);
     await page.getByRole("textbox", { name: "Email" }).fill("ana@example.com");
     await page.getByLabelText("Password").fill(localPassword);
+    await button("Create account").click();
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent("Tick the box to create your account.");
+    expect(await client.session()).toBeNull();
+    await checkbox(agree).click();
     await button("Create account").click();
     await expect.element(title("Check your email")).toBeVisible();
     await expect
@@ -785,6 +793,7 @@ describe("Capshug's first run on the phone", () => {
       onboardingLeftAt: atAccount,
       firstMedicineKept: keptOmeprazol,
     });
+    await checkbox(agree).click();
     await button("Continue with Apple").click();
     await expect.element(page.getByRole("button", { name: "$3.99 a month" })).toBeVisible();
     expect(analytics.read()).toContainEqual({

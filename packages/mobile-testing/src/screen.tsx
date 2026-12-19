@@ -5,7 +5,7 @@ import { page } from "vitest/browser";
 import { setUses24hourClock } from "./native/expo-localization.ts";
 import { forgetRouterNavigations } from "./native/expo-router.tsx";
 import { forgetWindowBackground } from "./native/expo-system-ui.ts";
-import { setPlatform } from "./native/react-native.tsx";
+import { forgetScreenReaderAnnouncements, setPlatform } from "./native/react-native.tsx";
 import { setKeyboardVisible } from "./native/react-native-keyboard-controller.tsx";
 import { setSafeAreaInsets } from "./native/react-native-safe-area-context.tsx";
 import { resetAppearance } from "./native/uniwind.tsx";
@@ -19,6 +19,7 @@ export function useScreenRoot() {
     await page.viewport(phoneWindow.width, phoneWindow.height);
     forgetRouterNavigations();
     setPlatform("ios");
+    forgetScreenReaderAnnouncements();
     setSafeAreaInsets();
     setKeyboardVisible(false);
     setUses24hourClock(false);

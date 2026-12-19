@@ -500,6 +500,22 @@ export const AppState = {
   addEventListener: () => ({ remove: () => {} }),
 };
 
+let announcements: string[] = [];
+
+export function screenReaderAnnouncements(): readonly string[] {
+  return announcements;
+}
+
+export function forgetScreenReaderAnnouncements() {
+  announcements = [];
+}
+
+export const AccessibilityInfo = {
+  announceForAccessibility: (words: string) => {
+    announcements.push(words);
+  },
+};
+
 interface AlertButton {
   text: string;
   style?: "default" | "cancel" | "destructive";
