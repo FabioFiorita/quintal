@@ -158,7 +158,8 @@ struct RunningLowIntent: AppIntent {
   }
 }
 
-/// "Pause Losartana in Capshug": pauses until the person resumes it.
+/// "Pause Losartana in Capshug": asks first, then pauses until the person resumes it. iPhone search
+/// shows this action under the medicine's name, where a tap looks like it opens the medicine.
 struct PauseMedicineIntent: AppIntent {
   static let title: LocalizedStringResource = "siri.pause"
 
@@ -170,6 +171,7 @@ struct PauseMedicineIntent: AppIntent {
   func perform() async throws -> some IntentResult & ProvidesDialog {
     let snapshot = try await Siri.freshSnapshot()
     let chosen = try Siri.medicine(medicine.id, in: snapshot)
+    try await requestConfirmation(dialog: Siri.dialog("siri.confirmPause", chosen.name))
     _ = try await NextMedicine.store.change(
       "POST", "api/medicines/\(chosen.id)/pause", PauseIndefinitely())
     return .result(dialog: Siri.dialog("siri.paused", chosen.name))
