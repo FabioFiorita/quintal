@@ -13,7 +13,7 @@ export {
   type SharedSessionOptions,
   type SharedSessionStore,
 } from "./session.ts";
-export { shortcutPhrases, widgetStrings } from "./strings.ts";
+export { phrasesInSwift, shortcutPhrases, widgetStrings } from "./strings.ts";
 export {
   widgetProblemFile,
   widgetSnapshotFile,
