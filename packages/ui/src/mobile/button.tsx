@@ -56,6 +56,7 @@ export function Button({
   size = "regular",
   disabled = false,
   loading = false,
+  largestScale,
 }: {
   label: string;
   accessibilityLabel?: string;
@@ -64,6 +65,7 @@ export function Button({
   size?: keyof typeof sizes;
   disabled?: boolean;
   loading?: boolean;
+  largestScale?: number;
 }) {
   const insideActionScreen = use(PinnedActionContext) !== null;
   if (kind === "primary" && insideActionScreen && (typeof __DEV__ === "undefined" || __DEV__)) {
@@ -82,7 +84,8 @@ export function Button({
       className={`items-center justify-center ${padding} ${sizes[size].box} ${kinds[kind].box} ${press.dimmed}`}
     >
       <Text
-        className={`font-sans font-semibold ${sizes[size].label} ${kinds[kind].label} ${press.content}`}
+        maxFontSizeMultiplier={largestScale}
+        className={`text-center font-sans font-semibold ${sizes[size].label} ${kinds[kind].label} ${press.content}`}
       >
         {label}
       </Text>
