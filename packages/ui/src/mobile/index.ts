@@ -24,6 +24,7 @@ export { useRenderAgainAt } from "../ui/hooks/use-render-again-at.ts";
 export { useReportOnce } from "../ui/hooks/use-report-once.ts";
 export { useSavedChanges } from "../ui/hooks/use-saved-changes.ts";
 export { useWhenReady } from "../ui/hooks/use-when-ready.ts";
+export { useWhileMounted } from "../ui/hooks/use-while-mounted.ts";
 export { refetchWhenAppReturns } from "./app-focus.ts";
 export { appLinkTo, keepPlaceOnAppLink, type ClaimedWebLinks } from "./app-link.ts";
 export { AppRoot } from "./app-root.tsx";

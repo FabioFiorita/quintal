@@ -21,6 +21,8 @@ import { OpenPaywallOnRefusal } from "../features/paywall/open-on-refusal.tsx";
 import { AskForReview } from "../features/review-prompt/ask-for-review.tsx";
 import { UnexpectedErrorScreen } from "../features/unexpected-error/screen.tsx";
 import { UpdateRequiredScreen } from "../features/update-required/screen.tsx";
+import { OpenRequestedPages } from "../features/widgets/open-requested-pages.tsx";
+import { startWidgets } from "../features/widgets/start.ts";
 import { startClient } from "../server.ts";
 import { fontFamily } from "../ui/font.ts";
 import {
@@ -47,12 +49,13 @@ const integrations = startIntegrations(locale);
 reportUncaughtErrors(integrations.reporting);
 refetchWhenAppReturns();
 followNetwork();
-const { client, keepsData, versionGate } = startClient(locale);
+const { client, server, keepsData, versionGate } = startClient(locale);
 
 const queryClient = createTastikQueryClient(client);
 forgetJourneyOnSignOut(queryClient, sessionQueryOptions(client).queryKey, integrations.onboarding);
 forgetJourneyOnSignOut(queryClient, sessionQueryOptions(client).queryKey, integrations.starterList);
 const restored = restoreOffline(queryClient, keepsData ? keepOffline : undefined);
+startWidgets({ client, queryClient, server, ready: restored, reporting: integrations.reporting });
 
 function Navigator() {
   use(restored);
@@ -85,6 +88,7 @@ function Navigator() {
             allowed={ready}
           />
           <AskForReview />
+          {reads ? <OpenRequestedPages /> : null}
           <Stack screenOptions={screenOptions} screenLayout={screenLayout}>
             <Stack.Protected guard={signsIn} redirectTo={firstScreen}>
               <Stack.Screen

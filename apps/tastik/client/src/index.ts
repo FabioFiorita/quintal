@@ -212,6 +212,7 @@ export {
 } from "./features/sharing/remove-collaborator.ts";
 export { stopSharingMutationOptions, useStopSharing } from "./features/sharing/stop-sharing.ts";
 export { addedByName, listsInView, listViews, type ListView } from "./features/sharing/shown.ts";
+export { onListsChange } from "./features/widgets/lists-change.ts";
 export { TastikClientProvider, useNewId, useTastikClient } from "./provider.ts";
 export { purchasesUserId, type PurchasesUserId } from "@quintal/subscriptions/client";
 export { usePaywallList } from "./features/subscription/paywall-list.ts";
