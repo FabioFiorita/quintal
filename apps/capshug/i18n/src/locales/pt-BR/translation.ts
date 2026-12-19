@@ -339,6 +339,8 @@ export default {
   "today.notSaved": "As doses de hoje aparecem quando você voltar a ficar online.",
   "today.didntLoad": "As doses de hoje não carregaram.",
   "today.doseChanged": "Esta dose mudou em outro aparelho. Confira e tente de novo.",
+  "today.doseNotSaved":
+    "Uma dose que você marcou como tomada não foi salva. Confira em Hoje e não tome duas vezes.",
   "today.doseGone": "Esta dose não está mais na lista de hoje.",
   "today.medicinePaused": "Este remédio está pausado. Retome para marcar as doses.",
   "today.medicineFinished": "O tratamento deste remédio já terminou.",

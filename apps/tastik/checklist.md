@@ -881,7 +881,7 @@ All AI goes through one integration built on TanStack AI, with OpenAI Luna as th
 
 ### PLT-15 Tick, step and add offline
 
-- Does: With no connection, ticks, steps and adds work and wait on the device. When the connection returns they're sent in order. A tick or step sent later replaces one made meanwhile. Everything else waits for a connection.
+- Does: With no connection, ticks, steps and adds work and wait on the device. When the connection returns they're sent in order. On a connection that keeps failing, or while the server is busy, they keep trying. One that makes the server crash ten times is dropped, so the rest can go. A tick or step sent later replaces one made meanwhile. Everything else waits for a connection.
 - Surfaces: web, ios, desktop, server
 - Check: web: go offline, tick an item, step another, add one → back online → the server has all three; reload → still there. Phone: the same with the network off, then the app relaunched before reconnecting.
 

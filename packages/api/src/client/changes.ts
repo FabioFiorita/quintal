@@ -1,10 +1,19 @@
 import type { MutationKey, QueryClient, QueryKey } from "@tanstack/react-query";
-import { isTransient } from "./errors.ts";
+import { isTransient, MalformedResponseError, RefusedError } from "./errors.ts";
 
-export const queuedRetries = 3;
+const triesOnACrash = 10;
+
+let crashesOfTheChangeSending = 0;
 
 export function retryTransient(failureCount: number, error: unknown) {
-  return failureCount < queuedRetries && isTransient(error);
+  if (failureCount === 0) crashesOfTheChangeSending = 0;
+  if (!(error instanceof RefusedError || error instanceof MalformedResponseError)) {
+    return isTransient(error);
+  }
+  if (error.status === 429 || error.status === 503) return true;
+  if (error.status < 500) return false;
+  crashesOfTheChangeSending += 1;
+  return crashesOfTheChangeSending < triesOnACrash;
 }
 
 const accountChangesSeen = new WeakMap<QueryClient, number>();
