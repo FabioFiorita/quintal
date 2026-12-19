@@ -6,6 +6,7 @@ import { accountOne, accountTwo, testPurchases } from "./testing.ts";
 const store = vi.hoisted(() => ({
   calls: [] as unknown[],
   starts: true,
+  active: {} as Record<string, unknown>,
   delayedLogin: undefined as Promise<void> | undefined,
   offerings: {} as Record<string, { identifier: string }>,
 }));
@@ -30,6 +31,7 @@ vi.mock("react-native-purchases", () => {
     }
     static async restorePurchases() {
       store.calls.push("restorePurchases");
+      return { entitlements: { active: store.active } };
     }
   }
   return { default: Purchases };
@@ -43,6 +45,7 @@ vi.mock("react-native-purchases-ui", () => ({
 beforeEach(() => {
   store.calls.length = 0;
   store.starts = true;
+  store.active = {};
   store.delayedLogin = undefined;
   store.offerings = { paywall_a_preview: { identifier: "paywall_a_preview" } };
   vi.stubGlobal("__DEV__", true);
@@ -204,6 +207,19 @@ describe("RevenueCat purchases on the phone", () => {
     storePaywall(purchases.Paywall, events).onRestoreCompleted(restoredCustomer({}));
     expect(bought).toEqual([]);
     expect(seen).toEqual([["nothing restored"]]);
+  });
+
+  test("a restore outside the paywall asks for the account's own purchases, and tells the app what it found", async () => {
+    const bought: string[] = [];
+    const purchases = createRevenueCatPurchases("test_key", {
+      allowTestStore: true,
+      onBought: () => bought.push("bought"),
+    });
+    await purchases.logIn(accountTwo);
+    store.active = { pro: { isActive: true } };
+    await expect(purchases.restore(accountOne)).resolves.toBe(true);
+    expect(store.calls.slice(-2)).toEqual([{ logIn: "account-one" }, "restorePurchases"]);
+    expect(bought).toEqual(["bought"]);
   });
 
   test("tells the app about a store purchase, and about a restore that found a subscription", () => {

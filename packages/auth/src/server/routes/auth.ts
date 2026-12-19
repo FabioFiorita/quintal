@@ -1,6 +1,7 @@
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { tokenSessionHeader, twoFactorCookieHeader } from "../../contracts/schemas.ts";
 import type { Auth } from "../auth.ts";
+import { desktopSignInPaths } from "../desktop-sign-in.ts";
 
 export interface AuthDependencies {
   auth: Auth;
@@ -43,15 +44,27 @@ function pendingTwoFactorCookie(response: Response) {
     .find((cookie) => cookie !== undefined);
 }
 
-function askingForCode(response: Response, request: Request) {
+async function withoutSessionToken(response: Response) {
+  if (!response.headers.get("content-type")?.startsWith("application/json")) return response.body;
+  const text = await response.text();
+  if (text === "") return null;
+  return JSON.stringify(JSON.parse(text), (key, value: unknown) =>
+    key === "token" ? undefined : value,
+  );
+}
+
+async function withTokensOnlyForApps(response: Response, request: Request) {
+  if (new URL(request.url).pathname === desktopSignInPaths.token) return response;
+  const keepsToken = request.headers.has(tokenSessionHeader) && !request.headers.has("cookie");
   const pending = pendingTwoFactorCookie(response);
-  if (!pending) return response;
-  const challenge = new Response(response.body, response);
-  challenge.headers.delete("set-auth-token");
-  if (request.headers.has(tokenSessionHeader)) {
-    challenge.headers.set(twoFactorCookieHeader, pending);
-  }
-  return challenge;
+  if (keepsToken && !pending) return response;
+  const answer = new Response(
+    keepsToken ? response.body : await withoutSessionToken(response),
+    response,
+  );
+  answer.headers.delete("set-auth-token");
+  if (keepsToken && pending) answer.headers.set(twoFactorCookieHeader, pending);
+  return answer;
 }
 
 export const authRoute = new OpenAPIHono<{ Bindings: AuthDependencies }>()
@@ -64,5 +77,8 @@ export const authRoute = new OpenAPIHono<{ Bindings: AuthDependencies }>()
     ) {
       return context.json({ error: "too_many_requests" }, 429);
     }
-    return askingForCode(await context.env.auth.handler(withTwoFactorCookie(request)), request);
+    return withTokensOnlyForApps(
+      await context.env.auth.handler(withTwoFactorCookie(request)),
+      request,
+    );
   });

@@ -60,7 +60,7 @@ describe.each(["en", "pt-BR"] as const)(
     const button = (name: string) => page.getByRole("button", { name, exact: true });
     const quickAdd = () => page.getByRole("textbox", { name: t("try.addPlaceholder") });
 
-    test("Smart Add names OpenAI, sends nothing on Not now, goes ahead on Allow and doesn't ask again", async () => {
+    test("Smart Add names Anthropic once as the AI provider, sends nothing on Not now, goes ahead on Allow and doesn't ask again", async () => {
       const sent: string[] = [];
       const { client, aiChoice } = await show(list, {
         locale,
@@ -71,7 +71,8 @@ describe.each(["en", "pt-BR"] as const)(
           local.ai.answer({ items: [smartDraft("Milk")] }, { items: [smartDraft("Eggs")] });
         },
       });
-      expect(t("aiConsent.detail")).toContain("OpenAI");
+      expect(t("aiConsent.detail")).not.toContain("Claude");
+      expect(t("aiConsent.detail").split("Anthropic")).toHaveLength(2);
       expect(t("aiConsent.detail")).toContain(t("capture.organize"));
       expect(t("aiConsent.detail")).toContain(
         locale === "en" ? "tag names" : "nomes das etiquetas",

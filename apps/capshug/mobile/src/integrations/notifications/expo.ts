@@ -75,7 +75,8 @@ export function createExpoNotifications({
     const key = `${response.notification.request.identifier}:${response.actionIdentifier}`;
     if (handled.has(key)) return;
     handled.add(key);
-    const { data } = response.notification.request.content;
+    const { content } = response.notification.request;
+    const data = "data" in content ? content.data : dataOf({ data: content });
     const reminder = actionResponse(response.actionIdentifier, data);
     if (reminder) await actions.emit(reminder);
     const opened = openedPush(response.actionIdentifier, data);

@@ -9,3 +9,10 @@ export class AiError extends Error {
     this.code = code;
   }
 }
+
+export class ClaudeOutOfCredit extends AiError {
+  constructor(options?: ErrorOptions) {
+    super("ai_failed", options);
+    this.name = "ClaudeOutOfCredit";
+  }
+}

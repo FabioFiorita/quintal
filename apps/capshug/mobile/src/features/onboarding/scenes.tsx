@@ -77,10 +77,10 @@ function TodayRound() {
             <MedicineMark form={row.form} color={row.color} />
             <View className="min-w-0 flex-1 gap-0.5">
               <Text variant="label" lines={1}>
-                {`${clock.writeTime(row.time)}  ${t(`onboarding.welcome.${row.name}`)}`}
+                {t(`onboarding.welcome.${row.name}`)}
               </Text>
               <Text variant="quiet" lines={1}>
-                {t(`onboarding.welcome.${row.name}Detail`)}
+                {`${clock.writeTime(row.time)}  ${t(`onboarding.welcome.${row.name}Detail`)}`}
               </Text>
             </View>
             {index < done ? (
@@ -145,11 +145,11 @@ function MedicineRow({
       <MedicineMark form={draft.form} color={draft.color} />
       <View className="min-w-0 flex-1 gap-0.5">
         {time ? <Text variant="section">{time}</Text> : null}
-        <Text variant="name" lines={1}>
+        <Text variant="name" lines={2}>
           {name || t("onboarding.medicineEmpty")}
         </Text>
         {detail ? (
-          <Text variant="quiet" lines={1}>
+          <Text variant="quiet" lines={2}>
             {detail}
           </Text>
         ) : null}

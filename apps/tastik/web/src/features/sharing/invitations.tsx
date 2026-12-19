@@ -5,6 +5,7 @@ import {
   useSession,
 } from "@tastik/client";
 import type { ReceivedInvitation } from "@tastik/contracts";
+import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useLanguage } from "../../language.tsx";
 import { DisplayNameForm } from "../account/display-name.tsx";
@@ -54,6 +55,7 @@ function InvitationRow({
   compact: boolean;
 }) {
   const { t } = useLanguage();
+  const navigate = useNavigate();
   const named = (useSession().data?.account.name ?? "") !== "";
   const acceptance = useAcceptInvitation();
   const refusal = useDeclineInvitation();
@@ -62,7 +64,11 @@ function InvitationRow({
   const error = acceptance.error ?? refusal.error;
   const failure = error && saveFailure(error);
   const list = invitation.list.name;
-  const accept = () => acceptance.mutate(invitation.id);
+  const accept = () =>
+    void acceptance.mutateAsync(invitation.id).then(
+      ({ id }) => navigate({ to: "/lists/$listId", params: { listId: id } }),
+      () => undefined,
+    );
 
   return (
     <li className="animate-arrive">

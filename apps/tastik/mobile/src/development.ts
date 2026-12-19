@@ -37,15 +37,23 @@ export function subscribeLocalClient() {
   localClient?.subscribe();
 }
 
+let localPurchases: ReturnType<typeof createLocalPurchases> | undefined;
+
 export function developmentPurchases(locale: Locale) {
-  return createLocalPurchases({
+  localPurchases = createLocalPurchases({
     labels: localPaywallLabels(locale),
     onBought: subscribeLocalClient,
-  }).purchases;
+  });
+  return localPurchases.purchases;
+}
+
+async function holdOldPurchase() {
+  localPurchases?.storeHoldsPurchase();
+  localClient?.lapse();
 }
 
 export function developmentDevTools(onboarding: OnboardingOnDevice) {
-  return tastikDevTools(() => localClient, onboarding);
+  return tastikDevTools(() => localClient, onboarding, holdOldPurchase);
 }
 
 const oldTastikPhoneLabels = {

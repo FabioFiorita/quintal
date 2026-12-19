@@ -1,4 +1,5 @@
 import { actionEmail, resendEmail, type SendEmail } from "@quintal/email";
+import { invitedQuery } from "@tastik/contracts";
 import { translator } from "@tastik/i18n";
 import { tastikEmail } from "../accounts/email.ts";
 import type { InvitationEmail } from "./domain.ts";
@@ -16,7 +17,7 @@ export function invitationEmails(send: SendEmail, origin: string) {
           preheader: t("invitationEmail.preheader"),
           heading: t("invitationEmail.heading", values),
           intro: t("invitationEmail.intro"),
-          action: { label: t("invitationEmail.action"), url: `${origin}/app/` },
+          action: { label: t("invitationEmail.action"), url: `${origin}/app/?${invitedQuery}` },
           fallback: t("email.fallback"),
           ignore: t("invitationEmail.ignore", { from }),
         }),

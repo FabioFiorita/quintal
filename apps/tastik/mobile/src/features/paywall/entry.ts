@@ -14,6 +14,18 @@ export interface EntryFacts {
   readonly returning?: boolean;
 }
 
+export function newListScreen({
+  subscription,
+  v4ActiveLists,
+  lists,
+}: Pick<EntryFacts, "subscription" | "v4ActiveLists" | "lists">) {
+  const firstList =
+    subscription?.active === false &&
+    v4ActiveLists === null &&
+    lists?.every((list) => list.role !== "owner") === true;
+  return firstList ? "/first-list" : "/new-list";
+}
+
 export function entry({
   signedIn,
   verified,

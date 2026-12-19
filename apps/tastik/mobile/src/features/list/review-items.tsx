@@ -6,7 +6,7 @@ import { View } from "react-native";
 import { Button, IconButton, Sheet, Text, TextField, useLanguage } from "../../ui/index.ts";
 import { changeProblem, parseAmount, parseQuantity, validName } from "../lists/problems.ts";
 
-export type Review = { note: string; items: CreateItem[]; cut: boolean };
+export type Review = { note: string; items: CreateItem[]; fallback: boolean; cut: boolean };
 type Row = { item: CreateItem; name: string; value: string };
 
 function corrected({ item, name, value }: Row) {
@@ -111,6 +111,7 @@ export function ReviewItems({
   return (
     <Sheet open title={t("capture.review")} closeLabel={t("app.close")} onClose={close}>
       <View className="gap-3">
+        {review.fallback ? <Text variant="quiet">{t("smartAdd.asOneItem")}</Text> : null}
         {review.cut ? (
           <Text variant="quiet">
             {t("capture.cut", { number: numbers(locale)(limits.smartAddItems) })}

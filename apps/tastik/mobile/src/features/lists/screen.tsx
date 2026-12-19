@@ -33,6 +33,7 @@ import { useMadeStarterList } from "../onboarding/made-list.ts";
 import { ReadOnlyNote } from "../paywall/read-only-note.tsx";
 import { Invitations } from "../sharing/invitations.tsx";
 import { problemMessage } from "./problems.ts";
+import { useNewList } from "./new-list.ts";
 import { reopenOnLaunch } from "./reopen.ts";
 import { ListSortSheet } from "./sort-sheet.tsx";
 
@@ -93,6 +94,7 @@ export function ListsScreen() {
   const [view, setView] = useState<ListView>("all");
   const sort = preferences.data?.listSort ?? newAccountPreferences.listSort;
   const made = useMadeStarterList();
+  const newList = useNewList();
 
   useWhenReady(made.opens, (listId) => {
     made.opened(listId);
@@ -120,11 +122,7 @@ export function ListsScreen() {
                 onPress={() => router.navigate("/search")}
               />
               <IconButton icon="sort" label={t("lists.sort")} onPress={() => setSorting(true)} />
-              <IconButton
-                icon="plus"
-                label={t("lists.new")}
-                onPress={() => router.navigate("/new-list")}
-              />
+              <IconButton icon="plus" label={t("lists.new")} onPress={newList} />
             </View>
           ),
         }}
@@ -173,7 +171,7 @@ function ListsInView({
   header: ReactNode;
 }) {
   const { t } = useLanguage();
-  const router = useRouter();
+  const newList = useNewList();
   const { shown, lists: visible } = listsInView(lists, view);
   const anyShared = lists.some((list) => list.shared);
   const refresh = useRefreshLists();
@@ -206,7 +204,7 @@ function ListsInView({
       empty={
         shown === "all" ? (
           <EmptyState title={t("lists.empty")}>
-            <Button label={t("lists.new")} onPress={() => router.navigate("/new-list")} />
+            <Button label={t("lists.new")} onPress={newList} />
           </EmptyState>
         ) : (
           <EmptyState

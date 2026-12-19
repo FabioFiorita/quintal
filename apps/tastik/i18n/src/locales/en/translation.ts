@@ -225,7 +225,7 @@ export default {
   "privacy.account.2":
     "With Apple, Tastik gets your name, if you choose to share it, and your email address or, if you choose Hide My Email, an address from Apple that forwards to yours. With Google, it gets your name, your email address and a link to your profile picture. With either, Tastik keeps what Apple or Google sends to confirm the sign-in. With a password, Tastik stores it only in a scrambled form that can't be turned back into it, and emails you a link to confirm your address. Tastik emails another link when you ask to reset your password. A reset link works once, for 1 hour. If you turn on two-step sign-in, Tastik also keeps the key your authenticator app uses and your backup codes, both encrypted.",
   "privacy.account.3":
-    "For each device you sign in on, Tastik keeps a sign-in record with your IP address and browser, to protect your account. Signing out deletes it. Otherwise, it stops working after 7 days without use.",
+    "For each device you sign in on, Tastik keeps a sign-in record with your IP address and browser, to protect your account. Signing out deletes it. Otherwise, it stops working after 90 days without use.",
   "privacy.account.4":
     "On the web, a cookie keeps you signed in. It's the only cookie Tastik itself sets, and the website sets none. If you subscribe on the web, the payment form from Stripe may set its own cookies.",
   "privacy.account.5":
@@ -243,7 +243,7 @@ export default {
   "privacy.collect.2":
     "For a visit: the page or screen you opened, its language, each kind of list you tried or made, and on the website, the button you pressed to get Tastik. In the apps, also: the steps you open when you first set up Tastik, how you say you found it, whether you sign in with Apple, Google or email, the plan you choose or buy and whether it has a free trial, whether you restore a purchase or have an active subscription, and when you connect an assistant, with whether it can change your lists, or disconnect one.",
   "privacy.collect.3":
-    "For an error: the error message, the page it happened on, and your browser and operating system with their versions, so it can be fixed.",
+    "For an error, so it can be fixed: the type of error and where in the code it happened, never its message, plus your operating system and its version. The website, the web app and the desktop app also record the page it happened on, and your browser and its version. The phone app also records its own version and whether the error closed it.",
   "privacy.collect.4":
     "No profile of you is built for advertising, and Tastik doesn't follow you to other sites.",
   "privacy.email.title": "Email",
@@ -259,9 +259,9 @@ export default {
   "privacy.services.3":
     "Your device or browser turns speech into text and may use an online speech service. Tastik’s server doesn’t receive the audio. You can edit the text before sending it.",
   "privacy.services.4":
-    "When you describe a list, Tastik sends your description to OpenAI. Smart Add sends OpenAI your note, the list’s name and type, and all tag names on that list. You can turn off AI features in Settings or Account.",
+    "When you describe a list, Tastik sends your description to our AI provider, Anthropic. Smart Add sends it your note, the list’s name and type, and all tag names on that list. You can turn off AI features in Settings or Account.",
   "privacy.services.5":
-    "Tastik asks OpenAI not to save responses for later use. By default, OpenAI doesn’t train its models on this data. It may keep requests and responses for up to 30 days to detect abuse, or longer if required by law or needed to protect people or services.",
+    "By default, Anthropic doesn’t use what Tastik sends, or the AI’s answers, to train its models, and deletes both within 30 days. If Anthropic’s systems flag something as breaking its usage policy, it can keep that content for up to 2 years. It may also keep data longer when the law requires it or to act on misuse.",
   "privacy.keep.title": "How long it's kept",
   "privacy.keep.1":
     "Your lists stay until you delete them. A deleted list can remain in Cloudflare's recovery copies for up to 30 days. Visit and error records are kept for up to one year, then deleted.",
@@ -375,6 +375,7 @@ export default {
   "v4Free.failed": "Your choices didn’t save. Try again.",
   "v4Free.usage": "{{lists}} of 3 lists, {{items}} of 100 items",
   "v4Free.inactive": "This list is read-only.",
+  "v4Free.boughtPro": "Bought Pro before? It still counts.",
   "paywall.readOnly": "Your own lists are read-only until you subscribe.",
   "paywall.subscribe": "Subscribe",
   "paywall.notYet":
@@ -670,6 +671,8 @@ export default {
   "smartAdd.placeholder": "Describe your items…",
   "smartAdd.tooLong":
     "Smart Add takes up to {{number}} characters at a time. Shorten the text or add it in parts.",
+  "smartAdd.asOneItem":
+    "AI features aren't available right now. Your text became one item. Edit it, or add items one by one.",
   "smartAdd.cut": "Only the first {{number}} items were added.",
   "list.addShortcut": "Add (Enter)",
   "account.everything": "Your account and lists",
@@ -906,9 +909,9 @@ export default {
   "dictation.error.no_speech": "Tastik didn't hear anything. Try again.",
   "dictation.error.failed": "Dictation stopped. Try again.",
   "smartAdd.action": "Smart Add",
-  "aiConsent.title": "Send it to OpenAI?",
+  "aiConsent.title": "Allow AI features?",
   "aiConsent.detail":
-    "Smart Add (Organize on mobile) sends OpenAI your note, the list’s name and type, and all tag names. Describe a list sends only your description. OpenAI doesn't use this data for training by default. It may keep it for up to 30 days to detect abuse. You can turn AI features off at any time.",
+    "For Smart Add (Organize on mobile), Tastik sends your note, the list’s name and type, and all its tag names to our AI provider, Anthropic. For Describe a list, it sends only your description. You can turn this off in Settings or Account.",
   "aiConsent.privacy": "Privacy Policy",
   "aiConsent.notNow": "Not now",
   "aiConsent.allow": "Allow",
@@ -930,12 +933,15 @@ export default {
   "lists.describeIt": "Describe a list",
   "lists.description": "Description",
   "lists.descriptionPlaceholder": "Packing for a beach weekend",
-  "lists.describeFailed": "Tastik couldn't make that list. Try again.",
+  "lists.describeFailed":
+    "AI features aren't available right now. Create the list by name, or try again later.",
   "ai.limitReached": "You've reached this month's limit. It resets on {{date}}.",
   "onboarding.continue": "Continue",
   "onboarding.back": "Back",
   "onboarding.start": "Get started",
   "onboarding.signIn": "I already have an account",
+  "onboarding.invited.lead":
+    "A shared list is waiting for you. Use the email address that got the invitation.",
   "onboarding.saveList.title": "Save your list",
   "onboarding.saveList.lead":
     "Create your account to keep it on your iPhone, iPad, Mac and the web.",
@@ -1073,6 +1079,8 @@ export default {
   "welcomeBack.title": "Welcome back to Tastik",
   "welcomeBack.lead":
     "After you sign in, you can choose whether to add these lists to your account.",
+  "welcomeBack.proNote":
+    "Bought Pro before? It still counts. After you sign in, tap Restore purchases with the Apple Account you used to buy it.",
   "welcomeBack.noteHeading": "A note from Fábio",
   "welcomeBack.noteOrigin":
     "I built the first version of Tastik in college to keep my own lists organized. Seeing it help so many people along the way has meant the world to me.",
