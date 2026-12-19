@@ -31,19 +31,13 @@ describe.each([700, 320])("sharing a list on a phone at %i pixels", (width) => {
     await expect.element(page.getByText("From Ana", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Accept Groceries" }).click();
 
-    const row = page.getByRole("link", { name: "Groceries", exact: true });
-    await expect.element(row).toHaveAccessibleDescription("Simple, Shared, 0 of 1 done");
-    await expect
-      .element(page.getByRole("heading", { name: "Invitations" }))
-      .not.toBeInTheDocument();
+    await expect.element(page.getByText("Added by Ana", { exact: true })).toBeVisible();
     expect((await ana.getList(list.id)).members.map((member) => member.name)).toEqual([
       "Ana",
       "Bea",
     ]);
     expect(document.documentElement.scrollWidth).toBe(width);
 
-    await row.click();
-    await expect.element(page.getByText("Added by Ana", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "More actions" }).click();
     await expect.element(page.getByRole("menuitem", { name: "Leave list" })).toBeVisible();
     expect(page.getByRole("menuitem", { name: "Edit list" }).query()).toBeNull();
@@ -56,6 +50,15 @@ describe.each([700, 320])("sharing a list on a phone at %i pixels", (width) => {
     await expect
       .element(dialog().getByRole("textbox", { name: "Email address" }))
       .not.toBeInTheDocument();
+
+    await state.router.router.navigate({ to: "/" });
+    await expect
+      .element(page.getByRole("link", { name: "Groceries", exact: true }))
+      .toHaveAccessibleDescription("Simple, Shared, 0 of 1 done");
+    await expect
+      .element(page.getByRole("heading", { name: "Invitations" }))
+      .not.toBeInTheDocument();
+    expect(document.documentElement.scrollWidth).toBe(width);
   });
 
   test("an invited person with no subscription and no lists of their own opens Lists, accepts and adds items for free", async () => {
@@ -71,7 +74,6 @@ describe.each([700, 320])("sharing a list on a phone at %i pixels", (width) => {
       },
     });
     await page.getByRole("button", { name: "Accept Groceries" }).click();
-    await page.getByRole("link", { name: "Groceries", exact: true }).click();
     await expect.element(page.getByText("Lemons")).toBeVisible();
     await page.getByRole("textbox", { name: "New item" }).fill("Eggs");
     await userEvent.keyboard("{Enter}");
@@ -120,6 +122,8 @@ describe.each([700, 320])("sharing a list on a phone at %i pixels", (width) => {
     const { world, ana, list } = await sharedByAna();
     await openAsBea(world);
     await page.getByRole("button", { name: "Accept Groceries" }).click();
+    await expect.element(page.getByText("Lemons")).toBeVisible();
+    await state.router.router.navigate({ to: "/" });
     await page.getByRole("button", { name: "More for Groceries" }).click();
     await expect.element(page.getByRole("menuitem", { name: "Delete" })).not.toBeInTheDocument();
     await page.getByRole("menuitem", { name: "Leave list" }).click();
@@ -321,6 +325,8 @@ describe.each([700, 320])("sharing a list on a phone at %i pixels", (width) => {
     const camping = (await client.listLists()).find((list) => list.name === "Camping")!;
     await client.invite(camping.id, { email: "ana@example.com" });
     await page.getByRole("button", { name: "Accept Groceries" }).click();
+    await expect.element(page.getByText("Lemons")).toBeVisible();
+    await state.router.router.navigate({ to: "/" });
     const names = () =>
       [...document.querySelectorAll("main ul > li a")].map((link) =>
         link.getAttribute("aria-label"),

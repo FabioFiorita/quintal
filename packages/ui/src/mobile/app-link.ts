@@ -5,17 +5,21 @@ export interface SystemPath {
 
 export interface ClaimedWebLinks {
   readonly hosts: readonly string[];
-  readonly route: (pathname: string) => string | null;
+  readonly route: (pathname: string, search: string) => string | null;
 }
 
 const trailingSlashes = /\/+$/;
-const webLink = /^https:\/\/([^/?#:]+)(?::\d+)?([^?#]*)/i;
+const webLink = /^https:\/\/([^/?#:]+)(?::\d+)?([^?#]*)(?:\?([^#]*))?/i;
+const ownPath = /^([^?#]*)(?:\?([^#]*))?/;
 
 function claimedWebScreen(path: string, web: ClaimedWebLinks): string | null {
-  if (path.startsWith("/")) return web.route(path.split(/[?#]/)[0] ?? path);
-  const [, host = "", pathname = ""] = webLink.exec(path) ?? [];
+  if (path.startsWith("/")) {
+    const [, pathname = path, search = ""] = ownPath.exec(path) ?? [];
+    return web.route(pathname, search);
+  }
+  const [, host = "", pathname = "", search = ""] = webLink.exec(path) ?? [];
   if (!web.hosts.includes(host.toLowerCase())) return null;
-  return web.route(pathname || "/") ?? "/";
+  return web.route(pathname || "/", search) ?? "/";
 }
 
 export function keepPlaceOnAppLink(appLink: string, web?: ClaimedWebLinks) {

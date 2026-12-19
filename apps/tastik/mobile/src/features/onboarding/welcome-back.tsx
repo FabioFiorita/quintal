@@ -1,38 +1,12 @@
-import {
-  WelcomeBackFlow,
-  type WelcomeBackAccountMode,
-  type WelcomeBackWords,
-} from "@quintal/import/mobile";
+import { WelcomeBackFlow, type WelcomeBackWords } from "@quintal/import/mobile";
 import { ScenePanel } from "@quintal/onboarding/mobile";
-import { useSession } from "@tastik/client";
 import { numbers } from "@tastik/i18n";
 import { useRouter } from "expo-router";
 import { View } from "react-native";
-import { LoadingWhile, Tally, useLanguage } from "../../ui/index.ts";
+import { Tally, useLanguage } from "../../ui/index.ts";
 import { useTastikImport } from "../import/offer.ts";
 import { importCounts } from "../import/screen.tsx";
-import { useEntry } from "../paywall/entry-gate.tsx";
-import { CreateAccountForm } from "../sign-in/screen.tsx";
-
-function WelcomeBackAccount({
-  mode,
-  onModeChange,
-}: {
-  mode: WelcomeBackAccountMode;
-  onModeChange: (mode: WelcomeBackAccountMode) => void;
-}) {
-  const { t } = useLanguage();
-  const session = useSession();
-  const { ready } = useEntry();
-  return (
-    <LoadingWhile
-      waiting={session.data?.account.emailVerified === true && !ready}
-      label={t("app.title")}
-    >
-      <CreateAccountForm onStart={() => {}} mode={mode} onModeChange={onModeChange} />
-    </LoadingWhile>
-  );
-}
+import { OnboardingAccount } from "./account.tsx";
 
 function TallyScene() {
   return (
@@ -91,7 +65,7 @@ export function WelcomeBackScreen() {
       words={words}
       summary={summary}
       scene={<TallyScene />}
-      Account={WelcomeBackAccount}
+      Account={OnboardingAccount}
       onSignIn={() => router.navigate("/sign-in")}
     />
   );
