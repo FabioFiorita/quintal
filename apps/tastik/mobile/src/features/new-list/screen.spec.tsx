@@ -88,11 +88,15 @@ describe("a new list on the phone", () => {
     );
   });
 
-  test("says Tastik couldn't make the list when the model fails, and a list can still be named", async () => {
+  test("says AI features aren't available when the model fails, and a list can still be named", async () => {
     const { client } = await show(<NewListScreen />);
     await describeList("Packing for a beach weekend");
     await expect
-      .element(page.getByText("Tastik couldn't make that list. Try again."))
+      .element(
+        page.getByText(
+          "AI features aren't available right now. Create the list by name, or try again later.",
+        ),
+      )
       .toBeVisible();
     expect(await client.listLists()).toEqual([]);
     expect(routerNavigations()).toEqual([]);
@@ -291,7 +295,11 @@ describe("a new list on the phone", () => {
     await show(<NewListScreen />, { locale: "pt-BR" });
     await describeList("Mala para a praia", portuguese);
     await expect
-      .element(page.getByText("O Tastik não conseguiu criar essa lista. Tente de novo."))
+      .element(
+        page.getByText(
+          "Os recursos de IA não estão disponíveis agora. Crie a lista pelo nome ou tente de novo mais tarde.",
+        ),
+      )
       .toBeVisible();
   });
 });

@@ -687,7 +687,7 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
 
 ### AI-7 Smart Add
 
-- Does: A messy note ("milk, a dozen eggs, 2 coffee 8.90") becomes typed items with values. If the model fails, it becomes one plain item. Each account has a monthly cap.
+- Does: A messy note ("milk, a dozen eggs, 2 coffee 8.90") becomes typed items with values. If the model fails, it becomes one plain item and the app says AI features aren't available right now. Each account has a monthly cap.
 - Surfaces: web, ios, desktop, server
 - Check: server: the local model returns 3 typed items → 3 items with their values; a model error → one plain item; past the cap → `ai_limit_reached`.
   - web and phone: the same three cases from quick add, the last naming the day the cap resets and keeping the note.
@@ -698,7 +698,7 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
 - Does: "Packing for a beach weekend" becomes a ready list: name, kind, icon and 4–12 items.
 - Surfaces: web, ios, desktop, server
 - Check: the local model returns a list → it opens with its items.
-  - web and phone: a model error → Try again; past the cap → the day the cap resets.
+  - web and phone: a model error → AI features aren't available right now, and the list can be made by name; past the cap → the day the cap resets.
 
 ### AI-9 Dictation in the add field
 
