@@ -1,4 +1,4 @@
-import { useRefreshSubscription, useSession } from "@capshug/client";
+import { useSession } from "@capshug/client";
 import { doseVerb } from "@capshug/contracts";
 import { useSignOuts } from "@quintal/onboarding/client";
 import type { SavedJourney } from "@quintal/onboarding/contracts";
@@ -51,7 +51,6 @@ function FirstRunJourney({ saved }: { saved: SavedJourney | null }) {
   const { t } = useLanguage();
   const { analytics, onboarding } = useIntegrations();
   const router = useRouter();
-  const refresh = useRefreshSubscription();
   const { ready, signsIn } = useEntry();
   const run = useFirstRun();
   const showing = useShowing();
@@ -85,10 +84,7 @@ function FirstRunJourney({ saved }: { saved: SavedJourney | null }) {
       settings={<AccountButton />}
       onSignIn={() => router.navigate("/sign-in")}
       onEvent={(event) => analytics.onboarding(event)}
-      onComplete={() => {
-        const forget = () => onboarding.forget();
-        void refresh.mutateAsync().then(forget, forget);
-      }}
+      onComplete={() => void onboarding.forget()}
     />
   );
 }

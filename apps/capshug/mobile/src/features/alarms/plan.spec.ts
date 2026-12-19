@@ -1,4 +1,4 @@
-import type { Dose, Medicine, Today } from "@capshug/contracts";
+import { limits, type Dose, type Medicine, type Today } from "@capshug/contracts";
 import { expect, test } from "vitest";
 import { coveredDoses, planAlarms } from "./plan.ts";
 
@@ -66,15 +66,15 @@ function day(doses: Dose[], remindersStopAt: string | null = null) {
 
 const now = "2026-12-04T09:00:00.000Z";
 
-test("REM-9: the next 24 hours of Alarm doses, one alarm per time, and the doses this phone covers", () => {
+test("REM-9: the next three days of Alarm doses, one alarm per time, and the doses this phone covers", () => {
   const eight = dose(varfarina.id, "2026-12-04T08:00:00.000Z", { status: "late" });
   const noonPill = dose(varfarina.id, "2026-12-04T12:00:00.000Z");
   const noonShot = dose(insulina.id, "2026-12-04T12:00:00.000Z");
   const noonNotification = dose(losartana.id, "2026-12-04T12:00:00.000Z");
-  const tomorrowEight = dose(varfarina.id, "2026-12-05T08:00:00.000Z");
-  const tomorrowTen = dose(varfarina.id, "2026-12-05T10:00:00.000Z");
+  const thirdDayEight = dose(varfarina.id, "2026-12-07T08:00:00.000Z");
+  const thirdDayTen = dose(varfarina.id, "2026-12-07T10:00:00.000Z");
   const plans = planAlarms(
-    [day([eight, noonPill, noonShot, noonNotification]), day([eight, tomorrowEight, tomorrowTen])],
+    [day([eight, noonPill, noonShot, noonNotification]), day([eight, thirdDayEight, thirdDayTen])],
     medicines,
     now,
   );
@@ -91,15 +91,26 @@ test("REM-9: the next 24 hours of Alarm doses, one alarm per time, and the doses
       take: true,
     },
     {
-      id: tomorrowEight.id,
-      at: "2026-12-05T08:00:00.000Z",
-      doses: [{ id: tomorrowEight.id, version: 1 }],
+      id: thirdDayEight.id,
+      at: "2026-12-07T08:00:00.000Z",
+      doses: [{ id: thirdDayEight.id, version: 1 }],
       medicineIds: [varfarina.id],
       verb: "take",
       take: true,
     },
   ]);
-  expect(coveredDoses(plans)).toEqual([noonPill.id, noonShot.id, tomorrowEight.id]);
+  expect(coveredDoses(plans)).toEqual([noonPill.id, noonShot.id, thirdDayEight.id]);
+});
+
+test("REM-9: when a phone reaches its limit, the nearest alarms are the ones it keeps", () => {
+  const at = (minute: number) => new Date(Date.parse(now) + minute * 60_000).toISOString();
+  const nearest = Array.from({ length: limits.alarmsPerDevice - 1 }, (_, index) =>
+    dose(varfarina.id, at(index + 1)),
+  );
+  const together = [varfarina, insulina].map(({ id }) => dose(id, at(limits.alarmsPerDevice)));
+  const last = dose(varfarina.id, at(limits.alarmsPerDevice + 1));
+  const plans = planAlarms([day([...nearest, ...together]), day([last])], medicines, now);
+  expect(coveredDoses(plans)).toEqual(nearest.map(({ id }) => id));
 });
 
 test("REM-9: an injection alarm says Inject, and as-needed doses never ring", () => {

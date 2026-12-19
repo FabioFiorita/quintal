@@ -48,6 +48,7 @@ export function StorePaywall<Plan>({
   variables,
   check,
   funnel,
+  onSubscribed,
   t,
   checkFailure,
   header,
@@ -61,6 +62,7 @@ export function StorePaywall<Plan>({
   variables?: PaywallVariables;
   check: SubscriptionCheck;
   funnel: PaywallFunnel<Plan>;
+  onSubscribed?: () => void;
   t: (text: PaywallText) => string;
   checkFailure: (error: unknown) => string;
   header?: ReactNode;
@@ -77,9 +79,12 @@ export function StorePaywall<Plan>({
     },
   });
 
-  function checkSubscription(): Promise<Subscription | undefined> {
+  async function checkSubscription(answered?: (active: boolean) => void) {
     setProblem(undefined);
-    return check.mutateAsync(undefined).catch(() => undefined);
+    const subscription = await check.mutateAsync(undefined).catch(() => undefined);
+    if (!subscription) return;
+    answered?.(subscription.active);
+    if (subscription.active) onSubscribed?.();
   }
 
   if (loggedIn.isPending) return loading;
@@ -147,11 +152,7 @@ export function StorePaywall<Plan>({
           label={t("checkAgain")}
           loading={check.isPending}
           disabled={storeBusy}
-          onPress={() =>
-            void checkSubscription().then((subscription) => {
-              if (subscription) funnel.subscriptionChecked(subscription.active);
-            })
-          }
+          onPress={() => void checkSubscription(funnel.subscriptionChecked)}
         />
       </View>
     </View>

@@ -305,6 +305,18 @@ describe("quick add on the phone", () => {
     await expect.poll(() => itemNames(client)).toHaveLength(50);
   });
 
+  test("WGT-1: the widget's plus opens the list ready to type, once", async () => {
+    const onAdding = vi.fn<() => void>();
+    await show(
+      <FirstList
+        screen={(listId) => <ListDetailScreen listId={listId} adding onAdding={onAdding} />}
+      />,
+      { lists: [groceries] },
+    );
+    await expect.element(field("Add an item")).toHaveFocus();
+    expect(onAdding).toHaveBeenCalledTimes(1);
+  });
+
   test("the arrow on the left hides the keyboard and keeps the text", async () => {
     await show(list, { lists: [groceries] });
     const entry = field("Add an item");

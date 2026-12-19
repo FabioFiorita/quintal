@@ -12,7 +12,7 @@ import { numbers } from "@tastik/i18n";
 import { useNavigation, useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { Keyboard, Pressable, View, type TextInputInstance } from "react-native";
-import { Icon, IconButton, Text, TextField, useLanguage } from "../../ui/index.ts";
+import { Icon, IconButton, Text, TextField, useLanguage, useWhenReady } from "../../ui/index.ts";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { useAccountAiChoice, useAiConsent } from "../ai/consent.ts";
 import { useDictationField } from "../dictation/field.tsx";
@@ -35,12 +35,16 @@ export function AddItem({
   tagId,
   hasTags,
   onAdded,
+  opened = false,
+  onOpened,
 }: {
   listId: string;
   listKind: ListKind;
   tagId?: string;
   hasTags: boolean;
   onAdded: (itemId: string) => void;
+  opened?: boolean;
+  onOpened?: () => void;
 }) {
   const { t, locale } = useLanguage();
   const router = useRouter();
@@ -49,6 +53,10 @@ export function AddItem({
   const { haptics } = useIntegrations();
   const input = useRef<TextInputInstance>(null);
   const openOnceSaved = useRef<string>(undefined);
+  useWhenReady(opened ? listId : undefined, () => {
+    input.current?.focus();
+    onOpened?.();
+  });
   const [draft, setDraft] = useState(emptyDraft);
   const [focused, setFocused] = useState(false);
   const [problem, setProblem] = useState<string>();
@@ -211,6 +219,7 @@ export function AddItem({
           <View className="flex-1">
             <TextField
               ref={input}
+              autoFocus={opened}
               onAccessibilityEscape={hideKeyboard}
               onFocusChange={setFocused}
               label={t("try.addPlaceholder")}

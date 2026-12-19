@@ -1,5 +1,10 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 
-export function firstAnswerPending({ isPending, fetchStatus, isFetched }: UseQueryResult) {
-  return isPending && fetchStatus === "fetching" && !isFetched;
+export function firstAnswerPending({
+  isEnabled,
+  isPending,
+  fetchStatus,
+  isFetched,
+}: UseQueryResult) {
+  return isEnabled && isPending && fetchStatus === "fetching" && !isFetched;
 }

@@ -4,25 +4,19 @@ import { drizzle } from "drizzle-orm/d1";
 import { user } from "@quintal/auth/server";
 import { accentedLetters, searchText } from "@tastik/contracts";
 import type { SQLiteColumn } from "drizzle-orm/sqlite-core";
-import {
-  ListsError,
-  itemOf,
-  type Item,
-  type ItemRecord,
-  type ListPreferences,
-  type ListStore,
-} from "./domain.ts";
+import { ListsError, type Item, type ListPreferences, type ListStore } from "./domain.ts";
 import { attachmentColumns, itemOfAttachment } from "../attachments/store.ts";
 import { attachments } from "../attachments/tables.ts";
 import { listInvitations, listMembers } from "../sharing/tables.ts";
+import {
+  accessibleBy,
+  itemsOf,
+  listColumns,
+  preferencesOf,
+  recentLists,
+  toRecord,
+} from "./recent/store.ts";
 import { accountPreferences, items, listPreferences, lists, starterLists, tags } from "./tables.ts";
-
-type ItemRow = typeof items.$inferSelect;
-
-function toRecord(row: ItemRow): ItemRecord {
-  const { sequence: _sequence, position: _position, ...record } = row;
-  return record;
-}
 
 function ownKindValues(item: Item) {
   const base = {
@@ -44,18 +38,6 @@ function ownKindValues(item: Item) {
       return { ...base, stage: item.stage };
   }
 }
-
-const listColumns = {
-  id: lists.id,
-  name: lists.name,
-  kind: lists.kind,
-  icon: lists.icon,
-  color: lists.color,
-  hideCheckboxes: lists.hideCheckboxes,
-  showTotal: lists.showTotal,
-  createdAt: lists.createdAt,
-  updatedAt: lists.updatedAt,
-};
 
 export function nameKey(name: string) {
   return name.toLocaleLowerCase();
@@ -90,18 +72,6 @@ export function listStore(binding: D1Database, free?: FreeEdit): ListStore {
 
   const { allowed, write, verifyOwner, insertList, updateList, add } = listWrites(db, free);
 
-  function accessibleBy(accountId: string) {
-    return or(
-      eq(lists.ownerId, accountId),
-      exists(
-        db
-          .select({ listId: listMembers.listId })
-          .from(listMembers)
-          .where(and(eq(listMembers.listId, lists.id), eq(listMembers.accountId, accountId))),
-      ),
-    );
-  }
-
   function accessColumns(accountId: string) {
     return {
       role: sql<
@@ -132,7 +102,7 @@ export function listStore(binding: D1Database, free?: FreeEdit): ListStore {
     return db
       .select({ ...listColumns, ...accessColumns(accountId) })
       .from(lists)
-      .where(and(eq(lists.id, listId), accessibleBy(accountId)));
+      .where(and(eq(lists.id, listId), accessibleBy(db, accountId)));
   }
 
   function itemsQuery(listId: string) {
@@ -153,10 +123,6 @@ export function listStore(binding: D1Database, free?: FreeEdit): ListStore {
 
   function tagListIdQuery(tagId: string) {
     return db.select({ listId: tags.listId }).from(tags).where(eq(tags.id, tagId));
-  }
-
-  function itemsOf(rows: ItemRow[]) {
-    return rows.map((row) => itemOf(toRecord(row)));
   }
 
   function tagsQuery(listId: string) {
@@ -186,15 +152,6 @@ export function listStore(binding: D1Database, free?: FreeEdit): ListStore {
       .select()
       .from(listPreferences)
       .where(and(eq(listPreferences.accountId, accountId), eq(listPreferences.listId, listId)));
-  }
-
-  function preferencesOf(row: typeof listPreferences.$inferSelect | undefined) {
-    return (
-      row && {
-        showCompleted: row.showCompleted,
-        itemSort: { by: row.itemSort, ascending: row.itemSortAscending },
-      }
-    );
   }
 
   const person = { id: user.id, name: user.name, email: user.email };
@@ -252,10 +209,11 @@ export function listStore(binding: D1Database, free?: FreeEdit): ListStore {
         })
         .from(lists)
         .leftJoin(items, eq(items.listId, lists.id))
-        .where(accessibleBy(accountId))
+        .where(accessibleBy(db, accountId))
         .groupBy(lists.sequence)
         .orderBy(desc(lists.createdAt), desc(lists.sequence));
     },
+    recentLists: (accountId, limit) => recentLists(db, accountId, limit),
     async list(accountId, listId) {
       const [list] = await listQuery(accountId, listId);
       return list;
@@ -264,7 +222,7 @@ export function listStore(binding: D1Database, free?: FreeEdit): ListStore {
       const [row] = await db
         .select({ ownerId: lists.ownerId })
         .from(lists)
-        .where(and(eq(lists.id, listId), accessibleBy(accountId)));
+        .where(and(eq(lists.id, listId), accessibleBy(db, accountId)));
       return row?.ownerId;
     },
     async listDetail(accountId, listId) {
@@ -464,21 +422,21 @@ export function listStore(binding: D1Database, free?: FreeEdit): ListStore {
         db
           .select(reference)
           .from(lists)
-          .where(and(accessibleBy(accountId), contains(lists.name)))
+          .where(and(accessibleBy(db, accountId), contains(lists.name)))
           .orderBy(asc(lists.name))
           .limit(limit),
         db
           .select({ list: reference, tag: { id: tags.id, name: tags.name } })
           .from(tags)
           .innerJoin(lists, eq(lists.id, tags.listId))
-          .where(and(accessibleBy(accountId), contains(tags.name)))
+          .where(and(accessibleBy(db, accountId), contains(tags.name)))
           .orderBy(asc(tags.nameKey))
           .limit(limit),
         db
           .select({ list: reference, row: items })
           .from(items)
           .innerJoin(lists, eq(lists.id, items.listId))
-          .where(and(accessibleBy(accountId), or(contains(items.name), contains(items.notes))))
+          .where(and(accessibleBy(db, accountId), or(contains(items.name), contains(items.notes))))
           .orderBy(desc(items.updatedAt), asc(items.sequence))
           .limit(limit),
       ]);

@@ -10,7 +10,6 @@ import {
   tastikOnboarding,
   firstListName,
   TryListProvider,
-  useRefreshSubscription,
   useTriedLists,
   type TastikOnboarding,
 } from "@tastik/client";
@@ -56,7 +55,6 @@ export function FirstRun({
   const { analytics, onboarding } = useIntegrations();
   const router = useRouter();
   const { ready, signsIn } = useEntry();
-  const refresh = useRefreshSubscription();
   const tried = useTriedLists();
 
   return (
@@ -79,10 +77,7 @@ export function FirstRun({
       leftOut={leftOut}
       onSignIn={() => router.navigate("/sign-in")}
       onEvent={(event) => analytics.onboarding(event)}
-      onComplete={() => {
-        const forget = () => onboarding.forget();
-        void refresh.mutateAsync().then(forget, forget);
-      }}
+      onComplete={() => void onboarding.forget()}
     />
   );
 }

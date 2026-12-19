@@ -723,25 +723,28 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
 
 ### WGT-1 List widget on the Home Screen (site promises this)
 
-- Does: Pick a list. The widget shows its rows by size. Tick, step ± and advance a Kanban card from the widget (To do to Doing, Doing to Done; a Done card has none); "+" opens quick add.
-- Surfaces: ios
-- Check: iOS simulator: add the widget for a seeded list → it shows the rows; tick one → the server has it ticked.
+- Does: Pick a list, or leave it on the one changed last. The widget shows its rows by size, in the person's order. Tick, step ± and advance a Kanban card from the widget (To do to Doing, Doing to Done; a Done card has none); "+" opens quick add. On the Lock Screen it shows how far along the list is. Signed out, with no lists, with the list gone or read-only, one sentence says so and nothing can be changed. A change made offline shows at once and is sent before the widget next reads the lists.
+- Surfaces: ios, server
+- Check: server: `widgetSnapshot` in the client's widget suite: order, hidden items, the total, the limits, shared lists and a lapsed plan.
+  - phone: `app.config.spec.ts` ties the widget to the app's App Group, session, colours and routes; `add-item.spec.tsx`: the link behind "+" focuses quick add. CI compiles the widget (`.github/workflows/widget.yml`).
+  - iOS simulator: add the widget for a seeded list → it shows the rows; tick one → the server has it ticked. Tick one with no connection → it stays ticked; back online, reload → the server has it. Sign out → "Open Tastik to sign in".
 
 ### SIRI-1 Add an item by voice (site promises this)
 
-- Does: "Add to Tastik" asks "Which list?" and "What item?", then says "Added." It offers the most recent list first.
+- Does: "Add to Tastik" or "Add an item in Tastik" asks "Which list?" and "What item?", then says "Added." "Add to {list} in Tastik" asks only for the item. It offers the list changed last first. Signed out, offline, read-only and with the list gone, Siri says so in one sentence.
 - Surfaces: ios
-- Check: iOS simulator: run the Add Item shortcut with a list and "milk" → the item exists.
+- Check: phone: `app.config.spec.ts`: Siri's phrases in Swift are the app's wording in both languages, and every sentence it says exists.
+  - iOS simulator: run the Add Item shortcut with a list and "milk" → the item exists.
 
 ### SIRI-2 Open a list by voice (site promises this)
 
-- Does: "Open {list} in Tastik".
+- Does: "Open {list} in Tastik" opens it; "Open a list in Tastik" asks which one. Siri knows a new list after the app has loaded it.
 - Surfaces: ios
 - Check: iOS simulator: run the Open List shortcut → that list opens.
 
 ### SIRI-3 More Shortcuts actions
 
-- Does: Create a list, add several items, read a list, tick an item, set a count, move a card, edit an item and rename a list.
+- Does: Create a list, add several items, read what's left on a list, tick an item, set a count, move a card, rename an item and rename a list. An item is named by its words, and the action asks which one when several match.
 - Surfaces: ios
 - Check: iOS simulator: run each action once against a seeded list → the server shows each change.
 
@@ -902,7 +905,6 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
 Not in the first release:
 
 - **IMP-7 Export the whole account:** a JSON or CSV download of every list.
-- **WGT-2 Lock Screen and StandBy widgets.**
 - **WGT-3 Control Center controls:** Add Item and Open List.
 
 ## Appendix: v4 data to the server (for IMP-1)

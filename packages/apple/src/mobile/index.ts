@@ -5,6 +5,7 @@ export {
   type AlarmDose,
   type PhoneAlarm,
 } from "./alarms.ts";
+export { keepWidgetsCurrent, type WidgetSource } from "./keep-current.ts";
 export {
   sharedSessionStore,
   type Keychain,
@@ -12,7 +13,7 @@ export {
   type SharedSessionOptions,
   type SharedSessionStore,
 } from "./session.ts";
-export { phraseCatalog, stringCatalog, type StringCatalog, type Wording } from "./strings.ts";
+export { phrasesInSwift, shortcutPhrases, widgetStrings } from "./strings.ts";
 export {
   widgetProblemFile,
   widgetSnapshotFile,

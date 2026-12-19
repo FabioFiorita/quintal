@@ -7,6 +7,7 @@ const native = vi.hoisted(() => ({
   replaced: [] as unknown[][],
   requestedPage: null as string | null,
   pageListeners: new Set<() => void>(),
+  opened: [] as string[],
 }));
 
 vi.mock("expo", () => {
@@ -41,8 +42,12 @@ vi.mock("expo", () => {
   };
 });
 vi.mock("expo-secure-store", () => ({ AFTER_FIRST_UNLOCK: 0 }));
+vi.mock("react-native", () => ({
+  Platform: { OS: "ios" },
+  Linking: { openURL: async (url: string) => native.opened.push(url) },
+}));
 
-const { createAppleAlarmClock, createAppleWidgetShelf, followRequestedPages } =
+const { createAppleAlarmClock, createAppleWidgetShelf, openRequestedPages } =
   await import("./native.ts");
 
 const requestPage = (path: string) => {
@@ -109,15 +114,14 @@ test("REM-10: an alarm hands Swift its doses as one string, the shape the Take i
 });
 
 test("SYS-8: the app opens the page an App Intent asked for before JavaScript started, then each new one, until it stops", () => {
-  const opened: string[] = [];
   native.requestedPage = "/medicines/m1";
-  const stop = followRequestedPages((path) => opened.push(path));
-  expect(opened).toEqual(["/medicines/m1"]);
+  const stop = openRequestedPages((path) => `app:/${path}`);
+  expect(native.opened).toEqual(["app://medicines/m1"]);
 
   requestPage("/medicines/m2");
-  expect(opened).toEqual(["/medicines/m1", "/medicines/m2"]);
+  expect(native.opened).toEqual(["app://medicines/m1", "app://medicines/m2"]);
 
   stop();
   requestPage("/medicines/m3");
-  expect(opened).toEqual(["/medicines/m1", "/medicines/m2"]);
+  expect(native.opened).toEqual(["app://medicines/m1", "app://medicines/m2"]);
 });

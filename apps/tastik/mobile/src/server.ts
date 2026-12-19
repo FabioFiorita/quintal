@@ -3,28 +3,31 @@ import { appVersionGate, type AppVersionGate } from "@quintal/api/client";
 import { phoneUserAgent, type SessionStore } from "@quintal/auth/client";
 import { accountRecoveryPaths } from "@quintal/auth/contracts";
 import appVersion from "@tastik/contracts/app-version.json";
+import { appleAppIds } from "@tastik/contracts";
 import { createTastikClient, type TastikClient } from "@tastik/client";
 import { randomUUID } from "expo-crypto";
 import { createURL } from "expo-linking";
-import { deleteItemAsync, getItemAsync, setItemAsync } from "expo-secure-store";
+import { appleSharedSession } from "@quintal/apple/mobile";
+import appGroup from "../app-group.json";
 import { createExpoFileTransport } from "./integrations/files/expo.ts";
+import { sessionKey } from "./session-key.ts";
 
-const sessionKey = "tastik.session";
-
-export const secureSessionStore: SessionStore = {
-  get: () => getItemAsync(sessionKey),
-  set: (token) => (token ? setItemAsync(sessionKey, token) : deleteItemAsync(sessionKey)),
-};
+const sessionStore: SessionStore = appleSharedSession({
+  key: sessionKey,
+  appGroup: appGroup.id,
+  appId: appleAppIds[0],
+});
 
 export function startClient(language: string): {
   client: TastikClient;
+  server: string | null;
   keepsData: boolean;
   versionGate?: AppVersionGate;
 } {
   const server = process.env.EXPO_PUBLIC_TASTIK_SERVER?.trim();
   if (__DEV__ && !server) {
     const development = require("./development.ts") as typeof import("./development.ts");
-    return { client: development.developmentClient(), keepsData: false };
+    return { client: development.developmentClient(), server: null, keepsData: false };
   }
   if (!server) {
     throw new Error("Set EXPO_PUBLIC_TASTIK_SERVER when building the Tastik app for release.");
@@ -34,12 +37,13 @@ export function startClient(language: string): {
     client: createTastikClient(server, {
       fetch: versionGate.fetch,
       files: createExpoFileTransport(),
-      session: secureSessionStore,
+      session: sessionStore,
       appOrigin: createURL(""),
       userAgent: phoneUserAgent("Tastik", Platform),
       language,
       newId: randomUUID,
     }),
+    server,
     keepsData: true,
     versionGate,
   };

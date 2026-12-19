@@ -304,6 +304,32 @@ describe("expo notifications", () => {
     expect(heard).toEqual([{ action: { kind: "snooze", minutes: 15 }, reminder: due }]);
   });
 
+  test("a button acts once on Android, where the background task gets the reminder as text", async () => {
+    phone.os = "android";
+    const notifications = createExpoNotifications({
+      storage: memoryStorage(),
+      newId,
+      criticalAlerts: false,
+    });
+    const heard: ActionResponse[] = [];
+    notifications.onActionResponse((response) => {
+      heard.push(response);
+    });
+    const response = tapResponse("take", due);
+    await runBackgroundTask({
+      ...response,
+      notification: {
+        ...response.notification,
+        request: {
+          ...response.notification.request,
+          content: { dataString: JSON.stringify(due) },
+        },
+      },
+    });
+    for (const listener of phone.onResponse) listener(response);
+    expect(heard).toEqual([{ action: { kind: "take" }, reminder: due }]);
+  });
+
   test("the button that started the app is handled once", async () => {
     const response = tapResponse("take", due);
     phone.last = response;

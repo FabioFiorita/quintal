@@ -28,7 +28,7 @@ function setUp(access: AlarmAccess = "allowed", preserveOld = async () => false)
   const client = createLocalCapshugClient({
     now: () => "2026-12-04T10:00:00.000Z",
     timeZone: () => "America/Sao_Paulo",
-    newId: () => `00000000-0000-4000-8000-${String((made += 1)).padStart(12, "0")}`,
+    newId: () => `a0000000-0000-4000-8000-${String((made += 1)).padStart(12, "0")}`,
   });
   const reports: string[][] = [];
   const report = client.reportAlarmCoverage.bind(client);
@@ -107,6 +107,15 @@ async function addMedicines(client: CapshugClient) {
   }
 }
 
+const threeDays = [
+  "2026-12-04T11:00:00.000Z",
+  "2026-12-04T23:00:00.000Z",
+  "2026-12-05T11:00:00.000Z",
+  "2026-12-05T23:00:00.000Z",
+  "2026-12-06T11:00:00.000Z",
+  "2026-12-06T23:00:00.000Z",
+];
+
 const times = (alarms: ReturnType<typeof createLocalAlarmClock>) =>
   alarms.scheduled().map(({ at }) => at);
 
@@ -124,11 +133,11 @@ test("REM-17: alarm replacement waits for the handoff, including on a return to 
   expect(replace).not.toHaveBeenCalled();
   preserving = false;
   queryClient.setQueryData(oldRemindersKey, false);
-  await vi.waitFor(() => expect(times(alarms)).toHaveLength(2));
+  await vi.waitFor(() => expect(times(alarms)).toHaveLength(threeDays.length));
   keeping.stop();
 });
 
-test("REM-9: the next 24 hours of Alarm doses ring on this phone, which tells the server they're covered", async () => {
+test("REM-9: the next three days of Alarm doses ring on this phone, which tells the server they're covered", async () => {
   const { client, queryClient, alarms, errors, keeping, reports, returnToApp } = setUp();
   await keeping.refresh();
   expect(alarms.scheduled()).toEqual([]);
@@ -136,9 +145,7 @@ test("REM-9: the next 24 hours of Alarm doses ring on this phone, which tells th
   await addMedicines(client);
   await register(client);
   returnToApp();
-  await vi.waitFor(() =>
-    expect(times(alarms)).toEqual(["2026-12-04T11:00:00.000Z", "2026-12-04T23:00:00.000Z"]),
-  );
+  await vi.waitFor(() => expect(times(alarms)).toEqual(threeDays));
   const [first] = alarms.scheduled();
   expect(first).toEqual({
     id: expect.any(String),
@@ -155,9 +162,21 @@ test("REM-9: the next 24 hours of Alarm doses ring on this phone, which tells th
     doses: [...(first?.take?.doses ?? [])],
     takenAt: "2026-12-04T10:00:00.000Z",
   });
-  await vi.waitFor(() => expect(times(alarms)).toEqual(["2026-12-04T23:00:00.000Z"]));
+  await vi.waitFor(() => expect(times(alarms)).toEqual(threeDays.slice(1)));
   expect(reports.at(-1)).toEqual(alarms.scheduled().map(({ id }) => id));
   expect(errors.read()).toEqual([]);
+  keeping.stop();
+});
+
+test("REM-9: the server learns which doses are covered when iOS answers with the ids in capitals", async () => {
+  const { client, alarms, keeping, reports } = setUp();
+  const replace = alarms.clock.replace.bind(alarms.clock);
+  alarms.clock.replace = async (planned) => (await replace(planned)).map((id) => id.toUpperCase());
+  await addMedicines(client);
+  await register(client);
+  await keeping.refresh();
+  expect(alarms.scheduled()).toHaveLength(threeDays.length);
+  expect(reports.at(-1)).toEqual(alarms.scheduled().map(({ id }) => id));
   keeping.stop();
 });
 
@@ -184,7 +203,7 @@ test("REM-9: alarms turned off in the device settings switch to notifications on
   await addMedicines(client);
   await register(client);
   await keeping.refresh();
-  expect(alarms.scheduled()).toHaveLength(2);
+  expect(alarms.scheduled()).toHaveLength(threeDays.length);
   alarms.setAccess("denied");
   returnToApp();
   await vi.waitFor(() => expect(switched).toEqual([["Varfarina"]]));
@@ -206,13 +225,13 @@ test("REM-9: a dose taken on another device stops its alarm here", async () => {
   const { client, alarms, keeping } = setUp();
   await addMedicines(client);
   await keeping.refresh();
-  const [first, second] = alarms.scheduled();
+  const [first, ...others] = alarms.scheduled();
   await client.takeDoses({
     doses: [...(first?.take?.doses ?? [])],
     takenAt: "2026-12-04T10:00:00.000Z",
   });
   await keeping.resolved([first?.id ?? ""]);
-  expect(alarms.scheduled()).toEqual([second]);
+  expect(alarms.scheduled()).toEqual(others);
   keeping.stop();
 });
 
@@ -220,7 +239,7 @@ test("REM-9: signing out takes the alarms off this phone", async () => {
   const { client, queryClient, alarms, keeping } = setUp();
   await addMedicines(client);
   await keeping.refresh();
-  expect(alarms.scheduled()).toHaveLength(2);
+  expect(alarms.scheduled()).toHaveLength(threeDays.length);
   await new MutationObserver(queryClient, signOutMutationOptions(client)).mutate();
   await vi.waitFor(() => expect(alarms.scheduled()).toEqual([]));
   keeping.stop();
@@ -235,13 +254,13 @@ test("REM-9: a phone without AlarmKit leaves Alarm doses to the server's pushes"
   keeping.stop();
 });
 
-test("REM-9: a phone a day ahead of the account's time zone still rings that evening's doses", async () => {
+test("REM-9: a phone a day ahead of the account's time zone still rings from that morning on", async () => {
   const { client, alarms, keeping } = setUp();
   await addMedicines(client);
   vi.stubEnv("TZ", "Pacific/Kiritimati");
   await keeping.refresh();
   vi.unstubAllEnvs();
-  expect(times(alarms)).toEqual(["2026-12-04T11:00:00.000Z", "2026-12-04T23:00:00.000Z"]);
+  expect(times(alarms)).toEqual(threeDays);
   keeping.stop();
 });
 
@@ -252,7 +271,7 @@ test("REM-9: once alarms are allowed, the doses ring without leaving the app", a
   expect(alarms.scheduled()).toEqual([]);
   await alarms.clock.requestAccess();
   await queryClient.fetchQuery({ queryKey: alarmAccessKey, queryFn: () => alarms.clock.access() });
-  await vi.waitFor(() => expect(alarms.scheduled()).toHaveLength(2));
+  await vi.waitFor(() => expect(alarms.scheduled()).toHaveLength(threeDays.length));
   keeping.stop();
 });
 
