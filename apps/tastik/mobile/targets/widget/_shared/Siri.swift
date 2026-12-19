@@ -102,7 +102,7 @@ extension Stage: AppEnum {
   ]
 }
 
-/// "Open Groceries in Tastik", and what iPhone search runs when someone taps a list.
+/// "Open Groceries in Tastik".
 struct OpenListIntent: OpenIntent {
   static let title: LocalizedStringResource = "siri.openList"
 
@@ -353,7 +353,7 @@ final class TastikShortcutsRefresh: NSObject, AppShortcutsRefresh {
     let lists = TastikLists.store.saved()?.snapshot.lists ?? []
     guard AppShortcutNames.changed(to: lists.map { "\($0.id) \($0.name)" }) else { return }
     TastikShortcuts.updateAppShortcutParameters()
-    Task { await Spotlight.show(lists.map(TastikListEntity.init)) }
+    Task { await Spotlight.show(lists.map(TastikListEntity.init)) { "/lists/\($0.id)" } }
   }
 }
 #endif

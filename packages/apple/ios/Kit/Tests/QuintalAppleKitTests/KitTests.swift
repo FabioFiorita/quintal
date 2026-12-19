@@ -1,3 +1,4 @@
+import CoreSpotlight
 import Foundation
 import QuintalAppleKit
 import Testing
@@ -68,5 +69,15 @@ import Testing
     #expect(AppShortcutNames.changed(to: ["1 Shopping", "2 Trip"]))
     #expect(AppShortcutNames.changed(to: []))
     #expect(!AppShortcutNames.changed(to: []))
+  }
+}
+
+@Suite struct SpotlightTests {
+  @available(macOS 15, *)
+  @Test func tappedResultOpensItsPage() {
+    let tap = NSUserActivity(activityType: CSSearchableItemActionType)
+    tap.userInfo = [CSSearchableItemActivityIdentifier: "/lists/a"]
+    #expect(Spotlight.page(from: tap) == "/lists/a")
+    #expect(Spotlight.page(from: NSUserActivity(activityType: "other")) == nil)
   }
 }
