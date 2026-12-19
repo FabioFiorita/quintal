@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { widgetStrings } from "@quintal/apple";
+import { phrasesInSwift, shortcutPhrases, widgetStrings } from "@quintal/apple";
 import {
   appleAppIds,
   appLink,
@@ -22,6 +22,7 @@ import appGroup from "./app-group.json" with { type: "json" };
 import config, { dictationPermissions, revenueCatPaywallFonts } from "./app.config.ts";
 import { wording } from "@tastik/i18n";
 import { appStoreUrl } from "@tastik/i18n/site";
+import { appShortcuts } from "./src/features/widgets/shortcuts.ts";
 import { sessionKey } from "./src/session-key.ts";
 import { fontFamily } from "./src/ui/font.ts";
 
@@ -180,4 +181,37 @@ test("WGT-1: the widget opens a list, and quick add, through the app's own route
       `${file}: iOS refuses OpenURLIntent with the app's own scheme; open a page with RequestedPages.open from @quintal/apple instead`,
     ).not.toContain("OpenURLIntent");
   }
+});
+
+test("SIRI-1, SIRI-2: Siri's phrases are the wording's, and the app can have Siri read the lists again", () => {
+  const phrases = read("./targets/widget/_shared/AppShortcuts.xcstrings");
+  expect(
+    phrases,
+    "Run pnpm --filter @tastik/mobile widget:strings after changing a shortcut.* phrase",
+  ).toBe(shortcutPhrases(wording));
+  const siri = read("./targets/widget/_shared/Siri.swift");
+  expect(
+    phrasesInSwift(siri),
+    "Each App Shortcut phrase in Siri.swift is an English shortcut.* phrase from @tastik/i18n, so Siri finds its Portuguese",
+  ).toEqual(Object.keys(JSON.parse(phrases).strings).sort());
+  expect(siri).toContain(`@objc(${appShortcuts})`);
+  expect(
+    siri,
+    "The widget must not have Siri's actions, or iOS runs them there while the app is closed and they fail",
+  ).toMatch(/^(\/\/.*\n)*#if canImport\(ExpoModulesCore\)[\s\S]*#endif\n$/);
+  expect(siri).toContain('RequestedPages.open("/lists/\\(target.id)")');
+});
+
+test("SIRI-3: every text the shared Siri code and Tastik's Swift ask for is in the wording", () => {
+  const shared = new URL("../../../packages/apple/ios/Kit/Sources/Siri.swift", import.meta.url);
+  const files = readdirSync(new URL("./targets/widget/", import.meta.url), { recursive: true });
+  const swift = [
+    readFileSync(shared, "utf8"),
+    ...files
+      .map(String)
+      .filter((name) => name.endsWith(".swift"))
+      .map((name) => read(`./targets/widget/${name}`)),
+  ].join("\n");
+  const asked = [...swift.matchAll(/"((?:widget|siri)\.[\w.]+)"/g)].map(([, key = ""]) => key);
+  expect(asked.filter((key) => !(key in wording.en))).toEqual([]);
 });

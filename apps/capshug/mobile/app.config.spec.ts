@@ -3,7 +3,7 @@ import { appleAppIds, phoneSchemes, webCredentialHosts } from "@capshug/contract
 import appVersion from "@capshug/contracts/app-version.json" with { type: "json" };
 import { wording } from "@capshug/i18n";
 import { appStoreUrl } from "@capshug/i18n/site";
-import { shortcutPhrases, widgetStrings } from "@quintal/apple";
+import { phrasesInSwift, shortcutPhrases, widgetStrings } from "@quintal/apple";
 import { expect, test } from "vitest";
 import { familyName, paywallFontProblems } from "../../../tooling/checks/font-names.ts";
 import {
@@ -189,15 +189,8 @@ test("SYS-4: Siri's phrases are the wording's, and the app can have Siri read th
     "Run pnpm --filter @capshug/mobile widget:strings after changing a shortcut.* phrase",
   ).toBe(shortcutPhrases(wording));
   const siri = read("./targets/widget/_shared/Siri.swift");
-  const phrasesInSwift = [...siri.matchAll(/^\s+"(.*\\\(\.applicationName\).*)",?$/gm)]
-    .map(([, phrase = ""]) =>
-      phrase
-        .replace(/\\\(\\\.\$(\w+)\)/g, "${$1}")
-        .replace("\\(.applicationName)", "${applicationName}"),
-    )
-    .sort();
   expect(
-    phrasesInSwift,
+    phrasesInSwift(siri),
     "Each App Shortcut phrase in Siri.swift is an English shortcut.* phrase from @capshug/i18n, so Siri finds its Portuguese",
   ).toEqual(Object.keys(JSON.parse(shortcutPhrases(wording)).strings).sort());
   expect(siri).toContain(`@objc(${appShortcuts})`);
