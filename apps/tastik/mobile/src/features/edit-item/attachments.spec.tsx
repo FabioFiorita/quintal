@@ -8,7 +8,7 @@ import { page } from "vitest/browser";
 import { FirstList, useTestScreen } from "../../testing/screen.tsx";
 import { ListDetailScreen } from "../list/screen.tsx";
 import type { DeviceFiles } from "../../integrations/files/files.ts";
-import { EditItemScreen, NewItemScreen } from "./screen.tsx";
+import { EditItemScreen } from "./screen.tsx";
 
 const paywallOpened = () => routerNavigations().filter((path) => path === "/subscribe");
 const png = () => new Blob([onePixelPng], { type: "image/png" });
@@ -31,22 +31,6 @@ describe("files on an item on the phone", () => {
       return pick(source);
     };
     return seen;
-  }
-
-  async function newItem() {
-    const ids = { list: "" };
-    function Screen() {
-      return <NewItemScreen listId={ids.list} />;
-    }
-    const shown = await show(<Screen />, {
-      lists: [{ name: "Side project", kind: "simple" }],
-      before: async (local) => {
-        ids.list = (await local.listLists())[0]?.id ?? "";
-      },
-    });
-    const items = async () => (await shown.client.getList(ids.list)).items;
-    const attachments = async () => (await shown.client.getList(ids.list)).attachments;
-    return { ...shown, ids, items, attachments };
   }
 
   async function editItem() {
@@ -255,59 +239,5 @@ describe("files on an item on the phone", () => {
     await addFrom("Choose photos");
     await expect.poll(attachments).toMatchObject([{ name: "IMG_0042.png" }]);
     expect(sheetOpen).toEqual([false]);
-  });
-
-  test("a new item takes files before it exists and adds them to the item once it's created", async () => {
-    const { files, items, attachments } = await newItem();
-    await page.getByRole("textbox", { name: "Item name" }).fill("Landing page");
-    files.willPick("library", [{ name: "IMG_0042.png", file: png() }]);
-    files.willPick("files", [
-      { name: "brief.txt", file: new Blob(["Hero copy"], { type: "text/plain" }) },
-      { name: "draft.txt", file: new Blob(["Old"], { type: "text/plain" }) },
-      { name: "demo.mov", file: new Blob([new Uint8Array(limits.attachmentBytes + 1)]) },
-    ]);
-    await addFrom("Choose photos");
-    await addFrom("Choose files");
-    await expect.element(page.getByText("demo.mov is larger than 25 MB.")).toBeVisible();
-    await page.getByRole("button", { name: "Remove draft.txt" }).click();
-    await expect.element(page.getByText("IMG_0042.png")).toBeVisible();
-    await expect.element(page.getByText("brief.txt")).toBeVisible();
-    expect(page.getByText("draft.txt").query()).toBeNull();
-    expect(await attachments()).toEqual([]);
-    await page.getByRole("button", { name: "Add item" }).click();
-    await expect.poll(() => routerNavigations()).toEqual(["back"]);
-    const [item] = await items();
-    expect(item?.name).toBe("Landing page");
-    expect(
-      (await attachments())
-        .map(({ name, itemId }) => ({ name, itemId }))
-        .sort((a, b) => a.name.localeCompare(b.name)),
-    ).toEqual([
-      { name: "brief.txt", itemId: item?.id },
-      { name: "IMG_0042.png", itemId: item?.id },
-    ]);
-  });
-
-  test("a new item whose file couldn't be added stays open with the file, and Add again doesn't add the item twice", async () => {
-    const { client, files, items, attachments } = await newItem();
-    await page.getByRole("textbox", { name: "Item name" }).fill("Landing page");
-    files.willPick("files", [{ name: "brief.txt", file: new Blob(["Hero copy"]) }]);
-    await addFrom("Choose files");
-    const addAttachment = client.addAttachment.bind(client);
-    let failures = 1;
-    Object.assign(client, {
-      addAttachment: async (...request: Parameters<typeof addAttachment>) => {
-        if (failures-- > 0) throw new Error("The upload stopped.");
-        return addAttachment(...request);
-      },
-    });
-    await page.getByRole("button", { name: "Add item" }).click();
-    await expect.element(page.getByText("brief.txt wasn't added. Try again.")).toBeVisible();
-    await expect.element(page.getByText("brief.txt", { exact: true })).toBeVisible();
-    expect(routerNavigations()).toEqual([]);
-    await page.getByRole("button", { name: "Add item" }).click();
-    await expect.poll(() => routerNavigations()).toEqual(["back"]);
-    expect((await items()).map(({ name }) => name)).toEqual(["Landing page"]);
-    expect((await attachments()).map(({ name }) => name)).toEqual(["brief.txt"]);
   });
 });

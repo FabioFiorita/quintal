@@ -409,7 +409,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 ### ITM-18 "Create another" in the editor
 
 - Does: The full editor has a "Create another" switch. With it on, saving clears the form for the next item instead of closing.
-- Surfaces: web, ios, desktop
+- Surfaces: web, desktop
 - Check: turn on Create another, save 2 items → both exist and the editor stays open and empty.
 
 ## List kinds

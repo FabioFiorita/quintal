@@ -1,6 +1,6 @@
 import type { Item } from "@tastik/contracts";
 import { expect, test } from "vitest";
-import { draftFields, draftOf, linkHost, nextDraft, parseLink } from "./draft.ts";
+import { draftFields, draftOf, linkHost, parseLink } from "./draft.ts";
 
 const eggs: Item = {
   id: "4b8f7d3e-0d6a-4c51-9f61-6f0f2a1d9e01",
@@ -33,7 +33,7 @@ test("shows a link by its host", () => {
 });
 
 test("keeps every field of the item being edited", () => {
-  expect(draftFields(draftOf(eggs, "simple"))).toEqual({
+  expect(draftFields(draftOf(eggs))).toEqual({
     name: "Eggs",
     notes: "Free range\nThe big box",
     url: "https://www.example.com/eggs",
@@ -45,7 +45,7 @@ test("keeps every field of the item being edited", () => {
 });
 
 test("sends only the fields of the kind the item changes to", () => {
-  const draft = { ...draftOf(eggs, "simple"), kind: "calculator" as const };
+  const draft = { ...draftOf(eggs), kind: "calculator" as const };
   expect(draftFields(draft)).toEqual({
     name: "Eggs",
     notes: "Free range\nThe big box",
@@ -57,22 +57,15 @@ test("sends only the fields of the kind the item changes to", () => {
 });
 
 test("names the problem instead of saving", () => {
-  expect(draftFields({ ...draftOf(eggs, "simple"), name: " " })).toBe("name");
-  expect(draftFields({ ...draftOf(eggs, "simple"), url: "ftp://x" })).toBe("url");
-  expect(draftFields({ ...draftOf(eggs, "simple"), step: "0" })).toBe("number");
-});
-
-test("starts the next item empty, keeping its kind, stage and tag", () => {
-  const tagId = "4b8f7d3e-0d6a-4c51-9f61-6f0f2a1d9e03";
-  const draft = { ...draftOf(undefined, "kanban", "Paint", tagId), stage: "doing" as const };
-  expect(nextDraft(draft)).toEqual({ ...draftOf(undefined, "kanban", "", tagId), stage: "doing" });
-  expect(nextDraft(draft).name).toBe("");
+  expect(draftFields({ ...draftOf(eggs), name: " " })).toBe("name");
+  expect(draftFields({ ...draftOf(eggs), url: "ftp://x" })).toBe("url");
+  expect(draftFields({ ...draftOf(eggs), step: "0" })).toBe("number");
 });
 
 test("keeps an item's tag, and sends a cleared tag as null", () => {
   const tagId = "4b8f7d3e-0d6a-4c51-9f61-6f0f2a1d9e03";
-  expect(draftOf({ ...eggs, tagId }, "simple").tagId).toBe(tagId);
-  expect(draftFields({ ...draftOf({ ...eggs, tagId }, "simple"), tagId: null })).toMatchObject({
+  expect(draftOf({ ...eggs, tagId }).tagId).toBe(tagId);
+  expect(draftFields({ ...draftOf({ ...eggs, tagId }), tagId: null })).toMatchObject({
     tagId: null,
   });
 });

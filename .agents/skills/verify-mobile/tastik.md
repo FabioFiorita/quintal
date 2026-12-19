@@ -40,8 +40,8 @@ typed. The text stays in the field until Add or Create.
 
 ## Forms
 
-New list, Edit list, New item, the item editor, Sharing and Account → Display name keep
-their main button (Create, Save, Add, Invite, Continue) pinned at the bottom, above the
+New list, Edit list, the item editor, Sharing and Account → Display name keep
+their main button (Create, Save, Invite, Continue) pinned at the bottom, above the
 keyboard while typing; the fields scroll under it and the last field scrolls fully
 above it. A thin line tops the bar while fields continue under it or the keyboard is
 open, and goes away once everything fits above it. A failed save shows its message right above the button. Stop sharing

@@ -171,11 +171,6 @@ function Navigator() {
                 listeners={{ focus: () => analytics.screenViewed({ screen: "members", locale }) }}
               />
               <Stack.Screen
-                name="lists/[listId]/new-item"
-                options={sheet(t("editItem.newTitle"))}
-                listeners={{ focus: () => analytics.screenViewed({ screen: "new-item", locale }) }}
-              />
-              <Stack.Screen
                 name="lists/[listId]/items/[itemId]"
                 options={sheet(t("editItem.title"))}
                 listeners={{ focus: () => analytics.screenViewed({ screen: "edit-item", locale }) }}

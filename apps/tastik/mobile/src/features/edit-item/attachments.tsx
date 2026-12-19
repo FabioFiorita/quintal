@@ -2,7 +2,6 @@ import {
   attachmentFileQueryOptions,
   attachmentsOf,
   attachmentThumbnailQueryOptions,
-  attachmentTooLarge,
   TastikOfflineError,
   useAttachFiles,
   useDeleteAttachment,
@@ -238,55 +237,6 @@ export function ItemAttachments({ listId, itemId }: { listId: string; itemId: st
           </View>
         )}
       </Sheet>
-    </FilesSection>
-  );
-}
-
-export function NewItemFiles({
-  pending,
-  onChange,
-  adding,
-  problems,
-}: {
-  pending: readonly PickedFile[];
-  onChange: (pending: readonly PickedFile[]) => void;
-  adding: readonly { id: string; name: string }[];
-  problems: readonly AttachProblem[];
-}) {
-  const { t, locale } = useLanguage();
-  const size = fileSizes(locale);
-  const [tooLarge, setTooLarge] = useState<readonly string[]>([]);
-
-  function add(picked: readonly PickedFile[]) {
-    setTooLarge(picked.filter(({ file }) => attachmentTooLarge(file)).map(({ name }) => name));
-    onChange([...pending, ...picked.filter(({ file }) => !attachmentTooLarge(file))]);
-  }
-
-  return (
-    <FilesSection
-      onPicked={add}
-      messages={[
-        ...tooLarge.map((name) => t("attachments.tooLarge", { name })),
-        ...problems.map((entry) => attachProblem(t, entry)),
-      ]}
-    >
-      {pending.map((entry, index) => (
-        <View
-          key={`${index}-${entry.name}`}
-          className="min-h-14 flex-row items-center gap-1 rounded-2xl border border-border p-1.5 pr-1 pl-3"
-        >
-          <View className="flex-1">
-            <Text lines={1}>{entry.name}</Text>
-            <Text variant="quiet">{size(entry.file.size)}</Text>
-          </View>
-          <IconButton
-            icon="close"
-            label={t("attachments.remove", { name: entry.name })}
-            onPress={() => onChange(pending.filter((_, other) => other !== index))}
-          />
-        </View>
-      ))}
-      <AddingRows adding={adding} />
     </FilesSection>
   );
 }

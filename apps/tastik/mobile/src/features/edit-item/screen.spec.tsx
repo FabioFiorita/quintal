@@ -4,7 +4,7 @@ import { focusManager } from "@tanstack/react-query";
 import { afterEach, describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { useTestScreen } from "../../testing/screen.tsx";
-import { EditItemScreen, NewItemScreen } from "./screen.tsx";
+import { EditItemScreen } from "./screen.tsx";
 
 afterEach(() => focusManager.setFocused(undefined));
 
@@ -267,58 +267,39 @@ describe("editing an item on the phone", () => {
     expect((await client.getList(ids.list)).tags.map(({ name }) => name)).toEqual(["Launch"]);
   });
 
-  test("adds a new item with a button that says Add under the New item title", async () => {
-    const ids = { list: "" };
+  async function showPitchDeck() {
+    const ids = { list: "", item: "" };
     function Screen() {
-      return <NewItemScreen listId={ids.list} />;
+      return <EditItemScreen listId={ids.list} itemId={ids.item} />;
     }
     const { client } = await show(<Screen />, {
-      lists: [{ name: "Side project", kind: "simple" }],
+      lists: [{ name: "Side project", kind: "simple", items: [{ name: "Deck" }] }],
       before: async (local) => {
-        ids.list = (await local.listLists())[0]?.id ?? "";
+        ids.list = (await local.listLists())[0]!.id;
+        ids.item = (await local.getList(ids.list)).items[0]!.id;
       },
     });
-    await page.getByRole("textbox", { name: "Item name" }).fill("Pitch deck");
-    const add = page.getByRole("button", { name: "Add item" });
-    await expect.element(add).toBeVisible();
-    expect(add.element().textContent).toBe("Add");
-    await add.click();
-    await expect
-      .poll(async () => (await client.getList(ids.list)).items.map(({ name }) => name))
-      .toEqual(["Pitch deck"]);
-  });
-
-  async function showNewItem() {
-    const ids = { list: "" };
-    function Screen() {
-      return <NewItemScreen listId={ids.list} />;
-    }
-    const shown = await show(<Screen />, {
-      lists: [{ name: "Side project", kind: "simple" }],
-      before: async (local) => {
-        ids.list = (await local.listLists())[0]?.id ?? "";
-      },
-    });
-    const items = async () => (await shown.client.getList(ids.list)).items;
-    return { ...shown, ids, items };
+    return { items: async () => (await client.getList(ids.list)).items };
   }
 
-  test("Return on the keyboard leaves the full form open and only Add adds the item", async () => {
-    const { items } = await showNewItem();
+  test("Return on the keyboard leaves the form open and only Save saves the item", async () => {
+    const { items } = await showPitchDeck();
+    const before = routerNavigations().length;
     const name = page.getByRole("textbox", { name: "Item name" });
+    await name.fill("");
     await name.click();
     await userEvent.keyboard("Pitch deck{Enter}");
     await page.getByRole("textbox", { name: "Link" }).click();
     await userEvent.keyboard("https://example.com{Enter}");
     await nextPaint();
-    expect(await items()).toEqual([]);
-    expect(routerNavigations()).toEqual([]);
-    await page.getByRole("button", { name: "Add item" }).click();
+    expect(await items()).toMatchObject([{ name: "Deck", url: null }]);
+    expect(routerNavigations().slice(before)).toEqual([]);
+    await page.getByRole("button", { name: "Save" }).click();
     await expect.poll(items).toMatchObject([{ name: "Pitch deck", url: "https://example.com" }]);
   });
 
   test("Return in Notes starts a new line, and a long name wraps instead of being cut off", async () => {
-    const { items } = await showNewItem();
+    const { items } = await showPitchDeck();
     const name = page.getByRole("textbox", { name: "Item name" });
     await expect.element(name).toBeVisible();
     expect(name.element().tagName).toBe("TEXTAREA");
@@ -328,7 +309,7 @@ describe("editing an item on the phone", () => {
     await expect
       .element(page.getByRole("textbox", { name: "Notes" }))
       .toHaveValue("Hero copy\nPricing table");
-    await page.getByRole("button", { name: "Add item" }).click();
+    await page.getByRole("button", { name: "Save" }).click();
     await expect.poll(items).toMatchObject([{ notes: "Hero copy\nPricing table" }]);
   });
 });

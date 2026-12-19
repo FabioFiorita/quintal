@@ -476,7 +476,6 @@ export default {
   "editItem.invalidUrl": "O link precisa começar com http:// ou https://",
   "editItem.createAnother": "Criar outro",
   "editItem.create": "Adicionar item",
-  "editItem.added": "{{name}} adicionado.",
   "list.deleteItemTitle": "Apagar {{name}}?",
   "item.menu": "Opções do item",
   "item.duplicate": "Duplicar",
@@ -844,7 +843,6 @@ export default {
   "attachments.open": "Abrir {{name}}",
   "attachments.download": "Baixar {{name}}",
   "attachments.delete": "Apagar {{name}}",
-  "attachments.remove": "Remover {{name}}",
   "attachments.downloadButton": "Baixar",
   "attachments.tooLarge": "{{name}} passa de 25 MB.",
   "attachments.storageFull":

@@ -28,31 +28,21 @@ export interface DraftFields {
 
 export type DraftProblem = "name" | "number" | "url";
 
-export function draftOf(
-  item: Item | undefined,
-  kind: ItemKind,
-  name = "",
-  tagId: string | null = null,
-  locale?: Locale,
-): ItemDraft {
+export function draftOf(item: Item, locale?: Locale): ItemDraft {
   return {
-    name: item?.name ?? name,
-    notes: item?.notes ?? "",
-    url: item?.url ?? "",
-    kind: item?.kind ?? kind,
-    count: String(item?.kind === "stepper" ? item.count : newItemDefaults.stepper.count),
-    step: String(item?.kind === "stepper" ? item.step : newItemDefaults.stepper.step),
+    name: item.name,
+    notes: item.notes,
+    url: item.url ?? "",
+    kind: item.kind,
+    count: String(item.kind === "stepper" ? item.count : newItemDefaults.stepper.count),
+    step: String(item.kind === "stepper" ? item.step : newItemDefaults.stepper.step),
     amount:
-      item?.kind === "calculator"
+      item.kind === "calculator"
         ? amountInput(item.amount, locale)
         : String(newItemDefaults.calculator.amount),
-    stage: item?.kind === "kanban" ? item.stage : newItemDefaults.kanban.stage,
-    tagId: item ? item.tagId : tagId,
+    stage: item.kind === "kanban" ? item.stage : newItemDefaults.kanban.stage,
+    tagId: item.tagId,
   };
-}
-
-export function nextDraft(draft: ItemDraft): ItemDraft {
-  return { ...draftOf(undefined, draft.kind, "", draft.tagId), stage: draft.stage };
 }
 
 export function parseLink(value: string): string | null | undefined {
