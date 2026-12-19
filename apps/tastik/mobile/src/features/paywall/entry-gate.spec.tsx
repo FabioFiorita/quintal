@@ -282,6 +282,35 @@ describe("opening the app with an invitation and no subscription", () => {
   });
 });
 
+function RefreshLists() {
+  const lists = useLists();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Refresh lists"
+      onPress={() => void lists.refetch()}
+    />
+  );
+}
+
+describe("the account ending while the app is open", () => {
+  const { show } = useTestScreen();
+
+  test("opens the welcome even when a subscription check was still running", async () => {
+    const { client } = await show(
+      <>
+        <App />
+        <RefreshLists />
+      </>,
+    );
+    await expect.element(page.getByText(/^Lists, mount/)).toBeVisible();
+    client.subscription = () => new Promise(() => {});
+    client.failNext("listLists", new TastikApiError(401, { error: "not_signed_in" }));
+    await page.getByRole("button", { name: "Refresh lists" }).click();
+    await expect.element(page.getByText("Opened /welcome")).toBeVisible();
+  });
+});
+
 describe("signing in while the app is open", () => {
   const { show } = useTestScreen();
 
