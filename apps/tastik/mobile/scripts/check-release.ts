@@ -21,6 +21,7 @@ checkPhoneRelease({
     "client/src/features/lists/adapters/http.ts",
     "auth/src/client/adapters/http.ts",
     "import/src/device/mobile.ts",
+    "apple/src/mobile/native.ts",
   ],
   excludes: [
     "mobile/src/development.ts",
@@ -36,6 +37,7 @@ checkPhoneRelease({
     "client/src/features/lists/adapters/local.ts",
     "auth/src/client/adapters/local.ts",
     "import/src/device/local.ts",
+    "apple/src/mobile/local.ts",
     "import/src/mobile/dev-tools.tsx",
     "mobile/src/features/import/fixtures.ts",
   ],

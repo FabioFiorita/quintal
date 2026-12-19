@@ -76,9 +76,6 @@ const inAppPurchase: UndeclaredCapability = {
     "Purchases go through RevenueCat and the App Store with no entitlement to declare; Apple turns it on for every App ID.",
 };
 
-const oldWidgets =
-  "The old Swift app's widget extension. No build targets it yet; the widgets coming next share data through the same App Group.";
-
 const capshugCapabilities = {
   APPLE_ID_AUTH: { declares: { "com.apple.developer.applesignin": ["Default"] } },
   ASSOCIATED_DOMAINS: {
@@ -129,12 +126,13 @@ export const appleAppIds: Record<PhoneApp, AppleAppId> = {
       {
         bundleIdentifier: "com.fabiofiorita.Tastik.TastikWidgets",
         capabilities: ["APP_GROUPS", "IN_APP_PURCHASE"],
-        reason: oldWidgets,
+        reason:
+          "The Tastik List widget, built from apps/tastik/mobile/targets/widget under the old widget extension's ID so a widget already on a Home Screen can stay. It reads the app's App Group, and the account's session through that group's keychain.",
       },
       {
         bundleIdentifier: "com.fabiofiorita.Tastik.TastikWidget",
         capabilities: ["APP_GROUPS", "IN_APP_PURCHASE"],
-        reason: oldWidgets,
+        reason: "An earlier widget extension of the old Swift app. No build targets it.",
       },
     ],
   },

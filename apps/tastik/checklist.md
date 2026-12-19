@@ -718,9 +718,11 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
 
 ### WGT-1 List widget on the Home Screen (site promises this)
 
-- Does: Pick a list. The widget shows its rows by size. Tick, step ± and advance a Kanban card from the widget (To do to Doing, Doing to Done; a Done card has none); "+" opens quick add.
-- Surfaces: ios
-- Check: iOS simulator: add the widget for a seeded list → it shows the rows; tick one → the server has it ticked.
+- Does: Pick a list, or leave it on the one changed last. The widget shows its rows by size, in the person's order. Tick, step ± and advance a Kanban card from the widget (To do to Doing, Doing to Done; a Done card has none); "+" opens quick add. On the Lock Screen it shows how far along the list is. Signed out, with no lists, with the list gone or read-only, one sentence says so and nothing can be changed. A change made offline shows at once and is sent before the widget next reads the lists.
+- Surfaces: ios, server
+- Check: server: `widgetSnapshot` in the client's widget suite: order, hidden items, the total, the limits, shared lists and a lapsed plan.
+  - phone: `app.config.spec.ts` ties the widget to the app's App Group, session, colours and routes; `add-item.spec.tsx`: the link behind "+" focuses quick add. CI compiles the widget (`.github/workflows/widget.yml`).
+  - iOS simulator: add the widget for a seeded list → it shows the rows; tick one → the server has it ticked. Tick one with no connection → it stays ticked; back online, reload → the server has it. Sign out → "Open Tastik to sign in".
 
 ### SIRI-1 Add an item by voice (site promises this)
 
@@ -897,7 +899,6 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
 Not in the first release:
 
 - **IMP-7 Export the whole account:** a JSON or CSV download of every list.
-- **WGT-2 Lock Screen and StandBy widgets.**
 - **WGT-3 Control Center controls:** Add Item and Open List.
 
 ## Appendix: v4 data to the server (for IMP-1)
