@@ -745,9 +745,10 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
 
 ### SIRI-4 Spotlight and Apple Intelligence
 
-- Does: Lists and items show in Spotlight, and Siri can act on the list on screen.
+- Does: The 100 lists changed last show in iPhone search by name, and a tap opens the list. Signing out takes them out.
 - Surfaces: ios
-- Check: iOS simulator: search Spotlight for a list name → the list; tapping it opens the list.
+- Check: phone: `app.config.spec.ts`: a tapped list goes to the app's own route.
+  - iOS simulator: search Spotlight for a list name → the list; tapping it opens the list.
 
 ## Settings
 
@@ -901,6 +902,7 @@ Not in the first release:
 
 - **IMP-7 Export the whole account:** a JSON or CSV download of every list.
 - **WGT-3 Control Center controls:** Add Item and Open List.
+- **SIRI-5 More for Siri and search:** items in iPhone search, and Siri acting on the list on screen.
 
 ## Appendix: v4 data to the server (for IMP-1)
 

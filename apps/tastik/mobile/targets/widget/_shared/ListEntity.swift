@@ -1,8 +1,8 @@
 import AppIntents
 import QuintalAppleKit
 
-/// A list as the widget's setting knows it. The old app's widget used this name too.
-struct TastikListEntity: AppEntity {
+/// A list as the widget's setting, Siri and iPhone search know it. The old app's widget used this name too.
+struct TastikListEntity: IndexedEntity {
   static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "widget.list")
   static let defaultQuery = TastikListQuery()
 

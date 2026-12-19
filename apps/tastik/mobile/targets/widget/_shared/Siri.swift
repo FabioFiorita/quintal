@@ -98,7 +98,7 @@ extension Stage: AppEnum {
   ]
 }
 
-/// "Open Groceries in Tastik".
+/// "Open Groceries in Tastik", and what iPhone search runs when someone taps a list.
 struct OpenListIntent: OpenIntent {
   static let title: LocalizedStringResource = "siri.openList"
 
@@ -342,10 +342,12 @@ struct TastikShortcuts: AppShortcutsProvider {
 }
 
 /// Has Siri read the lists again after the app saves a new snapshot, so "Open Groceries" knows a
-/// list made since.
+/// list made since, and puts the same lists in iPhone search.
 @objc(TastikShortcutsRefresh)
 final class TastikShortcutsRefresh: NSObject, AppShortcutsRefresh {
   static func refresh() {
     TastikShortcuts.updateAppShortcutParameters()
+    let lists = TastikLists.store.saved()?.snapshot.lists ?? []
+    Task { await Spotlight.show(lists.map(TastikListEntity.init)) }
   }
 }
