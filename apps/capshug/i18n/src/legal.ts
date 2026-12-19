@@ -24,6 +24,7 @@ export const privacyPolicy: LegalDocument = {
       paragraphs: [
         "privacy.server.1",
         "privacy.import",
+        "privacy.importPurpose",
         "privacy.server.2",
         "privacy.server.3",
         "privacy.server.4",
@@ -63,7 +64,15 @@ export const termsOfUse: LegalDocument = {
     { title: "terms.account.title", paragraphs: ["terms.account.1", "terms.account.2"] },
     {
       title: "terms.subscription.title",
-      paragraphs: ["terms.pro", "terms.subscription.1", "terms.subscription.2"],
+      paragraphs: [
+        "terms.pro",
+        "terms.basic",
+        "terms.limit",
+        "terms.paid",
+        "terms.subscription.1",
+        "terms.subscription.2",
+        "terms.reminderWindow",
+      ],
     },
     { title: "terms.fair.title", paragraphs: ["terms.fair.1"] },
     { title: "terms.site.title", paragraphs: ["terms.site.1"], websiteOnly: true },

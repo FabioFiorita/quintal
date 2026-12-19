@@ -1124,7 +1124,7 @@ export default {
   "faq.data.link": "política de privacidade",
   "faq.cancel": "Posso cancelar?",
   "faq.cancel.answer":
-    "Sim, quando quiser. No Capshug, abra Ajustes e escolha Gerenciar assinatura, ou cancele no app Ajustes do iPhone. Depois que ela termina, nada é apagado, e os lembretes continuam por 30 dias.",
+    "Sim, quando quiser. No Capshug, abra Ajustes e escolha Gerenciar assinatura, ou cancele no app Ajustes do iPhone. Seus registros ficam salvos. Se você tem o Pro ou pode usar o acompanhamento gratuito, os lembretes de dose continuam. Nos demais casos, eles param 30 dias após o fim da assinatura.",
   "final.title": "Experimente o Capshug grátis por uma semana.",
   "final.lead":
     "Adicione seu primeiro remédio hoje. Avisamos por e-mail antes de qualquer cobrança.",
@@ -1143,7 +1143,9 @@ export default {
   "terms.account.2":
     "Você pode apagar sua conta quando quiser, em Ajustes. Isso apaga todos os remédios, doses e reposições dela. Uma assinatura da App Store continua sendo renovada até você cancelar.",
   "terms.subscription.2":
-    "Quando a assinatura termina, você ainda pode consultar seus remédios e seu histórico. Os limites a seguir só valem para quem não comprou o Pro. Os lembretes dos remédios salvos continuam por 30 dias e depois param. Nesse período, não dá para marcar doses pelo lembrete. Assine de novo para editar remédios, registrar doses ou controlar o estoque.",
+    "Quando a assinatura termina, você ainda pode consultar seus remédios, histórico, relatórios e resumos salvos. Se você tem o Pro ou pode usar o acompanhamento gratuito, continua recebendo lembretes e pode registrar doses.",
+  "terms.reminderWindow":
+    "Nos demais casos, é preciso assinar para editar remédios ou registrar doses. Os lembretes de dose continuam por 30 dias após o fim da assinatura e depois param. Se você nunca assinou, os 30 dias contam a partir da criação da conta. Não dá para registrar doses por esses lembretes.",
   "terms.site.title": "Este site",
   "terms.site.1":
     "Estes termos também valem para este site. Você pode ler, compartilhar e colocar links para ele. Não apresente o texto ou o design dele como seus.",
@@ -1156,7 +1158,7 @@ export default {
     "No Capshug, abra Ajustes, depois Lembretes, e confira se Notificações está como Ativadas. Se não estiver, permita as notificações do Capshug nos ajustes do aparelho. Os lembretes vêm do servidor do Capshug, então o celular precisa de conexão na hora da dose.",
   "support.cancel.title": "Cancelar a assinatura",
   "support.cancel.1":
-    "No Capshug, abra Ajustes e escolha Gerenciar assinatura, ou abra o app Ajustes do iPhone, toque no seu nome e depois em Assinaturas. Depois que ela termina, os lembretes continuam por 30 dias e depois param.",
+    "No Capshug, abra Ajustes e escolha Gerenciar assinatura, ou abra o app Ajustes do iPhone, toque no seu nome e depois em Assinaturas. Se você tem o Pro ou pode usar o acompanhamento gratuito, os lembretes de dose continuam. Nos demais casos, eles param 30 dias após o fim da assinatura.",
   "support.leaflet.title": "Encontrar a bula de um remédio",
   "support.leaflet.1":
     "Abra um remédio do catálogo brasileiro e escolha Bula na Anvisa. As sugestões do RxTerms nos Estados Unidos não incluem bula.",
@@ -1177,7 +1179,9 @@ export default {
   "privacy.server.1":
     "Sua conta, seus remédios, horários, histórico de doses e reposições ficam no servidor do Capshug, em {{server}}, para você acessar esses dados em outros aparelhos.",
   "privacy.import":
-    "Se você importar dados do app antigo, o servidor os salva na sua conta. Para evitar duplicações, registra a data da importação, a versão de origem e quantos remédios, horários, doses, reposições e conquistas foram importados. Os arquivos antigos continuam no aparelho.",
+    "Se você importar dados do app antigo, o servidor salva esses dados na sua conta. Ele registra a data da importação, a versão do app antigo e quantos remédios, horários, doses, reposições e conquistas você importou. Os arquivos antigos continuam no aparelho.",
+  "privacy.importPurpose":
+    "O Capshug usa esse registro para evitar importar os mesmos dados duas vezes e verificar se sua conta tem direito ao acompanhamento gratuito. Basta ter importado pelo menos um remédio com sucesso, mesmo que tenha sido antes desta atualização. Se a importação falhar, você pode tentar de novo. O registro vale em todos os seus aparelhos até você apagar a conta.",
   "privacy.server.2":
     "Você entra com a Apple, com o Google ou com seu e-mail e uma senha. Com a Apple, o servidor recebe seu nome, se você escolher compartilhar, e seu e-mail ou, se você escolher Ocultar Meu E-mail, um endereço da Apple que encaminha para o seu. Com o Google, recebe seu nome, seu e-mail e um link para sua foto de perfil. Nos dois casos, guarda o que a Apple ou o Google enviam para confirmar o acesso. A senha fica guardada só de forma embaralhada, que não pode ser revertida. Se você ativar a verificação em duas etapas, o servidor também guarda a chave que seu app autenticador usa e seus códigos reserva, criptografados.",
   "privacy.server.3":
@@ -1231,9 +1235,15 @@ export default {
   "terms.account.title": "Sua conta",
   "terms.account.1":
     "Guarde sua senha em segredo e proteja seu e-mail. Quem entrar na sua conta poderá ver seus remédios e o histórico de doses.",
-  "terms.subscription.title": "Assinatura",
+  "terms.subscription.title": "Acompanhamento gratuito e assinatura",
+  "terms.basic":
+    "Se você importou pelo menos um remédio do app antigo, pode acompanhar até dois remédios de graça. Você continua recebendo lembretes de dose e pode marcar as doses que tomou ou pulou, desfazer essas ações e consultar o histórico. Se não houver remédios para importar, você precisa de uma assinatura ou do Pro para registrar doses.",
+  "terms.limit":
+    "Remédios pausados entram na conta. Os arquivados ficam de fora. Se você tiver mais de dois, escolha quais arquivar para continuar de graça ou assine para acompanhar todos. O Capshug mantém seus registros e nunca escolhe por você.",
+  "terms.paid":
+    "Você precisa de uma assinatura ou do Pro para controlar o estoque, gerar relatórios em PDF ou usar a IA para adicionar remédios ou escrever novos capítulos e resumos mensais do seu ritmo.",
   "terms.pro":
-    "Se você comprou o Pro no app antigo, não precisa assinar. Se a compra não aparecer depois de entrar, escolha Restaurar compras com a Conta Apple usada na compra do Pro. Importar remédios e restaurar o Pro são ações separadas.",
+    "Se você comprou o Pro no app antigo, tem acesso vitalício a todos os recursos sem precisar assinar. Se a compra não aparecer depois de entrar, escolha Restaurar compras com a Conta Apple usada na compra do Pro. Importar remédios e restaurar o Pro são ações separadas.",
   "terms.subscription.1":
     "A assinatura dá acesso completo. A App Store define o preço final onde você mora e cuida do pagamento e dos reembolsos. Se você tiver direito ao teste grátis, a assinatura passa a ser paga ao fim do teste, salvo se você cancelar. A renovação é automática. Você pode cancelar a qualquer momento nos ajustes de assinatura da App Store. Para evitar a cobrança, cancele pelo menos 24 horas antes do fim do teste ou do período atual.",
   "terms.fair.title": "Uso justo",

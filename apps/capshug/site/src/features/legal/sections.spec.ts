@@ -75,8 +75,9 @@ describe("the privacy, terms and support pages", () => {
     expect(text).toContain("Capshug doesn't give medical advice");
     expect(text).toContain("You can cancel at any time in the App Store's subscription settings");
     expect(text).toContain(
-      "Reminders for the medicines you saved keep coming for 30 days, then stop",
+      "Dose reminders continue for 30 days after your subscription ends, then stop",
     );
+    expect(text).toContain("you can manage up to two medicines for free");
     expect(text).toContain("You can delete your account at any time in Settings");
   });
 });

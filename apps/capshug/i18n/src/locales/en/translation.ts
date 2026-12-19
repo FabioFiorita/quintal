@@ -1109,7 +1109,7 @@ export default {
   "faq.data.link": "privacy policy",
   "faq.cancel": "Can I cancel?",
   "faq.cancel.answer":
-    "Yes, any time. In Capshug, open Settings and choose Manage subscription, or cancel in the Settings app on your iPhone. After it ends, nothing is deleted, and reminders keep coming for 30 days.",
+    "Yes, any time. In Capshug, open Settings and choose Manage subscription, or cancel in the Settings app on your iPhone. You keep your records. If you have Pro or qualify for free tracking, dose reminders continue. Otherwise, they stop 30 days after your subscription ends.",
   "final.title": "Try Capshug free for a week.",
   "final.lead": "Add your first medicine today. We email you before anything is charged.",
   "footer.publisher": "Made by Fábio Fiorita",
@@ -1127,7 +1127,9 @@ export default {
   "terms.account.2":
     "You can delete your account at any time in Settings. That deletes every medicine, dose and refill in it. An App Store subscription keeps renewing until you cancel it.",
   "terms.subscription.2":
-    "If your subscription ends, you can still view your medicines and history. The following limits apply unless you own Pro. Reminders for the medicines you saved keep coming for 30 days, then stop. During those 30 days you can't mark doses from a reminder. Subscribe again to edit medicines, log doses or manage stock.",
+    "When your subscription ends, you can still view your medicines, history, reports and saved summaries. If you own Pro or qualify for free tracking, you keep dose reminders and can log doses.",
+  "terms.reminderWindow":
+    "Otherwise, you need a subscription to edit medicines or log doses. Dose reminders continue for 30 days after your subscription ends, then stop. If you've never subscribed, the 30 days start when you create your account. You can't log doses from these reminders.",
   "terms.site.title": "This website",
   "terms.site.1":
     "These terms also cover this website. You can read, share and link to it. Don't present its text or design as your own.",
@@ -1140,7 +1142,7 @@ export default {
     "In Capshug, open Settings, then Reminders, and check that Notifications says On. If it doesn't, allow notifications for Capshug in your device's settings. Reminders come from Capshug's server, so your phone needs a connection when a dose is due.",
   "support.cancel.title": "Cancel your subscription",
   "support.cancel.1":
-    "In Capshug, open Settings and choose Manage subscription, or open the Settings app on your iPhone, tap your name, then Subscriptions. After it ends, reminders keep coming for 30 days, then stop.",
+    "In Capshug, open Settings and choose Manage subscription, or open the Settings app on your iPhone, tap your name, then Subscriptions. If you have Pro or qualify for free tracking, dose reminders continue. Otherwise, they stop 30 days after your subscription ends.",
   "support.leaflet.title": "Find a medicine's leaflet",
   "support.leaflet.1":
     "Open a medicine from Brazil's catalog and choose Leaflet on Anvisa. US suggestions from RxTerms don't include a leaflet.",
@@ -1161,7 +1163,9 @@ export default {
   "privacy.server.1":
     "Your account, medicines, schedules, dose history and refills are stored on Capshug's server at {{server}} so you can use them across devices.",
   "privacy.import":
-    "If you import data from the old app, the server saves it in your account. To avoid importing it twice, it also records when you imported it, the source version and how many medicines, schedules, doses, refills and badges came over. The old files stay on your device.",
+    "If you import data from the old app, the server saves it in your account. It records the date, the old app version and how many medicines, schedules, doses, refills and badges you imported. The old files stay on your device.",
+  "privacy.importPurpose":
+    "Capshug uses this record to prevent duplicate imports and check whether your account qualifies for free tracking. A successful import of at least one medicine counts, even if you imported it before this update. You can retry a failed import. The record stays with your account across devices until you delete the account.",
   "privacy.server.2":
     "You sign in with Apple, with Google, or with your email address and a password. With Apple, the server gets your name, if you choose to share it, and your email address or, if you choose Hide My Email, an address from Apple that forwards to yours. With Google, it gets your name, your email address and a link to your profile picture. With either, it keeps what Apple or Google sends to confirm the sign-in. A password is kept only in a scrambled form that can't be turned back into it. If you turn on two-step sign-in, the server also keeps the key your authenticator app uses and your backup codes, encrypted.",
   "privacy.server.3":
@@ -1215,9 +1219,15 @@ export default {
   "terms.account.title": "Your account",
   "terms.account.1":
     "Keep your password private and protect your email account. Anyone who signs in to your account can see your medicines and dose history.",
-  "terms.subscription.title": "Subscription",
+  "terms.subscription.title": "Free tracking and subscriptions",
+  "terms.basic":
+    "If you imported at least one medicine from the old app, you can manage up to two medicines for free. You keep dose reminders and can mark doses as taken or skipped, undo those actions and view your history. If you have no medicines to import, you need a subscription or Pro to track doses.",
+  "terms.limit":
+    "Paused medicines count toward the limit. Archived medicines don't. If you have more than two, choose which ones to archive to use free tracking, or subscribe to manage them all. Capshug keeps your records and never chooses for you.",
+  "terms.paid":
+    "You need a subscription or Pro to manage stock, create PDF reports or use AI to add medicines or write new rhythm chapters and monthly summaries.",
   "terms.pro":
-    "If you bought Pro in the old app, you don't need a subscription. If your purchase doesn't appear after sign-in, choose Restore purchases with the Apple Account you used to buy Pro. Importing medicines is separate from restoring Pro.",
+    "If you bought Pro in the old app, you have lifetime access to all features without a subscription. If your purchase doesn't appear after sign-in, choose Restore purchases with the Apple Account you used to buy Pro. Importing medicines is separate from restoring Pro.",
   "terms.subscription.1":
     "A subscription gives you full access. The App Store sets the final price where you live and handles payment and refunds. If you qualify for a free trial, it turns into a paid subscription unless you cancel. Subscriptions renew automatically. You can cancel at any time in the App Store's subscription settings. To avoid a charge, cancel at least 24 hours before the trial or current period ends.",
   "terms.fair.title": "Fair use",
