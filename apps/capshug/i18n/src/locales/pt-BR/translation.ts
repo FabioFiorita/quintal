@@ -1169,7 +1169,7 @@ export default {
   "support.delete.1":
     "Em Ajustes, abra Acesso e segurança e escolha Apagar conta. Sua conta e todos os remédios, doses e reposições dela são apagados. Uma assinatura da App Store continua sendo renovada até você cancelar.",
   "privacy.title": "Política de Privacidade",
-  "privacy.updated": "Atualizada em 15 de dezembro de 2026",
+  "privacy.updated": "Atualizada em 19 de dezembro de 2026",
   "privacy.intro":
     "Esta política explica como o Capshug usa seus dados e quais são seus direitos pela Lei Geral de Proteção de Dados (LGPD).",
   "privacy.who.title": "Quem é o responsável",
@@ -1197,7 +1197,7 @@ export default {
   "privacy.ai.1":
     "O app pede sua permissão antes de enviar dados à OpenAI pela primeira vez neste aparelho. Se você permitir e adicionar um remédio por foto ou descrição, o Capshug envia essa foto ou texto para a OpenAI. Confira os dados antes de salvar.",
   "privacy.choice":
-    "Para interromper novos envios neste aparelho, desative Recursos de IA (OpenAI) em Ajustes. Os resumos já salvos continuam na sua conta. Você pode cadastrar remédios à mão e consultar as estatísticas de doses sem IA.",
+    "Para interromper novos envios neste aparelho, desative Recursos de IA em Ajustes. Os resumos já salvos continuam na sua conta. Você pode cadastrar remédios à mão e consultar as estatísticas de doses sem IA.",
   "privacy.ai.2":
     "O Capshug descarta a foto após a leitura e pede à OpenAI que não armazene a resposta. Por padrão, a OpenAI não usa dados da API para treinar modelos. Para detectar abusos, pode guardar pedidos e respostas nos registros por até 30 dias ou por mais tempo por motivos legais ou de segurança.",
   "privacy.ai.3":
@@ -1219,7 +1219,7 @@ export default {
   "privacy.changes.title": "Mudanças",
   "privacy.changes.1": "Quando esta política mudar, a data no topo também muda.",
   "terms.title": "Termos de Uso",
-  "terms.updated": "Atualizados em 15 de dezembro de 2026",
+  "terms.updated": "Atualizados em 19 de dezembro de 2026",
   "terms.intro": "Estes termos valem para o uso do Capshug no seu celular e no servidor dele.",
   "terms.what.title": "O que é o Capshug",
   "terms.what.1":

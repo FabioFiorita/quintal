@@ -1153,7 +1153,7 @@ export default {
   "support.delete.1":
     "In Settings, open Sign-in and security and choose Delete account. Your account and every medicine, dose and refill in it are deleted. An App Store subscription keeps renewing until you cancel it.",
   "privacy.title": "Privacy Policy",
-  "privacy.updated": "Updated December 15, 2026",
+  "privacy.updated": "Updated December 19, 2026",
   "privacy.intro":
     "This policy explains how Capshug uses your data and what rights you have under Brazil's data protection law (LGPD).",
   "privacy.who.title": "Who is responsible",
@@ -1181,7 +1181,7 @@ export default {
   "privacy.ai.1":
     "The app asks for permission before it first sends data to OpenAI on this device. If you allow it and add a medicine by photo or description, Capshug sends that photo or text to OpenAI. Check the details before saving.",
   "privacy.choice":
-    "To stop new requests on this device, turn off AI features (OpenAI) in Settings. This leaves saved summaries in your account. You can enter medicines by hand and read dose statistics without AI.",
+    "To stop new requests on this device, turn off AI features in Settings. This leaves saved summaries in your account. You can enter medicines by hand and read dose statistics without AI.",
   "privacy.ai.2":
     "Capshug discards the photo after reading it and asks OpenAI not to store the response. By default, OpenAI doesn't train models on API data. Its abuse monitoring logs may include requests and responses for up to 30 days, or longer for legal or safety reasons.",
   "privacy.ai.3":
@@ -1203,7 +1203,7 @@ export default {
   "privacy.changes.title": "Changes",
   "privacy.changes.1": "When this policy changes, the date at the top changes too.",
   "terms.title": "Terms of Use",
-  "terms.updated": "Updated December 15, 2026",
+  "terms.updated": "Updated December 19, 2026",
   "terms.intro": "These terms cover using Capshug on your phone and its server.",
   "terms.what.title": "What Capshug is",
   "terms.what.1":
