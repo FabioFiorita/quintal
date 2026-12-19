@@ -91,7 +91,7 @@ handle onto another row when the list is in My order.
 Smart Add (the sparkles toggle in quick add, which sends the note on Enter or Add
 while it is on) and Describe a list ask the local client's model, which has no answer
 until the run queues one, so Smart Add keeps the note as one item and Describe a
-list says it couldn't make the list. `ai-answer <json>` queues the model's next
+list says AI features aren't available. `ai-answer <json>` queues the model's next
 answer: `{"items":[{"name":"Milk","kind":null,"count":null,"amount":null,"stage":null}]}`
 for Smart Add, or `{"name":"Beach weekend","kind":"simple","icon":"luggage","items":[…]}`
 with 4 to 12 items for Describe a list. The mic in quick add and in New list's

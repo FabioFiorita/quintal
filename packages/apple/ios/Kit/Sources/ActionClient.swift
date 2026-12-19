@@ -11,6 +11,8 @@ public struct ActionClient: Sendable {
   public let server: URL
   public let token: String
   public let appVersion: String?
+  /// How long to wait for the server, in seconds.
+  public var timeout: TimeInterval = 20
   private let session: URLSession
 
   public init(
@@ -43,7 +45,7 @@ public struct ActionClient: Sendable {
     if let appVersion, !appVersion.isEmpty {
       request.setValue(appVersion, forHTTPHeaderField: "app-version")
     }
-    request.timeoutInterval = 20
+    request.timeoutInterval = timeout
     request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
     if let json {
       request.httpBody = json

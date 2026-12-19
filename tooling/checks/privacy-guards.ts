@@ -39,7 +39,7 @@ export const vendors: readonly Vendor[] = [
   { name: "PostHog", dependencies: ["posthog-js", "posthog-react-native", "posthog-node"] },
   { name: "RevenueCat", dependencies: ["react-native-purchases", "@revenuecat/purchases-js"] },
   { name: "Stripe", dependencies: ["@revenuecat/purchases-js"] },
-  { name: "OpenAI", dependencies: ["@tanstack/ai-openai", "openai"] },
+  { name: "Anthropic", dependencies: ["@tanstack/ai-anthropic", "@anthropic-ai/sdk"] },
   { name: "Apple", code: "bundleIdentifier" },
   { name: "Expo", dependencies: ["expo-notifications"] },
 ];

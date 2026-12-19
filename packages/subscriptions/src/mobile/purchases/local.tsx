@@ -40,7 +40,16 @@ export function createLocalPurchases({
     events.onPurchaseCompleted(plan);
   }
 
-  function restore(events: PaywallEvents) {
+  async function restore(account: PurchasesUserId) {
+    user = account;
+    const outcome = nextRestore;
+    nextRestore = undefined;
+    if (outcome === "failed") throw new Error("The store didn't answer.");
+    if (restorable) onBought?.();
+    return restorable;
+  }
+
+  function restoreFromPaywall(events: PaywallEvents) {
     events.onRestoreStarted();
     const outcome = nextRestore;
     nextRestore = undefined;
@@ -72,7 +81,7 @@ export function createLocalPurchases({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={labels.restore}
-          onPress={() => restore(events)}
+          onPress={() => restoreFromPaywall(events)}
           className="min-h-11 items-center justify-center"
         >
           <Text className="font-sans text-muted-foreground">{labels.restore}</Text>
@@ -85,6 +94,7 @@ export function createLocalPurchases({
     async logIn(account) {
       user = account;
     },
+    restore,
     Paywall,
   };
   return {

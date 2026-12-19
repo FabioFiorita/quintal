@@ -57,7 +57,7 @@ describe.each([
     return { client, listId: summary?.id ?? "" };
   }
 
-  test("Smart Add names OpenAI, sends nothing on Not now, goes ahead on Allow and doesn't ask again", async () => {
+  test("Smart Add names Anthropic once as the AI provider, sends nothing on Not now, goes ahead on Allow and doesn't ask again", async () => {
     const sent: string[] = [];
     const { client, listId } = await openGroceries((local) => {
       countAiRequests(local, sent);
@@ -68,7 +68,8 @@ describe.each([
     await button(t("smartAdd.action")).click();
     await button(t("try.add")).click();
     await expect.element(question().getByText(t("aiConsent.detail"))).toBeVisible();
-    expect(t("aiConsent.detail")).toContain("OpenAI");
+    expect(t("aiConsent.detail")).not.toContain("Claude");
+    expect(t("aiConsent.detail").split("Anthropic")).toHaveLength(2);
     expect(t("aiConsent.detail")).toContain(locale === "en" ? "tag names" : "nomes das etiquetas");
     await question()
       .getByRole("button", { name: t("aiConsent.notNow") })

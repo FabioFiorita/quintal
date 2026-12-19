@@ -90,7 +90,7 @@ test("finds each product's vendors from its code and the packages it uses", () =
     "PostHog",
     "RevenueCat",
     "Stripe",
-    "OpenAI",
+    "Anthropic",
     "Apple",
   ]);
   expect(vendorsUsed(productUsage(root, "capshug", files))).toEqual([
@@ -98,7 +98,7 @@ test("finds each product's vendors from its code and the packages it uses", () =
     "Resend",
     "PostHog",
     "RevenueCat",
-    "OpenAI",
+    "Anthropic",
     "Apple",
     "Expo",
   ]);

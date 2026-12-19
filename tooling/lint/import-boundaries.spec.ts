@@ -120,11 +120,11 @@ const rejected = {
     "@quintal/ai/server",
   ],
   "server/src/features/smart-add/vendor.ts": [
-    'import "@tanstack/openai-base";',
+    'import "@tanstack/ai-anthropic";',
     "packages/ai/src/server/tanstack.ts",
   ],
-  "server/src/features/medicines/openai.ts": [
-    'import { createOpenaiChat } from "@tanstack/ai-openai";',
+  "server/src/features/medicines/claude.ts": [
+    'import { createAnthropicChat } from "@tanstack/ai-anthropic";',
     "packages/ai/src/server/tanstack.ts",
   ],
   "server/src/features/medicines/draft.ts": [
@@ -735,8 +735,8 @@ const rejectedInPackages = {
     "only web apps and sites (apps/*/web, apps/*/site)",
   ],
   "src/server/tanstack.ts": ['import "@tanstack/ai";', "packages/ai/src/server/tanstack.ts"],
-  "src/server/openai.ts": [
-    'import { createOpenaiChat } from "@tanstack/ai-openai";',
+  "src/server/claude.ts": [
+    'import { createAnthropicChat } from "@tanstack/ai-anthropic";',
     "packages/ai/src/server/tanstack.ts",
   ],
   "src/server/generate.ts": [

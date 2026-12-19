@@ -7,11 +7,12 @@ import {
   v4Editing,
   v4ListChoices,
 } from "@tastik/client";
-import { v4FreeLimits, type ListDetail, type Lists } from "@tastik/contracts";
+import { isV4FreeKind, v4FreeLimits, type ListDetail, type Lists } from "@tastik/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 import { Button, Sheet, SwitchRow, Text, useLanguage } from "../../ui/index.ts";
+import { RestorePurchases } from "./restore-purchases.tsx";
 
 function ChooseLists({ lists, active }: { lists: Lists; active: string[] }) {
   const { t } = useLanguage();
@@ -82,11 +83,13 @@ export function ReadOnlyNote({ detail }: { detail?: ListDetail }) {
         <Text variant="quiet">
           {t(over ? "v4Free.reduce" : detail ? "v4Free.inactive" : "v4Free.summary")}
         </Text>
-        {choices.length > 0 ? (
-          <ChooseLists lists={choices} active={active.listIds} />
-        ) : (
-          <Text variant="quiet">{t("v4Free.empty")}</Text>
-        )}
+        {choices.length === 0 && !detail ? <Text variant="quiet">{t("v4Free.empty")}</Text> : null}
+        <Text variant="quiet">{t("v4Free.boughtPro")}</Text>
+        <RestorePurchases>
+          {choices.length > 0 && (!detail || isV4FreeKind(detail.kind)) ? (
+            <ChooseLists lists={choices} active={active.listIds} />
+          ) : null}
+        </RestorePurchases>
       </View>
     );
   }

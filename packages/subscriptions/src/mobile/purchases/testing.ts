@@ -17,4 +17,8 @@ export function testPurchases(create: () => Purchases | Promise<Purchases>) {
     await expect(purchases.logIn(accountTwo)).resolves.toBeUndefined();
     expect(purchases.Paywall).toBeTypeOf("function");
   });
+
+  test("finds nothing to restore for an account the store doesn't know", async () => {
+    await expect((await create()).restore(accountOne)).resolves.toBe(false);
+  });
 }

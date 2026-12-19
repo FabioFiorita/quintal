@@ -30,8 +30,8 @@ describe("an incoming app link", () => {
 describe("a web link the app claims", () => {
   const redirect = keepPlaceOnAppLink("example://", {
     hosts: ["example.com", "dev.example.com"],
-    route: (pathname) => {
-      if (pathname === "/app" || pathname === "/app/") return "/";
+    route: (pathname, search) => {
+      if (pathname === "/app" || pathname === "/app/") return search === "gift=1" ? "/gift" : "/";
       const list = /^\/app\/lists\/([^/]+)\/?$/.exec(pathname);
       return list ? `/lists/${list[1]}` : null;
     },
@@ -46,6 +46,8 @@ describe("a web link the app claims", () => {
     ["https://example.com/app/lists/abc#top", "/lists/abc"],
     ["/app/lists/abc", "/lists/abc"],
     ["/app/", "/"],
+    ["https://example.com/app/?gift=1#top", "/gift"],
+    ["/app/?gift=1", "/gift"],
   ])("%s opens %s, from a closed app and in a running one", (path, screen) => {
     expect(redirect({ path, initial: true })).toBe(screen);
     expect(redirect({ path, initial: false })).toBe(screen);

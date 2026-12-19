@@ -38,8 +38,9 @@ describe("the privacy, terms and support pages", () => {
       .flatMap((section) => section.paragraphs)
       .map((key) => legalText(t, locale, key))
       .join(" ");
-    for (const service of ["PostHog", "Resend", "Cloudflare", "RevenueCat", "Stripe", "OpenAI"])
+    for (const service of ["PostHog", "Resend", "Cloudflare", "RevenueCat", "Stripe", "Anthropic"])
       expect(text).toContain(service);
+    expect(text).not.toContain("Claude");
   });
 
   it.each([

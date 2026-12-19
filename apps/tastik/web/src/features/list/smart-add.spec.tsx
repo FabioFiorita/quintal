@@ -130,7 +130,7 @@ describe.each([1280, 320])("Smart Add at %i pixels", (width) => {
     expect(document.documentElement.scrollWidth).toBe(width);
   });
 
-  test("keeps the note as one plain item when the model fails", async () => {
+  test("says AI features aren't available when the model fails, and keeps the note as one plain item", async () => {
     const { client, listId } = await openGroceries();
     await field("New item").fill("paint the fence");
     await page.getByRole("button", { name: "Smart Add" }).click();
@@ -141,6 +141,13 @@ describe.each([1280, 320])("Smart Add at %i pixels", (width) => {
       "Bread",
       "paint the fence",
     ]);
+    await expect
+      .element(
+        page.getByText(
+          "AI features aren't available right now. Your text became one item. Edit it, or add items one by one.",
+        ),
+      )
+      .toBeVisible();
     expect(page.getByRole("main").getByRole("alert").query()).toBeNull();
   });
 
