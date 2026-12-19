@@ -1147,6 +1147,9 @@ importers:
 
   apps/tastik/mobile:
     dependencies:
+      '@bacons/apple-targets':
+        specifier: 'catalog:'
+        version: 5.0.0(@expo/dom-webview@58.0.2)(@expo/log-box@58.0.15)(@expo/metro-runtime@58.0.17)(expo-constants@58.0.16)(expo-font@58.0.12)(expo-linking@58.0.17)(expo-router@58.0.33)(expo-symbols@58.0.5)(expo@58.1.0)(react-native-worklets@0.13.0(@babel/core@7.29.16(supports-color@10.2.2))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(supports-color@10.2.2))(react-native@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(react@19.3.1)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@7.0.2)
       '@better-auth/expo':
         specifier: 'catalog:'
         version: 1.7.29(0223cfbc3a38169b578634c66c8e4914)
@@ -1159,6 +1162,9 @@ importers:
       '@quintal/api':
         specifier: workspace:*
         version: link:../../../packages/api
+      '@quintal/apple':
+        specifier: workspace:*
+        version: link:../../../packages/apple
       '@quintal/auth':
         specifier: workspace:*
         version: link:../../../packages/auth
@@ -1746,6 +1752,13 @@ importers:
         version: 4.169.0(@types/node@24.19.4)(vitest@5.1.2)
 
   packages/apple:
+    dependencies:
+      '@quintal/api':
+        specifier: workspace:*
+        version: link:../api
+      '@tanstack/react-query':
+        specifier: 'catalog:'
+        version: 5.108.4(@types/react@19.3.3)(react@19.3.1)
     devDependencies:
       '@types/node':
         specifier: 'catalog:'

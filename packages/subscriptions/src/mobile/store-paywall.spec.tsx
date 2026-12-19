@@ -115,6 +115,7 @@ function open({
           purchasesRestored: () => recorded.push(["restored"]),
           subscriptionChecked: (active) => recorded.push(["checked", active]),
         }}
+        onSubscribed={() => recorded.push(["subscribed"])}
         t={(text) => words[text]}
         checkFailure={() => "Couldn't check."}
         loading={<Text>Loading</Text>}
@@ -138,11 +139,22 @@ test("a purchase records the plan and asks the server again", async () => {
   const screen = open({ answers: [{ active: true, expiresAt: null }] });
   await page.getByRole("button", { name: "Buy yearly" }).click();
   await expect.poll(screen.checks).toBe(1);
-  expect(screen.recorded).toEqual([
-    ["started", "yearly"],
-    ["completed", "yearly"],
-  ]);
+  expect(screen.recorded).toEqual([["started", "yearly"], ["completed", "yearly"], ["subscribed"]]);
   await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+});
+
+test("a purchase the server can't see yet says so, and only counts as subscribed once it can", async () => {
+  const screen = open({
+    answers: [
+      { active: false, expiresAt: null },
+      { active: true, expiresAt: null },
+    ],
+  });
+  await page.getByRole("button", { name: "Buy yearly" }).click();
+  await expect.element(page.getByRole("alert")).toHaveTextContent("No subscription yet.");
+  expect(screen.recorded).not.toContainEqual(["subscribed"]);
+  await page.getByRole("button", { name: "I already subscribed" }).click();
+  await expect.poll(() => screen.recorded).toContainEqual(["subscribed"]);
 });
 
 test("says when a purchase or a restore fails, and a restore asks the server again", async () => {
@@ -180,10 +192,7 @@ test("Check again records the answer", async () => {
   await checkAgain.click();
   await expect
     .poll(() => screen.recorded)
-    .toEqual([
-      ["checked", false],
-      ["checked", true],
-    ]);
+    .toEqual([["checked", false], ["checked", true], ["subscribed"]]);
 });
 
 test("Check again is locked while it asks the server, so a second tap neither asks again nor records twice", async () => {
@@ -199,7 +208,7 @@ test("Check again is locked while it asks the server, so a second tap neither as
   await expect.element(checkAgain).toHaveAttribute("aria-disabled", "true");
   await checkAgain.click({ force: true });
   answer();
-  await expect.poll(() => screen.recorded).toEqual([["checked", true]]);
+  await expect.poll(() => screen.recorded).toEqual([["checked", true], ["subscribed"]]);
   expect(screen.checks()).toBe(1);
 });
 

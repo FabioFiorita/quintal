@@ -1,3 +1,4 @@
+import QuintalAppleKit
 import SwiftUI
 import WidgetKit
 
@@ -8,9 +9,9 @@ struct MedicineView: View {
   var body: some View {
     switch entry.state {
     case .signedOut:
-      message("widget.signIn")
+      WidgetMessage("widget.signIn")
     case .choose:
-      message("widget.chooseMedicine")
+      WidgetMessage("widget.chooseMedicine")
     case let .medicine(medicine, state):
       let open: OpenDoses? = if case let .doses(open) = state { open } else { nil }
       switch family {
@@ -27,18 +28,6 @@ struct MedicineView: View {
       default:
         MedicineSmall(medicine: medicine, open: open)
       }
-    }
-  }
-
-  @ViewBuilder
-  private func message(_ key: LocalizedStringKey) -> some View {
-    if family == .accessoryInline {
-      Text(key)
-    } else {
-      Text(key)
-        .font(family == .accessoryRectangular ? .headline : .subheadline)
-        .foregroundStyle(.secondary)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
   }
 }

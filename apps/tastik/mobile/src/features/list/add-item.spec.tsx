@@ -1,7 +1,7 @@
 import { TastikApiError, TastikContractError } from "@tastik/client";
 import type { ListSeed } from "@tastik/client/local";
 import type { SmartAddDraft } from "@tastik/contracts";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { FirstList, useTestScreen } from "../../testing/screen.tsx";
 import { ListDetailScreen } from "./screen.tsx";
@@ -183,6 +183,18 @@ describe("quick add on the phone", () => {
     await button("Add 53 items").click();
     await expect.element(field("Add an item")).toHaveValue("Thing 51, Thing 52, Thing 53");
     await expect.poll(() => itemNames(client)).toHaveLength(50);
+  });
+
+  test("WGT-1: the widget's plus opens the list ready to type, once", async () => {
+    const onAdding = vi.fn<() => void>();
+    await show(
+      <FirstList
+        screen={(listId) => <ListDetailScreen listId={listId} adding onAdding={onAdding} />}
+      />,
+      { lists: [groceries] },
+    );
+    await expect.element(field("Add an item")).toHaveFocus();
+    expect(onAdding).toHaveBeenCalledTimes(1);
   });
 
   test("the arrow on the left hides the keyboard and keeps the text", async () => {

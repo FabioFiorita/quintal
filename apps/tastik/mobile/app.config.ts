@@ -50,8 +50,10 @@ const config: ExpoConfig = {
   backgroundColor: backgrounds.light,
   ios: {
     bundleIdentifier: appId,
+    appleTeamId: "9QH8M89WF9",
     infoPlist: { CFBundleAllowMixedLocalizations: true },
     appStoreUrl: "https://apps.apple.com/app/id6459197048",
+    deploymentTarget: "26.1",
     supportsTablet: true,
     associatedDomains: [
       "webcredentials:tastik.fabiofiorita.com",
@@ -76,6 +78,7 @@ const config: ExpoConfig = {
     "expo-secure-store",
     "expo-web-browser",
     "expo-dev-client",
+    "@bacons/apple-targets",
     ...nativeSignInPlugins(process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID),
     [
       "expo-image-picker",

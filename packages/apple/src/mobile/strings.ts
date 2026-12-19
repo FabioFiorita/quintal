@@ -1,5 +1,7 @@
 export type Wording = Readonly<Record<string, string>>;
 
+type Languages = Readonly<Record<string, Wording>> & { readonly en: Wording };
+
 export interface StringCatalog {
   readonly sourceLanguage: string;
   readonly strings: Record<
@@ -13,6 +15,32 @@ export interface StringCatalog {
     }
   >;
   readonly version: "1.0";
+}
+
+const keysStartingWith = (wording: Wording, ...prefixes: string[]) =>
+  Object.keys(wording).filter((key) => prefixes.some((prefix) => key.startsWith(prefix)));
+
+function xcstrings(catalog: StringCatalog) {
+  const json = JSON.stringify(catalog, null, 2);
+  return `${json.replace(/^(\s*"(?:[^"\\]|\\.)*"): /gm, "$1 : ")}\n`;
+}
+
+export function widgetStrings(wording: Languages) {
+  return xcstrings(stringCatalog(wording, keysStartingWith(wording.en, "widget.", "siri.")));
+}
+
+export function shortcutPhrases(wording: Languages) {
+  return xcstrings(phraseCatalog(wording, keysStartingWith(wording.en, "shortcut.")));
+}
+
+export function phrasesInSwift(swift: string) {
+  return [...swift.matchAll(/^\s+"(.*\\\(\.applicationName\).*)",?$/gm)]
+    .map(([, phrase = ""]) =>
+      phrase
+        .replace(/\\\(\\\.\$(\w+)\)/g, "${$1}")
+        .replace("\\(.applicationName)", "${applicationName}"),
+    )
+    .sort();
 }
 
 const placeholder = /\{\{\s*(\w+)\s*\}\}/g;

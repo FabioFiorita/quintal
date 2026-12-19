@@ -3,34 +3,12 @@ import Foundation
 import QuintalAppleKit
 import WidgetKit
 
-/// What Siri says when an action can't be done, spoken in place of a result.
-struct SiriReply: Error, CustomLocalizedStringResourceConvertible {
-  let text: String
-
-  init(_ key: String, _ arguments: String...) {
-    text = Siri.text(key, arguments)
-  }
-
-  var localizedStringResource: LocalizedStringResource { "\(text)" }
-}
-
-enum Siri {
-  static func text(_ key: String, _ arguments: [String] = []) -> String {
-    String(format: String(localized: String.LocalizationValue(key)), arguments: arguments)
-  }
-
-  static func dialog(_ key: String, _ arguments: String...) -> IntentDialog {
-    IntentDialog("\(text(key, arguments))")
-  }
-
-  /// The signed-in client and a snapshot read again from the server, so Siri answers from now.
-  static func ready() async throws -> (ActionClient, WidgetSnapshot) {
-    guard let saved = NextMedicine.saved(), let client = NextMedicine.client(for: saved) else {
-      throw SiriReply("widget.signIn")
-    }
-    await NextMedicine.refresh(with: client)
-    guard let fresh = NextMedicine.saved() else { throw SiriReply("widget.signIn") }
-    return (client, fresh.snapshot)
+extension Siri {
+  /// A snapshot read again from the server, so Siri answers from now.
+  static func freshSnapshot() async throws -> WidgetSnapshot {
+    await NextMedicine.store.refresh(with: try NextMedicine.store.signedIn())
+    guard let fresh = NextMedicine.store.saved() else { throw SiriReply("widget.signIn") }
+    return fresh.snapshot
   }
 
   static func medicine(_ id: String, in snapshot: WidgetSnapshot) throws -> WidgetMedicine {
@@ -53,38 +31,6 @@ enum Siri {
       dose.medicineId == medicineId && dose.dueAt < tomorrow && (dose.missedAt.map { $0 > now } ?? true)
     }
   }
-
-  /// Sends a change and returns the server's answer, or throws what Siri should say instead.
-  static func send(_ client: ActionClient, _ path: String, _ body: (any Encodable)? = nil)
-    async throws -> Data
-  {
-    let outcome: ActionOutcome
-    if let body {
-      outcome = await client.send("POST", path, body: body)
-    } else {
-      outcome = await client.send("POST", path)
-    }
-    switch outcome {
-    case let .done(data):
-      await NextMedicine.refresh(with: client)
-      WidgetCenter.shared.reloadAllTimelines()
-      return data
-    case .refused(status: 401, code: _):
-      throw SiriReply("widget.signIn")
-    case .refused(status: 402, code: _):
-      throw SiriReply("siri.subscribe")
-    case .refused(status: 404, code: _):
-      throw SiriReply("siri.gone")
-    case .offline:
-      throw SiriReply("widget.offline")
-    case .refused, .failed:
-      throw SiriReply("siri.failed")
-    }
-  }
-
-  static func newId() -> String {
-    UUID().uuidString.lowercased()
-  }
 }
 
 /// "I took my Losartana in Capshug": records the medicine's dose for today through the same Take
@@ -101,7 +47,7 @@ struct LogDoseIntent: AppIntent {
   init() {}
 
   func perform() async throws -> some IntentResult & ProvidesDialog {
-    let (client, snapshot) = try await Siri.ready()
+    let snapshot = try await Siri.freshSnapshot()
     let chosen = try Siri.medicine(medicine.id, in: snapshot)
     if chosen.paused { throw SiriReply("siri.medicinePaused", chosen.name) }
     if let dose = Siri.doseToday(of: chosen.id, in: snapshot) {
@@ -123,8 +69,8 @@ struct LogDoseIntent: AppIntent {
     }
     guard chosen.asNeeded else { throw SiriReply("siri.noDoseToday", chosen.name) }
     guard let amount, amount > 0 else { throw $amount.needsValueError() }
-    _ = try await Siri.send(
-      client, "api/medicines/\(chosen.id)/doses", LogDose(id: Siri.newId(), amount: amount))
+    _ = try await NextMedicine.store.change(
+      "POST", "api/medicines/\(chosen.id)/doses", LogDose(id: Siri.newId(), amount: amount))
     return .result(dialog: Siri.dialog("siri.recorded", chosen.name))
   }
 }
@@ -148,7 +94,7 @@ struct RefillIntent: AppIntent {
   init() {}
 
   func perform() async throws -> some IntentResult & ProvidesDialog {
-    let (client, snapshot) = try await Siri.ready()
+    let snapshot = try await Siri.freshSnapshot()
     let chosen = try Siri.medicine(medicine.id, in: snapshot)
     guard quantity > 0 else { throw $quantity.needsValueError() }
     let refill = Refill(
@@ -157,7 +103,8 @@ struct RefillIntent: AppIntent {
         NSDecimalNumber(decimal: $0.amount * 100).rounding(accordingToBehavior: nil).intValue
       },
       currency: price?.currencyCode, occurredAt: date)
-    let data = try await Siri.send(client, "api/medicines/\(chosen.id)/stock", refill)
+    let data = try await NextMedicine.store.change(
+      "POST", "api/medicines/\(chosen.id)/stock", refill)
     let stock = (try? JSONDecoder().decode(RefilledMedicine.self, from: data))?.stock
     return .result(
       dialog: Siri.dialog("siri.refilled", chosen.name, (stock ?? quantity).formatted()))
@@ -198,7 +145,7 @@ struct RunningLowIntent: AppIntent {
   init() {}
 
   func perform() async throws -> some IntentResult & ProvidesDialog {
-    let (_, snapshot) = try await Siri.ready()
+    let snapshot = try await Siri.freshSnapshot()
     let low = (snapshot.medicines ?? []).filter(\.runningLow).map(\.name)
     switch low.count {
     case 0:
@@ -221,9 +168,10 @@ struct PauseMedicineIntent: AppIntent {
   init() {}
 
   func perform() async throws -> some IntentResult & ProvidesDialog {
-    let (client, snapshot) = try await Siri.ready()
+    let snapshot = try await Siri.freshSnapshot()
     let chosen = try Siri.medicine(medicine.id, in: snapshot)
-    _ = try await Siri.send(client, "api/medicines/\(chosen.id)/pause", PauseIndefinitely())
+    _ = try await NextMedicine.store.change(
+      "POST", "api/medicines/\(chosen.id)/pause", PauseIndefinitely())
     return .result(dialog: Siri.dialog("siri.paused", chosen.name))
   }
 }
@@ -238,9 +186,9 @@ struct ResumeMedicineIntent: AppIntent {
   init() {}
 
   func perform() async throws -> some IntentResult & ProvidesDialog {
-    let (client, snapshot) = try await Siri.ready()
+    let snapshot = try await Siri.freshSnapshot()
     let chosen = try Siri.medicine(medicine.id, in: snapshot)
-    _ = try await Siri.send(client, "api/medicines/\(chosen.id)/resume")
+    _ = try await NextMedicine.store.change("POST", "api/medicines/\(chosen.id)/resume")
     return .result(dialog: Siri.dialog("siri.resumed", chosen.name))
   }
 }

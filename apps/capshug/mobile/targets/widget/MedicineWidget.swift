@@ -62,7 +62,7 @@ struct MedicineProvider: AppIntentTimelineProvider {
   }
 
   private func entries(for configuration: ChooseMedicineIntent, from now: Date) -> [MedicineEntry] {
-    guard let saved = NextMedicine.saved() else {
+    guard let saved = NextMedicine.store.saved() else {
       return [MedicineEntry(date: now, state: .signedOut)]
     }
     guard let id = configuration.medicine?.id,

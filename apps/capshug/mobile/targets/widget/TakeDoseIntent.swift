@@ -20,7 +20,7 @@ struct TakeDoseIntent: AppIntent {
   }
 
   func perform() async throws -> some IntentResult {
-    guard let snapshot = NextMedicine.saved()?.snapshot, !snapshot.subscriptionRequired,
+    guard let snapshot = NextMedicine.store.saved()?.snapshot, !snapshot.subscriptionRequired,
       let dose = snapshot.doses.first(where: { $0.id == doseId && $0.version == version }),
       dose.canTake(at: .now)
     else {

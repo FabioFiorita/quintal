@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [capshug]
+        app: [capshug, tastik]
     defaults:
       run:
         working-directory: apps/${{ matrix.app }}/mobile
@@ -53,4 +53,6 @@ jobs:
           build=(-sdk iphonesimulator -configuration Debug ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
             CODE_SIGNING_ALLOWED=NO SYMROOT="$PWD/ios/build")
           xcodebuild build -project ios/Pods/Pods.xcodeproj -target Pods-widget "${build[@]}"
-          xcodebuild build -project "$(ls -d ios/*.xcodeproj)" -target widget "${build[@]}"
+          # The condition adds the files in _shared that only the app has.
+          xcodebuild build -project "$(ls -d ios/*.xcodeproj)" -target widget "${build[@]}" \
+            SWIFT_ACTIVE_COMPILATION_CONDITIONS="DEBUG CHECK_APP_SWIFT"
