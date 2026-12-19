@@ -20,9 +20,9 @@ function edited(): CreateStarterList {
   };
 }
 
-const smartAdd = {
-  en: "Type a few items and tap Organize to review them before saving.",
-  "pt-BR": "Digite alguns itens e toque em Organizar para conferir antes de salvar.",
+const severalAtOnce = {
+  en: "Write a few items at once, like “milk, 6 eggs”, and each one becomes its own item.",
+  "pt-BR": "Escreva vários itens de uma vez, como “leite, 6 ovos”, e cada um vira um item.",
 } as const;
 
 describe("the first list, after the purchase, on the phone", () => {
@@ -71,7 +71,7 @@ describe("the first list, after the purchase, on the phone", () => {
         },
       });
       await expect.element(page.getByText(note)).toBeVisible();
-      await expect.element(page.getByText(smartAdd[locale])).toBeVisible();
+      await expect.element(page.getByText(severalAtOnce[locale])).toBeVisible();
     },
   );
 
