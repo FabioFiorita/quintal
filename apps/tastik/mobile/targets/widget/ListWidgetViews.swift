@@ -141,6 +141,7 @@ private struct ListHeader: View {
         .font(Theme.font(15, bold: true))
         .foregroundStyle(Theme.foreground)
         .lineLimit(1)
+        .minimumScaleFactor(0.8)
       Spacer(minLength: 4)
       if !compact {
         Text(verbatim: summary)

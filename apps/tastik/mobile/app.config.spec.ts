@@ -195,6 +195,10 @@ test("SIRI-1, SIRI-2: Siri's phrases are the wording's, and the app can have Sir
     "Each App Shortcut phrase in Siri.swift is an English shortcut.* phrase from @tastik/i18n, so Siri finds its Portuguese",
   ).toEqual(Object.keys(JSON.parse(phrases).strings).sort());
   expect(siri).toContain(`@objc(${appShortcuts})`);
+  expect(
+    siri,
+    "The widget must not have Siri's actions, or iOS runs them there while the app is closed and they fail",
+  ).toMatch(/^(\/\/.*\n)*#if canImport\(ExpoModulesCore\)[\s\S]*#endif\n$/);
   expect(siri).toContain('RequestedPages.open("/lists/\\(target.id)")');
 });
 
