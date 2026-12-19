@@ -2,7 +2,7 @@ import { listEdits, useList, useUpdateList } from "@tastik/client";
 import type { ListDetail } from "@tastik/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { ActionScreen, Loading, MainAction, Text, useLanguage } from "../../ui/index.ts";
+import { ActionScreen, Loading, MainAction, useLanguage } from "../../ui/index.ts";
 import { ListFields, useListFields } from "../lists/list-fields.tsx";
 import { changeProblem } from "../lists/problems.ts";
 
@@ -49,10 +49,7 @@ function EditListForm({ list }: { list: ListDetail }) {
       },
       {
         onSuccess: () => router.back(),
-        onError: (error) => {
-          setSaveProblem(changeProblem(t, error));
-          setFailedSaves(failedSaves + 1);
-        },
+        onError: (error) => setSaveProblem(changeProblem(t, error)),
       },
     );
   }
@@ -65,8 +62,12 @@ function EditListForm({ list }: { list: ListDetail }) {
           fields.kind === list.kind ? t(`lists.kindHint.${fields.kind}`) : t("editList.kindChange")
         }
       />
-      {saveProblem ? <Text variant="error">{saveProblem}</Text> : null}
-      <MainAction label={t("list.save")} onPress={save} loading={updateList.isPending} />
+      <MainAction
+        label={t("list.save")}
+        onPress={save}
+        loading={updateList.isPending}
+        problem={saveProblem}
+      />
     </ActionScreen>
   );
 }

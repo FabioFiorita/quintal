@@ -116,8 +116,12 @@ function EditMedicineForm({
         today={today}
       />
       {invalid ? <Text variant="error">{t("medicineForm.checkFields")}</Text> : null}
-      {saveProblem ? <Text variant="error">{saveProblem}</Text> : null}
-      <MainAction label={t("medicineForm.save")} loading={update.isPending} onPress={save} />
+      <MainAction
+        label={t("medicineForm.save")}
+        loading={update.isPending}
+        problem={saveProblem}
+        onPress={save}
+      />
     </ActionScreen>
   );
 }

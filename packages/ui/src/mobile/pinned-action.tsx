@@ -9,6 +9,7 @@ import {
   type PinnedSlot,
   type PinnedState,
 } from "./pinned-context.ts";
+import { Text } from "./text.tsx";
 
 export type { MainActionProps } from "./pinned-context.ts";
 
@@ -50,11 +51,20 @@ function usePinned(slot: PinnedSlot, props: MainActionProps) {
   return pinned !== null;
 }
 
-export function MainAction(props: MainActionProps) {
-  return usePinned("main", props) ? null : <Button {...props} />;
+function ButtonWithProblem({ problem, ...button }: MainActionProps) {
+  return (
+    <>
+      {problem ? <Text variant="error">{problem}</Text> : null}
+      <Button {...button} />
+    </>
+  );
 }
 
-export function SecondaryAction(props: MainActionProps) {
+export function MainAction(props: MainActionProps) {
+  return usePinned("main", props) ? null : <ButtonWithProblem {...props} />;
+}
+
+export function SecondaryAction(props: Omit<MainActionProps, "problem">) {
   return usePinned("secondary", props) ? null : <Button kind="secondary" {...props} />;
 }
 
@@ -69,7 +79,7 @@ export function PinnedFooter({
   if (main || secondary) {
     return around(
       <View className="gap-3">
-        {main ? <Button {...main} /> : null}
+        {main ? <ButtonWithProblem {...main} /> : null}
         {secondary ? <Button kind="secondary" {...secondary} /> : null}
       </View>,
     );

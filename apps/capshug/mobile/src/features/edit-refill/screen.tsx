@@ -222,11 +222,11 @@ function EditRefillForm({
           error={problems.price}
         />
       )}
-      {saveProblem ? <Text variant="error">{saveProblem}</Text> : null}
       <MainAction
         label={t("editRefill.save")}
         disabled={remove.isPending}
         loading={edit.isPending}
+        problem={saveProblem}
         onPress={save}
       />
       <Button

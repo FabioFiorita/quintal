@@ -197,7 +197,7 @@ describe("editing a medicine on the phone", () => {
     expect(updated).not.toHaveBeenCalled();
   });
 
-  test("offline, says saving needs a connection", async () => {
+  test("offline, says right above Save that saving needs a connection", async () => {
     await show(<EditMedicineScreen medicineId={medicineId} />, { before: addLosartana });
     await expect.element(textbox("Name")).toBeVisible();
     onlineManager.setOnline(false);
@@ -206,7 +206,11 @@ describe("editing a medicine on the phone", () => {
       .toBeVisible();
     await button("Save").click();
     await expect
-      .element(page.getByText("This change needs a connection. Try again when you're back online."))
+      .element(
+        page
+          .getByTestId("keyboard-sticky")
+          .getByText("This change needs a connection. Try again when you're back online."),
+      )
       .toBeVisible();
   });
 
