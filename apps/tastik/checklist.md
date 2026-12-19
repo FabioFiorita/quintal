@@ -470,7 +470,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### SRC-1 Search everything
 
-- Does: 3 or more characters. Matches list names, item names and notes, and tag names. Up to 50 results, then "Refine your search to see more matches." Opening a result shows the item, even when completed items are hidden.
+- Does: 3 or more characters. Matches list names, item names and notes, and tag names, ignoring capitals and Portuguese accents ("agua" finds "Água"). Up to 50 results, then "Refine your search to see more matches." Opening a result shows the item, even when completed items are hidden.
 - Surfaces: web, ios, desktop, server
 - Check: "milk" → the item with its list name; "mi" → no request; open a ticked result in a list that hides completed items → the item shows.
 

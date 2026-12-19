@@ -760,7 +760,9 @@ export const searchQuerySchema = z.object({
     .trim()
     .min(limits.searchLength.min)
     .max(limits.searchLength.max)
-    .describe("Matches list names, item names and notes, and tag names, ignoring case."),
+    .describe(
+      "Matches list names, item names and notes, and tag names, ignoring case and Portuguese accents.",
+    ),
 });
 
 const listReference = listSchema.pick({

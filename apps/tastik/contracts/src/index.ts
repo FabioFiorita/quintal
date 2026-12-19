@@ -125,6 +125,7 @@ export {
   type UpdateList,
 } from "./lists/schemas.ts";
 export { isDone, listTotal } from "./lists/items.pure.ts";
+export { accentedLetters, searchText } from "./lists/search-text.pure.ts";
 export { stageAfter, stages, type Stage } from "./lists/stages.pure.ts";
 export {
   eligibleV4Import,
