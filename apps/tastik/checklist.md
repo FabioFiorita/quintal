@@ -715,7 +715,7 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
 
 ### AI-10 Ask before AI, and turn it off
 
-- Does: The first Smart Add or Describe a list on a device asks first to allow AI features, naming Anthropic as the AI provider and what is sent (what was typed, and for Smart Add the list's name, kind and tag names), with a link to the Privacy Policy. Not now sends nothing. Allow sends it and isn't asked again on that device. AI features (Settings → Preferences on the phone, Account on the web) turns both off: Smart Add and Describe a list disappear, and turning them back on asks again.
+- Does: The first Smart Add or Describe a list on a device asks first to allow AI features, saying that a third-party AI service gets what is sent (what was typed, and for Smart Add the list's name, kind and tag names), with a link to the Privacy Policy. Not now sends nothing. Allow sends it and isn't asked again on that device. AI features (Settings → Preferences on the phone, Account on the web) turns both off: Smart Add and Describe a list disappear, and turning them back on asks again.
 - Surfaces: web, ios, desktop
 - Check: web and phone: with nothing allowed, Smart Add and Describe a list → the question; Not now → no AI request; Allow → the request goes and the next one doesn't ask. AI features off in Account → no Smart Add button and no Describe a list; on again → they return and ask first.
 

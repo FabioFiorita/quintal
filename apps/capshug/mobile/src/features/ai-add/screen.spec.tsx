@@ -460,7 +460,7 @@ describe.each(["en", "pt-BR"] as const)("asking before the first AI use (%s)", (
     };
   }
 
-  test("SET-6: names Anthropic once as the AI provider, sends nothing on Not now, goes ahead on Allow and doesn't ask again", async () => {
+  test("SET-6: says a third-party AI service gets the data, sends nothing on Not now, goes ahead on Allow and doesn't ask again", async () => {
     const sent: unknown[] = [];
     const { photos, aiChoice } = await show(
       <AddMedicineFlow>
@@ -481,8 +481,10 @@ describe.each(["en", "pt-BR"] as const)("asking before the first AI use (%s)", (
     await textbox(t("aiAdd.sentence")).fill(sentence);
     await button(t("aiAdd.continue")).click();
     await expect.element(notice().getByRole("paragraph")).toHaveTextContent(t("aiNotice.detail"));
-    expect(t("aiNotice.detail")).not.toContain("Claude");
-    expect(t("aiNotice.detail").split("Anthropic")).toHaveLength(2);
+    expect(t("aiNotice.detail")).toContain(
+      locale === "en" ? "a third-party AI service" : "um serviço de IA de terceiros",
+    );
+    expect(t("aiNotice.detail")).not.toMatch(/Anthropic|Claude|OpenAI/);
     await notice()
       .getByRole("button", { name: t("aiNotice.notNow") })
       .click();

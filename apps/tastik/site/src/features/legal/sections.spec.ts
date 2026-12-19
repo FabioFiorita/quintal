@@ -15,7 +15,7 @@ describe("the privacy, terms and support pages", () => {
           ...content.sections.flatMap((section) => [section.title, ...section.paragraphs]),
         ];
         for (const key of keys) {
-          const text = legalText(t, locale, key);
+          const text = legalText(t, key);
           expect(text, key).not.toBe(key);
           expect(text, key).not.toMatch(/\{\{\w+\}\}/);
         }
@@ -32,16 +32,11 @@ describe("the privacy, terms and support pages", () => {
     expect(around("No address here.", supportEmail)).toBeUndefined();
   });
 
-  it.each(locales)("names the services on the %s privacy page", (locale) => {
-    const t = translator(locale);
-    const text = legalPages.privacy.sections
+  const pageText = (locale: (typeof locales)[number], page: "privacy" | "terms") =>
+    legalPages[page].sections
       .flatMap((section) => section.paragraphs)
-      .map((key) => legalText(t, locale, key))
+      .map((key) => legalText(translator(locale), key))
       .join(" ");
-    for (const service of ["PostHog", "Resend", "Cloudflare", "RevenueCat", "Stripe", "Anthropic"])
-      expect(text).toContain(service);
-    expect(text).not.toContain("Claude");
-  });
 
   it.each([
     ["en", "shared lists", "Disconnect"],
@@ -49,35 +44,31 @@ describe("the privacy, terms and support pages", () => {
   ] as const)(
     "explains shared list access and how to revoke it in %s",
     (locale, shared, disconnect) => {
-      const text = legalPages.privacy.sections
-        .flatMap((section) => section.paragraphs)
-        .map((key) => legalText(translator(locale), locale, key))
-        .join(" ");
-      expect(text).toContain(shared);
-      expect(text).toContain(disconnect);
+      expect(pageText(locale, "privacy")).toContain(shared);
+      expect(pageText(locale, "privacy")).toContain(disconnect);
     },
   );
 
   it.each([
-    ["en", "all tag names", "web subscription"],
-    ["pt-BR", "nomes de todas as etiquetas", "assinatura feita pela web"],
-  ] as const)("explains Smart Add data and web billing in %s", (locale, tags, web) => {
-    const paragraphs = (page: "privacy" | "terms") =>
-      legalPages[page].sections
-        .flatMap((section) => section.paragraphs)
-        .map((key) => legalText(translator(locale), locale, key))
-        .join(" ");
-    expect(paragraphs("privacy")).toContain(tags);
-    expect(paragraphs("terms")).toContain(web);
-    expect(legalText(translator(locale), locale, "terms.prices.1")).toContain("App Store");
-  });
+    ["en", "a third-party AI service", "tag names", "Delete account"],
+    ["pt-BR", "um serviço de IA de terceiros", "as etiquetas da lista", "Apagar conta"],
+  ] as const)(
+    "explains AI and account deletion in %s without naming the AI vendor",
+    (locale, ai, tags, deletion) => {
+      const text = pageText(locale, "privacy");
+      for (const words of [ai, tags, deletion, "LGPD", supportEmail]) expect(text).toContain(words);
+      expect(text).not.toMatch(/Anthropic|Claude|OpenAI/);
+    },
+  );
 
-  it("states the fair-use limits the server enforces, written for each language", () => {
-    expect(legalText(translator("en"), "en", "terms.fair.1")).toContain(
-      "up to 1,000 lists, each with up to 5,000 items",
-    );
-    expect(legalText(translator("pt-BR"), "pt-BR", "terms.fair.1")).toContain(
-      "até 1.000 listas, cada uma com até 5.000 itens",
-    );
-  });
+  it.each([
+    ["en", "renews automatically until you cancel", "If you subscribed on the web"],
+    ["pt-BR", "se renova automaticamente até você cancelar", "Se assinou pela web"],
+  ] as const)(
+    "says how a subscription renews and where to cancel it in %s",
+    (locale, renews, web) => {
+      for (const words of [renews, web, "App Store"])
+        expect(pageText(locale, "terms")).toContain(words);
+    },
+  );
 });

@@ -219,99 +219,59 @@ export default {
   "legal.updated": "Atualizado em {{date}}",
   "privacy.title": "Privacidade",
   "privacy.description": "O que o Tastik guarda sobre você, por quê, e como perguntar sobre isso.",
-  "privacy.intro": "Esta página explica o que o Tastik e este site guardam sobre você, e por quê.",
-  "privacy.who.title": "Quem é o responsável",
+  "privacy.intro":
+    "O Tastik é um app pequeno, feito por uma pessoa só. Ele guarda o que precisa para sincronizar suas listas. Não tem anúncios, e seus dados nunca são vendidos.",
+  "privacy.who.title": "Quem faz o Tastik",
   "privacy.who.1":
-    "Fábio Fiorita faz o Tastik e publica este site. Escreva para {{email}} sobre qualquer coisa desta página.",
+    "Fábio Fiorita faz o Tastik e é o responsável pelos seus dados. Escreva para {{email}} se tiver qualquer dúvida sobre esta página.",
   "privacy.account.title": "Sua conta e suas listas",
   "privacy.account.1":
-    "Para guardar listas no Tastik, você entra com a Apple, com o Google ou com o seu e-mail e uma senha. O Tastik guarda o seu e-mail, o seu nome se você compartilhar, as listas e os itens que você cria, e quando você os criou e mudou, para mostrá-los em cada aparelho.",
+    "O Tastik guarda seu e-mail, seu nome, se você compartilhar, e as listas, os itens e os arquivos que você adiciona, para manter tudo sincronizado entre seus aparelhos. Para proteger sua conta, também guarda um registro de cada acesso, com o endereço IP e o navegador. Na web, um cookie mantém você conectado.",
   "privacy.account.2":
-    "Com a Apple, o Tastik recebe o seu nome, se você escolher compartilhar, e o seu e-mail ou, se você escolher Ocultar Meu E-mail, um endereço da Apple que encaminha para o seu. Com o Google, recebe o seu nome, o seu e-mail e um link para a sua foto de perfil. Nos dois casos, o Tastik guarda o que a Apple ou o Google enviam para confirmar o acesso. Com senha, o Tastik guarda a senha só de um jeito embaralhado, que não dá para transformar de volta nela, e envia um link para o seu e-mail para confirmar o endereço. O Tastik envia outro link quando você pede para redefinir a senha. O link de redefinição vale uma vez, por 1 hora. Se você ativar a verificação em duas etapas, o Tastik também guarda a chave que o seu app autenticador usa e os seus códigos de backup, os dois criptografados.",
-  "privacy.account.3":
-    "Para cada aparelho em que você entra, o Tastik guarda um registro de acesso com o seu endereço IP e navegador, para proteger a sua conta. Sair da conta apaga esse registro. Caso contrário, ele para de valer depois de 90 dias sem uso.",
-  "privacy.account.4":
-    "Na web, um cookie mantém você conectado. É o único cookie que o próprio Tastik usa, e o site não usa nenhum. Se você assinar pela web, o formulário de pagamento do Stripe pode usar cookies próprios.",
-  "privacy.account.5":
-    "Quando você convida alguém, o Tastik guarda o e-mail da pessoa e envia a ela, pelo Resend, o nome da lista e seu nome ou e-mail. Quem entrar pode ver e editar itens, notas, links, etiquetas e anexos. Os assistentes que essa pessoa conectar também podem ler a lista compartilhada.",
+    "Quem você convida pode ver e editar tudo na lista que você compartilha, e os assistentes que essa pessoa conectar podem ler a lista.",
   "privacy.assistants.title": "Assistentes de IA que você conecta",
   "privacy.assistants.1":
-    "Quando você conecta um assistente, a empresa que oferece o serviço pode ler suas listas, inclusive as listas compartilhadas, para atender aos seus pedidos. Isso inclui itens, notas, links, etiquetas e detalhes dos arquivos anexados, como nome e tamanho.",
-  "privacy.assistants.2":
-    "Se você autorizar alterações e tiver uma assinatura própria, o assistente pode criar listas, editar itens e anexar arquivos. Todos que têm acesso à lista compartilhada veem as mudanças.",
-  "privacy.assistants.3":
-    "O Tastik registra qual assistente você conectou, as permissões que deu, quando fez a conexão e quando o assistente usou sua conta pela última vez. No Tastik, abra Assistentes e escolha Desconectar para apagar esse registro e encerrar o acesso. Suas listas continuam como estão. A política de privacidade do serviço explica como ele guarda e apaga os dados que já recebeu.",
-  "privacy.collect.title": "Visitas e erros",
+    "Se você conectar um assistente de IA, a empresa que oferece o serviço pode ler suas listas, inclusive as listas compartilhadas, e mudá-las, se você permitir. Para encerrar o acesso, abra Assistentes no Tastik e escolha Desconectar. O que ela já recebeu segue a política de privacidade dela.",
+  "privacy.ai.title": "Recursos de IA",
+  "privacy.ai.1":
+    "Adição inteligente e Descrever uma lista são opcionais, e o Tastik pede sua permissão antes do primeiro uso. Ele envia o que você digitou a um serviço de IA de terceiros. Na Adição inteligente, envia também o nome, o tipo e as etiquetas da lista. O serviço pode guardar isso por um tempo limitado, conforme os termos dele. Você pode desativar os recursos de IA em Ajustes ou Conta.",
+  "privacy.collect.title": "Estatísticas de uso e erros",
   "privacy.collect.1":
-    "O site e os apps contam as telas abertas e registram erros pelo PostHog, que nunca recebe a sua conta, o seu e-mail nem o que está nas suas listas. Na mudança do app antigo, o app de celular registra se os dados dele foram encontrados neste celular, se você começou ou pulou a mudança, se eles vieram, quantas coisas mudaram para caber ou ficaram de fora e um código, se der erro. Para que as visitas do mesmo aparelho sejam contadas juntas, o app de celular guarda um número aleatório no seu celular, o app da web guarda um no seu navegador e o app de computador guarda um no seu computador. O site não guarda nada.",
-  "privacy.collect.2":
-    "Numa visita: a página ou tela que você abriu, o idioma, cada tipo de lista que você testou ou criou e, no site, o botão que você tocou para usar o Tastik. Nos apps, também: as etapas que você abre ao configurar o Tastik pela primeira vez, como você diz que conheceu o Tastik, se você entra com Apple, Google ou e-mail, o plano que você escolhe ou assina e se ele tem dias grátis, se você restaura uma compra ou tem uma assinatura ativa, e quando você conecta um assistente, e se ele pode mudar suas listas, ou desconecta um.",
-  "privacy.collect.3":
-    "Num erro, para que ele seja corrigido: o tipo de erro e o ponto do código onde aconteceu, nunca a mensagem, além do seu sistema e da versão dele. O site, o app da web e o app de computador registram também a página onde aconteceu e o seu navegador, com a versão. O app de celular registra também a versão do próprio app e se o erro fez o app fechar.",
-  "privacy.collect.4":
-    "Nenhum perfil seu é criado para publicidade, e o Tastik não acompanha você em outros sites.",
-  "privacy.email.title": "E-mail",
-  "privacy.email.1":
-    "Se você escrever para {{email}}, o Resend recebe e guarda a mensagem, e o Fábio responde por lá. Seu endereço e sua mensagem servem só para responder você e são apagados quando não forem mais necessários.",
-  "privacy.email.2":
-    "Se você começar a semana grátis, o Tastik manda um e-mail, uma vez, dois dias antes de ela terminar, dizendo quando termina e onde gerenciar a assinatura. Para escrever no seu idioma, com a data de onde você está, o Tastik guarda o idioma do seu aparelho e o fuso horário de onde ele se conecta, da última vez que conferiu a sua assinatura. O e-mail não tem publicidade.",
-  "privacy.services.title": "Serviços que tratam dados",
+    "O Tastik conta coisas como as telas abertas e registra erros, para descobrir o que precisa melhorar. Isso é anônimo. Nunca inclui seu nome, seu e-mail nem o que está nas suas listas, e não serve para criar um perfil de publicidade.",
+  "privacy.services.title": "Serviços que o Tastik usa",
   "privacy.services.1":
-    "A Cloudflare roda o Tastik e este site, guarda as contas e as listas e mantém registros técnicos curtos para protegê-los. O Resend envia os e-mails que confirmam o seu endereço, redefinem a sua senha ou avisam antes do fim da semana grátis, e cuida do e-mail de suporte. O PostHog guarda os registros de visitas e erros, nos Estados Unidos. O RevenueCat acompanha as assinaturas. Ele recebe o ID da sua conta e o que você comprou, nunca as suas listas.",
-  "privacy.services.2":
-    "A App Store da Apple ou, na web, o Stripe processa o pagamento e recebe o e-mail e os dados de pagamento que você informa na compra.",
-  "privacy.services.3":
-    "O aparelho ou navegador transforma sua fala em texto e pode usar um serviço de voz pela internet. O servidor do Tastik não recebe o áudio. Você pode editar o texto antes de enviar.",
-  "privacy.services.4":
-    "Quando você descreve uma lista, o Tastik envia sua descrição à Anthropic, nossa fornecedora de IA. A Adição inteligente envia a ela sua anotação, o nome e o tipo da lista e os nomes de todas as etiquetas dela. Você pode desativar os recursos de IA em Ajustes ou Conta.",
-  "privacy.services.5":
-    "Por padrão, a Anthropic não usa o que o Tastik envia, nem as respostas da IA, para treinar modelos, e apaga tudo em até 30 dias. Se os sistemas da Anthropic sinalizarem algo como violação da política de uso dela, ela pode guardar isso por até 2 anos. Ela também pode guardar dados por mais tempo quando a lei exigir ou para agir contra o uso indevido.",
-  "privacy.keep.title": "Por quanto tempo fica guardado",
-  "privacy.keep.1":
-    "Suas listas ficam guardadas até você apagá-las. Uma lista apagada pode continuar nas cópias de recuperação da Cloudflare por até 30 dias. Os registros de visitas e erros ficam guardados por até um ano e depois são apagados.",
-  "privacy.rights.title": "Seus direitos",
+    "Outras empresas hospedam o Tastik, confirmam seu acesso, enviam os e-mails, cuidam das assinaturas, coletam as estatísticas anônimas e operam os recursos de IA. Cada uma recebe só o que precisa para isso, e a maioria funciona nos Estados Unidos. A Apple ou, na web, o Stripe cuida dos seus dados de pagamento.",
+  "privacy.rights.title": "Suas escolhas",
   "privacy.rights.1":
-    "Pela LGPD e pelo GDPR europeu, você pode perguntar quais dados seus existem, pedir uma cópia ou pedir que sejam corrigidos ou apagados. Escreva para {{email}}.",
+    "Para apagar sua conta e as listas que você criou, escolha Apagar conta. Fica em Conta, na web ou no computador, e em Ajustes, em Acesso e segurança, no celular ou tablet. As cópias de segurança podem levar até 30 dias para sumir.",
   "privacy.rights.2":
-    "Para apagar a sua conta, escolha Apagar conta no Tastik: em Conta, na web ou no computador, ou em Ajustes, em Acesso e segurança, no celular ou tablet. Você também pode escrever do endereço que a sua conta usa ou daquele para onde a Apple encaminha os e-mails.",
+    "Cancele sua assinatura antes, nos ajustes de assinaturas da Apple ou, se você assinou pela web, em Conta.",
   "privacy.rights.3":
-    "Ao apagar sua conta, você apaga as listas que criou. As listas compartilhadas com você continuam com os donos. O Tastik tenta cancelar sua assinatura feita pela web e apagar seu cadastro no RevenueCat. Se o serviço de cobrança estiver fora do ar, o cadastro pode permanecer e as cobranças podem continuar. Cancele antes de apagar a conta. Se precisar de ajuda, escreva para {{email}}.",
-  "privacy.changes.title": "Mudanças",
-  "privacy.changes.1": "Quando esta página mudar, a data no topo muda também.",
+    "Você também pode pedir uma cópia dos seus dados, ou que sejam corrigidos ou apagados, conforme leis como a LGPD e o GDPR europeu. Escreva para {{email}}.",
   "terms.title": "Termos",
   "terms.description": "Os termos de uso do Tastik e do site dele.",
   "terms.intro": "Estes termos valem para o Tastik em qualquer aparelho e para este site.",
   "terms.site.title": "O que é o Tastik",
-  "terms.site.1": "O Tastik guarda as suas listas. Recursos e preços podem mudar.",
-  "terms.site.2": "A lista que você testa neste site é uma demonstração. Nada nela fica salvo.",
+  "terms.site.1":
+    "O Tastik é um app pequeno e independente que guarda suas listas. Recursos e preços podem mudar.",
   "terms.account.title": "Sua conta",
   "terms.account.1":
-    "Você entra com a Apple, com o Google ou com um e-mail que você consegue ler e uma senha. Guarde a senha só para você e mantenha a caixa de entrada e a sua conta Apple ou Google seguras. Quem entrar em qualquer uma delas consegue entrar na sua conta.",
-  "terms.account.2":
-    "As listas são suas. O Tastik as guarda para sincronizar seus aparelhos e compartilhá-las com quem você convida e com os assistentes que você autoriza. Quem você convida pode editar a lista de graça no app enquanto sua assinatura estiver ativa.",
-  "terms.prices.title": "Preços",
+    "As listas são suas. Proteja seu acesso, porque quem entrar na sua conta consegue ver todas elas.",
+  "terms.prices.title": "Assinatura",
   "terms.prices.1":
-    "Confira o preço e a data de renovação antes de assinar. Na App Store, quem tem direito à oferta ganha sete dias grátis no plano anual. O plano mensal não tem período grátis. Na web, confira a oferta na tela de pagamento. A assinatura se renova automaticamente até você cancelar.",
+    "Você vê o preço e a data de renovação antes de assinar. A assinatura se renova automaticamente até você cancelar, e o período grátis vira uma assinatura paga quando termina. Quem você convida pode editar suas listas compartilhadas de graça enquanto sua assinatura estiver ativa.",
   "terms.prices.2":
-    "Gerencie ou cancele assinaturas da App Store nos ajustes de assinaturas da Apple. Apagar sua conta do Tastik não cancela a assinatura da App Store.",
-  "terms.prices.3":
-    "O Stripe processa pagamentos na web. Cancele a assinatura feita pela web em Conta antes de apagar sua conta. O Tastik tenta cancelá-la quando você apaga a conta, mas ela pode se renovar se o serviço de cobrança estiver fora do ar. Se as cobranças continuarem, escreva para {{email}}.",
-  "terms.pro.title": "Quem comprou o Tastik Pro",
-  "terms.pro.1": "Se você comprou o Tastik Pro antes, a assinatura é grátis para você.",
+    "Se você assinou pela App Store, cancele nos ajustes de assinaturas da Apple. Se assinou pela web, cancele em Conta. Faça isso antes de apagar sua conta, porque apagá-la não cancela a assinatura da App Store.",
+  "terms.prices.3": "Se você comprou o Tastik Pro antes, a assinatura é grátis para você.",
   "terms.fair.title": "Uso justo",
   "terms.fair.1":
-    "O Tastik é feito para pessoas cuidarem das próprias listas. Cada conta pode ter até {{lists}} listas, cada uma com até {{items}} itens, e fazer cerca de 60 mudanças por minuto. Passando disso, o Tastik pede para você esperar ou apagar algo antes.",
-  "terms.use.title": "Uso do Tastik",
-  "terms.use.1":
-    "Você pode ler, compartilhar e linkar este site. Não tente quebrar nem sobrecarregar o Tastik, não o use para guardar nada ilegal e não apresente o texto ou o design dele como seus. Uma conta que fizer isso pode ser encerrada.",
+    "O Tastik é feito para pessoas cuidarem das próprias listas e tem limites generosos para funcionar bem para todo mundo. Não sobrecarregue o Tastik, não tente quebrá-lo nem guarde nada ilegal nele. Uma conta que fizer isso pode ser encerrada.",
   "terms.warranty.title": "Sem garantia",
   "terms.warranty.1":
-    "O Tastik é oferecido como está. Guarde a sua própria cópia do que você não pode perder. Fábio Fiorita não responde por perdas decorrentes do uso, exceto quando a lei não permitir esse limite.",
-  "terms.law.title": "Lei aplicável",
+    "O Tastik é oferecido como está, então guarde sua própria cópia do que você não pode perder. Fábio Fiorita não responde por perdas causadas pelo uso, exceto quando a lei não permitir esse limite.",
+  "terms.law.title": "Lei e contato",
   "terms.law.1":
-    "Estes termos seguem as leis do Brasil. Se você mora em outro país, as proteções ao consumidor de lá continuam valendo.",
-  "terms.contact.title": "Contato",
-  "terms.contact.1": "Dúvidas sobre estes termos: {{email}}.",
+    "Estes termos seguem as leis do Brasil, e as proteções ao consumidor do lugar onde você mora continuam valendo. Se tiver qualquer dúvida, escreva para {{email}}.",
   "support.title": "Suporte",
   "support.description": "Como falar com o Tastik: um endereço de e-mail, respondido pelo Fábio.",
   "support.intro":
@@ -924,7 +884,7 @@ export default {
   "smartAdd.action": "Adição inteligente",
   "aiConsent.title": "Permitir os recursos de IA?",
   "aiConsent.detail":
-    "Na Adição inteligente (Organizar no celular ou tablet), o Tastik envia sua anotação, o nome e o tipo da lista e todos os nomes das etiquetas dela à Anthropic, nossa fornecedora de IA. Em Descrever uma lista, envia apenas sua descrição. Você pode desativar isso em Ajustes ou Conta.",
+    "Na Adição inteligente (Organizar no celular ou tablet), o Tastik envia sua anotação, o nome e o tipo da lista e todos os nomes das etiquetas dela a um serviço de IA de terceiros. Em Descrever uma lista, envia apenas sua descrição. Você pode desativar isso em Ajustes ou Conta.",
   "aiConsent.privacy": "Política de Privacidade",
   "aiConsent.notNow": "Agora não",
   "aiConsent.allow": "Permitir",

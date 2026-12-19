@@ -27,11 +27,11 @@ describe("the privacy policy and the terms", () => {
 });
 
 describe("the phone app's copy of the documents", () => {
-  it.each([privacyPolicy, termsOfUse])(
-    "leaves out only the sections about the website",
-    (document) => {
-      expect(inTheApp(document).some((section) => section.websiteOnly)).toBe(false);
-      expect(inTheApp(document).length).toBe(document.sections.length - 1);
-    },
-  );
+  it("leaves out only the privacy policy's section about the website", () => {
+    const shown = new Set(inTheApp(privacyPolicy));
+    expect(privacyPolicy.sections.filter((section) => !shown.has(section))).toEqual([
+      { title: "privacy.site.title", paragraphs: ["privacy.site.1"], websiteOnly: true },
+    ]);
+    expect(inTheApp(termsOfUse)).toEqual(termsOfUse.sections);
+  });
 });

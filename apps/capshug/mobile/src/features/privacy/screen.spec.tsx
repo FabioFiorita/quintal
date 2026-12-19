@@ -7,38 +7,32 @@ import { useTestScreen } from "../../testing/screen.tsx";
 
 const mentions = {
   en: {
-    tracking: "check whether your account qualifies for free tracking",
-    server: "stored on Capshug's server at capshug.fabiofiorita.com",
-    choice: "turn off AI features in Settings",
-    provider: "sends that photo or text to Anthropic",
-    retention: "it can keep that content for up to 2 years",
-    photos: "Capshug discards the photo after reading it",
-    analytics: "through PostHog",
-    noHealthData: "never carry medicine names, amounts",
+    intro: "no ads, and your data is never sold",
+    stored: "medicines, schedules, dose history and refills",
+    agreement: "You agree to this use when you create your account",
     lgpd: "LGPD",
+    permission: "Capshug asks before it first uses them",
+    service: "a third-party AI service",
+    choice: "turn AI features off in Settings",
+    photos: "Capshug discards the photo after reading it",
+    noHealthData: "never include medicine names",
     deletion: "choose Delete account in Settings, under Sign-in and security",
+    cancel: "until you cancel it in Apple's subscription settings",
     contact: "support@capshug.fabiofiorita.com",
-    signIn: "a sign-in record with its IP address",
-    agreement: "You agree to this when you create your account",
-    copies: "copies of the database for up to 30 days",
-    place: "The database is in North America",
   },
   "pt-BR": {
-    tracking: "verificar se sua conta tem direito ao acompanhamento gratuito",
-    server: "ficam no servidor do Capshug, em capshug.fabiofiorita.com",
-    choice: "desative Recursos de IA em Ajustes",
-    provider: "envia essa foto ou texto para a Anthropic",
-    retention: "ela pode guardar isso por até 2 anos",
-    photos: "O Capshug descarta a foto após a leitura",
-    analytics: "pelo PostHog",
-    noHealthData: "nunca levam nomes de remédios, quantidades",
+    intro: "Não tem anúncios, e seus dados nunca são vendidos",
+    stored: "seus remédios, horários, histórico de doses e reposições",
+    agreement: "Você concorda com esse uso ao criar a conta",
     lgpd: "LGPD",
+    permission: "o Capshug pede sua permissão antes do primeiro uso",
+    service: "um serviço de IA de terceiros",
+    choice: "desativar Recursos de IA em Ajustes",
+    photos: "O Capshug descarta a foto após a leitura",
+    noHealthData: "nunca incluem nomes de remédios",
     deletion: "escolha Apagar conta em Ajustes, em Acesso e segurança",
+    cancel: "até você cancelar nos ajustes de assinaturas da Apple",
     contact: "support@capshug.fabiofiorita.com",
-    signIn: "um registro de acesso com o endereço IP",
-    agreement: "Você concorda com isso ao criar a conta",
-    copies: "cópias automáticas do banco de dados por até 30 dias",
-    place: "O banco de dados fica na América do Norte",
   },
 } as const;
 
@@ -46,7 +40,7 @@ describe.each(["en", "pt-BR"] as const)("Capshug's privacy policy (%s)", (locale
   const { show } = useTestScreen();
   const t = translator(locale);
 
-  test("SET-6: describes the server, the AI provider and analytics, and how to delete everything", async () => {
+  test("SET-6: describes what is kept, the AI service and analytics, and how to delete everything", async () => {
     await show(<PrivacyRoute />, { locale });
     for (const heading of [
       t("privacy.server.title"),
@@ -61,7 +55,7 @@ describe.each(["en", "pt-BR"] as const)("Capshug's privacy policy (%s)", (locale
     }
   });
 
-  const titleOf = (title: TranslationKey) => legalWriter({ email: "", server: "" })(t, title);
+  const titleOf = (title: TranslationKey) => legalWriter({ email: "" })(t, title);
 
   test("SET-6: shows every section the website shows, except the one about the website", async () => {
     await show(<PrivacyRoute />, { locale });
@@ -70,6 +64,5 @@ describe.each(["en", "pt-BR"] as const)("Capshug's privacy policy (%s)", (locale
       if (websiteOnly) expect(heading.elements()).toHaveLength(0);
       else await expect.element(heading).toBeVisible();
     }
-    await expect.element(page.getByText(t("privacy.ai.provider"))).toBeVisible();
   });
 });

@@ -217,100 +217,59 @@ export default {
   "legal.updated": "Last updated {{date}}",
   "privacy.title": "Privacy",
   "privacy.description": "What Tastik keeps about you, why, and how to ask about it.",
-  "privacy.intro": "This page explains what Tastik and this website keep about you, and why.",
-  "privacy.who.title": "Who is responsible",
+  "privacy.intro":
+    "Tastik is a small app made by one person. It keeps what it needs to sync your lists. It has no ads, and your data is never sold.",
+  "privacy.who.title": "Who makes Tastik",
   "privacy.who.1":
-    "Fábio Fiorita makes Tastik and publishes this site. Write to {{email}} about anything on this page.",
+    "Fábio Fiorita makes Tastik and is responsible for your data. Write to {{email}} with any question about this page.",
   "privacy.account.title": "Your account and lists",
   "privacy.account.1":
-    "To keep lists in Tastik, you sign in with Apple, with Google, or with your email address and a password. Tastik keeps your email address, your name if you share one, the lists and items you make, and when you made and changed them, so it can show them to you on each device.",
+    "Tastik keeps your email address, your name if you share one, and the lists, items and files you add, so they stay in sync across your devices. To protect your account, it also keeps a record of each sign-in with its IP address and browser. On the web, one cookie keeps you signed in.",
   "privacy.account.2":
-    "With Apple, Tastik gets your name, if you choose to share it, and your email address or, if you choose Hide My Email, an address from Apple that forwards to yours. With Google, it gets your name, your email address and a link to your profile picture. With either, Tastik keeps what Apple or Google sends to confirm the sign-in. With a password, Tastik stores it only in a scrambled form that can't be turned back into it, and emails you a link to confirm your address. Tastik emails another link when you ask to reset your password. A reset link works once, for 1 hour. If you turn on two-step sign-in, Tastik also keeps the key your authenticator app uses and your backup codes, both encrypted.",
-  "privacy.account.3":
-    "For each device you sign in on, Tastik keeps a sign-in record with your IP address and browser, to protect your account. Signing out deletes it. Otherwise, it stops working after 90 days without use.",
-  "privacy.account.4":
-    "On the web, a cookie keeps you signed in. It's the only cookie Tastik itself sets, and the website sets none. If you subscribe on the web, the payment form from Stripe may set its own cookies.",
-  "privacy.account.5":
-    "When you invite someone, Tastik saves their email address and uses Resend to send them the list name and your name or email address. People who join can see and edit items, notes, links, tags and attachments. Assistants they connect can read the shared list too.",
+    "People you invite can see and edit everything in the list you share, and assistants they connect can read it.",
   "privacy.assistants.title": "AI assistants you connect",
   "privacy.assistants.1":
-    "When you connect an assistant, its provider can read your lists, including shared lists, to answer your requests. This includes items, notes, links, tags and details about attached files, such as their names and sizes.",
-  "privacy.assistants.2":
-    "If you allow changes and have your own subscription, the assistant can create lists, edit items and attach files. Everyone on a shared list can see changes to it.",
-  "privacy.assistants.3":
-    "Tastik keeps a record of which assistant you connected, its permissions, when you connected it and when it last used your account. In Tastik, open Assistants and choose Disconnect to delete that record and stop access. This leaves your lists intact. The provider’s own privacy policy explains how it keeps and deletes data it already received.",
-  "privacy.collect.title": "Visits and errors",
+    "If you connect an AI assistant, its provider can read your lists, including shared lists, and change them if you allow it. To stop its access, open Assistants in Tastik and choose Disconnect. What it already received follows that provider's own privacy policy.",
+  "privacy.ai.title": "AI features",
+  "privacy.ai.1":
+    "Smart Add and Describe a list are optional, and Tastik asks before it first uses them. It sends what you typed to a third-party AI service. For Smart Add, it also sends the list's name, type and tag names. The service may keep this for a limited time under its own terms. You can turn AI features off in Settings or Account.",
+  "privacy.collect.title": "Usage and crash reports",
   "privacy.collect.1":
-    "The website and the apps count screens opened and record errors through PostHog, which never gets your account, your email or what's in your lists. For the move from the old app, the phone app records whether its data was found on this phone, whether you started or skipped the move, whether it came in, how many things were changed to fit or left out, and a code if it failed. To count visits from the same device together, the phone app keeps a random number on your phone, the web app keeps one in your browser and the desktop app keeps one on your computer. The website keeps nothing.",
-  "privacy.collect.2":
-    "For a visit: the page or screen you opened, its language, each kind of list you tried or made, and on the website, the button you pressed to get Tastik. In the apps, also: the steps you open when you first set up Tastik, how you say you found it, whether you sign in with Apple, Google or email, the plan you choose or buy and whether it has a free trial, whether you restore a purchase or have an active subscription, and when you connect an assistant, with whether it can change your lists, or disconnect one.",
-  "privacy.collect.3":
-    "For an error, so it can be fixed: the type of error and where in the code it happened, never its message, plus your operating system and its version. The website, the web app and the desktop app also record the page it happened on, and your browser and its version. The phone app also records its own version and whether the error closed it.",
-  "privacy.collect.4":
-    "No profile of you is built for advertising, and Tastik doesn't follow you to other sites.",
-  "privacy.email.title": "Email",
-  "privacy.email.1":
-    "If you write to {{email}}, Resend receives and keeps the message, and Fábio answers it from there. Your address and message are used only to answer you, and are deleted once they're no longer needed.",
-  "privacy.email.2":
-    "If you start the free week, Tastik emails you once, two days before it ends, to say when it ends and where to manage the subscription. To write it in your language, with the date where you are, Tastik keeps your device's language and the time zone it connects from, as of the last time it checked your subscription. The email has no advertising.",
-  "privacy.services.title": "Services that handle data",
+    "Tastik counts things like which screens are opened, and records errors, to find what to fix. This is anonymous. It never includes your name, your email address or what's in your lists, and no ad profile is built from it.",
+  "privacy.services.title": "Services Tastik uses",
   "privacy.services.1":
-    "Cloudflare runs Tastik and this site, stores accounts and lists, and keeps short technical logs to protect them. Resend sends the emails that confirm your address, reset your password or remind you before your free week ends, and handles support email. PostHog stores visit and error records, in the United States. RevenueCat keeps track of subscriptions. It gets your account's ID and what you bought, never your lists.",
-  "privacy.services.2":
-    "Apple’s App Store or, on the web, Stripe processes payments and receives the email address and payment details you enter at checkout.",
-  "privacy.services.3":
-    "Your device or browser turns speech into text and may use an online speech service. Tastik’s server doesn’t receive the audio. You can edit the text before sending it.",
-  "privacy.services.4":
-    "When you describe a list, Tastik sends your description to our AI provider, Anthropic. Smart Add sends it your note, the list’s name and type, and all tag names on that list. You can turn off AI features in Settings or Account.",
-  "privacy.services.5":
-    "By default, Anthropic doesn’t use what Tastik sends, or the AI’s answers, to train its models, and deletes both within 30 days. If Anthropic’s systems flag something as breaking its usage policy, it can keep that content for up to 2 years. It may also keep data longer when the law requires it or to act on misuse.",
-  "privacy.keep.title": "How long it's kept",
-  "privacy.keep.1":
-    "Your lists stay until you delete them. A deleted list can remain in Cloudflare's recovery copies for up to 30 days. Visit and error records are kept for up to one year, then deleted.",
-  "privacy.rights.title": "Your rights",
+    "Other companies host Tastik, sign you in, send its emails, handle subscriptions, collect the anonymous statistics and run the AI features. Each gets only what it needs for that, and most of them work from the United States. Apple or, on the web, Stripe handles your payment details.",
+  "privacy.rights.title": "Your choices",
   "privacy.rights.1":
-    "Under Brazil's LGPD and Europe's GDPR, you can ask what data about you exists, get a copy, or have it corrected or deleted. Write to {{email}}.",
+    "To delete your account and the lists you own, choose Delete account. It's in Account on the web or your computer, and in Settings, under Sign-in and security, on your phone or tablet. Backup copies can take up to 30 days to disappear.",
   "privacy.rights.2":
-    "To delete your account, choose Delete account in Tastik: in Account on the web or your computer, or in Settings, under Sign-in and security, on your phone or tablet. You can also write from the address your account uses, or from the one Apple forwards to.",
+    "Cancel your subscription first, in Apple's subscription settings or, if you subscribed on the web, in Account.",
   "privacy.rights.3":
-    "Deleting your account removes the lists you own. Lists shared with you stay with their owners. Tastik tries to cancel your web subscription and delete your RevenueCat customer record. If the billing service is unavailable, your record may remain and charges may continue. Cancel before deleting your account. For help, write to {{email}}.",
-  "privacy.changes.title": "Changes",
-  "privacy.changes.1": "When this page changes, the date at the top changes too.",
+    "You can also ask for a copy of your data, or to have it corrected or deleted, under laws such as Brazil's LGPD and Europe's GDPR. Write to {{email}}.",
   "terms.title": "Terms",
   "terms.description": "The terms for using Tastik and its website.",
   "terms.intro": "These terms cover Tastik on every device, and this website.",
   "terms.site.title": "What Tastik is",
-  "terms.site.1": "Tastik keeps your lists. Features and prices can change.",
-  "terms.site.2":
-    "The list you can try on this website is a demonstration. Nothing in it is saved.",
+  "terms.site.1":
+    "Tastik is a small, independent app that keeps your lists. Features and prices can change.",
   "terms.account.title": "Your account",
   "terms.account.1":
-    "You sign in with Apple, with Google, or with an email address you can read and a password. Keep the password to yourself, and your inbox and your Apple or Google account safe. Anyone who gets into any of them can get into your account.",
-  "terms.account.2":
-    "Your lists belong to you. Tastik stores them to sync your devices and share them with people you invite and assistants you authorize. Guests can edit the shared list for free in the app while your subscription is active.",
-  "terms.prices.title": "Prices",
+    "Your lists belong to you. Keep your sign-in safe, because anyone who gets into your account can see them.",
+  "terms.prices.title": "Subscription",
   "terms.prices.1":
-    "Check the price and renewal date before subscribing. On the App Store, eligible subscribers get seven days free on the yearly plan. The monthly plan has no trial. On the web, check the offer at checkout. Your subscription renews automatically until you cancel.",
+    "You see the price and the renewal date before you subscribe. A subscription renews automatically until you cancel, and a free trial becomes a paid subscription when it ends. People you invite can edit your shared lists for free while your subscription is active.",
   "terms.prices.2":
-    "Manage or cancel App Store purchases in Apple’s subscription settings. Deleting your Tastik account doesn’t cancel an App Store subscription.",
-  "terms.prices.3":
-    "Stripe processes web payments. Cancel your web subscription in Account before deleting your account. Tastik tries to cancel it when you delete your account, but if the billing service is unavailable, it may renew. If charges continue, write to {{email}}.",
-  "terms.pro.title": "Earlier Tastik Pro buyers",
-  "terms.pro.1": "If you bought Tastik Pro before, the subscription is free for you.",
+    "If you subscribed through the App Store, cancel in Apple's subscription settings. If you subscribed on the web, cancel in Account. Do this before you delete your account, because deleting it doesn't cancel an App Store subscription.",
+  "terms.prices.3": "If you bought Tastik Pro before, the subscription is free for you.",
   "terms.fair.title": "Fair use",
   "terms.fair.1":
-    "Tastik is made for people keeping their own lists. Each account can have up to {{lists}} lists, each with up to {{items}} items, and make about 60 changes a minute. Past that, Tastik asks you to wait or to remove something first.",
-  "terms.use.title": "Using Tastik",
-  "terms.use.1":
-    "You can read, share and link to this site. Don't try to break Tastik or overload it, don't use it to store anything illegal, and don't present its text or design as your own. An account that does may be closed.",
+    "Tastik is made for people keeping their own lists, and has generous limits so it works well for everyone. Please don't overload it, try to break it or store anything illegal in it. An account that does may be closed.",
   "terms.warranty.title": "No warranty",
   "terms.warranty.1":
-    "Tastik is provided as it is. Keep your own copy of anything you can't afford to lose. Fábio Fiorita isn't liable for losses from using it, except where the law doesn't allow that limit.",
-  "terms.law.title": "Law",
+    "Tastik is provided as it is, so keep your own copy of anything you can't afford to lose. Fábio Fiorita isn't liable for losses from using it, except where the law doesn't allow that limit.",
+  "terms.law.title": "Law and contact",
   "terms.law.1":
-    "These terms follow the laws of Brazil. If you live elsewhere, the consumer protections where you live still apply.",
-  "terms.contact.title": "Contact",
-  "terms.contact.1": "Questions about these terms: {{email}}.",
+    "These terms follow the laws of Brazil, and the consumer protections where you live still apply. For any question, write to {{email}}.",
   "support.title": "Support",
   "support.description": "How to reach Tastik: one email address, answered by Fábio.",
   "support.intro":
@@ -911,7 +870,7 @@ export default {
   "smartAdd.action": "Smart Add",
   "aiConsent.title": "Allow AI features?",
   "aiConsent.detail":
-    "For Smart Add (Organize on mobile), Tastik sends your note, the list’s name and type, and all its tag names to our AI provider, Anthropic. For Describe a list, it sends only your description. You can turn this off in Settings or Account.",
+    "For Smart Add (Organize on mobile), Tastik sends your note, the list’s name and type, and all its tag names to a third-party AI service. For Describe a list, it sends only your description. You can turn this off in Settings or Account.",
   "aiConsent.privacy": "Privacy Policy",
   "aiConsent.notNow": "Not now",
   "aiConsent.allow": "Allow",
