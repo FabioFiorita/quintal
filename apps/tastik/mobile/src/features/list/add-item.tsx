@@ -249,7 +249,7 @@ function OrganizeButton({
     return (
       <IconButton
         icon="smartAdd"
-        size="field"
+        size="inset"
         selected
         label={t("capture.ownWords")}
         onPress={onGoBack}

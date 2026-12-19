@@ -36,7 +36,8 @@ export function IconButton({
   disabled?: boolean;
   loading?: boolean;
 }) {
-  const inset = size === "inset" && kind === "primary";
+  const inset = size === "inset";
+  const primary = kind === "primary";
   const press = pressState({ loading, disabled });
   return (
     <Pressable
@@ -46,16 +47,19 @@ export function IconButton({
       hitSlop={inset ? 0 : 10}
       onPress={onPress}
       disabled={press.disabled}
-      className={`${size === "default" ? "size-10" : "size-12"} items-center justify-center rounded-4xl ${inset ? "active:opacity-80" : kinds[kind].box} ${selected ? kinds[kind].selected : ""} ${press.dimmed}`}
+      className={`${size === "default" ? "size-10" : "size-12"} items-center justify-center rounded-4xl ${inset ? "active:opacity-80" : `${kinds[kind].box} ${selected ? kinds[kind].selected : ""}`} ${press.dimmed}`}
     >
       {inset ? (
-        <View pointerEvents="none" className="absolute inset-2 rounded-4xl bg-primary" />
+        <View
+          pointerEvents="none"
+          className={`absolute inset-2 rounded-4xl ${primary ? "bg-primary" : selected ? kinds[kind].selected : ""}`}
+        />
       ) : null}
       <View className={press.content}>
         <Icon
           name={icon}
           size={inset ? 18 : 22}
-          tone={selected ? "brand" : (tone ?? (kind === "primary" ? "onAction" : "text"))}
+          tone={selected ? "brand" : (tone ?? (primary ? "onAction" : "text"))}
         />
       </View>
       {loading ? <ButtonSpinner colorClassName={kinds[kind].spinner} /> : null}
