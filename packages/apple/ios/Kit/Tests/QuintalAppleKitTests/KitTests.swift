@@ -60,3 +60,13 @@ import Testing
     #expect(RequestedPages.take() == "/medicines/b")
   }
 }
+
+@Suite struct AppShortcutNamesTests {
+  @Test func onlyWhenANameChanged() {
+    #expect(AppShortcutNames.changed(to: ["1 Groceries", "2 Trip"]))
+    #expect(!AppShortcutNames.changed(to: ["2 Trip", "1 Groceries"]))
+    #expect(AppShortcutNames.changed(to: ["1 Shopping", "2 Trip"]))
+    #expect(AppShortcutNames.changed(to: []))
+    #expect(!AppShortcutNames.changed(to: []))
+  }
+}
