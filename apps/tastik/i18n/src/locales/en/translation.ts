@@ -243,7 +243,7 @@ export default {
   "privacy.collect.2":
     "For a visit: the page or screen you opened, its language, each kind of list you tried or made, and on the website, the button you pressed to get Tastik. In the apps, also: the steps you open when you first set up Tastik, how you say you found it, whether you sign in with Apple, Google or email, the plan you choose or buy and whether it has a free trial, whether you restore a purchase or have an active subscription, and when you connect an assistant, with whether it can change your lists, or disconnect one.",
   "privacy.collect.3":
-    "For an error: the error message, the page it happened on, and your browser and operating system with their versions, so it can be fixed.",
+    "For an error, so it can be fixed: the type of error and where in the code it happened, never its message, plus your operating system and its version. The website, the web app and the desktop app also record the page it happened on, and your browser and its version. The phone app also records its own version and whether the error closed it.",
   "privacy.collect.4":
     "No profile of you is built for advertising, and Tastik doesn't follow you to other sites.",
   "privacy.email.title": "Email",

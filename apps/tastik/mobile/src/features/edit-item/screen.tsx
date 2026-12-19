@@ -14,6 +14,7 @@ import { useState } from "react";
 import {
   ActionScreen,
   Choice,
+  ErrorState,
   IconButton,
   Loading,
   MainAction,
@@ -56,8 +57,21 @@ function saveProblem(t: Translate, error: unknown): Problem | undefined {
 
 export function EditItemScreen({ listId, itemId }: { listId: string; itemId: string }) {
   const { t } = useLanguage();
+  const router = useRouter();
   const list = useList(listId);
   const item = list.data?.items.find((entry) => entry.id === itemId);
+  if (list.isSuccess && list.fetchStatus === "idle" && !item) {
+    return (
+      <>
+        <Stack.Screen options={{ headerRight: undefined }} />
+        <ErrorState
+          title={t("error.itemNotFound")}
+          retryLabel={t("app.backToLists")}
+          onRetry={() => router.dismissTo("/")}
+        />
+      </>
+    );
+  }
   if (!list.data || !item) return <Loading label={t("editItem.title")} />;
   return <EditItemForm item={item} listKind={list.data.kind} tags={list.data.tags} />;
 }
