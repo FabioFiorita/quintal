@@ -300,9 +300,11 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### ITM-1 Quick add
 
-- Does: Type and press Add or Return. The field stays ready for the next item. Kanban items start in To do; in a Multi list it asks for the kind.
+- Does: Type and press Add or Return. The field stays ready for the next item. Kanban items start in To do; on the web, a Multi list asks for the kind. The phone reads several items, counts and amounts as they're typed, shows them above the text, and adds them together with one Undo. "As one item" keeps the text whole. In a Multi list, a count or an amount gives the item its kind.
 - Surfaces: web, ios, desktop, server
 - Check: add 3 items in a row without leaving the field → 3 rows in order.
+  - phone: "milk, 6 eggs" in a Stepper list → two rows above the text, then 2 items added with counts 1 and 6; Undo → both go and the text is back.
+  - phone: the arrow at the left of the field hides the keyboard and keeps the text.
 
 ### ITM-2 Tick and untick
 
@@ -692,7 +694,8 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
 - Surfaces: web, ios, desktop, server
 - Check: server: the local model returns 3 typed items → 3 items with their values; a model error → one plain item; past the cap → `ai_limit_reached`.
   - web and phone: the same three cases from quick add, the last naming the day the cap resets and keeping the note.
-  - web and phone: Smart Add is a mode in quick add. While it is on, Enter or Add sends the note to Smart Add; while it is off, they add one plain item.
+  - web: Smart Add is a mode in quick add. While it is on, Enter or Add sends the note to Smart Add; while it is off, they add one plain item.
+  - phone: the Organize button shows only for a note the phone can't split by itself, or for several items in a list with tags. It rewrites the note as items to check before Add, and the same button goes back to the person's own words. A model error keeps the note and says AI features aren't available right now.
 
 ### AI-8 Describe a list
 
