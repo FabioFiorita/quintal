@@ -1,12 +1,24 @@
 import { spawnSync } from "node:child_process";
-import { randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, matchesGlob } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
+
+const directory = "config-rule";
 
 interface Scope {
   files: string[];
@@ -202,7 +214,7 @@ function appPart(glob: string): string {
   return part?.[1] ?? part?.[2] ?? "site";
 }
 
-function samplePath(glob: string, directory: string, needsJsx: boolean): string {
+function samplePath(glob: string, needsJsx: boolean): string {
   const spec = glob.includes(".spec.") ? ".spec" : "";
   const extension = needsJsx || glob.endsWith(".tsx") ? "tsx" : "ts";
   const packageFolder = /^packages\/\*\/src\/((?:[^/*{]+\/)*)\*\*/.exec(glob)?.[1] ?? "";
@@ -218,38 +230,37 @@ function samplePath(glob: string, directory: string, needsJsx: boolean): string 
 function cases() {
   const config = JSON.parse(readFileSync(join(root, ".oxlintrc.json"), "utf8")) as Config;
   const scopes: Scope[] = [{ files: ["**/*"], rules: config.rules }, ...config.overrides];
-  const directory = `config-rule-${randomUUID()}`;
-  return {
-    directory,
-    cases: scopes.flatMap(({ files, rules }) =>
-      Object.entries(rules)
-        .filter(([, setting]) => (Array.isArray(setting) ? setting[0] : setting) !== "off")
-        .flatMap(([rule, setting]) => entries(rule, setting))
-        .flatMap((entry) =>
-          files.map((glob) => ({
-            entry,
-            glob,
-            rule: entry.split(":")[0]?.split("/").at(-1) ?? entry,
-            path: samplePath(glob, directory, planted[entry]?.jsx === true),
-          })),
-        ),
-    ),
-  };
+  return scopes.flatMap(({ files, rules }) =>
+    Object.entries(rules)
+      .filter(([, setting]) => (Array.isArray(setting) ? setting[0] : setting) !== "off")
+      .flatMap(([rule, setting]) => entries(rule, setting))
+      .flatMap((entry) =>
+        files.map((glob) => ({
+          entry,
+          glob,
+          rule: entry.split(":")[0]?.split("/").at(-1) ?? entry,
+          path: samplePath(glob, planted[entry]?.jsx === true),
+        })),
+      ),
+  );
 }
 
 test("every rule in .oxlintrc.json has a planted violation", () => {
-  const configured = new Set(cases().cases.map(({ entry }) => entry));
+  const configured = new Set(cases().map(({ entry }) => entry));
   expect([...configured].filter((entry) => !planted[entry])).toEqual([]);
   expect(Object.keys(planted).filter((entry) => !configured.has(entry))).toEqual([]);
 });
 
-function lintFiles(directory: string, files: { path: string; source: string }[], args: string[]) {
-  const created = ["apps", "packages", "."].map((parent) => join(root, parent, directory));
-  const packagesExisted = existsSync(join(root, "packages"));
+function lintFiles(files: { path: string; source: string }[], args: string[]) {
+  const fixture = mkdtempSync(join(tmpdir(), "config-rules-"));
   try {
+    for (const shared of [".oxlintrc.json", "tooling/lint"])
+      cpSync(join(root, shared), join(fixture, shared), { recursive: true });
+    for (const packages of ["node_modules", "tooling/node_modules"])
+      symlinkSync(join(root, packages), join(fixture, packages));
     for (const { path, source } of files) {
-      mkdirSync(dirname(join(root, path)), { recursive: true });
-      writeFileSync(join(root, path), source);
+      mkdirSync(dirname(join(fixture, path)), { recursive: true });
+      writeFileSync(join(fixture, path), source);
     }
     const result = spawnSync(
       process.execPath,
@@ -260,13 +271,12 @@ function lintFiles(directory: string, files: { path: string; source: string }[],
         "unix",
         ...files.map(({ path }) => path).filter((path) => !path.endsWith(".json")),
       ],
-      { cwd: root, encoding: "utf8" },
+      { cwd: fixture, encoding: "utf8" },
     );
     expect(result.stderr).toBe("");
     return result.stdout.split("\n");
   } finally {
-    for (const path of created) rmSync(path, { recursive: true, force: true });
-    if (!packagesExisted) rmSync(join(root, "packages"), { recursive: true, force: true });
+    rmSync(fixture, { recursive: true, force: true });
   }
 }
 
@@ -274,15 +284,14 @@ const reports = (lines: string[], path: string, rule: string) =>
   lines.some((line) => line.startsWith(`${path}:`) && line.includes(`(${rule})]`));
 
 test("each configured rule reports its planted violation in every scope it covers", () => {
-  const { directory, cases: all } = cases();
-  const written = all.map((sample, index) => ({
+  const written = cases().map((sample, index) => ({
     ...sample,
     path: sample.path.replace(/sample(\.spec)?\./, `sample-${index}$1.`),
     source: planted[sample.entry]?.source ?? "",
   }));
   for (const { glob, path } of written)
     expect(matchesGlob(path, glob), `${path} should match ${glob}`).toBe(true);
-  const lines = lintFiles(directory, written, ["--disable-nested-config"]);
+  const lines = lintFiles(written, ["--disable-nested-config"]);
   const missing = written
     .filter(({ path, rule }) => !reports(lines, path, rule))
     .map(({ entry, glob }) => `${entry} in ${glob}`);
@@ -290,7 +299,6 @@ test("each configured rule reports its planted violation in every scope it cover
 });
 
 test("features at the limits pass and only specs can inspect raw mutations here", () => {
-  const directory = `config-rule-${randomUUID()}`;
   const base = `apps/${directory}/web/src/features`;
   const files = [
     {
@@ -307,7 +315,7 @@ test("features at the limits pass and only specs can inspect raw mutations here"
     },
     { path: `${base}/raw.ts`, source: "queryClient.getMutationCache().subscribe(refresh);" },
   ];
-  const lines = lintFiles(directory, files, ["--disable-nested-config"]);
+  const lines = lintFiles(files, ["--disable-nested-config"]);
   expect(
     lines.filter((line) => /\((complexity|max-depth|max-lines|no-mutation-cache)\)/.test(line)),
   ).toEqual([expect.stringContaining(`${base}/raw.ts:`)]);
@@ -329,10 +337,8 @@ test("product rules that cover apps also cover shared code in packages/", () => 
 });
 
 test("import boundaries apply to shared code in packages/", () => {
-  const directory = `config-rule-${randomUUID()}`;
   const base = `packages/${directory}/src`;
   const lines = lintFiles(
-    directory,
     [
       { path: `${base}/effect.ts`, source: 'import { useEffect } from "react";\nuseEffect;' },
       { path: `${base}/whole.ts`, source: 'import * as React from "react";\nReact;' },
@@ -357,10 +363,8 @@ test("the repository lint ignores an app folder's own config that turns rules of
   const passes = (manifest.scripts["lint"] ?? "").split("&&").map((pass) => pass.trim());
   const main = passes.find((pass) => /^oxlint(?:\s|$)/.test(pass) && !pass.includes(" -c "));
   expect(main, "package.json lint runs oxlint with the root config").toBeDefined();
-  const directory = `config-rule-${randomUUID()}`;
   const source = `apps/${directory}/site/src/ready.ts`;
   const lines = lintFiles(
-    directory,
     [
       {
         path: `apps/${directory}/site/.oxlintrc.json`,
