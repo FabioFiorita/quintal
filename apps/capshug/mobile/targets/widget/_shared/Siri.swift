@@ -25,11 +25,11 @@ enum Siri {
 
   /// The signed-in client and a snapshot read again from the server, so Siri answers from now.
   static func ready() async throws -> (ActionClient, WidgetSnapshot) {
-    guard let saved = NextMedicine.saved(), let client = NextMedicine.client(for: saved) else {
+    guard let saved = NextMedicine.store.saved(), let client = NextMedicine.store.client(for: saved) else {
       throw SiriReply("widget.signIn")
     }
-    await NextMedicine.refresh(with: client)
-    guard let fresh = NextMedicine.saved() else { throw SiriReply("widget.signIn") }
+    await NextMedicine.store.refresh(with: client)
+    guard let fresh = NextMedicine.store.saved() else { throw SiriReply("widget.signIn") }
     return (client, fresh.snapshot)
   }
 
@@ -66,7 +66,7 @@ enum Siri {
     }
     switch outcome {
     case let .done(data):
-      await NextMedicine.refresh(with: client)
+      await NextMedicine.store.refresh(with: client)
       WidgetCenter.shared.reloadAllTimelines()
       return data
     case .refused(status: 401, code: _):

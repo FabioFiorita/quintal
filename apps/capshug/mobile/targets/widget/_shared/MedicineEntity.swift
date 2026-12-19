@@ -62,7 +62,7 @@ enum MedicineSpotlight {
   /// Puts the snapshot's medicines in Spotlight in place of the ones there before, so a medicine
   /// archived, deleted or signed out of leaves it.
   static func index() async {
-    let medicines = NextMedicine.saved()?.snapshot.medicines ?? []
+    let medicines = NextMedicine.store.saved()?.snapshot.medicines ?? []
     let index = CSSearchableIndex.default()
     try? await index.deleteAppEntities(ofType: MedicineEntity.self)
     try? await index.indexAppEntities(medicines.map(MedicineEntity.init))

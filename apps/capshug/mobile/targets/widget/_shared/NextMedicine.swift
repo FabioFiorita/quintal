@@ -132,19 +132,12 @@ struct OpenDoses {
 
 enum NextMedicine {
   static let kind = "ItsMedTimeNextMedication"
+  static let store = WidgetStore<WidgetSnapshot>(
+    appGroup: Capshug.appGroup, sessionKey: Capshug.sessionKey, path: "api/widgets/snapshot")
   private static let problemFile = AppGroupFile(widgetProblemFile, appGroup: Capshug.appGroup)
-  private static let freshFor: TimeInterval = 15 * 60
-
-  static func saved() -> SavedSnapshot<WidgetSnapshot>? {
-    SnapshotShelf.read(WidgetSnapshot.self, appGroup: Capshug.appGroup)
-  }
-
-  static func client(for saved: SavedSnapshot<WidgetSnapshot>) -> ActionClient? {
-    ActionClient(server: saved.server, sessionKey: Capshug.sessionKey, appGroup: Capshug.appGroup)
-  }
 
   static func entries(from now: Date, only medicineId: String? = nil) -> [NextMedicineEntry] {
-    guard let saved = saved() else { return [NextMedicineEntry(date: now, state: .signedOut)] }
+    guard let saved = store.saved() else { return [NextMedicineEntry(date: now, state: .signedOut)] }
     let snapshot = medicineId.map(saved.snapshot.only) ?? saved.snapshot
     let timeZone = snapshot.timeZone.flatMap(TimeZone.init(identifier:)) ?? .current
     var calendar = Calendar(identifier: .gregorian)
@@ -180,71 +173,51 @@ enum NextMedicine {
 
   /// The medicines the snapshot lists, read again first when the snapshot predates them.
   static func medicines() async -> [WidgetMedicine] {
-    guard let saved = saved() else { return [] }
+    guard let saved = store.saved() else { return [] }
     if let medicines = saved.snapshot.medicines { return medicines }
-    guard let client = client(for: saved) else { return [] }
-    await refresh(with: client)
-    return NextMedicine.saved()?.snapshot.medicines ?? []
+    guard let client = store.client(for: saved) else { return [] }
+    await store.refresh(with: client)
+    return store.saved()?.snapshot.medicines ?? []
   }
 
   static func refreshIfOld(now: Date) async {
-    guard let saved = saved(), let client = client(for: saved) else { return }
+    guard let saved = store.saved(), let client = store.client(for: saved) else { return }
     if saved.snapshot.medicines != nil, saved.snapshot.doses.allSatisfy({ $0.takeFrom != nil }),
-      let writtenAt = SnapshotShelf.modifiedAt(appGroup: Capshug.appGroup),
-      now.timeIntervalSince(writtenAt) < freshFor
+      store.isFresh(at: now)
     {
       return
     }
-    _ = await refresh(with: client)
-  }
-
-  @discardableResult
-  static func refresh(with client: ActionClient) async -> Bool {
-    switch await client.send("GET", "api/widgets/snapshot") {
-    case let .done(data):
-      guard (try? ServerJSON.decoder.decode(WidgetSnapshot.self, from: data)) != nil else {
-        return false
-      }
-      SnapshotShelf.write(snapshot: data, server: client.server, appGroup: Capshug.appGroup)
-      return true
-    case .refused(status: 401, code: _):
-      signOut()
-      return true
-    default:
-      return false
-    }
+    await store.refresh(with: client)
   }
 
   @discardableResult
   static func take(doses: [AlarmDose]) async -> TakeOutcome {
     guard let first = doses.first else { return .taken }
-    guard let saved = saved(), let client = client(for: saved) else {
-      signOut()
+    guard let saved = store.saved(), let client = store.client(for: saved) else {
+      store.signOut()
       return .signedOut
     }
     switch await client.send("POST", "api/doses/take", body: ["doses": doses]) {
     case .done:
       problemFile.remove()
-      if await refresh(with: client) { return .taken }
+      if await store.refresh(with: client) { return .taken }
       let taken = Set(doses.map(\.id))
       let left = WidgetSnapshot(
         timeZone: saved.snapshot.timeZone,
         doses: saved.snapshot.doses.filter { !taken.contains($0.id) },
         medicines: saved.snapshot.medicines,
         subscriptionRequired: false)
-      if let data = try? ServerJSON.encoder.encode(left) {
-        SnapshotShelf.write(snapshot: data, server: client.server, appGroup: Capshug.appGroup)
-      }
+      store.write(left, server: client.server)
       return .taken
     case .refused(status: 409, code: _):
       // The dose changed elsewhere; the widget shows what is true now, and Siri asks to try again.
-      if await refresh(with: client) {
+      if await store.refresh(with: client) {
         problemFile.remove()
         return .problem(.failed)
       }
       return record(.failed, doseId: first.id)
     case .refused(status: 401, code: _):
-      signOut()
+      store.signOut()
       return .signedOut
     case .refused(status: 402, code: _):
       return record(.subscribe, doseId: first.id)
@@ -253,11 +226,6 @@ enum NextMedicine {
     case .refused, .failed:
       return record(.failed, doseId: first.id)
     }
-  }
-
-  private static func signOut() {
-    SnapshotShelf.remove(appGroup: Capshug.appGroup)
-    problemFile.remove()
   }
 
   private static func record(_ problem: TakeProblem, doseId: String) -> TakeOutcome {
