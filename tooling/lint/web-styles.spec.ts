@@ -321,6 +321,7 @@ const eyebrow = "uppercase tracking-widest";
         "apps/hello/desktop/src/renderer/app.css",
         "apps/tastik/site/src/components/home.astro",
         "apps/tastik/site/src/pages/[...locale]/index.astro",
+        "packages/landing/src/web/site-layout.astro",
       ].every(isWebStylePath),
     ).toBe(true);
     expect(

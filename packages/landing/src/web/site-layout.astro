@@ -1,0 +1,109 @@
+---
+import { otherLocale, siteLocales, type SiteLocale } from "../contracts/index.ts";
+import { markdownPath } from "../pages/index.ts";
+
+interface Props {
+  origin: URL;
+  locale: SiteLocale;
+  page: string;
+  path: (locale: SiteLocale) => string;
+  title: string;
+  description: string;
+  structuredData: string;
+  icon: { type: string; href: string };
+  touchIcon: string;
+  themeColor: { light: string; dark: string };
+  appStoreId?: string;
+  translate: (key: "nav.skip" | "nav.language" | "footer.publisher") => string;
+  footerLinks: readonly { label: string; path: string }[];
+}
+
+const {
+  origin,
+  locale,
+  page,
+  path,
+  title,
+  description,
+  structuredData,
+  icon,
+  touchIcon,
+  themeColor,
+  appStoreId,
+  translate,
+  footerLinks,
+} = Astro.props;
+const address = (language: SiteLocale) => new URL(path(language), origin).href;
+const other = otherLocale(locale);
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={address(locale)} />
+    {siteLocales.map((language) => <link rel="alternate" hreflang={language} href={address(language)} />)}
+    <link rel="alternate" hreflang="x-default" href={address("en")} />
+    {page === "home" ? <link rel="alternate" type="text/markdown" href={markdownPath(locale)} /> : null}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={address(locale)} />
+    <meta property="og:image" content={new URL(touchIcon, origin).href} />
+    <meta property="og:locale" content={locale === "en" ? "en_US" : "pt_BR"} />
+    {appStoreId ? <meta name="apple-itunes-app" content={`app-id=${appStoreId}`} /> : null}
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content={themeColor.light} media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content={themeColor.dark} media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type={icon.type} href={icon.href} />
+    <link rel="apple-touch-icon" href={touchIcon} />
+    <script is:inline>
+      const scheme = matchMedia("(prefers-color-scheme: dark)");
+      const followScheme = () => document.documentElement.classList.toggle("dark", scheme.matches);
+      followScheme();
+      scheme.addEventListener("change", followScheme);
+    </script>
+    {page === "home" ? <script type="application/ld+json" is:inline set:html={structuredData} /> : null}
+  </head>
+  <body data-page={page}>
+    <a
+      class="absolute -top-25 left-4 z-20 rounded-lg bg-primary px-3.5 py-2.5 text-primary-foreground underline focus:top-3"
+      href="#content">{translate("nav.skip")}</a
+    >
+    <header class="mx-auto flex w-full min-h-18 max-w-page items-center justify-between gap-2 px-[max(5vw,16px)]">
+      <slot name="brand" />
+      <nav class="flex items-center gap-1">
+        <a
+          class="inline-flex min-h-11 items-center rounded-lg px-3 font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+          href={path(other)}
+          hreflang={other}
+          lang={other}
+        >
+          {translate("nav.language")}
+        </a>
+        <slot name="header-action" />
+      </nav>
+    </header>
+    <main id="content" class="flex-1">
+      <slot />
+    </main>
+    <footer
+      class="mx-auto flex w-full max-w-page flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-border px-[max(5vw,16px)] pt-5 pb-8 text-sm text-muted-foreground"
+    >
+      <span>{translate("footer.publisher")}</span>
+      <nav class="flex flex-wrap gap-x-5">
+        {
+          footerLinks.map((link) => (
+            <a class="inline-flex min-h-11 items-center hover:text-foreground" href={link.path}>
+              {link.label}
+            </a>
+          ))
+        }
+      </nav>
+    </footer>
+    <slot name="after" />
+  </body>
+</html>

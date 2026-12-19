@@ -1,12 +1,6 @@
 import { cn } from "cn";
-import type { CallToActionPlace } from "../contracts/index.ts";
+import type { CallToActionPlace, LandingAction } from "../contracts/index.ts";
 import { primaryAction, secondaryAction } from "./styles.ts";
-
-export interface LandingAction<Action extends string = string> {
-  label: string;
-  href: string;
-  action: Action;
-}
 
 export function Actions({
   place,

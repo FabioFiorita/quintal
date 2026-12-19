@@ -35,7 +35,7 @@ export const webStyleMessage =
   "Style web UI with Tailwind classes and theme tokens in the markup. The only stylesheet is the app's Tailwind entry, as shadcn writes it: imports, the layer order, @theme tokens, light and dark token values, @font-face, and base rules that only @apply classes. A product's theme lives in its web app's src/theme.css, and the product's other web parts import it as @<product>/web/theme.css instead of Tailwind.";
 
 const webStylePath = new RegExp(
-  `^apps/[^/]+/(?:(?:${webUiParts.join("|")})/src/.*\\.css|(?:${browserParts.join("|")})/src/.*\\.astro)$`,
+  `^(?:apps/[^/]+/(?:(?:${webUiParts.join("|")})/src/.*\\.css|(?:${browserParts.join("|")})/src/.*\\.astro)|packages/[^/]+/src/web/.*\\.astro)$`,
 );
 
 export function isWebStylePath(path: string): boolean {
@@ -333,7 +333,7 @@ export function webStyleProblems(
 if (import.meta.main) {
   const paths = execFileSync(
     "git",
-    ["ls-files", "--cached", "--others", "--exclude-standard", "--", "apps"],
+    ["ls-files", "--cached", "--others", "--exclude-standard", "--", "apps", "packages"],
     { encoding: "utf8" },
   )
     .split("\n")

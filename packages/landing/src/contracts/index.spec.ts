@@ -1,25 +1,37 @@
+import { createLocalAnalytics } from "@quintal/integrations/analytics/local";
 import { expect, test } from "vitest";
-import { landingEventSchemas, yearlyPerMonth } from "./index.ts";
+import { defineSiteEvents, yearlyPerMonth } from "./index.ts";
 
-const schemas = landingEventSchemas({
+const events = defineSiteEvents({
+  pages: ["home", "privacy"],
   actions: ["start", "app_store"],
   choices: ["groceries", "trip"],
 });
 
-test("a call to action names its place and one of the site's own actions", () => {
-  expect(schemas.call_to_action_clicked.parse({ place: "sticky", action: "start" })).toEqual({
-    place: "sticky",
-    action: "start",
-  });
-  expect(() =>
-    schemas.call_to_action_clicked.parse({ place: "footer", action: "start" }),
-  ).toThrow();
-  expect(() => schemas.call_to_action_clicked.parse({ place: "hero", action: "mac" })).toThrow();
+test("records page views, the chips people choose and the calls to action they press", () => {
+  const { analytics, read } = createLocalAnalytics(events.createAnalytics);
+  analytics.pageViewed({ page: "privacy", locale: "pt-BR" });
+  analytics.heroChoiceChosen("trip");
+  analytics.callToActionClicked({ place: "sticky", action: "app_store" });
+
+  expect(read()).toEqual([
+    { event: "page_viewed", properties: { page: "privacy", locale: "pt-BR" } },
+    { event: "hero_choice_chosen", properties: { choice: "trip" } },
+    { event: "call_to_action_clicked", properties: { place: "sticky", action: "app_store" } },
+  ]);
 });
 
-test("a hero choice is one of the site's own chips", () => {
-  expect(schemas.hero_choice_chosen.parse({ choice: "trip" })).toEqual({ choice: "trip" });
-  expect(() => schemas.hero_choice_chosen.parse({ choice: "household" })).toThrow();
+test("refuses a page, place, action or chip the site doesn't have", () => {
+  const { analytics, read } = createLocalAnalytics(events.createAnalytics);
+  expect(() => analytics.pageViewed({ page: "account" as "home", locale: "en" })).toThrow();
+  expect(() =>
+    analytics.callToActionClicked({ place: "footer" as "hero", action: "start" }),
+  ).toThrow();
+  expect(() =>
+    analytics.callToActionClicked({ place: "hero", action: "mac" as "start" }),
+  ).toThrow();
+  expect(() => analytics.heroChoiceChosen("household" as "trip")).toThrow();
+  expect(read()).toEqual([]);
 });
 
 test("the yearly plan's monthly share is rounded to the cent in the plan's currency", () => {

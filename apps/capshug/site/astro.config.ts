@@ -13,10 +13,7 @@ export default defineConfig({
   vite: {
     plugins: [
       tailwindcss(),
-      checkSiteProductionBuild({
-        integrationsVariable: "PUBLIC_CAPSHUG_INTEGRATIONS",
-        localModules: [new URL("./src/integrations/analytics/local.ts", import.meta.url)],
-      }),
+      checkSiteProductionBuild({ integrationsVariable: "PUBLIC_CAPSHUG_INTEGRATIONS" }),
     ],
   },
 });

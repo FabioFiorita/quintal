@@ -1,7 +1,7 @@
 import { locales, translator } from "@capshug/i18n";
 import { describe, expect, it } from "vitest";
-import { llmsText, robotsText, sitemapXml } from "./llms.ts";
-import { homeMarkdown } from "./pages.ts";
+import { assistantSummary } from "./llms.ts";
+import { homePage } from "./pages.ts";
 import { structuredData } from "./structured-data.ts";
 
 const site = new URL("https://capshug.fabiofiorita.com");
@@ -10,7 +10,7 @@ describe("the pages for AI assistants", () => {
   it("carries the home page in Markdown, in both languages", () => {
     for (const locale of locales) {
       const t = translator(locale);
-      const page = homeMarkdown(locale, site);
+      const page = homePage(locale, site);
       expect(page).toContain(`# ${t("meta.title")}`);
       expect(page).toContain(t("meta.description"));
       expect(page).toContain(t("hero.lead"));
@@ -29,20 +29,20 @@ describe("the pages for AI assistants", () => {
   });
 
   it("prices each language in its own currency, with the free week on the yearly plan", () => {
-    expect(homeMarkdown("en", site)).toContain(
+    expect(homePage("en", site)).toContain(
       "- Yearly: $19.99 a year. Works out to $1.67 a month. 7 days free.",
     );
-    expect(homeMarkdown("en", site)).toContain("- Monthly: $3.99 a month. No free week.");
-    expect(homeMarkdown("pt-BR", site)).toContain(
+    expect(homePage("en", site)).toContain("- Monthly: $3.99 a month. No free week.");
+    expect(homePage("pt-BR", site)).toContain(
       "- Anual: R$\u00a079,99 por ano. Sai por R$\u00a06,67 por mês. 7 dias grátis.",
     );
-    expect(homeMarkdown("pt-BR", site)).toContain(
+    expect(homePage("pt-BR", site)).toContain(
       "- Mensal: R$\u00a019,90 por mês. Sem semana grátis.",
     );
   });
 
   it("links each language, the App Store, the prices and the privacy page in llms.txt", () => {
-    const text = llmsText(site);
+    const text = assistantSummary(site);
     expect(text).toContain("https://capshug.fabiofiorita.com/index.md");
     expect(text).toContain("https://capshug.fabiofiorita.com/pt-BR.md");
     expect(text).toContain("https://apps.apple.com/app/id1580757092");
@@ -50,18 +50,6 @@ describe("the pages for AI assistants", () => {
     expect(text).toContain("$3.99 a month (R$ 19,90 in Brazil)");
     expect(text).toContain("https://capshug.fabiofiorita.com/privacy");
     expect(text).toContain("support@capshug.fabiofiorita.com");
-  });
-
-  it("points crawlers at both languages", () => {
-    expect(robotsText(site)).toContain("Sitemap: https://capshug.fabiofiorita.com/sitemap.xml");
-    const sitemap = sitemapXml(site);
-    expect(sitemap).toContain("<loc>https://capshug.fabiofiorita.com/</loc>");
-    expect(sitemap).toContain("<loc>https://capshug.fabiofiorita.com/pt-BR</loc>");
-    expect(sitemap).toContain('hreflang="pt-BR"');
-    for (const page of ["privacy", "terms", "support"]) {
-      expect(sitemap).toContain(`<loc>https://capshug.fabiofiorita.com/${page}</loc>`);
-      expect(sitemap).toContain(`<loc>https://capshug.fabiofiorita.com/pt-BR/${page}</loc>`);
-    }
   });
 
   it("describes the app for search engines", () => {
