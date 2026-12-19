@@ -161,8 +161,8 @@ test("an invitation emails the invitee once, in the inviter's language, with the
       to: "bea@example.com",
       locale: "pt-BR",
       subject: 'Ana compartilhou "Feira" com você no Tastik',
-      html: expect.stringContaining(`<a href="${url}/app/"`),
-      text: expect.stringContaining(`${url}/app/`),
+      html: expect.stringContaining(`<a href="${url}/app/?invited=1"`),
+      text: expect.stringContaining(`${url}/app/?invited=1`),
     },
   ]);
   expect(server.invitationsTo("cora@example.com")).toEqual([
