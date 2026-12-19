@@ -1059,7 +1059,7 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 
 ### PLT-14 Working with no connection
 
-- Does: Today shows the last loaded day, and Take, Skip and Snooze are queued until the phone is back online. Signing out warns when dose changes are waiting to sync. Cancel keeps them on the phone.
+- Does: Today shows the last loaded day, and Take, Skip and Snooze are queued until the phone is back online. On a connection that keeps failing, or while the server is busy, they keep trying. A change that makes the server crash ten times is dropped and the app says so, also when the app was closed in between and the dose had been marked as taken. Signing out warns when dose changes are waiting to sync. Cancel keeps them on the phone.
 - Surfaces: ios
 - Check: phone: airplane mode → Take → "Will sync" → Sign out → warning → Cancel → back online → server: the dose is taken at the original time.
 

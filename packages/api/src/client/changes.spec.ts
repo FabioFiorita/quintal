@@ -1,14 +1,18 @@
 import { QueryClient } from "@tanstack/react-query";
-import { expect, test, vi } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import {
   changeCachedQuery,
   changesSending,
   endCachedChanges,
   refreshAfterLastChange,
   restoreCachedQuery,
+  retryTransient,
   settleCachedQuery,
   startCachedChange,
 } from "./changes.ts";
+import { MalformedResponseError, RefusedError } from "./errors.ts";
+
+afterEach(() => void vi.useRealTimers());
 
 const changeKey = ["product", "change"] as const;
 
@@ -106,4 +110,62 @@ test("a change stops loads of the data it changes and leaves loads under it runn
   list.release();
   expect((await loads)[1]).toEqual({ status: "fulfilled", value: "Groceries" });
   expect(queryClient.getQueryData(listsKey)).toEqual(["Packing", "Trip"]);
+});
+
+function queueOf(queryClient: QueryClient) {
+  return (send: () => Promise<string>) =>
+    queryClient
+      .getMutationCache()
+      .build(queryClient, {
+        mutationFn: send,
+        scope: { id: "product-change" },
+        retry: retryTransient,
+      })
+      .execute(undefined);
+}
+
+const refusal = (status: number) => new RefusedError("Product", status, { error: "refused" });
+const crash = new MalformedResponseError("Product", 500, new SyntaxError("Not JSON"));
+const minutes = 60_000;
+
+test.each([
+  ["its own answer", refusal(500)],
+  ["a page that isn't JSON", crash],
+])(
+  "a change that always crashes the server, with %s, is dropped and the next one arrives",
+  async (_answer, error) => {
+    vi.useFakeTimers();
+    const queue = queueOf(new QueryClient());
+    const crashes = vi.fn(() => Promise.reject(error));
+    const first = expect(queue(crashes)).rejects.toBe(error);
+    const second = queue(async () => "saved");
+    await vi.advanceTimersByTimeAsync(4 * minutes);
+    await first;
+    expect(crashes).toHaveBeenCalledTimes(10);
+    await expect(second).resolves.toBe("saved");
+  },
+);
+
+test.each([
+  ["no connection", new TypeError("Failed to fetch")],
+  ["too many requests", refusal(429)],
+  ["a server being replaced", new MalformedResponseError("Product", 503, new SyntaxError())],
+])("a change survives an hour of %s, then one crash", async (_reason, error) => {
+  vi.useFakeTimers();
+  const queue = queueOf(new QueryClient());
+  let answer: () => Promise<string> = () => Promise.reject(error);
+  const change = queue(() => answer());
+  await vi.advanceTimersByTimeAsync(60 * minutes);
+  answer = () => {
+    answer = async () => "saved";
+    return Promise.reject(crash);
+  };
+  await vi.advanceTimersByTimeAsync(2 * minutes);
+  await expect(change).resolves.toBe("saved");
+});
+
+test("a refused change is dropped at once", async () => {
+  const send = vi.fn(() => Promise.reject(refusal(409)));
+  await expect(queueOf(new QueryClient())(send)).rejects.toMatchObject({ status: 409 });
+  expect(send).toHaveBeenCalledOnce();
 });

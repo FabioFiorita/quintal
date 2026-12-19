@@ -1,4 +1,5 @@
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
+import { TastikContractError } from "@tastik/client";
 import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { useTestScreen } from "../../testing/screen.tsx";
@@ -71,11 +72,7 @@ describe("editing an item on the phone", () => {
         ids.item = (await local.getList(ids.list)).items[0]?.id ?? "";
       },
     });
-    Object.assign(client, {
-      updateItem: async () => {
-        throw new TypeError("Failed to fetch");
-      },
-    });
+    client.failNext("updateItem", new TastikContractError(404, "Not found"));
     const save = page.getByTestId("keyboard-sticky").getByRole("button", { name: "Save" });
     await save.click();
     const problem = page.getByText("That didn't save. Try again.");

@@ -1,5 +1,7 @@
+import { CapshugApiError, takeDosesMutationOptions } from "@capshug/client";
 import type { LocalCapshugClient } from "@capshug/client/local";
-import type { PushData } from "@capshug/contracts";
+import type { DoseVersions, PushData } from "@capshug/contracts";
+import { useQueryClient } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import TodayRoute from "../../app/(tabs)/(today)/index.tsx";
@@ -89,5 +91,75 @@ describe("PLT-8: doses taken in analytics", () => {
       "late",
       "early",
     ]);
+  });
+});
+
+function SendKeptDose({ dose }: { dose: () => DoseVersions["doses"][number] }) {
+  const queryClient = useQueryClient();
+  function send() {
+    const mutations = queryClient.getMutationCache();
+    const { mutationKey } = takeDosesMutationOptions({} as LocalCapshugClient);
+    const kept = mutations.build(
+      queryClient,
+      { mutationKey },
+      {
+        context: undefined,
+        data: undefined,
+        error: null,
+        failureCount: 0,
+        failureReason: null,
+        isPaused: true,
+        status: "pending",
+        variables: {
+          doses: [{ id: dose().id, version: dose().version }],
+          takenAt: at(8).toISOString(),
+        },
+        submittedAt: 0,
+      },
+    );
+    kept.continue().catch(() => undefined);
+  }
+  return (
+    <button type="button" onClick={send}>
+      Send kept dose
+    </button>
+  );
+}
+
+describe("PLT-14: a taken dose the server refuses", () => {
+  const { show } = useTestScreen();
+  const alerts = () => page.getByRole("alertdialog");
+
+  async function showRefusing() {
+    let dose: DoseVersions["doses"][number] | undefined;
+    await show(
+      <>
+        <TodayRoute />
+        <SendKeptDose dose={() => dose!} />
+      </>,
+      {
+        timeZone: () => timeZone,
+        before: async (client) => {
+          await add(client, "Losartana", "08:00");
+          [dose] = (await client.day(today)).groups.flatMap(({ doses }) => doses);
+          client.failNext("takeDoses", new CapshugApiError(404, { error: "dose_not_found" }));
+          vi.setSystemTime(at(8, 5));
+        },
+      },
+    );
+    await expect.element(button("Take Losartana")).toBeVisible();
+  }
+
+  test("says so when the dose was kept from before the app closed", async () => {
+    await showRefusing();
+    await button("Send kept dose").click();
+    await expect.element(alerts()).toHaveAccessibleName(/^A dose you marked as taken wasn't saved/);
+  });
+
+  test("shows only the screen's own message when the app stayed open", async () => {
+    await showRefusing();
+    await button("Take Losartana").click();
+    await expect.element(alerts()).toHaveAccessibleName("This dose is no longer on today's list.");
+    expect(alerts().elements()).toHaveLength(1);
   });
 });

@@ -1,4 +1,5 @@
 import {
+  onKeptDoseLost,
   refreshAfterChangesElsewhere,
   snoozeDosesMutationOptions,
   takeDosesMutationOptions,
@@ -15,6 +16,7 @@ import type {
   ReminderAction,
   ReminderLabels,
 } from "../../integrations/notifications/notifications.ts";
+import { changeAlert } from "../medicines/change-alert.ts";
 import { requiresSubscription } from "../paywall/refusal.ts";
 
 export function reminderLabels(t: Translate): ReminderLabels {
@@ -92,7 +94,12 @@ export function listenForReminders({
       refreshAfterChangesElsewhere(queryClient),
     ]).then(() => undefined, report),
   );
+  const stopLost = onKeptDoseLost(
+    queryClient,
+    changeAlert(t, () => t("today.doseNotSaved")),
+  );
   return () => {
+    stopLost();
     stopActions();
     stopClears();
   };
