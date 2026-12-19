@@ -71,7 +71,10 @@ async function sendBatch(post: Post, batch: readonly PushMessage[]): Promise<Pus
   try {
     const response = await post(expoPushUrl, batch.map(expoMessage));
     if (!response.ok) {
-      console.error("Expo refused a batch of pushes", response.status, await response.text());
+      const { errors } = (await response.json().catch(() => ({}))) as {
+        errors?: { code?: unknown }[];
+      };
+      console.error("Expo refused a batch of pushes", response.status, errors?.[0]?.code);
       return failed;
     }
     const { data } = (await response.json()) as { data?: ExpoTicket[] };

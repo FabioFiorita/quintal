@@ -3,6 +3,7 @@ import { aiUsageStore, createOpenAiModel } from "@quintal/ai/server";
 import { perConnection, rateLimits } from "@quintal/api/server";
 import { accountStore, socialSignInFromEnv } from "@quintal/auth/server";
 import { resendEmail } from "@quintal/email";
+import { keepValuesOutOfLogs } from "@quintal/integrations/server";
 import { startServerErrorReporting } from "@quintal/integrations/server/posthog";
 import { createRevenueCat, subscriptionStore } from "@quintal/subscriptions/server";
 import { createApp } from "./app.ts";
@@ -19,6 +20,8 @@ import { medicineCatalog } from "./integrations/catalog/medicine-catalog.ts";
 import { anvisaCatalogStore, rxTermsStore } from "./integrations/catalog/store.ts";
 import { expoPush } from "./integrations/push/expo.ts";
 import { runCron } from "./jobs.ts";
+
+keepValuesOutOfLogs();
 
 const app = createApp();
 
