@@ -729,7 +729,7 @@ New customers need a subscription. The yearly plan offers a free week to eligibl
 
 ### MPG-1 Medicine page
 
-- Does: Details, stock with Refill, schedules and alert type, treatment end, pauses, and the last 7 doses and purchases.
+- Does: Details, stock with Refill, schedules and alert type, treatment end, the current pause, and the last 7 doses, purchases and pauses that ended in Capshug.
 - Surfaces: ios
 - Check: phone: open a medicine → all six parts with seeded values.
 
@@ -980,7 +980,7 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 
 ### IMP-2 Import 5.x data from the phone
 
-- Does: Reads the old app's SQLite database on the phone and uploads medicines, schedules, doses, refills, pauses and badges to the account. A weekly plan keeps its start's weekday, named in the schedule. Data that lived only in iCloud isn't imported. The first run offers it, and Settings → Preferences keeps offering it for 30 days after the phone first opens this version. After the import, Settings says the medicines were brought in, for 30 days. Badges and Your rhythm chapters the imported doses already passed unlock at once, without a notification (owner, 12 Dec 2026). The old app never saved missed doses, so on-time shares, streaks, the calendar, the charts and the doctor's PDF count only from the local day of the import (owner, 19 Dec 2026). Imported doses stay in History, in the total of doses taken, and in the badges and chapters they earned. While a period starts before the import, Reports, Your rhythm, the medicine page and the PDF say from which day the doses count.
+- Does: Reads the old app's SQLite database on the phone and uploads medicines, schedules, doses, refills and badges to the account. A medicine paused in the old app arrives paused from the day of the import; pauses that had already ended stay behind. A weekly plan keeps its start's weekday, named in the schedule. Data that lived only in iCloud isn't imported. The first run offers it, and Settings → Preferences keeps offering it for 30 days after the phone first opens this version. After the import, Settings says the medicines were brought in, for 30 days. Badges and Your rhythm chapters the imported doses already passed unlock at once, without a notification (owner, 12 Dec 2026). The old app never saved missed doses, so on-time shares, streaks, the calendar, the charts and the doctor's PDF count only from the local day of the import (owner, 19 Dec 2026). Imported doses stay in History, in the total of doses taken, and in the badges and chapters they earned. While a period starts before the import, Reports, Your rhythm, the medicine page and the PDF say from which day the doses count.
 - Surfaces: ios, server
 - Check: iOS simulator: the IMP-1 install → Import → the server has the seeded medicine and its doses, and Reports shows the chapters and badges its doses passed. Server: an import of 120 taken doses opens the 50 chapter and the badges up to 100 taken, and sends no push; after an import of 30 days with only taken doses and then three missed ones, Reports, Your rhythm and the PDF all read 0% and a streak of 0, with the total of doses taken and the earned badges kept (server `imports/imports.spec.ts`).
   - phone: the same import → the sentence with the day in Reports and Your rhythm, in English and Portuguese (`reports/screen.spec.tsx`).

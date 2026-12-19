@@ -179,5 +179,24 @@ export function testCapshugHistory(
       expect(await client.editRefill(refillId, { quantity: 30 })).toMatchObject({ stock: 29.5 });
       expect(await client.deleteRefill(refillId)).toMatchObject({ stock: 0 });
     });
+
+    test("MPG-1: a medicine's ended pauses come newest first, without the one in force", async () => {
+      const made = await client.createMedicine(medicine());
+      const pauses = async () => (await client.medicineActivity(made.id)).pauses;
+      const first = { startsAt: "2026-12-05T10:00:00.000Z", endsAt: "2026-12-06T10:00:00.000Z" };
+      const second = { startsAt: "2026-12-08T10:00:00.000Z", endsAt: "2026-12-09T03:00:00.000Z" };
+      clock.now = first.startsAt;
+      await client.pauseMedicine(made.id, { until: null });
+      expect(await pauses()).toEqual([]);
+      clock.now = first.endsAt;
+      await client.resumeMedicine(made.id);
+      clock.now = second.startsAt;
+      await client.pauseMedicine(made.id, { until: second.endsAt });
+      expect(await pauses()).toEqual([first]);
+      clock.now = "2026-12-10T10:00:00.000Z";
+      expect(await pauses()).toEqual([second, first]);
+      await client.pauseMedicine(made.id, { until: null });
+      expect(await pauses()).toEqual([second, first]);
+    });
   });
 }

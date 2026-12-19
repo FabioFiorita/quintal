@@ -2,7 +2,7 @@ import { and, asc, desc, eq, gt, gte, inArray, lt, lte, ne, or, sql } from "driz
 import type { BatchItem } from "drizzle-orm/batch";
 import { drizzle } from "drizzle-orm/d1";
 import { legacyImports } from "../imports/tables.ts";
-import { medicines, people, schedules, stockMovements } from "../medicines/tables.ts";
+import { medicines, pauses, people, schedules, stockMovements } from "../medicines/tables.ts";
 import { nextNotifyAfterUndo } from "../reminders/notices.pure.ts";
 import type { DoseStore } from "./domain.ts";
 import type { DoseRecord, PlannedDose } from "./plan.pure.ts";
@@ -197,6 +197,14 @@ export function doseStore(binding: D1Database): DoseStore {
         .orderBy(desc(doses.dueAt), desc(doses.sequence))
         .limit(limit);
       return rows.map(doseRecordOf);
+    },
+    async endedPauses(medicineId, now, limit) {
+      return db
+        .select({ startsAt: pauses.startsAt, endsAt: sql<string>`${pauses.endsAt}` })
+        .from(pauses)
+        .where(and(eq(pauses.medicineId, medicineId), lte(pauses.endsAt, now)))
+        .orderBy(desc(pauses.startsAt), desc(pauses.sequence))
+        .limit(limit);
     },
     async movementOf(doseId) {
       const [row] = await db

@@ -1,7 +1,14 @@
 import { z } from "zod";
 import { versionSchema } from "@quintal/api/contracts";
 import { doseSchema } from "../doses/schemas.ts";
-import { amount, limits, localDate, refillSchema, timestamp } from "../medicines/schemas.ts";
+import {
+  amount,
+  instant,
+  limits,
+  localDate,
+  refillSchema,
+  timestamp,
+} from "../medicines/schemas.ts";
 
 export const historyQuerySchema = z.object({
   date: localDate.describe("The day to show, on the person's wall calendar."),
@@ -33,6 +40,12 @@ export const medicineActivitySchema = z.object({
     .max(limits.recentActivity)
     .describe(
       "The latest refills, newest purchase first. Opening counts, corrections and doses taken are left out.",
+    ),
+  pauses: z
+    .array(z.object({ startsAt: instant, endsAt: instant }))
+    .max(limits.recentActivity)
+    .describe(
+      "The latest pauses that have ended, newest first. The time an archived medicine spent archived counts as one once it's restored.",
     ),
 });
 
