@@ -65,7 +65,7 @@ function Navigator() {
   const wide = useWideScreen();
   const { screenLayout, sheet } = useSheets({ closeLabel: t("app.close") });
   if (session.isPending) return <Loading label={t("app.title")} />;
-  if (session.isError) {
+  if (session.isError && session.data === undefined) {
     return (
       <ErrorState
         title={problemMessage(t, session.error)}

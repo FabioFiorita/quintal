@@ -94,7 +94,7 @@ function Navigator() {
   const screenOptions = useStackOptions({ headingFont });
   const { screenLayout, sheet } = useSheets({ closeLabel: t("medicines.close") });
   if (session.isPending) return <Loading label={t("app.title")} />;
-  if (session.isError) {
+  if (session.isError && session.data === undefined) {
     return (
       <ErrorState
         title={problemMessage(t, session.error)}
