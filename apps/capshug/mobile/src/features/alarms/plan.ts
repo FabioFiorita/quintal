@@ -8,7 +8,7 @@ import {
   type Today,
 } from "@capshug/contracts";
 
-export const alarmHorizonMs = 24 * 60 * 60 * 1000;
+export const alarmHorizonDays = 3;
 
 export interface PlannedAlarm {
   id: string;
@@ -32,7 +32,7 @@ export function planAlarms(
       .filter(({ status }) => status === "active")
       .map((medicine) => [medicine.id, medicine]),
   );
-  const until = Date.parse(now) + alarmHorizonMs;
+  const until = Date.parse(now) + alarmHorizonDays * 24 * 60 * 60 * 1000;
   const pending = days
     .flatMap((day) => day.groups.flatMap((group) => group.doses))
     .filter((dose) => dose.status === "pending")
@@ -53,7 +53,8 @@ export function planAlarms(
           dose.source === "schedule" &&
           byId.get(dose.medicineId)?.alert === "alarm",
       );
-      if (doses.length === 0 || covered + doses.length > limits.alarmsPerDevice) continue;
+      if (doses.length === 0) continue;
+      if (covered + doses.length > limits.alarmsPerDevice) return plans;
       for (const { id } of doses) seen.add(id);
       covered += doses.length;
       const medicineIds = [...new Set(doses.map(({ medicineId }) => medicineId))];
