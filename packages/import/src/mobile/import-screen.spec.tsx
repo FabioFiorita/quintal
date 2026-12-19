@@ -32,6 +32,8 @@ const sent: ImportSent = {
 };
 
 const button = (name: string) => page.getByRole("button", { name, exact: true });
+const pinnedButton = (name: string) =>
+  page.getByTestId("keyboard-sticky").getByRole("button", { name, exact: true });
 const heading = () => page.getByRole("heading").first();
 
 describe("bringing the old app's data in on the phone", () => {
@@ -75,9 +77,7 @@ describe("bringing the old app's data in on the phone", () => {
     const calls = show({ report: { adjusted: 2, leftBehind: 0 } });
     await expect.element(heading()).toHaveTextContent("Bring your notes in");
     await expect.element(page.getByText("2 changed to fit.")).toBeVisible();
-    await expect
-      .element(page.getByTestId("keyboard-sticky").getByRole("button", { name: "Bring them in" }))
-      .toBeVisible();
+    await expect.element(pinnedButton("Bring them in")).toBeVisible();
     await button("Bring them in").click();
     await expect.element(heading()).toHaveTextContent("Your notes are in your account");
     await expect.element(page.getByText("2 changed to fit.")).toBeVisible();
@@ -97,10 +97,10 @@ describe("bringing the old app's data in on the phone", () => {
 
   test("Not now leaves without sending, from the offer or after a failure", async () => {
     const calls = show({ answers: ["fails"] });
-    await button("Not now").click();
+    await pinnedButton("Not now").click();
     expect(calls).toMatchObject({ sends: 0, notNow: 1 });
     await button("Bring them in").click();
-    await button("Not now").click();
+    await pinnedButton("Not now").click();
     expect(calls).toMatchObject({ sends: 1, notNow: 2 });
   });
 
