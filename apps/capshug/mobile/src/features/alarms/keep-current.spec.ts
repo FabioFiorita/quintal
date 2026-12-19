@@ -175,7 +175,7 @@ test("REM-9: the server learns which doses are covered when iOS answers with the
   await addMedicines(client);
   await register(client);
   await keeping.refresh();
-  expect(alarms.scheduled()).toHaveLength(2);
+  expect(alarms.scheduled()).toHaveLength(threeDays.length);
   expect(reports.at(-1)).toEqual(alarms.scheduled().map(({ id }) => id));
   keeping.stop();
 });
