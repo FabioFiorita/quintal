@@ -84,6 +84,7 @@ import { pendingInvitationsRoute } from "./features/sharing/routes/pending-invit
 import { receivedInvitationsRoute } from "./features/sharing/routes/received-invitations.ts";
 import { removeCollaboratorRoute } from "./features/sharing/routes/remove-collaborator.ts";
 import { stopSharingRoute } from "./features/sharing/routes/stop-sharing.ts";
+import { readWidgetListsRoute } from "./features/widgets/routes/read-lists.ts";
 
 export const desktopOrigin = "tastik://app";
 
@@ -168,6 +169,7 @@ export function createApp({ appVersion = tastikAppVersion }: { appVersion?: AppV
     .route("/", describeListRoute)
     .route("/", createStarterListRoute)
     .route("/", getListRoute)
+    .route("/", readWidgetListsRoute)
     .route("/", liveTicketRoute)
     .route("/", updateListRoute)
     .route("/", deleteListRoute)

@@ -20,6 +20,7 @@ import {
   TextField,
   useRenderAgainAt,
   useLanguage,
+  useWhenReady,
 } from "../../ui/index.ts";
 import { useAiConsent, useAiFeatures } from "../ai/consent.ts";
 import { useDictationField } from "../dictation/field.tsx";
@@ -33,15 +34,23 @@ export function AddItem({
   listKind,
   tagId,
   onAdded,
+  opened = false,
+  onOpened,
 }: {
   listId: string;
   listKind: ListKind;
   tagId?: string;
   onAdded: (itemId: string) => void;
+  opened?: boolean;
+  onOpened?: () => void;
 }) {
   const { t, locale } = useLanguage();
   const router = useRouter();
   const input = useRef<TextInputInstance>(null);
+  useWhenReady(opened ? listId : undefined, () => {
+    input.current?.focus();
+    onOpened?.();
+  });
   const [draft, setDraft] = useState(emptyDraft);
   const { name, amount } = draft;
   const [review, setReview] = useState<Review & { draft: typeof draft }>();
@@ -253,6 +262,7 @@ export function AddItem({
       <View className="rounded-2xl border border-input bg-input/30 pb-2">
         <TextField
           ref={input}
+          autoFocus={opened}
           onAccessibilityEscape={dismissKeyboard}
           label={t("try.addPlaceholder")}
           hideLabel

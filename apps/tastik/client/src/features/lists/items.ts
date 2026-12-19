@@ -1,51 +1,20 @@
 import {
   type BulkItems,
+  compareNames,
   type CreateItem,
   isDone,
   itemFields,
   newItemDefaults,
   versionedItemFields,
-  type AccountPreferences,
   type Item,
   type ItemKind,
   type List,
   type ListDetail,
-  type ListPreferences,
   type MoveItem,
   type Stage,
   type Tag,
   type UpdateItem,
 } from "@tastik/contracts";
-
-const collator = new Intl.Collator(undefined, { sensitivity: "base", numeric: true });
-
-function ordered<Entry>(
-  entries: readonly Entry[],
-  ascending: boolean,
-  compare: ((a: Entry, b: Entry) => number) | undefined,
-) {
-  const sorted = compare ? [...entries].sort(compare) : [...entries];
-  return ascending ? sorted : sorted.reverse();
-}
-
-function byField(by: "created" | "updated" | "name") {
-  return (a: { name: string; createdAt: string; updatedAt: string }, b: typeof a) => {
-    if (by === "name") return collator.compare(a.name, b.name);
-    return by === "created"
-      ? a.createdAt.localeCompare(b.createdAt)
-      : a.updatedAt.localeCompare(b.updatedAt);
-  };
-}
-
-export function sortedLists(lists: readonly List[], sort: AccountPreferences["listSort"]) {
-  return ordered(lists, sort.ascending, byField(sort.by));
-}
-
-export function visibleItems(items: readonly Item[], preferences: ListPreferences): Item[] {
-  const { by, ascending } = preferences.itemSort;
-  const shown = preferences.showCompleted ? items : items.filter((item) => !isDone(item));
-  return ordered(shown, ascending, by === "manual" ? undefined : byField(by));
-}
 
 export interface ItemRecord {
   readonly id: string;
@@ -303,7 +272,7 @@ export interface TagSection {
 }
 
 export function tagSections(items: readonly Item[], tags: readonly Tag[]): TagSection[] {
-  const byName = [...tags].sort((a, b) => collator.compare(a.name, b.name));
+  const byName = [...tags].sort(compareNames);
   const known = new Set(byName.map((tag) => tag.id));
   const sections: TagSection[] = byName
     .map((tag) => ({ tag, items: items.filter((item) => item.tagId === tag.id) }))

@@ -4492,6 +4492,276 @@
         }
       }
     },
+    "/api/widgets/lists": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "What the phone's widgets show: the account's lists, the one changed last first, with the first items of each. The app saves it for the widget after each change; the widget asks again after its own changes. Works without a subscription.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "lists": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": ["simple", "stepper", "calculator", "kanban", "multi"]
+                          },
+                          "icon": {
+                            "type": "string",
+                            "enum": [
+                              "list",
+                              "cart",
+                              "luggage",
+                              "house",
+                              "gift",
+                              "utensils",
+                              "book",
+                              "briefcase",
+                              "heart",
+                              "star",
+                              "plane",
+                              "wrench",
+                              "dumbbell",
+                              "paw",
+                              "car",
+                              "sprout"
+                            ]
+                          },
+                          "color": {
+                            "type": "string",
+                            "enum": [
+                              "stone",
+                              "red",
+                              "orange",
+                              "amber",
+                              "green",
+                              "teal",
+                              "sky",
+                              "blue",
+                              "violet",
+                              "pink"
+                            ]
+                          },
+                          "hideCheckboxes": {
+                            "type": "boolean",
+                            "description": "Rows show no tick circle; kanban lists ignore it."
+                          },
+                          "itemCount": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "doneCount": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "total": {
+                            "type": ["number", "null"],
+                            "description": "What the unticked amounts add up to; null when the list hides its total."
+                          },
+                          "readOnly": {
+                            "type": "boolean",
+                            "description": "True when the server confirmed the owner's plan ended and the list isn't one of the free ones, so a change would be refused and the widget offers none. False when the check couldn't be made."
+                          },
+                          "items": {
+                            "type": "array",
+                            "items": {
+                              "oneOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "format": "uuid"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "kind": {
+                                      "type": "string",
+                                      "enum": ["simple"]
+                                    },
+                                    "done": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "required": ["id", "name", "kind", "done"]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "format": "uuid"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "kind": {
+                                      "type": "string",
+                                      "enum": ["stepper"]
+                                    },
+                                    "done": {
+                                      "type": "boolean"
+                                    },
+                                    "count": {
+                                      "type": "number",
+                                      "minimum": 0
+                                    },
+                                    "step": {
+                                      "type": "number",
+                                      "exclusiveMinimum": 0
+                                    }
+                                  },
+                                  "required": ["id", "name", "kind", "done", "count", "step"]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "format": "uuid"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "kind": {
+                                      "type": "string",
+                                      "enum": ["calculator"]
+                                    },
+                                    "done": {
+                                      "type": "boolean"
+                                    },
+                                    "amount": {
+                                      "type": "number",
+                                      "minimum": -1000000000,
+                                      "maximum": 1000000000
+                                    }
+                                  },
+                                  "required": ["id", "name", "kind", "done", "amount"]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "format": "uuid"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "kind": {
+                                      "type": "string",
+                                      "enum": ["kanban"]
+                                    },
+                                    "stage": {
+                                      "type": "string",
+                                      "enum": ["todo", "doing", "done"]
+                                    }
+                                  },
+                                  "required": ["id", "name", "kind", "stage"]
+                                }
+                              ]
+                            },
+                            "maxItems": 16,
+                            "description": "The first items the phone app shows: this account's order and completed filter, with a kanban list's cards by stage."
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "kind",
+                          "icon",
+                          "color",
+                          "hideCheckboxes",
+                          "itemCount",
+                          "doneCount",
+                          "total",
+                          "readOnly",
+                          "items"
+                        ]
+                      },
+                      "maxItems": 100,
+                      "description": "The lists the account opens, the one changed last first."
+                    }
+                  },
+                  "required": ["lists"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "owner_subscription_required",
+                        "starter_list_made",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/lists/{listId}/live": {
       "get": {
         "parameters": [

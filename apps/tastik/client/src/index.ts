@@ -125,13 +125,8 @@ export {
   useDuplicateList,
   type DuplicateListVariables,
 } from "./features/lists/duplicate-list.ts";
-export {
-  sortedLists,
-  taggedWith,
-  tagSections,
-  visibleItems,
-  type TagSection,
-} from "./features/lists/items.ts";
+export { sortedLists, visibleItems } from "@tastik/contracts";
+export { taggedWith, tagSections, type TagSection } from "./features/lists/items.ts";
 export { isListWork } from "./features/lists/list-work.ts";
 export { placement, type Placement } from "./features/lists/manual-order.ts";
 export { listAsMarkdown, type MarkdownWording } from "./features/lists/markdown.ts";
@@ -217,6 +212,7 @@ export {
 } from "./features/sharing/remove-collaborator.ts";
 export { stopSharingMutationOptions, useStopSharing } from "./features/sharing/stop-sharing.ts";
 export { addedByName, listsInView, listViews, type ListView } from "./features/sharing/shown.ts";
+export { onListsChange } from "./features/widgets/lists-change.ts";
 export { TastikClientProvider, useNewId, useTastikClient } from "./provider.ts";
 export { purchasesUserId, type PurchasesUserId } from "@quintal/subscriptions/client";
 export { usePaywallList } from "./features/subscription/paywall-list.ts";
