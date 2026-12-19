@@ -31,6 +31,8 @@ struct WidgetItem: Codable, Hashable, Identifiable, Sendable {
   var step: Double?
   var amount: Double?
   var stage: Stage?
+  /// Only in the list's own answer, not in the snapshot.
+  var version: Int?
 
   var isDone: Bool { stage.map { $0 == .done } ?? (done ?? false) }
 }
