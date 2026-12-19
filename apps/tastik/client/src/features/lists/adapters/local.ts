@@ -93,6 +93,9 @@ import {
   type AssistantScope,
   type ConnectedAssistant,
   type OAuthAuthorizeRequest,
+  widgetLimits,
+  widgetList,
+  widgetSnapshotSchema,
 } from "@tastik/contracts";
 import type { z } from "zod";
 import { monthlyResetAt, usageMonth } from "@quintal/ai/contracts";
@@ -345,20 +348,21 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     access: "edit" | "reduce" | "paid" = "edit",
   ) {
     const person = await begin(operation);
-    const list = findList(person, listId);
-    if (world.subscribed.get(list.owner)?.() !== false) return person;
-    if (list.owner !== person.id) fail(402, "owner_subscription_required");
-    const active = v4Selection(person.id);
-    if (access === "paid" || !active?.listIds.includes(listId) || !isV4FreeKind(list.kind)) {
-      fail(402, "subscription_required");
-    }
-    if (
-      access !== "reduce" &&
-      (list.tags.length > v4FreeLimits.tags || v4ItemCount(active.listIds) > v4FreeLimits.items)
-    ) {
-      fail(402, "subscription_required");
-    }
+    const refusal = changeRefusal(person, findList(person, listId), access);
+    if (refusal) fail(402, refusal);
     return person;
+  }
+
+  function changeRefusal(me: Person, list: StoredList, access: "edit" | "reduce" | "paid") {
+    if (world.subscribed.get(list.owner)?.() !== false) return undefined;
+    if (list.owner !== me.id) return "owner_subscription_required";
+    const active = v4Selection(me.id);
+    if (access === "paid" || !active?.listIds.includes(list.id) || !isV4FreeKind(list.kind)) {
+      return "subscription_required";
+    }
+    const over =
+      list.tags.length > v4FreeLimits.tags || v4ItemCount(active.listIds) > v4FreeLimits.items;
+    return access !== "reduce" && over ? "subscription_required" : undefined;
   }
 
   function requireItemRoom(me: Person, list: StoredList) {
@@ -877,6 +881,23 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       const me = await begin("getList");
       stopIfAborted(signal);
       return checked(listDetailSchema, detail(me, findList(me, listId)));
+    },
+    async widgetSnapshot(signal?: AbortSignal) {
+      stopIfAborted(signal);
+      const me = await begin("widgetSnapshot");
+      stopIfAborted(signal);
+      const newest = visibleTo(me).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+      return checked(widgetSnapshotSchema, {
+        lists: newest.slice(0, widgetLimits.lists).map((list) => {
+          const { items, preferences } = detail(me, list);
+          return widgetList(
+            list,
+            items,
+            preferences,
+            changeRefusal(me, list, "edit") !== undefined,
+          );
+        }),
+      });
     },
     watchList(listId: string, watch: ListWatch) {
       let stopped = false;

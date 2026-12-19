@@ -126,6 +126,7 @@ export {
 } from "./lists/schemas.ts";
 export { isDone, listTotal } from "./lists/items.pure.ts";
 export { accentedLetters, searchText } from "./lists/search-text.pure.ts";
+export { compareNames, sortedLists, visibleItems } from "./lists/order.pure.ts";
 export { stageAfter, stages, type Stage } from "./lists/stages.pure.ts";
 export {
   eligibleV4Import,
@@ -147,6 +148,13 @@ export {
   type V4ImportResult,
   type V4ImportStatus,
 } from "./imports/schemas.ts";
+export {
+  widgetSnapshotSchema,
+  type WidgetItem,
+  type WidgetList,
+  type WidgetSnapshot,
+} from "./widgets/schemas.ts";
+export { widgetLimits, widgetList } from "./widgets/snapshot.pure.ts";
 export {
   approveOAuthConsentSchema,
   assistantConsentRoute,

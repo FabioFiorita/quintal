@@ -104,6 +104,13 @@ export interface Tag {
   name: string;
 }
 
+export interface RecentList {
+  list: List;
+  ownerId: string;
+  items: Item[];
+  preferences: ListPreferences | undefined;
+}
+
 export interface ListDetail extends ListSummary {
   items: Item[];
   tags: Tag[];
@@ -205,6 +212,7 @@ export interface ListRules {
 export interface ListStore {
   forV4Owner(accountId: string, listId: string | undefined, reducing: boolean): Promise<ListStore>;
   lists(accountId: string): Promise<ListSummary[]>;
+  recentLists(accountId: string, limit: number): Promise<RecentList[]>;
   list(accountId: string, listId: string): Promise<ListAccess | undefined>;
   listOwner(accountId: string, listId: string): Promise<string | undefined>;
   listDetail(
