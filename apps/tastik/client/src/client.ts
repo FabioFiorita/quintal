@@ -39,6 +39,7 @@ import type {
   OAuthConsent,
   OAuthDecision,
   AssistantScope,
+  WidgetSnapshot,
 } from "@tastik/contracts";
 
 export interface NewAttachment {
@@ -57,6 +58,7 @@ export interface TastikClient extends AccountClient {
   readonly mcpUrl: string;
   listLists(signal?: AbortSignal): Promise<Lists>;
   getList(listId: string, signal?: AbortSignal): Promise<ListDetail>;
+  widgetSnapshot(signal?: AbortSignal): Promise<WidgetSnapshot>;
   watchList(listId: string, watch: ListWatch): () => void;
   createList(input: CreateList): Promise<List>;
   updateList(listId: string, input: UpdateList): Promise<List>;

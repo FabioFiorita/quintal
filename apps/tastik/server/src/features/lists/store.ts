@@ -256,6 +256,36 @@ export function listStore(binding: D1Database, free?: FreeEdit): ListStore {
         .groupBy(lists.sequence)
         .orderBy(desc(lists.createdAt), desc(lists.sequence));
     },
+    async recentLists(accountId, limit) {
+      const newestFirst = [desc(lists.updatedAt), desc(lists.sequence)];
+      const recent = db
+        .select({ id: lists.id })
+        .from(lists)
+        .where(accessibleBy(accountId))
+        .orderBy(...newestFirst)
+        .limit(limit);
+      const [listRows, itemRows, preferenceRows] = await db.batch([
+        db
+          .select({ ...listColumns, ownerId: lists.ownerId })
+          .from(lists)
+          .where(accessibleBy(accountId))
+          .orderBy(...newestFirst)
+          .limit(limit),
+        db
+          .select()
+          .from(items)
+          .where(inArray(items.listId, recent))
+          .orderBy(asc(items.position), asc(items.sequence)),
+        db.select().from(listPreferences).where(eq(listPreferences.accountId, accountId)),
+      ]);
+      const itemsByList = Map.groupBy(itemRows, (row) => row.listId);
+      return listRows.map(({ ownerId, ...list }) => ({
+        list,
+        ownerId,
+        items: itemsOf(itemsByList.get(list.id) ?? []),
+        preferences: preferencesOf(preferenceRows.find((row) => row.listId === list.id)),
+      }));
+    },
     async list(accountId, listId) {
       const [list] = await listQuery(accountId, listId);
       return list;

@@ -125,13 +125,8 @@ export {
   useDuplicateList,
   type DuplicateListVariables,
 } from "./features/lists/duplicate-list.ts";
-export {
-  sortedLists,
-  taggedWith,
-  tagSections,
-  visibleItems,
-  type TagSection,
-} from "./features/lists/items.ts";
+export { sortedLists, visibleItems } from "@tastik/contracts";
+export { taggedWith, tagSections, type TagSection } from "./features/lists/items.ts";
 export { isListWork } from "./features/lists/list-work.ts";
 export { placement, type Placement } from "./features/lists/manual-order.ts";
 export { listAsMarkdown, type MarkdownWording } from "./features/lists/markdown.ts";
