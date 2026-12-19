@@ -216,17 +216,27 @@ describe("editing an item on the phone", () => {
     expect(attachments.map(({ itemId }) => itemId)).toEqual([ids.item]);
   });
 
-  test("deletes an item from Item options alone, with no second Delete under Save", async () => {
-    const { items } = await showItem({ withFile: false });
+  test("deletes an item from Item options alone, with no second Delete under Save, and closes its page", async () => {
+    const { client, items } = await showItem({ withFile: false });
+    const deleteItem = client.deleteItem.bind(client);
+    Object.assign(client, {
+      deleteItem: async (...request: Parameters<typeof deleteItem>) => {
+        await nextPaint();
+        await nextPaint();
+        return deleteItem(...request);
+      },
+    });
     await expect.element(page.getByRole("button", { name: "Save", exact: true })).toBeVisible();
     expect(page.getByRole("button", { name: "Delete Landing page" }).query()).toBeNull();
     await page.getByRole("button", { name: "Item options" }).click();
     await page.getByRole("button", { name: "Delete", exact: true }).click();
+    const before = routerNavigations().length;
     await page
       .getByRole("alertdialog", { name: "Delete Landing page?" })
       .getByRole("button", { name: "Delete", exact: true })
       .click();
     await expect.poll(items).toEqual([]);
+    await expect.poll(() => routerNavigations().slice(before)).toEqual(["back"]);
   });
 
   test("picks a tag, or adds one from a single row, without repeating Tag", async () => {

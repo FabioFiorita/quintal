@@ -10,7 +10,7 @@ function itemValue(item: Item, number: (value: number) => string): string | unde
   return undefined;
 }
 
-export function useAskToDeleteItem(item: Item, onDeleted?: () => void) {
+export function useAskToDeleteItem(item: Item, onDelete?: () => void) {
   const { t } = useLanguage();
   const deleteItem = useDeleteItem();
   return () =>
@@ -19,8 +19,10 @@ export function useAskToDeleteItem(item: Item, onDeleted?: () => void) {
       {
         text: t("list.deleteConfirm"),
         style: "destructive",
-        onPress: () =>
-          deleteItem.mutate({ listId: item.listId, itemId: item.id }, { onSuccess: onDeleted }),
+        onPress: () => {
+          onDelete?.();
+          deleteItem.mutate({ listId: item.listId, itemId: item.id });
+        },
       },
     ]);
 }
@@ -29,16 +31,16 @@ export function ItemMenu({
   item,
   open,
   onClose,
-  onDeleted,
+  onDelete,
 }: {
   item: Item;
   open: boolean;
   onClose: () => void;
-  onDeleted?: () => void;
+  onDelete?: () => void;
 }) {
   const { t, locale } = useLanguage();
   const duplicateItem = useDuplicateItem();
-  const remove = useAskToDeleteItem(item, onDeleted);
+  const remove = useAskToDeleteItem(item, onDelete);
   const newId = useNewId();
   const list = useList(item.listId);
   const hasFiles = attachmentsOf(list.data?.attachments ?? [], item.id).length > 0;

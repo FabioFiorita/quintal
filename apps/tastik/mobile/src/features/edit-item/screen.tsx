@@ -302,7 +302,7 @@ function ItemEditor({
         item={item}
         open={menuOpen}
         onClose={() => setMenuOpen(false)}
-        onDeleted={() => router.back()}
+        onDelete={() => router.back()}
       />
     </>
   );
