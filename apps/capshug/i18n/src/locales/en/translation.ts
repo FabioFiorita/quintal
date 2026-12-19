@@ -810,6 +810,8 @@ export default {
   "aiAdd.noSpeech": "Nothing was heard. Try again, or type instead.",
   "aiAdd.speechFailed": "Listening stopped working. Try again, or type instead.",
   "aiAdd.check": "Check before adding",
+  "aiAdd.checkPackage":
+    "Check the details against the package. If in doubt, ask your doctor or pharmacist.",
   "aiAdd.untitled": "Medicine {{number}}",
   "aiAdd.edit": "Edit {{name}}",
   "aiAdd.remove": "Remove {{name}}",
@@ -922,6 +924,8 @@ export default {
     "Reminders stop on {{date}}. In Medicines, archive all but two to keep tracking those two for free, or subscribe to track them all.",
   "paywall.archiveStopped":
     "Reminders have stopped. In Medicines, archive all but two to get reminders for those two, or subscribe to track them all.",
+  "paywall.hadPro":
+    "Bought Pro before the update? Tap Subscribe to see the plans, then Restore purchases.",
   "paywall.noPlanBody": "Reminders keep coming until {{date}}. Subscribe to keep them after that.",
   "paywall.noPlanStopped":
     "Reminders have stopped. Subscribe to get them back, mark doses as taken or change your medicines.",
