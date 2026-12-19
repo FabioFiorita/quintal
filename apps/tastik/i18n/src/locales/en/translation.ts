@@ -34,6 +34,8 @@ export default {
   "list.itemAdded": "1 item added",
   "list.itemsAdded": "{{number}} items added",
   "list.undoAdd": "Undo",
+  "list.added": "Added",
+  "list.addedDetails": "Details",
   "list.additions": "Added items",
   "try.add": "Add",
   "try.addPlaceholder": "Add an item",

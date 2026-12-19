@@ -1,7 +1,9 @@
+import { routerNavigations, setRouterHistory } from "@quintal/mobile-testing/expo-router";
 import { TastikApiError, TastikContractError } from "@tastik/client";
 import type { ListSeed } from "@tastik/client/local";
 import type { SmartAddDraft } from "@tastik/contracts";
-import { describe, expect, test, vi } from "vitest";
+import { onlineManager } from "@tanstack/react-query";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { FirstList, useTestScreen } from "../../testing/screen.tsx";
 import { ListDetailScreen } from "./screen.tsx";
@@ -173,6 +175,124 @@ describe("quick add on the phone", () => {
         { name: "Milk", amount: 2 },
       ]);
     expect(button("Undo").query()).toBeNull();
+  });
+
+  describe("reaching an item's other fields", () => {
+    afterEach(() => {
+      vi.useRealTimers();
+      onlineManager.setOnline(true);
+    });
+
+    const hold = (name: string) => button(name).click({ button: "right" });
+    async function newestItemPage(client: Parameters<typeof items>[0]) {
+      const [summary] = await client.listLists();
+      const newest = (await client.getList(summary!.id)).items.at(-1) as { id?: string };
+      return `/lists/${summary!.id}/items/${newest.id}`;
+    }
+
+    test.each([
+      ["en", "Add an item", "Add", "Added", "Details"],
+      ["pt-BR", "Adicione um item", "Adicionar", "Adicionado", "Detalhes"],
+    ] as const)(
+      "Details after adding one item opens it, in %s",
+      async (locale, placeholder, add, added, details) => {
+        const { client } = await show(list, { locale, lists: [groceries] });
+        await field(placeholder).fill("milk");
+        await button(add).click();
+        await expect.element(page.getByText(added, { exact: true })).toBeVisible();
+        expect(routerNavigations()).toEqual([]);
+        await button(details).click();
+        expect(routerNavigations()).toEqual([await newestItemPage(client)]);
+      },
+    );
+
+    test("the note with Details and Undo goes away by itself after a while", async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      await show(list, { lists: [groceries] });
+      await field("Add an item").fill("milk");
+      await button("Add").click();
+      await expect.element(button("Details")).toBeVisible();
+      await vi.advanceTimersByTimeAsync(11_000);
+      await expect.element(button("Details")).not.toBeInTheDocument();
+      expect(button("Undo").query()).toBeNull();
+    });
+
+    test("several items together offer only Undo", async () => {
+      await show(list, { lists: [groceries] });
+      await field("Add an item").fill("milk, 6 eggs");
+      await button("Add 2 items").click();
+      await expect.element(button("Undo")).toBeVisible();
+      expect(button("Details").query()).toBeNull();
+    });
+
+    test("holding the send button adds the item and opens it", async () => {
+      const { client } = await show(list, { lists: [groceries] });
+      await field("Add an item").fill("milk");
+      await hold("Add");
+      await expect.poll(() => routerNavigations()).toHaveLength(1);
+      expect(await itemNames(client)).toEqual(["Bread", "milk"]);
+      expect(routerNavigations()).toEqual([await newestItemPage(client)]);
+      await expect.element(field("Add an item")).toHaveValue("");
+    });
+
+    test("holding it with several items only adds them", async () => {
+      const { client } = await show(list, { lists: [groceries] });
+      await field("Add an item").fill("milk, 6 eggs");
+      await hold("Add 2 items");
+      await expect.element(page.getByText("2 items added")).toBeVisible();
+      expect(await itemNames(client)).toEqual(["Bread", "Milk", "Eggs"]);
+      expect(routerNavigations()).toEqual([]);
+    });
+
+    test("an item that didn't save opens nothing, not even once it's tried again", async () => {
+      const { client } = await show(list, {
+        lists: [groceries],
+        before: async (local) =>
+          local.failNext("createItem", new TastikApiError(409, { error: "item_limit_reached" })),
+      });
+      await field("Add an item").fill("milk");
+      await hold("Add");
+      await button("Try again").click();
+      await expect.element(button("Details")).toBeVisible();
+      expect(await itemNames(client)).toEqual(["Bread", "milk"]);
+      expect(routerNavigations()).toEqual([]);
+    });
+
+    test("an item waiting for the connection opens nothing when it's back", async () => {
+      const { client } = await show(list, { lists: [groceries] });
+      await field("Add an item").fill("milk");
+      onlineManager.setOnline(false);
+      await hold("Add");
+      await expect.element(field("Add an item")).toHaveValue("");
+      onlineManager.setOnline(true);
+      await expect.element(button("Details")).toBeVisible();
+      expect(await itemNames(client)).toEqual(["Bread", "milk"]);
+      expect(routerNavigations()).toEqual([]);
+    });
+
+    test.each([
+      ["started typing the next one", () => field("Add an item").fill("tea")],
+      ["moved to another screen", async () => setRouterHistory({ focused: false })],
+    ])("a slow save doesn't interrupt someone who %s", async (_name, moveOn) => {
+      const saving = Promise.withResolvers<void>();
+      const { client } = await show(list, {
+        lists: [groceries],
+        before: async (local) => {
+          const write = local.createItem.bind(local);
+          local.createItem = async (...args) => {
+            await saving.promise;
+            return write(...args);
+          };
+        },
+      });
+      await field("Add an item").fill("milk");
+      await hold("Add");
+      await moveOn();
+      saving.resolve();
+      await expect.element(button("Details")).toBeVisible();
+      expect(await itemNames(client)).toEqual(["Bread", "milk"]);
+      expect(routerNavigations()).toEqual([]);
+    });
   });
 
   test("a long pasted list goes in fifty at a time and the rest stays in the field", async () => {

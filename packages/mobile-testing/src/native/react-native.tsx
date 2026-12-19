@@ -212,16 +212,29 @@ export function ActivityIndicator(props: Accessible & { colorClassName?: string 
 
 export function Pressable({
   onPress,
+  onLongPress,
+  onPressOut,
   disabled = false,
   children,
   ...props
 }: Accessible & {
   onPress?: () => void;
+  onLongPress?: () => void;
+  onPressOut?: () => void;
   disabled?: boolean;
   children?: ReactNode | ((state: { pressed: boolean }) => ReactNode);
 }) {
   return (
-    <button type="button" {...accessible(props)} disabled={disabled} onClick={onPress}>
+    <button
+      type="button"
+      {...accessible(props)}
+      disabled={disabled}
+      onClick={onPress}
+      onContextMenu={() => {
+        onLongPress?.();
+        onPressOut?.();
+      }}
+    >
       {typeof children === "function" ? children({ pressed: false }) : children}
     </button>
   );
