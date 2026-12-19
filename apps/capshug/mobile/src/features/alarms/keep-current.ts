@@ -81,7 +81,8 @@ export function keepAlarmsCurrent({
     ]);
     const plans = planAlarms(days, medicines, new Date(at).toISOString());
     const names = new Map(medicines.map(({ id, name }) => [id, name]));
-    const scheduled = new Set(await clock.replace(plans.map((plan) => phoneAlarm(t, plan, names))));
+    const idsFromIOS = await clock.replace(plans.map((plan) => phoneAlarm(t, plan, names)));
+    const scheduled = new Set(idsFromIOS.map((id) => id.toLowerCase()));
     return coveredDoses(plans.filter(({ id }) => scheduled.has(id)));
   }
 

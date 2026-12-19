@@ -28,7 +28,7 @@ function setUp(access: AlarmAccess = "allowed", preserveOld = async () => false)
   const client = createLocalCapshugClient({
     now: () => "2026-12-04T10:00:00.000Z",
     timeZone: () => "America/Sao_Paulo",
-    newId: () => `00000000-0000-4000-8000-${String((made += 1)).padStart(12, "0")}`,
+    newId: () => `a0000000-0000-4000-8000-${String((made += 1)).padStart(12, "0")}`,
   });
   const reports: string[][] = [];
   const report = client.reportAlarmCoverage.bind(client);
@@ -165,6 +165,18 @@ test("REM-9: the next three days of Alarm doses ring on this phone, which tells 
   await vi.waitFor(() => expect(times(alarms)).toEqual(threeDays.slice(1)));
   expect(reports.at(-1)).toEqual(alarms.scheduled().map(({ id }) => id));
   expect(errors.read()).toEqual([]);
+  keeping.stop();
+});
+
+test("REM-9: the server learns which doses are covered when iOS answers with the ids in capitals", async () => {
+  const { client, alarms, keeping, reports } = setUp();
+  const replace = alarms.clock.replace.bind(alarms.clock);
+  alarms.clock.replace = async (planned) => (await replace(planned)).map((id) => id.toUpperCase());
+  await addMedicines(client);
+  await register(client);
+  await keeping.refresh();
+  expect(alarms.scheduled()).toHaveLength(2);
+  expect(reports.at(-1)).toEqual(alarms.scheduled().map(({ id }) => id));
   keeping.stop();
 });
 
