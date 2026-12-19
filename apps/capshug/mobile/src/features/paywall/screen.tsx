@@ -84,17 +84,11 @@ export function PaywallScreen({
         purchaseCompleted: (plan) => {
           analytics.purchaseCompleted({ period: plan.period, free_trial: plan.freeTrial });
           noteFirstPlanBought();
-          onSubscribed?.();
         },
-        purchasesRestored: () => {
-          analytics.purchasesRestored();
-          onSubscribed?.();
-        },
-        subscriptionChecked: (active) => {
-          analytics.subscriptionChecked({ active });
-          if (active) onSubscribed?.();
-        },
+        purchasesRestored: () => analytics.purchasesRestored(),
+        subscriptionChecked: (active) => analytics.subscriptionChecked({ active }),
       }}
+      onSubscribed={onSubscribed}
       t={(text) => t(wording[text])}
       checkFailure={(error) => problemMessage(t, error)}
       header={accountHeader ? <AccountHeader /> : null}
