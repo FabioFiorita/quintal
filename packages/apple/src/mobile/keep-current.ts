@@ -1,25 +1,24 @@
-import { endsSession, type CapshugClient } from "@capshug/client";
-import { isTransient } from "@quintal/api/client";
-import type { WidgetShelf } from "@quintal/apple";
-import type { ErrorReporting } from "@quintal/integrations/mobile";
-import type { QueryClient } from "@tanstack/react-query";
-import { onScheduleChange } from "../reminders/schedule-changes.ts";
+import { endsSession, isTransient } from "@quintal/api/client";
+import type { WidgetShelf } from "./widgets.ts";
+
+export interface WidgetSource {
+  readonly server: string | null;
+  readonly snapshot: () => Promise<unknown>;
+  readonly onChange: (refresh: () => void) => () => void;
+  readonly ready: Promise<unknown>;
+  readonly report: (error: unknown) => void;
+}
 
 export function keepWidgetsCurrent({
-  shelf,
-  client,
-  queryClient,
   server,
+  snapshot,
+  onChange,
   ready,
-  reporting,
+  report,
+  shelf,
   appReturns,
-}: {
+}: WidgetSource & {
   shelf: WidgetShelf;
-  client: CapshugClient;
-  queryClient: QueryClient;
-  server: string | null;
-  ready: Promise<unknown>;
-  reporting: ErrorReporting;
   appReturns: (onReturn: () => void) => () => void;
 }) {
   let running: Promise<void> | null = null;
@@ -27,7 +26,7 @@ export function keepWidgetsCurrent({
 
   async function write() {
     try {
-      await shelf.writeSnapshot({ server, snapshot: await client.widgetSnapshot() });
+      await shelf.writeSnapshot({ server, snapshot: await snapshot() });
     } catch (error) {
       if (!endsSession(error)) throw error;
       await shelf.writeSnapshot(null);
@@ -40,7 +39,7 @@ export function keepWidgetsCurrent({
     do {
       again = false;
       await write().catch((error: unknown) => {
-        if (!isTransient(error)) reporting.report(error, { where: "app", fatal: false });
+        if (!isTransient(error)) report(error);
       });
     } while (again);
   }
@@ -56,7 +55,7 @@ export function keepWidgetsCurrent({
     return running;
   }
 
-  const stopChanges = onScheduleChange(client, queryClient, refresh);
+  const stopChanges = onChange(() => void refresh());
   const stopReturns = appReturns(() => void refresh());
   void refresh();
   return {

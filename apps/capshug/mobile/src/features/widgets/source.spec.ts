@@ -9,12 +9,13 @@ import {
 } from "@capshug/client";
 import { createLocalCapshugClient } from "@capshug/client/local";
 import type { WidgetSnapshot } from "@capshug/contracts";
+import { keepWidgetsCurrent } from "@quintal/apple";
 import { createLocalWidgetShelf } from "@quintal/apple/local";
 import { errorContextSchema } from "@quintal/integrations/mobile";
 import { createLocalErrorReporting } from "@quintal/integrations/error-reporting/local";
 import { MutationObserver, QueryClient } from "@tanstack/react-query";
 import { expect, test, vi } from "vitest";
-import { keepWidgetsCurrent } from "./keep-current.ts";
+import { doseWidgetSource } from "./source.ts";
 
 const server = "https://capshug.example";
 
@@ -30,12 +31,14 @@ function setUp() {
   const errors = createLocalErrorReporting(errorContextSchema);
   let returnToApp = () => {};
   const keeping = keepWidgetsCurrent({
+    ...doseWidgetSource({
+      client,
+      queryClient,
+      server,
+      ready: Promise.resolve(),
+      reporting: errors.reporting,
+    }),
     shelf: widgets.shelf,
-    client,
-    queryClient,
-    server,
-    ready: Promise.resolve(),
-    reporting: errors.reporting,
     appReturns(onReturn) {
       returnToApp = onReturn;
       return () => {};

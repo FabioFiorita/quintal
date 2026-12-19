@@ -53,10 +53,14 @@ export function ListDetailScreen({
   listId,
   tagId,
   started = false,
+  adding = false,
+  onAdding,
 }: {
   listId: string;
   tagId?: string;
   started?: boolean;
+  adding?: boolean;
+  onAdding?: () => void;
 }) {
   const { t, locale } = useLanguage();
   const router = useRouter();
@@ -182,6 +186,8 @@ export function ListDetailScreen({
           listKind={detail.kind}
           tagId={filter}
           onAdded={setAdded}
+          opened={adding}
+          onOpened={onAdding}
         />
       )}
     </View>

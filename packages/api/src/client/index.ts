@@ -32,5 +32,6 @@ export {
   type QueuedChange,
   waitsOnThePhone,
 } from "./offline.ts";
+export { followChanges } from "./follow-changes.ts";
 export { useIsOffline } from "./online.ts";
 export { useChangesWaiting } from "./waiting.ts";

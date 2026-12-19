@@ -23,6 +23,7 @@ import {
   v4ImportResultSchema,
   v4ImportStatusSchema,
   v4ActiveListsSchema,
+  widgetSnapshotSchema,
   type V4ActiveLists,
   type V4ImportPayload,
   connectedAssistantsSchema,
@@ -88,7 +89,7 @@ export function createTastikClient(
   const authorize = accountRequest(account);
   const files = options.files ?? fetchFileTransport(options.fetch);
   const api = hc<TastikApp>(baseUrl, { fetch: request }).api;
-  const { lists, subscription, preferences, invitations, imports, oauth } = api;
+  const { lists, subscription, preferences, invitations, imports, oauth, widgets } = api;
   const assistants = api.account.assistants;
   const list = lists[":listId"];
   const item = list.items[":itemId"];
@@ -174,6 +175,12 @@ export function createTastikClient(
       return readResponse(
         await list.$get({ param: { listId } }, { init: { signal } }),
         listDetailSchema,
+      );
+    },
+    async widgetSnapshot(signal?: AbortSignal) {
+      return readResponse(
+        await widgets.lists.$get(undefined, { init: { signal } }),
+        widgetSnapshotSchema,
       );
     },
     watchList(listId: string, watch: ListWatch) {

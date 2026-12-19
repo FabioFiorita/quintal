@@ -12,6 +12,10 @@
     "typecheck": "tsc",
     "test": "vitest run"
   },
+  "dependencies": {
+    "@quintal/api": "workspace:*",
+    "@tanstack/react-query": "catalog:"
+  },
   "devDependencies": {
     "@types/node": "catalog:",
     "expo": "catalog:",
@@ -22,6 +26,7 @@
   },
   "peerDependencies": {
     "expo": "catalog:",
-    "expo-secure-store": "catalog:"
+    "expo-secure-store": "catalog:",
+    "react-native": "catalog:"
   }
 }

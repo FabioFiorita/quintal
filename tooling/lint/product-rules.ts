@@ -422,7 +422,7 @@ const noMutationCache = {
         context.report({
           node,
           message:
-            "Unfiltered MutationCache listeners react to background and fallback mutations and can trigger endless retries. Use a filtered subscriber such as onScheduleChange.",
+            "Unfiltered MutationCache listeners react to background and fallback mutations and can trigger endless retries. Use a filtered subscriber such as followChanges from @quintal/api/client.",
         });
       },
     };

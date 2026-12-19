@@ -3,7 +3,7 @@ import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-test
 import { TastikApiError, TastikContractError } from "@tastik/client";
 import type { ListSeed } from "@tastik/client/local";
 import type { SmartAddDraft } from "@tastik/contracts";
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { FirstList, useTestScreen } from "../../testing/screen.tsx";
 import { ListDetailScreen } from "./screen.tsx";
@@ -523,6 +523,18 @@ describe("quick add on the phone", () => {
       .element(page.getByText("You've reached this month's limit. It resets on January 1."))
       .toBeVisible();
     await expect.element(field("Add an item")).toHaveValue("milk, eggs");
+  });
+
+  test("WGT-1: the widget's plus opens the list ready to type, once", async () => {
+    const onAdding = vi.fn<() => void>();
+    await show(
+      <FirstList
+        screen={(listId) => <ListDetailScreen listId={listId} adding onAdding={onAdding} />}
+      />,
+      { lists: [groceries] },
+    );
+    await expect.element(field("Add an item")).toHaveFocus();
+    expect(onAdding).toHaveBeenCalledTimes(1);
   });
 
   test("the mic in the field fills quick add with what was said", async () => {

@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [capshug]
+        app: [capshug, tastik]
     defaults:
       run:
         working-directory: apps/${{ matrix.app }}/mobile
