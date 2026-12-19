@@ -26,9 +26,9 @@ private enum Sample {
   static let portugueseWidget = TastikListWidget(locale: Locale(identifier: "pt-BR"))
 
   private static func entries(names: [String], items: [[String]]) -> [ListEntry] {
-    let simple = list(names[0], "cart", "green", items[0].enumerated().map { simple($1, $0 == 1) })
+    let simple = list(names[0], "cart", "green", items[0].enumerated().map { ticking($1, $0 == 1) })
     let readOnly = list(
-      names[0], "cart", "green", items[0].enumerated().map { simple($1, $0 == 1) }, readOnly: true)
+      names[0], "cart", "green", items[0].enumerated().map { ticking($1, $0 == 1) }, readOnly: true)
     let stepper = list(
       names[1], "house", "blue", items[1].enumerated().map { counted($1, Double($0)) })
     let calculator = list(
@@ -39,13 +39,13 @@ private enum Sample {
     let multi = list(
       names[4], "luggage", "teal",
       [
-        simple(items[4][0], true), counted(items[4][1], 4), costing(items[4][2], 23.4),
+        ticking(items[4][0], true), counted(items[4][1], 4), costing(items[4][2], 23.4),
         card(items[4][3], .doing),
       ])
     let empty = list(names[0], "cart", "green", [])
     let shown = [simple, stepper, calculator, kanban, multi, readOnly, empty]
     return shown.map { ListEntry(date: .now, state: .list($0)) }
-      + [.listGone, .noLists, .signedOut].map { ListEntry(date: .now, state: $0) }
+      + [ListEntry.State.listGone, .noLists, .signedOut].map { ListEntry(date: .now, state: $0) }
   }
 
   private static func list(
@@ -58,7 +58,7 @@ private enum Sample {
       readOnly: readOnly, items: items)
   }
 
-  private static func simple(_ name: String, _ done: Bool) -> WidgetItem {
+  private static func ticking(_ name: String, _ done: Bool) -> WidgetItem {
     WidgetItem(id: name, name: name, kind: .simple, done: done)
   }
 
