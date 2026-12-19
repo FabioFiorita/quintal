@@ -259,9 +259,9 @@ export default {
   "privacy.services.3":
     "Your device or browser turns speech into text and may use an online speech service. Tastik’s server doesn’t receive the audio. You can edit the text before sending it.",
   "privacy.services.4":
-    "When you describe a list, Tastik sends your description to OpenAI. Smart Add sends OpenAI your note, the list’s name and type, and all tag names on that list. You can turn off AI features in Settings or Account.",
+    "When you describe a list, Tastik sends your description to our AI provider, Anthropic. Smart Add sends it your note, the list’s name and type, and all tag names on that list. You can turn off AI features in Settings or Account.",
   "privacy.services.5":
-    "Tastik asks OpenAI not to save responses for later use. By default, OpenAI doesn’t train its models on this data. It may keep requests and responses for up to 30 days to detect abuse, or longer if required by law or needed to protect people or services.",
+    "By default, Anthropic doesn’t use what Tastik sends, or the AI’s answers, to train its models, and deletes both within 30 days. If Anthropic’s systems flag something as breaking its usage policy, it can keep that content for up to 2 years. It may also keep data longer when the law requires it or to act on misuse.",
   "privacy.keep.title": "How long it's kept",
   "privacy.keep.1":
     "Your lists stay until you delete them. A deleted list can remain in Cloudflare's recovery copies for up to 30 days. Visit and error records are kept for up to one year, then deleted.",
@@ -671,6 +671,8 @@ export default {
   "smartAdd.placeholder": "Describe your items…",
   "smartAdd.tooLong":
     "Smart Add takes up to {{number}} characters at a time. Shorten the text or add it in parts.",
+  "smartAdd.asOneItem":
+    "AI features aren't available right now. Your text became one item. Edit it, or add items one by one.",
   "smartAdd.cut": "Only the first {{number}} items were added.",
   "list.addShortcut": "Add (Enter)",
   "account.everything": "Your account and lists",
@@ -907,9 +909,9 @@ export default {
   "dictation.error.no_speech": "Tastik didn't hear anything. Try again.",
   "dictation.error.failed": "Dictation stopped. Try again.",
   "smartAdd.action": "Smart Add",
-  "aiConsent.title": "Send it to OpenAI?",
+  "aiConsent.title": "Allow AI features?",
   "aiConsent.detail":
-    "Smart Add (Organize on mobile) sends OpenAI your note, the list’s name and type, and all tag names. Describe a list sends only your description. OpenAI doesn't use this data for training by default. It may keep it for up to 30 days to detect abuse. You can turn AI features off at any time.",
+    "For Smart Add (Organize on mobile), Tastik sends your note, the list’s name and type, and all its tag names to our AI provider, Anthropic. For Describe a list, it sends only your description. You can turn this off in Settings or Account.",
   "aiConsent.privacy": "Privacy Policy",
   "aiConsent.notNow": "Not now",
   "aiConsent.allow": "Allow",
@@ -931,7 +933,8 @@ export default {
   "lists.describeIt": "Describe a list",
   "lists.description": "Description",
   "lists.descriptionPlaceholder": "Packing for a beach weekend",
-  "lists.describeFailed": "Tastik couldn't make that list. Try again.",
+  "lists.describeFailed":
+    "AI features aren't available right now. Create the list by name, or try again later.",
   "ai.limitReached": "You've reached this month's limit. It resets on {{date}}.",
   "onboarding.continue": "Continue",
   "onboarding.back": "Back",

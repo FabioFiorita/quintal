@@ -151,12 +151,14 @@ describe("Your rhythm chapters", () => {
     expect((await harness.client.rhythmProfile()).chapters[0]?.sentences).toEqual(written(facts));
   });
 
-  test("RHY-4: when the model fails, the chapter shows its facts as plain lines", async () => {
+  test("RHY-4: when the model fails, the chapter shows its facts as plain lines after one request", async () => {
+    let writeChapter;
     await show(<RhythmChapterRoute />, {
       ...deviceClock,
       before: async (client) => {
         await takeDoses(client, 50);
         client.chapterModel.breakDown(true);
+        writeChapter = vi.spyOn(client, "writeChapter");
       },
     });
     await expect
@@ -165,6 +167,7 @@ describe("Your rhythm chapters", () => {
     await expect
       .element(page.getByRole("button", { name: /^On time: \d+% of 50 doses$/ }))
       .toBeVisible();
+    expect(writeChapter).toHaveBeenCalledOnce();
   });
 
   test("RHY-4 in Portuguese: the plain lines read in Portuguese", async () => {

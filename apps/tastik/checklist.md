@@ -645,7 +645,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ## AI and assistants
 
-All AI goes through one integration built on TanStack AI, with OpenAI Luna as the model (AI-10). Every check uses the local adapter.
+All AI goes through one integration built on TanStack AI, with Anthropic as the provider (AI-10). Every check uses the local adapter.
 
 ### AI-1 Connect an AI assistant (site promises this)
 
@@ -687,7 +687,7 @@ All AI goes through one integration built on TanStack AI, with OpenAI Luna as th
 
 ### AI-7 Smart Add
 
-- Does: A messy note ("milk, a dozen eggs, 2 coffee 8.90") becomes typed items with values. If the model fails, it becomes one plain item. Each account has a monthly cap.
+- Does: A messy note ("milk, a dozen eggs, 2 coffee 8.90") becomes typed items with values. If the model fails, it becomes one plain item and the app says AI features aren't available right now. Each account has a monthly cap.
 - Surfaces: web, ios, desktop, server
 - Check: server: the local model returns 3 typed items → 3 items with their values; a model error → one plain item; past the cap → `ai_limit_reached`.
   - web and phone: the same three cases from quick add, the last naming the day the cap resets and keeping the note.
@@ -698,7 +698,7 @@ All AI goes through one integration built on TanStack AI, with OpenAI Luna as th
 - Does: "Packing for a beach weekend" becomes a ready list: name, kind, icon and 4–12 items.
 - Surfaces: web, ios, desktop, server
 - Check: the local model returns a list → it opens with its items.
-  - web and phone: a model error → Try again; past the cap → the day the cap resets.
+  - web and phone: a model error → AI features aren't available right now, and the list can be made by name; past the cap → the day the cap resets.
 
 ### AI-9 Dictation in the add field
 
@@ -709,7 +709,7 @@ All AI goes through one integration built on TanStack AI, with OpenAI Luna as th
 
 ### AI-10 Ask before AI, and turn it off
 
-- Does: The first Smart Add or Describe a list on a device asks first, naming OpenAI, what is sent (what was typed, and for Smart Add the list's name and kind) and that OpenAI doesn't train on it by default and may keep it for up to 30 days to detect abuse, with a link to the Privacy Policy. Not now sends nothing. Allow sends it and isn't asked again on that device. AI features (Settings → Preferences on the phone, Account on the web) turns both off: Smart Add and Describe a list disappear, and turning them back on asks again.
+- Does: The first Smart Add or Describe a list on a device asks first to allow AI features, naming Anthropic as the AI provider and what is sent (what was typed, and for Smart Add the list's name, kind and tag names), with a link to the Privacy Policy. Not now sends nothing. Allow sends it and isn't asked again on that device. AI features (Settings → Preferences on the phone, Account on the web) turns both off: Smart Add and Describe a list disappear, and turning them back on asks again.
 - Surfaces: web, ios, desktop
 - Check: web and phone: with nothing allowed, Smart Add and Describe a list → the question; Not now → no AI request; Allow → the request goes and the next one doesn't ask. AI features off in Account → no Smart Add button and no Describe a list; on again → they return and ask first.
 

@@ -252,7 +252,7 @@ test("a client holding its own session never sends the server's cookie", async (
   expect(new Set(sent)).toEqual(new Set(["omit"]));
 });
 
-test("unversioned generation routes never reach OpenAI", async () => {
+test("routes from before Claude never reach the model, so an older client can't send to it", async () => {
   sources = { now: () => "2026-01-15T10:00:00.000Z", newId: () => crypto.randomUUID() };
   await server.reset();
   const session = memorySessionStore();
@@ -262,18 +262,30 @@ test("unversioned generation routes never reach OpenAI", async () => {
     authorization: `Bearer ${await session.get()}`,
     "content-type": "application/json",
   };
-  const smartAdd = await server.fetch(`${url}/api/lists/${list.id}/items/smart-add`, {
-    method: "POST",
-    headers,
-    body: JSON.stringify({ note: "milk" }),
-  });
-  const describe = await server.fetch(`${url}/api/lists/describe`, {
-    method: "POST",
-    headers,
-    body: JSON.stringify({ id: client.newId(), description: "Weekend packing list" }),
+  const note = { note: "milk" };
+  const description = { id: client.newId(), description: "Weekend packing list" };
+  const post = async (path: string, body: unknown) =>
+    (
+      await server.fetch(`${url}/api/lists/${path}`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(body),
+      })
+    ).status;
+  expect({
+    smartAdd: await post(`${list.id}/items/smart-add`, note),
+    describe: await post("describe", description),
+    smartAddForOpenAi: await post(`${list.id}/items/smart-add-openai-v1`, note),
+    previewForOpenAi: await post(`${list.id}/items/preview-openai-v1`, note),
+    describeForOpenAi: await post("describe-openai-v1", description),
+  }).toEqual({
+    smartAdd: 404,
+    describe: 404,
+    smartAddForOpenAi: 404,
+    previewForOpenAi: 404,
+    describeForOpenAi: 404,
   });
   expect(server.ai.requests).toHaveLength(0);
-  expect([smartAdd.status, describe.status]).toEqual([404, 404]);
 });
 
 test("Smart Add asks the model with the list's name, kind and tags, and tells the list's room", async () => {

@@ -261,9 +261,9 @@ export default {
   "privacy.services.3":
     "O aparelho ou navegador transforma sua fala em texto e pode usar um serviço de voz pela internet. O servidor do Tastik não recebe o áudio. Você pode editar o texto antes de enviar.",
   "privacy.services.4":
-    "Quando você descreve uma lista, o Tastik envia sua descrição à OpenAI. A Adição inteligente envia à OpenAI sua anotação, o nome e o tipo da lista e os nomes de todas as etiquetas dela. Você pode desativar os recursos de IA em Ajustes ou Conta.",
+    "Quando você descreve uma lista, o Tastik envia sua descrição à Anthropic, nossa fornecedora de IA. A Adição inteligente envia a ela sua anotação, o nome e o tipo da lista e os nomes de todas as etiquetas dela. Você pode desativar os recursos de IA em Ajustes ou Conta.",
   "privacy.services.5":
-    "O Tastik pede à OpenAI que não salve as respostas para uso posterior. Por padrão, a OpenAI não usa esses dados para treinar modelos. Ela pode guardar pedidos e respostas por até 30 dias para detectar abusos, ou por mais tempo se a lei exigir ou se for necessário para proteger pessoas ou serviços.",
+    "Por padrão, a Anthropic não usa o que o Tastik envia, nem as respostas da IA, para treinar modelos, e apaga tudo em até 30 dias. Se os sistemas da Anthropic sinalizarem algo como violação da política de uso dela, ela pode guardar isso por até 2 anos. Ela também pode guardar dados por mais tempo quando a lei exigir ou para agir contra o uso indevido.",
   "privacy.keep.title": "Por quanto tempo fica guardado",
   "privacy.keep.1":
     "Suas listas ficam guardadas até você apagá-las. Uma lista apagada pode continuar nas cópias de recuperação da Cloudflare por até 30 dias. Os registros de visitas e erros ficam guardados por até um ano e depois são apagados.",
@@ -679,6 +679,8 @@ export default {
   "smartAdd.placeholder": "Descreva os itens…",
   "smartAdd.tooLong":
     "A adição inteligente aceita até {{number}} caracteres por vez. Encurte o texto ou adicione em partes.",
+  "smartAdd.asOneItem":
+    "Os recursos de IA não estão disponíveis agora. Seu texto virou um item só. Edite-o ou adicione os itens um a um.",
   "smartAdd.cut": "Só os primeiros {{number}} itens foram adicionados.",
   "list.addShortcut": "Adicionar (Enter)",
   "account.everything": "Sua conta e suas listas",
@@ -920,9 +922,9 @@ export default {
   "dictation.error.no_speech": "O Tastik não ouviu nada. Tente de novo.",
   "dictation.error.failed": "O ditado parou. Tente de novo.",
   "smartAdd.action": "Adição inteligente",
-  "aiConsent.title": "Enviar para a OpenAI?",
+  "aiConsent.title": "Permitir os recursos de IA?",
   "aiConsent.detail":
-    "A Adição inteligente (Organizar no celular ou tablet) envia à OpenAI sua anotação, o nome e o tipo da lista e todos os nomes das etiquetas. Descrever uma lista envia apenas a descrição. Por padrão, a OpenAI não usa esses dados para treinar seus modelos. Ela pode guardá-los por até 30 dias para detectar abusos. Você pode desligar os recursos de IA quando quiser.",
+    "Na Adição inteligente (Organizar no celular ou tablet), o Tastik envia sua anotação, o nome e o tipo da lista e todos os nomes das etiquetas dela à Anthropic, nossa fornecedora de IA. Em Descrever uma lista, envia apenas sua descrição. Você pode desativar isso em Ajustes ou Conta.",
   "aiConsent.privacy": "Política de Privacidade",
   "aiConsent.notNow": "Agora não",
   "aiConsent.allow": "Permitir",
@@ -944,7 +946,8 @@ export default {
   "lists.describeIt": "Descrever uma lista",
   "lists.description": "Descrição",
   "lists.descriptionPlaceholder": "Mala para um fim de semana na praia",
-  "lists.describeFailed": "O Tastik não conseguiu criar essa lista. Tente de novo.",
+  "lists.describeFailed":
+    "Os recursos de IA não estão disponíveis agora. Crie a lista pelo nome ou tente de novo mais tarde.",
   "ai.limitReached": "Você chegou ao limite deste mês. Ele renova em {{date}}.",
   "onboarding.continue": "Continuar",
   "onboarding.back": "Voltar",
