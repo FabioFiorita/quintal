@@ -49,7 +49,7 @@ export function IconButton({
       className={`${size === "default" ? "size-10" : "size-12"} items-center justify-center rounded-4xl ${inset ? "active:opacity-80" : kinds[kind].box} ${selected ? kinds[kind].selected : ""} ${press.dimmed}`}
     >
       {inset ? (
-        <View pointerEvents="none" className="absolute inset-1.5 rounded-4xl bg-primary" />
+        <View pointerEvents="none" className="absolute inset-2 rounded-4xl bg-primary" />
       ) : null}
       <View className={press.content}>
         <Icon

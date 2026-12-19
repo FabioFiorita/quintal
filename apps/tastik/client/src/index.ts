@@ -80,6 +80,7 @@ export {
   useQuickAdd,
   type CreateItemVariables,
 } from "./features/lists/create-item.ts";
+export { typedItems, typedText, worthOrganizing } from "./features/lists/typed-items.ts";
 export { createListMutationOptions, useCreateList } from "./features/lists/create-list.ts";
 export {
   deleteItemMutationOptions,

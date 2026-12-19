@@ -46,7 +46,11 @@ export function KeyboardScreen({ children, footer }: { children: ReactNode; foot
       </KeyboardArea>
       {footer ? (
         <KeyboardFooter inFront={inFront} onHeight={setFooterHeight}>
-          <BottomBar edge className="px-4">
+          <View
+            pointerEvents="none"
+            className="absolute inset-x-0 bottom-full h-6 bg-linear-to-t from-background to-background/0"
+          />
+          <BottomBar edge={false} className="px-4">
             {footer}
           </BottomBar>
         </KeyboardFooter>
