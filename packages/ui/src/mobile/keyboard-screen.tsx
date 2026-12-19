@@ -5,6 +5,7 @@ import { View, type ScrollViewInstance } from "react-native";
 import {
   KeyboardAvoidingView,
   KeyboardAwareScrollView,
+  KeyboardController,
   KeyboardProvider,
   KeyboardStickyView,
   useKeyboardState,
@@ -57,6 +58,10 @@ export function KeyboardScreen({ children, footer }: { children: ReactNode; foot
       ) : null}
     </View>
   );
+}
+
+export function closeKeyboard() {
+  return KeyboardController.dismiss();
 }
 
 export function useKeyboardHeight() {

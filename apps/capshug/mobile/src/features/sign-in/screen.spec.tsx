@@ -23,6 +23,7 @@ describe("Capshug's sign-in route", () => {
     const { client, analytics } = await show(<SignInRoute />, { signedIn: false });
     await expect.element(page.getByRole("button", { name: "Sign in" })).toBeVisible();
     expect(page.getByText(/create an account/i).elements()).toHaveLength(0);
+    expect(page.getByRole("checkbox").elements()).toHaveLength(0);
     await page.getByRole("textbox", { name: "Email" }).fill("you@example.com");
     await page.getByLabelText("Password").fill("not the password");
     await page.getByRole("button", { name: "Sign in" }).click();
@@ -47,8 +48,26 @@ describe("Capshug's sign-in route", () => {
     await page.getByLabelText("Senha").fill("correct horse battery");
     await page.getByRole("button", { name: "Criar conta" }).click();
     await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent("Marque a caixa para criar sua conta.");
+    await page
+      .getByRole("checkbox", {
+        name: "Concordo que o Capshug guarde meus remédios e doses para me lembrar e mostrar meu histórico.",
+      })
+      .click();
+    await page.getByRole("button", { name: "Criar conta" }).click();
+    await expect
       .element(page.getByText("Já existe uma conta com esse e-mail. Entre com ela."))
       .toBeVisible();
+  });
+
+  test("the Privacy Policy next to the box opens before there is an account", async () => {
+    await show(
+      <CreateAccountForm onStart={() => undefined} mode="signUp" onModeChange={() => undefined} />,
+      { signedIn: false },
+    );
+    await page.getByRole("link", { name: "Privacy Policy" }).click();
+    expect(routerNavigations()).toEqual(["/privacy"]);
   });
 
   test("sends a reset link in Capshug's words", async () => {

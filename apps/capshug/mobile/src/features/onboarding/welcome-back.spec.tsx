@@ -65,7 +65,12 @@ describe("Capshug welcome back for returning users", () => {
 
     await button("Continue to account").click();
     await expect.element(title("Create your account")).toBeVisible();
+    const agree = page.getByRole("checkbox", {
+      name: "I agree that Capshug can store my medicines and doses to remind me and show my history.",
+    });
+    await expect.element(agree).not.toBeChecked();
     await button("I already have an account").click();
+    await expect.element(agree).not.toBeInTheDocument();
     await expect.element(title("Sign in to your account")).toBeVisible();
 
     await textbox("Email").fill("you@example.com");

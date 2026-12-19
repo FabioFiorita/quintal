@@ -3,6 +3,7 @@ import { Pressable, Text as NativeText, View } from "react-native";
 import { Icon } from "./icon.tsx";
 import { Enter } from "./motion.tsx";
 import { Text } from "./text.tsx";
+import { TickBox } from "./tick-box.tsx";
 
 export interface ChoiceCard<Value extends string = string> {
   value: Value;
@@ -47,11 +48,7 @@ function Card<Value extends string>({
             </NativeText>
           ) : null}
         </View>
-        <View
-          className={`size-6 items-center justify-center border-2 ${many ? "rounded-md" : "rounded-full"} ${picked ? "border-selected bg-selected" : "border-input"}`}
-        >
-          {picked ? <Icon name="check" size={14} bold tone="onSelected" /> : null}
-        </View>
+        <TickBox ticked={picked} round={!many} />
       </View>
       {picked && option.reply ? (
         <Enter from="above" duration={320}>

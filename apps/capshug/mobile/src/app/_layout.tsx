@@ -155,6 +155,11 @@ function Navigator() {
                   focus: () => analytics.screenViewed({ screen: "onboarding", locale }),
                 }}
               />
+              <Stack.Screen
+                name="privacy"
+                options={{ title: t("privacy.title"), headerLargeTitle: false }}
+                listeners={{ focus: () => analytics.screenViewed({ screen: "privacy", locale }) }}
+              />
             </Stack.Protected>
 
             <Stack.Protected guard={reads} redirectTo={firstScreen}>
