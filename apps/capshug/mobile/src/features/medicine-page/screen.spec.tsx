@@ -134,6 +134,7 @@ describe("Capshug's medicine page", () => {
     await expect.element(page.getByText("Keep away from heat")).toBeVisible();
     await expect.element(button("Refill")).toBeVisible();
     await expect.element(button("Take Losartana Potássica")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Past pauses")).not.toBeInTheDocument();
 
     await expect.element(page.getByRole("heading", { name: "Last 30 days" })).toBeVisible();
     await expect
@@ -154,6 +155,21 @@ describe("Capshug's medicine page", () => {
         .elements()
         .filter((label) => !label.closest('[role="button"]')),
     ).toHaveLength(2);
+  });
+
+  test("MPG-1: past pauses show their dates", async () => {
+    await show(<MedicinePageScreen medicineId={losartanaId} />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await losartana(client);
+        vi.setSystemTime(on(12, 5, 9));
+        await client.pauseMedicine(losartanaId, { until: null });
+        vi.setSystemTime(on(12, 8, 9));
+        await client.resumeMedicine(losartanaId);
+      },
+    });
+    await expect.element(page.getByRole("heading", { name: "Past pauses" })).toBeVisible();
+    await expect.element(page.getByText("Dec 5, 2026 to Dec 8, 2026")).toBeVisible();
   });
 
   test("MPG-4: an on-time streak can predate an empty 30-day report", async () => {

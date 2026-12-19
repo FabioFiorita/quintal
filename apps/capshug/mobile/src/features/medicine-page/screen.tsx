@@ -20,7 +20,7 @@ import {
   detailList,
   type Details,
 } from "../../ui/index.ts";
-import { localDate } from "../../ui/dates.ts";
+import { localDate, writeDay } from "../../ui/dates.ts";
 import { useTrackingAccess } from "../paywall/gate.ts";
 import { CountsFrom, OverTime, Outcomes, Spending } from "../reports/screen.tsx";
 import { doseStatusText, refillText } from "../history/wording.ts";
@@ -184,7 +184,7 @@ function RecentActivity({ medicine }: { medicine: Medicine }) {
       />
     );
   }
-  const { doses, refills } = activity.data;
+  const { doses, refills, pauses } = activity.data;
   return (
     <>
       {doses.length > 0 ? (
@@ -221,6 +221,17 @@ function RecentActivity({ medicine }: { medicine: Medicine }) {
                   router.navigate(`/history/${date}/refills/${refill.id}`),
                 )}
               />
+            );
+          })}
+        </Section>
+      ) : null}
+      {pauses.length > 0 ? (
+        <Section title={t("medicinePage.pastPauses")}>
+          {pauses.map(({ startsAt, endsAt }) => {
+            const from = writeDay(localDate(Date.parse(startsAt)), locale);
+            const to = writeDay(localDate(Date.parse(endsAt)), locale);
+            return (
+              <Text key={startsAt}>{from === to ? from : t("reports.range", { from, to })}</Text>
             );
           })}
         </Section>

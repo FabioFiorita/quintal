@@ -462,6 +462,7 @@ export default {
   "medicinePage.streakMany": "{{days}} dias com doses programadas",
   "medicinePage.recentDoses": "Doses recentes",
   "medicinePage.recentRefills": "Reposições recentes",
+  "medicinePage.pastPauses": "Pausas anteriores",
   "medicinePage.recentNotSaved":
     "Suas doses e reposições recentes aparecem quando você voltar a ficar online.",
   "medicinePage.recentDidntLoad": "As doses e reposições recentes não carregaram.",

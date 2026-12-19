@@ -408,6 +408,16 @@ export function inMemoryDatabase(newId: () => string, isMissedBy: typeof missedB
         .filter(({ dueAt }) => dueAt >= from && dueAt < until)
         .sort((a, b) => a.dueAt.localeCompare(b.dueAt))
         .map(withLabel),
+    endedPauses: async (medicineId, now, limit) =>
+      pauses
+        .flatMap(({ startsAt, endsAt, ...pause }) =>
+          pause.medicineId === medicineId && endsAt !== null && endsAt <= now
+            ? [{ startsAt, endsAt }]
+            : [],
+        )
+        .toReversed()
+        .sort((a, b) => b.startsAt.localeCompare(a.startsAt))
+        .slice(0, limit),
     recentDoses: async (medicineId, now, limit) =>
       doses
         .filter((dose) => dose.medicineId === medicineId)

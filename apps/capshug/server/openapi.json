@@ -2409,7 +2409,7 @@
     },
     "/api/medicines/{medicineId}/activity": {
       "get": {
-        "description": "The medicine's latest doses and refills, for any medicine of the account, archived ones included. Works without a subscription.",
+        "description": "The medicine's latest doses, refills and ended pauses, for any medicine of the account, archived ones included. Works without a subscription.",
         "parameters": [
           {
             "schema": {
@@ -2423,7 +2423,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Up to seven of the latest doses taken, skipped or missed, and seven refills",
+            "description": "Up to seven of the latest doses taken, skipped or missed, seven refills and seven ended pauses",
             "content": {
               "application/json": {
                 "schema": {
@@ -2556,9 +2556,28 @@
                       },
                       "maxItems": 7,
                       "description": "The latest refills, newest purchase first. Opening counts, corrections and doses taken are left out."
+                    },
+                    "pauses": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "startsAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "endsAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": ["startsAt", "endsAt"]
+                      },
+                      "maxItems": 7,
+                      "description": "The latest pauses that have ended, newest first. The time an archived medicine spent archived counts as one once it's restored."
                     }
                   },
-                  "required": ["doses", "refills"]
+                  "required": ["doses", "refills", "pauses"]
                 }
               }
             }

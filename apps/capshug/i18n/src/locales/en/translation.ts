@@ -454,6 +454,7 @@ export default {
   "medicinePage.streakMany": "{{days}} days with scheduled doses",
   "medicinePage.recentDoses": "Recent doses",
   "medicinePage.recentRefills": "Recent refills",
+  "medicinePage.pastPauses": "Past pauses",
   "medicinePage.recentNotSaved": "Your recent doses and refills show up when you're back online.",
   "medicinePage.recentDidntLoad": "Recent doses and refills didn't load.",
   "rhythm.title": "Your rhythm",

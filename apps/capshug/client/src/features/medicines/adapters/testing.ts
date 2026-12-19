@@ -507,7 +507,7 @@ export function testCapshugMedicines(
         }),
       );
       const other = await client.createMedicine(medicine());
-      expect(await client.medicineActivity(made.id)).toEqual({ doses: [], refills: [] });
+      expect(await client.medicineActivity(made.id)).toMatchObject({ doses: [], refills: [] });
 
       clock.now = "2026-12-04T19:30:00.000Z";
       const due = (time: string) =>

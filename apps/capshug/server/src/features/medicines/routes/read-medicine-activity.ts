@@ -7,11 +7,12 @@ const route = createRoute({
   method: "get",
   path: "/medicines/{medicineId}/activity",
   description:
-    "The medicine's latest doses and refills, for any medicine of the account, archived ones included. Works without a subscription.",
+    "The medicine's latest doses, refills and ended pauses, for any medicine of the account, archived ones included. Works without a subscription.",
   request: { params: medicineParams },
   responses: {
     200: {
-      description: "Up to seven of the latest doses taken, skipped or missed, and seven refills",
+      description:
+        "Up to seven of the latest doses taken, skipped or missed, seven refills and seven ended pauses",
       content: { "application/json": { schema: medicineActivitySchema } },
     },
     400: errorResponses[400],

@@ -48,6 +48,7 @@ export interface DoseStore {
   dosesById(accountId: string, ids: string[]): Promise<DoseRecord[]>;
   dosesDue(accountId: string, from: string, until: string): Promise<DoseRecord[]>;
   recentDoses(medicineId: string, now: string, limit: number): Promise<DoseRecord[]>;
+  endedPauses(medicineId: string, now: string, limit: number): Promise<EndedPause[]>;
   movementOf(doseId: string): Promise<number | undefined>;
   doseAccount(doseId: string): Promise<string | undefined>;
   resolve(writes: DoseWrite[], now: string): Promise<string[]>;
@@ -98,9 +99,15 @@ export interface History {
   refills: Refill[];
 }
 
+export interface EndedPause {
+  startsAt: string;
+  endsAt: string;
+}
+
 export interface MedicineActivity {
   doses: Dose[];
   refills: Refill[];
+  pauses: EndedPause[];
 }
 
 export interface DoseChanges {
@@ -294,11 +301,12 @@ export async function readMedicineActivity(
   if (owner !== context.accountId) throw new MedicinesError("medicine_not_found");
   const now = context.now();
   const limit = context.rules.limits.recentActivity;
-  const [records, refills] = await Promise.all([
+  const [records, refills, pauses] = await Promise.all([
     context.doses.recentDoses(medicineId, now, limit),
     context.store.recentRefills(medicineId, limit),
+    context.doses.endedPauses(medicineId, now, limit),
   ]);
-  return { doses: records.map((record) => doseOf(record, context, now)), refills };
+  return { doses: records.map((record) => doseOf(record, context, now)), refills, pauses };
 }
 
 async function changesFor(
