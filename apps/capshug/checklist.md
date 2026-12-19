@@ -5,7 +5,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 ## How to read an entry
 
 - **Surfaces** say where the feature ships:
-  - **ios:** the Expo app on iPhone and iPad, iOS 27 or later.
+  - **ios:** the Expo app on iPhone and iPad, iOS 26.1 or later.
   - **server:** the API under `/api`, on a Cloudflare Worker.
 - **Checks** are scripted and use the local adapters unless they say otherwise:
   - **server:** a spec against a local Worker.
@@ -997,7 +997,7 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 
 ### PLT-1 iPhone app as an update
 
-- Does: Same App Store listing and bundle ID as the old app, iOS 27 or later. People still on iOS 26 keep the old app's last version, which the App Store offers them.
+- Does: Same App Store listing, bundle ID and minimum iOS (26.1) as the old app, so anyone who can run the old app gets the update.
 - Surfaces: ios
 - Check: the release build's bundle ID equals the live app's, and the build refuses a lower deployment target.
 
