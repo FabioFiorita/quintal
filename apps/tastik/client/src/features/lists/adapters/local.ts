@@ -23,6 +23,7 @@ import {
   bulkItemsSchema,
   searchQuerySchema,
   searchResultsSchema,
+  searchText,
   type SearchResult,
   createTagSchema,
   renameTagSchema,
@@ -1173,8 +1174,8 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       stopIfAborted(signal);
       const me = await begin("search");
       const { q } = parse(searchQuerySchema, { q: text });
-      const needle = q.toLocaleLowerCase();
-      const has = (value: string) => value.toLocaleLowerCase().includes(needle);
+      const needle = searchText(q);
+      const has = (value: string) => searchText(value).includes(needle);
       const reference = ({ id, name, kind, icon, color }: StoredList) => ({
         id,
         name,

@@ -11759,10 +11759,10 @@
               "type": "string",
               "minLength": 3,
               "maxLength": 100,
-              "description": "Matches list names, item names and notes, and tag names, ignoring case."
+              "description": "Matches list names, item names and notes, and tag names, ignoring case and Portuguese accents."
             },
             "required": true,
-            "description": "Matches list names, item names and notes, and tag names, ignoring case.",
+            "description": "Matches list names, item names and notes, and tag names, ignoring case and Portuguese accents.",
             "name": "q",
             "in": "query"
           }

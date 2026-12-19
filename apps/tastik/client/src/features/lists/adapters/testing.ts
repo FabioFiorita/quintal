@@ -951,6 +951,32 @@ export function testTastikClient(
       await rejectsWith(client.search("mi"), 400, "invalid_input");
     });
 
+    test("a search ignores capitals and Portuguese accents, in what is saved and in what is typed", async () => {
+      const list = await client.createList({
+        id: client.newId(),
+        name: "ÁGUA e pão",
+        kind: "simple",
+      });
+      await client.createItem(list.id, { id: client.newId(), name: "Água com gás" });
+      await client.createItem(list.id, {
+        id: client.newId(),
+        name: "Jarra",
+        notes: "Para a água da MAÇÃ",
+      });
+      await client.createItem(list.id, { id: client.newId(), name: "Avó" });
+      await client.createTag(list.id, { id: client.newId(), name: "Águas" });
+      for (const typed of ["água", "agua", "ÁGUA", "Agua"]) {
+        const { results } = await client.search(typed);
+        expect(results.map(({ match }) => match).sort()).toEqual(["item", "item", "list", "tag"]);
+      }
+      const items = async (typed: string) =>
+        (await client.search(typed)).results.map(
+          (found) => found.match === "item" && found.item.name,
+        );
+      expect(await items("maca")).toEqual(["Jarra"]);
+      expect(await items("AVÔ")).toEqual(["Avó"]);
+    });
+
     test("counts a kanban item as done when it reaches Done", async () => {
       const list = await listOf("kanban");
       const item = await client.createItem(list.id, { id: client.newId(), name: "Tiles" });

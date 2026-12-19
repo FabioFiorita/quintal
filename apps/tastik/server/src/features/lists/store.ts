@@ -2,6 +2,7 @@ import { listWrites, type FreeEdit } from "./writes/store.ts";
 import { and, asc, count, desc, eq, exists, gt, inArray, isNull, max, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { user } from "@quintal/auth/server";
+import { accentedLetters, searchText } from "@tastik/contracts";
 import type { SQLiteColumn } from "drizzle-orm/sqlite-core";
 import {
   ListsError,
@@ -58,6 +59,16 @@ const listColumns = {
 
 export function nameKey(name: string) {
   return name.toLocaleLowerCase();
+}
+
+const foldedLetters = Object.entries(accentedLetters).flatMap(([plain, accented]) =>
+  Array.from(accented + accented.toUpperCase(), (letter) => `, '${letter}', '${plain}')`),
+);
+const foldStart = sql.raw("replace(".repeat(foldedLetters.length));
+const foldEnd = sql.raw(foldedLetters.join(""));
+
+function searchTextOf(column: SQLiteColumn) {
+  return sql`${foldStart}lower(${column})${foldEnd}`;
 }
 
 export function listPreferenceValues(
@@ -439,8 +450,9 @@ export function listStore(binding: D1Database, free?: FreeEdit): ListStore {
       ]);
     },
     async search(accountId, text, limit) {
-      const needle = text.toLocaleLowerCase();
-      const contains = (column: SQLiteColumn) => gt(sql`instr(lower(${column}), ${needle})`, 0);
+      const needle = searchText(text);
+      const contains = (column: SQLiteColumn) =>
+        gt(sql`instr(${searchTextOf(column)}, ${needle})`, 0);
       const reference = {
         id: lists.id,
         name: lists.name,
