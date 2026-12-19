@@ -112,6 +112,8 @@ export interface HugProps {
 export function Hug({ left, right, width, height, viewBox, delay = 0, apart = false }: HugProps) {
   const progress = useProgress(delay, 700, Easing.out(Easing.back(1.6)), apart);
   const spread = viewBox.width * 0.16;
+  const room = 0.2;
+  const margin = viewBox.width * room;
   const centreX = viewBox.width / 2;
   const centreY = viewBox.height / 2;
   const leftProps = useAnimatedProps(() => {
@@ -124,7 +126,11 @@ export function Hug({ left, right, width, height, viewBox, delay = 0, apart = fa
   });
   return (
     <View aria-hidden>
-      <Svg width={width} height={height} viewBox={`0 0 ${viewBox.width} ${viewBox.height}`}>
+      <Svg
+        width={width * (1 + 2 * room)}
+        height={height}
+        viewBox={`${-margin} 0 ${viewBox.width + 2 * margin} ${viewBox.height}`}
+      >
         <AnimatedGroup animatedProps={leftProps}>{left}</AnimatedGroup>
         <AnimatedGroup animatedProps={rightProps}>{right}</AnimatedGroup>
       </Svg>

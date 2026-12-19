@@ -1,3 +1,4 @@
+import { View } from "react-native";
 import { Circle, Line } from "react-native-svg";
 import { useCSSVariable } from "uniwind";
 import { Hug } from "@quintal/ui/mobile";
@@ -56,14 +57,16 @@ export function CapsuleHeart({
   ]).map((value) => (typeof value === "string" ? value : undefined));
 
   return (
-    <Hug
-      width={width}
-      height={Math.round((width * box.height) / box.width)}
-      viewBox={box}
-      delay={delay}
-      apart={apart}
-      left={<Capsule lobe={{ x: 140, y: 140 }} cap={cap} body={left} />}
-      right={<Capsule lobe={{ x: 440, y: 140 }} cap={cap} body={right} />}
-    />
+    <View className="items-center" style={{ width }}>
+      <Hug
+        width={width}
+        height={Math.round((width * box.height) / box.width)}
+        viewBox={box}
+        delay={delay}
+        apart={apart}
+        left={<Capsule lobe={{ x: 140, y: 140 }} cap={cap} body={left} />}
+        right={<Capsule lobe={{ x: 440, y: 140 }} cap={cap} body={right} />}
+      />
+    </View>
   );
 }
