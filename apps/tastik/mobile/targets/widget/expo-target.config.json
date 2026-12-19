@@ -1,0 +1,7 @@
+{
+  "type": "widget",
+  "displayName": "Tastik",
+  "bundleIdentifier": ".TastikWidgets",
+  "deploymentTarget": "26.0",
+  "entitlements": {}
+}
