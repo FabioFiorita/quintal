@@ -33,6 +33,16 @@ export function shortcutPhrases(wording: Languages) {
   return xcstrings(phraseCatalog(wording, keysStartingWith(wording.en, "shortcut.")));
 }
 
+export function phrasesInSwift(swift: string) {
+  return [...swift.matchAll(/^\s+"(.*\\\(\.applicationName\).*)",?$/gm)]
+    .map(([, phrase = ""]) =>
+      phrase
+        .replace(/\\\(\\\.\$(\w+)\)/g, "${$1}")
+        .replace("\\(.applicationName)", "${applicationName}"),
+    )
+    .sort();
+}
+
 const placeholder = /\{\{\s*(\w+)\s*\}\}/g;
 
 function placeholdersOf(value: string) {
