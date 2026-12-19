@@ -1109,7 +1109,7 @@ export default {
     "On day 5 we email you to say when it ends. On day 7 the yearly plan starts, at {{price}} a year. Cancel at least a day before it ends and you pay nothing.",
   "faq.devices": "Which devices does it work on?",
   "faq.devices.answer":
-    "iPhone and iPad, with iOS 27 or later. Capshug isn't on Android. One subscription covers both, and your medicines show up on each.",
+    "iPhone and iPad, with iOS 26.1 or later. Capshug isn't on Android. One subscription covers both, and your medicines show up on each.",
   "faq.pro": "I bought Pro in the old app. Do I pay again?",
   "faq.pro.answer":
     "No. Sign in, then tap Restore purchases with the Apple Account that bought Pro. If Pro doesn't come back, write to support and we'll sort it out.",

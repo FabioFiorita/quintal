@@ -1126,7 +1126,7 @@ export default {
     "No dia 5, mandamos um e-mail dizendo quando ela termina. No dia 7, começa o plano anual, por {{price}} por ano. Cancele até um dia antes do fim e você não paga nada.",
   "faq.devices": "Funciona em quais aparelhos?",
   "faq.devices.answer":
-    "No iPhone e no iPad, com iOS 27 ou mais recente. O Capshug não tem versão para Android. Uma assinatura vale nos dois, e seus remédios aparecem em cada um.",
+    "No iPhone e no iPad, com iOS 26.1 ou mais recente. O Capshug não tem versão para Android. Uma assinatura vale nos dois, e seus remédios aparecem em cada um.",
   "faq.pro": "Comprei o Pro no app antigo. Pago de novo?",
   "faq.pro.answer":
     "Não. Entre na sua conta e toque em Restaurar compras com a Conta Apple que comprou o Pro. Se o Pro não voltar, escreva para o suporte e a gente resolve.",
