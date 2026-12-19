@@ -59,7 +59,6 @@ export const everydayLists = {
       icon: "airplane",
       color: 0xff9500ff,
       type: "calculator",
-      show_total: 1,
       hide_checkbox: 1,
     }),
     list(4, { name: "Kitchen redo", icon: "hammer", color: 0xaf52deff, type: "kanban" }),
