@@ -44,7 +44,7 @@ New list, Edit list, New item, the item editor, Sharing and Account → Display 
 their main button (Create, Save, Add, Invite, Continue) pinned at the bottom, above the
 keyboard while typing; the fields scroll under it and the last field scrolls fully
 above it. A thin line tops the bar while fields continue under it or the keyboard is
-open, and goes away once everything fits above it. A failed save scrolls to its message at the end of the form. Stop sharing
+open, and goes away once everything fits above it. A failed save shows its message right above the button. Stop sharing
 and Leave stay with the members, and someone who can't invite sees no bar at the
 bottom of Sharing. The import offer pins Bring them in, Try again or Continue the same way,
 with Not now under the text. Renaming a tag and the display name asked before sharing open

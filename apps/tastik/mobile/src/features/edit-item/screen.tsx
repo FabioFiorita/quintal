@@ -45,8 +45,8 @@ function draftProblem(t: Translate, field: DraftProblem): Problem {
   }
 }
 
-function SaveProblem({ problem }: { problem?: Problem }) {
-  return problem?.field === "save" ? <Text variant="error">{problem.message}</Text> : null;
+function saveMessage(problem: Problem | undefined) {
+  return problem?.field === "save" ? problem.message : undefined;
 }
 
 function saveProblem(t: Translate, error: unknown): Problem | undefined {
@@ -236,7 +236,7 @@ function ItemEditor({
   const [failedSaves, setFailedSaves] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
 
-  function refuse(found: Problem | undefined) {
+  function refuse(found: Problem) {
     setProblem(found);
     setFailedSaves(failedSaves + 1);
   }
@@ -269,7 +269,7 @@ function ItemEditor({
             onChangedElsewhere();
             return;
           }
-          refuse(saveProblem(t, error));
+          setProblem(saveProblem(t, error));
         },
       },
     );
@@ -295,8 +295,12 @@ function ItemEditor({
           onChange={setDraft}
         />
         <ItemAttachments listId={item.listId} itemId={item.id} />
-        <SaveProblem problem={problem} />
-        <MainAction label={t("list.save")} onPress={save} loading={updateItem.isPending} />
+        <MainAction
+          label={t("list.save")}
+          onPress={save}
+          loading={updateItem.isPending}
+          problem={saveMessage(problem)}
+        />
       </ActionScreen>
       <ItemMenu
         item={item}
@@ -341,7 +345,7 @@ function NewItemForm({
   const [added, setAdded] = useState<string>();
   const saving = createItem.isPending || files.adding.length > 0;
 
-  function refuse(found: Problem | undefined) {
+  function refuse(found: Problem) {
     setProblem(found);
     setFailedSaves(failedSaves + 1);
   }
@@ -375,7 +379,7 @@ function NewItemForm({
           setDraft(nextDraft(draft));
           setItemId(newId());
         },
-        onError: (error) => refuse(saveProblem(t, error)),
+        onError: (error) => setProblem(saveProblem(t, error)),
       },
     );
   }
@@ -401,12 +405,12 @@ function NewItemForm({
       />
       <SwitchRow label={t("editItem.createAnother")} value={another} onChange={setAnother} />
       {added ? <Text variant="quiet">{added}</Text> : null}
-      <SaveProblem problem={problem} />
       <MainAction
         label={t("try.add")}
         accessibilityLabel={t("editItem.create")}
         onPress={save}
         loading={saving}
+        problem={saveMessage(problem)}
       />
     </ActionScreen>
   );

@@ -71,10 +71,10 @@ export function AddMedicineScreen() {
         afterName={<NameSuggestions typed={draft.name} chosen={chosen} onPick={pick} />}
       />
       {invalid ? <Text variant="error">{t("medicineForm.checkFields")}</Text> : null}
-      {saveProblem ? <Text variant="error">{saveProblem}</Text> : null}
       <MainAction
         label={t("medicineForm.create")}
         loading={createMedicine.isPending}
+        problem={saveProblem}
         onPress={save}
       />
     </ActionScreen>

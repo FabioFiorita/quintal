@@ -119,7 +119,7 @@ function RecordedDose({ date, doseId }: { date: string; doseId: string }) {
 interface Problems {
   time?: string;
   amount?: string;
-  saving?: string;
+  save?: string;
 }
 
 function EditDoseForm({
@@ -155,7 +155,7 @@ function EditDoseForm({
   const scheduled = dose.source === "schedule";
   const failed = (error: unknown) => {
     if (isChanged(error)) onChangedElsewhere();
-    else setProblems({ saving: problemMessage(t, error) });
+    else setProblems({ save: problemMessage(t, error) });
   };
 
   function save() {
@@ -292,11 +292,11 @@ function EditDoseForm({
           />
         </>
       ) : null}
-      {problems.saving ? <Text variant="error">{problems.saving}</Text> : null}
       <MainAction
         label={t("editDose.save")}
         disabled={remove.isPending}
         loading={edit.isPending}
+        problem={problems.save}
         onPress={save}
       />
       <Button

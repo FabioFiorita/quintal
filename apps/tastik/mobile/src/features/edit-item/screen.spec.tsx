@@ -59,7 +59,7 @@ describe("editing an item on the phone", () => {
       expect(await read()).toMatchObject(kind === "stepper" ? { count: 6 } : { stage: "done" });
     });
 
-  test("says a failed save at the end of the form, above the pinned Save, not under the name", async () => {
+  test("says a failed save right above Save, where people see it however long the form is", async () => {
     const ids = { list: "", item: "" };
     function Screen() {
       return <EditItemScreen listId={ids.list} itemId={ids.item} />;
@@ -73,15 +73,9 @@ describe("editing an item on the phone", () => {
       },
     });
     client.failNext("updateItem", new TastikContractError(404, "Not found"));
-    const save = page.getByTestId("keyboard-sticky").getByRole("button", { name: "Save" });
-    await save.click();
-    const problem = page.getByText("That didn't save. Try again.");
-    await expect.element(problem).toBeVisible();
-    const lastField = page.getByRole("textbox", { name: "Link" });
-    expect(
-      lastField.element().compareDocumentPosition(problem.element()) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    const pinned = page.getByTestId("keyboard-sticky");
+    await pinned.getByRole("button", { name: "Save" }).click();
+    await expect.element(pinned.getByText("That didn't save. Try again.")).toBeVisible();
   });
 
   test("reloads the other person's version with a note when the item changed elsewhere, then saves what it shows", async () => {

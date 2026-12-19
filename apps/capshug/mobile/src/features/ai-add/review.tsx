@@ -197,11 +197,11 @@ export function DraftReview({
           onConfirm={() => void confirm([medicine.key])}
         />
       ))}
-      {saveProblem ? <Text variant="error">{saveProblem}</Text> : null}
       <MainAction
         label={several ? t("aiAdd.confirmAll") : t("aiAdd.confirm")}
         disabled={!allReady || saving !== undefined}
         loading={saving?.length === medicines.length}
+        problem={saveProblem}
         onPress={() => void confirm(medicines.map(({ key }) => key))}
       />
     </>
