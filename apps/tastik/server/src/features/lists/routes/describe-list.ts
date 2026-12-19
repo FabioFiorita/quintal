@@ -8,7 +8,7 @@ import { aiContext, aiErrorResponses, errorResponses, listRoutes, listsContext }
 
 const route = createRoute({
   method: "post",
-  path: "/lists/describe-claude-v1",
+  path: "/lists/describe-v1",
   request: { body: jsonBody(describeListSchema) },
   responses: {
     201: {

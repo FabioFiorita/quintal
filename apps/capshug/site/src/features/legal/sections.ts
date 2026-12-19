@@ -1,6 +1,6 @@
 import type { TranslationKey } from "@capshug/i18n";
 import { legalWriter, privacyPolicy, termsOfUse, type LegalSection } from "@capshug/i18n/legal";
-import { serverAddress, supportEmail } from "../../site.ts";
+import { supportEmail } from "../../site.ts";
 
 export type LegalPage = "privacy" | "terms" | "support";
 
@@ -29,4 +29,4 @@ export const legalPages: Record<LegalPage, LegalContent> = {
   },
 };
 
-export const legalText = legalWriter({ email: supportEmail, server: serverAddress });
+export const legalText = legalWriter({ email: supportEmail });

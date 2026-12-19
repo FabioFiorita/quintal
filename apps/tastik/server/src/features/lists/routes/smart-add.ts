@@ -25,7 +25,7 @@ import {
 
 const route = createRoute({
   method: "post",
-  path: "/lists/{listId}/items/smart-add-claude-v1",
+  path: "/lists/{listId}/items/smart-add-v1",
   request: { params: listParams, body: jsonBody(smartAddSchema) },
   responses: {
     201: {
@@ -45,7 +45,7 @@ const route = createRoute({
 
 const previewRoute = createRoute({
   method: "post",
-  path: "/lists/{listId}/items/preview-claude-v1",
+  path: "/lists/{listId}/items/preview-v1",
   request: route.request,
   responses: {
     200: {

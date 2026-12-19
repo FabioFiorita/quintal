@@ -252,7 +252,7 @@ test("a client holding its own session never sends the server's cookie", async (
   expect(new Set(sent)).toEqual(new Set(["omit"]));
 });
 
-test("routes from before Claude never reach the model, so an older client can't send to it", async () => {
+test("unversioned AI routes never reach the model, so a client from before the current consent can't send to it", async () => {
   sources = { now: () => "2026-01-15T10:00:00.000Z", newId: () => crypto.randomUUID() };
   await server.reset();
   const session = memorySessionStore();
@@ -275,16 +275,8 @@ test("routes from before Claude never reach the model, so an older client can't 
   expect({
     smartAdd: await post(`${list.id}/items/smart-add`, note),
     describe: await post("describe", description),
-    smartAddForOpenAi: await post(`${list.id}/items/smart-add-openai-v1`, note),
-    previewForOpenAi: await post(`${list.id}/items/preview-openai-v1`, note),
-    describeForOpenAi: await post("describe-openai-v1", description),
-  }).toEqual({
-    smartAdd: 404,
-    describe: 404,
-    smartAddForOpenAi: 404,
-    previewForOpenAi: 404,
-    describeForOpenAi: 404,
-  });
+    preview: await post(`${list.id}/items/preview`, note),
+  }).toEqual({ smartAdd: 404, describe: 404, preview: 404 });
   expect(server.ai.requests).toHaveLength(0);
 });
 

@@ -43,10 +43,8 @@ describe.each([
   test.each([
     ["consented", true],
     ["consented", false],
-    ["openaiConsent", true],
-    ["openaiConsent", false],
   ])(
-    "a choice saved for an earlier provider (%s) keeps AI on or off (%s) but asks again before Claude",
+    "a choice saved before the current permission (%s) keeps AI on or off (%s) but asks again",
     async (consentField, enabled) => {
       const { storage, saved } = made();
       saved.set(aiChoiceStorageKey, JSON.stringify({ enabled, [consentField]: enabled }));

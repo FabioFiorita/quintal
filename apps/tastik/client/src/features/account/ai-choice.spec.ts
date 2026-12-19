@@ -9,20 +9,17 @@ function browserStorage(saved: Record<string, unknown> = {}) {
   };
 }
 
-test("a permission given for OpenAI never counts for Claude, and the account is asked again", async () => {
-  const storage = browserStorage({
-    "ai-choice:openai-tags:ana": { enabled: true, openaiConsent: true },
-  });
+test("each account gives its own permission, remembered on the device", async () => {
+  const storage = browserStorage({ "ai-choice": { enabled: true, aiConsent: true } });
   expect(await aiChoices(storage)("ana").load()).toEqual({ enabled: true, consented: false });
   await aiChoices(storage)("ana").allow();
   expect(await aiChoices(storage)("ana").load()).toEqual({ enabled: true, consented: true });
   expect(await aiChoices(storage)("bia").load()).toEqual({ enabled: true, consented: false });
 });
 
-test("AI features turned off while OpenAI was the provider stay off until turned on again", async () => {
-  const storage = browserStorage({
-    "ai-choice:openai-tags:ana": { enabled: false, openaiConsent: false },
-  });
+test("AI features an account turned off stay off until turned on again, then ask", async () => {
+  const storage = browserStorage();
+  await aiChoices(storage)("ana").setEnabled(false);
   expect(await aiChoices(storage)("ana").load()).toEqual({ enabled: false, consented: false });
   await aiChoices(storage)("ana").setEnabled(true);
   expect(await aiChoices(storage)("ana").load()).toEqual({ enabled: true, consented: false });

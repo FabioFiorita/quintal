@@ -44,41 +44,30 @@ describe("the privacy, terms and support pages", () => {
         expect(pageText(locale, page)).toContain(supportEmail);
   });
 
-  it("names every service that handles data, and the AI provider, in both languages", () => {
-    for (const locale of locales) {
+  it.each([
+    ["en", "a third-party AI service", "sets no cookies", "never include medicine names"],
+    [
+      "pt-BR",
+      "um serviço de IA de terceiros",
+      "não usa cookies",
+      "nunca incluem nomes de remédios",
+    ],
+  ] as const)(
+    "explains AI, cookies and analytics in %s without naming the AI vendor",
+    (locale, ai, cookies, analytics) => {
       const text = pageText(locale, "privacy");
-      for (const service of [
-        "Cloudflare",
-        "Resend",
-        "Expo",
-        "PostHog",
-        "RevenueCat",
-        "App Store",
-        "Anthropic",
-        "Google",
-        "LGPD",
-      ])
-        expect(text).toContain(service);
-      expect(text).not.toContain("Claude");
-      expect(text).toContain("capshug.fabiofiorita.com");
-    }
-  });
-
-  it("says the website sets no cookies and says what the app's analytics never carry", () => {
-    const text = pageText("en", "privacy");
-    expect(text).toContain("It sets no cookies and stores nothing on your device");
-    expect(text).toContain("never carry medicine names, amounts, times");
-    expect(text).toContain("only whether it was on time or late");
-  });
+      for (const words of [ai, cookies, analytics, "LGPD", "App Store"])
+        expect(text).toContain(words);
+      expect(text).not.toMatch(/Anthropic|Claude|OpenAI/);
+    },
+  );
 
   it("says Capshug isn't medical advice and how a subscription ends", () => {
     const text = pageText("en", "terms");
-    expect(text).toContain("Capshug doesn't give medical advice");
+    expect(text).toContain("doesn't give medical advice");
     expect(text).toContain("You can cancel at any time in the App Store's subscription settings");
-    expect(text).toContain(
-      "Dose reminders continue for 30 days after your subscription ends, then stop",
-    );
-    expect(text).toContain("you can manage up to two medicines for free");
+    expect(text).toContain("dose reminders stop 30 days after your subscription ends");
+    expect(text).toContain("you can track up to two for free");
     expect(text).toContain("You can delete your account at any time in Settings");
   });
 });

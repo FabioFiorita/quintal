@@ -1,15 +1,11 @@
 import { aiChoiceOnDevice, type AiChoiceOnDevice, type AiChoiceStorage } from "@quintal/ai/client";
 
 function accountAiChoice(storage: AiChoiceStorage, accountId: string) {
-  const choiceForClaude = (key: string) => `${key}:claude:${accountId}`;
-  const earlierChoiceForOpenAi = (key: string) => `${key}:openai-tags:${accountId}`;
+  const accountKey = (key: string) => `${key}:${accountId}`;
   return aiChoiceOnDevice({
-    getItem: async (key) =>
-      accountId
-        ? ((await storage.getItem(choiceForClaude(key))) ??
-          (await storage.getItem(earlierChoiceForOpenAi(key))))
-        : JSON.stringify({ enabled: false }),
-    setItem: (key, value) => (accountId ? storage.setItem(choiceForClaude(key), value) : undefined),
+    getItem: (key) =>
+      accountId ? storage.getItem(accountKey(key)) : JSON.stringify({ enabled: false }),
+    setItem: (key, value) => (accountId ? storage.setItem(accountKey(key), value) : undefined),
   });
 }
 

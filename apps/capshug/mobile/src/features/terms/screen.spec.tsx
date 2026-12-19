@@ -8,27 +8,23 @@ import { useTestScreen } from "../../testing/screen.tsx";
 
 const mentions = {
   en: {
-    tracking: "Paused medicines count",
-    advice: "Capshug doesn't give medical advice",
+    advice: "doesn't give medical advice",
     reminders: "A reminder can arrive late or not at all",
+    tracking: "you can track up to two for free",
     pro: "Restore purchases",
-    store: "The App Store sets the final price",
+    window: "dose reminders stop 30 days after your subscription ends",
+    renewal: "It renews automatically",
     law: "the laws of Brazil",
-    server: "what Capshug keeps on its server",
-    ai: "what it sends to its AI provider",
-    analytics: "what its analytics record",
     contact: "support@capshug.fabiofiorita.com",
   },
   "pt-BR": {
-    tracking: "Remédios pausados entram na conta",
-    advice: "O Capshug não dá orientação médica",
+    advice: "não dá orientação médica",
     reminders: "Um lembrete pode atrasar ou não chegar",
+    tracking: "pode acompanhar até dois de graça",
     pro: "Restaurar compras",
-    store: "A App Store define o preço final",
+    window: "os lembretes de dose param 30 dias após o fim da assinatura",
+    renewal: "A renovação é automática",
     law: "as leis do Brasil",
-    server: "o que o Capshug guarda no servidor",
-    ai: "o que envia ao provedor de IA",
-    analytics: "o que as estatísticas de uso registram",
     contact: "support@capshug.fabiofiorita.com",
   },
 } as const;
@@ -37,7 +33,7 @@ describe.each(["en", "pt-BR"] as const)("Capshug's terms of use (%s)", (locale) 
   const { show } = useTestScreen();
   const t = translator(locale);
 
-  test("SET-6: says Capshug isn't medical advice, points to the server, AI provider and analytics in the policy, and who to write to", async () => {
+  test("SET-6: says Capshug isn't medical advice, how subscriptions work and who to write to", async () => {
     await show(<TermsRoute />, { locale });
     await expect
       .element(page.getByRole("heading", { name: t("terms.medical.title") }))
@@ -53,14 +49,12 @@ describe.each(["en", "pt-BR"] as const)("Capshug's terms of use (%s)", (locale) 
     expect(routerNavigations()).toEqual(["/account/privacy"]);
   });
 
-  const titleOf = (title: TranslationKey) => legalWriter({ email: "", server: "" })(t, title);
+  const titleOf = (title: TranslationKey) => legalWriter({ email: "" })(t, title);
 
-  test("SET-6: shows every section the website shows, except the one about the website", async () => {
+  test("SET-6: shows every section the website shows", async () => {
     await show(<TermsRoute />, { locale });
-    for (const { title, websiteOnly } of termsOfUse.sections) {
-      const heading = page.getByRole("heading", { name: titleOf(title) });
-      if (websiteOnly) expect(heading.elements()).toHaveLength(0);
-      else await expect.element(heading).toBeVisible();
+    for (const { title } of termsOfUse.sections) {
+      await expect.element(page.getByRole("heading", { name: titleOf(title) })).toBeVisible();
     }
   });
 });

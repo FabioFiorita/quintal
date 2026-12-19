@@ -182,9 +182,9 @@ test("never reuses device consent or another account's consent for sending tag n
   vi.stubEnv("EXPO_PUBLIC_REVENUECAT_KEY", "test_key");
   vi.stubEnv("EXPO_PUBLIC_TASTIK_INTEGRATIONS", "development");
   const { startIntegrations } = await import("./startup.ts");
-  device.set("ai-choice", JSON.stringify({ enabled: true, openaiConsent: true }));
-  device.set("ai-choice:openai-tags:first", JSON.stringify({ enabled: true, openaiConsent: true }));
-  device.set("ai-choice:openai-tags:off", JSON.stringify({ enabled: false, openaiConsent: false }));
+  device.set("ai-choice", JSON.stringify({ enabled: true, aiConsent: true }));
+  device.set("ai-choice:first", JSON.stringify({ enabled: true }));
+  device.set("ai-choice:off", JSON.stringify({ enabled: false, aiConsent: false }));
   const choice = startIntegrations("en").aiChoice;
   expect(await choice("off").load()).toEqual({ enabled: false, consented: false });
   const first = choice("first");
