@@ -1,158 +1,115 @@
 ---
 name: release
-description: Deploy Tastik or Capshug, build and release their apps, verify each surface and recover from failures.
+description: Deploy Tastik or Capshug, build and release their apps (preview builds and updates included), verify each surface and recover from failures.
 ---
 
 # Release
 
-Use the owner's approval in the conversation once for the agreed product, changes and surfaces.
-A request to prepare a release stops before production. Development rehearsals and routine
-retries within scope need no further approval. Ask before expanding scope, destroying data
-or publishing to a store. A migration outside the agreed release needs separate approval. Run vendor CLIs through the `secret` skill for the product's account.
+## Approval
 
-## Before you start
+The owner's yes in the conversation covers the agreed product, changes and surfaces once. Being asked to
+prepare a release stops before production. Development rehearsals and routine retries within scope need
+no further approval. Ask before expanding the scope, destroying data or publishing to a store. A
+migration outside the agreed release needs its own approval.
 
-1. **Public version.** Keep `apps/<product>/contracts/src/app-version.json` unchanged during
-   iteration. Only bump it when the owner chooses a new public version. EAS increments
-   preview and production build numbers remotely for both products.
-2. **Deployment.** Use a commit on `main` whose Check run passed. Identify each deployment by
-   commit, even when the version is unchanged. Before dispatch, verify that the tip of `main`
-   contains only the agreed changes for the product. Check the run's SHA against that commit.
-3. **Public release.** Reserve immutable `<product>-v<version>` tags for public releases.
-   Never move a tag or replace a published binary. A new public binary after publication
-   needs a new version. Server and site fixes can still deploy independently.
+- **Server, web app, site**: the scoped production deployment.
+- **Mac app**: the owner publishes the GitHub Release. An agent only creates the draft.
+- **Phone update**: each update, passed as `--owner-approved-production`.
+- **Phone binary**: the TestFlight upload. Submitting to App Review is the owner's own step.
+
+Run vendor CLIs through the `secret` skill for the product's account.
+
+## Versions and commits
+
+- Keep `apps/<product>/contracts/src/app-version.json` unchanged until the owner chooses a new public
+  version. EAS increments build numbers remotely.
+- Before dispatch, check that the tip of `main` contains only the agreed changes for the product.
+  Identify a deployment by its commit, since the version often doesn't change.
+- `<product>-v<version>` tags are for public releases. Never move a tag or replace a published binary; a
+  new public binary needs a new version. Server and site fixes deploy independently.
 
 ## Order
 
-| Step | Surface                                   | How                                 | Why here                                                                                           |
-| ---- | ----------------------------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------- |
-| 1    | Server (Tastik's web app ships inside it) | Manual release workflow on main     | It must keep serving every app build people still run, so it goes first and changes only by adding |
-| 2    | Site                                      | The same workflow, after the server | Capshug's server claims its routes on the site's domain before the site deploys                    |
-| 3    | Mac app (Tastik)                          | Manual Mac app workflow             | It may use what the new server added, so its draft is published after the release workflow passes  |
-| 4    | Phone app                                 | By hand, after the workflow passes  | An update or a TestFlight build, then the owner's review submission                                |
+Skip a surface the release doesn't change, and say so in the report. Stop at the first step that fails.
 
-The site's download page reads the newest published Mac release from GitHub each time it opens,
-so publishing the Mac app's draft is what offers it there; the site needs no deploy for it.
-Skip a surface the release doesn't change, and say so in the report. Stop at the first
-step that fails and follow its "When it fails".
+1. **Server**, with Tastik's web app inside. It keeps serving every app build people still run, so it
+   goes first and changes only by adding.
+2. **Site**, in the same workflow. Capshug's server claims its routes on the site's domain first.
+3. **Mac app** (Tastik). It may use what the new server added, so publish its draft after the release
+   workflow passes. The download page reads the newest published release and needs no deploy.
+4. **Phone app**, by hand: an update, or a TestFlight build and the owner's review submission.
 
-## Who approves what
+## Server, web app and site
 
-| Step                  | The owner approves                                                         |
-| --------------------- | -------------------------------------------------------------------------- |
-| Server, web app, site | The scoped production deployment in the conversation                       |
-| Mac app               | Publishing the GitHub Release (an agent creates it as a draft)             |
-| Phone update          | `--owner-approved-production` on `tooling/release/ota.ts`, once per update |
-| Phone binary          | The TestFlight upload; App Review submission is the owner's own step       |
+For an approved production deployment:
+`gh workflow run release.yml --ref main -f product=<product> -f environment=production`. Dispatching
+deploys, with no second approval on GitHub. `tooling/release/deploy.ts` checks the migrations, records a
+D1 restore point, deploys, smoke-tests and rolls back a version that fails. Its run summary says what is
+live and what to do next.
 
-## 1 and 2. Server, web app and site: the release workflow
+- **Migrations only add**, because the previous code runs on the new schema before the deploy and after a
+  rollback. Remove something only once no deployed code reads it: list it under that version in
+  `removals.json` beside the product's migrations and name it in the release PR.
+- **A Durable Object migration ships alone.** `wrangler rollback` can't go back past one, so fix forward.
+- **A Worker's first deploy** needs every name in that environment's `secrets.required` in
+  `apps/<product>/server/wrangler.jsonc` set first, and has nothing to roll back to.
+- **A failed migration** leaves the earlier files applied. Fix it with a new migration in a new commit.
+- **A failed rollback** is a Durable Object migration or an API error. Tell the owner.
+- **Wrong data**: the summary prints the D1 restore command, which erases every write after the bookmark.
+  Only the owner decides it, and never to undo a schema change.
 
-For an approved production deployment run
-`gh workflow run release.yml --ref main -f product=<product> -f environment=production`.
-GitHub allows `main` in both environments. Dispatch starts the run without a second approval.
-A tag push starts neither workflow.
+**Rehearse** after changing the workflow or `deploy.ts`, and before a product's first release: the same
+command with `-f environment=development` deploys `dev.<product>.fabiofiorita.com` and builds the site
+without deploying it. Add `-f rehearse_rollback=true` to watch development roll back.
 
-1. **Plans.** Require a manual run from `main` and a green Check on that exact commit.
-2. **Builds and tests** the server, site and Tastik web app before deploying.
-3. **Deploys the server** through `tooling/release/deploy.ts`. Under the deployment lock,
-   compare migrations against the commit currently serving `/api/health`. An existing Worker
-   must report a known ancestor of the candidate, even for a same-version deploy.
-   Record the live Worker and a D1 restore point, apply migrations, deploy the commit
-   with its SHA built in, and check that `/api/health` answers this version and commit, that
-   `/api/subscription` without a session answers 401 and, for Tastik, that `/app/` serves the
-   web app just built. When the check fails, it rolls the Worker back to the version that was
-   live, if that version answered `/api/health` before the migration, and the job turns red.
-4. **Deploys the site** the same way, checking the home page, `/pt-BR` and `/privacy`.
+**By hand**, `pnpm --filter @tastik/server run deploy:development` (or `@capshug/server`) deploys
+development during work. In an emergency the owner approved, a production or site deploy runs with
+`--owner-approved-emergency` through the `secret` skill, from a clean checkout of the released commit.
 
-Rules that make the way back safe:
+## Mac app (Tastik)
 
-- **Migrations only add.** Between the migration and the deploy, and after any rollback, the
-  previous code runs on the new schema. Removing something waits for a later release, once no
-  deployed code reads it; then list it for that version in `removals.json` beside the
-  product's migrations, as the check's message shows, and name it in the release pull request.
-- **A Durable Object migration ships alone.** `wrangler rollback` can't go back past one.
-- **A Worker's first deploy needs its secrets set first**, for Tastik and Capshug alike:
-  every name in that environment's `secrets.required` in `apps/<product>/server/wrangler.jsonc`.
-- **A Worker's first deploy has nothing to roll back to.** If its check fails, fix forward.
+- **Test build**: `gh workflow run mac-app.yml --ref main` gives a signed, notarized artifact.
+- **Public release**: tag the approved green commit with `git tag tastik-v<version> <commit>`, push the tag
+  and run `gh workflow run mac-app.yml --ref tastik-v<version>`. It puts the files on the tag's draft
+  release; "Re-run all jobs" rebuilds the draft.
+- **Beta**: append `-beta.N` to the tag with a new number each time. Install the first beta by hand. Only
+  beta installations see later ones, and they return to stable when they install a final release.
 
-When it fails:
+An installed copy never moves back a version. To stop a bad release, turn it back into a draft, revert the
+change on `main` and release the next version.
 
-- **Plan, build or migration check fails.** Fix the cause on `main` and start a new run.
-- **A migration fails.** D1 rolls back the failing file; earlier files stay applied, and
-  nothing deploys. Fix it with a new migration in a new commit.
-- **The deploy fails.** Wrangler activates the new version before it attaches routes, custom
-  domains and cron triggers, so the workflow reads the live version again. If the new version
-  went live anyway, it is checked and rolled back like a failed check below. Otherwise the
-  previous code still serves, now on the migrated schema, which works because migrations only
-  add. The summary says which; re-run the job once the cause is fixed.
-- **The check fails.** The workflow already rolled back; its summary says to which version.
-  If the rollback failed, it's a Durable Object migration (fix forward) or an API error (run
-  the command the summary prints). Tell the owner.
-- **Data is wrong.** The summary prints the restore command,
-  `pnpm exec wrangler d1 time-travel restore <database> --bookmark=<bookmark> --env production`,
-  which erases every write after the bookmark: only the owner decides it, and never to undo a
-  schema change.
-- **The site check fails.** The workflow rolled the site back; the server stays released.
+## Phone app
 
-### Rehearsal
+When the commit's native fingerprint equals the build on the App Store, ship an over-the-air update.
+Otherwise build a new binary. Contracts, wording, the version number and app code stay out of the
+fingerprint; native modules and `app.config.ts` are in it.
 
-After any change to the workflow or `deploy.ts`, and before a product's first release,
-rehearse it against development, which nothing in production shares:
-`gh workflow run release.yml --ref main -f product=<product> -f environment=development`. It runs every step above against
-`dev.<product>.fabiofiorita.com` in the `development` environment, and for the
-site builds and checks the live site without deploying. Add `-f rehearse_rollback=true` to fail
-the server's check on purpose and watch development roll back.
+- **Update**: `node tooling/release/ota.ts --app <product> --channel production --owner-approved-production --message "<what changed>"`
+  checks the latest finished cloud build and reaches every compatible install. For a production build made
+  locally, confirm the processed build in App Store Connect and add
+  `--local-ipa <file> --build-number <number> --ipa-sha256 <digest-from-upload>`, on macOS.
+- **Binary**: `pnpm build:ios --profile production` from `apps/<product>/mobile`. Never run the EAS build
+  command directly, because it would reset the App IDs' capabilities.
+- **Roll back** an update with `eas update:rollback` from `apps/<product>/mobile`, or publish the previous
+  one again. A store binary has no rollback: fix it with an update when the fingerprint allows, or a new
+  build with an expedited review.
 
-### By hand, in an emergency
+### Preview
 
-The package scripts call the same `deploy.ts`, so the workflow and the hand path are one path.
-`pnpm --filter @tastik/server run deploy:development` (or `@capshug/server`) deploys
-development by hand during work. A production deploy or a site deploy by hand refuses to run
-outside the workflow unless it ends with `--owner-approved-emergency`, given only when the owner approved that deploy, run
-through the `secret` skill from a clean checkout of the released commit.
+The iPhone preview is an EAS internal build under the same bundle ID as the store app. From
+`apps/<product>/mobile`:
 
-## 3. Mac app (Tastik)
+```sh
+secret expo -- pnpm build:ios --profile preview --non-interactive --no-wait
+secret expo -- pnpm update:preview --message "What changed"
+```
 
-For an agreed Mac test build, run `gh workflow run mac-app.yml --ref main` for a signed artifact.
-For a public release, tag the approved green commit with `git tag tastik-v<version> <commit>`,
-push that tag and run `gh workflow run mac-app.yml --ref tastik-v<version>`. The workflow runs
-on GitHub's macOS runners.
-
-1. **Plans** a main build or validates the tag against Tastik's version and green commit.
-2. **Uses** the `production` environment for signing. It holds the Developer
-   ID certificate (`CSC_LINK`, `CSC_KEY_PASSWORD`) and the App Store Connect key (`ASC_*`).
-3. **Builds, signs and notarizes** with `pnpm --filter @tastik/desktop package:production --notarize`.
-4. **Checks** the app inside the DMG with `pnpm --filter @tastik/desktop check:release <dmg>`:
-   Developer ID signature, notarization ticket, Gatekeeper, and its window opens.
-5. **Only for a tag**, puts the DMG, the ZIP, its `.blockmap` and `latest-mac.yml` on the tag's draft GitHub
-   Release, replacing whatever the draft held. It refuses a release that is already published.
-
-For a Mac beta, append `-beta.N` to the tag, for example `tastik-v5.0.0-beta.1`. Use a new positive number for each build. The workflow creates a new prerelease draft with `beta-mac.yml` and refuses to replace it. Install the first beta manually. Only beta installations see these updates. They return to stable on installing a final release.
-
-For stable releases, the owner publishes the draft once the release workflow has passed; that is when the download
-page and the app's updater see it. Rebuild the draft with "Re-run all jobs" on the run.
-
-When it fails: an installed copy never moves back a version. Turn the release back into a
-draft to stop new downloads, revert the change on `main` and release the next version.
-
-## 4. Phone app
-
-The fingerprint decides: when this commit's native fingerprint equals the build on the App
-Store, ship an over-the-air update; otherwise build a new binary.
-
-- **Update.** After the owner approves this update:
-  `node tooling/release/ota.ts --app <product> --channel production --owner-approved-production --message "<what changed>"`.
-  By default it checks the latest finished cloud build. For a local production build, confirm the processed build in App Store Connect and add `--local-ipa <file> --build-number <number> --ipa-sha256 <digest-from-upload>` on macOS. The wrapper verifies the signed app and its embedded fingerprint. The channel reaches every compatible install.
-- **Binary.** `pnpm build:ios --profile production` from `apps/<product>/mobile`, never the EAS
-  command itself, which would reset the App IDs' capabilities. Upload it to TestFlight; the
-  owner tries it there and submits it for review.
-
-When it fails: roll an update back with `eas update:rollback` from `apps/<product>/mobile`,
-or publish the previous one again. A store binary has no rollback; fix it with an update
-when the fingerprint allows, or a new build with an expedited review.
+`update:preview` refuses to publish when the fingerprint differs from the latest preview build, so make a
+new build first. `build:ios` refuses to start when the entitlements differ from
+`tooling/release/apple-app-ids.ts`; an entitlement the App ID lacks waits for the owner to enable it in the
+Apple Developer portal. Set up iOS credentials with `secret expo -- pnpm credentials:ios`.
 
 ## Report
 
-For each surface: done or skipped, the version and commit now live, the checks that ran, a
-link to the workflow run with its D1 bookmark, and anything the owner still has to do (publish
-the Mac release, submit for review).
+For each surface: done or skipped, the version and commit now live, the checks that ran, the workflow run
+with its D1 bookmark, and what the owner still has to do.

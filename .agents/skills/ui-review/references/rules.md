@@ -1,128 +1,82 @@
 # UI review rules and states
 
+Lint already catches eyebrows (U1), facts chained with "·" (U6), fake pulsing status (U10), trailing arrows
+(U21), generic labels (U22), edge stripes (U24), dashes, semicolons and the usual AI vocabulary in literal
+text. Look for the same problems where lint can't see them, such as a label built from variables, and for the
+rest here.
+
 ## Copy
 
-- **U1 Eyebrows.** Small uppercase or letter-spaced text above a heading, or a chip with a
-  dot. Delete; the heading names the section.
-- **U2 Decorative numbering.** "01 02 03" on cards. Delete, unless people follow the steps
-  in order.
-- **U3 Subtitle reflex.** A line under every heading, or a reassurance under a button
-  ("Cancel anytime"). Keep it only when it states a fact the screen doesn't already show.
-- **U4 Botsplaining.** Text that narrates what the element visibly does ("Use the form
-  below to add an item"). Delete. Empty states, errors and destructive confirmations
-  stay, edited to one or two plain sentences: what happened, and what to do next.
-- **U5 Design notes.** "(updates in real time)", text about how the screen was built.
-  Delete.
-- **U6 Status strings.** Facts chained with "·", "•" or "|". Give each fact its own place (a second line, a trailing value, a quieter weight or colour), or keep the one people act on. The browser tab title keeps it ("Privacy · Tastik").
-- **U7 Labelling everything.** A placeholder, helper text or icon that repeats the
-  visible label. Keep the label; keep a placeholder only when it shows a format, and
-  helper text only for a constraint nobody could guess ("At least 8 characters").
-- **U8 Slogans.** "Built different." One sentence that names the thing and what it does,
-  or nothing.
-- **Length.** A section heading, card title or short caption in an app screen stays at
-  five words or fewer. Hero headings, empty states, errors and form constraints are
-  exempt.
-- **U21 Arrows.** No arrow after a link or button label; ↗ only for a link that leaves
-  the site. A back link's leading ← and an icon-only Next or Previous with an accessible
-  name are fine.
-- **U22 Generic names.** "Learn more", "Submit", "OK". Name the destination or result.
-- **U26 Repeated context.** Never repeat surrounding context or the parent heading or row
-  noun in a button label: `Subscribe` beside `$19.99 a year`, `Add` beside `New tag`, `+`
-  beside `Files`.
+- **U2 Decorative numbering.** "01 02 03" on cards goes, unless people follow the steps in order.
+- **U3 Subtitle reflex.** A line under every heading, or a reassurance under a button, goes unless it states a
+  fact the screen doesn't already show.
+- **U4 Botsplaining.** Text that narrates what the element visibly does goes. Empty states, errors and
+  destructive confirmations stay, in one or two plain sentences: what happened and what to do next.
+- **U5 Design notes.** "(updates in real time)" and other text about how the screen was built goes.
+- **U6 Status strings.** Give each fact its own place (a second line, a trailing value, a quieter weight), or
+  keep the one people act on. The browser tab title is the exception ("Privacy · Tastik").
+- **U7 Labelling everything.** A placeholder stays only when it shows a format, and helper text only for a
+  constraint nobody could guess ("At least 8 characters").
+- **U8 Slogans.** One sentence that names the thing and what it does, or nothing.
+- **U26 Repeated context.** A button doesn't repeat its heading or row: `Subscribe` beside `$19.99 a year`,
+  `Add` beside `New tag`, `+` beside `Files`.
+- **Length.** A section heading, card title or caption in an app screen has five words or fewer. Hero headings,
+  empty states, errors and form constraints are exempt.
 
-## Writing
-
-Apply to every sentence you keep or write, in each language by its own intent:
-
-- No em dashes, and no spaced hyphens used as dashes (unslop 13). No colon joining two
-  clauses (14).
-- Plain words (7, 31): not "seamless", "elevate", "unlock", "leverage", "utilize". No
-  abstract metaphors (26) or mannered prose (32).
-- Say "is" and "has" (8), state the point instead of "not just X, but Y" (9), don't force
-  groups of three (10), and don't invent ranges ("from students to teams", 12).
-- One name per thing (11): if the product says "list", never "board" or "space" for the
-  same thing.
-- Sentence case (17), except product terms the product already capitalises.
-- Cut filler ("in order to", 23), adverbs (30) and generic conclusions (25). One idea per
-  sentence (28), active voice (29). Say what it does, not how it feels (27).
-- Labels, buttons and tabs are fragments by design; 28, 29 and 32 apply to sentences.
+For every sentence, in each language by its own intent: plain words, "is" and "has", active voice, one idea,
+no filler, no metaphors, no "not just X, but Y", no forced groups of three. Say what it does, not how it feels.
+One name per thing: if the product says "list", never "board" or "space" for it. Sentence case, except terms the
+product capitalizes.
 
 ## Decoration
 
-The test for real state: the element renders from a condition or a value. Markup that
-always renders with fixed text is decoration.
+Markup that always renders with fixed text is decoration; real state renders from a condition or a value.
 
-- **U9 Badges** ("New", "Beta", "Popular") stay only when bound to real data.
-- **U10 Status dots** stay only when bound to a live status; a pulsing skeleton is fine.
-- **U11 Icons and emojis** in headings, buttons and feature lists go, unless the icon is
-  the control (with an accessible name), carries meaning the text lacks, or sits in a
-  toolbar or action menu where every item has one.
-- **U24 Edge stripes.** A thick coloured bar on one edge of a card or row goes, unless it
-  marks a real state such as an alert.
-- **Surface.** Gradients and coloured glows (U17), off-scale spacing (U18), weights above
-  600 (U19), and decorative motion such as a reveal on every section or `transition-all`
-  (U20) go. Edges in one container line up (U25): fix the container's padding, never one
-  item.
-- **Charts**, when a screen has one: no title naming the chart type (U12), no reading
-  instructions (U13), one encoding per value (U14), hairline scaffolding (U15), direct
-  labels over a legend (U16), and note equal stat cards without changing them (U23).
+- **U9, U10 Badges and status dots** stay only when bound to real data.
+- **U11 Icons and emojis** in headings, buttons and feature lists go, unless the icon is the control, carries
+  meaning the text lacks, or sits in a toolbar or menu where every item has one.
+- **U17 to U20** Gradients, coloured glows, off-scale spacing, weights above 600, and motion that shows no
+  change go.
+- **U25 Edges** in one container line up. Fix the container's padding, never one item.
+- **U12 to U16 Charts**: no title naming the chart type, no reading instructions, one encoding per value,
+  hairline scaffolding, direct labels over a legend. **U23**: note equal stat cards without changing them.
 
 ## Craft
 
-- **Hierarchy.** One thing wins the first glance. At most one primary action. When in
-  doubt, remove. Shorter text.
-- **Space.** No dead or oversized areas, no cramped groups; related things sit closer than
-  unrelated ones; repeated rows align in fixed-width slots, even when a slot is empty.
-- **Stability.** Nothing changes size when it loads, swaps its label (Copy → Copied),
-  is selected or toggled, or swaps content (tabs, a form replaced by a message). Reserve
-  the size instead.
-- **Interaction feel.** Hover is quieter than selected; press feedback is instant; focus
-  rings show from the keyboard only; native controls where the platform has them.
-- **Contrast and colour.** Small text stays readable on tinted grounds; the active item
-  stands out from its track; one strong colour moment, kept for status and the primary
-  action.
-- **Text.** No one-word last line in a title or short paragraph; titles fit in three
-  lines on a phone; row titles stay on one line with an ellipsis; plain words; errors say
-  what to do next.
-- **Consistency.** The same piece looks the same on every screen and surface; banners only
-  for whole-app problems, a problem with one item shows on that item; toasts use the
-  system's piece; actions in rows are real buttons.
-- **Motion.** Only where it shows a change; closing faster than opening; respects reduced
-  motion (the web check enforces the stylesheet rule; check the phone by hand).
+- **Hierarchy.** One thing wins the first glance, with at most one primary action. When in doubt, remove.
+- **Space.** No dead areas or cramped groups. Repeated rows align in fixed-width slots, even when one is empty.
+- **Stability.** Nothing changes size when it loads, swaps its label (Copy → Copied), is selected or swaps
+  content. Reserve the size.
+- **Interaction.** Hover is quieter than selected, press feedback is instant, and focus rings show from the
+  keyboard only.
+- **Colour.** Small text stays readable on tinted grounds. One strong colour moment, kept for status and the
+  primary action.
+- **Text.** No one-word last line in a title. Titles fit in three lines on a phone.
+- **Consistency.** The same piece looks the same on every screen and surface. Actions in rows are real buttons.
+- **Motion.** Closing is faster than opening. Check reduced motion by hand on the phone.
 
 ## Phone navigation
 
-- **Push or replace.** Going deeper pushes a screen, so back returns; replace only when
-  the previous screen must not come back, such as after signing in.
-- **Presentation is meaning.** Push for a step in the same task, a sheet or modal for a
-  separate task that ends by returning.
-- **Native back.** Keep the platform's back button and swipe back; never a custom one.
-- **Tabs are peers.** Each tab keeps its own stack, and no tab opens another tab's screen.
-- **No modal on a modal.** A step inside a sheet pushes in the sheet's own stack.
-- **One screen per step.** A multi-step flow pushes a screen per step instead of swapping
-  content on one screen, so back and swipe back work.
+- Push for a step in the same task. Use a sheet for a separate task that ends by returning. Replace only when the
+  previous screen must not come back, such as after signing in.
+- Keep the platform's back button and swipe back. A flow pushes one screen per step, so both work.
+- Each tab keeps its own stack, and no tab opens another tab's screen.
+- No modal on a modal: a step inside a sheet pushes in the sheet's own stack.
 
 ## States
 
-Walk each group and say which states apply. The happy path is one state of many.
+Say which apply:
 
-- **Data.** First-time empty, filtered to nothing, one item, a few, many (scrolling, a
-  fixed header), very long text (a name like "Maria Fernanda de Albuquerque Santos", big
-  amounts, a long note), missing optional fields.
-- **System.** First load, refresh while visible, couldn't load, offline, partly failed,
-  slow, changed elsewhere while viewing, expired (links, sessions).
-- **Activity and people.** In progress, just finished (with undo where it exists),
-  paused versus failed, signed out, without a subscription.
+- **Data.** First-time empty, filtered to nothing, one, a few, many, very long text (a name like "Maria Fernanda
+  de Albuquerque Santos", big amounts), missing optional fields.
+- **System.** First load, refresh while visible, couldn't load, offline, partly failed, slow, changed elsewhere
+  while viewing, expired links and sessions.
+- **Activity and people.** In progress, just finished (with undo where it exists), paused versus failed, signed
+  out, without a subscription.
 
-Rules for every state:
-
-- Every state has a way out: the action that resolves it, and who does it. No dead ends.
-- Loading and label swaps keep the element's size.
-- A failure is worded as a failure ("Your lists didn't load"), never as a pause or a
-  choice.
-- One empty-state piece across the product.
-- A whole-app problem (offline) can use a banner; a problem with one item shows inline on
-  it.
+Every state has a way out that names who does it. A failure is worded as a failure ("Your lists didn't load"),
+never as a pause or a choice. The product has one empty-state piece. A banner is for a whole-app problem such as
+offline; a problem with one item shows on that item.
 
 ## Sources
 

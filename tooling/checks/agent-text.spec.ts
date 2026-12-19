@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { agentTextProblems, rootAgentsBudget } from "./agent-text.ts";
+import { agentTextProblems, rootAgentsBudget, tableRowBudget } from "./agent-text.ts";
 
 let root: string;
 
@@ -16,7 +16,6 @@ const goodAgents = [
   "",
   "- Thin routes: `apps/demo/web/src/routes/index.tsx` in `apps/<product>/<part>`.",
   "- Run `pnpm lint`, `pnpm install --frozen-lockfile` and `pnpm --filter @demo/web run test`.",
-  "- The removed reference: `git show hello-reference:apps/hello/web/src/routes/index.tsx`.",
   "",
   "```sh",
   "pnpm not-checked-in-fenced-blocks apps/not/checked.ts",
@@ -42,7 +41,7 @@ beforeEach(() => {
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
 describe("agentTextProblems", () => {
-  it("passes paths that exist, placeholders that match, scripts that exist and the removed reference", () => {
+  it("passes paths that exist, placeholders that match and scripts that exist", () => {
     expect(agentTextProblems(root)).toEqual([]);
   });
 
@@ -50,7 +49,7 @@ describe("agentTextProblems", () => {
     write("AGENTS.md", `${goodAgents}- Thin routes: \`apps/hello/web/src/routes/index.tsx\`.\n`);
     expect(agentTextProblems(root)).toEqual([
       expect.stringMatching(
-        /^AGENTS\.md:\d+ names `apps\/hello\/web\/src\/routes\/index\.tsx`, which doesn't exist\..+git show hello-reference:<path>/,
+        /^AGENTS\.md:\d+ names `apps\/hello\/web\/src\/routes\/index\.tsx`, which doesn't exist\..+delete the line\.$/,
       ),
     ]);
   });
@@ -95,6 +94,19 @@ describe("agentTextProblems", () => {
     write("apps/demo/AGENTS.md", filler);
     expect(agentTextProblems(root)).toEqual([
       expect.stringMatching(/^AGENTS\.md is \d+ bytes, over its 6656-byte budget\./),
+    ]);
+  });
+
+  it("fails a table whose rows oxfmt pads past the limit, once per file", () => {
+    const row = (cell: string) => `| Today | ${cell.padEnd(tableRowBudget)} |`;
+    write(
+      ".agents/skills/verify-web/SKILL.md",
+      ["| Screen | Check |", "| --- | --- |", row("short"), row("long"), ""].join("\n"),
+    );
+    expect(agentTextProblems(root)).toEqual([
+      expect.stringMatching(
+        /^\.agents\/skills\/verify-web\/SKILL\.md:3 starts a table with rows over 300 characters\./,
+      ),
     ]);
   });
 
