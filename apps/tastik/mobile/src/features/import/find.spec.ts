@@ -88,7 +88,7 @@ function asServerSees(found: FoundOldTastik) {
 }
 
 describe.each(Object.entries(phones))("old Tastik lists read from %s", (_, phoneWith) => {
-  test("brings every list the person owns, with each kind, tag, note, link, colour and icon", async () => {
+  test("brings every list the person owns, with each kind, tag, note, link, colour and icon, and a calculator's total", async () => {
     const found = ready(await findOldTastik(phoneWith(oldTastikPhones.everyday), options));
     expect(found.summary).toEqual({ lists: 6, items: 12, tags: 3, shared: 1 });
     expect(found.report).toEqual({ adjusted: 0, leftBehind: 0 });
@@ -144,6 +144,7 @@ describe.each(Object.entries(phones))("old Tastik lists read from %s", (_, phone
       kind: "multi",
       icon: "gift",
       color: "orange",
+      showTotal: false,
       showCompleted: false,
       itemSort: { by: "name", ascending: false },
       items: [

@@ -252,7 +252,7 @@ export function cleanOldTastik(
       color: color === null ? "green" : nearestPaletteColor(packedRgba(color), hues),
       hideCheckboxes: flag(list.hide_checkbox),
       ...(list.status === "archived" ? { archived: true } : {}),
-      showTotal: flag(list.show_total),
+      showTotal: kind === "calculator" || flag(list.show_total),
       showCompleted: list.show_completed !== 0,
       itemSort: { by, ascending },
       tags: tags.names,
