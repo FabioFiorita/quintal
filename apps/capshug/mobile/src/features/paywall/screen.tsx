@@ -1,41 +1,11 @@
-import {
-  purchasesUserId,
-  useMedicines,
-  useRefreshSubscription,
-  useSession,
-  useSubscription,
-} from "@capshug/client";
-import { StorePaywall, type PaywallText, type PlanChoice } from "@quintal/subscriptions/mobile";
+import { useMedicines, useRefreshSubscription, useSession, useSubscription } from "@capshug/client";
+import { StorePaywall } from "@quintal/subscriptions/mobile";
 import { useIntegrations } from "../../integrations/provider.ts";
-import {
-  ErrorState,
-  FloatingHeader,
-  Loading,
-  StepRow,
-  useCloseWhenSubscribed,
-  useFirstInStack,
-  useLanguage,
-} from "../../ui/index.ts";
+import { useCloseWhenSubscribed, useFirstInStack, useLanguage } from "../../ui/index.ts";
 import { problemMessage } from "../account/problems.ts";
 import { AccountButton } from "../account/tab-header.tsx";
 import { useFirstMedicineKept } from "../onboarding/first-medicine.ts";
 import { useEntry, useNoteFirstPlanBought } from "./entry-gate.tsx";
-
-const wording = {
-  checkAgain: "paywall.checkAgain",
-  notYet: "paywall.notYet",
-  purchaseFailed: "paywall.purchaseFailed",
-  restoreFailed: "paywall.restoreFailed",
-} as const satisfies Record<PaywallText, string>;
-
-function AccountHeader() {
-  if (!useFirstInStack()) return null;
-  return (
-    <FloatingHeader>
-      <StepRow left={<AccountButton />} />
-    </FloatingHeader>
-  );
-}
 
 export function SubscribeScreen() {
   const subscribed = useSubscription().data?.active === true;
@@ -64,38 +34,20 @@ export function PaywallScreen({
 }) {
   const { t } = useLanguage();
   const { analytics, purchases } = useIntegrations();
-  const session = useSession().data;
-  const check = useRefreshSubscription();
-  const noteFirstPlanBought = useNoteFirstPlanBought();
   const medicine = usePaywallMedicine();
-  const loading = <Loading label={t("app.title")} />;
-  if (!session || medicine === undefined) return loading;
-  const user = purchasesUserId(session);
   return (
-    <StorePaywall<PlanChoice>
+    <StorePaywall
       prefix="capshug"
-      account={user}
-      logIn={() => purchases.logIn(user)}
-      Paywall={purchases.Paywall}
-      variables={{ medicine }}
-      check={check}
-      funnel={{
-        purchaseStarted: (plan) => analytics.purchaseStarted({ period: plan.period }),
-        purchaseCompleted: (plan) => {
-          analytics.purchaseCompleted({ period: plan.period, free_trial: plan.freeTrial });
-          noteFirstPlanBought();
-        },
-        purchasesRestored: () => analytics.purchasesRestored(),
-        subscriptionChecked: (active) => analytics.subscriptionChecked({ active }),
-      }}
-      onSubscribed={onSubscribed}
-      t={(text) => t(wording[text])}
+      session={useSession().data}
+      purchases={purchases}
+      variables={medicine === undefined ? undefined : { medicine }}
+      check={useRefreshSubscription()}
+      analytics={analytics}
+      translate={(key, values) => t(key, values)}
       checkFailure={(error) => problemMessage(t, error)}
-      header={accountHeader ? <AccountHeader /> : null}
-      loading={loading}
-      failure={(retry) => (
-        <ErrorState title={t("paywall.loadFailure")} retryLabel={t("app.retry")} onRetry={retry} />
-      )}
+      accountButton={accountHeader ? <AccountButton /> : null}
+      onPurchased={useNoteFirstPlanBought()}
+      onSubscribed={onSubscribed}
     />
   );
 }

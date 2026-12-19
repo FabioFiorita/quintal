@@ -1,15 +1,14 @@
 import type { OnboardingOnDevice } from "@quintal/onboarding/client";
-import { createDevTools, devSubscriptionState } from "@quintal/subscriptions/mobile/dev-tools";
+import { createDevTools } from "@quintal/subscriptions/mobile/dev-tools";
 import { useLists, useSubscription, useSubscriptionManagement } from "@tastik/client";
 import type { LocalTastikClient } from "@tastik/client/local";
 
-function useSubscriptionState() {
-  const count = useLists().data?.length;
-  return devSubscriptionState({
+function useAccountState() {
+  return {
     subscription: useSubscription().data,
     management: useSubscriptionManagement().data,
-    empty: count === undefined ? undefined : count === 0,
-  });
+    count: useLists().data?.length,
+  };
 }
 
 export function tastikDevTools(
@@ -18,7 +17,7 @@ export function tastikDevTools(
   holdOldPurchase?: () => Promise<void>,
 ) {
   return createDevTools({
-    useSubscriptionState,
+    useAccountState,
     account: () => {
       const local = client();
       if (!local) return undefined;

@@ -24,10 +24,6 @@ export const allowedCopies: readonly { path: string; reason: string }[] = [
     reason: "Names the product's error classes over @quintal/api's.",
   },
   {
-    path: "client/src/features/subscription/subscription.ts",
-    reason: "Binds @quintal/subscriptions/client's options to the product's client and hooks.",
-  },
-  {
     path: "mobile/src/features/sign-in/screen.tsx",
     reason: "Passes the product's hooks and wording to @quintal/auth/mobile's sign-in screens.",
   },

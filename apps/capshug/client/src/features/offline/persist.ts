@@ -15,7 +15,7 @@ import {
 } from "@quintal/api/client";
 import { offlineAccount } from "@quintal/auth/client";
 import { subscriptionSchema } from "@quintal/subscriptions/contracts";
-import type { QueryClient, QueryKey } from "@tanstack/react-query";
+import type { QueryKey } from "@tanstack/react-query";
 import { z } from "zod";
 import { CapshugOfflineError } from "../../errors.ts";
 import { accountScope } from "../account/scope.ts";
@@ -56,10 +56,4 @@ export const capshugOffline: OfflineProduct = {
   offlineError: () => new CapshugOfflineError(),
 };
 
-export function keepOffline(
-  queryClient: QueryClient,
-  storage: OfflineStorage,
-  options?: { throttleTime?: number },
-) {
-  return keepProductOffline(queryClient, storage, capshugOffline, options);
-}
+export const keepOffline = keepProductOffline(capshugOffline);

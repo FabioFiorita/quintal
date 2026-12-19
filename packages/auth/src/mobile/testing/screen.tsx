@@ -1,3 +1,4 @@
+import type { AppVersionGate } from "@quintal/api/client";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
 import { QueryClient, QueryClientProvider, useMutation, useQuery } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
@@ -50,6 +51,7 @@ import {
   type SignInScreenProps,
   type SocialSignIn,
 } from "../sign-in.tsx";
+import { UpdateRequiredScreen } from "../update-required.tsx";
 import { VerifyEmailScreen } from "../verify-email.tsx";
 import {
   exampleAccount,
@@ -243,6 +245,27 @@ function ExampleVerifyEmail({ client, locale }: { client: LocalClient; locale: E
   );
 }
 
+function ExampleUpdateRequired({
+  client,
+  locale,
+  gate,
+}: {
+  client: LocalClient;
+  locale: ExampleLocale;
+  gate: AppVersionGate;
+}) {
+  return (
+    <UpdateRequiredScreen
+      gate={gate}
+      product={exampleProduct<AccountScreenKey>(locale)}
+      session={useQuery(sessionQueryOptions(client, scope)).data}
+      signOut={useMutation(signOutMutationOptions(client, scope))}
+      deleteAccount={useMutation(deleteAccountMutationOptions(client, scope))}
+      appStoreUrl="https://apps.apple.com/app/example"
+    />
+  );
+}
+
 interface ShowOptions extends Omit<LocalAccountOptions, "signedIn"> {
   locale?: ExampleLocale;
   before?: (client: LocalClient) => Promise<void>;
@@ -387,5 +410,23 @@ export function useAccountTestScreen() {
     return { account, client, failNext };
   }
 
-  return { showSignIn, showForgotPassword, showSettings, showVerifyEmail };
+  async function showUpdateRequired(
+    gate: AppVersionGate,
+    {
+      signedOut = false,
+      beside,
+      ...options
+    }: ShowOptions & { signedOut?: boolean; beside?: ReactNode } = {},
+  ) {
+    const { client, locale, show } = await start(options, signedOut);
+    show(
+      <>
+        {beside}
+        <ExampleUpdateRequired client={client} locale={locale} gate={gate} />
+      </>,
+    );
+    return { client };
+  }
+
+  return { showSignIn, showForgotPassword, showSettings, showVerifyEmail, showUpdateRequired };
 }

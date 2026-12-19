@@ -1,14 +1,7 @@
 import { Platform } from "react-native";
 import { phoneUserAgent } from "@quintal/auth/client";
 import { createAnalytics } from "./integrations/analytics/events.ts";
-import {
-  createLocalErrorReporting,
-  errorDetail,
-} from "@quintal/integrations/error-reporting/local";
-import { errorContextSchema } from "@quintal/integrations/mobile";
-import { createLocalAnalytics } from "@quintal/integrations/mobile/local";
-import type { StoreReview } from "@quintal/integrations/review";
-import { createLocalStoreReview } from "@quintal/integrations/review/local";
+import { keepReportingOnDevice } from "@quintal/integrations/mobile/kept-on-device";
 import { createLocalSpeech } from "@quintal/integrations/speech/local";
 import type { TastikClient } from "@tastik/client";
 import type { Locale } from "@tastik/i18n";
@@ -27,7 +20,6 @@ import { tastikDevTools } from "./development-tools.ts";
 import { createLocalHaptics } from "@quintal/integrations/haptics/local";
 import { createLocalPurchases } from "@quintal/subscriptions/mobile/purchases/local";
 import { localPaywallLabels } from "./integrations/purchases/local.ts";
-import type { Integrations } from "./integrations/startup.ts";
 
 const developmentDictation = "Oat milk";
 
@@ -88,39 +80,19 @@ export function developmentOldAppData(
   };
 }
 
-export function developmentIntegrations(): Omit<
-  Integrations,
-  | "purchases"
-  | "files"
-  | "onboarding"
-  | "starterList"
-  | "aiChoice"
-  | "reviewPrompt"
-  | "nativeSignIn"
-  | "oldAppData"
-  | "importDevice"
-> {
-  const { analytics } = createLocalAnalytics(createAnalytics, (entry) =>
-    console.info(`TASTIK_ANALYTICS ${JSON.stringify(entry)}`),
-  );
-  const { reporting } = createLocalErrorReporting(errorContextSchema, ({ error, where, fatal }) =>
-    console.info(`TASTIK_ERROR ${JSON.stringify({ message: error.message, where, fatal })}`),
-  );
+export function developmentIntegrations() {
   const { haptics } = createLocalHaptics((event) =>
     console.info(`TASTIK_HAPTICS ${JSON.stringify({ event, style: "light" })}`),
   );
-  const { speech } = createLocalSpeech({ reply: { transcript: developmentDictation } });
-  return { analytics, reporting, haptics, speech, errorDetail };
-}
-
-export function developmentStoreReview(): StoreReview {
-  const store = createLocalStoreReview();
   return {
-    isAvailable: () => store.review.isAvailable(),
-    async requestReview() {
-      await store.review.requestReview();
-      console.info(`TASTIK_REVIEW_REQUESTED ${JSON.stringify({ requests: store.requests() })}`);
-    },
+    ...keepReportingOnDevice({
+      name: "Tastik",
+      key: undefined,
+      createAnalytics,
+      log: (kind, entry) => console.info(`TASTIK_${kind} ${JSON.stringify(entry)}`),
+    }),
+    haptics,
+    speech: createLocalSpeech({ reply: { transcript: developmentDictation } }).speech,
   };
 }
 

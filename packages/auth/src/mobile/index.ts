@@ -49,3 +49,4 @@ export type {
 export type { AccountScreenKey, AccountScreenProduct, TranslateAccountScreen } from "./wording.ts";
 export { ChangePasswordScreen } from "./change-password.tsx";
 export { DevicesScreen } from "./devices.tsx";
+export { UpdateRequiredScreen, type UpdateRequiredScreenProps } from "./update-required.tsx";

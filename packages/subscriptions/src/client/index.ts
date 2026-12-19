@@ -1,3 +1,4 @@
+export { subscriptionHooks, type SubscriptionClient } from "./hooks.ts";
 export { purchasesUserId, type PurchasesUserId } from "./purchases-user.ts";
 export { refreshSubscriptionMutationOptions } from "./refresh-subscription.ts";
 export {

@@ -36,6 +36,7 @@ export { signInMutationOptions } from "./sign-in.ts";
 export {
   addSignInMethodLinkMutationOptions,
   addSignInMethodMutationOptions,
+  signInMethodsHooks,
   signInMethodsKey,
   signInMethodsQueryOptions,
 } from "./sign-in-methods.ts";

@@ -66,7 +66,11 @@ function googleSignIn(google: NativeSignInOptions["google"]) {
   };
 }
 
-export function createNativeSignIn({ platform, google }: NativeSignInOptions): NativeSignIn {
+export function createNativeSignIn({ platform, google: ids }: NativeSignInOptions): NativeSignIn {
+  const google = {
+    webClientId: ids.webClientId?.trim() || undefined,
+    iosClientId: ids.iosClientId?.trim() || undefined,
+  };
   const offersGoogle =
     platform === "ios" ? Boolean(google.iosClientId) : Boolean(google.webClientId);
   const providers: SocialProvider[] = [

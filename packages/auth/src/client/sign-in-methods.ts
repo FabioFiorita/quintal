@@ -1,5 +1,5 @@
 import { settleCachedQuery, startCachedChange } from "@quintal/api/client";
-import { mutationOptions, queryOptions } from "@tanstack/react-query";
+import { mutationOptions, queryOptions, useMutation, useQuery } from "@tanstack/react-query";
 import type { IdTokenSignIn, SocialSignInLink } from "../contracts/schemas.ts";
 import type { AccountClient } from "./account.ts";
 import type { AccountScope } from "./session.ts";
@@ -32,4 +32,12 @@ export function addSignInMethodLinkMutationOptions(account: AccountClient) {
   return mutationOptions({
     mutationFn: (input: SocialSignInLink) => account.addSignInMethodLink(input),
   });
+}
+
+export function signInMethodsHooks(useAccount: () => AccountClient, scope: AccountScope) {
+  return {
+    useSignInMethods: () => useQuery(signInMethodsQueryOptions(useAccount(), scope)),
+    useAddSignInMethod: () => useMutation(addSignInMethodMutationOptions(useAccount(), scope)),
+    useAddSignInMethodLink: () => useMutation(addSignInMethodLinkMutationOptions(useAccount())),
+  };
 }

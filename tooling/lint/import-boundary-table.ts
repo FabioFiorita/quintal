@@ -53,7 +53,7 @@ export const importBoundaries: readonly Boundary[] = [
     mode: "deny",
     modules: /^posthog-react-native(?:\/|$)/,
     message:
-      "Only packages/integrations/src/mobile/posthog.ts imports the PostHog React Native SDK, so both phone apps send the same privacy-filtered events. A phone app passes its key, host and event list to createPostHogAnalytics and createPostHogErrorReporting from @quintal/integrations/mobile/posthog.",
+      "Only packages/integrations/src/mobile/posthog.ts imports the PostHog React Native SDK, so both phone apps send the same privacy-filtered events. A phone app passes its key and event list to startReporting from @quintal/integrations/mobile/start-reporting.",
   },
   {
     files: "**/*",
@@ -93,7 +93,7 @@ export const importBoundaries: readonly Boundary[] = [
     mode: "deny",
     modules: /^expo-store-review(?:\/|$)/,
     message:
-      "Only packages/integrations/src/review/mobile.ts imports expo-store-review, so both phone apps ask for a store review by the same rule and the local adapter can record each request in development builds and tests. A phone app creates the store with createExpoStoreReview from @quintal/integrations/review/mobile and asks through createReviewPrompt from @quintal/integrations/review.",
+      "Only packages/integrations/src/review/mobile.ts imports expo-store-review, so both phone apps ask for a store review by the same rule and the local adapter can record each request in development builds and tests. A phone app takes the store from startReporting in @quintal/integrations/mobile/start-reporting and asks through createReviewPrompt from @quintal/integrations/review.",
   },
   {
     files: "**/*",
@@ -141,7 +141,7 @@ export const importBoundaries: readonly Boundary[] = [
     mode: "deny",
     modules: /^react-native-purchases(?:-ui)?(?:\/|$)/,
     message:
-      "Only packages/subscriptions/src/mobile/purchases/revenuecat.ts imports RevenueCat's phone SDK, so both phone apps sell the same way, and it only sells. A phone app creates it with createRevenueCatPurchases from @quintal/subscriptions/mobile/purchases/revenuecat; screens read whether the account is subscribed from the product client (useSubscription), so the server stays the one answer.",
+      "Only packages/subscriptions/src/mobile/purchases/revenuecat.ts imports RevenueCat's phone SDK, so both phone apps sell the same way, and it only sells. A phone app creates it with startPurchases from @quintal/subscriptions/mobile/purchases/revenuecat; screens read whether the account is subscribed from the product client (useSubscription), so the server stays the one answer.",
   },
   {
     files: "**/*",

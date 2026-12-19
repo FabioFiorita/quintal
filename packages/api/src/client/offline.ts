@@ -112,13 +112,37 @@ export interface OfflineQueryClientOptions {
   readonly onError?: (error: unknown) => void;
 }
 
+export type ChangeOptions = ReturnType<QueryClient["getMutationDefaults"]> & {
+  readonly mutationKey?: MutationKey;
+};
+
 export interface OfflineQueryClientSetup extends OfflineQueryClientOptions {
   readonly checkSession: (queryClient: QueryClient) => Promise<unknown>;
+  readonly changes: readonly ChangeOptions[];
+}
+
+function resumeQueuedChanges(
+  queryClient: QueryClient,
+  product: OfflineProduct,
+  changes: readonly ChangeOptions[],
+) {
+  for (const { mutationKey } of product.queuedChanges) {
+    const key = hashKey(mutationKey);
+    const options = changes.find(
+      (change) => change.mutationKey && hashKey(change.mutationKey) === key,
+    );
+    if (!options) {
+      throw new Error(
+        `Pass the options that send ${key}, or it stays on the phone after a restart.`,
+      );
+    }
+    queryClient.setMutationDefaults(mutationKey, options);
+  }
 }
 
 export function createOfflineQueryClient(
   product: OfflineProduct,
-  { onError, checkSession }: OfflineQueryClientSetup,
+  { onError, checkSession, changes }: OfflineQueryClientSetup,
 ) {
   function failed(error: unknown) {
     if (endsSession(error)) product.account.endSession(queryClient);
@@ -138,6 +162,7 @@ export function createOfflineQueryClient(
       onError: failed,
     }),
   });
+  resumeQueuedChanges(queryClient, product, changes);
   rememberSessionCheck(queryClient, () => checkSession(queryClient));
   return queryClient;
 }
@@ -193,11 +218,22 @@ export function restoredCache(product: OfflineProduct, text: string): PersistedC
   };
 }
 
-export async function keepOffline(
+export type KeepOffline = (
+  queryClient: QueryClient,
+  storage: OfflineStorage,
+  options?: { throttleTime?: number },
+) => Promise<() => void>;
+
+export function keepOffline(product: OfflineProduct): KeepOffline {
+  return (queryClient, storage, { throttleTime = 1000 } = {}) =>
+    keepProductOffline(queryClient, storage, product, throttleTime);
+}
+
+async function keepProductOffline(
   queryClient: QueryClient,
   storage: OfflineStorage,
   product: OfflineProduct,
-  { throttleTime = 1000 }: { throttleTime?: number } = {},
+  throttleTime: number,
 ) {
   const persister = createAsyncStoragePersister({
     storage,

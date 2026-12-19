@@ -13,7 +13,7 @@ import {
   listsSchema,
   updateItemSchema,
 } from "@tastik/contracts";
-import type { QueryClient, QueryKey } from "@tanstack/react-query";
+import type { QueryKey } from "@tanstack/react-query";
 import { z } from "zod";
 import { TastikOfflineError } from "../../errors.ts";
 import { accountScope } from "../account/scope.ts";
@@ -54,10 +54,4 @@ export const tastikOffline: OfflineProduct = {
   offlineError: () => new TastikOfflineError(),
 };
 
-export function keepOffline(
-  queryClient: QueryClient,
-  storage: OfflineStorage,
-  options?: { throttleTime?: number },
-) {
-  return keepProductOffline(queryClient, storage, tastikOffline, options);
-}
+export const keepOffline = keepProductOffline(tastikOffline);

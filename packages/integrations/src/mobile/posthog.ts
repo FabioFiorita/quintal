@@ -15,7 +15,7 @@ export interface DeviceStorage {
   setItem(key: string, value: string): Promise<void>;
 }
 
-type EventProperties = NonNullable<Parameters<PostHog["capture"]>[1]>;
+export type EventProperties = NonNullable<Parameters<PostHog["capture"]>[1]>;
 
 class WithoutRemoteConfigPostHog extends PostHog {
   override reloadRemoteConfigAsync() {

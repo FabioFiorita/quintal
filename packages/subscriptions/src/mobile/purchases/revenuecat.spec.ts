@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type { PaywallEvents, PaywallProps, Purchases } from "./purchases.ts";
-import { createRevenueCatPurchases } from "./revenuecat.ts";
+import { createRevenueCatPurchases, startPurchases } from "./revenuecat.ts";
 import { accountOne, accountTwo, testPurchases } from "./testing.ts";
 
 const store = vi.hoisted(() => ({
@@ -280,5 +280,21 @@ describe("RevenueCat purchases on the phone", () => {
     const { events } = recorder();
     expect(storePaywall(purchases.Paywall, events).options?.offering).toBeUndefined();
     expect(store.calls).not.toContain("getOfferings");
+  });
+});
+
+describe("starting the store", () => {
+  const unset = { name: "Example", allowTestStore: undefined, previewOffering: undefined };
+
+  test("a build with no key sells from the development store, when it has one", () => {
+    const local = createRevenueCatPurchases("test_key", { allowTestStore: true });
+    const development = { purchases: () => local, onBought: () => {} };
+    expect(startPurchases({ ...unset, key: " ", development })).toBe(local);
+  });
+
+  test("a release build with no key names the setting it needs", () => {
+    expect(() => startPurchases({ ...unset, key: undefined })).toThrow(
+      "Set EXPO_PUBLIC_REVENUECAT_KEY when building the Example app for release.",
+    );
   });
 });

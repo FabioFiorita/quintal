@@ -5,24 +5,26 @@ import { Pressable, Text } from "react-native";
 import { expect, test } from "vitest";
 import { page } from "vitest/browser";
 import type { Subscription } from "../contracts/schemas.ts";
-import { StorePaywall, type PaywallText, type StorePaywallEvents } from "./index.ts";
+import {
+  StorePaywall,
+  type PaywallProps,
+  type PaywallVariables,
+  type PlanChoice,
+} from "./index.ts";
+import { exampleWords } from "./testing/wording.ts";
 
-const words: Record<PaywallText, string> = {
-  checkAgain: "I already subscribed",
-  notYet: "No subscription yet.",
-  purchaseFailed: "The purchase didn't go through.",
-  restoreFailed: "Couldn't restore.",
-};
+const yearly: PlanChoice = { period: "yearly", freeTrial: true };
+const monthly: PlanChoice = { period: "monthly", freeTrial: false };
 
-function StandInPaywall(events: StorePaywallEvents<string>) {
+function StandInPaywall(events: PaywallProps) {
   return (
     <>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Buy yearly"
         onPress={() => {
-          events.onPurchaseStarted("yearly");
-          events.onPurchaseCompleted("yearly");
+          events.onPurchaseStarted(yearly);
+          events.onPurchaseCompleted(yearly);
         }}
       >
         <Text>Buy yearly</Text>
@@ -31,7 +33,7 @@ function StandInPaywall(events: StorePaywallEvents<string>) {
         accessibilityRole="button"
         accessibilityLabel="Fail"
         onPress={() => {
-          events.onPurchaseStarted("monthly");
+          events.onPurchaseStarted(monthly);
           events.onPurchaseFailed();
         }}
       >
@@ -40,7 +42,7 @@ function StandInPaywall(events: StorePaywallEvents<string>) {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Open the store's sheet"
-        onPress={() => events.onPurchaseStarted("yearly")}
+        onPress={() => events.onPurchaseStarted(yearly)}
       >
         <Text>Open the store's sheet</Text>
       </Pressable>
@@ -85,8 +87,19 @@ function StandInPaywall(events: StorePaywallEvents<string>) {
 
 const { render } = useScreenRoot();
 
+const sessionFor = (id: string) => ({
+  account: {
+    id,
+    email: "qa@example.com",
+    name: "QA",
+    emailVerified: true,
+    twoFactorEnabled: false,
+  },
+});
+
 function open({
-  account = "account-one",
+  account = "account-one" as string | null,
+  variables = {} as PaywallVariables | undefined,
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } }),
   logIn = async () => {},
   answers = [] as Subscription[],
@@ -105,25 +118,20 @@ function open({
     return (
       <StorePaywall
         prefix="example"
-        account={account}
-        logIn={logIn}
-        Paywall={StandInPaywall}
+        session={account ? sessionFor(account) : null}
+        purchases={{ logIn, restore: async () => false, Paywall: StandInPaywall }}
+        variables={variables}
         check={check}
-        funnel={{
-          purchaseStarted: (plan) => recorded.push(["started", plan]),
+        analytics={{
+          purchaseStarted: ({ period }) => recorded.push(["started", period]),
           purchaseCompleted: (plan) => recorded.push(["completed", plan]),
           purchasesRestored: () => recorded.push(["restored"]),
-          subscriptionChecked: (active) => recorded.push(["checked", active]),
+          subscriptionChecked: ({ active }) => recorded.push(["checked", active]),
         }}
+        onPurchased={() => recorded.push(["purchased"])}
         onSubscribed={() => recorded.push(["subscribed"])}
-        t={(text) => words[text]}
+        translate={exampleWords}
         checkFailure={() => "Couldn't check."}
-        loading={<Text>Loading</Text>}
-        failure={(retry) => (
-          <Pressable accessibilityRole="button" accessibilityLabel="Try again" onPress={retry}>
-            <Text>Try again</Text>
-          </Pressable>
-        )}
       />
     );
   }
@@ -139,7 +147,12 @@ test("a purchase records the plan and asks the server again", async () => {
   const screen = open({ answers: [{ active: true, expiresAt: null }] });
   await page.getByRole("button", { name: "Buy yearly" }).click();
   await expect.poll(screen.checks).toBe(1);
-  expect(screen.recorded).toEqual([["started", "yearly"], ["completed", "yearly"], ["subscribed"]]);
+  expect(screen.recorded).toEqual([
+    ["started", "yearly"],
+    ["completed", { period: "yearly", free_trial: true }],
+    ["purchased"],
+    ["subscribed"],
+  ]);
   await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
 });
 
@@ -247,18 +260,7 @@ test("returning to a previous account waits for a fresh store login, including a
     await client.fetchQuery(
       sessionQueryOptions(
         {
-          session: async () =>
-            id
-              ? {
-                  account: {
-                    id,
-                    email: "qa@example.com",
-                    name: "QA",
-                    emailVerified: true,
-                    twoFactorEnabled: false,
-                  },
-                }
-              : null,
+          session: async () => (id ? sessionFor(id) : null),
         },
         { prefix: "example" },
       ),
@@ -295,4 +297,10 @@ test("returning to a previous account waits for a fresh store login, including a
   await expect.element(buy).toBeVisible();
   await expect.element(restore).toBeVisible();
   expect(calls).toBe(2);
+});
+
+test("shows no plans to someone signed out", async () => {
+  open({ account: null });
+  await expect.element(page.getByLabelText("Example")).toBeInTheDocument();
+  await expect.element(page.getByRole("button", { name: "Buy yearly" })).not.toBeInTheDocument();
 });
