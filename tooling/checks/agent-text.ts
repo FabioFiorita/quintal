@@ -3,9 +3,9 @@ import { join } from "node:path";
 
 export const agentTextGlobs = ["AGENTS.md", "apps/*/AGENTS.md", ".agents/skills/**/*.md"];
 export const rootAgentsBudget = 6_656;
+export const tableRowBudget = 300;
 
 const repoPathPrefixes = ["apps/", "packages/", "tooling/", ".agents/"];
-const removedReference = "hello-reference";
 const pnpmCommands = new Set([
   "add",
   "audit",
@@ -84,7 +84,6 @@ function codeSpans(file: string, markdown: string): CodeSpan[] {
 }
 
 function repoPaths(span: string): string[] {
-  if (span.includes(removedReference)) return [];
   return span
     .split(/\s+/)
     .map((token) => token.replace(/^["'(]+|["'),.;]+$/g, "").replace(/:\d+$/, ""))
@@ -99,7 +98,7 @@ function pathExists(root: string, path: string): boolean {
 
 function deadPathProblem({ file, line, text }: CodeSpan, path: string): string {
   const shown = path === text ? `\`${path}\`` : `\`${path}\` (in \`${text}\`)`;
-  return `${file}:${line} names ${shown}, which doesn't exist. Agents copy what these docs point at, so a dead path teaches a pattern the repo dropped. Point it at the file that carries the pattern now, or delete the line; for the removed reference product, write it as \`git show ${removedReference}:<path>\`.`;
+  return `${file}:${line} names ${shown}, which doesn't exist. Agents copy what these docs point at, so a dead path teaches a pattern the repo dropped. Point it at the file that carries the pattern now, or delete the line.`;
 }
 
 function scriptProblem(span: CodeSpan, workspace: Workspace): string | undefined {
@@ -137,6 +136,14 @@ function scriptProblem(span: CodeSpan, workspace: Workspace): string | undefined
   return `${span.file}:${span.line} runs \`${span.text}\`, but ${where} has no "${script}" script. Agents run the commands these docs give them, so a missing script fails mid-task. Use a script that exists, run a tool's binary with \`pnpm exec\`, or add the script.`;
 }
 
+function wideTableProblem(file: string, markdown: string): string | undefined {
+  const row = markdown
+    .split("\n")
+    .findIndex((line) => line.startsWith("|") && line.length > tableRowBudget);
+  if (row === -1) return undefined;
+  return `${file}:${row + 1} starts a table with rows over ${tableRowBudget} characters. oxfmt pads every row to the widest cell, so one long cell multiplies the bytes agents read. Write the rows as a bulleted list.`;
+}
+
 export function agentTextProblems(root: string): string[] {
   const workspace = readWorkspace(root);
   const files = agentTextGlobs.flatMap((pattern) => globSync(pattern, { cwd: root })).sort();
@@ -151,6 +158,8 @@ export function agentTextProblems(root: string): string[] {
         );
       }
     }
+    const wideTable = wideTableProblem(file, markdown);
+    if (wideTable) problems.push(wideTable);
     for (const span of codeSpans(file, markdown)) {
       for (const path of repoPaths(span.text)) {
         if (!pathExists(root, path)) problems.push(deadPathProblem(span, path));

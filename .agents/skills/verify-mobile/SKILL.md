@@ -5,12 +5,9 @@ description: Prepare and verify Tastik or Capshug on mobile with local fixtures,
 
 # Verify mobile
 
-Use Android for shared phone behavior and iOS for Apple-specific behavior such
-as widgets, Siri and native glass. Use the available device tools. Keep each
-run on its own device and ports. If busy, choose another suitable device or
-wait. Hand off the commit and journey if verification is blocked.
-
-Start with the feature map from the repository root:
+Use Android for shared phone behavior and iOS for Apple-specific behavior such as widgets, Siri and
+native glass. Give each run its own device and ports. If every device is busy, hand off the commit and
+the journey to check.
 
 ```sh
 app=capshug # or tastik
@@ -19,27 +16,24 @@ v() { node .agents/skills/verify-mobile/cli.ts --app "$app" "$@" --run "$run"; }
 v features
 ```
 
-For a [remote Android device](remote.md), follow the environment's setup and
-skip the local SDK steps. Both paths use the same product journeys below.
+`features` prints the app's screens, their titles in each language, the analytics events and the error
+report fields. Check the affected screens in English and Brazilian Portuguese, light and dark, then the
+app's page: [Tastik](tastik.md) or [Capshug](capshug.md).
 
 ## Local Android emulator
 
-Boot an emulator with Android Studio or your device tool. When several are
-visible to ADB, set `TASTIK_MOBILE_SERIAL` or `CAPSHUG_MOBILE_SERIAL` to the
-chosen serial. Run `v doctor` then `v start`. The launcher installs a compatible
-development client, forwards the Metro port and starts Metro with local fixtures.
+For a remote device, follow [remote.md](remote.md) instead. With several emulators visible to ADB, set
+`TASTIK_MOBILE_SERIAL` or `CAPSHUG_MOBILE_SERIAL`. `v doctor`, then `v start`, installs a compatible
+development client, forwards the port and starts Metro with local fixtures.
 
-Use the returned package name and launch URL to cold-start the client with your
-device tool, or open the installed development client and select the Metro URL.
-`v status` repeats the details. If Expo shows its development menu, dismiss it
-before checking the app. Keep Metro running until assets and evidence are saved.
-Use `v language pt-BR` or `v language en`, then reopen. Read `v integrations`
-for local events. Finish with `v stop` and release only your device.
+Cold-start the client with the package name and launch URL it returns (`v status` repeats them): the
+client crashes when a running app receives its launch link. Dismiss Expo's development menu if it
+shows. `v language pt-BR` (or `en`) needs a reopen. `v integrations` prints the events, error reports and
+review prompts recorded so far. Save evidence outside the run directory, then `v stop` and release only
+your device.
 
-### Optional agent-device controls
-
-To use the CLI's UI shortcuts, bind a JSON array containing the executable and
-its arguments for this device. Keep private configuration outside version control.
+To use the CLI's UI shortcuts, bind a JSON array with the agent-device executable and its arguments for
+this device, kept outside version control:
 
 ```sh
 v bind "$driver_file"
@@ -51,28 +45,30 @@ v scheme light
 v close
 ```
 
-## Check the journey
-
-`features` prints what the app's code defines: its screens, each language's titles, the
-analytics events and the error report fields. Check the selected screens in English and
-Brazilian Portuguese, light and dark. In development the app uses the local client and
-integrations, and the app logs record integration events.
-Sign-in offers the store build's buttons, Google on Android and Apple and Google on
-iPhone; with the local client, a build without their client IDs signs in a pretend person.
-A build pointed at a server keeps the real sign-in, which needs the client IDs.
-
 ## Developer section
 
-Development builds end Settings with a Developer section; release builds don't have it.
-Open Settings or use `v open account` with a bound driver. It switches the local client's state at once, with no
-rebuild and no Metro restart: Free week, Yearly, Monthly, No end date (the state the app
-starts in), Lapsed, New account, and Reset onboarding. Each app's page says what each one shows.
+Development builds use the local client and end Settings (`v open account`) with a Developer section.
+It switches state at once, with no rebuild:
 
-## Apps
+- **Subscription**: Free week, Yearly and Monthly show the plan, its date and Manage subscription in
+  Settings. No end date is where the app starts, like an old Pro purchase. Lapsed keeps the data and
+  ends the subscription. New account deletes the data too and opens the paywall, or the first run
+  where this device left it. The local paywall charges nothing.
+- **Old Pro purchase in the store**: ends the subscription and leaves a purchase for Restore purchases
+  to find.
+- **Reset onboarding**: forgets where this device left the first run and restarts the app, which brings
+  back the samples and the subscription. To walk the first run, sign out.
+- **Old app data**: what the old app left on the phone. This phone reads the device, which holds nothing
+  on Android. Picking a fixture forgets this phone's answer and restarts on the import offer. Fail the
+  next import drops the connection once, so Try again sends it. Forget this phone's answer brings the
+  offer back, and an account that already imported sees that import instead. Not now leaves a Bring in
+  row under Preferences in Settings, and an import leaves a Brought in row there for 30 days.
 
-- [Tastik](tastik.md): the sample lists, the subscription states, preview builds and
-  updates.
-- [Capshug](capshug.md): the sample medicines, the subscription states and the feature
-  map.
+A build without Apple's or Google's client IDs signs in a pretend person. A build pointed at a server
+needs the real IDs.
 
-Keep screenshots and recordings outside the run directory.
+## Forms in both apps
+
+The main button stays pinned at the bottom, above the keyboard while typing, and the last field scrolls
+fully above it. A thin line tops the bar only while fields continue under it or the keyboard is open. A
+failed save shows its message right above the button.

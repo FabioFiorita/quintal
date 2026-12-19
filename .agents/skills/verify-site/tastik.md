@@ -7,7 +7,6 @@ the sticky bar with Get started appears once the hero's button scrolls away.
 
 ```sh
 v open /
-v integrations
 v click button "A project"
 v board
 v drag "Pick a web address" doing
@@ -33,11 +32,9 @@ v press Shift+Tab
 v press Space
 ```
 
-`drag` presses the mouse on a card and moves it in steps into a column (`todo`,
-`doing` or `done`), the way a person drags. `card` focuses a card for the keyboard
-path. `board` prints each column's cards. The run builds with the local integrations:
-`integrations` prints what analytics and error reporting recorded in `window.__tastik`:
-a `hero_choice_chosen` per chip and a `call_to_action_clicked` per call to action.
+`drag` moves a card into a column (`todo`, `doing` or `done`) the way a person does, `card` focuses one for
+the keyboard path, and `board` prints each column. `integrations` should show a `hero_choice_chosen` per chip and
+a `call_to_action_clicked` per call to action.
 
 ## The Mac download page
 
