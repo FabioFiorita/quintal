@@ -156,6 +156,7 @@ export async function createAuthTestServer({
   return {
     blocked: rateLimits.blocked,
     lastEmail: emails.last,
+    accountId: auth.accountId,
     rowsIn: (table: "user" | "session" | "account" | "verification") => database.rowsIn(table),
     providerTokens: (provider: "apple" | "google") =>
       database.db

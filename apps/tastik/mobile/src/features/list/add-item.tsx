@@ -148,10 +148,11 @@ export function AddItem({
 
   function sendToSmartAdd(note: string) {
     smartAdd.mutate(note, {
-      onSuccess: ({ items, cut }) => {
+      onSuccess: ({ items, fallback, cut }) => {
         setReview({
           draft,
           note,
+          fallback,
           cut,
           items: items.map((item) => ({ ...item, id: newId(), tagId: tagId ?? item.tagId })),
         });

@@ -801,7 +801,7 @@ export default {
   "aiAdd.limitReached":
     "You've reached this month's limit for reading photos and sentences. It resets on {{date}}.",
   "aiAdd.failed":
-    "AI features are having trouble right now. Wait a moment and try again, or enter it by hand.",
+    "AI features aren't available right now. Enter the medicine by hand, or try again later.",
   "aiAdd.nothingFound": "No medicine was found. Try another photo or sentence.",
   "aiAdd.cameraDenied":
     "Capshug can't use the camera. Allow it in your device's settings, or choose a photo.",
@@ -956,11 +956,11 @@ export default {
   "onboarding.welcome.progress": "{{done}} of {{total}} taken",
   "onboarding.welcome.allDone": "All done today",
   "onboarding.welcome.first": "Losartan",
-  "onboarding.welcome.firstDetail": "1 pill of 50 mg",
+  "onboarding.welcome.firstDetail": "50 mg",
   "onboarding.welcome.second": "Metformin",
-  "onboarding.welcome.secondDetail": "1 pill of 850 mg",
+  "onboarding.welcome.secondDetail": "850 mg",
   "onboarding.welcome.third": "Vitamin D",
-  "onboarding.welcome.thirdDetail": "1 capsule of 2,000 IU",
+  "onboarding.welcome.thirdDetail": "2,000 IU",
   "onboarding.taken": "Taken",
   "onboarding.taken_use": "Used",
   "onboarding.taken_apply": "Applied",
@@ -1032,9 +1032,9 @@ export default {
   "archived.restore": "Restore",
   "archived.restoreName": "Restore {{name}}",
   "archived.offline": "You're offline. Restoring a medicine needs a connection.",
-  "aiNotice.title": "Send it to OpenAI?",
+  "aiNotice.title": "Allow AI features?",
   "aiNotice.detail":
-    "Capshug sends your photo or description to OpenAI to fill in medicine details. To write rhythm chapters and monthly summaries, it sends medicine names and dose statistics. OpenAI doesn't train on this data by default but may keep it for up to 30 days to detect abuse. You can turn AI off in Settings.",
+    "To fill in a medicine, Capshug sends your photo or description to our AI provider, Anthropic. To write your rhythm chapters and monthly summaries, it sends medicine names and dose statistics. You can turn this off in Settings.",
   "aiNotice.privacy": "Privacy Policy",
   "aiNotice.notNow": "Not now",
   "aiNotice.allow": "Allow",
@@ -1128,12 +1128,12 @@ export default {
   "md.links": "Links",
   "privacy.description": "What Capshug keeps about you, why, and what you can do about it.",
   "privacy.ai.provider":
-    "The same permission covers rhythm chapters and monthly summaries. When you open one, Capshug can send medicine names and dose statistics to OpenAI to write the summary. The server saves the sentences so you can read them again.",
+    "The same permission covers rhythm chapters and monthly summaries. When you open one, Capshug can send medicine names and dose statistics to Anthropic to write the summary. The server saves the sentences so you can read them again.",
   "privacy.site.title": "This website",
   "privacy.site.1":
     "This website counts page views through PostHog. It records the page and its language, the example schedule you try and the button you press to get the app, and for an error, the message and your browser and system. It sets no cookies and stores nothing on your device, so visits aren't linked to each other or to your account. Cloudflare serves the website.",
   "privacy.services.2":
-    "OpenAI processes photos and descriptions for medicine entries and dose statistics and medicine names for rhythm chapters and monthly summaries.",
+    "Anthropic, our AI provider, processes photos and descriptions for medicine entries and dose statistics and medicine names for rhythm chapters and monthly summaries.",
   "terms.description": "The terms for using Capshug and this website.",
   "terms.account.2":
     "You can delete your account at any time in Settings. That deletes every medicine, dose and refill in it. An App Store subscription keeps renewing until you cancel it.",
@@ -1190,13 +1190,13 @@ export default {
     "The server sends reminders through Expo's push service and Apple's notification service. A dose reminder can include the medicine's name, so you know what to take.",
   "privacy.ai.title": "How Capshug uses AI",
   "privacy.ai.1":
-    "The app asks for permission before it first sends data to OpenAI on this device. If you allow it and add a medicine by photo or description, Capshug sends that photo or text to OpenAI. Check the details before saving.",
+    "The app asks for permission before it first sends data to our AI provider, Anthropic, on this device. If you allow it and add a medicine by photo or description, Capshug sends that photo or text to Anthropic. Check the details before saving.",
   "privacy.choice":
     "To stop new requests on this device, turn off AI features in Settings. This leaves saved summaries in your account. You can enter medicines by hand and read dose statistics without AI.",
   "privacy.ai.2":
-    "Capshug discards the photo after reading it and asks OpenAI not to store the response. By default, OpenAI doesn't train models on API data. Its abuse monitoring logs may include requests and responses for up to 30 days, or longer for legal or safety reasons.",
+    "Capshug discards the photo after reading it. By default, Anthropic doesn't use what Capshug sends, or the AI's answers, to train its models, and deletes both within 30 days. If Anthropic's systems flag something as breaking its usage policy, it can keep that content for up to 2 years. It may also keep data longer when the law requires it or to act on misuse.",
   "privacy.ai.3":
-    "If you dictate a description, your phone's speech service turns your voice into text. Depending on the device, that service may process audio online. Capshug sends the text to OpenAI, without the audio.",
+    "If you dictate a description, your phone's speech service turns your voice into text. Depending on the device, that service may process audio online. Capshug sends the text to Anthropic, without the audio.",
   "privacy.analytics.title": "Analytics and crash reports",
   "privacy.analytics.1":
     "Capshug collects usage statistics and error reports through PostHog to improve the app. The app uses a random ID on your phone instead of your account ID or email.",

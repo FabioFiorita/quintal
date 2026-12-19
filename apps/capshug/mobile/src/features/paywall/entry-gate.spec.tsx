@@ -184,6 +184,35 @@ describe("signing in while the app is open", () => {
   });
 });
 
+function RefreshMedicines() {
+  const medicines = useMedicines();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Refresh medicines"
+      onPress={() => void medicines.refetch()}
+    />
+  );
+}
+
+describe("the account ending while the app is open", () => {
+  const { show } = useTestScreen();
+
+  test("opens the welcome even when a subscription check was still running", async () => {
+    const { client } = await show(
+      <>
+        <App />
+        <RefreshMedicines />
+      </>,
+    );
+    await expect.element(page.getByText(/^Today, mount/)).toBeVisible();
+    client.subscription = () => new Promise(() => {});
+    client.failNext("listMedicines", new CapshugApiError(401, { error: "not_signed_in" }));
+    await page.getByRole("button", { name: "Refresh medicines" }).click();
+    await expect.element(page.getByText("Opened /onboarding")).toBeVisible();
+  });
+});
+
 function ImportOverTheApp() {
   const session = useSession();
   const [opened, setOpened] = useState(0);

@@ -70,9 +70,10 @@ struct ListProvider: AppIntentTimelineProvider {
   > {
     let now = Date.now
     await ListChanges.shared.refreshIfOld(now: now)
+    let minutes: TimeInterval = WaitingChanges.read().isEmpty ? 30 : 5
     return Timeline(
       entries: [entry(for: configuration, at: now)],
-      policy: .after(now.addingTimeInterval(30 * 60)))
+      policy: .after(now.addingTimeInterval(minutes * 60)))
   }
 
   /// Until someone chooses a list, the widget shows the one changed last.

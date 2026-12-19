@@ -54,12 +54,13 @@ describe("sharing a list on the phone", () => {
     },
   );
 
-  test("the invited person accepts from their lists, and the list shows as shared", async () => {
+  test("the invited person accepts from their lists, and the list opens and shows as shared", async () => {
     const { world, ana, list } = await sharedByAna();
     await show(<ListsScreen />, { world, account: "bea@example.com", name: "Bea" });
     await expect.element(page.getByText("From Ana", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Accept Groceries" }).click();
     await expect.element(page.getByRole("img", { name: "Shared", exact: true })).toBeVisible();
+    await expect.poll(routerNavigations).toContain(`/lists/${list.id}`);
     await expect.element(page.getByText("0 of 1 done", { exact: true })).toBeVisible();
     await expect.element(page.getByText("Invitations", { exact: true })).not.toBeInTheDocument();
     expect((await ana.getList(list.id)).members.map((member) => member.name)).toEqual([

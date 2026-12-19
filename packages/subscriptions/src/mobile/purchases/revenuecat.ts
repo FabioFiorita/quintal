@@ -105,8 +105,16 @@ export function createRevenueCatPurchases(
     if (preview && !offering) offering = await offeringNamed(preview);
   }
 
+  async function restore(user: PurchasesUserId) {
+    await logIn(user);
+    const found = subscribed(await Purchases.restorePurchases());
+    if (found) onBought?.();
+    return found;
+  }
+
   return {
     logIn,
+    restore,
     Paywall,
   };
 }

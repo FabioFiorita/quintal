@@ -112,16 +112,20 @@ async function tastikAssociation() {
   return (await createApp().request(appleAppSiteAssociationPath)).json();
 }
 
-test.each(["/app", "/app/", "/app/?lang=pt-BR", "/app/lists/0b6f3c2e-list", "/app/lists/abc/"])(
-  "a tapped link to %s opens the Tastik phone app instead of the web",
-  async (path) => {
-    for (const host of webCredentialHosts) {
-      expect(appsOpeningLink(await tastikAssociation(), `https://${host}${path}`)).toEqual([
-        ...appleAppIds,
-      ]);
-    }
-  },
-);
+test.each([
+  "/app",
+  "/app/",
+  "/app/?lang=pt-BR",
+  "/app/?invited=1",
+  "/app/lists/0b6f3c2e-list",
+  "/app/lists/abc/",
+])("a tapped link to %s opens the Tastik phone app instead of the web", async (path) => {
+  for (const host of webCredentialHosts) {
+    expect(appsOpeningLink(await tastikAssociation(), `https://${host}${path}`)).toEqual([
+      ...appleAppIds,
+    ]);
+  }
+});
 
 const webOnly = [
   "/api/auth/verify-email?token=abc&callbackURL=/app/",
@@ -282,7 +286,7 @@ test("an AI provider failure is reported for alerting, while hitting the monthly
     };
 
     server.ai.unreachable = true;
-    const failed = await server.fetch(`${testOrigin}/api/lists/describe-openai-v1`, {
+    const failed = await server.fetch(`${testOrigin}/api/lists/describe-claude-v1`, {
       method: "POST",
       headers,
       body,
@@ -290,8 +294,29 @@ test("an AI provider failure is reported for alerting, while hitting the monthly
     expect(failed.status).toBe(503);
     expect(await failed.json()).toEqual({ error: "ai_failed" });
     expect(server.errorReports()).toEqual([
-      { type: "AiError", causes: [], where: "request", task: "POST /api/lists/describe-openai-v1" },
+      { type: "AiError", causes: [], where: "request", task: "POST /api/lists/describe-claude-v1" },
     ]);
+
+    const list = { id: crypto.randomUUID(), name: "Groceries", kind: "simple" };
+    const post = (path: string, sent: unknown) =>
+      server.fetch(`${testOrigin}/api/lists${path}`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(sent),
+      });
+    expect((await post("", list)).status).toBe(201);
+    for (const path of ["smart-add-claude-v1", "preview-claude-v1"]) {
+      const kept = await post(`/${list.id}/items/${path}`, { note: "milk" });
+      expect(await kept.json()).toMatchObject({ fallback: true, items: [{ name: "milk" }] });
+    }
+    expect(server.errorReports().slice(1)).toEqual(
+      ["smart-add-claude-v1", "preview-claude-v1"].map((path) => ({
+        type: "AiError",
+        causes: [],
+        where: "request",
+        task: `POST /api/lists/:listId/items/${path}`,
+      })),
+    );
 
     server.ai.unreachable = false;
     const limited = await server.fetchWith(
@@ -305,11 +330,11 @@ test("an AI provider failure is reported for alerting, while hitting the monthly
           },
         },
       },
-      `${testOrigin}/api/lists/describe-openai-v1`,
+      `${testOrigin}/api/lists/describe-claude-v1`,
       { method: "POST", headers, body },
     );
     expect(limited.status).toBe(429);
-    expect(server.errorReports()).toHaveLength(1);
+    expect(server.errorReports()).toHaveLength(3);
   } finally {
     await server.dispose();
   }
