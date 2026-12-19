@@ -168,6 +168,9 @@ export function ScrollView({
       scrollTo: ({ y = 0 }: { y?: number }) => {
         if (node) node.scrollTop = y;
       },
+      scrollToEnd: () => {
+        if (node) node.scrollTop = node.scrollHeight;
+      },
     })(node);
     if (node === null) return release;
     const sizes = new ResizeObserver(() => {

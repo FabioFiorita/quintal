@@ -185,6 +185,7 @@ export function ListDetailScreen({
           listId={listId}
           listKind={detail.kind}
           tagId={filter}
+          hasTags={detail.tags.length > 0}
           onAdded={setAdded}
           opened={adding}
           onOpened={onAdding}

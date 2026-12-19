@@ -60,7 +60,7 @@ const keyboards = {
 
 const lineStyles = {
   one: { multiline: false, shape: "rounded-4xl" },
-  note: { multiline: true, shape: "max-h-32 pt-3 pb-2" },
+  note: { multiline: true, shape: "max-h-28 py-3" },
   wrap: { multiline: true, shape: "rounded-4xl py-3" },
   paragraph: { multiline: true, shape: "min-h-24 rounded-2xl py-3" },
 } as const;
@@ -158,7 +158,8 @@ export function TextField({
   const sizeFromValue = lines === "note" && Platform.OS === "ios";
   const frame =
     lines === "note" ? "" : `border bg-input/30 ${error ? "border-destructive" : "border-input"}`;
-  const box = `min-h-12 ${frame} ${lineStyles[lines].shape} pl-4 ${trailing ? "pr-12" : "pr-4"} font-sans text-[17px] text-foreground`;
+  const sides = lines === "note" ? "" : `pl-4 ${trailing ? "pr-12" : "pr-4"}`;
+  const box = `min-h-12 ${frame} ${lineStyles[lines].shape} ${sides} font-sans text-[17px] text-foreground`;
   const changeFocus = (now: boolean) => {
     setFocused(now);
     onFocusChange?.(now);
