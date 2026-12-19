@@ -1,6 +1,15 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
-import { callsWithoutVerb, doseVerbProblems, keysWithVerb, missingVerbs } from "./dose-verb.ts";
+import {
+  callsWithoutVerb,
+  doseVerbProblems,
+  keysWithVerb,
+  missingVerbs,
+  productWording,
+} from "./dose-verb.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const keys = keysWithVerb({
@@ -88,4 +97,18 @@ test("a sentence with a _use variant has every other verb too, so no form falls 
 
 test("every product's sentences with a _use variant pass the verb", async () => {
   expect(await doseVerbProblems(root)).toEqual([]);
+});
+
+test("wording in a hidden folder under apps, like a lint spec's sample, is not a product", async () => {
+  const temporary = mkdtempSync(join(tmpdir(), "dose-verb-"));
+  try {
+    for (const product of ["demo", ".lint-snippet-a1b2c3"]) {
+      const locale = join(temporary, "apps", product, "i18n/src/locales/en");
+      mkdirSync(locale, { recursive: true });
+      writeFileSync(join(locale, "translation.ts"), 'export default { "form.save": "Save" };\n');
+    }
+    expect((await productWording(temporary)).map(({ product }) => product)).toEqual(["demo"]);
+  } finally {
+    rmSync(temporary, { recursive: true, force: true });
+  }
 });

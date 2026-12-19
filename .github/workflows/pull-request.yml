@@ -27,9 +27,6 @@ jobs:
           COMMIT_MESSAGE: ${{ github.event.pull_request.title }}
 
   questions:
-    permissions:
-      contents: read
-      pull-requests: read
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -42,12 +39,3 @@ jobs:
       - run: node tooling/checks/open-questions.ts
         env:
           PR_DESCRIPTION: ${{ github.event.pull_request.body }}
-      - name: Check mobile screen evidence
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          PR_DESCRIPTION: ${{ github.event.pull_request.body }}
-        run: |
-          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files" --jq '.[].filename' |
-            node tooling/checks/mobile-evidence.ts

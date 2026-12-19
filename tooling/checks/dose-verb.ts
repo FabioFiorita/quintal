@@ -1,13 +1,34 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { productWording } from "./action-labels.ts";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { trackedFiles } from "./privacy-guards.ts";
 
 export const doseVerbMessage =
   'A sentence with a _use variant says what someone does with a medicine, and the owner decided that creams, sprays, drops, inhalers and suppositories are used, patches are applied and injections are injected, not taken. The verb comes from one rule, doseVerb in the product\'s contracts, so each call to such a key passes it: t(key, { context: doseVerb(medicine.form) }), or doseVerb() with no forms, which is "take", where no medicine is known yet. A hard-coded verb is refused, since only doseVerb knows which verb each form takes. A key built from a template needs the verb when every key it can name has a _use variant. Every sentence with a _use variant has one for each verb, in every language, or that form would fall back to take.';
 
 type Wording = Readonly<Record<string, string>>;
+
+export async function productWording(root: string) {
+  const apps = join(root, "apps");
+  const products = readdirSync(apps).filter(
+    (product) => !product.startsWith(".") && existsSync(join(apps, product, "i18n/src/locales")),
+  );
+  return Promise.all(
+    products.map(async (product) => {
+      const locales = join(apps, product, "i18n/src/locales");
+      const wording = Object.fromEntries(
+        await Promise.all(
+          readdirSync(locales).map(async (locale) => {
+            const url = pathToFileURL(join(locales, locale, "translation.ts")).href;
+            const module: { default: Wording } = await import(url);
+            return [locale, module.default] as const;
+          }),
+        ),
+      );
+      return { product, wording };
+    }),
+  );
+}
 
 export function keysWithVerb(english: Wording) {
   return new Set(
