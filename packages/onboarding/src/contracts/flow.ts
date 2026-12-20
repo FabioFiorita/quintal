@@ -13,7 +13,7 @@ export const stepKinds = [
   "confirm",
   "paywall",
 ] as const;
-export type StepKind = (typeof stepKinds)[number];
+type StepKind = (typeof stepKinds)[number];
 
 const phases = {
   promise: 0,
@@ -43,7 +43,7 @@ const plainStep = <
   kind: Kind,
 ) => z.strictObject({ kind: z.literal(kind), id: codeSchema }).readonly();
 
-export const questionStepSchema = z
+const questionStepSchema = z
   .strictObject({
     kind: z.literal("question"),
     id: codeSchema,
@@ -55,16 +55,15 @@ export const questionStepSchema = z
   .readonly();
 export type QuestionStep = z.infer<typeof questionStepSchema>;
 
-export const progressStepSchema = z
+const progressStepSchema = z
   .strictObject({
     kind: z.literal("progress"),
     id: codeSchema,
     milliseconds: z.number().int().positive().max(10_000),
   })
   .readonly();
-export type ProgressStep = z.infer<typeof progressStepSchema>;
 
-export const formStepSchema = z
+const formStepSchema = z
   .strictObject({
     kind: z.literal("form"),
     id: codeSchema,
@@ -72,7 +71,7 @@ export const formStepSchema = z
   .readonly();
 export type FormStep = z.infer<typeof formStepSchema>;
 
-export const onboardingStepSchema = z.discriminatedUnion("kind", [
+const onboardingStepSchema = z.discriminatedUnion("kind", [
   plainStep("promise"),
   plainStep("demo"),
   questionStepSchema,
@@ -91,7 +90,7 @@ export function answerLimits(step: QuestionStep) {
   return { min: step.min ?? 1, max: step.max ?? step.options.length };
 }
 
-function flowProblems(steps: readonly OnboardingStep[]) {
+function orderProblems(steps: readonly OnboardingStep[]) {
   const problems: string[] = [];
   const ids = steps.map((step) => step.id);
   for (const id of new Set(ids)) {
@@ -110,6 +109,11 @@ function flowProblems(steps: readonly OnboardingStep[]) {
       );
     }
   });
+  return problems;
+}
+
+function countProblems(steps: readonly OnboardingStep[]) {
+  const problems: string[] = [];
   for (const kind of stepKinds) {
     const count = steps.filter((step) => step.kind === kind).length;
     if (kind === "question" && count === 0) problems.push("Ask at least one question.");
@@ -128,27 +132,37 @@ function flowProblems(steps: readonly OnboardingStep[]) {
     );
   }
   if (steps.at(-1)?.kind !== "paywall") problems.push("End with the paywall step.");
-  for (const step of steps) {
-    if (step.kind !== "question") continue;
-    if (new Set(step.options).size !== step.options.length) {
-      problems.push(`Question ${step.id} lists an option twice.`);
-    }
-    if (step.choice === "one" && (step.min !== undefined || step.max !== undefined)) {
-      problems.push(`Question ${step.id} picks one option, so it takes no min or max.`);
-    }
-    if (step.id === foundUsQuestion.id && !isSharedFoundUs(step)) {
-      problems.push(
-        `Question ${foundUsQuestion.id} is the one answer analytics accepts, as one of its shared codes. Put foundUsQuestion from @quintal/onboarding in the flow as it is.`,
-      );
-    }
-    const { min, max } = answerLimits(step);
-    if (min > max || max > step.options.length) {
-      problems.push(
-        `Question ${step.id} asks for ${min} to ${max} of ${step.options.length} options.`,
-      );
-    }
+  return problems;
+}
+
+function questionProblems(step: QuestionStep) {
+  const problems: string[] = [];
+  if (new Set(step.options).size !== step.options.length) {
+    problems.push(`Question ${step.id} lists an option twice.`);
+  }
+  if (step.choice === "one" && (step.min !== undefined || step.max !== undefined)) {
+    problems.push(`Question ${step.id} picks one option, so it takes no min or max.`);
+  }
+  if (step.id === foundUsQuestion.id && !isSharedFoundUs(step)) {
+    problems.push(
+      `Question ${foundUsQuestion.id} is the one answer analytics accepts, as one of its shared codes. Put foundUsQuestion from @quintal/onboarding in the flow as it is.`,
+    );
+  }
+  const { min, max } = answerLimits(step);
+  if (min > max || max > step.options.length) {
+    problems.push(
+      `Question ${step.id} asks for ${min} to ${max} of ${step.options.length} options.`,
+    );
   }
   return problems;
+}
+
+function flowProblems(steps: readonly OnboardingStep[]) {
+  return [
+    ...orderProblems(steps),
+    ...countProblems(steps),
+    ...steps.flatMap((step) => (step.kind === "question" ? questionProblems(step) : [])),
+  ];
 }
 
 export const onboardingFlowSchema = z
@@ -168,7 +182,7 @@ export function defineOnboarding<const Flow extends OnboardingFlow>(flow: Flow):
   return flow;
 }
 
-export const answerProblems = ["missing", "too_few", "too_many", "unknown_option"] as const;
+const answerProblems = ["missing", "too_few", "too_many", "unknown_option"] as const;
 export type AnswerProblem = (typeof answerProblems)[number];
 
 export function answerProblem(

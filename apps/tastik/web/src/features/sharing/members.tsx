@@ -25,7 +25,7 @@ import {
 } from "../../ui/dialog.tsx";
 import { XIcon } from "../../ui/icons.ts";
 import { FieldError } from "@quintal/ui/shadcn/field";
-import { Button, fieldErrors, hasError, IconButton, TextField } from "@quintal/ui/web";
+import { Button, hasError, IconButton, TextField } from "@quintal/ui/web";
 
 export function Members({
   list,
@@ -69,12 +69,10 @@ function InviteForm({ listId }: { listId: string }) {
   const errorId = useId();
   const form = useForm({
     defaultValues: { email: "" },
-    validators: { onSubmit: ({ value }) => fieldErrors(inviteSchema.safeParse(value)) },
+    validators: { onSubmit: inviteSchema },
     onSubmit: ({ value, formApi }) => {
-      const parsed = inviteSchema.safeParse(value);
-      if (!parsed.success) return;
       invitation.mutate(
-        { listId, invite: parsed.data },
+        { listId, invite: value },
         {
           onSuccess: (sent) => {
             formApi.reset();

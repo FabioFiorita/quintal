@@ -5,7 +5,7 @@ import { useState, type ReactNode } from "react";
 import { useLanguage } from "../../language.tsx";
 import { FieldError } from "@quintal/ui/shadcn/field";
 import { Input } from "@quintal/ui/shadcn/input";
-import { Button, fieldErrors, hasError, IconButton } from "@quintal/ui/web";
+import { Button, hasError, IconButton } from "@quintal/ui/web";
 import { CheckIcon, PlusIcon, XIcon } from "../../ui/icons.ts";
 import { saveFailure } from "../saving.ts";
 
@@ -32,11 +32,9 @@ export function NewTagField({
   const typing = !collapsible || entry === "open";
   const form = useForm({
     defaultValues: { name: "" },
-    validators: { onSubmit: ({ value }) => fieldErrors(newTagSchema.safeParse(value)) },
+    validators: { onSubmit: newTagSchema },
     onSubmit: ({ value, formApi }) => {
-      const parsed = newTagSchema.safeParse(value);
-      if (!parsed.success) return;
-      const tag = { id: newId(), ...parsed.data };
+      const tag = { id: newId(), name: value.name };
       creation.mutate(
         { listId, tag },
         {

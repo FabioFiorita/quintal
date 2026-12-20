@@ -3,9 +3,9 @@ import { drizzle } from "drizzle-orm/d1";
 import { doses } from "../doses/tables.ts";
 import { medicines, people } from "../medicines/tables.ts";
 import type { RhythmStore } from "./domain.ts";
-import type { MonthSummary } from "./months.pure.ts";
 import type { Badge } from "@capshug/contracts";
-import { chapterMilestones, type ChapterFact, type Milestone } from "./chapters.pure.ts";
+import { chapterMilestones } from "./chapters.pure.ts";
+import { factsFrom, monthFrom, sentencesFrom } from "./stored.ts";
 import {
   rhythmChapterSentences,
   rhythmChapters,
@@ -42,17 +42,10 @@ export function rhythmStore(binding: D1Database): RhythmStore<Badge> {
         .from(rhythmChapters)
         .where(eq(rhythmChapters.accountId, accountId))
         .orderBy(desc(rhythmChapters.milestone));
-      return rows.flatMap(({ milestone, unlockedAt, facts }) =>
-        chapterMilestones.includes(milestone as Milestone)
-          ? [
-              {
-                milestone: milestone as Milestone,
-                unlockedAt,
-                facts: JSON.parse(facts) as ChapterFact[],
-              },
-            ]
-          : [],
-      );
+      return rows.flatMap(({ unlockedAt, facts, ...row }) => {
+        const milestone = chapterMilestones.find((known) => known === row.milestone);
+        return milestone ? [{ milestone, unlockedAt, facts: factsFrom(facts) }] : [];
+      });
     },
     async unlock(accountId, chapter) {
       const inserted = await db
@@ -80,9 +73,7 @@ export function rhythmStore(binding: D1Database): RhythmStore<Badge> {
             eq(rhythmChapterSentences.language, language),
           ),
         );
-      return new Map(
-        rows.map(({ milestone, sentences }) => [milestone, JSON.parse(sentences) as string[]]),
-      );
+      return new Map(rows.map(({ milestone, sentences }) => [milestone, sentencesFrom(sentences)]));
     },
     async keepSentences(accountId, written) {
       await db
@@ -101,7 +92,7 @@ export function rhythmStore(binding: D1Database): RhythmStore<Badge> {
         .select({ summary: rhythmMonths.summary })
         .from(rhythmMonths)
         .where(and(eq(rhythmMonths.accountId, accountId), eq(rhythmMonths.month, month)));
-      return row && (JSON.parse(row.summary) as MonthSummary<Badge>);
+      return row && monthFrom(row.summary);
     },
     async keepMonth(accountId, summary, madeAt) {
       const inserted = await db
@@ -122,7 +113,7 @@ export function rhythmStore(binding: D1Database): RhythmStore<Badge> {
             eq(rhythmMonthSentences.language, language),
           ),
         );
-      return row && (JSON.parse(row.sentences) as string[]);
+      return row && sentencesFrom(row.sentences);
     },
     async keepMonthSentences(accountId, written) {
       await db

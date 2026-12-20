@@ -17,7 +17,7 @@ import { QrCode } from "../../ui/qr-code.tsx";
 import { FieldError } from "@quintal/ui/shadcn/field";
 import { ShieldCheckIcon } from "../../ui/icons.ts";
 import { SettingsBlock, SettingsRow } from "../../ui/settings.tsx";
-import { Button, fieldErrors, hasError, TextField } from "@quintal/ui/web";
+import { Button, hasError, TextField } from "@quintal/ui/web";
 import { accountFailure } from "../sign-in/failure.ts";
 import { CreatePasswordRow } from "./sign-in-methods.tsx";
 
@@ -126,12 +126,10 @@ function PasswordStep({
   const errorId = useId();
   const form = useForm({
     defaultValues: { password: "" },
-    validators: { onSubmit: ({ value }) => fieldErrors(passwordCheckSchema.safeParse(value)) },
+    validators: { onSubmit: passwordCheckSchema },
     onSubmit: ({ value }) => {
-      const parsed = passwordCheckSchema.safeParse(value);
-      if (!parsed.success) return;
-      if (enabled) turnOff.mutate(parsed.data, { onSuccess: onTurnedOff });
-      else setUp.mutate(parsed.data, { onSuccess: onSetUp });
+      if (enabled) turnOff.mutate(value, { onSuccess: onTurnedOff });
+      else setUp.mutate(value, { onSuccess: onSetUp });
     },
   });
   const refused = useStore(form.store, (state) => hasError(state.fieldMeta.password));
@@ -202,11 +200,8 @@ function CodeStep({
   const errorId = useId();
   const form = useForm({
     defaultValues: { code: "" },
-    validators: { onSubmit: ({ value }) => fieldErrors(twoFactorCodeSchema.safeParse(value)) },
-    onSubmit: ({ value }) => {
-      const parsed = twoFactorCodeSchema.safeParse(value);
-      if (parsed.success) confirm.mutate(parsed.data, { onSuccess: onConfirmed });
-    },
+    validators: { onSubmit: twoFactorCodeSchema },
+    onSubmit: ({ value }) => confirm.mutate(value, { onSuccess: onConfirmed }),
   });
   const refused = useStore(form.store, (state) => hasError(state.fieldMeta.code));
   const problem = refused

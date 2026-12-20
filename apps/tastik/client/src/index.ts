@@ -1,3 +1,5 @@
+import { account } from "./features/account/session.ts";
+
 export { aiChoices } from "./features/account/ai-choice.ts";
 export type { NewAttachment, TastikClient } from "./client.ts";
 export {
@@ -20,46 +22,6 @@ export {
   type AttachmentBadge,
   type DeleteAttachmentVariables,
 } from "./features/lists/attachments.ts";
-export { changeNameMutationOptions, useChangeName } from "./features/account/change-name.ts";
-export {
-  changePasswordMutationOptions,
-  useChangePassword,
-} from "./features/account/change-password.ts";
-export {
-  deleteAccountMutationOptions,
-  useDeleteAccount,
-} from "./features/account/delete-account.ts";
-export { useRequestPasswordReset, useResetPassword } from "./features/account/password-reset.ts";
-export {
-  resendVerificationMutationOptions,
-  useResendVerification,
-} from "./features/account/resend-verification.ts";
-export { sessionQueryOptions, useSession } from "./features/account/session.ts";
-export { signInMutationOptions, useSignIn } from "./features/account/sign-in.ts";
-export {
-  useAddSignInMethod,
-  useAddSignInMethodLink,
-  useSignInMethods,
-} from "./features/account/sign-in-methods.ts";
-export {
-  signInWithIdTokenMutationOptions,
-  socialSignInLinkMutationOptions,
-  useSignInWithIdToken,
-  useSocialSignInLink,
-} from "./features/account/social-sign-in.ts";
-export {
-  useSignOutDevice,
-  useSignOutOtherDevices,
-  useSignedInDevices,
-} from "./features/account/signed-in-devices.ts";
-export { signOutMutationOptions, useSignOut } from "./features/account/sign-out.ts";
-export { signUpMutationOptions, useSignUp } from "./features/account/sign-up.ts";
-export {
-  useConfirmTwoFactor,
-  useSetUpTwoFactor,
-  useTurnOffTwoFactor,
-  useVerifyTwoFactor,
-} from "./features/account/two-factor.ts";
 export { endsSession, TastikApiError, TastikContractError, TastikOfflineError } from "./errors.ts";
 export {
   onMutationFailure,
@@ -279,3 +241,38 @@ export {
   useDisconnectAssistant,
 } from "./features/assistants/disconnect-assistant.ts";
 export { oauthConsentQueryOptions, useOAuthConsent } from "./features/assistants/oauth-consent.ts";
+
+export const {
+  changeNameMutationOptions,
+  changePasswordMutationOptions,
+  deleteAccountMutationOptions,
+  resendVerificationMutationOptions,
+  sessionQueryOptions,
+  signInMutationOptions,
+  signInWithIdTokenMutationOptions,
+  signOutMutationOptions,
+  signUpMutationOptions,
+  socialSignInLinkMutationOptions,
+  useAddSignInMethod,
+  useAddSignInMethodLink,
+  useChangeName,
+  useChangePassword,
+  useConfirmTwoFactor,
+  useDeleteAccount,
+  useRequestPasswordReset,
+  useResendVerification,
+  useResetPassword,
+  useSession,
+  useSetUpTwoFactor,
+  useSignIn,
+  useSignInMethods,
+  useSignInWithIdToken,
+  useSignOut,
+  useSignOutDevice,
+  useSignOutOtherDevices,
+  useSignUp,
+  useSignedInDevices,
+  useSocialSignInLink,
+  useTurnOffTwoFactor,
+  useVerifyTwoFactor,
+} = account;

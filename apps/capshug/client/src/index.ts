@@ -1,3 +1,5 @@
+import { account } from "./features/account/session.ts";
+
 export type { CapshugClient } from "./client.ts";
 export {
   CapshugApiError,
@@ -187,37 +189,35 @@ export {
   legacyImportReceiptQueryOptions,
   useLegacyImportReceipt,
 } from "./features/imports/legacy-import-receipt.ts";
-export { changeNameMutationOptions, useChangeName } from "./features/account/change-name.ts";
-export {
+
+export const {
+  changeNameMutationOptions,
   changePasswordMutationOptions,
-  useChangePassword,
-} from "./features/account/change-password.ts";
-export {
   deleteAccountMutationOptions,
-  useDeleteAccount,
-} from "./features/account/delete-account.ts";
-export { useRequestPasswordReset, useResetPassword } from "./features/account/password-reset.ts";
-export {
   resendVerificationMutationOptions,
-  useResendVerification,
-} from "./features/account/resend-verification.ts";
-export { sessionQueryOptions, useSession } from "./features/account/session.ts";
-export { signInMutationOptions, useSignIn } from "./features/account/sign-in.ts";
-export { useAddSignInMethod, useSignInMethods } from "./features/account/sign-in-methods.ts";
-export {
+  sessionQueryOptions,
+  signInMutationOptions,
   signInWithIdTokenMutationOptions,
+  signOutMutationOptions,
+  signUpMutationOptions,
+  useAddSignInMethod,
+  useChangeName,
+  useChangePassword,
+  useConfirmTwoFactor,
+  useDeleteAccount,
+  useRequestPasswordReset,
+  useResendVerification,
+  useResetPassword,
+  useSession,
+  useSetUpTwoFactor,
+  useSignIn,
+  useSignInMethods,
   useSignInWithIdToken,
-} from "./features/account/social-sign-in.ts";
-export {
+  useSignOut,
   useSignOutDevice,
   useSignOutOtherDevices,
+  useSignUp,
   useSignedInDevices,
-} from "./features/account/signed-in-devices.ts";
-export { signOutMutationOptions, useSignOut } from "./features/account/sign-out.ts";
-export { signUpMutationOptions, useSignUp } from "./features/account/sign-up.ts";
-export {
-  useConfirmTwoFactor,
-  useSetUpTwoFactor,
   useTurnOffTwoFactor,
   useVerifyTwoFactor,
-} from "./features/account/two-factor.ts";
+} = account;

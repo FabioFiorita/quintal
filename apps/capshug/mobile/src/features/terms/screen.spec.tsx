@@ -1,5 +1,5 @@
-import { translator, type TranslationKey } from "@capshug/i18n";
-import { legalWriter, termsOfUse } from "@capshug/i18n/legal";
+import { translator } from "@capshug/i18n";
+import { legalWriter, termsOfUse, type LegalKey } from "@capshug/i18n/legal";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
@@ -16,7 +16,7 @@ describe("Capshug's terms of use", () => {
     expect(routerNavigations()).toEqual(["/account/privacy"]);
   });
 
-  const titleOf = (title: TranslationKey) => legalWriter({ email: "" })(t, title);
+  const titleOf = (title: LegalKey) => legalWriter({ email: "" })(t, title);
 
   test("SET-6: shows every section the website shows", async () => {
     await show(<TermsRoute />);

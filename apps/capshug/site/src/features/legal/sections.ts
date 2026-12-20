@@ -1,14 +1,19 @@
-import type { TranslationKey } from "@capshug/i18n";
-import { legalWriter, privacyPolicy, termsOfUse, type LegalSection } from "@capshug/i18n/legal";
+import {
+  legalWriter,
+  privacyPolicy,
+  termsOfUse,
+  type LegalKey,
+  type LegalSection,
+} from "@capshug/i18n/legal";
 import { supportEmail } from "../../site.ts";
 
 export type LegalPage = "privacy" | "terms" | "support";
 
 export interface LegalContent {
-  readonly title: TranslationKey;
-  readonly description: TranslationKey;
-  readonly intro: TranslationKey;
-  readonly updated?: TranslationKey;
+  readonly title: LegalKey;
+  readonly description: LegalKey;
+  readonly intro: LegalKey;
+  readonly updated?: LegalKey;
   readonly sections: readonly LegalSection[];
 }
 

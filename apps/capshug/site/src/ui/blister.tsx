@@ -49,6 +49,9 @@ export function Blister({
 }
 
 export function Level({ fraction, label }: { fraction: number; label: string }) {
+  const level: CSSProperties & { "--level": string } = {
+    "--level": `${Math.round(Math.min(Math.max(fraction, 0), 1) * 100)}%`,
+  };
   return (
     <span
       role="img"
@@ -57,9 +60,7 @@ export function Level({ fraction, label }: { fraction: number; label: string }) 
     >
       <span
         className="block h-full w-(--level) rounded-full bg-coral transition-[width] duration-500 ease-(--ease-settle)"
-        style={
-          { "--level": `${Math.round(Math.min(Math.max(fraction, 0), 1) * 100)}%` } as CSSProperties
-        }
+        style={level}
       />
     </span>
   );

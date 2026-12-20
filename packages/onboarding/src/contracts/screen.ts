@@ -165,36 +165,54 @@ export interface Copy {
 export interface AnySlots {
   Paywall: ComponentType<{ answers: Answers; complete: () => void; progress?: ReactNode }>;
   Account: ComponentType<{
-    answers: Answers;
+    answers: Partial<Answers>;
     choose: (method: AccountMethod) => void;
     mode: AccountMode;
     onModeChange: (mode: AccountMode) => void;
   }>;
-  Tip?: ComponentType<{ step: string; answers: Answers }>;
-  Demo?: ComponentType<{ checked: boolean; answers: Answers }>;
+  Tip?: ComponentType<{ step: string; answers: Partial<Answers> }>;
+  Demo?: ComponentType<{ checked: boolean; answers: Partial<Answers> }>;
   Reveal?: ComponentType<{ answers: Answers }>;
   Confirm?: ComponentType<ConfirmProps>;
   confirming?: boolean;
-  Form?: ComponentType<{ step: string; answers: Answers; checked: boolean }>;
+  Form?: ComponentType<{ step: string; answers: Partial<Answers>; checked: boolean }>;
   stepDone?: (step: string, answers: Answers) => boolean;
   scene?: (props: { step: string; answers: Answers }) => ReactNode;
   OptionMark?: ComponentType<{ step: string; option: string; picked: boolean }>;
   leftOut?: readonly string[];
 }
 
-export function looseProps<Of extends Flow, Plans>(props: OnboardingFlowProps<Of, Plans>) {
-  const slots = props as unknown as AnySlots;
+interface LooseProps extends AnySlots {
+  flow: Flow;
+  copy: Copy;
+  onEvent: (event: OnboardingEvent) => void;
+  onComplete: (answers: Answers) => void;
+  saved: SavedJourney | null | undefined;
+  onSave: (saved: SavedJourney) => void;
+  accountReady: boolean;
+  onSignIn: () => void;
+}
+
+interface LooseFlow extends Omit<LooseProps, keyof AnySlots | "accountReady"> {
+  slots: AnySlots;
+  account: AccountState;
+}
+
+export function looseProps<Of extends Flow, Plans>(
+  props: OnboardingFlowProps<Of, Plans>,
+): LooseFlow;
+export function looseProps(props: LooseProps): LooseFlow {
   const account: AccountState = props.accountReady
     ? "ready"
-    : slots.confirming
+    : props.confirming
       ? "unconfirmed"
       : "none";
   return {
-    flow: props.flow as Flow,
-    copy: props.copy as Copy,
-    slots,
+    flow: props.flow,
+    copy: props.copy,
+    slots: props,
     onEvent: props.onEvent,
-    onComplete: props.onComplete as (answers: Answers) => void,
+    onComplete: props.onComplete,
     saved: props.saved,
     onSave: props.onSave,
     account,

@@ -5,8 +5,7 @@ import { onlineManager, type MutationOptions, type QueryClient } from "@tanstack
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import type { CapshugClient } from "../../client.ts";
 import { CapshugApiError, CapshugOfflineError } from "../../errors.ts";
-import { sessionQueryOptions } from "../account/session.ts";
-import { signOutMutationOptions } from "../account/sign-out.ts";
+import { sessionQueryOptions, signOutMutationOptions } from "../account/session.ts";
 import { dayQueryOptions } from "../doses/day.ts";
 import { skipDosesMutationOptions } from "../doses/skip-doses.ts";
 import { snoozeDosesMutationOptions } from "../doses/snooze-doses.ts";

@@ -192,17 +192,18 @@ interface ShowOptions
 }
 
 export function useAccountPagesTest() {
-  const state = {} as { root: Root; container: HTMLDivElement };
+  let root: Root;
+  let container: HTMLDivElement;
 
   beforeEach(() => {
-    state.container = document.createElement("div");
-    document.body.append(state.container);
-    state.root = createRoot(state.container);
+    container = document.createElement("div");
+    document.body.append(container);
+    root = createRoot(container);
   });
 
   afterEach(() => {
-    state.root.unmount();
-    state.container.remove();
+    root.unmount();
+    container.remove();
   });
 
   async function show(
@@ -232,7 +233,7 @@ export function useAccountPagesTest() {
     if (start !== "verifyEmail") await account.methods.signOut();
     const recorded: Recorded = { places: [], opened: [], started: [] };
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    state.root.render(
+    root.render(
       <QueryClientProvider client={queryClient}>
         <ExampleAccountPages
           client={account.methods}

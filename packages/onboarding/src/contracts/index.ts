@@ -1,29 +1,17 @@
+export { onboardingEvent, onboardingEventSchemas, type OnboardingEvent } from "./events.ts";
 export {
-  onboardingEvent,
-  onboardingEventSchemas,
-  type OnboardingEvent,
-  type OnboardingEventName,
-} from "./events.ts";
-export {
-  accountMethods,
   answerLimits,
   answerProblem,
-  answerProblems,
   defineOnboarding,
   onboardingFlowSchema,
-  onboardingStepSchema,
-  savedJourneySchema,
-  stepKinds,
   type AccountMethod,
   type AnswerProblem,
   type Answers,
   type OnboardingAnswers,
   type OnboardingFlow,
   type OnboardingStep,
-  type ProgressStep,
   type QuestionStep,
   type SavedJourney,
-  type StepKind,
 } from "./flow.ts";
 export { foundUsQuestion } from "./found-us.ts";
 export { reachedAccount } from "./journey.ts";

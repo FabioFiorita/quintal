@@ -1,10 +1,16 @@
 "use client";
 
-import { stages, type Stage } from "@tastik/contracts";
+import { stages } from "@tastik/contracts";
 import { translator, type Locale } from "@tastik/i18n";
 import { useId } from "react";
-import { Board, BoardCard, BoardColumn, type BoardMessage } from "../../ui/board.tsx";
-import { columns, type Board as Stages, type List } from "./list.ts";
+import {
+  Board,
+  BoardCard,
+  BoardColumn,
+  type BoardLists,
+  type BoardMessage,
+} from "../../ui/board.tsx";
+import { columns, type List } from "./list.ts";
 
 export function Kanban({
   list,
@@ -15,13 +21,15 @@ export function Kanban({
   list: List;
   locale: Locale;
   fresh: string | undefined;
-  onArrange: (board: Stages) => void;
+  onArrange: (board: BoardLists) => void;
 }) {
   const t = translator(locale);
   const hint = useId();
   const names = new Map(list.items.map((entry) => [entry.id, entry.name]));
-  const label = (stage: string) =>
-    stages.includes(stage as Stage) ? t(`try.stage.${stage as Stage}`) : stage;
+  const label = (column: string) => {
+    const stage = stages.find((known) => known === column);
+    return stage ? t(`try.stage.${stage}`) : column;
+  };
   const message = (moved: BoardMessage) =>
     t(`try.announce.${moved.type}`, {
       name: moved.label,
@@ -37,7 +45,7 @@ export function Kanban({
       </p>
       <Board
         lists={columns(list)}
-        onListsChange={(next) => onArrange(next as Stages)}
+        onListsChange={onArrange}
         order={stages}
         listLabel={label}
         message={message}

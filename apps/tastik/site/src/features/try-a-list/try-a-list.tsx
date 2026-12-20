@@ -1,5 +1,6 @@
 "use client";
 
+import { around } from "@quintal/landing/contracts";
 import { ChoiceChips, type Choice } from "@quintal/landing/web";
 import { isDone, limits, listTotal } from "@tastik/contracts";
 import { translator, type Locale, numbers } from "@tastik/i18n";
@@ -18,7 +19,6 @@ import {
   ShoppingCartIcon,
   SquareKanbanIcon,
 } from "../../ui/icons.ts";
-import { around } from "../../text.ts";
 import { analytics } from "../../integrations/startup.ts";
 import { choiceKinds, examples, listChoices, type ListChoice } from "./examples.ts";
 import { Kanban } from "./kanban.tsx";
@@ -55,11 +55,16 @@ const icons = {
   household: HouseIcon,
 };
 
-function openAll(locale: Locale) {
+function openAll(locale: Locale): Record<ListChoice, List> {
   const seeds = examples(translator(locale));
-  return Object.fromEntries(
-    listChoices.map((choice) => [choice, openList(choiceKinds[choice], seeds[choice])]),
-  ) as Record<ListChoice, List>;
+  const open = (choice: ListChoice) => openList(choiceKinds[choice], seeds[choice]);
+  return {
+    groceries: open("groceries"),
+    trip: open("trip"),
+    split: open("split"),
+    project: open("project"),
+    household: open("household"),
+  };
 }
 
 export function TryAList({ locale }: { locale: Locale }) {

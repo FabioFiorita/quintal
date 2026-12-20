@@ -8,7 +8,7 @@ export function fail(status: number, error: ApiErrorCode): never {
 }
 
 const isScheduleCode = (message: string): message is (typeof scheduleErrorCodes)[number] =>
-  (scheduleErrorCodes as readonly string[]).includes(message);
+  scheduleErrorCodes.some((code) => code === message);
 
 export function parse<Schema extends z.ZodType>(schema: Schema, input: unknown): z.output<Schema> {
   const result = schema.safeParse(input);

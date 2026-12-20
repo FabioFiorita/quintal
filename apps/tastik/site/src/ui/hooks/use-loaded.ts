@@ -1,9 +1,6 @@
 import { useEffect, useState } from "react";
 
-export type Loaded<T> =
-  | { status: "loading" }
-  | { status: "loaded"; value: T }
-  | { status: "failed" };
+type Loaded<T> = { status: "loading" } | { status: "loaded"; value: T } | { status: "failed" };
 
 export function useLoaded<T>(load: () => Promise<T>): { loaded: Loaded<T>; retry: () => void } {
   const [loaded, setLoaded] = useState<Loaded<T>>({ status: "loading" });

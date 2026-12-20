@@ -25,16 +25,14 @@ import { SortLists } from "./sort-lists.tsx";
 
 export function ListsScreen() {
   const { t } = useLanguage();
-  const offline = useIsOffline();
   const wide = useMinWidth(workspaceWidths.sidebar);
   const lists = useLists();
   const preferences = usePreferences();
   const invitations = useReceivedInvitations();
   const invited = !wide && (invitations.data?.length ?? 0) > 0;
-  const { listView, openNewList } = useWorkspace();
+  const { openNewList } = useWorkspace();
   useShortcut("n", openNewList);
   const sort = (preferences.data ?? newAccountPreferences).listSort;
-  const { shown, lists: visible } = listsInView(lists.data ?? [], listView);
   const first =
     lists.data?.find((list) => list.id === preferences.data?.lastListId) ??
     sortedLists(lists.data ?? [], sort)[0];
@@ -72,52 +70,71 @@ export function ListsScreen() {
           <h2 id="your-lists" hidden>
             {t("lists.title")}
           </h2>
-          {lists.isPending ? (
-            <Alert role="status" className="mx-4 mt-4 w-auto">
-              <AlertDescription>
-                {t(offline ? "offline.notSaved" : "lists.loading")}
-              </AlertDescription>
-            </Alert>
-          ) : lists.data === undefined ? (
-            <Alert variant="destructive" className="mx-4 mt-4 w-auto">
-              <AlertDescription>
-                {t(loadFailure(lists.error, "lists.loadFailure"))}
-              </AlertDescription>
-              <AlertAction>
-                <Button size="sm" type="button" onClick={() => void lists.refetch()}>
-                  {t("app.retry")}
-                </Button>
-              </AlertAction>
-            </Alert>
-          ) : lists.data.length === 0 ? (
-            <div className="px-4 pt-4">
-              <Empty role="status" className="min-h-72 border border-dashed">
-                <EmptyDescription>{t("lists.empty")}</EmptyDescription>
-                <EmptyContent>
-                  <Button onClick={openNewList}>
-                    <PlusIcon data-icon="inline-start" />
-                    {t("lists.new")}
-                  </Button>
-                </EmptyContent>
-              </Empty>
-            </div>
-          ) : visible.length === 0 ? (
-            <div className="px-4 pt-4">
-              <Empty role="status" className="border border-dashed">
-                <EmptyDescription>
-                  {t(shown === "withMe" ? "sharing.view.emptyWithMe" : "sharing.view.emptyByMe")}
-                </EmptyDescription>
-              </Empty>
-            </div>
-          ) : (
-            <ul className={invited ? "mt-4 grid border-y" : "grid border-b"}>
-              {sortedLists(visible, sort).map((list) => (
-                <ListRow key={list.id} list={list} />
-              ))}
-            </ul>
-          )}
+          <YourLists bordered={invited} />
         </section>
       </div>
     </WorkspacePage>
+  );
+}
+
+function YourLists({ bordered }: { bordered: boolean }) {
+  const { t } = useLanguage();
+  const offline = useIsOffline();
+  const lists = useLists();
+  const sort = (usePreferences().data ?? newAccountPreferences).listSort;
+  const { listView, openNewList } = useWorkspace();
+
+  if (lists.isPending) {
+    return (
+      <Alert role="status" className="mx-4 mt-4 w-auto">
+        <AlertDescription>{t(offline ? "offline.notSaved" : "lists.loading")}</AlertDescription>
+      </Alert>
+    );
+  }
+  if (lists.data === undefined) {
+    return (
+      <Alert variant="destructive" className="mx-4 mt-4 w-auto">
+        <AlertDescription>{t(loadFailure(lists.error, "lists.loadFailure"))}</AlertDescription>
+        <AlertAction>
+          <Button size="sm" type="button" onClick={() => void lists.refetch()}>
+            {t("app.retry")}
+          </Button>
+        </AlertAction>
+      </Alert>
+    );
+  }
+  if (lists.data.length === 0) {
+    return (
+      <div className="px-4 pt-4">
+        <Empty role="status" className="min-h-72 border border-dashed">
+          <EmptyDescription>{t("lists.empty")}</EmptyDescription>
+          <EmptyContent>
+            <Button onClick={openNewList}>
+              <PlusIcon data-icon="inline-start" />
+              {t("lists.new")}
+            </Button>
+          </EmptyContent>
+        </Empty>
+      </div>
+    );
+  }
+  const { shown, lists: visible } = listsInView(lists.data, listView);
+  if (visible.length === 0) {
+    return (
+      <div className="px-4 pt-4">
+        <Empty role="status" className="border border-dashed">
+          <EmptyDescription>
+            {t(shown === "withMe" ? "sharing.view.emptyWithMe" : "sharing.view.emptyByMe")}
+          </EmptyDescription>
+        </Empty>
+      </div>
+    );
+  }
+  return (
+    <ul className={bordered ? "mt-4 grid border-y" : "grid border-b"}>
+      {sortedLists(visible, sort).map((list) => (
+        <ListRow key={list.id} list={list} />
+      ))}
+    </ul>
   );
 }

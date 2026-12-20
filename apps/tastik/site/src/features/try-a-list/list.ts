@@ -19,7 +19,7 @@ export type Item =
   | (Row & { readonly kind: "calculator"; readonly done: boolean; readonly amount: number })
   | (Row & { readonly kind: "kanban"; readonly stage: Stage });
 
-export type ItemSeed =
+type ItemSeed =
   | { readonly kind: "simple"; readonly name: string; readonly done?: boolean }
   | {
       readonly kind: "stepper";
@@ -141,11 +141,11 @@ export function columns(list: List): Board {
   return placed;
 }
 
-export function arrange(list: List, board: Board): List {
+export function arrange(list: List, board: Readonly<Record<string, readonly string[]>>): List {
   const byId = new Map(list.items.map((entry) => [entry.id, entry]));
   const placed: Item[] = [];
   for (const stage of stages) {
-    for (const id of board[stage]) {
+    for (const id of board[stage] ?? []) {
       const entry = byId.get(id);
       if (entry?.kind === "kanban") placed.push({ ...entry, stage });
     }

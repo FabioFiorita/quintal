@@ -15,7 +15,7 @@ export interface Medicine {
   readonly box: number;
 }
 
-export function supplyOf({ schedule, stock }: Medicine): Supply {
+function supplyOf({ schedule, stock }: Medicine): Supply {
   return { stock, schedules: [schedule], status: "active", finished: false, lowStockDays: 7 };
 }
 

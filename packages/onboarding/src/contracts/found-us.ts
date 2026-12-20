@@ -15,7 +15,7 @@ export const foundUsQuestion = {
   ],
 } as const satisfies QuestionStep;
 
-export type FoundUs = (typeof foundUsQuestion.options)[number];
+type FoundUs = (typeof foundUsQuestion.options)[number];
 
 export function isFoundUs(code: string | undefined): code is FoundUs {
   return foundUsQuestion.options.some((option) => option === code);

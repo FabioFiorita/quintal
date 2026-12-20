@@ -4,7 +4,7 @@ import { useForm, useStore } from "@tanstack/react-form";
 import { useState } from "react";
 import { useLanguage } from "../../language.tsx";
 import { Confirm } from "../../ui/confirm.tsx";
-import { Button, fieldErrors, hasError } from "@quintal/ui/web";
+import { Button, hasError } from "@quintal/ui/web";
 import {
   Dialog,
   DialogContent,
@@ -116,12 +116,9 @@ function RenameTag({
   const { t } = useLanguage();
   const form = useForm({
     defaultValues: { name: tag.name },
-    validators: { onSubmit: ({ value }) => fieldErrors(renameTagSchema.safeParse(value)) },
-    onSubmit: ({ value }) => {
-      const parsed = renameTagSchema.safeParse(value);
-      if (!parsed.success) return;
-      rename.mutate({ listId, tagId: tag.id, name: parsed.data.name }, { onSuccess: onDone });
-    },
+    validators: { onSubmit: renameTagSchema },
+    onSubmit: ({ value }) =>
+      rename.mutate({ listId, tagId: tag.id, name: value.name }, { onSuccess: onDone }),
   });
   const invalid = useStore(form.store, (state) => hasError(state.fieldMeta.name));
 

@@ -24,15 +24,16 @@ export const unpromptedImportEvents = [
   "import_checked",
 ] as const satisfies readonly ImportEventName[];
 
-export type ImportEventName = keyof typeof importEventSchemas;
+type ImportEventName = keyof typeof importEventSchemas;
 type Properties = { [Name in ImportEventName]: z.infer<(typeof importEventSchemas)[Name]> };
-export type ImportEvent = {
-  [Name in ImportEventName]: { event: Name; properties: Properties[Name] };
-}[ImportEventName];
+type EventNamed<Names extends ImportEventName> = {
+  [Name in Names]: { event: Name; properties: Properties[Name] };
+}[Names];
+export type ImportEvent = EventNamed<ImportEventName>;
 
 export function importEvent<Name extends ImportEventName>(
   event: Name,
   properties: Properties[Name],
-): ImportEvent {
-  return { event, properties: importEventSchemas[event].parse(properties) } as ImportEvent;
+): EventNamed<Name> {
+  return { event, properties };
 }

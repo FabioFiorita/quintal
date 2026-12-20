@@ -2,16 +2,17 @@ import type { Translate, TranslationKey } from "@tastik/i18n";
 import { supportEmail } from "@tastik/i18n/site";
 
 export type LegalPage = "privacy" | "terms" | "support";
+export type LegalKey = Extract<TranslationKey, `${LegalPage}.${string}`>;
 
 export interface LegalSection {
-  readonly title: TranslationKey;
-  readonly paragraphs: readonly TranslationKey[];
+  readonly title: LegalKey;
+  readonly paragraphs: readonly LegalKey[];
 }
 
 export interface LegalContent {
-  readonly title: TranslationKey;
-  readonly description: TranslationKey;
-  readonly intro: TranslationKey;
+  readonly title: LegalKey;
+  readonly description: LegalKey;
+  readonly intro: LegalKey;
   readonly updated?: string;
   readonly sections: readonly LegalSection[];
 }
@@ -63,8 +64,6 @@ export const legalPages: Record<LegalPage, LegalContent> = {
   },
 };
 
-type LegalLookup = (key: TranslationKey, options: { email: string }) => string;
-
-export function legalText(t: Translate, key: TranslationKey): string {
-  return (t as unknown as LegalLookup)(key, { email: supportEmail });
+export function legalText(t: Translate, key: LegalKey): string {
+  return t(key, { email: supportEmail });
 }

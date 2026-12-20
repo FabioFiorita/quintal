@@ -1,5 +1,5 @@
 import { attachmentBadge, useMoveItem } from "@tastik/client";
-import { stages, type Attachment, type Item, type Stage } from "@tastik/contracts";
+import { stages, type Attachment, type Item } from "@tastik/contracts";
 import { useId } from "react";
 import { useLanguage } from "../../language.tsx";
 import {
@@ -29,8 +29,10 @@ export function KanbanBoard({
   const move = useMoveItem();
   const cards = new Map(items.map((item) => [item.id, item]));
   const columns = boardColumns(items);
-  const label = (stage: string) =>
-    stages.includes(stage as Stage) ? t(`try.stage.${stage as Stage}`) : stage;
+  const label = (column: string) => {
+    const stage = stages.find((known) => known === column);
+    return stage ? t(`try.stage.${stage}`) : column;
+  };
   const message = (moved: BoardMessage) =>
     t(`try.announce.${moved.type}`, {
       name: moved.label,

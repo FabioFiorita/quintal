@@ -32,11 +32,13 @@ const rowDelays = ["[animation-delay:0ms]", "[animation-delay:60ms]", "[animatio
 
 const isoWeek = [1, 2, 3, 4, 5, 6, 7] as const;
 
-function openAll() {
-  return Object.fromEntries(scheduleChoices.map((choice) => [choice, openDay(choice)])) as Record<
-    ScheduleChoice,
-    Day
-  >;
+function openAll(): Record<ScheduleChoice, Day> {
+  return {
+    daily: openDay("daily"),
+    weekdays: openDay("weekdays"),
+    hours: openDay("hours"),
+    as_needed: openDay("as_needed"),
+  };
 }
 
 function timeNow() {

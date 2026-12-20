@@ -20,17 +20,11 @@
         "apps/tastik/mobile/src/features/list/screen.tsx",
         "apps/tastik/mobile/src/features/lists/problems.ts",
         "apps/tastik/mobile/src/features/paywall/entry.ts",
-        "apps/tastik/web/src/features/list/item-editor.tsx",
-        "apps/tastik/web/src/features/list/screen.tsx",
-        "apps/tastik/web/src/features/lists/list-dialog.tsx",
-        "apps/tastik/web/src/features/lists/screen.tsx",
         "apps/tastik/web/src/testing.tsx",
         "packages/api/src/testing/d1.ts",
         "packages/auth/src/mobile/sign-in.tsx",
         "packages/import/src/mobile/import-route.tsx",
         "packages/import/src/mobile/use-import-offer.ts",
-        "packages/onboarding/src/contracts/flow.ts",
-        "packages/onboarding/src/contracts/journey.ts",
         "packages/onboarding/src/web/onboarding-flow.tsx"
       ],
       "rules": {

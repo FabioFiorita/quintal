@@ -1,10 +1,10 @@
 "use client";
 
+import { around } from "@quintal/landing/contracts";
 import { useLoop } from "@quintal/landing/web";
 import { stages, type Stage } from "@tastik/contracts";
 import { numbers, translator, type Locale } from "@tastik/i18n";
 import type { ReactNode } from "react";
-import { around } from "../../text.ts";
 import { Count, Name, Panel, Row, Tick } from "../../ui/demo-parts.tsx";
 import { RollingNumber } from "../../ui/rolling-number.tsx";
 import { StepCircle } from "../../ui/step-circle.tsx";
@@ -186,12 +186,12 @@ function KanbanDemo({ locale }: { locale: Locale }) {
   );
 }
 
-const multiSteps = [
-  { van: false, boxes: 20, books: "doing" as Stage, pressed: false },
-  { van: true, boxes: 20, books: "doing" as Stage, pressed: false },
-  { van: true, boxes: 25, books: "doing" as Stage, pressed: true },
-  { van: true, boxes: 25, books: "done" as Stage, pressed: false },
-  { van: true, boxes: 25, books: "done" as Stage, pressed: false },
+const multiSteps: { van: boolean; boxes: number; books: Stage; pressed: boolean }[] = [
+  { van: false, boxes: 20, books: "doing", pressed: false },
+  { van: true, boxes: 20, books: "doing", pressed: false },
+  { van: true, boxes: 25, books: "doing", pressed: true },
+  { van: true, boxes: 25, books: "done", pressed: false },
+  { van: true, boxes: 25, books: "done", pressed: false },
 ];
 
 function MultiDemo({ locale }: { locale: Locale }) {
