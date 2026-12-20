@@ -3,10 +3,10 @@ import { connectedAssistantsSchema } from "@tastik/contracts";
 import { connectedAssistants } from "../domain.ts";
 import {
   assistantErrorResponses,
-  assistantRoutes,
+  type AssistantsDependencies,
   assistantsContext,
-  signedInAssistantsAccount,
 } from "./shared.ts";
+import { accountRoutes } from "../../lists/routes/shared.ts";
 
 const route = createRoute({
   method: "get",
@@ -22,7 +22,10 @@ const route = createRoute({
   },
 });
 
-export const listAssistantsRoute = assistantRoutes().openapi(route, async (context) => {
-  const accountId = await signedInAssistantsAccount(context);
-  return context.json(await connectedAssistants(assistantsContext(context.env), accountId), 200);
-});
+export const listAssistantsRoute = accountRoutes<AssistantsDependencies>().openapi(
+  route,
+  async (context) => {
+    const { accountId } = context.var;
+    return context.json(await connectedAssistants(assistantsContext(context.env), accountId), 200);
+  },
+);

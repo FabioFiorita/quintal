@@ -1,7 +1,7 @@
 import { medicinesSchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { listMedicines } from "../domain.ts";
-import { errorResponses, medicineRoutes, medicinesContext } from "./shared.ts";
+import { errorResponses, medicineRoutes } from "./shared.ts";
 
 const route = createRoute({
   method: "get",
@@ -15,6 +15,6 @@ const route = createRoute({
   },
 });
 
-export const listMedicinesRoute = medicineRoutes().openapi(route, async (context) =>
-  context.json(await listMedicines(await medicinesContext(context, "read")), 200),
+export const listMedicinesRoute = medicineRoutes("read").openapi(route, async (context) =>
+  context.json(await listMedicines(context.var.medicines), 200),
 );

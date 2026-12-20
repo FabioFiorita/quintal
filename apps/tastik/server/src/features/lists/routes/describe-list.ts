@@ -4,7 +4,13 @@ import { jsonBody } from "@quintal/api/server";
 import { generateForAccount } from "@quintal/ai/server";
 import { describeListRequest } from "../ai.ts";
 import { createListWithItems, ensureRoomForList, existingListFrom } from "../domain.ts";
-import { aiContext, aiErrorResponses, errorResponses, listRoutes, listsContext } from "./shared.ts";
+import {
+  aiContext,
+  aiErrorResponses,
+  errorResponses,
+  listRoutes,
+  requireSubscribed,
+} from "./shared.ts";
 
 const route = createRoute({
   method: "post",
@@ -25,9 +31,9 @@ const route = createRoute({
   },
 });
 
-export const describeListRoute = listRoutes().openapi(route, async (context) => {
+export const describeListRoute = listRoutes(requireSubscribed).openapi(route, async (context) => {
   const { id, description } = context.req.valid("json");
-  const lists = await listsContext(context, "subscribed");
+  const lists = context.var.lists;
   const existing = await existingListFrom(lists, id);
   if (existing) return context.json(existing, 201);
   await ensureRoomForList(lists);

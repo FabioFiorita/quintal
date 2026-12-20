@@ -1,6 +1,6 @@
 import { createRoute } from "@hono/zod-openapi";
 import { deleteList } from "../domain.ts";
-import { errorResponses, listParams, listRoutes, listChangeContext } from "./shared.ts";
+import { errorResponses, listParams, listRoutes, requireListChange } from "./shared.ts";
 
 const route = createRoute({
   method: "delete",
@@ -17,8 +17,11 @@ const route = createRoute({
   },
 });
 
-export const deleteListRoute = listRoutes().openapi(route, async (context) => {
-  const { listId } = context.req.valid("param");
-  await deleteList(await listChangeContext(context, listId, "reduce"), listId);
-  return context.body(null, 204);
-});
+export const deleteListRoute = listRoutes(requireListChange("reduce")).openapi(
+  route,
+  async (context) => {
+    const { listId } = context.req.valid("param");
+    await deleteList(context.var.lists, listId);
+    return context.body(null, 204);
+  },
+);

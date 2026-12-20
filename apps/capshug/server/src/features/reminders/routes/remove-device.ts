@@ -18,8 +18,8 @@ const route = createRoute({
   },
 });
 
-export const removeDeviceRoute = medicineRoutes().openapi(route, async (context) => {
+export const removeDeviceRoute = medicineRoutes("read").openapi(route, async (context) => {
   const { deviceId } = context.req.valid("param");
-  await removeDevice(await devicesContext(context), deviceId);
+  await removeDevice(devicesContext(context), deviceId);
   return context.body(null, 204);
 });

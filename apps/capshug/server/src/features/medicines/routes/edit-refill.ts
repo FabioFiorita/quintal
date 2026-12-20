@@ -2,13 +2,7 @@ import { editRefillSchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { editRefill } from "../domain.ts";
-import {
-  errorResponses,
-  medicineResponse,
-  medicineRoutes,
-  medicinesContext,
-  refillParams,
-} from "./shared.ts";
+import { errorResponses, medicineResponse, medicineRoutes, refillParams } from "./shared.ts";
 
 const route = createRoute({
   method: "patch",
@@ -26,11 +20,8 @@ const route = createRoute({
   },
 });
 
-export const editRefillRoute = medicineRoutes().openapi(route, async (context) => {
+export const editRefillRoute = medicineRoutes("change").openapi(route, async (context) => {
   const { refillId } = context.req.valid("param");
   const changes = context.req.valid("json");
-  return context.json(
-    await editRefill(await medicinesContext(context, "change"), refillId, changes),
-    200,
-  );
+  return context.json(await editRefill(context.var.medicines, refillId, changes), 200);
 });

@@ -28,6 +28,10 @@ export const createMedicineChange = {
   mutationKey: [...medicineChange.mutationKey, "create"],
 } as const;
 
+export const deleteMedicineChange = {
+  mutationKey: [...medicineChange.mutationKey, "delete"],
+} as const;
+
 function changesInFlight(queryClient: QueryClient) {
   return (
     changesSending(queryClient, doseChange.mutationKey) +

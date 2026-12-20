@@ -23,10 +23,10 @@ const route = createRoute({
   },
 });
 
-export const archiveMedicineRoute = medicineRoutes().openapi(route, async (context) => {
+export const archiveMedicineRoute = medicineRoutes("archive").openapi(route, async (context) => {
   const { medicineId } = context.req.valid("param");
   return context.json(
-    await changeAlarms(context, "archive", medicineId, async (medicines) =>
+    await changeAlarms(context, medicineId, async (medicines) =>
       archiveMedicine(medicines, medicineId),
     ),
     200,

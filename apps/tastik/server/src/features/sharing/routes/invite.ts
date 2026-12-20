@@ -6,6 +6,7 @@ import {
   errorResponses,
   listParams,
   listRoutes,
+  requireSubscribed,
   sharingContext,
 } from "../../lists/routes/shared.ts";
 
@@ -30,11 +31,8 @@ const route = createRoute({
   },
 });
 
-export const inviteRoute = listRoutes().openapi(route, async (context) => {
+export const inviteRoute = listRoutes(requireSubscribed).openapi(route, async (context) => {
   const { listId } = context.req.valid("param");
   const input = context.req.valid("json");
-  return context.json(
-    await invite(await sharingContext(context, "subscribed"), listId, input),
-    201,
-  );
+  return context.json(await invite(sharingContext(context), listId, input), 201);
 });

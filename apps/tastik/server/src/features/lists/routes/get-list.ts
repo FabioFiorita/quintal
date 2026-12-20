@@ -1,7 +1,7 @@
 import { listDetailSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { getList } from "../domain.ts";
-import { errorResponses, listParams, listRoutes, listsContext } from "./shared.ts";
+import { errorResponses, listParams, listRoutes } from "./shared.ts";
 
 const route = createRoute({
   method: "get",
@@ -19,5 +19,5 @@ const route = createRoute({
 
 export const getListRoute = listRoutes().openapi(route, async (context) => {
   const { listId } = context.req.valid("param");
-  return context.json(await getList(await listsContext(context, "read"), listId), 200);
+  return context.json(await getList(context.var.lists, listId), 200);
 });

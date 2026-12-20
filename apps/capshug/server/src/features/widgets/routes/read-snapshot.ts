@@ -3,7 +3,7 @@ import { createRoute } from "@hono/zod-openapi";
 import { confirmedLapsed, subscriptionsContext } from "@quintal/subscriptions/server";
 import { readUpcoming } from "../../doses/domain.ts";
 import { readWidgetMedicines } from "../domain.ts";
-import { errorResponses, medicineRoutes, medicinesContext } from "../../medicines/routes/shared.ts";
+import { errorResponses, medicineRoutes } from "../../medicines/routes/shared.ts";
 
 const route = createRoute({
   method: "get",
@@ -18,8 +18,8 @@ const route = createRoute({
   },
 });
 
-export const readWidgetSnapshotRoute = medicineRoutes().openapi(route, async (context) => {
-  const doses = await medicinesContext(context, "read");
+export const readWidgetSnapshotRoute = medicineRoutes("read").openapi(route, async (context) => {
+  const doses = context.var.medicines;
   return context.json(
     {
       ...(await readUpcoming(doses)),

@@ -2,7 +2,7 @@ import { listPreferencesSchema, updateListPreferencesSchema } from "@tastik/cont
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { updateListPreferences } from "../domain.ts";
-import { errorResponses, listParams, listRoutes, listsContext } from "./shared.ts";
+import { errorResponses, listParams, listRoutes } from "./shared.ts";
 
 const route = createRoute({
   method: "patch",
@@ -23,8 +23,5 @@ const route = createRoute({
 export const updateListPreferencesRoute = listRoutes().openapi(route, async (context) => {
   const { listId } = context.req.valid("param");
   const changes = context.req.valid("json");
-  return context.json(
-    await updateListPreferences(await listsContext(context, "personal"), listId, changes),
-    200,
-  );
+  return context.json(await updateListPreferences(context.var.lists, listId, changes), 200);
 });

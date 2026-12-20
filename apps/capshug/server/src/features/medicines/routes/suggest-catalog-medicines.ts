@@ -3,11 +3,12 @@ import {
   catalogMedicinesSchema,
   catalogSearchSchema,
   limits,
+  type ApiErrorCode,
 } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
-import { describeErrors } from "@quintal/api/server";
+import { describeErrors, validatedRoutes } from "@quintal/api/server";
 import { MedicinesError, suggestCatalogMedicines } from "../domain.ts";
-import { medicineRoutes } from "./shared.ts";
+import type { MedicinesDependencies } from "./shared.ts";
 
 const route = createRoute({
   method: "get",
@@ -28,7 +29,10 @@ const route = createRoute({
   },
 });
 
-export const suggestCatalogMedicinesRoute = medicineRoutes().openapi(route, async (context) => {
+export const suggestCatalogMedicinesRoute = validatedRoutes<
+  { Bindings: MedicinesDependencies },
+  ApiErrorCode
+>().openapi(route, async (context) => {
   if (!(await context.env.allowSearch(context.req.raw))) {
     throw new MedicinesError("too_many_searches");
   }

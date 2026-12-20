@@ -1,6 +1,6 @@
 import { OpenAPIHono, z } from "@hono/zod-openapi";
 import type { Context } from "hono";
-import { describeErrors, signedInAccount, validatedRoutes } from "@quintal/api/server";
+import { describeErrors, validatedRoutes } from "@quintal/api/server";
 import type { AuthDependencies } from "@quintal/auth/server";
 import { apiErrorSchema, type ApiErrorCode } from "@tastik/contracts";
 import { ListsError } from "../../lists/domain.ts";
@@ -29,10 +29,6 @@ export function assistantsContext(env: AssistantsDependencies): AssistantsContex
     now: env.now,
     newId: () => crypto.randomUUID(),
   };
-}
-
-export function signedInAssistantsAccount(context: Context<AssistantsEnv>) {
-  return signedInAccount(context.env, context.req.raw, (code) => new ListsError(code));
 }
 
 export async function allowOAuthAttempt(context: Context<AssistantsEnv>) {

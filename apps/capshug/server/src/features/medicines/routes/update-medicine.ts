@@ -26,11 +26,11 @@ const route = createRoute({
   },
 });
 
-export const updateMedicineRoute = medicineRoutes().openapi(route, async (context) => {
+export const updateMedicineRoute = medicineRoutes("track").openapi(route, async (context) => {
   const { medicineId } = context.req.valid("param");
   const changes = context.req.valid("json");
   return context.json(
-    await changeAlarms(context, "track", medicineId, async (medicines) =>
+    await changeAlarms(context, medicineId, async (medicines) =>
       updateMedicine(medicines, medicineId, changes),
     ),
     200,

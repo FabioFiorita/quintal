@@ -2,7 +2,7 @@ import { renameTagSchema, tagSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { renameTag } from "../domain.ts";
-import { errorResponses, listRoutes, listChangeContext, tagParams } from "./shared.ts";
+import { errorResponses, listRoutes, requireListChange, tagParams } from "./shared.ts";
 
 const route = createRoute({
   method: "patch",
@@ -20,11 +20,11 @@ const route = createRoute({
   },
 });
 
-export const renameTagRoute = listRoutes().openapi(route, async (context) => {
-  const { listId, tagId } = context.req.valid("param");
-  const input = context.req.valid("json");
-  return context.json(
-    await renameTag(await listChangeContext(context, listId), listId, tagId, input),
-    200,
-  );
-});
+export const renameTagRoute = listRoutes(requireListChange("edit")).openapi(
+  route,
+  async (context) => {
+    const { listId, tagId } = context.req.valid("param");
+    const input = context.req.valid("json");
+    return context.json(await renameTag(context.var.lists, listId, tagId, input), 200);
+  },
+);

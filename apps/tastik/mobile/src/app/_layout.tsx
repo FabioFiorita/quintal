@@ -4,18 +4,21 @@ import { reportUncaughtErrors } from "@quintal/integrations/mobile";
 import {
   createTastikQueryClient,
   keepOffline,
+  onUnseenRemovalFailure,
   sessionQueryOptions,
   TastikClientProvider,
   useSession,
 } from "@tastik/client";
 import { forgetJourneyOnSignOut } from "@quintal/onboarding/client";
+import { translator } from "@tastik/i18n";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { getLocales } from "expo-localization";
 import { Suspense, use, type ReactNode } from "react";
 import { Stack, type ErrorBoundaryProps } from "expo-router";
+import { Alert } from "react-native";
 import { IntegrationsProvider, useIntegrations } from "../integrations/provider.ts";
 import { startIntegrations } from "../integrations/startup.ts";
-import { problemMessage } from "../features/lists/problems.ts";
+import { changeProblem, problemMessage } from "../features/lists/problems.ts";
 import { EntryGate } from "../features/paywall/entry-gate.tsx";
 import { OpenPaywallOnRefusal } from "../features/paywall/open-on-refusal.tsx";
 import { AskForReview } from "../features/review-prompt/ask-for-review.tsx";
@@ -55,6 +58,12 @@ const queryClient = createTastikQueryClient(client);
 forgetJourneyOnSignOut(queryClient, sessionQueryOptions(client).queryKey, integrations.onboarding);
 forgetJourneyOnSignOut(queryClient, sessionQueryOptions(client).queryKey, integrations.starterList);
 const restored = restoreOffline(queryClient, keepsData ? keepOffline : undefined);
+onUnseenRemovalFailure(queryClient, (error) => {
+  const t = translator(locale);
+  Alert.alert(changeProblem(t, error) ?? t("lists.saveFailure"), undefined, [
+    { text: t("app.close") },
+  ]);
+});
 startWidgets({ client, queryClient, server, ready: restored, reporting: integrations.reporting });
 
 function Navigator() {

@@ -30,7 +30,7 @@ const route = createRoute({
 export const attachmentThumbnailRoute = listRoutes().openapi(route, async (context) => {
   const { listId, itemId, attachmentId } = context.req.valid("param");
   const thumbnail = await attachmentThumbnail(
-    await attachmentsContext(context),
+    attachmentsContext(context),
     listId,
     itemId,
     attachmentId,

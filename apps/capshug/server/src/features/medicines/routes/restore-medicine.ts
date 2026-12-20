@@ -1,12 +1,6 @@
 import { createRoute } from "@hono/zod-openapi";
 import { restoreMedicine } from "../domain.ts";
-import {
-  errorResponses,
-  medicineParams,
-  medicineResponse,
-  medicineRoutes,
-  medicinesContext,
-} from "./shared.ts";
+import { errorResponses, medicineParams, medicineResponse, medicineRoutes } from "./shared.ts";
 
 const route = createRoute({
   method: "post",
@@ -23,10 +17,7 @@ const route = createRoute({
   },
 });
 
-export const restoreMedicineRoute = medicineRoutes().openapi(route, async (context) => {
+export const restoreMedicineRoute = medicineRoutes("add").openapi(route, async (context) => {
   const { medicineId } = context.req.valid("param");
-  return context.json(
-    await restoreMedicine(await medicinesContext(context, "add"), medicineId),
-    200,
-  );
+  return context.json(await restoreMedicine(context.var.medicines, medicineId), 200);
 });

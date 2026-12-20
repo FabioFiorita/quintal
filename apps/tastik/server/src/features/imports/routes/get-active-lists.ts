@@ -1,8 +1,7 @@
 import { createRoute } from "@hono/zod-openapi";
-import { validatedRoutes } from "@quintal/api/server";
-import { eligibleV4Import, v4ActiveListsSchema, type ApiErrorCode } from "@tastik/contracts";
-import { errorResponses } from "../../lists/routes/shared.ts";
-import { importsContext, type ImportsEnv } from "./shared.ts";
+import { eligibleV4Import, v4ActiveListsSchema } from "@tastik/contracts";
+import { accountRoutes, errorResponses } from "../../lists/routes/shared.ts";
+import { importsContext, type ImportsBindings } from "./shared.ts";
 
 const route = createRoute({
   method: "get",
@@ -16,10 +15,10 @@ const route = createRoute({
   },
 });
 
-export const getActiveListsRoute = validatedRoutes<ImportsEnv, ApiErrorCode>().openapi(
+export const getActiveListsRoute = accountRoutes<ImportsBindings>().openapi(
   route,
   async (context) => {
-    const { store, accountId } = await importsContext(context);
+    const { store, accountId } = importsContext(context);
     if (!eligibleV4Import(await store.receipt(accountId))) return context.json(null, 200);
     return context.json({ listIds: await store.activeLists(accountId) }, 200);
   },

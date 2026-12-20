@@ -10,8 +10,12 @@ export interface SetCourseEndVariables {
 }
 
 export function setCourseEndMutationOptions(client: CapshugClient) {
-  return medicineChangeOptions(({ medicineId, end }: SetCourseEndVariables) =>
-    client.setCourseEnd(medicineId, end),
+  return medicineChangeOptions(
+    ({ medicineId, end }: SetCourseEndVariables) => client.setCourseEnd(medicineId, end),
+    ({ medicineId, end: { courseEndsAt, courseEndsAtStock } }) => ({
+      medicineId,
+      change: (medicine) => ({ ...medicine, courseEndsAt, courseEndsAtStock }),
+    }),
   );
 }
 

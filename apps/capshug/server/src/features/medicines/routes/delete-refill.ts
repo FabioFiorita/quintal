@@ -1,12 +1,6 @@
 import { createRoute } from "@hono/zod-openapi";
 import { deleteRefill } from "../domain.ts";
-import {
-  errorResponses,
-  medicineResponse,
-  medicineRoutes,
-  medicinesContext,
-  refillParams,
-} from "./shared.ts";
+import { errorResponses, medicineResponse, medicineRoutes, refillParams } from "./shared.ts";
 
 const route = createRoute({
   method: "delete",
@@ -24,7 +18,7 @@ const route = createRoute({
   },
 });
 
-export const deleteRefillRoute = medicineRoutes().openapi(route, async (context) => {
+export const deleteRefillRoute = medicineRoutes("change").openapi(route, async (context) => {
   const { refillId } = context.req.valid("param");
-  return context.json(await deleteRefill(await medicinesContext(context, "change"), refillId), 200);
+  return context.json(await deleteRefill(context.var.medicines, refillId), 200);
 });

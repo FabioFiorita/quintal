@@ -1,7 +1,7 @@
 import { medicineInfoSchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { readMedicineInfo } from "../domain.ts";
-import { errorResponses, medicineParams, medicineRoutes, medicinesContext } from "./shared.ts";
+import { errorResponses, medicineParams, medicineRoutes } from "./shared.ts";
 
 const route = createRoute({
   method: "get",
@@ -20,14 +20,10 @@ const route = createRoute({
   },
 });
 
-export const readMedicineInfoRoute = medicineRoutes().openapi(route, async (context) => {
+export const readMedicineInfoRoute = medicineRoutes("read").openapi(route, async (context) => {
   const { medicineId } = context.req.valid("param");
   return context.json(
-    await readMedicineInfo(
-      await medicinesContext(context, "read"),
-      context.env.catalog,
-      medicineId,
-    ),
+    await readMedicineInfo(context.var.medicines, context.env.catalog, medicineId),
     200,
   );
 });

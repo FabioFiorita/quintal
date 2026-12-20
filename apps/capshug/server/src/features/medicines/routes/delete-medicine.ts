@@ -17,9 +17,9 @@ const route = createRoute({
   },
 });
 
-export const deleteMedicineRoute = medicineRoutes().openapi(route, async (context) => {
+export const deleteMedicineRoute = medicineRoutes("track").openapi(route, async (context) => {
   const { medicineId } = context.req.valid("param");
-  await changeAlarms(context, "track", medicineId, async (medicines) =>
+  await changeAlarms(context, medicineId, async (medicines) =>
     deleteMedicine(medicines, medicineId),
   );
   return context.body(null, 204);

@@ -11,11 +11,13 @@ import { updateReminderPreferencesMutationOptions } from "../reminders/update-re
 import { createLocalCapshugClient, type LocalCapshugClient } from "./adapters/local.ts";
 import { daily, saoPaulo } from "./adapters/testing.ts";
 import { archiveMedicineMutationOptions } from "./archive-medicine.ts";
+import { setCourseEndMutationOptions } from "./course-end.ts";
 import { createMedicineMutationOptions } from "./create-medicine.ts";
 import { deleteMedicineMutationOptions } from "./delete-medicine.ts";
 import { medicinesQueryOptions } from "./medicines.ts";
 import { pauseMedicineMutationOptions, resumeMedicineMutationOptions } from "./pause-medicine.ts";
 import { recordStockMutationOptions } from "./record-stock.ts";
+import { updateMedicineMutationOptions } from "./update-medicine.ts";
 
 const today = "2026-12-04";
 const cleanups: (() => void)[] = [];
@@ -260,6 +262,88 @@ test("a new, refilled or deleted medicine changes the medicines in list order wi
 
   await settled(queryClient);
   expect(loads.medicines).not.toHaveBeenCalled();
+  expect(medicines()).toEqual(await client.listMedicines());
+});
+
+test("a deleted medicine leaves the list and Today at once and comes back when the server refuses", async () => {
+  const { client, queryClient, losartana, medicines, day } = await openToday();
+  const before = { medicines: medicines(), day: day() };
+  const names = () => medicines().map(({ name }) => name);
+  const doses = () => day().groups.flatMap((group) => group.doses);
+  const opened = () => new Set(doses().map(({ medicineId }) => medicineId));
+  expect(opened()).toContain(losartana.id);
+  const remove = () => send(queryClient, deleteMedicineMutationOptions(client), losartana.id);
+
+  const refusal = Promise.withResolvers<never>();
+  vi.spyOn(client, "deleteMedicine").mockImplementationOnce(() => refusal.promise);
+  const refused = remove();
+  await vi.waitFor(() => expect(names()).toEqual(["Vitamina D"]));
+  expect(opened()).not.toContain(losartana.id);
+  expect(day().left).toBe(doses().length);
+  refusal.reject(new Error("The connection dropped."));
+  await expect(refused).rejects.toThrow("The connection dropped.");
+  await settled(queryClient);
+  expect({ medicines: medicines(), day: day() }).toEqual(before);
+
+  const answer = client.holdNext("deleteMedicine");
+  const removing = remove();
+  await vi.waitFor(() => expect(names()).toEqual(["Vitamina D"]));
+  expect(queryClient.isMutating()).toBe(1);
+  answer();
+  await removing;
+  await settled(queryClient);
+  expect({ medicines: medicines(), day: day() }).toEqual(await serverCopy(client));
+});
+
+test("an edit and a treatment limit show at once, keep the server's answer and go back when refused", async () => {
+  const { client, queryClient, losartana, medicines } = await openToday();
+  const shown = () => medicines().find(({ id }) => id === losartana.id)!;
+  const before = medicines();
+  const changes = [
+    {
+      operation: "updateMedicine" as const,
+      run: () =>
+        send(queryClient, updateMedicineMutationOptions(client), {
+          medicineId: losartana.id,
+          changes: {
+            version: shown().version,
+            name: "Losartana Potássica",
+            form: "liquid",
+            notes: undefined,
+            schedules: [daily(client.newId(), ["10:00"])],
+          },
+        }),
+      shows: {
+        name: "Losartana Potássica",
+        form: "liquid",
+        unit: "ml",
+        notes: losartana.notes,
+        version: losartana.version,
+        schedules: losartana.schedules,
+      },
+    },
+    {
+      operation: "setCourseEnd" as const,
+      run: () =>
+        send(queryClient, setCourseEndMutationOptions(client), {
+          medicineId: losartana.id,
+          end: { courseEndsAt: "2026-12-20T03:00:00.000Z", courseEndsAtStock: 4 },
+        }),
+      shows: { courseEndsAt: "2026-12-20T03:00:00.000Z", courseEndsAtStock: 4 },
+    },
+  ];
+  for (const { operation, run, shows } of changes) {
+    const refusal = Promise.withResolvers<never>();
+    vi.spyOn(client, operation).mockImplementationOnce(() => refusal.promise);
+    const refused = run();
+    await vi.waitFor(() => expect(shown()).toMatchObject(shows));
+    refusal.reject(new CapshugApiError(409, { error: "medicine_changed" }));
+    await expect(refused).rejects.toMatchObject({ status: 409 });
+    await settled(queryClient);
+    expect(medicines()).toEqual(before);
+  }
+  for (const { run } of changes) await run();
+  await settled(queryClient);
   expect(medicines()).toEqual(await client.listMedicines());
 });
 

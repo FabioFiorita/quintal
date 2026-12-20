@@ -2,7 +2,7 @@ import { reportPdfQuerySchema } from "@capshug/contracts";
 import { translator } from "@capshug/i18n";
 import { createRoute, z } from "@hono/zod-openapi";
 import { readReportPdf } from "../domain.ts";
-import { errorResponses, medicineRoutes, medicinesContext } from "../../medicines/routes/shared.ts";
+import { errorResponses, medicineRoutes } from "../../medicines/routes/shared.ts";
 
 const route = createRoute({
   method: "get",
@@ -22,12 +22,10 @@ const route = createRoute({
   },
 });
 
-export const getReportPdfRoute = medicineRoutes().openapi(route, async (context) => {
+export const getReportPdfRoute = medicineRoutes("generate").openapi(route, async (context) => {
   const query = context.req.valid("query");
-  const { fileName, bytes } = await readReportPdf(
-    await medicinesContext(context, "generate"),
-    query,
-    (key, values) => translator(query.language)(key, values),
+  const { fileName, bytes } = await readReportPdf(context.var.medicines, query, (key, values) =>
+    translator(query.language)(key, values),
   );
   return context.body(bytes, 200, {
     "content-type": "application/pdf",

@@ -1,18 +1,31 @@
-import { v4ActiveListsKey } from "../imports/active-lists.ts";
-import { startCachedChange } from "@quintal/api/client";
 import { mutationOptions, useMutation } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { useTastikClient } from "../../provider.ts";
-import { listChange, listKey, settleCachedLists } from "./keys.ts";
+import { v4ActiveListsKey } from "../imports/active-lists.ts";
+import { removesItsRow } from "./change-failure.ts";
+import {
+  hideCachedList,
+  listChange,
+  listKey,
+  refreshListLater,
+  restoreHiddenList,
+  settleCachedLists,
+  withoutList,
+} from "./keys.ts";
 
 export function deleteListMutationOptions(client: TastikClient) {
   return mutationOptions({
     ...listChange,
+    ...removesItsRow,
     mutationFn: (listId: string) => client.deleteList(listId),
-    onMutate: (_listId, { client: queryClient }) => startCachedChange(queryClient),
-    onSuccess: (_nothing, listId, started, { client: queryClient }) => {
+    onMutate: (listId, { client: queryClient }) => hideCachedList(queryClient, listId),
+    onError: (_error, listId, before, { client: queryClient }) => {
+      restoreHiddenList(queryClient, before);
+      refreshListLater(queryClient, listId);
+    },
+    onSuccess: (_nothing, listId, before, { client: queryClient }) => {
       queryClient.removeQueries({ queryKey: listKey(listId), exact: true });
-      settleCachedLists(queryClient, started, (lists) => lists.filter(({ id }) => id !== listId));
+      settleCachedLists(queryClient, before, withoutList(listId));
       return queryClient.invalidateQueries({ queryKey: v4ActiveListsKey });
     },
   });

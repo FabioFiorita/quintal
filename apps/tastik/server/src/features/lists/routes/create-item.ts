@@ -2,7 +2,7 @@ import { itemCreatedHeader, createItemSchema, itemSchema } from "@tastik/contrac
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { createItem } from "../domain.ts";
-import { errorResponses, listParams, listRoutes, listChangeContext } from "./shared.ts";
+import { errorResponses, listParams, listRoutes, requireListChange } from "./shared.ts";
 
 const route = createRoute({
   method: "post",
@@ -29,14 +29,13 @@ const route = createRoute({
   },
 });
 
-export const createItemRoute = listRoutes().openapi(route, async (context) => {
-  const { listId } = context.req.valid("param");
-  const input = context.req.valid("json");
-  const { item, created } = await createItem(
-    await listChangeContext(context, listId),
-    listId,
-    input,
-  );
-  if (created) context.header(itemCreatedHeader, "1");
-  return context.json(item, 201);
-});
+export const createItemRoute = listRoutes(requireListChange("edit")).openapi(
+  route,
+  async (context) => {
+    const { listId } = context.req.valid("param");
+    const input = context.req.valid("json");
+    const { item, created } = await createItem(context.var.lists, listId, input);
+    if (created) context.header(itemCreatedHeader, "1");
+    return context.json(item, 201);
+  },
+);

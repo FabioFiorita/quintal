@@ -17,5 +17,5 @@ const route = createRoute({
 });
 
 export const receivedInvitationsRoute = listRoutes().openapi(route, async (context) =>
-  context.json(await receivedInvitations(await sharingContext(context, "read")), 200),
+  context.json(await receivedInvitations(sharingContext(context)), 200),
 );

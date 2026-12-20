@@ -1,5 +1,4 @@
 import { createRoute } from "@hono/zod-openapi";
-import { validatedRoutes } from "@quintal/api/server";
 import {
   confirmedLapsed,
   SubscriptionsError,
@@ -10,11 +9,10 @@ import {
   widgetLimits,
   widgetList,
   widgetSnapshotSchema,
-  type ApiErrorCode,
 } from "@tastik/contracts";
-import { importsContext, type ImportsEnv } from "../../imports/routes/shared.ts";
+import { importsContext, type ImportsBindings } from "../../imports/routes/shared.ts";
 import type { ListStore } from "../../lists/domain.ts";
-import { errorResponses } from "../../lists/routes/shared.ts";
+import { accountRoutes, errorResponses } from "../../lists/routes/shared.ts";
 import { readWidgetLists } from "../domain.ts";
 
 const route = createRoute({
@@ -40,10 +38,10 @@ async function editableForFree(store: ListStore, accountId: string, listId: stri
   }
 }
 
-export const readWidgetListsRoute = validatedRoutes<ImportsEnv, ApiErrorCode>().openapi(
+export const readWidgetListsRoute = accountRoutes<ImportsBindings>().openapi(
   route,
   async (context) => {
-    const { store: imports, accountId } = await importsContext(context);
+    const { store: imports, accountId } = importsContext(context);
     const store = context.env.lists;
     const lists = await readWidgetLists({
       accountId,

@@ -1,10 +1,10 @@
 import { createRoute } from "@hono/zod-openapi";
-import { jsonBody, validatedRoutes } from "@quintal/api/server";
+import { jsonBody } from "@quintal/api/server";
 import { SubscriptionsError } from "@quintal/subscriptions/server";
-import { eligibleV4Import, v4ActiveListsSchema, type ApiErrorCode } from "@tastik/contracts";
+import { eligibleV4Import, v4ActiveListsSchema } from "@tastik/contracts";
 import { ListsError } from "../../lists/domain.ts";
-import { errorResponses } from "../../lists/routes/shared.ts";
-import { importsContext, type ImportsEnv } from "./shared.ts";
+import { accountRoutes, errorResponses } from "../../lists/routes/shared.ts";
+import { importsContext, type ImportsBindings } from "./shared.ts";
 
 const route = createRoute({
   method: "put",
@@ -22,10 +22,10 @@ const route = createRoute({
   },
 });
 
-export const setActiveListsRoute = validatedRoutes<ImportsEnv, ApiErrorCode>().openapi(
+export const setActiveListsRoute = accountRoutes<ImportsBindings>().openapi(
   route,
   async (context) => {
-    const { store, accountId } = await importsContext(context);
+    const { store, accountId } = importsContext(context);
     const { listIds } = context.req.valid("json");
     if (!eligibleV4Import(await store.receipt(accountId))) {
       throw new SubscriptionsError("subscription_required");

@@ -1,14 +1,9 @@
-import {
-  normalizeV4Import,
-  v4ImportPayloadSchema,
-  v4ImportResultSchema,
-  type ApiErrorCode,
-} from "@tastik/contracts";
+import { normalizeV4Import, v4ImportPayloadSchema, v4ImportResultSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
-import { jsonBody, validatedRoutes } from "@quintal/api/server";
+import { jsonBody } from "@quintal/api/server";
 import { importV4 } from "../domain.ts";
-import { errorResponses } from "../../lists/routes/shared.ts";
-import { importsContext, type ImportsEnv } from "./shared.ts";
+import { accountRoutes, errorResponses } from "../../lists/routes/shared.ts";
+import { importsContext, type ImportsBindings } from "./shared.ts";
 
 const route = createRoute({
   method: "post",
@@ -31,12 +26,9 @@ const route = createRoute({
   },
 });
 
-export const importV4Route = validatedRoutes<ImportsEnv, ApiErrorCode>().openapi(
-  route,
-  async (context) => {
-    const plan = normalizeV4Import(context.req.valid("json"));
-    const result = await importV4(await importsContext(context), plan);
-    if (result.alreadyImported) return context.json(result, 200);
-    return context.json(result, 201);
-  },
-);
+export const importV4Route = accountRoutes<ImportsBindings>().openapi(route, async (context) => {
+  const plan = normalizeV4Import(context.req.valid("json"));
+  const result = await importV4(importsContext(context), plan);
+  if (result.alreadyImported) return context.json(result, 200);
+  return context.json(result, 201);
+});

@@ -21,9 +21,9 @@ const route = createRoute({
   },
 });
 
-export const reportAlarmsRoute = medicineRoutes().openapi(route, async (context) => {
+export const reportAlarmsRoute = medicineRoutes("read").openapi(route, async (context) => {
   const { deviceId } = context.req.valid("param");
   const { doseIds } = context.req.valid("json");
-  await reportAlarms(await devicesContext(context), deviceId, doseIds);
+  await reportAlarms(devicesContext(context), deviceId, doseIds);
   return context.body(null, 204);
 });

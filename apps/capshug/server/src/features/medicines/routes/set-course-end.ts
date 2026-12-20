@@ -26,11 +26,11 @@ const route = createRoute({
   },
 });
 
-export const setCourseEndRoute = medicineRoutes().openapi(route, async (context) => {
+export const setCourseEndRoute = medicineRoutes("track").openapi(route, async (context) => {
   const { medicineId } = context.req.valid("param");
   const end = context.req.valid("json");
   return context.json(
-    await changeAlarms(context, "track", medicineId, async (medicines) =>
+    await changeAlarms(context, medicineId, async (medicines) =>
       setCourseEnd(medicines, medicineId, end),
     ),
     200,

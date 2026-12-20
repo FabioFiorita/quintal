@@ -1,6 +1,7 @@
 import {
   endsSession,
   onMutationFailure,
+  onUnseenRemovalFailure,
   sessionQueryOptions,
   TastikApiError,
   TastikClientProvider,
@@ -19,14 +20,25 @@ import {
   stringifySearchWith,
   type RouterHistory,
 } from "@tanstack/react-router";
+import { useSyncExternalStore } from "react";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@quintal/ui/shadcn/alert-dialog";
+import { Button } from "@quintal/ui/web";
 import type { AppUpdateStore } from "./features/app-update/store.ts";
 import { IntegrationsProvider } from "./integrations/index.tsx";
 import type { Integrations } from "./integrations/startup.ts";
-import { LanguageProvider } from "./language.tsx";
+import { LanguageProvider, useLanguage } from "./language.tsx";
 import {
   UpdateRequiredScreen,
   type UpdateRequiredServices,
 } from "./features/update-required/screen.tsx";
+import { saveFailure } from "./features/saving.ts";
 import { routeTree } from "./routeTree.gen.ts";
 import { MotionRoot } from "./ui/motion.tsx";
 import { isSignedOutScreen, type Screen } from "./screens.ts";
@@ -66,6 +78,24 @@ function errorCode(error: unknown) {
   return error instanceof TastikApiError ? error.body.error : undefined;
 }
 
+function removalFailureStore(queryClient: QueryClient) {
+  let state: { open: boolean; error?: unknown } = { open: false };
+  const listeners = new Set<() => void>();
+  const show = (next: typeof state) => {
+    state = next;
+    for (const listener of listeners) listener();
+  };
+  onUnseenRemovalFailure(queryClient, (error) => show({ open: true, error }));
+  return {
+    state: () => state,
+    subscribe: (listener: () => void) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    close: () => show({ ...state, open: false }),
+  };
+}
+
 export function createTastikRouter(
   { analytics, reporting }: Integrations,
   locale: Locale,
@@ -80,6 +110,8 @@ export function createTastikRouter(
     basepath: import.meta.env.BASE_URL,
     parseSearch: parseSearchWith(valueAsWritten),
     stringifySearch: stringifySearchWith(String),
+    defaultPreload: "intent",
+    defaultPreloadStaleTime: 0,
     defaultOnCatch: (error) => reporting.report(error, { where: "screen", screen: screen() }),
   });
   function screen(): Screen | "unknown" {
@@ -127,7 +159,26 @@ export function createTastikRouter(
     if (!event.action.manual) sessionEnded();
   });
   onMutationFailure(context.queryClient, redirectFor);
-  return { router, screen };
+  return { router, screen, removalFailure: removalFailureStore(context.queryClient) };
+}
+
+function RemovalFailure({ store }: { store: TastikRouter["removalFailure"] }) {
+  const { t } = useLanguage();
+  const { open, error } = useSyncExternalStore(store.subscribe, store.state);
+  return (
+    <AlertDialog open={open} onOpenChange={(next) => (next ? undefined : store.close())}>
+      <AlertDialogContent className="rounded-xl">
+        <AlertDialogHeader>
+          <AlertDialogTitle>{t(saveFailure(error))}</AlertDialogTitle>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel render={<Button variant="outline" />}>
+            {t("app.close")}
+          </AlertDialogCancel>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
 }
 
 export function TastikWeb({
@@ -152,6 +203,7 @@ export function TastikWeb({
           <QueryClientProvider client={queryClient}>
             <MotionRoot>
               <RouterProvider router={router.router} />
+              <RemovalFailure store={router.removalFailure} />
               {updateRequired ? <UpdateRequiredScreen {...updateRequired} /> : null}
             </MotionRoot>
           </QueryClientProvider>

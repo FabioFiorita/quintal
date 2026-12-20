@@ -17,6 +17,6 @@ const route = createRoute({
   },
 });
 
-export const getReminderPreferencesRoute = medicineRoutes().openapi(route, async (context) =>
-  context.json(await reminderPreferences(await preferencesContext(context)), 200),
+export const getReminderPreferencesRoute = medicineRoutes("read").openapi(route, async (context) =>
+  context.json(await reminderPreferences(preferencesContext(context)), 200),
 );

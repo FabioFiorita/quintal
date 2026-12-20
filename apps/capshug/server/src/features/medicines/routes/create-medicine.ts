@@ -28,7 +28,7 @@ const route = createRoute({
   },
 });
 
-export const createMedicineRoute = medicineRoutes().openapi(route, async (context) => {
+export const createMedicineRoute = medicineRoutes("read").openapi(route, async (context) => {
   const input = context.req.valid("json");
   const timeZone = context.req.valid("header")[timeZoneHeader];
   return context.json(

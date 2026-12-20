@@ -2,7 +2,7 @@ import { itemSchema, updateItemSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { updateItem } from "../domain.ts";
-import { errorResponses, itemParams, listRoutes, listChangeContext } from "./shared.ts";
+import { errorResponses, itemParams, listRoutes, requireListChange } from "./shared.ts";
 
 const route = createRoute({
   method: "patch",
@@ -20,11 +20,11 @@ const route = createRoute({
   },
 });
 
-export const updateItemRoute = listRoutes().openapi(route, async (context) => {
-  const { listId, itemId } = context.req.valid("param");
-  const changes = context.req.valid("json");
-  return context.json(
-    await updateItem(await listChangeContext(context, listId), listId, itemId, changes),
-    200,
-  );
-});
+export const updateItemRoute = listRoutes(requireListChange("edit")).openapi(
+  route,
+  async (context) => {
+    const { listId, itemId } = context.req.valid("param");
+    const changes = context.req.valid("json");
+    return context.json(await updateItem(context.var.lists, listId, itemId, changes), 200);
+  },
+);
