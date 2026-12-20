@@ -17,7 +17,7 @@ import {
 } from "./local.ts";
 import { testTastikSharing } from "./sharing-testing.ts";
 import { testAttachments } from "./attachments-testing.ts";
-import { testTastikClient } from "./testing.ts";
+import { rejectsWith, testLimits, testTastikClient } from "./testing.ts";
 import { testSmartLists } from "./ai-testing.ts";
 import { testStarterList } from "./starter-list-testing.ts";
 
@@ -331,4 +331,23 @@ test("applies quick changes to an item in the order they were made", async () =>
   await expect
     .poll(() => queryClient.getQueryData(detail.queryKey)?.items[0])
     .toMatchObject({ count: 3 });
+});
+
+test("the free week keeps fewer files than a paid plan", async () => {
+  const client = createLocalTastikClient({
+    inFreeTrial: true,
+    limits: { ...testLimits, storageBytes: 20, trialStorageBytes: 5 },
+    lists: [{ name: "Trip", kind: "simple", items: [{ name: "Tickets" }] }],
+  });
+  const [list] = await client.listLists();
+  const [item] = (await client.getList(list!.id)).items;
+  const add = () =>
+    client.addAttachment(list!.id, item!.id, {
+      id: client.newId(),
+      name: "ticket.pdf",
+      file: new Blob([new Uint8Array(10)], { type: "application/pdf" }),
+    });
+  await rejectsWith(add(), 409, "storage_limit_exceeded");
+  client.subscribe({ plan: "yearly" });
+  expect(await add()).toMatchObject({ size: 10 });
 });

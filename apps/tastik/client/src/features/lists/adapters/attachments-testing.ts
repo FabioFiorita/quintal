@@ -243,6 +243,15 @@ export function testAttachments(
         404,
         "attachment_not_found",
       );
+      await rejectsWith(
+        client.addAttachment(list.id, item.id, {
+          id: removed.id,
+          name: "removed.png",
+          file: png(5),
+        }),
+        409,
+        "id_taken",
+      );
     });
 
     test("deleting an item takes its files with it, and frees their storage", async () => {

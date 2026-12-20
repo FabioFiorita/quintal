@@ -99,6 +99,25 @@ export function testConnectedAssistants(
       expect(await client.listAssistants()).toEqual([]);
     });
 
+    test("an assistant on the person's computer can answer on any port, and ask with a trailing slash", async () => {
+      const { request } = await requestFor();
+      const clientId = await setup.register({
+        clientName: "Claude Code",
+        redirectUri: "http://localhost:4100/callback",
+      });
+      const fromComputer = {
+        ...request,
+        client_id: clientId,
+        redirect_uri: "http://localhost:4200/callback",
+        resource: `${client.mcpUrl}/`,
+      };
+      expect(await client.oauthConsentDetails(fromComputer)).toMatchObject({
+        clientName: "Claude Code",
+      });
+      const { redirectTo } = await client.denyOAuthConsent(fromComputer);
+      expect(new URL(redirectTo).origin).toBe("http://localhost:4200");
+    });
+
     test("approving connects the assistant with the chosen access, without a subscription", async () => {
       const redirectTo = await connect("read write");
       const answer = new URL(redirectTo);

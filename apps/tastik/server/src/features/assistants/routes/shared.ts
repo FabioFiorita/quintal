@@ -5,13 +5,10 @@ import type { AuthDependencies } from "@quintal/auth/server";
 import { apiErrorSchema, type ApiErrorCode } from "@tastik/contracts";
 import { ListsError } from "../../lists/domain.ts";
 import type { ListsDependencies } from "../../lists/routes/shared.ts";
-import type {
-  AssistantsContext,
-  AssistantsErrorCode,
-  AssistantStore,
-  OAuthErrorCode,
-} from "../domain.ts";
+import type { AssistantsContext, AssistantStore, OAuthErrorCode } from "../domain.ts";
 import { webCryptoSecrets } from "../secrets.ts";
+
+export { assistantsStatus } from "../domain.ts";
 
 export interface AssistantsDependencies
   extends ListsDependencies, Pick<AuthDependencies, "allowAuthAttempt"> {
@@ -40,12 +37,6 @@ export async function allowOAuthAttempt(context: Context<AssistantsEnv>) {
 export function assistantRoutes() {
   return validatedRoutes<AssistantsEnv, ApiErrorCode>();
 }
-
-export const assistantsStatus: Record<AssistantsErrorCode, 400 | 404 | 410> = {
-  assistant_not_found: 404,
-  oauth_request_invalid: 400,
-  upload_link_expired: 410,
-};
 
 export const oauthStatus: Record<OAuthErrorCode, 400> = {
   invalid_request: 400,
