@@ -3,7 +3,7 @@ import { mutationOptions, useMutation } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
 import { useCapshugClient } from "../../provider.ts";
 
-export function reportPdfMutationOptions(client: CapshugClient) {
+function reportPdfMutationOptions(client: CapshugClient) {
   return mutationOptions({
     mutationFn: (query: ReportPdfQuery) => client.reportPdf(query),
   });

@@ -110,7 +110,7 @@ function noOutcomes(): OutcomeCounts {
   return { onTime: 0, late: 0, missed: 0, skipped: 0, asNeeded: 0 };
 }
 
-export function outcomesOf(counts: OutcomeCounts): Outcomes {
+function outcomesOf(counts: OutcomeCounts): Outcomes {
   const total = counts.onTime + counts.late + counts.missed + counts.skipped;
   return {
     ...counts,

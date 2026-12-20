@@ -43,7 +43,7 @@ const outcomeCounts = {
   ),
 };
 
-export const reportOutcomesSchema = z.object({
+const reportOutcomesSchema = z.object({
   ...outcomeCounts,
   total: count.describe(
     "On time, late, missed and skipped together. Doses still pending or late but not yet missed are left out until they settle.",
@@ -56,7 +56,7 @@ export const reportOutcomesSchema = z.object({
     .describe("The share of total taken on time, rounded; null when total is 0."),
 });
 
-export const reportMedicineSchema = reportOutcomesSchema.extend({
+const reportMedicineSchema = reportOutcomesSchema.extend({
   medicineId: z.uuid(),
   name: z.string(),
   strength: z.string().nullable(),
@@ -72,9 +72,9 @@ const bucketDates = {
   endDate: localDate.describe("The bucket's last day, included."),
 };
 
-export const reportBucketSchema = z.object({ ...bucketDates, ...outcomeCounts });
+const reportBucketSchema = z.object({ ...bucketDates, ...outcomeCounts });
 
-export const reportSpendingSchema = z.object({
+const reportSpendingSchema = z.object({
   currency: z.string().describe("ISO 4217; one entry per currency, never added to another."),
   totalCents: count,
   byMedicine: z

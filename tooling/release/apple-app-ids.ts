@@ -42,7 +42,7 @@ export interface AppleExtension {
   readonly reason: string;
 }
 
-export function declaresIn(capability: DeclaredCapability, profile: string | undefined) {
+function declaresIn(capability: DeclaredCapability, profile: string | undefined) {
   return (
     capability.profiles === undefined ||
     (profile !== undefined && capability.profiles.includes(profile))

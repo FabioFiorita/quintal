@@ -12,8 +12,8 @@ import {
   timestamp,
 } from "../medicines/schemas.ts";
 
-export const doseStates = ["pending", "late", "missed", "taken", "skipped"] as const;
-export const doseTimings = ["early", "on_time", "late"] as const;
+const doseStates = ["pending", "late", "missed", "taken", "skipped"] as const;
+const doseTimings = ["early", "on_time", "late"] as const;
 
 export type DoseState = (typeof doseStates)[number];
 export type DoseTiming = (typeof doseTimings)[number];
@@ -101,13 +101,13 @@ export const todayQuerySchema = z.object({
   date: localDate.describe("The day to show, on the person's wall calendar."),
 });
 
-export const doseGroupSchema = z.object({
+const doseGroupSchema = z.object({
   dueAt: instant,
   time: z.string().describe("The group's time on the person's wall clock, HH:MM."),
   doses: z.array(doseSchema).min(1),
 });
 
-export const remindersStopReasons = ["plan_ended", "never_subscribed"] as const;
+const remindersStopReasons = ["plan_ended", "never_subscribed"] as const;
 export type RemindersStopReason = (typeof remindersStopReasons)[number];
 
 export const todaySchema = z.object({

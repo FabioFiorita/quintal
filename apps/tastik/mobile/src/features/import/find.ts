@@ -10,7 +10,7 @@ export const oldTastikSyncFile =
 
 const ownOwner = "__defaultOwner__";
 
-export const oldTastikFiles: readonly OldDatabaseFile[] = [
+const oldTastikFiles: readonly OldDatabaseFile[] = [
   {
     name: oldTastikDatabase,
     tables: {

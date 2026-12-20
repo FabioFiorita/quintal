@@ -32,9 +32,8 @@ export {
   type TestIdentityProviders,
   type TestIdentityProvidersOptions,
 } from "./identity-providers.ts";
-export { testSocialSignIn, type SocialHarness } from "./social-sign-in.ts";
+export type { SocialHarness } from "./social-sign-in.ts";
 export {
-  resetToken,
   testAccountClient,
   type AccountHarness,
   type AccountMailbox,

@@ -84,7 +84,7 @@ export function renameTagMutationOptions(client: TastikClient) {
   });
 }
 
-export function deleteTagMutationOptions(client: TastikClient) {
+function deleteTagMutationOptions(client: TastikClient) {
   return mutationOptions({
     ...itemChange,
     mutationFn: ({ listId, tagId }: DeleteTagVariables) => client.deleteTag(listId, tagId),

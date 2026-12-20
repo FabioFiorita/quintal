@@ -115,7 +115,7 @@ export function attachmentOf({
   return attachment;
 }
 
-export function fileKeyFor(attachmentId: string) {
+function fileKeyFor(attachmentId: string) {
   return `files/${attachmentId}`;
 }
 

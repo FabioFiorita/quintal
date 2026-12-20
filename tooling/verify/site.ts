@@ -23,14 +23,14 @@ const exec = promisify(execFile);
 const browser = new BrowserDriver();
 
 /** A site build takes under 2 GB; the cap stops one that runs away, as a copied site once did past 21 GB. */
-export const siteBuild = { needMiB: 3072, capMiB: 3072 };
+const siteBuild = { needMiB: 3072, capMiB: 3072 };
 
 /**
  * Builds the site where it lives, as deploy does, into `outDir` on the same disk. In a copy of the
  * site under .verify/, Tailwind's class scanner walked the copy's node_modules and followed the
  * workspace links in circles, past 21 GB.
  */
-export function buildSite(app: SiteApp, outDir: string, operation = "the site build") {
+function buildSite(app: SiteApp, outDir: string, operation = "the site build") {
   return heavyStep(operation, { memoryMiB: siteBuild.needMiB }, () =>
     runCapped(
       operation,

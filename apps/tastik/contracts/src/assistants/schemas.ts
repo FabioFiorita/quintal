@@ -11,7 +11,7 @@ export const assistantErrorCodes = [
 
 export const assistantConsentRoute = "/connect";
 
-export const assistantScopeSchema = z
+const assistantScopeSchema = z
   .enum(assistantScopes)
   .describe("read lets the assistant read lists; read write also lets it change them.");
 
@@ -48,7 +48,7 @@ export const oauthDecisionSchema = z.object({
   redirectTo: z.url().describe("Open this address to hand the answer back to the assistant."),
 });
 
-export const connectedAssistantSchema = z.object({
+const connectedAssistantSchema = z.object({
   id: z.uuid(),
   clientName: z.string().nullable(),
   scope: assistantScopeSchema,

@@ -13,7 +13,7 @@ export function sitePath(locale: Locale, page: SitePage): string {
 
 type LegalLabel = "nav.privacy" | "nav.terms" | "nav.support";
 
-export function siteLegalLinks(locale: Locale): readonly { label: LegalLabel; path: string }[] {
+function siteLegalLinks(locale: Locale): readonly { label: LegalLabel; path: string }[] {
   return [
     { label: "nav.privacy", path: sitePath(locale, "privacy") },
     { label: "nav.terms", path: sitePath(locale, "terms") },
@@ -21,7 +21,7 @@ export function siteLegalLinks(locale: Locale): readonly { label: LegalLabel; pa
   ];
 }
 
-export const assistantsGuide = { label: "footer.assistants", path: "/llms.txt" } as const;
+const assistantsGuide = { label: "footer.assistants", path: "/llms.txt" } as const;
 
 export function siteFooterLinks(
   locale: Locale,

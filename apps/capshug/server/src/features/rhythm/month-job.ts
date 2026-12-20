@@ -12,7 +12,7 @@ import type { ReminderDevice } from "../reminders/notices.pure.ts";
 import { summarizeMonth, type RhythmStore } from "./domain.ts";
 import { monthToSummarize, nextMonthSummaryAt } from "./months.pure.ts";
 
-export const monthSummaryPeoplePerRun = 20;
+const monthSummaryPeoplePerRun = 20;
 export const monthJobName = "month-summaries";
 
 export interface MonthJobContext extends DeliveryContext {
@@ -25,14 +25,14 @@ export interface MonthJobContext extends DeliveryContext {
   subscriptions: SubscriptionsContext;
 }
 
-export function monthName(month: string, language: ReminderDevice["language"]) {
+function monthName(month: string, language: ReminderDevice["language"]) {
   const [year = 1970, number = 1] = month.split("-").map(Number);
   return new Intl.DateTimeFormat(language, { month: "long", timeZone: "UTC" }).format(
     Date.UTC(year, number - 1, 15),
   );
 }
 
-export function monthNotice(month: string, device: ReminderDevice): PushMessage {
+function monthNotice(month: string, device: ReminderDevice): PushMessage {
   return {
     kind: "alert",
     token: device.pushToken,

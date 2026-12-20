@@ -42,7 +42,7 @@ export function sentencesWriter(
   };
 }
 
-export function chapterNotice(milestone: Milestone, device: ReminderDevice): PushMessage {
+function chapterNotice(milestone: Milestone, device: ReminderDevice): PushMessage {
   const t = translator(device.language);
   const doses = new Intl.NumberFormat(device.language).format(milestone);
   return {

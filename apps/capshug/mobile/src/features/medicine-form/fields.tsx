@@ -66,7 +66,7 @@ export function StockField({
   );
 }
 
-export function BoxSizeField({
+function BoxSizeField({
   value,
   unit,
   problem,

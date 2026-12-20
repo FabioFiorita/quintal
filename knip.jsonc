@@ -1,0 +1,70 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  // Types describe contracts, so one may be exported before a second file names it.
+  "rules": { "types": "off", "nsTypes": "off" },
+  "workspaces": {
+    ".": {
+      // The skills run these by path.
+      "entry": [".agents/skills/*/cli.ts"],
+      // verify-web loads the web app's own Vite, and the widget workflow runs the phone app's Expo.
+      "ignoreDependencies": ["vite"],
+      "ignoreBinaries": ["expo"],
+    },
+    "tooling": {
+      // verify-cli.spec.ts spawns the fake target by path.
+      "entry": ["verify/fake-target.ts"],
+      // verify/browser.ts runs agent-browser from node_modules/.bin.
+      "ignoreDependencies": ["agent-browser"],
+      // pnpm exec runs these in the app or package that installs them, and Linux supplies systemd-run.
+      "ignoreBinaries": ["drizzle-kit", "expo", "expo-updates", "shadcn", "systemd-run"],
+    },
+    "apps/*/{client,contracts}": {
+      "includeEntryExports": true,
+    },
+    "apps/*/i18n": {
+      "includeEntryExports": true,
+      // i18next-cli loads its configuration by filename.
+      "entry": ["i18next.config.ts"],
+      "ignoreIssues": { "i18next.config.ts": ["exports"] },
+    },
+    "apps/*/server": {
+      "includeEntryExports": true,
+      // Tastik's room test starts a Worker from its own configuration.
+      "wrangler": { "config": ["wrangler.jsonc", "src/features/live/testing-wrangler.jsonc"] },
+    },
+    "apps/*/mobile": {
+      // The verify skills import features.ts and Expo reads the fingerprint configuration, both by path.
+      "entry": ["features.ts", "fingerprint.config.cjs"],
+      // app.config.ts names font files by path.
+      "ignoreDependencies": ["@expo-google-fonts/*"],
+      // Development builds require() this file, and knip can't follow its typeof import.
+      "ignoreIssues": { "src/development.ts": ["exports"] },
+    },
+    "apps/*/site": {
+      "entry": ["features.ts"],
+      // The deploy and verify tools run wrangler in the site's folder.
+      "ignoreDependencies": ["wrangler"],
+    },
+    "apps/*/desktop": {
+      // The build bundles main.mjs and copies the preload script by path.
+      "entry": ["src/main.mjs", "src/preload.cjs"],
+      // The build runs both by name, outside the package scripts.
+      "ignoreDependencies": ["@tastik/web", "electron-builder"],
+    },
+    "packages/*": {
+      "includeEntryExports": true,
+      // Expo holds a package to the apps' copy of React Native: without it pnpm links a second one.
+      "ignoreDependencies": ["expo"],
+    },
+    "packages/mobile-testing": {
+      // Vitest aliases each native package to its stand-in by path.
+      "entry": ["src/native/*.{ts,tsx}"],
+    },
+    "packages/ui": {
+      "includeEntryExports": true,
+      // pnpm shadcn:add runs the CLI here, and its files keep every part shadcn wrote.
+      "ignoreDependencies": ["shadcn"],
+      "ignoreIssues": { "src/ui/shadcn/*.tsx": ["exports"] },
+    },
+  },
+}

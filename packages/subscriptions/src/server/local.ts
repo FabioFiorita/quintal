@@ -7,7 +7,7 @@ import {
   type StoreSubscription,
 } from "./domain.ts";
 
-export const localPortal = "https://portal.revenuecat.local/";
+const localPortal = "https://portal.revenuecat.local/";
 
 export function createLocalRevenueCat() {
   function reachable() {

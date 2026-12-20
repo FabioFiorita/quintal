@@ -49,7 +49,7 @@ export const medicineActivitySchema = z.object({
     ),
 });
 
-export const editedDoseStatuses = ["taken", "skipped", "missed"] as const;
+const editedDoseStatuses = ["taken", "skipped", "missed"] as const;
 
 export const editDoseSchema = z.object({
   version: versionSchema.describe(

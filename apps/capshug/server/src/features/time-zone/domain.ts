@@ -11,7 +11,7 @@ import { wallTimeOn } from "../medicines/occurrences.pure.ts";
 import { nextDailyNoticeAt } from "../reminders/notices.pure.ts";
 import { nextMonthSummaryAt } from "../rhythm/months.pure.ts";
 
-export function doseMoves(state: MedicineState, timeZone: string, now: string): DoseMove[] {
+function doseMoves(state: MedicineState, timeZone: string, now: string): DoseMove[] {
   return state.doses.flatMap((dose) => {
     if (dose.source !== "schedule" || dose.status !== "pending" || dose.dueAt <= now) return [];
     const rule = dose.scheduleId === null ? undefined : state.rules[dose.scheduleId];

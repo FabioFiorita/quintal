@@ -1,7 +1,7 @@
 import semver from "semver";
 import { z } from "zod";
 
-export const releaseTagPrefix = "tastik-v";
+const releaseTagPrefix = "tastik-v";
 export const macUpdateFile = "latest-mac.yml";
 
 export function releaseTag(version: string) {
@@ -10,7 +10,7 @@ export function releaseTag(version: string) {
 
 const assetSchema = z.object({ name: z.string(), browser_download_url: z.url() });
 
-export const releaseSchema = z.object({
+const releaseSchema = z.object({
   tag_name: z.string(),
   draft: z.boolean(),
   prerelease: z.boolean(),

@@ -35,6 +35,18 @@ checkPhoneRelease({
     "integrations/src/speech/local.ts",
     "integrations/src/review/local.ts",
     "client/src/features/lists/adapters/local.ts",
+    "server/domain.ts",
+    "server/src/features/assistants/domain.ts",
+    "server/src/features/attachments/domain.ts",
+    "server/src/features/imports/domain.ts",
+    "server/src/features/lists/domain.ts",
+    "server/src/features/lists/access/domain.ts",
+    "server/src/features/lists/items/domain.ts",
+    "server/src/features/lists/search/domain.ts",
+    "server/src/features/lists/tags/domain.ts",
+    "server/src/features/live/domain.ts",
+    "server/src/features/sharing/domain.ts",
+    "server/src/features/widgets/domain.ts",
     "auth/src/client/adapters/local.ts",
     "import/src/device/local.ts",
     "apple/src/mobile/local.ts",
@@ -43,5 +55,5 @@ checkPhoneRelease({
   ],
 });
 console.log(
-  "Verified the iOS and Android release bundles include PostHog, RevenueCat, the phone's speech recognition, the store's review prompt, the old-app reader and the server client and exclude the local adapters, and that the preview and production profiles and launch colours are right, and that the native fingerprint covers no app code, contracts, wording or version number, and that every iOS build profile declares the entitlements tooling/release/apple-app-ids.ts lists.",
+  "Verified the iOS and Android release bundles include PostHog, RevenueCat, the phone's speech recognition, the store's review prompt, the old-app reader and the server client and exclude the local adapters and the server's domain code, and that the preview and production profiles and launch colours are right, and that the native fingerprint covers no app code, contracts, wording or version number, and that every iOS build profile declares the entitlements tooling/release/apple-app-ids.ts lists.",
 );

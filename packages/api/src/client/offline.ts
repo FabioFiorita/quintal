@@ -18,7 +18,7 @@ import {
   rememberStoredCopy,
 } from "./stored-copy.ts";
 
-export const keptOfflineFor = 7 * 24 * 60 * 60 * 1000;
+const keptOfflineFor = 7 * 24 * 60 * 60 * 1000;
 
 export interface OfflineStorage {
   getItem(key: string): string | null | Promise<string | null>;
@@ -73,7 +73,7 @@ function queuedChange(product: OfflineProduct, mutationKey: MutationKey | undefi
   return product.queuedChanges.find((change) => hashKey(change.mutationKey) === key);
 }
 
-export function queuesOffline(
+function queuesOffline(
   product: OfflineProduct,
   mutationKey: MutationKey | undefined,
   variables: unknown,
@@ -193,7 +193,7 @@ function stored(client: PersistedClient) {
   });
 }
 
-export function restoredCache(product: OfflineProduct, text: string): PersistedClient {
+function restoredCache(product: OfflineProduct, text: string): PersistedClient {
   const client = JSON.parse(text) as PersistedClient;
   const queries = client.clientState.queries.filter(
     (query) =>

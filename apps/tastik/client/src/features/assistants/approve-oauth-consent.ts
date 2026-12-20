@@ -9,7 +9,7 @@ export interface ApproveOAuthConsentVariables {
   scope: AssistantScope;
 }
 
-export function approveOAuthConsentMutationOptions(client: TastikClient) {
+function approveOAuthConsentMutationOptions(client: TastikClient) {
   return mutationOptions({
     mutationFn: ({ request, scope }: ApproveOAuthConsentVariables) =>
       client.approveOAuthConsent(request, scope),

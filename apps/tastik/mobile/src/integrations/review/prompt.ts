@@ -5,7 +5,7 @@ import {
   type StoreReview,
 } from "@quintal/integrations/review";
 
-export const tastikReviewRule = { minDistinctDays: 7 } as const satisfies ReviewRule;
+const tastikReviewRule = { minDistinctDays: 7 } as const satisfies ReviewRule;
 
 export function startReviewPrompt(
   review: StoreReview,

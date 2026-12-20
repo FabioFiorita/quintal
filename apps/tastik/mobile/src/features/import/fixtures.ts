@@ -50,7 +50,7 @@ const tag = (n: number, list: number, name: string): OldRow => ({
   name,
 });
 
-export const everydayLists = {
+const everydayLists = {
   lists: [
     list(1, { name: "Welcome to Tastik", icon: "sparkles", color: 0x007affff }),
     list(2, { name: "Groceries", icon: "basket", color: 0x34c759ff, type: "stepper" }),
@@ -97,7 +97,7 @@ export const everydayLists = {
   ],
 };
 
-export const everydaySync = {
+const everydaySync = {
   sqlitedata_icloud_metadata: [
     ...everydayLists.lists.slice(0, 6).map((row) => ({
       recordType: "lists",
@@ -108,7 +108,7 @@ export const everydaySync = {
   ],
 };
 
-export const untidyLists = {
+const untidyLists = {
   lists: [
     list(21, { name: "   ", type: "stepper" }),
     list(22, { name: "x".repeat(150), type: "calculator", color: 0x00000000 }),
@@ -125,7 +125,7 @@ export const untidyLists = {
   ],
 };
 
-export const edgeLists = {
+const edgeLists = {
   lists: [
     list(31, { name: `${"a".repeat(119)}😀`, type: "stepper" }),
     list(32, { name: "Tiny steps", type: "stepper" }),

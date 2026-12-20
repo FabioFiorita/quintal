@@ -1,4 +1,4 @@
-export const fileSources = ["camera", "library", "files"] as const;
+const fileSources = ["camera", "library", "files"] as const;
 export type FileSource = (typeof fileSources)[number];
 
 export interface PickedFile {

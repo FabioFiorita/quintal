@@ -9,10 +9,6 @@ export function useFirstMedicineKept() {
   return useKeptOnDevice(useIntegrations().firstMedicine);
 }
 
-export function useFirstMedicineName() {
-  return useFirstMedicineKept()?.name;
-}
-
 export function useMakeFirstMedicine(account: string | undefined, subscribed: boolean) {
   const { firstMedicine, analytics } = useIntegrations();
   const kept = useKeptOnDevice(firstMedicine);

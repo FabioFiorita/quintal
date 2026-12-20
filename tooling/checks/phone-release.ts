@@ -34,14 +34,14 @@ export interface PhoneRelease {
   readonly config: LaunchConfig;
 }
 
-export const platforms = [
+const platforms = [
   { name: "ios", label: "iOS" },
   { name: "android", label: "Android" },
 ] as const;
 
 type Platform = (typeof platforms)[number];
 
-export function bundledSources(output: string, platform: Platform["name"]) {
+function bundledSources(output: string, platform: Platform["name"]) {
   const maps = join("_expo", "static", "js", platform);
   return globSync("**/*.hbc.map", { cwd: join(output, maps) }).flatMap((map) => {
     const { sources } = JSON.parse(readFileSync(join(output, maps, map), "utf8")) as {
@@ -118,7 +118,7 @@ function configProblems({ mobile, config }: Pick<PhoneRelease, "mobile" | "confi
  * Files outside node_modules that app.config.ts may load. Expo's fingerprint hashes every such
  * file, so each must be one whose every change needs a new store build, such as a config plugin.
  */
-export const nativeConfigFiles = ["packages/auth/src/native-sign-in/expo-plugins.ts"];
+const nativeConfigFiles = ["packages/auth/src/native-sign-in/expo-plugins.ts"];
 
 export interface FingerprintSource {
   readonly type: string;
@@ -234,7 +234,7 @@ function checkFingerprint({ mobile, env }: Pick<PhoneRelease, "mobile" | "env">)
   ];
 }
 
-export function checkFeaturesLoadInNode(mobile: URL) {
+function checkFeaturesLoadInNode(mobile: URL) {
   const features = new URL("features.ts", mobile).href;
   try {
     execFileSync(

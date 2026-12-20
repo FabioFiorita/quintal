@@ -55,7 +55,7 @@ export const exampleEmailConfirmedWording = {
   },
 } satisfies Record<AccountEmail["locale"], Record<EmailConfirmedWording, string>>;
 
-export const exampleDesktopSignInWording = {
+const exampleDesktopSignInWording = {
   en: {
     "desktopSignIn.signedIn.title": "You're signed in",
     "desktopSignIn.signedIn.lead": "Go back to Example. You can close this tab.",

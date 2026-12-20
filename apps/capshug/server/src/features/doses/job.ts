@@ -2,8 +2,8 @@ import { nextPlanAt } from "../medicines/domain.ts";
 import { reportJobError, type ServerErrorReporting } from "@quintal/integrations/server";
 import { planAhead, type DosesContext } from "./domain.ts";
 
-export const missedDosesPerRun = 500;
-export const peoplePerRun = 20;
+const missedDosesPerRun = 500;
+const peoplePerRun = 20;
 export const doseJobName = "doses";
 
 export type DoseJobContext = Pick<DosesContext, "store" | "doses"> & {

@@ -6,8 +6,8 @@ export type Milestone = (typeof chapterMilestones)[number];
 export const partsOfDay = ["morning", "afternoon", "evening", "night"] as const;
 export type PartOfDay = (typeof partsOfDay)[number];
 
-export const factsPerChapter = { fewest: 3, most: 5 } as const;
-export const daysPerFact = 60;
+const factsPerChapter = { fewest: 3, most: 5 } as const;
+const daysPerFact = 60;
 
 const fewestDosesInPart = 5;
 const fewestDosesOnWeekday = 3;
@@ -50,7 +50,7 @@ export function partOfDay(time: string): PartOfDay {
   return "night";
 }
 
-export function weekdayOf(date: string) {
+function weekdayOf(date: string) {
   return new Date(`${date}T00:00:00Z`).getUTCDay();
 }
 

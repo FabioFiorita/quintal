@@ -10,7 +10,7 @@ const dipirona = {
   catalogCode: "105730313",
 };
 
-export const catalogForSuite: readonly CatalogEntry[] = [
+const catalogForSuite: readonly CatalogEntry[] = [
   {
     name: "Tylenol (Oral Pill)",
     activeIngredient: "acetaminophen",

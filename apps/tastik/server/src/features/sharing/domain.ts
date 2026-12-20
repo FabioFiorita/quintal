@@ -64,7 +64,7 @@ export interface SharingContext extends ListsContext {
   rooms: ListRooms;
 }
 
-export function emailKey(email: string) {
+function emailKey(email: string) {
   return email.trim().toLowerCase();
 }
 

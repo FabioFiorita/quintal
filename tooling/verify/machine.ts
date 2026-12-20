@@ -25,7 +25,7 @@ export interface Room {
 const exec = promisify(execFile);
 
 /** Reads the one-minute load and the memory the kernel can hand out without swapping. */
-export async function readRoom(): Promise<Room | undefined> {
+async function readRoom(): Promise<Room | undefined> {
   if (process.platform !== "linux") return undefined;
   const [loadavg, meminfo] = await Promise.all([
     readFile("/proc/loadavg", "utf8"),
@@ -154,7 +154,7 @@ export function heavyStep<T>(operation: string, need: Need, work: () => Promise<
 let scopes: boolean | undefined;
 
 /** Whether this machine can put a command in its own memory-capped scope (Linux with a user systemd). */
-export function memoryScopes() {
+function memoryScopes() {
   scopes ??=
     process.platform === "linux" &&
     spawnSync("systemd-run", ["--user", "--scope", "--quiet", "--collect", "true"]).status === 0;

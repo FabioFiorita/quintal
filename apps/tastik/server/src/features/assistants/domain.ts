@@ -136,7 +136,7 @@ export interface AssistantsContext extends ConsentContext {
   newId(): string;
 }
 
-export const lifetimes = {
+const lifetimes = {
   code: 5 * 60_000,
   accessToken: 60 * 60_000,
   refreshToken: 90 * 24 * 60 * 60_000,
@@ -162,7 +162,7 @@ export function hasWriteScope(scope: AssistantScope) {
   return scope === "read write";
 }
 
-export function later(now: string, milliseconds: number) {
+function later(now: string, milliseconds: number) {
   return new Date(Date.parse(now) + milliseconds).toISOString();
 }
 
@@ -179,7 +179,7 @@ function parsed(text: string) {
   return URL.canParse(text) ? new URL(text) : undefined;
 }
 
-export function acceptableRedirect(text: string) {
+function acceptableRedirect(text: string) {
   const url = parsed(text);
   if (!url || text.includes("#") || url.username || url.password) return false;
   if (url.protocol === "https:") return true;

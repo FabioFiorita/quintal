@@ -88,7 +88,7 @@ export function actionResponse(actionId: string, data: unknown): ActionResponse 
   return { action, reminder };
 }
 
-export const openActionId = "expo.modules.notifications.actions.DEFAULT";
+const openActionId = "expo.modules.notifications.actions.DEFAULT";
 
 export function openedPush(actionId: string, data: unknown): PushData | null {
   return actionId === openActionId ? pushData(data) : null;

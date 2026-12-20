@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import type { MedicineCatalog } from "./catalog.pure.ts";
 import { losartanaInCatalog, type CatalogEntry } from "./local.pure.ts";
 
-export const catalogEntries = {
+const catalogEntries = {
   losartana: losartanaInCatalog,
   losartanaFromAnotherMaker: {
     name: "LOSARTANA POTÁSSICA",

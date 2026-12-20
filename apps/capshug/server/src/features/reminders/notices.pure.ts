@@ -8,9 +8,9 @@ import type {
 } from "../medicines/domain.ts";
 import { addDays, localDateOf, localDueOf, wallTimeOn } from "../medicines/occurrences.pure.ts";
 
-export const followUpAfterMinutes = 30;
-export const staleAfterMinutes = 10;
-export const dailyNoticeTime = "10:00";
+const followUpAfterMinutes = 30;
+const staleAfterMinutes = 10;
+const dailyNoticeTime = "10:00";
 
 const minute = 60_000;
 
@@ -104,7 +104,7 @@ function later(instant: string, minutes: number) {
   return new Date(Date.parse(instant) + minutes * minute).toISOString();
 }
 
-export function noticeKind(notice: DueNotice): NoticeKind {
+function noticeKind(notice: DueNotice): NoticeKind {
   if (notice.snoozedUntil !== null && notice.nextNotifyAt === notice.snoozedUntil) return "snoozed";
   return notice.nextNotifyAt === notice.dueAt ? "due" : "follow_up";
 }

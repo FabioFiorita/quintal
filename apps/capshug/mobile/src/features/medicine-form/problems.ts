@@ -4,7 +4,7 @@ import { formatAmount } from "../medicines/amounts.ts";
 import { scheduleProblem } from "../medicines/problems.ts";
 import type { FieldProblem, Problems } from "./draft.ts";
 
-export function fieldMessage(t: Translate, locale: Locale, problem: FieldProblem): string {
+function fieldMessage(t: Translate, locale: Locale, problem: FieldProblem): string {
   switch (problem.kind) {
     case "missingName":
       return t("medicineForm.invalidName");

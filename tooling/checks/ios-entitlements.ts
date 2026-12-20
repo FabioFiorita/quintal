@@ -5,7 +5,7 @@ import { introspectExpoConfig } from "./ios-permission-reasons.ts";
 
 const list = "tooling/release/apple-app-ids.ts";
 
-export const capabilitySyncDecision = `iOS builds and credentials run with EAS capability sync off (EXPO_NO_CAPABILITY_SYNC=1, set by \`pnpm build:ios\` and \`pnpm credentials:ios\`), and the owner manages each App ID's capabilities by hand in the Apple Developer portal. A synced build or credentials setup turns off every capability the App ID holds that the build doesn't declare, which would strip the old apps' iCloud containers; with sync off, nothing turns on what a build declares, so a build that declares what the App ID lacks fails to sign. ${list} records the entitlements each build declares and the capabilities it must leave alone.`;
+const capabilitySyncDecision = `iOS builds and credentials run with EAS capability sync off (EXPO_NO_CAPABILITY_SYNC=1, set by \`pnpm build:ios\` and \`pnpm credentials:ios\`), and the owner manages each App ID's capabilities by hand in the Apple Developer portal. A synced build or credentials setup turns off every capability the App ID holds that the build doesn't declare, which would strip the old apps' iCloud containers; with sync off, nothing turns on what a build declares, so a build that declares what the App ID lacks fails to sign. ${list} records the entitlements each build declares and the capabilities it must leave alone.`;
 
 const fix = `To change what a build declares, change app.config.ts (or the config plugin that adds the entitlement) and ${list} in the same change. A capability the App ID doesn't hold yet waits for the owner to enable it in the Apple Developer portal before the next build; then add it to ${list} under its App Store Connect capability type.`;
 

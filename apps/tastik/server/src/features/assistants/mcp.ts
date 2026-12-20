@@ -4,7 +4,7 @@ import { ListsError } from "../lists/domain.ts";
 import { hasWriteScope, type Assistant } from "./domain.ts";
 import { tools, type Tool, type ToolContext } from "./tools.ts";
 
-export const supportedProtocolVersions = ["2025-11-25", "2025-06-18", "2025-03-26"] as const;
+const supportedProtocolVersions = ["2025-11-25", "2025-06-18", "2025-03-26"] as const;
 
 const serverInfo = { name: "tastik", title: "Tastik", version: "1.0.0" };
 

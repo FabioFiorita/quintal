@@ -9,8 +9,8 @@ export interface AppleSignInOptions {
 }
 
 export const appleOrigin = "https://appleid.apple.com";
-export const appleTokenUrl = `${appleOrigin}/auth/token`;
-export const appleRevokeUrl = `${appleOrigin}/auth/revoke`;
+const appleTokenUrl = `${appleOrigin}/auth/token`;
+const appleRevokeUrl = `${appleOrigin}/auth/revoke`;
 const clientSecretLifetime = 5 * 60;
 
 const appleTokens = z.object({ refresh_token: z.string().min(1), id_token: z.string().min(1) });
@@ -32,7 +32,7 @@ function pkcs8(privateKey: string) {
   return Uint8Array.from(atob(body), (character) => character.codePointAt(0) ?? 0);
 }
 
-export function nativeClientId(apple: AppleSignInOptions) {
+function nativeClientId(apple: AppleSignInOptions) {
   return apple.appBundleIdentifier ?? apple.clientId;
 }
 

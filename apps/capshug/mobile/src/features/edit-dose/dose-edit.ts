@@ -10,7 +10,7 @@ export interface DoseDraft {
   readonly amount: number;
 }
 
-export function statusChoiceOf(dose: Dose): StatusChoice {
+function statusChoiceOf(dose: Dose): StatusChoice {
   return dose.status === "pending" || dose.status === "late" ? "open" : dose.status;
 }
 

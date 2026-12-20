@@ -15,11 +15,11 @@ export function readEasJson(mobile: URL): EasJson {
   return JSON.parse(readFileSync(new URL("eas.json", mobile), "utf8")) as EasJson;
 }
 
-export function integrationsVariable(app: string) {
+function integrationsVariable(app: string) {
   return `EXPO_PUBLIC_${app.toUpperCase()}_INTEGRATIONS`;
 }
 
-export function requiredVariables(app: string) {
+function requiredVariables(app: string) {
   return [
     integrationsVariable(app),
     `EXPO_PUBLIC_${app.toUpperCase()}_SERVER`,

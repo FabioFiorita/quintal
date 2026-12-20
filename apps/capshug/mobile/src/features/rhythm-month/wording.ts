@@ -5,13 +5,13 @@ function middleOf(month: string) {
   return new Date(Date.UTC(year, number - 1, 15));
 }
 
-export function monthBefore(month: string) {
+function monthBefore(month: string) {
   const middle = middleOf(month);
   middle.setUTCMonth(middle.getUTCMonth() - 1);
   return middle.toISOString().slice(0, 7);
 }
 
-export function monthName(locale: Locale, month: string) {
+function monthName(locale: Locale, month: string) {
   return new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" }).format(
     middleOf(month),
   );

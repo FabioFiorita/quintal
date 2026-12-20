@@ -14,7 +14,7 @@ export interface AnvisaFile {
 
 export class AnvisaFileError extends Error {}
 
-export const anvisaFileEncoding = "windows-1252";
+const anvisaFileEncoding = "windows-1252";
 
 const columns = {
   name: "NOME_PRODUTO",

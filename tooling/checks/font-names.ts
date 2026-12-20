@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
 import { basename } from "node:path";
 
-export const fontNameIds = { family: 1, postScript: 6, typographicFamily: 16 } as const;
+const fontNameIds = { family: 1, postScript: 6, typographicFamily: 16 } as const;
 
-export function fontName(file: URL, id: number): string | undefined {
+function fontName(file: URL, id: number): string | undefined {
   const font = readFileSync(file);
   const tables = font.readUInt16BE(4);
   for (let table = 0; table < tables; table += 1) {

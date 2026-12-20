@@ -1,7 +1,7 @@
 import { thumbnailKeyFor, type AttachmentCleanupStore, type FileStore } from "./domain.ts";
 
-export const removedPerRound = 90;
-export const roundsPerRun = 10;
+const removedPerRound = 90;
+const roundsPerRun = 10;
 
 export interface CleanupContext {
   store: AttachmentCleanupStore;

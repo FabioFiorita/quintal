@@ -49,7 +49,7 @@ export function nextDoseText(
   return t("today.nextDoseOnDate", { day: writeDay(day, locale), time });
 }
 
-export function amountText(t: Translate, locale: Locale, dose: Dose, medicine: Medicine) {
+function amountText(t: Translate, locale: Locale, dose: Dose, medicine: Medicine) {
   if (medicine.unit !== "count") return quantityText(t, locale, dose.amount, medicine.unit);
   return dose.amount === 1
     ? null

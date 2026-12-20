@@ -6,7 +6,7 @@ import { setTimeout } from "node:timers/promises";
  * Locks every worktree on this machine shares. They live in /tmp rather than os.tmpdir(), because
  * some runs point TMPDIR into their own checkout and would stop seeing each other's locks.
  */
-export const machineLockDirectory = "/tmp/quintal-locks";
+const machineLockDirectory = "/tmp/quintal-locks";
 
 export interface LockHolder {
   /** The process whose life the lock lasts for. A lock whose process exited is free. */
@@ -17,7 +17,7 @@ export interface LockHolder {
   command: string;
 }
 
-export function processAlive(pid: number) {
+function processAlive(pid: number) {
   if (!Number.isInteger(pid) || pid <= 0) return false;
   try {
     process.kill(pid, 0);

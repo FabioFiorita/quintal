@@ -23,14 +23,7 @@ export {
   resetPasswordMutationOptions,
 } from "./password-reset.ts";
 export { resendVerificationMutationOptions } from "./resend-verification.ts";
-export {
-  endSession,
-  offlineAccount,
-  sessionCheck,
-  sessionKey,
-  sessionQueryOptions,
-  type AccountScope,
-} from "./session.ts";
+export { offlineAccount, sessionCheck, sessionQueryOptions, type AccountScope } from "./session.ts";
 export { memorySessionStore, type SessionStore } from "./session-store.ts";
 export { signInMutationOptions } from "./sign-in.ts";
 export { addSignInMethodMutationOptions, signInMethodsQueryOptions } from "./sign-in-methods.ts";
@@ -41,7 +34,6 @@ export {
 export {
   signOutDeviceMutationOptions,
   signOutOtherDevicesMutationOptions,
-  signedInDevicesKey,
   signedInDevicesQueryOptions,
 } from "./signed-in-devices.ts";
 export { deviceName, type DescribedDevice, type DeviceNameWords } from "./describe-device.ts";

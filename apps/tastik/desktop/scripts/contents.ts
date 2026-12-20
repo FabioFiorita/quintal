@@ -4,7 +4,7 @@ interface AsarEntry {
   readonly files?: Record<string, AsarEntry>;
 }
 
-export async function asarEntries(asar: string) {
+async function asarEntries(asar: string) {
   const file = await open(asar);
   try {
     const prefix = Buffer.alloc(16);

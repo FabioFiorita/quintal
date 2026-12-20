@@ -30,8 +30,8 @@ export interface JobDependencies {
 
 export const rxTermsCron = "0 7 * * *";
 export const catalogSyncCron = "0 6 * * *";
-export const catalogJobName = "catalog";
-export const trialJobName = "trial-reminders";
+const catalogJobName = "catalog";
+const trialJobName = "trial-reminders";
 
 const caught = (error: unknown) => ({ error });
 

@@ -13,7 +13,7 @@ import { cleanOldCapshug, type OldCapshugSummary } from "./clean.ts";
 export const oldCapshugDatabase = "SQLiteData.db";
 export const oldCapshug4Store = "default.store";
 
-export const oldCapshugFile: OldDatabaseFile = {
+const oldCapshugFile: OldDatabaseFile = {
   name: oldCapshugDatabase,
   tables: {
     medications: [

@@ -95,7 +95,7 @@ export interface ImportOffer {
 
 const nothing: ImportOffer = { opens: null, screen: null, row: null };
 
-export const settingsRowDays = 30;
+const settingsRowDays = 30;
 const dayMs = 24 * 60 * 60 * 1000;
 
 function settingsRowShown(from: string, now: Date) {

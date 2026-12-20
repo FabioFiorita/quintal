@@ -29,7 +29,7 @@ function rfc5987(value: string) {
   );
 }
 
-export function downloadHeaders(attachment: { name: string; type: string; size: number }) {
+function downloadHeaders(attachment: { name: string; type: string; size: number }) {
   const fallback = attachment.name.replace(/[^\x20-\x7e]|["\\]/g, "_");
   return {
     "content-type": attachment.type,

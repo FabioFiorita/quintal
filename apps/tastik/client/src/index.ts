@@ -3,14 +3,10 @@ import { account } from "./features/account/session.ts";
 export { aiChoices } from "./features/account/ai-choice.ts";
 export type { NewAttachment, TastikClient } from "./client.ts";
 export {
-  addAttachmentMutationOptions,
   attachmentBadge,
   attachmentFileQueryOptions,
   attachmentsOf,
-  attachmentTooLarge,
   attachmentThumbnailQueryOptions,
-  deleteAttachmentMutationOptions,
-  useAddAttachment,
   useAttachFiles,
   useAttachmentFile,
   useAttachmentThumbnail,
@@ -38,65 +34,34 @@ export {
   useListChangeFailure,
 } from "./features/lists/change-failure.ts";
 export {
-  createItemMutationOptions,
   useCreateItem,
   useQuickAdd,
   type CreateItemVariables,
 } from "./features/lists/create-item.ts";
 export { typedItems, typedText, worthOrganizing } from "./features/lists/typed-items.ts";
-export { createListMutationOptions, useCreateList } from "./features/lists/create-list.ts";
-export {
-  deleteItemMutationOptions,
-  useDeleteItem,
-  type DeleteItemVariables,
-} from "./features/lists/delete-item.ts";
-export {
-  bulkItemsMutationOptions,
-  useBulkItems,
-  type BulkItemsVariables,
-} from "./features/lists/bulk-items.ts";
-export { deleteListMutationOptions, useDeleteList } from "./features/lists/delete-list.ts";
-export { describeListMutationOptions, useDescribeList } from "./features/lists/describe-list.ts";
+export { useCreateList } from "./features/lists/create-list.ts";
+export { useDeleteItem, type DeleteItemVariables } from "./features/lists/delete-item.ts";
+export { useBulkItems, type BulkItemsVariables } from "./features/lists/bulk-items.ts";
+export { useDeleteList } from "./features/lists/delete-list.ts";
+export { useDescribeList } from "./features/lists/describe-list.ts";
 export {
   madeStarterListQueryOptions,
-  makeSavedStarterList,
   starterListOnDevice,
   type StarterListOnDevice,
 } from "./features/onboarding/starter-list.ts";
-export {
-  draftFromAnswers,
-  draftFromSaved,
-  draftToSave,
-  fitsAnswers,
-  itemAdded,
-  itemRemoved,
-  itemRenamed,
-  renamed,
-  type DraftItem,
-  type StarterListDraft,
-} from "./features/onboarding/starter-list-draft.ts";
+export type { DraftItem, StarterListDraft } from "./features/onboarding/starter-list-draft.ts";
 export {
   useStarterListEditing,
   useStartingStarterList,
 } from "./features/onboarding/edit-starter-list.ts";
-export {
-  duplicateItemMutationOptions,
-  useDuplicateItem,
-  type DuplicateItemVariables,
-} from "./features/lists/duplicate-item.ts";
-export {
-  duplicateListMutationOptions,
-  useDuplicateList,
-  type DuplicateListVariables,
-} from "./features/lists/duplicate-list.ts";
+export { useDuplicateItem, type DuplicateItemVariables } from "./features/lists/duplicate-item.ts";
+export { useDuplicateList, type DuplicateListVariables } from "./features/lists/duplicate-list.ts";
 export { sortedLists, visibleItems } from "@tastik/contracts";
 export { taggedWith, tagSections, type TagSection } from "./features/lists/items.ts";
 export { isListWork } from "./features/lists/list-work.ts";
 export { placement, type Placement } from "./features/lists/manual-order.ts";
 export { listAsMarkdown, type MarkdownWording } from "./features/lists/markdown.ts";
 export {
-  deleteTagMutationOptions,
-  renameTagMutationOptions,
   useCreateTag,
   useDeleteTag,
   useRenameTag,
@@ -105,7 +70,6 @@ export {
   type RenameTagVariables,
 } from "./features/lists/tags.ts";
 export {
-  updateListPreferencesMutationOptions,
   useUpdateListPreferences,
   type UpdateListPreferencesVariables,
 } from "./features/lists/list-preferences.ts";
@@ -118,62 +82,37 @@ export {
 export { listQueryOptions, useList } from "./features/lists/list.ts";
 export { listsQueryOptions, useLists } from "./features/lists/lists.ts";
 export { useRefreshLists } from "./features/lists/refresh.ts";
-export {
-  moveItemMutationOptions,
-  useMoveItem,
-  type MoveItemVariables,
-} from "./features/lists/move-item.ts";
-export {
-  updateItemMutationOptions,
-  useUpdateItem,
-  type UpdateItemVariables,
-} from "./features/lists/update-item.ts";
+export { useMoveItem, type MoveItemVariables } from "./features/lists/move-item.ts";
+export { useUpdateItem, type UpdateItemVariables } from "./features/lists/update-item.ts";
 export {
   listEdits,
-  updateListMutationOptions,
   useUpdateList,
   type UpdateListVariables,
 } from "./features/lists/update-list.ts";
 export { searchable, useSearch } from "./features/lists/search.ts";
 export {
-  smartAddMutationOptions,
   usePreviewItems,
   useSmartAddItems,
   type SmartAddVariables,
 } from "./features/lists/smart-add.ts";
+export { useAcceptInvitation } from "./features/sharing/accept-invitation.ts";
 export {
-  acceptInvitationMutationOptions,
-  useAcceptInvitation,
-} from "./features/sharing/accept-invitation.ts";
-export {
-  cancelInvitationMutationOptions,
   useCancelInvitation,
   type CancelInvitationVariables,
 } from "./features/sharing/cancel-invitation.ts";
-export {
-  declineInvitationMutationOptions,
-  useDeclineInvitation,
-} from "./features/sharing/decline-invitation.ts";
-export {
-  inviteMutationOptions,
-  useInvite,
-  type InviteVariables,
-} from "./features/sharing/invite.ts";
-export { leaveListMutationOptions, useLeaveList } from "./features/sharing/leave-list.ts";
-export {
-  pendingInvitationsQueryOptions,
-  usePendingInvitations,
-} from "./features/sharing/pending-invitations.ts";
+export { useDeclineInvitation } from "./features/sharing/decline-invitation.ts";
+export { useInvite, type InviteVariables } from "./features/sharing/invite.ts";
+export { useLeaveList } from "./features/sharing/leave-list.ts";
+export { usePendingInvitations } from "./features/sharing/pending-invitations.ts";
 export {
   receivedInvitationsQueryOptions,
   useReceivedInvitations,
 } from "./features/sharing/received-invitations.ts";
 export {
-  removeCollaboratorMutationOptions,
   useRemoveCollaborator,
   type RemoveCollaboratorVariables,
 } from "./features/sharing/remove-collaborator.ts";
-export { stopSharingMutationOptions, useStopSharing } from "./features/sharing/stop-sharing.ts";
+export { useStopSharing } from "./features/sharing/stop-sharing.ts";
 export { addedByName, listsInView, listViews, type ListView } from "./features/sharing/shown.ts";
 export { onListsChange } from "./features/widgets/lists-change.ts";
 export { TastikClientProvider, useNewId, useTastikClient } from "./provider.ts";
@@ -208,7 +147,6 @@ export {
   type TryItem,
 } from "./features/onboarding/try-list.ts";
 export {
-  refreshSubscriptionMutationOptions,
   subscriptionQueryOptions,
   useRefreshSubscription,
   useSubscription,
@@ -222,41 +160,19 @@ export {
   v4Editing,
   v4ItemCount,
 } from "./features/imports/active-lists.ts";
-export { importV4DataMutationOptions, useImportV4Data } from "./features/imports/import-v4-data.ts";
+export { importV4DataMutationOptions } from "./features/imports/import-v4-data.ts";
+export { v4ImportReceiptQueryOptions } from "./features/imports/v4-import-receipt.ts";
 export {
-  useV4ImportReceipt,
-  v4ImportReceiptQueryOptions,
-} from "./features/imports/v4-import-receipt.ts";
-export {
-  approveOAuthConsentMutationOptions,
   useApproveOAuthConsent,
   type ApproveOAuthConsentVariables,
 } from "./features/assistants/approve-oauth-consent.ts";
-export {
-  connectedAssistantsQueryOptions,
-  useConnectedAssistants,
-} from "./features/assistants/connected-assistants.ts";
-export {
-  denyOAuthConsentMutationOptions,
-  useDenyOAuthConsent,
-} from "./features/assistants/deny-oauth-consent.ts";
-export {
-  disconnectAssistantMutationOptions,
-  useDisconnectAssistant,
-} from "./features/assistants/disconnect-assistant.ts";
-export { oauthConsentQueryOptions, useOAuthConsent } from "./features/assistants/oauth-consent.ts";
+export { useConnectedAssistants } from "./features/assistants/connected-assistants.ts";
+export { useDenyOAuthConsent } from "./features/assistants/deny-oauth-consent.ts";
+export { useDisconnectAssistant } from "./features/assistants/disconnect-assistant.ts";
+export { useOAuthConsent } from "./features/assistants/oauth-consent.ts";
 
 export const {
-  changeNameMutationOptions,
-  changePasswordMutationOptions,
-  deleteAccountMutationOptions,
-  resendVerificationMutationOptions,
   sessionQueryOptions,
-  signInMutationOptions,
-  signInWithIdTokenMutationOptions,
-  signOutMutationOptions,
-  signUpMutationOptions,
-  socialSignInLinkMutationOptions,
   useAddSignInMethod,
   useAddSignInMethodLink,
   useChangeName,

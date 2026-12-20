@@ -23,7 +23,7 @@ import {
 } from "../medicines/schemas.ts";
 
 export const legacySourceVersions = ["4.x", "5.x"] as const;
-export const legacyDoseStatuses = ["taken", "skipped", "missed"] as const;
+const legacyDoseStatuses = ["taken", "skipped", "missed"] as const;
 
 export type LegacySourceVersion = (typeof legacySourceVersions)[number];
 export type LegacyDoseStatus = (typeof legacyDoseStatuses)[number];
@@ -140,7 +140,7 @@ export const legacyImportPayloadSchema = z
 
 const count = z.int().min(0);
 
-export const legacyImportReceiptSchema = z.object({
+const legacyImportReceiptSchema = z.object({
   importedAt: instant,
   sourceVersion: z.enum(legacySourceVersions),
   medicinesCount: count,

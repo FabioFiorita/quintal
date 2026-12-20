@@ -29,7 +29,7 @@ export type AccountErrorCode = (typeof accountErrorCodes)[number];
 export const emailErrorCodes: readonly AccountErrorCode[] = ["invalid_email", "email_taken"];
 
 export const emailSchema = z.email().max(254);
-export const passwordSchema = z.string().min(passwordLength.min).max(passwordLength.max);
+const passwordSchema = z.string().min(passwordLength.min).max(passwordLength.max);
 
 export const displayNameLength = { min: 1, max: 60 } as const;
 
@@ -53,19 +53,16 @@ export const sessionSchema = z.object({
   }),
 });
 
-export const signInResultSchema = z.union([
+const signInResultSchema = z.union([
   sessionSchema,
   z.object({ twoFactorRequired: z.literal(true) }),
 ]);
 
 export const socialProviders = ["apple", "google"] as const;
-export const socialProviderSchema = z.enum(socialProviders);
+const socialProviderSchema = z.enum(socialProviders);
 
 export const signInMethods = [...socialProviders, "password"] as const;
-export const signInMethodSchema = z.enum(signInMethods);
-export const signInMethodsSchema = z
-  .array(signInMethodSchema)
-  .describe("The ways this account can sign in, in a fixed order.");
+const signInMethodSchema = z.enum(signInMethods);
 
 const appleRelayDomain = "@privaterelay.appleid.com";
 
@@ -110,12 +107,12 @@ export const changePasswordSchema = z.object({
   newPassword: passwordSchema,
 });
 
-export const twoFactorSetupSchema = z.object({
+const twoFactorSetupSchema = z.object({
   authenticatorLink: z.string().startsWith("otpauth://"),
   backupCodes: z.array(z.string()).min(1),
 });
 
-export const signedInDeviceSchema = z.object({
+const signedInDeviceSchema = z.object({
   id: z.string().describe("Names the sign-in on the server; it can't be used to sign in."),
   userAgent: z.string().describe("What the device said it was when it signed in; may be empty."),
   lastActiveAt: z.iso.datetime(),

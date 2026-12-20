@@ -12,7 +12,7 @@ export {
   takeDoses,
   undoDoses,
 } from "./actions.pure.ts";
-export { createDosesContext, planAhead, syncDoses } from "./planning.pure.ts";
+export { createDosesContext, planAhead } from "./planning.pure.ts";
 export { readHistory, readMedicineActivity, readToday, readUpcoming } from "./reading.pure.ts";
 
 export type DoseWrite =

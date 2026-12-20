@@ -19,7 +19,7 @@ import type {
 import { changeAlert } from "../medicines/change-alert.ts";
 import { requiresSubscription } from "../paywall/refusal.ts";
 
-export function reminderLabels(t: Translate): ReminderLabels {
+function reminderLabels(t: Translate): ReminderLabels {
   return {
     channel: t("reminders.channel"),
     take: {
@@ -32,7 +32,7 @@ export function reminderLabels(t: Translate): ReminderLabels {
   };
 }
 
-export function notSavedNotice(t: Translate, action: ReminderAction): Notice {
+function notSavedNotice(t: Translate, action: ReminderAction): Notice {
   return {
     title: action.kind === "take" ? t("reminders.notRecorded") : t("reminders.notSnoozed"),
     body: t("reminders.needsSubscription"),

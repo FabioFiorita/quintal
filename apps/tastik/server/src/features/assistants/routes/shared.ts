@@ -46,7 +46,7 @@ export const oauthStatus: Record<OAuthErrorCode, 400> = {
   invalid_client_metadata: 400,
 };
 
-export const oauthErrorSchema = z.object({
+const oauthErrorSchema = z.object({
   error: z.string(),
   error_description: z.string().optional(),
 });

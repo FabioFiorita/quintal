@@ -22,7 +22,7 @@ import {
 } from "../../ui/index.ts";
 import { useAlarmAccess, useCriticalAlerts, useNotificationPermission } from "./permission.ts";
 
-export function permissionText(t: Translate, status: NotificationPermission) {
+function permissionText(t: Translate, status: NotificationPermission) {
   if (status === "granted") return t("reminders.notificationsOn");
   if (status === "denied") return t("reminders.notificationsOff");
   return t("reminders.notificationsNotAsked");
@@ -82,7 +82,7 @@ function AlarmsRows() {
   );
 }
 
-export function RemindersSection() {
+function RemindersSection() {
   const { t } = useLanguage();
   const { status, ask, openSettings } = useNotificationPermission();
   const preferences = useReminderPreferences().data;

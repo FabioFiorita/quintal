@@ -110,7 +110,7 @@ function amountOf(
   return amountWords(t, language, amount, medicine);
 }
 
-export function scheduleWords(
+function scheduleWords(
   wording: Wording,
   schedule: ScheduleView,
   medicine: Pick<ReportMedicine, "form" | "unit">,

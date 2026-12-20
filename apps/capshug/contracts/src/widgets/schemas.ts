@@ -2,14 +2,14 @@ import { z } from "zod";
 import { versionSchema } from "@quintal/api/contracts";
 import { instant } from "../medicines/schemas.ts";
 
-export const runsOutSchema = z.discriminatedUnion("kind", [
+const runsOutSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("ranOut") }),
   z.object({ kind: z.literal("today") }),
   z.object({ kind: z.literal("tomorrow") }),
   z.object({ kind: z.literal("inDays"), days: z.int().min(2) }),
 ]);
 
-export const widgetMedicineSchema = z.object({
+const widgetMedicineSchema = z.object({
   id: z.uuid(),
   name: z.string(),
   paused: z.boolean().describe("Paused now; a timed pause whose end has passed reads as active."),
@@ -25,7 +25,7 @@ export const widgetMedicineSchema = z.object({
     .describe("runsOut from the contracts; null when it can't be told, such as as-needed only."),
 });
 
-export const widgetDoseSchema = z.object({
+const widgetDoseSchema = z.object({
   id: z.uuid(),
   version: versionSchema.describe("Sent back with Take, so a dose changed elsewhere answers 409."),
   medicineId: z.uuid(),

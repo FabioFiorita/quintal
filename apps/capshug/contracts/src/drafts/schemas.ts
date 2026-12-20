@@ -76,7 +76,7 @@ export type MedicineReading = z.infer<typeof medicineReadingSchema>;
 
 const missing = "Null when the AI couldn't read it; the person fills it in before saving.";
 
-export const medicineDraftSchema = z
+const medicineDraftSchema = z
   .object({
     name: z.string().max(limits.nameLength).nullable().describe(missing),
     strength: z.string().max(limits.strengthLength).nullable().describe(missing),

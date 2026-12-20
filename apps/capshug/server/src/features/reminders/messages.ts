@@ -23,7 +23,7 @@ function dayAndMonth(date: string, device: ReminderDevice) {
   }).format(Date.parse(date));
 }
 
-export function listed(t: Translate, items: readonly string[]) {
+function listed(t: Translate, items: readonly string[]) {
   if (items.length < 2) return items.join("");
   return t("reminders.list", { rest: items.slice(0, -1).join(", "), last: items.at(-1) ?? "" });
 }

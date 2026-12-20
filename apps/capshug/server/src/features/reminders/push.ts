@@ -17,9 +17,9 @@ export type ReceiptContext = Omit<PushContext, "reminders"> & {
   reminders: Pick<ReminderStore, "disable" | "unreadReceipts" | "receiptsRead">;
 };
 
-export const receiptDelayMs = 15 * 60_000;
-export const receiptsKeptMs = 24 * 60 * 60_000;
-export const receiptsPerRun = 1000;
+const receiptDelayMs = 15 * 60_000;
+const receiptsKeptMs = 24 * 60 * 60_000;
+const receiptsPerRun = 1000;
 
 function problemError({ code, provider }: PushProblem) {
   const error = Object.assign(new Error(), { name: code });
@@ -27,7 +27,7 @@ function problemError({ code, provider }: PushProblem) {
   return error;
 }
 
-export function reportPushProblems(
+function reportPushProblems(
   reporting: ServerErrorReporting,
   problems: readonly PushProblem[],
   place: ServerErrorContext,
