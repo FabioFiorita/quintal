@@ -1,5 +1,6 @@
 import { cn } from "cn";
-import { Actions, type LandingAction } from "./actions.tsx";
+import type { LandingAction } from "../contracts/index.ts";
+import { Actions } from "./actions.tsx";
 import { landing } from "./styles.ts";
 
 export function FinalCall({

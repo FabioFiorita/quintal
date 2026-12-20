@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import type { LandingAction } from "./actions.tsx";
+import type { LandingAction } from "../contracts/index.ts";
 import { primaryAction } from "./styles.ts";
 
 export function StickyBar({ action, note }: { action: LandingAction; note: string }) {

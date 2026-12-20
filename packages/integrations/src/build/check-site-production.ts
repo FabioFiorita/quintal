@@ -6,7 +6,10 @@ interface RenderedChunk {
   modules?: Record<string, { renderedLength: number }>;
 }
 
-const sharedLocalModules = [import.meta.resolve("@quintal/integrations/error-reporting/local")];
+const sharedLocalModules = [
+  import.meta.resolve("@quintal/integrations/analytics/local"),
+  import.meta.resolve("@quintal/integrations/error-reporting/local"),
+];
 
 const pathOf = (module: string | URL) => normalizePath(fileURLToPath(module));
 
@@ -32,10 +35,10 @@ export function releaseProblem(
 
 export function checkSiteProductionBuild({
   integrationsVariable,
-  localModules,
+  localModules = [],
 }: {
   integrationsVariable: string;
-  localModules: readonly (string | URL)[];
+  localModules?: readonly (string | URL)[];
 }): Plugin {
   const refused = [...localModules, ...sharedLocalModules].map(pathOf);
   let localRequested = false;

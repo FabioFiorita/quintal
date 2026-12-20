@@ -6,13 +6,17 @@
   "sideEffects": false,
   "exports": {
     "./contracts": "./src/contracts/index.ts",
-    "./web": "./src/web/index.ts"
+    "./pages": "./src/pages/index.ts",
+    "./web": "./src/web/index.ts",
+    "./web/local": "./src/web/local.ts",
+    "./web/site-layout.astro": "./src/web/site-layout.astro"
   },
   "scripts": {
     "typecheck": "tsc && tsc -p tsconfig.web.json",
     "test": "vitest run && vitest run -c vitest.web.config.ts"
   },
   "dependencies": {
+    "@quintal/integrations": "workspace:*",
     "@quintal/ui": "workspace:*",
     "cn": "catalog:",
     "zod": "catalog:"

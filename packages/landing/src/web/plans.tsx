@@ -1,16 +1,6 @@
 import { cn } from "cn";
-import type { LandingAction } from "./actions.tsx";
+import type { LandingAction, PlansCopy } from "../contracts/index.ts";
 import { landing, primaryAction } from "./styles.ts";
-
-export interface PlansCopy {
-  title: string;
-  yearly: { name: string; price: string; perMonth: string; badge: string };
-  monthly: { name: string; price: string; note: string };
-  includes: { title: string; features: readonly string[] };
-  trial: { title: string; steps: readonly { when: string; what: string }[] };
-  cancel: string;
-  where: string;
-}
 
 const played =
   "[@media(scripting:enabled)]:[animation-play-state:paused] group-data-shown/play:[animation-play-state:running]";

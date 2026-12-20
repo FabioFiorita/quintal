@@ -1,13 +1,8 @@
 import { ChevronDownIcon } from "lucide-react";
 import { cn } from "cn";
 import type { ReactNode } from "react";
+import type { Question } from "../contracts/index.ts";
 import { landing } from "./styles.ts";
-
-export interface Question {
-  question: string;
-  answer: string;
-  link?: { text: string; href: string };
-}
 
 function answerWithLink({ answer, link }: Question): ReactNode {
   const at = link ? answer.indexOf(link.text) : -1;

@@ -3,7 +3,7 @@ import { useState, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { page } from "vitest/browser";
-import type { CallToActionClick } from "../contracts/index.ts";
+import type { CallToActionClick, PlansCopy } from "../contracts/index.ts";
 import {
   Actions,
   ChoiceChips,
@@ -12,7 +12,6 @@ import {
   StickyBar,
   followCallsToAction,
   followStickyBar,
-  type PlansCopy,
 } from "./index.ts";
 
 const start = { label: "Start your free week", href: "#start", action: "start" } as const;

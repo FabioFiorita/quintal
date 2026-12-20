@@ -195,7 +195,7 @@
       }
     },
     {
-      "files": ["apps/*/*/src/**/*.{ts,tsx,astro}", "packages/*/src/**/*.{ts,tsx}"],
+      "files": ["apps/*/*/src/**/*.{ts,tsx,astro}", "packages/*/src/**/*.{ts,tsx,astro}"],
       "excludeFiles": ["packages/ui/src/ui/shadcn/**"],
       "rules": {
         "product-rules/no-link-variant": "error"
@@ -495,7 +495,7 @@
     {
       "files": [
         "apps/*/{mobile,web,desktop,site,i18n,server}/src/**/*.{ts,tsx,astro}",
-        "packages/*/src/**/*.{ts,tsx}"
+        "packages/*/src/**/*.{ts,tsx,astro}"
       ],
       "excludeFiles": ["**/*.spec.{ts,tsx}"],
       "rules": {

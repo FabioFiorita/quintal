@@ -1,97 +1,41 @@
-import { sitePages } from "@tastik/i18n/site";
-import { locales } from "@tastik/i18n/locales";
-import { reportUncaughtPageErrors } from "@quintal/integrations/web/uncaught-errors";
-import { followCallsToAction } from "@quintal/landing/web";
-import {
-  callsToAction,
-  createAnalytics,
-  eventSchemas,
-  type Analytics,
-} from "./analytics/events.ts";
-import { errorContextSchema, type ErrorReporting } from "./error-reporting/reports.ts";
+import { connectSite } from "@quintal/landing/web";
+import { siteEvents } from "./analytics/events.ts";
 import type { MacReleases } from "./releases/releases.ts";
 
-interface Integrations {
-  analytics: Analytics;
-  reporting: ErrorReporting;
-  releases: MacReleases;
-}
-
-const key = import.meta.env.PUBLIC_POSTHOG_KEY?.trim() ?? "";
+const postHogKey = import.meta.env.PUBLIC_POSTHOG_KEY?.trim() ?? "";
 const local =
-  import.meta.env.PUBLIC_TASTIK_INTEGRATIONS === "local" || (import.meta.env.DEV && key === "");
+  import.meta.env.PUBLIC_TASTIK_INTEGRATIONS === "local" ||
+  (import.meta.env.DEV && postHogKey === "");
 
-let started: Promise<Integrations> | undefined;
+export const { analytics, watchPage } = connectSite({
+  events: siteEvents,
+  postHogKey,
+  local: local ? () => import("@quintal/landing/web/local") : undefined,
+  onLocalStart: (read) => {
+    window.__tastik = read;
+  },
+});
 
-async function start(): Promise<Integrations> {
-  if (local) {
-    const [
-      { createLocalAnalytics },
-      { createLocalErrorReporting },
-      { createLocalReleases },
-      { sampleReleases },
-    ] = await Promise.all([
-      import("./analytics/local.ts"),
-      import("@quintal/integrations/error-reporting/local"),
-      import("./releases/local.ts"),
-      import("../features/mac-download/sample-releases.ts"),
-    ]);
-    const analytics = createLocalAnalytics();
-    const errors = createLocalErrorReporting(errorContextSchema);
-    window.__tastik = { analytics: analytics.read, errors: errors.read };
-    const sample = new URLSearchParams(location.search).get("releases");
-    const releases = sample === "none" || sample === "draft" ? sample : "published";
-    return {
-      analytics: analytics.analytics,
-      reporting: errors.reporting,
-      releases: createLocalReleases(sampleReleases[releases]),
-    };
+let releases: Promise<MacReleases> | undefined;
+
+async function startReleases(): Promise<MacReleases> {
+  if (!local) {
+    const { createGitHubReleases } = await import("./releases/github.ts");
+    return createGitHubReleases();
   }
-  if (key === "") throw new Error("Set PUBLIC_POSTHOG_KEY when building the site for release.");
-  const [{ createPostHogAnalytics, createPostHogErrorReporting }, { createGitHubReleases }] =
-    await Promise.all([
-      import("@quintal/integrations/web/posthog"),
-      import("./releases/github.ts"),
-    ]);
-  return {
-    analytics: createPostHogAnalytics(createAnalytics, key, eventSchemas),
-    reporting: createPostHogErrorReporting(key, errorContextSchema),
-    releases: createGitHubReleases(),
-  };
+  const [{ createLocalReleases }, { sampleReleases }] = await Promise.all([
+    import("./releases/local.ts"),
+    import("../features/mac-download/sample-releases.ts"),
+  ]);
+  const sample = new URLSearchParams(location.search).get("releases");
+  return createLocalReleases(
+    sampleReleases[sample === "none" || sample === "draft" ? sample : "published"],
+  );
 }
-
-function withIntegrations(use: (integrations: Integrations) => void) {
-  started ??= start();
-  started.then(use).catch((error: unknown) => console.error(error));
-}
-
-export const analytics: Analytics = {
-  pageViewed: (view) => withIntegrations((integrations) => integrations.analytics.pageViewed(view)),
-  callToActionClicked: (click) =>
-    withIntegrations((integrations) => integrations.analytics.callToActionClicked(click)),
-  heroChoiceChosen: (choice) =>
-    withIntegrations((integrations) => integrations.analytics.heroChoiceChosen(choice)),
-};
 
 export const macReleases: MacReleases = {
   newest: async () => {
-    started ??= start();
-    return (await started).releases.newest();
+    releases ??= startReleases();
+    return (await releases).newest();
   },
 };
-
-export const errorReporting: ErrorReporting = {
-  report: (error, context) =>
-    withIntegrations((integrations) => integrations.reporting.report(error, context)),
-};
-
-export function watchPage() {
-  const page = sitePages.find((name) => name === document.body.dataset["page"]);
-  const locale = locales.find((name) => name === document.documentElement.lang);
-  if (!page) return;
-  reportUncaughtPageErrors((error, from) =>
-    errorReporting.report(error, { where: from === "error" ? "page" : "promise", page }),
-  );
-  if (locale) analytics.pageViewed({ page, locale });
-  followCallsToAction(callsToAction, (click) => analytics.callToActionClicked(click));
-}
