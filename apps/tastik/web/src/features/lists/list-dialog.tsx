@@ -91,32 +91,81 @@ interface ListValues {
   readonly showTotal: boolean | null;
 }
 
-function newList({ name, kind, icon, color, hideCheckboxes, showTotal }: ListValues) {
+function startingValues(list: ListDetail | undefined, way: Way): ListValues {
+  return {
+    way,
+    description: "",
+    name: list?.name ?? "",
+    kind: list?.kind ?? "simple",
+    icon: list?.icon ?? newListDefaults.icon,
+    color: list?.color ?? newListDefaults.color,
+    hideCheckboxes: list?.hideCheckboxes ?? newListDefaults.hideCheckboxes,
+    showTotal:
+      list && (list.showTotal || listSettingsFor(list.kind).showTotal) ? list.showTotal : null,
+  };
+}
+
+function newList(values: ListValues) {
+  const { name, kind, icon, color, hideCheckboxes, showTotal } = values;
   const applies = listSettingsFor(kind);
-  return newListSchema.safeParse({
+  return {
     name,
     kind,
     icon,
     color,
     hideCheckboxes: applies.hideCheckboxes ? hideCheckboxes : undefined,
     showTotal: applies.showTotal ? (showTotal ?? undefined) : undefined,
-  });
+  };
 }
-const describedList = ({ description }: ListValues) =>
-  describedListSchema.safeParse({ description });
-const editedList = ({ name, kind, icon, color, hideCheckboxes, showTotal }: ListValues) =>
-  updateListSchema.safeParse({
-    name,
+
+function editedList({ name, kind, icon, color, hideCheckboxes, showTotal }: ListValues) {
+  return {
+    name: name.trim(),
     kind,
     icon,
     color,
     hideCheckboxes,
     showTotal: showTotal ?? (listSettingsFor(kind).showsTotalWhenNew ? true : undefined),
-  });
+  };
+}
 
-function checkList(value: ListValues, list: ListDetail | undefined, aiFeatures: boolean) {
-  if (list !== undefined) return editedList(value);
-  return aiFeatures && value.way === "describe" ? describedList(value) : newList(value);
+function checkList(values: ListValues, list: ListDetail | undefined, describing: boolean) {
+  if (list !== undefined) return updateListSchema.safeParse(editedList(values));
+  if (describing) return describedListSchema.safeParse(values);
+  return newListSchema.safeParse(newList(values));
+}
+
+function useListCreation(onDone: () => void) {
+  const { t, locale } = useLanguage();
+  const { analytics } = useIntegrations();
+  const navigate = useNavigate();
+  const creation = useCreateList();
+  const description = useDescribeList();
+  const newId = useNewId();
+
+  function show(created: { id: string; kind: ListKind }) {
+    onDone();
+    analytics.listCreated(created.kind);
+    void navigate({ to: "/lists/$listId", params: { listId: created.id } });
+  }
+
+  return {
+    create: (list: ReturnType<typeof newList>) =>
+      creation.mutate({ id: newId(), ...list }, { onSuccess: show }),
+    describe: (text: string) =>
+      description.mutate({ id: newId(), description: text }, { onSuccess: show }),
+    describing: description.isPending,
+    forgetDescription: () => {
+      if (description.isError) description.reset();
+    },
+    pending: creation.isPending || description.isPending,
+    failure: {
+      creating: creation.isError ? t(saveFailure(creation.error)) : undefined,
+      describing: description.isError
+        ? aiFailure(t, locale, description.error, "lists.describeFailed")
+        : undefined,
+    },
+  };
 }
 
 function ListForm({
@@ -130,47 +179,26 @@ function ListForm({
   field: RefObject<HTMLInputElement | null>;
   onDone: () => void;
 }) {
-  const { t, locale } = useLanguage();
-  const { analytics } = useIntegrations();
-  const navigate = useNavigate();
-  const creation = useCreateList();
-  const describeList = useDescribeList();
+  const { t } = useLanguage();
+  const creation = useListCreation(onDone);
+  const { pending, failure } = creation;
   const update = useUpdateList();
   const [original] = useState(list);
-  const newId = useNewId();
   const freeLists = useV4ActiveLists().data;
   const canCustomize = !freeLists || list?.role === "editor";
   const consent = useAiConsent();
   const titleId = useId();
   const nameId = useId();
   const nameErrorId = useId();
-  const pending = creation.isPending || describeList.isPending;
-
-  function show(created: { id: string; kind: ListKind }) {
-    onDone();
-    analytics.listCreated(created.kind);
-    void navigate({ to: "/lists/$listId", params: { listId: created.id } });
-  }
-
-  const defaultValues: ListValues = {
-    way: freeLists ? "name" : "describe",
-    description: "",
-    name: list?.name ?? "",
-    kind: list?.kind ?? "simple",
-    icon: list?.icon ?? newListDefaults.icon,
-    color: list?.color ?? newListDefaults.color,
-    hideCheckboxes: list?.hideCheckboxes ?? newListDefaults.hideCheckboxes,
-    showTotal:
-      list && (list.showTotal || listSettingsFor(list.kind).showTotal) ? list.showTotal : null,
-  };
   const form = useForm({
-    defaultValues,
-    validators: { onSubmit: ({ value }) => fieldErrors(checkList(value, list, aiFeatures)) },
+    defaultValues: startingValues(list, freeLists ? "name" : "describe"),
+    validators: {
+      onSubmit: ({ value }) =>
+        fieldErrors(checkList(value, list, aiFeatures && value.way === "describe")),
+    },
     onSubmit: ({ value }) => {
       if (original !== undefined) {
-        const parsed = editedList(value);
-        if (!parsed.success) return;
-        const changes = listEdits(original, parsed.data);
+        const changes = listEdits(original, editedList(value));
         onDone();
         if (Object.values(changes).some((change) => change !== undefined)) {
           update.mutate({ listId: original.id, changes });
@@ -178,16 +206,11 @@ function ListForm({
         return;
       }
       if (aiFeatures && value.way === "describe") {
-        const parsed = describedList(value);
-        if (!parsed.success) return;
         dictation.cancel();
-        void consent.afterConsent(() =>
-          describeList.mutate({ id: newId(), ...parsed.data }, { onSuccess: show }),
-        );
+        void consent.afterConsent(() => creation.describe(value.description));
         return;
       }
-      const parsed = newList(value);
-      if (parsed.success) creation.mutate({ id: newId(), ...parsed.data }, { onSuccess: show });
+      creation.create(newList(value));
     },
   });
   const way = useStore(form.store, (state) => state.values.way);
@@ -196,7 +219,7 @@ function ListForm({
     text: description,
     onText: (heard) => form.setFieldValue("description", heard),
     onStart: () => {
-      describeList.reset();
+      creation.forgetDescription();
       field.current?.focus();
     },
     disabled: pending,
@@ -205,13 +228,7 @@ function ListForm({
   const applies = listSettingsFor(kind);
   const describing = list === undefined && aiFeatures && way === "describe";
 
-  const problem = describing
-    ? describeList.isError
-      ? aiFailure(t, locale, describeList.error, "lists.describeFailed")
-      : dictation.problem
-    : creation.isError
-      ? t(saveFailure(creation.error))
-      : undefined;
+  const problem = describing ? (failure.describing ?? dictation.problem) : failure.creating;
 
   return (
     <>
@@ -263,11 +280,11 @@ function ListForm({
                   ref={field}
                   name={typed.name}
                   value={typed.state.value}
-                  readOnly={describeList.isPending}
+                  readOnly={creation.describing}
                   onChange={(event) => {
                     typed.handleChange(event.currentTarget.value);
                     dictation.dismiss();
-                    if (describeList.isError) describeList.reset();
+                    creation.forgetDescription();
                   }}
                   onBlur={typed.handleBlur}
                   aria-label={t("lists.description")}

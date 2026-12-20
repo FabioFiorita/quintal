@@ -1,8 +1,10 @@
 import { MutationObserver, type QueryClient } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { changeNameMutationOptions } from "../account/change-name.ts";
-import { sessionQueryOptions } from "../account/session.ts";
-import { signOutMutationOptions } from "../account/sign-out.ts";
+import {
+  changeNameMutationOptions,
+  sessionQueryOptions,
+  signOutMutationOptions,
+} from "../account/session.ts";
 import { createLocalTastikClient } from "../lists/adapters/local.ts";
 import { createListMutationOptions } from "../lists/create-list.ts";
 import { listsQueryOptions } from "../lists/lists.ts";

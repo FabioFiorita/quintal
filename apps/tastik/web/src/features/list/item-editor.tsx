@@ -68,6 +68,26 @@ interface Draft {
 
 const noTag = "none";
 
+function kindValues(item: Item | undefined): Pick<Draft, "count" | "step" | "amount" | "stage"> {
+  const { stepper, calculator, kanban } = newItemDefaults;
+  const unset = {
+    count: stepper.count,
+    step: stepper.step,
+    amount: calculator.amount,
+    stage: kanban.stage,
+  };
+  switch (item?.kind) {
+    case "stepper":
+      return { ...unset, count: item.count, step: item.step };
+    case "calculator":
+      return { ...unset, amount: item.amount };
+    case "kanban":
+      return { ...unset, stage: item.stage };
+    default:
+      return unset;
+  }
+}
+
 function draftOf(item: Item | undefined, list: ListDetail, tagId?: string, name?: string): Draft {
   const kind = item?.kind ?? (list.kind === "multi" ? "simple" : list.kind);
   return {
@@ -76,14 +96,11 @@ function draftOf(item: Item | undefined, list: ListDetail, tagId?: string, name?
     url: item?.url ?? "",
     tagId: item?.tagId ?? tagId ?? null,
     kind,
-    count: item?.kind === "stepper" ? item.count : newItemDefaults.stepper.count,
-    step: item?.kind === "stepper" ? item.step : newItemDefaults.stepper.step,
-    amount: item?.kind === "calculator" ? item.amount : newItemDefaults.calculator.amount,
-    stage: item?.kind === "kanban" ? item.stage : newItemDefaults.kanban.stage,
+    ...kindValues(item),
   };
 }
 
-function kindFields(draft: Draft) {
+function kindFields(draft: Draft): Pick<UpdateItem, "count" | "step" | "amount" | "stage"> {
   switch (draft.kind) {
     case "stepper":
       return { count: draft.count ?? undefined, step: draft.step ?? undefined };
@@ -97,7 +114,8 @@ function kindFields(draft: Draft) {
 }
 
 function changesFrom(item: Item, before: Draft, after: Draft): UpdateItem {
-  const fields = kindFields(after);
+  const converted = after.kind !== before.kind;
+  const { count, step, amount, stage } = kindFields(after);
   const previous = kindFields(before);
   const url = after.url.trim() === "" ? null : after.url;
   const changes: UpdateItem = {
@@ -105,13 +123,11 @@ function changesFrom(item: Item, before: Draft, after: Draft): UpdateItem {
     notes: after.notes !== before.notes ? after.notes : undefined,
     url: url !== item.url ? url : undefined,
     tagId: after.tagId !== before.tagId ? after.tagId : undefined,
-    kind: after.kind !== before.kind ? after.kind : undefined,
-    ...Object.fromEntries(
-      Object.entries(fields).filter(
-        ([field, value]) =>
-          after.kind !== before.kind || previous[field as keyof typeof previous] !== value,
-      ),
-    ),
+    kind: converted ? after.kind : undefined,
+    count: converted || count !== previous.count ? count : undefined,
+    step: converted || step !== previous.step ? step : undefined,
+    amount: converted || amount !== previous.amount ? amount : undefined,
+    stage: converted || stage !== previous.stage ? stage : undefined,
   };
   const edited = versionedItemFields.some((field) => changes[field] !== undefined);
   return edited ? { ...changes, version: item.version } : changes;

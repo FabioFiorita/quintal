@@ -1,3 +1,4 @@
+import { z } from "zod";
 import {
   changeNameSchema,
   changePasswordSchema,
@@ -55,7 +56,7 @@ export interface LocalAccountOptions {
   deliverEmail?(mail: AccountMail): void;
 }
 
-export interface LocalAccountProduct extends AccountProduct {
+interface LocalAccountProduct extends AccountProduct {
   readonly origin: string;
 }
 
@@ -76,7 +77,7 @@ interface LocalSession {
 }
 
 export const localPassword = "a-local-password";
-export const localUserAgent = "Local (Pixel 8; Android 15)";
+const localUserAgent = "Local (Pixel 8; Android 15)";
 export const localAuthenticatorCode = "123456";
 
 export interface SocialIdentity {
@@ -140,19 +141,24 @@ export function localIdToken(provider: SocialProvider, identity: SocialIdentity)
   return `${header}.${claims}.`;
 }
 
+const readClaims = z.object({
+  iss: z.string(),
+  sub: z.string(),
+  email: z.string(),
+  email_verified: z.unknown(),
+  name: z.string().catch(""),
+});
+
 function localIdTokenClaims(provider: SocialProvider, token: string) {
   try {
-    const claims: unknown = JSON.parse(fromBase64url(token.split(".")[1] ?? ""));
-    if (typeof claims !== "object" || claims === null) return null;
-    const { iss, sub, email, email_verified, name } = claims as Record<string, unknown>;
-    if (iss !== issuers[provider] || typeof sub !== "string" || typeof email !== "string") {
-      return null;
-    }
+    const claims = readClaims.safeParse(JSON.parse(fromBase64url(token.split(".")[1] ?? "")));
+    if (!claims.success || claims.data.iss !== issuers[provider]) return null;
+    const { sub, email, email_verified, name } = claims.data;
     return {
       subject: sub,
       email: email.toLowerCase(),
       emailVerified: email_verified === true || email_verified === "true",
-      name: typeof name === "string" ? name : "",
+      name,
     };
   } catch {
     return null;

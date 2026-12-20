@@ -6,7 +6,7 @@ import { useLanguage } from "../../language.tsx";
 import { FieldError } from "@quintal/ui/shadcn/field";
 import { UserIcon } from "../../ui/icons.ts";
 import { SettingsBlock, SettingsRow } from "../../ui/settings.tsx";
-import { Button, fieldErrors, hasError, TextField } from "@quintal/ui/web";
+import { Button, hasError, TextField } from "@quintal/ui/web";
 import { accountFailure } from "../sign-in/failure.ts";
 
 export function DisplayNameForm({
@@ -24,11 +24,8 @@ export function DisplayNameForm({
   const errorId = useId();
   const form = useForm({
     defaultValues: { name: session.data?.account.name ?? "" },
-    validators: { onSubmit: ({ value }) => fieldErrors(changeNameSchema.safeParse(value)) },
-    onSubmit: ({ value }) => {
-      const parsed = changeNameSchema.safeParse(value);
-      if (parsed.success) changeName.mutate(parsed.data, { onSuccess: onSaved });
-    },
+    validators: { onSubmit: changeNameSchema },
+    onSubmit: ({ value }) => changeName.mutate(value, { onSuccess: onSaved }),
   });
   const refused = useStore(form.store, (state) => hasError(state.fieldMeta.name));
   const problem = refused

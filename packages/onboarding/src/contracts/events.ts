@@ -32,18 +32,19 @@ export const onboardingEventSchemas = {
   onboarding_completed: z.object({ flow: codeSchema }),
 };
 
-export type OnboardingEventName = keyof typeof onboardingEventSchemas;
+type OnboardingEventName = keyof typeof onboardingEventSchemas;
 type Properties = {
   [Name in OnboardingEventName]: z.infer<(typeof onboardingEventSchemas)[Name]>;
 };
 
-export type OnboardingEvent = {
-  [Name in OnboardingEventName]: { event: Name; properties: Properties[Name] };
-}[OnboardingEventName];
+type EventNamed<Names extends OnboardingEventName> = {
+  [Name in Names]: { event: Name; properties: Properties[Name] };
+}[Names];
+export type OnboardingEvent = EventNamed<OnboardingEventName>;
 
 export function onboardingEvent<Name extends OnboardingEventName>(
   event: Name,
   properties: Properties[Name],
-): OnboardingEvent {
-  return { event, properties: onboardingEventSchemas[event].parse(properties) } as OnboardingEvent;
+): EventNamed<Name> {
+  return { event, properties };
 }

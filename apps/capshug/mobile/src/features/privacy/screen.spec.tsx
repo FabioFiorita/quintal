@@ -1,5 +1,5 @@
-import { translator, type TranslationKey } from "@capshug/i18n";
-import { legalWriter, privacyPolicy } from "@capshug/i18n/legal";
+import { translator } from "@capshug/i18n";
+import { legalWriter, privacyPolicy, type LegalKey } from "@capshug/i18n/legal";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import PrivacyRoute from "../../app/account/privacy.tsx";
@@ -9,7 +9,7 @@ describe("Capshug's privacy policy", () => {
   const { show } = useTestScreen();
   const t = translator("en");
 
-  const titleOf = (title: TranslationKey) => legalWriter({ email: "" })(t, title);
+  const titleOf = (title: LegalKey) => legalWriter({ email: "" })(t, title);
 
   test("SET-6: shows every section the website shows, except the one about the website", async () => {
     await show(<PrivacyRoute />);

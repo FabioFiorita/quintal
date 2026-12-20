@@ -32,9 +32,9 @@ const reorderList = definePrimitive({
     message: "callback",
   },
   controlled: ["order"],
-  state: (options: ReorderListOptions) => ({
+  state: (options: ReorderListOptions): { order: string[]; moving: ReorderDraft | null } => ({
     order: [...(options.order ?? options.defaultOrder ?? [])],
-    moving: null as ReorderDraft | null,
+    moving: null,
   }),
   sync: (options) => (options.order === undefined ? {} : { order: [...options.order] }),
   api: (context) => {

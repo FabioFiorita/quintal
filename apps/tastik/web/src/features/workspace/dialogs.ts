@@ -6,7 +6,7 @@ export const accountSections = ["profile", "security", "assistants", "subscripti
 
 export type AccountSection = (typeof accountSections)[number];
 
-export interface WorkspaceDialogs {
+interface WorkspaceDialogs {
   readonly aiChoice: AiChoiceOnDevice;
   readonly openSearch: () => void;
   readonly openNewList: () => void;

@@ -1,7 +1,7 @@
 import { Alert, AlertDescription } from "@quintal/ui/shadcn/alert";
 import { Card, CardContent } from "@quintal/ui/shadcn/card";
 import { FieldError } from "@quintal/ui/shadcn/field";
-import { Button, fieldErrors, hasError, TextField } from "@quintal/ui/web";
+import { Button, hasError, TextField } from "@quintal/ui/web";
 import { useForm } from "@tanstack/react-form";
 import { useId, useState } from "react";
 import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
@@ -129,11 +129,8 @@ export function TwoStepCodeForm({ product, verifyTwoFactor, onSignedIn }: TwoSte
   const errorId = useId();
   const form = useForm({
     defaultValues: { code: "" },
-    validators: { onSubmit: ({ value }) => fieldErrors(twoFactorCodeSchema.safeParse(value)) },
-    onSubmit: ({ value }) => {
-      const parsed = twoFactorCodeSchema.safeParse(value);
-      if (parsed.success) verifyTwoFactor.mutate(parsed.data, { onSuccess: () => onSignedIn() });
-    },
+    validators: { onSubmit: twoFactorCodeSchema },
+    onSubmit: ({ value }) => verifyTwoFactor.mutate(value, { onSuccess: () => onSignedIn() }),
   });
 
   return (

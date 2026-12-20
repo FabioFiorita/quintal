@@ -1,170 +1,94 @@
 import {
-  catalogMedicinesSchema,
-  catalogSearchSchema,
-  achievementsSchema,
-  alarmCoverageSchema,
-  remindersStopAt,
   badgeTargets,
   basicMedicineLimit,
-  type ChapterFact,
+  catalogMedicinesSchema,
+  catalogSearchSchema,
   courseEndSchema,
   createMedicineSchema,
-  doseChangesSchema,
   deleteReopens,
-  isRunningLow,
-  runsOut,
   doseTiming,
-  takeWindow,
   doseVerb,
-  doseVersionsSchema,
   doseWindows,
-  inListOrder,
-  draftMedicinesSchema,
-  editDoseSchema,
   editRefillSchema,
-  historyQuerySchema,
-  historySchema,
-  legacyImportPayloadSchema,
-  legacyImportResultSchema,
-  legacyImportStatusSchema,
+  inListOrder,
+  isRunningLow,
   limits,
   medicineActivitySchema,
-  medicineSchema,
-  medicineDraftsSchema,
   medicineInfoSchema,
+  medicineSchema,
   medicinesSchema,
   newMedicineDefaults,
-  normalizeLegacyImport,
   pauseMedicineSchema,
-  reportPdfQuerySchema,
-  reportQuerySchema,
-  reportSchema,
-  rhythmSchema,
-  rhythmChapterSchema,
-  rhythmProfileSchema,
-  rhythmMonthSchema,
-  type ChapterMilestone,
-  registerDeviceSchema,
-  reminderPreferencesSchema,
-  deviceSchema,
-  devicesSchema,
-  snoozeDosesSchema,
+  remindersStopAt,
+  runsOut,
   stockMovementInputSchema,
-  takeAsNeededSchema,
-  takeDosesSchema,
+  takeWindow,
   timeZoneSchema,
-  todayQuerySchema,
-  updateReminderPreferencesSchema,
-  todaySchema,
-  widgetSnapshotSchema,
   unitFits,
   unitForForm,
   updateMedicineSchema,
-  type AlarmCoverage,
+  type ChapterFact,
   type CourseEnd,
   type CreateMedicine,
-  type DoseVersions,
-  type DraftMedicines,
-  type EditDose,
   type EditRefill,
-  type LegacyImportPayload,
   type PauseMedicine,
-  type RegisterDevice,
-  type ReportPdfQuery,
-  type ReportQuery,
-  type SnoozeDoses,
   type StockMovementInput,
-  type TakeAsNeeded,
-  type TakeDoses,
   type UpdateMedicine,
-  type UpdateReminderPreferences,
-  personTimeZoneSchema,
-  type PersonTimeZone,
 } from "@capshug/contracts";
 import {
   archiveMedicine,
   awardAchievements,
-  awardReachedBadges,
   catalogSample,
   createDosesContext,
-  followTimeZone,
   createLocalCatalog,
   createMedicine,
-  deleteDoses,
   deleteMedicine,
   deleteRefill,
-  editDose,
   editRefill,
-  importLegacy,
   isMissedBy,
-  legacyImportReceipt,
-  listDevices,
   listMedicines,
-  matchCatalog,
   MedicinesError,
   pauseMedicine,
-  readAchievements,
-  readHistory,
   readMedicineActivity,
   readMedicineInfo,
-  suggestCatalogMedicines,
-  readReport,
-  readReportPdf,
-  readMonth,
-  readProfile,
-  readRhythm,
-  summarizeMonth,
-  unlockChapters,
-  unlockReachedChapters,
-  writeChapter,
-  writeMonth,
-  type MonthSummary,
-  readToday,
-  readUpcoming,
-  readWidgetMedicines,
   recordStock,
-  localDateOf,
-  registerDevice,
-  reminderPreferences,
-  removeDevice,
-  reportAlarms,
   restoreMedicine,
   resumeMedicine,
   setCourseEnd,
-  skipDoses,
-  snoozeDoses,
   statusFor,
-  takeAsNeeded,
-  takeDoses,
-  undoDoses,
+  suggestCatalogMedicines,
+  unlockChapters,
   updateMedicine,
-  updateReminderPreferences,
   type DoseChanges,
+  type MonthSummary,
   type RhythmLanguage,
 } from "@capshug/server/domain";
-import { translator } from "@capshug/i18n";
 import { localControls, stopIfAborted } from "@quintal/api/client/local";
 import { localAccount } from "@quintal/auth/client/local";
 import { localSubscription } from "@quintal/subscriptions/client/local";
 import type { CapshugClient } from "../../../client.ts";
 import { CapshugApiError } from "../../../errors.ts";
 import { capshugAccount } from "../../account/setup.ts";
-
-import { fail, parse, checked } from "./local-validation.ts";
-import { localDraftModel, localChapterModel } from "./local-models.ts";
-import { inMemoryDatabase, localAccountId } from "./local-database.ts";
-
+import { localDoses } from "../../doses/adapters/local.ts";
+import { localDrafts } from "../../drafts/adapters/local.ts";
+import { localImports } from "../../imports/adapters/local.ts";
+import { localReminders } from "../../reminders/adapters/local.ts";
+import { localReports } from "../../reports/adapters/local.ts";
+import { inMemoryDatabase } from "./local-database.ts";
+import { localChapterModel, localDraftModel } from "./local-models.ts";
 import type {
-  DraftModelControls,
   ChapterModelControls,
+  DraftModelControls,
   LocalCapshugClientOptions,
 } from "./local-options.ts";
+import { localAccountId } from "./local-tables.ts";
+import { checked, fail, parse } from "./local-validation.ts";
 
 export type {
-  DraftModelControls,
-  ChapterModelControls,
-  LocalCapshugClientOptions,
   CapshugClientSources,
+  ChapterModelControls,
+  DraftModelControls,
+  LocalCapshugClientOptions,
 } from "./local-options.ts";
 
 type Operation = keyof CapshugClient;
@@ -178,9 +102,10 @@ async function refusing<Result>(work: () => Promise<Result>): Promise<Result> {
   }
 }
 
-export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
+function localSession(options: LocalCapshugClientOptions) {
   const now = () => options.now?.() ?? new Date().toISOString();
   const newId = () => options.newId();
+  const timeZone = () => options.timeZone?.() ?? "UTC";
   const controls = localControls<Operation>();
   const account = localAccount(
     options,
@@ -259,56 +184,52 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
   }
 
   return {
-    newId,
-    timeZone: () => options.timeZone?.() ?? "UTC",
-    ...account.methods,
-    ...subscription.methods,
-    async deleteAccount() {
-      await account.methods.deleteAccount();
-      await db.medicineStore.deleteOwnedBy(localAccountId);
-      db.forgetDevices();
-      db.forgetAchievements();
-      db.forgetImport();
-    },
-    alarmsOf: db.alarmsOf,
-    lastEmail: account.lastEmail,
-    anotherDevice: account.anotherDevice,
-    openLink: account.openLink,
-    requireAccount: () => account.requireAccount(),
-    subscribe: subscription.subscribe,
+    account,
+    achievementsContext,
+    awarding,
+    begin,
+    canTrack,
+    catalog,
+    context,
+    controls,
+    db,
+    devicesContext,
+    deviceTimeZone: () => parse(timeZoneSchema, timeZone()),
+    drafts,
+    importsContext,
+    language,
     lapse: ({ hadPlan = true }: { hadPlan?: boolean } = {}) => {
       planEndedAt = hadPlan ? now() : null;
       subscription.lapse();
     },
-    holdNext: controls.holdNext,
-    failNext: controls.failNext,
-    ai: drafts.controls,
-    chapterModel: writer.controls,
-    catalog,
+    newId,
+    now,
+    preferencesContext,
+    refusing,
+    reminderStop: () => {
+      if (canTrack()) return null;
+      const at = remindersStopAt(planEndedAt ?? createdAt);
+      const reason = planEndedAt === null ? "never_subscribed" : "plan_ended";
+      return { at, reason } as const;
+    },
+    requirePaidReport,
+    rhythmContext,
+    subscription,
+    timeZone,
+    writeFacts,
+    writer,
+  };
+}
+
+export type LocalSession = ReturnType<typeof localSession>;
+
+function localMedicines({ begin, catalog, context, controls, deviceTimeZone }: LocalSession) {
+  return {
     async listMedicines(signal?: AbortSignal) {
       stopIfAborted(signal);
       await begin("listMedicines");
       stopIfAborted(signal);
       return checked(medicinesSchema, await refusing(() => listMedicines(context)));
-    },
-    async medicineInfo(medicineId: string, signal?: AbortSignal) {
-      stopIfAborted(signal);
-      await begin("medicineInfo");
-      stopIfAborted(signal);
-      return checked(
-        medicineInfoSchema,
-        await refusing(() => readMedicineInfo(context, catalog.catalog, medicineId)),
-      );
-    },
-    async catalogMedicines(name: string, signal?: AbortSignal, region?: string) {
-      stopIfAborted(signal);
-      await controls.runNext("catalogMedicines");
-      const search = parse(catalogSearchSchema, { name, region });
-      stopIfAborted(signal);
-      return checked(
-        catalogMedicinesSchema,
-        await suggestCatalogMedicines(catalog.catalog, search.name, limits, search.region),
-      );
     },
     async medicineActivity(medicineId: string, signal?: AbortSignal) {
       stopIfAborted(signal);
@@ -325,20 +246,11 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
         typeof input.stock === "number" ? "paid" : "track",
       );
       const parsed = parse(createMedicineSchema, input);
-      const timeZone = options.timeZone?.() ?? "UTC";
-      if (!timeZoneSchema.safeParse(timeZone).success) fail(400, "invalid_input");
+      const timeZone = deviceTimeZone();
       return checked(
         medicineSchema,
         await refusing(() => createMedicine(access, parsed, timeZone)),
       );
-    },
-    async draftMedicines(input: DraftMedicines) {
-      await begin("draftMedicines", "paid");
-      const source = parse(draftMedicinesSchema, input);
-      const { drafts: read } = drafts.draft();
-      return checked(medicineDraftsSchema, {
-        drafts: await matchCatalog(catalog.catalog, read, source.region),
-      });
     },
     async updateMedicine(medicineId: string, input: UpdateMedicine) {
       await begin("updateMedicine", "track");
@@ -385,82 +297,6 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
         await refusing(() => recordStock(context, medicineId, movement)),
       );
     },
-    async day(date: string, signal?: AbortSignal) {
-      stopIfAborted(signal);
-      await begin("day");
-      const query = parse(todayQuerySchema, { date });
-      const today = await refusing(() => readToday(context, query.date));
-      const stopsAt = canTrack() ? null : remindersStopAt(planEndedAt ?? createdAt);
-      return checked(todaySchema, {
-        ...today,
-        remindersStopOn: stopsAt === null ? null : localDateOf(stopsAt, today.timeZone ?? "UTC"),
-        remindersStopAt: stopsAt,
-        remindersStopReason:
-          stopsAt === null ? null : planEndedAt === null ? "never_subscribed" : "plan_ended",
-      });
-    },
-    async widgetSnapshot(signal?: AbortSignal) {
-      stopIfAborted(signal);
-      await begin("widgetSnapshot");
-      return checked(widgetSnapshotSchema, {
-        ...(await refusing(() => readUpcoming(context))),
-        medicines: await refusing(() => readWidgetMedicines(context)),
-        subscriptionRequired: !canTrack(),
-      });
-    },
-    async takeDoses(input: TakeDoses) {
-      await begin("takeDoses", "track");
-      const { doses, takenAt } = parse(takeDosesSchema, input);
-      return checked(
-        doseChangesSchema,
-        await refusing(async () => awarding(await takeDoses(context, doses, takenAt))),
-      );
-    },
-    async skipDoses(input: DoseVersions) {
-      await begin("skipDoses", "track");
-      const { doses } = parse(doseVersionsSchema, input);
-      return checked(doseChangesSchema, await refusing(() => skipDoses(context, doses)));
-    },
-    async undoDoses(input: DoseVersions) {
-      await begin("undoDoses", "track");
-      const { doses } = parse(doseVersionsSchema, input);
-      return checked(doseChangesSchema, await refusing(() => undoDoses(context, doses)));
-    },
-    async snoozeDoses(input: SnoozeDoses) {
-      await begin("snoozeDoses", "track");
-      const { doses, minutes, snoozedAt } = parse(snoozeDosesSchema, input);
-      return checked(
-        doseChangesSchema,
-        await refusing(() => snoozeDoses(context, doses, minutes, snoozedAt)),
-      );
-    },
-    async takeAsNeeded(medicineId: string, input: TakeAsNeeded) {
-      await begin("takeAsNeeded", "track");
-      const dose = parse(takeAsNeededSchema, input);
-      return checked(
-        doseChangesSchema,
-        await refusing(async () => awarding(await takeAsNeeded(context, medicineId, dose))),
-      );
-    },
-    async history(date: string, signal?: AbortSignal) {
-      stopIfAborted(signal);
-      await begin("history");
-      const query = parse(historyQuerySchema, { date });
-      return checked(historySchema, await refusing(() => readHistory(context, query.date)));
-    },
-    async editDose(doseId: string, input: EditDose) {
-      await begin("editDose", "track");
-      const edit = parse(editDoseSchema, input);
-      return checked(
-        doseChangesSchema,
-        await refusing(async () => awarding(await editDose(context, doseId, edit))),
-      );
-    },
-    async deleteDoses(input: DoseVersions) {
-      await begin("deleteDoses", "track");
-      const { doses } = parse(doseVersionsSchema, input);
-      return checked(doseChangesSchema, await refusing(() => deleteDoses(context, doses)));
-    },
     async editRefill(refillId: string, input: EditRefill) {
       await begin("editRefill", "paid");
       const changes = parse(editRefillSchema, input);
@@ -470,126 +306,62 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       await begin("deleteRefill", "paid");
       return checked(medicineSchema, await refusing(() => deleteRefill(context, refillId)));
     },
-    async report(query: ReportQuery, signal?: AbortSignal) {
+    async medicineInfo(medicineId: string, signal?: AbortSignal) {
       stopIfAborted(signal);
-      await begin("report");
-      const parsed = parse(reportQuerySchema, query);
-      return checked(reportSchema, await refusing(() => readReport(context, parsed)));
-    },
-    async reportPdf(query: ReportPdfQuery, signal?: AbortSignal) {
+      await begin("medicineInfo");
       stopIfAborted(signal);
-      await begin("reportPdf");
-      requirePaidReport();
-      const parsed = parse(reportPdfQuerySchema, query);
-      const pdf = await refusing(() =>
-        readReportPdf(context, parsed, (key, values) => translator(parsed.language)(key, values)),
-      );
-      return pdf.bytes;
-    },
-    async achievements(signal?: AbortSignal) {
-      stopIfAborted(signal);
-      await begin("achievements");
-      return checked(achievementsSchema, await readAchievements(achievementsContext));
-    },
-    async rhythm(signal?: AbortSignal) {
-      stopIfAborted(signal);
-      await begin("rhythm");
-      return checked(rhythmSchema, await readRhythm(context));
-    },
-    async rhythmProfile(signal?: AbortSignal) {
-      stopIfAborted(signal);
-      await begin("rhythmProfile");
-      return checked(rhythmProfileSchema, await readProfile(rhythmContext, language()));
-    },
-    async writeChapter(milestone: ChapterMilestone) {
-      await begin("writeChapter");
       return checked(
-        rhythmChapterSchema,
-        await refusing(() => writeChapter(rhythmContext, milestone, language(), writeFacts)),
+        medicineInfoSchema,
+        await refusing(() => readMedicineInfo(context, catalog.catalog, medicineId)),
       );
     },
-    async rhythmMonth(month: string, signal?: AbortSignal) {
+    async catalogMedicines(name: string, signal?: AbortSignal, region?: string) {
       stopIfAborted(signal);
-      await begin("rhythmMonth");
+      await controls.runNext("catalogMedicines");
+      const search = parse(catalogSearchSchema, { name, region });
+      stopIfAborted(signal);
       return checked(
-        rhythmMonthSchema,
-        await refusing(() => readMonth(rhythmContext, month, language())),
+        catalogMedicinesSchema,
+        await suggestCatalogMedicines(catalog.catalog, search.name, limits, search.region),
       );
     },
-    async writeMonth(month: string) {
-      await begin("writeMonth");
-      return checked(
-        rhythmMonthSchema,
-        await refusing(() => writeMonth(rhythmContext, month, language(), writeFacts)),
-      );
+  };
+}
+
+export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
+  const session = localSession(options);
+  const { account, controls, db, subscription } = session;
+
+  return {
+    newId: session.newId,
+    timeZone: session.timeZone,
+    ...account.methods,
+    ...subscription.methods,
+    ...localMedicines(session),
+    ...localDrafts(session),
+    ...localDoses(session),
+    ...localReports(session),
+    ...localImports(session),
+    ...localReminders(session),
+    async deleteAccount() {
+      await account.methods.deleteAccount();
+      await db.medicineStore.deleteOwnedBy(localAccountId);
+      db.forgetDevices();
+      db.forgetAchievements();
+      db.forgetImport();
     },
-    async summarizeMonth(month: string) {
-      const summary = await summarizeMonth(
-        context,
-        month,
-        options.timeZone?.() ?? "UTC",
-        await db.achievementStore.earned(localAccountId),
-      );
-      if (summary !== null) await db.rhythmStore.keepMonth(localAccountId, summary, now());
-      return summary;
-    },
-    async legacyImportReceipt(signal?: AbortSignal) {
-      stopIfAborted(signal);
-      await begin("legacyImportReceipt");
-      const { receipt } = checked(legacyImportStatusSchema, {
-        receipt: await legacyImportReceipt(importsContext),
-      });
-      return receipt;
-    },
-    async importLegacyData(input: LegacyImportPayload) {
-      await begin("importLegacyData");
-      const plan = normalizeLegacyImport(parse(legacyImportPayloadSchema, input));
-      const result = await refusing(() => importLegacy(importsContext, plan));
-      if (!result.alreadyImported) {
-        await awardReachedBadges(achievementsContext, true);
-        await unlockReachedChapters(rhythmContext);
-      }
-      return checked(legacyImportResultSchema, result);
-    },
-    async listDevices(signal?: AbortSignal) {
-      stopIfAborted(signal);
-      await begin("listDevices");
-      return checked(devicesSchema, await listDevices(devicesContext));
-    },
-    async registerDevice(input: RegisterDevice) {
-      await begin("registerDevice");
-      const device = parse(registerDeviceSchema, input);
-      return checked(deviceSchema, await refusing(() => registerDevice(devicesContext, device)));
-    },
-    async removeDevice(deviceId: string) {
-      await begin("removeDevice");
-      await removeDevice(devicesContext, deviceId);
-    },
-    async reportAlarmCoverage(deviceId: string, input: AlarmCoverage) {
-      await begin("reportAlarmCoverage");
-      const { doseIds } = parse(alarmCoverageSchema, input);
-      await refusing(() => reportAlarms(devicesContext, deviceId, doseIds));
-    },
-    async reminderPreferences(signal?: AbortSignal) {
-      stopIfAborted(signal);
-      await begin("reminderPreferences");
-      return checked(reminderPreferencesSchema, await reminderPreferences(preferencesContext));
-    },
-    async updateReminderPreferences(input: UpdateReminderPreferences) {
-      await begin("updateReminderPreferences");
-      const changes = parse(updateReminderPreferencesSchema, input);
-      const timeZone = options.timeZone?.() ?? "UTC";
-      if (!timeZoneSchema.safeParse(timeZone).success) fail(400, "invalid_input");
-      return checked(
-        reminderPreferencesSchema,
-        await refusing(() => updateReminderPreferences(preferencesContext, changes, timeZone)),
-      );
-    },
-    async followTimeZone(input: PersonTimeZone) {
-      await begin("followTimeZone");
-      const { timeZone } = parse(personTimeZoneSchema, input);
-      return checked(personTimeZoneSchema, await refusing(() => followTimeZone(context, timeZone)));
-    },
+    alarmsOf: db.alarmsOf,
+    lastEmail: account.lastEmail,
+    anotherDevice: account.anotherDevice,
+    openLink: account.openLink,
+    requireAccount: () => account.requireAccount(),
+    subscribe: subscription.subscribe,
+    lapse: session.lapse,
+    holdNext: controls.holdNext,
+    failNext: controls.failNext,
+    ai: session.drafts.controls,
+    chapterModel: session.writer.controls,
+    catalog: session.catalog,
   } satisfies CapshugClient & {
     holdNext(operation: Operation): () => void;
     failNext(operation: Operation, error: Error): void;

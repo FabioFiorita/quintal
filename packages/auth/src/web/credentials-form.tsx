@@ -1,5 +1,5 @@
 import { FieldError } from "@quintal/ui/shadcn/field";
-import { Button, fieldErrors, hasError, TextField } from "@quintal/ui/web";
+import { Button, hasError, TextField } from "@quintal/ui/web";
 import { useForm } from "@tanstack/react-form";
 import { useId, type ReactNode } from "react";
 import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
@@ -13,10 +13,6 @@ import { SocialButtons, useProviderSignIn, type SocialSignIn } from "./social.ts
 import type { WebAccountScreenProduct } from "./wording.ts";
 
 export type SignInStart = SocialProvider | "email";
-
-function checked({ email, password }: Credentials) {
-  return credentialsSchema.safeParse({ email: email.trim(), password });
-}
 
 export function CredentialsForm<Result>({
   product,
@@ -45,12 +41,10 @@ export function CredentialsForm<Result>({
   const busy = send.isPending || providerSignIn.working !== undefined;
   const form = useForm({
     defaultValues: { email: "", password: "" },
-    validators: { onSubmit: ({ value }) => fieldErrors(checked(value)) },
+    validators: { onSubmit: credentialsSchema },
     onSubmit: ({ value }) => {
-      const credentials = checked(value);
-      if (!credentials.success) return;
       onStart?.("email");
-      send.mutate(credentials.data, { onSuccess: onSent });
+      send.mutate(value, { onSuccess: onSent });
     },
   });
   const failure = send.isError ? product.failure(send.error) : undefined;

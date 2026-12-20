@@ -47,18 +47,11 @@ export function defineSiteEvents<
 
   function createAnalytics(record: (entry: Entry) => void): SiteAnalytics<Page, Action, Choice> {
     return {
-      pageViewed: (view) =>
-        record({ event: "page_viewed", properties: eventSchemas.page_viewed.parse(view) }),
-      callToActionClicked: (click) =>
-        record({
-          event: "call_to_action_clicked",
-          properties: eventSchemas.call_to_action_clicked.parse(click),
-        }),
-      heroChoiceChosen: (choice) =>
-        record({
-          event: "hero_choice_chosen",
-          properties: eventSchemas.hero_choice_chosen.parse({ choice }),
-        }),
+      pageViewed: ({ page, locale }) =>
+        record({ event: "page_viewed", properties: { page, locale } }),
+      callToActionClicked: ({ place, action }) =>
+        record({ event: "call_to_action_clicked", properties: { place, action } }),
+      heroChoiceChosen: (choice) => record({ event: "hero_choice_chosen", properties: { choice } }),
     };
   }
 

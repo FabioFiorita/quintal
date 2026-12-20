@@ -15,7 +15,7 @@ const catalog = [
 const typing = ["", "L", "Lo", "Los", "Losa", "Losar", "Losar"] as const;
 const steps = typing.length + 2;
 
-export function suggestionsFor(typed: string) {
+function suggestionsFor(typed: string) {
   if (typed.length < 2) return [];
   const start = typed.toLocaleLowerCase("pt-BR");
   return catalog.filter(({ name }) => name.toLocaleLowerCase("pt-BR").startsWith(start));

@@ -32,6 +32,7 @@ export function movedCard(
   const changedStage = [...now].find(([id, to]) => was.get(id)?.stage !== to.stage);
   const itemId = changedStage?.[0] ?? [...now.keys()].find(moved);
   const place = itemId ? now.get(itemId) : undefined;
-  if (!itemId || !place || !stages.includes(place.stage as Stage)) return undefined;
-  return { itemId, move: { before: place.next ?? null, stage: place.stage as Stage } };
+  const stage = stages.find((known) => known === place?.stage);
+  if (!itemId || !place || !stage) return undefined;
+  return { itemId, move: { before: place.next ?? null, stage } };
 }

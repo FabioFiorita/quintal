@@ -77,8 +77,8 @@ const glyphTones = {
   pink: "text-list-pink",
 } satisfies Record<keyof typeof tones, string>;
 
-export type BadgeGlyph = keyof typeof glyphs;
-export type BadgeTone = keyof typeof tones;
+type BadgeGlyph = keyof typeof glyphs;
+type BadgeTone = keyof typeof tones;
 
 export function ListBadge({
   glyph,

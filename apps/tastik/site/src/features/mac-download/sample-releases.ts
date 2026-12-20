@@ -35,5 +35,3 @@ export const sampleReleases = {
   none: [],
   draft: [tastikRelease("5.0.0", { draft: true })],
 } satisfies Record<string, readonly Release[]>;
-
-export type SampleReleases = keyof typeof sampleReleases;

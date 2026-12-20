@@ -59,7 +59,7 @@ export function attachable(files: readonly File[]) {
   return files.map((file) => ({ name: file.name, file }));
 }
 
-export type AttachFiles = ReturnType<typeof useAttachFiles>;
+type AttachFiles = ReturnType<typeof useAttachFiles>;
 
 export function ItemAttachments({
   list,

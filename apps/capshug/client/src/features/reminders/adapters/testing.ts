@@ -151,7 +151,7 @@ export function testCapshugReminders(
         progressNotifications: true,
       });
       await rejectsWith(
-        client.updateReminderPreferences({ lowStockAlerts: "off" as unknown as boolean }),
+        client.updateReminderPreferences(JSON.parse('{"lowStockAlerts":"off"}')),
         400,
         "invalid_input",
       );

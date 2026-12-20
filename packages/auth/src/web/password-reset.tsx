@@ -2,7 +2,7 @@ import { Alert, AlertDescription } from "@quintal/ui/shadcn/alert";
 import { buttonVariants } from "@quintal/ui/shadcn/button";
 import { Card, CardContent } from "@quintal/ui/shadcn/card";
 import { FieldError } from "@quintal/ui/shadcn/field";
-import { Button, fieldErrors, hasError, TextField } from "@quintal/ui/web";
+import { Button, hasError, TextField } from "@quintal/ui/web";
 import { useForm } from "@tanstack/react-form";
 import { useId } from "react";
 import { phoneAppReach } from "../client/describe-device.ts";
@@ -20,10 +20,6 @@ export interface ForgotPasswordScreenProps {
   requestPasswordReset: AccountMutation<RequestPasswordReset>;
 }
 
-function checkedEmail({ email }: RequestPasswordReset) {
-  return requestPasswordResetSchema.safeParse({ email: email.trim() });
-}
-
 export function ForgotPasswordScreen({
   pages: { product, Page, Link },
   requestPasswordReset,
@@ -32,11 +28,8 @@ export function ForgotPasswordScreen({
   const errorId = useId();
   const form = useForm({
     defaultValues: { email: "" },
-    validators: { onSubmit: ({ value }) => fieldErrors(checkedEmail(value)) },
-    onSubmit: ({ value }) => {
-      const parsed = checkedEmail(value);
-      if (parsed.success) requestPasswordReset.mutate(parsed.data);
-    },
+    validators: { onSubmit: requestPasswordResetSchema },
+    onSubmit: ({ value }) => requestPasswordReset.mutate(value),
   });
   const sentTo = requestPasswordReset.isSuccess ? requestPasswordReset.variables?.email : undefined;
 
@@ -104,6 +97,8 @@ export function ForgotPasswordScreen({
   );
 }
 
+const newPasswordSchema = resetPasswordSchema.omit({ token: true });
+
 export interface ResetPasswordScreenProps {
   pages: AccountPages;
   token: string | undefined;
@@ -129,12 +124,9 @@ export function ResetPasswordScreen({
   const errorId = useId();
   const form = useForm({
     defaultValues: { password: "" },
-    validators: {
-      onSubmit: ({ value }) => fieldErrors(resetPasswordSchema.safeParse({ token, ...value })),
-    },
+    validators: { onSubmit: newPasswordSchema },
     onSubmit: ({ value }) => {
-      const parsed = resetPasswordSchema.safeParse({ token, ...value });
-      if (parsed.success) resetPassword.mutate(parsed.data);
+      if (token) resetPassword.mutate({ token, password: value.password });
     },
   });
 

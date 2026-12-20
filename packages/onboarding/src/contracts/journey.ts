@@ -69,6 +69,38 @@ function shownFrom(flow: OnboardingFlow, position: number, leftOut: LeftOut) {
   return shown;
 }
 
+function keptAnswers(
+  flow: OnboardingFlow,
+  answers: Answers,
+  position: number,
+  done: (step: string) => boolean,
+) {
+  const kept: Record<string, readonly string[]> = {};
+  let earliest = position;
+  for (const [index, step] of flow.steps.entries()) {
+    if (step.kind === "form" ? done(step.id) : step.kind !== "question") continue;
+    const picked = answers[step.id];
+    if (step.kind === "question" && picked && answerProblem(step, picked) === undefined) {
+      kept[step.id] = picked;
+    } else earliest = Math.min(earliest, index);
+  }
+  return { kept, position: earliest };
+}
+
+function positionFor(
+  flow: OnboardingFlow,
+  position: number,
+  state: AccountState,
+  reached: boolean,
+) {
+  const account = accountPosition(flow);
+  const confirm = confirmPosition(flow);
+  if (state === "unconfirmed" && reached && confirm !== undefined) return confirm;
+  if (state !== "ready") return Math.min(position, account);
+  const signedIn = reached ? Math.max(position, account) : position;
+  return signedIn === confirm ? flow.steps.length - 1 : signedIn;
+}
+
 export function resume(
   flow: OnboardingFlow,
   stored: unknown,
@@ -87,31 +119,18 @@ export function resume(
   const parsed = savedJourneySchema.safeParse(stored);
   if (!parsed.success) return begin();
   const { step, answers, method } = parsed.data;
-  let position = flow.steps.findIndex((candidate) => candidate.id === step);
-  if (position < 0) return begin();
-  const kept: Record<string, readonly string[]> = {};
-  for (const [index, candidate] of flow.steps.entries()) {
-    if (candidate.kind === "form") {
-      const missing = !leftOut.includes(candidate.id) && !stepDone(candidate.id, answers);
-      if (missing && index < position) position = index;
-      continue;
-    }
-    if (candidate.kind !== "question") continue;
-    const picked = answers[candidate.id];
-    if (picked && answerProblem(candidate, picked) === undefined) kept[candidate.id] = picked;
-    else if (index < position) position = index;
-  }
-  position = shownFrom(flow, position, leftOut);
-  const account = accountPosition(flow);
-  const confirm = confirmPosition(flow);
-  const reached = reachedAccount(flow, stored);
-  if (state === "unconfirmed" && reached && confirm !== undefined) position = confirm;
-  else if (state !== "ready") position = Math.min(position, account);
-  else if (reached) position = Math.max(position, account);
-  if (state === "ready" && position === confirm) position = flow.steps.length - 1;
+  const left = flow.steps.findIndex((candidate) => candidate.id === step);
+  if (left < 0) return begin();
+  const { kept, position } = keptAnswers(
+    flow,
+    answers,
+    left,
+    (form) => leftOut.includes(form) || stepDone(form, answers),
+  );
+  const shown = shownFrom(flow, position, leftOut);
   return {
     ...begin(),
-    position,
+    position: positionFor(flow, shown, state, left >= accountPosition(flow)),
     answers: kept,
     enteredAt: now,
     ...(method ? { method } : {}),

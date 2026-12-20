@@ -3,8 +3,7 @@ import { CapshugApiError } from "../../errors.ts";
 import { createLocalCapshugClient } from "../medicines/adapters/local.ts";
 import { medicinesQueryOptions } from "../medicines/medicines.ts";
 import { createCapshugQueryClient } from "./query-client.ts";
-import { resendVerificationMutationOptions } from "../account/resend-verification.ts";
-import { sessionQueryOptions } from "../account/session.ts";
+import { resendVerificationMutationOptions, sessionQueryOptions } from "../account/session.ts";
 
 const newId = () => crypto.randomUUID();
 

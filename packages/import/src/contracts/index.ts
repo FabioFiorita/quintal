@@ -3,5 +3,4 @@ export {
   importEventSchemas,
   unpromptedImportEvents,
   type ImportEvent,
-  type ImportEventName,
 } from "./events.ts";

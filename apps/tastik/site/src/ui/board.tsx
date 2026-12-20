@@ -34,9 +34,9 @@ const board = definePrimitive({
     message: "callback",
   },
   controlled: ["lists"],
-  state: (options: BoardOptions) => ({
+  state: (options: BoardOptions): { lists: TransferLists; moving: TransferDraft | null } => ({
     lists: options.lists ?? options.defaultLists ?? {},
-    moving: null as TransferDraft | null,
+    moving: null,
   }),
   sync: (options) => (options.lists === undefined ? {} : { lists: options.lists }),
   api: (context) => {

@@ -7,7 +7,7 @@ const fills = {
   full: "border-primary bg-primary text-primary-foreground",
 } as const;
 
-export type StepFill = keyof typeof fills;
+type StepFill = keyof typeof fills;
 
 function Fill({ fill }: { fill: StepFill }) {
   if (fill === "half") {

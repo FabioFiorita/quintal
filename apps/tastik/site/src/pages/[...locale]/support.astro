@@ -1,5 +1,6 @@
 ---
-import { locales, type Locale } from "@tastik/i18n";
+import type { InferGetStaticPropsType } from "astro";
+import { locales } from "@tastik/i18n";
 import Legal from "../../components/legal.astro";
 
 export function getStaticPaths() {
@@ -9,7 +10,9 @@ export function getStaticPaths() {
   }));
 }
 
-const { locale } = Astro.props as { locale: Locale };
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { locale } = Astro.props;
 ---
 
 <Legal locale={locale} page="support" />

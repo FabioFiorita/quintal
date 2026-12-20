@@ -1,13 +1,8 @@
-import { sessionQueryOptions as accountSessionQueryOptions } from "@quintal/auth/client";
-import { useQuery } from "@tanstack/react-query";
-import type { CapshugClient } from "../../client.ts";
+import { accountHooks } from "@quintal/auth/client";
 import { useCapshugClient } from "../../provider.ts";
 import { accountScope } from "./scope.ts";
 
-export function sessionQueryOptions(client: CapshugClient) {
-  return accountSessionQueryOptions(client, accountScope);
-}
+export const account = accountHooks(useCapshugClient, accountScope);
 
-export function useSession() {
-  return useQuery(sessionQueryOptions(useCapshugClient()));
-}
+export const { resendVerificationMutationOptions, sessionQueryOptions, signOutMutationOptions } =
+  account;

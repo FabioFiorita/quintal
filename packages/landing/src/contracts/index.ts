@@ -10,3 +10,4 @@ export {
 } from "./events.ts";
 export { otherLocale, siteLocales, type SiteLocale, type SitePath } from "./locales.ts";
 export { plansCopy, yearlyPerMonth } from "./plans.ts";
+export { around } from "./text.ts";
