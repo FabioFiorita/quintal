@@ -1,3 +1,4 @@
+import { chapterFactSchema } from "@capshug/contracts";
 import { expect, test } from "vitest";
 import { addDays } from "../medicines/occurrences.pure.ts";
 import type { Outcome, SettledDose } from "../reports/report.pure.ts";
@@ -74,6 +75,22 @@ test("RHY-3: as-needed doses and medicines with too few doses are left out of th
   expect(
     chapterFacts(fourWeeks().slice(0, 4), [losartana, vitamina]).map(({ kind }) => kind),
   ).not.toContain("steadiestMedicine");
+});
+
+test("RHY-3: a streak longer than 60 days keeps its full count and only the last 60 days", () => {
+  const doses = Array.from({ length: 65 }, (_, index) =>
+    dose(losartana, addDays(monday, index), "08:00", "onTime"),
+  );
+  const streak = chapterFacts(doses, [losartana]).find(({ kind }) => kind === "longestStreak");
+
+  expect(streak).toBeDefined();
+  expect(chapterFactSchema.parse(streak)).toMatchObject({
+    kind: "longestStreak",
+    streakDays: 65,
+  });
+  expect(streak?.days).toHaveLength(60);
+  expect(streak?.days[0]).toBe(addDays(monday, 5));
+  expect(streak?.days.at(-1)).toBe(addDays(monday, 64));
 });
 
 test("RHY-3: milestones open at 50, 200, 500 and 1,000, each once", () => {
