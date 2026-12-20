@@ -1,6 +1,12 @@
 import { focusManager, onlineManager, type QueryClient } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
-import { listChangesSending, openListId, refreshListLater, refreshListNow } from "../lists/keys.ts";
+import {
+  listChangesSending,
+  listKey,
+  openListId,
+  refreshListLater,
+  refreshListNow,
+} from "../lists/keys.ts";
 
 interface OpenList {
   stop(): void;
@@ -11,8 +17,10 @@ export function watchOpenLists(queryClient: QueryClient, client: TastikClient) {
   const open = new Map<string, OpenList>();
 
   function refresh(listId: string) {
-    if (listChangesSending(queryClient, listId) > 0) refreshListLater(queryClient, listId);
-    else refreshListNow(queryClient, listId);
+    if (listChangesSending(queryClient) === 0) return refreshListNow(queryClient, listId);
+    refreshListLater(queryClient, listId);
+    if (listChangesSending(queryClient, listId) > 0) return;
+    void queryClient.invalidateQueries({ queryKey: listKey(listId) });
   }
 
   function watch(listId: string) {

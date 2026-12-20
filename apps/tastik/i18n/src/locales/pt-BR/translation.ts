@@ -371,6 +371,7 @@ export default {
   "list.empty": "Nada aqui ainda. Adicione o primeiro item.",
   "list.itemKind": "Tipo de item",
   "list.amount": "{{name}}, valor",
+  "list.amountOf": "{{name}}, valor {{amount}}",
   "list.itemChanged": "Este item mudou em outro lugar. Confira e salve de novo.",
   "list.itemLimitReached":
     "Esta lista já tem todos os itens que cabem. Apague alguns para adicionar mais.",

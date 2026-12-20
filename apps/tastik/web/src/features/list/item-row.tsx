@@ -55,9 +55,9 @@ export function ItemRow({
           onClick={onEdit}
           aria-label={t("list.editItem", { name: item.name })}
           aria-current={selected || undefined}
-          className="flex min-h-9 w-full items-center truncate rounded-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+          className="flex min-h-9 w-full items-center rounded-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
         >
-          <span className="bg-linear-to-r from-current to-current bg-size-[0%_1.5px] bg-position-[0_58%] bg-no-repeat transition-[background-size,color] duration-300 ease-(--ease-settle) group-data-done:bg-size-[100%_1.5px] group-data-done:text-muted-foreground">
+          <span className="min-w-0 truncate bg-linear-to-r from-current to-current bg-size-[0%_1.5px] bg-position-[0_58%] bg-no-repeat transition-[background-size,color] duration-300 ease-(--ease-settle) group-data-done:bg-size-[100%_1.5px] group-data-done:text-muted-foreground">
             {item.name}
           </span>
         </button>
@@ -71,7 +71,7 @@ export function ItemRow({
             target="_blank"
             rel="noreferrer noopener"
             aria-label={t("item.openLink", { host })}
-            className="w-fit truncate text-sm text-primary underline-offset-4 hover:underline"
+            className="w-fit truncate text-sm text-selected underline-offset-4 hover:underline"
           >
             {host}
           </a>

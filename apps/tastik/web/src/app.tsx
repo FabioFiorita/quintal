@@ -30,6 +30,7 @@ import {
   AlertDialogTitle,
 } from "@quintal/ui/shadcn/alert-dialog";
 import { Button } from "@quintal/ui/web";
+import { forgetLastListOnceGone } from "./features/lists/last-list.ts";
 import type { AppUpdateStore } from "./features/app-update/store.ts";
 import { IntegrationsProvider } from "./integrations/index.tsx";
 import type { Integrations } from "./integrations/startup.ts";
@@ -145,6 +146,7 @@ export function createTastikRouter(
       void router.navigate({ to: "/subscribe", search: { next: router.state.location.href } });
     }
   }
+  forgetLastListOnceGone(context);
   const session = sessionQueryOptions(context.client).queryKey;
   forgetJourneyOnSignOut(context.queryClient, session, context.onboarding);
   forgetJourneyOnSignOut(context.queryClient, session, context.starterList);

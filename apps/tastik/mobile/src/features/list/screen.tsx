@@ -1,7 +1,7 @@
 import { numbers } from "@tastik/i18n";
 import {
   addedByName,
-  TastikApiError,
+  isListGone,
   taggedWith,
   tagSections,
   useIsOffline,
@@ -94,7 +94,7 @@ export function ListDetailScreen({
   if (list.isPending && offline) return <NotSavedYet />;
   if (list.isPending) return <Loading label={t("lists.title")} />;
   const detail = list.data;
-  const gone = list.error instanceof TastikApiError && list.error.body.error === "list_not_found";
+  const gone = isListGone(list.error);
   if (detail === undefined || gone) {
     return (
       <ErrorState

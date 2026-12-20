@@ -2,6 +2,7 @@ import type { CreateTag, ListDetail, Tag } from "@tastik/contracts";
 import { mutationOptions, type QueryClient, useMutation } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { useTastikClient } from "../../provider.ts";
+import { showsItsOwnFailure } from "./change-failure.ts";
 import {
   type CachedListChange,
   changeCachedList,
@@ -53,6 +54,7 @@ function settleTag(
 function createTagMutationOptions(client: TastikClient) {
   return mutationOptions({
     ...itemChange,
+    ...showsItsOwnFailure,
     mutationFn: ({ listId, tag }: CreateTagVariables) => client.createTag(listId, tag),
     onMutate: ({ listId, tag }, { client: queryClient }) =>
       changeCachedList(queryClient, listId, (detail) =>
@@ -68,6 +70,7 @@ function createTagMutationOptions(client: TastikClient) {
 export function renameTagMutationOptions(client: TastikClient) {
   return mutationOptions({
     ...itemChange,
+    ...showsItsOwnFailure,
     mutationFn: ({ listId, tagId, name }: RenameTagVariables) =>
       client.renameTag(listId, tagId, { name }),
     onMutate: ({ listId, tagId, name }, { client: queryClient }) =>

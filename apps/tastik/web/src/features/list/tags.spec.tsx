@@ -66,6 +66,31 @@ describe("tags", () => {
     expect((await detail()).items.map((item) => item.tagId)).toEqual([null]);
   });
 
+  test("a repeated name is marked on the field until it's edited, and stays in the dialog", async () => {
+    await openList([{ name: "Chores", kind: "simple", items: [{ name: "Dishes" }] }], {
+      Dishes: "Home",
+    });
+    const taken = page.getByText("A tag already uses this name.");
+    const newTag = dialog().getByRole("textbox", { name: "New tag" });
+    const addHome = async () => {
+      await newTag.fill("home");
+      await dialog().getByRole("button", { name: "Add tag" }).click();
+      await expect.element(dialog().getByText("A tag already uses this name.")).toBeVisible();
+      await expect.element(newTag).toHaveAttribute("aria-invalid", "true");
+    };
+    await fromListMenu("More actions", "Manage tags");
+    await addHome();
+    await newTag.fill("Garden");
+    await expect.element(taken).not.toBeInTheDocument();
+    await expect.element(newTag).not.toHaveAttribute("aria-invalid");
+
+    await addHome();
+    await dialog().getByRole("button", { name: "Close" }).click();
+    await expect.element(dialog()).not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "Edit Dishes" })).toBeVisible();
+    expect(taken.query()).toBeNull();
+  });
+
   test("refuses a blank tag name, then renames once it is typed", async () => {
     const { detail } = await openList([{ name: "Chores", kind: "simple", items: [] }]);
     await fromListMenu("More actions", "Manage tags");

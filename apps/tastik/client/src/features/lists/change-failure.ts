@@ -1,3 +1,4 @@
+import { useIsOffline } from "@quintal/api/client";
 import {
   useMutationState,
   type Mutation,
@@ -5,12 +6,14 @@ import {
   type QueryClient,
 } from "@tanstack/react-query";
 import { useState } from "react";
-import { endsSession, TastikApiError } from "../../errors.ts";
+import { endsSession, TastikApiError, TastikOfflineError } from "../../errors.ts";
 import { changedListId, itemChange, listChange } from "./keys.ts";
 
 type ChangeState = Pick<MutationState, "status" | "error" | "submittedAt" | "variables">;
 
 export const removesItsRow = { meta: { removesItsRow: true } } as const;
+
+export const showsItsOwnFailure = { meta: { showsItsOwnFailure: true } } as const;
 
 function opensAnotherScreen(error: unknown) {
   return (
@@ -39,6 +42,10 @@ export function showsQuickAddRetry({ meta, state }: Mutation) {
   );
 }
 
+function showsFailureElsewhere(mutation: Mutation) {
+  return mutation.meta?.showsItsOwnFailure === true || showsQuickAddRetry(mutation);
+}
+
 export function latestChangeFailure(
   changes: readonly ChangeState[],
   listId: string,
@@ -54,12 +61,14 @@ export function latestChangeFailure(
 
 function useChangeFailure(mutationKey: readonly unknown[], listId: string) {
   const [since] = useState(() => Date.now());
+  const offline = useIsOffline();
   const changes = useMutationState({
     filters: { mutationKey },
     select: (mutation): ChangeState =>
-      showsQuickAddRetry(mutation) ? { ...mutation.state, error: null } : mutation.state,
+      showsFailureElsewhere(mutation) ? { ...mutation.state, error: null } : mutation.state,
   });
-  return latestChangeFailure(changes, listId, since);
+  const failure = latestChangeFailure(changes, listId, since);
+  return failure instanceof TastikOfflineError && !offline ? undefined : failure;
 }
 
 export function useItemChangeFailure(listId: string) {

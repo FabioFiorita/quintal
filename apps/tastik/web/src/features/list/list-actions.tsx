@@ -1,7 +1,7 @@
 import {
   listAsMarkdown,
   useBulkItems,
-  useDeleteList,
+  useDeleteOpenList,
   useDuplicateList,
   useNewId,
 } from "@tastik/client";
@@ -67,7 +67,7 @@ export function ListActions({ list, onSelect }: { list: ListDetail; onSelect: ()
   const { t, locale } = useLanguage();
   const navigate = useNavigate();
   const bulk = useBulkItems();
-  const removal = useDeleteList();
+  const remove = useDeleteOpenList(() => void navigate({ to: "/", replace: true }));
   const duplication = useDuplicateList();
   const newId = useNewId();
   const [copied, setCopied] = useState(false);
@@ -111,12 +111,9 @@ export function ListActions({ list, onSelect }: { list: ListDetail; onSelect: ()
     if (copy) await navigate({ to: "/lists/$listId", params: { listId: copy.id } });
   }
 
-  async function deleteList() {
-    const deleted = await removal.mutateAsync(list.id).then(
-      () => true,
-      () => false,
-    );
-    if (deleted) await navigate({ to: "/" });
+  function deleteList() {
+    remove(list.id);
+    return Promise.resolve();
   }
 
   const confirmation =

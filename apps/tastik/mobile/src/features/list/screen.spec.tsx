@@ -31,6 +31,20 @@ describe("a list on the phone", () => {
     await expect.element(page.getByText("Total", { exact: true })).toBeVisible();
   });
 
+  test.each([
+    { locale: "en", spoken: "Flat, 3 nights, amount 420.5" },
+    { locale: "pt-BR", spoken: "Flat, 3 nights, valor 420,50" },
+  ] as const)("an amount is read out with its item in $locale", async ({ locale, spoken }) => {
+    await show(<FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />, {
+      locale,
+      lists: [
+        { name: "Trip", kind: "calculator", items: [{ name: "Flat, 3 nights", amount: 420.5 }] },
+      ],
+    });
+    await page.getByRole("button", { name: spoken, exact: true }).click();
+    expect(routerNavigations().at(-1)).toMatch(/^\/lists\/.+\/items\/.+/);
+  });
+
   test("SHR-11: pulling down an open list shows items added elsewhere", async () => {
     const ids = { list: "" };
     const { client } = await show(

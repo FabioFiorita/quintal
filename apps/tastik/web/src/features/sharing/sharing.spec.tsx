@@ -1,4 +1,5 @@
 import { isDone } from "@tastik/contracts";
+import { listQueryOptions, listsQueryOptions } from "@tastik/client";
 import { createLocalTastikClient, createLocalTastikWorld } from "@tastik/client/local";
 import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -162,15 +163,23 @@ describe("sharing a list on a phone", () => {
     await expect.element(dialog().getByText("Waiting for an answer")).toBeVisible();
     await expect.element(email).toHaveValue("");
 
+    const cancelBea = dialog().getByRole("button", {
+      name: "Cancel the invitation to bea@example.com",
+    });
+    await cancelBea.click();
+    await expect.element(dialog().getByText("Waiting for an answer")).not.toBeInTheDocument();
+    await expect.poll(() => dialog().getByRole("status").element().textContent).toBe("");
+    await email.fill("bea@example.com");
+    await dialog().getByRole("button", { name: "Invite" }).click();
+    await expect.element(cancelBea).toBeVisible();
+
     await email.fill("ana@example.com");
     await dialog().getByRole("button", { name: "Invite" }).click();
     await expect
       .element(dialog().getByRole("alert"))
       .toHaveTextContent("That person is already on this list.");
 
-    await dialog()
-      .getByRole("button", { name: "Cancel the invitation to bea@example.com" })
-      .click();
+    await cancelBea.click();
     await expect.element(dialog().getByText("Waiting for an answer")).not.toBeInTheDocument();
     expect(await client.pendingInvitations(list!.id)).toEqual([]);
     expect(document.documentElement.scrollWidth).toBe(320);
@@ -201,6 +210,63 @@ describe("sharing a list on a phone", () => {
       .element(dialog().getByRole("button", { name: "Stop sharing" }))
       .not.toBeInTheDocument();
     expect(await bea.receivedInvitations()).toEqual([]);
+  });
+
+  test("a removed guest opens Tastik on their lists and new invitations, not on the list they lost", async () => {
+    const { world, ana, list, invitation } = await sharedByAna();
+    let release = () => {};
+    const bea = open("/", {
+      world,
+      account: "bea@example.com",
+      name: "Bea",
+      before: (client) => (release = client.holdNext("preferences")),
+    });
+    await bea.acceptInvitation(invitation.id);
+    await bea.updatePreferences({ lastListId: list.id });
+    const { queryClient } = state.router.router.options.context;
+    const kept = await bea.getList(list.id);
+    queryClient.setQueryData(listQueryOptions(bea, list.id).queryKey, kept);
+    queryClient.setQueryData(listsQueryOptions(bea).queryKey, await bea.listLists());
+    const me = kept.members.find(({ name }) => name === "Bea")!;
+    await ana.removeCollaborator(list.id, me.id);
+    const party = await ana.createList({ id: ana.newId(), name: "Party", kind: "simple" });
+    await ana.invite(party.id, { email: "bea@example.com" });
+    release();
+
+    await expect.element(page.getByRole("button", { name: "Accept Party" })).toBeVisible();
+    await expect.element(page.getByRole("heading", { level: 1 })).toHaveTextContent("Your lists");
+    await expect.poll(async () => (await bea.preferences()).lastListId).toBeNull();
+  });
+
+  test("losing the list that is open forgets it as the one to reopen", async () => {
+    const { world, ana, list } = await sharedByAna();
+    await openAsBea(world);
+    await page.getByRole("button", { name: "Accept Groceries" }).click();
+    await expect.element(page.getByText("Lemons")).toBeVisible();
+    await expect.poll(async () => (await state.client.preferences()).lastListId).toBe(list.id);
+    await ana.deleteList(list.id);
+    await expect
+      .element(page.getByRole("heading", { level: 1 }))
+      .toHaveTextContent("You don't have this list anymore.");
+    await expect.poll(async () => (await state.client.preferences()).lastListId).toBeNull();
+  });
+
+  test("a failed Stop sharing says so under its button on a wide window", async () => {
+    await page.viewport(1280, 800);
+    const client = open("/", { account: "ana@example.com", name: "Ana" });
+    const list = await client.createList({ id: client.newId(), name: "Trip", kind: "simple" });
+    await client.invite(list.id, { email: "bea@example.com" });
+    await state.router.router.navigate({ to: "/lists/$listId", params: { listId: list.id } });
+    client.failNext("stopSharing", new Error("The connection dropped."));
+    await page.getByRole("button", { name: "Share" }).click();
+    const stop = dialog().getByRole("button", { name: "Stop sharing", exact: true }).first();
+    await stop.click();
+    await confirm("Stop sharing");
+    const problem = dialog().getByRole("alert").filter({ hasText: "That didn't save. Try again." });
+    await expect.element(problem).toBeVisible();
+    expect(problem.element().getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      stop.element().getBoundingClientRect().bottom,
+    );
   });
 
   test("a lapsed subscriber reads their own and shared lists, and sees new invitations, without the paywall or an error", async () => {

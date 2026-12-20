@@ -80,7 +80,7 @@ v integrations
 The local model has no answer until the run queues one: Smart Add (the sparkles toggle in quick add) then keeps the
 note as one item, and Describe a list says AI features aren't available. `ai-answer <json>` queues the next answer:
 
-- Smart Add: `{"items":[{"name":"Milk","kind":null,"count":null,"amount":null,"stage":null}]}`
+- Smart Add: `{"items":[{"name":"Milk","kind":null,"count":null,"amount":null,"stage":null,"notes":null,"url":null,"tag":null}]}`
 - Describe a list, with 4 to 12 items: `{"name":"Beach weekend","kind":"simple","icon":"luggage","items":[…]}`
 
 The mic listens until you press Stop dictating. `speech <transcript>` sets what the next dictation hears, and

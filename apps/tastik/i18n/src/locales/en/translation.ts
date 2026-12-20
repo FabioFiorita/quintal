@@ -364,6 +364,7 @@ export default {
   "list.empty": "Nothing here yet. Add the first item.",
   "list.itemKind": "Kind of item",
   "list.amount": "{{name}}, amount",
+  "list.amountOf": "{{name}}, amount {{amount}}",
   "list.itemChanged": "This item changed elsewhere. Review it and save again.",
   "list.itemLimitReached": "This list holds as many items as it can. Delete some to add more.",
   "list.amountField": "Amount",

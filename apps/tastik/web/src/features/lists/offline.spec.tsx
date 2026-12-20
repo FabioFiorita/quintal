@@ -1,10 +1,11 @@
+import { listQueryOptions } from "@tastik/client";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
-import { useTestApp } from "../../testing.tsx";
+import { dropConnection, useTestApp } from "../../testing.tsx";
 
 describe("offline", () => {
-  const { open } = useTestApp(320);
+  const { state, open } = useTestApp(320);
 
   afterEach(() => {
     onlineManager.setOnline(true);
@@ -32,6 +33,23 @@ describe("offline", () => {
     await expect
       .element(page.getByText("You're offline.", { exact: false }))
       .not.toBeInTheDocument();
+  });
+
+  test("opens the last list from this device when its reload fails", async () => {
+    let release = () => {};
+    const client = open("/", {
+      lists: [{ name: "Trip", kind: "simple", items: [{ name: "Passport" }] }],
+      before: (local) => (release = local.holdNext("preferences")),
+    });
+    const { queryClient } = state.router.router.options.context;
+    const [trip] = await client.listLists();
+    const list = listQueryOptions(client, trip!.id);
+    queryClient.setQueryData(list.queryKey, await client.getList(trip!.id));
+    await client.updatePreferences({ lastListId: trip!.id });
+    const connection = dropConnection(client, ["getList"]);
+    release();
+    await expect.element(page.getByRole("button", { name: "Edit Passport" })).toBeVisible();
+    expect(connection.failures("getList")).toBeGreaterThan(0);
   });
 
   test("says a change that can't wait needs a connection", async () => {

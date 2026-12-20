@@ -17,8 +17,16 @@ export function assistantSummary(origin: URL): string {
     freeWeek: "the first week free if eligible",
     path: sitePath,
     pages: [
-      { page: "privacy", title: "Privacy", about: "what the site collects" },
-      { page: "terms", title: "Terms", about: "the terms for this site" },
+      {
+        page: "privacy",
+        title: "Privacy",
+        about: "what Tastik's apps and this site keep about a person, why, and how to ask about it",
+      },
+      {
+        page: "terms",
+        title: "Terms",
+        about: "the terms for using Tastik on every device and this site",
+      },
       { page: "support", title: "Support", about: `write to ${supportEmail}` },
       {
         page: "download",
