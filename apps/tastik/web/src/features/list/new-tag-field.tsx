@@ -57,6 +57,11 @@ export function NewTagField({
     setEntry("open");
   }
 
+  function cancel() {
+    creation.reset();
+    close();
+  }
+
   function close() {
     form.reset();
     setEntry("closed");
@@ -71,7 +76,10 @@ export function NewTagField({
               <Input
                 name={field.name}
                 value={field.state.value}
-                onChange={(event) => field.handleChange(event.currentTarget.value)}
+                onChange={(event) => {
+                  if (creation.isError) creation.reset();
+                  field.handleChange(event.currentTarget.value);
+                }}
                 onBlur={field.handleBlur}
                 ref={collapsible ? focus : undefined}
                 onKeyDown={(event) => {
@@ -81,11 +89,11 @@ export function NewTagField({
                   } else if (event.key === "Escape" && collapsible) {
                     event.preventDefault();
                     event.stopPropagation();
-                    close();
+                    cancel();
                   }
                 }}
                 aria-label={t("tags.new")}
-                aria-invalid={invalid || undefined}
+                aria-invalid={invalid || creation.isError || undefined}
                 placeholder={t("tags.new")}
                 autoComplete="off"
                 className={collapsible ? "min-w-0 flex-1" : "w-40 flex-1"}
@@ -100,7 +108,7 @@ export function NewTagField({
               <IconButton
                 label={t("tags.cancelNew")}
                 className="text-muted-foreground"
-                onClick={close}
+                onClick={cancel}
               >
                 <XIcon />
               </IconButton>

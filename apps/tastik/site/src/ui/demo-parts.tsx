@@ -50,7 +50,7 @@ export function Count({
       <span className="w-9 text-center font-semibold tabular-nums">
         <RollingNumber value={value} text={text} />
       </span>
-      <span className={cn(button, pressed && "border-primary bg-primary/15 text-primary")}>
+      <span className={cn(button, pressed && "border-primary bg-primary/15 text-selected")}>
         <PlusIcon className="size-3.5" />
       </span>
     </span>

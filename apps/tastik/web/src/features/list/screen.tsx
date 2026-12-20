@@ -1,7 +1,7 @@
 import {
   addedByName,
   attachmentBadge,
-  TastikApiError,
+  isListGone,
   taggedWith,
   tagSections,
   visibleItems,
@@ -60,9 +60,8 @@ function ListCanvas({ listId }: { listId: string }) {
   const [filterId, setFilterId] = useState<string>();
 
   const detail = list.data;
-  const gone = list.error instanceof TastikApiError && list.error.body.error === "list_not_found";
 
-  if (gone) return <MissingList />;
+  if (isListGone(list.error)) return <MissingList />;
   if (detail === undefined) return <UnloadedList list={list} />;
 
   const showTotal = detail.showTotal && detail.items.some((item) => item.kind === "calculator");
@@ -365,7 +364,7 @@ function ListTotal({ items, ruled }: { items: readonly Item[]; ruled: boolean })
       <RollingNumber
         value={total}
         text={numbers(locale, "amount")(total)}
-        className="text-primary"
+        className="text-selected"
       />
     </p>
   );

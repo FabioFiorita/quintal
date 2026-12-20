@@ -204,7 +204,7 @@ function SubscribeInBrowser({
       <ul className="grid gap-2.5">
         {included.map((key) => (
           <li key={key} className="flex items-start gap-3">
-            <CheckIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />
+            <CheckIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-selected" />
             {t(key)}
           </li>
         ))}

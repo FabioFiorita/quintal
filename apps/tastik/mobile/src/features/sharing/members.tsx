@@ -67,7 +67,8 @@ function InviteForm({ listId }: { listId: string }) {
   const invitation = useInvite();
   const [email, setEmail] = useState("");
   const [invalid, setInvalid] = useState(false);
-  const [invited, setInvited] = useState<string>();
+  const [invited, setInvited] = useState<Invitation>();
+  const pending = usePendingInvitations(listId).data;
 
   if (account && !account.emailVerified) {
     return <Text variant="quiet">{t("sharing.verifyFirst")}</Text>;
@@ -86,12 +87,14 @@ function InviteForm({ listId }: { listId: string }) {
       {
         onSuccess: (sent) => {
           setEmail("");
-          setInvited(sent.email);
+          setInvited(sent);
         },
       },
     );
   }
 
+  const waiting =
+    invited && pending?.some(({ id }) => id === invited.id) !== false ? invited : undefined;
   const problem = invalid ? t("sharing.error.invalid_input") : changeProblem(t, invitation.error);
   return (
     <View className="gap-3">
@@ -109,7 +112,7 @@ function InviteForm({ listId }: { listId: string }) {
         error={problem}
       />
       <Text variant="quiet">
-        {invited ? t("sharing.invited", { email: invited }) : t("sharing.inviteDetail")}
+        {waiting ? t("sharing.invited", { email: waiting.email }) : t("sharing.inviteDetail")}
       </Text>
       <MainAction label={t("sharing.invite")} onPress={invite} loading={invitation.isPending} />
     </View>

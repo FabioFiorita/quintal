@@ -211,7 +211,7 @@ export function TryAList({ locale }: { locale: Locale }) {
               <RollingNumber
                 value={listTotal(list.items)}
                 text={numbers(locale, "amount")(listTotal(list.items))}
-                className="text-primary"
+                className="text-selected"
               />
             </p>
           ) : null}

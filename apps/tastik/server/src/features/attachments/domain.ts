@@ -1,4 +1,4 @@
-import { ListsError } from "../lists/domain.ts";
+import { ListsError } from "../lists/model.pure.ts";
 
 export interface Attachment {
   id: string;

@@ -29,7 +29,7 @@ import {
 interface ItemAction {
   readonly key: string;
   readonly label: string;
-  readonly icon?: ReactNode;
+  readonly icon: ReactNode;
   readonly destructive?: boolean;
   readonly onSelect: () => void;
 }
@@ -74,16 +74,27 @@ export function useItemActions({
     },
   ];
   if (item.notes !== "") {
-    copies.push({ key: "copyNotes", label: t("item.copyNotes"), onSelect: () => copy(item.notes) });
+    copies.push({
+      key: "copyNotes",
+      label: t("item.copyNotes"),
+      icon: <ClipboardCopyIcon />,
+      onSelect: () => copy(item.notes),
+    });
   }
   if (item.url !== null) {
     const url = item.url;
-    copies.push({ key: "copyLink", label: t("item.copyLink"), onSelect: () => copy(url) });
+    copies.push({
+      key: "copyLink",
+      label: t("item.copyLink"),
+      icon: <ClipboardCopyIcon />,
+      onSelect: () => copy(url),
+    });
   }
   if (value !== undefined) {
     copies.push({
       key: "copyValue",
       label: t("item.copyValue"),
+      icon: <ClipboardCopyIcon />,
       onSelect: () =>
         copy(numbers(locale, item.kind === "calculator" ? "amount" : undefined)(value)),
     });

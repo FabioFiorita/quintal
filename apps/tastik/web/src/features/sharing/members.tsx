@@ -53,7 +53,7 @@ export function Members({
           ))}
           {owner ? <PendingInvitations listId={list.id} /> : null}
         </ul>
-        <DialogFooter className="empty:hidden">
+        <DialogFooter className="flex-col empty:hidden sm:flex-col sm:items-end">
           {owner ? <StopSharing list={list} /> : <LeaveList list={list} />}
         </DialogFooter>
       </DialogContent>
@@ -65,7 +65,7 @@ function InviteForm({ listId }: { listId: string }) {
   const { t } = useLanguage();
   const account = useSession().data?.account;
   const invitation = useInvite();
-  const [invited, setInvited] = useState<string>();
+  const [invited, setInvited] = useState<Invitation>();
   const errorId = useId();
   const form = useForm({
     defaultValues: { email: "" },
@@ -76,12 +76,13 @@ function InviteForm({ listId }: { listId: string }) {
         {
           onSuccess: (sent) => {
             formApi.reset();
-            setInvited(sent.email);
+            setInvited(sent);
           },
         },
       );
     },
   });
+  const pending = usePendingInvitations(listId).data;
   const refused = useStore(form.store, (state) => hasError(state.fieldMeta.email));
 
   if (account && !account.emailVerified) {
@@ -91,6 +92,8 @@ function InviteForm({ listId }: { listId: string }) {
     return <DisplayNameForm submit={t("sharing.nameContinue")} onSaved={() => undefined} />;
   }
 
+  const waiting =
+    invited && pending?.some(({ id }) => id === invited.id) !== false ? invited : undefined;
   const problem = refused
     ? t("sharing.error.invalid_input")
     : invitation.isError
@@ -127,7 +130,7 @@ function InviteForm({ listId }: { listId: string }) {
       </form.Field>
       {problem === undefined ? null : <FieldError id={errorId}>{problem}</FieldError>}
       <p role="status" className="sr-only">
-        {invited ? t("sharing.invited", { email: invited }) : ""}
+        {waiting ? t("sharing.invited", { email: waiting.email }) : ""}
       </p>
       <Button type="submit" className="w-fit" loading={invitation.isPending}>
         {t("sharing.invite")}

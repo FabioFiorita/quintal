@@ -1,11 +1,16 @@
 import { TastikApiError, TastikContractError } from "@tastik/client";
 import type { ListSeed } from "@tastik/client/local";
-import { describe, expect, test } from "vitest";
+import { onlineManager } from "@tanstack/react-query";
+import { afterEach, describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { dropConnection, useTestApp } from "../../testing.tsx";
 
 describe("a list", () => {
   const { state, open } = useTestApp(1280);
+
+  afterEach(() => {
+    onlineManager.setOnline(true);
+  });
 
   test("keeps a newer amount when the list refreshes during inline editing", async () => {
     const { client, listId } = await openList([
@@ -588,18 +593,96 @@ describe("a list", () => {
     expect((await client.getList(listId)).items.map((item) => item.name)).toContain("Milk");
   });
 
-  test("says when renaming or deleting the list didn't work", async () => {
+  test("says when renaming the list didn't work", async () => {
     const { client, listId } = await openList([{ name: "Lisbon", kind: "simple" }]);
     client.failNext("updateList", new Error("The connection dropped."));
     await fromListMenu("Edit list");
     await page.getByRole("textbox", { name: "Name" }).fill("Lisbon, May");
     await page.getByRole("button", { name: "Save" }).click();
     await expect.element(saveMessage(didntSave)).toBeVisible();
+    expect((await client.getList(listId)).name).toBe("Lisbon");
+  });
+
+  test("deleting the open list leaves at once, and a refused delete brings it back and says why", async () => {
+    const { client, listId } = await openList([
+      { name: "Old list", kind: "simple" },
+      { name: "Trip", kind: "simple" },
+    ]);
+    const deleted = (await client.getList(listId)).name;
+    await expect.element(heading()).toHaveTextContent(deleted);
+    const next = deleted === "Trip" ? "Old list" : "Trip";
+    const link = page.getByRole("list", { name: "Your lists" }).getByRole("link", {
+      name: deleted,
+    });
+    const answer = Promise.withResolvers<never>();
+    client.deleteList = () => answer.promise;
+    await fromListMenu("Delete list");
+    await page.getByRole("button", { name: "Delete", exact: true }).click();
+    await expect.element(heading()).toHaveTextContent(next);
+    await expect.element(link).not.toBeInTheDocument();
+    await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
+
+    answer.reject(new TypeError("Something broke"));
+    const notice = page.getByRole("alertdialog", { name: didntSave });
+    await expect.element(notice).toBeVisible();
+    await notice.getByRole("button", { name: "Close" }).click();
+    await expect.element(link).toBeVisible();
+    await expect.element(heading()).toHaveTextContent(next);
+  });
+
+  test("a delete refused at once still says why", async () => {
+    const { client } = await openList([{ name: "Old list", kind: "simple" }]);
     client.failNext("deleteList", new Error("The connection dropped."));
     await fromListMenu("Delete list");
     await page.getByRole("button", { name: "Delete", exact: true }).click();
-    await expect.element(saveMessage(didntSave)).toBeVisible();
-    await expect.element(heading()).toHaveTextContent("Lisbon");
-    expect((await client.getList(listId)).name).toBe("Lisbon");
+    await expect.element(page.getByRole("alertdialog", { name: didntSave })).toBeVisible();
+    expect((await client.listLists()).map(({ name }) => name)).toEqual(["Old list"]);
+  });
+
+  test("a delete tried offline keeps the list open and stops complaining once back online", async () => {
+    const { client } = await openList([{ name: "Old list", kind: "simple" }]);
+    await expect.element(heading()).toHaveTextContent("Old list");
+    onlineManager.setOnline(false);
+    await fromListMenu("Delete list");
+    await page.getByRole("button", { name: "Delete", exact: true }).click();
+    const note = saveMessage("This change needs a connection.");
+    await expect.element(note).toBeVisible();
+    await expect.element(heading()).toHaveTextContent("Old list");
+    onlineManager.setOnline(true);
+    await expect.element(note).not.toBeInTheDocument();
+    expect((await client.listLists()).map(({ name }) => name)).toEqual(["Old list"]);
+  });
+
+  test("an item's name that doesn't fit its row ends in an ellipsis", async () => {
+    await page.viewport(390, 664);
+    const name = "A very long item name that never fits on one line of a phone";
+    await openList([{ name: "Errands", kind: "simple", items: [{ name }] }]);
+    const text = page.getByText(name, { exact: true });
+    await expect.element(text).toBeVisible();
+    const shown = text.element();
+    expect(getComputedStyle(shown).textOverflow).toBe("ellipsis");
+    expect(shown.scrollWidth).toBeGreaterThan(shown.clientWidth);
+    expect(document.documentElement.scrollWidth).toBe(390);
+  });
+
+  test("the note about an added item steps aside for Save in the item editor on a short phone", async () => {
+    await page.viewport(390, 664);
+    const { client, listId } = await openList([{ name: "Groceries", kind: "stepper" }]);
+    await add("Eggs");
+    const undo = page.getByRole("button", { name: "Undo", exact: true });
+    await expect.element(undo).toBeVisible();
+    await page.getByRole("button", { name: "Edit Eggs" }).click();
+    const editor = page.getByRole("dialog");
+    await editor.getByRole("textbox", { name: "Item name" }).fill("Brown eggs");
+    expect(undo.query()).toBeNull();
+    const save = editor.getByRole("button", { name: "Save", exact: true });
+    save.element().scrollIntoView({ block: "nearest" });
+    const { left, top, width, height } = save.element().getBoundingClientRect();
+    const tapped = document.elementFromPoint(left + width / 2, top + height / 2);
+    expect(tapped?.closest("button")).toBe(save.element());
+    await save.click();
+    await expect
+      .poll(async () => (await client.getList(listId)).items.map((item) => item.name))
+      .toEqual(["Brown eggs"]);
   });
 });

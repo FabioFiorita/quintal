@@ -195,6 +195,10 @@ describe("sharing a list on the phone", () => {
       .element(page.getByText("cleo@example.com", { exact: true }))
       .not.toBeInTheDocument();
 
+    await expect.element(page.getByText("Invited dan@example.com.")).toBeVisible();
+    await page.getByRole("button", { name: "Cancel the invitation to dan@example.com" }).click();
+    await expect.element(page.getByText("Invited dan@example.com.")).not.toBeInTheDocument();
+
     const bea = page.getByText("bea@example.com", { exact: true });
     await expect.element(bea).toBeVisible();
     await expect.element(page.getByText("Editor", { exact: true })).toBeVisible();

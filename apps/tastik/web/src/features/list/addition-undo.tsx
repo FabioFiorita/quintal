@@ -1,4 +1,3 @@
-import { useSidebar } from "@quintal/ui/shadcn/sidebar";
 import {
   createToaster,
   Toast,
@@ -16,7 +15,6 @@ import { useLanguage } from "../../language.tsx";
 
 export function useAdditionUndo(listId: string) {
   const { t, locale } = useLanguage();
-  const { isMobile, openMobile } = useSidebar();
   const remove = useBulkItems();
   const [toaster] = useState(() => createToaster({ duration: 8000 }));
   function added(items: readonly Item[]) {
@@ -35,7 +33,7 @@ export function useAdditionUndo(listId: string) {
   }
   const toast = (
     <ToastRegion
-      className={isMobile && openMobile ? "hidden" : undefined}
+      className="[:root:has([aria-modal=true])_&]:hidden"
       toaster={toaster}
       aria-label={t("list.additions")}
     >
