@@ -37,7 +37,7 @@ export async function searchLists(
       .select(reference)
       .from(lists)
       .where(and(accessibleBy(db, accountId), contains(lists.name)))
-      .orderBy(asc(lists.name))
+      .orderBy(asc(searchTextOf(lists.name)), asc(lists.name))
       .limit(limit),
     db
       .select({ list: reference, tag: { id: tags.id, name: tags.name } })
