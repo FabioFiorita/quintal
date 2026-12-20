@@ -15,7 +15,37 @@ import { useAskForReminders } from "../reminders/permission.ts";
 import type { OldCapshugSummary } from "./clean.ts";
 import { useCapshugImport } from "./offer.ts";
 
-function importWords(t: Translate, number: (value: number) => string): ImportWords {
+function offerNotes(
+  t: Translate,
+  number: (value: number) => string,
+): Pick<ImportWords, "adjusted" | "leftBehind"> {
+  return {
+    adjusted: (count) =>
+      count === 1 ? t("import.willAdjustOne") : t("import.willAdjust", { number: number(count) }),
+    leftBehind: (count) =>
+      count === 1
+        ? t("import.willLeaveBehindOne")
+        : t("import.willLeaveBehind", { number: number(count) }),
+  };
+}
+
+function sentNotes(
+  t: Translate,
+  number: (value: number) => string,
+): Pick<ImportWords, "adjusted" | "leftBehind"> {
+  return {
+    adjusted: (count) =>
+      count === 1 ? t("import.adjustedOne") : t("import.adjusted", { number: number(count) }),
+    leftBehind: (count) =>
+      count === 1 ? t("import.leftBehindOne") : t("import.leftBehind", { number: number(count) }),
+  };
+}
+
+function importWords(
+  t: Translate,
+  number: (value: number) => string,
+  { sent }: { sent: boolean },
+): ImportWords {
   return {
     offerTitle: t("import.offerTitle"),
     offerBody: t("import.offerBody"),
@@ -32,10 +62,7 @@ function importWords(t: Translate, number: (value: number) => string): ImportWor
     waitingBody: t("import.waitingBody"),
     receiptTitle: t("import.receiptTitle"),
     receiptBody: (date) => t("import.receiptBody", { date }),
-    adjusted: (count) =>
-      count === 1 ? t("import.adjustedOne") : t("import.adjusted", { number: number(count) }),
-    leftBehind: (count) =>
-      count === 1 ? t("import.leftBehindOne") : t("import.leftBehind", { number: number(count) }),
+    ...(sent ? sentNotes(t, number) : offerNotes(t, number)),
     olderLater: t("import.olderLater"),
   };
 }
@@ -96,7 +123,7 @@ export function ImportScreen() {
   return (
     <ImportRoute
       importing={importing}
-      words={importWords(t, number)}
+      words={importWords(t, number, { sent: send.isSuccess })}
       summary={(summary) => importCounts(t, number, summary)}
       receiptView={(receipt) =>
         receipt

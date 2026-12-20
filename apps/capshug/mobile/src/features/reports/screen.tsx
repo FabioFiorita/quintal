@@ -3,6 +3,7 @@ import { useIsOffline, useMedicines, useReport, useReportPdf } from "@capshug/cl
 import {
   doseVerb,
   reportPeriods,
+  type Medicine,
   type Report,
   type ReportPeriod,
   type ReportQuery,
@@ -39,6 +40,7 @@ import {
   calendarDay,
   dosesText,
   edgeText,
+  nameWithStrength,
   outcomeKinds,
   outcomeLabel,
   outcomeParts,
@@ -95,12 +97,7 @@ export function ReportsScreen() {
               }}
             />
             {choices.length > 1 ? (
-              <MedicineFilter
-                choices={choices}
-                chosen={medicine?.id ?? null}
-                chosenName={medicine?.name ?? null}
-                onChange={setChosen}
-              />
+              <MedicineFilter choices={choices} chosen={medicine ?? null} onChange={setChosen} />
             ) : null}
             <ReportBody query={query} />
           </>
@@ -113,17 +110,15 @@ export function ReportsScreen() {
 function MedicineFilter({
   choices,
   chosen,
-  chosenName,
   onChange,
 }: {
-  choices: readonly { id: string; name: string }[];
-  chosen: string | null;
-  chosenName: string | null;
+  choices: readonly Medicine[];
+  chosen: Medicine | null;
   onChange: (medicineId: string | null) => void;
 }) {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
-  const shown = chosenName ?? t("reports.allMedicines");
+  const shown = chosen ? nameWithStrength(chosen) : t("reports.allMedicines");
   function choose(medicineId: string | null) {
     setOpen(false);
     onChange(medicineId);
@@ -136,10 +131,8 @@ function MedicineFilter({
         onPress={() => setOpen(true)}
         className="min-h-12 flex-row items-center gap-3 rounded-2xl border border-border bg-input/30 px-4 active:bg-muted"
       >
-        <View className="flex-1">
-          <Text variant="label" lines={1}>
-            {shown}
-          </Text>
+        <View className="flex-1 py-2">
+          <Text variant="label">{shown}</Text>
         </View>
         <Icon name="next" tone="quiet" />
       </Pressable>
@@ -157,8 +150,8 @@ function MedicineFilter({
         {choices.map((choice) => (
           <SheetOption
             key={choice.id}
-            label={choice.name}
-            selected={chosen === choice.id}
+            label={nameWithStrength(choice)}
+            selected={chosen?.id === choice.id}
             onPress={() => choose(choice.id)}
           />
         ))}
@@ -320,7 +313,7 @@ function ByMedicine({ report }: { report: Report }) {
             )}
           </View>
           <View className="gap-0.5">
-            <Text variant="quiet">{dosesText(t, entry.total)}</Text>
+            {entry.total > 0 ? <Text variant="quiet">{dosesText(t, entry.total)}</Text> : null}
             {entry.asNeeded > 0 ? (
               <Text variant="quiet">{asNeededText(t, entry.asNeeded, doseVerb(entry.form))}</Text>
             ) : null}

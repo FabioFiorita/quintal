@@ -1,4 +1,10 @@
-import type { DoseVerb, ReportBucket, ReportOutcomes, ReportPeriod } from "@capshug/contracts";
+import type {
+  DoseVerb,
+  ReportBucket,
+  ReportMedicine,
+  ReportOutcomes,
+  ReportPeriod,
+} from "@capshug/contracts";
 import type { Locale, Translate } from "@capshug/i18n";
 import type { ChartPart } from "../../ui/index.ts";
 
@@ -53,6 +59,10 @@ export function outcomesText(
     skipped:
       skipped === 1 ? t("reports.skippedOne") : t("reports.skippedMany", { number: skipped }),
   });
+}
+
+export function nameWithStrength({ name, strength }: Pick<ReportMedicine, "name" | "strength">) {
+  return strength ? `${name} ${strength}` : name;
 }
 
 export function dosesText(t: Translate, number: number) {

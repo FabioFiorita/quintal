@@ -1136,7 +1136,7 @@ export default {
   "faq.pro.link": "suporte",
   "faq.data": "E os meus dados de saúde?",
   "faq.data.answer":
-    "Seus remédios ficam na sua conta para aparecer nos seus aparelhos. As estatísticas de uso nunca levam nomes de remédios, quantidades ou horários, e nenhum perfil seu é montado para publicidade. Você pode apagar sua conta e tudo o que há nela quando quiser. A política de privacidade explica o que o Capshug guarda.",
+    "Seus remédios ficam na sua conta para aparecer nos seus aparelhos. As estatísticas de uso nunca levam nomes de remédios, quantidades ou horários programados, e nenhum perfil seu é montado para publicidade. Você pode apagar sua conta e tudo o que há nela quando quiser. A política de privacidade explica o que o Capshug guarda.",
   "faq.data.link": "política de privacidade",
   "faq.cancel": "Posso cancelar?",
   "faq.cancel.answer":
@@ -1311,6 +1311,12 @@ export default {
   "import.receiptTitle": "Seus remédios já estão aqui",
   "import.receiptBody":
     "Esta conta trouxe os remédios em {{date}}. Cada conta faz isso uma vez, então nada mais foi adicionado.",
+  "import.willAdjustOne": "1 nome, horário ou número vai mudar para caber.",
+  "import.willAdjust": "{{number}} nomes, horários ou números vão mudar para caber.",
+  "import.willLeaveBehindOne":
+    "1 registro do seu histórico antigo está incompleto, repetido ou além dos limites do Capshug, então não vai vir.",
+  "import.willLeaveBehind":
+    "{{number}} registros do seu histórico antigo estão incompletos, repetidos ou além dos limites do Capshug, então não vão vir.",
   "import.adjustedOne": "1 nome, horário ou número mudou para caber.",
   "import.adjusted": "{{number}} nomes, horários ou números mudaram para caber.",
   "import.leftBehindOne":
