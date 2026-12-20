@@ -12,7 +12,7 @@ const words = {
     name: "Name",
     kinds: "Kind of list",
     icon: "Icon",
-    colour: "Colour",
+    colour: "Color",
     create: "Create",
     save: "Save",
     close: "Close",

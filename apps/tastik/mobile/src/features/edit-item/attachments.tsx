@@ -14,7 +14,7 @@ import { hasThumbnail, isImage, type Attachment } from "@tastik/contracts";
 import { fileSizes, type Translate } from "@tastik/i18n";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
-import { Image, Pressable, View } from "react-native";
+import { Alert, Image, Pressable, View } from "react-native";
 import type { FileSource, PickedFile } from "../../integrations/files/files.ts";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { refusedForSubscription } from "../lists/problems.ts";
@@ -169,6 +169,21 @@ export function ItemAttachments({ listId, itemId }: { listId: string; itemId: st
     );
   }
 
+  function askToRemove(attachment: Attachment) {
+    Alert.alert(
+      t("attachments.deleteTitle", { name: attachment.name }),
+      t("attachments.deleteDetail"),
+      [
+        { text: t("list.cancel"), style: "cancel" },
+        {
+          text: t("list.deleteConfirm"),
+          style: "destructive",
+          onPress: () => remove(attachment),
+        },
+      ],
+    );
+  }
+
   return (
     <FilesSection
       onPicked={(picked) => {
@@ -209,7 +224,7 @@ export function ItemAttachments({ listId, itemId }: { listId: string; itemId: st
             <IconButton
               icon="close"
               label={t("attachments.delete", { name: attachment.name })}
-              onPress={() => remove(attachment)}
+              onPress={() => askToRemove(attachment)}
             />
           </View>
         );

@@ -73,19 +73,22 @@ describe.each(["en", "pt-BR"] as const)(
           local.ai.answer({ items: [smartDraft("Milk")] }, { items: [smartDraft("Eggs")] });
         },
       });
-      expect(t("aiConsent.detail")).toContain(
+      expect(t("aiConsent.detailOnPhone")).toContain(
         locale === "en" ? "a third-party AI service" : "um serviço de IA de terceiros",
       );
-      expect(t("aiConsent.detail")).not.toMatch(/Anthropic|Claude|OpenAI/);
-      expect(t("aiConsent.detail")).toContain(t("capture.organize"));
-      expect(t("aiConsent.detail")).toContain(
+      expect(t("aiConsent.detailOnPhone")).not.toMatch(/Anthropic|Claude|OpenAI/);
+      expect(t("aiConsent.detailOnPhone")).toContain(t("capture.organize"));
+      expect(t("aiConsent.detailOnPhone")).not.toContain(t("smartAdd.action"));
+      expect(t("aiConsent.detailOnPhone")).toContain(t("settings.title"));
+      expect(t("aiConsent.detailOnPhone")).not.toContain(t("account.title"));
+      expect(t("aiConsent.detailOnPhone")).toContain(
         locale === "en" ? "tag names" : "nomes das etiquetas",
       );
       await quickAdd().fill(milkNote);
       await button(t("capture.organize")).click();
       await expect
         .element(question().getByRole("paragraph"))
-        .toHaveTextContent(t("aiConsent.detail"));
+        .toHaveTextContent(t("aiConsent.detailOnPhone"));
       await question()
         .getByRole("button", { name: t("aiConsent.notNow") })
         .click();

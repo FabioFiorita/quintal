@@ -189,16 +189,32 @@ describe("attachments in the item editor", () => {
       .toBeVisible();
   });
 
-  test("ATT-7: deletes an attachment", async () => {
+  test("ATT-7: asks before deleting a file, Cancel keeps it, and Delete removes it", async () => {
+    const name = "Screenshot_20261220_143205_Chrome_old.png";
     const { client, listId, itemId, files } = await editItem();
     await client.addAttachment(listId, itemId, {
       id: client.newId(),
-      name: "old.png",
-      file: png("old.png"),
+      name,
+      file: png(name),
     });
     await openEditor();
-    await dialog().getByRole("button", { name: "Delete old.png" }).click();
-    await expect.element(dialog().getByText("old.png")).not.toBeInTheDocument();
+    const question = page.getByRole("alertdialog", { name: `Delete ${name}?` });
+    await dialog()
+      .getByRole("button", { name: `Delete ${name}` })
+      .click();
+    await expect.element(question.getByText("The file is gone for good.")).toBeVisible();
+    expect(question.element().scrollWidth).toBeLessThanOrEqual(question.element().clientWidth);
+    await question.getByRole("button", { name: "Cancel" }).click();
+    await expect.element(question).not.toBeInTheDocument();
+    await expect.element(dialog().getByText(name)).toBeVisible();
+    expect((await files()).map((file) => file.name)).toEqual([name]);
+
+    await dialog()
+      .getByRole("button", { name: `Delete ${name}` })
+      .click();
+    await question.getByRole("button", { name: "Delete", exact: true }).click();
+    await expect.element(question).not.toBeInTheDocument();
+    await expect.element(dialog().getByText(name)).not.toBeInTheDocument();
     await expect.poll(files).toEqual([]);
   });
 

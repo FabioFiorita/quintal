@@ -434,7 +434,7 @@ export default {
   "editItem.notes": "Notas",
   "editItem.link": "Link",
   "editItem.stage": "Etapa",
-  "editItem.invalidUrl": "O link precisa começar com http:// ou https://",
+  "editItem.invalidUrl": "Comece o link com https:// ou http://.",
   "editItem.createAnother": "Criar outro",
   "editItem.create": "Adicionar item",
   "list.deleteItemTitle": "Apagar {{name}}?",
@@ -804,6 +804,8 @@ export default {
   "attachments.open": "Abrir {{name}}",
   "attachments.download": "Baixar {{name}}",
   "attachments.delete": "Apagar {{name}}",
+  "attachments.deleteTitle": "Apagar {{name}}?",
+  "attachments.deleteDetail": "O arquivo some para sempre.",
   "attachments.downloadButton": "Baixar",
   "attachments.tooLarge": "{{name}} passa de 25 MB.",
   "attachments.storageFull":
@@ -884,8 +886,10 @@ export default {
   "dictation.error.failed": "O ditado parou. Tente de novo.",
   "smartAdd.action": "Adição inteligente",
   "aiConsent.title": "Permitir os recursos de IA?",
-  "aiConsent.detail":
-    "Na Adição inteligente (Organizar no celular ou tablet), o Tastik envia sua anotação, o nome e o tipo da lista e todos os nomes das etiquetas dela a um serviço de IA de terceiros. Em Descrever uma lista, envia apenas sua descrição. Você pode desativar isso em Ajustes ou Conta.",
+  "aiConsent.detailOnWeb":
+    "Na Adição inteligente, o Tastik envia sua anotação, o nome e o tipo da lista e todos os nomes das etiquetas dela a um serviço de IA de terceiros. Em Descrever uma lista, envia apenas sua descrição. Você pode desativar isso em Conta.",
+  "aiConsent.detailOnPhone":
+    "Quando você toca em Organizar, o Tastik envia sua anotação, o nome e o tipo da lista e todos os nomes das etiquetas dela a um serviço de IA de terceiros. Em Descrever uma lista, envia apenas sua descrição. Você pode desativar isso em Ajustes.",
   "aiConsent.privacy": "Política de Privacidade",
   "aiConsent.notNow": "Agora não",
   "aiConsent.allow": "Permitir",

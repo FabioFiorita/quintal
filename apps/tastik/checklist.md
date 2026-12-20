@@ -322,7 +322,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### ITM-4 Item link
 
-- Does: An http(s) link per item. The row shows the host, and tapping opens it. Anything else: "URL must start with http:// or https://".
+- Does: An http(s) link per item. The row shows the host, and tapping opens it. Anything else: "Start the link with https:// or http://.".
 - Surfaces: web, ios, desktop, server
 - Check: set `https://example.com/x` → the row shows example.com and opens it; `ftp://x` → the error.
 
@@ -609,9 +609,9 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### ATT-7 Delete an attachment
 
-- Does: Any member deletes it for everyone. The stored file is removed later.
+- Does: Any member deletes it for everyone, after a question naming the file. The stored file is removed later.
 - Surfaces: web, ios, desktop, server
-- Check: delete → gone for both members; after the cleanup job runs, the stored object is gone.
+- Check: delete, then Cancel → the file stays; delete and confirm → gone for both members; after the cleanup job runs, the stored object is gone.
 
 ### ATT-8 Storage cap per account
 
