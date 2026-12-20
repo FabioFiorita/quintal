@@ -147,14 +147,23 @@ describe("files on an item on the phone", () => {
     expect(row("notes.txt").querySelector("svg")).not.toBeNull();
   });
 
-  test("ATT-7: deletes a file", async () => {
+  test("ATT-7: asks before deleting a file, Cancel keeps it, and Delete removes it", async () => {
     const { client, ids, attachments } = await editItem();
     await client.addAttachment(ids.list, ids.item, {
       id: client.newId(),
       name: "old.png",
       file: png(),
     });
+    const question = page.getByRole("alertdialog", { name: "Delete old.png?" });
     await page.getByRole("button", { name: "Delete old.png" }).click();
+    await expect.element(question.getByText("The file is gone for good.")).toBeVisible();
+    await question.getByRole("button", { name: "Cancel" }).click();
+    await expect.element(question).not.toBeInTheDocument();
+    await expect.element(page.getByText("old.png")).toBeVisible();
+    expect((await attachments()).map(({ name }) => name)).toEqual(["old.png"]);
+
+    await page.getByRole("button", { name: "Delete old.png" }).click();
+    await question.getByRole("button", { name: "Delete", exact: true }).click();
     await expect.element(page.getByText("old.png")).not.toBeInTheDocument();
     await expect.poll(attachments).toEqual([]);
   });
@@ -168,6 +177,10 @@ describe("files on an item on the phone", () => {
     });
     client.lapse();
     await page.getByRole("button", { name: "Delete old.png" }).click();
+    await page
+      .getByRole("alertdialog", { name: "Delete old.png?" })
+      .getByRole("button", { name: "Delete", exact: true })
+      .click();
     await expect.poll(paywallOpened).toEqual(["/subscribe"]);
     files.willPick("library", [{ name: "IMG_0042.png", file: png() }]);
     await addFrom("Choose photos");

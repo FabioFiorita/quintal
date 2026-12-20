@@ -388,7 +388,7 @@ export default {
   "sort.zToA": "Z to A",
   "lists.copyName": "{{name}} copy",
   "editList.icon": "Icon",
-  "editList.color": "Colour",
+  "editList.color": "Color",
   "editList.hideCheckboxes": "Hide checkboxes",
   "editList.duplicate": "Duplicate list",
   "editList.kindChange":
@@ -426,7 +426,7 @@ export default {
   "editItem.notes": "Notes",
   "editItem.link": "Link",
   "editItem.stage": "Stage",
-  "editItem.invalidUrl": "URL must start with http:// or https://",
+  "editItem.invalidUrl": "Start the link with https:// or http://.",
   "editItem.createAnother": "Create another",
   "editItem.create": "Add item",
   "list.deleteItemTitle": "Delete {{name}}?",
@@ -794,6 +794,8 @@ export default {
   "attachments.open": "Open {{name}}",
   "attachments.download": "Download {{name}}",
   "attachments.delete": "Delete {{name}}",
+  "attachments.deleteTitle": "Delete {{name}}?",
+  "attachments.deleteDetail": "The file is gone for good.",
   "attachments.downloadButton": "Download",
   "attachments.tooLarge": "{{name}} is larger than 25 MB.",
   "attachments.storageFull": "There's no room left for {{name}}. Delete some files to make room.",
@@ -843,10 +845,11 @@ export default {
   "sharing.stop": "Stop sharing",
   "sharing.stopTitle": "Stop sharing {{list}}?",
   "sharing.stopDetail":
-    "Everyone else loses the list, and invitations nobody answered are cancelled.",
+    "Everyone else loses the list, and invitations nobody answered are canceled.",
   "sharing.leave": "Leave list",
   "sharing.leaveTitle": "Leave {{list}}?",
-  "sharing.leaveDetail": "The list goes from your lists. The owner can invite you again.",
+  "sharing.leaveDetail":
+    "This list will be removed from your lists. The owner can invite you again.",
   "sharing.nameContinue": "Save and continue",
   "sharing.verifyFirst":
     "Confirm your email address to share lists. The link is in the email we sent when you signed up.",
@@ -870,8 +873,10 @@ export default {
   "dictation.error.failed": "Dictation stopped. Try again.",
   "smartAdd.action": "Smart Add",
   "aiConsent.title": "Allow AI features?",
-  "aiConsent.detail":
-    "For Smart Add (Organize on mobile), Tastik sends your note, the list’s name and type, and all its tag names to a third-party AI service. For Describe a list, it sends only your description. You can turn this off in Settings or Account.",
+  "aiConsent.detailOnWeb":
+    "For Smart Add, Tastik sends your note, the list’s name and type, and all its tag names to a third-party AI service. For Describe a list, it sends only your description. You can turn this off in Account.",
+  "aiConsent.detailOnPhone":
+    "When you tap Organize, Tastik sends your note, the list’s name and type, and all its tag names to a third-party AI service. For Describe a list, it sends only your description. You can turn this off in Settings.",
   "aiConsent.privacy": "Privacy Policy",
   "aiConsent.notNow": "Not now",
   "aiConsent.allow": "Allow",

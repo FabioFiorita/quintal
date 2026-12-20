@@ -56,7 +56,7 @@ describe("the item editor", () => {
     await field("Link").fill("ftp://x");
     await save();
     await expect
-      .element(dialog().getByText("URL must start with http:// or https://"))
+      .element(dialog().getByText("Start the link with https:// or http://."))
       .toBeVisible();
     expect((await items())[0]?.url).toBeNull();
   });

@@ -26,7 +26,7 @@ export function useAiConsent() {
       askOnPhone(
         {
           title: t("aiConsent.title"),
-          detail: t("aiConsent.detail"),
+          detail: t("aiConsent.detailOnPhone"),
           privacyPolicy: t("aiConsent.privacy"),
           notNow: t("aiConsent.notNow"),
           allow: t("aiConsent.allow"),

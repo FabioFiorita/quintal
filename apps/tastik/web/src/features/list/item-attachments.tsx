@@ -25,6 +25,7 @@ import {
   XIcon,
 } from "../../ui/icons.ts";
 import { Button, IconButton } from "@quintal/ui/web";
+import { Confirm } from "../../ui/confirm.tsx";
 import { saveFile } from "../../ui/save-file.ts";
 import {
   Dialog,
@@ -80,6 +81,7 @@ export function ItemAttachments({
   const queryClient = useQueryClient();
   const removal = useDeleteAttachment();
   const [viewing, setViewing] = useState<Attachment | null>(null);
+  const [deleting, setDeleting] = useState<{ attachment: Attachment; open: boolean } | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const size = fileSizes(locale);
   const attachments = attachmentsOf(list.attachments, itemId);
@@ -97,12 +99,11 @@ export function ItemAttachments({
     }
   }
 
-  function remove(attachment: Attachment) {
+  async function remove(attachment: Attachment) {
     setProblem(null);
-    removal.mutate(
-      { listId: list.id, itemId, attachmentId: attachment.id },
-      { onError: (error) => setProblem(openFailure(t, error)) },
-    );
+    await removal
+      .mutateAsync({ listId: list.id, itemId, attachmentId: attachment.id })
+      .catch((error: unknown) => setProblem(openFailure(t, error)));
   }
 
   return (
@@ -182,7 +183,7 @@ export function ItemAttachments({
                 </IconButton>
                 <IconButton
                   label={t("attachments.delete", { name: attachment.name })}
-                  onClick={() => remove(attachment)}
+                  onClick={() => setDeleting({ attachment, open: true })}
                 >
                   <XIcon />
                 </IconButton>
@@ -210,6 +211,17 @@ export function ItemAttachments({
           {message}
         </p>
       ))}
+      {deleting === null ? null : (
+        <Confirm
+          open={deleting.open}
+          onOpenChange={(open) => setDeleting({ ...deleting, open })}
+          title={t("attachments.deleteTitle", { name: deleting.attachment.name })}
+          description={t("attachments.deleteDetail")}
+          confirm={t("list.deleteConfirm")}
+          cancel={t("list.cancel")}
+          onConfirm={() => remove(deleting.attachment)}
+        />
+      )}
       {viewing === null ? null : (
         <ImageViewer
           listId={list.id}

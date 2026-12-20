@@ -67,12 +67,18 @@ describe.each([
     await quickAdd().fill("milk");
     await button(t("smartAdd.action")).click();
     await button(t("try.add")).click();
-    await expect.element(question().getByText(t("aiConsent.detail"))).toBeVisible();
-    expect(t("aiConsent.detail")).toContain(
+    await expect.element(question().getByText(t("aiConsent.detailOnWeb"))).toBeVisible();
+    expect(t("aiConsent.detailOnWeb")).toContain(
       locale === "en" ? "a third-party AI service" : "um serviço de IA de terceiros",
     );
-    expect(t("aiConsent.detail")).not.toMatch(/Anthropic|Claude|OpenAI/);
-    expect(t("aiConsent.detail")).toContain(locale === "en" ? "tag names" : "nomes das etiquetas");
+    expect(t("aiConsent.detailOnWeb")).not.toMatch(/Anthropic|Claude|OpenAI/);
+    expect(t("aiConsent.detailOnWeb")).toContain(t("smartAdd.action"));
+    expect(t("aiConsent.detailOnWeb")).not.toContain(t("capture.organize"));
+    expect(t("aiConsent.detailOnWeb")).toContain(t("account.title"));
+    expect(t("aiConsent.detailOnWeb")).not.toContain(t("settings.title"));
+    expect(t("aiConsent.detailOnWeb")).toContain(
+      locale === "en" ? "tag names" : "nomes das etiquetas",
+    );
     await question()
       .getByRole("button", { name: t("aiConsent.notNow") })
       .click();

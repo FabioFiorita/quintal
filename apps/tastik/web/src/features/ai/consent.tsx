@@ -51,7 +51,7 @@ function AiConsentDialog({
       <AlertDialogContent className="rounded-xl">
         <AlertDialogHeader>
           <AlertDialogTitle>{t("aiConsent.title")}</AlertDialogTitle>
-          <AlertDialogDescription>{t("aiConsent.detail")}</AlertDialogDescription>
+          <AlertDialogDescription>{t("aiConsent.detailOnWeb")}</AlertDialogDescription>
         </AlertDialogHeader>
         <a
           className="justify-self-center text-sm sm:group-data-[size=default]/alert-dialog-content:justify-self-start text-muted-foreground underline underline-offset-4 hover:text-foreground"
