@@ -112,9 +112,7 @@ export function MedicinePack({
             className="flex-1 gap-3 active:opacity-70"
           >
             <View className="gap-0.5">
-              <Text variant="name" lines={2}>
-                {medicine.name}
-              </Text>
+              <Text variant="name">{medicine.name}</Text>
               {medicine.strength ? <Text variant="quiet">{medicine.strength}</Text> : null}
             </View>
             <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>

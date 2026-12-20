@@ -2,31 +2,16 @@
 
 import { translator, type Locale } from "@capshug/i18n";
 import { useLoop } from "@quintal/landing/web";
+import { pickedMedicine, suggestionsFor, typing } from "./catalog.ts";
 
-const catalog = [
-  { name: "Loratadina", ingredient: "loratadina" },
-  { name: "Losartana Potássica", ingredient: "losartana" },
-  {
-    name: "Losartana Potássica + Hidroclorotiazida",
-    ingredient: "losartana potássica, hidroclorotiazida",
-  },
-] as const;
-
-const typing = ["", "L", "Lo", "Los", "Losa", "Losar", "Losar"] as const;
 const steps = typing.length + 2;
-
-function suggestionsFor(typed: string) {
-  if (typed.length < 2) return [];
-  const start = typed.toLocaleLowerCase("pt-BR");
-  return catalog.filter(({ name }) => name.toLocaleLowerCase("pt-BR").startsWith(start));
-}
 
 export function NameDemo({ locale }: { locale: Locale }) {
   const t = translator(locale);
   const { ref, step } = useLoop<HTMLDivElement>(steps, 650);
   const typed = typing[step];
-  const chosen = typed === undefined ? catalog[1] : undefined;
-  const suggestions = typed === undefined ? [] : suggestionsFor(typed);
+  const chosen = typed === undefined ? pickedMedicine(locale) : undefined;
+  const suggestions = typed === undefined ? [] : suggestionsFor(locale, typed);
   const pointing = step === typing.length - 1;
   return (
     <div

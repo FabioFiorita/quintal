@@ -74,7 +74,15 @@ export function laterTime(time: string, hours: number) {
 
 export function writeTime(time: string, locale: string, uses24hourClock: boolean | null) {
   const [hours = 0, minutes = 0] = time.split(":").map(Number);
-  const options: Intl.DateTimeFormatOptions = { timeStyle: "short", timeZone: "UTC" };
-  if (uses24hourClock !== null) options.hourCycle = uses24hourClock ? "h23" : "h12";
-  return new Intl.DateTimeFormat(locale, options).format(Date.UTC(1970, 0, 1, hours, minutes));
+  const shape: Intl.DateTimeFormatOptions =
+    uses24hourClock === null
+      ? { timeStyle: "short" }
+      : {
+          hour: uses24hourClock || locale === "pt-BR" ? "2-digit" : "numeric",
+          minute: "2-digit",
+          hourCycle: uses24hourClock ? "h23" : "h12",
+        };
+  return new Intl.DateTimeFormat(locale, { ...shape, timeZone: "UTC" }).format(
+    Date.UTC(1970, 0, 1, hours, minutes),
+  );
 }

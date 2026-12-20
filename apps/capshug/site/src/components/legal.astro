@@ -18,6 +18,7 @@ const say = (key: LegalKey) => {
   const text = legalText(t, key);
   return { text, parts: around(text, supportEmail) };
 };
+const [mailbox, domain] = supportEmail.split("@");
 const intro = say(content.intro);
 ---
 
@@ -32,9 +33,7 @@ const intro = say(content.intro);
         intro.parts ? (
           <>
             {intro.parts[0]}
-            <a class="font-semibold break-words underline decoration-selected underline-offset-4" href={`mailto:${supportEmail}`}>
-              {supportEmail}
-            </a>
+            <a class="font-semibold break-words underline decoration-selected underline-offset-4" href={`mailto:${supportEmail}`}>{mailbox}@<wbr class="min-[22.5rem]:hidden" />{domain}</a>
             {intro.parts[1]}
           </>
         ) : (
@@ -53,9 +52,7 @@ const intro = say(content.intro);
                 {line.parts ? (
                   <>
                     {line.parts[0]}
-                    <a class="break-words text-foreground underline decoration-selected underline-offset-4" href={`mailto:${supportEmail}`}>
-                      {supportEmail}
-                    </a>
+                    <a class="break-words text-foreground underline decoration-selected underline-offset-4" href={`mailto:${supportEmail}`}>{mailbox}@<wbr class="min-[22.5rem]:hidden" />{domain}</a>
                     {line.parts[1]}
                   </>
                 ) : (

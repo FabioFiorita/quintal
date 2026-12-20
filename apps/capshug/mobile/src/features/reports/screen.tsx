@@ -311,9 +311,7 @@ function ByMedicine({ report }: { report: Report }) {
         <View key={entry.medicineId} className="gap-1.5 py-2">
           <View className="flex-row items-center gap-2">
             <View className="flex-1">
-              <Text variant="name" lines={2}>
-                {entry.name}
-              </Text>
+              <Text variant="name">{entry.name}</Text>
             </View>
             {entry.onTimePercent === null ? null : (
               <Text variant="quiet">
@@ -382,9 +380,7 @@ export function Spending({ report }: { report: Report }) {
                 <View key={entry.medicineId} className="gap-1.5">
                   <View className="flex-row items-center gap-3">
                     <View className="flex-1">
-                      <Text variant="label" lines={2}>
-                        {name}
-                      </Text>
+                      <Text variant="label">{name}</Text>
                     </View>
                     <Text variant="amount">{price(entry.totalCents)}</Text>
                   </View>

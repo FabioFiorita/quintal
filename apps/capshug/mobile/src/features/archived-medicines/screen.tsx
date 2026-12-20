@@ -28,9 +28,7 @@ function ArchivedMedicine({
   return (
     <View className="flex-row items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3.5">
       <View className="flex-1 gap-0.5">
-        <Text variant="name" lines={2}>
-          {medicine.name}
-        </Text>
+        <Text variant="name">{medicine.name}</Text>
         {medicine.strength ? <Text variant="quiet">{medicine.strength}</Text> : null}
       </View>
       <Button
