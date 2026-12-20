@@ -1,7 +1,7 @@
 import { apiErrorSchema, rhythmMonthSchema, summaryMonthSchema } from "@capshug/contracts";
 import { createRoute, z } from "@hono/zod-openapi";
 import { describeErrors } from "@quintal/api/server";
-import { medicineRoutes, medicinesContext } from "../../medicines/routes/shared.ts";
+import { medicineRoutes } from "../../medicines/routes/shared.ts";
 import { readMonth } from "../domain.ts";
 import { chapterLanguage, rhythmContext } from "./shared.ts";
 
@@ -23,8 +23,8 @@ const route = createRoute({
   },
 });
 
-export const getRhythmMonthRoute = medicineRoutes().openapi(route, async (context) => {
-  const doses = await medicinesContext(context, "read");
+export const getRhythmMonthRoute = medicineRoutes("read").openapi(route, async (context) => {
+  const doses = context.var.medicines;
   const { month } = context.req.valid("param");
   return context.json(
     await readMonth(rhythmContext(context, doses), month, chapterLanguage(context)),

@@ -12,8 +12,16 @@ import {
 } from "@capshug/contracts";
 import { z } from "@hono/zod-openapi";
 import type { Context } from "hono";
+import { createMiddleware } from "hono/factory";
 import type { AiContext } from "@quintal/ai/server";
-import { describeErrors, signedInAccount, validatedRoutes } from "@quintal/api/server";
+import {
+  describeErrors,
+  guardedRoutes,
+  requireAccount,
+  validatedRoutes,
+  type AccountRefusal,
+  type AccountVariables,
+} from "@quintal/api/server";
 import {
   SubscriptionsError,
   requireSubscription,
@@ -47,7 +55,10 @@ export interface MedicinesDependencies extends SubscriptionsDependencies {
   reporting: ServerErrorReporting;
 }
 
-export type MedicinesEnv = { Bindings: MedicinesDependencies };
+export type MedicinesEnv = {
+  Bindings: MedicinesDependencies;
+  Variables: AccountVariables & { medicines: DosesContext };
+};
 
 export const medicineParams = z.object({ medicineId: z.uuid() });
 export const refillParams = z.object({ refillId: z.uuid() });
@@ -66,22 +77,6 @@ export const medicineResponse = (description: string) => ({
   description,
   content: { "application/json": { schema: medicineSchema } },
 });
-
-export function medicineRoutes() {
-  return validatedRoutes<MedicinesEnv, ApiErrorCode>(scheduleErrorCodes);
-}
-
-export type MedicinesAccess = "read" | "change";
-
-export async function signedInAccess(context: Context<MedicinesEnv>, access: MedicinesAccess) {
-  const accountId = await signedInAccount(
-    context.env,
-    context.req.raw,
-    (code) => new MedicinesError(code),
-  );
-  if (access === "change") await requireSubscription(subscriptionsContext(context.env), accountId);
-  return accountId;
-}
 
 export async function requireGenerationAccess(env: MedicinesDependencies, accountId: string) {
   if (hasImportedMedicines(await env.imports.receipt(accountId))) {
@@ -116,26 +111,43 @@ async function trackingLimit(
   await requireSubscription(subscriptionsContext(env), accountId);
 }
 
+export type MedicinesAccess = "read" | "change" | "track" | "archive" | "add" | "generate";
+
 export async function medicinesContext(
-  context: Context<MedicinesEnv>,
-  access: MedicinesAccess | "track" | "archive" | "add" | "generate",
+  { env, var: { accountId } }: Context<MedicinesEnv>,
+  access: MedicinesAccess,
 ): Promise<DosesContext> {
-  const { medicines, doses, now } = context.env;
-  const signedIn = await signedInAccess(context, access === "change" ? "change" : "read");
-  if (access === "generate") await requireGenerationAccess(context.env, signedIn);
+  if (access === "change") await requireSubscription(subscriptionsContext(env), accountId);
+  if (access === "generate") await requireGenerationAccess(env, accountId);
   const medicineLimit =
     access === "track" || access === "archive" || access === "add"
-      ? await trackingLimit(context.env, signedIn, access)
+      ? await trackingLimit(env, accountId, access)
       : undefined;
   return createDosesContext({
-    store: medicines,
-    doses,
+    store: env.medicines,
+    doses: env.doses,
     rules: medicineRules,
-    accountId: signedIn,
+    accountId,
     ...(medicineLimit === undefined ? {} : { medicineLimit }),
-    now,
+    now: env.now,
     newId: () => crypto.randomUUID(),
   });
+}
+
+const refuse = (code: AccountRefusal) => new MedicinesError(code);
+
+function openMedicines(access: MedicinesAccess) {
+  return createMiddleware<MedicinesEnv>(async (context, next) => {
+    context.set("medicines", await medicinesContext(context, access));
+    await next();
+  });
+}
+
+export function medicineRoutes(access: MedicinesAccess) {
+  return guardedRoutes(validatedRoutes<MedicinesEnv, ApiErrorCode>(scheduleErrorCodes), [
+    requireAccount(refuse),
+    openMedicines(access),
+  ]);
 }
 
 async function alarmsAhead(context: DosesContext, medicineId: string, now: string) {
@@ -150,12 +162,14 @@ async function alarmsAhead(context: DosesContext, medicineId: string, now: strin
 
 export async function changeAlarms<Result>(
   context: Context<MedicinesEnv>,
-  access: "track" | "archive",
   medicineId: string,
   change: (medicines: DosesContext) => Promise<Result>,
 ) {
-  const { env, req } = context;
-  const medicines = await medicinesContext(context, access);
+  const {
+    env,
+    req,
+    var: { medicines },
+  } = context;
   const now = medicines.now();
   const before = await alarmsAhead(medicines, medicineId, now);
   const result = await change(medicines);

@@ -9,7 +9,7 @@ import { createRoute } from "@hono/zod-openapi";
 import { generateForAccount } from "@quintal/ai/server";
 import { describeErrors, jsonBody } from "@quintal/api/server";
 import { matchCatalog } from "../domain.ts";
-import { medicineRoutes, signedInAccess } from "./shared.ts";
+import { medicineRoutes } from "./shared.ts";
 
 const route = createRoute({
   method: "post",
@@ -32,11 +32,10 @@ const route = createRoute({
   },
 });
 
-export const draftMedicinesRoute = medicineRoutes().openapi(route, async (context) => {
-  const accountId = await signedInAccess(context, "change");
+export const draftMedicinesRoute = medicineRoutes("change").openapi(route, async (context) => {
   const input = context.req.valid("json");
   const { drafts } = draftsFromReading(
-    await generateForAccount(context.env.ai, accountId, medicineReadingRequest(input)),
+    await generateForAccount(context.env.ai, context.var.accountId, medicineReadingRequest(input)),
   );
   return context.json(
     { drafts: await matchCatalog(context.env.catalog, drafts, input.region) },

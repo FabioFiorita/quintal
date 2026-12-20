@@ -17,6 +17,6 @@ const route = createRoute({
   },
 });
 
-export const getLegacyImportRoute = medicineRoutes().openapi(route, async (context) =>
-  context.json({ receipt: await legacyImportReceipt(await importsContext(context)) }, 200),
+export const getLegacyImportRoute = medicineRoutes("read").openapi(route, async (context) =>
+  context.json({ receipt: await legacyImportReceipt(importsContext(context)) }, 200),
 );

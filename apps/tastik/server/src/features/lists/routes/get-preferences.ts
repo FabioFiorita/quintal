@@ -1,7 +1,7 @@
 import { accountPreferencesSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { accountPreferences } from "../domain.ts";
-import { errorResponses, listRoutes, listsContext } from "./shared.ts";
+import { errorResponses, listRoutes } from "./shared.ts";
 
 const route = createRoute({
   method: "get",
@@ -16,5 +16,5 @@ const route = createRoute({
 });
 
 export const getPreferencesRoute = listRoutes().openapi(route, async (context) =>
-  context.json(await accountPreferences(await listsContext(context, "read")), 200),
+  context.json(await accountPreferences(context.var.lists), 200),
 );

@@ -1,7 +1,7 @@
 import { searchQuerySchema, searchResultsSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { search } from "../domain.ts";
-import { errorResponses, listRoutes, listsContext } from "./shared.ts";
+import { errorResponses, listRoutes } from "./shared.ts";
 
 const route = createRoute({
   method: "get",
@@ -19,5 +19,5 @@ const route = createRoute({
 
 export const searchRoute = listRoutes().openapi(route, async (context) => {
   const { q } = context.req.valid("query");
-  return context.json(await search(await listsContext(context, "read"), q), 200);
+  return context.json(await search(context.var.lists, q), 200);
 });

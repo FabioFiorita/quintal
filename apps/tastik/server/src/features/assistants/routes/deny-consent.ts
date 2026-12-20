@@ -4,10 +4,10 @@ import { denyOAuthConsentSchema, oauthDecisionSchema } from "@tastik/contracts";
 import { denyConsent } from "../domain.ts";
 import {
   assistantErrorResponses,
-  assistantRoutes,
+  type AssistantsDependencies,
   assistantsContext,
-  signedInAssistantsAccount,
 } from "./shared.ts";
+import { accountRoutes } from "../../lists/routes/shared.ts";
 
 const route = createRoute({
   method: "post",
@@ -25,8 +25,10 @@ const route = createRoute({
   },
 });
 
-export const denyConsentRoute = assistantRoutes().openapi(route, async (context) => {
-  await signedInAssistantsAccount(context);
-  const { request } = context.req.valid("json");
-  return context.json(await denyConsent(assistantsContext(context.env), request), 200);
-});
+export const denyConsentRoute = accountRoutes<AssistantsDependencies>().openapi(
+  route,
+  async (context) => {
+    const { request } = context.req.valid("json");
+    return context.json(await denyConsent(assistantsContext(context.env), request), 200);
+  },
+);

@@ -2,7 +2,7 @@ import { doseVersionsSchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { skipDoses } from "../domain.ts";
-import { errorResponses, medicineRoutes, medicinesContext } from "../../medicines/routes/shared.ts";
+import { errorResponses, medicineRoutes } from "../../medicines/routes/shared.ts";
 import { clearResolvedReminders, doseChangesResponse } from "./shared.ts";
 
 const route = createRoute({
@@ -23,9 +23,9 @@ const route = createRoute({
   },
 });
 
-export const skipDosesRoute = medicineRoutes().openapi(route, async (context) => {
+export const skipDosesRoute = medicineRoutes("track").openapi(route, async (context) => {
   const { doses } = context.req.valid("json");
-  const doseContext = await medicinesContext(context, "track");
+  const doseContext = context.var.medicines;
   const changes = await skipDoses(doseContext, doses);
   clearResolvedReminders(context, doseContext.accountId, changes);
   return context.json(changes, 200);

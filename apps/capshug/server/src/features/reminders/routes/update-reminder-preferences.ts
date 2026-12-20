@@ -35,14 +35,17 @@ const route = createRoute({
   },
 });
 
-export const updateReminderPreferencesRoute = medicineRoutes().openapi(route, async (context) => {
-  const timeZone = context.req.valid("header")[timeZoneHeader];
-  return context.json(
-    await updateReminderPreferences(
-      await preferencesContext(context),
-      context.req.valid("json"),
-      timeZone,
-    ),
-    200,
-  );
-});
+export const updateReminderPreferencesRoute = medicineRoutes("read").openapi(
+  route,
+  async (context) => {
+    const timeZone = context.req.valid("header")[timeZoneHeader];
+    return context.json(
+      await updateReminderPreferences(
+        preferencesContext(context),
+        context.req.valid("json"),
+        timeZone,
+      ),
+      200,
+    );
+  },
+);

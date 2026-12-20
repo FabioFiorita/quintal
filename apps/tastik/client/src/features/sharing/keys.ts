@@ -1,5 +1,18 @@
+import {
+  changeCachedQuery,
+  refreshAfterLastChange,
+  restoreCachedQuery,
+  type CachedChange,
+} from "@quintal/api/client";
+import type { Invitation, ListDetail, Member } from "@tastik/contracts";
 import type { QueryClient } from "@tanstack/react-query";
-import { listKey, refreshLists } from "../lists/keys.ts";
+import {
+  changeCachedList,
+  listKey,
+  refreshLists,
+  restoreCachedList,
+  type CachedListChange,
+} from "../lists/keys.ts";
 
 export const receivedInvitationsKey = ["tastik", "invitations"] as const;
 
@@ -7,14 +20,64 @@ export function pendingInvitationsKey(listId: string) {
   return [...listKey(listId), "invitations"] as const;
 }
 
+export const sharingChange = { mutationKey: ["tastik", "sharing-change"] } as const;
+
 export function refreshSharing(queryClient: QueryClient) {
-  return Promise.all([
-    refreshLists(queryClient),
-    queryClient.invalidateQueries({ queryKey: receivedInvitationsKey }),
-  ]);
+  void refreshAfterLastChange(queryClient, sharingChange.mutationKey, () =>
+    Promise.all([
+      refreshLists(queryClient),
+      queryClient.invalidateQueries({ queryKey: receivedInvitationsKey }),
+    ]),
+  );
 }
 
-export async function forgetList(queryClient: QueryClient, listId: string) {
-  queryClient.removeQueries({ queryKey: listKey(listId) });
-  await refreshLists(queryClient);
+export interface PeopleWhoStay {
+  readonly member?: (member: Member) => boolean;
+  readonly invitation?: (invitation: Invitation) => boolean;
+}
+
+export interface CachedPeopleChange {
+  readonly list: CachedListChange;
+  readonly invitations: CachedChange<Invitation[]>;
+}
+
+const stays = () => true;
+
+export async function keepCachedPeople(
+  queryClient: QueryClient,
+  listId: string,
+  { member = stays, invitation = stays }: PeopleWhoStay,
+): Promise<CachedPeopleChange> {
+  const invitationsKey = pendingInvitationsKey(listId);
+  const members = queryClient.getQueryData<ListDetail>(listKey(listId))?.members;
+  const pending = queryClient.getQueryData<Invitation[]>(invitationsKey);
+  const shared =
+    members &&
+    pending &&
+    (pending.some(invitation) || members.some((entry) => entry.role === "editor" && member(entry)));
+  const [list, invitations] = await Promise.all([
+    changeCachedList(
+      queryClient,
+      listId,
+      (detail) => ({
+        ...detail,
+        members: detail.members.filter(member),
+        shared: shared ?? detail.shared,
+      }),
+      (summary) => ({ ...summary, shared: shared ?? summary.shared }),
+    ),
+    changeCachedQuery<Invitation[]>(queryClient, invitationsKey, (cached) =>
+      cached.filter(invitation),
+    ),
+  ]);
+  return { list, invitations };
+}
+
+export function restoreCachedPeople(
+  queryClient: QueryClient,
+  listId: string,
+  before: CachedPeopleChange | undefined,
+) {
+  restoreCachedList(queryClient, listId, before?.list);
+  restoreCachedQuery(queryClient, pendingInvitationsKey(listId), before?.invitations);
 }

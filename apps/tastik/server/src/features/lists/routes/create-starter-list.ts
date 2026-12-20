@@ -2,7 +2,7 @@ import { createStarterListSchema, listDetailSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { createStarterList } from "../domain.ts";
-import { errorResponses, listRoutes, listsContext } from "./shared.ts";
+import { errorResponses, listRoutes, requireSubscribed } from "./shared.ts";
 
 const route = createRoute({
   method: "post",
@@ -23,10 +23,10 @@ const route = createRoute({
   },
 });
 
-export const createStarterListRoute = listRoutes().openapi(route, async (context) => {
-  const { items, ...list } = context.req.valid("json");
-  return context.json(
-    await createStarterList(await listsContext(context, "subscribed"), list, items),
-    201,
-  );
-});
+export const createStarterListRoute = listRoutes(requireSubscribed).openapi(
+  route,
+  async (context) => {
+    const { items, ...list } = context.req.valid("json");
+    return context.json(await createStarterList(context.var.lists, list, items), 201);
+  },
+);

@@ -2,10 +2,10 @@ import { createRoute, z } from "@hono/zod-openapi";
 import { disconnectAssistant } from "../domain.ts";
 import {
   assistantErrorResponses,
-  assistantRoutes,
+  type AssistantsDependencies,
   assistantsContext,
-  signedInAssistantsAccount,
 } from "./shared.ts";
+import { accountRoutes } from "../../lists/routes/shared.ts";
 
 const route = createRoute({
   method: "delete",
@@ -21,9 +21,12 @@ const route = createRoute({
   },
 });
 
-export const disconnectAssistantRoute = assistantRoutes().openapi(route, async (context) => {
-  const accountId = await signedInAssistantsAccount(context);
-  const { assistantId } = context.req.valid("param");
-  await disconnectAssistant(assistantsContext(context.env), accountId, assistantId);
-  return context.body(null, 204);
-});
+export const disconnectAssistantRoute = accountRoutes<AssistantsDependencies>().openapi(
+  route,
+  async (context) => {
+    const { accountId } = context.var;
+    const { assistantId } = context.req.valid("param");
+    await disconnectAssistant(assistantsContext(context.env), accountId, assistantId);
+    return context.body(null, 204);
+  },
+);

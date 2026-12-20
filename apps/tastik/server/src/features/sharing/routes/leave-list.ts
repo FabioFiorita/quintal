@@ -22,6 +22,6 @@ const route = createRoute({
 
 export const leaveListRoute = listRoutes().openapi(route, async (context) => {
   const { listId } = context.req.valid("param");
-  await leaveList(await sharingContext(context, "personal"), listId);
+  await leaveList(sharingContext(context), listId);
   return context.body(null, 204);
 });

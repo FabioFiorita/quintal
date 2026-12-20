@@ -17,6 +17,6 @@ const route = createRoute({
 
 export const removeCollaboratorRoute = listRoutes().openapi(route, async (context) => {
   const { listId, accountId } = context.req.valid("param");
-  await removeCollaborator(await sharingContext(context, "personal"), listId, accountId);
+  await removeCollaborator(sharingContext(context), listId, accountId);
   return context.body(null, 204);
 });

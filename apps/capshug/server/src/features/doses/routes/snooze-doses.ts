@@ -2,7 +2,7 @@ import { snoozeDosesSchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { snoozeDoses } from "../domain.ts";
-import { errorResponses, medicineRoutes, medicinesContext } from "../../medicines/routes/shared.ts";
+import { errorResponses, medicineRoutes } from "../../medicines/routes/shared.ts";
 import { doseChangesResponse } from "./shared.ts";
 
 const route = createRoute({
@@ -23,10 +23,7 @@ const route = createRoute({
   },
 });
 
-export const snoozeDosesRoute = medicineRoutes().openapi(route, async (context) => {
+export const snoozeDosesRoute = medicineRoutes("track").openapi(route, async (context) => {
   const { doses, minutes, snoozedAt } = context.req.valid("json");
-  return context.json(
-    await snoozeDoses(await medicinesContext(context, "track"), doses, minutes, snoozedAt),
-    200,
-  );
+  return context.json(await snoozeDoses(context.var.medicines, doses, minutes, snoozedAt), 200);
 });

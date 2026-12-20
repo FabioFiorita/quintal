@@ -8,10 +8,10 @@ import {
 import { clientAsking } from "../domain.ts";
 import {
   assistantErrorResponses,
-  assistantRoutes,
+  type AssistantsDependencies,
   assistantsContext,
-  signedInAssistantsAccount,
 } from "./shared.ts";
+import { accountRoutes } from "../../lists/routes/shared.ts";
 
 const route = createRoute({
   method: "get",
@@ -29,16 +29,18 @@ const route = createRoute({
   },
 });
 
-export const oauthConsentRoute = assistantRoutes().openapi(route, async (context) => {
-  await signedInAssistantsAccount(context);
-  const request = context.req.valid("query");
-  const client = await clientAsking(assistantsContext(context.env), request);
-  return context.json(
-    {
-      clientName: client.name,
-      redirectHost: redirectHost(request.redirect_uri),
-      requestedScope: requestedScope(request.scope),
-    },
-    200,
-  );
-});
+export const oauthConsentRoute = accountRoutes<AssistantsDependencies>().openapi(
+  route,
+  async (context) => {
+    const request = context.req.valid("query");
+    const client = await clientAsking(assistantsContext(context.env), request);
+    return context.json(
+      {
+        clientName: client.name,
+        redirectHost: redirectHost(request.redirect_uri),
+        requestedScope: requestedScope(request.scope),
+      },
+      200,
+    );
+  },
+);

@@ -4,10 +4,10 @@ import { approveOAuthConsentSchema, oauthDecisionSchema } from "@tastik/contract
 import { approveConsent } from "../domain.ts";
 import {
   assistantErrorResponses,
-  assistantRoutes,
+  type AssistantsDependencies,
   assistantsContext,
-  signedInAssistantsAccount,
 } from "./shared.ts";
+import { accountRoutes } from "../../lists/routes/shared.ts";
 
 const route = createRoute({
   method: "post",
@@ -26,11 +26,14 @@ const route = createRoute({
   },
 });
 
-export const approveConsentRoute = assistantRoutes().openapi(route, async (context) => {
-  const accountId = await signedInAssistantsAccount(context);
-  const { request, scope } = context.req.valid("json");
-  return context.json(
-    await approveConsent(assistantsContext(context.env), accountId, request, scope),
-    200,
-  );
-});
+export const approveConsentRoute = accountRoutes<AssistantsDependencies>().openapi(
+  route,
+  async (context) => {
+    const { accountId } = context.var;
+    const { request, scope } = context.req.valid("json");
+    return context.json(
+      await approveConsent(assistantsContext(context.env), accountId, request, scope),
+      200,
+    );
+  },
+);

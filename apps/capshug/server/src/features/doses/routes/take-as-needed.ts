@@ -5,12 +5,7 @@ import { awardAchievements } from "../../achievements/domain.ts";
 import { achievementsContext } from "../../achievements/routes/shared.ts";
 import { openChapters } from "../../rhythm/routes/shared.ts";
 import { takeAsNeeded } from "../domain.ts";
-import {
-  errorResponses,
-  medicineParams,
-  medicineRoutes,
-  medicinesContext,
-} from "../../medicines/routes/shared.ts";
+import { errorResponses, medicineParams, medicineRoutes } from "../../medicines/routes/shared.ts";
 import { doseChangesResponse } from "./shared.ts";
 
 const route = createRoute({
@@ -31,10 +26,10 @@ const route = createRoute({
   },
 });
 
-export const takeAsNeededRoute = medicineRoutes().openapi(route, async (context) => {
+export const takeAsNeededRoute = medicineRoutes("track").openapi(route, async (context) => {
   const { medicineId } = context.req.valid("param");
   const input = context.req.valid("json");
-  const doseContext = await medicinesContext(context, "track");
+  const doseContext = context.var.medicines;
   const changes = await takeAsNeeded(doseContext, medicineId, input);
   await awardAchievements(achievementsContext(context, doseContext), changes);
   await openChapters(context, doseContext, changes);

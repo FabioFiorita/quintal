@@ -1,9 +1,36 @@
-import { useMutationState, type Mutation, type MutationState } from "@tanstack/react-query";
+import {
+  useMutationState,
+  type Mutation,
+  type MutationState,
+  type QueryClient,
+} from "@tanstack/react-query";
 import { useState } from "react";
-import { TastikApiError } from "../../errors.ts";
+import { endsSession, TastikApiError } from "../../errors.ts";
 import { changedListId, itemChange, listChange } from "./keys.ts";
 
 type ChangeState = Pick<MutationState, "status" | "error" | "submittedAt" | "variables">;
+
+export const removesItsRow = { meta: { removesItsRow: true } } as const;
+
+function opensAnotherScreen(error: unknown) {
+  return (
+    endsSession(error) ||
+    (error instanceof TastikApiError && error.body.error === "subscription_required")
+  );
+}
+
+export function onUnseenRemovalFailure(queryClient: QueryClient, failed: (error: unknown) => void) {
+  const onScreen = new WeakSet<object>();
+  return queryClient.getMutationCache().subscribe((event) => {
+    if (event.type === "observerAdded") onScreen.add(event.mutation);
+    if (event.type === "observerRemoved") onScreen.delete(event.mutation);
+    if (event.type !== "updated" || event.action.type !== "error") return;
+    const { error } = event.action;
+    if (event.mutation.meta?.removesItsRow !== true || onScreen.has(event.mutation)) return;
+    if (opensAnotherScreen(error)) return;
+    failed(error);
+  });
+}
 
 export function showsQuickAddRetry({ meta, state }: Mutation) {
   return (

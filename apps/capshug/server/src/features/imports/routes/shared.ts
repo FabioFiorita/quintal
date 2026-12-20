@@ -1,10 +1,11 @@
-import { type Badge } from "@capshug/contracts";
+import type { Badge } from "@capshug/contracts";
 import type { Context } from "hono";
-import { medicinesContext, type MedicinesEnv } from "../../medicines/routes/shared.ts";
+import type { MedicinesEnv } from "../../medicines/routes/shared.ts";
 import type { ImportsContext } from "../domain.ts";
 
-export async function importsContext(
-  context: Context<MedicinesEnv>,
-): Promise<ImportsContext<Badge>> {
-  return { ...(await medicinesContext(context, "read")), imports: context.env.imports };
+export function importsContext({
+  env: { imports },
+  var: { medicines },
+}: Context<MedicinesEnv>): ImportsContext<Badge> {
+  return { ...medicines, imports };
 }

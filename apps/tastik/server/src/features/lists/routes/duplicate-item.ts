@@ -2,7 +2,7 @@ import { duplicateItemSchema, itemSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { duplicateItem } from "../domain.ts";
-import { errorResponses, itemParams, listRoutes, listChangeContext } from "./shared.ts";
+import { errorResponses, itemParams, listRoutes, requireListChange } from "./shared.ts";
 
 const route = createRoute({
   method: "post",
@@ -23,11 +23,11 @@ const route = createRoute({
   },
 });
 
-export const duplicateItemRoute = listRoutes().openapi(route, async (context) => {
-  const { listId, itemId } = context.req.valid("param");
-  const input = context.req.valid("json");
-  return context.json(
-    await duplicateItem(await listChangeContext(context, listId), listId, itemId, input),
-    201,
-  );
-});
+export const duplicateItemRoute = listRoutes(requireListChange("edit")).openapi(
+  route,
+  async (context) => {
+    const { listId, itemId } = context.req.valid("param");
+    const input = context.req.valid("json");
+    return context.json(await duplicateItem(context.var.lists, listId, itemId, input), 201);
+  },
+);

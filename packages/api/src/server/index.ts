@@ -1,5 +1,12 @@
-export { signedInAccount, type AccountRefusal, type SignedInDependencies } from "./accounts.ts";
+export {
+  requireAccount,
+  type AccountEnv,
+  type AccountRefusal,
+  type AccountVariables,
+  type SignedInDependencies,
+} from "./routes/accounts.ts";
 export { requireAppVersion } from "./routes/app-version.ts";
 export { perConnection, rateLimits, type RateLimiter } from "./rate-limits.ts";
+export { guardedRoutes } from "./routes/guards.ts";
 export { healthRoute } from "./routes/health.ts";
 export { describeErrors, jsonBody, validatedRoutes } from "./routes/shared.ts";

@@ -2,15 +2,20 @@ import {
   addAttachmentQuerySchema,
   attachmentSchema,
   attachmentTypeSchema,
+  type ApiErrorCode,
 } from "@tastik/contracts";
 import { createRoute, z } from "@hono/zod-openapi";
+import { createMiddleware } from "hono/factory";
 import { deviceIdSchema } from "@quintal/api/contracts";
+import { guardedRoutes, validatedRoutes } from "@quintal/api/server";
 import {
   attachmentParams,
-  attachmentChangeContext,
+  attachmentsContext,
   declaredSize,
   errorResponses,
-  listRoutes,
+  listGuards,
+  requireListChange,
+  type ListsEnv,
 } from "../../lists/routes/shared.ts";
 import { addAttachment } from "../domain.ts";
 
@@ -47,7 +52,16 @@ const route = createRoute({
   },
 });
 
-export const addAttachmentRoute = listRoutes().openapi(route, async (context) => {
+const requireDeclaredSize = createMiddleware<ListsEnv>(async (context, next) => {
+  declaredSize(context.req.header("content-length"));
+  await next();
+});
+
+export const addAttachmentRoute = guardedRoutes(validatedRoutes<ListsEnv, ApiErrorCode>(), [
+  requireDeclaredSize,
+  ...listGuards,
+  requireListChange("paid"),
+]).openapi(route, async (context) => {
   const { listId, itemId, attachmentId } = context.req.valid("param");
   const { name } = context.req.valid("query");
   const input = {
@@ -58,13 +72,7 @@ export const addAttachmentRoute = listRoutes().openapi(route, async (context) =>
   };
   const body = context.req.raw.body ?? new ArrayBuffer(0);
   return context.json(
-    await addAttachment(
-      await attachmentChangeContext(context, listId),
-      listId,
-      itemId,
-      input,
-      body,
-    ),
+    await addAttachment(attachmentsContext(context), listId, itemId, input, body),
     201,
   );
 });

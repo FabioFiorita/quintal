@@ -17,8 +17,16 @@ import {
 import { localeFrom } from "@quintal/auth/server";
 import { z } from "@hono/zod-openapi";
 import type { AiContext } from "@quintal/ai/server";
-import type { Context } from "hono";
-import { describeErrors, signedInAccount, validatedRoutes } from "@quintal/api/server";
+import type { Context, MiddlewareHandler } from "hono";
+import { createMiddleware } from "hono/factory";
+import {
+  describeErrors,
+  guardedRoutes,
+  requireAccount,
+  validatedRoutes,
+  type AccountRefusal,
+  type AccountVariables,
+} from "@quintal/api/server";
 import {
   inFreeTrial,
   requireSubscription,
@@ -63,7 +71,15 @@ export interface ListsDependencies extends SubscriptionsDependencies {
   reporting: ServerErrorReporting;
 }
 
-export type ListsEnv = { Bindings: ListsDependencies };
+export type AccountEnv<Bindings extends ListsDependencies = ListsDependencies> = {
+  Bindings: Bindings;
+  Variables: AccountVariables;
+};
+
+export type ListsEnv = {
+  Bindings: ListsDependencies;
+  Variables: AccountVariables & { lists: ListsContext };
+};
 
 export const listParams = z.object({ listId: z.string() });
 export const itemParams = z.object({ listId: z.string(), itemId: z.string() });
@@ -126,10 +142,6 @@ export function declaredSize(contentLength: string | undefined) {
   return size;
 }
 
-export function listRoutes() {
-  return validatedRoutes<ListsEnv, ApiErrorCode>();
-}
-
 function storageContext({ attachments, limits, revenueCat }: ListsDependencies): StorageContext {
   return {
     store: attachments,
@@ -142,8 +154,6 @@ export function aiContext(context: Context<ListsEnv>): AiContext {
   const { ai, limits, now } = context.env;
   return { ...ai, monthlyLimit: limits.aiRequestsPerMonth, now };
 }
-
-export type ListsAccess = "read" | "personal" | "subscribed";
 
 export function accountListsContext(env: ListsDependencies, accountId: string): ListsContext {
   return {
@@ -164,26 +174,6 @@ export function accountListsContext(env: ListsDependencies, accountId: string): 
     newId: () => crypto.randomUUID(),
     ensureRoom: (ownerId, bytes) => ensureRoom(storageContext(env), ownerId, bytes),
   };
-}
-
-async function signedInListsContext(context: Context<ListsEnv>) {
-  const accountId = await signedInAccount(
-    context.env,
-    context.req.raw,
-    (code) => new ListsError(code),
-  );
-  return accountListsContext(context.env, accountId);
-}
-
-export async function listsContext(
-  context: Context<ListsEnv>,
-  access: ListsAccess,
-): Promise<ListsContext> {
-  const lists = await signedInListsContext(context);
-  if (access === "subscribed") {
-    await requireSubscription(subscriptionsContext(context.env), lists.accountId);
-  }
-  return lists;
 }
 
 export async function requireOwnerSubscription(
@@ -208,7 +198,7 @@ async function checkOwnerSubscription(env: ListsDependencies, accountId: string,
 }
 
 export async function createListContext(context: Context<ListsEnv>, kind: ListKind) {
-  const lists = await signedInListsContext(context);
+  const { lists } = context.var;
   try {
     await requireSubscription(subscriptionsContext(context.env), lists.accountId);
     return lists;
@@ -222,12 +212,14 @@ export async function createListContext(context: Context<ListsEnv>, kind: ListKi
   }
 }
 
+export type ListChangeAccess = "edit" | "reduce" | "paid";
+
 export async function listChangeContext(
   context: Context<ListsEnv>,
   listId: string,
-  access: "edit" | "reduce" | "paid" = "edit",
+  access: ListChangeAccess,
 ): Promise<ListsContext> {
-  const lists = await signedInListsContext(context);
+  const { lists } = context.var;
   try {
     await requireOwnerSubscription(context.env, lists, listId);
     return lists;
@@ -258,31 +250,50 @@ export function accountAttachmentsContext(
   };
 }
 
-export async function attachmentsContext(context: Context<ListsEnv>): Promise<AttachmentsContext> {
-  const { accountId } = await listsContext(context, "read");
-  return accountAttachmentsContext(context.env, accountId);
+export function attachmentsContext({ env, var: { accountId } }: Context<ListsEnv>) {
+  return accountAttachmentsContext(env, accountId);
 }
 
-export async function attachmentChangeContext(
-  context: Context<ListsEnv>,
-  listId: string,
-): Promise<AttachmentsContext> {
-  const { accountId } = await listChangeContext(context, listId, "paid");
-  return accountAttachmentsContext(context.env, accountId);
-}
-
-export async function sharingContext(
-  context: Context<ListsEnv>,
-  access: ListsAccess,
-): Promise<SharingContext> {
-  const lists = await listsContext(context, access);
+export function sharingContext(context: Context<ListsEnv>): SharingContext {
+  const { env, req, var: variables } = context;
   return {
-    ...lists,
-    sharing: context.env.sharing,
+    ...variables.lists,
+    sharing: env.sharing,
     requireOwnerSubscription: (ownerId) =>
-      checkOwnerSubscription(context.env, lists.accountId, ownerId),
-    locale: localeFrom(context.req.header("accept-language")),
-    sendInvitation: context.env.sendInvitation,
-    rooms: context.env.rooms,
+      checkOwnerSubscription(env, variables.accountId, ownerId),
+    locale: localeFrom(req.header("accept-language")),
+    sendInvitation: env.sendInvitation,
+    rooms: env.rooms,
   };
+}
+
+const refuse = (code: AccountRefusal) => new ListsError(code);
+
+const openLists = createMiddleware<ListsEnv>(async (context, next) => {
+  context.set("lists", accountListsContext(context.env, context.var.accountId));
+  await next();
+});
+
+export const requireSubscribed = createMiddleware<ListsEnv>(async (context, next) => {
+  await requireSubscription(subscriptionsContext(context.env), context.var.accountId);
+  await next();
+});
+
+export function requireListChange(access: ListChangeAccess) {
+  return createMiddleware<ListsEnv, "/lists/:listId">(async (context, next) => {
+    context.set("lists", await listChangeContext(context, context.req.param("listId"), access));
+    await next();
+  });
+}
+
+export const listGuards = [requireAccount<ListsEnv>(refuse), openLists];
+
+export function accountRoutes<Bindings extends ListsDependencies = ListsDependencies>() {
+  return guardedRoutes(validatedRoutes<AccountEnv<Bindings>, ApiErrorCode>(), [
+    requireAccount(refuse),
+  ]);
+}
+
+export function listRoutes(...guards: MiddlewareHandler<ListsEnv>[]) {
+  return guardedRoutes(validatedRoutes<ListsEnv, ApiErrorCode>(), [...listGuards, ...guards]);
 }

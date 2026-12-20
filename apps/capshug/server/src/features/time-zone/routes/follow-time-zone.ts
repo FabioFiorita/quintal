@@ -1,7 +1,7 @@
 import { personTimeZoneSchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
-import { errorResponses, medicineRoutes, medicinesContext } from "../../medicines/routes/shared.ts";
+import { errorResponses, medicineRoutes } from "../../medicines/routes/shared.ts";
 import { followTimeZone } from "../domain.ts";
 
 const route = createRoute({
@@ -19,7 +19,7 @@ const route = createRoute({
   },
 });
 
-export const followTimeZoneRoute = medicineRoutes().openapi(route, async (context) => {
+export const followTimeZoneRoute = medicineRoutes("read").openapi(route, async (context) => {
   const { timeZone } = context.req.valid("json");
-  return context.json(await followTimeZone(await medicinesContext(context, "read"), timeZone), 200);
+  return context.json(await followTimeZone(context.var.medicines, timeZone), 200);
 });

@@ -1,8 +1,9 @@
-import type { Invite } from "@tastik/contracts";
+import { settleCachedQuery, startCachedChange } from "@quintal/api/client";
+import type { Invitation, Invite } from "@tastik/contracts";
 import { mutationOptions, useMutation } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { useTastikClient } from "../../provider.ts";
-import { refreshSharing } from "./keys.ts";
+import { pendingInvitationsKey, refreshSharing, sharingChange } from "./keys.ts";
 
 export interface InviteVariables {
   readonly listId: string;
@@ -11,8 +12,20 @@ export interface InviteVariables {
 
 export function inviteMutationOptions(client: TastikClient) {
   return mutationOptions({
+    ...sharingChange,
     mutationFn: ({ listId, invite }: InviteVariables) => client.invite(listId, invite),
-    onSettled: (_invitation, _error, _variables, _result, { client: queryClient }) =>
+    onMutate: (_variables, { client: queryClient }) => startCachedChange(queryClient),
+    onSuccess: (sent, { listId }, started, { client: queryClient }) => {
+      const key = pendingInvitationsKey(listId);
+      const pending = queryClient.getQueryData<Invitation[]>(key);
+      if (pending) {
+        settleCachedQuery(queryClient, key, started, [
+          ...pending.filter(({ id }) => id !== sent.id),
+          sent,
+        ]);
+      }
+    },
+    onSettled: (_invitation, _error, _variables, _started, { client: queryClient }) =>
       refreshSharing(queryClient),
   });
 }

@@ -10,7 +10,6 @@ import { jsonBody } from "@quintal/api/server";
 import { aiFailedCode } from "@quintal/ai/contracts";
 import { AiError, generateForAccount } from "@quintal/ai/server";
 import { reportRequestError } from "@quintal/integrations/server";
-import { requireSubscription, subscriptionsContext } from "@quintal/subscriptions/server";
 import { smartAddRequest } from "../ai.ts";
 import { addItems, listWithRoomForItems, tagIdNamed } from "../domain.ts";
 import {
@@ -20,7 +19,8 @@ import {
   errorResponses,
   listParams,
   listRoutes,
-  listChangeContext,
+  requireListChange,
+  requireSubscribed,
 } from "./shared.ts";
 
 const route = createRoute({
@@ -63,8 +63,7 @@ const previewRoute = createRoute({
 });
 
 async function propose(context: Context<ListsEnv>, listId: string, note: string) {
-  const lists = await listChangeContext(context, listId, "paid");
-  await requireSubscription(subscriptionsContext(context.env), lists.accountId);
+  const { lists } = context.var;
   const { list, tags } = await listWithRoomForItems(lists, listId);
   const answer = await generateForAccount(
     aiContext(context),
@@ -78,7 +77,7 @@ async function propose(context: Context<ListsEnv>, listId: string, note: string)
   return { lists, preview: previewDrafts(list.kind, note, answer?.items, tagIdNamed(tags)) };
 }
 
-export const smartAddRoute = listRoutes()
+export const smartAddRoute = listRoutes(requireListChange("paid"), requireSubscribed)
   .openapi(previewRoute, async (context) => {
     const { listId } = context.req.valid("param");
     const { preview } = await propose(context, listId, context.req.valid("json").note);

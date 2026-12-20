@@ -99,6 +99,20 @@ export function withAsNeededTaken(day: Today, taken: AsNeededTaken): Today {
   return { ...day, done: [...day.done, dose].sort((a, b) => a.dueAt.localeCompare(b.dueAt)) };
 }
 
+export function withoutMedicine(day: Today, medicineId: string): Today {
+  const kept = (dose: Dose) => dose.medicineId !== medicineId;
+  const groups = day.groups
+    .map((group) => ({ ...group, doses: group.doses.filter(kept) }))
+    .filter(({ doses }) => doses.length > 0);
+  return {
+    ...day,
+    groups,
+    missed: day.missed.filter(kept),
+    done: day.done.filter(kept),
+    left: groups.reduce((count, { doses }) => count + doses.length, 0),
+  };
+}
+
 export interface ResolvedDoses {
   readonly medicines: CachedChange<Medicines>;
   readonly days: readonly { readonly queryKey: QueryKey; readonly change: CachedChange<Today> }[];
@@ -241,14 +255,21 @@ export function undoCachedDoses(
   );
 }
 
+export function restoreCachedDays(
+  queryClient: QueryClient,
+  changed: Pick<ResolvedDoses, "days"> | undefined,
+) {
+  for (const { queryKey, change } of changed?.days ?? []) {
+    restoreCachedQuery(queryClient, queryKey, change);
+  }
+}
+
 export function restoreCachedDoses(queryClient: QueryClient, resolved: ResolvedDoses | undefined) {
   if (queryClient.isMutating(doseChange) > 1) {
     undoMedicinesChange(queryClient, undefined);
     return;
   }
-  for (const { queryKey, change } of resolved?.days ?? []) {
-    restoreCachedQuery(queryClient, queryKey, change);
-  }
+  restoreCachedDays(queryClient, resolved);
   undoMedicinesChange(queryClient, resolved?.medicines);
 }
 

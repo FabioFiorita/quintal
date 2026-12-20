@@ -3,7 +3,7 @@ import { createRoute } from "@hono/zod-openapi";
 import { subscriptionsContext } from "@quintal/subscriptions/server";
 import { readToday } from "../domain.ts";
 import { remindersStopFor } from "../../reminders/plan-ended.ts";
-import { errorResponses, medicineRoutes, medicinesContext } from "../../medicines/routes/shared.ts";
+import { errorResponses, medicineRoutes } from "../../medicines/routes/shared.ts";
 
 const route = createRoute({
   method: "get",
@@ -20,9 +20,9 @@ const route = createRoute({
   },
 });
 
-export const readTodayRoute = medicineRoutes().openapi(route, async (context) => {
+export const readTodayRoute = medicineRoutes("read").openapi(route, async (context) => {
   const { date } = context.req.valid("query");
-  const doses = await medicinesContext(context, "read");
+  const doses = context.var.medicines;
   const stop = await remindersStopFor(
     { subscriptions: subscriptionsContext(context.env), reminders: context.env.reminders },
     doses.accountId,

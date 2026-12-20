@@ -329,6 +329,57 @@ test("a new, copied or deleted list changes the lists without loading them again
   expect(queryClient.getQueryData<Lists>(listsKey)).toEqual(await client.listLists());
 });
 
+test("a new, copied or deleted list shows before the server answers and goes back when refused", async () => {
+  const { client, queryClient, listId } = await openGroceries();
+  const lists = () => queryClient.getQueryData<Lists>(listsKey)!;
+  const before = lists();
+  const copyId = client.newId();
+  const changes = [
+    {
+      operation: "createList" as const,
+      run: () =>
+        send(queryClient, createListMutationOptions(client), {
+          id: client.newId(),
+          name: "Budget",
+          kind: "calculator",
+        }),
+      shows: [{ name: "Budget", role: "owner", showTotal: true, itemCount: 0 }, { id: listId }],
+    },
+    {
+      operation: "duplicateList" as const,
+      run: () =>
+        send(queryClient, duplicateListMutationOptions(client), {
+          listId,
+          copy: { id: copyId, name: "Groceries Copy" },
+        }),
+      shows: [
+        { id: copyId, name: "Groceries Copy", shared: false, itemCount: 2, doneCount: 1 },
+        { id: listId },
+      ],
+    },
+    {
+      operation: "deleteList" as const,
+      run: () => send(queryClient, deleteListMutationOptions(client), listId),
+      shows: [],
+    },
+  ];
+  for (const { operation, run, shows } of changes) {
+    const refusal = Promise.withResolvers<never>();
+    const refusing = vi.spyOn(client, operation).mockImplementationOnce(() => refusal.promise);
+    const sending = run();
+    await vi.waitFor(() => expect(lists()).toMatchObject(shows));
+    expect(lists()).toHaveLength(shows.length);
+    expect(queryClient.isMutating()).toBe(1);
+
+    refusal.reject(new TastikApiError(409, { error: "list_limit_reached" }));
+    await expect(sending).rejects.toMatchObject({ status: 409 });
+    expect(lists()).toEqual(before);
+    await vi.waitFor(() => expect(queryClient.isFetching()).toBe(0));
+    expect(lists()).toEqual(before);
+    refusing.mockRestore();
+  }
+});
+
 test("with the list open live, an added item shows once and the list reloads once for the change", async () => {
   const { client, queryClient, listId, loads, detail } = await openGroceries({ live: true });
   const itemId = client.newId();

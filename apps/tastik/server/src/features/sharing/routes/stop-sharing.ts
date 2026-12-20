@@ -22,6 +22,6 @@ const route = createRoute({
 
 export const stopSharingRoute = listRoutes().openapi(route, async (context) => {
   const { listId } = context.req.valid("param");
-  await stopSharing(await sharingContext(context, "personal"), listId);
+  await stopSharing(sharingContext(context), listId);
   return context.body(null, 204);
 });

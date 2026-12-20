@@ -16,6 +16,7 @@ export const Route = createFileRoute("/welcome")({
     if ((await firstScreen(context)) !== "onboarding") throw redirect({ to: "/" });
     return { firstRunAccount: "ready" as const };
   },
+  preload: false,
   loader: ({ context }) => context.onboarding.saved(),
   component: OnboardingScreen,
   staticData: { screen: "onboarding" },

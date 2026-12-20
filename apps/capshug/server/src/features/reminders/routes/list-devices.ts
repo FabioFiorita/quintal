@@ -17,6 +17,6 @@ const route = createRoute({
   },
 });
 
-export const listDevicesRoute = medicineRoutes().openapi(route, async (context) =>
-  context.json(await listDevices(await devicesContext(context)), 200),
+export const listDevicesRoute = medicineRoutes("read").openapi(route, async (context) =>
+  context.json(await listDevices(devicesContext(context)), 200),
 );

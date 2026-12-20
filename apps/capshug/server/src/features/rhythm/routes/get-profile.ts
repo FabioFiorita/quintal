@@ -1,6 +1,6 @@
 import { rhythmProfileSchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
-import { errorResponses, medicineRoutes, medicinesContext } from "../../medicines/routes/shared.ts";
+import { errorResponses, medicineRoutes } from "../../medicines/routes/shared.ts";
 import { readProfile } from "../domain.ts";
 import { chapterLanguage, rhythmContext } from "./shared.ts";
 
@@ -17,12 +17,9 @@ const route = createRoute({
   },
 });
 
-export const getRhythmProfileRoute = medicineRoutes().openapi(route, async (context) =>
+export const getRhythmProfileRoute = medicineRoutes("read").openapi(route, async (context) =>
   context.json(
-    await readProfile(
-      rhythmContext(context, await medicinesContext(context, "read")),
-      chapterLanguage(context),
-    ),
+    await readProfile(rhythmContext(context, context.var.medicines), chapterLanguage(context)),
     200,
   ),
 );

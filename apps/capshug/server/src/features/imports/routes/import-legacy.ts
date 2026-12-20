@@ -34,9 +34,9 @@ const route = createRoute({
   },
 });
 
-export const importLegacyRoute = medicineRoutes().openapi(route, async (context) => {
+export const importLegacyRoute = medicineRoutes("read").openapi(route, async (context) => {
   const plan = normalizeLegacyImport(context.req.valid("json"));
-  const imports = await importsContext(context);
+  const imports = importsContext(context);
   const result = await importLegacy(imports, plan);
   if (result.alreadyImported) return context.json(result, 200);
   await awardReachedBadges(achievementsContext(context, imports), true);

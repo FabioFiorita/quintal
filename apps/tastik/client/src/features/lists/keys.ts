@@ -136,8 +136,51 @@ export function settleCachedLists(
   settleCached(queryClient, listsKey, before, change);
 }
 
+export function withoutList(listId: string) {
+  return (lists: Lists): Lists => lists.filter(({ id }) => id !== listId);
+}
+
+export function hideCachedList(queryClient: QueryClient, listId: string) {
+  return changeCachedQuery<Lists>(queryClient, listsKey, withoutList(listId));
+}
+
+export function restoreHiddenList(
+  queryClient: QueryClient,
+  before: CachedChange<Lists> | undefined,
+) {
+  restoreCachedQuery(queryClient, listsKey, before);
+}
+
 export function withListAdded(added: List) {
   return (lists: Lists): Lists => [added, ...lists.filter((list) => list.id !== added.id)];
+}
+
+export function showNewList(
+  queryClient: QueryClient,
+  added: (lists: Lists) => List | undefined,
+): Promise<CachedChange<Lists>> {
+  return changeCachedQuery<Lists>(queryClient, listsKey, (lists) => {
+    const list = added(lists);
+    return list ? withListAdded(list)(lists) : lists;
+  });
+}
+
+export function withdrawNewList(
+  queryClient: QueryClient,
+  started: CachedChange<Lists> | undefined,
+  listId: string,
+) {
+  settleCachedLists(queryClient, started, withoutList(listId));
+  void queryClient.invalidateQueries({ queryKey: listsKey, exact: true });
+}
+
+export function settleNewList(
+  queryClient: QueryClient,
+  started: CachedChange<Lists> | undefined,
+  list: List,
+) {
+  settleCachedLists(queryClient, started, withListAdded(list));
+  void queryClient.invalidateQueries({ queryKey: listKey(list.id), exact: true });
 }
 
 export function refreshLists(queryClient: QueryClient) {

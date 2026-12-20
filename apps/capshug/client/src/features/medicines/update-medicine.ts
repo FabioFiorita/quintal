@@ -1,4 +1,4 @@
-import type { UpdateMedicine } from "@capshug/contracts";
+import { unitForForm, type Medicine, type UpdateMedicine } from "@capshug/contracts";
 import { useMutation } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
 import { useCapshugClient } from "../../provider.ts";
@@ -9,9 +9,19 @@ export interface UpdateMedicineVariables {
   readonly changes: UpdateMedicine;
 }
 
+function updated({ version: _version, schedules: _schedules, ...changes }: UpdateMedicine) {
+  return (medicine: Medicine): Medicine => {
+    const defined = Object.entries(changes).filter(([, value]) => value !== undefined);
+    const next: Medicine = { ...medicine, ...Object.fromEntries(defined) };
+    return { ...next, unit: changes.unit ?? unitForForm(next.form, medicine.unit) };
+  };
+}
+
 export function updateMedicineMutationOptions(client: CapshugClient) {
-  return medicineChangeOptions(({ medicineId, changes }: UpdateMedicineVariables) =>
-    client.updateMedicine(medicineId, changes),
+  return medicineChangeOptions(
+    ({ medicineId, changes }: UpdateMedicineVariables) =>
+      client.updateMedicine(medicineId, changes),
+    ({ medicineId, changes }) => ({ medicineId, change: updated(changes) }),
   );
 }
 
