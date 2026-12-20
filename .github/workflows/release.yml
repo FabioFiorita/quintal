@@ -1,4 +1,5 @@
-# Deploy the selected product from a checked main commit. Only the deploy job
+# Deploy the selected product from a main commit that passed Check, which already ran the
+# server's and site's tests and built the web app. The deploy job builds what it ships, and only it
 # sees the Cloudflare token. See .agents/skills/release/SKILL.md.
 name: Release
 run-name: Deploy ${{ inputs.product }} to ${{ inputs.environment }}
@@ -55,31 +56,8 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
 
-  build:
-    needs: plan
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    permissions:
-      contents: read
-    env:
-      PRODUCT: ${{ needs.plan.outputs.product }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup
-      - name: Server builds for every environment and passes its tests
-        run: pnpm --filter "@$PRODUCT/server" run test
-      - name: Site builds and passes its tests
-        run: pnpm --filter "@$PRODUCT/site" run test
-      - name: Web app builds
-        if: needs.plan.outputs.product == 'tastik'
-        run: pnpm --filter @tastik/web run "build:$ENVIRONMENT"
-        env:
-          ENVIRONMENT: ${{ needs.plan.outputs.environment }}
-
   deploy:
-    needs: [plan, build]
+    needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
