@@ -3,7 +3,6 @@ import {
   compareNames,
   type CreateItem,
   isDone,
-  itemFields,
   newItemDefaults,
   versionedItemFields,
   type Item,
@@ -62,7 +61,7 @@ export function itemOf(record: ItemRecord): Item {
   }
 }
 
-export function recordOf(item: Item, previous?: ItemRecord): ItemRecord {
+function recordOf(item: Item, previous?: ItemRecord): ItemRecord {
   const kept = previous ?? { done: null, count: null, step: null, amount: null, stage: null };
   const { id, listId, kind, name, notes, url, tagId, addedBy, version, createdAt, updatedAt } =
     item;
@@ -92,7 +91,7 @@ export function recordOf(item: Item, previous?: ItemRecord): ItemRecord {
   }
 }
 
-export function convertedRecord(record: ItemRecord, kind: ItemKind): ItemRecord {
+function convertedRecord(record: ItemRecord, kind: ItemKind): ItemRecord {
   if (record.kind === kind) return record;
   const filled = {
     ...record,
@@ -106,13 +105,6 @@ export function convertedRecord(record: ItemRecord, kind: ItemKind): ItemRecord 
   }
   const done = record.kind === "kanban" ? record.stage === "done" : (record.done ?? false);
   return { ...filled, kind, done };
-}
-
-export function fieldsOutsideKind(kind: Item["kind"], input: UpdateItem): string[] {
-  const allowed: readonly string[] = itemFields[kind];
-  return (["done", "count", "step", "amount", "stage"] as const).filter(
-    (field) => input[field] !== undefined && !allowed.includes(field),
-  );
 }
 
 export function isEdit(changes: UpdateItem) {

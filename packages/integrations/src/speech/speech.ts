@@ -2,12 +2,7 @@ export const speechLocales = { en: "en-US", "pt-BR": "pt-BR" } as const;
 
 export type SpeechLanguage = keyof typeof speechLocales;
 
-export const speechErrorCodes = [
-  "not_supported",
-  "permission_denied",
-  "no_speech",
-  "failed",
-] as const;
+const speechErrorCodes = ["not_supported", "permission_denied", "no_speech", "failed"] as const;
 
 export type SpeechErrorCode = (typeof speechErrorCodes)[number];
 

@@ -6,7 +6,7 @@ const { amount, stage } = itemValueSchemas;
 const itemBase = { id: z.uuid(), name: z.string() };
 const done = z.boolean();
 
-export const widgetItemSchema = z.discriminatedUnion("kind", [
+const widgetItemSchema = z.discriminatedUnion("kind", [
   z.object({ ...itemBase, kind: z.literal("simple"), done }),
   z.object({
     ...itemBase,
@@ -19,7 +19,7 @@ export const widgetItemSchema = z.discriminatedUnion("kind", [
   z.object({ ...itemBase, kind: z.literal("kanban"), stage }),
 ]);
 
-export const widgetListSchema = listSchema
+const widgetListSchema = listSchema
   .pick({
     id: true,
     name: true,

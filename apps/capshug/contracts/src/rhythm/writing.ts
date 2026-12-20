@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { ReportLanguage } from "../reports/schemas.ts";
 import type { ChapterFact } from "./schemas.ts";
 
-export const chapterSentenceLength = 140;
+const chapterSentenceLength = 140;
 
 export const chapterInstructions = `You write the chapters of "Your rhythm" in Capshug, an app that reminds people to take their medicines.
 You get a few facts about one person's doses. Write one short, kind sentence for each fact, in the same order, speaking to the person as "you".

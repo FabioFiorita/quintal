@@ -5,7 +5,7 @@ import type { CapshugClient } from "../../client.ts";
 import { useCapshugClient } from "../../provider.ts";
 import { rhythmProfileKey } from "./keys.ts";
 
-export function rhythmProfileQueryOptions(client: CapshugClient) {
+function rhythmProfileQueryOptions(client: CapshugClient) {
   return queryOptions({
     queryKey: rhythmProfileKey,
     queryFn: ({ signal }) => client.rhythmProfile(signal),
@@ -24,7 +24,7 @@ export async function writeChapterSentences(
   return client.writeChapter(chapter.milestone);
 }
 
-export function writeChapterMutationOptions(client: CapshugClient) {
+function writeChapterMutationOptions(client: CapshugClient) {
   return mutationOptions({
     mutationFn: (chapter: RhythmChapter) => writeChapterSentences(client, chapter),
     onMutate: (_variables, { client: queryClient }) => startCachedChange(queryClient),

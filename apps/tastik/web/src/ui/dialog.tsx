@@ -8,13 +8,7 @@ import {
   DialogFooter as ShadcnDialogFooter,
 } from "@quintal/ui/shadcn/dialog";
 
-export {
-  Dialog,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@quintal/ui/shadcn/dialog";
+export { Dialog, DialogDescription, DialogHeader, DialogTitle } from "@quintal/ui/shadcn/dialog";
 
 export function DialogContent({
   closeLabel,

@@ -22,7 +22,7 @@ const catalogFile = "pnpm-workspace.yaml";
 const addingATool =
   "A well-known library, or one people commonly use for the job, needs no approval: name it with its reason in the PR description. If it does the same job as a tool the repo already uses, ask the owner under the PR's Open questions instead.";
 
-export const settledChoices: readonly Choice[] = [
+const settledChoices: readonly Choice[] = [
   {
     settled: "Quintal is plain TypeScript, with Zod for data and Hono for HTTP, not Effect",
     why: "every product is written one way and agents copy what they find.",
@@ -255,7 +255,7 @@ interface VersionLimit {
   readonly why: string;
 }
 
-export const versionLimits: readonly VersionLimit[] = [
+const versionLimits: readonly VersionLimit[] = [
   {
     names: ["react-native-purchases", "react-native-purchases-ui"],
     belowMajor: 12,

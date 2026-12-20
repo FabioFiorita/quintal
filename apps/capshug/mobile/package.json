@@ -82,7 +82,6 @@
     "@rolldown/plugin-babel": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
-    "babel-plugin-react-compiler": "catalog:",
     "lucide-react": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"

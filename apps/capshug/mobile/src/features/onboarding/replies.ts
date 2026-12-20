@@ -9,7 +9,7 @@ export interface ReplyFacts {
   readonly counted: boolean;
 }
 
-export function replyFor(t: Translate, trouble: Trouble, facts: ReplyFacts): string {
+function replyFor(t: Translate, trouble: Trouble, facts: ReplyFacts): string {
   const whenNeeded = facts.repetition === "when_needed";
   switch (trouble) {
     case "forgetting":

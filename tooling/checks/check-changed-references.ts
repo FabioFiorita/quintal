@@ -13,10 +13,7 @@ function reference(from: string, to: string): Reference {
   return { from, to: to.startsWith(".") ? posix.join(posix.dirname(from), to) : to };
 }
 
-export function checkReferences(
-  manifest: string,
-  scripts: Readonly<Record<string, string>>,
-): Reference[] {
+function checkReferences(manifest: string, scripts: Readonly<Record<string, string>>): Reference[] {
   const run = new Set(["typecheck", "test"]);
   for (const name of run) {
     for (const [, called = ""] of (scripts[name] ?? "").matchAll(/\bpnpm (?:run )?([\w:-]+)/g))

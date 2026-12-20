@@ -130,7 +130,7 @@ export const scheduleErrorCodes = [
 
 export type ScheduleErrorCode = (typeof scheduleErrorCodes)[number];
 
-export const medicineErrorCodes = [
+const medicineErrorCodes = [
   "not_signed_in",
   "invalid_input",
   "too_many_changes",
@@ -218,7 +218,7 @@ const boxSize = stockAdded
     "How many come in a full box, in the medicine's unit: the pack the bubbles and the level count from, and the quantity a refill offers. Null when unknown.",
   );
 
-export const doseTimeSchema = z.object({ time: wallTime, amount });
+const doseTimeSchema = z.object({ time: wallTime, amount });
 
 const scheduleBase = {
   id: deviceIdSchema.describe(
@@ -280,7 +280,7 @@ const afterLastSchedule = z.object({
 
 const asNeededSchedule = z.object({ ...scheduleBase, kind: z.literal("as_needed") });
 
-export const scheduleInputSchema = z.discriminatedUnion("kind", [
+const scheduleInputSchema = z.discriminatedUnion("kind", [
   timesSchedule,
   intervalSchedule,
   afterLastSchedule,
@@ -491,7 +491,7 @@ export const scheduleSchema = z.discriminatedUnion("kind", [
   asNeededSchedule.extend({ label: z.string().nullable(), effectiveFrom: instant }),
 ]);
 
-export const pauseSchema = z.object({ startsAt: instant, endsAt: instant.nullable() });
+const pauseSchema = z.object({ startsAt: instant, endsAt: instant.nullable() });
 
 export const medicineSchema = z.object({
   id: z.uuid(),
@@ -596,7 +596,7 @@ export const catalogSearchSchema = z.object({
     ),
 });
 
-export const catalogMedicineSchema = z.object({
+const catalogMedicineSchema = z.object({
   name: z.string().max(limits.nameLength),
   activeIngredient: z.string().min(1).max(limits.ingredientLength).nullable(),
   catalogCode: z.string().max(limits.catalogCodeLength),

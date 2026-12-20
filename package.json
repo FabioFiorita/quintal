@@ -19,6 +19,7 @@
     "lint:old-names": "node tooling/checks/old-names.ts",
     "lint:agent-text": "node tooling/checks/agent-text.ts",
     "lint:eas-sync-commands": "node tooling/checks/eas-sync-commands.ts",
+    "lint:knip": "knip",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "shadcn:add": "node tooling/lint/shadcn-generated.ts add",
@@ -29,6 +30,7 @@
   },
   "devDependencies": {
     "@shadcn/lint": "catalog:",
+    "knip": "catalog:",
     "lefthook": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",

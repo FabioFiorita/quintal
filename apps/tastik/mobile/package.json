@@ -17,7 +17,6 @@
   },
   "dependencies": {
     "@bacons/apple-targets": "catalog:",
-    "@better-auth/expo": "catalog:",
     "@expo-google-fonts/figtree": "catalog:",
     "@quintal/ai": "workspace:*",
     "@quintal/api": "workspace:*",
@@ -34,7 +33,6 @@
     "@tastik/client": "workspace:*",
     "@tastik/contracts": "workspace:*",
     "@tastik/i18n": "workspace:*",
-    "better-auth": "catalog:",
     "expo": "catalog:",
     "expo-apple-authentication": "catalog:",
     "expo-clipboard": "catalog:",
@@ -85,7 +83,6 @@
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/semver": "catalog:",
-    "babel-plugin-react-compiler": "catalog:",
     "lucide-react": "catalog:",
     "semver": "catalog:",
     "typescript": "catalog:",

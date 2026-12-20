@@ -2,14 +2,14 @@ import { z } from "zod";
 import { badges } from "../achievements/schemas.ts";
 import { localDate, medicineColors } from "../medicines/schemas.ts";
 
-export const dayCompleteness = ["all", "some", "none", "nothingDue"] as const;
+const dayCompleteness = ["all", "some", "none", "nothingDue"] as const;
 
 export type DayCompleteness = (typeof dayCompleteness)[number];
 
 const count = z.int().min(0);
 const percent = z.int().min(0).max(100);
 
-export const rhythmDaySchema = z.object({
+const rhythmDaySchema = z.object({
   date: localDate,
   due: count.describe(
     "Scheduled doses due that day that have settled: taken, skipped or missed. As-needed doses and doses still pending are left out.",
@@ -22,7 +22,7 @@ export const rhythmDaySchema = z.object({
     ),
 });
 
-export const rhythmMedicineSchema = z.object({
+const rhythmMedicineSchema = z.object({
   medicineId: z.uuid(),
   name: z.string(),
   color: z.enum(medicineColors),
@@ -80,8 +80,8 @@ export type RhythmDay = z.infer<typeof rhythmDaySchema>;
 export type RhythmMedicine = z.infer<typeof rhythmMedicineSchema>;
 export type Rhythm = z.infer<typeof rhythmSchema>;
 
-export const chapterMilestones = [50, 200, 500, 1000] as const;
-export const partsOfDay = ["morning", "afternoon", "evening", "night"] as const;
+const chapterMilestones = [50, 200, 500, 1000] as const;
+const partsOfDay = ["morning", "afternoon", "evening", "night"] as const;
 
 export type ChapterMilestone = (typeof chapterMilestones)[number];
 export type PartOfDay = (typeof partsOfDay)[number];

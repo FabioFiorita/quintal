@@ -94,7 +94,6 @@ export type { EarnedBadge } from "./src/features/achievements/achievements.pure.
 export {
   catalogSample,
   createLocalCatalog,
-  losartanaInCatalog,
   type CatalogEntry,
 } from "./src/integrations/catalog/local.pure.ts";
 export {

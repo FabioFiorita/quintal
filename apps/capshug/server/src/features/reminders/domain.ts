@@ -137,7 +137,7 @@ export interface ReminderPreferences {
   progressNotifications: boolean;
 }
 
-export const defaultReminderPreferences: ReminderPreferences = {
+const defaultReminderPreferences: ReminderPreferences = {
   lowStockAlerts: true,
   progressNotifications: true,
 };

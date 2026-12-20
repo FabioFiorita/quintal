@@ -1,8 +1,6 @@
 export {
   aiChoiceOnDevice,
-  aiChoiceStorageKey,
   askBeforeAi,
-  defaultAiChoice,
   type AiChoice,
   type AiChoiceOnDevice,
   type AiChoiceStorage,

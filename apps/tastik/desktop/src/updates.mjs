@@ -28,7 +28,7 @@ function nextPage(link) {
  * @param {{ releases: string, channel: string, fetch: Fetch, includeBetas?: boolean }} options
  * @returns {Promise<{ version: string, feed: string } | undefined>}
  */
-export async function newestRelease({ releases, channel, fetch, includeBetas = false }) {
+async function newestRelease({ releases, channel, fetch, includeBetas = false }) {
   /** @type {string | undefined} */
   let page = releases;
   for (let count = 0; page !== undefined && count < mostPages; count++) {

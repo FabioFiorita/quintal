@@ -32,7 +32,7 @@ export interface AddAttachmentVariables {
   readonly attachment: NewAttachment;
 }
 
-export function addAttachmentMutationOptions(client: TastikClient) {
+function addAttachmentMutationOptions(client: TastikClient) {
   return mutationOptions({
     ...attachmentChange,
     mutationFn: ({ listId, itemId, attachment }: AddAttachmentVariables) =>
@@ -50,7 +50,7 @@ export function addAttachmentMutationOptions(client: TastikClient) {
   });
 }
 
-export function useAddAttachment() {
+function useAddAttachment() {
   return useMutation(addAttachmentMutationOptions(useTastikClient()));
 }
 
@@ -81,7 +81,7 @@ function attachProblemCode(error: unknown): AttachProblemCode | null {
   return "failed";
 }
 
-export function attachmentTooLarge(file: Blob) {
+function attachmentTooLarge(file: Blob) {
   return file.size > limits.attachmentBytes;
 }
 
@@ -127,7 +127,7 @@ export interface DeleteAttachmentVariables {
   readonly attachmentId: string;
 }
 
-export function deleteAttachmentMutationOptions(client: TastikClient) {
+function deleteAttachmentMutationOptions(client: TastikClient) {
   return mutationOptions({
     ...attachmentChange,
     mutationFn: ({ listId, itemId, attachmentId }: DeleteAttachmentVariables) =>

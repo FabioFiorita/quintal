@@ -41,7 +41,7 @@ export const listColors = [
 ] as const;
 export const listSorts = ["created", "updated", "name"] as const;
 export const itemSorts = ["manual", "created", "updated", "name"] as const;
-export const roles = ["owner", "editor"] as const;
+const roles = ["owner", "editor"] as const;
 
 export type ListKind = (typeof listKinds)[number];
 export type ListIcon = (typeof listIcons)[number];
@@ -91,7 +91,7 @@ export const newItemDefaults = {
   kanban: { stage: "todo" },
 } as const;
 
-export const apiErrorCodes = [
+const apiErrorCodes = [
   "not_signed_in",
   "invalid_input",
   "list_not_found",
@@ -135,8 +135,8 @@ export type ApiErrorCode =
   | (typeof assistantErrorCodes)[number]
   | AiErrorCode;
 
-export const invalidNameCode = "invalid_name";
-export const invalidUrlCode = "invalid_url";
+const invalidNameCode = "invalid_name";
+const invalidUrlCode = "invalid_url";
 
 export const nameSchema = spacedTextSchema
   .refine((value) => value.length >= 1 && value.length <= limits.nameLength, {
@@ -259,7 +259,7 @@ export const listSchema = z.object({
 export const listsSchema = z.array(listSchema).max(limits.listsPerAccount);
 export const tagSchema = z.object({ id: z.uuid(), name: z.string() });
 
-export const memberSchema = z.object({
+const memberSchema = z.object({
   id: z.string(),
   name: z.string().describe("Empty until the person gives a name."),
   email: z.string(),
@@ -644,7 +644,7 @@ export function itemFromDraft(
   return { ...kindFromDraft(listKind, draft), ...detailsFromDraft(draft, tagIdNamed) };
 }
 
-export function firstSmartAddDrafts(drafts: readonly SmartAddDraft[]) {
+function firstSmartAddDrafts(drafts: readonly SmartAddDraft[]) {
   return {
     drafts: drafts.slice(0, limits.smartAddItems),
     cut: drafts.length > limits.smartAddItems,
@@ -699,7 +699,7 @@ export const invitationSchema = z.object({
 
 export const invitationsSchema = z.array(invitationSchema).max(limits.collaboratorsPerList);
 
-export const receivedInvitationSchema = z.object({
+const receivedInvitationSchema = z.object({
   id: z.uuid(),
   list: listSchema.pick({ id: true, name: true, kind: true, icon: true, color: true }),
   from: z.object({ name: z.string(), email: z.string() }).describe("The list's owner."),
@@ -773,7 +773,7 @@ const listReference = listSchema.pick({
   color: true,
 });
 
-export const searchResultSchema = z.discriminatedUnion("match", [
+const searchResultSchema = z.discriminatedUnion("match", [
   z.object({ match: z.literal("list"), list: listReference }),
   z.object({ match: z.literal("item"), list: listReference, item: itemSchema }),
   z.object({ match: z.literal("tag"), list: listReference, tag: tagSchema }),

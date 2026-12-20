@@ -21,7 +21,7 @@ export interface LocalSubscriptionProduct {
   requireAccount(): void;
 }
 
-export const localPortalUrl = "https://portal.revenuecat.local/subscription";
+const localPortalUrl = "https://portal.revenuecat.local/subscription";
 const appStoreUrl = "https://apps.apple.com/account/subscriptions";
 
 export function localSubscription(

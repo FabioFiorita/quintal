@@ -42,7 +42,6 @@
     "@tastik/i18n": "workspace:*",
     "@ui-sdk/core": "catalog:",
     "@ui-sdk/react": "catalog:",
-    "class-variance-authority": "catalog:",
     "cn": "catalog:",
     "lucide-react": "catalog:",
     "motion": "catalog:",

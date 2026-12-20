@@ -454,7 +454,7 @@ export function boxSizeStartingAt(stock: number | null) {
   return stock !== null && stock > 0 ? Math.round(stock * 1000) / 1000 : null;
 }
 
-export function lastPriceOf(marks: StockMark[]) {
+function lastPriceOf(marks: StockMark[]) {
   for (const { priceCents, currency } of marks.toReversed()) {
     if (priceCents !== null && currency !== null) return { priceCents, currency };
   }
@@ -501,7 +501,7 @@ function startOfToday(state: Pick<MedicineState, "timeZone">, now: string) {
   return startOfDay(localDateOf(now, state.timeZone), state.timeZone);
 }
 
-export function planAheadUntil(timeZone: string, now: string) {
+function planAheadUntil(timeZone: string, now: string) {
   return startOfDay(addDays(localDateOf(now, timeZone), planAheadDays + 1), timeZone);
 }
 
@@ -517,7 +517,7 @@ export function planMedicineDoses(
   return planDoses(planInput(state, now, from, planAheadUntil(state.timeZone, now)));
 }
 
-export function nextDoseAt(state: MedicineState, now: string) {
+function nextDoseAt(state: MedicineState, now: string) {
   const { medicine } = state;
   if (medicine.status === "archived" || isFinished(state, now)) return null;
   const pause = pauseInForce(state.pauses[0] ?? null, now);

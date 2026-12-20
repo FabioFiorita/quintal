@@ -4,9 +4,9 @@ import type { RevenueCat } from "./domain.ts";
 
 const hour = 60 * 60 * 1000;
 
-export const remindBeforeTrialEndsMs = 48 * hour;
+const remindBeforeTrialEndsMs = 48 * hour;
 
-export const cancelBeforeTrialEndsMs = 24 * hour;
+const cancelBeforeTrialEndsMs = 24 * hour;
 
 const claimLapsesAfterMs = 15 * 60 * 1000;
 

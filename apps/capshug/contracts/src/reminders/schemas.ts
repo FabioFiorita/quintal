@@ -14,7 +14,7 @@ export type DevicePlatform = (typeof devicePlatforms)[number];
 export type DeviceLanguage = (typeof deviceLanguages)[number];
 export type SnoozeMinutes = (typeof snoozeMinutes)[number];
 
-export const pushTokenSchema = z
+const pushTokenSchema = z
   .string()
   .regex(/^Expo(?:nent)?PushToken\[[^\]]{1,200}\]$/)
   .describe("The Expo push token the phone got for this app.");

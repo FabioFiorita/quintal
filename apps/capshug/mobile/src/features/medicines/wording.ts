@@ -31,7 +31,7 @@ export function leftText(t: Translate, locale: Locale, stock: number, unit: Medi
     : t("medicines.leftWithUnit", { amount, unit: unitWord(t, unit, left) });
 }
 
-export function runsOutText(t: Translate, runsOut: RunsOut) {
+function runsOutText(t: Translate, runsOut: RunsOut) {
   switch (runsOut.kind) {
     case "ranOut":
       return t("medicines.ranOut");
@@ -44,7 +44,7 @@ export function runsOutText(t: Translate, runsOut: RunsOut) {
   }
 }
 
-export function courseEndText(t: Translate, locale: Locale, end: CourseEnd) {
+function courseEndText(t: Translate, locale: Locale, end: CourseEnd) {
   if (end.kind === "finished") return t("medicines.finished");
   if (end.daysLeft <= 0) return t("medicines.endsToday");
   if (end.daysLeft === 1) return t("medicines.endsTomorrow");

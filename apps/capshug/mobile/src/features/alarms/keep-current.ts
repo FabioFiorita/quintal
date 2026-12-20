@@ -20,7 +20,7 @@ export const alarmAccessKey = ["capshug-phone", "alarm-access"] as const;
 
 const daysToLoad = Array.from({ length: alarmHorizonDays + 2 }, (_, index) => index - 1);
 
-export function phoneAlarm(
+function phoneAlarm(
   t: Translate,
   plan: PlannedAlarm,
   names: ReadonlyMap<string, string>,

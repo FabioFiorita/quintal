@@ -4,7 +4,7 @@ import { expect } from "vitest";
 import type { CapshugClient } from "../../../client.ts";
 import { CapshugApiError } from "../../../errors.ts";
 
-export async function rejectsWith(promise: Promise<unknown>, status: number, error: ApiErrorCode) {
+async function rejectsWith(promise: Promise<unknown>, status: number, error: ApiErrorCode) {
   await expect(promise).rejects.toBeInstanceOf(CapshugApiError);
   await expect(promise).rejects.toMatchObject({ status, body: { error } });
 }

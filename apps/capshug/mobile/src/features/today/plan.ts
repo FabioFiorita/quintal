@@ -26,7 +26,7 @@ export function nextScheduledDose(medicines: readonly Medicine[], now: string) {
   );
 }
 
-export function isMissedBy(dose: Dose, now: string) {
+function isMissedBy(dose: Dose, now: string) {
   return dose.missedAt !== null && Date.parse(dose.missedAt) <= Date.parse(now);
 }
 

@@ -81,7 +81,7 @@ const badge = (n: number, kind: string, earned: string): OldRow => ({
   earned_at: earned,
 });
 
-export const everydayMedicines = {
+const everydayMedicines = {
   medications: [
     medication(1, {
       name: "Losartana",
@@ -219,7 +219,7 @@ const fiveZeroZeroPlan = (row: OldRow) => {
   return kept;
 };
 
-export const fiveZeroZeroMedicines = {
+const fiveZeroZeroMedicines = {
   medications: everydayMedicines.medications.map(fiveZeroZeroMedication),
   schedule_plans: everydayMedicines.schedule_plans
     .filter((row) => row.ends_at === null)

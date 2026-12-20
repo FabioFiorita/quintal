@@ -4,7 +4,7 @@ import { medicineTests } from "./medicines-testing.ts";
 import { readingTests } from "./reading-testing.ts";
 import { stockTests } from "./stock-testing.ts";
 
-export { catalogForSuite, testCapshugCatalog } from "./catalog-testing.ts";
+export { testCapshugCatalog } from "./catalog-testing.ts";
 export {
   asNeeded,
   daily,

@@ -13,7 +13,7 @@ export interface Device {
   version: string | number;
 }
 
-export function liquidGlassHeader({ platform, version }: Device): boolean {
+function liquidGlassHeader({ platform, version }: Device): boolean {
   return platform === "ios" && Number.parseInt(String(version), 10) >= 26;
 }
 

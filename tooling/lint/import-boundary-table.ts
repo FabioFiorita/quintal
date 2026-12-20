@@ -443,12 +443,11 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: app,
-    unless: reactHookOwner,
     mode: "deny",
     modules: /^react$/,
     names: ["useMemo", "useCallback"],
     message:
-      "Derive during render. The React Compiler memoizes values and callbacks. Only src/ui/hooks is exempt.",
+      "Derive during render. The React Compiler memoizes values and callbacks everywhere, including in src/ui/hooks.",
   },
   {
     files: app,

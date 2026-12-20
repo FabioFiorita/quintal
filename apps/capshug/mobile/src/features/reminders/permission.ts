@@ -5,15 +5,15 @@ import { alarmAccessKey } from "../alarms/keep-current.ts";
 import type { Notifications } from "../../integrations/notifications/notifications.ts";
 import { useIntegrations } from "../../integrations/provider.ts";
 
-export const notificationPermissionKey = ["capshug-phone", "notification-permission"] as const;
-export const criticalAlertsKey = ["capshug-phone", "critical-alerts"] as const;
+const notificationPermissionKey = ["capshug-phone", "notification-permission"] as const;
+const criticalAlertsKey = ["capshug-phone", "critical-alerts"] as const;
 
 export interface SavedReminders {
   schedules: readonly { kind: string }[];
   alert?: AlertKind;
 }
 
-export function remindsOnSchedule(schedules: readonly { kind: string }[] | undefined) {
+function remindsOnSchedule(schedules: readonly { kind: string }[] | undefined) {
   return schedules?.some(({ kind }) => kind !== "as_needed") ?? false;
 }
 

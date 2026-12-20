@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { instant } from "../medicines/schemas.ts";
 
-export const achievementTargets = {
+const achievementTargets = {
   onTimeTotal: [10, 25, 50, 100, 200, 300, 400, 500, 1000],
   onTimeStreak: [3, 7, 14, 30, 60, 90, 180, 365],
   takenTotal: [10, 25, 50, 100, 200, 300, 400, 500, 1000],
@@ -27,12 +27,12 @@ export const badges = badgeTargets.map(({ badge }) => badge) as [Badge, ...Badge
 
 const count = z.int().min(0);
 
-export const earnedBadgeSchema = z.object({
+const earnedBadgeSchema = z.object({
   badge: z.enum(badges),
   earnedAt: instant.describe("When the server first saw the badge reached. It never changes."),
 });
 
-export const trackProgressSchema = z.object({
+const trackProgressSchema = z.object({
   current: count,
   next: z
     .object({ badge: z.enum(badges), target: z.int().min(1) })

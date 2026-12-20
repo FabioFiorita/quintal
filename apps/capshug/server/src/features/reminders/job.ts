@@ -28,11 +28,11 @@ import { localDateOf } from "../medicines/occurrences.pure.ts";
 import { reportJobError, type ServerErrorReporting } from "@quintal/integrations/server";
 
 export const noticesPerRun = 500;
-export const dailyNoticePeoplePerRun = 20;
-export const keepDeliveriesDays = 7;
+const dailyNoticePeoplePerRun = 20;
+const keepDeliveriesDays = 7;
 export const reminderJobName = "reminders";
-export const pushStep = { where: "job", task: `${reminderJobName} push` } as const;
-export const receiptStep = { where: "job", task: `${reminderJobName} receipts` } as const;
+const pushStep = { where: "job", task: `${reminderJobName} push` } as const;
+const receiptStep = { where: "job", task: `${reminderJobName} receipts` } as const;
 
 export interface ReminderJobContext extends PushContext {
   reminders: ReminderStore;
@@ -124,7 +124,7 @@ async function accountNotices(
   return messages;
 }
 
-export async function sendDoseNotices(context: ReminderJobContext, now: string) {
+async function sendDoseNotices(context: ReminderJobContext, now: string) {
   const notices = await context.reminders.dueNotices(now, noticesPerRun);
   if (notices.length === 0) return;
   const groups = noticeGroups(notices, now);
@@ -211,7 +211,7 @@ async function dailyNotices(
   });
 }
 
-export async function sendDailyNotices(context: ReminderJobContext, now: string) {
+async function sendDailyNotices(context: ReminderJobContext, now: string) {
   const people = await context.reminders.peopleForDailyNotices(now, dailyNoticePeoplePerRun);
   if (people.length === 0) return;
   await context.reminders.setNextDailyNotices(

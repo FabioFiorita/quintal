@@ -4,7 +4,7 @@ import type { IdTokenSignIn, SocialSignInLink } from "../contracts/schemas.ts";
 import type { AccountClient } from "./account.ts";
 import type { AccountScope } from "./session.ts";
 
-export function signInMethodsKey<Prefix extends string>(prefix: Prefix) {
+function signInMethodsKey<Prefix extends string>(prefix: Prefix) {
   return [prefix, "sign-in-methods"] as const;
 }
 
@@ -28,7 +28,7 @@ export function addSignInMethodMutationOptions(account: AccountClient, scope: Ac
   });
 }
 
-export function addSignInMethodLinkMutationOptions(account: AccountClient) {
+function addSignInMethodLinkMutationOptions(account: AccountClient) {
   return mutationOptions({
     mutationFn: (input: SocialSignInLink) => account.addSignInMethodLink(input),
   });

@@ -23,7 +23,7 @@ export interface LiveContext extends ListsContext {
   tickets: LiveTickets;
 }
 
-export const ticketLifetime = 60_000;
+const ticketLifetime = 60_000;
 
 export async function liveTicket(context: LiveContext, listId: string) {
   await accessibleList(context, listId);

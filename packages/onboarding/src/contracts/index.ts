@@ -1,4 +1,4 @@
-export { onboardingEvent, onboardingEventSchemas, type OnboardingEvent } from "./events.ts";
+export { onboardingEventSchemas, type OnboardingEvent } from "./events.ts";
 export {
   answerLimits,
   answerProblem,

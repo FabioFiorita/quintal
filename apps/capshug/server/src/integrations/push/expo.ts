@@ -10,9 +10,9 @@ import {
 
 export const expoPushUrl = "https://exp.host/--/api/v2/push/send";
 export const expoReceiptsUrl = "https://exp.host/--/api/v2/push/getReceipts";
-export const expoMessagesPerRequest = 100;
-export const expoReceiptsPerRequest = 1000;
-export const expoTimeoutMs = 10_000;
+const expoMessagesPerRequest = 100;
+const expoReceiptsPerRequest = 1000;
+const expoTimeoutMs = 10_000;
 
 interface ExpoResult {
   status?: unknown;

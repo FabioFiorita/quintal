@@ -168,6 +168,7 @@ test.each([
   ".agents/skills/verify-web/cli.ts",
   ".github/workflows/release.yml",
   ".oxlintrc.json",
+  "knip.jsonc",
   "lefthook.yml",
 ])("a change to %s, which no app uses, runs the tooling tests and repository lint", (path) => {
   expect(plannedShards([path])).toEqual(["repo", "shared"]);

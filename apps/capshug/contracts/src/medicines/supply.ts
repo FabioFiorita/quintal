@@ -27,7 +27,7 @@ export function dailyUse(schedules: readonly Schedule[]) {
 
 export type Supply = Pick<Medicine, "stock" | "schedules" | "status" | "finished" | "lowStockDays">;
 
-export function daysOfStockLeft({ stock, schedules, status, finished }: Supply) {
+function daysOfStockLeft({ stock, schedules, status, finished }: Supply) {
   if (stock === null || status !== "active" || finished) return null;
   const perDay = dailyUse(schedules);
   return perDay === null ? null : stock / perDay;

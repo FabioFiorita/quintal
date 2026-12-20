@@ -24,7 +24,7 @@ const AnimatedLine = Animated.createAnimatedComponent(Line);
 type NativeGroupProps = GProps & { matrix?: number[] };
 const AnimatedGroup = Animated.createAnimatedComponent(G as ComponentType<NativeGroupProps>);
 
-export function useReducedMotion(): boolean {
+function useReducedMotion(): boolean {
   return useSystemReducedMotion();
 }
 

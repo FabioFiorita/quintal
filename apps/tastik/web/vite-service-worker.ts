@@ -5,11 +5,11 @@ import { normalizePath, type Plugin } from "vite";
 import { backgroundColors, webTokens } from "../../../tooling/lint/mobile-tokens.ts";
 
 const styles = new URL("./src/theme.css", import.meta.url);
-export const serviceWorkerFile = "sw.js";
-export const manifestFile = "manifest.webmanifest";
+const serviceWorkerFile = "sw.js";
+const manifestFile = "manifest.webmanifest";
 const cachePrefix = "tastik-shell-";
 
-export const icons = [
+const icons = [
   { src: "icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
   { src: "icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
   { src: "icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
@@ -52,7 +52,7 @@ export interface WorkerScope {
   addEventListener(type: "fetch", listener: (event: FetchEvent) => void): void;
 }
 
-export function serviceWorker(
+function serviceWorker(
   scope: WorkerScope,
   files: readonly string[],
   cacheName: string,

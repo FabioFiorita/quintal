@@ -288,7 +288,7 @@ export function refreshListNow(queryClient: QueryClient, listId: string) {
   void queryClient.invalidateQueries({ queryKey: listsKey, exact: true });
 }
 
-export function refreshStaleLists(queryClient: QueryClient) {
+function refreshStaleLists(queryClient: QueryClient) {
   if (listChangesSending(queryClient) > 1) return;
   const stale = staleListsOf(queryClient);
   for (const listId of stale) refreshListNow(queryClient, listId);

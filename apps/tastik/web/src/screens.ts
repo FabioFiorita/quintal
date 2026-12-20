@@ -1,9 +1,4 @@
-export const signedOutScreens = [
-  "onboarding",
-  "sign_in",
-  "forgot_password",
-  "reset_password",
-] as const;
+const signedOutScreens = ["onboarding", "sign_in", "forgot_password", "reset_password"] as const;
 
 export const screens = [
   ...signedOutScreens,

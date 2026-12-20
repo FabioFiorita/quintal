@@ -14,7 +14,6 @@ export {
   Rise,
   useBeats,
   useLoop,
-  useReducedMotion,
   type DrawnStrokeProps,
   type EnterFrom,
   type EnterProps,
@@ -64,7 +63,7 @@ export {
   useHeaderOverlap,
 } from "./keyboard-screen.tsx";
 export { useKeepRoomAboveKeyboard } from "./keyboard-room.ts";
-export { useNavigationTheme, useSheets, useStackOptions } from "./stack-options.tsx";
+export { useSheets, useStackOptions } from "./stack-options.tsx";
 export { Sheet, SheetHeading, SheetOption } from "./sheet.tsx";
 export { SwatchPicker } from "./swatch-picker.tsx";
 export { SwipeRow, type SwipeAction } from "./swipe-row.tsx";

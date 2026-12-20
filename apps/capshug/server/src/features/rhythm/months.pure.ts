@@ -3,9 +3,9 @@ import { longestStreak, type SettledDose } from "../reports/report.pure.ts";
 import { chapterFacts, type ChapterFact, type NamedMedicine } from "./chapters.pure.ts";
 import { monthComparisonMinimumDoses, type DateSpan } from "./rhythm.pure.ts";
 
-export const monthSummaryTime = "09:00";
-export const fewestDosesForSummary = 10;
-export const factsPerMonth = 2;
+const monthSummaryTime = "09:00";
+const fewestDosesForSummary = 10;
+const factsPerMonth = 2;
 
 const shownInSummary = new Set<ChapterFact["kind"]>(["longestStreak", "onTimeShare"]);
 

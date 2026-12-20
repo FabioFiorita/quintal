@@ -20,7 +20,7 @@ export interface AiChoiceOnDevice {
 
 export const aiChoiceStorageKey = "ai-choice";
 
-export const defaultAiChoice: AiChoice = { enabled: true, consented: false };
+const defaultAiChoice: AiChoice = { enabled: true, consented: false };
 
 const storedSchema = z.object({ enabled: z.boolean(), aiConsent: z.boolean().default(false) });
 

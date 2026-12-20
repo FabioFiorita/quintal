@@ -19,13 +19,11 @@ export {
   type TranslateAccountEmail,
 } from "./email.ts";
 export {
-  appleAppSiteAssociation,
   appleAppSiteAssociationPath,
   appleAppSiteAssociationRoute,
 } from "./routes/apple-app-site-association.ts";
 export {
   desktopSignInPage,
-  desktopSignInPaths,
   type DesktopSignInOptions,
   type DesktopSignInPage,
   type DesktopSignInWording,
@@ -40,7 +38,6 @@ export {
 } from "./email-confirmed.ts";
 export {
   resetPasswordPage,
-  resetPasswordPath,
   type ResetPasswordPage,
   type ResetPasswordWording,
   type TranslateResetPassword,
@@ -50,4 +47,4 @@ export { authRoute, type AuthDependencies } from "./routes/auth.ts";
 export { resetPasswordRoute } from "./routes/reset-password.ts";
 export { readerOf, type Reader } from "./reader.ts";
 export { accountStore, rememberReader } from "./store.ts";
-export { account, session, twoFactor, user, verification } from "./tables.ts";
+export { user } from "./tables.ts";

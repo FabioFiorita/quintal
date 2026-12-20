@@ -7,7 +7,7 @@ export const aiResetsAtSchema = z.iso
     "When the account's monthly AI allowance starts over: the start of next month, in UTC.",
   );
 
-export const aiUsageSchema = z.object({
+const aiUsageSchema = z.object({
   used: z.int().min(0).describe("AI requests the server ran for the account this month."),
   limit: z.int().min(0).describe("AI requests the account may make each month."),
   resetsAt: aiResetsAtSchema,

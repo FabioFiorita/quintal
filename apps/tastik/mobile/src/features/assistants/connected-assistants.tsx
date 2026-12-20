@@ -23,7 +23,7 @@ import {
 } from "../../ui/index.ts";
 import { problemMessage } from "../lists/problems.ts";
 
-export function ConnectedAssistants() {
+function ConnectedAssistants() {
   const { t, locale } = useLanguage();
   const offline = useIsOffline();
   const assistants = useConnectedAssistants();

@@ -4,7 +4,7 @@ import { z } from "zod";
 import { AiError, ClaudeOutOfCredit } from "../models/error.pure.ts";
 import type { AiModel, AiRequest } from "../models/model.ts";
 
-export const claudeModel = "claude-haiku-5-5";
+const claudeModel = "claude-haiku-5-5";
 const maxAnswerTokens = 16_000;
 
 function userMessage(request: AiRequest<unknown>) {

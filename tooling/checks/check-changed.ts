@@ -18,7 +18,7 @@ export function isDocumentation(path: string) {
 const decidesWhatRuns =
   /^(\.github\/actions\/|\.github\/workflows\/check\.yml$|tooling\/checks\/check-changed(-references)?\.ts$)/;
 const checkedByTooling =
-  /^(tooling|\.agents|\.github)\/|^(\.oxlintrc\.json|\.oxfmtrc\.json|lefthook\.yml)$/;
+  /^(tooling|\.agents|\.github)\/|^(\.oxlintrc\.json|\.oxfmtrc\.json|knip\.jsonc|lefthook\.yml)$/;
 
 function directoryOf(path: string) {
   if (checkedByTooling.test(path)) return "tooling";
