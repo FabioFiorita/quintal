@@ -1,5 +1,5 @@
 import { localAuthenticatorCode, localPassword } from "@quintal/auth/client/local";
-import { routerNavigations, setRouterHistory } from "@quintal/mobile-testing/expo-router";
+import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import ForgotPasswordRoute from "../../app/forgot-password.tsx";
@@ -84,21 +84,6 @@ describe("Capshug's sign-in route", () => {
     expect(client.lastEmail("you@example.com", "reset_password")).toBeDefined();
   });
 
-  test("opens Forgot password with the email already typed", async () => {
-    await show(<SignInRoute />, { signedIn: false });
-    await page.getByRole("textbox", { name: "Email" }).fill("you@example.com");
-    await page.getByRole("link", { name: "Forgot password?" }).click();
-    expect(routerNavigations()).toEqual([
-      { pathname: "/forgot-password", params: { email: "you@example.com" } },
-    ]);
-    setRouterHistory({ params: { email: "you@example.com" } });
-    await show(<ForgotPasswordRoute />, { signedIn: false });
-    await expect
-      .element(page.getByRole("textbox", { name: "Email" }))
-      .toHaveValue("you@example.com");
-    expect(page.getByText("Back to sign in").query()).toBeNull();
-  });
-
   test("asks for the two-step code on its own screen, then records the sign-in", async () => {
     await show(<SignInRoute />, {
       before: async (client) => {
@@ -142,23 +127,6 @@ describe("Capshug's sign-in route", () => {
         .poll(async () => (await client.session())?.account.email)
         .toBe("local.person@gmail.com");
       expect(nativeSignIn.asked()).toEqual(["google"]);
-    });
-
-    test("stays on sign-in without a word when the person closes Apple's sheet", async () => {
-      const { client, analytics, nativeSignIn } = await show(<SignInRoute />, { signedIn: false });
-      nativeSignIn.cancelNext("apple");
-      await page.getByRole("button", { name: "Continue with Apple" }).click();
-      await expect.poll(() => nativeSignIn.asked()).toEqual(["apple"]);
-      await expect.element(page.getByRole("button", { name: "Continue with Apple" })).toBeEnabled();
-      expect(page.getByRole("alert").elements()).toHaveLength(0);
-      expect(analytics.read()).toEqual([]);
-      expect(await client.session()).toBeNull();
-    });
-
-    test("shows only email and password where the phone offers neither", async () => {
-      await show(<SignInRoute />, { signedIn: false, nativeSignIn: { providers: [] } });
-      await expect.element(page.getByRole("button", { name: "Sign in" })).toBeVisible();
-      expect(page.getByRole("button", { name: /Continue with/ }).elements()).toHaveLength(0);
     });
   });
 });

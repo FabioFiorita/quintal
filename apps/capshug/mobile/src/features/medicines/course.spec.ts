@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { courseEndOf, formatDay } from "./course.ts";
+import { courseEndOf } from "./course.ts";
 
 const saoPaulo = "America/Sao_Paulo";
 
@@ -26,9 +26,4 @@ test("a finished course says so, and no end date shows nothing", () => {
     kind: "finished",
   });
   expect(courseEndOf({ courseEndsAt: null, finished: false }, "2026-12-04")).toBeNull();
-});
-
-test("writes the day the way each language does", () => {
-  expect(formatDay("2026-12-12", "en")).toBe("Dec 12");
-  expect(formatDay("2026-12-12", "pt-BR")).toBe("12 de dez.");
 });

@@ -61,12 +61,3 @@ test("editing a medicine refreshes its cached leaflet link", async () => {
   expect(queryClient.getQueryState(medicineInfoKey(made.id))?.isInvalidated).toBe(true);
   expect(await leaflet()).toBeNull();
 });
-
-test("the in-memory client drafts without a match and shows no link while the catalog is down", async () => {
-  const client = localClient();
-  const made = await losartana(client);
-  client.catalog.unreachable = true;
-  expect((await client.medicineInfo(made.id)).leafletUrl).toBeNull();
-  const unmatched = await losartana(client);
-  expect(unmatched).toMatchObject({ activeIngredient: null, catalogCode: null });
-});

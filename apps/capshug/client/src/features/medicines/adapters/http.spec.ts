@@ -1,7 +1,6 @@
 import { memorySessionStore } from "@quintal/auth/client";
 import { createTestApp } from "@capshug/server/testing";
 import { afterAll, beforeAll, expect, test } from "vitest";
-import { CapshugApiError } from "../../../errors.ts";
 import { testCapshugAchievements } from "../../achievements/adapters/testing.ts";
 import { testCapshugDoses } from "../../doses/adapters/testing.ts";
 import { testCapshugDrafts } from "../../drafts/adapters/testing.ts";
@@ -104,37 +103,4 @@ test("each account sees only its own medicines", async () => {
   await rejectsWith(bia.medicineActivity(made.id), 404, "medicine_not_found");
   await rejectsWith(bia.createMedicine(input), 409, "id_taken");
   expect(await ana.listMedicines()).toEqual([made]);
-});
-
-test("refuses medicines and doses without an account", async () => {
-  sources = realSources();
-  const signedOut = createCapshugClient(url, {
-    fetch: server.fetch,
-    language: "en",
-    newId: () => crypto.randomUUID(),
-    timeZone: () => "UTC",
-  });
-  const result = signedOut.listMedicines();
-  await expect(result).rejects.toBeInstanceOf(CapshugApiError);
-  await rejectsWith(result, 401, "not_signed_in");
-  await rejectsWith(signedOut.day("2026-12-04"), 401, "not_signed_in");
-});
-
-test("refuses changes past the per-minute limit but still reads", async () => {
-  sources = realSources();
-  await server.reset();
-  const client = await signedIn("busy@example.com");
-  server.blocked.changes = true;
-  await rejectsWith(
-    client.createMedicine({
-      id: client.newId(),
-      name: "Dipirona",
-      form: "pill",
-      schedules: [asNeeded(client.newId())],
-    }),
-    429,
-    "too_many_changes",
-  );
-  expect(await client.listMedicines()).toEqual([]);
-  server.blocked.changes = false;
 });

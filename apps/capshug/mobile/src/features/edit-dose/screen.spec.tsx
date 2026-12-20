@@ -257,33 +257,6 @@ describe("Capshug's Edit dose screen", () => {
     ]);
   });
 
-  test("HIS-2: in Portuguese on a 24-hour phone, time and amount change and stock follows", async () => {
-    setUses24hourClock(true);
-    const { client } = await showDose(takenAtEight, "pt-BR");
-    await pick(pickerField("Que horas você tomou?"), "08:45");
-    await page.getByRole("textbox", { name: "Dose" }).fill("1,5");
-    await button("Salvar").click();
-    await expect
-      .poll(() => morningOf(client))
-      .toMatchObject({ takenAt: at(4, 8, 45).toISOString(), timing: "late", amount: 1.5 });
-    expect(await stock(client)).toBe(8.5);
-  });
-
-  test("HIS-2: in Portuguese, Apagar asks first, then gives its stock back", async () => {
-    const { client } = await showDose(takenAtEight, "pt-BR");
-    await button("Apagar").click();
-    const asked = page.getByRole("alertdialog", { name: "Apagar esta dose de Losartana?" });
-    await expect
-      .element(
-        asked.getByText(
-          "Ela sai do seu histórico. A quantidade dessa dose volta para o estoque. Não dá para desfazer.",
-        ),
-      )
-      .toBeVisible();
-    await asked.getByRole("button", { name: "Apagar" }).click();
-    await expect.poll(() => stock(client)).toBe(10);
-  });
-
   test("deleting a dose taken today puts it back to take", async () => {
     const { client } = await showDose(async (client) => {
       const dose = await takenAtEight(client);

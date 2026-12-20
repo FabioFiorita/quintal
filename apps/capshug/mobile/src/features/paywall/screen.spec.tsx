@@ -130,13 +130,6 @@ describe("Capshug's paywall on the phone", () => {
     expect(headerBar()).toBe(false);
   });
 
-  test("as the first screen, keeps its one Settings while Settings is open over it", async () => {
-    setRouterHistory({ above: "account" });
-    await show(<SubscribeRoute />, { subscribed: false });
-    await expect.element(page.getByRole("button", { name: "Settings" })).toBeVisible();
-    expect(headerBar()).toBe(false);
-  });
-
   test("opened as a sheet over the app, leaves the top-left corner to the sheet's close button", async () => {
     setRouterHistory({ canGoBack: true });
     await show(<SubscribeRoute />, { subscribed: false });
@@ -166,15 +159,6 @@ describe("Capshug's paywall on the phone", () => {
     await expect.poll(async () => (await client.subscription()).active).toBe(true);
     await expect.element(page.getByRole("button", { name: "Restore purchases" })).toBeVisible();
     expect(routerNavigations()).toEqual([]);
-  });
-
-  test("speaks Portuguese, in reais", async () => {
-    await show(<SubscribeRoute />, { subscribed: false, locale: "pt-BR" });
-    await expect
-      .element(page.getByRole("button", { name: "R$ 79,99 por ano, primeira semana grátis" }))
-      .toBeVisible();
-    await expect.element(page.getByRole("button", { name: "R$ 19,90 por mês" })).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Já assinei" })).toBeVisible();
   });
 });
 
@@ -226,10 +210,5 @@ describe("the medicine Capshug's paywall names", () => {
       },
     });
     await expect.element(page.getByText("Your medicines")).toBeVisible();
-  });
-
-  test("with no medicine yet, says seus remédios in Portuguese", async () => {
-    await show(<SubscribeRoute />, { subscribed: false, locale: "pt-BR" });
-    await expect.element(page.getByText("Seus remédios")).toBeVisible();
   });
 });

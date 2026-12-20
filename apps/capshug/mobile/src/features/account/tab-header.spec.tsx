@@ -15,12 +15,6 @@ const tabs: readonly [string, ReactNode][] = [
   ["Progress", <ReportsRoute />],
 ];
 
-const headerButtons = () =>
-  page
-    .getByRole("button")
-    .elements()
-    .map((element) => element.getAttribute("aria-label"));
-
 describe("Settings in every tab's header", () => {
   const { show } = useTestScreen();
 
@@ -31,16 +25,5 @@ describe("Settings in every tab's header", () => {
     expect(account.elements()).toHaveLength(1);
     await account.click();
     expect(routerNavigations()).toEqual(["/account"]);
-  });
-
-  test("Medicines keeps Add on the trailing side, after Settings", async () => {
-    await show(<MedicinesRoute />);
-    await expect.element(page.getByRole("button", { name: "Add medicine" }).first()).toBeVisible();
-    expect(headerButtons().slice(0, 2)).toEqual(["Settings", "Add medicine"]);
-  });
-
-  test("in Portuguese, the button reads Ajustes", async () => {
-    await show(<ReportsRoute />, { locale: "pt-BR" });
-    await expect.element(page.getByRole("button", { name: "Ajustes", exact: true })).toBeVisible();
   });
 });

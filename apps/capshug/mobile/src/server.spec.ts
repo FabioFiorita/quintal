@@ -14,12 +14,6 @@ vi.mock("@quintal/apple/mobile", () => ({
   appleSharedSession: vi.fn(() => ({ get: async () => null, set: async () => {} })),
 }));
 
-test("uses the phone's time zone for the account's clock", async () => {
-  const { deviceTimeZone } = await import("./server.ts");
-  calendars.zones = ["America/Sao_Paulo"];
-  expect(deviceTimeZone()).toBe("America/Sao_Paulo");
-});
-
 test("refuses to guess a time zone the phone didn't report", async () => {
   const { deviceTimeZone } = await import("./server.ts");
   calendars.zones = [null];

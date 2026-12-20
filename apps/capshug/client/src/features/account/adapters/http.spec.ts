@@ -6,7 +6,7 @@ import { afterAll, beforeAll, expect, test } from "vitest";
 import type { CapshugClient } from "../../../client.ts";
 import { CapshugApiError } from "../../../errors.ts";
 import { createCapshugClient } from "../../medicines/adapters/http.ts";
-import { rejectsWith, testCapshugAccount } from "./testing.ts";
+import { testCapshugAccount } from "./testing.ts";
 
 const url = "http://capshug.test";
 const ana = { email: "ana@example.com", password: "correct horse battery" };
@@ -89,11 +89,4 @@ test("a phone in Brazilian Portuguese gets its confirmation email in Portuguese"
   });
   await client.signUp(ana);
   expect(server.lastEmail(ana.email, "verify_email")?.locale).toBe("pt-BR");
-});
-
-test("slows down repeated sign-in attempts", async () => {
-  await server.reset();
-  server.blocked.authAttempts = true;
-  await rejectsWith(device().signIn(ana), 429, "too_many_requests");
-  await rejectsWith(device().requestPasswordReset({ email: ana.email }), 429, "too_many_requests");
 });

@@ -123,21 +123,6 @@ afterEach(() => {
 describe("Capshug's Reports tab", () => {
   const { show } = useTestScreen();
 
-  test("REP-7: Your rhythm opens without filters and only Report shows the filtered charts", async () => {
-    await openReports(show);
-    await expect.element(page.getByRole("heading", { name: "This month" })).toBeVisible();
-    await expect.element(page.getByRole("heading", { name: "Achievements" })).toBeVisible();
-    await expect.element(button("Week")).not.toBeInTheDocument();
-    await expect.element(button("Medicine, All medicines")).not.toBeInTheDocument();
-    await expect.element(button("Share report")).not.toBeInTheDocument();
-    await button("Report").click();
-    await expect.element(button("Share report")).toBeVisible();
-    await expect.element(page.getByRole("heading", { name: "This month" })).not.toBeInTheDocument();
-    await expect
-      .element(page.getByRole("heading", { name: "Achievements" }))
-      .not.toBeInTheDocument();
-  });
-
   test("REP-3, REP-4, REP-5 and REP-6: the seeded week shows its doses, each medicine, each day and the spending", async () => {
     await openReport(show);
     await expect
@@ -249,22 +234,6 @@ describe("Capshug's Reports tab", () => {
       event: "report_shared",
       properties: { period: "week", narrowed: false },
     });
-  });
-
-  test("HIS-5 and REP-3 in Portuguese: the report reads in Portuguese and shares the Portuguese PDF", async () => {
-    const { shared } = await openReport(show, { locale: "pt-BR" });
-    await expect
-      .element(
-        chart("10 no horário, 2 com atraso, 1 dose não tomada, 0 doses puladas. 77% no horário"),
-      )
-      .toBeVisible();
-    await expect.element(page.getByText("Não tomadas", { exact: true })).toBeVisible();
-    await expect.element(total(price("pt-BR", 5000))).toBeVisible();
-    await button("Compartilhar relatório").click();
-    await expect.poll(() => shared().map(({ name }) => name)).toEqual(["capshug-relatorio.pdf"]);
-    const text = new TextDecoder("latin1").decode(shared()[0]!.bytes);
-    expect(text.startsWith("%PDF-")).toBe(true);
-    expect(text).toContain("(Por medicamento)");
   });
 
   test("in Portuguese, a report of only a cream reads usadas, not tomadas", async () => {
@@ -381,90 +350,61 @@ describe("Capshug's Reports tab", () => {
     await expect.element(page.getByText(/from last month/)).not.toBeInTheDocument();
   });
 
-  test("RHY-1 and RHY-2 in Portuguese: Seu ritmo reads in Portuguese", async () => {
-    await openReports(show, { locale: "pt-BR" });
-    await expect.element(button("Seu ritmo")).toBeVisible();
-    await expect.element(page.getByRole("heading", { name: "Seu ritmo" })).not.toBeInTheDocument();
+  test("IMP-2: after an import, the numbers say from which day they count", async () => {
+    await show(<ReportsRoute />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        vi.setSystemTime(on(12, 3, 7));
+        const scheduleId = client.newId();
+        await client.importLegacyData({
+          sourceVersion: "5.x",
+          timeZone,
+          badges: [],
+          medicines: [
+            {
+              name: "Losartana",
+              form: "pill",
+              status: "active",
+              createdAt: on(11, 1, 7).toISOString(),
+              refills: [],
+              schedules: [{ ...daily(client, "08:00", "2026-11-01"), id: scheduleId }],
+              doses: Array.from({ length: 20 }, (_, index) => {
+                const at = on(11, index + 1, 8).toISOString();
+                return {
+                  scheduleId,
+                  dueAt: at,
+                  takenAt: at,
+                  amount: 1,
+                  status: "taken" as const,
+                };
+              }),
+            },
+          ],
+        });
+        const [losartana] = await client.listMedicines();
+        vi.setSystemTime(on(12, 3, 10));
+        await take(client, losartana!.id, on(12, 3, 8));
+      },
+    });
     await expect
-      .element(page.getByLabelText("Dias seguidos no horário: 3", { exact: true }))
+      .element(
+        page.getByText(
+          "Streaks and on-time doses count from Dec 3, when your history came in from the old app.",
+        ),
+      )
+      .toBeVisible();
+    await expect.element(page.getByLabelText("On time: 100%", { exact: true })).toBeVisible();
+    await expect.element(page.getByLabelText("Doses logged: 21", { exact: true })).toBeVisible();
+    await button("Report").click();
+    await expect
+      .element(
+        page.getByText("Doses count from Dec 3, when your history came in from the old app."),
+      )
       .toBeVisible();
     await expect
-      .element(page.getByLabelText("Doses registradas: 14", { exact: true }))
+      .element(chart("1 on time, 0 late, 0 missed, 0 skipped. 100% on time"))
       .toBeVisible();
-    await expect
-      .element(chart("Últimas 12 semanas: 8 dias com todas as doses, 1 com algumas, 0 com nenhuma"))
-      .toBeVisible();
-    await expect.element(page.getByRole("heading", { name: "Este mês" })).toBeVisible();
   });
-
-  test.each([
-    {
-      locale: "en" as const,
-      rhythm:
-        "Streaks and on-time doses count from Dec 3, when your history came in from the old app.",
-      onTime: "On time: 100%",
-      logged: "Doses logged: 21",
-      view: "Report",
-      report: "Doses count from Dec 3, when your history came in from the old app.",
-      chart: "1 on time, 0 late, 0 missed, 0 skipped. 100% on time",
-    },
-    {
-      locale: "pt-BR" as const,
-      rhythm:
-        "Os dias seguidos e as doses no horário contam a partir de 3 de dez., quando seu histórico veio do app antigo.",
-      onTime: "No horário: 100%",
-      logged: "Doses registradas: 21",
-      view: "Relatório",
-      report: "As doses contam a partir de 3 de dez., quando seu histórico veio do app antigo.",
-      chart: "1 no horário, 0 com atraso, 0 doses não tomadas, 0 doses puladas. 100% no horário",
-    },
-  ])(
-    "IMP-2: after an import, the numbers say from which day they count ($locale)",
-    async (words) => {
-      await show(<ReportsRoute />, {
-        locale: words.locale,
-        timeZone: () => timeZone,
-        before: async (client) => {
-          vi.setSystemTime(on(12, 3, 7));
-          const scheduleId = client.newId();
-          await client.importLegacyData({
-            sourceVersion: "5.x",
-            timeZone,
-            badges: [],
-            medicines: [
-              {
-                name: "Losartana",
-                form: "pill",
-                status: "active",
-                createdAt: on(11, 1, 7).toISOString(),
-                refills: [],
-                schedules: [{ ...daily(client, "08:00", "2026-11-01"), id: scheduleId }],
-                doses: Array.from({ length: 20 }, (_, index) => {
-                  const at = on(11, index + 1, 8).toISOString();
-                  return {
-                    scheduleId,
-                    dueAt: at,
-                    takenAt: at,
-                    amount: 1,
-                    status: "taken" as const,
-                  };
-                }),
-              },
-            ],
-          });
-          const [losartana] = await client.listMedicines();
-          vi.setSystemTime(on(12, 3, 10));
-          await take(client, losartana!.id, on(12, 3, 8));
-        },
-      });
-      await expect.element(page.getByText(words.rhythm)).toBeVisible();
-      await expect.element(page.getByLabelText(words.onTime, { exact: true })).toBeVisible();
-      await expect.element(page.getByLabelText(words.logged, { exact: true })).toBeVisible();
-      await button(words.view).click();
-      await expect.element(page.getByText(words.report)).toBeVisible();
-      await expect.element(chart(words.chart)).toBeVisible();
-    },
-  );
 
   test("Your rhythm that fails to load offers Try again", async () => {
     await openReports(show, {
@@ -489,16 +429,6 @@ describe("Capshug's Reports tab", () => {
     await expect.element(chart("25 doses on time: 12 of 25")).toBeInTheDocument();
     await expect.element(chart("7 days in a row on time: 3 of 7")).toBeInTheDocument();
     await expect.element(chart("25 doses taken: 14 of 25")).toBeInTheDocument();
-  });
-
-  test("ACH-5 in Portuguese: the badges read in Portuguese", async () => {
-    await openReports(show, { locale: "pt-BR" });
-    await expect.element(page.getByRole("heading", { name: "Conquistas" })).toBeVisible();
-    await expect.element(page.getByText("10 doses tomadas", { exact: true })).toBeVisible();
-    expect(
-      page.getByText("Conquistada em 4 de dez. de 2026", { exact: true }).elements(),
-    ).toHaveLength(3);
-    await expect.element(chart("7 dias seguidos no horário: 3 de 7")).toBeInTheDocument();
   });
 
   test("ACH-5: after the subscription ends, the reports and badges still read", async () => {

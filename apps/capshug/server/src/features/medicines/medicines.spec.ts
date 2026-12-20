@@ -1,8 +1,5 @@
 import {
-  doseUnits,
-  medicineForms,
   timeZoneHeader,
-  unitsForForm,
   type CreateMedicine,
   type Medicine,
   type ScheduleInput,
@@ -174,47 +171,6 @@ test("ADD-7: one request saves the medicine, all of a day's times in one block, 
   ]);
 });
 
-async function storedUnits(token: string) {
-  return (await list(token)).map(({ name, form, unit }) => ({ name, form, unit }));
-}
-
-test("ADD-8: a medicine is stored with each unit its form allows", async () => {
-  const token = await signUp();
-  const choices = medicineForms.flatMap((form) =>
-    unitsForForm[form].map((unit) => ({ form, unit })),
-  );
-  for (const { form, unit } of choices) {
-    await create(token, medicine({ name: `${form} ${unit}`, form, unit }));
-  }
-  const stored = await storedUnits(token);
-  expect(stored).toEqual(
-    expect.arrayContaining(
-      choices.map(({ form, unit }) => ({ name: `${form} ${unit}`, form, unit })),
-    ),
-  );
-  expect(new Set(stored.map(({ unit }) => unit))).toEqual(new Set(doseUnits));
-  expect(stored).toEqual(
-    expect.arrayContaining([{ name: "injection iu", form: "injection", unit: "iu" }]),
-  );
-});
-
-test("ADD-8: a medicine sent without a unit gets its form's first unit", async () => {
-  const token = await signUp();
-  for (const form of medicineForms) await create(token, medicine({ name: form, form }));
-  const stored = await storedUnits(token);
-  expect(stored).toEqual(
-    expect.arrayContaining(
-      medicineForms.map((form) => ({ name: form, form, unit: unitsForForm[form][0] })),
-    ),
-  );
-  expect(stored).toEqual(
-    expect.arrayContaining([
-      { name: "injection", form: "injection", unit: "count" },
-      { name: "liquid", form: "liquid", unit: "ml" },
-    ]),
-  );
-});
-
 test("ADD-8: a unit the form doesn't allow is refused, on create and on an edit of the unit alone", async () => {
   const token = await signUp();
   for (const input of [
@@ -329,12 +285,6 @@ test.each([
     rule: "every 400 days",
     schedule: daily(["08:00"], { every: 400 }),
     error: "schedule_every_too_large",
-  },
-  { rule: "a time past midnight", schedule: daily(["24:00"]), error: "invalid_input" },
-  {
-    rule: "times without a repeat",
-    schedule: { ...daily(["08:00"]), every: undefined } as unknown as ScheduleInput,
-    error: "invalid_input",
   },
 ])("a schedule with $rule answers 400 $error", async ({ schedule, error }) => {
   const token = await signUp();

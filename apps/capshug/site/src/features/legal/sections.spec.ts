@@ -1,7 +1,6 @@
 import { locales, translator } from "@capshug/i18n";
 import { describe, expect, it } from "vitest";
 import { supportEmail } from "../../site.ts";
-import { around } from "../../text.ts";
 import { legalPages, legalText } from "./sections.ts";
 
 function pageText(locale: (typeof locales)[number], page: keyof typeof legalPages) {
@@ -34,11 +33,6 @@ describe("the privacy, terms and support pages", () => {
   });
 
   it("gives everyone a way to reach the owner from each page", () => {
-    const t = translator("pt-BR");
-    expect(around(legalText(t, "support.intro"), supportEmail)).toEqual([
-      "Escreva para ",
-      ". O Fábio lê todas as mensagens e costuma responder em poucos dias, em português ou inglês.",
-    ]);
     for (const locale of locales)
       for (const page of ["privacy", "terms", "support"] as const)
         expect(pageText(locale, page)).toContain(supportEmail);

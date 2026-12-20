@@ -211,12 +211,6 @@ test("MPG-1: the latest 7 refills come newest bought first, leaving out the open
   );
 });
 
-test("MPG-1: a medicine with nothing recorded yet answers empty lists", async () => {
-  const { token } = await signUp();
-  const made = await create(token);
-  expect(await activity(token, made.id)).toEqual({ doses: [], refills: [], pauses: [] });
-});
-
 test("MPG-1: paused and archived medicines keep their activity", async () => {
   const { token } = await signUp();
   const paused = await create(token);

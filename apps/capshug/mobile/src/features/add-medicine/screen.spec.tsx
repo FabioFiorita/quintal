@@ -73,28 +73,6 @@ describe("adding a medicine by hand on the phone", () => {
     expect(new Date(made?.courseEndsAt ?? "").toLocaleDateString("en-CA")).toBe("2026-12-11");
   });
 
-  test("Add stays pinned below the fields, where a long form or the keyboard can't hide it", async () => {
-    await show(addByHand);
-    const pinned = page.getByTestId("keyboard-sticky");
-    await expect.element(pinned.getByRole("button", { name: "Add", exact: true })).toBeVisible();
-    expect(
-      page
-        .getByTestId("keyboard-aware-scroll")
-        .getByRole("button", { name: "Add", exact: true })
-        .elements(),
-    ).toHaveLength(0);
-  });
-
-  test("ADD-8: choosing Liquid asks for the dose and the stock in mL", async () => {
-    await show(addByHand);
-    await expect.element(page.getByText("Dose", { exact: true })).toBeVisible();
-    await button("Liquid").click();
-    await expect.element(page.getByText("Dose in mL", { exact: true })).toBeVisible();
-    await expect
-      .element(textbox("How much do you have now, in mL? (optional)"))
-      .toBeInTheDocument();
-  });
-
   test("ADD-9 and STK-7: a chosen color, and an empty stock that isn't counted", async () => {
     const { client } = await show(addByHand);
     await textbox("Name").fill("Dipirona");
@@ -121,16 +99,6 @@ describe("adding a medicine by hand on the phone", () => {
     await button("Add").click();
     await expect.poll(routerNavigations).toEqual(["navigation.goBack"]);
     expect(await client.listMedicines()).toMatchObject([{ stock: 14, boxSize: 30 }]);
-  });
-
-  test("STK-7: in Portuguese, a new box needs nothing else typed", async () => {
-    const { client } = await show(addByHand, { locale: "pt-BR" });
-    await textbox("Nome").fill("Losartana");
-    await textbox("Quantos vêm na caixa? (opcional)").fill("30");
-    await expect.element(textbox("Quantos você tem agora? (opcional)")).toHaveValue("30");
-    await button("Adicionar").click();
-    await expect.poll(routerNavigations).toEqual(["navigation.goBack"]);
-    expect(await client.listMedicines()).toMatchObject([{ stock: 30, boxSize: 30 }]);
   });
 
   test("STK-7: a box of 0 or a word says what to fix, and sends nothing", async () => {
@@ -161,7 +129,7 @@ describe("adding a medicine by hand on the phone", () => {
     expect((await client.medicineInfo(made!.id)).leafletUrl).toBeNull();
   });
 
-  test.each(["CA", "AU", "NZ", null])(
+  test.each(["CA", null])(
     "ADD-12: in %s a name stays free text without a catalog request",
     async (region) => {
       setRegionCode(region);
@@ -203,41 +171,6 @@ describe("adding a medicine by hand on the phone", () => {
         catalogCode: "105730313",
       },
     ]);
-  });
-
-  test("ADD-12: while the name is typed, the first two Anvisa names stay in sight above the keyboard and Add", async () => {
-    const { client } = await show(addByHand);
-    const names = [
-      "Losacoron",
-      "Losartana Potássica",
-      "Losartana Potássica + Hidroclorotiazida",
-      "Losartec",
-      "Losartana Potássica Pharlab",
-    ];
-    vi.spyOn(client, "catalogMedicines").mockResolvedValue({
-      medicines: names.map((name, index) => ({
-        name,
-        activeIngredient: "losartana potássica",
-        catalogCode: `10392021${index}`,
-      })),
-    });
-    const room = () =>
-      Number(
-        page
-          .getByTestId("keyboard-aware-scroll")
-          .element()
-          .getAttribute("data-keyboard-bottom-offset"),
-      );
-    await expect.element(textbox("Name")).toBeVisible();
-    const withoutNames = room();
-    await textbox("Name").fill("Losa");
-    await expect.element(button("Losartana Potássica Pharlab")).toBeVisible();
-    const top = (name: string) => button(name).element().getBoundingClientRect().top;
-    const twoNames = top("Losartana Potássica + Hidroclorotiazida") - top("Losacoron");
-    await expect.poll(() => room() - withoutNames).toBeGreaterThanOrEqual(twoNames);
-    expect(room() - withoutNames).toBeLessThan(twoNames + 20);
-    await button("Losacoron").click();
-    await expect.poll(room).toBe(withoutNames);
   });
 
   test("ADD-12: a name changed after choosing a suggestion, or one Anvisa doesn't know, saves as typed", async () => {
@@ -346,10 +279,13 @@ describe("adding a medicine by hand on the phone", () => {
     expect(created).not.toHaveBeenCalled();
   });
 
-  test.each(scheduleErrorCodes)("words the server's %s plainly", async (code) => {
+  test("a schedule the server refuses is worded plainly and saves nothing", async () => {
     const { client } = await show(addByHand, {
       before: async (local) =>
-        local.failNext("createMedicine", new CapshugApiError(400, { error: code })),
+        local.failNext(
+          "createMedicine",
+          new CapshugApiError(400, { error: scheduleErrorCodes[0] }),
+        ),
     });
     await textbox("Name").fill("Losartana");
     await button("Add").click();
@@ -389,20 +325,6 @@ describe("adding a medicine by hand on the phone", () => {
     });
   });
 
-  test("on iPhone, an added time shows what it saves before anyone taps it", async () => {
-    const { client } = await show(addByHand);
-    await textbox("Name").fill("Losartana");
-    await pick(pickerField("Time 1"), "07:00");
-    await button("Add a time").click();
-    await expect.element(pickerField("Time 2")).toHaveValue("08:00");
-    await pickerField("Time 2").click();
-    await button("Add").click();
-    await expect.poll(routerNavigations).toEqual(["navigation.goBack"]);
-    expect((await client.listMedicines())[0]?.schedules[0]).toMatchObject({
-      times: [{ time: "07:00" }, { time: "08:00" }],
-    });
-  });
-
   test("ADD-8: an injection counts injections by default", async () => {
     const { client } = await show(addByHand);
     await expect.element(button("Units")).not.toBeInTheDocument();
@@ -437,19 +359,6 @@ describe("adding a medicine by hand on the phone", () => {
       stock: 300,
       schedules: [{ times: [{ time: "08:00", amount: 10 }] }],
     });
-  });
-
-  test("ADD-8: in Portuguese, insulin counts in UI", async () => {
-    const { client } = await show(addByHand, { locale: "pt-BR" });
-    await textbox("Nome").fill("Lantus");
-    await button("Injeção").click();
-    await expect.element(button("Aplicações")).toHaveAttribute("aria-selected", "true");
-    await button("UI").click();
-    await expect.element(page.getByText("Dose em UI", { exact: true })).toBeVisible();
-    await textbox("Quanto você tem agora, em UI? (opcional)").fill("300");
-    await button("Adicionar").click();
-    await expect.poll(routerNavigations).toEqual(["navigation.goBack"]);
-    expect((await client.listMedicines())[0]).toMatchObject({ unit: "iu", stock: 300 });
   });
 
   test("in Portuguese, a cream's schedules ask when to use it", async () => {

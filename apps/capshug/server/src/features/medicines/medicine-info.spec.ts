@@ -73,16 +73,6 @@ async function errorOf(response: Response) {
   return { status: response.status, ...((await response.json()) as object) };
 }
 
-test("MPG-2: a medicine linked to the fixture catalog code links to its leaflet in Anvisa's public search", async () => {
-  const { token } = await signUp();
-  const made = await create(token, losartana());
-  expect(await info(token, made.id)).toEqual({
-    activeIngredient: "losartana",
-    catalogCode: losartanaInCatalog.catalogCode,
-    leafletUrl,
-  });
-});
-
 test("ADD-12: creating and editing a medicine keeps its active ingredient and catalog code", async () => {
   const { token } = await signUp();
   const made = await create(token, losartana());

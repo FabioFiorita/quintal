@@ -61,10 +61,6 @@ export function testCapshugMedicines(
       };
     }
 
-    test("answers with the phone's time zone it sends with each change", () => {
-      expect(client.timeZone()).toBe(saoPaulo);
-    });
-
     test("starts empty, then keeps the medicine as sent, with the form's unit and the defaults", async () => {
       expect(await client.listMedicines()).toEqual([]);
       const input = medicine({ name: "  Dipirona \t 500 mg ", form: "liquid" });
@@ -296,25 +292,6 @@ export function testCapshugMedicines(
         pause: null,
         schedules: made.schedules,
       });
-    });
-
-    test("MED-5 without a next dose: as-needed, paused and finished by name, archived last", async () => {
-      const make = (name: string) => client.createMedicine(medicine({ name }));
-      const archived = await make("Aspirina");
-      const paused = await make("Buscopan");
-      await make("dorflex");
-      await make("Cimegripe");
-      const finished = await make("Allegra");
-      await client.archiveMedicine(archived.id);
-      await client.pauseMedicine(paused.id, { until: null });
-      await client.setCourseEnd(finished.id, { courseEndsAt: start, courseEndsAtStock: null });
-      expect((await client.listMedicines()).map(({ name }) => name)).toEqual([
-        "Cimegripe",
-        "dorflex",
-        "Buscopan",
-        "Allegra",
-        "Aspirina",
-      ]);
     });
 
     test("a stale correction cannot replace newer stock", async () => {

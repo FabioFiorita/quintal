@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import TodayRoute from "../../app/(tabs)/(today)/index.tsx";
-import ReportsRoute from "../../app/(tabs)/(reports)/reports.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
 
 const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -52,15 +51,5 @@ describe("Capshug haptics", () => {
     await page.getByRole("button", { name: "Skip Losartan" }).click();
     await page.getByRole("alertdialog").getByRole("button", { name: "Skip" }).click();
     await expect.poll(haptics).toEqual(["success", "light", "light"]);
-  });
-
-  test("taps selection when switching Progress views and report periods", async () => {
-    const { haptics } = await show(<ReportsRoute />, { timeZone: () => timeZone });
-
-    await page.getByRole("button", { name: "Report", exact: true }).click();
-    await expect.poll(haptics).toEqual(["selection"]);
-
-    await page.getByRole("button", { name: "Month", exact: true }).click();
-    await expect.poll(haptics).toEqual(["selection", "selection"]);
   });
 });

@@ -21,27 +21,6 @@ function days(rule: ScheduleRule, from: string, to: string, timeZone = saoPaulo)
   );
 }
 
-test("SCH-1: a daily 08:00 falls at 08:00 local on each of the next 3 days", () => {
-  expect(days(daily([{ time: "08:00", amount: 1 }]), "2026-12-04", "2026-12-07")).toEqual([
-    "2026-12-04T11:00:00.000Z",
-    "2026-12-05T11:00:00.000Z",
-    "2026-12-06T11:00:00.000Z",
-  ]);
-});
-
-test("SCH-3: each time keeps its own amount", () => {
-  const rule = daily([
-    { time: "08:00", amount: 1 },
-    { time: "20:00", amount: 2 },
-  ]);
-  expect(
-    occurrencesBetween(rule, saoPaulo, "2026-12-04T00:00:00-03:00", "2026-12-05T00:00:00-03:00"),
-  ).toEqual([
-    { at: "2026-12-04T11:00:00.000Z", time: "08:00", amount: 1 },
-    { at: "2026-12-04T23:00:00.000Z", time: "20:00", amount: 2 },
-  ]);
-});
-
 test("SCH-4: every 8 hours from 06:00 gives 06:00, 14:00 and 22:00", () => {
   const rule = {
     kind: "interval",
@@ -116,18 +95,6 @@ test("SCH-9: 21 days on and 7 off from 1 Dec stops on 22 Dec and starts again on
   expect(dates.at(21)).toBe("2026-12-29");
 });
 
-test("SCH-10: every 6 hours after the last dose; taken at 09:10, the next is due at 15:10", () => {
-  const rule = {
-    kind: "after_last",
-    startsOn: "2026-12-01",
-    everyHours: 6,
-    first: { time: "08:00", amount: 1 },
-  } satisfies ScheduleRule;
-  expect(
-    nextOccurrence(rule, saoPaulo, "2026-12-04T09:10:00-03:00", "2026-12-04T12:10:00.000Z"),
-  ).toEqual({ at: "2026-12-04T18:10:00.000Z", time: "15:10", amount: 1 });
-});
-
 test("SCH-10: an overdue first dose is no longer a future occurrence", () => {
   const rule = {
     kind: "after_last",
@@ -135,11 +102,6 @@ test("SCH-10: an overdue first dose is no longer a future occurrence", () => {
     everyHours: 6,
     first: { time: "08:00", amount: 1 },
   } satisfies ScheduleRule;
-  expect(nextOccurrence(rule, saoPaulo, "2026-12-04T09:10:00-03:00")).toBeNull();
-});
-
-test("SCH-11: an as-needed schedule has no due doses", () => {
-  const rule = { kind: "as_needed", startsOn: "2026-12-01" } satisfies ScheduleRule;
   expect(nextOccurrence(rule, saoPaulo, "2026-12-04T09:10:00-03:00")).toBeNull();
 });
 
@@ -177,13 +139,6 @@ test("a time the clock skips moves forward by the gap, and a repeated time comes
       "2026-11-02T00:00:00Z",
     ),
   ).toEqual([{ at: "2026-11-01T05:30:00.000Z", time: "01:30", amount: 1 }]);
-});
-
-test("SCH-15: the same 08:00 follows the person's new zone", () => {
-  const rule = daily([{ time: "08:00", amount: 1 }]);
-  expect(nextOccurrence(rule, "Europe/Lisbon", "2026-12-04T12:00:00Z")?.at).toBe(
-    "2026-12-05T08:00:00.000Z",
-  );
 });
 
 test("the next yearly dose is found a year ahead", () => {

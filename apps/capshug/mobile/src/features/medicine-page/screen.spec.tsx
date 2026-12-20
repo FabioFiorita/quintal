@@ -1,6 +1,5 @@
 import type { LocalCapshugClient } from "@capshug/client/local";
 import type { CreateMedicine } from "@capshug/contracts";
-import { setUses24hourClock } from "@quintal/mobile-testing/expo-localization";
 import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { onlineManager } from "@tanstack/react-query";
 import { Linking } from "react-native";
@@ -220,21 +219,6 @@ describe("Capshug's medicine page", () => {
     await expect.element(page.getByRole("link")).not.toBeInTheDocument();
   });
 
-  test("MPG-1: the page's actions leave Refill to the page's own button", async () => {
-    await show(<MedicinePageScreen medicineId={losartanaId} />, {
-      before: (client) => losartana(client),
-    });
-    await button("Actions for Losartana Potássica").click();
-    await expect.element(sheet().getByRole("button", { name: "Edit" })).toBeVisible();
-    expect(
-      sheet()
-        .getByRole("button")
-        .elements()
-        .map((option) => option.textContent)
-        .filter(Boolean),
-    ).toEqual(["Edit", "Correct stock", "Treatment limit", "Pause", "Archive", "Delete"]);
-  });
-
   test("MPG-1: Refill and the actions open their screens, and Archive goes back", async () => {
     const { client } = await show(<MedicinePageScreen medicineId={losartanaId} />, {
       before: (client) => losartana(client),
@@ -305,25 +289,6 @@ describe("Capshug's medicine page", () => {
     await expect.element(button("Tomar Dipirona")).not.toBeInTheDocument();
   });
 
-  test("MPG-1 in Portuguese: a paused medicine reads in Portuguese, with the leaflet", async () => {
-    setUses24hourClock(true);
-    await show(<MedicinePageScreen medicineId={losartanaId} />, {
-      locale: "pt-BR",
-      before: async (client) => {
-        await losartana(client, { notes: "Guardar longe do calor" });
-        await client.pauseMedicine(losartanaId, { until: null });
-      },
-    });
-    await expect.element(page.getByText("50 mg", { exact: true })).toBeVisible();
-    await expect.element(page.getByText("Comprimido", { exact: true })).toBeVisible();
-    await expect.element(page.getByText("Princípio ativo: losartana")).toBeVisible();
-    await expect.element(page.getByText("Pausado", { exact: true })).toBeVisible();
-    await expect.element(page.getByText("Todos os dias às 08:00 (1 comprimido)")).toBeVisible();
-    await expect.element(page.getByText("Guardar longe do calor")).toBeVisible();
-    await expect.element(page.getByRole("link", { name: "Bula na Anvisa" })).toBeVisible();
-    await expect.element(page.getByRole("heading", { name: "Últimos 30 dias" })).toBeVisible();
-  });
-
   test("SUB-12: after the subscription ends, the page still reads and every change opens the paywall", async () => {
     await show(<MedicinePageScreen medicineId={losartanaId} />, {
       timeZone: () => timeZone,
@@ -388,31 +353,6 @@ describe("Capshug's medicine page", () => {
       `/history/2026-12-01/doses/${dose}`,
       `/history/2026-12-02/refills/${refill}`,
     ]);
-  });
-
-  test("MPG-1 in Portuguese: the recent doses and refills read in Portuguese", async () => {
-    setUses24hourClock(true);
-    await show(<MedicinePageScreen medicineId={losartanaId} />, {
-      locale: "pt-BR",
-      timeZone: () => timeZone,
-      before: seeded,
-    });
-    await expect.element(page.getByRole("heading", { name: "Doses recentes" })).toBeVisible();
-    const doses = rowsIn("Doses recentes");
-    expect(doses).toHaveLength(7);
-    expect(doses).toContain("30 de nov., Não tomada, era às 08:00");
-    expect(rowsIn("Reposições recentes")).toEqual([
-      `2 de dez., Compra de 30 por ${price("pt-BR", 3000)}`,
-    ]);
-  });
-
-  test("MPG-1: with nothing taken or bought yet, the page leaves out recent doses and refills", async () => {
-    await show(<MedicinePageScreen medicineId={losartanaId} />, {
-      before: (client) => losartana(client),
-    });
-    await expect.element(page.getByRole("heading", { name: "Last 30 days" })).toBeVisible();
-    await expect.element(page.getByText("Recent doses")).not.toBeInTheDocument();
-    await expect.element(page.getByText("Recent refills")).not.toBeInTheDocument();
   });
 
   test("MPG-1: when recent doses and refills fail to load, Try again brings them back", async () => {

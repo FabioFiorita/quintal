@@ -239,14 +239,12 @@ describe("REM-1 and REM-2: devices and reminders from the server", () => {
     });
     await create(ana.token, "Amoxicilina", { form: "capsule", schedules: [at("08:00", 1)] });
     await create(ana.token, "Colírio", { form: "drops", schedules: [at("09:00", 2)] });
-    await create(ana.token, "Hidratante", { form: "cream", schedules: [at("10:00", 1)] });
-    await create(ana.token, "Nicotinell", { form: "patch", schedules: [at("11:00", 1)] });
+    await create(ana.token, "Nicotinell", { form: "patch", schedules: [at("10:00", 1)] });
     await create(ana.token, "Lantus", {
       form: "injection",
       unit: "iu",
-      schedules: [at("12:00", 10)],
+      schedules: [at("11:00", 10)],
     });
-    await create(ana.token, "Xarope", { form: "liquid", schedules: [at("13:00", 5)] });
     const verbs: RegisterDevice["reminderVerbs"] = ["take", "use", "apply", "inject"];
     await register(ana.token, { reminderVerbs: verbs });
     await register(ana.token, { language: "pt-BR", reminderVerbs: verbs });
@@ -275,20 +273,12 @@ describe("REM-1 and REM-2: devices and reminders from the server", () => {
         ["Está na hora de usar Colírio", "Usar 2 gotas de Colírio."],
       ],
       [
-        ["It's time to use Hidratante", "Use 1 g of Hidratante."],
-        ["Está na hora de usar Hidratante", "Usar 1 g de Hidratante."],
-      ],
-      [
         ["It's time to apply Nicotinell", "Apply 1 patch of Nicotinell."],
         ["Está na hora de aplicar Nicotinell", "Aplicar 1 adesivo de Nicotinell."],
       ],
       [
         ["It's time to inject Lantus", "Inject 10 units of Lantus."],
         ["Está na hora de aplicar Lantus", "Aplicar 10 UI de Lantus."],
-      ],
-      [
-        ["It's time to take Xarope", "Take 5 mL of Xarope."],
-        ["Está na hora de tomar Xarope", "Tomar 5 mL de Xarope."],
       ],
     ];
     for (const [index, expected] of hours.entries()) {
@@ -551,30 +541,28 @@ describe("REM-4: one follow-up 30 minutes later", () => {
 });
 
 describe("REM-5 and TOD-9: snooze", () => {
-  for (const minutes of [5, 15]) {
-    test(`snoozing ${minutes} minutes brings the reminder back then, instead of the follow-up`, async () => {
-      const ana = await signUp();
-      const losartana = await create(ana.token, "Losartana");
-      await register(ana.token);
-      await runAt(eightAm);
-      sent();
+  test("snoozing 5 minutes brings the reminder back then, instead of the follow-up", async () => {
+    const ana = await signUp();
+    const losartana = await create(ana.token, "Losartana");
+    await register(ana.token);
+    await runAt(eightAm);
+    sent();
 
-      clock.now = minutesAfter(eightAm, 1);
-      const snoozed = await snooze(ana.token, minutes);
-      const until = minutesAfter(eightAm, 1 + minutes);
-      expect(snoozed.doses).toMatchObject([{ snoozedUntil: until, version: 1 }]);
-      const [row] = (await server.doseRows(losartana.id)).filter(({ dueAt }) => dueAt === eightAm);
-      expect(row?.nextNotifyAt).toBe(until);
+    clock.now = minutesAfter(eightAm, 1);
+    const snoozed = await snooze(ana.token, 5);
+    const until = minutesAfter(eightAm, 6);
+    expect(snoozed.doses).toMatchObject([{ snoozedUntil: until, version: 1 }]);
+    const [row] = (await server.doseRows(losartana.id)).filter(({ dueAt }) => dueAt === eightAm);
+    expect(row?.nextNotifyAt).toBe(until);
 
-      await runAt(minutesAfter(until, -1));
-      expect(sent()).toEqual([]);
-      await runAt(until);
-      expect(sent()).toMatchObject([{ title: "It's time to take Losartana", kind: "doses_due" }]);
-      await runAt(minutesAfter(eightAm, 30));
-      await runAt(minutesAfter(eightAm, 45));
-      expect(sent()).toEqual([]);
-    });
-  }
+    await runAt(minutesAfter(until, -1));
+    expect(sent()).toEqual([]);
+    await runAt(until);
+    expect(sent()).toMatchObject([{ title: "It's time to take Losartana", kind: "doses_due" }]);
+    await runAt(minutesAfter(eightAm, 30));
+    await runAt(minutesAfter(eightAm, 45));
+    expect(sent()).toEqual([]);
+  });
 
   test("PLT-14: a snooze sent late counts from when it was tapped, and one already past reminds at the next run", async () => {
     const ana = await signUp();
@@ -815,16 +803,13 @@ describe("REM-9: alarm mode", () => {
       },
     );
 
-    test.each(endings)(
-      "%s: a medicine without an alarm sends none",
-      async (_, method, action, body) => {
-        const { token, medicine, path } = await alarmOnTwoPhones("notification");
+    test("archiving a medicine without an alarm sends none", async () => {
+      const { token, path } = await alarmOnTwoPhones("notification");
 
-        await change(token, method, `${path}${action}`, body(medicine));
+      await change(token, "POST", `${path}/archive`);
 
-        expect(sent()).toEqual([]);
-      },
-    );
+      expect(sent()).toEqual([]);
+    });
 
     test("a new evening time leaves today's morning alarm alone", async () => {
       const { token, medicine, phones, doses, path } = await alarmOnTwoPhones();

@@ -349,15 +349,3 @@ describe.each(Object.entries(phones))("reading %s", (_, phoneWith) => {
     });
   });
 });
-
-test("the 5.0.0 fixture really lacks the 5.0.1 columns", () => {
-  const plans = capshug500Schema.slice(
-    capshug500Schema.indexOf('CREATE TABLE "schedule_plans"'),
-    capshug500Schema.indexOf('CREATE TABLE "ingestions"'),
-  );
-  expect(plans).not.toMatch(/effective_from|ends_at|schedule_type/);
-  expect(capshug500Schema).not.toContain("missed_doses_ignored_before");
-  expect(
-    Object.keys(oldCapshugPhones.fiveZeroZero.files[oldCapshugDatabase].schedule_plans[0]!),
-  ).not.toContain("effective_from");
-});

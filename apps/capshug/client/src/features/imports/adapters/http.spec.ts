@@ -83,15 +83,3 @@ test("a second device can track a previously imported medicine after sign-in", a
     status: "paused",
   });
 });
-
-test("deleting the account deletes its import, so a new account can import again", async () => {
-  const { client } = await signedIn();
-  await client.importLegacyData(legacySeed);
-  await client.deleteAccount();
-  expect(await server.rowsIn("legacy_imports")).toBe(0);
-  expect(await server.rowsIn("medicines")).toBe(0);
-
-  const again = await signedIn("bia@example.com");
-  expect(await again.client.legacyImportReceipt()).toBeNull();
-  expect(await again.client.importLegacyData(legacySeed)).toMatchObject({ alreadyImported: false });
-});

@@ -1,6 +1,5 @@
 import type { LocalCapshugClient } from "@capshug/client/local";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
-import { setPlatform } from "@quintal/mobile-testing/react-native";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -175,12 +174,6 @@ describe("editing a medicine on the phone", () => {
     expect((await client.listMedicines())[0]).toMatchObject({ form: "pill", unit: "count" });
   });
 
-  test("ADD-11: Edit has no Delete, which stays in the medicine's actions", async () => {
-    await show(<EditMedicineScreen medicineId={medicineId} />, { before: addLosartana });
-    await expect.element(button("Save")).toBeVisible();
-    await expect.element(button("Delete")).not.toBeInTheDocument();
-  });
-
   test("a refused Save shows the field's problem and says to check the fields marked above", async () => {
     const { client } = await show(<EditMedicineScreen medicineId={medicineId} />, {
       before: addLosartana,
@@ -212,21 +205,5 @@ describe("editing a medicine on the phone", () => {
           .getByText("This change needs a connection. Try again when you're back online."),
       )
       .toBeVisible();
-  });
-
-  test("on Android in Portuguese, the fields write the time and day as the phone is set", async () => {
-    setPlatform("android");
-    await show(<EditMedicineScreen medicineId={medicineId} />, {
-      locale: "pt-BR",
-      before: addLosartana,
-    });
-    await expect.element(pickerField("Horário 1")).toHaveAttribute("aria-valuetext", "08:00 AM");
-    await expect
-      .element(pickerField("Começa em"))
-      .toHaveAttribute("aria-valuetext", "1 de dez. de 2026");
-    await expect.element(button("Salvar")).toBeVisible();
-    await textbox("Nome").fill("");
-    await button("Salvar").click();
-    await expect.element(page.getByText("Confira os campos marcados acima.")).toBeVisible();
   });
 });

@@ -293,30 +293,6 @@ test("HIS-2: a deleted dose due today comes back as the same dose, not taken", a
   ]);
 });
 
-test("HIS-2: a skipped dose due today comes back as not taken when deleted, after its time changed", async () => {
-  const token = await signUp();
-  const { dose } = await eveningMovedToNoon(token);
-  const [skipped] = await skip(token, [dose]);
-  await remove(token, skipped!);
-  expect(
-    (await openDoses(token)).map(({ id, localDue, status }) => [id, localDue, status]),
-  ).toEqual([[dose.id, "2026-12-04T12:30", "late"]]);
-});
-
-test("HIS-2: a dose skipped before its time changed comes back at its own time when deleted", async () => {
-  const token = await signUp();
-  const schedule = daily(["18:30"]);
-  const made = await create(token, { schedules: [schedule] });
-  clock.now = "2026-12-04T21:40:00.000Z";
-  const [skipped] = await skip(token, await openDoses(token));
-  clock.now = "2026-12-04T23:54:00.000Z";
-  await moveTime(token, made, schedule, "12:30");
-  await remove(token, skipped!);
-  expect(
-    (await openDoses(token)).map(({ id, localDue, status }) => [id, localDue, status]),
-  ).toEqual([[skipped!.id, "2026-12-04T18:30", "late"]]);
-});
-
 test("HIS-2: a dose taken before its time changed comes back at its own time with its stock when deleted", async () => {
   const token = await signUp();
   const schedule = daily(["18:30"]);

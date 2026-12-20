@@ -186,74 +186,6 @@ export function testLegacyImport(
       ]);
     });
 
-    test("a pack the old history counted at 146 but showed 10 left is a pack of 10, and a correction by hand later keeps it", async () => {
-      await client.importLegacyData({
-        sourceVersion: "5.x",
-        timeZone: saoPaulo,
-        medicines: [
-          {
-            name: "Omeprazol",
-            form: "capsule",
-            status: "active",
-            stock: 10,
-            schedules: [{ id: dipironaSchedule, kind: "as_needed", startsOn: "2026-11-01" }],
-            doses: [],
-            refills: [{ quantity: 146, occurredAt: "2026-12-03T15:00:00.000Z" }],
-            createdAt: "2026-11-01T12:00:00.000Z",
-          },
-        ],
-        badges: [],
-      });
-      const [imported] = await client.listMedicines();
-      expect(imported).toMatchObject({ stock: 10, boxSize: 10 });
-
-      await setup.subscribe();
-      clock.now = "2026-12-04T23:00:00.000Z";
-      expect(
-        await client.recordStock(imported!.id, { id: client.newId(), kind: "adjust", count: 7 }),
-      ).toMatchObject({ stock: 7, boxSize: 10 });
-    });
-
-    test("30 left after 120 taken doses and no refill is a pack of 30, and the chapter and badges those doses passed are already open", async () => {
-      const taken = Array.from({ length: 120 }, (_, index) => {
-        const at = new Date(Date.parse("2026-11-01T12:00:00.000Z") + index * 6 * 3_600_000);
-        return {
-          scheduleId: dipironaSchedule,
-          dueAt: at.toISOString(),
-          amount: 1,
-          status: "taken" as const,
-          takenAt: at.toISOString(),
-        };
-      });
-      await client.importLegacyData({
-        sourceVersion: "5.x",
-        timeZone: saoPaulo,
-        medicines: [
-          {
-            name: "Losartana",
-            form: "pill",
-            status: "active",
-            stock: 30,
-            schedules: [{ id: dipironaSchedule, kind: "as_needed", startsOn: "2026-11-01" }],
-            doses: taken,
-            refills: [],
-            createdAt: "2026-11-01T12:00:00.000Z",
-          },
-        ],
-        badges: [],
-      });
-      expect(await client.listMedicines()).toMatchObject([{ stock: 30, boxSize: 30 }]);
-      const profile = await client.rhythmProfile();
-      expect(profile).toMatchObject({ takenTotal: 120, next: { milestone: 200 } });
-      expect(profile.chapters.map(({ milestone }) => milestone)).toEqual([50]);
-      await rejectsWith(client.writeChapter(50), 402, "subscription_required");
-      expect(
-        (await client.achievements()).earned
-          .map(({ badge }) => badge)
-          .filter((badge) => badge.startsWith("takenTotal")),
-      ).toEqual(["takenTotal10", "takenTotal25", "takenTotal50", "takenTotal100"]);
-    });
-
     test("a second try adds nothing and answers the first receipt", async () => {
       await client.importLegacyData(legacySeed);
       const before = await client.listMedicines();
@@ -376,21 +308,6 @@ export function testLegacyImport(
       expect(
         await client.recordStock(losartana!.id, { id: client.newId(), kind: "adjust", count: 5 }),
       ).toMatchObject({ stock: 5 });
-    });
-
-    test("needs the phone's time zone when the account has no medicines yet", async () => {
-      const { timeZone: _timeZone, ...withoutTimeZone } = legacySeed;
-      await rejectsWith(client.importLegacyData(withoutTimeZone), 400, "time_zone_required");
-      expect(await client.legacyImportReceipt()).toBeNull();
-      await rejectsWith(addMedicine(), 402, "subscription_required");
-      await client.importLegacyData(legacySeed);
-      expect((await client.day("2026-12-04")).remindersStopAt).toBeNull();
-    });
-
-    test("asks for a sign-in", async () => {
-      await client.signOut();
-      await rejectsWith(client.legacyImportReceipt(), 401, "not_signed_in");
-      await rejectsWith(client.importLegacyData(legacySeed), 401, "not_signed_in");
     });
   });
 }

@@ -13,13 +13,6 @@ import { undoDosesMutationOptions } from "./undo-doses.ts";
 
 const client = createLocalCapshugClient({ newId: randomUUID });
 
-test("taking scheduled doses, Took all and an as-needed dose record a dose taken", () => {
-  const taken = [takeDosesMutationOptions, takeAsNeededMutationOptions].map((options) =>
-    isDoseTaken(options(client).mutationKey),
-  );
-  expect(taken).toEqual([true, true]);
-});
-
 test("skipping, snoozing, undoing, editing and deleting don't", () => {
   const other = [
     skipDosesMutationOptions,

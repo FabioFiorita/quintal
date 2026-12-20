@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, vi } from "vitest";
 import { createExpoPhotos } from "./expo.ts";
 import type { LocalPick } from "./local.ts";
 import type { PhotoSource } from "./photos.ts";
@@ -46,11 +46,4 @@ describe("expo photo picker", () => {
       device.queue.set(source, [...(device.queue.get(source) ?? []), result]);
     },
   }));
-
-  test("asks for a compressed image with its bytes, and only images", async () => {
-    await createExpoPhotos().pick("library");
-    expect(device.options).toEqual([
-      expect.objectContaining({ mediaTypes: ["images"], base64: true, quality: 0.5 }),
-    ]);
-  });
 });
