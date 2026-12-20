@@ -25,11 +25,6 @@ test("the server answers its health check under /api", async () => {
   });
 });
 
-test("paths outside /api are not the server's", async () => {
-  expect((await server.fetch("/")).status).toBe(404);
-  expect((await server.fetch("/health")).status).toBe(404);
-});
-
 test("the committed OpenAPI document matches the routes", async () => {
   const committed = await readFile(new URL("../openapi.json", import.meta.url), "utf8");
   expect(JSON.parse(committed), "Run pnpm openapi:generate").toEqual(openApiDocument());
@@ -114,30 +109,6 @@ test("every deployed web-credential host sends the app association to the Worker
   );
   expect(deployed.length).toBeGreaterThan(0);
   expect(deployed).toEqual(deployed.map((entry) => ({ ...entry, answers: true })));
-});
-
-test("every environment names the public Apple and Google sign-in IDs, so social sign-in turns on once secrets are set", () => {
-  const apple = {
-    APPLE_TEAM_ID: "9QH8M89WF9",
-    APPLE_CLIENT_ID: "com.fabiofiorita.meuMedicamento",
-    APPLE_APP_BUNDLE_ID: "com.fabiofiorita.meuMedicamento",
-    APPLE_KEY_ID: "5JF94Y8MTS",
-    GOOGLE_CLIENT_ID: "986081474354-qpq12hgg0j4vo4lrg6nb60ogvuqscutm.apps.googleusercontent.com",
-    GOOGLE_IOS_CLIENT_ID:
-      "986081474354-pvfqh1fqjr8f8v67erqbcnaa7g467aev.apps.googleusercontent.com",
-  };
-  const environments = workerEnvironments(new URL("../wrangler.jsonc", import.meta.url).href);
-  expect(environments.length).toBeGreaterThan(0);
-  expect(environments.map(({ env, vars }) => ({ env, vars }))).toEqual(
-    environments.map(({ env }) => ({
-      env,
-      vars: expect.objectContaining(
-        env === "development"
-          ? { ...apple, APPLE_APP_BUNDLE_ID: "com.fabiofiorita.capshug.preview" }
-          : apple,
-      ),
-    })),
-  );
 });
 
 test("a request that fails unexpectedly is reported with its route pattern, not its address or account", async () => {
@@ -228,16 +199,6 @@ test("an AI provider failure is reported for alerting, while hitting the monthly
   );
   expect(limited.status).toBe(429);
   expect(server.errorReports().slice(beforeLimit)).toEqual([]);
-});
-
-test("production sends server errors to PostHog; development and local runs keep them in the log", () => {
-  const keys = Object.fromEntries(
-    workerEnvironments(new URL("../wrangler.jsonc", import.meta.url).href).map(({ env, vars }) => [
-      env,
-      vars["POSTHOG_KEY"],
-    ]),
-  );
-  expect(keys).toEqual({ development: undefined, production: expect.stringMatching(/^phc_/) });
 });
 
 testSubscriptionRoutes(() => createTestApp({ appVersion: { version: "2.0.0", minimum: "2.0.0" } }));

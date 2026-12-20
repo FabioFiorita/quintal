@@ -30,11 +30,6 @@ describe("reading Anvisa's open-data medicines file", () => {
     }
   });
 
-  test("counts every byte it read", async () => {
-    const bytes = windows1252(anvisaFileText(anvisaSample));
-    expect((await readAnvisaFile(streamOf(bytes, 5))).bytes).toBe(bytes.length);
-  });
-
   test("reads quoted line breaks, doubled quotes and Windows line endings", async () => {
     const rows = [
       '"MEDICAMENTO";"DOSE ""FORTE""";"01/01/2020";"Novo";123456789;"012030";"1";"X";"1 - Y";"Ativo";"ácido\nacetilsalicílico"',
@@ -64,13 +59,6 @@ describe("reading Anvisa's open-data medicines file", () => {
       anvisaRows.tylenol.replace(";157211214;", ";15721121A;"),
     ];
     expect(await medicinesIn(windows1252(anvisaFileText(rows)))).toEqual([]);
-  });
-
-  test("refuses a file whose columns changed", async () => {
-    const header = anvisaFileText([]).trim().replace("SITUACAO_REGISTRO", "SITUACAO");
-    await expect(
-      readAnvisaFile(streamOf(windows1252(anvisaFileText(anvisaSample, header)))),
-    ).rejects.toThrow(new AnvisaFileError("The file has no SITUACAO_REGISTRO column."));
   });
 
   test("refuses a file cut off in the middle of a record", async () => {

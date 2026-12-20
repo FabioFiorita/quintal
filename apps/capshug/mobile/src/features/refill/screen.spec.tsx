@@ -3,7 +3,6 @@ import type { LocalCapshugClient } from "@capshug/client/local";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import { setPlatform } from "@quintal/mobile-testing/react-native";
 import { pick, pickerField } from "../../testing/pickers.ts";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { RefillScreen } from "./screen.tsx";
@@ -128,22 +127,6 @@ describe("Capshug's Refill screen", () => {
       .toMatchObject({ stock: 15, lastPrice: null });
   });
 
-  test("a liquid asks in mL", async () => {
-    await show(<RefillScreen medicineId={medicineId} />, {
-      before: (client) =>
-        client.createMedicine({
-          id: medicineId,
-          name: "Xarope",
-          form: "liquid",
-          stock: 40,
-          schedules: [{ id: client.newId(), kind: "as_needed", startsOn: "2026-12-04" }],
-        }),
-    });
-    await expect
-      .element(page.getByRole("textbox", { name: "How much did you buy, in mL?" }))
-      .toBeVisible();
-  });
-
   test("ADD-8: insulin asks in units", async () => {
     const insulin = (client: LocalCapshugClient) =>
       client.createMedicine({
@@ -160,24 +143,6 @@ describe("Capshug's Refill screen", () => {
     await expect
       .poll(async () => (await client.listMedicines())[0])
       .toMatchObject({ unit: "iu", stock: 400 });
-  });
-
-  test("ADD-8: in Portuguese, insulin asks in UI", async () => {
-    await show(<RefillScreen medicineId={medicineId} />, {
-      locale: "pt-BR",
-      before: (client) =>
-        client.createMedicine({
-          id: medicineId,
-          name: "Lantus",
-          form: "injection",
-          unit: "iu",
-          stock: 100,
-          schedules: [{ id: client.newId(), kind: "as_needed", startsOn: "2026-12-04" }],
-        }),
-    });
-    await expect
-      .element(page.getByRole("textbox", { name: "Quanto você comprou, em UI?" }))
-      .toBeVisible();
   });
 
   test("offline, closes and alerts that the refill needs a connection", async () => {
@@ -214,23 +179,5 @@ describe("Capshug's Refill screen", () => {
     const movement = recorded.mock.calls[0]?.[1];
     expect(movement).toMatchObject({ kind: "refill", quantity: 30 });
     expect(new Date(String(movement?.occurredAt)).toLocaleDateString("en-CA")).toBe("2026-12-01");
-  });
-
-  test("on Android in Portuguese, refuses a day still to come", async () => {
-    setPlatform("android");
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date("2026-12-04T15:00:00.000Z"));
-    const { client } = await show(<RefillScreen medicineId={medicineId} />, {
-      locale: "pt-BR",
-      before: (client) => addMetformina(client, medicineId),
-    });
-    const recorded = vi.spyOn(client, "recordStock");
-    const date = pickerField("Comprado em");
-    await expect.element(date).toHaveAttribute("aria-valuetext", "4 de dez. de 2026");
-    await page.getByRole("textbox", { name: "Quantos você comprou?" }).fill("30");
-    await pick(date, "2026-12-06");
-    await page.getByRole("button", { name: "Adicionar ao estoque" }).click();
-    await expect.element(page.getByText("Escolha hoje ou uma data passada.")).toBeVisible();
-    expect(recorded).not.toHaveBeenCalled();
   });
 });

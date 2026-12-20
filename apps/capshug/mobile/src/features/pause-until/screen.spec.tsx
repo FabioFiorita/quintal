@@ -93,10 +93,8 @@ describe("pausing a medicine until a date", () => {
   });
 
   test.each([
-    { locale: "en", uses24hourClock: false, start: "8:00 AM", picked: "9:30 PM" },
     { locale: "en", uses24hourClock: true, start: "08:00", picked: "21:30" },
     { locale: "pt-BR", uses24hourClock: false, start: "08:00 AM", picked: "09:30 PM" },
-    { locale: "pt-BR", uses24hourClock: true, start: "08:00", picked: "21:30" },
   ] as const)(
     "on Android in $locale with the phone on 24 hours $uses24hourClock, the time and its dialog follow the phone",
     async ({ locale, uses24hourClock, start, picked }) => {

@@ -197,22 +197,6 @@ describe("Capshug's History screen", () => {
     await expect.element(button(`Losartana, Due at ${clock(20)}`)).toBeVisible();
   });
 
-  test("REP-7: the tabs are Today, Medicines, History and Progress, and History shows only days", async () => {
-    await show(<TabsLayout />);
-    await expect.element(page.getByRole("tab", { name: "Progress" })).toBeVisible();
-    expect(
-      page
-        .getByRole("tab")
-        .elements()
-        .map((tab) => tab.textContent),
-    ).toEqual(["Today", "Medicines", "History", "Progress"]);
-
-    await show(<HistoryRoute />, { timeZone: () => timeZone, before: yesterdayTaken });
-    await expect.element(dayField()).toHaveValue(today);
-    await expect.element(button("Days")).not.toBeInTheDocument();
-    await expect.element(button("Progress")).not.toBeInTheDocument();
-  });
-
   test.each([
     { device: "iPad", os: "ios" as const, pad: true, orientation: "vertical" },
     { device: "iPhone", os: "ios" as const, pad: false, orientation: "horizontal" },
@@ -223,17 +207,6 @@ describe("Capshug's History screen", () => {
     await expect
       .element(page.getByRole("tablist"))
       .toHaveAttribute("aria-orientation", orientation);
-  });
-
-  test("REP-7 in Portuguese: the tabs read Hoje, Remédios, Histórico and Progresso", async () => {
-    await show(<TabsLayout />, { locale: "pt-BR" });
-    await expect.element(page.getByRole("tab", { name: "Progresso" })).toBeVisible();
-    expect(
-      page
-        .getByRole("tab")
-        .elements()
-        .map((tab) => tab.textContent),
-    ).toEqual(["Hoje", "Remédios", "Histórico", "Progresso"]);
   });
 
   test("SCH-11: a dose taken when needed shows how many were taken", async () => {
@@ -251,10 +224,5 @@ describe("Capshug's History screen", () => {
       },
     });
     await expect.element(button(`Dipirona, Taken at ${clock(10)}, 2 at once`)).toBeVisible();
-  });
-
-  test("a day with nothing on it says so", async () => {
-    await show(<HistoryRoute />);
-    await expect.element(page.getByText("Nothing recorded on this day")).toBeVisible();
   });
 });

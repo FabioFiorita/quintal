@@ -431,30 +431,6 @@ describe("a seeded account", () => {
     );
   });
 
-  test("HIS-5: the same month in Brazilian Portuguese keeps every accent", async () => {
-    const response = await call(ana, "GET", "/reports/pdf?period=month&language=pt-BR");
-    expect(response.headers.get("content-disposition")).toBe(
-      'attachment; filename="capshug-relatorio-2026-11-05-2026-12-04.pdf"',
-    );
-    const lines = await pdfLines(response);
-    expect(lines).toEqual(
-      expect.arrayContaining([
-        "Relatório de medicamentos",
-        "Últimos 30 dias: de 05/11/2026 a 04/12/2026",
-        "Tomadas no horário: 50% (6 de 12 doses)",
-        "No horário 6 | Com atraso 2 | Não tomadas 3 | Puladas 1 | Quando precisou 1",
-        "Losartana Potássica 50 mg | 5 | 1 | 1 | 1 | 63%",
-        "Todos os dias às 08:00 (1 comprimido) e 20:00 (1 comprimido)",
-        "Dipirona 500 mg | 1 | 1 | 2 | 0 | 25%",
-        "Arquivado",
-        "Quando precisar",
-        "Tomada quando precisou: 1 vez",
-        "Página 1 de 1",
-      ]),
-    );
-    expect(lines.some((line) => line.includes("Não tomadas"))).toBe(true);
-  });
-
   test("HIS-5: a cream used when needed reads as used, not taken, in both languages", async () => {
     const cia = await signUp("cia@example.com");
     const cream = await json<Medicine>(

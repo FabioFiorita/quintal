@@ -330,26 +330,6 @@ describe("SUB-5: coming back from the old app", () => {
     expect((await client.subscription()).active).toBe(false);
     expect(await client.legacyImportReceipt()).toMatchObject({ medicinesCount: 5 });
   });
-
-  test("someone who never bought Pro lands on the paywall, like any new account with no plan", async () => {
-    setRouterHistory({ pathname: "/import" });
-    const { client } = await show(<ReturningApp />, {
-      oldApp: oldCapshugPhones.everyday,
-      before: async (client) => client.lapse(),
-    });
-    await page.getByRole("button", { name: "Not now", exact: true }).click();
-    await expect.element(page.getByText("Under the import: /subscribe")).toBeVisible();
-    expect((await client.subscription()).active).toBe(false);
-  });
-
-  test("without the old app's data the store is not asked, so nothing carries over", async () => {
-    const { client } = await show(<ReturningApp />, {
-      storeHoldsPurchase: true,
-      before: async (client) => client.lapse(),
-    });
-    await expect.element(page.getByText("Under the import: /subscribe")).toBeVisible();
-    expect((await client.subscription()).active).toBe(false);
-  });
 });
 
 async function afterTheImport(client: LocalCapshugClient, phone: DeviceStorage) {

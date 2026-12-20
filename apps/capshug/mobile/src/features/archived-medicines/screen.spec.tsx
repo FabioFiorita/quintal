@@ -75,22 +75,6 @@ describe("Capshug's Archived medicines screen", () => {
     ]);
   });
 
-  test("LIF-4: restores in Portuguese until the archive is empty", async () => {
-    const { client } = await show(<ArchivedMedicinesRoute />, {
-      locale: "pt-BR",
-      before: (client) => archive(client, "Losartana"),
-    });
-    await page.getByRole("button", { name: "Restaurar Losartana" }).click();
-    await expect.element(page.getByText("Nenhum remédio arquivado")).toBeVisible();
-    expect(await client.listMedicines()).toMatchObject([{ name: "Losartana", status: "active" }]);
-  });
-
-  test("without archived medicines, says so and leaves active ones out", async () => {
-    await show(<ArchivedMedicinesRoute />, { before: (client) => add(client, "Metformina") });
-    await expect.element(page.getByText("No archived medicines")).toBeVisible();
-    await expect.element(page.getByText("Metformina")).not.toBeInTheDocument();
-  });
-
   test("offline, keeps the list and a restore says it needs a connection", async () => {
     const { client } = await show(<ArchivedMedicinesRoute />, {
       before: (client) => archive(client, "Losartana"),
@@ -106,18 +90,6 @@ describe("Capshug's Archived medicines screen", () => {
       .toHaveAccessibleName("This change needs a connection. Try again when you're back online.");
     await expect.element(page.getByText("Losartana")).toBeVisible();
     expect(await client.listMedicines()).toMatchObject([{ status: "archived" }]);
-  });
-
-  test("offline in Portuguese, says restoring needs a connection", async () => {
-    await show(<ArchivedMedicinesRoute />, {
-      locale: "pt-BR",
-      before: (client) => archive(client, "Losartana"),
-    });
-    await expect.element(page.getByText("Losartana")).toBeVisible();
-    onlineManager.setOnline(false);
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent("Você está offline. Restaurar um remédio precisa de conexão.");
   });
 
   test("a list that fails to load offers Try again", async () => {

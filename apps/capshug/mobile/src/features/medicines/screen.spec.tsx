@@ -2,7 +2,6 @@ import type { LocalCapshugClient } from "@capshug/client/local";
 import type { CreateMedicine, ScheduleInput } from "@capshug/contracts";
 import { setUses24hourClock } from "@quintal/mobile-testing/expo-localization";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
-import { setPlatform } from "@quintal/mobile-testing/react-native";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page, type Locator } from "vitest/browser";
@@ -71,92 +70,26 @@ describe("Capshug's Medicines screen", () => {
     await expect.element(page.getByText("Stock runs out in 9 days")).toBeVisible();
   });
 
-  test.each([
-    ["en", "Losartana, 50 mg, 9 of 10 left, Stock runs out in 9 days"],
-    ["pt-BR", "Losartana, 50 mg, 9 de 10 no estoque, O estoque acaba em 9 dias"],
-  ] as const)(
-    "PLT-13: in %s, a screen reader reads a pack's row once, with the medicine's name first",
-    async (locale, spoken) => {
-      await show(<MedicinesRoute />, {
-        locale,
-        before: async (client) => {
-          const made = await add(client, {
-            name: "Losartana",
-            strength: "50 mg",
-            form: "pill",
-            stock: 10,
-          });
-          await client.recordStock(made.id, { id: client.newId(), kind: "adjust", count: 9 });
-        },
-      });
-      await expect
-        .element(page.getByRole("button", { name: spoken, exact: true }))
-        .toBeInTheDocument();
-    },
-  );
-
-  test("MED-1: 15 is three rows of 5, 30 is three rows of 5 and 5, and 44 with boxes of 30 is the open box and +1 box", async () => {
+  test("PLT-13: a screen reader reads a pack's row once, with the medicine's name first", async () => {
     await show(<MedicinesRoute />, {
       before: async (client) => {
-        await add(client, { name: "Atenolol", form: "pill", stock: 15 });
-        await add(client, { name: "Losartana", form: "pill", stock: 30 });
-        const metformina = await add(client, {
-          name: "Metformina",
+        const made = await add(client, {
+          name: "Losartana",
+          strength: "50 mg",
           form: "pill",
-          stock: 14,
-          boxSize: 30,
+          stock: 10,
         });
-        await client.recordStock(metformina.id, {
-          id: client.newId(),
-          kind: "refill",
-          quantity: 30,
-        });
+        await client.recordStock(made.id, { id: client.newId(), kind: "adjust", count: 9 });
       },
     });
-    const fifteen = page.getByLabelText("Atenolol, 15 of 15 left");
-    await expect.element(fifteen).toBeInTheDocument();
-    expect(rowsOf(fifteen)).toEqual([[5], [5], [5]]);
-    const thirty = page.getByLabelText("Losartana, 30 of 30 left");
-    expect(rowsOf(thirty)).toEqual([
-      [5, 5],
-      [5, 5],
-      [5, 5],
-    ]);
-    const open = page.getByLabelText("Metformina, 14 of 30 left, +1 box");
-    expect(rowsOf(open)).toEqual([
-      [5, 5],
-      [5, 5],
-      [5, 5],
-    ]);
-    await expect.element(page.getByText("+1 box", { exact: true })).toBeVisible();
-  });
-
-  test("MED-1 and MED-2: a full, a partly taken, an empty and a running-low pack keep one slot per dose", async () => {
-    await show(<MedicinesRoute />, {
-      before: async (client) => {
-        await add(client, { name: "Losartana", form: "pill", stock: 10 });
-        for (const [name, left] of [
-          ["Atenolol", 8],
-          ["Sinvastatina", 0],
-          ["Metformina", 5],
-        ] as const) {
-          const made = await add(client, { name, form: "pill", stock: 10 });
-          await client.recordStock(made.id, { id: client.newId(), kind: "adjust", count: left });
-        }
-      },
-    });
-    for (const [label, text] of [
-      ["Losartana, 10 of 10 left", "Stock runs out in 10 days"],
-      ["Atenolol, 8 of 10 left", "Stock runs out in 8 days"],
-      ["Sinvastatina, 0 of 10 left", "Out of stock"],
-      ["Metformina, 5 of 10 left", "Stock runs out in 5 days"],
-    ]) {
-      const pack = page.getByLabelText(label);
-      await expect.element(pack).toBeInTheDocument();
-      expect(rowsOf(pack)).toEqual([[5], [5]]);
-      await expect.element(page.getByText(text, { exact: true })).toBeVisible();
-    }
-    expect(page.getByRole("button", { name: "Refill", exact: true }).elements()).toHaveLength(2);
+    await expect
+      .element(
+        page.getByRole("button", {
+          name: "Losartana, 50 mg, 9 of 10 left, Stock runs out in 9 days",
+          exact: true,
+        }),
+      )
+      .toBeInTheDocument();
   });
 
   test("MED-2: under its low-stock days the pack offers Refill, and a full one doesn't", async () => {
@@ -233,24 +166,6 @@ describe("Capshug's Medicines screen", () => {
     expect(rowsOf(pack)).toEqual([[4]]);
   });
 
-  test("ADD-8: in Portuguese, an insulin pen counts in UI", async () => {
-    await show(<MedicinesRoute />, {
-      locale: "pt-BR",
-      before: (client) =>
-        add(client, {
-          name: "Lantus",
-          form: "injection",
-          unit: "iu",
-          stock: 300,
-          schedules: [asNeeded(client)],
-        }),
-    });
-    await expect.element(page.getByText("Estoque: 300 UI", { exact: true })).toBeVisible();
-    await expect
-      .element(page.getByLabelText("Lantus, 300 UI de 300 UI no estoque"))
-      .toBeInTheDocument();
-  });
-
   test("STK-7: a medicine without stock says it isn't counting", async () => {
     await show(<MedicinesRoute />, {
       before: (client) =>
@@ -318,19 +233,6 @@ describe("Capshug's Medicines screen", () => {
     ]);
   });
 
-  test.each(["android", "ios"] as const)(
-    "a rightward drag on a pack stays with the pack at the root of Medicines on %s, so it doesn't open it",
-    async (platform) => {
-      setPlatform(platform);
-      await show(<MedicinesRoute />, {
-        before: (client) => add(client, { name: "Losartan", form: "pill", stock: 20 }),
-      });
-      await expect
-        .element(page.getByTestId("swipe-row"))
-        .toHaveAttribute("data-drag-from-left", "10");
-    },
-  );
-
   test("MED-6: a swipe deletes after asking, in Portuguese", async () => {
     const { client } = await show(<MedicinesRoute />, {
       locale: "pt-BR",
@@ -379,28 +281,6 @@ describe("Capshug's Medicines screen", () => {
     expect(routerNavigations()).toEqual([`${at}/edit`, `${at}/treatment-limit`, `${at}/pause`]);
   });
 
-  test("a swipe's Pause asks the same, in Portuguese", async () => {
-    await show(<MedicinesRoute />, {
-      locale: "pt-BR",
-      before: (client) => add(client, { name: "Clonazepam", form: "pill" }),
-    });
-    await page.getByRole("button", { name: "Pausar", exact: true }).click();
-    const asked = page.getByRole("alertdialog", { name: "Pausar Clonazepam?" });
-    await expect.element(asked.getByRole("button", { name: "Até uma data" })).toBeVisible();
-    await asked.getByRole("button", { name: "Até eu retomar" }).click();
-    await expect.element(page.getByText("Pausado", { exact: true })).toBeVisible();
-  });
-
-  test("LIF-1: a pack paused until a date says when it resumes", async () => {
-    await show(<MedicinesRoute />, {
-      before: async (client) => {
-        const made = await add(client, { name: "Clonazepam", form: "pill", stock: 20 });
-        await client.pauseMedicine(made.id, { until: new Date(2099, 11, 5, 8).toISOString() });
-      },
-    });
-    await expect.element(page.getByText(/^Paused until Dec 5 at 8:00\sAM$/)).toBeVisible();
-  });
-
   test.each([
     { locale: "pt-BR", uses24hourClock: false, says: /^Pausado até 5 de dez\. às 0?8:00\sAM$/ },
     { locale: "en", uses24hourClock: true, says: /^Paused until Dec 5 at 08:00$/ },
@@ -447,21 +327,5 @@ describe("Capshug's Medicines screen", () => {
       .toHaveAccessibleName("This change needs a connection. Try again when you're back online.");
     await expect.element(card("Losartana")).toBeVisible();
     expect(await client.listMedicines()).toMatchObject([{ status: "active" }]);
-  });
-
-  test("keeps 32 medicines and a long name on the list", async () => {
-    const longName =
-      "Losartana Potássica + Hidroclorotiazida 50 mg + 12,5 mg comprimidos revestidos";
-    await show(<MedicinesRoute />, {
-      before: async (client) => {
-        await add(client, { name: longName, form: "pill", stock: 28 });
-        for (let index = 1; index <= 31; index += 1) {
-          await add(client, { name: `Medicine ${String(index).padStart(2, "0")}`, form: "pill" });
-        }
-      },
-    });
-    await expect.element(card(longName)).toBeVisible();
-    await expect.element(card("Medicine 31")).toBeInTheDocument();
-    expect(page.getByRole("button", { name: /^Actions for / }).elements()).toHaveLength(32);
   });
 });

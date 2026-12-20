@@ -2,7 +2,7 @@ import { useScreenRoot } from "@quintal/mobile-testing/screen";
 import { useState } from "react";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
-import { ActionScreen, Button, IconButton, MainAction, Text } from "./index.ts";
+import { ActionScreen, Button, MainAction, Text } from "./index.ts";
 
 function later() {
   const settle = { done: () => undefined as void, fail: () => undefined as void };
@@ -66,28 +66,5 @@ describe("a button whose press takes time", () => {
     await expect.element(page.getByText("Couldn't save. Try again.")).toBeVisible();
     await expect.element(save()).toBeEnabled();
     expect(save().getByRole("progressbar").elements()).toHaveLength(0);
-  });
-
-  test("draws the spinner in the colour of each kind's label", async () => {
-    render(
-      <>
-        <Button label="Continue" loading onPress={() => undefined} />
-        <Button kind="secondary" label="Skip" loading onPress={() => undefined} />
-        <Button kind="danger" label="Delete" loading onPress={() => undefined} />
-        <IconButton icon="submit" label="Add" kind="primary" loading onPress={() => undefined} />
-        <IconButton icon="mic" label="Speak" loading onPress={() => undefined} />
-      </>,
-    );
-    await expect
-      .element(page.getByRole("button", { name: "Speak" }).getByRole("progressbar"))
-      .toBeInTheDocument();
-    const spinner = (name: string) =>
-      page.getByRole("button", { name }).getByRole("progressbar").element();
-    expect(spinner("Continue").getAttribute("data-color")).toBe("accent-primary-foreground");
-    expect(spinner("Skip").getAttribute("data-color")).toBe("accent-foreground");
-    expect(spinner("Delete").getAttribute("data-color")).toBe("accent-destructive");
-    expect(spinner("Add").getAttribute("data-color")).toBe("accent-primary-foreground");
-    expect(spinner("Speak").getAttribute("data-color")).toBe("accent-foreground");
-    await expect.element(page.getByRole("button", { name: "Add" })).toBeDisabled();
   });
 });

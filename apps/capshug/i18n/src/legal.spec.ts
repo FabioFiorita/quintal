@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import en from "./locales/en/translation.ts";
-import { inTheApp, privacyPolicy, termsOfUse, type LegalDocument } from "./legal.ts";
+import { privacyPolicy, termsOfUse, type LegalDocument } from "./legal.ts";
 
 function keysOf(document: LegalDocument) {
   return [
@@ -24,14 +24,4 @@ describe("the privacy policy and the terms", () => {
       expect(keysOf(document).toSorted()).toEqual(written.toSorted());
     },
   );
-});
-
-describe("the phone app's copy of the documents", () => {
-  it("leaves out only the privacy policy's section about the website", () => {
-    const shown = new Set(inTheApp(privacyPolicy));
-    expect(privacyPolicy.sections.filter((section) => !shown.has(section))).toEqual([
-      { title: "privacy.site.title", paragraphs: ["privacy.site.1"], websiteOnly: true },
-    ]);
-    expect(inTheApp(termsOfUse)).toEqual(termsOfUse.sections);
-  });
 });

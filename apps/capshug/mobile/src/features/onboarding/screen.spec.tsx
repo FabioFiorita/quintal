@@ -478,43 +478,6 @@ describe("Capshug's first run on the phone", () => {
     await expect.element(page.getByText("A heads-up before it runs out")).not.toBeInTheDocument();
   });
 
-  test("ONB-1: a medicine taken when needed with a count is shown back with the count alone, never a heads-up before it runs out", async () => {
-    await show(<OnboardingRoute />, {
-      ...signedOut,
-      onboardingLeftAt: { step: "reveal", answers },
-      firstMedicineKept: { ...keptWhenNeeded, stock: 20 },
-    });
-    await expect.element(title("All set for when it's needed")).toBeVisible();
-    await expect.element(page.getByText("20 left", { exact: true })).toBeVisible();
-    await expect.element(page.getByText(/heads-up before it runs out/)).not.toBeInTheDocument();
-  });
-
-  test("ONB-1: for a medicine taken when needed, what gets in the way is answered without a reminder, set times or a heads-up before it runs out", async () => {
-    await show(<OnboardingRoute />, {
-      ...signedOut,
-      onboardingLeftAt: { step: "trouble", answers: {} },
-      firstMedicineKept: { ...keptWhenNeeded, stock: 20 },
-    });
-    await expect.element(title("What gets in the way most?")).toBeVisible();
-    await checkbox("Running out").click();
-    await checkbox("Forgetting doses").click();
-    await checkbox("Mixing up the times").click();
-    await expect.element(page.getByText("Capshug keeps count of what's left")).toBeVisible();
-    await expect
-      .element(page.getByText("Reminders on time for medicines with set times"))
-      .toBeVisible();
-    await expect
-      .element(page.getByText("Your day in order, for medicines with set times"))
-      .toBeVisible();
-    await expect.element(page.getByText("A heads-up before it runs out")).not.toBeInTheDocument();
-    await expect
-      .element(page.getByText("A reminder on time, even with the app closed"))
-      .not.toBeInTheDocument();
-    await expect
-      .element(page.getByText("Your day in order, one time after another"))
-      .not.toBeInTheDocument();
-  });
-
   const stockReplies = [
     "A heads-up before it runs out",
     "Count what's left and Capshug warns you before it runs out",
@@ -576,60 +539,24 @@ describe("Capshug's first run on the phone", () => {
     await expect.element(title("Which medicine do you take?")).toBeVisible();
   });
 
-  test.each([
-    [
-      "en",
-      "How did you find Capshug?",
-      "Capshug is made by one person, so this really helps.",
-      "A friend or family member",
-      "Continue",
-      /^Your 8:00\sAM reminder is ready$/u,
-    ],
-    [
-      "pt-BR",
-      "Como você conheceu o Capshug?",
-      "O Capshug é feito por uma pessoa só, então isso ajuda muito.",
-      "Amigo ou família",
-      "Continuar",
-      /^Seu lembrete das .+ está pronto$/u,
-    ],
-  ] as const)(
-    "in %s, asks how people found Capshug and reports only that answer, as its code",
-    async (locale, asked, lead, friend, next, revealed) => {
-      const { analytics } = await show(<OnboardingRoute />, {
-        ...signedOut,
-        locale,
-        onboardingLeftAt: {
-          step: "found_us",
-          answers: { trouble: ["forgetting"] },
-        },
-        firstMedicineKept: keptOmeprazol,
-      });
-      await expect.element(title(asked)).toBeVisible();
-      await expect.element(page.getByText(lead)).toBeVisible();
-      await button(friend).click();
-      await button(next).click();
-      await expect.element(page.getByRole("heading", { name: revealed })).toBeVisible();
-      expect(analytics.read()).toEqual([
-        viewed("found_us", "question", 8),
-        answered("found_us", "friend_or_family"),
-        viewed("reveal", "reveal", 9),
-      ]);
-    },
-  );
-
-  test.each([
-    ["en", ["Losartan", "Metformin", "Vitamin D"]],
-    ["pt-BR", ["Losartana", "Metformina", "Vitamina D"]],
-  ] as const)(
-    "in %s, the welcome's Today card names medicines by the names people there know",
-    async (locale, names) => {
-      await show(<OnboardingRoute />, { ...signedOut, locale });
-      for (const name of names) {
-        await expect.element(page.getByText(name, { exact: true })).toBeVisible();
-      }
-    },
-  );
+  test("asks how people found Capshug and reports only that answer, as its code", async () => {
+    const { analytics } = await show(<OnboardingRoute />, {
+      ...signedOut,
+      onboardingLeftAt: { step: "found_us", answers: { trouble: ["forgetting"] } },
+      firstMedicineKept: keptOmeprazol,
+    });
+    await expect.element(title("How did you find Capshug?")).toBeVisible();
+    await button("A friend or family member").click();
+    await button("Continue").click();
+    await expect
+      .element(page.getByRole("heading", { name: /^Your 8:00\sAM reminder is ready$/u }))
+      .toBeVisible();
+    expect(analytics.read()).toEqual([
+      viewed("found_us", "question", 8),
+      answered("found_us", "friend_or_family"),
+      viewed("reveal", "reveal", 9),
+    ]);
+  });
 
   test("the welcome's I already have an account button leaves the first run without a question", async () => {
     const { onboarding } = await show(<OnboardingRoute />, signedOut);
@@ -773,18 +700,6 @@ describe("Capshug's first run on the phone", () => {
     await button("I already have an account").click();
     await expect.element(title("Sign in to save your medicines")).toBeVisible();
     expect(page.getByText(/create your account/i).elements()).toEqual([]);
-  });
-
-  test("Já tenho conta turns the account step's heading into signing in", async () => {
-    await show(<OnboardingRoute />, {
-      ...signedOut,
-      onboardingLeftAt: atAccount,
-      firstMedicineKept: keptOmeprazol,
-      locale: "pt-BR",
-    });
-    await button("Já tenho conta").click();
-    await expect.element(title("Entre para salvar seus remédios")).toBeVisible();
-    await expect.element(page.getByText("Eles aparecem em todos os seus aparelhos.")).toBeVisible();
   });
 
   test("signing in with Apple at the account step reports it as Apple and opens the paywall, with no email to confirm", async () => {

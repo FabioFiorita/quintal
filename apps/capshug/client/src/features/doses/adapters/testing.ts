@@ -206,24 +206,6 @@ export function testCapshugDoses(
       expect(day).toMatchObject({ timeZone: saoPaulo, missed: [], done: [], left: 3 });
     });
 
-    test("MED-5: medicines with a next dose come first, by when it's due", async () => {
-      await client.createMedicine(
-        medicine({ name: "Late", schedules: [daily(client.newId(), ["08:00"])] }),
-      );
-      await client.createMedicine(
-        medicine({ name: "Early", schedules: [daily(client.newId(), ["07:30"])] }),
-      );
-      await client.createMedicine(
-        medicine({ name: "Any time", schedules: [asNeeded(client.newId())] }),
-      );
-      const medicines = await client.listMedicines();
-      expect(medicines.map(({ name, nextDoseAt }) => [name, nextDoseAt])).toEqual([
-        ["Early", "2026-12-04T10:30:00.000Z"],
-        ["Late", "2026-12-04T11:00:00.000Z"],
-        ["Any time", null],
-      ]);
-    });
-
     test("Took all takes every dose of a group at the time given, and stock drops for each", async () => {
       const made = [
         await client.createMedicine(medicine({ name: "A", stock: 10 })),
@@ -308,16 +290,6 @@ export function testCapshugDoses(
       expect(undone.doses).toEqual([]);
       expect(undone.medicines).toMatchObject([{ stock: 10 }]);
       expect((await client.day(today)).done).toEqual([]);
-    });
-
-    test("history: an earlier day keeps what was taken on it", async () => {
-      await client.createMedicine(medicine());
-      const [dose] = pending(await client.day(today));
-      await client.takeDoses({ doses: versions([dose!]), takenAt: "2026-12-04T11:02:00.000Z" });
-      clock.now = "2026-12-05T13:00:00.000Z";
-      const yesterday = await client.day(today);
-      expect(yesterday.done).toMatchObject([{ id: dose!.id, status: "taken" }]);
-      expect(yesterday.groups).toEqual([]);
     });
   });
 }

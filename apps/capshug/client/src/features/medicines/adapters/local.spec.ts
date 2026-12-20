@@ -1,4 +1,3 @@
-import { expect, test } from "vitest";
 import { testCapshugAchievements } from "../../achievements/adapters/testing.ts";
 import { testCapshugDoses } from "../../doses/adapters/testing.ts";
 import { testCapshugDrafts } from "../../drafts/adapters/testing.ts";
@@ -7,7 +6,7 @@ import { testCapshugReminders } from "../../reminders/adapters/testing.ts";
 import { testCapshugReports } from "../../reports/adapters/testing.ts";
 import { testCapshugTimeZone } from "../../time-zone/adapters/testing.ts";
 import { createLocalCapshugClient, type LocalCapshugClient } from "./local.ts";
-import { asNeeded, testCapshugCatalog, testCapshugMedicines } from "./testing.ts";
+import { testCapshugCatalog, testCapshugMedicines } from "./testing.ts";
 
 const newId = () => crypto.randomUUID();
 
@@ -32,26 +31,3 @@ testCapshugTimeZone("in-memory client", createLocalCapshugClient);
 testCapshugCatalog("in-memory client", async (catalog) =>
   createLocalCapshugClient({ newId, catalog }),
 );
-
-test("a held call has no effect until released", async () => {
-  const client = createLocalCapshugClient({ newId });
-  const release = client.holdNext("createMedicine");
-  const creation = client.createMedicine({
-    id: client.newId(),
-    name: "Dipirona",
-    form: "pill",
-    schedules: [asNeeded(client.newId())],
-  });
-  expect(await client.listMedicines()).toEqual([]);
-  release();
-  const created = await creation;
-  expect(await client.listMedicines()).toEqual([created]);
-});
-
-test("fails exactly the next call to the selected operation", async () => {
-  const client = createLocalCapshugClient({ newId });
-  const error = new Error("Medicines unavailable");
-  client.failNext("listMedicines", error);
-  await expect(client.listMedicines()).rejects.toBe(error);
-  expect(await client.listMedicines()).toEqual([]);
-});

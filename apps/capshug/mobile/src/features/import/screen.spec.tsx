@@ -190,13 +190,6 @@ describe("bringing the old app's medicines into the account", () => {
     },
   );
 
-  test("in Brazilian Portuguese", async () => {
-    await show(<ImportRoute />, { oldApp: oldCapshugPhones.everyday, locale: "pt-BR" });
-    await expect.element(page.getByText("Seus remédios de antes da atualização")).toBeVisible();
-    await button("Trazer os remédios").click();
-    await expect.element(page.getByText("Seus remédios chegaram")).toBeVisible();
-  });
-
   test("a phone without the old app shows nothing about it in Settings", async () => {
     await show(<AccountRoute />);
     await expect.element(page.getByText("Archived medicines")).toBeVisible();

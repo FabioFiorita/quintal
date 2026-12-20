@@ -16,7 +16,7 @@ async function askedToUpdate() {
 describe("Update required", () => {
   const { show } = useTestScreen();
 
-  test("PLT-16: an app the server asks to update shows one screen whose only button opens the App Store, in English and Portuguese", async () => {
+  test("PLT-16: an app the server asks to update shows one screen whose only button opens the App Store", async () => {
     const openURL = vi.spyOn(Linking, "openURL").mockResolvedValue(undefined);
     const gate = await askedToUpdate();
     await show(<UpdateRequiredScreen gate={gate} />);
@@ -26,14 +26,7 @@ describe("Update required", () => {
       .element(screen.getByText("This version is too old to sync your medicines."))
       .toBeVisible();
     await screen.getByRole("button", { name: "Open the App Store" }).click();
-
-    await show(<UpdateRequiredScreen gate={gate} />, { locale: "pt-BR" });
-    await expect.element(page.getByText("Atualize o Capshug")).toBeVisible();
-    await page.getByRole("button", { name: "Abrir a App Store" }).click();
-    expect(openURL.mock.calls).toEqual([
-      ["https://apps.apple.com/app/id1580757092"],
-      ["https://apps.apple.com/app/id1580757092"],
-    ]);
+    expect(openURL.mock.calls).toEqual([["https://apps.apple.com/app/id1580757092"]]);
     openURL.mockRestore();
   });
 

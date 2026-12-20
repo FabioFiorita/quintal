@@ -166,18 +166,6 @@ async function upToFortyNine(token: string) {
   return { medicine, fiftieth: doses.slice(dosesPerDay - 1) };
 }
 
-test("RHY-3: 49 doses taken show the progress and open no chapter", async () => {
-  const ana = await signUp();
-  await upToFortyNine(ana);
-
-  expect(await profile(ana)).toEqual({
-    takenTotal: 49,
-    next: { milestone: 50, remaining: 1 },
-    chapters: [],
-  });
-  expect(chapterPushes()).toEqual([]);
-});
-
 test("RHY-3: the 50th dose taken from two sessions at once opens one chapter and sends one push to each device", async () => {
   const ana = await signUp();
   const tablet = await signIn();

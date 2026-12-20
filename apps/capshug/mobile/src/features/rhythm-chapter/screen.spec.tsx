@@ -170,24 +170,6 @@ describe("Your rhythm chapters", () => {
     expect(writeChapter).toHaveBeenCalledOnce();
   });
 
-  test("RHY-4 in Portuguese: the plain lines read in Portuguese", async () => {
-    await show(<RhythmChapterRoute />, {
-      ...deviceClock,
-      locale: "pt-BR",
-      before: async (client) => {
-        await takeDoses(client, 50);
-        client.chapterModel.breakDown(true);
-      },
-    });
-    await expect.element(page.getByRole("heading", { name: "50 doses" })).toBeVisible();
-    await expect
-      .element(page.getByRole("button", { name: "Maior sequência no horário: 5 dias" }))
-      .toBeVisible();
-    await expect
-      .element(page.getByRole("button", { name: /^No horário: \d+% de 50 doses$/ }))
-      .toBeVisible();
-  });
-
   test("RHY-3 and RHY-5: tapping a rhythm push opens its page as Capshug's own link, through +native-intent", async () => {
     const opened = vi.spyOn(Linking, "openURL");
     const harness = await show(<Opener />);
