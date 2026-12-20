@@ -360,6 +360,15 @@ export function listTests(test: ClientTest) {
     await rejectsWith(client.deleteList(list.id), 404, "list_not_found");
   });
 
+  test("refuses a change it can't read before looking for the list", async ({ client }) => {
+    await rejectsWith(client.updateList(missing, { name: "" }), 400, "invalid_input");
+    await rejectsWith(
+      client.createItem(missing, { id: client.newId(), name: "" }),
+      400,
+      "invalid_input",
+    );
+  });
+
   test("stops at the list limit for an account", async ({ client }) => {
     for (let index = 0; index < testLimits.listsPerAccount; index++) {
       await client.createList({ id: client.newId(), name: `List ${index}`, kind: "simple" });

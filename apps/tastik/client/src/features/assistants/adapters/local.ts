@@ -5,35 +5,44 @@ import {
   oauthDecisionSchema,
   redirectHost,
   requestedScope,
-  type OAuthAuthorizeRequest,
 } from "@tastik/contracts";
+import {
+  approveConsent,
+  AssistantsError,
+  assistantsStatus,
+  clientAsking,
+  connectedAssistants,
+  denyConsent,
+  disconnectAssistant,
+  mcpResource,
+  type ConsentContext,
+} from "@tastik/server/domain";
 import type { TastikClient } from "../../../client.ts";
 import { checked, fail, parse } from "../../lists/adapters/local-answers.ts";
-import { localOrigin, type LocalSession } from "../../lists/adapters/local-session.ts";
+import { localOrigin, type Operation } from "../../lists/adapters/local-session.ts";
+import type { LocalSession } from "../../lists/adapters/local.ts";
+import { localConsentStore } from "./local-store.ts";
 
-const mcpUrl = `${localOrigin}/api/mcp`;
+export function localAssistants({ world: { tables }, begin, now, newId }: LocalSession) {
+  const context: ConsentContext = {
+    store: localConsentStore(tables, { now, newId }),
+    secrets: { newSecret: newId, hash: async (secret) => secret },
+    origin: localOrigin,
+    now,
+  };
 
-function redirectAnswer(request: OAuthAuthorizeRequest, values: Record<string, string>) {
-  const url = new URL(request.redirect_uri);
-  for (const [key, value] of Object.entries(values)) url.searchParams.set(key, value);
-  if (request.state !== undefined) url.searchParams.set("state", request.state);
-  url.searchParams.set("iss", localOrigin);
-  return checked(oauthDecisionSchema, { redirectTo: url.toString() });
-}
-
-export function localAssistants({ world, begin, beginRead, now, newId }: LocalSession) {
-  const clients = new Map<string, { name: string | null; redirectUri: string }>();
-
-  function knownRequest(input: OAuthAuthorizeRequest) {
-    const request = parse(oauthAuthorizeRequestSchema, input);
-    const client = clients.get(request.client_id);
-    if (
-      client?.redirectUri !== request.redirect_uri ||
-      (request.resource !== undefined && request.resource !== mcpUrl)
-    ) {
-      fail(400, "oauth_request_invalid");
+  async function answer<Result>(
+    operation: Operation,
+    work: (accountId: string) => Promise<Result>,
+    signal?: AbortSignal,
+  ) {
+    const accountId = await begin(operation, signal);
+    try {
+      return await work(accountId);
+    } catch (error) {
+      if (error instanceof AssistantsError) fail(assistantsStatus[error.code], error.code);
+      throw error;
     }
-    return { request, client };
   }
 
   const methods: Pick<
@@ -45,59 +54,60 @@ export function localAssistants({ world, begin, beginRead, now, newId }: LocalSe
     | "listAssistants"
     | "disconnectAssistant"
   > = {
-    mcpUrl,
+    mcpUrl: mcpResource(localOrigin),
     async oauthConsentDetails(input, signal) {
-      await beginRead("oauthConsentDetails", signal);
-      const { request, client } = knownRequest(input);
-      return checked(oauthConsentSchema, {
-        clientName: client.name,
-        redirectHost: redirectHost(request.redirect_uri),
-        requestedScope: requestedScope(request.scope),
-      });
+      const request = parse(oauthAuthorizeRequestSchema, input);
+      return answer(
+        "oauthConsentDetails",
+        async () => {
+          const client = await clientAsking(context, request);
+          return checked(oauthConsentSchema, {
+            clientName: client.name,
+            redirectHost: redirectHost(request.redirect_uri),
+            requestedScope: requestedScope(request.scope),
+          });
+        },
+        signal,
+      );
     },
     async approveOAuthConsent(input, scope) {
-      const me = await begin("approveOAuthConsent");
-      const { request, client } = knownRequest(input);
-      const others = (world.assistants.get(me.id) ?? []).filter(
-        (assistant) => assistant.clientId !== request.client_id,
+      const request = parse(oauthAuthorizeRequestSchema, input);
+      return answer("approveOAuthConsent", async (accountId) =>
+        checked(oauthDecisionSchema, await approveConsent(context, accountId, request, scope)),
       );
-      const connected = {
-        id: newId(),
-        clientId: request.client_id,
-        clientName: client.name,
-        scope,
-        connectedAt: now(),
-        lastUsedAt: null,
-      };
-      world.assistants.set(me.id, [connected, ...others]);
-      return redirectAnswer(request, { code: newId() });
     },
     async denyOAuthConsent(input) {
-      await begin("denyOAuthConsent");
-      return redirectAnswer(knownRequest(input).request, { error: "access_denied" });
-    },
-    async listAssistants(signal) {
-      const me = await beginRead("listAssistants", signal);
-      return checked(
-        connectedAssistantsSchema,
-        (world.assistants.get(me.id) ?? []).map(({ clientId: _clientId, ...shown }) => shown),
+      const request = parse(oauthAuthorizeRequestSchema, input);
+      return answer("denyOAuthConsent", async () =>
+        checked(oauthDecisionSchema, await denyConsent(context, request)),
       );
     },
-    async disconnectAssistant(assistantId) {
-      const me = await begin("disconnectAssistant");
-      const connected = world.assistants.get(me.id) ?? [];
-      const others = connected.filter((assistant) => assistant.id !== assistantId);
-      if (others.length === connected.length) fail(404, "assistant_not_found");
-      world.assistants.set(me.id, others);
-    },
+    listAssistants: (signal) =>
+      answer(
+        "listAssistants",
+        async (accountId) =>
+          checked(connectedAssistantsSchema, await connectedAssistants(context, accountId)),
+        signal,
+      ),
+    disconnectAssistant: (assistantId) =>
+      answer("disconnectAssistant", (accountId) =>
+        disconnectAssistant(context, accountId, assistantId),
+      ),
   };
 
   return {
     ...methods,
-    registerAssistant(input: { clientName: string | null; redirectUri: string }) {
-      const clientId = newId();
-      clients.set(clientId, { name: input.clientName, redirectUri: input.redirectUri });
-      return clientId;
+    registerAssistant({
+      clientName,
+      redirectUri,
+    }: {
+      clientName: string | null;
+      redirectUri: string;
+    }) {
+      const id = newId();
+      const client = { id, name: clientName, redirectUris: [redirectUri], createdAt: now() };
+      tables.oauthClients.set(id, client);
+      return id;
     },
   };
 }

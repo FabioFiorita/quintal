@@ -1,80 +1,68 @@
 import {
-  isV4FreeKind,
+  eligibleV4Import,
   normalizeV4Import,
   v4ActiveListsSchema,
   v4ImportPayloadSchema,
   v4ImportReceiptSchema,
   v4ImportResultSchema,
-  v4InitialLists,
 } from "@tastik/contracts";
+import {
+  importV4,
+  v4ImportReceipt,
+  type ImportsContext,
+  type ListsContext,
+} from "@tastik/server/domain";
 import type { TastikClient } from "../../../client.ts";
 import { checked, fail, parse } from "../../lists/adapters/local-answers.ts";
-import { requireListRoom } from "../../lists/adapters/local-lists.ts";
-import type { LocalSession } from "../../lists/adapters/local-session.ts";
-import { ownedLists, v4Selection, type StoredList } from "../../lists/adapters/local-world.ts";
-import { recordOf } from "../../lists/items.ts";
+import type { LocalSession } from "../../lists/adapters/local.ts";
+import { localImportStore } from "./local-store.ts";
 
-export function localV4Import(
-  session: LocalSession,
-): Pick<TastikClient, "v4ImportReceipt" | "v4ActiveLists" | "setV4ActiveLists" | "importV4Data"> {
-  const { world, begin, beginRead, now, newId } = session;
+export function localV4Import({
+  world,
+  limits,
+  now,
+  newId,
+  answer,
+}: LocalSession): Pick<
+  TastikClient,
+  "v4ImportReceipt" | "v4ActiveLists" | "setV4ActiveLists" | "importV4Data"
+> {
+  const store = localImportStore(world.tables);
+
+  function importsContext({ accountId }: ListsContext): ImportsContext {
+    return { store, accountId, limits, now, newId };
+  }
+
   return {
-    async v4ImportReceipt(signal) {
-      const me = await beginRead("v4ImportReceipt", signal);
-      const receipt = world.v4Imports.get(me.id)?.receipt;
-      return receipt ? checked(v4ImportReceiptSchema, receipt) : null;
-    },
-    async v4ActiveLists(signal) {
-      const me = await beginRead("v4ActiveLists", signal);
-      const selected = v4Selection(world, me.id);
-      return selected ? checked(v4ActiveListsSchema, { listIds: selected.listIds }) : null;
-    },
+    v4ImportReceipt: (signal) =>
+      answer(
+        "v4ImportReceipt",
+        async (context) =>
+          checked(v4ImportReceiptSchema.nullable(), await v4ImportReceipt(importsContext(context))),
+        signal,
+      ),
+    v4ActiveLists: (signal) =>
+      answer(
+        "v4ActiveLists",
+        async ({ accountId }) => {
+          if (!eligibleV4Import(await store.receipt(accountId))) return null;
+          return checked(v4ActiveListsSchema, { listIds: await store.activeLists(accountId) });
+        },
+        signal,
+      ),
     async setV4ActiveLists(input) {
-      const me = await begin("setV4ActiveLists");
       const { listIds } = parse(v4ActiveListsSchema, input);
-      const selected = v4Selection(world, me.id);
-      if (!selected) fail(402, "subscription_required");
-      const free = ownedLists(world, me.id).filter((list) => isV4FreeKind(list.kind));
-      if (!listIds.every((id) => free.some((list) => list.id === id))) fail(400, "invalid_input");
-      selected.listIds = listIds;
-      return checked(v4ActiveListsSchema, { listIds });
+      return answer("setV4ActiveLists", async ({ accountId }) => {
+        if (!eligibleV4Import(await store.receipt(accountId))) fail(402, "subscription_required");
+        if (!(await store.setActiveLists(accountId, listIds))) fail(400, "invalid_input");
+        return checked(v4ActiveListsSchema, { listIds });
+      });
     },
     async importV4Data(input) {
-      const me = await begin("importV4Data");
       const plan = normalizeV4Import(parse(v4ImportPayloadSchema, input));
-      const first = world.v4Imports.get(me.id)?.receipt;
-      if (first) return checked(v4ImportResultSchema, { ...first, alreadyImported: true });
-      requireListRoom(session, me, plan.lists.length);
-      const imported = plan.lists.map(({ preferences, tags: names, items, ...settings }) => {
-        const id = newId();
-        const tags = names.map((name) => ({ id: newId(), name }));
-        const records = items.map(({ tag, ...item }) =>
-          recordOf({
-            ...item,
-            id: newId(),
-            listId: id,
-            tagId: tag === null ? null : tags[tag]!.id,
-            addedBy: me.id,
-            version: 1,
-          }),
-        );
-        const list: StoredList = {
-          ...settings,
-          id,
-          owner: me.id,
-          editors: [],
-          invitations: [],
-          attachments: [],
-          preferences: { [me.id]: preferences },
-          tags,
-          records,
-        };
-        return list;
-      });
-      const receipt = { importedAt: now(), ...plan.counts };
-      world.v4Imports.set(me.id, { receipt, listIds: v4InitialLists(imported) });
-      world.lists = [...imported.reverse(), ...world.lists];
-      return checked(v4ImportResultSchema, { ...receipt, alreadyImported: false });
+      return answer("importV4Data", async (context) =>
+        checked(v4ImportResultSchema, await importV4(importsContext(context), plan)),
+      );
     },
   };
 }

@@ -27,26 +27,29 @@ export interface AttachmentStore {
   storageUsed(ownerId: string): Promise<number>;
   insert(record: AttachmentRecord, updatedAt: string): Promise<void>;
   markDeleted(record: AttachmentRecord, deletedAt: string): Promise<void>;
+}
+
+export interface AttachmentCleanupStore {
   removedAttachments(limit: number): Promise<{ id: string; fileKey: string }[]>;
   fileKeysInUse(fileKeys: string[]): Promise<string[]>;
   forget(attachmentIds: string[]): Promise<void>;
 }
 
-export interface StoredFile {
-  body: ReadableStream;
+export interface StoredFile<Contents = ReadableStream> {
+  body: Contents;
   size: number;
 }
 
 export const thumbnailType = "image/webp";
 export const thumbnailSide = 256;
 
-export interface Thumbnailer {
-  thumbnail(image: ReadableStream<Uint8Array>): Promise<ArrayBuffer>;
+export interface Thumbnailer<Contents = ReadableStream> {
+  thumbnail(image: Contents): Promise<ArrayBuffer>;
 }
 
-export interface FileStore {
-  put(key: string, body: ReadableStream | ArrayBuffer, type: string): Promise<number>;
-  get(key: string): Promise<StoredFile | undefined>;
+export interface FileStore<Contents = ReadableStream> {
+  put(key: string, body: Contents | ArrayBuffer, type: string): Promise<number>;
+  get(key: string): Promise<StoredFile<Contents> | undefined>;
   delete(keys: string[]): Promise<void>;
 }
 
@@ -62,13 +65,15 @@ export interface StorageContext {
   inFreeTrial(accountId: string): Promise<boolean>;
 }
 
-export interface AttachmentsContext extends StorageContext {
-  files: FileStore;
-  thumbnails: Thumbnailer;
+export interface AttachmentsContext<Contents = ReadableStream> extends StorageContext {
+  files: FileStore<Contents>;
+  thumbnails: Thumbnailer<Contents>;
   hasThumbnail(attachment: Pick<Attachment, "type" | "size">): boolean;
   accountId: string;
   now(): string;
 }
+
+type AttachmentAccess = Pick<AttachmentsContext, "store" | "accountId">;
 
 export async function ensureRoom(context: StorageContext, ownerId: string, bytes: number) {
   if (bytes <= 0) return;
@@ -80,7 +85,7 @@ export async function ensureRoom(context: StorageContext, ownerId: string, bytes
   }
 }
 
-async function usableItem(context: AttachmentsContext, listId: string, itemId: string) {
+async function usableItem(context: AttachmentAccess, listId: string, itemId: string) {
   const access = await context.store.itemAccess(context.accountId, listId, itemId);
   if (!access) throw new ListsError("list_not_found");
   if (!access.itemFound) throw new ListsError("item_not_found");
@@ -88,7 +93,7 @@ async function usableItem(context: AttachmentsContext, listId: string, itemId: s
 }
 
 async function liveAttachment(
-  context: AttachmentsContext,
+  context: AttachmentAccess,
   listId: string,
   itemId: string,
   attachmentId: string,
@@ -118,12 +123,12 @@ export function thumbnailKeyFor(fileKey: string) {
   return `${fileKey}.thumb`;
 }
 
-export async function addAttachment(
-  context: AttachmentsContext,
+export async function addAttachment<Contents>(
+  context: AttachmentsContext<Contents>,
   listId: string,
   itemId: string,
   input: { id: string; name: string; type: string; size: number },
-  body: ReadableStream | ArrayBuffer,
+  body: Contents | ArrayBuffer,
 ): Promise<Attachment> {
   if (input.size > context.rules.attachmentBytes) throw new ListsError("file_too_large");
   const { storageOwnerId } = await usableItem(context, listId, itemId);
@@ -171,8 +176,8 @@ export async function ensureUploadFits(
   await ensureRoom(context, storageOwnerId, size);
 }
 
-export async function attachmentFile(
-  context: AttachmentsContext,
+export async function attachmentFile<Contents>(
+  context: AttachmentsContext<Contents>,
   listId: string,
   itemId: string,
   attachmentId: string,
@@ -183,7 +188,10 @@ export async function attachmentFile(
   return { attachment: attachmentOf(record), file };
 }
 
-async function madeThumbnail(context: AttachmentsContext, record: AttachmentRecord) {
+async function madeThumbnail<Contents>(
+  context: AttachmentsContext<Contents>,
+  record: AttachmentRecord,
+) {
   const original = await context.files.get(record.fileKey);
   if (!original) throw new ListsError("attachment_not_found");
   try {
@@ -194,12 +202,12 @@ async function madeThumbnail(context: AttachmentsContext, record: AttachmentReco
   }
 }
 
-export async function attachmentThumbnail(
-  context: AttachmentsContext,
+export async function attachmentThumbnail<Contents>(
+  context: AttachmentsContext<Contents>,
   listId: string,
   itemId: string,
   attachmentId: string,
-): Promise<StoredFile> {
+): Promise<StoredFile<Contents | ReadableStream>> {
   const record = await liveAttachment(context, listId, itemId, attachmentId);
   if (!context.hasThumbnail(record)) throw new ListsError("attachment_not_found");
   const key = thumbnailKeyFor(record.fileKey);
@@ -211,7 +219,7 @@ export async function attachmentThumbnail(
 }
 
 export async function deleteAttachment(
-  context: AttachmentsContext,
+  context: AttachmentAccess & Pick<AttachmentsContext, "now">,
   listId: string,
   itemId: string,
   attachmentId: string,

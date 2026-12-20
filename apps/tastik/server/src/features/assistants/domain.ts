@@ -29,6 +29,12 @@ export type AssistantsErrorCode =
   | "oauth_request_invalid"
   | "upload_link_expired";
 
+export const assistantsStatus: Record<AssistantsErrorCode, 400 | 404 | 410> = {
+  assistant_not_found: 404,
+  oauth_request_invalid: 400,
+  upload_link_expired: 410,
+};
+
 export class AssistantsError extends Error {
   readonly code: AssistantsErrorCode;
 
@@ -117,11 +123,16 @@ export interface AssistantStore {
   removeExpired(now: string): Promise<void>;
 }
 
-export interface AssistantsContext {
-  store: AssistantStore;
-  secrets: Secrets;
+export interface ConsentContext {
+  store: Pick<AssistantStore, "client" | "insertCode" | "connected" | "disconnect">;
+  secrets: Pick<Secrets, "newSecret" | "hash">;
   origin: string;
   now(): string;
+}
+
+export interface AssistantsContext extends ConsentContext {
+  store: AssistantStore;
+  secrets: Secrets;
   newId(): string;
 }
 
@@ -224,7 +235,7 @@ export async function registerClient(
   };
 }
 
-async function checkedRequest(context: AssistantsContext, request: AuthorizeRequest) {
+async function checkedRequest(context: ConsentContext, request: AuthorizeRequest) {
   const client = await context.store.client(request.client_id);
   if (!client) throw new AssistantsError("oauth_request_invalid");
   if (!client.redirectUris.some((uri) => redirectMatches(uri, request.redirect_uri))) {
@@ -237,7 +248,7 @@ async function checkedRequest(context: AssistantsContext, request: AuthorizeRequ
 }
 
 function answer(
-  context: AssistantsContext,
+  context: ConsentContext,
   request: AuthorizeRequest,
   values: Record<string, string>,
 ) {
@@ -248,12 +259,12 @@ function answer(
   return { redirectTo: url.toString() };
 }
 
-export function clientAsking(context: AssistantsContext, request: AuthorizeRequest) {
+export function clientAsking(context: ConsentContext, request: AuthorizeRequest) {
   return checkedRequest(context, request);
 }
 
 export async function approveConsent(
-  context: AssistantsContext,
+  context: ConsentContext,
   accountId: string,
   request: AuthorizeRequest,
   scope: AssistantScope,
@@ -271,7 +282,7 @@ export async function approveConsent(
   return answer(context, request, { code });
 }
 
-export async function denyConsent(context: AssistantsContext, request: AuthorizeRequest) {
+export async function denyConsent(context: ConsentContext, request: AuthorizeRequest) {
   await checkedRequest(context, request);
   return answer(context, request, { error: "access_denied" });
 }
@@ -364,12 +375,12 @@ export async function assistantWithToken(context: AssistantsContext, token: stri
   return assistant;
 }
 
-export function connectedAssistants(context: AssistantsContext, accountId: string) {
+export function connectedAssistants(context: ConsentContext, accountId: string) {
   return context.store.connected(accountId);
 }
 
 export async function disconnectAssistant(
-  context: AssistantsContext,
+  context: ConsentContext,
   accountId: string,
   assistantId: string,
 ) {

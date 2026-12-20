@@ -1,22 +1,15 @@
+import { localControls, stopIfAborted } from "@quintal/api/client/local";
 import { localAccount, type LocalAccountOptions } from "@quintal/auth/client/local";
 import {
   localSubscription,
+  type LocalPlan,
   type LocalSubscriptionOptions,
 } from "@quintal/subscriptions/client/local";
 import { limits as fairUseLimits } from "@tastik/contracts";
 import type { TastikClient } from "../../../client.ts";
 import { TastikApiError } from "../../../errors.ts";
 import { tastikAccount } from "../../account/setup.ts";
-import { fail } from "./local-answers.ts";
-import {
-  changeRefusal,
-  createLocalTastikWorld,
-  findList,
-  type ChangeAccess,
-  type LocalTastikWorld,
-  type Person,
-  type StoredList,
-} from "./local-world.ts";
+import { createLocalTastikWorld, type LocalTastikWorld, type Person } from "./local-world.ts";
 
 export interface TastikClientSources {
   now(): string;
@@ -29,6 +22,7 @@ export interface TastikClientSources {
     collaboratorsPerList?: number;
     attachmentBytes?: number;
     storageBytes?: number;
+    trialStorageBytes?: number;
     aiRequestsPerMonth?: number;
   };
 }
@@ -48,102 +42,53 @@ function localId() {
   );
 }
 
-function stopIfAborted(signal: AbortSignal | undefined) {
-  if (signal?.aborted) throw signal.reason ?? new Error("The request was aborted.");
-}
-
-export function localSession(options: LocalSessionOptions) {
+export function localSignIn(options: LocalSessionOptions) {
   const world = options.world ?? createLocalTastikWorld();
-  const nextCall = new Map<Operation, () => Promise<void>>();
-
-  function setNext(operation: Operation, action: () => Promise<void>) {
-    if (nextCall.has(operation)) throw new Error(`A ${operation} control is already queued.`);
-    nextCall.set(operation, action);
-  }
-
-  async function runNext(operation: Operation) {
-    const action = nextCall.get(operation);
-    nextCall.delete(operation);
-    await action?.();
-  }
-
+  const controls = localControls<Operation>();
   const account = localAccount(
     { ...options, newAccountId: options.newAccountId ?? world.newAccountId },
     { ...tastikAccount, origin: localOrigin },
-    runNext,
+    controls.runNext,
   );
   const subscription = localSubscription(options, {
     refused: (status, error) => new TastikApiError(status, { error }),
-    runNext,
+    runNext: controls.runNext,
     requireAccount: () => account.requireAccount(),
   });
+  let trial = options.inFreeTrial ?? false;
 
   function signedIn(): Person {
     const person = account.signedInAccount();
     world.people.set(person.id, person);
-    world.subscribed.set(person.id, subscription.active);
+    world.plans.set(person.id, {
+      active: subscription.active,
+      inFreeTrial: () => subscription.active() && trial,
+    });
     return person;
   }
 
-  async function begin(operation: Operation) {
-    await runNext(operation);
-    return signedIn();
-  }
-
-  async function beginRead(operation: Operation, signal: AbortSignal | undefined) {
+  async function begin(operation: Operation, signal?: AbortSignal) {
     stopIfAborted(signal);
-    const me = await begin(operation);
+    await controls.runNext(operation);
+    const { id } = signedIn();
+    await world.seeded;
     stopIfAborted(signal);
-    return me;
-  }
-
-  async function beginSubscribed(operation: Operation) {
-    const me = await begin(operation);
-    subscription.requireSubscription();
-    return me;
-  }
-
-  async function changeList<Result>(
-    operation: Operation,
-    listId: string,
-    access: ChangeAccess,
-    change: (me: Person, list: StoredList) => Result,
-  ): Promise<Result> {
-    const me = await begin(operation);
-    const list = findList(world, me, listId);
-    const refusal = changeRefusal(world, me, list, access);
-    if (refusal) fail(402, refusal);
-    return change(me, list);
-  }
-
-  function holdNext(operation: Operation) {
-    let resolve = () => {};
-    const promise = new Promise<void>((done) => {
-      resolve = done;
-    });
-    setNext(operation, () => promise);
-    return resolve;
-  }
-
-  function failNext(operation: Operation, error: Error) {
-    setNext(operation, () => Promise.reject(error));
+    return id;
   }
 
   return {
     world,
+    controls,
     account,
     subscription,
+    subscribe: (plan?: LocalPlan) => {
+      if (plan) trial = plan.trial ?? false;
+      subscription.subscribe(plan);
+    },
     limits: { ...fairUseLimits, ...options.limits },
     now: () => options.now?.() ?? new Date().toISOString(),
     newId: () => options.newId?.() ?? localId(),
     signedIn,
     begin,
-    beginRead,
-    beginSubscribed,
-    changeList,
-    holdNext,
-    failNext,
   };
 }
-
-export type LocalSession = ReturnType<typeof localSession>;

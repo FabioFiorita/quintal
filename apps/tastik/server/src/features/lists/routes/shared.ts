@@ -39,7 +39,6 @@ import {
   ListsError,
   type ListKind,
   type ListRules,
-  type ListsErrorCode,
   type ListsContext,
   type ListStore,
 } from "../domain.ts";
@@ -54,6 +53,8 @@ import {
 } from "../../attachments/domain.ts";
 import type { ListRooms } from "../../live/domain.ts";
 import type { InvitationEmail, SharingContext, SharingStore } from "../../sharing/domain.ts";
+
+export { statusFor } from "../domain.ts";
 
 export interface ListsDependencies extends SubscriptionsDependencies {
   lists: ListStore;
@@ -106,33 +107,6 @@ export const aiErrorResponses = describeErrors(apiErrorWithAiSchema, {
   429: "Too many changes in the last minute, or the account used this month's AI requests (ai_limit_reached, with resetsAt)",
   503: "The subscription couldn't be checked, or the model failed (ai_failed); try again",
 });
-
-export const statusFor: Record<ListsErrorCode, 400 | 401 | 402 | 403 | 404 | 409 | 413 | 429> = {
-  not_signed_in: 401,
-  invalid_input: 400,
-  item_kind_not_allowed: 400,
-  list_not_found: 404,
-  item_not_found: 404,
-  list_limit_reached: 409,
-  item_limit_reached: 409,
-  too_many_changes: 429,
-  id_taken: 409,
-  item_changed: 409,
-  tag_not_found: 404,
-  tag_name_taken: 409,
-  tag_limit_reached: 409,
-  forbidden: 403,
-  email_not_verified: 403,
-  invitation_not_found: 404,
-  collaborator_not_found: 404,
-  already_on_list: 409,
-  collaborator_limit_reached: 409,
-  attachment_not_found: 404,
-  file_too_large: 413,
-  storage_limit_exceeded: 409,
-  owner_subscription_required: 402,
-  starter_list_made: 409,
-};
 
 export function declaredSize(contentLength: string | undefined) {
   const size = Number(contentLength);

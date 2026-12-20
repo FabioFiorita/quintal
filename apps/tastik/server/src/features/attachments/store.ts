@@ -2,7 +2,7 @@ import { and, eq, exists, inArray, isNotNull, isNull, or, sql } from "drizzle-or
 import { drizzle } from "drizzle-orm/d1";
 import { items, lists } from "../lists/tables.ts";
 import { listMembers } from "../sharing/tables.ts";
-import type { AttachmentStore } from "./domain.ts";
+import type { AttachmentCleanupStore, AttachmentStore } from "./domain.ts";
 import { attachments } from "./tables.ts";
 
 export const attachmentColumns = {
@@ -20,7 +20,7 @@ export const itemOfAttachment = and(
   eq(items.listId, attachments.listId),
 );
 
-export function attachmentStore(binding: D1Database): AttachmentStore {
+export function attachmentStore(binding: D1Database): AttachmentStore & AttachmentCleanupStore {
   const db = drizzle(binding);
 
   function touchList(listId: string, updatedAt: string) {

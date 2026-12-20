@@ -22,11 +22,11 @@
     "@tanstack/react-query": "catalog:",
     "@tastik/contracts": "workspace:*",
     "@tastik/i18n": "workspace:*",
+    "@tastik/server": "workspace:*",
     "hono": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@tastik/server": "workspace:*",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "react": "catalog:",

@@ -30,6 +30,7 @@ export {
 } from "./items/domain.ts";
 export {
   ListsError,
+  statusFor,
   type Item,
   type ItemRecord,
   type List,
