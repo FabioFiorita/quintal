@@ -52,6 +52,7 @@ export {
 } from "./model.pure.ts";
 export { search } from "./search/domain.ts";
 export { createTag, deleteTag, renameTag, sameName, tagIdNamed } from "./tags/domain.ts";
+
 export function listLists({ store, accountId }: ListsContext) {
   return store.lists(accountId);
 }
