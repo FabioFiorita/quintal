@@ -200,6 +200,53 @@ describe("Capshug's Reports tab", () => {
     await expect.element(total(price("en", 1000, "USD"))).not.toBeInTheDocument();
   });
 
+  test("REP-2: two medicines with the same name are told apart by their strength", async () => {
+    await openReport(show, {
+      before: async (client) => {
+        vi.setSystemTime(on(12, 4, 7));
+        for (const [strength, time] of [
+          ["25 mg", "08:00"],
+          ["50 mg", "09:00"],
+        ] as const) {
+          const losartana = await medicine(client, {
+            name: "Losartana",
+            strength,
+            schedules: [daily(client, time, "2026-12-04")],
+          });
+          await client.day("2026-12-04");
+          if (strength === "50 mg") {
+            vi.setSystemTime(on(12, 4, 10));
+            await take(client, losartana.id, on(12, 4, 9));
+          }
+        }
+      },
+    });
+    await button("Medicine, All medicines").click();
+    await expect.element(button("Losartana 25 mg")).toBeVisible();
+    await button("Losartana 50 mg").click();
+    await expect.element(button("Medicine, Losartana 50 mg")).toBeVisible();
+    await expect
+      .element(chart("1 on time, 0 late, 0 missed, 0 skipped. 100% on time"))
+      .toBeVisible();
+  });
+
+  test("REP-4: a medicine only used as needed shows its uses without a count of 0 doses", async () => {
+    await openReport(show, {
+      before: async (client) => {
+        await seededDoses(client);
+        const spray = await medicine(client, {
+          name: "Salbutamol",
+          schedules: [{ id: client.newId(), kind: "as_needed", startsOn: "2026-12-04" }],
+        });
+        await client.takeAsNeeded(spray.id, { id: client.newId(), amount: 1 });
+      },
+    });
+    await expect.element(page.getByText("Salbutamol", { exact: true })).toBeVisible();
+    expect(page.getByText("Taken as needed 1 time", { exact: true }).elements()).toHaveLength(2);
+    await expect.element(page.getByText("0 doses", { exact: true })).not.toBeInTheDocument();
+    await expect.element(page.getByText("6 doses", { exact: true })).toBeVisible();
+  });
+
   test("returning to Report keeps both filters for the charts and shared PDF", async () => {
     const { shared, analytics } = await openReport(show);
     await button("Month").click();

@@ -1119,7 +1119,7 @@ export default {
   "faq.pro.link": "support",
   "faq.data": "What about my health data?",
   "faq.data.answer":
-    "Your medicines stay in your account so they show up on your devices. Usage statistics never include medicine names, amounts or times, and no profile of you is built for advertising. You can delete your account and everything in it whenever you like. The privacy policy says what Capshug keeps.",
+    "Your medicines stay in your account so they show up on your devices. Usage statistics never include medicine names, amounts or schedules, and no profile of you is built for advertising. You can delete your account and everything in it whenever you like. The privacy policy says what Capshug keeps.",
   "faq.data.link": "privacy policy",
   "faq.cancel": "Can I cancel?",
   "faq.cancel.answer":
@@ -1293,6 +1293,12 @@ export default {
   "import.receiptTitle": "Your medicines are already in",
   "import.receiptBody":
     "This account brought in its medicines on {{date}}. Each account does this once, so nothing more was added.",
+  "import.willAdjustOne": "1 name, schedule or number will be changed to fit.",
+  "import.willAdjust": "{{number}} names, schedules or numbers will be changed to fit.",
+  "import.willLeaveBehindOne":
+    "1 entry from your old history is incomplete, repeated or past Capshug's limits, so it won't be brought in.",
+  "import.willLeaveBehind":
+    "{{number}} entries from your old history are incomplete, repeated or past Capshug's limits, so they won't be brought in.",
   "import.adjustedOne": "1 name, schedule or number was changed to fit.",
   "import.adjusted": "{{number}} names, schedules or numbers were changed to fit.",
   "import.leftBehindOne":

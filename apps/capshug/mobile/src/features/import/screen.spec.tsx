@@ -27,7 +27,7 @@ describe("bringing the old app's medicines into the account", () => {
     await expect.element(page.getByText("Doses in history")).toBeVisible();
     await expect.element(page.getByText("9", { exact: true })).toBeVisible();
     await expect
-      .element(page.getByText("1 name, schedule or number was changed to fit."))
+      .element(page.getByText("1 name, schedule or number will be changed to fit."))
       .toBeVisible();
 
     await button("Bring them in").click();
@@ -86,14 +86,44 @@ describe("bringing the old app's medicines into the account", () => {
     expect(notifications.permissionRequests()).toBe(0);
   });
 
-  test("IMP-2: rows that had to change are counted before and after sending", async () => {
-    await show(<ImportRoute />, { oldApp: oldCapshugPhones.untidy });
-    const adjusted = "10 names, schedules or numbers were changed to fit.";
-    await expect.element(page.getByText(adjusted)).toBeVisible();
-    await button("Bring them in").click();
-    await expect.element(page.getByText("Your medicines are in")).toBeVisible();
-    await expect.element(page.getByText(adjusted)).toBeVisible();
-  });
+  test.each([
+    {
+      locale: "en",
+      before: [
+        "10 names, schedules or numbers will be changed to fit.",
+        "5 entries from your old history are incomplete, repeated or past Capshug's limits, so they won't be brought in.",
+      ],
+      bringIn: "Bring them in",
+      done: "Your medicines are in",
+      after: [
+        "10 names, schedules or numbers were changed to fit.",
+        "5 entries from your old history were incomplete, repeated or past Capshug's limits, so they weren't brought in.",
+      ],
+    },
+    {
+      locale: "pt-BR",
+      before: [
+        "10 nomes, horários ou números vão mudar para caber.",
+        "5 registros do seu histórico antigo estão incompletos, repetidos ou além dos limites do Capshug, então não vão vir.",
+      ],
+      bringIn: "Trazer os remédios",
+      done: "Seus remédios chegaram",
+      after: [
+        "10 nomes, horários ou números mudaram para caber.",
+        "5 registros do seu histórico antigo estavam incompletos, repetidos ou além dos limites do Capshug, então não vieram.",
+      ],
+    },
+  ] as const)(
+    "IMP-2: in $locale, the offer says what will change or stay behind, and the result says what did",
+    async ({ locale, before, bringIn, done, after }) => {
+      await show(<ImportRoute />, { locale, oldApp: oldCapshugPhones.untidy });
+      for (const note of before) await expect.element(page.getByText(note)).toBeVisible();
+      await button(bringIn).click();
+      await expect.element(page.getByText(done)).toBeVisible();
+      for (const note of after) await expect.element(page.getByText(note)).toBeVisible();
+      for (const note of before) await expect.element(page.getByText(note)).not.toBeInTheDocument();
+    },
+  );
 
   test("a send that fails changes nothing, and Try again brings the medicines in", async () => {
     const { client, analytics } = await show(<ImportRoute />, {
