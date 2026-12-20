@@ -30,7 +30,7 @@ export interface ScreenProduct<Key extends string> {
 
 export type AccountMutation<Input, Output = unknown> = Pick<
   UseMutationResult<Output, Error, Input>,
-  "mutate" | "isPending" | "isSuccess"
+  "mutate" | "reset" | "isPending" | "isSuccess" | "isError" | "error" | "variables"
 >;
 
 export function wordsFor<Key extends string>({ translate }: ScreenProduct<Key>) {

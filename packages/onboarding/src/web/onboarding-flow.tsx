@@ -7,10 +7,11 @@ import {
   StepHeading,
   StepRow,
   useRenderAgainAt,
-  useReportOnce,
+  useWhenReady,
 } from "@quintal/ui/web";
+import { useForm } from "@tanstack/react-form";
 import { CheckIcon } from "lucide-react";
-import { useId, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
+import { useId, useState, useSyncExternalStore, type ReactNode } from "react";
 import { answerLimits, type OnboardingFlow as Flow } from "../contracts/index.ts";
 import {
   back,
@@ -245,7 +246,7 @@ function FlowForOneAccount<const Of extends Flow>(props: WebFlowProps<Of>) {
   }));
   const [journey, setJourney] = useState<Journey>(start.journey);
   const [accountMode, setAccountMode] = useState<AccountMode>("signUp");
-  useReportOnce(flow.id, () => {
+  useWhenReady(flow.id, () => {
     for (const event of opened(flow, start.journey, start.resumed)) onEvent(event);
   });
 
@@ -260,9 +261,17 @@ function FlowForOneAccount<const Of extends Flow>(props: WebFlowProps<Of>) {
   }
 
   const step = stepAt(flow, journey.position);
-  useReportOnce(`${step.kind}:${account}`, () => {
+  useWhenReady(`${step.kind}:${account}`, () => {
     const move = followAccount(flow, journey, account, Date.now());
     if (move.journey !== journey) apply(move);
+  });
+  const form = useForm({
+    defaultValues: { answers: start.journey.answers },
+    onSubmit: () => {
+      const ready =
+        step.kind === "form" || step.kind === "demo" ? stepDone(step.id, journey.answers) : true;
+      apply(next(flow, journey, Date.now(), { leftOut, ready }));
+    },
   });
   const shown = place(flow, journey.position, leftOut);
   const stepBar = (
@@ -324,13 +333,6 @@ function FlowForOneAccount<const Of extends Flow>(props: WebFlowProps<Of>) {
     </Button>
   ) : null;
 
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const ready =
-      step.kind === "form" || step.kind === "demo" ? stepDone(step.id, journey.answers) : true;
-    apply(next(flow, journey, Date.now(), { leftOut, ready }));
-  }
-
   function body() {
     switch (step.kind) {
       case "demo": {
@@ -353,28 +355,37 @@ function FlowForOneAccount<const Of extends Flow>(props: WebFlowProps<Of>) {
       }
       case "question": {
         const options = optionsFor(words, step);
-        const picked = journey.answers[step.id] ?? [];
-        const choosePicked = (values: readonly string[]) => keep(pick(journey, step.id, values));
         const { OptionMark } = slots;
         const mark: Mark | undefined = OptionMark
           ? (option, chosen) => <OptionMark step={step.id} option={option} picked={chosen} />
           : undefined;
-        return step.choice === "one" ? (
-          <OneChoice
-            label={words.title}
-            options={options}
-            value={picked[0] ?? ""}
-            mark={mark}
-            onChange={(value) => choosePicked([value])}
-          />
-        ) : (
-          <ManyChoices
-            label={words.title}
-            options={options}
-            value={picked}
-            mark={mark}
-            onChange={choosePicked}
-          />
+        return (
+          <form.Field name={`answers.${step.id}`}>
+            {(field) => {
+              const picked = field.state.value ?? [];
+              const change = (values: readonly string[]) => {
+                field.handleChange(values);
+                keep(pick(journey, step.id, values));
+              };
+              return step.choice === "one" ? (
+                <OneChoice
+                  label={words.title}
+                  options={options}
+                  value={picked[0] ?? ""}
+                  mark={mark}
+                  onChange={(value) => change([value])}
+                />
+              ) : (
+                <ManyChoices
+                  label={words.title}
+                  options={options}
+                  value={picked}
+                  mark={mark}
+                  onChange={change}
+                />
+              );
+            }}
+          </form.Field>
         );
       }
       default:
@@ -415,7 +426,10 @@ function FlowForOneAccount<const Of extends Flow>(props: WebFlowProps<Of>) {
   return (
     <form
       noValidate
-      onSubmit={submit}
+      onSubmit={(event) => {
+        event.preventDefault();
+        void form.handleSubmit();
+      }}
       aria-label={words.title}
       className={`${frame} max-sm:min-h-[calc(100dvh-5rem)]`}
     >

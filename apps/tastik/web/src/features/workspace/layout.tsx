@@ -6,11 +6,16 @@ import { useLanguage } from "../../language.tsx";
 import { AccountDialog } from "../account/dialog.tsx";
 import { ListDialog } from "../lists/list-dialog.tsx";
 import { SearchDialog } from "../search/search-dialog.tsx";
-import { useClearAnnouncementsOnUnmount } from "../../ui/hooks/announcements.ts";
 import { useShortcut } from "../../ui/shortcuts.ts";
 import { SidebarInset, SidebarProvider } from "@quintal/ui/shadcn/sidebar";
 import { WorkspaceDialogsContext, type AccountSection } from "./dialogs.ts";
 import { WorkspaceSidebar } from "./sidebar.tsx";
+
+function clearAnnouncements() {
+  document.querySelectorAll("[data-ui-sdk-announcer]").forEach((region) => region.remove());
+}
+
+const clearAnnouncementsOnLeaving = () => clearAnnouncements;
 
 export function Workspace() {
   const accountId = useSession().data?.account.id;
@@ -20,7 +25,6 @@ export function Workspace() {
 function AccountWorkspace({ accountId }: { accountId: string }) {
   const { aiChoice, analytics } = useIntegrations();
   const [choice] = useState(() => aiChoice(accountId));
-  useClearAnnouncementsOnUnmount();
   const [searching, setSearching] = useState(false);
   const [creating, setCreating] = useState(false);
   const [account, setAccount] = useState<{ open: boolean; section: AccountSection }>({
@@ -48,7 +52,7 @@ function AccountWorkspace({ accountId }: { accountId: string }) {
         setListView,
       }}
     >
-      <SidebarProvider>
+      <SidebarProvider ref={clearAnnouncementsOnLeaving}>
         <WorkspaceSidebar />
         <SidebarInset className="min-w-0">
           <Outlet />

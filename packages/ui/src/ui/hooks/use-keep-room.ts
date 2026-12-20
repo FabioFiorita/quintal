@@ -3,10 +3,8 @@ import type { KeepRoom } from "../../mobile/keyboard-room.ts";
 
 export function useKeepRoom(keep: KeepRoom | null, owner: object, room: number) {
   useLayoutEffect(() => {
-    keep?.(owner, room);
-  }, [keep, owner, room]);
-  useLayoutEffect(() => {
     if (keep === null) return;
+    keep(owner, room);
     return () => keep(owner, 0);
-  }, [keep, owner]);
+  }, [keep, owner, room]);
 }

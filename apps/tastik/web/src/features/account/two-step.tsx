@@ -16,9 +16,8 @@ import { useLanguage } from "../../language.tsx";
 import { QrCode } from "../../ui/qr-code.tsx";
 import { FieldError } from "@quintal/ui/shadcn/field";
 import { ShieldCheckIcon } from "../../ui/icons.ts";
-import { fieldErrors, hasError } from "../../ui/form.ts";
 import { SettingsBlock, SettingsRow } from "../../ui/settings.tsx";
-import { Button, TextField } from "@quintal/ui/web";
+import { Button, fieldErrors, hasError, TextField } from "@quintal/ui/web";
 import { accountFailure } from "../sign-in/failure.ts";
 import { CreatePasswordRow } from "./sign-in-methods.tsx";
 

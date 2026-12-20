@@ -16,6 +16,7 @@
   "dependencies": {
     "@quintal/auth": "workspace:*",
     "@quintal/ui": "workspace:*",
+    "@tanstack/react-form": "catalog:",
     "@tanstack/react-query": "catalog:",
     "zod": "catalog:"
   },

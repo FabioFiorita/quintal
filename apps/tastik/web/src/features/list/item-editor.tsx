@@ -30,14 +30,14 @@ import { useLanguage } from "../../language.tsx";
 import { saveFailure } from "../saving.ts";
 import { NewTagField } from "./new-tag-field.tsx";
 import { attachable, ItemAttachments } from "./item-attachments.tsx";
-import { useIncomingFiles } from "../../ui/hooks/incoming-files.ts";
+import { useIncomingFiles } from "../../ui/incoming-files.ts";
 import { MenuSelect } from "../../ui/menu-select.tsx";
 import { NumberField } from "../../ui/number-field.tsx";
 import { RadioChoice } from "../../ui/radio-choice.tsx";
 import { useShortcut } from "../../ui/shortcuts.ts";
 import { Confirm } from "../../ui/confirm.tsx";
 import { CopyIcon, Trash2Icon, XIcon } from "../../ui/icons.ts";
-import { Button, IconButton } from "@quintal/ui/web";
+import { Button, fieldErrors, hasError, IconButton } from "@quintal/ui/web";
 import { SidePanel } from "../../ui/motion.tsx";
 import {
   Dialog,
@@ -49,7 +49,6 @@ import {
 import { Field, FieldError, FieldLabel } from "@quintal/ui/shadcn/field";
 import { Input } from "@quintal/ui/shadcn/input";
 import { Textarea } from "@quintal/ui/shadcn/textarea";
-import { fieldErrors, hasError } from "../../ui/form.ts";
 import { SwitchField } from "../../ui/switch-field.tsx";
 import { AddedBy } from "../sharing/added-by.tsx";
 
@@ -275,8 +274,7 @@ function ItemForm({
           .then(onClose, () => undefined);
   const failure = update.error ?? creation.error;
   const files = useAttachFiles(list.id);
-  const dropping = useIncomingFiles(
-    formElement,
+  const { dropping, ...incomingFiles } = useIncomingFiles(
     item === undefined ? undefined : (incoming) => void files.attach(item.id, attachable(incoming)),
   );
   const changes = (editing: Item, draft: Draft) =>
@@ -323,6 +321,7 @@ function ItemForm({
     <form
       ref={formElement}
       noValidate
+      {...incomingFiles}
       onSubmit={(event) => {
         event.preventDefault();
         void form.handleSubmit();

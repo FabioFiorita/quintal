@@ -35,9 +35,8 @@ import {
 } from "../../ui/dialog.tsx";
 import { ListGlyph, ToneDot } from "../../ui/list-badge.tsx";
 import { RadioChoice } from "../../ui/radio-choice.tsx";
-import { fieldErrors, hasError } from "../../ui/form.ts";
 import { SwitchField } from "../../ui/switch-field.tsx";
-import { Button } from "@quintal/ui/web";
+import { Button, fieldErrors, hasError } from "@quintal/ui/web";
 import { Field, FieldError, FieldLabel, FieldLegend, FieldSet } from "@quintal/ui/shadcn/field";
 import { Input } from "@quintal/ui/shadcn/input";
 import { ToggleGroup, ToggleGroupItem } from "@quintal/ui/shadcn/toggle-group";

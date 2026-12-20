@@ -1,9 +1,7 @@
-import { Button, TextField } from "@quintal/ui/web";
-import { useState, type FormEvent } from "react";
-import { wordsFor, type AccountFailure, type AccountMutation } from "../client/screen-product.ts";
-import type { Credentials, Session, SocialProvider } from "../contracts/schemas.ts";
-import { failsOnEmail, FormProblem } from "./problem.tsx";
-import { SocialButtons, useProviderSignIn, type SocialSignIn } from "./social.tsx";
+import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
+import type { Credentials, Session } from "../contracts/schemas.ts";
+import { CredentialsForm, type SignInStart } from "./credentials-form.tsx";
+import type { SocialSignIn } from "./social.tsx";
 import type { WebAccountScreenProduct } from "./wording.ts";
 
 export interface SignUpFormProps {
@@ -14,66 +12,18 @@ export interface SignUpFormProps {
   onStart?: (method: SignInStart) => void;
 }
 
-export type SignInStart = SocialProvider | "email";
-
 export function SignUpForm({ product, signUp, onSignedIn, social, onStart }: SignUpFormProps) {
   const t = wordsFor(product);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [problem, setProblem] = useState<AccountFailure>();
-  const emailFailed = failsOnEmail(problem);
-  const providerSignIn = useProviderSignIn(social, product, onStart);
-  const busy = signUp.isPending || providerSignIn.working !== undefined;
-
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (busy) return;
-    setProblem(undefined);
-    onStart?.("email");
-    signUp.mutate(
-      { email: email.trim(), password },
-      {
-        onSuccess: () => onSignedIn(),
-        onError: (error) => setProblem(product.failure(error)),
-      },
-    );
-  }
-
   return (
-    <form noValidate onSubmit={submit} aria-label={t("signUp.title")} className="grid gap-4">
-      {social ? (
-        <SocialButtons social={social} product={product} signIn={providerSignIn} busy={busy} />
-      ) : null}
-      <TextField
-        label={t("signIn.email")}
-        type="email"
-        autoComplete="email"
-        value={email}
-        onChange={(value) => {
-          setEmail(value);
-          setProblem(undefined);
-        }}
-        invalid={emailFailed}
-        focusOnMount
-      />
-      {emailFailed ? <FormProblem message={problem?.message} /> : null}
-      <TextField
-        label={t("signIn.password")}
-        type="password"
-        autoComplete="new-password"
-        value={password}
-        onChange={(value) => {
-          setPassword(value);
-          setProblem(undefined);
-        }}
-        description={t("signUp.passwordHint")}
-      />
-      {emailFailed ? null : <FormProblem message={problem?.message} />}
-      <div>
-        <Button size="lg" type="submit" disabled={busy} loading={signUp.isPending}>
-          {t("signUp.submit")}
-        </Button>
-      </div>
-    </form>
+    <CredentialsForm
+      product={product}
+      title={t("signUp.title")}
+      submitLabel={t("signUp.submit")}
+      newPassword
+      send={signUp}
+      onSent={() => onSignedIn()}
+      social={social}
+      onStart={onStart}
+    />
   );
 }

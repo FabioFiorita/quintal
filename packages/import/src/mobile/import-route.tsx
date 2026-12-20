@@ -1,5 +1,5 @@
-import { Loading, useReportOnce, useWhenReady } from "@quintal/ui/mobile";
-import { useRouter } from "expo-router";
+import { Loading, useWhenReady } from "@quintal/ui/mobile";
+import { Redirect, useRouter } from "expo-router";
 import { useState } from "react";
 import type { ImportAnswer } from "../client/offer.ts";
 import type { ImportEvent } from "../contracts/events.ts";
@@ -41,18 +41,15 @@ export function ImportRoute<Payload, Summary, Receipt>({
   const [leaving, setLeaving] = useState(false);
   const [sent, setSent] = useState<{ payload: Payload }>();
   const state = offer.screen;
-  useReportOnce(state === null ? null : "shown", (shown) => {
-    if (shown && state) record({ event: "import_offered", properties: { state } });
+  useWhenReady(state === null ? undefined : "shown", () => {
+    if (state) record({ event: "import_offered", properties: { state } });
   });
-  useWhenReady(!checking && state === null && !leaving ? "home" : undefined, () =>
-    router.replace("/"),
-  );
   useWhenReady(leaving && offer.opens === null ? "left" : undefined, () => {
     if (router.canGoBack()) router.back();
     else router.replace("/");
   });
   if (checking) return <Loading label={words.offerTitle} />;
-  if (state === null) return null;
+  if (state === null) return leaving ? null : <Redirect href="/" />;
   const held = found && found.kind !== "none" ? found : undefined;
   const counted = held && held.summary !== null ? held.summary : undefined;
   const report = held?.kind === "ready" ? held.report : undefined;

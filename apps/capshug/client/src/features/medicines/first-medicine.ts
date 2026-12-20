@@ -70,6 +70,7 @@ export function madeFirstMedicineQueryOptions(
   device: FirstMedicineOnDevice,
   accountId: string,
   today: string,
+  onMade?: (medicine: Medicine) => void,
 ) {
   return queryOptions({
     queryKey: ["capshug", "first-medicine", accountId],
@@ -79,6 +80,7 @@ export function madeFirstMedicineQueryOptions(
       if (medicine === undefined) return null;
       placeMedicines(queryClient, started, [medicine]);
       void refreshMedicinesAndDays(queryClient);
+      onMade?.(medicine);
       return medicine;
     },
     staleTime: Infinity,
