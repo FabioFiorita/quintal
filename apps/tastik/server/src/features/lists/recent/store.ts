@@ -1,52 +1,10 @@
-import { and, asc, desc, eq, exists, inArray, or } from "drizzle-orm";
+import { asc, desc, eq, inArray } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
-import { listMembers } from "../../sharing/tables.ts";
-import { itemOf, type ItemRecord, type RecentList } from "../domain.ts";
+import { accessibleBy, listColumns } from "../access/store.ts";
+import { itemsOf } from "../items/store.ts";
+import type { RecentList } from "../model.pure.ts";
+import { preferencesOf } from "../preferences/store.ts";
 import { items, listPreferences, lists } from "../tables.ts";
-
-type ItemRow = typeof items.$inferSelect;
-
-export function toRecord(row: ItemRow): ItemRecord {
-  const { sequence: _sequence, position: _position, ...record } = row;
-  return record;
-}
-
-export const listColumns = {
-  id: lists.id,
-  name: lists.name,
-  kind: lists.kind,
-  icon: lists.icon,
-  color: lists.color,
-  hideCheckboxes: lists.hideCheckboxes,
-  showTotal: lists.showTotal,
-  createdAt: lists.createdAt,
-  updatedAt: lists.updatedAt,
-};
-
-export function accessibleBy(db: DrizzleD1Database, accountId: string) {
-  return or(
-    eq(lists.ownerId, accountId),
-    exists(
-      db
-        .select({ listId: listMembers.listId })
-        .from(listMembers)
-        .where(and(eq(listMembers.listId, lists.id), eq(listMembers.accountId, accountId))),
-    ),
-  );
-}
-
-export function itemsOf(rows: ItemRow[]) {
-  return rows.map((row) => itemOf(toRecord(row)));
-}
-
-export function preferencesOf(row: typeof listPreferences.$inferSelect | undefined) {
-  return (
-    row && {
-      showCompleted: row.showCompleted,
-      itemSort: { by: row.itemSort, ascending: row.itemSortAscending },
-    }
-  );
-}
 
 export async function recentLists(
   db: DrizzleD1Database,

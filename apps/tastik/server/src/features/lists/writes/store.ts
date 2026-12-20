@@ -4,7 +4,7 @@ import { and, eq, getTableColumns, is, SQL, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type { SQLiteTable, SQLiteInsertValue } from "drizzle-orm/sqlite-core";
-import type { List, ItemRecord } from "../domain.ts";
+import type { List, ItemRecord } from "../model.pure.ts";
 import { items, tags, lists } from "../tables.ts";
 import { v4ActiveLists } from "../../imports/tables.ts";
 
@@ -111,6 +111,13 @@ export function listWrites(db: DrizzleD1Database, free?: FreeEdit) {
     );
   }
 
+  function touchList(listId: string, updatedAt: string, when = allowed) {
+    return db
+      .update(lists)
+      .set({ updatedAt })
+      .where(and(eq(lists.id, listId), when));
+  }
+
   async function add<T extends typeof items | typeof tags>(
     table: T,
     row: SQLiteInsertValue<T>,
@@ -120,15 +127,14 @@ export function listWrites(db: DrizzleD1Database, free?: FreeEdit) {
     const when = free && freeEditAllowed(free, table === items ? "item" : "tag");
     await write(
       [
-        db
-          .update(lists)
-          .set({ updatedAt })
-          .where(and(eq(lists.id, listId), when)),
+        touchList(listId, updatedAt, when),
         when ? db.insert(table).select(insertWhen(table, row, when)) : db.insert(table).values(row),
       ],
       when,
     );
   }
 
-  return { allowed, write, verifyOwner, insertList, updateList, add };
+  return { allowed, write, verifyOwner, insertList, updateList, touchList, add };
 }
+
+export type ListWrites = ReturnType<typeof listWrites>;
