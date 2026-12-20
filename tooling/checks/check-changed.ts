@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
+import { readReferences, usersOf, type Reference } from "./check-changed-references.ts";
 import { machineLock, releaseLock, waitForLock } from "./machine-lock.ts";
 
 export interface WorkspacePackage {
@@ -14,12 +15,26 @@ export function isDocumentation(path: string) {
   return /\.md$/i.test(path) && !/^apps\/[^/]+\/site\//.test(path);
 }
 
-export function affectedPackages(paths: readonly string[], workspace: readonly WorkspacePackage[]) {
+const decidesWhatRuns =
+  /^(\.github\/actions\/|\.github\/workflows\/check\.yml$|tooling\/checks\/check-changed(-references)?\.ts$)/;
+const checkedByTooling =
+  /^(tooling|\.agents|\.github)\/|^(\.oxlintrc\.json|\.oxfmtrc\.json|lefthook\.yml)$/;
+
+function directoryOf(path: string) {
+  if (checkedByTooling.test(path)) return "tooling";
+  return /^(apps\/[^/]+\/[^/]+|packages\/[^/]+)\//.exec(path)?.[1];
+}
+
+export function affectedPackages(
+  changed: readonly string[],
+  workspace: readonly WorkspacePackage[],
+  references: readonly Reference[] = [],
+) {
   const selected = new Set<string>();
-  for (const path of paths) {
-    if (isDocumentation(path)) continue;
-    const directory = /^(apps\/[^/]+\/[^/]+|packages\/[^/]+)\//.exec(path)?.[1];
-    const owner = workspace.find((pkg) => pkg.directory === directory);
+  const paths = changed.filter((path) => !isDocumentation(path));
+  if (paths.some((path) => decidesWhatRuns.test(path))) return "full" as const;
+  for (const path of paths.flatMap((path) => [path, ...usersOf(path, references)])) {
+    const owner = workspace.find((pkg) => pkg.directory === directoryOf(path));
     if (!owner) return "full" as const;
     selected.add(owner.name);
   }
@@ -43,6 +58,7 @@ export const shards = [
   "tastik-web-webkit-2",
   "tastik",
   "capshug",
+  "capshug-mobile",
 ] as const;
 export type Shard = (typeof shards)[number];
 type PackageShard = Exclude<Shard, "repo">;
@@ -78,7 +94,12 @@ const packageShards: Record<
     scripts: typecheckAndTest,
   },
   capshug: {
-    owns: (directory) => directory.startsWith("apps/capshug/"),
+    owns: (directory) =>
+      directory.startsWith("apps/capshug/") && directory !== "apps/capshug/mobile",
+    scripts: typecheckAndTest,
+  },
+  "capshug-mobile": {
+    owns: (directory) => directory === "apps/capshug/mobile",
     scripts: typecheckAndTest,
   },
 };
@@ -187,12 +208,16 @@ function select(workspace: readonly WorkspacePackage[], baseRef: string, full: b
     };
   }
   const paths = changedPaths(base);
-  const packages = affectedPackages(paths, workspace);
+  const references = readReferences(
+    root,
+    workspace.map(({ directory }) => directory),
+  );
+  const packages = affectedPackages(paths, workspace, references);
   if (packages === "full") {
     return {
       packages,
       reason:
-        "Running the full check because changes include paths outside workspace package directories.",
+        "Running the full check because the changes include files every package depends on, or that decide what runs.",
     };
   }
   if (!packages.length) {
@@ -201,15 +226,9 @@ function select(workspace: readonly WorkspacePackage[], baseRef: string, full: b
       reason: `No affected packages since ${base.slice(0, 7)}. Running repository lint and format checks.`,
     };
   }
-  const changed = workspace
-    .filter(({ directory }) => paths.some((path) => path.startsWith(`${directory}/`)))
-    .map(({ name }) => name);
   return {
     packages,
-    reason: [
-      `Changed packages since ${base.slice(0, 7)}: ${changed.join(", ")}`,
-      `Checking changed packages and their dependents: ${packages.join(", ")}`,
-    ].join("\n"),
+    reason: `Checking the packages changed since ${base.slice(0, 7)} and their dependents: ${packages.join(", ")}`,
   };
 }
 

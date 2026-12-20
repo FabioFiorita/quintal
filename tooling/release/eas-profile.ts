@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
 
-export const phoneApps = ["tastik", "capshug"] as const;
-export type PhoneApp = (typeof phoneApps)[number];
+export { products as phoneApps, type Product as PhoneApp } from "./products.ts";
 
 export interface EasProfile {
   readonly channel?: string;
