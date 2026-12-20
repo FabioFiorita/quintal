@@ -356,6 +356,14 @@ const rejected = {
     'export { useLayoutEffect } from "react";',
     "useSyncExternalStore",
   ],
+  "web/src/features/insertion.ts": [
+    'export { useInsertionEffect } from "react";',
+    "useSyncExternalStore",
+  ],
+  "mobile/src/features/focus.ts": [
+    'import { useFocusEffect } from "expo-router"; export const focus = useFocusEffect;',
+    "useIsFocused",
+  ],
   "client/src/react.ts": ['export { useMemo } from "react";', "React Compiler"],
   "web/src/features/namespace.ts": [
     'import * as Hooks from "react"; export const effect = Hooks.useEffect;',
@@ -520,6 +528,7 @@ const accepted = {
   "site/src/ui/board.ts": 'export { definePrimitive } from "@ui-sdk/core";',
   "web/src/ui/hooks/layout.ts": 'export { useEffect } from "react";',
   "mobile/src/ui/hooks/layout.ts": 'export { useMemo } from "react";',
+  "mobile/src/ui/hooks/focus.ts": 'export { useFocusEffect } from "expo-router";',
   "mobile/src/react.ts": 'export { useSyncExternalStore } from "react";',
   "web/src/react-type.ts":
     'import type * as React from "react"; export type Child = React.ReactNode;',

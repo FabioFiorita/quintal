@@ -21,7 +21,6 @@ export {
   type HugProps,
 } from "./motion.tsx";
 export { useRenderAgainAt } from "../ui/hooks/use-render-again-at.ts";
-export { useReportOnce } from "../ui/hooks/use-report-once.ts";
 export { useSavedChanges } from "../ui/hooks/use-saved-changes.ts";
 export { useWhenReady } from "../ui/hooks/use-when-ready.ts";
 export { useWhileMounted } from "../ui/hooks/use-while-mounted.ts";

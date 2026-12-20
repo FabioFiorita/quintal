@@ -68,6 +68,19 @@ describe.each([1280, 320])("creating an account at the account step at %i pixels
     expect(page.getByText(/create your account/i).elements()).toEqual([]);
   });
 
+  test("a refused email doesn't follow the person to the other form and back", async () => {
+    open("/", { signedOut: true, subscribed: false, onboardingLeftAt: atAccount });
+    await email().fill("you@example.com");
+    await password().fill("correct horse battery");
+    await create().click();
+    await expect.element(page.getByRole("alert")).toBeVisible();
+    await page.getByRole("button", { name: "I already have an account" }).click();
+    await page.getByRole("button", { name: "Create an account" }).click();
+    await expect.element(create()).toBeVisible();
+    await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+    await expect.element(email()).not.toHaveAttribute("aria-invalid");
+  });
+
   test("speaks Portuguese", async () => {
     open("/", {
       signedOut: true,

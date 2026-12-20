@@ -1,4 +1,4 @@
-import { ErrorState, useReportOnce } from "@quintal/ui/mobile";
+import { ErrorState, useWhenReady } from "@quintal/ui/mobile";
 import type { ErrorReporting } from "./error-reporting.ts";
 
 export function UnexpectedErrorScreen({
@@ -16,7 +16,7 @@ export function UnexpectedErrorScreen({
   title: string;
   retryLabel: string;
 }) {
-  useReportOnce(error, (value) => reporting.report(value, { where: "screen", fatal: false }));
+  useWhenReady(error, (value) => reporting.report(value, { where: "screen", fatal: false }));
   return (
     <ErrorState
       title={title}

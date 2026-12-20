@@ -11,7 +11,7 @@ import {
   StepRow,
   Text,
   useRenderAgainAt,
-  useReportOnce,
+  useWhenReady,
 } from "@quintal/ui/mobile";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { Keyboard, View } from "react-native";
@@ -102,7 +102,7 @@ function FlowForOneAccount<const Of extends Flow>(props: MobileFlowProps<Of>) {
   }));
   const [journey, setJourney] = useState<Journey>(start.journey);
   const [accountMode, setAccountMode] = useState<AccountMode>("signUp");
-  useReportOnce(flow.id, () => {
+  useWhenReady(flow.id, () => {
     for (const event of opened(flow, start.journey, start.resumed)) onEvent(event);
   });
 
@@ -119,7 +119,7 @@ function FlowForOneAccount<const Of extends Flow>(props: MobileFlowProps<Of>) {
 
   const step = stepAt(flow, journey.position);
   const settings = account === "ready" ? props.settings : undefined;
-  useReportOnce(`${step.kind}:${account}`, () => {
+  useWhenReady(`${step.kind}:${account}`, () => {
     const move = followAccount(flow, journey, account, Date.now());
     if (move.journey !== journey) apply(move);
   });

@@ -1,14 +1,15 @@
 import { useCreateTag, useNewId } from "@tastik/client";
 import { createTagSchema } from "@tastik/contracts";
 import { useForm, useStore } from "@tanstack/react-form";
-import { useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useLanguage } from "../../language.tsx";
 import { FieldError } from "@quintal/ui/shadcn/field";
 import { Input } from "@quintal/ui/shadcn/input";
-import { Button, IconButton } from "@quintal/ui/web";
+import { Button, fieldErrors, hasError, IconButton } from "@quintal/ui/web";
 import { CheckIcon, PlusIcon, XIcon } from "../../ui/icons.ts";
-import { fieldErrors, hasError } from "../../ui/form.ts";
 import { saveFailure } from "../saving.ts";
+
+const focus = (element: HTMLElement | null) => element?.focus();
 
 const newTagSchema = createTagSchema.omit({ id: true });
 
@@ -26,10 +27,9 @@ export function NewTagField({
   const { t } = useLanguage();
   const creation = useCreateTag();
   const newId = useNewId();
-  const [adding, setAdding] = useState(false);
-  const returnFocus = useRef(false);
+  const [entry, setEntry] = useState<"unopened" | "open" | "closed">("unopened");
   const collapsible = picker !== undefined;
-  const typing = !collapsible || adding;
+  const typing = !collapsible || entry === "open";
   const form = useForm({
     defaultValues: { name: "" },
     validators: { onSubmit: ({ value }) => fieldErrors(newTagSchema.safeParse(value)) },
@@ -43,7 +43,7 @@ export function NewTagField({
           onError: () => {
             onFailed?.(tag.id);
             formApi.setFieldValue("name", value.name);
-            setAdding(true);
+            setEntry("open");
           },
         },
       );
@@ -56,13 +56,12 @@ export function NewTagField({
 
   function open() {
     creation.reset();
-    setAdding(true);
+    setEntry("open");
   }
 
   function close() {
-    returnFocus.current = true;
     form.reset();
-    setAdding(false);
+    setEntry("closed");
   }
 
   return (
@@ -76,9 +75,7 @@ export function NewTagField({
                 value={field.state.value}
                 onChange={(event) => field.handleChange(event.currentTarget.value)}
                 onBlur={field.handleBlur}
-                ref={
-                  collapsible ? (element: HTMLInputElement | null) => element?.focus() : undefined
-                }
+                ref={collapsible ? focus : undefined}
                 onKeyDown={(event) => {
                   if (event.key === "Enter") {
                     event.preventDefault();
@@ -125,11 +122,7 @@ export function NewTagField({
         <div className="flex items-center gap-1">
           {picker}
           <IconButton
-            ref={(element: HTMLButtonElement | null) => {
-              if (element === null || !returnFocus.current) return;
-              returnFocus.current = false;
-              element.focus();
-            }}
+            ref={entry === "closed" ? focus : undefined}
             label={t("tags.new")}
             className="text-muted-foreground"
             onClick={open}

@@ -17,8 +17,8 @@ import Animated, {
   ZoomOut,
 } from "react-native-reanimated";
 import Svg, { G, Line, type GProps } from "react-native-svg";
-import { useOnOpening } from "../ui/hooks/use-on-opening.ts";
 import { useBeatsUnless, useLoopUnless } from "../ui/hooks/use-beats.ts";
+import { useWhenReady } from "../ui/hooks/use-when-ready.ts";
 
 const AnimatedLine = Animated.createAnimatedComponent(Line);
 type NativeGroupProps = GProps & { matrix?: number[] };
@@ -36,7 +36,7 @@ function useProgress(
 ) {
   const reduced = useReducedMotion();
   const progress = useSharedValue(reduced ? 1 : 0);
-  useOnOpening(!reduced && !held, () => {
+  useWhenReady(reduced || held ? undefined : "moving", () => {
     progress.set(withDelay(delay, withTiming(1, { duration, easing })));
   });
   return progress;

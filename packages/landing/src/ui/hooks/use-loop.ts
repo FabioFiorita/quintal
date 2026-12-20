@@ -1,26 +1,22 @@
+import { useMediaQuery } from "@quintal/ui/hooks/use-media-query";
 import { callAt } from "@quintal/ui/hooks/use-render-again-at";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 export function useLoop<T extends Element>(steps: number, interval = 1200) {
-  const ref = useRef<T>(null);
+  const still = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const [element, ref] = useState<T | null>(null);
   const [step, setStep] = useState(0);
   const [seen, setSeen] = useState(false);
-  const [still, setStill] = useState(false);
 
   useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setStill(true);
-      return;
-    }
+    if (element === null) return;
     const observer = new IntersectionObserver(
       ([entry]) => setSeen(entry?.isIntersecting ?? false),
       { threshold: 0.35 },
     );
     observer.observe(element);
     return () => observer.disconnect();
-  }, []);
+  }, [element]);
 
   useEffect(() => {
     if (!seen || still) return;

@@ -5,9 +5,8 @@ import { useId, useState } from "react";
 import { useLanguage } from "../../language.tsx";
 import { FieldError } from "@quintal/ui/shadcn/field";
 import { UserIcon } from "../../ui/icons.ts";
-import { fieldErrors, hasError } from "../../ui/form.ts";
 import { SettingsBlock, SettingsRow } from "../../ui/settings.tsx";
-import { Button, TextField } from "@quintal/ui/web";
+import { Button, fieldErrors, hasError, TextField } from "@quintal/ui/web";
 import { accountFailure } from "../sign-in/failure.ts";
 
 export function DisplayNameForm({

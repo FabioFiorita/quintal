@@ -7,7 +7,7 @@ import {
   type ConfirmProps,
   type PaywallProps,
 } from "@quintal/onboarding/web";
-import { Button } from "@quintal/ui/web";
+import { Button, useWhenReady } from "@quintal/ui/web";
 import {
   onboardingCopy,
   tastikOnboarding,
@@ -27,7 +27,6 @@ import { useState } from "react";
 import { useIntegrations } from "../../integrations/index.tsx";
 import { useLanguage } from "../../language.tsx";
 import { AppHeader } from "../../ui/app-header.tsx";
-import { useRouteCheckWhen } from "../../ui/hooks/route-check.ts";
 import { useAccountPages } from "../sign-in/pages.tsx";
 import { useSocialSignIn } from "../sign-in/social.ts";
 import { AccountMenu } from "../account/account-menu.tsx";
@@ -51,7 +50,9 @@ function ConfirmEmail({ progress }: ConfirmProps) {
   const session = useSession();
   const resendVerification = useResendVerification();
   const signOut = useSignOut();
-  useRouteCheckWhen(session.data?.account.emailVerified === true);
+  useWhenReady(session.data?.account.emailVerified ? "confirmed" : undefined, () => {
+    void router.invalidate();
+  });
   return (
     <VerifyEmailScreen
       pages={pages}
@@ -74,13 +75,18 @@ function SaveList({ choose, mode, onModeChange }: AccountProps<TastikOnboarding>
   const verifyTwoFactor = useVerifyTwoFactor();
   const [askingForCode, setAskingForCode] = useState(false);
   const onSignedIn = () => void router.invalidate();
+  const switchForm = (to: typeof mode) => {
+    if (signIn.isError) signIn.reset();
+    if (signUp.isError) signUp.reset();
+    onModeChange(to);
+  };
   const switchTo = (to: typeof mode, label: string) => (
     <Button
       type="button"
       variant="outline"
       size="lg"
       className="w-fit"
-      onClick={() => onModeChange(to)}
+      onClick={() => switchForm(to)}
     >
       {label}
     </Button>

@@ -1,13 +1,20 @@
 import { Alert, AlertDescription } from "@quintal/ui/shadcn/alert";
 import { Card, CardContent } from "@quintal/ui/shadcn/card";
-import { Button, TextField } from "@quintal/ui/web";
-import { useState, type FormEvent } from "react";
-import { wordsFor, type AccountFailure, type AccountMutation } from "../client/screen-product.ts";
-import type { Credentials, Session, SignInResult, TwoFactorCode } from "../contracts/schemas.ts";
+import { FieldError } from "@quintal/ui/shadcn/field";
+import { Button, fieldErrors, hasError, TextField } from "@quintal/ui/web";
+import { useForm } from "@tanstack/react-form";
+import { useId, useState } from "react";
+import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
+import {
+  twoFactorCodeSchema,
+  type Credentials,
+  type Session,
+  type SignInResult,
+  type TwoFactorCode,
+} from "../contracts/schemas.ts";
+import { CredentialsForm, type SignInStart } from "./credentials-form.tsx";
 import type { AccountPages } from "./pages.ts";
-import { failsOnEmail, FormProblem } from "./problem.tsx";
-import type { SignInStart } from "./sign-up.tsx";
-import { SocialButtons, useProviderSignIn, type SocialSignIn } from "./social.tsx";
+import type { SocialSignIn } from "./social.tsx";
 import type { WebAccountScreenProduct } from "./wording.ts";
 
 export interface SignInScreenProps {
@@ -87,72 +94,27 @@ export function SignInForm({
   onStart,
 }: SignInFormProps) {
   const t = wordsFor(product);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [problem, setProblem] = useState<AccountFailure>();
-  const emailFailed = failsOnEmail(problem);
-  const providerSignIn = useProviderSignIn(social, product, onStart);
-  const busy = signIn.isPending || providerSignIn.working !== undefined;
-
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (busy) return;
-    setProblem(undefined);
-    onStart?.("email");
-    signIn.mutate(
-      { email: email.trim(), password },
-      {
-        onSuccess: (result) => {
-          if ("account" in result) onSignedIn();
-          else onCodeNeeded();
-        },
-        onError: (error) => setProblem(product.failure(error)),
-      },
-    );
-  }
-
   return (
-    <form noValidate onSubmit={submit} aria-label={t("signIn.title")} className="grid gap-4">
-      {social ? (
-        <SocialButtons social={social} product={product} signIn={providerSignIn} busy={busy} />
-      ) : null}
-      <TextField
-        label={t("signIn.email")}
-        type="email"
-        autoComplete="email"
-        value={email}
-        onChange={(value) => {
-          setEmail(value);
-          setProblem(undefined);
-        }}
-        invalid={emailFailed}
-        focusOnMount
-      />
-      {emailFailed ? <FormProblem message={problem?.message} /> : null}
-      <TextField
-        label={t("signIn.password")}
-        type="password"
-        autoComplete="current-password"
-        value={password}
-        onChange={(value) => {
-          setPassword(value);
-          setProblem(undefined);
-        }}
-        invalid={problem !== undefined && !emailFailed}
-      />
-      {emailFailed ? null : <FormProblem message={problem?.message} />}
+    <CredentialsForm
+      product={product}
+      title={t("signIn.title")}
+      submitLabel={t("signIn.submit")}
+      newPassword={false}
+      send={signIn}
+      onSent={(result) => {
+        if ("account" in result) onSignedIn();
+        else onCodeNeeded();
+      }}
+      social={social}
+      onStart={onStart}
+    >
       <Link
         to="forgotPassword"
         className="-mt-2 justify-self-end text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
       >
         {t("signIn.forgot")}
       </Link>
-      <div>
-        <Button size="lg" type="submit" disabled={busy} loading={signIn.isPending}>
-          {t("signIn.submit")}
-        </Button>
-      </div>
-    </form>
+    </CredentialsForm>
   );
 }
 
@@ -164,38 +126,54 @@ export interface TwoStepCodeFormProps {
 
 export function TwoStepCodeForm({ product, verifyTwoFactor, onSignedIn }: TwoStepCodeFormProps) {
   const t = wordsFor(product);
-  const [code, setCode] = useState("");
-  const [codeProblem, setCodeProblem] = useState<string>();
-
-  function submitCode(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (verifyTwoFactor.isPending) return;
-    setCodeProblem(undefined);
-    verifyTwoFactor.mutate(
-      { code },
-      {
-        onSuccess: () => onSignedIn(),
-        onError: (error) => setCodeProblem(product.failure(error).message),
-      },
-    );
-  }
+  const errorId = useId();
+  const form = useForm({
+    defaultValues: { code: "" },
+    validators: { onSubmit: ({ value }) => fieldErrors(twoFactorCodeSchema.safeParse(value)) },
+    onSubmit: ({ value }) => {
+      const parsed = twoFactorCodeSchema.safeParse(value);
+      if (parsed.success) verifyTwoFactor.mutate(parsed.data, { onSuccess: () => onSignedIn() });
+    },
+  });
 
   return (
-    <form noValidate onSubmit={submitCode} aria-label={t("twoStep.title")} className="grid gap-4">
+    <form
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!verifyTwoFactor.isPending) void form.handleSubmit();
+      }}
+      aria-label={t("twoStep.title")}
+      className="grid gap-4"
+    >
       <p className="text-muted-foreground">{t("twoStep.codeLead")}</p>
-      <TextField
-        label={t("twoStep.code")}
-        type="code"
-        autoComplete="one-time-code"
-        value={code}
-        onChange={(value) => {
-          setCode(value);
-          setCodeProblem(undefined);
+      <form.Field name="code">
+        {(field) => {
+          const problem = hasError(field.state.meta)
+            ? t("signIn.error.wrong_code")
+            : verifyTwoFactor.isError
+              ? product.failure(verifyTwoFactor.error).message
+              : undefined;
+          return (
+            <>
+              <TextField
+                label={t("twoStep.code")}
+                type="code"
+                autoComplete="one-time-code"
+                value={field.state.value}
+                onChange={(value) => {
+                  field.handleChange(value);
+                  if (verifyTwoFactor.isError) verifyTwoFactor.reset();
+                }}
+                invalid={problem !== undefined}
+                errorId={problem === undefined ? undefined : errorId}
+                focusOnMount
+              />
+              <FieldError id={errorId}>{problem}</FieldError>
+            </>
+          );
         }}
-        invalid={codeProblem !== undefined}
-        focusOnMount
-      />
-      <FormProblem message={codeProblem} />
+      </form.Field>
       <div>
         <Button size="lg" type="submit" loading={verifyTwoFactor.isPending}>
           {t("twoStep.continue")}

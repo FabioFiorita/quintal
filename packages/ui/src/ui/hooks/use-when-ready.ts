@@ -1,7 +1,8 @@
-import { useEffect } from "react";
+import { useEffect, useEffectEvent } from "react";
 
-export function useWhenReady(key: string | undefined, run: (key: string) => void) {
+export function useWhenReady<Key>(key: Key | undefined, run: (key: Key) => void) {
+  const ready = useEffectEvent(run);
   useEffect(() => {
-    if (key !== undefined) run(key);
+    if (key !== undefined) ready(key);
   }, [key]);
 }

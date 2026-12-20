@@ -210,13 +210,7 @@
     },
     {
       "files": ["apps/*/web/src/**/*.tsx", "packages/*/src/web/**/*.tsx"],
-      "excludeFiles": [
-        "**/*.spec.tsx",
-        "packages/auth/src/web/password-reset.tsx",
-        "packages/auth/src/web/sign-in.tsx",
-        "packages/auth/src/web/sign-up.tsx",
-        "packages/onboarding/src/web/onboarding-flow.tsx"
-      ],
+      "excludeFiles": ["**/*.spec.tsx"],
       "rules": {
         "product-rules/web-forms-use-tanstack-form": "error"
       }

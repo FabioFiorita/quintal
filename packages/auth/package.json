@@ -27,6 +27,7 @@
     "@quintal/api": "workspace:*",
     "@quintal/email": "workspace:*",
     "@quintal/ui": "workspace:*",
+    "@tanstack/react-form": "catalog:",
     "@tanstack/react-query": "catalog:",
     "better-auth": "catalog:",
     "drizzle-orm": "catalog:",

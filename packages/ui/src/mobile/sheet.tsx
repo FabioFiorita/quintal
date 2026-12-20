@@ -11,7 +11,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
 import { useAfterClosing } from "../ui/hooks/use-after-closing.ts";
-import { useOnOpening } from "../ui/hooks/use-on-opening.ts";
+import { useWhenReady } from "../ui/hooks/use-when-ready.ts";
 import { Icon } from "./icon.tsx";
 import { KeyboardSheetArea } from "./keyboard-screen.tsx";
 import { OutsidePinnedAction } from "./pinned-action.tsx";
@@ -38,7 +38,7 @@ export function Sheet({
   children: ReactNode;
 }) {
   const dismissReported = Platform.OS === "ios";
-  useOnOpening(open, () => Keyboard.dismiss());
+  useWhenReady(open ? "open" : undefined, () => Keyboard.dismiss());
   useAfterClosing(open, () => {
     if (!dismissReported) onClosed?.();
   });

@@ -25,9 +25,7 @@ import {
 } from "../../ui/dialog.tsx";
 import { XIcon } from "../../ui/icons.ts";
 import { FieldError } from "@quintal/ui/shadcn/field";
-import { fieldErrors, hasError } from "../../ui/form.ts";
-import { Button, IconButton } from "@quintal/ui/web";
-import { TextField } from "@quintal/ui/web";
+import { Button, fieldErrors, hasError, IconButton, TextField } from "@quintal/ui/web";
 
 export function Members({
   list,

@@ -4,7 +4,7 @@ import { useForm, useStore } from "@tanstack/react-form";
 import { useState } from "react";
 import { useLanguage } from "../../language.tsx";
 import { Confirm } from "../../ui/confirm.tsx";
-import { Button } from "@quintal/ui/web";
+import { Button, fieldErrors, hasError } from "@quintal/ui/web";
 import {
   Dialog,
   DialogContent,
@@ -14,7 +14,6 @@ import {
 } from "../../ui/dialog.tsx";
 import { FieldError } from "@quintal/ui/shadcn/field";
 import { Input } from "@quintal/ui/shadcn/input";
-import { fieldErrors, hasError } from "../../ui/form.ts";
 import { saveFailure } from "../saving.ts";
 import { NewTagField } from "./new-tag-field.tsx";
 

@@ -4,7 +4,7 @@ import type {
   SpeechRecognition,
   SpeechSession,
 } from "../../speech/speech.ts";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 
 export interface Dictation {
   readonly supported: boolean;
@@ -16,43 +16,57 @@ export interface Dictation {
   dismiss(): void;
 }
 
+interface Attempt {
+  session?: SpeechSession;
+  stopped?: boolean;
+}
+
+function abandon(current: RefObject<Attempt | undefined>) {
+  const attempt = current.current;
+  current.current = undefined;
+  attempt?.session?.cancel();
+}
+
 export function useDictation(speech: SpeechRecognition, language: SpeechLanguage): Dictation {
-  const session = useRef<SpeechSession | undefined>(undefined);
-  const cancelled = useRef(false);
-  const mounted = useRef(true);
+  const current = useRef<Attempt | undefined>(undefined);
   const [listening, setListening] = useState(false);
   const [problem, setProblem] = useState<SpeechErrorCode>();
 
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-      session.current?.cancel();
-      session.current = undefined;
-    };
-  }, []);
+  useEffect(() => () => abandon(current), []);
 
   function start(onText: (text: string) => void, onFinish?: () => void) {
     if (listening) return;
-    cancelled.current = false;
+    const attempt: Attempt = {};
+    const ongoing = () => current.current === attempt;
     let ended = false;
+    current.current = attempt;
     setProblem(undefined);
     setListening(true);
     void speech
       .listen({
         language,
-        onTranscript: (text) => onText(text),
-        onError: setProblem,
+        onTranscript: (text) => {
+          if (ongoing()) onText(text);
+        },
+        onError: (code) => {
+          if (ongoing()) setProblem(code);
+        },
         onEnd: () => {
           ended = true;
-          session.current = undefined;
+          if (!ongoing()) return;
+          current.current = undefined;
           setListening(false);
-          if (!cancelled.current) onFinish?.();
+          onFinish?.();
         },
       })
-      .then((opened) => {
-        if (!mounted.current) opened.cancel();
-        else if (!ended) session.current = opened;
+      .then((session) => {
+        if (ended) return;
+        if (!ongoing()) {
+          session.cancel();
+          return;
+        }
+        attempt.session = session;
+        if (attempt.stopped) session.stop();
       });
   }
 
@@ -61,10 +75,15 @@ export function useDictation(speech: SpeechRecognition, language: SpeechLanguage
     listening,
     problem,
     start,
-    stop: () => session.current?.stop(),
+    stop: () => {
+      const attempt = current.current;
+      if (attempt === undefined) return;
+      attempt.stopped = true;
+      attempt.session?.stop();
+    },
     cancel: () => {
-      cancelled.current = true;
-      session.current?.cancel();
+      abandon(current);
+      setListening(false);
     },
     dismiss: () => setProblem(undefined),
   };

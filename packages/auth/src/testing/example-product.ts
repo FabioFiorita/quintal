@@ -58,6 +58,7 @@ const wording: Record<ExampleLocale, Record<ExampleKey, string>> = {
     "signIn.error.invalid_reset_link":
       "This link has expired or was already used. Ask for a new one.",
     "signIn.error.invalid_password": "Use at least 8 characters for the password.",
+    "signIn.error.wrong_code": "That code isn't right. Check the app and try again.",
     "signIn.forgot": "Forgot password?",
     "signIn.inBrowser": "Continue in your browser.",
     "signIn.inBrowserCancel": "Cancel",
@@ -193,6 +194,7 @@ const wording: Record<ExampleLocale, Record<ExampleKey, string>> = {
     "signIn.error.invalid_email": "Esse endereço de e-mail não parece certo.",
     "signIn.error.invalid_reset_link": "Esse link expirou ou já foi usado. Peça um novo.",
     "signIn.error.invalid_password": "Use pelo menos 8 caracteres na senha.",
+    "signIn.error.wrong_code": "Esse código não está certo. Confira o app e tente de novo.",
     "signIn.forgot": "Esqueceu a senha?",
     "signIn.inBrowser": "Continue no seu navegador.",
     "signIn.inBrowserCancel": "Cancelar",

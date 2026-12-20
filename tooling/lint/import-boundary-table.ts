@@ -428,9 +428,18 @@ export const importBoundaries: readonly Boundary[] = [
     unless: reactHookOwner,
     mode: "deny",
     modules: /^react$/,
-    names: ["useEffect", "useLayoutEffect"],
+    names: ["useEffect", "useLayoutEffect", "useInsertionEffect"],
     message:
       "Derive during render, use TanStack Query for server data, put user actions in an event handler, or use useSyncExternalStore for outside state. Put necessary effects in src/ui/hooks.",
+  },
+  {
+    files: app,
+    unless: reactHookOwner,
+    mode: "deny",
+    modules: /^(?:expo-router|@react-navigation\/[^/]+)$/,
+    names: ["useFocusEffect"],
+    message:
+      "useFocusEffect is useEffect for a screen in front. Read useIsFocused during render, let TanStack Query refetch stale data, or send people elsewhere with Redirect. Put necessary effects in src/ui/hooks.",
   },
   {
     files: app,
