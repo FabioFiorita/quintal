@@ -91,6 +91,10 @@ const planted: Record<string, Planted> = {
     source:
       'import { useWindowDimensions } from "react-native";\nexport const useSize = () => useWindowDimensions();',
   },
+  "product-rules/no-manual-memo": {
+    source: 'import { useMemo } from "react";\nexport const useTotal = () => useMemo(() => 1, []);',
+  },
+  "product-rules/no-hookless-use-function": { source: "export const useTotal = () => 1;" },
   "product-rules/no-format-to-parts": {
     source: 'export const parts = new Intl.NumberFormat("en").formatToParts(1);',
   },
@@ -133,6 +137,21 @@ const planted: Record<string, Planted> = {
   "no-restricted-properties:crypto": { source: "export const id = crypto.randomUUID();" },
   "no-restricted-properties:Intl.Segmenter": {
     source: "export const words = new Intl.Segmenter();",
+  },
+  "no-restricted-properties:Intl.PluralRules": {
+    source: "export const format = new Intl.PluralRules();",
+  },
+  "no-restricted-properties:Intl.RelativeTimeFormat": {
+    source: "export const format = new Intl.RelativeTimeFormat();",
+  },
+  "no-restricted-properties:Intl.ListFormat": {
+    source: "export const format = new Intl.ListFormat();",
+  },
+  "no-restricted-properties:Intl.DisplayNames": {
+    source: "export const format = new Intl.DisplayNames('en', { type: 'region' });",
+  },
+  "no-restricted-properties:Intl.DurationFormat": {
+    source: "export const format = new Intl.DurationFormat();",
   },
   "no-restricted-properties:RegExp.escape": { source: 'export const dot = RegExp.escape(".");' },
   "test-rules/no-test-overrides": {

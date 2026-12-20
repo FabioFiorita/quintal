@@ -24,23 +24,25 @@ type ShowRow = (row: HostInstance) => void;
 
 const ShowRowContext = createContext<ShowRow>(() => {});
 
-function useShowRow<Row>(list: RefObject<FlatList<Row> | null>, hiddenTop: number): ShowRow {
-  return (row) => {
-    const frame = list.current?.getNativeScrollRef();
-    const content = list.current?.getScrollResponder()?.getInnerViewRef();
-    if (!frame || !content) return;
-    row.measureLayout(content, (_left, top, _width, height) => {
-      row.measureInWindow((_x, rowTop) => {
-        frame.measureInWindow((_frameX, frameTop, _frameWidth, frameHeight) => {
-          const offset = offsetToShow(
-            { top, height },
-            { scrolled: top - (rowTop - frameTop), frameHeight, hiddenTop },
-          );
-          if (offset !== undefined) list.current?.scrollToOffset({ offset, animated: true });
-        });
+function scrollToRow<Row>(
+  list: RefObject<FlatList<Row> | null>,
+  hiddenTop: number,
+  row: HostInstance,
+) {
+  const frame = list.current?.getNativeScrollRef();
+  const content = list.current?.getScrollResponder()?.getInnerViewRef();
+  if (!frame || !content) return;
+  row.measureLayout(content, (_left, top, _width, height) => {
+    row.measureInWindow((_x, rowTop) => {
+      frame.measureInWindow((_frameX, frameTop, _frameWidth, frameHeight) => {
+        const offset = offsetToShow(
+          { top, height },
+          { scrolled: top - (rowTop - frameTop), frameHeight, hiddenTop },
+        );
+        if (offset !== undefined) list.current?.scrollToOffset({ offset, animated: true });
       });
     });
-  };
+  });
 }
 
 export function AddedRow({
@@ -89,8 +91,9 @@ export function ListScreen<Entry>({
   empty?: ReactNode;
 }) {
   const refreshControl = usePullToRefresh(onRefresh);
+  const hiddenTop = useHeaderOverlap();
   const list = useRef<FlatList<Entry>>(null);
-  const showRow = useShowRow(list, useHeaderOverlap());
+  const showRow: ShowRow = (row) => scrollToRow(list, hiddenTop, row);
   return (
     <KeyboardScreen footer={footer}>
       <ShowRowContext value={showRow}>
@@ -173,7 +176,7 @@ export function ReorderScreen<Entry>({
   const refreshControl = usePullToRefresh(onRefresh);
   const hiddenTop = useHeaderOverlap();
   const list = useRef<FlatList<ReorderRow<Entry>>>(null);
-  const showRow = useShowRow(list, hiddenTop);
+  const showRow: ShowRow = (row) => scrollToRow(list, hiddenTop, row);
   return (
     <KeyboardScreen footer={footer}>
       <ShowRowContext value={showRow}>

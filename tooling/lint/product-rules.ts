@@ -1,4 +1,5 @@
 import { isUnshadowed, memberName, nodeName, type Node, type Rule } from "./ast.ts";
+import { noHooklessUseFunction, noManualMemo } from "./react-rules.ts";
 
 const typeReference = /^\/\s*<reference\s+(?:types|lib|path)=["'][^"']+["']\s*\/\s*>\s*$/;
 const jsdocTypeTag = /^@(?:(?:param|typedef)\s+\{.+\}\s+\S+|(?:returns|satisfies|type)\s+\{.+\})$/;
@@ -618,5 +619,7 @@ export default {
     "window-size": windowSize,
     "web-forms-use-tanstack-form": webFormsUseTanstackForm,
     "no-link-variant": noLinkVariant,
+    "no-manual-memo": noManualMemo,
+    "no-hookless-use-function": noHooklessUseFunction,
   },
 };
