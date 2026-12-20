@@ -37,7 +37,14 @@ export function ActionScreen({
     await closeKeyboard();
     setAsked((times) => times + 1);
   });
-  useRevealProblems(failedSaves + asked, scroll, content, spots, sizes, keyboardHeight);
+  const contentLaidOut = useRevealProblems(
+    failedSaves + asked,
+    scroll,
+    content,
+    spots,
+    sizes,
+    keyboardHeight,
+  );
   const fields = (
     <View ref={content} className={`${readableWidth} gap-5`}>
       <ProblemSpotsContext value={spots}>
@@ -70,6 +77,7 @@ export function ActionScreen({
     <KeyboardFooterScreen
       scrollRef={scroll}
       sizesRef={sizes}
+      onContentLaidOut={contentLaidOut}
       scrollKey={scrollKey}
       header={header ? <View className={readableWidth}>{header}</View> : undefined}
       footer={footer}

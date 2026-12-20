@@ -161,9 +161,7 @@ function ThisMonth({ rhythm }: { rhythm: Rhythm }) {
       {rhythm.months.byMedicine.map((entry) => (
         <View key={entry.medicineId} className="flex-row items-center gap-3 py-2">
           <View className="flex-1">
-            <Text variant="label" lines={2}>
-              {entry.name}
-            </Text>
+            <Text variant="label">{entry.name}</Text>
           </View>
           <View className="items-end">
             <Text variant="amount">

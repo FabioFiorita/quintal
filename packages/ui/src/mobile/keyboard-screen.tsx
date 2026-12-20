@@ -191,6 +191,7 @@ function FixedHeader({ children }: { children?: ReactNode }) {
 function ScrollBody({
   scrollRef,
   sizesRef,
+  onContentLaidOut,
   inFront,
   keyboardOpen,
   footerHeight,
@@ -199,6 +200,7 @@ function ScrollBody({
 }: {
   scrollRef: RefObject<ScrollViewInstance | null>;
   sizesRef: RefObject<FormSizes>;
+  onContentLaidOut: () => boolean;
   inFront: boolean;
   keyboardOpen: boolean;
   footerHeight: number;
@@ -240,7 +242,8 @@ function ScrollBody({
       onContentSizeChange={(_width, height) => {
         sizesRef.current = { ...sizesRef.current, content: height };
         measure();
-        followTypedFieldPastGrowingContent();
+        const revealing = onContentLaidOut();
+        if (!revealing) followTypedFieldPastGrowingContent();
       }}
     >
       {headerHeight > 0 ? (
@@ -256,6 +259,7 @@ function ScrollBody({
 export function KeyboardFooterScreen({
   scrollRef,
   sizesRef,
+  onContentLaidOut,
   scrollKey,
   header,
   children,
@@ -263,6 +267,7 @@ export function KeyboardFooterScreen({
 }: {
   scrollRef: RefObject<ScrollViewInstance | null>;
   sizesRef: RefObject<FormSizes>;
+  onContentLaidOut: () => boolean;
   scrollKey?: string | number;
   header?: ReactNode;
   children: ReactNode;
@@ -285,6 +290,7 @@ export function KeyboardFooterScreen({
         key={scrollKey}
         scrollRef={scrollRef}
         sizesRef={sizesRef}
+        onContentLaidOut={onContentLaidOut}
         inFront={inFront}
         keyboardOpen={keyboardOpen}
         footerHeight={footerHeight}

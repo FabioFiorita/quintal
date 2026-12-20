@@ -13,7 +13,7 @@ import { useState } from "react";
 import { describe, expect, test } from "vitest";
 import { Pressable, View } from "react-native";
 import { page } from "vitest/browser";
-import { ActionScreen } from "@quintal/ui/mobile";
+import { ActionScreen, SecondaryAction } from "@quintal/ui/mobile";
 import { FormScreen, MainAction, Text } from "./index.ts";
 import { ListScreen } from "./list-screen.tsx";
 
@@ -114,6 +114,103 @@ describe("keyboard on the phone", () => {
     await page.getByRole("button", { name: "Grow" }).click();
     await expect.element(page.getByText("Preview line 12")).toBeInTheDocument();
     expect(assured()).toBe(0);
+  });
+
+  function NeedsAName({ Screen }: { Screen: typeof ActionScreen }) {
+    const [failedSaves, setFailedSaves] = useState(0);
+    const [notes, setNotes] = useState(0);
+    return (
+      <>
+        <Screen failedSaves={failedSaves}>
+          <View>
+            <div style={{ height: 1500 + notes * 400 }} />
+          </View>
+          {failedSaves > 0 ? <Text variant="error">Give it a name.</Text> : null}
+        </Screen>
+        <Pressable accessibilityRole="button" onPress={() => setFailedSaves(failedSaves + 1)}>
+          <Text>Save</Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" onPress={() => setNotes(notes + 1)}>
+          <Text>Add notes</Text>
+        </Pressable>
+      </>
+    );
+  }
+
+  test.for([
+    { name: "pinned-action", Screen: ActionScreen },
+    { name: "plain", Screen: FormScreen },
+  ])(
+    "every failed save on a long $name form reveals the problem, and later growth leaves the scroll alone",
+    async ({ Screen }) => {
+      render(<NeedsAName Screen={Screen} />);
+      const scrollView = page.getByTestId("scroll-view");
+      await expect.element(scrollView).toBeInTheDocument();
+      const atTheEnd = () => {
+        const { scrollTop, scrollHeight, clientHeight } = scrollView.element();
+        return scrollHeight - clientHeight - scrollTop;
+      };
+      for (const attempt of ["first", "second"]) {
+        scrollView.element().scrollTop = 0;
+        await page.getByRole("button", { name: "Save" }).click();
+        await expect.poll(atTheEnd, { message: attempt }).toBeLessThan(1);
+      }
+
+      scrollView.element().scrollTop = 40;
+      const before = scrollView.element().scrollHeight;
+      await page.getByRole("button", { name: "Add notes" }).click();
+      await expect.poll(() => scrollView.element().scrollHeight).toBe(before + 400);
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      expect(scrollView.element().scrollTop).toBe(40);
+    },
+  );
+
+  function Steps() {
+    const [step, setStep] = useState(1);
+    const [failedSaves, setFailedSaves] = useState(0);
+    const [missing, setMissing] = useState(false);
+    return (
+      <ActionScreen scrollKey={step} failedSaves={failedSaves}>
+        <Text variant="title">{`Step ${step}`}</Text>
+        <View>
+          <div style={{ height: 700 }} />
+        </View>
+        {missing ? <Text variant="error">Pick one to go on.</Text> : null}
+        <MainAction
+          label="Continue"
+          onPress={() => {
+            setMissing(true);
+            setFailedSaves(failedSaves + 1);
+          }}
+        />
+        <SecondaryAction
+          label="Skip"
+          onPress={() => {
+            setMissing(false);
+            setStep(step + 1);
+          }}
+        />
+      </ActionScreen>
+    );
+  }
+
+  test("a step that just fits scrolls to its problem on the first try, and the next step starts at the top", async () => {
+    render(<Steps />);
+    await expect.element(page.getByText("Step 1")).toBeVisible();
+    const scrollView = () => page.getByTestId("scroll-view").element();
+    await page.viewport(414, scrollView().scrollHeight);
+    await expect.poll(() => scrollView().clientHeight).toBe(scrollView().scrollHeight);
+
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect.element(page.getByRole("alert")).toBeInTheDocument();
+    await expect.poll(() => scrollView().scrollTop).toBeGreaterThan(0);
+    expect(scrollView().scrollTop).toBe(scrollView().scrollHeight - scrollView().clientHeight);
+
+    await page.getByRole("button", { name: "Skip" }).click();
+    await expect.element(page.getByText("Step 2")).toBeVisible();
+    await page.viewport(414, 500);
+    await expect.poll(() => scrollView().clientHeight).toBe(500);
+    expect(scrollView().scrollTop).toBe(0);
   });
 
   test("a screen with a pinned action under another screen leaves that screen's keyboard alone", async () => {

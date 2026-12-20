@@ -24,7 +24,7 @@ export function FormScreen({
   const content = useRef<HostInstance>(null);
   const sizes = useRef<FormSizes>({ content: 0, viewport: 0 });
   const [spots] = useState<ProblemSpots>(() => new Set());
-  useRevealProblems(failedSaves, scroll, content, spots, sizes);
+  const contentLaidOut = useRevealProblems(failedSaves, scroll, content, spots, sizes);
   const settle = useSettleAfterKeyboard(scroll, useSafeAreaInsets().bottom);
   const form = (
     <ScrollView
@@ -42,6 +42,7 @@ export function FormScreen({
       }}
       onContentSizeChange={(_width, height) => {
         sizes.current = { ...sizes.current, content: height };
+        contentLaidOut();
       }}
     >
       <View ref={content} className={`${readableWidth} gap-5`}>
