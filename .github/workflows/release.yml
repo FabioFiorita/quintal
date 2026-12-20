@@ -67,14 +67,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 0
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .node-version
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          cache: true
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - name: Server builds for every environment and passes its tests
         run: pnpm --filter "@$PRODUCT/server" run test
       - name: Site builds and passes its tests
@@ -108,13 +101,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .node-version
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          cache: true
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - name: Server, then a smoke test that rolls it back on failure
         id: server
         run: pnpm --filter "@$PRODUCT/server" run "deploy:$ENVIRONMENT" $REHEARSE_ROLLBACK

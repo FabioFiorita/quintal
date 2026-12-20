@@ -354,6 +354,9 @@ test("refuses a rehearsed failure against production and arguments it doesn't kn
   );
   expect(() => parseDeployArgs(["web", "--app", "tastik"])).toThrow("server or site");
   expect(() => parseDeployArgs(["site", "--app", "tastik", "--force"])).toThrow(
-    "Unknown argument --force",
+    "Unknown option '--force'",
+  );
+  expect(() => parseDeployArgs(["server", "site", "--app", "tastik"])).toThrow(
+    "Name one thing to deploy",
   );
 });

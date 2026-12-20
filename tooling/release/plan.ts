@@ -88,11 +88,10 @@ if (import.meta.main) {
       throw new Error(
         `The Check workflow hasn't passed on ${commit} on main yet. Wait for it, then re-run this workflow.`,
       );
-    const outputs = { ...target, commit };
     if (env.GITHUB_OUTPUT)
       appendFileSync(
         env.GITHUB_OUTPUT,
-        Object.entries(outputs)
+        Object.entries(target)
           .map(([key, value]) => `${key}=${value}\n`)
           .join(""),
       );

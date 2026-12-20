@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { appendFileSync, readFileSync } from "node:fs";
 import { setTimeout } from "node:timers/promises";
+import { parseArgs } from "node:util";
 import { parse } from "jsonc-parser";
 import { environments, products, type Environment, type Product } from "./products.ts";
 
@@ -33,31 +34,31 @@ const usage = `Usage:
   node tooling/release/deploy.ts site --app <tastik|capshug> [--rehearsal] [--owner-approved-emergency]`;
 
 export function parseDeployArgs(argv: readonly string[]): DeployOptions {
-  const [surface, ...rest] = argv;
-  let app: string | undefined;
-  let env: string | undefined;
-  const flags = new Set<string>();
-  for (let index = 0; index < rest.length; index += 1) {
-    const [flag = "", inline] = (rest[index] ?? "").split(/=(.*)/s);
-    const value = () => inline ?? rest[++index];
-    if (flag === "--app") app = value();
-    else if (flag === "--env") env = value();
-    else if (
-      ["--owner-approved-emergency", "--rehearse-rollback", "--rehearsal"].includes(flag) &&
-      inline === undefined
-    )
-      flags.add(flag);
-    else throw new Error(`Unknown argument ${rest[index]}. ${usage}`);
-  }
+  const {
+    positionals,
+    values: { app, env, ...flags },
+  } = parseArgs({
+    args: [...argv],
+    allowPositionals: true,
+    options: {
+      app: { type: "string" },
+      env: { type: "string" },
+      "owner-approved-emergency": { type: "boolean", default: false },
+      "rehearse-rollback": { type: "boolean", default: false },
+      rehearsal: { type: "boolean", default: false },
+    },
+  });
+  const [surface] = positionals;
+  if (positionals.length !== 1) throw new Error(`Name one thing to deploy. ${usage}`);
   if (!products.includes(app as Product))
     throw new Error(`Name the product with --app ${products.join(" or ")}. ${usage}`);
-  const ownerApprovedEmergency = flags.has("--owner-approved-emergency");
+  const ownerApprovedEmergency = flags["owner-approved-emergency"];
   if (surface === "server") {
     if (!environments.includes(env as Environment))
       throw new Error(`Name the environment with --env ${environments.join(" or ")}. ${usage}`);
-    if (flags.has("--rehearsal"))
+    if (flags.rehearsal)
       throw new Error(`--rehearsal is for the site; a server rehearsal is --env development.`);
-    if (flags.has("--rehearse-rollback") && env !== "development")
+    if (flags["rehearse-rollback"] && env !== "development")
       throw new Error(
         "--rehearse-rollback fails the smoke test on purpose to prove the rollback, so it runs only against development.",
       );
@@ -66,11 +67,11 @@ export function parseDeployArgs(argv: readonly string[]): DeployOptions {
       app: app as Product,
       env: env as Environment,
       ownerApprovedEmergency,
-      rehearseRollback: flags.has("--rehearse-rollback"),
+      rehearseRollback: flags["rehearse-rollback"],
     };
   }
   if (surface === "site") {
-    if (env !== undefined || flags.has("--rehearse-rollback"))
+    if (env !== undefined || flags["rehearse-rollback"])
       throw new Error(
         `A site has one environment, production; rehearse it with --rehearsal, which builds and checks without deploying. ${usage}`,
       );
@@ -78,7 +79,7 @@ export function parseDeployArgs(argv: readonly string[]): DeployOptions {
       surface,
       app: app as Product,
       ownerApprovedEmergency,
-      rehearsal: flags.has("--rehearsal"),
+      rehearsal: flags.rehearsal,
     };
   }
   throw new Error(`Name what to deploy: server or site. ${usage}`);
