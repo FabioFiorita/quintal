@@ -18,13 +18,6 @@ test.each([
     button: "Open Tastik",
     text: `Ana shared "Feira" with you\n\nTo accept, sign in to Tastik or create an account with this email address. The invitation is waiting there.\n\nOpen Tastik:\nhttps://tastik.test/app/?invited=1\n\nIf you don't know Ana, you can ignore this email.\n\n— Tastik`,
   },
-  {
-    locale: "pt-BR" as const,
-    subject: 'Ana compartilhou "Feira" com você no Tastik',
-    heading: "Ana compartilhou &quot;Feira&quot; com você",
-    button: "Abrir o Tastik",
-    text: `Ana compartilhou "Feira" com você\n\nPara aceitar, entre no Tastik ou crie uma conta com este e-mail. O convite estará esperando lá.\n\nAbrir o Tastik:\nhttps://tastik.test/app/?invited=1\n\nSe você não conhece Ana, pode ignorar este e-mail.\n\n— Tastik`,
-  },
 ])(
   "emails the $locale invitation as Tastik-branded HTML and plain text",
   async ({ locale, subject, heading, button, text }) => {

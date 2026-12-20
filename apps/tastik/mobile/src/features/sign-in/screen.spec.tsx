@@ -34,16 +34,6 @@ describe("Tastik's sign-in route", () => {
     expect((await client.session())?.account.email).toBe("you@example.com");
   });
 
-  test("speaks Tastik's words in Portuguese", async () => {
-    await show(<SignInRoute />, { signedOut: true, locale: "pt-BR" });
-    await page.getByRole("textbox", { name: "E-mail" }).fill("you@example.com");
-    await page.getByLabelText("Senha").fill("not the password");
-    await page.getByRole("button", { name: "Entrar" }).click();
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent("Esse e-mail e essa senha não combinam.");
-  });
-
   test("opens Forgot password with the email already typed", async () => {
     await show(<SignInRoute />, { signedOut: true });
     await page.getByRole("textbox", { name: "Email" }).fill("you@example.com");

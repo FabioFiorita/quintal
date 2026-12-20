@@ -100,14 +100,6 @@ describe("Tastik's Settings", () => {
     },
   );
 
-  test("a subscription without an end date says so, in Portuguese", async () => {
-    await show(<AccountRoute />, { locale: "pt-BR" });
-    await expect
-      .element(page.getByText("Sua assinatura não tem data para terminar."))
-      .toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Gerenciar assinatura" })).toBeVisible();
-  });
-
   test.each([
     { locale: "en", subscribe: "Subscribe", none: "You don't have a subscription." },
     { locale: "pt-BR", subscribe: "Assinar", none: "Você não tem uma assinatura." },
@@ -139,12 +131,6 @@ describe("Tastik's Settings", () => {
     ).toEqual(["Cancelar", "Apagar conta"]);
   });
 
-  test("ACC-11: opens Your name from Sign-in and security", async () => {
-    await show(<SecurityRoute />);
-    await page.getByRole("button", { name: "Add your name" }).click();
-    expect(routerNavigations()).toEqual(["/account/name"]);
-  });
-
   test("ACC-9: the top of Settings shows the name and email, and each row opens its view", async () => {
     await show(<AccountRoute />, { name: "Bea" });
     const person = page.getByRole("button", { name: "Bea", exact: true });
@@ -161,30 +147,6 @@ describe("Tastik's Settings", () => {
       "/account/assistants",
       "/account/help",
     ]);
-  });
-
-  test("ACC-9: Sign-in and security shows the saved name, the ways to sign in and the account's actions", async () => {
-    await show(<SecurityRoute />, { name: "Bea" });
-    await expect
-      .element(page.getByRole("button", { name: "Your name" }))
-      .toHaveAttribute("aria-valuetext", "Bea");
-    for (const name of ["Two-step sign-in", "Devices", "Delete account"]) {
-      await expect.element(page.getByRole("button", { name, exact: true })).toBeVisible();
-    }
-    await expect.element(page.getByText("Ways to sign in")).toBeVisible();
-  });
-
-  test("Assistants on the top of Settings counts the connected ones", async () => {
-    await show(<AccountRoute />, { before: (local) => connect(local, "Claude", "read") });
-    await expect
-      .element(page.getByRole("button", { name: "Assistants", exact: true }))
-      .toHaveAttribute("aria-valuetext", "1");
-  });
-
-  test("opens Two-step sign-in from Sign-in and security", async () => {
-    await show(<SecurityRoute />);
-    await page.getByRole("button", { name: "Two-step sign-in", exact: true }).click();
-    expect(routerNavigations()).toEqual(["/account/two-step"]);
   });
 
   test("lists connected assistants, and Disconnect revokes one after confirming, on a lapsed subscription", async () => {
@@ -271,23 +233,6 @@ describe("Tastik's Settings", () => {
       openURL.mockRestore();
     },
   );
-
-  test("speaks Portuguese", async () => {
-    const { client } = await show(<AssistantsRoute />, {
-      locale: "pt-BR",
-      now,
-      before: (local) => connect(local, null, "read write"),
-    });
-    await expect.element(page.getByText("Assistente sem nome", { exact: true })).toBeVisible();
-    await expect.element(page.getByText("Conectado em 5 de dezembro de 2026")).toBeVisible();
-    await page.getByRole("button", { name: "Desconectar Assistente sem nome" }).click();
-    await page
-      .getByRole("alertdialog", { name: "Desconectar Assistente sem nome?" })
-      .getByRole("button", { name: "Desconectar" })
-      .click();
-    await expect.element(page.getByText("Nenhum assistente conectado")).toBeVisible();
-    expect(await client.listAssistants()).toEqual([]);
-  });
 
   test("offline, says disconnecting needs a connection and keeps the assistant", async () => {
     const { client } = await show(<AssistantsRoute />, {

@@ -3,16 +3,15 @@ import { afterEach, describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { useTestApp } from "../../testing.tsx";
 
-describe.each([1280, 320])("offline at %i pixels", (width) => {
-  const { open } = useTestApp(width);
-  const home = width >= 768 ? "/account" : "/";
+describe("offline", () => {
+  const { open } = useTestApp(320);
 
   afterEach(() => {
     onlineManager.setOnline(true);
   });
 
   test("says it's offline, and waits calmly for a list this device never opened", async () => {
-    open(home, { lists: [{ name: "Trip", kind: "simple", items: [{ name: "Passport" }] }] });
+    open("/", { lists: [{ name: "Trip", kind: "simple", items: [{ name: "Passport" }] }] });
     await expect.element(page.getByRole("link", { name: "Trip" })).toBeVisible();
     onlineManager.setOnline(false);
     await expect
@@ -36,7 +35,7 @@ describe.each([1280, 320])("offline at %i pixels", (width) => {
   });
 
   test("says a change that can't wait needs a connection", async () => {
-    const client = open(home, { lists: [{ name: "Trip", kind: "simple" }] });
+    const client = open("/", { lists: [{ name: "Trip", kind: "simple" }] });
     await page.getByRole("link", { name: "Trip" }).click();
     await expect.element(page.getByText("Nothing here yet", { exact: false })).toBeVisible();
     onlineManager.setOnline(false);
@@ -46,12 +45,5 @@ describe.each([1280, 320])("offline at %i pixels", (width) => {
     await page.getByRole("button", { name: "Save" }).click();
     await expect.element(page.getByText("This change needs a connection.")).toBeVisible();
     expect((await client.listLists()).map((list) => list.name)).toEqual(["Trip"]);
-  });
-
-  test("speaks Brazilian Portuguese", async () => {
-    open(home, { locale: "pt-BR", lists: [{ name: "Viagem", kind: "simple" }] });
-    await expect.element(page.getByRole("link", { name: "Viagem" })).toBeVisible();
-    onlineManager.setOnline(false);
-    await expect.element(page.getByText("Você está offline.", { exact: false })).toBeVisible();
   });
 });

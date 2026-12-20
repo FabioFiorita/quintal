@@ -50,7 +50,7 @@ function settleTag(
   }
 }
 
-export function createTagMutationOptions(client: TastikClient) {
+function createTagMutationOptions(client: TastikClient) {
   return mutationOptions({
     ...itemChange,
     mutationFn: ({ listId, tag }: CreateTagVariables) => client.createTag(listId, tag),

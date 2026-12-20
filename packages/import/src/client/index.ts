@@ -6,7 +6,6 @@ export {
   type PaletteHues,
 } from "./colors.ts";
 export {
-  importCheckedEvent,
   importOnDevice,
   recordCheckOnce,
   type ImportOnDevice,

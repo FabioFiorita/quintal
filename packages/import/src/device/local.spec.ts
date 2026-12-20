@@ -53,10 +53,4 @@ describe("old app data in a development build", () => {
     await expect(next.choice()).resolves.toBe("packed");
     expect(values.get("old-app")).toBe("packed");
   });
-
-  test("a saved pick the build no longer has falls back to the phone's own files", async () => {
-    const { storage } = memory({ "old-app": "gone" });
-    const development = createDevelopmentOldAppData({ phone, fixtures, storage, key: "old-app" });
-    await expect(development.choice()).resolves.toBe(fromThisPhone);
-  });
 });

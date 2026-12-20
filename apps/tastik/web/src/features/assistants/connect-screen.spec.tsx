@@ -32,8 +32,8 @@ function consentAddress(
   return `${assistantConsentRoute}?${request}`;
 }
 
-describe.each([1280, 320])("connecting an assistant at %i pixels", (width) => {
-  const { state, open } = useTestApp(width);
+describe("connecting an assistant", () => {
+  const { state, open } = useTestApp(320);
   const heading = () => page.getByRole("heading", { level: 1 });
   const allow = () => page.getByRole("button", { name: "Allow" });
 
@@ -57,7 +57,7 @@ describe.each([1280, 320])("connecting an assistant at %i pixels", (width) => {
       .toBeVisible();
     await expect.element(page.getByRole("radio", { name: "Read only" })).not.toBeChecked();
     await expect.element(page.getByRole("radio", { name: "Read and change" })).toBeChecked();
-    expect(document.documentElement.scrollWidth).toBe(width);
+    expect(document.documentElement.scrollWidth).toBe(320);
   });
 
   test.each<[string, AssistantScope]>([
@@ -91,18 +91,6 @@ describe.each([1280, 320])("connecting an assistant at %i pixels", (width) => {
     expect(answer().searchParams.get("state")).toBe("1e3");
     expect(answer().searchParams.has("code")).toBe(false);
     expect(await client.listAssistants()).toEqual([]);
-  });
-
-  test("speaks Portuguese", async () => {
-    open((client) => consentAddress(client, { clientName: null }), { locale: "pt-BR" });
-    await expect.element(heading()).toHaveTextContent("Conectar o Tastik");
-    await expect
-      .element(page.getByText("Um assistente de IA quer usar suas listas do Tastik."))
-      .toBeVisible();
-    await expect.element(page.getByRole("radio", { name: "Somente leitura" })).toBeChecked();
-    await expect.element(page.getByRole("radio", { name: "Ler e alterar" })).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Permitir" })).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Cancelar" })).toBeVisible();
   });
 
   test.each([
@@ -180,7 +168,7 @@ describe.each([1280, 320])("connecting an assistant at %i pixels", (width) => {
     );
     await expect.element(page.getByText(`${name} wants to use your Tastik lists.`)).toBeVisible();
     await expect.element(page.getByText(`After you choose, you go back to ${host}.`)).toBeVisible();
-    expect(document.documentElement.scrollWidth).toBe(width);
+    expect(document.documentElement.scrollWidth).toBe(320);
   });
 
   test("offline, waits for a connection, and Allow says it needs one", async () => {

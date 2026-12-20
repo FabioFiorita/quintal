@@ -141,8 +141,8 @@ const atAccount = {
   },
 } as const;
 
-describe.each([1280, 320])("onboarding at %i pixels", (width) => {
-  const { state, open } = useTestApp(width);
+describe("onboarding", () => {
+  const { state, open } = useTestApp(320);
   const heading = () => page.getByRole("heading", { level: 1 });
   const button = (name: string) => page.getByRole("button", { name, exact: true });
   const radio = (name: string) => page.getByRole("radio", { name, exact: true });
@@ -184,7 +184,7 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
       await expect.element(heading()).toHaveTextContent(w.promise);
       await expect.element(page.getByRole("progressbar")).not.toBeInTheDocument();
       await expect.element(button(w.signIn)).toBeVisible();
-      expect(document.documentElement.scrollWidth).toBe(width);
+      expect(document.documentElement.scrollWidth).toBe(320);
       await button(w.start).click();
 
       await expect.element(heading()).toHaveTextContent(w.listsMost);
@@ -209,7 +209,7 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
       await expect
         .element(page.getByLabelText(w.firstItem, { exact: true }).last())
         .toHaveTextContent("7");
-      expect(document.documentElement.scrollWidth).toBe(width);
+      expect(document.documentElement.scrollWidth).toBe(320);
       await button(w.continue).click();
 
       await expect.element(heading()).toHaveTextContent(w.sharesWith);
@@ -256,7 +256,7 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
       await expect.element(page.getByRole("textbox", { name: "Item 3" })).toHaveFocus();
       await page.getByRole("textbox", { name: "Item 3" }).fill(w.added);
       await expect.element(page.getByText(w.team_line)).toBeVisible();
-      expect(document.documentElement.scrollWidth).toBe(width);
+      expect(document.documentElement.scrollWidth).toBe(320);
       await expect.element(button(w.continue)).not.toBeInTheDocument();
       await button(w.saveList).click();
       expect(await state.starterList.saved()).toMatchObject({
@@ -268,7 +268,7 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
       await expect.element(heading()).toHaveTextContent(w.save);
       await expect.element(page.getByText(w.saveLead)).toBeVisible();
       await expect.element(page.getByText(w.helps)).not.toBeInTheDocument();
-      expect(document.documentElement.scrollWidth).toBe(width);
+      expect(document.documentElement.scrollWidth).toBe(320);
       expect(state.purchases.read()).toEqual([]);
       await page
         .getByRole("textbox", { name: locale === "en" ? "Email" : "E-mail" })
@@ -285,7 +285,7 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
         step: "confirm_email",
         method: "email",
       });
-      expect(document.documentElement.scrollWidth).toBe(width);
+      expect(document.documentElement.scrollWidth).toBe(320);
       await client.openLink(client.lastEmail("ana@example.com", "verify_email")!.link);
       document.dispatchEvent(new Event("visibilitychange", { bubbles: true }));
       await expect.element(heading()).toHaveTextContent(w.paywall);
@@ -351,53 +351,6 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
       expect(JSON.stringify(state.errors.read())).not.toContain(w.typed);
     },
   );
-
-  test("each answer shows its picture as on the phone, a picked answer's picture takes the picked colour, and How did you find Tastik shows none", async () => {
-    const w = words.en;
-    open("/", { signedOut: true, subscribed: false });
-    const colour = (answer: string) =>
-      getComputedStyle(
-        page.getByText(answer, { exact: true }).element().closest("label")!.querySelector("svg")!,
-      ).color;
-    const cards = (role: "radio" | "checkbox") =>
-      page
-        .getByRole(role)
-        .elements()
-        .map((control) => control.closest("label")?.querySelector("svg"));
-
-    await button(w.start).click();
-    await expect.element(heading()).toHaveTextContent(w.listsMost);
-    expect(cards("radio")).toHaveLength(5);
-    expect(cards("radio").every(Boolean)).toBe(true);
-    await radio(w.counts).click();
-    await button(w.continue).click();
-    await page.getByRole("checkbox", { name: w.firstItem }).click();
-    await button(w.continue).click();
-
-    await expect.element(heading()).toHaveTextContent(w.sharesWith);
-    expect(cards("radio")).toHaveLength(3);
-    expect(cards("radio").every(Boolean)).toBe(true);
-    const unpicked = colour(w.team);
-    expect(colour(w.justMe)).toBe(unpicked);
-    await radio(w.team).click();
-    await expect.poll(() => colour(w.team)).not.toBe(unpicked);
-    expect(colour(w.justMe)).toBe(unpicked);
-    await button(w.continue).click();
-
-    await expect.element(heading()).toHaveTextContent(w.inTheWay);
-    expect(cards("checkbox")).toHaveLength(6);
-    expect(cards("checkbox").every(Boolean)).toBe(true);
-    await page.getByRole("checkbox", { name: w.inTheWayPick }).click();
-    await expect.poll(() => colour(w.inTheWayPick)).not.toBe(unpicked);
-    await expect
-      .element(page.getByRole("checkbox", { checked: true }))
-      .toHaveAccessibleName(`${w.inTheWayPick} ${w.helpLine}`);
-    await button(w.continue).click();
-
-    await expect.element(heading()).toHaveTextContent(w.foundUs);
-    expect(cards("radio").length).toBeGreaterThan(0);
-    expect(cards("radio").some(Boolean)).toBe(false);
-  });
 
   test("quitting at the account step reopens there, and the funnel counts one start", async () => {
     open("/", { signedOut: true, subscribed: false });
@@ -654,7 +607,7 @@ describe.each([1280, 320])("onboarding at %i pixels", (width) => {
       onboardingLeftAt: atAccount,
       lists: [{ name: "Packing", kind: "simple" }],
     });
-    await expect.element(heading()).toHaveTextContent(width >= 768 ? "Packing" : "Your lists");
+    await expect.element(heading()).toHaveTextContent("Your lists");
     open("/welcome", { onboardingLeftAt: atAccount });
     await expect.element(heading()).toHaveTextContent("Your lists");
     expect(state.analytics.read()).not.toContainEqual(

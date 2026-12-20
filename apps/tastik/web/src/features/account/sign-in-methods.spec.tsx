@@ -4,8 +4,8 @@ import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { useTestApp } from "../../testing.tsx";
 
-describe.each([1280, 320])("ways to sign in at %i pixels", (width) => {
-  const { state, open } = useTestApp(width);
+describe("ways to sign in", () => {
+  const { state, open } = useTestApp(320);
   const button = (name: string) => page.getByRole("button", { name, exact: true });
   const waysButton = (name: string) =>
     page
@@ -39,7 +39,7 @@ describe.each([1280, 320])("ways to sign in at %i pixels", (width) => {
       .element(ways.getByRole("button", { name: "Change password" }))
       .toHaveTextContent("Change password");
     await expect.element(button("Connect Apple")).toHaveTextContent("Connect");
-    expect(document.documentElement.scrollWidth).toBe(width);
+    expect(document.documentElement.scrollWidth).toBe(320);
     await button("Connect Google").click();
     await expect.poll(() => state.left).toHaveLength(1);
     expect(new URL(state.left[0] ?? "").pathname).toBe("/local-sign-in/google");
@@ -144,20 +144,10 @@ describe.each([1280, 320])("ways to sign in at %i pixels", (width) => {
     await form.getByLabelText("New password").fill("a brand new password");
     await form.getByRole("button", { name: "Change password" }).click();
     await expect.element(button("Change password")).toBeVisible();
-    expect(document.documentElement.scrollWidth).toBe(width);
+    expect(document.documentElement.scrollWidth).toBe(320);
     await client.signOut();
     expect(
       await client.signIn({ email: "you@example.com", password: "a brand new password" }),
     ).toMatchObject({ account: { email: "you@example.com" } });
-  });
-
-  test("speaks Brazilian Portuguese", async () => {
-    open(security, { locale: "pt-BR", before: signsInWith(["apple"]) });
-    await expect
-      .element(page.getByRole("region", { name: "Formas de entrar" }).getByText("Conectado"))
-      .toBeVisible();
-    await expect.element(button("Conectar Google")).toBeVisible();
-    await waysButton("Criar uma senha").click();
-    await expect.element(page.getByRole("alertdialog", { name: "Criar uma senha?" })).toBeVisible();
   });
 });

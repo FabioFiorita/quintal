@@ -10,7 +10,6 @@ export {
   answerProblem,
   answerProblems,
   defineOnboarding,
-  onboardingAnswersSchema,
   onboardingFlowSchema,
   onboardingStepSchema,
   savedJourneySchema,

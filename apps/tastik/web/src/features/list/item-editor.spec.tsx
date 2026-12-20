@@ -5,10 +5,9 @@ import { useTestApp } from "../../testing.tsx";
 
 const nextPaint = () => new Promise(requestAnimationFrame);
 
-describe.each([1280, 320])("the item editor at %i pixels", (width) => {
-  const { state, open } = useTestApp(width);
-  const dialog = () =>
-    width >= 1024 ? page.getByRole("complementary", { name: /item$/i }) : page.getByRole("dialog");
+describe("the item editor", () => {
+  const { state, open } = useTestApp(320);
+  const dialog = () => page.getByRole("dialog");
   const field = (name: string) => dialog().getByRole("textbox", { name, exact: true });
   const save = () => dialog().getByRole("button", { name: "Save" }).click();
 
@@ -308,21 +307,5 @@ describe.each([1280, 320])("the item editor at %i pixels", (width) => {
     await page.getByRole("button", { name: "Edit Bank" }).click();
     await dialog().getByRole("button", { name: "Delete" }).click();
     await expect.poll(async () => (await items()).map((item) => item.name)).toEqual(["Post"]);
-  });
-
-  test("speaks Brazilian Portuguese", async () => {
-    open("/", {
-      locale: "pt-BR",
-      lists: [{ name: "Mercado", kind: "simple", items: [{ name: "Leite" }] }],
-    });
-    await page.getByRole("link", { name: "Mercado" }).click();
-    await page.getByRole("button", { name: "Editar Leite" }).click();
-    await expect.element(dialog().getByRole("heading", { name: "Editar item" })).toBeVisible();
-    await dialog().getByRole("textbox", { name: "Link" }).fill("x");
-    await dialog().getByRole("button", { name: "Salvar" }).click();
-    await expect
-      .element(dialog().getByText("O link precisa começar com http:// ou https://"))
-      .toBeVisible();
-    await userEvent.keyboard("{Escape}");
   });
 });

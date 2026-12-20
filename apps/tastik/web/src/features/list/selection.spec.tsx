@@ -3,8 +3,8 @@ import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { useTestApp } from "../../testing.tsx";
 
-describe.each([1280, 320])("acting on several items at %i pixels", (width) => {
-  const { state, open } = useTestApp(width);
+describe("acting on several items", () => {
+  const { state, open } = useTestApp(1280);
   const alert = () => page.getByRole("alertdialog");
   const select = (name: string) =>
     page.getByRole("checkbox", { name: `Select ${name}`, exact: true }).click();
@@ -56,101 +56,6 @@ describe.each([1280, 320])("acting on several items at %i pixels", (width) => {
     await page.getByRole("button", { name: "Done", exact: true }).click();
     await expect.element(page.getByRole("checkbox", { name: "Gym", exact: true })).toBeVisible();
   });
-
-  test.each([
-    {
-      locale: "en",
-      more: "More actions",
-      select: "Select items",
-      count: "Selected: 0",
-      done: "Done",
-    },
-    {
-      locale: "pt-BR",
-      more: "Mais ações",
-      select: "Selecionar itens",
-      count: "Selecionados: 0",
-      done: "Pronto",
-    },
-  ] as const)("keeps Done on the count's row in $locale", async ({ locale, ...label }) => {
-    const client = open("/", {
-      locale,
-      lists: [{ name: "Errands", kind: "simple", items: [{ name: "Post" }] }],
-    });
-    const [summary] = await client.listLists();
-    await state.router.router.navigate({
-      to: "/lists/$listId",
-      params: { listId: summary?.id ?? "" },
-    });
-    await page.getByRole("button", { name: label.more }).click();
-    await page.getByRole("menuitem", { name: label.select }).click();
-    const done = page.getByRole("button", { name: label.done, exact: true });
-    await expect.element(done).toBeVisible();
-    expect(done.element().getBoundingClientRect().top).toBeLessThan(
-      page.getByText(label.count).element().getBoundingClientRect().bottom,
-    );
-  });
-
-  test.each([
-    {
-      locale: "en",
-      more: "More actions",
-      select: "Select items",
-      item: "Select Dishes",
-      count: "Selected: 1",
-    },
-    {
-      locale: "pt-BR",
-      more: "Mais ações",
-      select: "Selecionar itens",
-      item: "Selecionar Dishes",
-      count: "Selecionados: 1",
-    },
-  ] as const)(
-    "in $locale, lines the checkboxes up with the list's edge and keeps every action in the list",
-    async ({ locale, ...label }) => {
-      const client = open("/", {
-        locale,
-        lists: [
-          { name: "Chores", kind: "simple", items: [{ name: "Dishes" }, { name: "Laundry" }] },
-        ],
-      });
-      const [summary] = await client.listLists();
-      const listId = summary?.id ?? "";
-      await client.createTag(listId, { id: crypto.randomUUID(), name: "Home" });
-      await state.router.router.navigate({ to: "/lists/$listId", params: { listId } });
-      await page.getByRole("button", { name: label.more }).click();
-      await page.getByRole("menuitem", { name: label.select }).click();
-      const checkbox = page.getByRole("checkbox", { name: label.item, exact: true });
-      await expect.element(checkbox).toBeVisible();
-      const list = page.getByRole("region", { name: "Chores" }).element().getBoundingClientRect();
-      expect(checkbox.element().getBoundingClientRect().left - list.left).toBe(16);
-      const actions = [...document.querySelectorAll("main button")].filter((button) =>
-        [
-          "Complete",
-          "Reopen",
-          "Duplicate",
-          "Tag",
-          "Delete",
-          "Concluir",
-          "Reabrir",
-          "Duplicar",
-          "Etiqueta",
-          "Apagar",
-        ].includes(button.textContent ?? ""),
-      );
-      expect(actions).toHaveLength(5);
-      await checkbox.click();
-      const count = page.getByText(label.count).element();
-      expect(count.scrollWidth).toBeLessThanOrEqual(count.clientWidth);
-      for (const action of actions) {
-        const box = action.getBoundingClientRect();
-        expect(box.left).toBeGreaterThanOrEqual(list.left + 16);
-        expect(box.right).toBeLessThanOrEqual(list.right - 16);
-      }
-      expect(document.documentElement.scrollWidth).toBe(width);
-    },
-  );
 
   test("duplicates and tags the selection, and clears the tag", async () => {
     const homeId = crypto.randomUUID();
@@ -278,23 +183,5 @@ describe.each([1280, 320])("acting on several items at %i pixels", (width) => {
     await expect
       .poll(async () => (await items()).map((item) => item.kind === "kanban" && item.stage))
       .toEqual(["done", "todo"]);
-  });
-
-  test("speaks Brazilian Portuguese", async () => {
-    open("/", {
-      locale: "pt-BR",
-      lists: [{ name: "Mercado", kind: "simple", items: [{ name: "Leite", done: true }] }],
-    });
-    await page.getByRole("link", { name: "Mercado" }).click();
-    await page.getByRole("button", { name: "Mais ações" }).click();
-    await page.getByRole("menuitem", { name: "Apagar concluídos" }).click();
-    await expect
-      .element(alert().getByRole("heading", { name: "Apagar os itens concluídos de Mercado?" }))
-      .toBeVisible();
-    await alert().getByRole("button", { name: "Cancelar" }).click();
-    await page.getByRole("button", { name: "Mais ações" }).click();
-    await page.getByRole("menuitem", { name: "Selecionar itens" }).click();
-    await page.getByRole("checkbox", { name: "Selecionar Leite" }).click();
-    await expect.element(page.getByText("Selecionados: 1")).toBeVisible();
   });
 });

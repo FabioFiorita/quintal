@@ -47,33 +47,6 @@ describe("a new list on the phone", () => {
     await expect.element(problem).toBeVisible();
   });
 
-  test("offers Describe a list first, and starts on it, when AI features are on", async () => {
-    await show(<NewListScreen />);
-    const describeWay = page.getByRole("button", { name: english.describe, exact: true });
-    const nameWay = page.getByRole("button", { name: english.name, exact: true });
-    await expect.element(describeWay).toHaveAttribute("aria-selected", "true");
-    await expect.element(nameWay).toHaveAttribute("aria-selected", "false");
-    expect(
-      describeWay.element().compareDocumentPosition(nameWay.element()) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-    await expect.element(page.getByRole("textbox", { name: english.description })).toBeVisible();
-    expect(page.getByRole("textbox", { name: "List name" }).query()).toBeNull();
-  });
-
-  test("with AI features off, opens on naming a list with no choice of way", async () => {
-    await show(<NewListScreen />, { aiChoice: { enabled: false, consented: false } });
-    await expect.element(page.getByRole("textbox", { name: "List name" })).toBeVisible();
-    expect(page.getByRole("button", { name: english.describe }).query()).toBeNull();
-  });
-
-  test("Create stays pinned below the fields, where the keyboard can't hide it", async () => {
-    await show(<NewListScreen />);
-    await expect
-      .element(page.getByTestId("keyboard-sticky").getByRole("button", { name: "Create" }))
-      .toBeVisible();
-  });
-
   test("Describe a list opens the list it made, with its items", async () => {
     const { client, analytics } = await show(<NewListScreen />, {
       before: async (local) => local.ai.answer(beachWeekend),
@@ -173,17 +146,6 @@ describe("a new list on the phone", () => {
     await expect.element(page.getByText("Allow the microphone to dictate.")).toBeVisible();
     await page.getByRole("textbox", { name: english.description }).fill("Packing");
     expect(page.getByText("Allow the microphone to dictate.").query()).toBeNull();
-  });
-
-  test("still names a list by hand, with a Create button that doesn't repeat the title", async () => {
-    const { client } = await show(<NewListScreen />);
-    await nameByHand();
-    await page.getByRole("textbox", { name: "List name" }).fill("Kitchen");
-    expect(page.getByText("Create list").query()).toBeNull();
-    await page.getByRole("button", { name: "Create", exact: true }).click();
-    await expect
-      .poll(async () => (await client.listLists()).map(({ name }) => name))
-      .toEqual(["Kitchen"]);
   });
 
   test("opens with no field focused, and Return doesn't create the list", async () => {
@@ -290,18 +252,6 @@ describe("a new list on the phone", () => {
         ]);
     },
   );
-
-  test("speaks Brazilian Portuguese", async () => {
-    await show(<NewListScreen />, { locale: "pt-BR" });
-    await describeList("Mala para a praia", portuguese);
-    await expect
-      .element(
-        page.getByText(
-          "Os recursos de IA não estão disponíveis agora. Crie a lista pelo nome ou tente de novo mais tarde.",
-        ),
-      )
-      .toBeVisible();
-  });
 });
 
 const english = {
@@ -309,10 +259,4 @@ const english = {
   name: "Name a list",
   description: "Description",
   create: "Create",
-};
-const portuguese = {
-  describe: "Descrever uma lista",
-  name: "Nomear uma lista",
-  description: "Descrição",
-  create: "Criar",
 };

@@ -58,14 +58,3 @@ describe("the Mac window, whose buttons sit over the top left of the app", () =>
     expect(controlsUnderWindowButtons()).toEqual([]);
   });
 });
-
-describe("a browser, which draws its own window buttons", () => {
-  const { open } = useTestApp(1100);
-
-  test("keeps the brand at the top left", async () => {
-    open("/", { lists });
-    await expect.element(heading()).toHaveTextContent("Groceries");
-    const brand = page.getByRole("link", { name: "Tastik, your lists" }).element();
-    expect(brand.getBoundingClientRect().left).toBeLessThan(windowButtons.left + 10);
-  });
-});

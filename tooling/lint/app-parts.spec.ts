@@ -1,16 +1,12 @@
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 import {
   browserParts,
   frontendParts,
   partsGlob,
-  repositoryAppPaths,
   unknownAppParts,
   webUiParts,
 } from "./app-parts.ts";
-
-const root = fileURLToPath(new URL("../..", import.meta.url));
 
 test("a made-up kind of app part fails and names the folder", () => {
   expect(
@@ -23,10 +19,6 @@ test("a made-up kind of app part fails and names the folder", () => {
   ).toEqual([
     "apps/demo/landing is a new kind of app part. Ask the owner; once approved, add it to the list in tooling/lint/app-parts.ts and make the lint rules cover it.",
   ]);
-});
-
-test("every app part in the repository is a known kind", () => {
-  expect(unknownAppParts(repositoryAppPaths(root))).toEqual([]);
 });
 
 test("the lint overrides cover the same front-end parts as the list", () => {

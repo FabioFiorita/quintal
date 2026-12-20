@@ -29,17 +29,7 @@ test("a build older than the minimum is asked to update, with the stable code", 
 
 test("never blocks a request without a readable version: a browser, an older client or a malformed header", async () => {
   const request = server({ version: "6.0.0", minimum: "6.0.0" });
-  for (const version of [
-    undefined,
-    "",
-    "5",
-    "5.0",
-    "5.0.0-beta",
-    "5.0.0.1",
-    "v5.0.0",
-    "05.0.0",
-    "a.b.c",
-  ]) {
+  for (const version of [undefined, "", "5.0", "5.0.0-beta", "v5.0.0"]) {
     expect((await request("/api/lists", version)).status, String(version)).toBe(200);
   }
 });

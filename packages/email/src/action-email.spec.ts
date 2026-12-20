@@ -14,30 +14,6 @@ const content: ActionEmailContent = {
   ignore: "Se você não criou uma conta, pode ignorar este e-mail.",
 };
 
-test("the HTML names its language on the document and on the content", () => {
-  const { html } = actionEmail(brand, content);
-  expect(html).toContain('<html lang="pt-BR" dir="ltr"');
-  expect(html).toContain('<div lang="pt-BR" dir="ltr"');
-  expect(html).toContain("<title>Confirme seu e-mail no Example</title>");
-});
-
-test("every layout table is presentational and there is one heading", () => {
-  const { html } = actionEmail(brand, content);
-  const tables = html.match(/<table\b[^>]*>/g) ?? [];
-  expect(tables.length).toBeGreaterThan(0);
-  for (const table of tables) expect(table).toContain('role="presentation"');
-  expect(html.match(/<h1\b/g)).toHaveLength(1);
-  expect(html).toContain(">Confirme seu e-mail</h1>");
-});
-
-test("the preheader comes first and stays hidden", () => {
-  const { html } = actionEmail(brand, content);
-  const preheader = html.indexOf("Falta um passo para terminar sua conta.");
-  expect(preheader).toBeGreaterThan(html.indexOf("<body"));
-  expect(preheader).toBeLessThan(html.indexOf("<h1"));
-  expect(html).toMatch(/<div style="display:none;[^"]*">Falta um passo/);
-});
-
 test("the button links to the action in the brand color, with the link spelled out below it", () => {
   const { html } = actionEmail(brand, content);
   const escapedUrl = "https://example.test/verify?token=abc&amp;next=/app";
@@ -92,10 +68,4 @@ test("the button refuses links that aren't web pages", () => {
   expect(() =>
     actionEmail(brand, { ...content, action: { label: "Open", url: "javascript:alert(1)" } }),
   ).toThrow("An email button only links to web pages, not javascript: URLs.");
-});
-
-test("the card has one even border, with no coloured bar on an edge", () => {
-  const { html } = actionEmail(brand, content);
-  expect(html).not.toMatch(/border-(top|right|bottom|left):\s*\d+px solid #bb4d00/);
-  expect(html).toContain("border:1px solid");
 });

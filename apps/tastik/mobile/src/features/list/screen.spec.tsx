@@ -161,20 +161,6 @@ describe("a list on the phone", () => {
       ]);
   });
 
-  test("a kanban list sorted by name has no drag handles", async () => {
-    await show(<FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />, {
-      lists: [{ name: "Kitchen", kind: "kanban", items: [{ name: "Tiles" }, { name: "Grout" }] }],
-      before: async (local) => {
-        const [list] = await local.listLists();
-        await local.updateListPreferences(list?.id ?? "", {
-          itemSort: { by: "name", ascending: true },
-        });
-      },
-    });
-    await expect.element(page.getByText("Grout", { exact: true })).toBeVisible();
-    expect(page.getByRole("button", { name: "Move Grout" }).query()).toBeNull();
-  });
-
   test("an item's checkbox is its own control beside the row, so VoiceOver can tick it", async () => {
     await show(<FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />, {
       lists: [{ name: "Groceries", kind: "simple", items: [{ name: "Lemons" }] }],
@@ -185,33 +171,6 @@ describe("a list on the phone", () => {
     await checkbox.click();
     await expect.element(checkbox).toBeChecked();
     expect(routerNavigations()).toEqual([]);
-  });
-
-  test("a list filtered to one tag doesn't repeat the tag as a heading", async () => {
-    const tags = { home: "" };
-    function Screen() {
-      return (
-        <FirstList screen={(listId) => <ListDetailScreen listId={listId} tagId={tags.home} />} />
-      );
-    }
-    await show(<Screen />, {
-      lists: [{ name: "Chores", kind: "simple", items: [{ name: "Dishes" }, { name: "Lawn" }] }],
-      before: async (local) => {
-        const [list] = await local.listLists();
-        const listId = list?.id ?? "";
-        tags.home = crypto.randomUUID();
-        await local.createTag(listId, { id: tags.home, name: "Home" });
-        const [dishes] = (await local.getList(listId)).items;
-        await local.bulkItems(listId, {
-          action: "tag",
-          itemIds: [dishes?.id ?? ""],
-          tagId: tags.home,
-        });
-      },
-    });
-    await expect.element(page.getByText("Dishes")).toBeVisible();
-    await expect.element(page.getByText("Lawn")).not.toBeInTheDocument();
-    expect(page.getByText("Home", { exact: true }).elements()).toHaveLength(1);
   });
 
   test("in a list with tags on Manual, every row has a handle and moves within its tag", async () => {

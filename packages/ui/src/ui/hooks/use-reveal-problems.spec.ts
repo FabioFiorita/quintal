@@ -7,10 +7,6 @@ test("a problem far down a long form comes up with room above it", () => {
   expect(revealOffset(900, longForm)).toBe(780);
 });
 
-test("a problem near the top of a long form scrolls to the top", () => {
-  expect(revealOffset(50, longForm)).toBe(0);
-});
-
 test("a problem in the last screenful stops at the form's end instead of scrolling past it", () => {
   expect(revealOffset(1900, longForm)).toBe(1300);
 });

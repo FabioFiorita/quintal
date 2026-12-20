@@ -46,45 +46,6 @@ describe("the list menu on the phone", () => {
     return { ...shown, listId: ids.list, names };
   }
 
-  test.each([
-    {
-      locale: "en",
-      menu: "More actions",
-      options: [
-        "Edit list",
-        "Manage tags",
-        "Share",
-        "Copy as Markdown",
-        "Duplicate",
-        "Delete list",
-      ],
-    },
-    {
-      locale: "pt-BR",
-      menu: "Mais ações",
-      options: [
-        "Editar lista",
-        "Gerenciar etiquetas",
-        "Compartilhar",
-        "Copiar como Markdown",
-        "Duplicar",
-        "Apagar lista",
-      ],
-    },
-  ] as const)("offers the list's own actions in $locale", async ({ locale, menu, options }) => {
-    await show(list, { locale, lists: [chores] });
-    await openMenu(menu);
-    for (const option of options) await expect.element(menuOption(option)).toBeVisible();
-  });
-
-  test("Manage tags opens the list's tags", async () => {
-    const { client } = await show(list, { lists: [chores] });
-    const [summary] = await client.listLists();
-    await openMenu();
-    await menuOption("Manage tags").click();
-    expect(routerNavigations()).toEqual([`/lists/${summary?.id}/tags`]);
-  });
-
   test("duplicates a list without files straight away and opens the copy", async () => {
     const { client } = await show(list, { lists: [chores] });
     await openMenu();

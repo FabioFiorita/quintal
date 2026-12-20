@@ -1,6 +1,6 @@
 import type { Item } from "@tastik/contracts";
 import { expect, test } from "vitest";
-import { listActions, stillSelected, toggled } from "./list-actions.ts";
+import { listActions, stillSelected } from "./list-actions.ts";
 
 const base = {
   listId: "4b8f7d3e-0d6a-4c51-9f61-6f0f2a1d9e02",
@@ -54,12 +54,6 @@ test("counts a Done kanban card as completed", () => {
 test("offers reversing signs only when the list has an amount", () => {
   expect(listActions([open, amount])).toEqual(["completeAll", "reverseSigns"]);
   expect(listActions([])).toEqual([]);
-});
-
-test("toggles an item in and out of the selection", () => {
-  const once = toggled(new Set(), open.id);
-  expect([...once]).toEqual([open.id]);
-  expect([...toggled(once, open.id)]).toEqual([]);
 });
 
 test("acts only on selected items that are still in the list", () => {

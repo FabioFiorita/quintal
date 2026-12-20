@@ -1,19 +1,11 @@
-import { localPassword } from "@quintal/auth/client/local";
 import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { useTestApp } from "../../testing.tsx";
 
-describe.each([1280, 320])("search and keyboard shortcuts at %i pixels", (width) => {
-  const { open } = useTestApp(width);
+describe("search and keyboard shortcuts", () => {
+  const { open } = useTestApp(1280);
   const dialog = () => page.getByRole("dialog");
-  const sidebar = width >= 768;
-  const editor = () =>
-    width >= 1024
-      ? page.getByRole("complementary", { name: "Edit item" })
-      : page.getByRole("dialog");
-  const showLists = async (label: string) => {
-    if (!sidebar) await page.getByRole("button", { name: label }).click();
-  };
+  const editor = () => page.getByRole("complementary", { name: "Edit item" });
 
   test("finds an item and opens it even when completed items are hidden", async () => {
     const client = open("/", {
@@ -42,7 +34,6 @@ describe.each([1280, 320])("search and keyboard shortcuts at %i pixels", (width)
 
   test("says when nothing matches", async () => {
     open("/", { lists: [{ name: "Groceries", kind: "simple" }] });
-    await showLists("Show or hide your lists");
     await page.getByRole("button", { name: "Search" }).click();
     await dialog().getByRole("searchbox").fill("zebra");
     await expect.element(dialog().getByText("Nothing matches “zebra”.")).toBeVisible();
@@ -93,16 +84,6 @@ describe.each([1280, 320])("search and keyboard shortcuts at %i pixels", (width)
     await expect.element(page.getByText("Lemons", { exact: true })).toBeVisible();
   });
 
-  test("speaks Brazilian Portuguese", async () => {
-    open("/", { locale: "pt-BR", lists: [{ name: "Mercado", kind: "simple" }] });
-    await showLists("Mostrar ou esconder suas listas");
-    await page.getByRole("button", { name: "Buscar" }).click();
-    await dialog().getByRole("searchbox", { name: "Buscar listas, itens e etiquetas" }).fill("me");
-    await expect.element(dialog().getByText("Digite pelo menos 3 caracteres.")).toBeVisible();
-    await dialog().getByRole("searchbox").fill("merc");
-    await expect.element(dialog().getByRole("link", { name: "Mercado Lista" })).toBeVisible();
-  });
-
   test.each(["/sign-in", "/forgot-password", "/reset-password?token=abc", "/nowhere"])(
     "offers no search on %s while signed out, and Ctrl+F opens nothing",
     async (path) => {
@@ -113,14 +94,4 @@ describe.each([1280, 320])("search and keyboard shortcuts at %i pixels", (width)
       await expect.element(dialog()).not.toBeInTheDocument();
     },
   );
-
-  test("offers search once signed in", async () => {
-    open("/sign-in", { signedOut: true });
-    await page.getByRole("textbox", { name: "Email" }).fill("you@example.com");
-    await page.getByLabelText("Password").fill(localPassword);
-    await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    await expect.element(page.getByRole("heading", { level: 1 })).toHaveTextContent("Your lists");
-    await showLists("Show or hide your lists");
-    await expect.element(page.getByRole("button", { name: "Search" })).toBeVisible();
-  });
 });

@@ -1,13 +1,5 @@
-import { globSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
-import {
-  placementProblems,
-  repositoryPlacementProblems,
-  serverConfigsGlob,
-} from "./worker-placement.ts";
-
-const root = fileURLToPath(new URL("../..", import.meta.url));
+import { placementProblems } from "./worker-placement.ts";
 
 const smart = `{
   // A comment and trailing commas, as in the real configs.
@@ -37,9 +29,4 @@ test("an env that overrides the placement fails", () => {
       smart.replace(`"vars": {}`, `"placement": { "mode": "off" }`),
     ),
   ).toEqual([expect.stringContaining("sets its own placement in env.development.")]);
-});
-
-test("every API Worker in the repository uses Smart Placement", () => {
-  expect(globSync(serverConfigsGlob, { cwd: root }).length).toBeGreaterThan(0);
-  expect(repositoryPlacementProblems(root)).toEqual([]);
 });

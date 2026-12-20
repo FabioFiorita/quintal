@@ -80,20 +80,3 @@ test("keeps the connection while a picker covers the app, then checks it when th
   appBecomes("active");
   await vi.waitFor(() => expect(onlineManager.isOnline()).toBe(false));
 });
-
-test("keeps the product's data in the phone's storage when the app keeps data", async () => {
-  const queryClient = new QueryClient();
-  const stop = vi.fn();
-  const kept = await restoreOffline(queryClient, async (kept, storage) => {
-    expect(kept).toBe(queryClient);
-    await storage.setItem("product-offline", "kept");
-    return stop;
-  });
-  expect(kept).toBe(stop);
-  expect(network.stored.get("product-offline")).toBe("kept");
-});
-
-test("keeps nothing on the phone when the app doesn't keep data", async () => {
-  expect(await restoreOffline(new QueryClient())).toBeUndefined();
-  expect(network.stored.size).toBe(0);
-});

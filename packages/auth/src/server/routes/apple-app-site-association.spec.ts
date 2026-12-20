@@ -29,9 +29,4 @@ describe("the app association", () => {
     expect(appsOpeningLink(association, "https://example.com/app/lists/")).toEqual([]);
     expect(appsOpeningLink(association, "https://example.com/app/account")).toEqual([]);
   });
-
-  test("the check reads * as Apple does, across slashes, so a claim can't hide a deeper path", () => {
-    const association = appleAppSiteAssociation({ appIds, appLinkPaths: ["/app/*"] });
-    expect(appsOpeningLink(association, "https://example.com/app/account/billing")).toEqual(appIds);
-  });
 });

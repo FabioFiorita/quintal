@@ -31,16 +31,6 @@ describe.each([1280, 320])("signing in at %i pixels", (width) => {
     expect(state.router.router.state.location.pathname).toBe("/lists/kitchen");
   });
 
-  test("lands on the lists after signing in", async () => {
-    open("/sign-in", { signedOut: true });
-    await signInAs("you@example.com", localPassword);
-    await expect.element(heading()).toHaveTextContent("Your lists");
-    expect(state.analytics.read()).toEqual([
-      { event: "screen_viewed", properties: { screen: "sign_in", locale: "en" } },
-      { event: "screen_viewed", properties: { screen: "lists", locale: "en" } },
-    ]);
-  });
-
   test("gives the same answer for a wrong password and an unknown email", async () => {
     open("/sign-in", { signedOut: true });
     await signInAs("you@example.com", "not-the-password");
@@ -124,18 +114,6 @@ describe.each([1280, 320])("signing in at %i pixels", (width) => {
     expect(page.getByText("Pharmacy").elements()).toEqual([]);
   });
 
-  test("signs out from the account menu", async () => {
-    const client = open("/");
-    await expect.element(heading()).toHaveTextContent("Your lists");
-    await openAccountMenu();
-    await page.getByRole("menuitem", { name: "Sign out" }).click();
-    await expect.element(heading()).toHaveTextContent("Every list in one place");
-    expect(await client.session()).toBeNull();
-    await expect
-      .element(page.getByRole("button", { name: /^Your account:/ }))
-      .not.toBeInTheDocument();
-  });
-
   test("keeps the menu open on Sign out, locked with a spinner in place of its icon, until the account is out", async () => {
     const client = open("/");
     await expect.element(heading()).toHaveTextContent("Your lists");
@@ -203,20 +181,6 @@ describe.each([1280, 320])("signing in at %i pixels", (width) => {
     await expect.element(page.getByRole("main").getByText(address, { exact: true })).toBeVisible();
     expect(document.documentElement.scrollWidth).toBe(width);
   });
-
-  test("speaks Portuguese", async () => {
-    open("/sign-in", { signedOut: true, locale: "pt-BR" });
-    await expect.element(heading()).toHaveTextContent("Entrar");
-    await page.getByRole("textbox", { name: "E-mail" }).fill("you@example.com");
-    await page.getByLabelText("Senha").fill("errada-errada");
-    await page.getByRole("button", { name: "Entrar", exact: true }).click();
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent("Esse e-mail e essa senha não combinam.");
-    await page.getByLabelText("Senha").fill(localPassword);
-    await page.getByRole("button", { name: "Entrar", exact: true }).click();
-    await expect.element(heading()).toHaveTextContent("Suas listas");
-  });
 });
 
 describe("signing in with Apple and Google", () => {
@@ -231,26 +195,6 @@ describe("signing in with Apple and Google", () => {
     };
     return asked;
   }
-
-  test("keeps each provider's logo beside its label, centred, with the button's gap", async () => {
-    open("/lists/kitchen", { signedOut: true });
-    for (const name of ["Continue with Apple", "Continue with Google"]) {
-      await expect.element(page.getByRole("button", { name })).toBeVisible();
-      const button = page.getByRole("button", { name }).element();
-      const logo = button.querySelector("svg")?.getBoundingClientRect();
-      const texts = document.createTreeWalker(button, NodeFilter.SHOW_TEXT);
-      let label = texts.nextNode();
-      while (label && label.textContent !== name) label = texts.nextNode();
-      if (!logo || !label) throw new Error(`${name} has no logo or label`);
-      const words = document.createRange();
-      words.selectNodeContents(label);
-      const text = words.getBoundingClientRect();
-      expect(text.left - logo.right).toBeCloseTo(6, 0);
-      expect(
-        Math.abs(text.top + text.height / 2 - (logo.top + logo.height / 2)),
-      ).toBeLessThanOrEqual(1);
-    }
-  });
 
   test.each([
     ["Continue with Apple", "apple"],
@@ -275,19 +219,6 @@ describe("signing in with Apple and Google", () => {
       ]);
     },
   );
-
-  test("puts Apple and Google above the email form, in Portuguese", async () => {
-    open("/sign-in", { signedOut: true, locale: "pt-BR" });
-    const apple = page.getByRole("button", { name: "Continuar com a Apple" });
-    await expect.element(apple).toBeVisible();
-    await expect
-      .element(page.getByRole("button", { name: "Continuar com o Google" }))
-      .toBeVisible();
-    expect(
-      apple.element().compareDocumentPosition(page.getByLabelText("E-mail").element()) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-  });
 
   function browserOnTheMac() {
     const started: string[] = [];

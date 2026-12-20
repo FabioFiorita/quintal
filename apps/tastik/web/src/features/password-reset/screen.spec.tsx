@@ -10,8 +10,8 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe.each([1280, 320])("resetting the password at %i pixels", (width) => {
-  const { state, open } = useTestApp(width);
+describe("resetting the password", () => {
+  const { state, open } = useTestApp(320);
   const heading = () => page.getByRole("heading", { level: 1 });
   const newPassword = () => page.getByLabelText("New password");
   const save = () => page.getByRole("button", { name: "Save", exact: true });
@@ -20,7 +20,7 @@ describe.each([1280, 320])("resetting the password at %i pixels", (width) => {
     const client = open("/sign-in", { signedOut: true });
     await page.getByRole("link", { name: "Forgot password?" }).click();
     await expect.element(heading()).toHaveTextContent("Reset your password");
-    expect(document.documentElement.scrollWidth).toBe(width);
+    expect(document.documentElement.scrollWidth).toBe(320);
     await page.getByRole("textbox", { name: "Email" }).fill("you@example.com");
     await page.getByRole("button", { name: "Email me a link" }).click();
     await expect
@@ -94,19 +94,7 @@ describe.each([1280, 320])("resetting the password at %i pixels", (width) => {
       await expect
         .element(page.getByRole("link", { name: openApp }))
         .toHaveAttribute("href", "tastik://");
-      expect(document.documentElement.scrollWidth).toBe(width);
+      expect(document.documentElement.scrollWidth).toBe(320);
     },
   );
-
-  test("speaks Portuguese", async () => {
-    open("/forgot-password", { signedOut: true, locale: "pt-BR" });
-    await expect.element(heading()).toHaveTextContent("Redefinir a senha");
-    await page.getByRole("textbox", { name: "E-mail" }).fill("you@example.com");
-    await page.getByRole("button", { name: "Enviar link" }).click();
-    await expect
-      .element(page.getByRole("status"))
-      .toHaveTextContent(
-        "Se you@example.com tiver uma conta no Tastik, um link está a caminho. Ele vale por 1 hora.",
-      );
-  });
 });

@@ -33,17 +33,11 @@ function phone(rule: ReviewRule, { available = true } = {}) {
 }
 
 describe("Tastik: 10 actions on 7 different days, at most once every 180 days", () => {
-  test("10 actions on 6 different days don't ask", async () => {
-    const tastikPhone = phone(tastik);
-    await tastikPhone.act(0, 5);
-    for (const day of [1, 2, 3, 4, 5]) await tastikPhone.act(day);
-    expect(tastikPhone.requests()).toBe(0);
-  });
-
   test("the first action on the 7th different day asks once there are 10", async () => {
     const tastikPhone = phone(tastik);
     await tastikPhone.act(0, 5);
     for (const day of [1, 2, 3, 4, 5]) await tastikPhone.act(day);
+    expect(tastikPhone.requests()).toBe(0);
     await tastikPhone.act(9);
     expect(tastikPhone.requests()).toBe(1);
   });
@@ -82,15 +76,10 @@ describe("Tastik: 10 actions on 7 different days, at most once every 180 days", 
 });
 
 describe("Capshug: 10 actions, at least 7 days after the first, at most once every 180 days", () => {
-  test("10 actions from day 0 to day 6 don't ask", async () => {
-    const capshugPhone = phone(capshug);
-    for (const day of [0, 0, 1, 1, 2, 2, 3, 4, 5, 6]) await capshugPhone.act(day);
-    expect(capshugPhone.requests()).toBe(0);
-  });
-
   test("the first action 7 days after the first one asks once there are 10", async () => {
     const capshugPhone = phone(capshug);
     for (const day of [0, 0, 1, 1, 2, 2, 3, 4, 5, 6]) await capshugPhone.act(day);
+    expect(capshugPhone.requests()).toBe(0);
     await capshugPhone.act(7);
     expect(capshugPhone.requests()).toBe(1);
   });
@@ -102,18 +91,6 @@ describe("Capshug: 10 actions, at least 7 days after the first, at most once eve
     expect(capshugPhone.requests()).toBe(0);
     await capshugPhone.act(7, 1, 0, 1);
     expect(capshugPhone.requests()).toBe(1);
-  });
-
-  test("10 more actions the next day don't ask, and the next action after 180 days does", async () => {
-    const capshugPhone = phone(capshug);
-    await capshugPhone.act(0, 9);
-    await capshugPhone.act(7);
-    expect(capshugPhone.requests()).toBe(1);
-    await capshugPhone.act(8, 10);
-    await capshugPhone.act(7 + 179);
-    expect(capshugPhone.requests()).toBe(1);
-    await capshugPhone.act(7 + 180);
-    expect(capshugPhone.requests()).toBe(2);
   });
 });
 

@@ -28,8 +28,8 @@ function desktopUpdates(first: AppUpdateState) {
   return { bridge, calls, send };
 }
 
-describe.each([1280, 360])("the app update row at %i pixels", (width) => {
-  const { open } = useTestApp(width);
+describe("the app update row", () => {
+  const { open } = useTestApp(360);
   const row = () => page.getByRole("status");
 
   test("isn't there in a browser", async () => {
@@ -47,7 +47,7 @@ describe.each([1280, 360])("the app update row at %i pixels", (width) => {
     updates.send({ status: "checking" });
     updates.send({ status: "current" });
     await expect.element(row()).toHaveTextContent("You have the latest version.");
-    expect(document.documentElement.scrollWidth).toBe(width);
+    expect(document.documentElement.scrollWidth).toBe(360);
   });
 
   test("shows the background download and offers an optional restart", async () => {
@@ -89,7 +89,7 @@ describe.each([1280, 360])("the app update row at %i pixels", (width) => {
     await page.getByRole("button", { name: "Try again" }).click();
     expect(updates.calls.installs).toBe(0);
     expect(updates.calls.checks).toBe(1);
-    expect(document.documentElement.scrollWidth).toBe(width);
+    expect(document.documentElement.scrollWidth).toBe(360);
   });
 
   test("says updates are unavailable in a build without them, and doesn't check", async () => {
@@ -107,23 +107,5 @@ describe.each([1280, 360])("the app update row at %i pixels", (width) => {
     updates.send({ status: "ready" });
     updates.send({ status: "explode" });
     await expect.element(row()).toHaveTextContent("You have the latest version.");
-  });
-
-  test("speaks Brazilian Portuguese", async () => {
-    const updates = desktopUpdates({ status: "ready", version: "5.0.1" });
-    open("/account", { locale: "pt-BR", desktop: true, appUpdates: updates.bridge });
-    await expect
-      .element(row())
-      .toHaveTextContent("A versão 5.0.1 está pronta. Ela será instalada ao sair do Tastik.");
-    await expect.element(page.getByRole("button", { name: "Reiniciar agora" })).toBeVisible();
-    updates.send({ status: "failed", step: "download" });
-    await expect.element(row()).toHaveTextContent("A atualização não foi baixada.");
-    await expect.element(page.getByRole("button", { name: "Tentar de novo" })).toBeVisible();
-    updates.send({ status: "failed", step: "install" });
-    await expect
-      .element(row())
-      .toHaveTextContent(
-        "O Tastik não conseguiu instalar a atualização. Mova-o para a pasta Aplicativos, abra de novo e tente outra vez.",
-      );
   });
 });

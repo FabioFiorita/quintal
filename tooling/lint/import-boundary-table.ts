@@ -145,7 +145,7 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: "**/*",
-    unless: { files: "packages/ai/src/server/tanstack{,.spec}.ts" },
+    unless: { files: "packages/ai/src/server/tanstack.ts" },
     mode: "deny",
     modules:
       /^(?:@tanstack\/ai(?:-[^/]+)?|openai|@anthropic-ai\/sdk|@google\/genai|@google\/generative-ai|@mistralai\/mistralai|groq-sdk|cohere-ai|ai|@ai-sdk\/[^/]+)(?:\/|$)/,

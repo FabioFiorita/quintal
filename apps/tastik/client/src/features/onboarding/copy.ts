@@ -161,7 +161,7 @@ export function starterListWords(t: Translate) {
   return { names, sharing, items };
 }
 
-export function helpWords(t: Translate): Record<HelpLine, string> {
+function helpWords(t: Translate): Record<HelpLine, string> {
   return {
     scattered: t("onboarding.helps.scattered"),
     forgetting_family: t("onboarding.helps.forgettingFamily"),

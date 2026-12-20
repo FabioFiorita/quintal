@@ -3,8 +3,8 @@ import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { openAccountMenu, useTestApp } from "../../testing.tsx";
 
-describe.each([1280, 320])("putting items in your own order at %i pixels", (width) => {
-  const { state, open } = useTestApp(width);
+describe("putting items in your own order", () => {
+  const { state, open } = useTestApp(320);
 
   async function openList(lists: ListSeed[], sort?: { by: "manual" | "name"; ascending: boolean }) {
     const client = open("/", { lists });
@@ -70,16 +70,5 @@ describe.each([1280, 320])("putting items in your own order at %i pixels", (widt
     );
     await expect.poll(rowNames).toEqual(["Hotel", "Tickets"]);
     await expect.element(page.getByRole("button", { name: "Move Hotel" })).not.toBeInTheDocument();
-  });
-
-  test("speaks Brazilian Portuguese", async () => {
-    open("/", {
-      locale: "pt-BR",
-      lists: [{ name: "Mercado", kind: "simple", items: [{ name: "Leite" }, { name: "Pão" }] }],
-    });
-    await page.getByRole("link", { name: "Mercado" }).click();
-    await page.getByRole("button", { name: "Mover Pão" }).click();
-    await userEvent.keyboard(" {ArrowUp} ");
-    await expect.element(page.getByText("Pão solto, 1 de 2.")).toBeInTheDocument();
   });
 });

@@ -73,7 +73,7 @@ const fieldGap = 20;
 
 const problemGap = 6;
 
-export type TextFieldProps = {
+type TextFieldProps = {
   label: string;
   value: string;
   onChange: (value: string) => void;

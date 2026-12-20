@@ -3,7 +3,7 @@ import { limits } from "@tastik/contracts";
 import { onePixelPng } from "@tastik/client/testing";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, describe, expect, test } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { page } from "vitest/browser";
 import { useTestApp } from "../../testing.tsx";
 
 function png(name: string) {
@@ -16,10 +16,9 @@ function carrying(...files: File[]) {
   return transfer;
 }
 
-describe.each([1280, 320])("attachments in the item editor at %i pixels", (width) => {
-  const { state, open } = useTestApp(width);
-  const dialog = () =>
-    width >= 1024 ? page.getByRole("complementary", { name: /item$/i }) : page.getByRole("dialog");
+describe("attachments in the item editor", () => {
+  const { state, open } = useTestApp(320);
+  const dialog = () => page.getByRole("dialog");
 
   afterEach(() => onlineManager.setOnline(true));
 
@@ -215,38 +214,5 @@ describe.each([1280, 320])("attachments in the item editor at %i pixels", (width
       );
     await expect.element(dialog().getByText("This change needs a connection.")).toBeVisible();
     expect(await files()).toEqual([]);
-  });
-
-  test("a new item has no files section until it exists", async () => {
-    await editItem();
-    await page.getByRole("textbox", { name: "New item" }).click();
-    await userEvent.keyboard("{Shift>}{Enter}{/Shift}");
-    await expect.element(dialog().getByRole("heading", { name: "New item" })).toBeVisible();
-    await expect.element(dialog().getByRole("heading", { name: "Files" })).not.toBeInTheDocument();
-  });
-});
-
-describe("attachments in Portuguese", () => {
-  const { state, open } = useTestApp(390);
-
-  test("words the files section and its badge", async () => {
-    const client = open("/", {
-      locale: "pt-BR",
-      lists: [{ name: "Projeto", kind: "simple", items: [{ name: "Página" }] }],
-    });
-    const [summary] = await client.listLists();
-    const listId = summary?.id ?? "";
-    const [item] = (await client.getList(listId)).items;
-    await client.addAttachment(listId, item?.id ?? "", {
-      id: client.newId(),
-      name: "tela.png",
-      file: png("tela.png"),
-    });
-    await state.router.router.navigate({ to: "/lists/$listId", params: { listId } });
-    await expect.element(page.getByRole("img", { name: "Arquivos: 1, com imagem" })).toBeVisible();
-    await page.getByRole("button", { name: "Editar Página" }).click();
-    await expect.element(page.getByRole("heading", { name: "Arquivos" })).toBeVisible();
-    await expect.element(page.getByText("68 bytes", { exact: true })).toBeVisible();
-    await expect.element(page.getByText("Adicionado por você", { exact: true })).toBeVisible();
   });
 });

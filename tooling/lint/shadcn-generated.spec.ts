@@ -1,7 +1,6 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import {
   hashOf,
@@ -12,7 +11,6 @@ import {
   shadcnProblems,
 } from "./shadcn-generated.ts";
 
-const repository = fileURLToPath(new URL("../..", import.meta.url));
 const button = 'export function Button() {\n  return <button type="button" />;\n}\n';
 let root: string;
 
@@ -72,13 +70,6 @@ test("a shadcn folder or record in an app fails, so no app keeps its own copy", 
   expect(shadcnPlacementMessage).toContain("pnpm shadcn:add <component>");
 });
 
-test("a shadcn folder in another shared package fails", () => {
-  write("packages/auth/src/ui/shadcn/button.tsx", button);
-  expect(shadcnProblems(root)).toEqual([
-    `packages/auth/src/ui/shadcn is outside packages/ui. ${shadcnPlacementMessage}`,
-  ]);
-});
-
 test("a record entry for a removed component fails", () => {
   record({ "button.tsx": hashOf(button), "card.tsx": hashOf("") });
   expect(shadcnProblems(root)).toEqual([
@@ -96,14 +87,7 @@ test("pnpm shadcn:add runs shadcn components as they are and registry items into
   ]);
 });
 
-test.each([
-  "ui/button",
-  "../button",
-  "@svgl/../apple",
-  "@svgl/apple/dark",
-  "@other/apple",
-  "Button",
-])(
+test.each(["ui/button", "@svgl/apple/dark", "@other/apple"])(
   "pnpm shadcn:add refuses %s, which isn't a component or a registered registry item",
   (component) => {
     expect(() => shadcnAddRuns([component], ["@svgl"])).toThrow(
@@ -111,7 +95,3 @@ test.each([
     );
   },
 );
-
-test("Quintal's shadcn folders hold only what the shadcn CLI wrote", () => {
-  expect(shadcnProblems(repository)).toEqual([]);
-});

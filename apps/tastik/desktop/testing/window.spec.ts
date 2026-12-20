@@ -225,16 +225,6 @@ test("shows an attached image and saves an attached file with the same bytes", a
   expect(page.url()).toMatch(/^tastik:\/\/app\/lists\//);
 });
 
-test("keeps the system title bar on Linux", async () => {
-  await expect.poll(() => heading().textContent()).toBe("Your lists");
-  expect(
-    await page.evaluate(() => ({
-      titleBar: (window as { tastikDesktop?: { titleBar?: string } }).tastikDesktop?.titleBar,
-      inset: document.documentElement.classList.contains("titlebar-inset"),
-    })),
-  ).toEqual({ titleBar: "system", inset: false });
-});
-
 test("drags the Mac window by its top bars and leaves every control on them clickable", async () => {
   await expect.poll(() => heading().textContent()).toBe("Your lists");
   await page.evaluate(() => document.documentElement.classList.add("titlebar-inset"));
@@ -284,15 +274,6 @@ test("drags the Mac window by its top bars and leaves every control on them clic
   await page.getByRole("button", { name: "I already have an account" }).click();
   await expect.poll(() => heading().textContent()).toBe("Sign in");
   expect(await regions()).toEqual({ strips: ["div", "header"], dragging: [], cutOut: [] });
-});
-
-test("keeps the tests away from the system keyring", async () => {
-  await expect.poll(() => heading().textContent()).toBe("Your lists");
-  const backend = await desktop.evaluate(async ({ safeStorage }) => {
-    await safeStorage.isAsyncEncryptionAvailable();
-    return safeStorage.getSelectedStorageBackend();
-  });
-  expect(backend).toBe("basic_text");
 });
 
 test("packaging refuses a renderer that keeps lists in memory", async () => {

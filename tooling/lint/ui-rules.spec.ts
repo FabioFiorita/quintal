@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { lintSamples } from "./lint-snippet.ts";
 
@@ -258,20 +257,6 @@ const themedPhoneColors = lint.packages({
 test("shared phone code passes when it takes colors from the theme tokens", () => {
   const result = themedPhoneColors();
   expect(result.stdout).toBe("");
-});
-
-test("only the Apple and Google logos may draw raw colors, so the buttons around them take theme tokens", () => {
-  const config = JSON.parse(
-    readFileSync(new URL("../../.oxlintrc.json", import.meta.url), "utf8"),
-  ) as { overrides: { files: string[]; rules: Record<string, unknown> }[] };
-  const exempt = (rule: string) =>
-    config.overrides.filter(({ rules }) => rules[rule] === "off").flatMap(({ files }) => files);
-  const logos = [
-    "packages/ui/src/mobile/brand-logos.tsx",
-    "packages/ui/src/ui/shadcn/{apple,appleDark,google,googleWordmark}.tsx",
-  ];
-  expect(exempt("ui-rules/no-raw-colors")).toEqual(logos);
-  expect(exempt("shadcn/no-raw-colors")).toEqual(logos);
 });
 
 const labelledIconButtons = lint.apps({

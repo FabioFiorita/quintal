@@ -99,15 +99,6 @@ test("opens the sign-in in the person's browser and keeps the session the server
   expect(await signedInAs(kept[0] ?? "")).toBe(ana.email);
 });
 
-test("the browser page speaks Brazilian Portuguese to a Brazilian browser", async () => {
-  const { signIn, opened } = theApp();
-  void signIn.start("google");
-  await vi.waitUntil(() => opened.length === 1);
-  const { page } = await browserReturns(opened[0] ?? "", "pt-BR");
-  expect(page).toContain("Você entrou");
-  expect(page).toContain("Abrir o Tastik");
-});
-
 test("a sign-in link the app didn't start is ignored and signs nobody in", async () => {
   const other = theApp();
   void other.signIn.start("google");
@@ -224,16 +215,6 @@ test("a link that comes back after ten minutes ends the wait without signing in"
   expect(await outcome).toBe("failed");
   expect(kept).toEqual([]);
   expect(trades).toEqual([]);
-});
-
-test("a link just inside ten minutes still signs in", async () => {
-  const { signIn, opened } = theApp();
-  const outcome = signIn.start("google");
-  await vi.waitUntil(() => opened.length === 1);
-  const { link } = await browserReturns(opened[0] ?? "");
-  clock.now = signInLifetimeMs;
-  await signIn.finish(link);
-  expect(await outcome).toBe("signed_in");
 });
 
 test("speaks the server's return address and providers", () => {

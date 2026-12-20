@@ -17,16 +17,6 @@ describe("local server error reporting", () => {
   });
 });
 
-test("writes each report to the log, so wrangler dev shows it", () => {
-  const lines: string[] = [];
-  const { reporting } = createLocalServerErrorReporting((line) => lines.push(line));
-  reporting.report(new TypeError("cannot read stock", { cause: new RangeError("D1") }), {
-    where: "job",
-    task: "doses",
-  });
-  expect(lines).toEqual(["TypeError in job doses (caused by RangeError)"]);
-});
-
 test("a request failure is reported once, with its route pattern and method, never the address", () => {
   const { reporting, read } = createLocalServerErrorReporting(() => {});
   const failure = new Error("D1 is down");

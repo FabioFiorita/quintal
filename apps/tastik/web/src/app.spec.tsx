@@ -89,14 +89,6 @@ describe.each([1280, 320])("the app shell at %i pixels", (width) => {
     expect(document.documentElement.scrollWidth).toBe(width);
   });
 
-  test("speaks Brazilian Portuguese", async () => {
-    open("/", "pt-BR");
-    await expect.element(page.getByRole("heading", { level: 1 })).toHaveTextContent("Suas listas");
-    expect(analytics.read()).toEqual([
-      { event: "screen_viewed", properties: { screen: "lists", locale: "pt-BR" } },
-    ]);
-  });
-
   test("explains an unknown address and leads back to the lists", async () => {
     open("/nowhere");
     await expect

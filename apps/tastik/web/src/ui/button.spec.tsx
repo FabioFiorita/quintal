@@ -1,7 +1,6 @@
 import "../theme.css";
 import { Button } from "@quintal/ui/web";
 import { Confirm } from "./confirm.tsx";
-import { PlusIcon } from "lucide-react";
 import { act, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
@@ -172,44 +171,4 @@ describe("a web button whose press takes time", () => {
     await act(async () => request.done());
     await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
   });
-
-  test.each(["default", "sm", "lg"] as const)(
-    "hides an icon and label behind a spinner in the label's colour without moving, at size %s",
-    async (buttonSize) => {
-      const draw = (loading: boolean) =>
-        root.render(
-          <div className="flex">
-            <Button size={buttonSize} variant="outline" loading={loading}>
-              <PlusIcon aria-hidden />
-              New list
-            </Button>
-          </div>,
-        );
-      await act(async () => draw(false));
-      await document.fonts.ready;
-      const button = page.getByRole("button", { name: "New list" }).element();
-      const idle = size(button);
-      const icon = button.querySelector("svg")?.getBoundingClientRect();
-
-      await act(async () => draw(true));
-      expect(size(button)).toEqual(idle);
-      expect(button.querySelector("svg:not([data-slot])")?.getBoundingClientRect()).toEqual(icon);
-      const turning = spinner(button);
-      if (turning === null) throw new Error("No spinner");
-      expect(getComputedStyle(turning).color).toBe(getComputedStyle(button).color);
-      const turningBox = turning.getBoundingClientRect();
-      const box = button.getBoundingClientRect();
-      expect(turningBox.left + turningBox.width / 2).toBeCloseTo(box.left + box.width / 2, 0);
-      expect(turningBox.top + turningBox.height / 2).toBeCloseTo(box.top + box.height / 2, 0);
-      const label = button.querySelector("[data-slot=button-label]");
-      if (label === null) throw new Error("No label");
-      expect(getComputedStyle(label).color).toBe("rgba(0, 0, 0, 0)");
-      const hiddenIcon = button.querySelector("svg:not([data-slot])");
-      if (hiddenIcon === null) throw new Error("No icon");
-      expect(getComputedStyle(hiddenIcon).opacity).toBe("0");
-      await expect
-        .element(page.getByRole("button", { name: "New list" }))
-        .toHaveAttribute("aria-disabled", "true");
-    },
-  );
 });

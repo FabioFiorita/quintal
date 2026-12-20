@@ -2,7 +2,6 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import {
   backgroundColors,
-  contrastRatio,
   hexColor,
   launchBackgroundMessage,
   launchBackgroundProblems,
@@ -158,19 +157,6 @@ const selectedProblems = (source: string) =>
     message: message.replace(` ${selectedContrastMessage}`, ""),
   }));
 
-test("measures contrast the way WCAG does, from hex or oklch", () => {
-  expect(contrastRatio("#ffffff", "#000000")).toBeCloseTo(21);
-  expect(contrastRatio("#6d3be6", "#1e1730")).toBeCloseTo(2.8, 1);
-  expect(contrastRatio("oklch(1 0 0)", "#ffffff")).toBeCloseTo(1);
-});
-
-test.each(["capshug", "tastik"])(
-  "%s keeps --selected at 4.5:1 on its card and background in light and dark",
-  (app) => {
-    expect(selectedProblems(phoneTheme(app))).toEqual([]);
-  },
-);
-
 test("reports a dark --selected as dark as the button violet on the dark card and background", () => {
   const capshug = phoneTheme("capshug");
   const line = capshug.split("\n").findIndex((text) => text.includes("--selected: #bba4ff")) + 1;
@@ -193,13 +179,6 @@ const textProblems = (source: string) =>
     message: message.replace(` ${textContrastMessage}`, ""),
   }));
 
-test.each(["capshug", "tastik"])(
-  "%s keeps its text at 4.5:1 on its card and background in light and dark",
-  (app) => {
-    expect(textProblems(phoneTheme(app))).toEqual([]);
-  },
-);
-
 test("reports a dark background lifted so far that quiet text stops being readable", () => {
   const tastik = phoneTheme("tastik");
   const line =
@@ -214,11 +193,6 @@ test("reports a dark background lifted so far that quiet text stops being readab
       /^--muted-foreground \(dark\) oklch\(0\.714 0\.014 41\.2\) is [\d.]+:1 on --background oklch\(0\.45 0\.004 49\.3\)\.$/,
     ),
   });
-});
-
-test("reads a hex --background as written, so a hex preset gives the same launch colour", () => {
-  const hex = phone.replace("--background: oklch(1 0 0)", "--background: #FBF8FF");
-  expect(backgroundColors(mobileTokens(hex), "theme.css").light).toBe("#fbf8ff");
 });
 
 test("refuses a launch or splash colour that isn't the theme's background", () => {

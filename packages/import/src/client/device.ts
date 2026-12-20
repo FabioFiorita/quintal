@@ -54,7 +54,7 @@ export function importOnDevice(storage: ImportStorage, app: string) {
 
 export type ImportOnDevice = ReturnType<typeof importOnDevice>;
 
-export function importCheckedEvent(checked: OldDataChecked | "failed"): ImportEvent {
+function importCheckedEvent(checked: OldDataChecked | "failed"): ImportEvent {
   return importEvent(
     "import_checked",
     checked === "failed"

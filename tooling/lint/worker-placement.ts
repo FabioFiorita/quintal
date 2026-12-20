@@ -2,7 +2,7 @@ import { globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { type ParseError, parse, printParseErrorCode } from "jsonc-parser";
 
-export const serverConfigsGlob = "apps/*/server/wrangler.jsonc";
+const serverConfigsGlob = "apps/*/server/wrangler.jsonc";
 
 const decision =
   'API Workers use Smart Placement so Cloudflare can run each request near the D1 database instead of near the visitor, saving a long round trip per query. Set "placement": { "mode": "smart" } once at the top level; every env inherits it.';
@@ -35,7 +35,7 @@ export function placementProblems(path: string, text: string): string[] {
   return problems;
 }
 
-export function repositoryPlacementProblems(root: string): string[] {
+function repositoryPlacementProblems(root: string): string[] {
   return globSync(serverConfigsGlob, { cwd: root })
     .sort()
     .flatMap((path) => placementProblems(path, readFileSync(join(root, path), "utf8")));

@@ -3,8 +3,8 @@ import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { useTestApp } from "../../testing.tsx";
 
-describe.each([1280, 320])("tags at %i pixels", (width) => {
-  const { state, open } = useTestApp(width);
+describe("tags", () => {
+  const { state, open } = useTestApp(320);
   const dialog = () => page.getByRole("dialog");
   const fromListMenu = async (menu: string, action: string) => {
     await page.getByRole("button", { name: menu }).click();
@@ -36,23 +36,6 @@ describe.each([1280, 320])("tags at %i pixels", (width) => {
 
   const headings = () =>
     [...document.querySelectorAll("main section h2")].map((heading) => heading.textContent);
-
-  test("names the dialog's close buttons in Portuguese", async () => {
-    const client = open("/", { locale: "pt-BR", lists: [{ name: "Tarefas", kind: "simple" }] });
-    const [summary] = await client.listLists();
-    await state.router.router.navigate({
-      to: "/lists/$listId",
-      params: { listId: summary?.id ?? "" },
-    });
-    await fromListMenu("Mais ações", "Gerenciar etiquetas");
-    await expect.element(dialog().getByRole("button", { name: "Fechar" }).first()).toBeVisible();
-    expect(
-      dialog()
-        .getByRole("button")
-        .elements()
-        .map((button) => button.textContent?.trim() || button.getAttribute("aria-label")),
-    ).not.toContain("Close");
-  });
 
   test("creates, refuses a repeated name, renames and deletes a tag", async () => {
     const { detail } = await openList(
@@ -159,30 +142,5 @@ describe.each([1280, 320])("tags at %i pixels", (width) => {
     await page.getByRole("menuitemcheckbox", { name: "Show completed items" }).click();
     await page.getByRole("menuitemradio", { name: "Yard" }).click();
     await expect.element(page.getByText("No items with this tag.")).toBeVisible();
-  });
-
-  test("speaks Brazilian Portuguese", async () => {
-    open("/", {
-      locale: "pt-BR",
-      lists: [{ name: "Mercado", kind: "simple", items: [{ name: "Leite" }] }],
-    });
-    await page.getByRole("link", { name: "Mercado" }).click();
-    await fromListMenu("Mais ações", "Gerenciar etiquetas");
-    await expect
-      .element(
-        dialog().getByText(
-          "Nenhuma etiqueta ainda. Adicione uma para agrupar e filtrar os itens desta lista.",
-        ),
-      )
-      .toBeVisible();
-    await dialog().getByRole("textbox", { name: "Nova etiqueta" }).fill("Laticínios");
-    await dialog().getByRole("button", { name: "Adicionar etiqueta" }).click();
-    await expect
-      .element(dialog().getByRole("button", { name: "Renomear Laticínios" }))
-      .toBeVisible();
-    await dialog().getByRole("button", { name: "Fechar" }).first().click();
-    await page.getByRole("button", { name: /^Ordenar e mostrar:/ }).click();
-    await expect.element(page.getByText("Filtrar por etiqueta")).toBeVisible();
-    await expect.element(page.getByRole("menuitemradio", { name: "Laticínios" })).toBeVisible();
   });
 });

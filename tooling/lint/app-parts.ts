@@ -41,7 +41,7 @@ export function unknownAppParts(paths: readonly string[]): string[] {
     );
 }
 
-export function repositoryAppPaths(cwd?: string): string[] {
+function repositoryAppPaths(cwd?: string): string[] {
   return execFileSync(
     "git",
     ["ls-files", "--cached", "--others", "--exclude-standard", "--", "apps"],

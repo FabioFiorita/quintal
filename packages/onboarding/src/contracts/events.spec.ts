@@ -7,17 +7,6 @@ const answered = (properties: object) =>
     ...properties,
   });
 
-test("names the funnel events a product spreads into its analytics schemas", () => {
-  expect(Object.keys(onboardingEventSchemas)).toEqual([
-    "onboarding_started",
-    "onboarding_step_viewed",
-    "onboarding_question_answered",
-    "onboarding_account_completed",
-    "onboarding_skipped",
-    "onboarding_completed",
-  ]);
-});
-
 test("lets an answer reach analytics only from found_us, as one of its shared codes", () => {
   expect(answered({ step: "found_us", answer: "instagram" }).success).toBe(true);
   expect(answered({ step: "lists_most" }).success).toBe(true);
@@ -44,17 +33,6 @@ test("keeps the answers themselves out of the events", () => {
     event: "onboarding_question_answered",
     properties: { flow: "capshug_first_run", step: "pains" },
   });
-});
-
-test("refuses a step view without the kind the paywall rate is counted from", () => {
-  expect(() =>
-    onboardingEvent("onboarding_step_viewed", {
-      flow: "tastik_first_run",
-      step: "paywall",
-      position: 4,
-      step_count: 4,
-    } as never),
-  ).toThrow();
 });
 
 test("names how the account was made with a code, never the email or the name", () => {

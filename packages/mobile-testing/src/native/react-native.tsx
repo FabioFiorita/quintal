@@ -146,8 +146,6 @@ export function reportScroll(scrollView: Element, nativeEvent: NativeScroll) {
 export function ScrollView({
   ref,
   children,
-  automaticallyAdjustKeyboardInsets = false,
-  scrollToOverflowEnabled = false,
   onLayout,
   onContentSizeChange,
   onScroll,
@@ -189,12 +187,7 @@ export function ScrollView({
     };
   };
   return (
-    <div
-      ref={scroller}
-      data-testid="scroll-view"
-      data-keyboard-insets={String(automaticallyAdjustKeyboardInsets)}
-      data-scroll-to-overflow={String(scrollToOverflowEnabled)}
-    >
+    <div ref={scroller} data-testid="scroll-view">
       {children}
     </div>
   );
@@ -350,8 +343,6 @@ export function Image({
 
 export function Modal({
   visible = true,
-  statusBarTranslucent = false,
-  navigationBarTranslucent = false,
   onDismiss,
   children,
 }: {
@@ -364,11 +355,7 @@ export function Modal({
   useAfterHiding(visible, () => {
     if (Platform.OS === "ios") onDismiss?.();
   });
-  return visible ? (
-    <div role="dialog" data-full-window={String(statusBarTranslucent && navigationBarTranslucent)}>
-      {children}
-    </div>
-  ) : null;
+  return visible ? <div role="dialog">{children}</div> : null;
 }
 
 export interface FlatListHandle {
@@ -385,7 +372,6 @@ export function FlatList<Item>({
   ListHeaderComponent,
   ListEmptyComponent,
   ListFooterComponent,
-  keyboardDismissMode,
   keyboardShouldPersistTaps,
   refreshControl,
 }: {
@@ -425,12 +411,7 @@ export function FlatList<Item>({
     return hostRef<HTMLDivElement>(undefined)(node);
   };
   return (
-    <div
-      ref={scroller}
-      data-testid="list"
-      data-keyboard-taps={keyboardShouldPersistTaps}
-      data-keyboard-dismiss={keyboardDismissMode}
-    >
+    <div ref={scroller} data-testid="list" data-keyboard-taps={keyboardShouldPersistTaps}>
       <div ref={inner}>
         {refreshControl}
         {ListHeaderComponent}

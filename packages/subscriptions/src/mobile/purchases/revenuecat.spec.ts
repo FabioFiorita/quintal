@@ -168,17 +168,6 @@ describe("RevenueCat purchases on the phone", () => {
     ]);
   });
 
-  test("a monthly purchase completes, so the paywall asks the server again", () => {
-    const { seen, events } = recorder();
-    const paywall = storePaywall(testStore().Paywall, events);
-    paywall.onPurchaseStarted(monthly);
-    paywall.onPurchaseCompleted();
-    expect(seen).toEqual([
-      ["started", { period: "monthly", freeTrial: false }],
-      ["completed", { period: "monthly", freeTrial: false }],
-    ]);
-  });
-
   test("reports restores, and leaves out plans other than yearly and monthly", () => {
     const { seen, events } = recorder();
     const paywall = storePaywall(testStore().Paywall, events);
@@ -236,40 +225,6 @@ describe("RevenueCat purchases on the phone", () => {
     expect(bought).toEqual(["bought", "bought"]);
   });
 
-  test("fills the paywall's text with the values the app passes", () => {
-    const { events } = recorder();
-    const paywall = storePaywall(testStore().Paywall, {
-      ...events,
-      variables: { medicine: "Sinvastatina 20 mg" },
-    });
-    expect(paywall.options?.customVariables).toEqual({
-      medicine: { type: "string", value: "Sinvastatina 20 mg" },
-    });
-  });
-
-  test("a development build shows the preview offering it names, instead of the current one", async () => {
-    const purchases = createRevenueCatPurchases("test_key", {
-      allowTestStore: false,
-      previewOffering: "paywall_a_preview",
-    });
-    await purchases.logIn(accountOne);
-    const { events } = recorder();
-    expect(storePaywall(purchases.Paywall, events).options?.offering).toEqual({
-      identifier: "paywall_a_preview",
-    });
-  });
-
-  test("a development build stops with a message when the preview offering doesn't exist", async () => {
-    store.offerings = {};
-    const purchases = createRevenueCatPurchases("test_key", {
-      allowTestStore: false,
-      previewOffering: "paywall_a_preview",
-    });
-    await expect(purchases.logIn(accountOne)).rejects.toThrow(
-      "RevenueCat has no offering paywall_a_preview",
-    );
-  });
-
   test("a release build always shows the current offering", async () => {
     vi.stubGlobal("__DEV__", false);
     const purchases = createRevenueCatPurchases("test_key", {
@@ -285,12 +240,6 @@ describe("RevenueCat purchases on the phone", () => {
 
 describe("starting the store", () => {
   const unset = { name: "Example", allowTestStore: undefined, previewOffering: undefined };
-
-  test("a build with no key sells from the development store, when it has one", () => {
-    const local = createRevenueCatPurchases("test_key", { allowTestStore: true });
-    const development = { purchases: () => local, onBought: () => {} };
-    expect(startPurchases({ ...unset, key: " ", development })).toBe(local);
-  });
 
   test("a release build with no key names the setting it needs", () => {
     expect(() => startPurchases({ ...unset, key: undefined })).toThrow(

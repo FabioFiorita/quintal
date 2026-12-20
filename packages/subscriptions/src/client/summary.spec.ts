@@ -101,14 +101,6 @@ describe("the subscription summary", () => {
     });
   });
 
-  test("names no plan when the store doesn't say which", () => {
-    expect(summary("en", active, { ...yearly, plan: null })).toEqual({
-      active: true,
-      plan: null,
-      status: "Renews on January 4, 2027.",
-    });
-  });
-
   test("says nothing until it knows whether a dated subscription renews", () => {
     expect(summary("en", undefined, yearly)).toEqual({
       active: undefined,

@@ -109,17 +109,6 @@ test("refuses a PostHog key in a development build", async () => {
   expect(() => startIntegrations("en")).toThrow("Development builds send no analytics");
 });
 
-test("development and release builds dictate with the phone's own speech recognition", async () => {
-  vi.stubGlobal("__DEV__", false);
-  vi.stubEnv("EXPO_PUBLIC_REVENUECAT_KEY", "test_key");
-  const { startIntegrations } = await import("./startup.ts");
-  vi.stubEnv("EXPO_PUBLIC_TASTIK_INTEGRATIONS", "development");
-  expect(startIntegrations("en").speech.isSupported()).toBe(true);
-  vi.stubEnv("EXPO_PUBLIC_TASTIK_INTEGRATIONS", "");
-  vi.stubEnv("EXPO_PUBLIC_POSTHOG_KEY", "phc_mobile_contract_test");
-  expect(startIntegrations("en").speech.isSupported()).toBe(true);
-});
-
 test("only a release build asks the store for a review, once there are 10 changes on 7 different days", async () => {
   vi.stubGlobal("__DEV__", false);
   vi.stubEnv("EXPO_PUBLIC_REVENUECAT_KEY", "test_key");

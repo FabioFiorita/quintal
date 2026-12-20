@@ -6,7 +6,7 @@ export interface ErrorReporting<Context> {
 
 export type ErrorReport<Context> = Context & { readonly error: Error };
 
-export function asError(error: unknown): Error {
+function asError(error: unknown): Error {
   if (error instanceof Error) return error;
   return new Error(typeof error === "string" ? error : "A value that isn't an Error was thrown.");
 }

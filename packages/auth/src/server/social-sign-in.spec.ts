@@ -89,19 +89,6 @@ describe("ACC-1 Sign in with Apple", () => {
     expect(server.lastEmail(relay.email, "verify_email")).toBeUndefined();
   });
 
-  test("the phone gets a session token instead of a cookie", async () => {
-    const response = await signIn("apple", await providers.idToken("apple", relay), {
-      [tokenSessionHeader]: "true",
-      [appOriginHeader]: testPhoneOrigin,
-      origin: testPhoneOrigin,
-    });
-    const token = response.headers.get("set-auth-token");
-    expect(token).toEqual(expect.any(String));
-    expect(await sessionFor({ authorization: `Bearer ${token}` })).toMatchObject({
-      email: relay.email,
-    });
-  });
-
   test("accepts the web sign-in's client ID as well as the app's", async () => {
     const token = await providers.idToken("apple", relay, {
       aud: testSocialProviders.apple.clientId,

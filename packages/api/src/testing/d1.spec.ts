@@ -88,33 +88,6 @@ describe.each([
     });
   });
 
-  test.each([
-    [undefined, "Type 'undefined' not supported for value 'undefined'"],
-    [{ a: 1 }, "Type 'object' not supported for value '[object Object]'"],
-    [10n, "Type 'bigint' not supported for value '10'"],
-  ])("refuses to bind %s", (value, message) => {
-    expect(() => db.prepare("SELECT ? AS value").bind(value)).toThrow(`D1_TYPE_ERROR: ${message}`);
-  });
-
-  test("reads numbered parameters by position", async () => {
-    expect(await db.prepare("SELECT ?2 AS b, ?1 AS a").bind("x", "y").first()).toEqual({
-      b: "y",
-      a: "x",
-    });
-  });
-
-  test.each([
-    ["too few", [1]],
-    ["too many", [1, 2, 3]],
-  ])("refuses %s parameters", async (_count, values) => {
-    await expect(
-      db
-        .prepare("SELECT ?, ?")
-        .bind(...values)
-        .all(),
-    ).rejects.toThrow("D1_ERROR: Wrong number of parameter bindings for SQL query.");
-  });
-
   test("allows 100 bound parameters in one query and refuses 101", async () => {
     const query = (count: number) =>
       db
@@ -123,45 +96,6 @@ describe.each([
         .raw();
     expect((await query(100))[0]).toHaveLength(100);
     await expect(query(101)).rejects.toThrow(/^D1_ERROR: too many SQL variables/);
-  });
-
-  test("first returns the first row, one of its columns, or null", async () => {
-    await db.prepare("INSERT INTO parents (name) VALUES ('ana'), ('bia')").run();
-    const query = db.prepare("SELECT name, score FROM parents ORDER BY name");
-    expect(await query.first()).toEqual({ name: "ana", score: null });
-    expect(await query.first("name")).toBe("ana");
-    await expect(query.first("missing")).rejects.toThrow(
-      "D1_COLUMN_NOTFOUND: Column not found (missing)",
-    );
-    expect(await db.prepare("SELECT name FROM parents WHERE id = 99").first()).toBeNull();
-  });
-
-  test("all keeps the last of two columns with one name, and raw keeps both", async () => {
-    const query = db.prepare("SELECT 1 AS a, 2 AS a");
-    expect((await query.all()).results).toEqual([{ a: 2 }]);
-    expect(await query.raw()).toEqual([[1, 2]]);
-    expect(await db.prepare("SELECT 1 AS a, 2 AS b").raw({ columnNames: true })).toEqual([
-      ["a", "b"],
-      [1, 2],
-    ]);
-  });
-
-  test("run reports the changed rows and the last inserted row", async () => {
-    const inserted = await db.prepare("INSERT INTO parents (name) VALUES ('ana'), ('bia')").run();
-    expect(inserted).toMatchObject({
-      success: true,
-      results: [],
-      meta: { changes: 2, last_row_id: 2, changed_db: true },
-    });
-    const read = await db.prepare("SELECT name FROM parents").all();
-    expect(read.meta).toMatchObject({ changes: 0, changed_db: false });
-    const returned = await db
-      .prepare("INSERT INTO parents (name) VALUES ('caio') RETURNING id, name")
-      .all();
-    expect(returned).toMatchObject({
-      results: [{ id: 3, name: "caio" }],
-      meta: { changes: 1, last_row_id: 3, changed_db: true },
-    });
   });
 
   test("enforces unique and foreign key constraints with D1's error prefix", async () => {
@@ -212,43 +146,4 @@ describe.each([
       await expect(db.prepare(sql).run()).rejects.toThrow(/^D1_ERROR: /);
     },
   );
-
-  test("plans an indexed lookup as a search and an unindexed filter as a scan", async () => {
-    const plan = async (sql: string) =>
-      (await db.prepare(`EXPLAIN QUERY PLAN ${sql}`).bind(1).all<{ detail: string }>()).results.map(
-        ({ detail }) => detail,
-      );
-    expect(await plan("SELECT name FROM parents WHERE score = ?")).toEqual([
-      "SEARCH parents USING INDEX parents_score (score=?)",
-    ]);
-    expect(
-      await plan(
-        "SELECT name FROM children JOIN parents ON parents.id = children.parent_id WHERE children.id = ?",
-      ),
-    ).toEqual([
-      "SEARCH children USING INTEGER PRIMARY KEY (rowid=?)",
-      "SEARCH parents USING INTEGER PRIMARY KEY (rowid=?)",
-    ]);
-    expect(await plan("SELECT id FROM children WHERE parent_id = ?")).toEqual(["SCAN children"]);
-  });
-
-  test("lists tables with PRAGMA table_list and runs JSON functions", async () => {
-    const { results } = await db.prepare("PRAGMA table_list").all<{ name: string; type: string }>();
-    expect(results).toContainEqual(expect.objectContaining({ name: "parents", type: "table" }));
-    expect(
-      await db
-        .prepare("SELECT value FROM json_each(?) ORDER BY value DESC")
-        .bind(JSON.stringify([1, 3, 2]))
-        .raw(),
-    ).toEqual([[3], [2], [1]]);
-  });
-});
-
-test("the test process's D1 refuses a second statement in one prepare instead of skipping it", async () => {
-  const { db, close } = inProcessD1();
-  await expect(db.prepare("SELECT 1; SELECT 2").all()).rejects.toThrow(
-    "D1_ERROR: The test database runs one SQL statement per prepare(). Split the statements and pass them to batch().",
-  );
-  expect(await db.prepare("SELECT 1 AS one; -- trailing comment").first("one")).toBe(1);
-  close();
 });

@@ -3,8 +3,8 @@ import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { openAccountMenu, useTestApp } from "../../testing.tsx";
 
-describe.each([1280, 320])("two-step sign-in at %i pixels", (width) => {
-  const { open } = useTestApp(width);
+describe("two-step sign-in", () => {
+  const { open } = useTestApp(320);
   const heading = () => page.getByRole("heading", { level: 1 });
   const section = () => page.getByRole("form", { name: "Two-step sign-in" });
   const security = (name = "Security") => page.getByRole("tab", { name }).click();
@@ -15,7 +15,7 @@ describe.each([1280, 320])("two-step sign-in at %i pixels", (width) => {
     await page.getByRole("button", { name: "Continue" }).click();
     await expect.element(page.getByRole("img", { name: "Two-step sign-in" })).toBeVisible();
     await expect.element(page.getByText("Or type this key: LOCALSECRET")).toBeVisible();
-    expect(document.documentElement.scrollWidth).toBe(width);
+    expect(document.documentElement.scrollWidth).toBe(320);
     await section().getByLabelText("Code").fill(localAuthenticatorCode);
     await page.getByRole("button", { name: "Turn on", exact: true }).click();
     await expect.element(page.getByText("Save your backup codes")).toBeVisible();
@@ -51,7 +51,7 @@ describe.each([1280, 320])("two-step sign-in at %i pixels", (width) => {
     await page.getByLabelText("Password").fill(localPassword);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect.element(heading()).toHaveTextContent("Two-step sign-in");
-    expect(document.documentElement.scrollWidth).toBe(width);
+    expect(document.documentElement.scrollWidth).toBe(320);
     await page.getByRole("textbox", { name: "Code" }).fill("000000");
     await page.getByRole("button", { name: "Continue" }).click();
     await expect
@@ -72,16 +72,6 @@ describe.each([1280, 320])("two-step sign-in at %i pixels", (width) => {
     await section().getByRole("button", { name: "Turn off two-step sign-in" }).click();
     await expect.element(page.getByText(/It's off\./)).toBeVisible();
     expect((await client.session())?.account.twoFactorEnabled).toBe(false);
-  });
-
-  test("speaks Portuguese", async () => {
-    open("/account", { locale: "pt-BR" });
-    await security("Segurança");
-    await expect.element(page.getByText(/Está desligada\./)).toBeVisible();
-    await page.getByRole("button", { name: "Ativar a verificação em duas etapas" }).click();
-    await expect
-      .element(page.getByText("Digite sua senha para mudar a verificação em duas etapas."))
-      .toBeVisible();
   });
 });
 

@@ -24,7 +24,7 @@ function outOfCredit(cause: unknown) {
   return cause instanceof Error && /credit balance is too low/i.test(cause.message);
 }
 
-export function createTanStackModel(adapter: AnyTextAdapter): AiModel {
+function createTanStackModel(adapter: AnyTextAdapter): AiModel {
   return {
     async generate(request) {
       try {

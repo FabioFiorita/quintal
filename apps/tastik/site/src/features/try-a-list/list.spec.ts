@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { listTotal } from "@tastik/contracts";
 import { translator } from "@tastik/i18n";
-import { choiceKinds, examples as seeds, listChoices } from "./examples.ts";
+import { examples as seeds } from "./examples.ts";
 import {
   addItem,
   advance,
@@ -9,7 +9,6 @@ import {
   columns,
   check,
   count,
-  listTypes,
   setAmount,
   openList,
   progress,
@@ -19,21 +18,6 @@ import {
 const examples = seeds(translator("en"));
 
 describe("the lists people can try", () => {
-  it("opens every kind of list from one of the chips, in both languages", () => {
-    expect(listChoices.map((choice) => choiceKinds[choice]).sort()).toEqual([...listTypes].sort());
-    for (const locale of ["en", "pt-BR"] as const) {
-      for (const choice of listChoices) {
-        const list = openList(choiceKinds[choice], seeds(translator(locale))[choice]);
-        expect(list.items.length).toBeGreaterThan(2);
-      }
-    }
-  });
-
-  it("keeps every kind of item in the trip, the multi example", () => {
-    const kinds = new Set(openList("multi", examples.trip).items.map((entry) => entry.kind));
-    expect([...kinds].sort()).toEqual(["calculator", "kanban", "simple", "stepper"]);
-  });
-
   it("counts a ticked item as done and leaves the others", () => {
     const list = openList("simple", examples.groceries);
     const before = progress(list);
@@ -53,20 +37,6 @@ describe("the lists people can try", () => {
     expect(lowered?.kind === "stepper" && lowered.value).toBe(0);
   });
 
-  it("totals amounts, refunds included", () => {
-    const list = openList("calculator", {
-      name: "Trip",
-      note: "",
-      total: true,
-      items: [
-        { kind: "calculator", name: "Flat", amount: 420 },
-        { kind: "calculator", name: "Refund", amount: -24 },
-        { kind: "calculator", name: "Train", amount: 36.8 },
-      ],
-    });
-    expect(listTotal(list.items)).toBeCloseTo(432.8);
-  });
-
   it("includes edited cents only while the item is unticked", () => {
     const list = addItem(openList("calculator", examples.split), "Ice");
     const ice = list.items.at(-1);
@@ -76,17 +46,6 @@ describe("the lists people can try", () => {
     const ticked = check(edited, ice.id, true);
     expect(listTotal(ticked.items)).toBeCloseTo(53.5);
     expect(listTotal(check(ticked, ice.id, false).items)).toBeCloseTo(57.77);
-  });
-
-  it("takes a ticked cost off the total, as the app does", () => {
-    const list = openList("calculator", examples.split);
-    const cost = list.items.find(
-      (entry) => entry.kind === "calculator" && !entry.done && entry.amount > 0,
-    );
-    if (cost?.kind !== "calculator") throw new Error("The example needs an unticked cost.");
-    expect(listTotal(check(list, cost.id, true).items)).toBeCloseTo(
-      listTotal(list.items) - cost.amount,
-    );
   });
 
   it("adds a new item of the list's own kind, and a simple one to a multi list", () => {

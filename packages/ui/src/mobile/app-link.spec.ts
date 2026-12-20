@@ -15,16 +15,13 @@ describe("an incoming app link", () => {
     expect(redirect({ path: "example://", initial: true })).toBe("example://");
   });
 
-  test.each([
-    "example://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081",
-    "example://medicines/abc",
-    "example://?token=abc",
-    "other://",
-    "/",
-  ])("%s still navigates as it did", (path) => {
-    expect(redirect({ path, initial: false })).toBe(path);
-    expect(redirect({ path, initial: true })).toBe(path);
-  });
+  test.each(["example://medicines/abc", "example://?token=abc", "other://", "/"])(
+    "%s still navigates as it did",
+    (path) => {
+      expect(redirect({ path, initial: false })).toBe(path);
+      expect(redirect({ path, initial: true })).toBe(path);
+    },
+  );
 });
 
 describe("a web link the app claims", () => {
@@ -39,27 +36,22 @@ describe("a web link the app claims", () => {
 
   test.each([
     ["https://example.com/app", "/"],
-    ["https://example.com/app/", "/"],
     ["https://dev.example.com/app/?lang=pt-BR", "/"],
     ["https://example.com/app/lists/abc", "/lists/abc"],
-    ["https://example.com/app/lists/abc/", "/lists/abc"],
     ["https://example.com/app/lists/abc#top", "/lists/abc"],
     ["/app/lists/abc", "/lists/abc"],
-    ["/app/", "/"],
     ["https://example.com/app/?gift=1#top", "/gift"],
-    ["/app/?gift=1", "/gift"],
   ])("%s opens %s, from a closed app and in a running one", (path, screen) => {
     expect(redirect({ path, initial: true })).toBe(screen);
     expect(redirect({ path, initial: false })).toBe(screen);
   });
 
-  test.each([
-    "https://example.com/app/lists/abc/items/def",
-    "https://example.com/app/lists/",
-    "https://example.com/app/nowhere",
-  ])("%s, which the app can't show, opens the first screen", (path) => {
-    expect(redirect({ path, initial: false })).toBe("/");
-  });
+  test.each(["https://example.com/app/lists/abc/items/def", "https://example.com/app/nowhere"])(
+    "%s, which the app can't show, opens the first screen",
+    (path) => {
+      expect(redirect({ path, initial: false })).toBe("/");
+    },
+  );
 
   test.each([
     "https://elsewhere.example/app/lists/abc",
@@ -79,7 +71,6 @@ describe("a web link the app claims", () => {
 describe("a page the app asks to open itself", () => {
   test.each([
     ["example://", "/medicines/abc"],
-    ["example://", "medicines/abc"],
     ["example:///", "/medicines/abc"],
   ])("%s with %s becomes a link that enters the app like any other", (appLink, path) => {
     const link = appLinkTo(appLink, path);

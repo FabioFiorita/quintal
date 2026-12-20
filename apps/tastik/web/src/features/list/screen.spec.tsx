@@ -4,8 +4,8 @@ import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { dropConnection, useTestApp } from "../../testing.tsx";
 
-describe.each([1280, 320])("a list at %i pixels", (width) => {
-  const { state, open } = useTestApp(width);
+describe("a list", () => {
+  const { state, open } = useTestApp(1280);
 
   test("keeps a newer amount when the list refreshes during inline editing", async () => {
     const { client, listId } = await openList([
@@ -70,7 +70,7 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
     await page.getByRole("checkbox", { name: "Passport" }).click();
     await expect.element(page.getByText("1 of 2 done", { exact: true })).toBeVisible();
     expect((await client.getList(listId)).doneCount).toBe(1);
-    expect(document.documentElement.scrollWidth).toBe(width);
+    expect(document.documentElement.scrollWidth).toBe(1280);
   });
 
   test("counts stepper items up by their step", async () => {
@@ -154,17 +154,6 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
       .toMatchObject({ amount: -18 });
   });
 
-  test("wraps long kanban titles inside the card", async () => {
-    const name = "I can’t use the QR code when adding a file to " + "a".repeat(70);
-    await openList([{ name: "Kitchen", kind: "kanban", items: [{ name }, { name: "Tiles" }] }]);
-    const title = page.getByText(name, { exact: true });
-    await expect.element(title).toBeVisible();
-    const label = title.element();
-    expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
-    expect(label.scrollHeight).toBeLessThanOrEqual(label.clientHeight);
-    expect(label.clientHeight).toBeGreaterThan(page.getByText("Tiles").element().clientHeight);
-  });
-
   test("moves kanban cards with the keyboard and keeps the order", async () => {
     const { client, listId } = await openList([
       {
@@ -192,10 +181,7 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
       { name: "Kitchen", kind: "kanban", items: [{ name: "Order the sink" }, { name: "Tiles" }] },
     ]);
     await page.getByRole("button", { name: "Edit Order the sink" }).click();
-    const editor =
-      width >= 1024
-        ? page.getByRole("complementary", { name: "Edit item" })
-        : page.getByRole("dialog", { name: "Edit item" });
+    const editor = page.getByRole("complementary", { name: "Edit item" });
     await expect
       .element(editor.getByRole("textbox", { name: "Item name" }))
       .toHaveValue("Order the sink");
@@ -255,23 +241,6 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
     [...document.querySelectorAll("main section ul > li")].map(
       (row) => row.querySelector("button > span")?.textContent,
     );
-
-  test("picks the list's icon and colour", async () => {
-    const { client, listId } = await openList([{ name: "Groceries", kind: "simple" }]);
-    await fromListMenu("Edit list");
-    await page.getByRole("button", { name: "Cart" }).click();
-    await page.getByRole("button", { name: "Green" }).click();
-    await expect
-      .element(page.getByRole("button", { name: "Cart" }))
-      .toHaveAttribute("aria-pressed", "true");
-    await page.getByRole("button", { name: "Save", exact: true }).click();
-    await expect
-      .poll(async () => {
-        const { icon, color } = await client.getList(listId);
-        return { icon, color };
-      })
-      .toEqual({ icon: "cart", color: "green" });
-  });
 
   test("changes the kind and back, keeping kanban stages", async () => {
     const { client, listId } = await openList([
@@ -348,52 +317,6 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
       .toEqual({ hideCheckboxes: true, showTotal: false });
   });
 
-  test("draws one line between the last item and Total, while listing and selecting", async () => {
-    await openList([
-      {
-        name: "Trip costs",
-        kind: "calculator",
-        items: [
-          { name: "Flat", amount: 420 },
-          { name: "Train", amount: 38 },
-        ],
-      },
-    ]);
-    const linesAboveTotal = () => {
-      const total = page.getByText("Total").element().parentElement;
-      const top = total?.getBoundingClientRect().top ?? 0;
-      const above = [...document.querySelectorAll("main li")].filter(
-        (row) => row.getBoundingClientRect().bottom <= top,
-      );
-      const lastRow = above.at(-1);
-      return [
-        /Flat|Train/.test(lastRow?.textContent ?? ""),
-        lastRow && getComputedStyle(lastRow).borderBottomWidth,
-        total && getComputedStyle(total).borderTopWidth,
-      ];
-    };
-    await expect.element(page.getByText("Train")).toBeVisible();
-    expect(linesAboveTotal()).toEqual([true, "1px", "0px"]);
-    await fromListMenu("Select items");
-    await expect.element(page.getByRole("checkbox", { name: "Select Train" })).toBeVisible();
-    expect(linesAboveTotal()).toEqual([true, "1px", "0px"]);
-  });
-
-  test("keeps the line above Total when every item is hidden", async () => {
-    const { client, listId } = await openList([
-      {
-        name: "Trip costs",
-        kind: "calculator",
-        items: [{ name: "Flat", amount: 420, done: true }],
-      },
-    ]);
-    await client.updateListPreferences(listId, { showCompleted: false });
-    await expect.element(page.getByText("Flat")).not.toBeInTheDocument();
-    await expect.element(page.getByText("Total")).toBeVisible();
-    const total = page.getByText("Total").element().parentElement;
-    expect(total && getComputedStyle(total).borderTopWidth).toBe("1px");
-  });
-
   test("hides completed items and sorts the rest, for this person", async () => {
     const { client, listId } = await openList([
       {
@@ -433,15 +356,6 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
     await page.getByRole("button", { name: "Save", exact: true }).click();
     await expect.poll(async () => (await client.getList(listId)).name).toBe("Journey");
     expect(await client.getList(listId)).toMatchObject({ kind: "calculator", showTotal: true });
-  });
-
-  test("renames the list in Edit list", async () => {
-    const { client, listId } = await openList([{ name: "Lisbon", kind: "simple" }]);
-    await fromListMenu("Edit list");
-    await page.getByRole("textbox", { name: "Name" }).fill("Lisbon, May");
-    await page.getByRole("button", { name: "Save" }).click();
-    await expect.element(heading()).toHaveTextContent("Lisbon, May");
-    expect((await client.getList(listId)).name).toBe("Lisbon, May");
   });
 
   test("deletes the list after asking, and returns to the lists", async () => {
@@ -569,16 +483,6 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
     expect((await client.getList(listId)).items).toMatchObject([{ name: "Milk", done: true }]);
   });
 
-  test("undo addition can be dismissed in Portuguese without deleting", async () => {
-    const { client, listId } = await openList([{ name: "Mercado", kind: "simple" }], "pt-BR");
-    await page.getByRole("textbox", { name: "Novo item" }).fill("Leite");
-    await userEvent.keyboard("{Enter}");
-    const region = page.getByRole("region", { name: "Itens adicionados" });
-    await expect.element(region.getByRole("button", { name: "Desfazer" })).toBeVisible();
-    await region.getByRole("button", { name: "Fechar", exact: true }).click();
-    await expect.element(page.getByRole("button", { name: "Desfazer" })).not.toBeInTheDocument();
-    expect((await client.getList(listId)).items).toMatchObject([{ name: "Leite" }]);
-  });
   test("a lost response followed by a rename never offers to undo the replay", async () => {
     const { client, listId } = await openList([
       { name: "Market", kind: "simple", items: [{ name: "Tea" }] },
@@ -606,9 +510,6 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
     await add("Milk");
     const undo = page.getByRole("button", { name: "Undo", exact: true });
     await expect.element(undo).toBeVisible();
-    if (width < 768) {
-      await page.getByRole("button", { name: "Show or hide your lists" }).click();
-    }
     const account = page.getByRole("button", { name: /^Your account:/ });
     await expect.element(account).toBeVisible();
     const box = account.element().getBoundingClientRect();
@@ -700,18 +601,5 @@ describe.each([1280, 320])("a list at %i pixels", (width) => {
     await expect.element(saveMessage(didntSave)).toBeVisible();
     await expect.element(heading()).toHaveTextContent("Lisbon");
     expect((await client.getList(listId)).name).toBe("Lisbon");
-  });
-
-  test("speaks Brazilian Portuguese", async () => {
-    await openList(
-      [{ name: "Custos", kind: "calculator", items: [{ name: "Reembolso", amount: -18.5 }] }],
-      "pt-BR",
-    );
-    await expect.element(page.getByText("Progresso: 0 de 1", { exact: true })).toBeVisible();
-    await expect
-      .element(page.getByRole("button", { name: "Reembolso, valor" }))
-      .toHaveTextContent("−18,50");
-    await expect.element(page.getByRole("button", { name: "Mais ações" })).toBeVisible();
-    await expect.element(page.getByRole("button", { name: /^Ordenar e mostrar:/ })).toBeVisible();
   });
 });

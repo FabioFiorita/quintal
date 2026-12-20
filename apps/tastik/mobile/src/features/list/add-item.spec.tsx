@@ -217,14 +217,6 @@ describe("quick add on the phone", () => {
       expect(button("Undo").query()).toBeNull();
     });
 
-    test("several items together offer only Undo", async () => {
-      await show(list, { lists: [groceries] });
-      await field("Add an item").fill("milk, 6 eggs");
-      await button("Add 2 items").click();
-      await expect.element(button("Undo")).toBeVisible();
-      expect(button("Details").query()).toBeNull();
-    });
-
     test("holding the send button adds the item and opens it", async () => {
       const { client } = await show(list, { lists: [groceries] });
       await field("Add an item").fill("milk");

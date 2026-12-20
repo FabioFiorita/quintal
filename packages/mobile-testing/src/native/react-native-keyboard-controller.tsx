@@ -1,9 +1,7 @@
-import { createContext, use, useState, type ReactNode, type Ref } from "react";
+import { useState, type ReactNode, type Ref } from "react";
 import { ScrollView } from "./react-native.tsx";
 
 type ScrollViewProps = Parameters<typeof ScrollView>[0];
-
-const Tracking = createContext(false);
 
 let keyboardVisible = false;
 
@@ -12,12 +10,11 @@ export function setKeyboardVisible(visible: boolean) {
 }
 
 export function KeyboardProvider({ children }: { children?: ReactNode }) {
-  return <Tracking value>{children}</Tracking>;
+  return children;
 }
 
 export function KeyboardAvoidingView({
   children,
-  behavior,
   enabled = true,
   keyboardVerticalOffset = 0,
 }: {
@@ -26,14 +23,11 @@ export function KeyboardAvoidingView({
   enabled?: boolean;
   keyboardVerticalOffset?: number;
 }) {
-  const tracked = use(Tracking);
   return (
     <div
       data-testid="keyboard-avoiding"
-      data-keyboard-behavior={behavior}
       data-keyboard-avoiding={String(enabled)}
       data-keyboard-offset={keyboardVerticalOffset}
-      data-keyboard-tracked={String(tracked)}
     >
       {children}
     </div>

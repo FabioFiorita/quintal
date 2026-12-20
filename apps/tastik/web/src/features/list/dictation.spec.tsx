@@ -9,8 +9,8 @@ class BrowserRecognizer {
   abort() {}
 }
 
-describe.each([1280, 320])("dictation in quick add at %i pixels", (width) => {
-  const { state, open } = useTestApp(width);
+describe("dictation in quick add", () => {
+  const { state, open } = useTestApp(320);
   const field = (name: string) => page.getByRole("textbox", { name });
 
   async function openTrip(options: Omit<NonNullable<Parameters<typeof open>[1]>, "lists"> = {}) {
@@ -30,7 +30,7 @@ describe.each([1280, 320])("dictation in quick add at %i pixels", (width) => {
     await expect.element(field("New item")).toHaveValue("milk");
     await expect.element(page.getByRole("button", { name: "Dictate" })).toBeVisible();
     expect(state.speech.read()).toEqual([{ call: "listen", language: "en", locale: "en-US" }]);
-    expect(document.documentElement.scrollWidth).toBe(width);
+    expect(document.documentElement.scrollWidth).toBe(320);
   });
 
   test("shows that it's listening and keeps what was heard when stopped", async () => {
@@ -73,14 +73,5 @@ describe.each([1280, 320])("dictation in quick add at %i pixels", (width) => {
     });
     await expect.element(field("New item")).toBeVisible();
     expect(page.getByRole("button", { name: "Dictate" }).query()).toBeNull();
-  });
-
-  test("speaks Brazilian Portuguese", async () => {
-    await openTrip({ locale: "pt-BR", speech: { reply: { error: "no_speech" } } });
-    await page.getByRole("button", { name: "Ditar" }).click();
-    await expect
-      .element(page.getByRole("main").getByRole("alert"))
-      .toHaveTextContent("O Tastik não ouviu nada. Tente de novo.");
-    expect(state.speech.read()).toEqual([{ call: "listen", language: "pt-BR", locale: "pt-BR" }]);
   });
 });

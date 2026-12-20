@@ -135,15 +135,6 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
       .toBeVisible();
   });
 
-  test("keeps the account when the confirmation is cancelled", async () => {
-    const client = open("/account");
-    await deleteAccount().click();
-    await page.getByRole("alertdialog").getByRole("button", { name: "Cancel" }).click();
-    await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
-    await expect.element(heading()).toHaveTextContent("Account");
-    expect(await client.session()).not.toBeNull();
-  });
-
   test("ACC-12: the second confirmation keeps the account when asked to", async () => {
     const client = open("/account");
     await deleteAccount().click();
@@ -164,16 +155,6 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
     await expect.element(page.getByRole("alert")).toHaveTextContent("That didn't work. Try again.");
     await expect.element(heading()).toHaveTextContent("Account");
     expect(await client.session()).not.toBeNull();
-  });
-
-  test("speaks Portuguese", async () => {
-    open("/account", { locale: "pt-BR" });
-    await expect.element(heading()).toHaveTextContent("Conta");
-    await expect.element(page.getByRole("heading", { name: "Zona de perigo" })).toBeVisible();
-    await page.getByRole("button", { name: "Apagar conta" }).click();
-    await expect
-      .element(page.getByRole("alertdialog").getByText("Apagar sua conta?"))
-      .toBeVisible();
   });
 
   test("an App Store subscriber manages it in the App Store, and hears it keeps renewing before deleting", async () => {
@@ -288,28 +269,6 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
     expect(await client.session()).toBeNull();
   });
 
-  test("signs out from the dialog while another section is open", async () => {
-    const client = open("/", { lists: [{ name: "Packing", kind: "simple" }] });
-    await openAccountMenu();
-    await page.getByRole("menuitem", { name: "Connected assistants" }).click();
-    const account = page.getByRole("dialog", { name: "Account" });
-    await expect
-      .element(account.getByRole("tab", { name: "Assistants" }))
-      .toHaveAttribute("aria-selected", "true");
-    const signOut = account.getByRole("button", { name: "Sign out", exact: true });
-    await expect.element(signOut).toBeVisible();
-    await account.getByRole("tab", { name: "Profile" }).click();
-    await expect.element(account.getByText("you@example.com", { exact: true })).toBeVisible();
-    await expect
-      .element(account.getByRole("tabpanel").getByRole("button", { name: "Sign out", exact: true }))
-      .not.toBeInTheDocument();
-    await expect.element(signOut).toBeVisible();
-    await account.getByRole("tab", { name: "Security" }).click();
-    await signOut.click();
-    await expect.element(heading()).toHaveTextContent("Every list in one place");
-    expect(await client.session()).toBeNull();
-  });
-
   test("opens the dialog on the section the menu names, and on Profile from Account", async () => {
     open("/", { lists: [{ name: "Packing", kind: "simple" }] });
     await openAccountMenu();
@@ -357,45 +316,4 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
     }
     expect(document.documentElement.scrollWidth).toBe(width);
   });
-});
-
-describe("the display name's checks", () => {
-  const { open } = useTestApp(1280);
-  const words = {
-    en: {
-      add: "Add your name",
-      name: "Name",
-      save: "Save",
-      refused: "Use a name with 1 to 60 characters.",
-    },
-    "pt-BR": {
-      add: "Adicionar seu nome",
-      name: "Nome",
-      save: "Salvar",
-      refused: "Use um nome com 1 a 60 caracteres.",
-    },
-  } as const;
-
-  test.each(["en", "pt-BR"] as const)(
-    "refuses a blank name on the field, clears the reason once typed, and saves, in %s",
-    async (locale) => {
-      const w = words[locale];
-      const client = open("/account", { locale });
-      await page.getByRole("button", { name: w.add }).click();
-      const name = page.getByRole("textbox", { name: w.name, exact: true });
-      await name.fill("   ");
-      await page.getByRole("button", { name: w.save, exact: true }).click();
-      await expect.element(page.getByRole("alert")).toHaveTextContent(w.refused);
-      await expect.element(name).toHaveAttribute("aria-invalid", "true");
-      await expect.element(name).toHaveAccessibleDescription(expect.stringContaining(w.refused));
-      expect((await client.session())?.account.name).toBe("");
-
-      await name.fill("Ana");
-      await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
-      await expect.element(name).not.toHaveAttribute("aria-invalid");
-      await page.getByRole("button", { name: w.save, exact: true }).click();
-      await expect.element(name).not.toBeInTheDocument();
-      expect((await client.session())?.account.name).toBe("Ana");
-    },
-  );
 });

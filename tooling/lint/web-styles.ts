@@ -38,7 +38,7 @@ const webStylePath = new RegExp(
   `^(?:apps/[^/]+/(?:(?:${webUiParts.join("|")})/src/.*\\.css|(?:${browserParts.join("|")})/src/.*\\.astro)|packages/[^/]+/src/web/.*\\.astro)$`,
 );
 
-export function isWebStylePath(path: string): boolean {
+function isWebStylePath(path: string): boolean {
   return webStylePath.test(path);
 }
 

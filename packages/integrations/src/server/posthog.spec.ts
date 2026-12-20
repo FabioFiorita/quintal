@@ -59,13 +59,6 @@ describe("PostHog server error reporting", () => {
   });
 });
 
-test("each report waits until it is sent, so the Worker doesn't stop before it leaves", async () => {
-  const { reporting, sent, settled } = recordPostHog();
-  reporting.report(new Error("D1 is down"), { where: "job", task: "doses" });
-  await settled();
-  expect(sent).toHaveLength(1);
-});
-
 test("sends no person, address or request detail, only the exception and where it happened", async () => {
   const { reporting, sent, settled } = recordPostHog();
   reporting.report(

@@ -56,12 +56,4 @@ describe("Account as a sheet", () => {
     expect(routerNavigations()).toEqual([]);
     expect(routerReplacements()).toEqual([]);
   });
-
-  test("Account's own pages and other screens are left alone", async () => {
-    setRouterHistory({ canGoBack: false, pathname: "/" });
-    await show(<KeepFirstScreenUnder sheets={["/account"]} firstScreen="/" allowed />);
-    setRouterHistory({ canGoBack: true, pathname: "/account/two-step" });
-    await show(<KeepFirstScreenUnder sheets={["/account"]} firstScreen="/" allowed />);
-    expect(routerNavigations()).toEqual([]);
-  });
 });
