@@ -87,7 +87,9 @@ function recentDays(days: Iterable<string>) {
 
 function longestStreakFact(doses: readonly SettledDose[]): ChapterFact | null {
   const run = longestStreakRun(doses);
-  return run.length < 2 ? null : { kind: "longestStreak", streakDays: run.length, days: run };
+  return run.length < 2
+    ? null
+    : { kind: "longestStreak", streakDays: run.length, days: recentDays(run) };
 }
 
 function bestTimeOfDayFact(doses: readonly SettledDose[]): ChapterFact | null {
