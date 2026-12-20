@@ -49,13 +49,13 @@ export function GoogleLogo({ size = defaultSize }: { size?: number }) {
           gradientTransform="matrix(-1.93688 1.043 1.45573 2.55542 290.525 -400.634)"
           gradientUnits="userSpaceOnUse"
         >
-          <Stop offset=".231" stopColor="#ff4541" />
-          <Stop offset=".312" stopColor="#ff4540" />
-          <Stop offset=".458" stopColor="#ff4640" />
-          <Stop offset=".54" stopColor="#ff473f" />
-          <Stop offset=".699" stopColor="#ff5138" />
-          <Stop offset=".771" stopColor="#ff5b33" />
-          <Stop offset=".861" stopColor="#ff6c29" />
+          <Stop offset="0.231" stopColor="#ff4541" />
+          <Stop offset="0.312" stopColor="#ff4540" />
+          <Stop offset="0.458" stopColor="#ff4640" />
+          <Stop offset="0.54" stopColor="#ff473f" />
+          <Stop offset="0.699" stopColor="#ff5138" />
+          <Stop offset="0.771" stopColor="#ff5b33" />
+          <Stop offset="0.861" stopColor="#ff6c29" />
           <Stop offset="1" stopColor="#ff8c18" />
         </RadialGradient>
         <RadialGradient
@@ -68,15 +68,15 @@ export function GoogleLogo({ size = defaultSize }: { size?: number }) {
           gradientTransform="matrix(-3.5126 -4.45809 -1.69255 1.26062 870.8 191.554)"
           gradientUnits="userSpaceOnUse"
         >
-          <Stop offset=".132" stopColor="#0cba65" />
-          <Stop offset=".21" stopColor="#0bb86d" />
-          <Stop offset=".297" stopColor="#09b479" />
-          <Stop offset=".396" stopColor="#08ad93" />
-          <Stop offset=".477" stopColor="#0aa6a9" />
-          <Stop offset=".568" stopColor="#0d9cc6" />
-          <Stop offset=".667" stopColor="#1893dd" />
-          <Stop offset=".769" stopColor="#258bf1" />
-          <Stop offset=".859" stopColor="#3086ff" />
+          <Stop offset="0.132" stopColor="#0cba65" />
+          <Stop offset="0.21" stopColor="#0bb86d" />
+          <Stop offset="0.297" stopColor="#09b479" />
+          <Stop offset="0.396" stopColor="#08ad93" />
+          <Stop offset="0.477" stopColor="#0aa6a9" />
+          <Stop offset="0.568" stopColor="#0d9cc6" />
+          <Stop offset="0.667" stopColor="#1893dd" />
+          <Stop offset="0.769" stopColor="#258bf1" />
+          <Stop offset="0.859" stopColor="#3086ff" />
         </RadialGradient>
         <RadialGradient
           id="l"
@@ -88,7 +88,7 @@ export function GoogleLogo({ size = defaultSize }: { size?: number }) {
           gradientTransform="matrix(2.06435 0 0 2.59204 -297.679 -151.747)"
           gradientUnits="userSpaceOnUse"
         >
-          <Stop offset=".408" stopColor="#fb4e5a" />
+          <Stop offset="0.408" stopColor="#fb4e5a" />
           <Stop offset="1" stopColor="#ff4540" />
         </RadialGradient>
         <RadialGradient
@@ -101,13 +101,13 @@ export function GoogleLogo({ size = defaultSize }: { size?: number }) {
           gradientTransform="matrix(-.24858 2.08314 2.96249 .33417 -255.146 -331.164)"
           gradientUnits="userSpaceOnUse"
         >
-          <Stop offset=".366" stopColor="#ff4e3a" />
-          <Stop offset=".458" stopColor="#ff8a1b" />
-          <Stop offset=".54" stopColor="#ffa312" />
-          <Stop offset=".616" stopColor="#ffb60c" />
-          <Stop offset=".771" stopColor="#ffcd0a" />
-          <Stop offset=".861" stopColor="#fecf0a" />
-          <Stop offset=".915" stopColor="#fecf08" />
+          <Stop offset="0.366" stopColor="#ff4e3a" />
+          <Stop offset="0.458" stopColor="#ff8a1b" />
+          <Stop offset="0.54" stopColor="#ffa312" />
+          <Stop offset="0.616" stopColor="#ffb60c" />
+          <Stop offset="0.771" stopColor="#ffcd0a" />
+          <Stop offset="0.861" stopColor="#fecf0a" />
+          <Stop offset="0.915" stopColor="#fecf08" />
           <Stop offset="1" stopColor="#fdcd01" />
         </RadialGradient>
         <RadialGradient
@@ -120,10 +120,10 @@ export function GoogleLogo({ size = defaultSize }: { size?: number }) {
           gradientTransform="matrix(-1.2492 1.34326 -3.89684 -3.4257 880.501 194.905)"
           gradientUnits="userSpaceOnUse"
         >
-          <Stop offset=".316" stopColor="#ff4c3c" />
-          <Stop offset=".604" stopColor="#ff692c" />
-          <Stop offset=".727" stopColor="#ff7825" />
-          <Stop offset=".885" stopColor="#ff8d1b" />
+          <Stop offset="0.316" stopColor="#ff4c3c" />
+          <Stop offset="0.604" stopColor="#ff692c" />
+          <Stop offset="0.727" stopColor="#ff7825" />
+          <Stop offset="0.885" stopColor="#ff8d1b" />
           <Stop offset="1" stopColor="#ff9f13" />
         </RadialGradient>
         <RadialGradient
@@ -136,15 +136,15 @@ export function GoogleLogo({ size = defaultSize }: { size?: number }) {
           gradientTransform="matrix(-1.93688 -1.043 1.45573 -2.55542 290.525 838.683)"
           gradientUnits="userSpaceOnUse"
         >
-          <Stop offset=".231" stopColor="#0fbc5f" />
-          <Stop offset=".312" stopColor="#0fbc5f" />
-          <Stop offset=".366" stopColor="#0fbc5e" />
-          <Stop offset=".458" stopColor="#0fbc5d" />
-          <Stop offset=".54" stopColor="#12bc58" />
-          <Stop offset=".699" stopColor="#28bf3c" />
-          <Stop offset=".771" stopColor="#38c02b" />
-          <Stop offset=".861" stopColor="#52c218" />
-          <Stop offset=".915" stopColor="#67c30f" />
+          <Stop offset="0.231" stopColor="#0fbc5f" />
+          <Stop offset="0.312" stopColor="#0fbc5f" />
+          <Stop offset="0.366" stopColor="#0fbc5e" />
+          <Stop offset="0.458" stopColor="#0fbc5d" />
+          <Stop offset="0.54" stopColor="#12bc58" />
+          <Stop offset="0.699" stopColor="#28bf3c" />
+          <Stop offset="0.771" stopColor="#38c02b" />
+          <Stop offset="0.861" stopColor="#52c218" />
+          <Stop offset="0.915" stopColor="#67c30f" />
           <Stop offset="1" stopColor="#86c504" />
         </RadialGradient>
         <RadialGradient
@@ -157,16 +157,16 @@ export function GoogleLogo({ size = defaultSize }: { size?: number }) {
           gradientTransform="matrix(-.0814 -1.93722 2.92674 -.11625 -215.135 632.86)"
           gradientUnits="userSpaceOnUse"
         >
-          <Stop offset=".142" stopColor="#1abd4d" />
-          <Stop offset=".248" stopColor="#6ec30d" />
-          <Stop offset=".312" stopColor="#8ac502" />
-          <Stop offset=".366" stopColor="#a2c600" />
-          <Stop offset=".446" stopColor="#c8c903" />
-          <Stop offset=".54" stopColor="#ebcb03" />
-          <Stop offset=".616" stopColor="#f7cd07" />
-          <Stop offset=".699" stopColor="#fdcd04" />
-          <Stop offset=".771" stopColor="#fdce05" />
-          <Stop offset=".861" stopColor="#ffce0a" />
+          <Stop offset="0.142" stopColor="#1abd4d" />
+          <Stop offset="0.248" stopColor="#6ec30d" />
+          <Stop offset="0.312" stopColor="#8ac502" />
+          <Stop offset="0.366" stopColor="#a2c600" />
+          <Stop offset="0.446" stopColor="#c8c903" />
+          <Stop offset="0.54" stopColor="#ebcb03" />
+          <Stop offset="0.616" stopColor="#f7cd07" />
+          <Stop offset="0.699" stopColor="#fdcd04" />
+          <Stop offset="0.771" stopColor="#fdce05" />
+          <Stop offset="0.861" stopColor="#ffce0a" />
         </RadialGradient>
         <ClipPath id="i">
           <Path d="M371.378 193.24H237.083v53.438h77.167c-1.241 7.563-4.026 15.003-8.105 21.786-4.674 7.773-10.451 13.69-16.373 18.196-17.74 13.498-38.42 16.258-52.783 16.258-36.283 0-67.283-23.286-79.285-54.928-.484-1.149-.805-2.335-1.197-3.507a81.115 81.115 0 0 1-4.101-25.448c0-9.226 1.569-18.057 4.43-26.398 11.285-32.897 42.985-57.467 80.179-57.467 7.481 0 14.685.884 21.517 2.648a77.668 77.668 0 0 1 33.425 18.25l40.834-39.712c-24.839-22.616-57.219-36.32-95.844-36.32-30.878 0-59.386 9.553-82.748 25.7-18.945 13.093-34.483 30.625-44.97 50.985-9.753 18.879-15.094 39.8-15.094 62.294 0 22.495 5.35 43.633 15.103 62.337v.126c10.302 19.857 25.368 36.954 43.678 49.988 15.997 11.386 44.68 26.551 84.031 26.551 22.63 0 42.687-4.051 60.375-11.644 12.76-5.478 24.065-12.622 34.301-21.804 13.525-12.132 24.117-27.139 31.347-44.404 7.23-17.265 11.097-36.79 11.097-57.957 0-9.858-.998-19.87-2.689-28.968Z" />
