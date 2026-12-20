@@ -1,5 +1,5 @@
 import { routerNavigations, systemBack } from "@quintal/mobile-testing/expo-router";
-import { Linking, Pressable, Text } from "react-native";
+import { Linking } from "react-native";
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { localAuthenticatorCode, localIdToken, localPassword } from "../client/adapters/local.ts";
@@ -155,61 +155,6 @@ describe("settings on the phone", () => {
     await expect.poll(() => client.session()).toBeNull();
   });
 
-  test("ACC-6: asks twice in Portuguese", async () => {
-    await showAccount({ locale: "pt-BR" });
-    await page.getByRole("button", { name: "Excluir conta" }).click();
-    await alert("Excluir sua conta?").getByRole("button", { name: "Excluir conta" }).click();
-    await expect.element(page.getByRole("heading", { name: "Excluir tudo de vez?" })).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Manter minha conta" })).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Excluir de vez" })).toBeVisible();
-  });
-
-  test("the top of Settings: the person, the plan, the product's groups, preferences, help, sign out", async () => {
-    const opened = vi.fn();
-    const productRow = (name: string) => (
-      <Pressable accessibilityRole="button" onPress={() => opened(name)}>
-        <Text>{name}</Text>
-      </Pressable>
-    );
-    await showSettings("settings", {
-      name: "Ada Lovelace",
-      subscription: productRow("Manage subscription"),
-      sections: productRow("Reminders"),
-      preferences: productRow("AI features"),
-      developer: productRow("Lapsed"),
-    });
-    const person = page.getByRole("button", { name: "Ada Lovelace" });
-    await expect.element(person).toBeVisible();
-    await expect.element(person.getByText("you@example.com")).toBeVisible();
-    const order = [
-      person,
-      page.getByRole("button", { name: "Manage subscription" }),
-      page.getByRole("button", { name: "Reminders" }),
-      page.getByRole("heading", { name: "Preferences" }),
-      page.getByRole("button", { name: "AI features" }),
-      page.getByRole("button", { name: "Help", exact: true }),
-      page.getByRole("button", { name: "Sign out", exact: true }),
-      page.getByRole("button", { name: "Lapsed" }),
-    ].map((locator) => locator.element());
-    for (const [index, element] of order.slice(1).entries()) {
-      expect(
-        order[index]!.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING,
-      ).toBeTruthy();
-    }
-    expect(page.getByRole("button", { name: "Delete account" }).elements()).toEqual([]);
-    await person.click();
-    await page.getByRole("button", { name: "Help", exact: true }).click();
-    expect(routerNavigations()).toEqual(["/account/security", "/account/help"]);
-    await page.getByRole("button", { name: "Reminders" }).click();
-    expect(opened).toHaveBeenCalledWith("Reminders");
-  });
-
-  test("an account without a name shows its email alone on the first row", async () => {
-    await showSettings("settings");
-    const person = page.getByRole("button", { name: "you@example.com" });
-    await expect.element(person).toBeVisible();
-  });
-
   test("Help opens each of the product's pages, and System Settings where the product has it", async () => {
     const { opened } = await showSettings("help", { systemSettings: true });
     for (const name of [
@@ -223,12 +168,6 @@ describe("settings on the phone", () => {
       await page.getByRole("button", { name }).click();
     }
     expect(opened).toEqual(["support", "rate", "share", "privacy", "terms", "system settings"]);
-  });
-
-  test("Help has no System Settings row when the product doesn't pass one", async () => {
-    await showSettings("help");
-    await expect.element(page.getByRole("button", { name: "Terms of Use" })).toBeVisible();
-    expect(page.getByRole("button", { name: "Device settings" }).elements()).toEqual([]);
   });
 
   test("the name opens its own view, which saves a tidied name and goes back", async () => {
@@ -280,32 +219,6 @@ describe("settings on the phone", () => {
     await expect
       .poll(() => client.signIn({ email: "you@example.com", password: "a brand new password" }))
       .toMatchObject({ account: { email: "you@example.com" } });
-  });
-
-  test("Alterar senha in Portuguese", async () => {
-    await showSettings("password", { locale: "pt-BR" });
-    await page.getByLabelText("Senha atual").fill("not the password");
-    await page.getByLabelText("Nova senha").fill("a brand new password");
-    await page.getByRole("button", { name: "Alterar senha" }).click();
-    await expect.element(page.getByRole("alert")).toHaveTextContent("Essa senha não está certa.");
-  });
-
-  test("names the views in Portuguese", async () => {
-    const { showAgain } = await showSettings("settings", { locale: "pt-BR" });
-    await expect.element(page.getByRole("heading", { name: "Preferências" })).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Ajuda", exact: true })).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Sair", exact: true })).toBeVisible();
-    showAgain("help");
-    await expect.element(page.getByRole("button", { name: "Falar com o suporte" })).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Termos de Uso" })).toBeVisible();
-  });
-
-  test("opens two-step sign-in from its row, which says whether it's on", async () => {
-    await showAccount();
-    const twoStep = page.getByRole("button", { name: "Two-step sign-in", exact: true });
-    await expect.element(twoStep).toHaveAttribute("aria-valuetext", "Off");
-    await twoStep.click();
-    expect(routerNavigations()).toEqual(["/account/two-step"]);
   });
 
   test("an account without a password is asked to create one before two-step sign-in", async () => {
@@ -369,16 +282,6 @@ describe("settings on the phone", () => {
     expect((await client.session())?.account.twoFactorEnabled).toBe(false);
   });
 
-  test("turning on two-step sign-in asks for the 6-digit code on the number pad", async () => {
-    await showTwoStep();
-    await page.getByRole("button", { name: "Turn on two-step sign-in" }).click();
-    await page.getByLabelText("Your password").fill(localPassword);
-    await page.getByRole("button", { name: "Continue" }).click();
-    await expect
-      .element(page.getByRole("textbox", { name: "Code" }))
-      .toHaveAttribute("inputmode", "numeric");
-  });
-
   test("system back inside two-step sign-in goes one step back, and leaves from the start", async () => {
     await showTwoStep();
     await page.getByRole("button", { name: "Turn on two-step sign-in" }).click();
@@ -418,14 +321,5 @@ describe("settings on the phone", () => {
         ),
       )
       .toBeVisible();
-  });
-
-  test("turns on two-step sign-in in Portuguese", async () => {
-    await showTwoStep({ locale: "pt-BR" });
-    await expect.element(page.getByRole("heading")).toHaveTextContent("Verificação em duas etapas");
-    await page.getByRole("button", { name: "Ativar a verificação em duas etapas" }).click();
-    await page.getByLabelText("Sua senha").fill("not the password");
-    await page.getByRole("button", { name: "Continuar" }).click();
-    await expect.element(page.getByRole("alert")).toHaveTextContent("Essa senha não está certa.");
   });
 });

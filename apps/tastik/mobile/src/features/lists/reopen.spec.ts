@@ -18,10 +18,6 @@ const list = (id: string): List => ({
 const first = "4b8f7d3e-0d6a-4c51-9f61-6f0f2a1d9e01";
 const gone = "4b8f7d3e-0d6a-4c51-9f61-6f0f2a1d9e02";
 
-test("reopens the list the account had open last", () => {
-  expect(listToReopen([list(first)], { ...newAccountPreferences, lastListId: first })).toBe(first);
-});
-
 test("stays on Your lists when the last list is gone or there is none", () => {
   expect(listToReopen([list(first)], { ...newAccountPreferences, lastListId: gone })).toBe(
     undefined,

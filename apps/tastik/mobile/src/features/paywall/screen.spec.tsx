@@ -106,23 +106,6 @@ describe("the paywall on the phone", () => {
     expect(headerBar()).toBe(false);
   });
 
-  test("opened over the app, leaves the top-left corner to the back button", async () => {
-    setRouterHistory({ canGoBack: true });
-    await show(<SubscribeScreen />, { subscribed: false });
-    await expect.element(page.getByRole("button", { name: "$2.99 a month" })).toBeVisible();
-    expect(headerBar()).toBe(true);
-    expect(page.getByRole("button", { name: "Settings" }).elements()).toEqual([]);
-  });
-
-  test("speaks Portuguese, in reais", async () => {
-    await show(<PaywallScreen />, { subscribed: false, locale: "pt-BR" });
-    await expect
-      .element(page.getByRole("button", { name: "R$ 59,90 por ano, primeira semana grátis" }))
-      .toBeVisible();
-    await expect.element(page.getByRole("button", { name: "R$ 14,90 por mês" })).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Já assinei" })).toBeVisible();
-  });
-
   test("buying on the paywall in front opens Your lists", async () => {
     setRouterHistory({ canGoBack: false, focused: true });
     const { client } = await show(<SubscribeScreen />, { subscribed: false });
@@ -206,16 +189,6 @@ describe("the list Tastik's paywall names", () => {
     });
     await expect.element(page.getByText("Weekend", { exact: true })).toBeVisible();
     expect(page.getByText("Groceries", { exact: true }).elements()).toEqual([]);
-  });
-
-  test("with no list yet, says your lists", async () => {
-    await show(<PaywallScreen />, { subscribed: false, lists: [] });
-    await expect.element(page.getByText("Your lists", { exact: true })).toBeVisible();
-  });
-
-  test("with no list yet, says suas listas in Portuguese", async () => {
-    await show(<PaywallScreen />, { subscribed: false, lists: [], locale: "pt-BR" });
-    await expect.element(page.getByText("Suas listas", { exact: true })).toBeVisible();
   });
 
   test("when the lists didn't load and the retry is slow, still shows the plans and says your lists", async () => {

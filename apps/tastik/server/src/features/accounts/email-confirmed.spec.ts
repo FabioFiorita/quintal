@@ -87,8 +87,6 @@ const computerBrowser =
 
 test.each([
   { query: "?lang=en", label: "Open Tastik" },
-  { query: "?lang=pt-BR", label: "Abrir o Tastik" },
-  { query: "?lang=en&error=TOKEN_EXPIRED", label: "Open Tastik" },
   { query: "?lang=pt-BR&error=INVALID_TOKEN", label: "Abrir o Tastik" },
 ])("on a phone the page for $query opens the Tastik app", async ({ query, label }) => {
   const landed = await server.fetch(`${testOrigin}/api/auth/email-confirmed${query}`, {

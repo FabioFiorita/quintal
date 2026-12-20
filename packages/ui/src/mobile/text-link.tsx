@@ -27,7 +27,7 @@ export function LinkLook({
   );
 }
 
-export type TextLinkProps = {
+type TextLinkProps = {
   readonly label: string;
   readonly accessibilityLabel?: string;
 } & ({ readonly href: Href & string } | { readonly url: string });

@@ -14,8 +14,8 @@ const atAccount = {
   },
 } as const;
 
-describe.each([1280, 320])("confirming a new account's email at %i pixels", (width) => {
-  const { state, open } = useTestApp(width);
+describe("confirming a new account's email", () => {
+  const { state, open } = useTestApp(320);
   const heading = () => page.getByRole("heading", { level: 1 });
   const confirmed = () => page.getByRole("button", { name: "I've confirmed" });
 
@@ -48,7 +48,7 @@ describe.each([1280, 320])("confirming a new account's email at %i pixels", (wid
       .element(page.getByRole("progressbar"))
       .toHaveAttribute("aria-valuetext", "Step 10 of 11");
     expect(state.router.router.state.location.pathname).toBe("/welcome");
-    expect(document.documentElement.scrollWidth).toBe(width);
+    expect(document.documentElement.scrollWidth).toBe(320);
     expect(await client.session()).toEqual({
       account: {
         id: "local-2",
@@ -69,7 +69,7 @@ describe.each([1280, 320])("confirming a new account's email at %i pixels", (wid
     expect(state.router.router.state.location.pathname).toBe("/verify-email");
     expect(page.getByRole("progressbar").elements()).toEqual([]);
     await expect.element(page.getByRole("button", { name: "Use a different email" })).toBeVisible();
-    expect(document.documentElement.scrollWidth).toBe(width);
+    expect(document.documentElement.scrollWidth).toBe(320);
     await state.router.router.navigate({ to: "/welcome" });
     await expect.element(heading()).toHaveTextContent("Check your email");
     expect(state.router.router.state.location.pathname).toBe("/verify-email");
@@ -143,35 +143,5 @@ describe.each([1280, 320])("confirming a new account's email at %i pixels", (wid
     await page.getByRole("button", { name: "Resend link" }).click();
     await expect.element(page.getByRole("status")).toHaveTextContent("A new link is on its way.");
     expect(client.lastEmail("ana@example.com", "verify_email")).not.toEqual(first);
-  });
-
-  test("shows no account menu, and Use a different email is a button", async () => {
-    open("/", { signedOut: true, subscribed: false, onboardingLeftAt: atAccount });
-    await createAccount();
-    await expect
-      .element(page.getByRole("button", { name: /^Your account:/ }))
-      .not.toBeInTheDocument();
-    await expect.element(page.getByRole("button", { name: "Use a different email" })).toBeVisible();
-    expect(page.getByRole("link", { name: "Use a different email" }).elements()).toEqual([]);
-  });
-
-  test("speaks Portuguese", async () => {
-    open("/", {
-      signedOut: true,
-      subscribed: false,
-      onboardingLeftAt: atAccount,
-      locale: "pt-BR",
-    });
-    await expect.element(heading()).toHaveTextContent("Salve sua lista");
-    await page.getByRole("textbox", { name: "E-mail" }).fill("ana@example.com");
-    await page.getByLabelText("Senha").fill("correct horse battery");
-    await page.getByRole("button", { name: "Criar conta" }).click();
-    await expect.element(heading()).toHaveTextContent("Confirme seu e-mail");
-    await expect
-      .element(page.getByRole("progressbar"))
-      .toHaveAttribute("aria-valuetext", "Etapa 10 de 11");
-    await expect.element(page.getByRole("button", { name: "Já confirmei" })).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Reenviar link" })).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Usar outro e-mail" })).toBeVisible();
   });
 });

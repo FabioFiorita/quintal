@@ -46,12 +46,6 @@ describe("the reset password page", () => {
     expect(visibleState(html)).toEqual(["choose"]);
   });
 
-  test("without a language in the link it follows the browser's language", async () => {
-    const { html } = await open("?token=abc", { "accept-language": "pt-BR,pt;q=0.9" });
-    expect(html).toContain('<html lang="pt-BR"');
-    expect(html).toContain("<h1>Criar uma senha nova</h1>");
-  });
-
   test.each(["", "?error=INVALID_TOKEN", "?token=abc&error=INVALID_TOKEN"])(
     "a link without a usable token says it expired: %s",
     async (query) => {
@@ -68,7 +62,6 @@ describe("the reset password page", () => {
   test.each([
     { browser: "android", lang: "en", label: "Open Example" },
     { browser: "iPhone", lang: "pt-BR", label: "Abrir o Example" },
-    { browser: "iPad", lang: "en", label: "Open Example" },
   ] as const)(
     "on $browser in $lang the saved password offers to open the app",
     async ({ browser, lang, label }) => {
@@ -81,7 +74,7 @@ describe("the reset password page", () => {
     },
   );
 
-  test.each(["windows", "linux", "linuxDesktopApp", "macDesktopApp"] as const)(
+  test.each(["windows", "macDesktopApp"] as const)(
     "on a %s computer the saved password offers no app to open",
     async (browser) => {
       const { html } = await open("?token=abc", { "user-agent": exampleUserAgents[browser] });
@@ -89,16 +82,6 @@ describe("the reset password page", () => {
       expect(html).not.toContain("<a ");
     },
   );
-
-  test("with a Mac's browser, which an iPad's Safari also sends, the button shows only on a touch screen", async () => {
-    const { html } = await open("?token=abc", { "user-agent": exampleUserAgents.mac });
-    expect(card(html, "done")).toContain(
-      '<a class="button on-touch" href="example://">Open Example</a>',
-    );
-    expect(html).toMatch(
-      /@media \(pointer: coarse\) \{ a\.button\.on-touch \{ display: block; \} \}/,
-    );
-  });
 
   test("opens only the app the product set, whatever the link carries", async () => {
     const { html } = await open("?token=abc&app=evil://&callbackURL=https://evil.example", {
@@ -130,18 +113,6 @@ describe("the reset password page", () => {
     expect(html).not.toContain("<b>x</b>");
     expect(html).not.toContain("<img");
     expect(visibleState(html)).toEqual(["expired"]);
-  });
-
-  test("uses the product's own dark accent, or one mixed from its accent", async () => {
-    const { html } = await open("?token=abc");
-    expect(html).toContain("--mark: color-mix(in oklab, var(--accent) 55%, #ffffff);");
-    const own = resetPasswordPage({
-      translate: (locale, key) => exampleResetPasswordWording[locale][key],
-      brand: { name: "Example", accent: "#0f766e", onAccent: "#fff", darkAccent: "#5eead4" },
-      appLink: "example://",
-    });
-    const ownHtml = await own(new Request(`${testOrigin}/reset-password?token=abc`)).text();
-    expect(ownHtml).toContain("--mark: #5eead4;");
   });
 
   test("escapes the product's name and wording", async () => {

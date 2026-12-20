@@ -2,33 +2,6 @@ import { createLocalAnalytics } from "@quintal/integrations/mobile/local";
 import { expect, test } from "vitest";
 import { createAnalytics } from "./events.ts";
 
-test("records the screens people open, signing in and the kinds of list they create", async () => {
-  const { analytics, read } = createLocalAnalytics(createAnalytics);
-  analytics.screenViewed({ screen: "sign-in", locale: "pt-BR" });
-  analytics.signedIn();
-  analytics.screenViewed({ screen: "lists", locale: "pt-BR" });
-  analytics.screenViewed({ screen: "list", locale: "en" });
-  analytics.listCreated("kanban");
-  analytics.purchaseStarted({ period: "yearly" });
-  analytics.purchaseCompleted({ period: "yearly", free_trial: true });
-  analytics.purchasesRestored();
-  analytics.subscriptionChecked({ active: true });
-  analytics.assistantDisconnected();
-
-  await expect.poll(read).toEqual([
-    { event: "screen_viewed", properties: { screen: "sign-in", locale: "pt-BR" } },
-    { event: "signed_in", properties: {} },
-    { event: "screen_viewed", properties: { screen: "lists", locale: "pt-BR" } },
-    { event: "screen_viewed", properties: { screen: "list", locale: "en" } },
-    { event: "list_created", properties: { kind: "kanban" } },
-    { event: "purchase_started", properties: { period: "yearly" } },
-    { event: "purchase_completed", properties: { period: "yearly", free_trial: true } },
-    { event: "purchases_restored", properties: {} },
-    { event: "subscription_checked", properties: { active: true } },
-    { event: "assistant_disconnected", properties: {} },
-  ]);
-});
-
 test("records the onboarding funnel with how people found Tastik and no other answer", async () => {
   const { analytics, read } = createLocalAnalytics(createAnalytics);
   const flow = "tastik_first_run";

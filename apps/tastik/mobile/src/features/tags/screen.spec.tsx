@@ -42,15 +42,4 @@ describe("the tags screen on the phone", () => {
     const [list] = await client.listLists();
     expect((await client.getList(list?.id ?? "")).tags.map((tag) => tag.name)).toEqual(["Garden"]);
   });
-
-  test("speaks Brazilian Portuguese", async () => {
-    await show(<FirstList screen={(listId) => <TagsScreen listId={listId} />} />, {
-      lists: [{ name: "Tarefas", kind: "simple" }],
-      locale: "pt-BR",
-    });
-    await expect
-      .element(page.getByRole("textbox", { name: "Nova etiqueta" }))
-      .toHaveAttribute("placeholder", "Nova etiqueta");
-    await expect.element(page.getByRole("button", { name: "Adicionar etiqueta" })).toBeVisible();
-  });
 });

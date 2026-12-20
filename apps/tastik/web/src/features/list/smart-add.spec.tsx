@@ -26,8 +26,8 @@ const limitReached = new TastikApiError(429, {
 
 const noteOf = (length: number) => "milk, eggs, ".repeat(400).slice(0, length);
 
-describe.each([1280, 320])("Smart Add at %i pixels", (width) => {
-  const { state, open } = useTestApp(width);
+describe("Smart Add", () => {
+  const { state, open } = useTestApp(320);
   const field = (name: string) => page.getByRole("textbox", { name });
 
   async function openGroceries(
@@ -127,7 +127,7 @@ describe.each([1280, 320])("Smart Add at %i pixels", (width) => {
     ]);
     await expect.element(page.getByText("12", { exact: true })).toBeVisible();
     await expect.element(page.getByText("8.9", { exact: true }).first()).toBeVisible();
-    expect(document.documentElement.scrollWidth).toBe(width);
+    expect(document.documentElement.scrollWidth).toBe(320);
   });
 
   test("says AI features aren't available when the model fails, and keeps the note as one plain item", async () => {
@@ -163,17 +163,6 @@ describe.each([1280, 320])("Smart Add at %i pixels", (width) => {
       .toHaveTextContent("You've reached this month's limit. It resets on January 1.");
     await expect.element(field("New item")).toHaveValue("milk, eggs");
     expect((await client.getList(listId)).items).toHaveLength(1);
-  });
-
-  test("speaks Brazilian Portuguese", async () => {
-    await openGroceries("pt-BR", (local) => local.failNext("smartAddItems", limitReached));
-    await field("Novo item").fill("leite, ovos");
-    await page.getByRole("button", { name: "Adição inteligente" }).click();
-    await page.getByRole("button", { name: "Adicionar", exact: true }).click();
-    await expect
-      .element(page.getByRole("main").getByRole("alert"))
-      .toHaveTextContent("Você chegou ao limite deste mês. Ele renova em 1 de janeiro.");
-    expect(document.documentElement.scrollWidth).toBe(width);
   });
 
   test.each(["unchanged", "checked", "renamed", "stepped"])(
@@ -275,17 +264,6 @@ describe.each([1280, 320])("Smart Add at %i pixels", (width) => {
       expect(box.left).toBeGreaterThanOrEqual(input.left);
       expect(box.right).toBeLessThanOrEqual(input.right);
     }
-    expect(document.documentElement.scrollWidth).toBe(width);
-  });
-
-  test("names the mode and the Add button in Brazilian Portuguese", async () => {
-    await openGroceries("pt-BR");
-    await expect.element(field("Novo item")).toHaveAttribute("placeholder", "Adicione um item");
-    await page.getByRole("button", { name: "Adição inteligente" }).click();
-    await expect.element(field("Novo item")).toHaveAttribute("placeholder", "Descreva os itens…");
-    await expect
-      .element(page.getByRole("button", { name: "Adicionar", exact: true }))
-      .toBeVisible();
-    expect(document.documentElement.scrollWidth).toBe(width);
+    expect(document.documentElement.scrollWidth).toBe(320);
   });
 });

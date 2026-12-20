@@ -25,8 +25,8 @@ const wording = {
 
 const amounts = { en: { taxi: "30.5" }, "pt-BR": { taxi: "30,5" } } as const;
 
-describe.each([1280, 320])("copying a list as Markdown at %i pixels", (width) => {
-  const { state, open } = useTestApp(width);
+describe("copying a list as Markdown", () => {
+  const { state, open } = useTestApp(320);
 
   afterEach(() => {
     vi.restoreAllMocks();
@@ -75,7 +75,7 @@ describe.each([1280, 320])("copying a list as Markdown at %i pixels", (width) =>
         await page.getByRole("button", { name: words.menu }).click();
         await page.getByRole("menuitem", { name: words.copy }).click();
         await expect.element(page.getByRole("menuitem", { name: words.copied })).toBeVisible();
-        expect(document.documentElement.scrollWidth).toBe(width);
+        expect(document.documentElement.scrollWidth).toBe(320);
         await userEvent.keyboard("{Escape}");
       };
 

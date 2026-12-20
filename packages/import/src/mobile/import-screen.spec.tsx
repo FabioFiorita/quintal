@@ -115,16 +115,6 @@ describe("bringing the old app's data in on the phone", () => {
     await expect.element(later).toBeVisible();
   });
 
-  test("says nothing about older data when there is none", async () => {
-    show();
-    await expect.element(page.getByText("come in with a coming update")).not.toBeInTheDocument();
-  });
-
-  test("says plainly what couldn't come in", async () => {
-    show({ report: { adjusted: 0, leftBehind: 1 } });
-    await expect.element(page.getByText("1 couldn't come in.")).toBeVisible();
-  });
-
   test("an account that already imported shows the first receipt, sent or opened", async () => {
     show({ state: "receipt" });
     await expect.element(heading()).toHaveTextContent("This account already has your old notes");

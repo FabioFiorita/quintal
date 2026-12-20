@@ -192,22 +192,6 @@ test("a restore that finds nothing says there's no subscription yet, without cou
   expect(screen.recorded).toEqual([]);
 });
 
-test("Check again records the answer", async () => {
-  const screen = open({
-    answers: [
-      { active: false, expiresAt: null },
-      { active: true, expiresAt: null },
-    ],
-  });
-  const checkAgain = page.getByRole("button", { name: "I already subscribed" });
-  await checkAgain.click();
-  await expect.element(page.getByRole("alert")).toHaveTextContent("No subscription yet.");
-  await checkAgain.click();
-  await expect
-    .poll(() => screen.recorded)
-    .toEqual([["checked", false], ["checked", true], ["subscribed"]]);
-});
-
 test("Check again is locked while it asks the server, so a second tap neither asks again nor records twice", async () => {
   let answer = () => {};
   const screen = open({

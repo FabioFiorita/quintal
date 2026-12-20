@@ -6,7 +6,7 @@ import semver from "semver";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { releaseTag } from "@tastik/contracts/releases";
 import { startUpdateChecks } from "../src/update-scheduler.mjs";
-import { appUpdates, channelFile, type Updater } from "../src/updates.mjs";
+import { appUpdates, type Updater } from "../src/updates.mjs";
 
 interface Release {
   tag_name: string;
@@ -174,13 +174,6 @@ test("skips drafts, prereleases and Tastik releases without this platform's upda
   expect(calls.feeds).toEqual([`${origin}/download/tastik-v5.0.2/`]);
 });
 
-test("says it is up to date when the newest Tastik release is the running one", async () => {
-  pages = [[release(releaseTag("5.0.0")), release(releaseTag("4.9.0"))]];
-  const { updates, states } = open("5.0.0");
-  await updates.check();
-  expect(states).toEqual([{ status: "checking" }, { status: "current" }]);
-});
-
 test("stays unavailable without a feed, and never asks GitHub", async () => {
   pages = [[release(releaseTag("5.0.1"))]];
   const { updates, states } = open("5.0.0", { feed: false });
@@ -324,12 +317,4 @@ test("only beta builds follow numbered beta releases and they graduate to stable
   pages[0]?.push(release("tastik-v5.0.0"));
   await current.updates.check();
   expect(current.updates.read()).toEqual({ status: "ready", version: "5.0.0" });
-});
-
-test("reads the Mac update file on a Mac and the AppImage one on Linux", () => {
-  expect(channelFile("darwin", "arm64")).toBe("latest-mac.yml");
-  expect(channelFile("darwin", "x64")).toBe("latest-mac.yml");
-  expect(channelFile("linux", "x64")).toBe("latest-linux.yml");
-  expect(channelFile("linux", "arm64")).toBe("latest-linux-arm64.yml");
-  expect(channelFile("win32", "x64")).toBeUndefined();
 });

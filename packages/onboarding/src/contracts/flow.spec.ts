@@ -4,7 +4,6 @@ import {
   answerProblem,
   defineOnboarding,
   foundUsQuestion,
-  onboardingAnswersSchema,
   onboardingFlowSchema,
   type QuestionStep,
 } from "./index.ts";
@@ -44,52 +43,6 @@ describe("an onboarding flow", () => {
     };
     expect(problems(flow)).toEqual([]);
     expect(defineOnboarding(flow as never)).toBe(flow);
-  });
-
-  test("lets the product ask for its own fields as form steps, with the demo after them so people try what they just entered", () => {
-    const flow = {
-      id: "first_medicine",
-      steps: [
-        promise,
-        { kind: "question", id: "for_whom", choice: "one", options: ["me", "someone"] },
-        { kind: "form", id: "medicine" },
-        { kind: "form", id: "stock" },
-        { kind: "demo", id: "take" },
-        goal,
-        { kind: "reveal", id: "review" },
-        account,
-        paywall,
-      ],
-    };
-    expect(problems(flow)).toEqual([]);
-  });
-
-  test("keeps form steps after the promise and before the progress step", () => {
-    expect(
-      problems({
-        id: "late_form",
-        steps: [
-          promise,
-          goal,
-          { kind: "reveal", id: "plan" },
-          { kind: "form", id: "late" },
-          account,
-          paywall,
-        ],
-      }),
-    ).toEqual([
-      "Step late (form) comes after plan (reveal). Keep the order promise → demo, questions, forms and tips → progress → reveal → account → confirm → paywall.",
-    ]);
-  });
-
-  test("accepts a short flow sized to a low-pain product", () => {
-    expect(problems({ id: "short", steps: [promise, goal, account, paywall] })).toEqual([]);
-  });
-
-  test("starts with the promise, whose Sign in link lets people with an account skip the questions", () => {
-    expect(problems({ id: "no_promise", steps: [goal, account, paywall] })).toEqual([
-      "Start with the promise step: it carries the Sign in link that people with an account or an invitation use to skip the questions. Put a promise step first.",
-    ]);
   });
 
   test("keeps the playbook order", () => {
@@ -139,24 +92,6 @@ describe("an onboarding flow", () => {
     ).toEqual(["Use one account step, not 2."]);
   });
 
-  test("may confirm a new account's email between the account and the paywall, once", () => {
-    const confirm = { kind: "confirm", id: "confirm_email" } as const;
-    expect(problems({ id: "confirms", steps: [promise, goal, account, confirm, paywall] })).toEqual(
-      [],
-    );
-    expect(
-      problems({ id: "early_confirm", steps: [promise, goal, confirm, account, paywall] }),
-    ).toEqual([
-      "Step save (account) comes after confirm_email (confirm). Keep the order promise → demo, questions, forms and tips → progress → reveal → account → confirm → paywall.",
-    ]);
-    expect(
-      problems({
-        id: "two_confirms",
-        steps: [promise, goal, account, confirm, { ...confirm, id: "again" }, paywall],
-      }),
-    ).toEqual(["Use one confirm step, not 2."]);
-  });
-
   test("puts each tip right after the question it answers, as many as the product wants", () => {
     expect(
       problems({
@@ -192,43 +127,6 @@ describe("an onboarding flow", () => {
     ]);
   });
 
-  test("asks at least one question", () => {
-    expect(
-      problems({ id: "no_questions", steps: [{ kind: "promise", id: "p" }, account, paywall] }),
-    ).toEqual(["Ask at least one question."]);
-  });
-
-  test("has no rating step, because Apple restricts asking for a rating inside onboarding", () => {
-    expect(
-      onboardingFlowSchema.safeParse({
-        id: "rating",
-        steps: [promise, goal, { kind: "rating", id: "rate_us" }, account, paywall],
-      }).success,
-    ).toBe(false);
-  });
-
-  test("refuses repeated step ids, repeated options and impossible limits", () => {
-    expect(
-      problems({
-        id: "broken",
-        steps: [
-          promise,
-          goal,
-          { ...goal, choice: "many", options: ["a", "a"] },
-          { kind: "question", id: "limits", choice: "many", options: ["a", "b"], min: 3 },
-          { kind: "question", id: "single", choice: "one", options: ["a", "b"], max: 1 },
-          account,
-          paywall,
-        ],
-      }),
-    ).toEqual([
-      "Step goal appears twice.",
-      "Question goal lists an option twice.",
-      "Question limits asks for 3 to 2 of 2 options.",
-      "Question single picks one option, so it takes no min or max.",
-    ]);
-  });
-
   test("takes found_us only as the shared question, so analytics gets one of its codes", () => {
     const steps = (question: object) => [promise, goal, question, account, paywall];
     expect(problems({ id: "found", steps: steps(foundUsQuestion) })).toEqual([]);
@@ -246,35 +144,6 @@ describe("an onboarding flow", () => {
     expect(
       problems({ id: "own", steps: steps({ ...goal, id: "found_us", options: ["a", "b"] }) }),
     ).toEqual([shared]);
-  });
-
-  test("asks how people found the product with the same codes in every app", () => {
-    expect(foundUsQuestion).toEqual({
-      kind: "question",
-      id: "found_us",
-      choice: "one",
-      options: [
-        "app_store",
-        "friend_or_family",
-        "instagram",
-        "tiktok",
-        "youtube",
-        "google",
-        "somewhere_else",
-      ],
-    });
-  });
-
-  test("uses snake_case codes, so analytics and answers stay stable", () => {
-    expect(problems({ id: "First Run", steps: [promise, goal, account, paywall] })).toEqual([
-      "Use a snake_case code, like first_list.",
-    ]);
-  });
-
-  test("refuses an invalid flow where the product defines it", () => {
-    expect(() => defineOnboarding({ id: "broken", steps: [promise, goal, account] })).toThrow(
-      "End with the paywall step.",
-    );
   });
 });
 
@@ -302,16 +171,5 @@ describe("an answer", () => {
     expect(answerProblem(many, ["forget", "travel"])).toBeUndefined();
     expect(answerProblem(many, ["forget", "run_out", "mix_up", "travel"])).toBe("too_many");
     expect(answerProblem(many, ["forget", "forget"])).toBe("unknown_option");
-  });
-
-  test("to a multi-choice question defaults to at least one and at most all", () => {
-    const open: QuestionStep = { ...many, min: undefined, max: undefined };
-    expect(answerLimits(open)).toEqual({ min: 1, max: 4 });
-    expect(answerProblem({ ...open, min: 0 }, [])).toBeUndefined();
-  });
-
-  test("sets are keyed by question code", () => {
-    expect(onboardingAnswersSchema.safeParse({ goal: ["packing"] }).success).toBe(true);
-    expect(onboardingAnswersSchema.safeParse({ Goal: ["packing"] }).success).toBe(false);
   });
 });

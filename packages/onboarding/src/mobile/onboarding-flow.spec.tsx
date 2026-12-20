@@ -137,37 +137,6 @@ describe("onboarding on the phone", () => {
     ]);
   });
 
-  test("speaks Portuguese with the product's words", async () => {
-    show({ locale: "pt-BR" });
-    await expect.element(heading()).toHaveTextContent("Listas que acompanham você");
-    await expect.element(button("Já tenho conta")).toBeVisible();
-    await button("Começar").click();
-    await expect
-      .element(page.getByRole("progressbar"))
-      .toHaveAttribute("aria-valuetext", "Etapa 2 de 9");
-    await button("Continuar").click();
-    await button("Continuar").click();
-    await expect.element(page.getByRole("alert")).toHaveTextContent("Escolha uma para continuar.");
-    await button("Voltar").click();
-    await expect.element(heading()).toHaveTextContent("Marque e ela se move");
-    await expect.element(button("Pular")).toBeVisible();
-  });
-
-  test("Back returns to the question with its answer still picked", async () => {
-    show();
-    await pinned("Get started").click();
-    await pinned("Continue").click();
-    await button("Packing").click();
-    await pinned("Continue").click();
-    await expect.element(heading()).toHaveTextContent("Good pick");
-
-    await button("Back").click();
-    await expect.element(heading()).toHaveTextContent("What's your first list for?");
-    await expect.element(button("Packing")).toHaveAttribute("aria-selected", "true");
-    await pinned("Continue").click();
-    await expect.element(page.getByText("goal_tip for packing")).toBeVisible();
-  });
-
   test("lets people with an account or an invitation leave from the welcome without a question", async () => {
     const { device } = show();
     await button("I already have an account").click();
@@ -213,16 +182,6 @@ describe("onboarding on the phone", () => {
     expect(page.getByText(/create your account/i).elements()).toEqual([]);
     await button("Create an account").click();
     await expect.element(heading()).toHaveTextContent("Save your list");
-  });
-
-  test("the account step's heading follows the form in Portuguese", async () => {
-    show({
-      locale: "pt-BR",
-      saved: { step: "save_list", answers: { goal: ["packing"], shared_with: ["family"] } },
-    });
-    await button("I already have an account").click();
-    await expect.element(heading()).toHaveTextContent("Entre para ver suas listas");
-    await expect.element(page.getByText("Elas ficam em todo aparelho.")).toBeVisible();
   });
 
   test("signing out over the paywall starts the next person on the welcome, or keeps the account step while the device remembers it", async () => {

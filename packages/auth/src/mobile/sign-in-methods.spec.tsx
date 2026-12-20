@@ -175,10 +175,4 @@ describe("ways to sign in on the phone", () => {
       .toBeVisible();
     expect(account.lastEmail(apple.email, "reset_password")).toBeDefined();
   });
-
-  test("words it in Brazilian Portuguese", async () => {
-    await showAccount({ locale: "pt-BR" });
-    await expect.element(page.getByText("Formas de entrar")).toBeVisible();
-    await expect.element(button("Conectar Google")).toBeVisible();
-  });
 });

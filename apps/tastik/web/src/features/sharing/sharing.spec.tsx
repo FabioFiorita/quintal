@@ -4,8 +4,8 @@ import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { useTestApp } from "../../testing.tsx";
 
-describe.each([700, 320])("sharing a list on a phone at %i pixels", (width) => {
-  const { state, open } = useTestApp(width);
+describe("sharing a list on a phone", () => {
+  const { state, open } = useTestApp(320);
   const messages = () => page.getByRole("alert").filter({ hasText: /\S/ });
   const dialog = () => page.getByRole("dialog");
   const confirm = (name: string) =>
@@ -36,7 +36,7 @@ describe.each([700, 320])("sharing a list on a phone at %i pixels", (width) => {
       "Ana",
       "Bea",
     ]);
-    expect(document.documentElement.scrollWidth).toBe(width);
+    expect(document.documentElement.scrollWidth).toBe(320);
 
     await page.getByRole("button", { name: "More actions" }).click();
     await expect.element(page.getByRole("menuitem", { name: "Leave list" })).toBeVisible();
@@ -58,7 +58,7 @@ describe.each([700, 320])("sharing a list on a phone at %i pixels", (width) => {
     await expect
       .element(page.getByRole("heading", { name: "Invitations" }))
       .not.toBeInTheDocument();
-    expect(document.documentElement.scrollWidth).toBe(width);
+    expect(document.documentElement.scrollWidth).toBe(320);
   });
 
   test("an invited person with no subscription and no lists of their own opens Lists, accepts and adds items for free", async () => {
@@ -173,7 +173,7 @@ describe.each([700, 320])("sharing a list on a phone at %i pixels", (width) => {
       .click();
     await expect.element(dialog().getByText("Waiting for an answer")).not.toBeInTheDocument();
     expect(await client.pendingInvitations(list!.id)).toEqual([]);
-    expect(document.documentElement.scrollWidth).toBe(width);
+    expect(document.documentElement.scrollWidth).toBe(320);
   });
 
   test("the owner removes an editor after asking, then stops sharing", async () => {

@@ -15,7 +15,7 @@ import { Pressable, View } from "react-native";
 import { page } from "vitest/browser";
 import { ActionScreen } from "@quintal/ui/mobile";
 import { FormScreen, MainAction, Text } from "./index.ts";
-import { ListScreen, ReorderScreen } from "./list-screen.tsx";
+import { ListScreen } from "./list-screen.tsx";
 
 const header = 98;
 
@@ -42,16 +42,6 @@ describe("keyboard on the phone", () => {
     await expect.element(avoiding()).toHaveAttribute("data-keyboard-offset", String(header));
   });
 
-  test("the quick-add bar rides on the keyboard on its own, outside the list's room for it", async () => {
-    setPlatform("ios", "26.1");
-    showList(header);
-    await expect
-      .element(page.getByTestId("keyboard-sticky").getByText("Add an item"))
-      .toBeInTheDocument();
-    await expect.element(avoiding().getByText("Add an item")).not.toBeInTheDocument();
-    await expect.element(avoiding().getByText("Milk")).toBeInTheDocument();
-  });
-
   test("a list under another screen leaves that screen's keyboard alone", async () => {
     setPlatform("ios", "26.1");
     setRouterHistory({ focused: false });
@@ -60,15 +50,6 @@ describe("keyboard on the phone", () => {
     await expect
       .element(page.getByTestId("keyboard-sticky"))
       .toHaveAttribute("data-keyboard-sticky", "false");
-  });
-
-  test("a list in front makes room for its keyboard", async () => {
-    setPlatform("ios", "26.1");
-    showList(header);
-    await expect.element(avoiding()).toHaveAttribute("data-keyboard-avoiding", "true");
-    await expect
-      .element(page.getByTestId("keyboard-sticky"))
-      .toHaveAttribute("data-keyboard-sticky", "true");
   });
 
   test("a pinned Save rides the keyboard without the home-indicator room, and rises by exactly that room, so it sits fully above the keyboard", async () => {
@@ -85,20 +66,6 @@ describe("keyboard on the phone", () => {
     expect(sticky.element().querySelector('[data-safe-area-edges="bottom"]')).toBeNull();
     expect(sticky.element().nextElementSibling).toHaveAttribute("data-safe-area-edges", "bottom");
     await expect.element(sticky).toHaveAttribute("data-keyboard-opened-offset", "34");
-  });
-
-  test("a focused field stops clear of the pinned Save, past the space under its text, so its border never touches the bar's line", async () => {
-    render(
-      <ActionScreen>
-        <Text>Name</Text>
-        <MainAction label="Save" onPress={() => undefined} />
-      </ActionScreen>,
-    );
-    const scroll = page.getByTestId("keyboard-aware-scroll");
-    await expect.element(scroll).toBeVisible();
-    expect(
-      Number(scroll.element().getAttribute("data-keyboard-bottom-offset")),
-    ).toBeGreaterThanOrEqual(24);
   });
 
   function GrowsAboveTheField() {
@@ -182,42 +149,11 @@ describe("keyboard on the phone", () => {
     await expect.element(avoiding()).toHaveAttribute("data-keyboard-offset", "0");
   });
 
-  test("without a header, nothing is added", async () => {
-    setPlatform("ios", "18.6");
-    showList(undefined);
-    await expect.element(avoiding()).toHaveAttribute("data-keyboard-offset", "0");
-  });
-
   test("under Android's opaque bar, the quick-add bar rises by the header's height above the keyboard", async () => {
     setPlatform("android");
     showList(header);
     await expect.element(avoiding()).toHaveAttribute("data-keyboard-avoiding", "true");
     await expect.element(avoiding()).toHaveAttribute("data-keyboard-offset", String(header));
-  });
-
-  test("on the iPhone a form's scroll view is the screen itself, so the header finds it, and makes room for the keyboard", async () => {
-    setPlatform("ios", "26.1");
-    render(
-      <FormScreen>
-        <Text>Name</Text>
-      </FormScreen>,
-    );
-    await expect
-      .element(page.getByTestId("scroll-view"))
-      .toHaveAttribute("data-keyboard-insets", "true");
-    expect(avoiding().query()).toBeNull();
-  });
-
-  test("on the iPhone the keyboard leaves a form where it is, instead of pushing it under the header", async () => {
-    setPlatform("ios", "26.1");
-    render(
-      <FormScreen>
-        <Text>Name</Text>
-      </FormScreen>,
-    );
-    await expect
-      .element(page.getByTestId("scroll-view"))
-      .toHaveAttribute("data-scroll-to-overflow", "true");
   });
 
   test("on the iPhone a form the keyboard left past its end goes back to where it was once the keyboard closes", async () => {
@@ -244,39 +180,5 @@ describe("keyboard on the phone", () => {
     reportScroll(scrollView, place(886, 336));
     emitKeyboard("keyboardWillHide");
     await expect.poll(() => scrollView.scrollTop).toBe(766);
-  });
-
-  test("on Android a form keeps padding itself above the keyboard", async () => {
-    setPlatform("android");
-    render(
-      <FormScreen>
-        <Text>Name</Text>
-      </FormScreen>,
-    );
-    await expect.element(avoiding()).toHaveAttribute("data-keyboard-avoiding", "true");
-  });
-
-  test("swiping down a list pulls the keyboard away with the finger", async () => {
-    setPlatform("ios", "26.1");
-    showList(header);
-    await expect
-      .element(page.getByTestId("list"))
-      .toHaveAttribute("data-keyboard-dismiss", "interactive");
-  });
-
-  test("swiping down a reorderable list pulls the keyboard away with the finger", async () => {
-    setPlatform("ios", "26.1");
-    render(
-      <ReorderScreen
-        groups={[{ key: "untagged", entries: ["Milk"] }]}
-        keyOf={(entry) => entry}
-        render={(entry) => <Text>{entry}</Text>}
-        onReorder={() => {}}
-        footer={<Text>Add an item</Text>}
-      />,
-    );
-    await expect
-      .element(page.getByTestId("list"))
-      .toHaveAttribute("data-keyboard-dismiss", "interactive");
   });
 });

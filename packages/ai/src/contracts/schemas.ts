@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { aiFailedCode, aiImageMimeTypes, aiLimitReachedCode } from "./codes.pure.ts";
+import { aiImageMimeTypes, aiLimitReachedCode } from "./codes.pure.ts";
 
 export const aiResetsAtSchema = z.iso
   .datetime()
@@ -26,14 +26,3 @@ export const aiLimitReachedErrorSchema = z.object({
   error: z.literal(aiLimitReachedCode),
   resetsAt: aiResetsAtSchema,
 });
-
-export const aiFailedErrorSchema = z.object({
-  error: z.literal(aiFailedCode).describe("The model failed or gave an answer that doesn't fit."),
-});
-
-export const aiErrorSchema = z.discriminatedUnion("error", [
-  aiLimitReachedErrorSchema,
-  aiFailedErrorSchema,
-]);
-
-export type AiErrorBody = z.infer<typeof aiErrorSchema>;

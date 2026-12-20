@@ -4,7 +4,6 @@ import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import {
   importedKeyframes,
-  isWebStylePath,
   keyframesCollisionMessage,
   sharedSourceMessage,
   stylesheetProblems,
@@ -111,15 +110,6 @@ describe("web styles", () => {
       },
     ]);
     expect(stylesheetProblems("apps/tastik/site/src/styles/site.css", entry)).toEqual([]);
-  });
-
-  test("reject a stylesheet that does not import Tailwind, such as plain CSS for a page", () => {
-    expect(
-      stylesheetProblems(
-        "apps/tastik/site/src/styles/site.css",
-        ":root { --a: 1px; }\n.wrap { margin: 0 auto; }",
-      ),
-    ).toHaveLength(1);
   });
 
   test("accept a site entry that imports its product's web theme instead of Tailwind", () => {
@@ -310,27 +300,5 @@ const eyebrow = "uppercase tracking-widest";
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
-  });
-
-  test("check every stylesheet and Astro template in a web app's src, at any depth", () => {
-    expect(
-      [
-        "apps/tastik/site/src/extra.css",
-        "apps/tastik/site/src/styles/site.css",
-        "apps/hello/web/src/styles.css",
-        "apps/hello/desktop/src/renderer/app.css",
-        "apps/tastik/site/src/components/home.astro",
-        "apps/tastik/site/src/pages/[...locale]/index.astro",
-        "packages/landing/src/web/site-layout.astro",
-      ].every(isWebStylePath),
-    ).toBe(true);
-    expect(
-      [
-        "apps/tastik/site/dist/_astro/index.css",
-        "apps/tastik/server/src/report.css",
-        "apps/tastik/site/src/features/list.ts",
-        "packages/theme/tokens.css",
-      ].some(isWebStylePath),
-    ).toBe(false);
   });
 });

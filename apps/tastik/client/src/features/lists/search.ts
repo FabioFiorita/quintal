@@ -7,7 +7,7 @@ export function searchable(text: string) {
   return text.trim().length >= limits.searchLength.min;
 }
 
-export function searchQueryOptions(client: TastikClient, text: string) {
+function searchQueryOptions(client: TastikClient, text: string) {
   const query = text.trim();
   return queryOptions({
     queryKey: ["tastik", "search", query] as const,

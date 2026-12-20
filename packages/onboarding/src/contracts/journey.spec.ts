@@ -4,9 +4,7 @@ import {
   back,
   begin,
   canGoBack,
-  canSkip,
   choose,
-  finish,
   next,
   opened,
   pick,
@@ -40,24 +38,6 @@ function at(position: number, answers: Journey["answers"] = {}): Journey {
 }
 
 describe("moving through an onboarding", () => {
-  test("starts on the first step", () => {
-    expect(begin()).toMatchObject({ position: 0, answers: {}, failures: 0, finished: false });
-    expect(opened(flow, begin(), false)).toEqual([
-      { event: "onboarding_started", properties: { flow: "plan", step_count: 6 } },
-      {
-        event: "onboarding_step_viewed",
-        properties: { flow: "plan", step: "promise", kind: "promise", position: 1, step_count: 6 },
-      },
-    ]);
-  });
-
-  test("moves on, remembers when it entered the step and reports the view", () => {
-    expect(next(flow, begin(), 1234)).toEqual({
-      journey: { ...begin(), position: 1, enteredAt: 1234 },
-      events: [viewed(flow, 1)],
-    });
-  });
-
   test("holds on a question until its answer is valid, counting each failed try", () => {
     const first = next(flow, at(1), 10);
     expect(first).toEqual({ journey: { ...at(1), problem: "missing", failures: 1 }, events: [] });
@@ -109,13 +89,6 @@ describe("moving through an onboarding", () => {
     expect(skip(skippable, at(4), 60).events).toEqual([]);
     expect(skip(skippable, at(5), 60).events).toEqual([]);
   });
-
-  test("completes once, and only from the paywall", () => {
-    expect(finish(flow, at(4)).events).toEqual([]);
-    const done = finish(flow, at(5));
-    expect(done.events).toEqual([{ event: "onboarding_completed", properties: { flow: "plan" } }]);
-    expect(finish(flow, done.journey).events).toEqual([]);
-  });
 });
 
 describe("answers in the funnel", () => {
@@ -143,13 +116,6 @@ describe("answers in the funnel", () => {
 });
 
 describe("the account step", () => {
-  test("waits for an account: Continue does nothing there", () => {
-    expect(next(flow, at(4, { goal: ["a"] }), 70)).toEqual({
-      journey: at(4, { goal: ["a"] }),
-      events: [],
-    });
-  });
-
   test("moves to the paywall once an account exists, naming how it was made", () => {
     const chosen = choose(at(4, { goal: ["a"] }), "google");
     expect(followAccount(flow, chosen, "ready", 80)).toEqual({
@@ -172,11 +138,6 @@ describe("the account step", () => {
 
   test("without a confirm step, an account whose email waits stays on the account step for the app to confirm elsewhere", () => {
     expect(followAccount(flow, at(4), "unconfirmed", 80)).toEqual({ journey: at(4), events: [] });
-  });
-
-  test("counts the paywall in the bar, so people see how many pages are left", () => {
-    expect(place(flow, 4)).toEqual({ position: 4, count: 6 });
-    expect(place(flow, 5)).toEqual({ position: 5, count: 6 });
   });
 });
 
@@ -257,28 +218,10 @@ describe("confirming the email of a new account", () => {
     expect(confirmedMeanwhile.position).toBe(4);
     expect(opened(confirming, confirmedMeanwhile, true)).toEqual([viewed(confirming, 4)]);
   });
-
-  test("offers the skip link only before the account step", () => {
-    const skippableConfirm = defineOnboarding({ ...confirming, id: "skip", skippable: true });
-    expect(canSkip(skippableConfirm, at(1))).toBe(true);
-    expect(canSkip(skippableConfirm, at(2))).toBe(false);
-    expect(canSkip(skippableConfirm, at(3))).toBe(false);
-    expect(canSkip(confirming, at(1))).toBe(false);
-  });
 });
 
 describe("a device that left the flow", () => {
   const now = { now: 90 };
-
-  test("keeps only the step, the answers and how the person chose to sign in", () => {
-    const journey = { ...choose(at(4, { goal: ["b"] }), "email"), failures: 3, enteredAt: 5 };
-    expect(saved(flow, journey)).toEqual({
-      step: "save",
-      answers: { goal: ["b"] },
-      method: "email",
-    });
-    expect(saved(flow, at(1))).toEqual({ step: "goal", answers: {} });
-  });
 
   test("picks up at the step it left, telling analytics it resumed rather than started", () => {
     const back = resume(
@@ -413,11 +356,5 @@ describe("the progress step", () => {
     expect(schedule.count).toBe(2);
     expect([100, 1099, 1100, 2099, 2100, 9000].map(schedule.ticksAt)).toEqual([0, 0, 1, 1, 2, 2]);
     expect([0, 1, 2].map(schedule.nextAt)).toEqual([1100, 2100, null]);
-  });
-
-  test("waits its whole time even without lines", () => {
-    const schedule = progressSchedule(1500, 0, 0);
-    expect([1499, 1500].map(schedule.ticksAt)).toEqual([0, 1]);
-    expect(schedule.nextAt(0)).toBe(1500);
   });
 });

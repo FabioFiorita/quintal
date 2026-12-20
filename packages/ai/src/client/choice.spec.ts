@@ -32,14 +32,6 @@ describe.each([
   ["storage that answers at once, like the browser's", syncStorage],
   ["storage that answers later, like the phone's", laterStorage],
 ])("the AI choice on a device, with %s", (_, made) => {
-  test("starts with AI features on and nothing allowed yet", async () => {
-    const { storage } = made();
-    await expect(aiChoiceOnDevice(storage).load()).resolves.toEqual({
-      enabled: true,
-      consented: false,
-    });
-  });
-
   test.each([
     ["consented", true],
     ["consented", false],

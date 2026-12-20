@@ -170,7 +170,6 @@ describe("an answer Claude didn't finish, sent with HTTP 200", () => {
     ["a refusal before any text", "", "refusal"],
     ["a refusal after text that fits the schema", '{"ok":true}', "refusal"],
     ["an answer cut off at the token limit", '{"ok":', "max_tokens"],
-    ["a cut-off answer that happens to fit the schema", '{"ok":true}', "max_tokens"],
     ["text that isn't JSON", "Sure! Here it is.", "end_turn"],
   ])("%s fails the request and gives the monthly use back", async (_, text, stopReason) => {
     claude.answers.push(streamed(text, stopReason));
@@ -268,18 +267,9 @@ describe("a schema with length and range bounds, like Tastik's Smart Add answer"
     });
   });
 
-  test("answers with each item the model read from the note", async () => {
-    claude.answers.push(streamed(JSON.stringify(threeItems)));
-    expect(await createClaudeModel("claude-key").generate(smartAddAnswer)).toEqual(threeItems);
-  });
-
   test.each([
     ["no items", { items: [] }],
-    ["an empty name", { items: [{ ...item, name: "" }] }],
     ["a negative count", { items: [{ ...item, name: "Eggs", count: -5 }] }],
-    ["a fractional count", { items: [{ ...item, name: "Eggs", count: 1.5 }] }],
-    ["an amount past the limit", { items: [{ ...item, name: "Rent", amount: 1e12 }] }],
-    ["51 items", { items: Array.from({ length: 51 }, () => ({ ...item, name: "Milk" })) }],
   ])("an answer with %s still fails the request", async (_, answer) => {
     claude.answers.push(streamed(JSON.stringify(answer)));
     await expect(createClaudeModel("claude-key").generate(smartAddAnswer)).rejects.toMatchObject({

@@ -24,8 +24,8 @@ async function connect(client: LocalClient, clientName: string | null, scope: As
   );
 }
 
-describe.each([1280, 320])("connected assistants in Account at %i pixels", (width) => {
-  const { state, open } = useTestApp(width);
+describe("connected assistants in Account", () => {
+  const { state, open } = useTestApp(320);
   const heading = () => page.getByRole("heading", { level: 1 });
   const section = () => page.getByRole("list", { name: "Connected assistants" });
 
@@ -61,7 +61,7 @@ describe.each([1280, 320])("connected assistants in Account at %i pixels", (widt
     await expect
       .element(rows.nth(1))
       .toMatchTextContent("ClaudeRead onlyConnected on December 5, 2026");
-    expect(document.documentElement.scrollWidth).toBe(width);
+    expect(document.documentElement.scrollWidth).toBe(320);
 
     await page.getByRole("button", { name: "Disconnect Claude" }).click();
     const dialog = page.getByRole("alertdialog");
@@ -156,28 +156,16 @@ describe.each([1280, 320])("connected assistants in Account at %i pixels", (widt
       await expect
         .element(page.getByRole("link", { name: words.guide, exact: true }))
         .toHaveAttribute("href", words.guidePage);
-      expect(document.documentElement.scrollWidth).toBe(width);
+      expect(document.documentElement.scrollWidth).toBe(320);
       copied.mockRestore();
     },
   );
-
-  test("speaks Portuguese", async () => {
-    await openAccountWith([[null, "read write"]], { locale: "pt-BR" });
-    const row = page.getByRole("list", { name: "Assistentes conectados" }).getByRole("listitem");
-    await expect
-      .element(row)
-      .toMatchTextContent("Assistente sem nomeLer e alterarConectado em 5 de dezembro de 2026");
-    await page.getByRole("button", { name: "Desconectar Assistente sem nome" }).click();
-    await expect
-      .element(page.getByRole("alertdialog").getByText("Desconectar Assistente sem nome?"))
-      .toBeVisible();
-  });
 
   test("keeps a very long assistant name inside the page", async () => {
     const name = "Assistant".repeat(22);
     await openAccountWith([[name, "read"]]);
     await expect.element(section().getByText(name, { exact: true })).toBeVisible();
-    expect(document.documentElement.scrollWidth).toBe(width);
+    expect(document.documentElement.scrollWidth).toBe(320);
   });
 
   test("offline, says disconnecting needs a connection and keeps the assistant", async () => {

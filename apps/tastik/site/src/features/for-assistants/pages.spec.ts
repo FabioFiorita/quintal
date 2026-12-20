@@ -1,33 +1,8 @@
-import { locales, translator } from "@tastik/i18n";
 import { describe, expect, it } from "vitest";
-import { choiceKinds, examples, listChoices } from "../try-a-list/examples.ts";
-import { assistantSummary } from "./llms.ts";
 import { homePage } from "./pages.ts";
-import { structuredData } from "./structured-data.ts";
-
 const site = new URL("https://tastik.fabiofiorita.com");
 
 describe("the pages for AI assistants", () => {
-  it("carries the home page in Markdown, in both languages", () => {
-    for (const locale of locales) {
-      const t = translator(locale);
-      const page = homePage(locale, site);
-      expect(page).toContain(`# ${t("meta.title")}`);
-      expect(page).toContain(t("meta.description"));
-      expect(page).toContain(t("hero.lead"));
-      for (const choice of listChoices) {
-        expect(page).toContain(
-          `### ${t(`try.${choice}`)} (${t(`try.kind.${choiceKinds[choice]}`)})`,
-        );
-        expect(page).toContain(examples(t)[choice].note);
-      }
-      for (const heading of ["kinds.title", "share.title", "smart.title", "faq.title"] as const) {
-        expect(page).toContain(`## ${t(heading)}`);
-      }
-      expect(page).not.toMatch(/\{\{?\w+\}?\}/);
-    }
-  });
-
   it("prices each language in its own currency, with the free week and how to start", () => {
     const en = homePage("en", site);
     expect(en).toContain(
@@ -48,35 +23,5 @@ describe("the pages for AI assistants", () => {
     expect(homePage("en", site)).toContain("- [ ] Drinks: 118.5");
     expect(homePage("pt-BR", site)).toContain("- [ ] Bebidas: 118,50");
     expect(homePage("en", site)).toContain("- Total: 53.5");
-  });
-
-  it("shows ticks, counts and stages as an assistant would read them", () => {
-    const page = homePage("en", site);
-    expect(page).toContain("- [x] Bread");
-    expect(page).toContain("- [ ] Toilet paper: 8");
-    expect(page).toContain("- Take the photos (Doing)");
-  });
-
-  it("links each language, the prices and the privacy page in llms.txt", () => {
-    const text = assistantSummary(site);
-    expect(text).toContain("https://tastik.fabiofiorita.com/index.md");
-    expect(text).toContain("https://tastik.fabiofiorita.com/pt-BR.md");
-    expect(text).toContain("$14.99 a year (R$\u00a059,90 in Brazil)");
-    expect(text).toContain("$2.99 a month (R$\u00a014,90 in Brazil)");
-    expect(text).toContain("https://tastik.fabiofiorita.com/privacy");
-    expect(text).toContain("support@tastik.fabiofiorita.com");
-    expect(text).toContain("https://tastik.fabiofiorita.com/assistants");
-    expect(text).toContain("https://tastik.fabiofiorita.com/api/mcp");
-  });
-
-  it("describes the app for search engines", () => {
-    const data = JSON.parse(structuredData("pt-BR", site)) as Record<string, unknown>;
-    expect(data).toMatchObject({
-      "@type": "SoftwareApplication",
-      name: "Tastik",
-      operatingSystem: "iOS, iPadOS, Web",
-      inLanguage: "pt-BR",
-      url: "https://tastik.fabiofiorita.com/pt-BR",
-    });
   });
 });

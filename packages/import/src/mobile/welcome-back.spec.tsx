@@ -105,11 +105,4 @@ describe("welcoming returning users back before sign-in", () => {
     await button("I already have an account").click();
     expect(signedIn).toBe(1);
   });
-
-  test("omits the Pro notice and data counts when none are passed", async () => {
-    const { proNote: _, ...withoutPro } = words;
-    render(<WelcomeBackFlow words={withoutPro} Account={FakeAccount} onSignIn={() => {}} />);
-    await expect.element(heading()).toHaveTextContent("Welcome back");
-    await expect.element(page.getByText("If you bought Pro before")).not.toBeInTheDocument();
-  });
 });

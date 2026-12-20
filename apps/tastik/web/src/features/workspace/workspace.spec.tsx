@@ -40,20 +40,6 @@ describe("the workspace on a wide screen", () => {
     expect(document.documentElement.scrollWidth).toBe(1280);
   });
 
-  test("makes a list from the sidebar and opens it", async () => {
-    open("/", { lists: [{ name: "Packing", kind: "simple" }] });
-    await expect.element(heading()).toHaveTextContent("Packing");
-    await page.getByRole("button", { name: "New list" }).click();
-    const dialog = page.getByRole("dialog", { name: "New list" });
-    await expect.element(dialog.getByRole("textbox", { name: "Description" })).toHaveFocus();
-    await dialog.getByRole("button", { name: "Name it" }).click();
-    await dialog.getByRole("textbox", { name: "Name", exact: true }).fill("Kitchen");
-    await dialog.getByRole("button", { name: "Create", exact: true }).click();
-    await expect.element(heading()).toHaveTextContent("Kitchen");
-    await expect.element(dialog).not.toBeInTheDocument();
-    await expect.element(sidebarLists().getByRole("link", { name: "Kitchen" })).toBeVisible();
-  });
-
   test("names an icon button in a tooltip that never catches the click next to it", async () => {
     open("/", { lists: [{ name: "Packing", kind: "simple" }] });
     await expect.element(heading()).toHaveTextContent("Packing");

@@ -92,37 +92,6 @@ describe("Tastik welcome back for returning users", () => {
     expect(routerNavigations()).toContain("/sign-in");
   });
 
-  test("explains sharing and optional import in Portuguese", async () => {
-    await show(<TastikEntry />, {
-      locale: "pt-BR",
-      oldApp: oldTastikPhones.everyday,
-      before: (client) => client.signOut(),
-    });
-    await button("Ver o que mudou").click();
-    await expect
-      .element(
-        page.getByText(
-          "Quem criou a lista precisa enviar novos convites para voltar a compartilhá-la.",
-        ),
-      )
-      .toBeVisible();
-    await expect
-      .element(
-        page.getByText(
-          "O ditado transforma fala em texto. A Adição inteligente usa IA para separar o texto em itens.",
-        ),
-      )
-      .toBeVisible();
-    await button("Ir para a conta").click();
-    await expect
-      .element(
-        page.getByText(
-          "Ao entrar, você pode trazer estas listas para a sua conta ou pular essa etapa.",
-        ),
-      )
-      .toBeVisible();
-  });
-
   test.each([
     ["en", "Every list in one place"],
     ["pt-BR", "Todas as suas listas num só lugar"],

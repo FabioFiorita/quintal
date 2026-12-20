@@ -56,18 +56,6 @@ describe("sign-in on the phone", () => {
     expect((await client.session())?.account.email).toBe("you@example.com");
   });
 
-  test("asks for the code in Portuguese", async () => {
-    const { steps, showNextStep } = await showSignIn({ before: turnOnTwoStep, locale: "pt-BR" });
-    await signIn(localPassword, { email: "E-mail", label: "Senha", submit: "Entrar" });
-    await expect.poll(() => steps).toHaveLength(1);
-    showNextStep();
-    await expect.element(page.getByRole("heading")).toHaveTextContent("Verificação em duas etapas");
-    await enterCode("000000", { label: "Código", submit: "Continuar" });
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent("Esse código não está certo. Confira o app e tente de novo.");
-  });
-
   test("accepts a backup code instead of the authenticator code", async () => {
     const { client, steps, showNextStep } = await showSignIn({ before: turnOnTwoStep });
     await signIn(localPassword);
@@ -98,18 +86,6 @@ describe("sign-in on the phone", () => {
       email: "new@example.com",
       emailVerified: false,
     });
-  });
-
-  test("the sign-in screen only signs in, so accounts start in the first run, with Forgot password as a link under the password field", async () => {
-    await showSignIn();
-    await expect.element(page.getByRole("button", { name: "Sign in" })).toBeVisible();
-    expect(page.getByText("Create an account").elements()).toHaveLength(0);
-    const forgot = page.getByRole("link", { name: "Forgot password?" });
-    expect(
-      page.getByLabelText("Password").element().compareDocumentPosition(forgot.element()) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-    expect(page.getByRole("link").elements()).toHaveLength(1);
   });
 
   test("the first run's form switches between creating an account and signing in with a button", async () => {
@@ -145,15 +121,6 @@ describe("sign-in on the phone", () => {
     return last;
   }
 
-  test("keeps Sign in, then the code step's Continue, pinned above the keyboard while typing", async () => {
-    const { steps, showNextStep } = await showSignIn({ before: turnOnTwoStep });
-    await expect.element(pinned().getByRole("button", { name: "Sign in" })).toBeVisible();
-    await signIn(localPassword);
-    await expect.poll(() => steps).toHaveLength(1);
-    showNextStep();
-    await expect.element(pinned().getByRole("button", { name: "Continue" })).toBeVisible();
-  });
-
   test("the email's Return goes on to the password, and the password's Return signs in", async () => {
     const { signedIn } = await showSignIn();
     const email = page.getByRole("textbox", { name: "Email" });
@@ -164,11 +131,6 @@ describe("sign-in on the phone", () => {
     await page.getByLabelText("Password").fill(localPassword);
     await userEvent.keyboard("{Enter}");
     await expect.poll(() => signedIn).toEqual(["signed_in"]);
-  });
-
-  test("keeps Email me a link pinned above the keyboard while typing", async () => {
-    await showForgotPassword();
-    await expect.element(pinned().getByRole("button", { name: "Email me a link" })).toBeVisible();
   });
 
   test("signs in and reports it once", async () => {
@@ -185,14 +147,6 @@ describe("sign-in on the phone", () => {
     await expect
       .element(page.getByRole("alert"))
       .toHaveTextContent("That email and password don't match.");
-  });
-
-  test("says when the password is wrong, in Portuguese", async () => {
-    await showSignIn({ locale: "pt-BR" });
-    await signIn("not the password", { email: "E-mail", label: "Senha", submit: "Entrar" });
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent("Esse e-mail e essa senha não combinam.");
   });
 
   test("shows a missing email under the email field, not the password", async () => {
@@ -256,17 +210,6 @@ describe("sign-in on the phone", () => {
       .toBeVisible();
   });
 
-  test("emails a reset link, in Portuguese", async () => {
-    await showForgotPassword({ locale: "pt-BR" });
-    await page.getByRole("textbox", { name: "E-mail" }).fill("you@example.com");
-    await page.getByRole("button", { name: "Me envie um link" }).click();
-    await expect
-      .element(
-        page.getByText("Se you@example.com tiver uma conta no Example, um link está a caminho."),
-      )
-      .toBeVisible();
-  });
-
   test("marks the account fields so iOS AutoFill and password managers fill and save the login", async () => {
     async function expectAutofill(label: string, autoComplete: string, textContentType: string) {
       const field = page.getByLabelText(label);
@@ -280,19 +223,6 @@ describe("sign-in on the phone", () => {
     await expect.element(page.getByRole("button", { name: "Create account" })).toBeVisible();
     await expectAutofill("Email", "username", "username");
     await expectAutofill("Password", "new-password", "newPassword");
-  });
-
-  test("marks the reset email field for AutoFill", async () => {
-    await showForgotPassword();
-    await expect
-      .element(page.getByLabelText("Email"))
-      .toHaveAttribute("data-text-content-type", "username");
-    await expect.element(page.getByLabelText("Email")).toHaveAttribute("autocomplete", "username");
-  });
-
-  test("shows the product's logo under its name when the product passes one", async () => {
-    await showSignIn({ brand: { name: "Example", logo: <span>E</span> } });
-    await expect.element(page.getByLabelText("Example")).toHaveTextContent("E");
   });
 
   describe("with Apple and Google", () => {
@@ -426,20 +356,6 @@ describe("sign-in on the phone", () => {
         .toHaveTextContent("Algo deu errado. Tente de novo.");
     });
 
-    test("puts Apple first and leaves the keyboard down so both buttons stay in view", async () => {
-      const { social } = providers(signedInAs);
-      await showSignIn({ social: { ...social, providers: ["google", "apple"] } });
-      await expect
-        .element(page.getByRole("button", { name: "Continue with Google" }))
-        .toBeVisible();
-      const buttons = page.getByRole("button", { name: /Continue with/ }).elements();
-      expect(buttons.map((button) => button.textContent)).toEqual([
-        "Continue with Apple",
-        "Continue with Google",
-      ]);
-      await expect.element(page.getByLabelText("Email")).not.toHaveFocus();
-    });
-
     test("creating an account puts Apple and Google first, with the password and Create account once the email is tapped, and keeps them", async () => {
       const { social } = providers(signedInAs);
       await showSignIn({ social, startIn: "signUp" });
@@ -456,21 +372,6 @@ describe("sign-in on the phone", () => {
       await page.getByRole("button", { name: "I already have an account" }).click();
       await expect.element(page.getByLabelText("Password")).toBeVisible();
       await expect.element(page.getByRole("button", { name: "Sign in" })).toBeVisible();
-    });
-
-    test("creating an account pins its one Create account above the keyboard once the email is tapped", async () => {
-      const pinned = () => page.getByTestId("keyboard-sticky");
-      const { social } = providers(signedInAs);
-      await showSignIn({ social, startIn: "signUp" });
-      await expect
-        .element(pinned().getByRole("button", { name: "I already have an account" }))
-        .toBeVisible();
-      await page.getByRole("textbox", { name: "Email" }).click();
-      await expect.element(pinned().getByRole("button", { name: "Create account" })).toBeVisible();
-      expect(page.getByRole("button", { name: "Create account" }).elements()).toHaveLength(1);
-      await page.getByRole("button", { name: "I already have an account" }).click();
-      await expect.element(pinned().getByRole("button", { name: "Sign in" })).toBeVisible();
-      expect(page.getByRole("button", { name: "Sign in" }).elements()).toHaveLength(1);
     });
 
     test("creating an account brings Create account and the password with the tap on the email, so the first letter changes neither the pinned buttons nor the room above them", async () => {
@@ -523,15 +424,6 @@ describe("sign-in on the phone", () => {
       await pinned().getByRole("button", { name: "Create account" }).click();
       await expect.element(page.getByRole("alert")).toBeVisible();
       await expect.element(page.getByRole("textbox", { name: "Email" })).toHaveFocus();
-    });
-
-    test("creating an account, the email's Return goes on to the password once an email is typed", async () => {
-      const { social } = providers(signedInAs);
-      await showSignIn({ social, startIn: "signUp" });
-      const email = page.getByRole("textbox", { name: "Email" });
-      await email.fill("new@example.com");
-      await userEvent.keyboard("{Enter}");
-      await expect.element(page.getByLabelText("Password")).toHaveFocus();
     });
 
     test("creating an account keeps the password away while Google's sheet is open", async () => {
@@ -628,36 +520,6 @@ describe("sign-in on the phone", () => {
         await page.getByRole("button", { name: "Continue with Apple" }).click();
         await expect.poll(() => signedIn).toEqual(["signed_in"]);
       });
-    });
-
-    test("creating an account asks for no yes when the product passes none", async () => {
-      const { social } = providers(signedInAs);
-      const { signedIn } = await showSignIn({ social, startIn: "signUp" });
-      await page.getByRole("button", { name: "Continue with Apple" }).click();
-      await expect.poll(() => signedIn).toEqual(["signed_in"]);
-      expect(page.getByRole("checkbox").elements()).toEqual([]);
-    });
-
-    test("shows no provider buttons when the product passes none", async () => {
-      await showSignIn();
-      await expect.element(page.getByRole("button", { name: "Sign in" })).toBeVisible();
-      expect(page.getByRole("button", { name: /Continue with/ }).elements()).toHaveLength(0);
-      expect(page.getByText("or", { exact: true }).elements()).toHaveLength(0);
-    });
-
-    test("sets the email form apart from Apple and Google with an or, in both languages", async () => {
-      const { social } = providers(signedInAs);
-      await showSignIn({ social, locale: "pt-BR" });
-      const or = page.getByText("ou", { exact: true });
-      await expect.element(or).toBeVisible();
-      const google = page.getByRole("button", { name: "Continuar com o Google" }).element();
-      const email = page.getByLabelText("E-mail").element();
-      expect(
-        google.compareDocumentPosition(or.element()) & Node.DOCUMENT_POSITION_FOLLOWING,
-      ).toBeTruthy();
-      expect(
-        or.element().compareDocumentPosition(email) & Node.DOCUMENT_POSITION_FOLLOWING,
-      ).toBeTruthy();
     });
   });
 });

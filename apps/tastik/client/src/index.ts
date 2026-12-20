@@ -129,7 +129,6 @@ export { isListWork } from "./features/lists/list-work.ts";
 export { placement, type Placement } from "./features/lists/manual-order.ts";
 export { listAsMarkdown, type MarkdownWording } from "./features/lists/markdown.ts";
 export {
-  createTagMutationOptions,
   deleteTagMutationOptions,
   renameTagMutationOptions,
   useCreateTag,
@@ -169,7 +168,7 @@ export {
   useUpdateList,
   type UpdateListVariables,
 } from "./features/lists/update-list.ts";
-export { searchable, searchQueryOptions, useSearch } from "./features/lists/search.ts";
+export { searchable, useSearch } from "./features/lists/search.ts";
 export {
   smartAddMutationOptions,
   usePreviewItems,

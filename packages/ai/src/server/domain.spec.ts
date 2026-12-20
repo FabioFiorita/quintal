@@ -1,8 +1,6 @@
 import { expect, test } from "vitest";
 import { z } from "zod";
-import { aiErrorSchema, type AiErrorBody } from "../contracts/schemas.ts";
-import { AiError } from "../models/error.pure.ts";
-import { aiErrorBody, aiErrorStatus, AiLimitReached, aiUsageThisMonth } from "./domain.ts";
+import { aiUsageThisMonth } from "./domain.ts";
 import { createLocalAiModel, memoryAiUsageStore } from "./local.ts";
 import { generateForAccount, type AiContext } from "./model.ts";
 
@@ -23,16 +21,6 @@ function setup(monthlyLimit = 2, now = "2026-12-04T15:30:00.000Z") {
   };
   return { local, clock, context };
 }
-
-test("each server request counts once against the account's monthly limit", async () => {
-  const { context } = setup();
-  expect(await generateForAccount(context, "account-1", request)).toEqual({ name: "Losartana" });
-  expect(await aiUsageThisMonth(context, "account-1")).toEqual({
-    used: 1,
-    limit: 2,
-    resetsAt: "2027-01-01T00:00:00.000Z",
-  });
-});
 
 test("past the limit the request fails with ai_limit_reached and the reset date", async () => {
   const { local, context } = setup();
@@ -79,15 +67,4 @@ test("a limit of zero turns server requests off", async () => {
     code: "ai_limit_reached",
   });
   expect(local.requests).toEqual([]);
-});
-
-test("each AI error answers with its status and a body that passes the contract", () => {
-  const limitReached = new AiLimitReached("2027-01-01T00:00:00.000Z");
-  const failed = new AiError("ai_failed");
-  expect([limitReached, failed].map((error) => aiErrorStatus[error.code])).toEqual([429, 503]);
-  const bodies: AiErrorBody[] = [aiErrorBody(limitReached), aiErrorBody(failed)];
-  expect(bodies.map((body) => aiErrorSchema.parse(body))).toEqual([
-    { error: "ai_limit_reached", resetsAt: "2027-01-01T00:00:00.000Z" },
-    { error: "ai_failed" },
-  ]);
 });

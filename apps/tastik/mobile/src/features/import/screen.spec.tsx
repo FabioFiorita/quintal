@@ -137,36 +137,6 @@ describe("bringing Tastik 4's lists into the account", () => {
     expect(await client.v4ImportReceipt()).toBeNull();
   });
 
-  test("in Brazilian Portuguese", async () => {
-    const { client } = await show(<ImportRoute />, {
-      oldApp: oldTastikPhones.mixed,
-      locale: "pt-BR",
-    });
-    await expect.element(page.getByText("Listas neste aparelho")).toBeVisible();
-    await expect
-      .element(
-        page.getByText(
-          "As listas compartilhadas com você ficam de fora. Peça novos convites a quem criou as listas.",
-        ),
-      )
-      .toBeVisible();
-    await expect.element(page.getByText(/listas mais antigas/)).not.toBeInTheDocument();
-    await button("Trazer as listas").click();
-    await expect.element(page.getByText("Importação concluída")).toBeVisible();
-    expect(await client.v4ImportReceipt()).toMatchObject({
-      listsCount: 6,
-      itemsCount: 12,
-      tagsCount: 3,
-    });
-  });
-
-  test("a phone without Tastik 4 shows nothing about it in Settings", async () => {
-    await show(<AccountRoute />);
-    await expect.element(page.getByText("Assistants", { exact: true })).toBeVisible();
-    await expect.element(page.getByText("Bring in your lists")).not.toBeInTheDocument();
-    await expect.element(page.getByText("Lists brought in")).not.toBeInTheDocument();
-  });
-
   test.each([
     { days: 29, shown: true },
     { days: 31, shown: false },

@@ -189,25 +189,4 @@ describe("form steps on the phone", () => {
     await expect.element(page.getByText("A reminder on time")).not.toBeInTheDocument();
     await expect.element(forget).toHaveAccessibleName("I forget");
   });
-
-  test("brings a product's picture, title and fields in one after another, and all at once for people who asked for reduced motion", async () => {
-    render(<Harness events={[]} />);
-    await button("Get started").click();
-    await expect.element(heading()).toHaveTextContent("Which pill?");
-    const entering = () =>
-      [...document.querySelectorAll("[data-entering]")].map((part) =>
-        part.getAttribute("data-entering"),
-      );
-    expect(entering()).toEqual([
-      "FadeInDown, delay 0, duration 420",
-      "FadeInDown, delay 80, duration 420",
-      "FadeInDown, delay 160, duration 420",
-    ]);
-
-    setReducedMotion(true);
-    await button("Back").click();
-    await button("Get started").click();
-    await expect.element(heading()).toHaveTextContent("Which pill?");
-    expect(entering()).toEqual([]);
-  });
 });

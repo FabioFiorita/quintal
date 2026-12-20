@@ -184,7 +184,7 @@ export function answerProblem(
   return undefined;
 }
 
-export const onboardingAnswersSchema = z.record(codeSchema, z.array(codeSchema).readonly());
+const onboardingAnswersSchema = z.record(codeSchema, z.array(codeSchema).readonly());
 export type Answers = z.infer<typeof onboardingAnswersSchema>;
 
 type StepIn<Flow extends OnboardingFlow> = Flow["steps"][number];

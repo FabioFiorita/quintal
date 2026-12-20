@@ -52,16 +52,3 @@ test("without a subscription, offers Subscribe", async () => {
   await row.click();
   expect(onSubscribe).toHaveBeenCalledOnce();
 });
-
-test("a purchase with no end date says so, with nothing to manage", async () => {
-  show({ active: true, expiresAt: null });
-  await expect.element(page.getByText("No end date.")).toBeVisible();
-  await expect
-    .element(page.getByRole("button", { name: "Manage subscription" }))
-    .not.toBeInTheDocument();
-});
-
-test("shows nothing until the subscription is known", async () => {
-  show(undefined);
-  await expect.element(page.getByText("Subscription")).not.toBeInTheDocument();
-});

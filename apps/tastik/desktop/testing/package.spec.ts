@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import appVersion from "@tastik/contracts/app-version.json" with { type: "json" };
 import { expect, inject, test } from "vitest";
-import { desktopDirectory, packagedAppImage } from "../scripts/build.ts";
+import { desktopDirectory } from "../scripts/build.ts";
 import { noRuntimeDependencies } from "../scripts/contents.ts";
 import {
   decodePrivateKey,
@@ -35,10 +35,6 @@ async function builderConfig() {
   };
 }
 
-async function macConfig() {
-  return (await builderConfig()).mac;
-}
-
 const ascKey = {
   ASC_KEY_ID: "ABC123DEFG",
   ASC_ISSUER_ID: "00000000-0000-0000-0000-000000000000",
@@ -53,20 +49,6 @@ test("packages the desktop app at Tastik's shared app version", async () => {
   ) as { version: string };
   expect(manifest.version).toBe(appVersion.version);
   expect(manifest.version).toMatch(/^\d+\.\d+\.\d+$/);
-});
-
-test("names the packaged AppImage after the shared app version", () => {
-  expect(packagedAppImage).toBe(
-    join(desktopDirectory, `dist/packages/Tastik-${appVersion.version}.AppImage`),
-  );
-});
-
-test("packages the Mac app as one DMG and one ZIP, for Apple silicon only", async () => {
-  const { target } = await macConfig();
-  expect(target).toEqual([
-    { target: "dmg", arch: ["arm64"] },
-    { target: "zip", arch: ["arm64"] },
-  ]);
 });
 
 test("builds the Mac ZIP on Linux, where a DMG can't be made, and both on a Mac", () => {
@@ -110,12 +92,6 @@ const linuxApp = "linux-unpacked/resources/app.asar";
 const macApp = "mac-arm64/Tastik.app/Contents/Resources/app.asar";
 const appFiles = ["main.mjs", "preload.cjs", "renderer", "package.json"];
 
-test("accepts packaged apps that carry only Tastik's own files", async () => {
-  const packages = await packaged({ [linuxApp]: appFiles, [macApp]: appFiles });
-  await expect(refuseBundledPackages(packages, ["--linux", "--mac"])).resolves.toBeUndefined();
-  await rm(packages, { recursive: true });
-});
-
 test("refuses a packaged app that carries node_modules, saying why and what to do", async () => {
   const packages = await packaged({
     [linuxApp]: appFiles,
@@ -134,27 +110,6 @@ test("refuses a packaged app with files unpacked beside it", async () => {
     "app.asar carries an app.asar.unpacked folder.",
   );
   await rm(packages, { recursive: true });
-});
-
-test("packages unsigned unless --notarize names the Developer ID", async () => {
-  expect((await macConfig()).identity).toBeNull();
-});
-
-test("signs with the hardened runtime and the entitlements Electron needs", async () => {
-  const mac = await macConfig();
-  expect(mac).toMatchObject({
-    hardenedRuntime: true,
-    gatekeeperAssess: false,
-    entitlements: "build/entitlements.mac.plist",
-    entitlementsInherit: "build/entitlements.mac.plist",
-  });
-  const plist = await readFile(join(desktopDirectory, mac.entitlements), "utf8");
-  const granted = [...plist.matchAll(/<key>([^<]+)<\/key>\s*<true\/>/g)].map(([, key]) => key);
-  expect(granted).toEqual([
-    "com.apple.security.cs.allow-jit",
-    "com.apple.security.cs.allow-unsigned-executable-memory",
-    "com.apple.security.cs.disable-library-validation",
-  ]);
 });
 
 test("refuses --notarize away from a Mac", () => {

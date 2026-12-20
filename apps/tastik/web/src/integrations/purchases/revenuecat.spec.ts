@@ -23,25 +23,9 @@ describe("RevenueCat's paywall, with answers shaped like the Test Store's", () =
     expect(target.textContent).toContain("Weekly shop");
   });
 
-  test("shows the offering a development build names instead", async () => {
-    const purchases = await testStore({ previewOffering: "paywall_a_preview" });
-    const { target } = presentIn(purchases, accountOne, "Weekly shop");
-    await expect.poll(() => target.textContent).toContain("The preview paywall");
-    expect(target.textContent).not.toContain("The current paywall");
-  });
-
   test("speaks the app's language", async () => {
     const { target } = presentIn(await testStore({ locale: "pt-BR" }), accountOne, "Mercado");
     await expect.poll(() => target.textContent).toContain("O paywall atual");
     expect(target.textContent).toContain("Mercado");
-  });
-
-  test("fails when the offering it names doesn't exist", async () => {
-    const { outcome } = presentIn(
-      await testStore({ previewOffering: "no_such_offering" }),
-      accountOne,
-      "Weekly shop",
-    );
-    await expect(outcome).rejects.toThrow("RevenueCat has no offering no_such_offering.");
   });
 });

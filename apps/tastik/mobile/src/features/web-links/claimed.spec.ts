@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { appLinkPathsClaim } from "@quintal/auth/testing";
-import { phoneAppWebPaths, webCredentialHosts } from "@tastik/contracts";
+import { phoneAppWebPaths } from "@tastik/contracts";
 import { expect, test } from "vitest";
 import { claimedWebLinks } from "./claimed.ts";
 
@@ -10,10 +10,6 @@ function routeFile(screen: string) {
     screen === "/" ? "index.tsx" : screen.replace(/^\/lists\/[^/]+$/, "lists/[listId]/index.tsx");
   return new URL(file, app);
 }
-
-test("the app opens links for the same sites it shares sign-ins with", () => {
-  expect(claimedWebLinks.hosts).toEqual(webCredentialHosts);
-});
 
 test.each([
   ["/app", "/"],

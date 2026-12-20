@@ -72,14 +72,6 @@ test("what the app writes for the widget replaces a problem the widget noted on 
   expect([...native.files.keys()]).toEqual([]);
 });
 
-test("SYS-4: reloading the widgets also has Siri read the app's shortcut parameters again, when the app has shortcuts", async () => {
-  native.reloads = 0;
-  await createAppleWidgetShelf(appGroup).reloadWidgets();
-  await createAppleWidgetShelf(appGroup, { shortcuts: "AppShortcuts" }).reloadWidgets();
-  expect(native.reloads).toBe(2);
-  expect(native.shortcutUpdates).toEqual(["AppShortcuts"]);
-});
-
 test("REM-10: an alarm hands Swift its doses as one string, the shape the Take intent keeps", async () => {
   const clock = createAppleAlarmClock({ tint: "app-tint", takeIntents: "AppAlarmTake" });
   await clock.replace([

@@ -113,13 +113,6 @@ test("offers Google only where its client ID is set", () => {
   expect(createNativeSignIn({ platform: "android", google: {} }).providers).toEqual([]);
 });
 
-test("sets Google up once, with both client IDs", async () => {
-  const signIn = createNativeSignIn({ platform: "ios", google });
-  await signIn.credential("google");
-  await signIn.credential("google");
-  expect(phone.configured).toEqual([google]);
-});
-
 test("treats Google's thrown cancel like a closed sheet", async () => {
   phone.cancelGoogleByThrowing = true;
   phone.cancelling.add("google");

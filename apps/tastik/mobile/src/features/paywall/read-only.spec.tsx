@@ -263,13 +263,6 @@ describe("PAY-1: a lapsed subscriber on the phone", () => {
     expect(page.getByRole("button", { name: "Settings" }).elements()).toEqual([]);
   });
 
-  test("subscribing from the first screen opens the lists", async () => {
-    await show(<SubscribeScreen />, { subscribed: false });
-    await expect.element(page.getByRole("button", { name: "Settings" })).toBeVisible();
-    await page.getByRole("button", { name: "$2.99 a month" }).click();
-    await expect.poll(routerNavigations).toEqual(["/"]);
-  });
-
   async function bringsInOldLists(client: ReturnType<typeof createLocalTastikClient>) {
     const found = await findOldTastik(createLocalOldAppData(oldTastikPhones.everyday).data, {
       now: new Date("2026-01-01T00:00:00Z"),

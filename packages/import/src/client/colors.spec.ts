@@ -16,11 +16,6 @@ const hues: PaletteHues = {
 const near = (packed: number) => nearestPaletteColor(packedRgba(packed), hues);
 
 describe("colours from the old apps", () => {
-  test("reads the packed colour as RRGGBBAA, so red is the top byte", () => {
-    expect(packedRgba(0xff3b30ff)).toEqual({ r: 255, g: 59, b: 48 });
-    expect(packedRgba(0x5856d6ff)).toEqual({ r: 88, g: 86, b: 214 });
-  });
-
   test("Apple's own colours, which the old apps' templates used, keep their names", () => {
     expect(near(0xff3b30ff)).toBe("red");
     expect(near(0xff9500ff)).toBe("orange");

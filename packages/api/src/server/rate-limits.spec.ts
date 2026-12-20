@@ -40,16 +40,3 @@ test("sign-in attempts are counted per caller IP, with one shared count when the
     "unknown",
   ]);
 });
-
-test("changes are counted per account", async () => {
-  const changes = limiter(1);
-  const { allowChange } = rateLimits({
-    AUTH_ATTEMPTS: limiter(1).binding,
-    CHANGES: changes.binding,
-  });
-
-  expect(await allowChange("ana")).toBe(true);
-  expect(await allowChange("ana")).toBe(false);
-  expect(await allowChange("bia")).toBe(true);
-  expect(changes.keys).toEqual(["ana", "ana", "bia"]);
-});

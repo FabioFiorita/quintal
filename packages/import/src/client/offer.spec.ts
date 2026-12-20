@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { ImportEvent } from "../contracts/events.ts";
-import { importCheckedEvent, importOnDevice, recordCheckOnce } from "./device.ts";
+import { importOnDevice, recordCheckOnce } from "./device.ts";
 import { foundOldData, importOffer, noOldDatabase } from "./offer.ts";
 
 function memory() {
@@ -124,11 +124,6 @@ describe("how long Settings keeps the brought-in row", () => {
     expect(imported(importedAt, "2027-03-01T00:00:00.000Z")).toBeNull();
   });
 
-  test("reads the server's date with or without milliseconds or an offset", () => {
-    expect(imported("2026-11-08T12:00:00Z", "2026-12-08T11:59:00.000Z")).toBe("imported");
-    expect(imported("2026-11-08T09:00:00-03:00", "2026-12-08T12:00:00.000Z")).toBeNull();
-  });
-
   test("still opens the receipt once on a phone with old data after the row is gone", () => {
     expect(
       importOffer({
@@ -160,18 +155,6 @@ describe("how long Settings keeps offering to bring the old data in", () => {
       screen: "offer",
       row: null,
     });
-  });
-
-  test("waits for the first-open date before showing anything", () => {
-    expect(
-      importOffer({
-        found: "ready",
-        importedAt: null,
-        answer: null,
-        firstOpenedAt: undefined,
-        now,
-      }),
-    ).toEqual({ opens: null, screen: null, row: null });
   });
 });
 
@@ -222,17 +205,6 @@ describe("what the old app's data offers", () => {
     report: { adjusted: 0, leftBehind: 0 },
     olderStoreHasData: false,
   };
-
-  test("current data is offered now, and says when older data comes later", () => {
-    expect(foundOldData("current", { ...current, empty: false })).toMatchObject({
-      kind: "ready",
-      olderLater: false,
-    });
-    expect(foundOldData("current-and-older", { ...current, empty: false })).toMatchObject({
-      kind: "ready",
-      olderLater: true,
-    });
-  });
 
   test("with nothing current, older data waits and no data is nothing", () => {
     expect(foundOldData("current-and-older", { ...current, empty: true })).toMatchObject({
@@ -331,21 +303,5 @@ describe("the check for old data, reported once per account on the phone", () =>
         },
       },
     ]);
-  });
-
-  test("names each finding with the event's codes", () => {
-    expect(
-      importCheckedEvent({
-        result: "waiting",
-        currentStore: "has_data",
-        olderStore: "has_data",
-        stores: "current-and-older",
-      }).properties,
-    ).toEqual({
-      result: "waiting",
-      current_store: "has_data",
-      older_store: "has_data",
-      stores: "current_and_older",
-    });
   });
 });

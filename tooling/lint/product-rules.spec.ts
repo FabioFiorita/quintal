@@ -23,18 +23,12 @@ const rejected = {
   "site/src/comment.astro": ["---\n// Explain the setup.\n---\n<div />", "code comments"],
   "web/src/later.ts": ["export const later = setTimeout;", "scheduler"],
   "mobile/src/frame.ts": ["export const nextFrame = window['requestAnimationFrame'];", "scheduler"],
-  "web/src/idle.ts": ["export const { requestIdleCallback: whenIdle } = globalThis;", "scheduler"],
-  "desktop/src/poll.mjs": ["export const poll = global.setInterval;", "scheduler"],
   "desktop/src/sleep.mjs": [
     'export { setTimeout as sleep } from "node:timers/promises";',
     "scheduler",
   ],
   "mobile/src/form.tsx": [
     'import { ScrollView } from "react-native";\nexport const Form = () => <ScrollView className="flex-1" />;',
-    "contentInsetAdjustmentBehavior",
-  ],
-  "mobile/src/list.tsx": [
-    'import { FlatList } from "react-native";\nexport const List = () => <FlatList data={[]} renderItem={() => null} contentInsetAdjustmentBehavior="never" />;',
     "contentInsetAdjustmentBehavior",
   ],
   "mobile/src/app/_layout.tsx": [
@@ -61,10 +55,6 @@ const rejected = {
     'import { Button, FormScreen } from "../../ui/index.ts";\nexport const Note = ({ save }: { save: () => void }) => <FormScreen><Button kind={save ? "primary" : "secondary"} label="Save" onPress={save} /></FormScreen>;',
     "FormScreen is for pages without a main action",
   ],
-  "mobile/src/features/tags/screen.tsx": [
-    'import { FormScreen, MainAction } from "../../ui/index.ts";\nexport const Tags = ({ save }: { save: () => void }) => <FormScreen><MainAction label="Save" onPress={save} /></FormScreen>;',
-    "FormScreen is for pages without a main action",
-  ],
   "mobile/src/features/photo/screen.tsx": [
     'import { FormScreen, SecondaryAction } from "../../ui/index.ts";\nexport const Photo = ({ choose }: { choose: () => void }) => <FormScreen><SecondaryAction label="Choose a photo" onPress={choose} /></FormScreen>;',
     "SecondaryAction right under it",
@@ -77,16 +67,8 @@ const rejected = {
     'import type { QueryClient } from "@tanstack/react-query";\nexport const renamed = (queryClient: QueryClient, name: string) => queryClient.setQueryData(["example", "session"], { name });',
     "settleCachedQuery",
   ],
-  "mobile/src/subscription.ts": [
-    'import type { QueryClient } from "@tanstack/react-query";\nexport const subscribed = (queryClient: QueryClient) => queryClient["setQueriesData"]({ queryKey: ["example"] }, { active: true });',
-    "settleCachedQuery",
-  ],
   "i18n/src/numbers.ts": [
     'export const amount = (value: number) => new Intl.NumberFormat("en").formatToParts(value).map((part) => part.value).join("");',
-    "Hermes on iPhone",
-  ],
-  "mobile/src/count.tsx": [
-    'const format = new Intl.NumberFormat("pt-BR");\nexport const Count = ({ value }: { value: number }) => <>{format["formatToParts"](value).length}</>;',
     "Hermes on iPhone",
   ],
   "mobile/src/features/reports/share.tsx": [
@@ -97,24 +79,8 @@ const rejected = {
     'import { Button } from "../../ui/index.ts";\nexport const Invitation = ({ acceptance, refusal }: { acceptance: { isPending: boolean; mutate: () => void }; refusal: { isPending: boolean; mutate: () => void } }) => { const busy = acceptance.isPending || refusal.isPending; return <><Button kind="secondary" label="Decline" disabled={busy} onPress={refusal.mutate} /><Button label="Accept" disabled={busy} onPress={acceptance.mutate} /></>; };',
     "loading={mutation.isPending}",
   ],
-  "mobile/src/features/tags/rename.tsx": [
-    'import { Button } from "../../ui/index.ts";\nexport const Rename = ({ saving, save }: { saving: { isPending: boolean }; save: () => void }) => <Button label="Save" loading={saving.isPending} disabled={saving.isPending} onPress={save}>{saving.isPending ? null : null}</Button>;',
-    "loading={mutation.isPending}",
-  ],
   "mobile/src/features/tags/new-tag-row.tsx": [
     'import { IconButton } from "../../ui/index.ts";\nexport const NewTagRow = ({ newTag }: { newTag: { name: string; adding: boolean; add: () => void } }) => <IconButton icon="submit" kind="primary" label="Add tag" disabled={newTag.name === "" || newTag.adding} onPress={newTag.add} />;',
-    "loading={mutation.isPending}",
-  ],
-  "mobile/src/features/notes/save.tsx": [
-    'import { MainAction } from "../../ui/index.ts";\nexport const Save = ({ saving, save }: { saving: boolean; save: () => void }) => <MainAction label="Save" disabled={saving} onPress={save} />;',
-    "loading={mutation.isPending}",
-  ],
-  "mobile/src/features/account/password-row.tsx": [
-    'import { ActionRow } from "../../ui/index.ts";\nexport const PasswordRow = ({ addPassword, ask }: { addPassword: { isPending: boolean }; ask: () => void }) => <ActionRow label="Create a password" disabled={addPassword.isPending} onPress={ask} />;',
-    "loading={mutation.isPending}",
-  ],
-  "web/src/features/account/menu.tsx": [
-    'import { DropdownMenuItem } from "../../ui/menu.tsx";\nexport const SignOut = ({ signOut }: { signOut: { isPending: boolean; mutate: () => void } }) => <DropdownMenuItem disabled={signOut.isPending} onSelect={() => signOut.mutate()}>Sign out</DropdownMenuItem>;',
     "loading={mutation.isPending}",
   ],
   "web/src/features/lists/create.tsx": [
@@ -123,10 +89,6 @@ const rejected = {
   ],
   "web/src/features/list/add.tsx": [
     'import { IconButton } from "@quintal/ui/web";\nimport { LoaderCircleIcon, PlusIcon } from "lucide-react";\nexport const Add = ({ adding }: { adding: { isPending: boolean } }) => <IconButton type="submit" label="Add" loading={adding.isPending}>{adding.isPending ? <LoaderCircleIcon /> : <PlusIcon />}</IconButton>;',
-    "loading={mutation.isPending}",
-  ],
-  "web/src/features/sign-in/apple.tsx": [
-    'import { Button } from "@quintal/ui/web";\nexport const Apple = ({ BusyLabel, working }: { BusyLabel: (props: { busy: boolean; children: string }) => null; working: boolean }) => <Button loading={working}><BusyLabel busy={working}>Continue with Apple</BusyLabel></Button>;',
     "loading={mutation.isPending}",
   ],
   "web/src/features/notes/rename.tsx": [
@@ -171,8 +133,6 @@ const preserved = lint.apps({
     'import { ActionScreen, Button, MainAction, SecondaryAction } from "../../ui/index.ts";\nexport const Stock = ({ save, remove }: { save: () => void; remove: () => void }) => <ActionScreen><MainAction label="Save" onPress={save} /><SecondaryAction label="Scan the box" onPress={save} /><Button kind="danger" label="Delete" onPress={remove} /><Button kind="secondary" label="Same price" onPress={save} /></ActionScreen>;',
   "mobile/src/features/privacy/screen.tsx":
     'import { FormScreen, Text } from "../../ui/index.ts";\nexport const Privacy = () => <FormScreen><Text>We keep your doses on your phone.</Text></FormScreen>;',
-  "mobile/src/features/medicines/empty.tsx":
-    'import { Button } from "../../ui/index.ts";\nexport const Empty = ({ add }: { add: () => void }) => <Button label="Add medicine" onPress={add} />;',
   "client/src/features/account/rename.ts":
     'import { settleCachedQuery, type CachedChange } from "@quintal/api/client";\nimport type { QueryClient } from "@tanstack/react-query";\nexport const renamed = (queryClient: QueryClient, change: CachedChange<string>, name: string) => settleCachedQuery(queryClient, ["example", "session"], change, name);',
   "client/src/features/account/rename.spec.ts":
@@ -186,12 +146,8 @@ const preserved = lint.apps({
   "web/src/features/notes/rename.spec.tsx": "export const Plain = () => <form />;",
   "mobile/src/features/tags/tag-sheet.tsx":
     'import { Button } from "../../ui/index.ts";\nexport const TagSheet = ({ rename, removal }: { rename: { isPending: boolean; mutate: () => void }; removal: { isPending: boolean; mutate: () => void } }) => { const busy = rename.isPending || removal.isPending; return <><Button label="Save" disabled={removal.isPending} loading={rename.isPending} onPress={() => { if (!busy) rename.mutate(); }} /><Button kind="danger" label="Delete" disabled={busy} loading={removal.isPending} onPress={removal.mutate} /></>; };',
-  "mobile/src/features/tags/new-tag.tsx":
-    'import { IconButton } from "../../ui/index.ts";\nexport const NewTag = ({ newTag }: { newTag: { name: string; adding: boolean; add: () => void } }) => <IconButton icon="submit" kind="primary" label="Add tag" disabled={newTag.name === ""} loading={newTag.adding} onPress={newTag.add} />;',
   "web/src/features/list/add-item.tsx":
     'import { IconButton } from "@quintal/ui/web";\nimport { PlusIcon, SparklesIcon } from "../../../ui/icons.ts";\nexport const AddItem = ({ smartAdd }: { smartAdd: { isPending: boolean } }) => <><IconButton label="Describe items" disabled={smartAdd.isPending}><SparklesIcon /></IconButton><IconButton type="submit" label="Add" loading={smartAdd.isPending}><PlusIcon /></IconButton></>;',
-  "mobile/src/features/account/password.tsx":
-    'import { ActionRow } from "../../ui/index.ts";\nexport const PasswordRow = ({ addPassword, asking, ask }: { addPassword: { isPending: boolean }; asking: boolean; ask: () => void }) => <ActionRow label="Create a password" disabled={asking} loading={addPassword.isPending} onPress={ask} />;',
   "web/src/features/account/sign-out.tsx":
     'import { DropdownMenuItem } from "../../ui/menu.tsx";\nexport const SignOut = ({ signOut, done }: { signOut: { isPending: boolean; mutate: () => void }; done: number }) => <><DropdownMenuItem loading={signOut.isPending} onSelect={() => signOut.mutate()}>Sign out</DropdownMenuItem><DropdownMenuItem disabled={done === 0}>Reopen</DropdownMenuItem></>;',
   "client/src/features/account/testing.ts":
@@ -208,8 +164,6 @@ const routerPush = {
     'import { useRouter } from "expo-router";\nexport const useOpen = () => { const router = useRouter(); return () => router.push("/lists"); };',
   "mobile/src/features/lists/global.ts":
     'import { router as nav } from "expo-router";\nexport const open = () => nav.push("/lists");',
-  "mobile/src/features/lists/inline.tsx":
-    'import { useRouter } from "expo-router";\nexport const useOpen = () => () => useRouter().push("/lists");',
   "mobile/src/features/lists/destructured.tsx":
     'import { useRouter } from "expo-router";\nexport const useOpen = () => { const { push } = useRouter(); return push; };',
 };

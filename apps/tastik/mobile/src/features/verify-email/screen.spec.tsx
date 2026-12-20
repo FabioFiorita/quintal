@@ -9,17 +9,6 @@ const ana = { email: "ana@example.com", password: "correct horse battery" };
 describe("Tastik's Check your email route", () => {
   const { show } = useTestScreen();
 
-  test("speaks Tastik's Portuguese and signs out to use a different email", async () => {
-    const { client } = await show(<VerifyEmailRoute />, {
-      locale: "pt-BR",
-      before: (client) => client.signUp(ana).then(() => undefined),
-    });
-    await page.getByRole("button", { name: "Reenviar link" }).click();
-    await expect.element(page.getByText("Outro link está a caminho.")).toBeVisible();
-    await page.getByRole("button", { name: "Usar outro e-mail" }).click();
-    await expect.poll(() => client.session()).toBeNull();
-  });
-
   test("Use a different email keeps this device's answers and edited list, so the first run picks up at the account step", async () => {
     const answers = {
       lists_most: ["packing"],

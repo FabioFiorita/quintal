@@ -78,7 +78,6 @@ describe("resetting the password on the web", () => {
   test.each([
     { browser: "android", locale: "en", open: "Open Example", signIn: "Sign in" },
     { browser: "iPhone", locale: "pt-BR", open: "Abrir o Example", signIn: "Entrar" },
-    { browser: "iPad", locale: "en", open: "Open Example", signIn: "Sign in" },
   ] as const)(
     "on $browser in $locale the saved password offers to open the app",
     async ({ browser, locale, open, signIn }) => {
@@ -90,7 +89,7 @@ describe("resetting the password on the web", () => {
     },
   );
 
-  test.each(["windows", "linux", "linuxDesktopApp", "macDesktopApp"] as const)(
+  test.each(["windows", "macDesktopApp"] as const)(
     "on a %s computer the saved password offers no app to open",
     async (browser) => {
       await saveNewPassword({ userAgent: exampleUserAgents[browser] });

@@ -20,329 +20,108 @@ const invitation = {
   from: { name: "Ana", email: "ana@example.com" },
 } as const;
 
+const nowhere = {
+  signsIn: false,
+  confirmsEmail: false,
+  ready: false,
+  reads: false,
+  imports: false,
+  welcomes: false,
+  welcomesBack: false,
+};
+const signedIn = {
+  signedIn: true,
+  verified: true,
+  subscription: lapsed,
+  lists: [],
+  invitations: [],
+  reachedAccount: false,
+  importing: false,
+};
+const unread = { subscription: undefined, lists: undefined, invitations: undefined };
+const signedOut = { ...signedIn, ...unread, signedIn: false, verified: false };
+const unconfirmed = { ...signedIn, verified: false };
+
+const opensVerifyEmail = { ...nowhere, confirmsEmail: true, firstScreen: "/verify-email" };
+const opensLists = { ...nowhere, ready: true, reads: true, firstScreen: "/" };
+const opensImport = { ...nowhere, ready: true, imports: true, firstScreen: "/import" };
+const opensPaywall = { ...nowhere, ready: true, firstScreen: "/subscribe" };
+const opensWelcome = { ...nowhere, welcomes: true, firstScreen: "/welcome" };
+const opensSignedOut = { ...opensWelcome, signsIn: true };
+
 describe("where the phone app opens", () => {
-  test("deleting the last list after a qualifying import still opens Your lists", () => {
-    const account = {
-      signedIn: true,
-      verified: true,
-      subscription: lapsed,
-      lists: [],
-      invitations: [],
-      reachedAccount: false,
-      importing: false,
-    };
-    expect(entry({ ...account, v4ActiveLists: { listIds: [] } }).firstScreen).toBe("/");
-    expect(entry({ ...account, v4ActiveLists: null }).firstScreen).toBe("/subscribe");
-  });
-
-  test("an unconfirmed email opens on Check your email, before the paywall or the lists, when this device's first run never reached the account step", () => {
-    for (const facts of [
-      { subscription: lapsed, lists: [], invitations: [], reachedAccount: false, importing: false },
-      {
-        subscription: active,
-        lists: packing,
-        invitations: [],
-        reachedAccount: false,
-        importing: false,
-      },
-      {
-        subscription: undefined,
-        lists: undefined,
-        invitations: undefined,
-        reachedAccount: false,
-        importing: false,
-      },
-    ]) {
-      expect(entry({ signedIn: true, verified: false, ...facts })).toEqual({
-        signsIn: false,
-        confirmsEmail: true,
-        ready: false,
-        reads: false,
-        imports: false,
-        welcomes: false,
-        welcomesBack: false,
-        firstScreen: "/verify-email",
-      });
-    }
-  });
-
-  test("an account made in the first run confirms its email as one of the first run's steps", () => {
-    for (const facts of [
-      { subscription: lapsed, lists: [], invitations: [], reachedAccount: true, importing: false },
-      {
-        subscription: active,
-        lists: packing,
-        invitations: [invitation],
-        reachedAccount: true,
-        importing: false,
-      },
-      {
-        subscription: undefined,
-        lists: undefined,
-        invitations: undefined,
-        reachedAccount: true,
-        importing: true,
-      },
-    ]) {
-      expect(entry({ signedIn: true, verified: false, ...facts })).toEqual({
-        signsIn: false,
-        confirmsEmail: false,
-        ready: false,
-        reads: false,
-        imports: false,
-        welcomes: true,
-        welcomesBack: false,
-        firstScreen: "/welcome",
-      });
-    }
-  });
-
-  test("ONB-1: signed out, on the welcome, the first step of the first run", () => {
-    expect(
-      entry({
-        signedIn: false,
-        verified: false,
-        subscription: undefined,
-        lists: undefined,
-        invitations: undefined,
-        reachedAccount: false,
-        importing: false,
-      }),
-    ).toEqual({
-      signsIn: true,
-      confirmsEmail: false,
-      ready: false,
-      reads: false,
-      imports: false,
-      welcomes: true,
-      welcomesBack: false,
-      firstScreen: "/welcome",
-    });
-  });
-
-  test("ONB-1: an account with no subscription and no lists picks the first run up only where this device left it at the account step, else opens the paywall", () => {
-    const first = {
-      signedIn: true,
-      verified: true,
-      subscription: lapsed,
-      lists: [],
-      invitations: [],
-    };
-    expect(entry({ ...first, reachedAccount: true, importing: false })).toEqual({
-      signsIn: false,
-      confirmsEmail: false,
-      ready: true,
-      reads: false,
-      imports: false,
-      welcomes: true,
-      welcomesBack: false,
-      firstScreen: "/welcome",
-    });
-    expect(entry({ ...first, reachedAccount: false, importing: false })).toEqual({
-      signsIn: false,
-      confirmsEmail: false,
-      ready: true,
-      reads: false,
-      imports: false,
-      welcomes: false,
-      welcomesBack: false,
-      firstScreen: "/subscribe",
-    });
-  });
-
-  test("PAY-1: a lapsed subscriber with lists opens them read-only, never onboarding or the paywall", () => {
-    expect(
-      entry({
-        signedIn: true,
-        verified: true,
-        subscription: lapsed,
-        lists: packing,
-        invitations: [],
-        reachedAccount: true,
-        importing: false,
-      }),
-    ).toEqual({
-      signsIn: false,
-      confirmsEmail: false,
-      ready: true,
-      reads: true,
-      imports: false,
-      welcomes: false,
-      welcomesBack: false,
-      firstScreen: "/",
-    });
-  });
-
-  test("SHR-14: an account without a subscription or lists of its own, invited to a list, opens the lists to answer the invitation", () => {
-    expect(
-      entry({
-        signedIn: true,
-        verified: true,
-        subscription: lapsed,
-        lists: [],
-        invitations: [invitation],
-        reachedAccount: true,
-        importing: false,
-      }),
-    ).toEqual({
-      signsIn: false,
-      confirmsEmail: false,
-      ready: true,
-      reads: true,
-      imports: false,
-      welcomes: false,
-      welcomesBack: false,
-      firstScreen: "/",
-    });
-  });
-
-  test("an account without a subscription whose invitations didn't load opens the lists", () => {
-    expect(
-      entry({
-        signedIn: true,
-        verified: true,
-        subscription: lapsed,
-        lists: [],
-        invitations: undefined,
-        reachedAccount: true,
-        importing: false,
-      }),
-    ).toMatchObject({ reads: true, firstScreen: "/" });
-  });
-
-  test("a lapsed subscriber whose lists didn't load opens the lists, as the web does", () => {
-    expect(
-      entry({
-        signedIn: true,
-        verified: true,
-        subscription: lapsed,
-        lists: undefined,
-        invitations: undefined,
-        reachedAccount: true,
-        importing: false,
-      }),
-    ).toEqual({
-      signsIn: false,
-      confirmsEmail: false,
-      ready: true,
-      reads: true,
-      imports: false,
-      welcomes: false,
-      welcomesBack: false,
-      firstScreen: "/",
-    });
-  });
-
-  test("a subscriber opens the lists and never sees onboarding", () => {
-    expect(
-      entry({
-        signedIn: true,
-        verified: true,
-        subscription: active,
-        lists: undefined,
-        invitations: undefined,
-        reachedAccount: true,
-        importing: false,
-      }),
-    ).toEqual({
-      signsIn: false,
-      confirmsEmail: false,
-      ready: true,
-      reads: true,
-      imports: false,
-      welcomes: false,
-      welcomesBack: false,
-      firstScreen: "/",
-    });
-  });
-
-  test("PAY-8: a failed or offline subscription check opens the lists, never the paywall", () => {
-    expect(
-      entry({
-        signedIn: true,
-        verified: true,
-        subscription: undefined,
-        lists: undefined,
-        invitations: undefined,
-        reachedAccount: false,
-        importing: false,
-      }),
-    ).toEqual({
-      signsIn: false,
-      confirmsEmail: false,
-      ready: true,
-      reads: true,
-      imports: false,
-      welcomes: false,
-      welcomesBack: false,
-      firstScreen: "/",
-    });
-  });
-
-  test("IMP-1: Tastik 4's lists on the phone open the offer right after sign-in, before the rest of onboarding or the paywall", () => {
-    for (const facts of [
-      { subscription: lapsed, lists: [], invitations: [], reachedAccount: false },
-      { subscription: lapsed, lists: [], invitations: [], reachedAccount: true },
-      { subscription: active, lists: packing, invitations: [], reachedAccount: true },
-      {
-        subscription: undefined,
-        lists: undefined,
-        invitations: undefined,
-        reachedAccount: false,
-      },
-    ]) {
-      expect(entry({ signedIn: true, verified: true, importing: true, ...facts })).toEqual({
-        signsIn: false,
-        confirmsEmail: false,
-        ready: true,
-        reads: false,
-        imports: true,
-        welcomes: false,
-        welcomesBack: false,
-        firstScreen: "/import",
-      });
-    }
-  });
-
-  test("the offer waits for sign-in and a confirmed email", () => {
-    const facts = {
-      subscription: undefined,
-      lists: undefined,
-      invitations: undefined,
-      reachedAccount: false,
-    };
-    expect(entry({ signedIn: false, verified: false, importing: true, ...facts })).toMatchObject({
-      imports: false,
-      firstScreen: "/welcome",
-    });
-    expect(entry({ signedIn: true, verified: false, importing: true, ...facts })).toMatchObject({
-      imports: false,
-      firstScreen: "/verify-email",
-    });
-  });
-
-  test("signed out with Tastik 4's data on the phone, Welcome back opens in place of the first run", () => {
-    expect(
-      entry({
-        signedIn: false,
-        verified: false,
-        subscription: undefined,
-        lists: undefined,
-        invitations: undefined,
-        reachedAccount: false,
-        importing: false,
-        returning: true,
-      }),
-    ).toEqual({
-      signsIn: true,
-      confirmsEmail: false,
-      ready: false,
-      reads: false,
-      imports: false,
-      welcomes: true,
-      welcomesBack: true,
-      firstScreen: "/welcome",
-    });
+  test.each([
+    ["signed out, the first run", signedOut, opensSignedOut],
+    [
+      "signed out with Tastik 4's data on the phone, Welcome back",
+      { ...signedOut, returning: true },
+      { ...opensSignedOut, welcomesBack: true },
+    ],
+    ["signed out, never the import", { ...signedOut, importing: true }, opensSignedOut],
+    ["an unconfirmed email, Check your email", unconfirmed, opensVerifyEmail],
+    [
+      "an unconfirmed email, before the import and the account's lists",
+      { ...unconfirmed, ...unread, importing: true },
+      opensVerifyEmail,
+    ],
+    [
+      "an unconfirmed email from this device's first run, the first run",
+      { ...unconfirmed, reachedAccount: true },
+      opensWelcome,
+    ],
+    ["no plan and no lists, the paywall", signedIn, opensPaywall],
+    [
+      "no plan and no lists, the first run this device left at the account step",
+      { ...signedIn, reachedAccount: true },
+      { ...opensWelcome, ready: true },
+    ],
+    [
+      "PAY-1: a lapsed subscriber with lists, the lists",
+      { ...signedIn, lists: packing, reachedAccount: true },
+      opensLists,
+    ],
+    [
+      "a lapsed subscriber whose lists didn't load, the lists",
+      { ...signedIn, ...unread, subscription: lapsed, reachedAccount: true },
+      opensLists,
+    ],
+    [
+      "SHR-14: no plan and no lists but an invitation, the lists",
+      { ...signedIn, invitations: [invitation], reachedAccount: true },
+      opensLists,
+    ],
+    [
+      "no plan and invitations that didn't load, the lists",
+      { ...signedIn, invitations: undefined, reachedAccount: true },
+      opensLists,
+    ],
+    [
+      "a subscriber, the lists and never the first run",
+      { ...signedIn, ...unread, subscription: active, reachedAccount: true },
+      opensLists,
+    ],
+    [
+      "PAY-8: a failed or offline subscription check, the lists",
+      { ...signedIn, ...unread },
+      opensLists,
+    ],
+    [
+      "an imported account that deleted its last free list, the lists",
+      { ...signedIn, v4ActiveLists: { listIds: [] } },
+      opensLists,
+    ],
+    [
+      "IMP-1: Tastik 4's lists on the phone, the import before the first run",
+      { ...signedIn, importing: true, reachedAccount: true },
+      opensImport,
+    ],
+    [
+      "IMP-1: Tastik 4's lists on a subscriber's phone, the import before the lists",
+      { ...signedIn, subscription: active, lists: packing, importing: true },
+      opensImport,
+    ],
+  ])("%s", (_who, facts, opens) => {
+    expect(entry(facts)).toEqual(opens);
   });
 });
 

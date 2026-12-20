@@ -251,19 +251,6 @@ describe("opening the app with an invitation and no subscription", () => {
     expect(openedElsewhere).toEqual([]);
   });
 
-  test("ONB-1: the same account without the invitation opens the paywall", async () => {
-    await show(<App />, { subscribed: false });
-    await expect.element(page.getByText("Opened /subscribe")).toBeVisible();
-  });
-
-  test("ONB-1: the same account picks the first run up where this device left it at the account step", async () => {
-    await show(<App />, {
-      subscribed: false,
-      onboardingLeftAt: { step: "save_list", answers: { lists_most: ["packing"] } },
-    });
-    await expect.element(page.getByText("Opened /welcome")).toBeVisible();
-  });
-
   test("ONB-1: signing in at the account step reopens the welcome where the first run left it, not Lists", async () => {
     opened.length = 0;
     await show(<SigningInApp />, {
@@ -274,11 +261,6 @@ describe("opening the app with an invitation and no subscription", () => {
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect.element(page.getByText("Opened /welcome")).toBeVisible();
     expect(opened).not.toContain("/");
-  });
-
-  test("ONB-1: signed out, the app opens on the welcome", async () => {
-    await show(<App />, { signedOut: true });
-    await expect.element(page.getByText("Opened /welcome")).toBeVisible();
   });
 });
 

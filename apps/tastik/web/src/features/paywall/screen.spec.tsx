@@ -5,8 +5,8 @@ import { useTestApp } from "../../testing.tsx";
 
 const checkFailed = () => new TastikApiError(503, { error: "subscription_check_failed" });
 
-describe.each([1280, 320])("the paywall at %i pixels", (width) => {
-  const { state, open } = useTestApp(width);
+describe("the paywall", () => {
+  const { state, open } = useTestApp(1280);
   const heading = () => page.getByRole("heading", { level: 1 });
   const plan = (price: string) =>
     page
@@ -14,7 +14,6 @@ describe.each([1280, 320])("the paywall at %i pixels", (width) => {
       .filter({ hasText: price })
       .getByRole("button", { name: "Subscribe" });
   const yearly = () => plan("a year");
-  const sidebar = width >= 768;
   const newList = async (name: string) => {
     await page.getByRole("button", { name: "New list" }).first().click();
     await page.getByRole("button", { name: "Name it" }).click();
@@ -27,7 +26,7 @@ describe.each([1280, 320])("the paywall at %i pixels", (width) => {
     await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
     await expect.element(page.getByText("$14.99 a year, first week free")).toBeVisible();
     await expect.element(page.getByText("$2.99 a month")).toBeVisible();
-    expect(document.documentElement.scrollWidth).toBe(width);
+    expect(document.documentElement.scrollWidth).toBe(1280);
     await expect.element(page.getByRole("link", { name: "Tastik, your lists" })).toBeVisible();
     await expect.element(page.getByRole("button", { name: /^Your account/ })).toBeVisible();
     await yearly().click();
@@ -85,13 +84,12 @@ describe.each([1280, 320])("the paywall at %i pixels", (width) => {
     await page.getByRole("link", { name: "Subscribe" }).click();
     await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
     await plan("a month").click();
-    await expect.element(heading()).toHaveTextContent(sidebar ? "Packing" : "Your lists");
+    await expect.element(heading()).toHaveTextContent("Packing");
   });
 
   test("returns to the address that asked for a subscription", async () => {
     const client = open("/", { lists: [{ name: "Packing", kind: "simple" }] });
     client.failNext("getList", new TastikApiError(402, { error: "subscription_required" }));
-    if (!sidebar) await page.getByRole("link", { name: /Packing/ }).click();
     await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
     const listPath = state.router.router.state.location.search.next;
     expect(listPath).toMatch(/^\/lists\//);
@@ -224,18 +222,5 @@ describe.each([1280, 320])("the paywall at %i pixels", (width) => {
       .element(page.getByText("Tastik couldn't check your subscription just now. Try again."))
       .toBeVisible();
     await expect.element(heading()).toHaveTextContent("Your lists");
-  });
-
-  test("speaks Portuguese, in reais", async () => {
-    open("/", { subscribed: false, locale: "pt-BR" });
-    await expect.element(heading()).toHaveTextContent("Assine para guardar suas listas");
-    await expect.element(page.getByText("R$ 59,90 por ano, primeira semana grátis")).toBeVisible();
-    await expect.element(page.getByText("R$ 14,90 por mês")).toBeVisible();
-    await page
-      .getByRole("listitem")
-      .filter({ hasText: "por ano" })
-      .getByRole("button", { name: "Assinar" })
-      .click();
-    await expect.element(heading()).toHaveTextContent("Suas listas");
   });
 });

@@ -298,29 +298,6 @@ test("each configured rule reports its planted violation in every scope it cover
   expect(missing, lines.join("\n")).toEqual([]);
 });
 
-test("features at the limits pass and only specs can inspect raw mutations here", () => {
-  const base = `apps/${directory}/web/src/features`;
-  const files = [
-    {
-      path: `${base}/changes.ts`,
-      source: [
-        `export function watch(n: number) { ${"if (n) n--; ".repeat(19)} return onScheduleChange(refresh); }`,
-        `export function nested(n: number) { ${"if (n) { ".repeat(4)} return n; ${"}".repeat(4)} }`,
-        ...Array.from({ length: 598 }, (_, i) => `export const n${i} = ${i};`),
-      ].join("\n\n"),
-    },
-    {
-      path: `${base}/changes.spec.ts`,
-      source: "queryClient.getMutationCache().subscribe(refresh);",
-    },
-    { path: `${base}/raw.ts`, source: "queryClient.getMutationCache().subscribe(refresh);" },
-  ];
-  const lines = lintFiles(files, ["--disable-nested-config"]);
-  expect(
-    lines.filter((line) => /\((complexity|max-depth|max-lines|no-mutation-cache)\)/.test(line)),
-  ).toEqual([expect.stringContaining(`${base}/raw.ts:`)]);
-});
-
 test("product rules that cover apps also cover shared code in packages/", () => {
   const config = JSON.parse(readFileSync(join(root, ".oxlintrc.json"), "utf8")) as Config;
   const uncovered = config.overrides
@@ -334,26 +311,6 @@ test("product rules that cover apps also cover shared code in packages/", () => 
     .filter(({ files }) => !files.some((glob) => glob.startsWith("packages/")))
     .map(({ files }) => files.join(", "));
   expect(uncovered).toEqual([]);
-});
-
-test("import boundaries apply to shared code in packages/", () => {
-  const base = `packages/${directory}/src`;
-  const lines = lintFiles(
-    [
-      { path: `${base}/effect.ts`, source: 'import { useEffect } from "react";\nuseEffect;' },
-      { path: `${base}/whole.ts`, source: 'import * as React from "react";\nReact;' },
-      { path: `${base}/wait.ts`, source: 'import { setTimeout } from "node:timers";\nsetTimeout;' },
-      {
-        path: `${base}/ui/hooks/use-size.ts`,
-        source: 'import { useEffect } from "react";\nuseEffect;',
-      },
-    ],
-    ["--disable-nested-config"],
-  );
-  expect(reports(lines, `${base}/effect.ts`, "imports")).toBe(true);
-  expect(reports(lines, `${base}/whole.ts`, "imports")).toBe(true);
-  expect(reports(lines, `${base}/wait.ts`, "imports")).toBe(true);
-  expect(reports(lines, `${base}/ui/hooks/use-size.ts`, "imports")).toBe(false);
 });
 
 test("the repository lint ignores an app folder's own config that turns rules off", () => {

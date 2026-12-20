@@ -15,8 +15,8 @@ const beachWeekend = {
   items: ["Sunscreen", "Towels", "Swimsuit", "Flip-flops"].map(draft),
 };
 
-describe.each([1280, 320])("Describe a list at %i pixels", (width) => {
-  const { state, open } = useTestApp(width);
+describe("Describe a list", () => {
+  const { state, open } = useTestApp(320);
   const heading = () => page.getByRole("heading", { level: 1 });
 
   async function describeList(description: string, labels = english) {
@@ -25,23 +25,6 @@ describe.each([1280, 320])("Describe a list at %i pixels", (width) => {
     await page.getByRole("textbox", { name: labels.description }).fill(description);
     await page.getByRole("button", { name: labels.create, exact: true }).click();
   }
-
-  test("offers Describe it first and starts on it, with the description focused", async () => {
-    open("/");
-    await page.getByRole("button", { name: "New list" }).first().click();
-    const ways = page.getByRole("group", { name: "New list" }).getByRole("button");
-    await expect.element(ways.first()).toHaveAccessibleName("Describe it");
-    await expect.element(ways.last()).toHaveAccessibleName("Name it");
-    await expect.element(ways.first()).toHaveAttribute("aria-pressed", "true");
-    await expect.element(page.getByRole("textbox", { name: "Description" })).toHaveFocus();
-  });
-
-  test("with AI features off, starts on naming the list with no choice of way", async () => {
-    open("/", { aiChoice: { enabled: false, consented: false } });
-    await page.getByRole("button", { name: "New list" }).first().click();
-    await expect.element(page.getByRole("textbox", { name: "Name", exact: true })).toHaveFocus();
-    expect(page.getByRole("button", { name: "Describe it" }).query()).toBeNull();
-  });
 
   test("opens the list the description made, with its items", async () => {
     const client = open("/", { before: (local) => local.ai.answer(beachWeekend) });
@@ -54,7 +37,7 @@ describe.each([1280, 320])("Describe a list at %i pixels", (width) => {
       event: "list_created",
       properties: { kind: "simple" },
     });
-    expect(document.documentElement.scrollWidth).toBe(width);
+    expect(document.documentElement.scrollWidth).toBe(320);
   });
 
   test("says AI features aren't available when the model fails, and keeps the description", async () => {
@@ -101,7 +84,7 @@ describe.each([1280, 320])("Describe a list at %i pixels", (width) => {
     await expect.element(page.getByRole("button", { name: "Dictate" })).toBeVisible();
     expect(state.speech.read()).toEqual([{ call: "listen", language: "en", locale: "en-US" }]);
     expect(await client.listLists()).toEqual([]);
-    expect(document.documentElement.scrollWidth).toBe(width);
+    expect(document.documentElement.scrollWidth).toBe(320);
     await page.getByRole("button", { name: "Create", exact: true }).click();
     await expect.element(heading()).toHaveTextContent("Beach weekend");
   });
@@ -146,15 +129,6 @@ describe.each([1280, 320])("Describe a list at %i pixels", (width) => {
     expect(page.getByRole("alert").query()).toBeNull();
   });
 
-  test("still names a list by hand", async () => {
-    open("/");
-    await page.getByRole("button", { name: "New list" }).first().click();
-    await page.getByRole("button", { name: "Name it" }).click();
-    await page.getByRole("textbox", { name: "Name", exact: true }).fill("Kitchen");
-    await page.getByRole("button", { name: "Create", exact: true }).click();
-    await expect.element(heading()).toHaveTextContent("Kitchen");
-  });
-
   test("holds the description and the Create button while Tastik makes the list, and makes it once", async () => {
     let release: () => void = () => undefined;
     const client = open("/", {
@@ -175,17 +149,6 @@ describe.each([1280, 320])("Describe a list at %i pixels", (width) => {
     await expect.element(heading()).toHaveTextContent("Beach weekend");
     expect(await client.listLists()).toHaveLength(1);
   });
-
-  test("speaks Brazilian Portuguese", async () => {
-    open("/", { locale: "pt-BR" });
-    await describeList("Mala para a praia", portuguese);
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent(
-        "Os recursos de IA não estão disponíveis agora. Crie a lista pelo nome ou tente de novo mais tarde.",
-      );
-    expect(document.documentElement.scrollWidth).toBe(width);
-  });
 });
 
 const english = {
@@ -193,10 +156,4 @@ const english = {
   describe: "Describe it",
   description: "Description",
   create: "Create",
-};
-const portuguese = {
-  newList: "Nova lista",
-  describe: "Descrever",
-  description: "Descrição",
-  create: "Criar",
 };

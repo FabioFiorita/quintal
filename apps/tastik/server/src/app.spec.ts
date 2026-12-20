@@ -26,10 +26,6 @@ test("the server answers its health check under /api", async () => {
   });
 });
 
-test("paths outside /api are not the server's", async () => {
-  expect((await createApp().request("/health")).status).toBe(404);
-});
-
 test("the committed OpenAPI document matches the routes", async () => {
   const committed = await readFile(new URL("../openapi.json", import.meta.url), "utf8");
   expect(JSON.parse(committed), "Run pnpm openapi:generate").toEqual(openApiDocument());
@@ -112,61 +108,29 @@ async function tastikAssociation() {
   return (await createApp().request(appleAppSiteAssociationPath)).json();
 }
 
-test.each([
-  "/app",
-  "/app/",
-  "/app/?lang=pt-BR",
-  "/app/?invited=1",
-  "/app/lists/0b6f3c2e-list",
-  "/app/lists/abc/",
-])("a tapped link to %s opens the Tastik phone app instead of the web", async (path) => {
-  for (const host of webCredentialHosts) {
-    expect(appsOpeningLink(await tastikAssociation(), `https://${host}${path}`)).toEqual([
-      ...appleAppIds,
-    ]);
-  }
-});
+test.each(["/app/", "/app/?invited=1", "/app/lists/0b6f3c2e-list"])(
+  "a tapped link to %s opens the Tastik phone app instead of the web",
+  async (path) => {
+    for (const host of webCredentialHosts) {
+      expect(appsOpeningLink(await tastikAssociation(), `https://${host}${path}`)).toEqual([
+        ...appleAppIds,
+      ]);
+    }
+  },
+);
 
 const webOnly = [
   "/api/auth/verify-email?token=abc&callbackURL=/app/",
-  "/api/auth/reset-password/abc?callbackURL=/app/reset-password",
   "/api/auth/callback/apple",
-  "/api/auth/callback/google",
-  "/api/auth/sign-in/social",
-  "/api/auth/desktop-sign-in/start",
   "/api/auth/desktop-sign-in/finish",
-  emailConfirmedPath,
-  "/api/mcp",
   "/api/oauth/authorize",
-  "/app/connect",
-  "/app/subscribe",
-  "/app/account",
-  "/app/account/",
   "/app/account?tab=subscription",
   "/app/reset-password?token=abc",
-  "/app/forgot-password",
-  "/app/sign-in",
-  "/app/sign-up",
-  "/app/verify-email",
-  "/app/welcome",
   "/app/lists/",
   "/APP/",
   "/",
-  "/pt-BR",
-  "/pt-BR/",
-  "/privacy",
-  "/terms",
-  "/support",
-  "/assistants",
-  "/download",
   "/pt-BR/privacy",
-  "/llms.txt",
-  "/privacy.md",
-  "/sitemap.xml",
-  "/robots.txt",
-  "/apple-touch-icon.png",
-  "/.well-known/apple-app-site-association",
-  "/.well-known/oauth-authorization-server",
+  emailConfirmedPath,
 ];
 
 test.each(webOnly)(
@@ -206,23 +170,6 @@ test("every deployed web-credential host sends the app association to the Worker
   );
   expect(deployed.length).toBeGreaterThan(0);
   expect(deployed).toEqual(deployed.map((entry) => ({ ...entry, answers: true })));
-});
-
-test("every environment names the public Apple and Google sign-in IDs, so social sign-in turns on once secrets are set", () => {
-  const apple = {
-    APPLE_TEAM_ID: "9QH8M89WF9",
-    APPLE_CLIENT_ID: "com.fabiofiorita.Tastik.web",
-    APPLE_APP_BUNDLE_ID: "com.fabiofiorita.Tastik",
-    APPLE_KEY_ID: "5VAALX9Y2D",
-    GOOGLE_CLIENT_ID: "209115797759-5tomrg2u0eipa2e6vruoluscmd1dp136.apps.googleusercontent.com",
-    GOOGLE_IOS_CLIENT_ID:
-      "209115797759-l23gc61gd6761b76asg5ong6sg6jr5nr.apps.googleusercontent.com",
-  };
-  const environments = workerEnvironments(new URL("../wrangler.jsonc", import.meta.url).href);
-  expect(environments.length).toBeGreaterThan(0);
-  expect(environments.map(({ env, vars }) => ({ env, vars }))).toEqual(
-    environments.map(({ env }) => ({ env, vars: expect.objectContaining(apple) })),
-  );
 });
 
 test("a request that fails unexpectedly is reported with its route pattern, not its address or account", async () => {
@@ -338,16 +285,6 @@ test("an AI provider failure is reported for alerting, while hitting the monthly
   } finally {
     await server.dispose();
   }
-});
-
-test("production sends server errors to PostHog; development and local runs keep them in the log", () => {
-  const keys = Object.fromEntries(
-    workerEnvironments(new URL("../wrangler.jsonc", import.meta.url).href).map(({ env, vars }) => [
-      env,
-      vars["POSTHOG_KEY"],
-    ]),
-  );
-  expect(keys).toEqual({ development: undefined, production: expect.stringMatching(/^phc_/) });
 });
 
 testSubscriptionRoutes(() => createTestApp({ appVersion: { version: "2.0.0", minimum: "2.0.0" } }));

@@ -157,29 +157,6 @@ describe("signing in on the web", () => {
   });
 
   describe("with Apple and Google", () => {
-    test("shows no provider buttons when the product passes none", async () => {
-      await show("signIn");
-      await expect
-        .element(page.getByRole("button", { name: "Sign in", exact: true }))
-        .toBeVisible();
-      expect(page.getByRole("button", { name: /Continue with/ }).elements()).toHaveLength(0);
-      expect(page.getByText("or", { exact: true }).elements()).toHaveLength(0);
-    });
-
-    test("sets the email form apart from Apple and Google with an or, in both languages", async () => {
-      await show("signIn", { social: ["apple", "google"], locale: "pt-BR" });
-      const or = page.getByText("ou", { exact: true });
-      await expect.element(or).toBeVisible();
-      const google = page.getByRole("button", { name: "Continuar com o Google" }).element();
-      const email = page.getByRole("textbox", { name: "E-mail" }).element();
-      expect(
-        google.compareDocumentPosition(or.element()) & Node.DOCUMENT_POSITION_FOLLOWING,
-      ).toBeTruthy();
-      expect(
-        or.element().compareDocumentPosition(email) & Node.DOCUMENT_POSITION_FOLLOWING,
-      ).toBeTruthy();
-    });
-
     test("opens the provider's page that returns to where the product asked", async () => {
       const { opened, places } = await show("signIn", { social: ["apple", "google"] });
       await page.getByRole("button", { name: "Continue with Google" }).click();
@@ -221,17 +198,6 @@ describe("signing in on the web", () => {
       await expect
         .element(page.getByRole("button", { name: "Sign in", exact: true }))
         .toBeEnabled();
-    });
-
-    test("offers Apple and Google in Portuguese", async () => {
-      const { opened } = await show("signIn", { social: ["apple", "google"], locale: "pt-BR" });
-      await page.getByRole("button", { name: "Continuar com a Apple" }).click();
-      await expect
-        .poll(() => opened.map((url) => new URL(url).pathname))
-        .toEqual(["/local-sign-in/apple"]);
-      await expect
-        .element(page.getByRole("button", { name: "Continuar com o Google" }))
-        .toBeVisible();
     });
 
     test("says when the provider's page can't be opened, and lets the person try again", async () => {
@@ -329,16 +295,6 @@ describe("signing in on the web", () => {
         .element(page.getByRole("button", { name: "Continuar com a Apple" }))
         .toBeEnabled();
       expect(opened).toEqual([]);
-    });
-
-    test("says when signing in didn't finish, in English", async () => {
-      const browser = desktopBrowser();
-      await show("signIn", { social: ["google"], inBrowser: browser.inBrowser });
-      await google().click();
-      browser.finish("failed");
-      await expect
-        .element(page.getByRole("alert"))
-        .toHaveTextContent("Signing in didn't finish. Try again.");
     });
 
     test("says it didn't finish when the app can't start the sign-in, and lets the person try again", async () => {

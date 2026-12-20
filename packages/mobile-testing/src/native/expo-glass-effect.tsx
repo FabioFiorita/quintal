@@ -1,23 +1,15 @@
 import type { ReactNode } from "react";
 
-let liquidGlass = false;
-
-export function setLiquidGlassAvailable(available: boolean) {
-  liquidGlass = available;
-}
-
 export function isLiquidGlassAvailable() {
-  return liquidGlass;
+  return false;
 }
 
 export function isGlassEffectAPIAvailable() {
-  return liquidGlass;
+  return false;
 }
 
 export function GlassView({
   children,
-  glassEffectStyle = "regular",
-  isInteractive = false,
   className,
 }: {
   glassEffectStyle?: string | { style: string };
@@ -28,18 +20,7 @@ export function GlassView({
   className?: string;
   children?: ReactNode;
 }) {
-  const styleName =
-    typeof glassEffectStyle === "string" ? glassEffectStyle : glassEffectStyle.style;
-  return (
-    <div
-      data-testid="glass-view"
-      data-glass-style={styleName}
-      data-glass-interactive={String(isInteractive)}
-      className={className}
-    >
-      {children}
-    </div>
-  );
+  return <div className={className}>{children}</div>;
 }
 
 export function GlassContainer({

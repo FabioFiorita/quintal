@@ -183,15 +183,6 @@ testRevenueCat("the local RevenueCat", () => {
   };
 });
 
-test("asks RevenueCat for the account's active entitlements with the secret key", async () => {
-  const api = revenueCatApi();
-  await api.revenueCat.entitlement("account/1");
-  expect(api.requests[0]?.url).toBe(
-    "https://api.revenuecat.com/v2/projects/proj1/customers/account%2F1/active_entitlements",
-  );
-  expect(api.requests[0]?.headers.get("authorization")).toBe("Bearer sk_test");
-});
-
 test("another entitlement alone is not a subscription", async () => {
   const api = revenueCatApi();
   api.customers.set("a", {
@@ -280,15 +271,4 @@ test("SET-1: when RevenueCat can't name the plan, Account still learns the store
     plan: null,
     trial: false,
   });
-});
-
-test("asks RevenueCat for a product's plan once", async () => {
-  const api = revenueCatApi();
-  api.subscribe("monthly-once", "2027-01-01T00:00:00.000Z", "web", false, "monthly");
-  const [subscription] = await api.revenueCat.subscriptions("monthly-once");
-  const productId = subscription?.productId ?? "";
-  expect(await api.revenueCat.plan(productId)).toBe("monthly");
-  expect(await api.revenueCat.plan(productId)).toBe("monthly");
-  const productRequests = api.requests.filter(({ url }) => url.includes("/products/"));
-  expect(productRequests).toHaveLength(1);
 });

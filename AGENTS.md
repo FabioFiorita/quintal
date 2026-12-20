@@ -20,7 +20,7 @@ A change reaches every surface it affects: web, mobile, desktop, server and mark
 - Data crossing an app boundary is a Zod schema in the product's contracts, validated where it enters. When two layers disagree on a type, fix the contract. A small plain rule both sides run can live there too, like `doseTiming` in `apps/capshug/contracts/src/doses/schemas.ts`.
 - The server returns stable codes and the UI writes the sentences: `aiLimitReachedCode` in `packages/ai/src/contracts/codes.pure.ts`, worded in `apps/capshug/mobile/src/features/ai-add/problems.ts`.
 - A client operation has an `http` and a `local` adapter that pass one suite, instead of mocking requests, as in `apps/tastik/client/src/features/lists/adapters/`.
-- A vendor SDK sits behind one integration with a real and a local version and one shared suite, as in `apps/tastik/site/src/integrations/analytics/`.
+- A vendor SDK sits behind one integration with a real and a local version and one shared suite, as in `apps/tastik/site/src/integrations/releases/`.
 - Route files stay thin, with the screen in its feature: `apps/tastik/web/src/routes/_signedIn/subscribe.tsx` and `apps/tastik/web/src/features/paywall/screen.tsx`.
 - A server feature follows `apps/tastik/server/src/features/lists/`: rules in `domain.ts`, storage in `store.ts`, one route file per endpoint.
 

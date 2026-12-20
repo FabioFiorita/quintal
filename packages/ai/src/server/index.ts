@@ -3,7 +3,6 @@ export type { AiModel, AiRequest } from "../models/model.ts";
 export {
   aiErrorBody,
   aiErrorStatus,
-  AiLimitReached,
   aiUsageThisMonth,
   withinMonthlyLimit,
   type AiAllowance,
@@ -18,4 +17,4 @@ export {
 export { generateForAccount, type AiContext } from "./model.ts";
 export { aiUsageStore } from "./store.ts";
 export { aiUsage } from "./tables.ts";
-export { createClaudeModel, createTanStackModel } from "./tanstack.ts";
+export { createClaudeModel } from "./tanstack.ts";

@@ -16,7 +16,6 @@
         "apps/*/i18n/src/locales/**",
         "packages/ui/src/ui/shadcn/**",
         "**/*.gen.ts",
-        "apps/tastik/client/src/features/lists/adapters/local.ts",
         "apps/tastik/mobile/src/features/import/clean.ts",
         "apps/tastik/mobile/src/features/list/screen.tsx",
         "apps/tastik/mobile/src/features/lists/problems.ts",
@@ -57,10 +56,7 @@
         "apps/*/i18n/src/locales/**",
         "packages/ui/src/ui/shadcn/**",
         "**/*.gen.ts",
-        "apps/tastik/client/src/features/lists/adapters/local.ts",
-        "apps/tastik/client/src/features/lists/adapters/testing.ts",
-        "apps/tastik/contracts/src/lists/schemas.ts",
-        "apps/tastik/server/src/features/lists/domain.ts"
+        "apps/tastik/contracts/src/lists/schemas.ts"
       ],
       "rules": {
         "eslint/max-lines": [

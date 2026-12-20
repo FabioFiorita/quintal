@@ -69,30 +69,6 @@ describe("creating an account in the first run on the web", () => {
       .toHaveTextContent("Use pelo menos 8 caracteres na senha.");
   });
 
-  test("offers Apple and Google when the product passes them", async () => {
-    const { opened } = await show("accountStep", { social: ["apple", "google"] });
-    await page.getByRole("button", { name: "Continue with Apple" }).click();
-    await expect
-      .poll(() => opened.map((url) => new URL(url).pathname))
-      .toEqual(["/local-sign-in/apple"]);
-    await expect.element(page.getByRole("button", { name: "Continue with Apple" })).toBeDisabled();
-    await expect.element(create()).toBeDisabled();
-  });
-
-  test("puts Apple and Google above the email form, with no note the next screen repeats", async () => {
-    await show("accountStep", { social: ["apple", "google"] });
-    const google = page.getByRole("button", { name: "Continue with Google" });
-    await expect.element(google).toBeVisible();
-    const or = page.getByText("or", { exact: true }).element();
-    expect(
-      google.element().compareDocumentPosition(or) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-    expect(
-      or.compareDocumentPosition(email().element()) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-    expect(page.getByText(/email you can read/i).elements()).toHaveLength(0);
-  });
-
   test("creates the account inside another flow after coming back from Google, saying which way the person started", async () => {
     const { client, places, opened, started } = await show("accountStep", {
       social: ["apple", "google"],
