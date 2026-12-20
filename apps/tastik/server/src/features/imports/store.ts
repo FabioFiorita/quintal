@@ -2,8 +2,9 @@ import { isV4FreeKind, listKinds, v4InitialLists } from "@tastik/contracts";
 import { and, count, eq, inArray, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import type { ImportStore } from "./domain.ts";
-import { listPreferenceValues, nameKey } from "../lists/store.ts";
+import { listPreferenceValues } from "../lists/preferences/store.ts";
 import { items, listPreferences, lists, tags } from "../lists/tables.ts";
+import { nameKey } from "../lists/tags/store.ts";
 import { v4ActiveLists, v4Imports } from "./tables.ts";
 
 export function importStore(binding: D1Database): ImportStore {
