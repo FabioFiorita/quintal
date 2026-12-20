@@ -53,10 +53,12 @@ export function affectedPackages(
 export const shards = [
   "repo",
   "shared",
-  "tastik-web",
+  "tastik-web-chromium-1",
+  "tastik-web-chromium-2",
   "tastik-web-webkit-1",
   "tastik-web-webkit-2",
   "tastik",
+  "tastik-mobile",
   "capshug",
   "capshug-mobile",
 ] as const;
@@ -77,9 +79,13 @@ const packageShards: Record<
     owns: (directory) => directory === "tooling" || directory.startsWith("packages/"),
     scripts: typecheckAndTest,
   },
-  "tastik-web": {
+  "tastik-web-chromium-1": {
     owns: (directory) => directory === "apps/tastik/web",
-    scripts: ["typecheck", "test:without-webkit"],
+    scripts: ["typecheck", "test:unit", "test:chromium:1", "test:builds"],
+  },
+  "tastik-web-chromium-2": {
+    owns: (directory) => directory === "apps/tastik/web",
+    scripts: ["test:chromium:2"],
   },
   "tastik-web-webkit-1": {
     owns: (directory) => directory === "apps/tastik/web",
@@ -90,7 +96,14 @@ const packageShards: Record<
     scripts: ["test:webkit:2"],
   },
   tastik: {
-    owns: (directory) => directory.startsWith("apps/tastik/") && directory !== "apps/tastik/web",
+    owns: (directory) =>
+      directory.startsWith("apps/tastik/") &&
+      directory !== "apps/tastik/web" &&
+      directory !== "apps/tastik/mobile",
+    scripts: typecheckAndTest,
+  },
+  "tastik-mobile": {
+    owns: (directory) => directory === "apps/tastik/mobile",
     scripts: typecheckAndTest,
   },
   capshug: {

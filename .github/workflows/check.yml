@@ -53,9 +53,24 @@ jobs:
           persist-credentials: false
           fetch-depth: ${{ github.event_name == 'pull_request' && '0' || '1' }}
       - uses: ./.github/actions/setup
+      # The phone apps' release check bundles each app for iOS and Android, mostly packages that
+      # change only with the lockfile. Metro looks up each file by its contents, so changed app code
+      # is still bundled afresh. The key also covers what sets the bundle's environment. Only main
+      # saves the cache, so pull requests don't fill the repository's storage.
+      - id: metro
+        if: endsWith(matrix.shard, '-mobile')
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /tmp/metro-cache
+          key: metro-${{ matrix.shard }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml', 'tooling/checks/phone-release.ts', 'apps/*/mobile/scripts/check-release.ts', 'apps/*/mobile/metro.config.cjs') }}
       - run: node tooling/checks/check-changed.ts --shard "$SHARD" $CHECK_SCOPE
         env:
           SHARD: ${{ matrix.shard }}
+      - if: endsWith(matrix.shard, '-mobile') && github.event_name == 'push' && steps.metro.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /tmp/metro-cache
+          key: ${{ steps.metro.outputs.cache-primary-key }}
 
   check:
     needs: [plan, shard]
