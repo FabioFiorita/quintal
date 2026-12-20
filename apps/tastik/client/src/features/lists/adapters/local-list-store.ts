@@ -102,7 +102,10 @@ function searched(
   return {
     lists: opened
       .filter((list) => has(list.name))
-      .sort((a, b) => compareText(a.name, b.name))
+      .sort(
+        (a, b) =>
+          compareText(searchText(a.name), searchText(b.name)) || compareText(a.name, b.name),
+      )
       .slice(0, limit)
       .map(referenceOf),
     tags: tables.tags
