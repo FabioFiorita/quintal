@@ -1,8 +1,11 @@
-# Request a signed Tastik build from main for testing, or from a release tag for a draft.
-# Only the owner publishes the draft. See .agents/skills/release/SKILL.md.
+# Build a signed Tastik app from main for testing, or publish a GitHub Release automatically when
+# a tastik-v* release tag is pushed. See .agents/skills/release/SKILL.md.
 name: Mac app
 
 on:
+  push:
+    tags:
+      - "tastik-v*"
   workflow_dispatch:
 
 permissions: {}
@@ -94,7 +97,7 @@ jobs:
         if: always()
         run: security delete-keychain "$RUNNER_TEMP/release.keychain-db" || true
 
-  draft:
+  release:
     if: github.ref_type == 'tag'
     needs: [plan, build]
     runs-on: ubuntu-latest
@@ -112,22 +115,22 @@ jobs:
           name: mac-app
           path: mac-app
       # A published release is already on people's Macs, and an installed copy never moves back a
-      # version, so only a draft takes new files. Stale files go, so the download page and the
-      # app's updater only ever see this build.
-      - name: Put the build on the tag's draft release
+      # version, so refuse to overwrite a published tag. Publish new tags (or an existing draft)
+      # immediately so the in-app updater offers the update right away.
+      - name: Publish the GitHub Release for the tag
         run: |
           set -euo pipefail
-          notes="Tastik $VERSION for Macs with Apple silicon, signed and notarized by $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. Publishing this release offers it on the download page and as an update in the app."
+          notes="Tastik $VERSION for Macs with Apple silicon, signed and notarized by $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID."
           if [[ "$VERSION" == *-beta.* ]]; then
-            if gh release view "$TAG" --json id >/dev/null; then
+            if gh release view "$TAG" --json id >/dev/null 2>&1; then
               echo "::error::$TAG already has a release. Use a new beta number."
               exit 1
             fi
-            gh release create "$TAG" mac-app/* --draft --prerelease --verify-tag --title "Tastik $VERSION (macOS)" --notes "Tastik $VERSION for Macs with Apple silicon, signed and notarized by $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. Only beta installations follow prereleases."
+            gh release create "$TAG" mac-app/* --prerelease --verify-tag --title "Tastik $VERSION (macOS)" --notes "$notes Only beta installations follow prereleases."
             exit 0
           fi
           if ! draft=$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null); then
-            gh release create "$TAG" mac-app/* --draft --verify-tag --title "Tastik $VERSION (macOS)" --notes "$notes"
+            gh release create "$TAG" mac-app/* --verify-tag --title "Tastik $VERSION (macOS)" --notes "$notes"
             exit 0
           fi
           if [ "$draft" != true ]; then
@@ -138,4 +141,4 @@ jobs:
             [ -e "mac-app/$asset" ] || gh release delete-asset "$TAG" "$asset" --yes
           done
           gh release upload "$TAG" mac-app/* --clobber
-          gh release edit "$TAG" --title "Tastik $VERSION (macOS)" --notes "$notes"
+          gh release edit "$TAG" --draft=false --title "Tastik $VERSION (macOS)" --notes "$notes"

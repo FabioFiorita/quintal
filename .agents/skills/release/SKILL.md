@@ -13,7 +13,7 @@ no further approval. Ask before expanding the scope, destroying data or publishi
 migration outside the agreed release needs its own approval.
 
 - **Server, web app, site**: the scoped production deployment.
-- **Mac app**: the owner publishes the GitHub Release. An agent only creates the draft.
+- **Mac app**: pushing the `tastik-v<version>` (or `-beta.N`) tag builds, signs, notarizes and publishes the GitHub Release automatically.
 - **Phone update**: each update, passed as `--owner-approved-production`.
 - **Phone binary**: the TestFlight upload. Submitting to App Review is the owner's own step.
 
@@ -35,8 +35,8 @@ Skip a surface the release doesn't change, and say so in the report. Stop at the
 1. **Server**, with Tastik's web app inside. It keeps serving every app build people still run, so it
    goes first and changes only by adding.
 2. **Site**, in the same workflow. Capshug's server claims its routes on the site's domain first.
-3. **Mac app** (Tastik). It may use what the new server added, so publish its draft after the release
-   workflow passes. The download page reads the newest published release and needs no deploy.
+3. **Mac app** (Tastik). It may use what the new server added, so push its tag after the release
+   workflow passes. The download page and in-app updater read the newest published release automatically.
 4. **Phone app**, by hand: an update, or a TestFlight build and the owner's review submission.
 
 ## Server, web app and site
@@ -69,11 +69,12 @@ development during work. In an emergency the owner approved, a production or sit
 ## Mac app (Tastik)
 
 - **Test build**: `gh workflow run mac-app.yml --ref main` gives a signed, notarized artifact.
-- **Public release**: tag the approved green commit with `git tag tastik-v<version> <commit>`, push the tag
-  and run `gh workflow run mac-app.yml --ref tastik-v<version>`. It puts the files on the tag's draft
-  release; "Re-run all jobs" rebuilds the draft.
-- **Beta**: append `-beta.N` to the tag with a new number each time. Install the first beta by hand. Only
-  beta installations see later ones, and they return to stable when they install a final release.
+- **Public release**: tag the approved green commit with `git tag tastik-v<version> <commit>` and push
+  the tag. `mac-app.yml` runs automatically, verifies Gatekeeper and publishes the GitHub Release so
+  installed copies get the one-click update button immediately.
+- **Beta**: append `-beta.N` to the tag with a new number each time (`git tag tastik-v<version>-beta.N <commit>`
+  and push). It publishes as a GitHub pre-release. Install the first beta by hand; beta installations
+  see later betas automatically, and return to stable when a final release is published.
 
 An installed copy never moves back a version. To stop a bad release, turn it back into a draft, revert the
 change on `main` and release the next version.
