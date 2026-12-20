@@ -9,7 +9,6 @@ export { CapshugClientProvider, useCapshugClient, useNewId } from "./provider.ts
 export { purchasesUserId, type PurchasesUserId } from "@quintal/subscriptions/client";
 export {
   refreshSubscriptionMutationOptions,
-  subscriptionManagementQueryOptions,
   subscriptionQueryOptions,
   useRefreshSubscription,
   useSubscription,
@@ -204,12 +203,7 @@ export {
 } from "./features/account/resend-verification.ts";
 export { sessionQueryOptions, useSession } from "./features/account/session.ts";
 export { signInMutationOptions, useSignIn } from "./features/account/sign-in.ts";
-export {
-  addSignInMethodMutationOptions,
-  signInMethodsQueryOptions,
-  useAddSignInMethod,
-  useSignInMethods,
-} from "./features/account/sign-in-methods.ts";
+export { useAddSignInMethod, useSignInMethods } from "./features/account/sign-in-methods.ts";
 export {
   signInWithIdTokenMutationOptions,
   useSignInWithIdToken,

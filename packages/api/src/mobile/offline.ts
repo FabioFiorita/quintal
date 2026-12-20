@@ -2,12 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { onlineManager, type QueryClient } from "@tanstack/react-query";
 import { addNetworkStateListener, getNetworkStateAsync } from "expo-network";
 import { AppState } from "react-native";
-import type { OfflineStorage } from "../client/offline.ts";
-
-export type KeepOffline = (
-  queryClient: QueryClient,
-  storage: OfflineStorage,
-) => Promise<() => void>;
+import type { KeepOffline } from "../client/offline.ts";
 
 export function followNetwork() {
   onlineManager.setEventListener((setOnline) => {

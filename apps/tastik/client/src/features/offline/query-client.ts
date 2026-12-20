@@ -3,7 +3,7 @@ import { createOfflineQueryClient, type OfflineQueryClientOptions } from "@quint
 import { sessionCheck } from "@quintal/auth/client";
 import type { TastikClient } from "../../client.ts";
 import { createItemMutationOptions } from "../lists/create-item.ts";
-import { addItemChange, listsKey, reloadsUnlessChanging, updateItemChange } from "../lists/keys.ts";
+import { listsKey, reloadsUnlessChanging } from "../lists/keys.ts";
 import { accountScope } from "../account/scope.ts";
 import { watchOpenLists } from "../live/open-lists.ts";
 import { updateItemMutationOptions } from "../lists/update-item.ts";
@@ -18,6 +18,7 @@ export function createTastikQueryClient(
   const queryClient = createOfflineQueryClient(tastikOffline, {
     ...options,
     checkSession: sessionCheck(client, accountScope),
+    changes: [createItemMutationOptions(client), updateItemMutationOptions(client)],
   });
   const reloads = reloadsUnlessChanging(queryClient);
   queryClient.setQueryDefaults(listsKey, {
@@ -25,8 +26,6 @@ export function createTastikQueryClient(
     refetchOnWindowFocus: reloads,
     refetchOnReconnect: reloads,
   });
-  queryClient.setMutationDefaults(addItemChange.mutationKey, createItemMutationOptions(client));
-  queryClient.setMutationDefaults(updateItemChange.mutationKey, updateItemMutationOptions(client));
   watchOpenLists(queryClient, client);
   return queryClient;
 }

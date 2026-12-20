@@ -12,13 +12,9 @@ import { firstMedicineOnDevice, type FirstMedicineOnDevice } from "@capshug/clie
 import type { Locale } from "@capshug/i18n";
 import type { Haptics } from "@quintal/integrations/haptics";
 import { createExpoHaptics } from "@quintal/integrations/haptics/mobile";
-import { errorContextSchema, type ErrorReporting } from "@quintal/integrations/mobile";
-import {
-  createPostHogAnalytics,
-  createPostHogErrorReporting,
-} from "@quintal/integrations/mobile/posthog";
+import type { ErrorReporting } from "@quintal/integrations/mobile";
+import { startReporting } from "@quintal/integrations/mobile/start-reporting";
 import type { ReviewPrompt } from "@quintal/integrations/review";
-import { createExpoStoreReview } from "@quintal/integrations/review/mobile";
 import type { SpeechRecognition } from "@quintal/integrations/speech";
 import type { DevTools } from "@quintal/subscriptions/mobile/dev-tools";
 import { randomUUID } from "expo-crypto";
@@ -33,12 +29,10 @@ import { createExpoPhotos } from "./photo-picker/expo.ts";
 import type { PhotoPicker } from "./photo-picker/photos.ts";
 import type { Purchases } from "@quintal/subscriptions/mobile";
 
-import { createRevenueCatPurchases } from "@quintal/subscriptions/mobile/purchases/revenuecat";
+import { startPurchases } from "@quintal/subscriptions/mobile/purchases/revenuecat";
 import { startReviewPrompt } from "./review/prompt.ts";
 import { createExpoSharing } from "./share/expo.ts";
 import type { FileSharing } from "./share/share.ts";
-
-const postHogHost = "https://us.i.posthog.com";
 
 export interface Integrations {
   analytics: Analytics;
@@ -62,31 +56,8 @@ export interface Integrations {
   errorDetail?: (error: Error) => string;
 }
 
-function startNativeSignIn(): NativeSignIn {
-  return createNativeSignIn({
-    platform: Platform.OS,
-    google: {
-      webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID?.trim() || undefined,
-      iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID?.trim() || undefined,
-    },
-  });
-}
-
 function development() {
   return require("../development.ts") as typeof import("../development.ts");
-}
-
-function startPurchases(locale: Locale): Purchases {
-  const key = process.env.EXPO_PUBLIC_REVENUECAT_KEY?.trim();
-  if (key) {
-    return createRevenueCatPurchases(key, {
-      allowTestStore: process.env.EXPO_PUBLIC_REVENUECAT_ALLOW_TEST_STORE === "true",
-      previewOffering: process.env.EXPO_PUBLIC_REVENUECAT_PREVIEW_OFFERING?.trim() || undefined,
-      onBought: __DEV__ ? development().subscribeLocalClient : undefined,
-    });
-  }
-  if (__DEV__) return development().developmentPurchases(locale);
-  throw new Error("Set EXPO_PUBLIC_REVENUECAT_KEY when building the Capshug app for release.");
 }
 
 function phoneNotifications() {
@@ -97,108 +68,79 @@ function phoneNotifications() {
   });
 }
 
-function phoneOldAppData() {
-  return createPhoneOldAppData({ newId: () => randomUUID() });
-}
-
-function onDevice() {
-  return importOnDevice(AsyncStorage, "capshug");
-}
-
-function keptOnDevice(
-  key: string | undefined,
-): Pick<Integrations, "analytics" | "reporting" | "reviewPrompt" | "errorDetail"> {
-  if (key) {
-    throw new Error(
-      "Development builds send no analytics or error reports, so leave EXPO_PUBLIC_POSTHOG_KEY unset. To test the PostHog integration, build without EXPO_PUBLIC_CAPSHUG_INTEGRATIONS=development and delete the test events afterwards.",
-    );
-  }
-  const { createLocalAnalytics } =
-    require("@quintal/integrations/mobile/local") as typeof import("@quintal/integrations/mobile/local");
-  const { createLocalErrorReporting, errorDetail } =
-    require("@quintal/integrations/error-reporting/local") as typeof import("@quintal/integrations/error-reporting/local");
-  const { createLocalStoreReview } =
-    require("@quintal/integrations/review/local") as typeof import("@quintal/integrations/review/local");
-  return {
-    analytics: createLocalAnalytics(createAnalytics).analytics,
-    reporting: createLocalErrorReporting(errorContextSchema).reporting,
-    reviewPrompt: startReviewPrompt(createLocalStoreReview().review, AsyncStorage),
-    errorDetail,
-  };
+function keepReportingOnDevice(key: string | undefined) {
+  const kept =
+    require("@quintal/integrations/mobile/kept-on-device") as typeof import("@quintal/integrations/mobile/kept-on-device");
+  return kept.keepReportingOnDevice({ name: "Capshug", key, createAnalytics });
 }
 
 export function startIntegrations(locale: Locale): Integrations {
-  const key = process.env.EXPO_PUBLIC_POSTHOG_KEY?.trim();
+  const key = process.env.EXPO_PUBLIC_POSTHOG_KEY;
   const onboarding = onboardingOnDevice(AsyncStorage, firstRunFlow);
   const firstMedicine = firstMedicineOnDevice(AsyncStorage);
-  const aiChoice = aiChoiceOnDevice(AsyncStorage);
-  if (__DEV__ && !key) {
-    const importDevice = onDevice();
-    const oldApp = development().developmentOldAppData(
-      phoneOldAppData(),
-      importDevice,
-      AsyncStorage,
-    );
+  const onPhone = {
+    sharing: createExpoSharing(),
+    purchases: startPurchases({
+      name: "Capshug",
+      key: process.env.EXPO_PUBLIC_REVENUECAT_KEY,
+      allowTestStore: process.env.EXPO_PUBLIC_REVENUECAT_ALLOW_TEST_STORE,
+      previewOffering: process.env.EXPO_PUBLIC_REVENUECAT_PREVIEW_OFFERING,
+      development: __DEV__
+        ? {
+            purchases: () => development().developmentPurchases(locale),
+            onBought: () => development().subscribeLocalClient(),
+          }
+        : undefined,
+    }),
+    nativeSignIn: createNativeSignIn({
+      platform: Platform.OS,
+      google: {
+        webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
+        iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
+      },
+    }),
+    onboarding,
+    firstMedicine,
+    aiChoice: aiChoiceOnDevice(AsyncStorage),
+    oldAppData: createPhoneOldAppData({ newId: () => randomUUID() }),
+    importDevice: importOnDevice(AsyncStorage, "capshug"),
+  };
+  if (__DEV__ && !key?.trim()) {
+    const { review, ...kept } = development().developmentIntegrations(phoneAlarms());
     return {
-      ...development().developmentIntegrations(phoneAlarms()),
-      sharing: createExpoSharing(),
-      purchases: startPurchases(locale),
+      ...onPhone,
+      ...kept,
+      ...development().developmentOldAppData(
+        onPhone.oldAppData,
+        onPhone.importDevice,
+        AsyncStorage,
+      ),
       nativeSignIn: development().developmentNativeSignIn(
-        startNativeSignIn(),
+        onPhone.nativeSignIn,
         process.env.EXPO_PUBLIC_CAPSHUG_SERVER?.trim(),
       ),
-      onboarding,
-      firstMedicine,
-      aiChoice,
-      reviewPrompt: startReviewPrompt(development().developmentStoreReview(), AsyncStorage),
+      reviewPrompt: startReviewPrompt(review, AsyncStorage),
       devTools: development().developmentDevTools(onboarding, firstMedicine),
-      oldAppData: oldApp.oldAppData,
-      importDevice,
-      importDevTools: oldApp.importDevTools,
     };
   }
-  if (process.env.EXPO_PUBLIC_CAPSHUG_INTEGRATIONS === "development") {
-    return {
-      ...keptOnDevice(key),
-      haptics: createExpoHaptics(),
-      speech: createExpoSpeech(),
-      photos: createExpoPhotos(),
-      sharing: createExpoSharing(),
-      purchases: startPurchases(locale),
-      nativeSignIn: startNativeSignIn(),
-      onboarding,
-      firstMedicine,
-      aiChoice,
-      notifications: phoneNotifications(),
-      alarms: phoneAlarms(),
-      oldAppData: phoneOldAppData(),
-      importDevice: onDevice(),
-    };
-  }
-  if (!key) {
-    throw new Error("Set EXPO_PUBLIC_POSTHOG_KEY when building the Capshug app for release.");
-  }
+  const { review, ...reporting } =
+    process.env.EXPO_PUBLIC_CAPSHUG_INTEGRATIONS === "development"
+      ? keepReportingOnDevice(key)
+      : startReporting({
+          name: "Capshug",
+          key,
+          createAnalytics,
+          eventSchemas,
+          storage: AsyncStorage,
+        });
   return {
-    analytics: createPostHogAnalytics(
-      createAnalytics,
-      { key, host: postHogHost },
-      eventSchemas,
-      AsyncStorage,
-    ),
-    reporting: createPostHogErrorReporting({ key, host: postHogHost }),
+    ...onPhone,
+    ...reporting,
     haptics: createExpoHaptics(),
     speech: createExpoSpeech(),
     photos: createExpoPhotos(),
-    sharing: createExpoSharing(),
-    purchases: startPurchases(locale),
-    nativeSignIn: startNativeSignIn(),
-    onboarding,
-    firstMedicine,
-    aiChoice,
     notifications: phoneNotifications(),
     alarms: phoneAlarms(),
-    reviewPrompt: startReviewPrompt(createExpoStoreReview(), AsyncStorage),
-    oldAppData: phoneOldAppData(),
-    importDevice: onDevice(),
+    reviewPrompt: startReviewPrompt(review, AsyncStorage),
   };
 }

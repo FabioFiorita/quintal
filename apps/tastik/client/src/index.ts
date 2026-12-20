@@ -37,9 +37,6 @@ export {
 export { sessionQueryOptions, useSession } from "./features/account/session.ts";
 export { signInMutationOptions, useSignIn } from "./features/account/sign-in.ts";
 export {
-  addSignInMethodLinkMutationOptions,
-  addSignInMethodMutationOptions,
-  signInMethodsQueryOptions,
   useAddSignInMethod,
   useAddSignInMethodLink,
   useSignInMethods,
@@ -247,7 +244,6 @@ export {
 } from "./features/onboarding/try-list.ts";
 export {
   refreshSubscriptionMutationOptions,
-  subscriptionManagementQueryOptions,
   subscriptionQueryOptions,
   useRefreshSubscription,
   useSubscription,

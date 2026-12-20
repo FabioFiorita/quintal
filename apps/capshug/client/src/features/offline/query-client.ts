@@ -2,12 +2,6 @@ import { createOfflineQueryClient, type OfflineQueryClientOptions } from "@quint
 import { sessionCheck } from "@quintal/auth/client";
 import type { CapshugClient } from "../../client.ts";
 import { accountScope } from "../account/scope.ts";
-import {
-  skipDosesChange,
-  snoozeDosesChange,
-  takeAsNeededChange,
-  takeDosesChange,
-} from "../doses/keys.ts";
 import { skipDosesMutationOptions } from "../doses/skip-doses.ts";
 import { snoozeDosesMutationOptions } from "../doses/snooze-doses.ts";
 import { takeAsNeededMutationOptions } from "../doses/take-as-needed.ts";
@@ -20,19 +14,14 @@ export function createCapshugQueryClient(
   client: CapshugClient,
   options: CapshugQueryClientOptions = {},
 ) {
-  const queryClient = createOfflineQueryClient(capshugOffline, {
+  return createOfflineQueryClient(capshugOffline, {
     ...options,
     checkSession: sessionCheck(client, accountScope),
+    changes: [
+      takeDosesMutationOptions(client),
+      skipDosesMutationOptions(client),
+      snoozeDosesMutationOptions(client),
+      takeAsNeededMutationOptions(client),
+    ],
   });
-  queryClient.setMutationDefaults(takeDosesChange.mutationKey, takeDosesMutationOptions(client));
-  queryClient.setMutationDefaults(skipDosesChange.mutationKey, skipDosesMutationOptions(client));
-  queryClient.setMutationDefaults(
-    snoozeDosesChange.mutationKey,
-    snoozeDosesMutationOptions(client),
-  );
-  queryClient.setMutationDefaults(
-    takeAsNeededChange.mutationKey,
-    takeAsNeededMutationOptions(client),
-  );
-  return queryClient;
 }

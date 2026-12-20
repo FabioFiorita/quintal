@@ -1,11 +1,8 @@
-import { Platform } from "react-native";
-import { appVersionGate, type AppVersionGate } from "@quintal/api/client";
-import { phoneUserAgent, type SessionStore } from "@quintal/auth/client";
+import type { SessionStore } from "@quintal/auth/client";
+import { startPhoneClient } from "@quintal/auth/mobile/start-client";
 import appVersion from "@capshug/contracts/app-version.json";
 import { capshugRecoveryPaths } from "@capshug/contracts";
 import { createCapshugClient, type CapshugClient } from "@capshug/client";
-import { randomUUID } from "expo-crypto";
-import { createURL } from "expo-linking";
 import { appleSharedSession } from "@quintal/apple/mobile";
 import { getCalendars } from "expo-localization";
 import { appleTeamId, appGroup, bundleId } from "../identity.ts";
@@ -27,37 +24,25 @@ export function deviceTimeZone() {
   return timeZone;
 }
 
-export function startClient(
-  deviceId: () => Promise<string>,
-  language: string,
-): {
-  client: CapshugClient;
-  server: string | null;
-  keepsData: boolean;
-  versionGate?: AppVersionGate;
-} {
-  const server = process.env.EXPO_PUBLIC_CAPSHUG_SERVER?.trim();
-  if (__DEV__ && !server) {
-    const development = require("./development.ts") as typeof import("./development.ts");
-    return { client: development.developmentClient(language), server: null, keepsData: false };
-  }
-  if (!server) {
-    throw new Error("Set EXPO_PUBLIC_CAPSHUG_SERVER when building the Capshug app for release.");
-  }
-  const versionGate = appVersionGate(appVersion.version, { open: capshugRecoveryPaths });
-  return {
-    client: createCapshugClient(server, {
-      fetch: versionGate.fetch,
-      session: sessionStore,
-      appOrigin: createURL(""),
-      deviceId,
-      userAgent: phoneUserAgent("Capshug", Platform),
-      language,
-      newId: randomUUID,
-      timeZone: deviceTimeZone,
-    }),
-    server,
-    keepsData: true,
-    versionGate,
-  };
+export function startClient(deviceId: () => Promise<string>, language: string) {
+  return startPhoneClient<CapshugClient>({
+    name: "Capshug",
+    server: process.env.EXPO_PUBLIC_CAPSHUG_SERVER,
+    version: appVersion.version,
+    recoveryPaths: capshugRecoveryPaths,
+    connect: (server, phone) =>
+      createCapshugClient(server, {
+        ...phone,
+        session: sessionStore,
+        deviceId,
+        language,
+        timeZone: deviceTimeZone,
+      }),
+    development: __DEV__
+      ? () =>
+          (require("./development.ts") as typeof import("./development.ts")).developmentClient(
+            language,
+          )
+      : undefined,
+  });
 }

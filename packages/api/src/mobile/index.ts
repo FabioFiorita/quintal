@@ -1,1 +1,1 @@
-export { followNetwork, restoreOffline, type KeepOffline } from "./offline.ts";
+export { followNetwork, restoreOffline } from "./offline.ts";

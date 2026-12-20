@@ -109,6 +109,10 @@ export type AccountScreenKey =
   | "twoStep.title"
   | "twoStep.turnOff"
   | "twoStep.turnOn"
+  | "update.appStore"
+  | "update.cannotOpen"
+  | "update.detail"
+  | "update.title"
   | VerifyEmailKey;
 
 export type TranslateAccountScreen = (key: AccountScreenKey, values: AccountScreenValues) => string;

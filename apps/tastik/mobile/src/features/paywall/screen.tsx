@@ -1,39 +1,14 @@
-import { StorePaywall, type PaywallText, type PlanChoice } from "@quintal/subscriptions/mobile";
+import { StorePaywall } from "@quintal/subscriptions/mobile";
 import {
-  purchasesUserId,
   usePaywallList,
   useRefreshSubscription,
   useSession,
   useSubscription,
 } from "@tastik/client";
 import { useIntegrations } from "../../integrations/provider.ts";
-import {
-  ErrorState,
-  FloatingHeader,
-  Loading,
-  StepRow,
-  useCloseWhenSubscribed,
-  useFirstInStack,
-  useLanguage,
-} from "../../ui/index.ts";
+import { useCloseWhenSubscribed, useLanguage } from "../../ui/index.ts";
 import { AccountButton } from "../account/button.tsx";
 import { problemMessage } from "../lists/problems.ts";
-
-const wording = {
-  checkAgain: "paywall.checkAgain",
-  notYet: "paywall.notYet",
-  purchaseFailed: "paywall.purchaseFailed",
-  restoreFailed: "paywall.restoreFailed",
-} as const satisfies Record<PaywallText, string>;
-
-function AccountHeader() {
-  if (!useFirstInStack()) return null;
-  return (
-    <FloatingHeader>
-      <StepRow left={<AccountButton />} />
-    </FloatingHeader>
-  );
-}
 
 export function SubscribeScreen() {
   useCloseWhenSubscribed(useSubscription().data?.active === true, "account");
@@ -49,36 +24,19 @@ export function PaywallScreen({
 }) {
   const { t } = useLanguage();
   const { analytics, purchases, starterList } = useIntegrations();
-  const session = useSession().data;
-  const check = useRefreshSubscription();
   const list = usePaywallList(starterList, t("paywall.yourLists"));
-  const loading = <Loading label={t("app.title")} />;
-  if (!session || list === undefined) return loading;
-  const user = purchasesUserId(session);
   return (
-    <StorePaywall<PlanChoice>
+    <StorePaywall
       prefix="tastik"
-      account={user}
-      logIn={() => purchases.logIn(user)}
-      Paywall={purchases.Paywall}
-      variables={{ list }}
-      check={check}
-      funnel={{
-        purchaseStarted: (plan) => analytics.purchaseStarted({ period: plan.period }),
-        purchaseCompleted: (plan) => {
-          analytics.purchaseCompleted({ period: plan.period, free_trial: plan.freeTrial });
-        },
-        purchasesRestored: () => analytics.purchasesRestored(),
-        subscriptionChecked: (active) => analytics.subscriptionChecked({ active }),
-      }}
-      onSubscribed={onSubscribed}
-      t={(text) => t(wording[text])}
+      session={useSession().data}
+      purchases={purchases}
+      variables={list === undefined ? undefined : { list }}
+      check={useRefreshSubscription()}
+      analytics={analytics}
+      translate={(key, values) => t(key, values)}
       checkFailure={(error) => problemMessage(t, error)}
-      header={accountHeader ? <AccountHeader /> : null}
-      loading={loading}
-      failure={(retry) => (
-        <ErrorState title={t("paywall.loadFailure")} retryLabel={t("app.retry")} onRetry={retry} />
-      )}
+      accountButton={accountHeader ? <AccountButton /> : null}
+      onSubscribed={onSubscribed}
     />
   );
 }

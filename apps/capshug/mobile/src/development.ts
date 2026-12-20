@@ -1,15 +1,8 @@
 import { Platform } from "react-native";
 import { phoneUserAgent } from "@quintal/auth/client";
 import { createAnalytics } from "./integrations/analytics/events.ts";
-import {
-  createLocalErrorReporting,
-  errorDetail,
-} from "@quintal/integrations/error-reporting/local";
 import { createLocalHaptics } from "@quintal/integrations/haptics/local";
-import { errorContextSchema } from "@quintal/integrations/mobile";
-import { createLocalAnalytics } from "@quintal/integrations/mobile/local";
-import type { StoreReview } from "@quintal/integrations/review";
-import { createLocalStoreReview } from "@quintal/integrations/review/local";
+import { keepReportingOnDevice } from "@quintal/integrations/mobile/kept-on-device";
 import { createLocalSpeech } from "@quintal/integrations/speech/local";
 import { useSession, type CapshugClient, type FirstMedicineOnDevice } from "@capshug/client";
 import type { ImportOnDevice, ImportStorage } from "@quintal/import/client";
@@ -36,7 +29,6 @@ import { createLocalAlarmClock } from "@quintal/apple/local";
 import { createLocalPhotos } from "./integrations/photo-picker/local.ts";
 import { createLocalPurchases } from "@quintal/subscriptions/mobile/purchases/local";
 import { localPaywallLabels } from "./integrations/purchases/local.ts";
-import type { Integrations } from "./integrations/startup.ts";
 import { deviceTimeZone } from "./server.ts";
 
 let localClient: LocalCapshugClient | undefined;
@@ -102,55 +94,26 @@ export function developmentOldAppData(
   };
 }
 
-export function developmentIntegrations(
-  alarms: AlarmClock,
-): Omit<
-  Integrations,
-  | "sharing"
-  | "purchases"
-  | "onboarding"
-  | "firstMedicine"
-  | "aiChoice"
-  | "reviewPrompt"
-  | "nativeSignIn"
-  | "oldAppData"
-  | "importDevice"
-> {
-  const { analytics } = createLocalAnalytics(createAnalytics, (entry) =>
-    console.info(`CAPSHUG_ANALYTICS ${JSON.stringify(entry)}`),
-  );
-  const { reporting } = createLocalErrorReporting(errorContextSchema, ({ error, where, fatal }) =>
-    console.info(`CAPSHUG_ERROR ${JSON.stringify({ message: error.message, where, fatal })}`),
-  );
+export function developmentIntegrations(alarms: AlarmClock) {
   const { haptics } = createLocalHaptics((event) =>
     console.info(`CAPSHUG_HAPTIC ${JSON.stringify({ event })}`),
   );
-  const { speech } = createLocalSpeech({ reply: { transcript: sampleSentence } });
   const photos = createLocalPhotos();
   const samplePhotos = Array.from({ length: 50 }, () => ({ base64: sampleBoxPhoto }));
   photos.willPick("camera", ...samplePhotos);
   photos.willPick("library", ...samplePhotos);
-  const { notifications } = createLocalNotifications();
   return {
-    analytics,
-    reporting,
+    ...keepReportingOnDevice({
+      name: "Capshug",
+      key: undefined,
+      createAnalytics,
+      log: (kind, entry) => console.info(`CAPSHUG_${kind} ${JSON.stringify(entry)}`),
+    }),
     haptics,
-    speech,
+    speech: createLocalSpeech({ reply: { transcript: sampleSentence } }).speech,
     photos: photos.photos,
-    notifications,
+    notifications: createLocalNotifications().notifications,
     alarms: Platform.OS === "ios" ? alarms : createLocalAlarmClock().clock,
-    errorDetail,
-  };
-}
-
-export function developmentStoreReview(): StoreReview {
-  const store = createLocalStoreReview();
-  return {
-    isAvailable: () => store.review.isAvailable(),
-    async requestReview() {
-      await store.review.requestReview();
-      console.info(`CAPSHUG_REVIEW_REQUESTED ${JSON.stringify({ requests: store.requests() })}`);
-    },
   };
 }
 

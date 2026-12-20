@@ -1,16 +1,15 @@
 import { useMedicines, useSubscription, useSubscriptionManagement } from "@capshug/client";
 import type { LocalCapshugClient } from "@capshug/client/local";
-import { createDevTools, devSubscriptionState } from "@quintal/subscriptions/mobile/dev-tools";
+import { createDevTools } from "@quintal/subscriptions/mobile/dev-tools";
 import type { FirstMedicineOnDevice } from "@capshug/client";
 import type { OnboardingOnDevice } from "@quintal/onboarding/client";
 
-function useSubscriptionState() {
-  const count = useMedicines().data?.length;
-  return devSubscriptionState({
+function useAccountState() {
+  return {
     subscription: useSubscription().data,
     management: useSubscriptionManagement().data,
-    empty: count === undefined ? undefined : count === 0,
-  });
+    count: useMedicines().data?.length,
+  };
 }
 
 export function capshugDevTools(
@@ -20,7 +19,7 @@ export function capshugDevTools(
   holdOldPurchase?: () => Promise<void>,
 ) {
   return createDevTools({
-    useSubscriptionState,
+    useAccountState,
     account: () => {
       const local = client();
       if (!local) return undefined;

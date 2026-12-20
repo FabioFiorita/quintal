@@ -1,31 +1,27 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState, type ComponentType, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { View } from "react-native";
-import { Button, Text } from "@quintal/ui/mobile";
+import type { Session } from "@quintal/auth/contracts";
+import {
+  Button,
+  ErrorState,
+  FloatingHeader,
+  Loading,
+  StepRow,
+  Text,
+  useFirstInStack,
+} from "@quintal/ui/mobile";
+import { purchasesUserId, type PurchasesUserId } from "../client/purchases-user.ts";
+import type { PlanPeriod } from "../contracts/codes.pure.ts";
 import type { Subscription } from "../contracts/schemas.ts";
+import type { PaywallVariables, Purchases } from "./purchases/purchases.ts";
+import type { SubscriptionScreenKey, TranslateSubscriptionScreen } from "./wording.ts";
 
-export interface StorePaywallEvents<Plan> {
-  onPurchaseStarted: (plan: Plan) => void;
-  onPurchaseCompleted: (plan: Plan) => void;
-  onPurchaseFailed: () => void;
-  onPurchaseCancelled: () => void;
-  onRestoreStarted: () => void;
-  onRestoreCompleted: () => void;
-  onNothingRestored: () => void;
-  onRestoreFailed: () => void;
-}
-
-export type PaywallVariables = Readonly<Record<string, string>>;
-
-export interface StorePaywallProps<Plan> extends StorePaywallEvents<Plan> {
-  variables?: PaywallVariables;
-}
-
-export interface PaywallFunnel<Plan> {
-  purchaseStarted: (plan: Plan) => void;
-  purchaseCompleted: (plan: Plan) => void;
-  purchasesRestored: () => void;
-  subscriptionChecked: (active: boolean) => void;
+export interface PaywallAnalytics {
+  purchaseStarted(properties: { period: PlanPeriod }): void;
+  purchaseCompleted(properties: { period: PlanPeriod; free_trial: boolean }): void;
+  purchasesRestored(): void;
+  subscriptionChecked(properties: { active: boolean }): void;
 }
 
 export interface SubscriptionCheck {
@@ -36,45 +32,62 @@ export interface SubscriptionCheck {
   data?: Subscription;
 }
 
-export type PaywallText = "checkAgain" | "notYet" | "purchaseFailed" | "restoreFailed";
+type Problem = "purchaseFailed" | "restoreFailed" | "notYet";
 
-type Problem = "purchaseFailed" | "restoreFailed" | "notYet" | undefined;
+export interface StorePaywallProps {
+  prefix: string;
+  session: Session | null | undefined;
+  purchases: Purchases;
+  variables: PaywallVariables | undefined;
+  check: SubscriptionCheck;
+  analytics: PaywallAnalytics;
+  translate: TranslateSubscriptionScreen;
+  checkFailure: (error: unknown) => string;
+  accountButton?: ReactNode;
+  onPurchased?: () => void;
+  onSubscribed?: () => void;
+}
 
-export function StorePaywall<Plan>({
+function AccountHeader({ button }: { button: ReactNode }) {
+  if (!useFirstInStack()) return null;
+  return (
+    <FloatingHeader>
+      <StepRow left={button} />
+    </FloatingHeader>
+  );
+}
+
+export function StorePaywall({ session, variables, ...paywall }: StorePaywallProps) {
+  if (!session || !variables) {
+    return <Loading label={paywall.translate("app.title", { date: "" })} />;
+  }
+  return <AccountPaywall {...paywall} account={purchasesUserId(session)} variables={variables} />;
+}
+
+function AccountPaywall({
   prefix,
   account,
-  logIn,
-  Paywall,
+  purchases,
   variables,
   check,
-  funnel,
-  onSubscribed,
-  t,
+  analytics,
+  translate,
   checkFailure,
-  header,
-  loading,
-  failure,
-}: {
-  prefix: string;
-  account: string;
-  logIn: () => Promise<void>;
-  Paywall: ComponentType<StorePaywallProps<Plan>>;
-  variables?: PaywallVariables;
-  check: SubscriptionCheck;
-  funnel: PaywallFunnel<Plan>;
-  onSubscribed?: () => void;
-  t: (text: PaywallText) => string;
-  checkFailure: (error: unknown) => string;
-  header?: ReactNode;
-  loading: ReactNode;
-  failure: (retry: () => void) => ReactNode;
+  accountButton,
+  onPurchased,
+  onSubscribed,
+}: Omit<StorePaywallProps, "session" | "variables"> & {
+  account: PurchasesUserId;
+  variables: PaywallVariables;
 }) {
+  const t = (key: SubscriptionScreenKey) => translate(key, { date: "" });
+  const header = accountButton ? <AccountHeader button={accountButton} /> : null;
   const [problem, setProblem] = useState<Problem>();
   const [storeBusy, setStoreBusy] = useState(false);
   const loggedIn = useQuery({
     queryKey: [prefix, "purchases", "logIn", account],
     queryFn: async () => {
-      await logIn();
+      await purchases.logIn(account);
       return account;
     },
   });
@@ -87,35 +100,40 @@ export function StorePaywall<Plan>({
     if (subscription.active) onSubscribed?.();
   }
 
-  if (loggedIn.isPending) return loading;
+  if (loggedIn.isPending) return <Loading label={t("app.title")} />;
   if (loggedIn.isError) {
     return (
       <>
         {header}
-        {failure(() => void loggedIn.refetch())}
+        <ErrorState
+          title={t("paywall.loadFailure")}
+          retryLabel={t("app.retry")}
+          onRetry={() => void loggedIn.refetch()}
+        />
       </>
     );
   }
   const message = problem
-    ? t(problem)
+    ? t(`paywall.${problem}`)
     : check.isError
       ? checkFailure(check.error)
       : check.data?.active === false
-        ? t("notYet")
+        ? t("paywall.notYet")
         : undefined;
   return (
     <View className="flex-1 bg-background">
       {header}
-      <Paywall
+      <purchases.Paywall
         variables={variables}
         onPurchaseStarted={(plan) => {
           setProblem(undefined);
           setStoreBusy(true);
-          funnel.purchaseStarted(plan);
+          analytics.purchaseStarted({ period: plan.period });
         }}
         onPurchaseCompleted={(plan) => {
           setStoreBusy(false);
-          funnel.purchaseCompleted(plan);
+          analytics.purchaseCompleted({ period: plan.period, free_trial: plan.freeTrial });
+          onPurchased?.();
           void checkSubscription();
         }}
         onPurchaseFailed={() => {
@@ -129,7 +147,7 @@ export function StorePaywall<Plan>({
         }}
         onRestoreCompleted={() => {
           setStoreBusy(false);
-          funnel.purchasesRestored();
+          analytics.purchasesRestored();
           void checkSubscription();
         }}
         onNothingRestored={() => {
@@ -149,11 +167,13 @@ export function StorePaywall<Plan>({
         ) : null}
         <Button
           kind="secondary"
-          label={t("checkAgain")}
+          label={t("paywall.checkAgain")}
           largestScale={1.6}
           loading={check.isPending}
           disabled={storeBusy}
-          onPress={() => void checkSubscription(funnel.subscriptionChecked)}
+          onPress={() =>
+            void checkSubscription((active) => analytics.subscriptionChecked({ active }))
+          }
         />
       </View>
     </View>

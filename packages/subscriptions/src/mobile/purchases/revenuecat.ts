@@ -6,9 +6,8 @@ import Purchases, {
   type PurchasesPackage,
 } from "react-native-purchases";
 import RevenueCatUI, { CustomVariableValue, type CustomVariables } from "react-native-purchases-ui";
-import type { PaywallVariables } from "../store-paywall.tsx";
 import type { PlanPeriod } from "../../contracts/codes.pure.ts";
-import type { PaywallProps, PlanChoice, Purchases as Sell } from "./purchases.ts";
+import type { PaywallProps, PaywallVariables, PlanChoice, Purchases as Sell } from "./purchases.ts";
 
 const periods: Partial<Record<PurchasesPackage["packageType"], PlanPeriod>> = {
   [Purchases.PACKAGE_TYPE.ANNUAL]: "yearly",
@@ -117,4 +116,29 @@ export function createRevenueCatPurchases(
     restore,
     Paywall,
   };
+}
+
+export function startPurchases({
+  name,
+  key,
+  allowTestStore,
+  previewOffering,
+  development,
+}: {
+  name: string;
+  key: string | undefined;
+  allowTestStore: string | undefined;
+  previewOffering: string | undefined;
+  development?: { purchases: () => Sell; onBought: () => void } | undefined;
+}): Sell {
+  const apiKey = key?.trim();
+  if (apiKey) {
+    return createRevenueCatPurchases(apiKey, {
+      allowTestStore: allowTestStore === "true",
+      previewOffering: previewOffering?.trim() || undefined,
+      onBought: development?.onBought,
+    });
+  }
+  if (development) return development.purchases();
+  throw new Error(`Set EXPO_PUBLIC_REVENUECAT_KEY when building the ${name} app for release.`);
 }

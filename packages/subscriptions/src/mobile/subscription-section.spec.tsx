@@ -3,21 +3,8 @@ import { Linking } from "react-native";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { Subscription, SubscriptionManagement } from "../contracts/schemas.ts";
-import { manageSubscription, SubscriptionSection, type ManageSubscriptionWords } from "./index.ts";
-
-const words: ManageSubscriptionWords = {
-  section: "Subscription",
-  subscribe: "Subscribe",
-  manage: "Manage subscription",
-  plans: { yearly: "Yearly plan", monthly: "Monthly plan" },
-  renews: (date) => `Renews on ${date}.`,
-  trialEnds: (date) => `Your free week ends on ${date}.`,
-  ends: (date) => `Ends on ${date}.`,
-  forGood: "No end date.",
-  none: "You don't have a subscription.",
-  cancelsWeb: "Deleting also cancels your subscription.",
-  keepsRenewing: "Your subscription keeps renewing until you cancel it.",
-};
+import { manageSubscription, SubscriptionSection } from "./index.ts";
+import { exampleWords } from "./testing/wording.ts";
 
 const appStore = "https://apps.apple.com/account/subscriptions";
 const trialing: SubscriptionManagement = {
@@ -37,7 +24,9 @@ function show(subscription: Subscription | undefined, management?: SubscriptionM
       subscription={manageSubscription({
         subscription,
         management,
-        words,
+        translate: exampleWords,
+        subscribe: "Subscribe",
+        none: "You don't have a subscription.",
         writeDate: (instant) => instant.slice(0, 10),
       })}
       onSubscribe={onSubscribe}

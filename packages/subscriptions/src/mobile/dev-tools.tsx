@@ -5,7 +5,7 @@ import { ActionRow, Choice, Row, Rows } from "@quintal/ui/mobile";
 import type { LocalPlan } from "../client/local.ts";
 import type { Subscription, SubscriptionManagement } from "../contracts/schemas.ts";
 
-export type DevSubscriptionState =
+type DevSubscriptionState =
   | "free-week"
   | "yearly"
   | "monthly"
@@ -43,17 +43,19 @@ const plans = {
   "no-end-date": () => ({ plan: null, until: null }),
 } satisfies Partial<Record<DevSubscriptionState, () => LocalPlan>>;
 
-export function devSubscriptionState({
-  subscription,
-  management,
-  empty,
-}: {
+export interface DevAccountState {
   subscription: Subscription | undefined;
   management: SubscriptionManagement | undefined;
-  empty: boolean | undefined;
-}): DevSubscriptionState | undefined {
-  if (subscription === undefined || empty === undefined) return undefined;
-  if (!subscription.active) return empty ? "new-account" : "lapsed";
+  count: number | undefined;
+}
+
+function subscriptionState({
+  subscription,
+  management,
+  count,
+}: DevAccountState): DevSubscriptionState | undefined {
+  if (subscription === undefined || count === undefined) return undefined;
+  if (!subscription.active) return count === 0 ? "new-account" : "lapsed";
   if (subscription.expiresAt === null) return "no-end-date";
   if (management === undefined) return undefined;
   if (management.trial) return "free-week";
@@ -69,14 +71,14 @@ async function becomes(account: LocalAccount, state: DevSubscriptionState) {
 
 export function createDevTools({
   account,
-  useSubscriptionState,
+  useAccountState,
 }: {
   account: () => LocalAccount | undefined;
-  useSubscriptionState: () => DevSubscriptionState | undefined;
+  useAccountState: () => DevAccountState;
 }): DevTools {
   function DevToolsSection() {
     const queryClient = useQueryClient();
-    const state = useSubscriptionState();
+    const state = subscriptionState(useAccountState());
     const change = useMutation({
       networkMode: "always",
       mutationFn: (next: DevSubscriptionState) => {

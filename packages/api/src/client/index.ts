@@ -23,6 +23,8 @@ export {
   createOfflineQueryClient,
   keepOffline,
   offlineScope,
+  type ChangeOptions,
+  type KeepOffline,
   type OfflineAccount,
   type OfflineProduct,
   type OfflineQueryClientOptions,

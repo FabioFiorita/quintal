@@ -85,7 +85,7 @@ const rejected = {
   ],
   "mobile/src/integrations/startup.ts": [
     'import "posthog-react-native";',
-    "@quintal/integrations/mobile/posthog",
+    "@quintal/integrations/mobile/start-reporting",
   ],
   "mobile/src/integrations/analytics/posthog.ts": [
     'import "posthog-react-native";',
