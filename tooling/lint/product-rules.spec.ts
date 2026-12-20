@@ -335,3 +335,86 @@ test("web actions are buttons, never shadcn's underlined link look, in apps, sit
 
   expect(realActions().stdout).toBe("");
 });
+
+const manualMemos = {
+  "web/src/features/lists/totals.tsx":
+    'import { useMemo as remember } from "react";\nexport const useTotal = (counts: number[]) => remember(() => counts.length, [counts]);',
+  "mobile/src/ui/hooks/use-press.ts":
+    'import * as Hooks from "react";\nexport const usePress = (press: () => void) => Hooks.useCallback(press, [press]);',
+  "web/src/features/lists/row.tsx": "export const Row = React.memo(() => <p>Milk</p>);",
+  "web/src/features/lists/cached.tsx":
+    'export function Cached() { "use memo"; return <p>Milk</p>; }',
+  "mobile/src/features/lists/skipped.tsx":
+    'export function Skipped() { "use no memo"; return null; }',
+  "mobile/src/features/lists/forgotten.tsx":
+    '"use no forget";\nexport const Forgotten = () => null;',
+};
+
+const memoizedByHand = lint.apps(manualMemos);
+const memoizedInPackage = lint.packages({
+  "src/ui/hooks/use-label.ts":
+    'import { useCallback } from "react";\nexport const useLabel = () => useCallback(() => "Milk", []);',
+});
+const leftToTheCompiler = lint.apps({
+  "web/src/features/lists/totals.tsx":
+    'import { useState } from "react";\nexport const useTotal = (counts: number[]) => { const [extra] = useState(1); return counts.length + extra; };',
+  "web/src/features/lists/cache.ts":
+    "export const read = (cache: { memo: (key: string) => string }) => cache.memo('lists');",
+  "web/src/features/lists/client.tsx": '"use client";\nexport const Client = () => <p>Milk</p>;',
+});
+
+test("compiled code leaves memoization to the React Compiler", () => {
+  const rejectedResult = memoizedByHand();
+  for (const path of Object.keys(manualMemos)) {
+    expect(rejectedResult.stdout).toMatch(
+      new RegExp(
+        `${path.replaceAll(".", "\\.")}:\\d+:\\d+: .*React Compiler.*product-rules\\(no-manual-memo\\)`,
+      ),
+    );
+  }
+  expect(memoizedInPackage().stdout).toContain("product-rules(no-manual-memo)");
+
+  const acceptedResult = leftToTheCompiler();
+  expect(acceptedResult.stdout).toBe("");
+});
+
+const hooklessFunctions = {
+  "web/src/features/lists/label.ts": "export function useLabel(name: string) { return name; }",
+  "mobile/src/features/lists/press.ts":
+    'import { useState } from "react";\nexport const usePress = () => () => useState(0);',
+  "mobile/src/features/lists/total.ts":
+    "export const useTotal = function (counts: number[]) { return counts.length; };",
+};
+
+const hookless = lint.apps(hooklessFunctions);
+const hooklessInPackage = lint.packages({
+  "src/mobile/label.ts": "export const useLabel = (name: string) => name;",
+});
+const realHooks = lint.apps({
+  "web/src/features/lists/session.ts":
+    'import { use, type Context } from "react";\nexport const useSession = (session: Context<string>) => use(session);',
+  "web/src/features/lists/lists.ts":
+    "export function useLists(client: { useQuery: () => string[] }) { const lists = client.useQuery(); return lists.map((list) => list.trim()); }",
+  "mobile/src/features/lists/total.ts":
+    "export const user = (name: string) => name;\nexport const total = (counts: number[]) => counts.length;",
+  "mobile/src/features/lists/made.ts":
+    "export const made = (create: () => () => string) => { const useMade = create(); return useMade; };",
+  "web/src/features/lists/label.spec.ts": "export const useLabel = (name: string) => name;",
+  "web/src/testing.tsx": "export const useTestApp = (width: number) => width;",
+  "mobile/src/testing/screen.tsx": "export const useTestScreen = (width: number) => width;",
+});
+
+test("a function named use calls a hook while it renders", () => {
+  const rejectedResult = hookless();
+  for (const path of Object.keys(hooklessFunctions)) {
+    expect(rejectedResult.stdout).toMatch(
+      new RegExp(
+        `${path.replaceAll(".", "\\.")}:\\d+:\\d+: .*calls no hooks.*product-rules\\(no-hookless-use-function\\)`,
+      ),
+    );
+  }
+  expect(hooklessInPackage().stdout).toContain("product-rules(no-hookless-use-function)");
+
+  const acceptedResult = realHooks();
+  expect(acceptedResult.stdout).toBe("");
+});

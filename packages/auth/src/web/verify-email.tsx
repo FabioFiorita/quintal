@@ -29,7 +29,7 @@ export function VerifyEmailScreen({
     session,
     resendVerification,
   );
-  const useOther = () => signOut.mutate(undefined, { onSettled: onSignedOut });
+  const changeEmail = () => signOut.mutate(undefined, { onSettled: onSignedOut });
 
   const actions = (
     <>
@@ -65,7 +65,7 @@ export function VerifyEmailScreen({
           back={
             <BackButton
               label={t("verifyEmail.useOther")}
-              onClick={useOther}
+              onClick={changeEmail}
               disabled={checking || resending}
               loading={signOut.isPending}
             />
@@ -95,7 +95,7 @@ export function VerifyEmailScreen({
         type="button"
         className="w-fit"
         loading={signOut.isPending}
-        onClick={useOther}
+        onClick={changeEmail}
       >
         {t("verifyEmail.useOther")}
       </Button>

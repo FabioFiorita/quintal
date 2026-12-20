@@ -199,6 +199,25 @@
       }
     },
     {
+      "files": [
+        "apps/*/{mobile,web}/src/**/*.{ts,tsx}",
+        "packages/*/src/mobile/**/*.{ts,tsx}",
+        "packages/*/src/web/**/*.{ts,tsx}",
+        "packages/*/src/ui/**/*.{ts,tsx}"
+      ],
+      "excludeFiles": [
+        "**/*.spec.{ts,tsx}",
+        "**/testing.tsx",
+        "**/testing/**",
+        "**/*.gen.ts",
+        "packages/ui/src/ui/shadcn/**"
+      ],
+      "rules": {
+        "product-rules/no-manual-memo": "error",
+        "product-rules/no-hookless-use-function": "error"
+      }
+    },
+    {
       "files": ["apps/*/web/src/**/*.tsx", "packages/*/src/web/**/*.tsx"],
       "excludeFiles": ["**/*.spec.tsx"],
       "rules": {
@@ -456,6 +475,31 @@
             "object": "Intl",
             "property": "Segmenter",
             "message": "Hermes, the engine the mobile app runs on, has no Intl.Segmenter, and Node tests can't catch it. Split text another way, or ask the owner before adding a polyfill."
+          },
+          {
+            "object": "Intl",
+            "property": "PluralRules",
+            "message": "Hermes, the engine the mobile app runs on, has no Intl.PluralRules, and Node tests can't catch it. Pick the plural with the product's i18n messages, or ask the owner before adding a polyfill."
+          },
+          {
+            "object": "Intl",
+            "property": "RelativeTimeFormat",
+            "message": "Hermes, the engine the mobile app runs on, has no Intl.RelativeTimeFormat, and Node tests can't catch it. Word the time with the product's i18n messages, or ask the owner before adding a polyfill."
+          },
+          {
+            "object": "Intl",
+            "property": "ListFormat",
+            "message": "Hermes, the engine the mobile app runs on, has no Intl.ListFormat, and Node tests can't catch it. Join the items with the product's i18n messages, or ask the owner before adding a polyfill."
+          },
+          {
+            "object": "Intl",
+            "property": "DisplayNames",
+            "message": "Hermes, the engine the mobile app runs on, has no Intl.DisplayNames, and Node tests can't catch it. Write the names in the product's i18n messages, or ask the owner before adding a polyfill."
+          },
+          {
+            "object": "Intl",
+            "property": "DurationFormat",
+            "message": "Hermes, the engine the mobile app runs on, has no Intl.DurationFormat, and Node tests can't catch it. Word the duration with the product's i18n messages, or ask the owner before adding a polyfill."
           },
           {
             "object": "RegExp",
