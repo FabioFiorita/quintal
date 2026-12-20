@@ -44,10 +44,17 @@ test("refuses automatic runs, other refs, invalid targets and production rollbac
   expect(target({ rehearseRollback: true }).environment).toBe("development");
 });
 
-test("builds Tastik on demand from main or its exact Mac release tag", () => {
+test("builds Tastik on demand from main or on its exact Mac release tag", () => {
   const mac = { macBuild: true, environment: "production" };
   expect(target(mac).version).toBe("5.0.1");
+  expect(() => target({ ...mac, event: "push" })).toThrow("manually");
   expect(target({ ...mac, refType: "tag", refName: "tastik-v5.0.1" }).version).toBe("5.0.1");
+  expect(target({ ...mac, event: "push", refType: "tag", refName: "tastik-v5.0.1" }).version).toBe(
+    "5.0.1",
+  );
+  expect(
+    target({ ...mac, event: "push", refType: "tag", refName: "tastik-v5.0.1-beta.2" }).version,
+  ).toBe("5.0.1-beta.2");
   expect(() => target({ ...mac, refType: "tag", refName: "tastik-v5.0.2" })).toThrow("must match");
   const tag = (version: string) =>
     target({ ...mac, refType: "tag", refName: `tastik-v${version}` });

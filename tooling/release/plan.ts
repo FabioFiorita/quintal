@@ -19,7 +19,9 @@ export interface Target {
 }
 
 export function releaseTarget(trigger: Trigger, versionOf: (product: Product) => string): Target {
-  if (trigger.event !== "workflow_dispatch") throw new Error("Start the workflow manually.");
+  const macTagPush = trigger.event === "push" && trigger.macBuild && trigger.refType === "tag";
+  if (trigger.event !== "workflow_dispatch" && !macTagPush)
+    throw new Error("Start the workflow manually.");
   const product = trigger.product as Product;
   if (!products.includes(product)) throw new Error("Choose Tastik or Capshug.");
   const environment = trigger.environment;
