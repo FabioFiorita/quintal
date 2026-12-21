@@ -29,6 +29,7 @@ A change reaches every surface it affects: web, mobile, desktop, server and mark
 Run the tests you touched, then `pnpm check:changed`. CI runs the rest.
 
 - Drive a changed journey with the [web](.agents/skills/verify-web/SKILL.md), [mobile](.agents/skills/verify-mobile/SKILL.md), [desktop](.agents/skills/verify-desktop/SKILL.md) or [site](.agents/skills/verify-site/SKILL.md) skill and `--app <product>`. For shared code, check one consumer in each affected product.
+- For mobile JS/UI, copy, layout and state changes, default to the Android emulator; use an iOS Simulator only for iOS-native behavior (widgets, Siri, AlarmKit, native glass, iOS pickers, entitlements) or a pre-release iOS check.
 - A mobile change merges with proof from the app. When devices are busy, carry on with other work and hand off the check.
 - Test phone screens in `screen.spec.tsx` with the app's `useTestScreen` and local client. Add missing native stand-ins to [mobile-testing](packages/mobile-testing/src/native/).
 - Attach a recording for a flow or animation, a screenshot for a single screen, and the checks you ran for a server change.
