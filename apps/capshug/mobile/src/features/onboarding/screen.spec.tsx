@@ -172,7 +172,7 @@ describe("Capshug's first run on the phone", () => {
 
     await expect.element(title("How many are left?")).toBeVisible();
     await page.getByRole("textbox", { name: "How many do you have now? (optional)" }).fill("30");
-    await expect.element(page.getByText("30 left").first()).toBeVisible();
+    await expect.element(page.getByText("30 pills left").first()).toBeVisible();
     await button("Continue").click();
 
     await expect.element(title("Tap Take")).toBeVisible();
@@ -183,7 +183,7 @@ describe("Capshug's first run on the phone", () => {
     await button("Take Omeprazol").click();
     await expect.element(title("That's it, every day.")).toBeVisible();
     await expect.element(page.getByText(/^Taken at 8:00\sAM$/)).toBeVisible();
-    await expect.element(page.getByLabelText("29 left")).toBeInTheDocument();
+    await expect.element(page.getByLabelText("29 pills left")).toBeInTheDocument();
     await button("Continue").click();
 
     await expect.element(title("What gets in the way most?")).toBeVisible();
@@ -205,7 +205,7 @@ describe("Capshug's first run on the phone", () => {
       .toBeVisible();
     await expect.element(page.getByText(/^Every day at 8:00\sAM/)).toBeVisible();
     await expect
-      .element(page.getByText("30 left, with a heads-up before it runs out"))
+      .element(page.getByText("30 pills left, with a heads-up before it runs out"))
       .toBeVisible();
     await expect.element(page.getByText("A heads-up before it runs out")).not.toBeInTheDocument();
     await button("Continue").click();
@@ -381,7 +381,7 @@ describe("Capshug's first run on the phone", () => {
     });
     await button("Take Omeprazol").click();
     await expect.element(page.getByText(/^Taken at 8:00\sAM$/)).toBeVisible();
-    await expect.element(page.getByLabelText("0 left", { exact: true })).toBeInTheDocument();
+    await expect.element(page.getByLabelText("0 pills left", { exact: true })).toBeInTheDocument();
     await expect.element(page.getByText(/-\d/)).not.toBeInTheDocument();
   });
 
@@ -491,7 +491,7 @@ describe("Capshug's first run on the phone", () => {
       keptOmeprazol,
       30,
       "A heads-up before it runs out",
-      "30 left, with a heads-up before it runs out",
+      "30 pills left, with a heads-up before it runs out",
     ],
     [
       "on a schedule, with nothing counted",
@@ -500,7 +500,13 @@ describe("Capshug's first run on the phone", () => {
       "Count what's left and Capshug warns you before it runs out",
       "Count what's left and Capshug warns you before it runs out",
     ],
-    ["when needed, counted", keptWhenNeeded, 20, "Capshug keeps count of what's left", "20 left"],
+    [
+      "when needed, counted",
+      keptWhenNeeded,
+      20,
+      "Capshug keeps count of what's left",
+      "20 pills left",
+    ],
     [
       "when needed, with nothing counted",
       keptWhenNeeded,

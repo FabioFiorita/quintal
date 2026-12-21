@@ -12,3 +12,15 @@ export function StockText({ children, low = false }: { children: ReactNode; low?
     </NativeText>
   );
 }
+
+export function AmountText({ children, low = false }: { children: ReactNode; low?: boolean }) {
+  return (
+    <NativeText
+      textBreakStrategy="balanced"
+      lineBreakStrategyIOS="push-out"
+      className={`font-sans text-[17px] leading-[24px] font-semibold tabular-nums ${low ? "text-running-low" : "text-foreground"}`}
+    >
+      {children}
+    </NativeText>
+  );
+}

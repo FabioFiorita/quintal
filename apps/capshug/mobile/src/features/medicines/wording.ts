@@ -1,9 +1,14 @@
-import { runsOut, type Medicine, type RunsOut, type ScheduleInput } from "@capshug/contracts";
+import {
+  boxesOf,
+  runsOut,
+  type Medicine,
+  type RunsOut,
+  type ScheduleInput,
+} from "@capshug/contracts";
 import type { Locale, Translate } from "@capshug/i18n";
 import { formatAmount } from "./amounts.ts";
 import { localDate, writeTime } from "../../ui/dates.ts";
 import { courseEndOf, formatDay, type CourseEnd } from "./course.ts";
-import { packOf } from "./pack.ts";
 
 function unitWord(t: Translate, unit: Exclude<Medicine["unit"], "count">, amount: number) {
   if (amount === 1 && (unit === "puff" || unit === "drop" || unit === "spray" || unit === "iu")) {
@@ -23,12 +28,42 @@ export function moreBoxesText(t: Translate, count: number) {
     : t("medicines.moreBoxesMany", { number: count });
 }
 
-export function leftText(t: Translate, locale: Locale, stock: number, unit: Medicine["unit"]) {
+type Shape = Pick<Medicine, "form" | "unit">;
+
+const countedForms = ["capsule", "pill", "injection", "patch", "suppository"] as const;
+
+function isCountedForm(form: Medicine["form"]): form is (typeof countedForms)[number] {
+  return countedForms.some((counted) => counted === form);
+}
+
+function amountWord(t: Translate, locale: Locale, amount: number, { form, unit }: Shape) {
+  if (unit !== "count") return unitWord(t, unit, amount);
+  const one = locale === "pt-BR" ? amount < 2 : amount === 1;
+  const noun = isCountedForm(form) ? form : "unit";
+  return one ? t(`reportPdf.${noun}One`) : t(`reportPdf.${noun}`);
+}
+
+export function leftText(t: Translate, locale: Locale, stock: number, shape: Shape) {
   const left = Math.max(stock, 0);
-  const amount = formatAmount(left, locale);
-  return unit === "count"
-    ? t("medicines.left", { amount })
-    : t("medicines.leftWithUnit", { amount, unit: unitWord(t, unit, left) });
+  return t("medicines.amountLeft", {
+    amount: formatAmount(left, locale),
+    unit: amountWord(t, locale, left, shape),
+  });
+}
+
+function amountLeftText(
+  t: Translate,
+  locale: Locale,
+  stock: number,
+  medicine: Pick<Medicine, "boxSize" | "form" | "unit">,
+) {
+  const { box, extraBoxes } = boxesOf(stock, medicine.boxSize);
+  if (medicine.boxSize === null || extraBoxes > 0) return leftText(t, locale, stock, medicine);
+  return t("medicines.amountOfBoxLeft", {
+    left: formatAmount(Math.max(stock, 0), locale),
+    total: formatAmount(box, locale),
+    unit: amountWord(t, locale, box, medicine),
+  });
 }
 
 function runsOutText(t: Translate, runsOut: RunsOut) {
@@ -98,16 +133,19 @@ export function pausedText(
   return t("medicines.pausedUntilTime", { date, time });
 }
 
-export function stockLines(t: Translate, locale: Locale, medicine: Medicine) {
-  if (medicine.stock === null) return [t("medicines.notCounting")];
+export interface StockWords {
+  readonly amount: string | null;
+  readonly notes: readonly string[];
+}
+
+export function stockWords(t: Translate, locale: Locale, medicine: Medicine): StockWords {
+  if (medicine.stock === null) return { amount: null, notes: [t("medicines.notCounting")] };
   const out = runsOut(medicine);
-  if (out?.kind === "ranOut") return [runsOutText(t, out)];
-  return [
-    packOf(medicine).kind === "level" || !out
-      ? leftText(t, locale, medicine.stock, medicine.unit)
-      : null,
-    out ? runsOutText(t, out) : null,
-  ].filter((line) => line !== null);
+  if (out?.kind === "ranOut") return { amount: runsOutText(t, out), notes: [] };
+  return {
+    amount: amountLeftText(t, locale, medicine.stock, medicine),
+    notes: out ? [runsOutText(t, out)] : [],
+  };
 }
 
 export function statusText(
@@ -125,22 +163,9 @@ export function statusText(
   return end ? courseEndText(t, locale, end) : null;
 }
 
-const countedForms = ["capsule", "pill", "injection", "patch", "suppository"] as const;
-
-function isCountedForm(form: Medicine["form"]): form is (typeof countedForms)[number] {
-  return countedForms.some((counted) => counted === form);
-}
-
-export function doseAmountText(
-  t: Translate,
-  locale: Locale,
-  amount: number,
-  { form, unit }: Pick<Medicine, "form" | "unit">,
-) {
-  if (unit !== "count") return quantityText(t, locale, amount, unit);
-  const one = locale === "pt-BR" ? amount < 2 : amount === 1;
-  const noun = isCountedForm(form) ? form : "unit";
-  return `${formatAmount(amount, locale)} ${one ? t(`reportPdf.${noun}One`) : t(`reportPdf.${noun}`)}`;
+export function doseAmountText(t: Translate, locale: Locale, amount: number, shape: Shape) {
+  if (shape.unit !== "count") return quantityText(t, locale, amount, shape.unit);
+  return `${formatAmount(amount, locale)} ${amountWord(t, locale, amount, shape)}`;
 }
 
 function listText(t: Translate, items: readonly string[]) {

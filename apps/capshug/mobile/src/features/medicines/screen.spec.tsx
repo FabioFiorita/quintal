@@ -64,10 +64,26 @@ describe("Capshug's Medicines screen", () => {
         await client.recordStock(made.id, { id: client.newId(), kind: "adjust", count: 9 });
       },
     });
-    const pack = page.getByLabelText("Losartana, 9 of 10 left");
+    const pack = page.getByLabelText("Losartana, 9 of 10 pills left");
     await expect.element(pack).toBeInTheDocument();
     expect(rowsOf(pack)).toEqual([[5], [5]]);
+    await expect.element(page.getByText("9 of 10 pills left", { exact: true })).toBeVisible();
     await expect.element(page.getByText("Stock runs out in 9 days")).toBeVisible();
+  });
+
+  test('MED-1: with a box put away, the open box shows beside "+1 box" and the amount counts both', async () => {
+    await show(<MedicinesRoute />, {
+      before: (client) => add(client, { name: "Losartana", form: "pill", stock: 44, boxSize: 30 }),
+    });
+    const pack = page.getByLabelText("Losartana, 44 pills left");
+    await expect.element(pack).toBeInTheDocument();
+    expect(rowsOf(pack)).toEqual([
+      [5, 5],
+      [5, 5],
+      [5, 5],
+    ]);
+    await expect.element(page.getByText("+1 box", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("44 pills left", { exact: true })).toBeVisible();
   });
 
   test("PLT-13: a screen reader reads a pack's row once, with the medicine's name first", async () => {
@@ -85,7 +101,7 @@ describe("Capshug's Medicines screen", () => {
     await expect
       .element(
         page.getByRole("button", {
-          name: "Losartana, 50 mg, 9 of 10 left, Stock runs out in 9 days",
+          name: "Losartana, 50 mg, 9 of 10 pills left, Stock runs out in 9 days",
           exact: true,
         }),
       )
@@ -126,11 +142,14 @@ describe("Capshug's Medicines screen", () => {
       },
     });
     for (const [label, lines] of [
-      ["Xarope, 95 mL of 100 mL left", ["95 mL left", "Stock runs out in 19 days"]],
-      ["Pomada, 30 g of 30 g left", ["30 g left"]],
-      ["Vitamina D, 90 of 90 left", ["90 left", "Stock runs out in 90 days"]],
+      ["Xarope, 95 of 100 mL left", ["95 of 100 mL left", "Stock runs out in 19 days"]],
+      ["Pomada, 30 of 30 g left", ["30 of 30 g left"]],
+      [
+        "Vitamina D, 90 of 90 capsules left",
+        ["90 of 90 capsules left", "Stock runs out in 90 days"],
+      ],
     ] as const) {
-      const level = page.getByLabelText(label);
+      const level = page.getByLabelText(label, { exact: true }).last();
       await expect.element(level).toBeInTheDocument();
       expect(level.element().children).toHaveLength(1);
       for (const line of lines) {
@@ -157,11 +176,11 @@ describe("Capshug's Medicines screen", () => {
         });
       },
     });
-    const pen = page.getByLabelText("Lantus, 300 units of 300 units left");
+    const pen = page.getByLabelText("Lantus, 300 of 300 units left", { exact: true }).last();
     await expect.element(pen).toBeInTheDocument();
     expect(pen.element().children).toHaveLength(1);
-    await expect.element(page.getByText("300 units left", { exact: true })).toBeVisible();
-    const pack = page.getByLabelText("Ozempic, 4 of 4 left");
+    await expect.element(page.getByText("300 of 300 units left", { exact: true })).toBeVisible();
+    const pack = page.getByLabelText("Ozempic, 4 of 4 injections left", { exact: true }).last();
     await expect.element(pack).toBeInTheDocument();
     expect(rowsOf(pack)).toEqual([[4]]);
   });
@@ -197,7 +216,7 @@ describe("Capshug's Medicines screen", () => {
     });
     await expect.element(page.getByText("Treatment ends Dec 10, in 6 days")).toBeVisible();
     await expect.element(page.getByText("Treatment finished")).toBeVisible();
-    await expect.element(page.getByText("4 left", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("4 of 4 pills left", { exact: true })).toBeVisible();
   });
 
   test("MED-6: pauses and resumes from the pack's actions, and archive takes it off the list", async () => {
@@ -219,7 +238,7 @@ describe("Capshug's Medicines screen", () => {
       .getByRole("button", { name: "Until I resume" })
       .click();
     await expect.element(page.getByText("Paused", { exact: true })).toBeVisible();
-    await expect.element(page.getByText("20 left", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("20 of 20 pills left", { exact: true })).toBeVisible();
 
     await card("Clonazepam").click();
     await page.getByRole("dialog").getByRole("button", { name: "Resume" }).click();
