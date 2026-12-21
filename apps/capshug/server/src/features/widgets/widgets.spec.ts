@@ -223,12 +223,38 @@ test("SYS-2: the widget gets every medicine that isn't archived, with its stock 
       paused: false,
       asNeeded: false,
       stock: null,
+      stockUnit: "pill",
       runningLow: false,
       runsOut: null,
     },
     expect.objectContaining({ id: atenolol.id, name: "Atenolol", paused: true, runningLow: false }),
   ]);
   expect((await snapshot(token)).medicines[0]?.runsOut).toEqual({ kind: "inDays", days: 2 });
+});
+
+test("SYS-2: the widget gets what each medicine's stock is counted in", async () => {
+  const token = await signUp();
+  await create(token, "Losartana", ["08:00"]);
+  for (const [name, form, unit] of [
+    ["Xarope", "liquid", "ml"],
+    ["Insulina", "injection", "iu"],
+    ["Ozempic", "injection", "count"],
+    ["Pomada", "cream", "g"],
+  ] as const) {
+    const response = await call(token, "POST", "/medicines", {
+      id: crypto.randomUUID(),
+      name,
+      form,
+      unit,
+      stock: 10,
+      schedules: [daily(["08:00"])],
+    } satisfies CreateMedicine);
+    expect(response.status).toBe(201);
+  }
+
+  expect(
+    Object.fromEntries((await snapshot(token)).medicines.map((it) => [it.name, it.stockUnit])),
+  ).toEqual({ Losartana: "pill", Xarope: "ml", Insulina: "iu", Ozempic: "injection", Pomada: "g" });
 });
 
 test("SYS-4: an as-needed medicine is marked as one, so Siri asks for the amount instead of taking a scheduled dose", async () => {

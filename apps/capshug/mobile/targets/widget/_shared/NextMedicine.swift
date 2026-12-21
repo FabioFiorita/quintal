@@ -60,6 +60,8 @@ struct WidgetMedicine: Codable, Hashable, Sendable {
   let paused: Bool
   let asNeeded: Bool
   let stock: Double?
+  /// What the stock is counted in, such as "pill" or "ml". Missing in a snapshot an older app wrote.
+  let stockUnit: String?
   let runningLow: Bool
   let runsOut: RunsOut?
 }

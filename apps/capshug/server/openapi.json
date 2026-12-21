@@ -12550,6 +12550,24 @@
                             "type": ["number", "null"],
                             "description": "What's left; null when not counted."
                           },
+                          "stockUnit": {
+                            "type": "string",
+                            "enum": [
+                              "capsule",
+                              "pill",
+                              "injection",
+                              "patch",
+                              "suppository",
+                              "unit",
+                              "ml",
+                              "g",
+                              "puff",
+                              "drop",
+                              "spray",
+                              "iu"
+                            ],
+                            "description": "What the stock is counted in: the form when counted one by one, else the unit. The widget writes \"30 pills left\"."
+                          },
                           "runningLow": {
                             "type": "boolean",
                             "description": "isRunningLow from the contracts: out of stock, or fewer days left than its alert."
@@ -12613,6 +12631,7 @@
                           "paused",
                           "asNeeded",
                           "stock",
+                          "stockUnit",
                           "runningLow",
                           "runsOut"
                         ]
