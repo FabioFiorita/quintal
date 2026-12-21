@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { appleAppIds, phoneSchemes, webCredentialHosts } from "@capshug/contracts";
+import { appleAppIds, phoneSchemes, stockUnits, webCredentialHosts } from "@capshug/contracts";
 import appVersion from "@capshug/contracts/app-version.json" with { type: "json" };
 import { wording } from "@capshug/i18n";
 import { appStoreUrl } from "@capshug/i18n/site";
@@ -194,6 +194,22 @@ test("SYS-4: Siri's phrases are the wording's, and the app can have Siri read th
     "Each App Shortcut phrase in Siri.swift is an English shortcut.* phrase from @capshug/i18n, so Siri finds its Portuguese",
   ).toEqual(Object.keys(JSON.parse(shortcutPhrases(wording)).strings).sort());
   expect(siri).toContain(`@objc(${appShortcuts})`);
+});
+
+test("SYS-2: the medicine widget writes what the stock is counted in, for every unit the server sends", () => {
+  const swift = readFileSync(
+    new URL("./targets/widget/MedicineWidgetViews.swift", import.meta.url),
+    "utf8",
+  );
+  const known = /private let stockUnits: Set<String> = \[([^\]]*)\]/.exec(swift)?.[1] ?? "";
+  expect(
+    [...known.matchAll(/"(\w+)"/g)].map(([, unit]) => unit).sort(),
+    "stockUnits in MedicineWidgetViews.swift lists the contracts' stockUnits",
+  ).toEqual([...stockUnits].sort());
+  for (const unit of stockUnits) {
+    expect(wording.en).toHaveProperty([`widget.unit.${unit}`]);
+    expect(wording.en).toHaveProperty([`widget.unit.${unit}One`]);
+  }
 });
 
 test("SYS-8: a medicine tapped in Spotlight opens Capshug on its page through the app's router", () => {

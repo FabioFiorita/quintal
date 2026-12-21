@@ -4,7 +4,7 @@ import WidgetKit
 
 private enum Sample {
   static let medicine = WidgetMedicine(
-    id: "a", name: "Losartana", paused: false, asNeeded: false, stock: 12,
+    id: "a", name: "Losartana", paused: false, asNeeded: false, stock: 12, stockUnit: "pill",
     runningLow: false, runsOut: .inDays(12))
   static let now = Date.now
   static let open = OpenDoses(

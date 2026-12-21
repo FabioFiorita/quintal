@@ -27,6 +27,13 @@ function isCounted(form: MedicineForm): form is CountedForm {
   return countedForms.includes(form);
 }
 
+export type StockUnit = Exclude<DoseUnit, "count"> | CountedForm | "unit";
+
+export function stockUnitOf({ form, unit }: Pick<MedicineRecord, "form" | "unit">): StockUnit {
+  if (unit !== "count") return unit;
+  return isCounted(form) ? form : "unit";
+}
+
 function isNamed(unit: DoseUnit): unit is NamedUnit {
   return unit === "puff" || unit === "drop" || unit === "spray" || unit === "iu";
 }

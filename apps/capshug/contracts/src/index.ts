@@ -71,6 +71,7 @@ export {
   type StockMovementInput,
   type StockMovementKind,
   type UpdateMedicine,
+  stockUnits,
 } from "./medicines/schemas.ts";
 export {
   doseChangesSchema,

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { versionSchema } from "@quintal/api/contracts";
-import { instant } from "../medicines/schemas.ts";
+import { instant, stockUnits } from "../medicines/schemas.ts";
 
 const runsOutSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("ranOut") }),
@@ -17,6 +17,11 @@ const widgetMedicineSchema = z.object({
     .boolean()
     .describe("Has an as-needed schedule, so Siri's Log a dose asks for the amount."),
   stock: z.number().nullable().describe("What's left; null when not counted."),
+  stockUnit: z
+    .enum(stockUnits)
+    .describe(
+      'What the stock is counted in: the form when counted one by one, else the unit. The widget writes "30 pills left".',
+    ),
   runningLow: z
     .boolean()
     .describe("isRunningLow from the contracts: out of stock, or fewer days left than its alert."),

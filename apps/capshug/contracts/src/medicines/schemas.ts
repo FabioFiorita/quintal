@@ -44,6 +44,21 @@ export function unitForForm(form: MedicineForm, kept?: DoseUnit): DoseUnit {
   return kept !== undefined && unitFits(form, kept) ? kept : unitsForForm[form][0];
 }
 
+export const stockUnits = [
+  "capsule",
+  "pill",
+  "injection",
+  "patch",
+  "suppository",
+  "unit",
+  "ml",
+  "g",
+  "puff",
+  "drop",
+  "spray",
+  "iu",
+] as const;
+
 export const medicineColors = [
   "red",
   "orange",

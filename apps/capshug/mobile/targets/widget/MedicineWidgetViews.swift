@@ -36,6 +36,12 @@ private func shortTime(_ timeZone: TimeZone) -> Date.FormatStyle {
   Date.FormatStyle(date: .omitted, time: .shortened, timeZone: timeZone)
 }
 
+/// stockUnits in the contracts: each has a widget.unit wording.
+private let stockUnits: Set<String> = [
+  "capsule", "pill", "injection", "patch", "suppository", "unit", "ml", "g", "puff", "drop", "spray",
+  "iu",
+]
+
 /// What the widget says about a medicine's stock: what's left, then when it runs out once it runs
 /// low. Nothing when the medicine isn't counted.
 private struct StockLines: View {
@@ -48,7 +54,7 @@ private struct StockLines: View {
     } else if medicine.runningLow, lines == 1, let runsOut = medicine.runsOut {
       line(runsOutText(runsOut))
     } else if let stock = medicine.stock {
-      line(String(format: String(localized: "widget.left"), stock.formatted()))
+      line(leftText(stock))
       if medicine.runningLow, let runsOut = medicine.runsOut {
         line(runsOutText(runsOut))
       }
@@ -61,6 +67,19 @@ private struct StockLines: View {
       .foregroundStyle(medicine.runningLow ? Capshug.runningLow : Color.secondary)
       .lineLimit(1)
       .minimumScaleFactor(0.8)
+  }
+
+  /// "30 pills left": the amount with what it's counted in, or only the amount from an older snapshot.
+  private func leftText(_ stock: Double) -> String {
+    let amount = max(stock, 0)
+    guard let unit = medicine.stockUnit, stockUnits.contains(unit) else {
+      return String(format: String(localized: "widget.left"), amount.formatted())
+    }
+    let portuguese = Bundle.main.preferredLocalizations.first?.hasPrefix("pt") == true
+    let one = portuguese ? amount < 2 : amount == 1
+    let word = Bundle.main.localizedString(
+      forKey: "widget.unit.\(unit)\(one ? "One" : "")", value: nil, table: nil)
+    return String(format: String(localized: "widget.amountLeft"), amount.formatted(), word)
   }
 
   private func runsOutText(_ runsOut: RunsOut) -> String {
