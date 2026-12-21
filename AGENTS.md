@@ -32,7 +32,7 @@ Run the tests you touched, then `pnpm check:changed`. CI runs the rest.
 - For mobile JS/UI, copy, layout and state changes, default to the Android emulator; use an iOS Simulator only for iOS-native behavior (widgets, Siri, AlarmKit, native glass, iOS pickers, entitlements) or a pre-release iOS check.
 - A mobile change merges with proof from the app. When devices are busy, carry on with other work and hand off the check.
 - Test phone screens in `screen.spec.tsx` with the app's `useTestScreen` and local client. Add missing native stand-ins to [mobile-testing](packages/mobile-testing/src/native/).
-- Attach a recording for a flow or animation, a screenshot for a single screen, and the checks you ran for a server change.
+- Attach a recording for a flow or animation, a screenshot for a single screen, and the checks you ran for a server change — upload images and videos directly to the PR with `gh pr create --attach '<file>#<alt>'` or `gh pr edit --attach` (videos take no `#alt`).
 
 ## Taste
 
