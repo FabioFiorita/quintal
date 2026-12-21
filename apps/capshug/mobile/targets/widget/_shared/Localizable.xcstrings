@@ -489,7 +489,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estoque: %1$@ %2$@"
+            "value" : "%1$@ %2$@"
           }
         }
       }
