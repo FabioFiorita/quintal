@@ -1,7 +1,7 @@
-import { boxesOf, isRunningLow, type Medicine } from "@capshug/contracts";
-import type { Locale, Translate } from "@capshug/i18n";
+import { isRunningLow, type Medicine } from "@capshug/contracts";
 import { Pressable, View } from "react-native";
 import {
+  AmountText,
   Bubbles,
   Button,
   IconButton,
@@ -15,33 +15,27 @@ import {
 } from "../../ui/index.ts";
 import type { MedicineActions } from "./actions.ts";
 import { packOf } from "./pack.ts";
-import { moreBoxesText, quantityText, statusText, stockLines } from "./wording.ts";
+import { moreBoxesText, statusText, stockWords, type StockWords } from "./wording.ts";
 
-function packLevel(
-  t: Translate,
-  locale: Locale,
-  medicine: Medicine,
-  key: "medicines.packLevel" | "medicines.namedPackLevel",
-) {
+function PackPicture({
+  medicine,
+  amount,
+  quiet,
+}: {
+  medicine: Medicine;
+  amount: string | null;
+  quiet: boolean;
+}) {
+  const { t } = useLanguage();
   const pack = packOf(medicine);
-  if (pack.kind === "uncounted") return null;
-  const { box, open } = boxesOf(medicine.stock ?? 0, medicine.boxSize);
-  const level = t(key, {
-    name: medicine.name,
-    left: quantityText(t, locale, open, medicine.unit),
-    total: quantityText(t, locale, box, medicine.unit),
-  });
-  return pack.extraBoxes > 0 ? `${level}, ${moreBoxesText(t, pack.extraBoxes)}` : level;
-}
-
-export function PackPicture({ medicine, quiet }: { medicine: Medicine; quiet: boolean }) {
-  const { t, locale } = useLanguage();
-  const pack = packOf(medicine);
-  const label = packLevel(t, locale, medicine, "medicines.namedPackLevel");
-  if (pack.kind === "uncounted" || label === null) return null;
-  const more = pack.extraBoxes > 0 ? moreBoxesText(t, pack.extraBoxes) : null;
+  if (pack.kind === "uncounted" || amount === null) return null;
+  const label = `${medicine.name}, ${amount}`;
   return (
-    <View className="flex-row flex-wrap items-center gap-x-3 gap-y-1.5">
+    <View
+      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden
+      className="flex-row flex-wrap items-center gap-x-3 gap-y-1.5"
+    >
       {pack.kind === "bubbles" ? (
         <Bubbles
           full={pack.full}
@@ -55,11 +49,37 @@ export function PackPicture({ medicine, quiet }: { medicine: Medicine; quiet: bo
           <Level fraction={pack.fraction} color={medicine.color} label={label} quiet={quiet} />
         </View>
       )}
-      {more ? (
-        <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-          <Text variant="quiet">{more}</Text>
-        </View>
+      {pack.extraBoxes > 0 ? (
+        <Text variant="quiet">{moreBoxesText(t, pack.extraBoxes)}</Text>
       ) : null}
+    </View>
+  );
+}
+
+export function StockSummary({
+  medicine,
+  stock,
+  status,
+  quiet,
+}: {
+  medicine: Medicine;
+  stock: StockWords;
+  status: string | null;
+  quiet: boolean;
+}) {
+  const low = isRunningLow(medicine);
+  return (
+    <View className="gap-2">
+      <PackPicture medicine={medicine} amount={stock.amount} quiet={quiet} />
+      <View className="gap-0.5">
+        {stock.amount ? <AmountText low={low}>{stock.amount}</AmountText> : null}
+        {stock.notes.map((line) => (
+          <StockText key={line} low={low}>
+            {line}
+          </StockText>
+        ))}
+        {status ? <StockText>{status}</StockText> : null}
+      </View>
     </View>
   );
 }
@@ -80,7 +100,7 @@ export function MedicinePack({
   const today = useToday();
   const low = isRunningLow(medicine);
   const paused = medicine.status === "paused";
-  const stock = stockLines(t, locale, medicine);
+  const stock = stockWords(t, locale, medicine);
   const status = statusText(t, locale, uses24hourClock, medicine, today);
   const swipe = [
     ...(actions.canPause(medicine)
@@ -101,8 +121,8 @@ export function MedicinePack({
             accessibilityLabel={[
               medicine.name,
               medicine.strength,
-              packLevel(t, locale, medicine, "medicines.packLevel"),
-              ...stock,
+              stock.amount,
+              ...stock.notes,
               status,
             ]
               .filter(Boolean)
@@ -115,17 +135,12 @@ export function MedicinePack({
               <Text variant="name">{medicine.name}</Text>
               {medicine.strength ? <Text variant="quiet">{medicine.strength}</Text> : null}
             </View>
-            <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-              <PackPicture medicine={medicine} quiet={paused || medicine.finished} />
-            </View>
-            <View className="gap-0.5">
-              {stock.map((line) => (
-                <StockText key={line} low={low}>
-                  {line}
-                </StockText>
-              ))}
-              {status ? <StockText>{status}</StockText> : null}
-            </View>
+            <StockSummary
+              medicine={medicine}
+              stock={stock}
+              status={status}
+              quiet={paused || medicine.finished}
+            />
           </Pressable>
           <IconButton
             icon="more"

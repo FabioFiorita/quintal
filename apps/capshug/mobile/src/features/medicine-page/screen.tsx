@@ -11,7 +11,6 @@ import {
   Loading,
   OfflineNote,
   readableWidth,
-  StockText,
   Text,
   useClock,
   useLanguage,
@@ -27,11 +26,11 @@ import { doseStatusText, refillText } from "../history/wording.ts";
 import { formatDay } from "../medicines/course.ts";
 import { ActionsSheet } from "../medicines/actions-sheet.tsx";
 import { useMedicineActions, type MedicineActions } from "../medicines/actions.ts";
-import { PackPicture } from "../medicines/medicine-pack.tsx";
+import { StockSummary } from "../medicines/medicine-pack.tsx";
 import { WithMedicine } from "../medicines/with-medicine.tsx";
 import { takesAsNeeded } from "../take-as-needed/eligible.ts";
 import { useOpenTakeAsNeeded } from "../take-as-needed/open.ts";
-import { scheduleText, statusText, stockLines } from "../medicines/wording.ts";
+import { scheduleText, statusText, stockWords } from "../medicines/wording.ts";
 import { Section } from "../today/dose-line.tsx";
 import { doseFacts } from "../today/wording.ts";
 
@@ -117,15 +116,12 @@ function Summary({ medicine, actions }: { medicine: Medicine; actions: MedicineA
         ) : null}
       </View>
       <View className="gap-3 pt-3">
-        <PackPicture medicine={medicine} quiet={quiet} />
-        <View className="gap-0.5">
-          {stockLines(t, locale, medicine).map((line) => (
-            <StockText key={line} low={low}>
-              {line}
-            </StockText>
-          ))}
-          {status ? <StockText>{status}</StockText> : null}
-        </View>
+        <StockSummary
+          medicine={medicine}
+          stock={stockWords(t, locale, medicine)}
+          status={status}
+          quiet={quiet}
+        />
         {takesAsNeeded(medicine) ? (
           <Button
             label={t("today.take", { context: doseVerb(medicine.form) })}

@@ -63,8 +63,8 @@ export function useShowing(): Showing {
         : doseAmountText(t, locale, amount, shape),
     summary: schedule ? scheduleText(t, locale, clock.writeTime, schedule, shape) : null,
     stock,
-    left: stock === null ? null : leftText(t, locale, stock, draft.unit),
-    leftAfterDose: stock === null ? null : leftText(t, locale, stock - amount, draft.unit),
+    left: stock === null ? null : leftText(t, locale, stock, shape),
+    leftAfterDose: stock === null ? null : leftText(t, locale, stock - amount, shape),
     pack: (taken) =>
       packOf({
         stock: stock === null ? null : Math.max(stock - (taken ? amount : 0), 0),
