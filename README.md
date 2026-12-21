@@ -51,7 +51,7 @@ Use Node 24 (`.node-version`) and the pnpm version in `package.json`.
 
 Each package exposes `typecheck` and `test` where they apply; run one with `pnpm --filter <package> run <script>`.
 
-[AGENTS.md](AGENTS.md) is how this repository works: the rules, where code lives and the patterns to follow. Each product's `AGENTS.md` adds what is particular to it.
+[AGENTS.md](AGENTS.md) holds what the code and checks can't show: who approves what, and the proof a change needs. Each product's `AGENTS.md` adds what is particular to it.
 
 ## Verifying changes
 
