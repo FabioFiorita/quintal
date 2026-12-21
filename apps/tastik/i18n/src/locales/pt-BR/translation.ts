@@ -901,6 +901,7 @@ export default {
   "appUpdate.unavailable": "As atualizações não estão disponíveis nesta versão.",
   "appUpdate.ready": "A versão {{version}} está pronta. Ela será instalada ao sair do Tastik.",
   "appUpdate.restart": "Reiniciar agora",
+  "appUpdate.restartTo": "Reiniciar para atualizar para a versão {{version}}",
   "appUpdate.downloading": "Baixando a versão {{version}}…",
   "appUpdate.restarting": "Reiniciando para concluir a atualização…",
   "appUpdate.checkFailed": "O Tastik não conseguiu procurar atualizações.",

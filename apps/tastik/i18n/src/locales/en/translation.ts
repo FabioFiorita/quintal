@@ -888,6 +888,7 @@ export default {
   "appUpdate.unavailable": "Updates aren't available in this version.",
   "appUpdate.ready": "Version {{version}} is ready. It will install when you quit Tastik.",
   "appUpdate.restart": "Restart now",
+  "appUpdate.restartTo": "Restart to update to version {{version}}",
   "appUpdate.downloading": "Downloading version {{version}}…",
   "appUpdate.restarting": "Restarting to finish the update…",
   "appUpdate.checkFailed": "Tastik couldn't check for updates.",
