@@ -5,9 +5,10 @@ description: Prepare and verify Tastik or Capshug on mobile with local fixtures,
 
 # Verify mobile
 
-Use Android for shared phone behavior and iOS for Apple-specific behavior such as widgets, Siri and
-native glass. Give each run its own device and ports. If every device is busy, hand off the commit and
-the journey to check.
+Default to the Android emulator for all JS/UI, copy, layout and state changes. Use an iOS Simulator
+only for iOS-native behavior (widgets, Siri, AlarmKit, native glass, iOS pickers, entitlements) or a
+pre-release iOS check. Give each run its own device and ports. If every device is busy, hand off the
+commit and the journey to check.
 
 ```sh
 app=capshug # or tastik
