@@ -8,6 +8,7 @@ import { Invitations } from "../sharing/invitations.tsx";
 import { ChevronsUpDownIcon, PlusIcon, SearchIcon, UsersIcon } from "../../ui/icons.ts";
 import { ListMark } from "../../ui/list-badge.tsx";
 import { DropdownMenu, DropdownMenuTrigger } from "../../ui/menu.tsx";
+import { AppUpdateButton } from "../app-update/button.tsx";
 import { AccountAvatar, AccountMenuContent, useAccountName } from "../account/account-menu.tsx";
 import { useShortcutHint } from "../../ui/shortcuts.ts";
 import { IconButton } from "@quintal/ui/web";
@@ -89,8 +90,9 @@ export function WorkspaceSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="p-2">
+      <SidebarFooter className="flex-row items-center gap-1 p-2">
         <SidebarAccount />
+        <AppUpdateButton />
       </SidebarFooter>
     </Sidebar>
   );
@@ -154,7 +156,7 @@ function SidebarAccount() {
   };
 
   return (
-    <SidebarMenu>
+    <SidebarMenu className="min-w-0 flex-1">
       <SidebarMenuItem>
         <DropdownMenu>
           <DropdownMenuTrigger
