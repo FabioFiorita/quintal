@@ -66,7 +66,7 @@ describe("Capshug's Medicines screen", () => {
     });
     const pack = page.getByLabelText("Losartana, 9 of 10 pills left");
     await expect.element(pack).toBeInTheDocument();
-    expect(rowsOf(pack)).toEqual([[5], [5]]);
+    expect(rowsOf(pack)).toEqual([[5, 5]]);
     await expect.element(page.getByText("9 of 10 pills left", { exact: true })).toBeVisible();
     await expect.element(page.getByText("Stock runs out in 9 days")).toBeVisible();
   });

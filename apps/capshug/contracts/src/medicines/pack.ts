@@ -1,7 +1,7 @@
 export const mostBubbles = 60;
 
-const largestShortPack = 25;
 const half = 5;
+const width = half * 2;
 
 export interface Boxes {
   readonly box: number;
@@ -17,7 +17,6 @@ export function boxesOf(stock: number, boxSize: number | null): Boxes {
 }
 
 export function blisterRows(bubbles: number): number[][] {
-  const width = bubbles <= largestShortPack ? half : half * 2;
   const rows: number[][] = [];
   for (let start = 0; start < bubbles; start += width) {
     const inRow = Math.min(width, bubbles - start);

@@ -10,7 +10,7 @@ test("one puff, drop or spray reads in the singular", () => {
   const pt = translator("pt-BR");
   expect(leftText(en, "en", 1, inhaler)).toBe("1 puff left");
   expect(quantityText(en, "en", 1, "drop")).toBe("1 drop");
-  expect(leftText(pt, "pt-BR", 1, inhaler)).toBe("Estoque: 1 jato");
+  expect(leftText(pt, "pt-BR", 1, inhaler)).toBe("1 jato");
   expect(quantityText(pt, "pt-BR", 1, "spray")).toBe("1 borrifada");
 });
 
@@ -52,7 +52,7 @@ test("MED-1: the amount left reads in words with its unit, out of the box when o
   const en = translator("en");
   const pt = translator("pt-BR");
   expect(stockWords(en, "en", medicine({})).amount).toBe("24 of 30 pills left");
-  expect(stockWords(pt, "pt-BR", medicine({})).amount).toBe("Estoque: 24 de 30 comprimidos");
+  expect(stockWords(pt, "pt-BR", medicine({})).amount).toBe("24 de 30 comprimidos");
   expect(stockWords(en, "en", medicine({ form: "capsule", stock: 1, boxSize: 20 })).amount).toBe(
     "1 of 20 capsules left",
   );
@@ -62,7 +62,7 @@ test("MED-1: the amount left reads in words with its unit, out of the box when o
   expect(
     stockWords(pt, "pt-BR", medicine({ form: "drops", unit: "drop", stock: 180, boxSize: 200 }))
       .amount,
-  ).toBe("Estoque: 180 de 200 gotas");
+  ).toBe("180 de 200 gotas");
   expect(stockWords(en, "en", medicine({ form: "injection", stock: 3, boxSize: 4 })).amount).toBe(
     "3 of 4 injections left",
   );
@@ -72,7 +72,7 @@ test("MED-1: with boxes put away, or no box size, the amount is the whole stock"
   const en = translator("en");
   const pt = translator("pt-BR");
   expect(stockWords(en, "en", medicine({ stock: 75 })).amount).toBe("75 pills left");
-  expect(stockWords(pt, "pt-BR", medicine({ stock: 75 })).amount).toBe("Estoque: 75 comprimidos");
+  expect(stockWords(pt, "pt-BR", medicine({ stock: 75 })).amount).toBe("75 comprimidos");
   expect(stockWords(en, "en", medicine({ stock: 12, boxSize: null })).amount).toBe("12 pills left");
   expect(stockWords(en, "en", medicine({ form: "drops", stock: 1, boxSize: null })).amount).toBe(
     "1 unit left",
