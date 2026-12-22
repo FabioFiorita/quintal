@@ -12,6 +12,7 @@ import {
   Text,
   useClock,
   useLanguage,
+  useShowProblems,
   useToday,
 } from "../../ui/index.ts";
 import type { NewMedicineDraft, ScheduleDraft } from "../medicine-form/draft.ts";
@@ -64,6 +65,7 @@ function ReviewedFields({
   medicine,
   number,
   several,
+  marked,
   saving,
   confirming,
   onChange,
@@ -73,6 +75,7 @@ function ReviewedFields({
   medicine: ReviewedMedicine;
   number: number;
   several: boolean;
+  marked: boolean;
   saving: boolean;
   confirming: boolean;
   onChange: (medicine: ReviewedMedicine) => void;
@@ -84,7 +87,7 @@ function ReviewedFields({
   const today = useToday();
   const summary = useSummary();
   const checked = reviewedInput(medicine, today);
-  const problem = problemText(t, locale, checked.ok ? {} : checked.problems);
+  const problem = problemText(t, locale, marked && !checked.ok ? checked.problems : {});
   const title = titleOf(t, medicine.draft, number);
   const heading =
     several || !medicine.open ? (
@@ -131,7 +134,7 @@ function ReviewedFields({
           kind="secondary"
           label={t("aiAdd.confirm")}
           accessibilityLabel={t("aiAdd.confirmName", { name: title })}
-          disabled={!checked.ok || saving}
+          disabled={saving}
           loading={confirming}
           onPress={onConfirm}
         />
@@ -155,6 +158,8 @@ export function DraftReview({
   const today = useToday();
   const createMedicine = useCreateMedicine();
   const askForReminders = useAskForReminders();
+  const showProblems = useShowProblems();
+  const [marked, setMarked] = useState<readonly string[]>([]);
   const [saving, setSaving] = useState<readonly string[]>();
   const [saveProblem, setSaveProblem] = useState<string>();
   const { medicines, via } = review;
@@ -163,11 +168,17 @@ export function DraftReview({
     key: medicine.key,
     input: reviewedInput(medicine, today),
   }));
-  const allReady = checked.every(({ input }) => input.ok);
+  const unfinished = checked.flatMap(({ key, input }) => (input.ok ? [] : [key]));
+  const invalid = unfinished.some((key) => marked.includes(key));
 
   async function confirm(keys: readonly string[]) {
-    setSaving(keys);
     setSaveProblem(undefined);
+    if (unfinished.some((key) => keys.includes(key))) {
+      setMarked([...marked, ...keys]);
+      void showProblems();
+      return;
+    }
+    setSaving(keys);
     const chosen = checked.flatMap(({ key, input }) =>
       keys.includes(key) && input.ok ? [{ key, input: { ...input.input, createdVia: via } }] : [],
     );
@@ -190,6 +201,7 @@ export function DraftReview({
           medicine={medicine}
           number={index + 1}
           several={several}
+          marked={marked.includes(medicine.key)}
           saving={saving !== undefined}
           confirming={several && saving?.length === 1 && saving[0] === medicine.key}
           onChange={onChange}
@@ -197,9 +209,10 @@ export function DraftReview({
           onConfirm={() => void confirm([medicine.key])}
         />
       ))}
+      {invalid ? <Text variant="error">{t("medicineForm.checkFields")}</Text> : null}
       <MainAction
         label={several ? t("aiAdd.confirmAll") : t("aiAdd.confirm")}
-        disabled={!allReady || saving !== undefined}
+        disabled={saving !== undefined}
         loading={saving?.length === medicines.length}
         problem={saveProblem}
         onPress={() => void confirm(medicines.map(({ key }) => key))}

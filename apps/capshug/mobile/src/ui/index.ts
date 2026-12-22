@@ -35,6 +35,7 @@ export {
   useRenderAgainAt,
   useSavedChanges,
   useSheets,
+  useShowProblems,
   useStackOptions,
   useWhenReady,
   useWhileMounted,
