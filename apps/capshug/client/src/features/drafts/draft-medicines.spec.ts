@@ -1,3 +1,4 @@
+import { messageRead, read } from "@capshug/contracts/testing";
 import { MutationObserver, QueryClient } from "@tanstack/react-query";
 import { expect, test } from "vitest";
 import { createLocalCapshugClient } from "../medicines/adapters/local.ts";
@@ -10,22 +11,7 @@ test("the device region selects the US catalog when reading a medicine", async (
     newId: sequentialIds(),
     timeZone: () => saoPaulo,
   });
-  client.ai.answer({
-    medicines: [
-      {
-        name: "Tylenol",
-        strength: "500 mg",
-        form: "pill",
-        unit: "count",
-        amount: 1,
-        times: ["08:00"],
-        everyHours: null,
-        courseDays: null,
-        boxSize: null,
-        notes: null,
-      },
-    ],
-  });
+  client.ai.answer(messageRead([read({ name: "Tylenol", strength: "500 mg" })]));
   const mutation = new MutationObserver(
     new QueryClient(),
     draftMedicinesMutationOptions(client, "US"),

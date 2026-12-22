@@ -78,11 +78,17 @@ Verbs follow the medicine's form, so a cream says Use and an injection says Inje
 
 - **+** opens three ways, Photo first, with Continue pinned at the bottom. Each way is its own screen
   with swipe back.
-- **Describe or dictate → Say it** fills in "Losartana 50 mg, 1 comprimido às 8h e às 20h".
+- **Describe or dictate** is a chat. Say it fills in "Losartana 50 mg, 1 comprimido às 8h e às 20h".
+  The local answers in `src/development-drafts.ts` know Losartana, Metformina and Vitamina D, times like
+  "8h" and amounts like "1 comprimido" or "1 de cada". Leave the times or the amount out to be asked for
+  them. With a medicine on its card, "às 9h" changes the first one, "tira a metformina" removes one, and
+  any message ending in "?" is answered as a question about health.
+- **In the chat**, check the pinned button and the field above the keyboard, the newest message in view
+  after each answer, Add a time with the system picker, Edit and back, and one card against several.
 - **Photo** answers in turn: one medicine, a prescription with three, then Dipirona with no dose or
   time, which opens without errors. Confirm marks both and saves nothing until they are set.
-- **While it reads**, the photo or the sentence stays on screen over a progress bar. The local answer
-  arrives almost at once, so hold `draftMedicines` in `src/development.ts` for a few seconds to see it.
+- **While it reads**, the photo stays on screen over a progress bar, and the chat shows one in its
+  answer. The local answer arrives almost at once, so hold `draftMedicines` in `src/development.ts` for a few seconds to see it.
 - **Enter by hand**: the form changes the unit (mL, puffs, g). Try set times, every N days, weeks,
   months or years, breaks (21 on, 7 off), every few hours, after the last dose, as needed, and a
   second schedule. A missing name, a dose that isn't a number and a repeated time each show under

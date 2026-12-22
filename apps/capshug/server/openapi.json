@@ -2782,7 +2782,7 @@
     },
     "/api/medicines/drafts": {
       "post": {
-        "description": "Reads a sentence or a photo with AI and answers one draft per medicine found, each matched against the medicine catalog by its name and strength. Nothing is saved; the phone creates each medicine after the person confirms it.",
+        "description": "Reads a message or a photo with AI and answers one draft per medicine found, each matched against the medicine catalog by its name and strength. A message can carry the medicines its conversation has put together so far, and then the answer holds only what the message adds, changes or removes. Neither the message nor a medicine is saved; the phone creates each medicine after the person confirms it.",
         "requestBody": {
           "required": true,
           "content": {
@@ -2802,6 +2802,169 @@
                         "minLength": 1,
                         "maxLength": 1000,
                         "description": "A typed or spoken sentence, such as \"Losartana 50 mg, 1 comprimido às 8h e às 20h\"."
+                      },
+                      "soFar": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": ["string", "null"],
+                              "maxLength": 120,
+                              "description": "Null when the AI couldn't read it; the person fills it in before saving."
+                            },
+                            "strength": {
+                              "type": ["string", "null"],
+                              "maxLength": 60,
+                              "description": "Null when the AI couldn't read it; the person fills it in before saving."
+                            },
+                            "form": {
+                              "type": ["string", "null"],
+                              "enum": [
+                                "capsule",
+                                "pill",
+                                "liquid",
+                                "injection",
+                                "inhaler",
+                                "patch",
+                                "suppository",
+                                "drops",
+                                "spray",
+                                "cream",
+                                "powder",
+                                null
+                              ],
+                              "description": "Null when the AI couldn't read it; the person fills it in before saving."
+                            },
+                            "unit": {
+                              "type": ["string", "null"],
+                              "enum": ["count", "ml", "puff", "drop", "spray", "g", "iu", null],
+                              "description": "Always one the form allows. Null only when neither the form nor the unit was read."
+                            },
+                            "amount": {
+                              "type": ["number", "null"],
+                              "exclusiveMinimum": 0,
+                              "maximum": 1000,
+                              "description": "Per dose, in the unit. Null when the AI couldn't read it; the person fills it in before saving."
+                            },
+                            "times": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+                                "description": "A time on the person's wall clock, HH:MM, kept through daylight-saving changes."
+                              },
+                              "maxItems": 24,
+                              "description": "Sorted, without repeats. Empty when the AI read no times."
+                            },
+                            "asNeeded": {
+                              "type": "boolean",
+                              "description": "True for a medicine taken only when needed."
+                            },
+                            "repeats": {
+                              "type": ["object", "null"],
+                              "properties": {
+                                "every": {
+                                  "type": "integer",
+                                  "minimum": 1
+                                },
+                                "unit": {
+                                  "type": "string",
+                                  "enum": ["day", "week", "month", "year"]
+                                },
+                                "weekdays": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 7
+                                  },
+                                  "description": "ISO weekdays, 1 is Monday. Empty when none was read or the unit isn't a week."
+                                },
+                                "cycle": {
+                                  "type": ["object", "null"],
+                                  "properties": {
+                                    "onDays": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 365
+                                    },
+                                    "offDays": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 365
+                                    }
+                                  },
+                                  "required": ["onDays", "offDays"],
+                                  "description": "Days on and days off, only for every day."
+                                }
+                              },
+                              "required": ["every", "unit", "weekdays", "cycle"],
+                              "description": "How often, when the person said it isn't every day; null otherwise."
+                            },
+                            "everyHours": {
+                              "type": ["integer", "null"],
+                              "minimum": 1,
+                              "maximum": 168,
+                              "description": "Hours between doses for \"every N hours\" without clock times."
+                            },
+                            "courseDays": {
+                              "type": ["integer", "null"],
+                              "minimum": 1,
+                              "maximum": 365,
+                              "description": "How many days the course lasts; null for no end."
+                            },
+                            "boxSize": {
+                              "type": ["number", "null"],
+                              "exclusiveMinimum": 0,
+                              "maximum": 100000,
+                              "description": "How many come in a full box, in the unit. Null when the AI couldn't read it; the person fills it in before saving."
+                            },
+                            "stock": {
+                              "type": ["number", "null"],
+                              "minimum": 0,
+                              "maximum": 100000,
+                              "description": "How many the person said they have now, in the unit; null when they didn't."
+                            },
+                            "notes": {
+                              "type": ["string", "null"],
+                              "maxLength": 2000
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "strength",
+                            "form",
+                            "unit",
+                            "amount",
+                            "times",
+                            "asNeeded",
+                            "repeats",
+                            "everyHours",
+                            "courseDays",
+                            "boxSize",
+                            "stock",
+                            "notes"
+                          ]
+                        },
+                        "maxItems": 10,
+                        "description": "The medicines this conversation has put together and nobody saved yet."
+                      },
+                      "asked": {
+                        "type": "object",
+                        "properties": {
+                          "medicine": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "about": {
+                            "type": "string",
+                            "enum": ["name", "weekdays", "times", "amount", "stock"]
+                          }
+                        },
+                        "required": ["medicine", "about"],
+                        "additionalProperties": false,
+                        "description": "What the app had just asked, and about which medicine in soFar, from 1."
                       }
                     },
                     "required": ["text"],
@@ -2836,7 +2999,7 @@
                     "additionalProperties": false
                   }
                 ],
-                "description": "A sentence or a photo counts against the account's monthly AI allowance unless the model fails."
+                "description": "A message or a photo counts against the account's monthly AI allowance unless the model fails."
               }
             }
           }
@@ -2903,6 +3066,51 @@
                             "maxItems": 24,
                             "description": "Sorted, without repeats. Empty when the AI read no times."
                           },
+                          "asNeeded": {
+                            "type": "boolean",
+                            "description": "True for a medicine taken only when needed."
+                          },
+                          "repeats": {
+                            "type": ["object", "null"],
+                            "properties": {
+                              "every": {
+                                "type": "integer",
+                                "minimum": 1
+                              },
+                              "unit": {
+                                "type": "string",
+                                "enum": ["day", "week", "month", "year"]
+                              },
+                              "weekdays": {
+                                "type": "array",
+                                "items": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 7
+                                },
+                                "description": "ISO weekdays, 1 is Monday. Empty when none was read or the unit isn't a week."
+                              },
+                              "cycle": {
+                                "type": ["object", "null"],
+                                "properties": {
+                                  "onDays": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 365
+                                  },
+                                  "offDays": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 365
+                                  }
+                                },
+                                "required": ["onDays", "offDays"],
+                                "description": "Days on and days off, only for every day."
+                              }
+                            },
+                            "required": ["every", "unit", "weekdays", "cycle"],
+                            "description": "How often, when the person said it isn't every day; null otherwise."
+                          },
                           "everyHours": {
                             "type": ["integer", "null"],
                             "minimum": 1,
@@ -2921,6 +3129,12 @@
                             "maximum": 100000,
                             "description": "How many come in a full box, in the unit. Null when the AI couldn't read it; the person fills it in before saving."
                           },
+                          "stock": {
+                            "type": ["number", "null"],
+                            "minimum": 0,
+                            "maximum": 100000,
+                            "description": "How many the person said they have now, in the unit; null when they didn't."
+                          },
                           "notes": {
                             "type": ["string", "null"],
                             "maxLength": 2000
@@ -2934,6 +3148,11 @@
                             "type": ["string", "null"],
                             "maxLength": 64,
                             "description": "The catalog entry the name and strength matched, sent along when creating the medicine."
+                          },
+                          "changes": {
+                            "type": ["integer", "null"],
+                            "minimum": 1,
+                            "description": "The number, from 1, of the medicine in soFar this changes; null for a new one."
                           }
                         },
                         "required": [
@@ -2943,20 +3162,36 @@
                           "unit",
                           "amount",
                           "times",
+                          "asNeeded",
+                          "repeats",
                           "everyHours",
                           "courseDays",
                           "boxSize",
+                          "stock",
                           "notes",
                           "activeIngredient",
-                          "catalogCode"
+                          "catalogCode",
+                          "changes"
                         ],
                         "description": "What the AI read for one medicine. Nothing is saved until the person creates it."
                       },
                       "maxItems": 10,
                       "description": "One per medicine the AI found; empty when it found none."
+                    },
+                    "removed": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "description": "The numbers, from 1, of the medicines in soFar the person took back."
+                    },
+                    "healthQuestion": {
+                      "type": "boolean",
+                      "description": "The person asked for health advice, which is never answered: the app points them to a doctor or pharmacist."
                     }
                   },
-                  "required": ["drafts"]
+                  "required": ["drafts", "removed", "healthQuestion"]
                 }
               }
             }

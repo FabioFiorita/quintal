@@ -1,4 +1,4 @@
-import type { MedicineReading } from "@capshug/contracts";
+import type { MedicineMessage, MedicineReading, MessageReading } from "@capshug/contracts";
 
 type Read = MedicineReading["medicines"][number];
 
@@ -15,9 +15,12 @@ function read(overrides: Partial<Read>): Read {
     unit: "count",
     amount: 1,
     times: [],
+    asNeeded: false,
+    repeats: null,
     everyHours: null,
     courseDays: null,
     boxSize: null,
+    stock: null,
     notes: null,
     ...overrides,
   };
@@ -41,3 +44,59 @@ export const sampleReadings: readonly MedicineReading[] = [
   },
   { medicines: [read({ name: "Dipirona", strength: "500 mg", amount: null })] },
 ];
+
+const sampleMedicines: readonly { word: RegExp; medicine: Partial<Read> }[] = [
+  { word: /losartana?/i, medicine: { name: "Losartana", strength: "50 mg" } },
+  { word: /metformina?/i, medicine: { name: "Metformina", strength: "850 mg" } },
+  { word: /vitamina? d/i, medicine: { name: "Vitamina D", form: "capsule" } },
+];
+
+function timesIn(text: string) {
+  return [...text.matchAll(/(\d{1,2})(?::(\d{2}))? ?(h|am|pm)/gi)].map(
+    ([, hour, minutes, half]) => {
+      const afternoon = half?.toLowerCase() === "pm" && Number(hour) < 12 ? 12 : 0;
+      return `${String(Number(hour) + afternoon).padStart(2, "0")}:${minutes ?? "00"}`;
+    },
+  );
+}
+
+function amountIn(text: string) {
+  const [, amount] =
+    /(\d+) (?:comprimidos?|cápsulas?|pills?|capsules?|de cada|of each)/i.exec(text) ?? [];
+  return amount === undefined ? null : Number(amount);
+}
+
+function medicinesIn(text: string) {
+  const named = sampleMedicines
+    .map(({ word, medicine }) => ({ at: text.search(word), medicine }))
+    .filter(({ at }) => at >= 0)
+    .sort((a, b) => a.at - b.at);
+  return named.map(({ at, medicine }, index) => {
+    const own = text.slice(at, named[index + 1]?.at);
+    return read({ ...medicine, times: timesIn(own), amount: amountIn(own) ?? amountIn(text) });
+  });
+}
+
+export function sampleReply({ text, soFar = [] }: MedicineMessage): MessageReading {
+  const answer = { medicines: [], removed: [], healthQuestion: false };
+  if (text.trim().endsWith("?")) return { ...answer, healthQuestion: true };
+  const named = medicinesIn(text);
+  if (/\b(tira|tire|remove)\b/i.test(text)) {
+    const names = named.map(({ name }) => name);
+    const removed = soFar.flatMap(({ name }, index) => (names.includes(name) ? [index + 1] : []));
+    return { ...answer, removed };
+  }
+  const [first] = soFar;
+  if (named.length > 0 || first === undefined) {
+    return { ...answer, medicines: named.map((medicine) => ({ ...medicine, changes: null })) };
+  }
+  const times = timesIn(text);
+  const corrected = {
+    ...first,
+    repeats: null,
+    times: times.length > 0 ? times : first.times,
+    amount: amountIn(text) ?? first.amount,
+    changes: 1,
+  };
+  return { ...answer, medicines: [corrected] };
+}

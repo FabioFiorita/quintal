@@ -1,16 +1,10 @@
-import type { MedicineSource } from "@capshug/contracts";
 import { Image, View } from "react-native";
-import { ScanLine, SentenceBeingRead, useLanguage, WaitingPanel } from "../../ui/index.ts";
+import type { Photo } from "../../integrations/photo-picker/photos.ts";
+import { ScanLine, useLanguage, WaitingPanel } from "../../ui/index.ts";
 
-const expected = { photo: 6000, text: 4000 };
+const expected = 6000;
 
-export function PhotoTaken({
-  photo,
-  scanning = false,
-}: {
-  photo: Extract<MedicineSource, { photo: unknown }>["photo"];
-  scanning?: boolean;
-}) {
+export function PhotoTaken({ photo, scanning = false }: { photo: Photo; scanning?: boolean }) {
   return (
     <View
       aria-hidden
@@ -26,21 +20,16 @@ export function PhotoTaken({
   );
 }
 
-export function ReadingPanel({ source, done }: { source: MedicineSource; done: boolean }) {
+export function ReadingPanel({ photo, done }: { photo: Photo; done: boolean }) {
   const { t } = useLanguage();
-  const photo = "photo" in source;
   return (
     <WaitingPanel
-      title={photo ? t("aiAdd.readingPhoto") : t("aiAdd.readingSentence")}
+      title={t("aiAdd.readingPhoto")}
       steps={[t("aiAdd.readingName"), t("aiAdd.readingTimes"), t("aiAdd.readingCatalog")]}
-      expected={photo ? expected.photo : expected.text}
+      expected={expected}
       done={done}
     >
-      {photo ? (
-        <PhotoTaken photo={source.photo} scanning={!done} />
-      ) : (
-        <SentenceBeingRead text={source.text} />
-      )}
+      <PhotoTaken photo={photo} scanning={!done} />
     </WaitingPanel>
   );
 }

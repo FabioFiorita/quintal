@@ -1,8 +1,8 @@
 import { catalogRegion } from "../medicine-form/catalog-region.ts";
 import { useDraftMedicines, useNewId } from "@capshug/client";
-import type { CreatedVia, MedicineSource } from "@capshug/contracts";
 import { useIsFocused, useRouter } from "expo-router";
 import { useState } from "react";
+import type { Photo } from "../../integrations/photo-picker/photos.ts";
 import { Button, MainAction, Text, useLanguage, useToday } from "../../ui/index.ts";
 import { startReview } from "./drafts.ts";
 import { useAddMedicineFlow } from "./flow.tsx";
@@ -16,23 +16,24 @@ export function useDraftReading() {
   const draftMedicines = useDraftMedicines(catalogRegion());
   const { setReview } = useAddMedicineFlow();
   const [notice, setNotice] = useState<string>();
-  const [lastVia, setLastVia] = useState<CreatedVia>("text");
   const problem =
     draftMedicines.error === null ? null : readingProblem(t, locale, draftMedicines.error);
 
-  function read(input: MedicineSource, via: CreatedVia) {
+  function read(photo: Photo) {
     setNotice(undefined);
-    setLastVia(via);
-    draftMedicines.mutate(input, {
-      onSuccess: ({ drafts }) => {
-        if (drafts.length === 0) {
-          setNotice(t("aiAdd.nothingFound"));
-          return;
-        }
-        setReview(startReview(drafts, via, newId, today, locale));
-        router.navigate("/medicines/add/review");
+    draftMedicines.mutate(
+      { photo },
+      {
+        onSuccess: ({ drafts }) => {
+          if (drafts.length === 0) {
+            setNotice(t("aiAdd.nothingFound"));
+            return;
+          }
+          setReview(startReview(drafts, "photo", newId, today, locale));
+          router.navigate("/medicines/add/review");
+        },
       },
-    });
+    );
   }
 
   function clear() {
@@ -40,7 +41,8 @@ export function useDraftReading() {
     draftMedicines.reset();
   }
 
-  const last = draftMedicines.variables;
+  const sent = draftMedicines.variables;
+  const last = sent && "photo" in sent ? sent.photo : undefined;
   const inFront = useIsFocused();
   const found = draftMedicines.isSuccess && draftMedicines.data.drafts.length > 0;
   const reading = draftMedicines.isPending;
@@ -50,11 +52,10 @@ export function useDraftReading() {
     notice,
     setNotice,
     problem,
-    reading,
     done: found,
-    source: last,
+    photo: last,
     showsReading: reading || (found && !inFront),
-    retry: last === undefined ? undefined : () => read(last, lastVia),
+    retry: last === undefined ? undefined : () => read(last),
   };
 }
 

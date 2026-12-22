@@ -1,4 +1,5 @@
 import type { MedicineDraft } from "@capshug/contracts";
+import { read as losartana } from "@capshug/contracts/testing";
 import { expect, test } from "vitest";
 import { createInput } from "../medicine-form/draft.ts";
 import { reviewedDraftOf, reviewedInput, startReview } from "./drafts.ts";
@@ -7,18 +8,13 @@ const today = "2026-12-04";
 
 function read(overrides: Partial<MedicineDraft> = {}): MedicineDraft {
   return {
-    name: "Losartana",
-    strength: "50 mg",
+    ...losartana(),
     form: "pill",
     unit: "count",
-    amount: 1,
-    times: ["08:00", "20:00"],
-    everyHours: null,
-    courseDays: null,
-    boxSize: null,
-    notes: null,
+    repeats: null,
     activeIngredient: null,
     catalogCode: null,
+    changes: null,
     ...overrides,
   };
 }
@@ -135,4 +131,18 @@ test("ADD-12: a catalog match rides along to the create, and leaves once the nam
   const checked = reviewedInput(renamed, today);
   expect(checked.ok && checked.input).not.toHaveProperty("catalogCode");
   expect(checked.ok && checked.input).not.toHaveProperty("activeIngredient");
+});
+
+test("how often it is taken is kept, so a weekly medicine never becomes a daily one", () => {
+  const scheduleFor = (overrides: Partial<MedicineDraft>) =>
+    reviewedDraftOf(read(overrides), ids(), today, "pt-BR").schedules[0];
+  expect(
+    scheduleFor({ repeats: { every: 1, unit: "week", weekdays: [1], cycle: null } }),
+  ).toMatchObject({ kind: "times", every: "1", unit: "week", weekdays: [1], breaks: false });
+  expect(
+    scheduleFor({
+      repeats: { every: 1, unit: "day", weekdays: [], cycle: { onDays: 24, offDays: 4 } },
+    }),
+  ).toMatchObject({ unit: "day", breaks: true, daysOn: "24", daysOff: "4" });
+  expect(scheduleFor({ asNeeded: true, times: [] })).toMatchObject({ kind: "as_needed" });
 });

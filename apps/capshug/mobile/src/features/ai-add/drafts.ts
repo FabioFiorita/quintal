@@ -7,6 +7,7 @@ import {
   type DoseUnit,
   type MedicineDraft as ReadMedicine,
   type MedicineForm,
+  type MedicineSoFar,
 } from "@capshug/contracts";
 import { addDays } from "../../ui/dates.ts";
 import {
@@ -18,11 +19,14 @@ import {
 } from "../medicine-form/draft.ts";
 import { amountField } from "../medicines/amounts.ts";
 
-export interface ReviewedMedicine {
+export interface UnsavedMedicine {
   readonly key: string;
   readonly medicineId: string;
   readonly draft: NewMedicineDraft;
   readonly match: CatalogMedicine | null;
+}
+
+export interface ReviewedMedicine extends UnsavedMedicine {
   readonly open: boolean;
 }
 
@@ -37,8 +41,10 @@ function formOf(form: MedicineForm | null, unit: DoseUnit | null): MedicineForm 
   return medicineForms.find((candidate) => unitFits(candidate, unit)) ?? "pill";
 }
 
-function scheduleOf(
-  read: ReadMedicine,
+const everyDay = { every: 1, unit: "day", weekdays: [], cycle: null } as const;
+
+export function scheduleOf(
+  read: MedicineSoFar,
   blank: ScheduleDraft,
   newId: () => string,
   locale: string,
@@ -46,10 +52,26 @@ function scheduleOf(
   const amount = read.amount === null ? "" : amountField(read.amount, locale);
   const row = (time: string | null) => ({ key: newId(), time, amount });
   const times = read.times.length > 0 ? read.times.map(row) : [row(null)];
+  if (read.asNeeded) return { ...blank, kind: "as_needed", times };
   if (read.everyHours !== null && read.times.length <= 1) {
     return { ...blank, kind: "interval", everyHours: String(read.everyHours), times };
   }
-  return { ...blank, kind: "times", times };
+  const { every, unit, weekdays, cycle } = read.repeats ?? everyDay;
+  return {
+    ...blank,
+    kind: "times",
+    times,
+    every: String(every),
+    unit,
+    weekdays,
+    breaks: cycle !== null,
+    daysOn: String(cycle?.onDays ?? blank.daysOn),
+    daysOff: String(cycle?.offDays ?? blank.daysOff),
+  };
+}
+
+export function lastDayOf(courseDays: number | null, today: string) {
+  return courseDays === null ? null : addDays(today, courseDays - 1);
 }
 
 export function reviewedDraftOf(
@@ -60,6 +82,7 @@ export function reviewedDraftOf(
 ): NewMedicineDraft {
   const blank = newMedicineDraft(newId(), newId(), today);
   const form = formOf(read.form, read.unit);
+  const stock = read.stock ?? read.boxSize;
   return {
     ...blank,
     name: read.name ?? "",
@@ -67,23 +90,20 @@ export function reviewedDraftOf(
     unit: unitForForm(form, read.unit ?? undefined),
     strength: read.strength ?? "",
     boxSize: read.boxSize === null ? "" : amountField(read.boxSize, locale),
-    stock: read.boxSize === null ? "" : amountField(read.boxSize, locale),
+    stock: stock === null ? "" : amountField(stock, locale),
     notes: read.notes ?? "",
     schedules: blank.schedules.map((schedule) => scheduleOf(read, schedule, newId, locale)),
-    courseEnd: {
-      lastDay: read.courseDays === null ? null : addDays(today, read.courseDays - 1),
-      stopAt: "",
-    },
+    courseEnd: { lastDay: lastDayOf(read.courseDays, today), stopAt: "" },
   };
 }
 
-function catalogMatchOf(read: ReadMedicine): CatalogMedicine | null {
+export function catalogMatchOf(read: ReadMedicine): CatalogMedicine | null {
   return read.name === null || read.catalogCode === null
     ? null
     : { name: read.name, activeIngredient: read.activeIngredient, catalogCode: read.catalogCode };
 }
 
-export function reviewedInput(medicine: ReviewedMedicine, today: string) {
+export function reviewedInput(medicine: UnsavedMedicine, today: string) {
   const checked = createInput(medicine.draft, medicine.medicineId, today);
   return checked.ok
     ? { ok: true as const, input: withCatalogMatch(checked.input, medicine.match) }

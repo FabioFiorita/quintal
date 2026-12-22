@@ -12,9 +12,10 @@ export function localDrafts({ begin, catalog, drafts }: LocalSession) {
     async draftMedicines(input: DraftMedicines) {
       await begin("draftMedicines", "paid");
       const source = parse(draftMedicinesSchema, input);
-      const { drafts: read } = drafts.draft();
+      const read = drafts.draft(source);
       return checked(medicineDraftsSchema, {
-        drafts: await matchCatalog(catalog.catalog, read, source.region),
+        ...read,
+        drafts: await matchCatalog(catalog.catalog, read.drafts, source.region),
       });
     },
   };

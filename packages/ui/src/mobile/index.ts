@@ -11,7 +11,6 @@ export {
   Enter,
   Exit,
   Hug,
-  Pulse,
   Rise,
   ScanLine,
   SideDrawer,
@@ -32,6 +31,18 @@ export { appLinkTo, keepPlaceOnAppLink, type ClaimedWebLinks } from "./app-link.
 export { AppRoot } from "./app-root.tsx";
 export { AppleLogo, GoogleLogo } from "./brand-logos.tsx";
 export { Button } from "./button.tsx";
+export {
+  AppBubble,
+  ChatAnswers,
+  ChatScreen,
+  FromApp,
+  ListeningScreen,
+  MessageField,
+  PersonBubble,
+  ThinkingBubble,
+  type ChatAction,
+  type ChatAnswer,
+} from "./chat.tsx";
 export { OpenFirstScreenOnUnknownLink } from "./not-found.tsx";
 export { CheckboxRow } from "./checkbox-row.tsx";
 export { Choice, MultiChoice } from "./choice.tsx";

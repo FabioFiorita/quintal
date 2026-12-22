@@ -2,9 +2,13 @@ import {
   draftsFromReading,
   limits,
   medicineReadingSchema,
+  messageReadingSchema,
   chapterSentences,
   chapterWritingSchema,
   type ChapterFact,
+  type MedicineMessage,
+  type MedicineSource,
+  type MessageReading,
 } from "@capshug/contracts";
 import { CapshugApiError } from "../../../errors.ts";
 
@@ -22,10 +26,14 @@ export function localDraftModel(now: () => string) {
   const usedByMonth = new Map<string, number>();
   let monthlyLimit: number = limits.aiDraftsPerMonth;
   let broken = false;
+  let answerMessage: ((message: MedicineMessage) => MessageReading) | undefined;
   return {
     controls: {
       answer: (...readings: unknown[]) => {
         answers.push(...readings);
+      },
+      answerMessagesWith: (reply: (message: MedicineMessage) => MessageReading) => {
+        answerMessage = reply;
       },
       limitTo: (limit: number) => {
         monthlyLimit = limit;
@@ -34,7 +42,7 @@ export function localDraftModel(now: () => string) {
         broken = isBroken;
       },
     },
-    draft() {
+    draft(source: MedicineSource) {
       const at = now();
       const month = at.slice(0, 7);
       const used = usedByMonth.get(month) ?? 0;
@@ -44,11 +52,13 @@ export function localDraftModel(now: () => string) {
           resetsAt: startOfNextMonth(at),
         });
       }
-      if (broken || answers.length === 0) fail(503, "ai_failed");
-      const reading = medicineReadingSchema.safeParse(answers.shift());
+      const scripted = "text" in source ? answerMessage?.(source) : undefined;
+      if (broken || (!scripted && answers.length === 0)) fail(503, "ai_failed");
+      const schema = "text" in source ? messageReadingSchema : medicineReadingSchema;
+      const reading = schema.safeParse(scripted ?? answers.shift());
       if (!reading.success) fail(503, "ai_failed");
       usedByMonth.set(month, used + 1);
-      return draftsFromReading(reading.data);
+      return draftsFromReading(reading.data, "text" in source ? source.soFar?.length : 0);
     },
   };
 }

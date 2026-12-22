@@ -26,7 +26,7 @@ export function PhotoScreen() {
     drafts.clear();
     try {
       const picked = await photos.pick(source);
-      if ("photo" in picked) drafts.read({ photo: picked.photo }, "photo");
+      if ("photo" in picked) drafts.read(picked.photo);
       else if ("denied" in picked) drafts.setNotice(t("aiAdd.cameraDenied"));
       else if ("unusable" in picked) drafts.setNotice(t("aiAdd.photoUnusable"));
     } catch {
@@ -43,11 +43,11 @@ export function PhotoScreen() {
     onPress: () => void afterNotice(() => void pickPhoto("library")),
   };
 
-  const { source } = drafts;
-  if (drafts.showsReading && source !== undefined) {
+  const { photo } = drafts;
+  if (drafts.showsReading && photo !== undefined) {
     return (
       <ActionScreen>
-        <ReadingPanel source={source} done={drafts.done} />
+        <ReadingPanel photo={photo} done={drafts.done} />
       </ActionScreen>
     );
   }
@@ -56,11 +56,7 @@ export function PhotoScreen() {
   return (
     <ActionScreen>
       {offline ? <OfflineNote>{t("aiAdd.offline")}</OfflineNote> : null}
-      {shown !== undefined && source !== undefined && "photo" in source ? (
-        <PhotoTaken photo={source.photo} />
-      ) : (
-        <PhotoGuide />
-      )}
+      {shown !== undefined && photo !== undefined ? <PhotoTaken photo={photo} /> : <PhotoGuide />}
       {isBlocked(drafts.problem) ? (
         <View className="gap-3">
           <Button kind="secondary" {...takePhoto} />

@@ -25,6 +25,7 @@ export default function AddMedicineLayout() {
         />
         <Stack.Screen name="photo" options={step(t("aiAdd.photo"))} />
         <Stack.Screen name="describe" options={step(t("aiAdd.describe"))} />
+        <Stack.Screen name="edit" options={step(t("medicineForm.editTitle"))} />
         <Stack.Screen
           name="manual"
           options={step(t("aiAdd.addManually"))}

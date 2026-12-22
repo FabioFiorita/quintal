@@ -1,5 +1,5 @@
+import { messageRead, read } from "@capshug/contracts/testing";
 import { setRegionCode } from "@quintal/mobile-testing/expo-localization";
-import type { MedicineReading } from "@capshug/contracts";
 import { translator } from "@capshug/i18n";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -14,41 +14,21 @@ import { pick, pickerField } from "../../testing/pickers.ts";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { AddMedicineFlow } from "./flow.tsx";
 
-type Read = MedicineReading["medicines"][number];
-
 const sentence = "Losartana 50 mg, 1 comprimido às 8h e às 20h";
 const boxPhoto = "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8U";
 
-function read(overrides: Partial<Read> = {}): Read {
-  return {
-    name: "Losartana",
-    strength: "50 mg",
-    form: "pill",
-    unit: "count",
-    amount: 1,
-    times: ["08:00", "20:00"],
-    everyHours: null,
-    courseDays: null,
-    boxSize: null,
-    notes: null,
-    ...overrides,
-  };
-}
-
-const prescription = {
-  medicines: [
-    read(),
-    read({ name: "Metformina", strength: "850 mg", times: ["07:00", "19:00"] }),
-    read({
-      name: "Insulina",
-      strength: null,
-      form: "injection",
-      unit: "iu",
-      amount: 10,
-      times: ["22:00"],
-    }),
-  ],
-};
+const prescription = messageRead([
+  read(),
+  read({ name: "Metformina", strength: "850 mg", times: ["07:00", "19:00"] }),
+  read({
+    name: "Insulina",
+    strength: null,
+    form: "injection",
+    unit: "iu",
+    amount: 10,
+    times: ["22:00"],
+  }),
+]);
 
 const chooser = (
   <AddMedicineFlow>
@@ -59,13 +39,6 @@ const chooser = (
 const photoStep = (
   <AddMedicineFlow>
     <PhotoRoute />
-    <ReviewRoute />
-  </AddMedicineFlow>
-);
-
-const describeStep = (
-  <AddMedicineFlow>
-    <DescribeRoute />
     <ReviewRoute />
   </AddMedicineFlow>
 );
@@ -92,9 +65,9 @@ afterEach(() => {
 describe("adding a medicine with AI on the phone", () => {
   const { show, leave } = useTestScreen();
 
-  async function typeSentence() {
-    await textbox(t("aiAdd.sentence")).fill(sentence);
-    await button(t("aiAdd.continue")).click();
+  async function readPhoto({ photos }: Awaited<ReturnType<typeof show>>) {
+    photos.willPick("library", { base64: boxPhoto });
+    await button(t("aiAdd.choosePhoto")).click();
   }
 
   async function confirmAndClose() {
@@ -116,7 +89,7 @@ describe("adding a medicine with AI on the phone", () => {
 
   test("ADD-1: a box photo fills in the medicine, and Confirm adds it", async () => {
     const { client, photos } = await show(photoStep, {
-      before: async (local) => local.ai.answer({ medicines: [read({ boxSize: 30 })] }),
+      before: async (local) => local.ai.answer(messageRead([read({ boxSize: 30 })])),
     });
     photos.willPick("library", { base64: boxPhoto });
     await button(t("aiAdd.choosePhoto")).click();
@@ -141,36 +114,6 @@ describe("adding a medicine with AI on the phone", () => {
     ]);
   });
 
-  test("ADD-2: a typed sentence gives Losartana 50 mg, 1 pill at 08:00 and 20:00", async () => {
-    const { client } = await show(describeStep, {
-      before: async (local) => local.ai.answer({ medicines: [read()] }),
-    });
-    await typeSentence();
-    await expect.element(textbox(t("medicineForm.name"))).toHaveValue("Losartana");
-    await expect.element(textbox(t("medicineForm.strength"))).toHaveValue("50 mg");
-    await expect.element(pickerField(t("schedule.timeNumber", { number: 1 }))).toHaveValue("08:00");
-    await expect.element(pickerField(t("schedule.timeNumber", { number: 2 }))).toHaveValue("20:00");
-    await expect.element(textbox(t("schedule.doseNumber", { number: 1 }))).toHaveValue("1");
-    expect(await client.listMedicines()).toEqual([]);
-    await confirmAndClose();
-    expect(await client.listMedicines()).toMatchObject([
-      {
-        name: "Losartana",
-        strength: "50 mg",
-        createdVia: "text",
-        schedules: [
-          {
-            kind: "times",
-            times: [
-              { time: "08:00", amount: 1 },
-              { time: "20:00", amount: 1 },
-            ],
-          },
-        ],
-      },
-    ]);
-  });
-
   function holdDrafts(local: LocalCapshugClient) {
     const draftMedicines = local.draftMedicines.bind(local);
     const { promise, resolve } = Promise.withResolvers<void>();
@@ -185,7 +128,7 @@ describe("adding a medicine with AI on the phone", () => {
     let answerArrives = () => {};
     const { photos } = await show(photoStep, {
       before: async (local) => {
-        local.ai.answer({ medicines: [read()] });
+        local.ai.answer(messageRead([read()]));
         answerArrives = holdDrafts(local);
       },
     });
@@ -202,39 +145,14 @@ describe("adding a medicine with AI on the phone", () => {
     await expect.element(textbox(t("medicineForm.name"))).toHaveValue("Losartana");
   });
 
-  test("ADD-2: while reading a sentence it shows the sentence and how far it is", async () => {
-    let answerArrives = () => {};
-    await show(describeStep, {
-      before: async (local) => {
-        local.ai.answer({ medicines: [read()] });
-        answerArrives = holdDrafts(local);
-      },
-    });
-    await typeSentence();
-    await expect
-      .element(page.getByRole("progressbar", { name: t("aiAdd.readingSentence") }))
-      .toBeInTheDocument();
-    await expect.element(page.getByText(sentence)).toBeVisible();
-    answerArrives();
-    await expect.element(textbox(t("medicineForm.name"))).toHaveValue("Losartana");
-  });
-
-  test("ADD-3: while listening it says so and what to say, until Stop listening", async () => {
-    await show(describeStep);
-    await button(t("aiAdd.speak")).click();
-    await expect.element(page.getByText(t("aiAdd.listeningHint"))).toBeVisible();
-    await button(t("aiAdd.stopListening")).click();
-    await expect.element(button(t("aiAdd.speak"))).toBeVisible();
-    expect(page.getByText(t("aiAdd.listeningHint")).elements()).toHaveLength(0);
-  });
-
   test("ADD-12: US drafts use RxTerms in an English app", async () => {
     setRegionCode("US");
-    const { client } = await show(describeStep, {
+    const shown = await show(photoStep, {
       before: async (local) =>
-        local.ai.answer({ medicines: [read({ name: "Tylenol", strength: "500 mg" })] }),
+        local.ai.answer(messageRead([read({ name: "Tylenol", strength: "500 mg" })])),
     });
-    await typeSentence();
+    const { client } = shown;
+    await readPhoto(shown);
     await expect.element(textbox(t("medicineForm.name"))).toHaveValue("Tylenol");
     await confirmAndClose();
     expect(await client.listMedicines()).toMatchObject([
@@ -243,11 +161,12 @@ describe("adding a medicine with AI on the phone", () => {
   });
 
   test("ADD-12: a draft matched in the catalog keeps its active ingredient and leaflet once confirmed", async () => {
-    const { client } = await show(describeStep, {
+    const shown = await show(photoStep, {
       before: async (local) =>
-        local.ai.answer({ medicines: [read({ name: "Losartana Potássica" })] }),
+        local.ai.answer(messageRead([read({ name: "Losartana Potássica" })])),
     });
-    await typeSentence();
+    const { client } = shown;
+    await readPhoto(shown);
     await expect.element(textbox(t("medicineForm.name"))).toHaveValue("Losartana Potássica");
     await confirmAndClose();
     const [made] = await client.listMedicines();
@@ -256,52 +175,17 @@ describe("adding a medicine with AI on the phone", () => {
   });
 
   test("ADD-12: renaming a matched draft drops the catalog match instead of linking the wrong leaflet", async () => {
-    const { client } = await show(describeStep, {
+    const shown = await show(photoStep, {
       before: async (local) =>
-        local.ai.answer({ medicines: [read({ name: "Losartana Potássica" })] }),
+        local.ai.answer(messageRead([read({ name: "Losartana Potássica" })])),
     });
-    await typeSentence();
+    const { client } = shown;
+    await readPhoto(shown);
     await textbox(t("medicineForm.name")).fill("Remédio da pressão");
     await confirmAndClose();
     expect(await client.listMedicines()).toMatchObject([
       { name: "Remédio da pressão", activeIngredient: null, catalogCode: null },
     ]);
-  });
-
-  test.each([
-    ["en", "en-US"],
-    ["pt-BR", "pt-BR"],
-  ] as const)(
-    "ADD-3: speaking in %s fills the sentence, and Continue reads it like ADD-2",
-    async (locale, region) => {
-      const spoken = translator(locale);
-      const { client, speech } = await show(describeStep, {
-        locale,
-        speech: { reply: { transcript: sentence } },
-        before: async (local) => local.ai.answer({ medicines: [read()] }),
-      });
-      await button(spoken("aiAdd.speak")).click();
-      await expect.element(textbox(spoken("aiAdd.sentence"))).toHaveValue(sentence);
-      expect(speech.read()).toEqual([{ call: "listen", language: locale, locale: region }]);
-      await button(spoken("aiAdd.continue")).click();
-      await expect.element(textbox(spoken("medicineForm.name"))).toHaveValue("Losartana");
-      expect(await client.listMedicines()).toEqual([]);
-    },
-  );
-
-  test("ADD-3: without speech recognition there is no microphone, and typing still works", async () => {
-    await show(describeStep, { speech: { supported: false } });
-    await expect.element(textbox(t("aiAdd.sentence"))).toBeVisible();
-    expect(button(t("aiAdd.speak")).elements()).toHaveLength(0);
-  });
-
-  test("ADD-3: a refused microphone says so and leaves the sentence to type", async () => {
-    await show(describeStep, {
-      speech: { reply: { error: "permission_denied" } },
-    });
-    await button(t("aiAdd.speak")).click();
-    await expect.element(page.getByText(t("aiAdd.micDenied"))).toBeVisible();
-    await expect.element(button(t("aiAdd.speak"))).toBeVisible();
   });
 
   test("ADD-4: a three-medicine prescription gives three drafts, and Confirm all adds them", async () => {
@@ -354,10 +238,11 @@ describe("adding a medicine with AI on the phone", () => {
   });
 
   test("ADD-4: one draft can be removed and another confirmed on its own", async () => {
-    const { client } = await show(describeStep, {
+    const shown = await show(photoStep, {
       before: async (local) => local.ai.answer(prescription),
     });
-    await typeSentence();
+    const { client } = shown;
+    await readPhoto(shown);
     await button(t("aiAdd.remove", { name: "Metformina" })).click();
     await button(t("aiAdd.confirmName", { name: "Insulina" })).click();
     await expect
@@ -374,10 +259,11 @@ describe("adding a medicine with AI on the phone", () => {
   });
 
   test("ADD-5: a draft with no times opens without errors, Confirm marks the time and saves nothing, and leaving adds nothing", async () => {
-    const { client } = await show(describeStep, {
-      before: async (local) => local.ai.answer({ medicines: [read({ times: [] })] }),
+    const shown = await show(photoStep, {
+      before: async (local) => local.ai.answer(messageRead([read({ times: [] })])),
     });
-    await typeSentence();
+    const { client } = shown;
+    await readPhoto(shown);
     const time = pickerField(t("schedule.timeNumber", { number: 1 }));
     await expect.element(time).toHaveTextContent("Add a time");
     expect(page.getByText(t("schedule.missingTime")).elements()).toHaveLength(0);
@@ -393,10 +279,11 @@ describe("adding a medicine with AI on the phone", () => {
   });
 
   test("ADD-5: an unread name stays empty, and Confirm marks it until it is typed", async () => {
-    const { client } = await show(describeStep, {
-      before: async (local) => local.ai.answer({ medicines: [read({ name: null })] }),
+    const shown = await show(photoStep, {
+      before: async (local) => local.ai.answer(messageRead([read({ name: null })])),
     });
-    await typeSentence();
+    const { client } = shown;
+    await readPhoto(shown);
     await expect.element(textbox(t("medicineForm.name"))).toHaveValue("");
     expect(page.getByText(t("medicineForm.invalidName")).elements()).toHaveLength(0);
     await button(t("aiAdd.confirm")).click();
@@ -408,17 +295,18 @@ describe("adding a medicine with AI on the phone", () => {
   });
 
   test("ADD-5: Confirm all saves none while one is unfinished, and marks only what was confirmed", async () => {
-    const { client } = await show(describeStep, {
+    const shown = await show(photoStep, {
       before: async (local) =>
-        local.ai.answer({
-          medicines: [
+        local.ai.answer(
+          messageRead([
             read(),
             read({ name: "Metformina", times: [] }),
             read({ name: "Insulina", amount: null }),
-          ],
-        }),
+          ]),
+        ),
     });
-    await typeSentence();
+    const { client } = shown;
+    await readPhoto(shown);
     await button(t("aiAdd.confirmName", { name: "Metformina" })).click();
     await expect.element(page.getByText(t("schedule.missingTime"))).toBeVisible();
     const missingDose = page.getByText(/^Enter the dose as a number/);
@@ -432,14 +320,15 @@ describe("adding a medicine with AI on the phone", () => {
       .toEqual(["Losartana"]);
   });
 
-  test("a failed read offers Try again, which reads the same sentence again", async () => {
-    const { client } = await show(describeStep, {
+  test("a failed read offers Try again, which reads the same photo again", async () => {
+    const shown = await show(photoStep, {
       before: async (local) => local.ai.breakDown(true),
     });
-    await typeSentence();
+    const { client } = shown;
+    await readPhoto(shown);
     await expect.element(page.getByText(t("aiAdd.failed"))).toBeVisible();
     client.ai.breakDown(false);
-    client.ai.answer({ medicines: [read()] });
+    client.ai.answer(messageRead([read()]));
     await button(t("app.retry")).click();
     await expect.element(textbox(t("medicineForm.name"))).toHaveValue("Losartana");
   });
@@ -449,25 +338,11 @@ describe("adding a medicine with AI on the phone", () => {
     photos.willPick("camera", "denied");
     await button(t("aiAdd.takePhoto")).click();
     await expect.element(page.getByText(t("aiAdd.cameraDenied"))).toBeVisible();
-    client.ai.answer({ medicines: [] });
+    client.ai.answer(messageRead([]));
     photos.willPick("library", { base64: boxPhoto });
     await button(t("aiAdd.choosePhoto")).click();
     await expect.element(page.getByText(t("aiAdd.nothingFound"))).toBeVisible();
     expect(page.getByText(t("aiAdd.cameraDenied")).elements()).toHaveLength(0);
-  });
-
-  test("ADD-6: past the monthly limit it says when the limit resets, and Enter by hand opens the form", async () => {
-    await show(describeStep, { before: async (local) => local.ai.limitTo(0) });
-    await typeSentence();
-    await expect
-      .element(
-        page.getByText(
-          "You've reached this month's limit for reading photos and sentences. It resets on January 1.",
-        ),
-      )
-      .toBeVisible();
-    await button("Enter by hand").click();
-    expect(routerNavigations()).toEqual(["/medicines/add/manual"]);
   });
 });
 
@@ -483,47 +358,6 @@ describe("asking before the first AI use", () => {
       return draftMedicines(input);
     };
   }
-
-  test("SET-6: says a third-party AI service gets the data, sends nothing on Not now, goes ahead on Allow and doesn't ask again", async () => {
-    const sent: unknown[] = [];
-    const { photos, aiChoice } = await show(
-      <AddMedicineFlow>
-        <DescribeRoute />
-        <PhotoRoute />
-        <ReviewRoute />
-      </AddMedicineFlow>,
-      {
-        aiChoice: notAllowed,
-        before: async (local) => {
-          countDrafts(local, sent);
-          local.ai.answer({ medicines: [] }, { medicines: [read()] });
-        },
-      },
-    );
-    photos.willPick("library", { base64: boxPhoto });
-    await textbox(t("aiAdd.sentence")).fill(sentence);
-    await button(t("aiAdd.continue")).click();
-    await expect.element(notice().getByText(/a third-party AI service/)).toBeVisible();
-    await notice()
-      .getByRole("button", { name: t("aiNotice.notNow") })
-      .click();
-    await expect.element(notice()).not.toBeInTheDocument();
-    expect(sent).toEqual([]);
-    expect(aiChoice.current()).toEqual(notAllowed);
-
-    await button(t("aiAdd.continue")).click();
-    await notice()
-      .getByRole("button", { name: t("aiNotice.allow") })
-      .click();
-    await expect.element(page.getByText(t("aiAdd.nothingFound"))).toBeVisible();
-    expect(sent).toEqual([{ text: sentence, region: "BR" }]);
-    expect(aiChoice.current()).toEqual({ enabled: true, consented: true });
-
-    await button(t("aiAdd.choosePhoto")).click();
-    await expect.element(textbox(t("medicineForm.name"))).toHaveValue("Losartana");
-    expect(notice().elements()).toHaveLength(0);
-    expect(sent).toHaveLength(2);
-  });
 
   test("SET-6: the question opens the Privacy Policy before a photo is taken", async () => {
     const sent: unknown[] = [];
@@ -569,8 +403,8 @@ describe("AI features in Account", () => {
     await aiFeatures().click();
     await expect.element(button(photoWay)).toBeVisible();
     expect(aiChoice.current()).toEqual({ enabled: true, consented: false });
-    await textbox(t("aiAdd.sentence")).fill(sentence);
-    await button(t("aiAdd.continue")).last().click();
+    await textbox(t("medicineChat.message")).fill(sentence);
+    await button(t("medicineChat.send")).click();
     await expect
       .element(page.getByRole("alertdialog", { name: t("aiNotice.title") }))
       .toBeVisible();

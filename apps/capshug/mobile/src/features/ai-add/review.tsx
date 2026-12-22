@@ -1,9 +1,7 @@
-import { useCreateMedicine, useNewId } from "@capshug/client";
-import type { CreateMedicine } from "@capshug/contracts";
+import { useNewId } from "@capshug/client";
 import type { Translate } from "@capshug/i18n";
 import { useState } from "react";
 import { View } from "react-native";
-import { useIntegrations } from "../../integrations/provider.ts";
 import {
   Button,
   Facts,
@@ -18,26 +16,9 @@ import {
 import type { NewMedicineDraft, ScheduleDraft } from "../medicine-form/draft.ts";
 import { NewMedicineFields } from "../medicine-form/fields.tsx";
 import { problemText } from "../medicine-form/problems.ts";
-import { problemMessage } from "../medicines/problems.ts";
-import { useAskForReminders } from "../reminders/permission.ts";
 import { reviewedInput, type Review, type ReviewedMedicine } from "./drafts.ts";
 import { useAddMedicineFlow } from "./flow.tsx";
-
-async function saveInOrder(
-  chosen: readonly { key: string; input: CreateMedicine }[],
-  save: (input: CreateMedicine) => Promise<unknown>,
-) {
-  const saved: string[] = [];
-  for (const { key, input } of chosen) {
-    try {
-      await save(input);
-    } catch (error) {
-      return { saved, error };
-    }
-    saved.push(key);
-  }
-  return { saved, error: undefined };
-}
+import { useSaveMedicines } from "./save.ts";
 
 function titleOf(t: Translate, draft: NewMedicineDraft, number: number) {
   return draft.name.trim() || t("aiAdd.untitled", { number });
@@ -153,15 +134,11 @@ export function DraftReview({
   onRemove: (keys: readonly string[]) => void;
 }) {
   const { t } = useLanguage();
-  const { haptics } = useIntegrations();
   const { close } = useAddMedicineFlow();
   const today = useToday();
-  const createMedicine = useCreateMedicine();
-  const askForReminders = useAskForReminders();
+  const { saving, problem, save, clearProblem } = useSaveMedicines();
   const showProblems = useShowProblems();
   const [marked, setMarked] = useState<readonly string[]>([]);
-  const [saving, setSaving] = useState<readonly string[]>();
-  const [saveProblem, setSaveProblem] = useState<string>();
   const { medicines, via } = review;
   const several = medicines.length > 1;
   const checked = medicines.map((medicine) => ({
@@ -172,25 +149,18 @@ export function DraftReview({
   const invalid = unfinished.some((key) => marked.includes(key));
 
   async function confirm(keys: readonly string[]) {
-    setSaveProblem(undefined);
+    clearProblem();
     if (unfinished.some((key) => keys.includes(key))) {
       setMarked([...marked, ...keys]);
       void showProblems();
       return;
     }
-    setSaving(keys);
     const chosen = checked.flatMap(({ key, input }) =>
       keys.includes(key) && input.ok ? [{ key, input: { ...input.input, createdVia: via } }] : [],
     );
-    const { saved, error } = await saveInOrder(chosen, (input) =>
-      createMedicine.mutateAsync(input),
-    );
-    setSaving(undefined);
-    if (error !== undefined) setSaveProblem(problemMessage(t, error));
-    if (saved.length > 0) haptics.tap("success");
+    const saved = await save(chosen);
     if (saved.length === medicines.length) close();
-    else if (saved.length > 0) onRemove(saved);
-    void askForReminders(chosen.filter(({ key }) => saved.includes(key)).map(({ input }) => input));
+    else if (saved.length > 0) onRemove(saved.map(({ key }) => key));
   }
 
   return (
@@ -214,7 +184,7 @@ export function DraftReview({
         label={several ? t("aiAdd.confirmAll") : t("aiAdd.confirm")}
         disabled={saving !== undefined}
         loading={saving?.length === medicines.length}
-        problem={saveProblem}
+        problem={problem}
         onPress={() => void confirm(medicines.map(({ key }) => key))}
       />
     </>
