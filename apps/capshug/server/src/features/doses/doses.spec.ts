@@ -898,6 +898,19 @@ test.each(["scheduled", "as needed"])(
   },
 );
 
+test("a Take sent again after its answer was lost still reports its doses, and another Take of them doesn't", async () => {
+  const token = await signUp();
+  await create(token, { stock: 10, schedules: [daily(["08:00"])] });
+  const [dose] = pendingOf(await readToday(token));
+  const body = { doses: versions([dose!]), takenAt: "2026-12-04T09:59:00.000Z" };
+  const applied = async (sent: typeof body) =>
+    ((await (await call(token, "POST", "/doses/take", sent)).json()) as { applied: string[] })
+      .applied;
+  expect(await applied(body)).toEqual([dose!.id]);
+  expect(await applied(body)).toEqual([dose!.id]);
+  expect(await applied({ ...body, takenAt: "2026-12-04T09:58:00.000Z" })).toEqual([]);
+});
+
 test.each(["take", "skip"])(
   "%s reports only the doses this request actually changed",
   async (action) => {
@@ -927,6 +940,8 @@ test.each(["take", "skip"])(
     );
     expect(await response.json()).toMatchObject({ applied: [pending[1]?.id] });
     const retry = await call(token, "POST", path, body);
-    expect(await retry.json()).toMatchObject({ applied: [] });
+    expect(await retry.json()).toMatchObject({
+      applied: action === "skip" ? pending.map(({ id }) => id) : [],
+    });
   },
 );

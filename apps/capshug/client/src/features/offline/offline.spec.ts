@@ -55,6 +55,7 @@ beforeEach(async () => {
 
 afterEach(() => {
   takesHeld = null;
+  vi.useRealTimers();
   onlineManager.setOnline(true);
   queryClient.clear();
 });
@@ -253,21 +254,55 @@ test("SCH-11 and PLT-14: an as-needed dose taken offline waits on the phone and 
   expect((await client.listMedicines()).find(({ id }) => id === made.id)?.stock).toBe(8);
 });
 
-test("a skip waits offline too, but Undo needs a connection and changes nothing", async () => {
-  const { morning, evening } = await medicineWithTwoDoses();
+test("a skip waits offline too", async () => {
+  const { evening } = await medicineWithTwoDoses();
   onlineManager.setOnline(false);
-  const before = queryClient.getQueryData(dayQueryOptions(client, today).queryKey);
-  await expect(
-    run(undoDosesMutationOptions(client), { doses: [{ id: morning.id, version: 1 }] }),
-  ).rejects.toBeInstanceOf(CapshugOfflineError);
-  expect(queryClient.getQueryData(dayQueryOptions(client, today).queryKey)).toEqual(before);
-
   const skip = run(skipDosesMutationOptions(client), {
     doses: [{ id: evening.id, version: evening.version }],
   });
   await vi.waitFor(() => expect(queryClient.isMutating()).toBe(1));
   onlineManager.setOnline(true);
   expect((await skip).doses).toMatchObject([{ id: evening.id, status: "skipped" }]);
+});
+
+test("a Take undone offline stays undone after the app reopens and sends both", async () => {
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date(clock.now) });
+  const { made, morning } = await medicineWithTwoDoses();
+  await queryClient.fetchQuery(medicinesQueryOptions(client));
+  const storage = memoryOfflineStorage();
+  const stop = await keepOffline(queryClient, storage, { throttleTime: 0 });
+  const stock = () =>
+    queryClient
+      .getQueryData(medicinesQueryOptions(client).queryKey)
+      ?.find(({ id }) => id === made.id)?.stock;
+  onlineManager.setOnline(false);
+  const { id, version } = morning;
+  void run(takeDosesMutationOptions(client), {
+    doses: [{ id, version }],
+    takenAt: clock.now,
+  }).catch(() => undefined);
+  await vi.waitFor(() => expect(stock()).toBe(9));
+  void run(undoDosesMutationOptions(client), {
+    doses: [{ id, version: version + 1 }],
+  }).catch(() => undefined);
+  await vi.waitFor(() => expect(storage.saved()?.clientState.mutations).toHaveLength(2));
+  expect(queryClient.getQueryData(dayQueryOptions(client, today).queryKey)?.left).toBe(2);
+  expect(stock()).toBe(10);
+  stop();
+  queryClient.clear();
+
+  onlineManager.setOnline(true);
+  const reopened = createCapshugQueryClient(client);
+  const stopReopened = await keepOffline(reopened, storage, { throttleTime: 0 });
+  await vi.waitFor(() => expect(reopened.isMutating()).toBe(0));
+  stopReopened();
+  reopened.clear();
+  const day = await client.day(today);
+  expect(day.done).toEqual([]);
+  expect(day.left).toBe(2);
+  expect((await client.listMedicines()).find((medicine) => medicine.id === made.id)?.stock).toBe(
+    10,
+  );
 });
 
 test("a dose changed on another device puts Today back and marks it to load the other device's answer", async () => {

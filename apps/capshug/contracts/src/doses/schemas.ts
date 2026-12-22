@@ -180,7 +180,9 @@ export const doseChangesSchema = z.object({
   applied: z
     .array(z.string())
     .optional()
-    .describe("Dose IDs actually taken or skipped by this request, excluding earlier recordings."),
+    .describe(
+      "Dose IDs taken or skipped by this request, including when it is sent again after its answer was lost. A dose another request took is left out.",
+    ),
   doses: z
     .array(doseSchema)
     .describe("The doses after the change. An undone as-needed dose is gone."),

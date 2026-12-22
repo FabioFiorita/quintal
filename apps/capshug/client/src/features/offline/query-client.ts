@@ -6,6 +6,7 @@ import { skipDosesMutationOptions } from "../doses/skip-doses.ts";
 import { snoozeDosesMutationOptions } from "../doses/snooze-doses.ts";
 import { takeAsNeededMutationOptions } from "../doses/take-as-needed.ts";
 import { takeDosesMutationOptions } from "../doses/take-doses.ts";
+import { undoDosesMutationOptions } from "../doses/undo-doses.ts";
 import { capshugOffline } from "./persist.ts";
 
 export type CapshugQueryClientOptions = OfflineQueryClientOptions;
@@ -22,6 +23,7 @@ export function createCapshugQueryClient(
       skipDosesMutationOptions(client),
       snoozeDosesMutationOptions(client),
       takeAsNeededMutationOptions(client),
+      undoDosesMutationOptions(client),
     ],
   });
 }
