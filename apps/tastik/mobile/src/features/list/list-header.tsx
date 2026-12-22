@@ -3,13 +3,7 @@ import { numbers } from "@tastik/i18n";
 import { Stack } from "expo-router";
 import type { ReactNode } from "react";
 import { ScrollView, View } from "react-native";
-import {
-  Choice,
-  Text,
-  useHeaderOverlap,
-  useLanguage,
-  useWideScreen,
-} from "../../ui/index.ts";
+import { Choice, Text, useHeaderOverlap, useLanguage, useWideScreen } from "../../ui/index.ts";
 import { useSidebarStays } from "../lists/beside.tsx";
 import { OfflineNote } from "../offline/note.tsx";
 import { MadeListNote } from "../onboarding/made-note.tsx";
