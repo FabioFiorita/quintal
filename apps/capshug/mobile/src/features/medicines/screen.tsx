@@ -1,7 +1,8 @@
 import { useIsOffline, useMedicines } from "@capshug/client";
+import type { Medicine } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { FlatList, View } from "react-native";
+import { FlatList, Platform, View } from "react-native";
 import {
   Button,
   CapsuleHeart,
@@ -20,6 +21,7 @@ import { ActionsSheet } from "./actions-sheet.tsx";
 import { useMedicineActions } from "./actions.ts";
 import { useTrackingAccess } from "../paywall/gate.ts";
 import { MedicinePack } from "./medicine-pack.tsx";
+import { medicineOptions, showSystemMenu } from "./menu.ts";
 import { loadProblem } from "./problems.ts";
 
 function perRow(wide: boolean, roomy: boolean) {
@@ -43,6 +45,20 @@ export function MedicinesScreen() {
   const listed = medicines.data?.filter(({ status }) => status !== "archived");
   const acting = listed?.find(({ id }) => id === actingOn);
   const addMedicine = useTrackingAccess().add(() => router.navigate("/medicines/add"));
+  const optionsOf = (medicine: Medicine) =>
+    medicineOptions(t, medicine, actions, { offersRefill: true });
+  function openMenu(medicine: Medicine, anchor?: number) {
+    if (Platform.OS !== "ios") {
+      setActingOn(medicine.id);
+      return;
+    }
+    showSystemMenu({
+      title: medicine.name,
+      options: optionsOf(medicine),
+      cancelLabel: t("medicines.cancel"),
+      anchor,
+    });
+  }
 
   return (
     <>
@@ -76,7 +92,7 @@ export function MedicinesScreen() {
                   inGrid={columns > 1}
                   actions={actions}
                   onOpen={() => router.navigate(`/medicines/${item.id}`)}
-                  onActions={() => setActingOn(item.id)}
+                  onActions={(anchor) => openMenu(item, anchor)}
                 />
               )}
             </View>
@@ -107,9 +123,8 @@ export function MedicinesScreen() {
       )}
       {acting ? (
         <ActionsSheet
-          medicine={acting}
-          actions={actions}
-          offersRefill
+          title={acting.name}
+          options={optionsOf(acting)}
           onClose={() => setActingOn(undefined)}
         />
       ) : null}

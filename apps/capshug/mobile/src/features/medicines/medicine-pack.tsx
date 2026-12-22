@@ -1,5 +1,6 @@
 import { isRunningLow, type Medicine } from "@capshug/contracts";
-import { Pressable, View } from "react-native";
+import { useRef } from "react";
+import { findNodeHandle, Pressable, View, type HostInstance } from "react-native";
 import {
   AmountText,
   Bubbles,
@@ -100,11 +101,13 @@ export function MedicinePack({
   actions: MedicineActions;
   inGrid?: boolean;
   onOpen: () => void;
-  onActions: () => void;
+  onActions: (anchor?: number) => void;
 }) {
   const { t, locale } = useLanguage();
   const { uses24hourClock } = useClock();
   const today = useToday();
+  const menuButton = useRef<HostInstance>(null);
+  const openMenu = () => onActions(findNodeHandle(menuButton.current));
   const low = isRunningLow(medicine);
   const paused = medicine.status === "paused";
   const stock = stockWords(t, locale, medicine);
@@ -134,7 +137,7 @@ export function MedicinePack({
             .filter(Boolean)
             .join(", ")}
           onPress={onOpen}
-          onLongPress={onActions}
+          onLongPress={openMenu}
           className="flex-1 gap-3 active:opacity-70"
         >
           <View className={`gap-0.5 ${inGrid ? "pr-11" : ""}`}>
@@ -149,11 +152,15 @@ export function MedicinePack({
             small={inGrid}
           />
         </Pressable>
-        <View className={inGrid ? "absolute -top-1 -right-2" : ""}>
+        <View
+          ref={menuButton}
+          collapsable={false}
+          className={inGrid ? "absolute -top-1 -right-2" : ""}
+        >
           <IconButton
             icon="more"
             label={t("medicines.actions", { name: medicine.name })}
-            onPress={onActions}
+            onPress={openMenu}
           />
         </View>
       </View>

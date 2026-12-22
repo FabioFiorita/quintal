@@ -1,6 +1,7 @@
 import type { LocalCapshugClient } from "@capshug/client/local";
 import type { CreateMedicine } from "@capshug/contracts";
 import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-testing/expo-router";
+import { setPlatform } from "@quintal/mobile-testing/react-native";
 import { onlineManager } from "@tanstack/react-query";
 import { Linking } from "react-native";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -96,7 +97,7 @@ async function recordOn(client: LocalCapshugClient, date: string, kind: "doses" 
   return history[kind].filter(({ medicineId }) => medicineId === losartanaId).map(({ id }) => id);
 }
 const chart = (name: string) => page.getByRole("img", { name, exact: true });
-const sheet = () => page.getByRole("dialog");
+const menu = () => page.getByRole("toolbar");
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
@@ -104,6 +105,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  setPlatform("ios");
   onlineManager.setOnline(true);
   vi.useRealTimers();
   vi.restoreAllMocks();
@@ -226,7 +228,7 @@ describe("Capshug's medicine page", () => {
     await button("Refill").click();
     for (const action of ["Edit", "Correct stock", "Treatment limit"]) {
       await button("Actions for Losartana Potássica").click();
-      await sheet().getByRole("button", { name: action, exact: true }).click();
+      await menu().getByRole("button", { name: action, exact: true }).click();
     }
     const at = `/medicines/${losartanaId}`;
     expect(routerNavigations()).toEqual([
@@ -237,25 +239,32 @@ describe("Capshug's medicine page", () => {
     ]);
     await button("Actions for Losartana Potássica").click();
     const answer = client.holdNext("archiveMedicine");
-    await sheet().getByRole("button", { name: "Archive" }).click();
+    await menu().getByRole("button", { name: "Archive" }).click();
     expect(routerNavigations().at(-1)).toBe("back");
     answer();
     await expect.poll(() => client.listMedicines()).toMatchObject([{ status: "archived" }]);
   });
 
-  test("MPG-1 and ADD-11: Delete asks first, then goes back", async () => {
-    const { client } = await show(<MedicinePageScreen medicineId={losartanaId} />, {
-      before: (client) => losartana(client),
-    });
-    await button("Actions for Losartana Potássica").click();
-    await sheet().getByRole("button", { name: "Delete" }).click();
-    await page
-      .getByRole("alertdialog", { name: "Delete Losartana Potássica?" })
-      .getByRole("button", { name: "Delete" })
-      .click();
-    await expect.poll(routerNavigations).toEqual(["back"]);
-    expect(await client.listMedicines()).toEqual([]);
-  });
+  test.each([
+    { platform: "ios", opens: "toolbar" },
+    { platform: "android", opens: "dialog" },
+  ] as const)(
+    "MPG-1 and ADD-11: Delete asks first, then goes back, on $platform",
+    async ({ platform, opens }) => {
+      setPlatform(platform);
+      const { client } = await show(<MedicinePageScreen medicineId={losartanaId} />, {
+        before: (client) => losartana(client),
+      });
+      await button("Actions for Losartana Potássica").click();
+      await page.getByRole(opens).getByRole("button", { name: "Delete" }).click();
+      await page
+        .getByRole("alertdialog", { name: "Delete Losartana Potássica?" })
+        .getByRole("button", { name: "Delete" })
+        .click();
+      await expect.poll(routerNavigations).toEqual(["back"]);
+      expect(await client.listMedicines()).toEqual([]);
+    },
+  );
 
   test("SCH-11: a medicine taken when needed offers Take, which opens how many; one on a schedule doesn't", async () => {
     await show(<MedicinePageScreen medicineId={losartanaId} />, {
@@ -306,7 +315,7 @@ describe("Capshug's medicine page", () => {
     const actions = ["Edit", "Correct stock", "Treatment limit", "Pause", "Archive", "Delete"];
     for (const action of actions) {
       await button("Actions for Losartana Potássica").click();
-      await sheet().getByRole("button", { name: action, exact: true }).click();
+      await menu().getByRole("button", { name: action, exact: true }).click();
     }
     expect(routerNavigations()).toEqual(Array.from({ length: 7 }, () => "/subscribe"));
     await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
