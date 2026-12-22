@@ -62,7 +62,9 @@ export function AccountMenuContent({
       <DropdownMenuItem
         loading={signOut.isPending}
         onSelect={() =>
-          signOut.mutate(undefined, { onSettled: () => void navigate({ to: "/welcome" }) })
+          signOut.mutate(undefined, {
+            onSettled: () => void navigate({ to: "/welcome", ignoreBlocker: true }),
+          })
         }
       >
         <LogOutIcon />

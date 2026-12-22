@@ -46,6 +46,7 @@ describe("search and keyboard shortcuts", () => {
     await userEvent.keyboard("Packing");
     expect(message.element()).toHaveValue("Packing");
     await page.getByRole("button", { name: "Name it" }).click();
+    await page.getByRole("button", { name: "Discard" }).click();
     await page.getByRole("textbox", { name: "Name", exact: true }).fill("Trip");
     await userEvent.keyboard("{Enter}");
     await expect.element(page.getByRole("heading", { level: 1 })).toHaveTextContent("Trip");

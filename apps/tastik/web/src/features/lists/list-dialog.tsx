@@ -34,6 +34,8 @@ import {
 import { ListGlyph, ToneDot } from "../../ui/list-badge.tsx";
 import { RadioChoice } from "../../ui/radio-choice.tsx";
 import { SwitchField } from "../../ui/switch-field.tsx";
+import { useDiscardChanges } from "../../ui/discard-changes.tsx";
+import { useUnsaved, type SetUnsaved } from "../../ui/hooks/unsaved.ts";
 import { Button, fieldErrors, hasError, TextField } from "@quintal/ui/web";
 import { FieldLegend, FieldSet } from "@quintal/ui/shadcn/field";
 import { ToggleGroup, ToggleGroupItem } from "@quintal/ui/shadcn/toggle-group";
@@ -56,18 +58,32 @@ export function ListDialog({
   const { t } = useLanguage();
   const aiFeatures = useAiFeatures();
   const field = useRef<HTMLInputElement>(null);
+  const discard = useDiscardChanges();
+  const close = () => onOpenChange(false);
+  const form = {
+    field,
+    ask: discard.ask,
+    discards: discard.discards,
+    setUnsaved: discard.setUnsaved,
+    onDone: () => discard.leave(close),
+  };
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} closeOnOutsidePress={false}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => (next ? onOpenChange(true) : discard.ask(close))}
+      closeOnOutsidePress={false}
+    >
       <DialogContent
         className="max-h-[90dvh] overflow-y-auto sm:max-w-md"
         closeLabel={t("app.close")}
         initialFocus={() => field.current}
       >
         {list === undefined ? (
-          <NewList aiFeatures={aiFeatures} field={field} onDone={() => onOpenChange(false)} />
+          <NewList aiFeatures={aiFeatures} {...form} />
         ) : (
-          <ListForm list={list} field={field} onDone={() => onOpenChange(false)} />
+          <ListForm list={list} {...form} />
         )}
+        {discard.question}
       </DialogContent>
     </Dialog>
   );
@@ -135,13 +151,16 @@ function useShowCreated(onDone: () => void) {
   };
 }
 
+type Ask = (go: () => void) => void;
+
 interface ListFormProps {
   list?: ListDetail;
   field: RefObject<HTMLInputElement | null>;
+  setUnsaved: SetUnsaved;
   onDone: () => void;
 }
 
-function useListForm({ list, onDone }: ListFormProps) {
+function useListForm({ list, setUnsaved, onDone }: Omit<ListFormProps, "field">) {
   const creation = useCreateList();
   const newId = useNewId();
   const showCreated = useShowCreated(onDone);
@@ -164,15 +183,24 @@ function useListForm({ list, onDone }: ListFormProps) {
       }
     },
   });
+  useUnsaved(
+    useSelector(form.store, ({ values, isDefaultValue }) =>
+      list === undefined ? values.name.trim() !== "" : !isDefaultValue,
+    ),
+    setUnsaved,
+  );
   return { form, creation };
 }
 
 type ListFormApi = ReturnType<typeof useListForm>["form"];
 function NewList({
   aiFeatures,
+  ask,
+  discards,
   field,
+  setUnsaved,
   onDone,
-}: Omit<ListFormProps, "list"> & { aiFeatures: boolean }) {
+}: Omit<ListFormProps, "list"> & { aiFeatures: boolean; ask: Ask; discards: number }) {
   const { t } = useLanguage();
   const freeLists = useV4ActiveLists().data;
   const showCreated = useShowCreated(onDone);
@@ -187,7 +215,7 @@ function NewList({
       className="w-full"
       onValueChange={(next) => {
         const chosen = ways.find((option) => option === next[0]);
-        if (chosen) setWay(chosen);
+        if (chosen) ask(() => setWay(chosen));
       }}
     >
       {ways.map((option) => (
@@ -200,7 +228,7 @@ function NewList({
 
   if (way === "name") {
     return (
-      <ListForm field={field} onDone={onDone}>
+      <ListForm key={discards} field={field} setUnsaved={setUnsaved} onDone={onDone}>
         {wayChoice}
       </ListForm>
     );
@@ -211,7 +239,13 @@ function NewList({
         <DialogTitle>{t("lists.new")}</DialogTitle>
       </DialogHeader>
       {wayChoice}
-      <ListChat field={field} onNameIt={() => setWay("name")} onCreated={showCreated} />
+      <ListChat
+        key={discards}
+        field={field}
+        setUnsaved={setUnsaved}
+        onNameIt={() => setWay("name")}
+        onCreated={showCreated}
+      />
     </>
   );
 }
@@ -290,9 +324,15 @@ function SettingFields({ form }: { form: ListFormApi }) {
   );
 }
 
-function ListForm({ list, field, onDone, children }: ListFormProps & { children?: ReactNode }) {
+function ListForm({
+  list,
+  field,
+  setUnsaved,
+  onDone,
+  children,
+}: ListFormProps & { children?: ReactNode }) {
   const { t } = useLanguage();
-  const { form, creation } = useListForm({ list, field, onDone });
+  const { form, creation } = useListForm({ list, setUnsaved, onDone });
   const freeLists = useV4ActiveLists().data;
   const canCustomize = !freeLists || list?.role === "editor";
   const titleId = useId();

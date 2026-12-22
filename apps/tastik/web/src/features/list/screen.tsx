@@ -32,6 +32,7 @@ import { OrganizeProvider } from "../organize/organize.tsx";
 import { WorkspacePage } from "../workspace/page.tsx";
 import { AddItemForm } from "./add-item-form.tsx";
 import { ItemEditor, type Editing } from "./item-editor.tsx";
+import { useDiscardChanges } from "../../ui/discard-changes.tsx";
 import { ItemRow } from "./item-row.tsx";
 import { KanbanBoard } from "./kanban-board.tsx";
 import { ListActions } from "./list-actions.tsx";
@@ -46,21 +47,39 @@ export function ListScreen() {
   return <ListCanvas key={listId} listId={listId} />;
 }
 
+function useEditing(foundItem: string | undefined) {
+  const navigate = route.useNavigate();
+  const [found, setFound] = useState<string>();
+  const [editing, setEditing] = useState<Editing | null>(null);
+  if (found !== foundItem) {
+    setFound(foundItem);
+    if (foundItem !== undefined) setEditing({ itemId: foundItem });
+    else if (editing?.itemId === found) setEditing(null);
+  }
+  return {
+    editing,
+    setEditing: (next: Editing | null) => {
+      setEditing(next);
+      if (foundItem === undefined) return;
+      void navigate({ search: {}, replace: true, ignoreBlocker: true });
+    },
+  };
+}
+
 function ListCanvas({ listId }: { listId: string }) {
   const { t, locale } = useLanguage();
   const search = route.useSearch();
-  const foundItem = search.item;
   const started = search.started === true;
-  const navigate = route.useNavigate();
   const list = useList(listId);
   const me = useSession().data?.account.id;
   const itemFailure = useItemChangeFailure(listId);
   const listFailure = useListChangeFailure(listId);
   const docked = useMinWidth(workspaceWidths.inspector);
   const number = numbers(locale);
-  const [editing, setEditing] = useState<Editing | null>(null);
   const [selection, setSelection] = useState<string[] | null>(null);
   const [filterId, setFilterId] = useState<string>();
+  const discard = useDiscardChanges();
+  const { editing, setEditing } = useEditing(search.item);
 
   const detail = list.data;
 
@@ -75,19 +94,18 @@ function ListCanvas({ listId }: { listId: string }) {
   );
   const selected =
     selection === null ? null : selection.filter((id) => pool.some((item) => item.id === id));
-  const shownEditing = editing ?? (foundItem === undefined ? null : { itemId: foundItem });
-  const selectedId = shownEditing?.itemId;
-  const edit = (itemId: string) => setEditing({ itemId });
+  const selectedId = editing?.itemId;
+  const edit = (itemId: string) => {
+    if (itemId !== selectedId) discard.ask(() => setEditing({ itemId }));
+  };
   const editor = (
     <ItemEditor
       list={detail}
       me={me}
-      editing={shownEditing}
+      editing={editing}
       docked={docked}
-      onClose={() => {
-        setEditing(null);
-        if (foundItem !== undefined) void navigate({ search: {}, replace: true });
-      }}
+      discard={discard}
+      onClose={() => setEditing(null)}
     />
   );
 
@@ -137,7 +155,12 @@ function ListCanvas({ listId }: { listId: string }) {
               list={detail}
               me={me}
               tagId={filter}
-              onDetails={(name) => setEditing({ tagId: filter, name })}
+              onDetails={(name, onOpened) =>
+                discard.ask(() => {
+                  setEditing({ tagId: filter, name });
+                  onOpened();
+                })
+              }
             />
           )}
           <FailureNote failure={itemFailure} className="pb-2" />
@@ -159,6 +182,7 @@ function ListCanvas({ listId }: { listId: string }) {
             />
           ) : null}
           {docked ? null : editor}
+          {discard.question}
         </section>
       </WorkspacePage>
     </OrganizeProvider>
@@ -218,7 +242,7 @@ function AddItems({
   list: ListDetail;
   me: string | undefined;
   tagId: string | undefined;
-  onDetails: (name: string) => void;
+  onDetails: (name: string, onOpened: () => void) => void;
 }) {
   const { t } = useLanguage();
   const lists = useLists().data ?? [];
