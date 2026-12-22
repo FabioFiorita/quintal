@@ -74,6 +74,10 @@ export const limits = {
   smartAddItems: 50,
   descriptionLength: 500,
   describedItems: { min: 4, max: 12 },
+  draftedItems: 50,
+  replyLength: 300,
+  suggestions: 3,
+  suggestionLength: 40,
   importedItems: 20_000,
 } as const;
 
@@ -600,6 +604,73 @@ export const describedListAnswerSchema = z.object({
   icon: z.enum(listIcons),
   items: z.array(itemDraftSchema).min(limits.describedItems.min).max(limits.describedItems.max),
 });
+
+const listDraftSchema = describedListAnswerSchema.extend({
+  items: z
+    .array(itemDraftSchema)
+    .min(1)
+    .max(limits.draftedItems)
+    .describe("Every item the list should have now, in order."),
+});
+
+export const listMessageSchema = z.object({
+  message: z
+    .string()
+    .trim()
+    .min(1)
+    .max(limits.descriptionLength)
+    .describe('What the person wrote or said, such as "Packing for a beach weekend".'),
+  soFar: listDraftSchema
+    .optional()
+    .describe("The list this conversation has put together, which nobody saved yet."),
+  replied: z
+    .string()
+    .max(limits.replyLength)
+    .optional()
+    .describe('What the last answer said, so a short message such as "three days" makes sense.'),
+});
+
+export const listAnswerSchema = z.object({
+  list: listDraftSchema
+    .nullable()
+    .describe("The whole list as it should be now. null when there is nothing to make one from."),
+  reply: z.string().describe("What to say back, in the person's language."),
+  suggestions: z
+    .array(z.string())
+    .describe("Short answers the person can tap instead of writing. Empty when nothing is asked."),
+});
+
+export const listReplySchema = z.object({
+  list: listDraftSchema
+    .nullable()
+    .describe("The whole list so far, saved nowhere; null when the message held no list."),
+  reply: z.string().max(limits.replyLength),
+  suggestions: z.array(z.string().max(limits.suggestionLength)).max(limits.suggestions),
+});
+
+export const createDraftedListSchema = listDraftSchema.extend({
+  id: newId.describe("Sending the same list twice with this id returns the list made first."),
+});
+
+export type ListDraft = z.infer<typeof listDraftSchema>;
+export type ListMessage = z.input<typeof listMessageSchema>;
+export type ListReply = z.infer<typeof listReplySchema>;
+export type CreateDraftedList = z.input<typeof createDraftedListSchema>;
+
+export function listReplyFrom({
+  list,
+  reply,
+  suggestions,
+}: z.infer<typeof listAnswerSchema>): ListReply {
+  const short = suggestions
+    .map((suggestion) => suggestion.trim())
+    .filter(({ length }) => length > 0 && length <= limits.suggestionLength);
+  return {
+    list,
+    reply: reply.trim().slice(0, limits.replyLength),
+    suggestions: [...new Set(short)].slice(0, limits.suggestions),
+  };
+}
 
 export type ItemDraft = z.infer<typeof itemDraftSchema>;
 export type SmartAddDraft = z.infer<typeof smartAddDraftSchema>;

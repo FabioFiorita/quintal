@@ -16,6 +16,7 @@ export {
   KeyRoundIcon,
   ListChecksIcon,
   ListRestartIcon,
+  ArrowUpIcon as SendIcon,
   LoaderCircleIcon,
   LogOutIcon,
   MailIcon,

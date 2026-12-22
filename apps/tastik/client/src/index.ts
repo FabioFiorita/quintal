@@ -43,7 +43,7 @@ export { useCreateList } from "./features/lists/create-list.ts";
 export { useDeleteItem, type DeleteItemVariables } from "./features/lists/delete-item.ts";
 export { useBulkItems, type BulkItemsVariables } from "./features/lists/bulk-items.ts";
 export { useDeleteList, useDeleteOpenList } from "./features/lists/delete-list.ts";
-export { useDescribeList } from "./features/lists/describe-list.ts";
+export { useListChat, type ListChatTurn } from "./features/lists/list-chat.ts";
 export {
   madeStarterListQueryOptions,
   starterListOnDevice,

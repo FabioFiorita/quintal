@@ -25,7 +25,9 @@ import type {
   Invitation,
   Invite,
   ReceivedInvitation,
-  DescribeList,
+  CreateDraftedList,
+  ListMessage,
+  ListReply,
   CreateStarterList,
   SmartAdd,
   ItemPreview,
@@ -75,7 +77,8 @@ export interface TastikClient extends AccountClient {
   bulkItems(listId: string, input: BulkItems): Promise<ListDetail>;
   previewItems(listId: string, input: SmartAdd): Promise<ItemPreview>;
   smartAddItems(listId: string, input: SmartAdd): Promise<SmartAddResult>;
-  describeList(input: DescribeList): Promise<ListDetail>;
+  chatList(input: ListMessage): Promise<ListReply>;
+  createDraftedList(input: CreateDraftedList): Promise<ListDetail>;
   createStarterList(input: CreateStarterList): Promise<ListDetail>;
   search(text: string, signal?: AbortSignal): Promise<SearchResults>;
   createTag(listId: string, input: CreateTag): Promise<Tag>;

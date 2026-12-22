@@ -34,14 +34,14 @@ const list = <FirstList screen={(listId) => <ListDetailScreen listId={listId} />
 
 function countAiRequests(local: LocalClient, sent: string[]) {
   const previewItems = local.previewItems.bind(local);
-  const describeList = local.describeList.bind(local);
+  const chatList = local.chatList.bind(local);
   local.previewItems = (listId, input) => {
     sent.push(`smart add: ${input.note}`);
     return previewItems(listId, input);
   };
-  local.describeList = (input) => {
-    sent.push(`describe: ${input.description}`);
-    return describeList(input);
+  local.chatList = (input) => {
+    sent.push(`chat: ${input.message}`);
+    return chatList(input);
   };
 }
 
@@ -115,17 +115,18 @@ describe.each(["en", "pt-BR"] as const)(
     test("Describe a list asks first, and opens the Privacy Policy on the website", async () => {
       const sent: string[] = [];
       const opened = vi.spyOn(Linking, "openURL");
-      const { client } = await show(<NewListScreen />, {
+      await show(<NewListScreen />, {
         locale,
         aiChoice: notAllowed,
         before: async (local) => {
           countAiRequests(local, sent);
-          local.ai.answer(beachWeekend);
+          local.ai.answer({ list: beachWeekend, reply: "Here it is.", suggestions: [] });
         },
       });
       await button(t("lists.describeIt")).click();
-      await page.getByRole("textbox", { name: t("lists.description") }).fill("Beach weekend");
-      await button(t("listForm.create")).click();
+      const message = page.getByRole("textbox", { name: t("listChat.message") });
+      await message.fill("Beach weekend");
+      await button(t("listChat.send")).click();
       await question()
         .getByRole("button", { name: t("aiConsent.privacy") })
         .click();
@@ -136,14 +137,13 @@ describe.each(["en", "pt-BR"] as const)(
       );
       expect(sent).toEqual([]);
 
-      await button(t("listForm.create")).click();
+      await expect.element(message).toHaveValue("Beach weekend");
+      await button(t("listChat.send")).click();
       await question()
         .getByRole("button", { name: t("aiConsent.allow") })
         .click();
-      await expect
-        .poll(async () => (await client.listLists()).map(({ name }) => name))
-        .toEqual(["Beach weekend"]);
-      expect(sent).toEqual(["describe: Beach weekend"]);
+      await expect.element(page.getByText("Flip-flops")).toBeVisible();
+      expect(sent).toEqual(["chat: Beach weekend"]);
     });
   },
 );

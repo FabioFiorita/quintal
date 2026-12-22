@@ -1,8 +1,9 @@
 import { costOf, type NewItem } from "@tastik/contracts";
-import { itemPrices, numbers } from "@tastik/i18n";
+import { numbers } from "@tastik/i18n";
 import { useRef } from "react";
 import { ScrollView, View, type ScrollViewInstance } from "react-native";
 import { Button, Enter, Text, useLanguage } from "../../ui/index.ts";
+import { itemValue } from "../lists/item-value.ts";
 
 export function saysMoreThanItsText(items: readonly NewItem[]) {
   return (
@@ -47,16 +48,7 @@ export function UnderstoodItems({
       >
         {items.map((item, index) => (
           <Enter key={index} duration={220}>
-            <UnderstoodItem
-              item={item}
-              value={
-                item.kind === "stepper"
-                  ? number(item.count ?? 1)
-                  : item.amount === undefined
-                    ? undefined
-                    : itemPrices(locale)({ amount: item.amount, count: item.count })
-              }
-            />
+            <UnderstoodItem item={item} value={itemValue(locale, item)} />
           </Enter>
         ))}
       </ScrollView>

@@ -6,7 +6,7 @@ import { listQueryOptions } from "../list.ts";
 import { moveItemMutationOptions } from "../move-item.ts";
 import { updateItemMutationOptions } from "../update-item.ts";
 import { smartAddMutationOptions } from "../smart-add.ts";
-import { describeListMutationOptions } from "../describe-list.ts";
+import { createDraftedListMutationOptions } from "../drafted-list.ts";
 import { listsQueryOptions } from "../lists.ts";
 import { endCachedChanges } from "@quintal/api/client";
 import { localPassword } from "@quintal/auth/client/local";
@@ -47,7 +47,7 @@ testTastikSharing("in-memory clients sharing one world", (sources) => {
   };
 });
 
-testSmartLists("in-memory Smart Add and Describe a list", (sources) => {
+testSmartLists("in-memory Smart Add and the list chat", (sources) => {
   const world = createLocalTastikWorld();
   const people: LocalTastikClient[] = [];
   return {
@@ -121,24 +121,18 @@ test("Smart Add puts its items into the cached list and marks the lists for a re
   expect(queryClient.getQueryState(lists.queryKey)?.isInvalidated).toBe(true);
 });
 
-test("a list made from a description opens from the cache", async () => {
+test("a list a chat put together opens from the cache", async () => {
   const client = createLocalTastikClient();
-  client.ai.answer({
+  const mutation = queryClient
+    .getMutationCache()
+    .build(queryClient, createDraftedListMutationOptions(client));
+  const created = await mutation.execute({
+    id: client.newId(),
     name: "Beach weekend",
     kind: "simple",
     icon: "luggage",
-    items: ["Towels", "Hats", "Book", "Sunscreen"].map((name) => ({
-      name,
-      kind: null,
-      count: null,
-      amount: null,
-      stage: null,
-    })),
+    items: [{ name: "Towels", kind: null, count: null, amount: null, stage: null }],
   });
-  const mutation = queryClient
-    .getMutationCache()
-    .build(queryClient, describeListMutationOptions(client));
-  const created = await mutation.execute({ id: client.newId(), description: "Beach weekend" });
   expect(queryClient.getQueryData(listQueryOptions(client, created.id).queryKey)).toEqual(created);
 });
 

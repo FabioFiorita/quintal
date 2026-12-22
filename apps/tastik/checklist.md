@@ -701,11 +701,13 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
 
 ### AI-8 Describe a list
 
-- Does: "Packing for a beach weekend" becomes a ready list: name, kind, icon and 4–12 items.
+- Does: A short chat puts a new list together. "Packing for a beach weekend" becomes a name, kind, icon and 4–12 items, with a question back and answers to tap. Each message changes the list. Nothing is saved until Create list.
 - Surfaces: web, ios, desktop, server
-- Check: the local model returns a list → it opens with its items.
-  - web and phone: while the list is being made, the description shows with a moving bar and the current step, and Create is gone, so it can't be made twice.
-  - web and phone: a model error → AI features aren't available right now, and the list can be made by name; past the cap → the day the cap resets.
+- Check: the local model answers a list → it shows under the reply; a second message sends the list so far and the last reply; Create list saves it once and opens it with its items.
+  - web and phone: while the model thinks, a moving bar shows the current step and no other message is sent.
+  - web and phone: a message about something else gets a reply and leaves the list as it was.
+  - web and phone: a model error → AI features aren't available right now, with Try again, and the list can be made by name; once there is a list, it stays. Past the cap → the day the cap resets.
+  - server: the older `describe-v1` still makes a list from one description, for apps released before the chat.
 
 ### AI-9 Dictation in the add field
 

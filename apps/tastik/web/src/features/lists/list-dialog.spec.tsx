@@ -6,7 +6,7 @@ const words = {
   en: {
     newList: "New list",
     byName: "Name it",
-    description: "Description",
+    description: "Message",
     editList: "Edit list",
     menu: "More actions",
     name: "Name",
@@ -28,7 +28,7 @@ const words = {
   "pt-BR": {
     newList: "Nova lista",
     byName: "Nomear",
-    description: "Descrição",
+    description: "Mensagem",
     editList: "Editar lista",
     menu: "Mais ações",
     name: "Nome",
