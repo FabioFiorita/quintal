@@ -36,8 +36,8 @@ import {
 import { ListGlyph, ToneDot } from "../../ui/list-badge.tsx";
 import { RadioChoice } from "../../ui/radio-choice.tsx";
 import { SwitchField } from "../../ui/switch-field.tsx";
-import { Button, fieldErrors, hasError } from "@quintal/ui/web";
-import { Field, FieldError, FieldLabel, FieldLegend, FieldSet } from "@quintal/ui/shadcn/field";
+import { Button, fieldErrors, hasError, TextField } from "@quintal/ui/web";
+import { FieldLegend, FieldSet } from "@quintal/ui/shadcn/field";
 import { Input } from "@quintal/ui/shadcn/input";
 import { ToggleGroup, ToggleGroupItem } from "@quintal/ui/shadcn/toggle-group";
 import { useAiConsent, useAiFeatures } from "../ai/consent.tsx";
@@ -188,8 +188,6 @@ function ListForm({
   const canCustomize = !freeLists || list?.role === "editor";
   const consent = useAiConsent();
   const titleId = useId();
-  const nameId = useId();
-  const nameErrorId = useId();
   const form = useForm({
     defaultValues: startingValues(list, freeLists ? "name" : "describe"),
     validators: {
@@ -301,29 +299,18 @@ function ListForm({
         ) : (
           <>
             <form.Field name="name">
-              {(name) => {
-                const invalid = hasError(name.state.meta);
-                return (
-                  <Field data-invalid={invalid || undefined}>
-                    <FieldLabel htmlFor={nameId}>{t("listForm.name")}</FieldLabel>
-                    <Input
-                      ref={field}
-                      id={nameId}
-                      name={name.name}
-                      value={name.state.value}
-                      onChange={(event) => name.handleChange(event.currentTarget.value)}
-                      onBlur={name.handleBlur}
-                      placeholder={list === undefined ? t("lists.namePlaceholder") : undefined}
-                      aria-invalid={invalid || undefined}
-                      aria-describedby={invalid ? nameErrorId : undefined}
-                      autoComplete="off"
-                    />
-                    {invalid ? (
-                      <FieldError id={nameErrorId}>{t("lists.invalidName")}</FieldError>
-                    ) : null}
-                  </Field>
-                );
-              }}
+              {(name) => (
+                <TextField
+                  ref={field}
+                  label={t("listForm.name")}
+                  type="name"
+                  autoComplete="off"
+                  placeholder={list === undefined ? t("lists.namePlaceholder") : undefined}
+                  value={name.state.value}
+                  onChange={name.handleChange}
+                  error={hasError(name.state.meta) ? t("lists.invalidName") : undefined}
+                />
+              )}
             </form.Field>
             <FieldSet>
               <FieldLegend variant="label">{t("try.kinds")}</FieldLegend>

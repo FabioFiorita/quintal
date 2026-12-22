@@ -1,9 +1,8 @@
 import { useChangeName, useSession } from "@tastik/client";
 import { changeNameSchema } from "@quintal/auth/contracts";
 import { useForm, useStore } from "@tanstack/react-form";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { useLanguage } from "../../language.tsx";
-import { FieldError } from "@quintal/ui/shadcn/field";
 import { UserIcon } from "../../ui/icons.ts";
 import { SettingsBlock, SettingsRow } from "../../ui/settings.tsx";
 import { Button, hasError, TextField } from "@quintal/ui/web";
@@ -21,7 +20,6 @@ export function DisplayNameForm({
   const { t } = useLanguage();
   const session = useSession();
   const changeName = useChangeName();
-  const errorId = useId();
   const form = useForm({
     defaultValues: { name: session.data?.account.name ?? "" },
     validators: { onSubmit: changeNameSchema },
@@ -56,13 +54,11 @@ export function DisplayNameForm({
               changeName.reset();
             }}
             description={t("displayName.detail")}
-            invalid={problem !== undefined}
-            errorId={problem === undefined ? undefined : errorId}
+            error={problem}
             focusOnMount
           />
         )}
       </form.Field>
-      {problem === undefined ? null : <FieldError id={errorId}>{problem}</FieldError>}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" loading={changeName.isPending}>
           {submit}

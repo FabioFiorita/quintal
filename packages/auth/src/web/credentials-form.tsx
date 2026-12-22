@@ -1,7 +1,6 @@
-import { FieldError } from "@quintal/ui/shadcn/field";
 import { Button, hasError, TextField } from "@quintal/ui/web";
 import { useForm } from "@tanstack/react-form";
-import { useId, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
 import {
   credentialsSchema,
@@ -36,7 +35,6 @@ export function CredentialsForm<Result>({
   children?: ReactNode;
 }) {
   const t = wordsFor(product);
-  const errorId = useId();
   const providerSignIn = useProviderSignIn(social, product, onStart);
   const busy = send.isPending || providerSignIn.working !== undefined;
   const form = useForm({
@@ -74,24 +72,19 @@ export function CredentialsForm<Result>({
           const problem = hasError(field.state.meta)
             ? t("signIn.error.invalid_email")
             : emailFailure;
-          const problemId = problem === undefined ? undefined : `${errorId}-email`;
           return (
-            <>
-              <TextField
-                label={t("signIn.email")}
-                type="email"
-                autoComplete="email"
-                value={field.state.value}
-                onChange={(value) => {
-                  field.handleChange(value);
-                  forgetFailure();
-                }}
-                invalid={problem !== undefined}
-                errorId={problemId}
-                focusOnMount
-              />
-              <FieldError id={problemId}>{problem}</FieldError>
-            </>
+            <TextField
+              label={t("signIn.email")}
+              type="email"
+              autoComplete="email"
+              value={field.state.value}
+              onChange={(value) => {
+                field.handleChange(value);
+                forgetFailure();
+              }}
+              error={problem}
+              focusOnMount
+            />
           );
         }}
       </form.Field>
@@ -100,24 +93,19 @@ export function CredentialsForm<Result>({
           const problem = hasError(field.state.meta)
             ? t("signIn.error.invalid_password")
             : otherFailure;
-          const problemId = problem === undefined ? undefined : `${errorId}-password`;
           return (
-            <>
-              <TextField
-                label={t("signIn.password")}
-                type="password"
-                autoComplete={newPassword ? "new-password" : "current-password"}
-                value={field.state.value}
-                onChange={(value) => {
-                  field.handleChange(value);
-                  forgetFailure();
-                }}
-                description={newPassword ? t("signUp.passwordHint") : undefined}
-                invalid={problem !== undefined}
-                errorId={problemId}
-              />
-              <FieldError id={problemId}>{problem}</FieldError>
-            </>
+            <TextField
+              label={t("signIn.password")}
+              type="password"
+              autoComplete={newPassword ? "new-password" : "current-password"}
+              value={field.state.value}
+              onChange={(value) => {
+                field.handleChange(value);
+                forgetFailure();
+              }}
+              description={newPassword ? t("signUp.passwordHint") : undefined}
+              error={problem}
+            />
           );
         }}
       </form.Field>

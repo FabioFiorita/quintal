@@ -1,10 +1,8 @@
 import { Alert, AlertDescription } from "@quintal/ui/shadcn/alert";
 import { buttonVariants } from "@quintal/ui/shadcn/button";
 import { Card, CardContent } from "@quintal/ui/shadcn/card";
-import { FieldError } from "@quintal/ui/shadcn/field";
 import { Button, hasError, TextField } from "@quintal/ui/web";
 import { useForm } from "@tanstack/react-form";
-import { useId } from "react";
 import { phoneAppReach } from "../client/describe-device.ts";
 import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
 import {
@@ -25,7 +23,6 @@ export function ForgotPasswordScreen({
   requestPasswordReset,
 }: ForgotPasswordScreenProps) {
   const t = wordsFor(product);
-  const errorId = useId();
   const form = useForm({
     defaultValues: { email: "" },
     validators: { onSubmit: requestPasswordResetSchema },
@@ -55,22 +52,18 @@ export function ForgotPasswordScreen({
                     ? product.failure(requestPasswordReset.error).message
                     : undefined;
                 return (
-                  <>
-                    <TextField
-                      label={t("signIn.email")}
-                      type="email"
-                      autoComplete="email"
-                      value={field.state.value}
-                      onChange={(value) => {
-                        field.handleChange(value);
-                        if (!requestPasswordReset.isPending) requestPasswordReset.reset();
-                      }}
-                      invalid={problem !== undefined}
-                      errorId={problem === undefined ? undefined : errorId}
-                      focusOnMount
-                    />
-                    <FieldError id={errorId}>{problem}</FieldError>
-                  </>
+                  <TextField
+                    label={t("signIn.email")}
+                    type="email"
+                    autoComplete="email"
+                    value={field.state.value}
+                    onChange={(value) => {
+                      field.handleChange(value);
+                      if (!requestPasswordReset.isPending) requestPasswordReset.reset();
+                    }}
+                    error={problem}
+                    focusOnMount
+                  />
                 );
               }}
             </form.Field>
@@ -121,7 +114,6 @@ export function ResetPasswordScreen({
   userAgent,
 }: ResetPasswordScreenProps) {
   const t = wordsFor(product);
-  const errorId = useId();
   const form = useForm({
     defaultValues: { password: "" },
     validators: { onSubmit: newPasswordSchema },
@@ -190,23 +182,19 @@ export function ResetPasswordScreen({
                     ? product.failure(resetPassword.error).message
                     : undefined;
                 return (
-                  <>
-                    <TextField
-                      label={t("reset.password")}
-                      type="password"
-                      autoComplete="new-password"
-                      value={field.state.value}
-                      onChange={(value) => {
-                        field.handleChange(value);
-                        if (resetPassword.isError) resetPassword.reset();
-                      }}
-                      description={t("signUp.passwordHint")}
-                      invalid={problem !== undefined}
-                      errorId={problem === undefined ? undefined : errorId}
-                      focusOnMount
-                    />
-                    <FieldError id={errorId}>{problem}</FieldError>
-                  </>
+                  <TextField
+                    label={t("reset.password")}
+                    type="password"
+                    autoComplete="new-password"
+                    value={field.state.value}
+                    onChange={(value) => {
+                      field.handleChange(value);
+                      if (resetPassword.isError) resetPassword.reset();
+                    }}
+                    description={t("signUp.passwordHint")}
+                    error={problem}
+                    focusOnMount
+                  />
                 );
               }}
             </form.Field>

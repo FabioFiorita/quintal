@@ -135,7 +135,9 @@ describe("ways to sign in", () => {
     await form.getByLabelText("Current password").fill("not the password");
     await form.getByLabelText("New password").fill("a brand new password");
     await form.getByRole("button", { name: "Change password" }).click();
-    await expect.element(form.getByText("That password isn't right.")).toBeVisible();
+    await expect
+      .element(form.getByLabelText("Current password"))
+      .toHaveAccessibleDescription("That password isn't right.");
     await form.getByLabelText("Current password").fill(localPassword);
     await form.getByLabelText("New password").fill("short");
     await form.getByRole("button", { name: "Change password" }).click();

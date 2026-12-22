@@ -1,9 +1,8 @@
 import { Alert, AlertDescription } from "@quintal/ui/shadcn/alert";
 import { Card, CardContent } from "@quintal/ui/shadcn/card";
-import { FieldError } from "@quintal/ui/shadcn/field";
 import { Button, hasError, TextField } from "@quintal/ui/web";
 import { useForm } from "@tanstack/react-form";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
 import {
   twoFactorCodeSchema,
@@ -126,7 +125,6 @@ export interface TwoStepCodeFormProps {
 
 export function TwoStepCodeForm({ product, verifyTwoFactor, onSignedIn }: TwoStepCodeFormProps) {
   const t = wordsFor(product);
-  const errorId = useId();
   const form = useForm({
     defaultValues: { code: "" },
     validators: { onSubmit: twoFactorCodeSchema },
@@ -152,22 +150,18 @@ export function TwoStepCodeForm({ product, verifyTwoFactor, onSignedIn }: TwoSte
               ? product.failure(verifyTwoFactor.error).message
               : undefined;
           return (
-            <>
-              <TextField
-                label={t("twoStep.code")}
-                type="code"
-                autoComplete="one-time-code"
-                value={field.state.value}
-                onChange={(value) => {
-                  field.handleChange(value);
-                  if (verifyTwoFactor.isError) verifyTwoFactor.reset();
-                }}
-                invalid={problem !== undefined}
-                errorId={problem === undefined ? undefined : errorId}
-                focusOnMount
-              />
-              <FieldError id={errorId}>{problem}</FieldError>
-            </>
+            <TextField
+              label={t("twoStep.code")}
+              type="code"
+              autoComplete="one-time-code"
+              value={field.state.value}
+              onChange={(value) => {
+                field.handleChange(value);
+                if (verifyTwoFactor.isError) verifyTwoFactor.reset();
+              }}
+              error={problem}
+              focusOnMount
+            />
           );
         }}
       </form.Field>

@@ -37,7 +37,7 @@ import { RadioChoice } from "../../ui/radio-choice.tsx";
 import { useShortcut } from "../../ui/shortcuts.ts";
 import { Confirm } from "../../ui/confirm.tsx";
 import { CopyIcon, Trash2Icon, XIcon } from "../../ui/icons.ts";
-import { Button, fieldErrors, hasError, IconButton } from "@quintal/ui/web";
+import { Button, fieldErrors, hasError, IconButton, TextField } from "@quintal/ui/web";
 import { SidePanel } from "../../ui/motion.tsx";
 import {
   Dialog,
@@ -46,8 +46,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "../../ui/dialog.tsx";
-import { Field, FieldError, FieldLabel } from "@quintal/ui/shadcn/field";
-import { Input } from "@quintal/ui/shadcn/input";
+import { Field, FieldLabel } from "@quintal/ui/shadcn/field";
 import { Textarea } from "@quintal/ui/shadcn/textarea";
 import { SwitchField } from "../../ui/switch-field.tsx";
 import { AddedBy } from "../sharing/added-by.tsx";
@@ -350,28 +349,17 @@ function ItemForm({
         </p>
       ) : null}
       <form.Field name="name">
-        {(field) => {
-          const invalid = hasError(field.state.meta);
-          return (
-            <Field data-invalid={invalid || undefined}>
-              <FieldLabel htmlFor="item-name">{t("editItem.name")}</FieldLabel>
-              <Input
-                id="item-name"
-                ref={(element: HTMLInputElement | null) => element?.focus()}
-                name={field.name}
-                value={field.state.value}
-                onChange={(event) => field.handleChange(event.currentTarget.value)}
-                onBlur={field.handleBlur}
-                aria-invalid={invalid || undefined}
-                aria-describedby={invalid ? "item-name-error" : undefined}
-                autoComplete="off"
-              />
-              {invalid ? (
-                <FieldError id="item-name-error">{t("lists.invalidName")}</FieldError>
-              ) : null}
-            </Field>
-          );
-        }}
+        {(field) => (
+          <TextField
+            label={t("editItem.name")}
+            type="name"
+            autoComplete="off"
+            value={field.state.value}
+            onChange={field.handleChange}
+            error={hasError(field.state.meta) ? t("lists.invalidName") : undefined}
+            focusOnMount
+          />
+        )}
       </form.Field>
       <form.Field name="notes">
         {(field) => (
@@ -390,30 +378,17 @@ function ItemForm({
         )}
       </form.Field>
       <form.Field name="url">
-        {(field) => {
-          const invalid = hasError(field.state.meta);
-          return (
-            <Field data-invalid={invalid || undefined}>
-              <FieldLabel htmlFor="item-link">{t("editItem.link")}</FieldLabel>
-              <Input
-                id="item-link"
-                type="url"
-                inputMode="url"
-                placeholder="https://"
-                name={field.name}
-                value={field.state.value}
-                onChange={(event) => field.handleChange(event.currentTarget.value)}
-                onBlur={field.handleBlur}
-                aria-invalid={invalid || undefined}
-                aria-describedby={invalid ? "item-link-error" : undefined}
-                autoComplete="off"
-              />
-              {invalid ? (
-                <FieldError id="item-link-error">{t("editItem.invalidUrl")}</FieldError>
-              ) : null}
-            </Field>
-          );
-        }}
+        {(field) => (
+          <TextField
+            label={t("editItem.link")}
+            type="url"
+            autoComplete="off"
+            placeholder="https://"
+            value={field.state.value}
+            onChange={field.handleChange}
+            error={hasError(field.state.meta) ? t("editItem.invalidUrl") : undefined}
+          />
+        )}
       </form.Field>
       <div className="grid gap-2">
         <span className="text-sm font-medium">{t("editItem.tag")}</span>
