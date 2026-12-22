@@ -80,7 +80,7 @@ function kindValues(item: Item | undefined): Pick<Draft, "count" | "step" | "amo
     case "stepper":
       return { ...unset, count: item.count, step: item.step };
     case "calculator":
-      return { ...unset, amount: item.amount };
+      return { ...unset, count: item.count, amount: item.amount };
     case "kanban":
       return { ...unset, stage: item.stage };
     default:
@@ -105,7 +105,7 @@ function kindFields(draft: Draft): Pick<UpdateItem, "count" | "step" | "amount" 
     case "stepper":
       return { count: draft.count ?? undefined, step: draft.step ?? undefined };
     case "calculator":
-      return { amount: draft.amount ?? undefined };
+      return { count: draft.count ?? undefined, amount: draft.amount ?? undefined };
     case "kanban":
       return { stage: draft.stage };
     case "simple":
@@ -146,7 +146,7 @@ function newItem(list: ListDetail, draft: Draft) {
   });
 }
 
-const numberFields = { stepper: ["count", "step"], calculator: ["amount"] } as const;
+const numberFields = { stepper: ["count", "step"], calculator: ["amount", "count"] } as const;
 
 export function ItemEditor({
   list,
@@ -483,20 +483,35 @@ function ItemForm({
         </div>
       ) : null}
       {kind === "calculator" ? (
-        <form.Field name="amount">
-          {(field) => (
-            <NumberField
-              amount
-              label={t("list.amountField")}
-              value={field.state.value}
-              locale={locale}
-              min={-limits.amount}
-              max={limits.amount}
-              invalid={hasError(field.state.meta)}
-              onValueChange={field.handleChange}
-            />
-          )}
-        </form.Field>
+        <div className="flex flex-wrap gap-4">
+          <form.Field name="amount">
+            {(field) => (
+              <NumberField
+                amount
+                label={t("list.amountField")}
+                value={field.state.value}
+                locale={locale}
+                min={-limits.amount}
+                max={limits.amount}
+                invalid={hasError(field.state.meta)}
+                onValueChange={field.handleChange}
+              />
+            )}
+          </form.Field>
+          <form.Field name="count">
+            {(field) => (
+              <NumberField
+                label={t("editItem.count")}
+                value={field.state.value}
+                locale={locale}
+                min={0}
+                max={limits.count}
+                invalid={hasError(field.state.meta)}
+                onValueChange={field.handleChange}
+              />
+            )}
+          </form.Field>
+        </div>
       ) : null}
       {invalidNumber ? (
         <p role="alert" className="text-sm text-destructive">

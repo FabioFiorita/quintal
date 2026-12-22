@@ -1,6 +1,6 @@
 import { useUpdateItem, type AttachmentBadge as Badge } from "@tastik/client";
 import { isDone, limits, type Item } from "@tastik/contracts";
-import { numbers } from "@tastik/i18n";
+import { itemPrices } from "@tastik/i18n";
 import { useLanguage } from "../../language.tsx";
 import { AmountInput } from "../../ui/amount-input.tsx";
 import { Checkbox } from "@quintal/ui/shadcn/checkbox";
@@ -92,7 +92,7 @@ export function ItemRow({
       {item.kind === "calculator" ? (
         <AmountInput
           value={item.amount}
-          text={numbers(locale, "amount")(item.amount)}
+          text={itemPrices(locale)(item)}
           locale={locale}
           label={t("list.amount", { name: item.name })}
           min={-limits.amount}

@@ -6,7 +6,7 @@ import {
   useNewId,
 } from "@tastik/client";
 import { limits, type ListDetail } from "@tastik/contracts";
-import { numbers } from "@tastik/i18n";
+import { itemPrices, numbers } from "@tastik/i18n";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useLanguage } from "../../language.tsx";
@@ -96,6 +96,7 @@ export function ListActions({ list, onSelect }: { list: ListDetail; onSelect: ()
       tag: t("copyList.tag"),
       total: t("try.total"),
       number: numbers(locale),
+      price: itemPrices(locale),
     });
     navigator.clipboard
       .writeText(markdown)

@@ -9,7 +9,7 @@ const supportedProtocolVersions = ["2025-11-25", "2025-06-18", "2025-03-26"] as 
 const serverInfo = { name: "tastik", title: "Tastik", version: "1.0.0" };
 
 const instructions =
-  "Tastik keeps the lists a person keeps: what to buy, what to pack, what a trip cost, what's left to do. Lists have no dates. Each list has a kind: simple, stepper (items with a count), calculator (items with an amount), kanban (todo, doing, done) or multi (any of them). Find lists with list_lists or search before changing them.";
+  "Tastik keeps the lists a person keeps: what to buy, what to pack, what a trip cost, what's left to do. Lists have no dates. Each list has a kind: simple, stepper (items with a count), calculator (items with an amount and how many at that amount), kanban (todo, doing, done) or multi (any of them). Find lists with list_lists or search before changing them.";
 
 type RequestId = string | number | null;
 

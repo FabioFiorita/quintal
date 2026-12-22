@@ -57,7 +57,12 @@ export function testWidgetSnapshot(
       });
       const passport = await add(trip.id, { name: "Passport", kind: "simple", done: true });
       const socks = await add(trip.id, { name: "Socks", kind: "stepper", count: 3, step: 0.5 });
-      const hotel = await add(trip.id, { name: "Hotel", kind: "calculator", amount: 420.5 });
+      const hotel = await add(trip.id, {
+        name: "Hotel",
+        kind: "calculator",
+        count: 2,
+        amount: 210.25,
+      });
       await add(trip.id, { name: "Taxi", kind: "calculator", amount: 30, done: true });
       const visa = await add(trip.id, { name: "Visa", kind: "kanban", stage: "doing" });
 

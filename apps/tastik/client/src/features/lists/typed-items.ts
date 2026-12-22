@@ -27,11 +27,15 @@ const countLast = /^(.+?)\s*[x×]\s*(\d{1,4})$/i;
 
 const money =
   "([-−+]?)\\s*(r\\$|us\\$|\\$|€|£)?\\s*(\\d[\\d.,]*)\\s*(reais|real|dollars?|bucks|euros?)?";
+const times = "(?:(\\d{1,4}(?:[.,]\\d{1,3})?)\\s*[x×]\\s*)?";
 const amountLast = new RegExp(
-  `^(.+?)(?:\\s*[:=]\\s*|\\s+[–-]\\s+|\\s+(?:for|was|por|foi|deu)\\s+|\\s+)${money}$`,
+  `^(.+?)(?:\\s*[:=]\\s*|\\s+[–-]\\s+|\\s+(?:for|was|por|foi|deu)\\s+|\\s+)${times}${money}$`,
   "i",
 );
-const amountFirst = new RegExp(`^${money}\\s+(?:(?:on|for|de|no|na|em|com)\\s+)?(\\D.*)$`, "i");
+const amountFirst = new RegExp(
+  `^${times}${money}\\s+(?:(?:on|for|de|no|na|em|com)\\s+)?(\\D.*)$`,
+  "i",
+);
 
 function capitalized(text: string) {
   return /^.[A-Z]/.test(text) ? text : text.charAt(0).toUpperCase() + text.slice(1);
@@ -78,19 +82,24 @@ function counted(thing: string): NewItem | undefined {
 function priced(thing: string, listKind: ListKind): NewItem | undefined {
   const item = (
     name: string | undefined,
-    [sign, symbol, digits, word]: (string | undefined)[],
+    [count, sign, symbol, digits, word]: (string | undefined)[],
     sure: boolean,
   ): NewItem | undefined => {
     if (!name || !/\D/.test(name) || !digits) return undefined;
     if (!sure && !symbol && !word && !/[.,]\d{2}$/.test(digits)) return undefined;
     const amount = amountOf(sign ?? "", digits);
     if (Math.abs(amount) > limits.amount) return undefined;
-    return { name: capitalized(name.trim()), kind: "calculator", amount };
+    return {
+      name: capitalized(name.trim()),
+      kind: "calculator",
+      amount,
+      ...(count === undefined ? {} : { count: Number(count.replace(",", ".")) }),
+    };
   };
   const last = amountLast.exec(thing);
   if (last) return item(last[1], last.slice(2), listKind === "calculator");
   const first = amountFirst.exec(thing);
-  return first ? item(first[5], first.slice(1, 5), false) : undefined;
+  return first ? item(first[6], first.slice(1, 6), false) : undefined;
 }
 
 function itemFrom(thing: string, listKind: ListKind, alone: boolean): NewItem {
@@ -138,7 +147,8 @@ export function typedText(
     if (item.kind === "calculator" && item.amount !== undefined) {
       const whole = listKind === "calculator" && Number.isInteger(item.amount);
       const amount = whole ? String(item.amount) : item.amount.toFixed(2);
-      return `${item.name} ${amount.replace(".", decimalMark)}`;
+      const times = item.count === undefined || item.count === 1 ? "" : `${item.count} x `;
+      return `${item.name} ${`${times}${amount}`.replaceAll(".", decimalMark)}`;
     }
     if (sameName(itemFrom(item.name, listKind, false), item)) return item.name;
     return listKind === "calculator" ? `${item.name} 0` : `1 ${item.name}`;

@@ -1,4 +1,4 @@
-import { numbers } from "@tastik/i18n";
+import { itemPrices, numbers } from "@tastik/i18n";
 import { useMoveItem, useUpdateItem } from "@tastik/client";
 import { isDone, limits, type Item } from "@tastik/contracts";
 import { useRouter } from "expo-router";
@@ -138,10 +138,10 @@ export function ItemRow({
           ) : null}
           {item.kind === "calculator" ? (
             <Pill
-              label={numbers(locale, "amount")(item.amount)}
+              label={itemPrices(locale)(item)}
               accessibilityLabel={t("list.amountOf", {
                 name: item.name,
-                amount: numbers(locale, "amount")(item.amount),
+                amount: itemPrices(locale)(item),
               })}
               onPress={edit}
             />

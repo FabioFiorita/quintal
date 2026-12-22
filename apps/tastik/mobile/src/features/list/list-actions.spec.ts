@@ -39,6 +39,7 @@ const amount: Item = {
   name: "Rent",
   kind: "calculator",
   done: false,
+  count: 1,
   amount: -900,
 };
 

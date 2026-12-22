@@ -17,6 +17,13 @@ export function numbers(locale: Locale, kind?: "amount"): (value: number) => str
   return (value) => format.format(value).replace("-", "−");
 }
 
+export function itemPrices(locale: Locale) {
+  const number = numbers(locale);
+  const money = numbers(locale, "amount");
+  return ({ amount, count = 1 }: { amount: number; count?: number | undefined }): string =>
+    count === 1 ? money(amount) : `${number(count)} × ${money(amount)}`;
+}
+
 const fileSizeUnits = ["byte", "kilobyte", "megabyte", "gigabyte"] as const;
 
 export function fileSizes(locale: Locale): (bytes: number) => string {

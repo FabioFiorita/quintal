@@ -2,7 +2,7 @@ import { z } from "zod";
 import { itemValueSchemas, listSchema } from "../lists/schemas.ts";
 import { widgetLimits } from "./snapshot.pure.ts";
 
-const { amount, stage } = itemValueSchemas;
+const { stage } = itemValueSchemas;
 const itemBase = { id: z.uuid(), name: z.string() };
 const done = z.boolean();
 
@@ -15,7 +15,12 @@ const widgetItemSchema = z.discriminatedUnion("kind", [
     count: z.number().min(0),
     step: z.number().positive(),
   }),
-  z.object({ ...itemBase, kind: z.literal("calculator"), done, amount }),
+  z.object({
+    ...itemBase,
+    kind: z.literal("calculator"),
+    done,
+    amount: z.number().describe("The item's count × its amount."),
+  }),
   z.object({ ...itemBase, kind: z.literal("kanban"), stage }),
 ]);
 

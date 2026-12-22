@@ -1343,6 +1343,13 @@
                               "done": {
                                 "type": "boolean"
                               },
+                              "count": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1000000,
+                                "default": 1,
+                                "description": "How many at that amount; the totals add up count × amount."
+                              },
                               "amount": {
                                 "type": "number",
                                 "minimum": -1000000000,
@@ -2355,6 +2362,13 @@
                               "done": {
                                 "type": "boolean"
                               },
+                              "count": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1000000,
+                                "default": 1,
+                                "description": "How many at that amount; the totals add up count × amount."
+                              },
                               "amount": {
                                 "type": "number",
                                 "minimum": -1000000000,
@@ -3221,6 +3235,13 @@
                               },
                               "done": {
                                 "type": "boolean"
+                              },
+                              "count": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1000000,
+                                "default": 1,
+                                "description": "How many at that amount; the totals add up count × amount."
                               },
                               "amount": {
                                 "type": "number",
@@ -4645,8 +4666,7 @@
                                     },
                                     "amount": {
                                       "type": "number",
-                                      "minimum": -1000000000,
-                                      "maximum": 1000000000
+                                      "description": "The item's count × its amount."
                                     }
                                   },
                                   "required": ["id", "name", "kind", "done", "amount"]
@@ -6386,6 +6406,13 @@
                         "done": {
                           "type": "boolean"
                         },
+                        "count": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1000000,
+                          "default": 1,
+                          "description": "How many at that amount; the totals add up count × amount."
+                        },
                         "amount": {
                           "type": "number",
                           "minimum": -1000000000,
@@ -7166,6 +7193,13 @@
                         },
                         "done": {
                           "type": "boolean"
+                        },
+                        "count": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1000000,
+                          "default": 1,
+                          "description": "How many at that amount; the totals add up count × amount."
                         },
                         "amount": {
                           "type": "number",
@@ -8334,6 +8368,13 @@
                               "done": {
                                 "type": "boolean"
                               },
+                              "count": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1000000,
+                                "default": 1,
+                                "description": "How many at that amount; the totals add up count × amount."
+                              },
                               "amount": {
                                 "type": "number",
                                 "minimum": -1000000000,
@@ -9117,6 +9158,13 @@
                         },
                         "done": {
                           "type": "boolean"
+                        },
+                        "count": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1000000,
+                          "default": 1,
+                          "description": "How many at that amount; the totals add up count × amount."
                         },
                         "amount": {
                           "type": "number",
@@ -10105,6 +10153,13 @@
                               },
                               "done": {
                                 "type": "boolean"
+                              },
+                              "count": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1000000,
+                                "default": 1,
+                                "description": "How many at that amount; the totals add up count × amount."
                               },
                               "amount": {
                                 "type": "number",
@@ -11482,6 +11537,13 @@
                               "done": {
                                 "type": "boolean"
                               },
+                              "count": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1000000,
+                                "default": 1,
+                                "description": "How many at that amount; the totals add up count × amount."
+                              },
                               "amount": {
                                 "type": "number",
                                 "minimum": -1000000000,
@@ -12364,6 +12426,13 @@
                                       },
                                       "done": {
                                         "type": "boolean"
+                                      },
+                                      "count": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 1000000,
+                                        "default": 1,
+                                        "description": "How many at that amount; the totals add up count × amount."
                                       },
                                       "amount": {
                                         "type": "number",

@@ -16,7 +16,12 @@ export type Item =
       readonly value: number;
       readonly step: number;
     })
-  | (Row & { readonly kind: "calculator"; readonly done: boolean; readonly amount: number })
+  | (Row & {
+      readonly kind: "calculator";
+      readonly done: boolean;
+      readonly count: number;
+      readonly amount: number;
+    })
   | (Row & { readonly kind: "kanban"; readonly stage: Stage });
 
 type ItemSeed =
@@ -32,6 +37,7 @@ type ItemSeed =
       readonly kind: "calculator";
       readonly name: string;
       readonly done?: boolean;
+      readonly count?: number;
       readonly amount: number;
     }
   | { readonly kind: "kanban"; readonly name: string; readonly stage: Stage };
@@ -73,6 +79,7 @@ function item(seed: ItemSeed, id: string): Item {
         kind: "calculator",
         name: seed.name,
         done: seed.done ?? false,
+        count: seed.count ?? 1,
         amount: seed.amount,
       };
     case "kanban":

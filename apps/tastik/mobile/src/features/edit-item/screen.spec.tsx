@@ -36,10 +36,11 @@ describe("editing an item on the phone", () => {
     await amount.fill("18,");
     await expect.element(amount).toHaveValue("18,");
     await amount.fill("18,50");
+    await page.getByRole("textbox", { name: "Quantidade" }).fill("1,5");
     await page.getByRole("button", { name: "Salvar" }).click();
     await expect
       .poll(async () => (await client.getList(ids.list)).items[0])
-      .toMatchObject({ amount: 18.5 });
+      .toMatchObject({ count: 1.5, amount: 18.5 });
   });
 
   for (const kind of ["stepper", "kanban"] as const)

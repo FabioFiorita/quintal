@@ -1,4 +1,4 @@
-import { isDone, listTotal } from "../lists/items.pure.ts";
+import { costOf, isDone, listTotal } from "../lists/items.pure.ts";
 import { visibleItems } from "../lists/order.pure.ts";
 import { stages, type Stage } from "../lists/stages.pure.ts";
 
@@ -12,7 +12,12 @@ type WidgetItemValues =
       readonly count: number;
       readonly step: number;
     }
-  | { readonly kind: "calculator"; readonly done: boolean; readonly amount: number }
+  | {
+      readonly kind: "calculator";
+      readonly done: boolean;
+      readonly count: number;
+      readonly amount: number;
+    }
   | { readonly kind: "kanban"; readonly stage: Stage };
 
 type ItemSource = WidgetItemValues & {
@@ -40,7 +45,7 @@ function widgetItem(item: ItemSource) {
     case "stepper":
       return { id, name, kind: item.kind, done: item.done, count: item.count, step: item.step };
     case "calculator":
-      return { id, name, kind: item.kind, done: item.done, amount: item.amount };
+      return { id, name, kind: item.kind, done: item.done, amount: costOf(item) };
     case "kanban":
       return { id, name, kind: item.kind, stage: item.stage };
   }

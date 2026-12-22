@@ -13,6 +13,7 @@ export interface MarkdownWording {
   readonly tag: string;
   readonly total: string;
   readonly number: (value: number) => string;
+  readonly price: (item: { amount: number; count: number }) => string;
 }
 
 function value(item: Item, wording: MarkdownWording): string | undefined {
@@ -20,7 +21,7 @@ function value(item: Item, wording: MarkdownWording): string | undefined {
     case "stepper":
       return wording.number(item.count);
     case "calculator":
-      return wording.number(item.amount);
+      return wording.price(item);
     case "kanban":
       return wording.stages[item.stage];
     case "simple":
@@ -56,7 +57,9 @@ export function listAsMarkdown(list: ListDetail, wording: MarkdownWording): stri
     blocks.push(items.flatMap((item) => itemLines(item, list, wording, false)));
   }
   if (list.showTotal && list.items.some((item) => item.kind === "calculator")) {
-    blocks.push([`${wording.total}: ${wording.number(listTotal(list.items))}`]);
+    blocks.push([
+      `${wording.total}: ${wording.price({ amount: listTotal(list.items), count: 1 })}`,
+    ]);
   }
   return blocks.map((lines) => lines.join("\n")).join("\n\n");
 }

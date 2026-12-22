@@ -1,4 +1,5 @@
 import type { Item, ListDetail, ListKind, ListPreferences } from "@tastik/contracts";
+import { itemPrices } from "@tastik/i18n";
 import { describe, expect, test } from "vitest";
 import { listAsMarkdown, type MarkdownWording } from "./markdown.ts";
 
@@ -7,6 +8,7 @@ const english: MarkdownWording = {
   tag: "Tag",
   total: "Total",
   number: (value) => new Intl.NumberFormat("en", { maximumFractionDigits: 2 }).format(value),
+  price: itemPrices("en"),
 };
 
 const portuguese: MarkdownWording = {
@@ -14,6 +16,7 @@ const portuguese: MarkdownWording = {
   tag: "Etiqueta",
   total: "Total",
   number: (value) => new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 }).format(value),
+  price: itemPrices("pt-BR"),
 };
 
 const listId = "00000000-0000-4000-8000-000000000000";
@@ -23,7 +26,7 @@ let made = 0;
 type ItemFields = Partial<Omit<Item, "kind">> & { name: string } & (
     | { kind?: "simple"; done?: boolean }
     | { kind: "stepper"; done?: boolean; count: number }
-    | { kind: "calculator"; done?: boolean; amount: number }
+    | { kind: "calculator"; done?: boolean; count?: number; amount: number }
     | { kind: "kanban"; stage: "todo" | "doing" | "done" }
   );
 
@@ -45,7 +48,7 @@ function item(fields: ItemFields): Item {
     case "stepper":
       return { ...base, step: 1, done: false, ...fields };
     case "calculator":
-      return { ...base, done: false, ...fields };
+      return { ...base, done: false, count: 1, ...fields };
     case "kanban":
       return { ...base, ...fields };
     default:
@@ -137,7 +140,7 @@ describe("copying a list as Markdown", () => {
 
   test("a calculator list writes each amount and the total of what's still open", () => {
     const calculator = list("calculator", [
-      item({ kind: "calculator", name: "Flat", amount: 420 }),
+      item({ kind: "calculator", name: "Flat", count: 3, amount: 140 }),
       item({ kind: "calculator", name: "Museum refund", amount: -18.5 }),
       item({ kind: "calculator", name: "Taxi", amount: 30, done: true }),
     ]);
@@ -145,17 +148,21 @@ describe("copying a list as Markdown", () => {
       [
         "# Weekend",
         "",
-        "- [ ] Flat: 420",
-        "- [ ] Museum refund: -18.5",
+        "- [ ] Flat: 3 × 140",
+        "- [ ] Museum refund: −18.5",
         "- [x] Taxi: 30",
         "",
         "Total: 401.5",
       ].join("\n"),
     );
     expect(listAsMarkdown({ ...calculator, showTotal: false }, portuguese)).toBe(
-      ["# Weekend", "", "- [ ] Flat: 420", "- [ ] Museum refund: -18,5", "- [x] Taxi: 30"].join(
-        "\n",
-      ),
+      [
+        "# Weekend",
+        "",
+        "- [ ] Flat: 3 × 140,00",
+        "- [ ] Museum refund: −18,50",
+        "- [x] Taxi: 30,00",
+      ].join("\n"),
     );
   });
 
@@ -203,7 +210,7 @@ describe("copying a list as Markdown", () => {
         "",
         "- [ ] Sunscreen",
         "- [ ] Towels: 3",
-        "- [ ] Parking: 12,5",
+        "- [ ] Parking: 12,50",
         "- [ ] Book the hotel: Fazendo",
         "- [x] Rent a car: Feito",
       ].join("\n"),

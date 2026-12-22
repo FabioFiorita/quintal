@@ -19,7 +19,13 @@ export function itemOf(record: ItemRecord): Item {
     case "stepper":
       return { ...base, kind: "stepper", done: done ?? false, count: count ?? 1, step: step ?? 1 };
     case "calculator":
-      return { ...base, kind: "calculator", done: done ?? false, amount: amount ?? 0 };
+      return {
+        ...base,
+        kind: "calculator",
+        done: done ?? false,
+        count: count ?? 1,
+        amount: amount ?? 0,
+      };
     case "kanban":
       return { ...base, kind: "kanban", stage: stage ?? "todo" };
   }
@@ -48,7 +54,7 @@ export function recordOf(item: Item, previous: ItemRecord): ItemRecord {
     case "stepper":
       return { ...base, done: item.done, count: item.count, step: item.step };
     case "calculator":
-      return { ...base, done: item.done, amount: item.amount };
+      return { ...base, done: item.done, count: item.count, amount: item.amount };
     case "kanban":
       return { ...base, stage: item.stage };
   }
@@ -78,6 +84,7 @@ export function withChanges(source: Item, changes: ItemChanges): Item {
         ...item,
         name,
         done: changes.done ?? item.done,
+        count: changes.count ?? item.count,
         amount: changes.amount ?? item.amount,
       };
     case "kanban":

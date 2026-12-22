@@ -81,7 +81,7 @@ export function localItemStore(tables: LocalTables, allow: (adding?: "item" | "t
         return (
           row?.version === item.version &&
           row.updatedAt === item.updatedAt &&
-          row.count === item.count &&
+          (row.count ?? 1) === (item.count ?? 1) &&
           (row.kind === "kanban" ? row.stage : row.done) === item.state
         );
       });

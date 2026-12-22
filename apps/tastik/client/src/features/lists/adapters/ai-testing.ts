@@ -102,18 +102,20 @@ export function testSmartLists(
       });
       setup.model.answer({
         items: [
-          draft({ name: "2 coffee", kind: "stepper", count: 2, amount: 8.9 }),
+          draft({ name: "Coffee", kind: "stepper", count: 3, amount: 8.9 }),
           draft({ name: "Refund", amount: -24 }),
           draft({ name: "Snacks", stage: "doing" }),
         ],
       });
-      const added = await ana.smartAddItems(list.id, { note: "2 coffee 8.90, refund 24, snacks" });
+      const added = await ana.smartAddItems(list.id, {
+        note: "3 coffees at 8.90 each, refund 24, snacks",
+      });
       expect(added.items).toEqual([
-        expect.objectContaining({ name: "2 coffee", kind: "calculator", amount: 8.9 }),
-        expect.objectContaining({ name: "Refund", kind: "calculator", amount: -24 }),
-        expect.objectContaining({ name: "Snacks", kind: "calculator", amount: 0 }),
+        expect.objectContaining({ name: "Coffee", kind: "calculator", count: 3, amount: 8.9 }),
+        expect.objectContaining({ name: "Refund", kind: "calculator", count: 1, amount: -24 }),
+        expect.objectContaining({ name: "Snacks", kind: "calculator", count: 1, amount: 0 }),
       ]);
-      expect(added.items.every((item) => !("count" in item) && !("stage" in item))).toBe(true);
+      expect(added.items.every((item) => !("step" in item) && !("stage" in item))).toBe(true);
     });
 
     test("Smart Add turns a long note into a short name with the details in notes, its link and the list's tag", async () => {
