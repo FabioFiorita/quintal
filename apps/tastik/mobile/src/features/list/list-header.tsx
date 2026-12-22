@@ -3,14 +3,7 @@ import { numbers } from "@tastik/i18n";
 import { Stack } from "expo-router";
 import type { ReactNode } from "react";
 import { ScrollView, View } from "react-native";
-import {
-  Choice,
-  IconButton,
-  Text,
-  useHeaderOverlap,
-  useLanguage,
-  useWideScreen,
-} from "../../ui/index.ts";
+import { Choice, Text, useHeaderOverlap, useLanguage, useWideScreen } from "../../ui/index.ts";
 import { useSidebarStays } from "../lists/beside.tsx";
 import { OfflineNote } from "../offline/note.tsx";
 import { MadeListNote } from "../onboarding/made-note.tsx";
@@ -24,18 +17,12 @@ export function ListHeader({
   filter,
   onFilter,
   selectedCount,
-  onStopSelecting,
-  onView,
-  onMenu,
 }: {
   detail: ListDetail;
   started: boolean;
   filter: string | undefined;
   onFilter: (tagId: string | undefined) => void;
   selectedCount: number | undefined;
-  onStopSelecting: () => void;
-  onView: () => void;
-  onMenu: () => void;
 }) {
   const { t } = useLanguage();
   const selecting = selectedCount !== undefined;
@@ -53,15 +40,6 @@ export function ListHeader({
         options={{
           title: wide ? "" : title,
           headerBackVisible: !selecting && !wide,
-          headerRight: () =>
-            selecting ? (
-              <IconButton icon="close" label={t("list.cancel")} onPress={onStopSelecting} />
-            ) : (
-              <View className="flex-row items-center gap-1">
-                <IconButton icon="sort" label={t("list.view")} onPress={onView} />
-                <IconButton icon="more" label={t("bulk.menu")} onPress={onMenu} />
-              </View>
-            ),
         }}
       />
       {wide ? <PaneTitle title={title}>{progress}</PaneTitle> : null}

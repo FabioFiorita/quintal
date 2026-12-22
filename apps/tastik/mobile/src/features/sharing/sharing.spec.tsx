@@ -1,12 +1,10 @@
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
-import { useList } from "@tastik/client";
 import { createLocalTastikClient, createLocalTastikWorld } from "@tastik/client/local";
 import type React from "react";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import DisplayNameRoute from "../../app/account/name.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
-import { ListMenu } from "../list/list-menu.tsx";
 import { ListDetailScreen } from "../list/screen.tsx";
 import { ListsScreen } from "../lists/screen.tsx";
 import { MembersScreen } from "./members.tsx";
@@ -169,7 +167,8 @@ describe("sharing a list on the phone", () => {
   });
 
   test("an editor's list menu offers Members, tags and Duplicate, not the owner's settings or Delete", async () => {
-    await asBea((listId) => <EditorMenu listId={listId} />);
+    await asBea((listId) => <ListDetailScreen listId={listId} />);
+    await page.getByRole("button", { name: "More actions" }).click();
     await expect.element(page.getByRole("button", { name: "Members" })).toBeVisible();
     await expect.element(page.getByRole("button", { name: "Manage tags" })).toBeVisible();
     await expect
@@ -247,18 +246,3 @@ describe("sharing a list on the phone", () => {
     expect((await client.session())?.account.name).toBe("");
   });
 });
-
-function EditorMenu({ listId }: { listId: string }) {
-  const list = useList(listId);
-  if (!list.data) return null;
-  return (
-    <ListMenu
-      detail={list.data}
-      open
-      onClose={() => {}}
-      onSelect={() => {}}
-      onProblem={() => {}}
-      onDeleting={() => {}}
-    />
-  );
-}

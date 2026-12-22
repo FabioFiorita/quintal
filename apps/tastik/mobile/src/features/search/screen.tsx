@@ -1,8 +1,18 @@
 import type { SearchResult } from "@tastik/contracts";
-import { useRouter } from "expo-router";
-import { useState } from "react";
-import { View } from "react-native";
-import { Card, Icon, ListMark, ListScreen, Text, TextField, useLanguage } from "../../ui/index.ts";
+import { Stack, useNavigation, useRouter, type NativeStackNavigationProp } from "expo-router";
+import { useRef, useState } from "react";
+import { Platform, View } from "react-native";
+import type { SearchBarCommands } from "react-native-screens";
+import {
+  Card,
+  Icon,
+  ListMark,
+  ListScreen,
+  Text,
+  useGoBack,
+  useLanguage,
+  useWhileMounted,
+} from "../../ui/index.ts";
 import { resultKey, useResultText, useSearchResults } from "./results.ts";
 
 function ResultCard({ result }: { result: SearchResult }) {
@@ -42,31 +52,49 @@ function ResultCard({ result }: { result: SearchResult }) {
   );
 }
 
+function useFocusOnceOpen() {
+  const navigation = useNavigation<NativeStackNavigationProp<Record<string, undefined>>>();
+  const field = useRef<SearchBarCommands>(null);
+  useWhileMounted(() => {
+    const stop = navigation.addListener("transitionEnd", () => {
+      stop();
+      if (Platform.OS === "ios") field.current?.focus();
+    });
+    return stop;
+  });
+  return field;
+}
+
 export function SearchScreen() {
   const { t } = useLanguage();
+  const leave = useGoBack();
+  const field = useFocusOnceOpen();
   const [text, setText] = useState("");
   const { results, more, message } = useSearchResults(text);
 
   return (
-    <ListScreen
-      entries={results}
-      keyOf={resultKey}
-      render={(result) => <ResultCard result={result} />}
-      header={
-        <>
-          <TextField
-            label={t("search.label")}
-            hideLabel
-            value={text}
-            onChange={setText}
-            placeholder={t("search.label")}
-            autoFocus
-          />
-          {message ? <Text variant="quiet">{message}</Text> : null}
-        </>
-      }
-      empty={null}
-      footer={more ? <Text variant="quiet">{t("search.more")}</Text> : undefined}
-    />
+    <>
+      <Stack.SearchBar
+        ref={field}
+        autoFocus
+        disableBackButtonOverride
+        autoCapitalize="none"
+        placement="stacked"
+        hideWhenScrolling={false}
+        obscureBackground={false}
+        placeholder={t("search.label")}
+        onChangeText={({ nativeEvent }) => setText(nativeEvent.text)}
+        onCancelButtonPress={leave}
+        onClose={leave}
+      />
+      <ListScreen
+        entries={results}
+        keyOf={resultKey}
+        render={(result) => <ResultCard result={result} />}
+        header={message ? <Text variant="quiet">{message}</Text> : undefined}
+        empty={null}
+        footer={more ? <Text variant="quiet">{t("search.more")}</Text> : undefined}
+      />
+    </>
   );
 }

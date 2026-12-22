@@ -1,5 +1,6 @@
 import "../ui/theme.css";
 import { followNetwork, restoreOffline } from "@quintal/api/mobile";
+import { MenuTapGuard } from "@quintal/apple/mobile/menu-tap-guard";
 import { reportUncaughtErrors } from "@quintal/integrations/mobile";
 import {
   createTastikQueryClient,
@@ -236,6 +237,7 @@ function Starting() {
 export default function RootLayout() {
   return (
     <Providers>
+      <MenuTapGuard />
       <Suspense fallback={<Starting />}>
         <Navigator />
       </Suspense>
