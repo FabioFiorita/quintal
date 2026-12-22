@@ -457,8 +457,8 @@ catalogs:
       specifier: 6.13.2
       version: 6.13.2
     posthog-react-native:
-      specifier: 4.87.3
-      version: 4.87.3
+      specifier: 5.5.1
+      version: 5.5.1
     qrcode:
       specifier: 1.5.4
       version: 1.5.4
@@ -792,7 +792,7 @@ importers:
         version: 1.94.0(@types/react@19.3.4)(react-native-svg@15.16.0(react-native@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.4)(react@19.3.1)(supports-color@10.2.2))(react@19.3.1))(react-native@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.4)(react@19.3.1)(supports-color@10.2.2))(react@19.3.1)
       posthog-react-native:
         specifier: 'catalog:'
-        version: 4.87.3(2adbde5992bc7a60c073a1caae94db0f)
+        version: 5.5.1(911dff08c0dab375ab4510692533103c)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -1284,7 +1284,7 @@ importers:
         version: 1.94.0(@types/react@19.3.4)(react-native-svg@15.16.0(react-native@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.4)(react@19.3.1)(supports-color@10.2.2))(react@19.3.1))(react-native@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.4)(react@19.3.1)(supports-color@10.2.2))(react@19.3.1)
       posthog-react-native:
         specifier: 'catalog:'
-        version: 4.87.3(2adbde5992bc7a60c073a1caae94db0f)
+        version: 5.5.1(911dff08c0dab375ab4510692533103c)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -1978,7 +1978,7 @@ importers:
         version: 6.13.2(@opentelemetry/api@1.10.0)
       posthog-react-native:
         specifier: 'catalog:'
-        version: 4.87.3(2adbde5992bc7a60c073a1caae94db0f)
+        version: 5.5.1(911dff08c0dab375ab4510692533103c)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -5241,14 +5241,8 @@ packages:
   '@posthog/browser-common@0.16.15':
     resolution: {integrity: sha512-9YrdLom/iJe2Ly/HUYnHUwXp9PX2hISZym31PoscXAqrqDWgyTJi7tqH1Ghisq9E0oH3j3/STtx934JLhiLy6A==}
 
-  '@posthog/core@1.69.8':
-    resolution: {integrity: sha512-hFzuSQVH9sRaY/+W9lZ8PPjIGPf3uyqoQE/i0LQz250xXR3sgZYkazJOJ3qPwdaLYEolU66i1qzby31jRHu6zw==}
-
   '@posthog/core@1.74.1':
     resolution: {integrity: sha512-OTUJvP0UNvIKsrdlbKDswik6oH9AyyCKGbfekdvgqMrEcxrQ3NlAJopP2zyS6rfOLbE6ct8C4GNgRGVx1Dg2Fw==}
-
-  '@posthog/types@1.428.0':
-    resolution: {integrity: sha512-L/sVni5NqCy1bgXvHPQo5bQiTRY5OHMxKU2m4dN8GyrjoHn1+c/zpQXauS7kBhVjVgr4F6kHfBTx3WKSnQnfrQ==}
 
   '@posthog/types@1.430.2':
     resolution: {integrity: sha512-lArG9BNKELOS0nf2POs5muxeouUjc8ZkLx/Dy5dVk0dLoL5v8UygaySyGfMdTlw9GsbLRspNVw+0Ctz86rYwCA==}
@@ -9855,11 +9849,11 @@ packages:
       rxjs:
         optional: true
 
-  posthog-react-native@4.87.3:
-    resolution: {integrity: sha512-QocxAr8wk4ez77kmT8CS24haqOjj1G01WXcsMXeJcigbn/XogMhai0TIOVKg/6DHyHOui0Upz0fMr+fdPBw4eQ==}
+  posthog-react-native@5.5.1:
+    resolution: {integrity: sha512-cpsGaen6op0l8g/EZqhYBI34zx+x1tPruAtPya/4fd7k1/SFiRHK53eocpBNc4rnU48ymZCYTZSdMFnrYl+n4w==}
     hasBin: true
     peerDependencies:
-      '@posthog/react-native-plugin': '>= 2.12.7'
+      '@posthog/react-native-plugin': ^3.0.0
       '@react-native-async-storage/async-storage': '>=1.0.0'
       '@react-navigation/native': '>= 5.0.0'
       expo-application: '>= 4.0.0'
@@ -9867,7 +9861,9 @@ packages:
       expo-file-system: '>= 13.0.0'
       expo-localization: '>= 11.0.0'
       expo-updates: '>= 0.25.0'
-      posthog-react-native-session-replay: '>= 1.6.0'
+      metro: '*'
+      react: '*'
+      react-native: '*'
       react-native-device-info: '>= 10.0.0'
       react-native-localize: '>= 3.0.0'
       react-native-navigation: '>= 6.0.0'
@@ -9890,7 +9886,7 @@ packages:
         optional: true
       expo-updates:
         optional: true
-      posthog-react-native-session-replay:
+      metro:
         optional: true
       react-native-device-info:
         optional: true
@@ -14078,15 +14074,9 @@ snapshots:
     transitivePeerDependencies:
       - preact-render-to-string
 
-  '@posthog/core@1.69.8':
-    dependencies:
-      '@posthog/types': 1.428.0
-
   '@posthog/core@1.74.1':
     dependencies:
       '@posthog/types': 1.430.2
-
-  '@posthog/types@1.428.0': {}
 
   '@posthog/types@1.430.2': {}
 
@@ -19232,16 +19222,20 @@ snapshots:
     optionalDependencies:
       '@opentelemetry/api': 1.10.0
 
-  posthog-react-native@4.87.3(2adbde5992bc7a60c073a1caae94db0f):
+  posthog-react-native@5.5.1(911dff08c0dab375ab4510692533103c):
     dependencies:
-      '@posthog/core': 1.69.8
-      '@posthog/types': 1.428.0
+      '@babel/runtime': 7.29.16
+      '@posthog/core': 1.74.1
+      '@posthog/types': 1.430.2
+      react: 19.3.1
+      react-native: 0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.4)(react@19.3.1)(supports-color@10.2.2)
     optionalDependencies:
       '@react-native-async-storage/async-storage': 2.2.0(react-native@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.4)(react@19.3.1)(supports-color@10.2.2))
       expo-application: 58.1.2(@expo/dom-webview@58.0.2)(@expo/log-box@58.0.15)(@expo/metro-runtime@58.0.17)(expo-constants@58.0.16)(expo-font@58.0.12)(expo-linking@58.0.17)(expo-router@58.0.33)(expo-symbols@58.0.5)(expo@58.1.0)(react-native-worklets@0.13.0(@babel/core@7.29.16(supports-color@10.2.2))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(supports-color@10.2.2))(react-native@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.4)(react@19.3.1)(supports-color@10.2.2))(react@19.3.1)(supports-color@10.2.2))
       expo-file-system: 58.0.15(@expo/dom-webview@58.0.2)(@expo/log-box@58.0.15)(@expo/metro-runtime@58.0.17)(expo-constants@58.0.16)(expo-font@58.0.12)(expo-linking@58.0.17)(expo-router@58.0.33)(expo-symbols@58.0.5)(expo@58.1.0)(react-native-worklets@0.13.0(@babel/core@7.29.16(supports-color@10.2.2))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(supports-color@10.2.2))(react-native@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.4)(react@19.3.1)(supports-color@10.2.2))(react@19.3.1)(supports-color@10.2.2))(react-native@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.4)(react@19.3.1)(supports-color@10.2.2))
       expo-localization: 58.0.5(@expo/dom-webview@58.0.2)(@expo/log-box@58.0.15)(@expo/metro-runtime@58.0.17)(expo-constants@58.0.16)(expo-font@58.0.12)(expo-linking@58.0.17)(expo-router@58.0.33)(expo-symbols@58.0.5)(expo@58.1.0)(react-native-worklets@0.13.0(@babel/core@7.29.16(supports-color@10.2.2))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(supports-color@10.2.2))(react-native@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.4)(react@19.3.1)(supports-color@10.2.2))(react@19.3.1)(supports-color@10.2.2))(react@19.3.1)
       expo-updates: 58.0.23(5b13638de053f407fde5df9c88b8f704)
+      metro: 0.87.3(supports-color@10.2.2)
       react-native-safe-area-context: 5.11.1(react-native@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.4)(react@19.3.1)(supports-color@10.2.2))(react@19.3.1)
       react-native-svg: 15.16.0(react-native@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.4)(react@19.3.1)(supports-color@10.2.2))(react@19.3.1)
 
