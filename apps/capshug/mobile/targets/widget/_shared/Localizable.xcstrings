@@ -313,13 +313,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Done. Your %1$@ dose is recorded."
+            "value" : "Done. The %1$@ dose is recorded."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pronto. Sua dose de %1$@ foi registrada."
+            "value" : "Pronto. A dose de %1$@ foi registrada."
           }
         }
       }

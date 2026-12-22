@@ -391,7 +391,7 @@ export default {
   "today.didntLoad": "As doses de hoje não carregaram.",
   "today.doseChanged": "Esta dose mudou em outro aparelho. Confira e tente de novo.",
   "today.doseNotSaved":
-    "Uma dose que você marcou como tomada não foi salva. Confira em Hoje e não tome duas vezes.",
+    "Uma dose que você marcou como tomada não foi salva. Confira em Hoje para que ela não seja tomada duas vezes.",
   "today.doseGone": "Esta dose não está mais na lista de hoje.",
   "today.medicinePaused": "Este remédio está pausado. Retome para marcar as doses.",
   "today.medicineFinished": "O tratamento deste remédio já terminou.",
@@ -539,7 +539,7 @@ export default {
   "medicinePage.recentRefills": "Reposições recentes",
   "medicinePage.pastPauses": "Pausas anteriores",
   "medicinePage.recentNotSaved":
-    "Suas doses e reposições recentes aparecem quando você voltar a ficar online.",
+    "As doses e reposições recentes aparecem quando você voltar a ficar online.",
   "medicinePage.recentDidntLoad": "As doses e reposições recentes não carregaram.",
   "rhythm.title": "Seu ritmo",
   "rhythm.currentStreak": "Dias seguidos no horário",
@@ -905,7 +905,7 @@ export default {
   "aiAdd.speechFailed": "Parou de ouvir. Tente de novo ou digite.",
   "aiAdd.check": "Confira antes de adicionar",
   "aiAdd.checkPackage":
-    "Confira os dados com a embalagem. Em caso de dúvida, pergunte ao seu médico ou farmacêutico.",
+    "Confira os dados com a embalagem. Em caso de dúvida, pergunte a um médico ou farmacêutico.",
   "aiAdd.untitled": "Remédio {{number}}",
   "aiAdd.edit": "Editar {{name}}",
   "aiAdd.remove": "Remover {{name}}",
@@ -1038,7 +1038,7 @@ export default {
   "reminders.replace": "Substituir lembretes",
   "reminders.off": "Lembretes desligados",
   "reminders.offBody":
-    "O Capshug não consegue lembrar você de tomar seus remédios. Permita as notificações nos ajustes do aparelho.",
+    "O Capshug não consegue enviar os lembretes dos remédios. Permita as notificações nos ajustes do aparelho.",
   "reminders.openSettings": "Abrir ajustes do aparelho",
   "reminders.title": "Lembretes",
   "reminders.notifications": "Notificações",
@@ -1462,7 +1462,7 @@ export default {
   "siri.howMany": "Quantas unidades?",
   "siri.price": "Preço",
   "siri.date": "Data",
-  "siri.recorded": "Pronto. Sua dose de {{name}} foi registrada.",
+  "siri.recorded": "Pronto. A dose de {{name}} foi registrada.",
   "siri.noDoseToday": "Não há mais dose de {{name}} para hoje.",
   "siri.medicinePaused": "{{name}} está em pausa. Retome para registrar as doses.",
   "siri.refilled": "Pronto. Estoque de {{name}}: {{amount}}.",
