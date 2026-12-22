@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { View } from "react-native";
 
 export function usePageWidth() {
-  return useWideScreen() ? "w-full max-w-6xl self-center px-5" : `${readableWidth} px-4`;
+  return useWideScreen() ? "w-full px-5" : `${readableWidth} px-4`;
 }
 
 export function TwoColumns({ left, right }: { left: ReactNode; right: ReactNode }) {

@@ -13,6 +13,7 @@ import {
   navigationTheme,
   pixels,
   sheetOptions,
+  sheetStepOptions,
   sheetSurface,
   sheetVariables,
   stackOptions,
@@ -156,6 +157,7 @@ export function useSheets({ closeLabel }: { closeLabel: string }) {
       children: ReactElement;
     }) => sheetLayout({ options, children, closeLabel }),
     sheet,
+    firstSheetStep: (title: string) => sheetStepOptions(sheet(title), currentDevice()),
     sheetOnTablet: (title: string): NativeStackNavigationOptions =>
       currentDevice().tablet ? sheet(title) : { title, headerLargeTitleEnabled: false },
   };

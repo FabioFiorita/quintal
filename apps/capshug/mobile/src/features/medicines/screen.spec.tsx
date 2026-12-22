@@ -71,6 +71,24 @@ describe("Capshug's Medicines screen", () => {
     await expect.element(page.getByText("Stock runs out in 9 days")).toBeVisible();
   });
 
+  test("on an iPad, packs fill rows of three sideways and two upright", async () => {
+    await page.viewport(1210, 834);
+    await show(<MedicinesRoute />, {
+      before: async (client) => {
+        for (const name of ["Atenolol", "Dipirona", "Losartana", "Omeprazol"])
+          await add(client, { name, form: "pill", stock: 10 });
+      },
+    });
+    const names = ["Atenolol", "Dipirona", "Losartana", "Omeprazol"];
+    const lefts = () =>
+      names.map((name) => Math.round(card(name).element().getBoundingClientRect().left));
+    await expect.element(card("Omeprazol")).toBeVisible();
+    const [first, second, third, fourth] = lefts();
+    expect([first! < second!, second! < third!, fourth === first]).toEqual([true, true, true]);
+    await page.viewport(834, 1210);
+    await expect.poll(() => new Set(lefts()).size).toBe(2);
+  });
+
   test('MED-1: with a box put away, the open box shows beside "+1 box" and the amount counts both', async () => {
     await show(<MedicinesRoute />, {
       before: (client) => add(client, { name: "Losartana", form: "pill", stock: 44, boxSize: 30 }),

@@ -68,19 +68,19 @@ export function MedicinesScreen() {
           columnWrapperClassName={columns > 1 ? "gap-4" : undefined}
           data={endsRow(listed, columns)}
           keyExtractor={(medicine, index) => medicine?.id ?? `empty ${index}`}
-          renderItem={({ item }) =>
-            item === null ? (
-              <View className="flex-1" />
-            ) : (
-              <MedicinePack
-                medicine={item}
-                inGrid={columns > 1}
-                actions={actions}
-                onOpen={() => router.navigate(`/medicines/${item.id}`)}
-                onActions={() => setActingOn(item.id)}
-              />
-            )
-          }
+          renderItem={({ item }) => (
+            <View className={columns > 1 ? "flex-1" : ""}>
+              {item === null ? null : (
+                <MedicinePack
+                  medicine={item}
+                  inGrid={columns > 1}
+                  actions={actions}
+                  onOpen={() => router.navigate(`/medicines/${item.id}`)}
+                  onActions={() => setActingOn(item.id)}
+                />
+              )}
+            </View>
+          )}
           ListHeaderComponent={
             offline ? (
               <View className="mb-3">

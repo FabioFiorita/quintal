@@ -16,20 +16,24 @@ const fills = {
 
 export type PackColor = keyof typeof fills;
 
-function FullBubble({ color, pops, size }: { color: PackColor; pops: boolean; size: string }) {
+function sizeOf(small: boolean) {
+  return small ? "size-4" : "size-5";
+}
+
+function FullBubble({ color, pops, small }: { color: PackColor; pops: boolean; small: boolean }) {
   const bubble = (
     <View
-      className={`${size} rounded-full border border-b-2 border-shade/25 p-[3px] ${fills[color]}`}
+      className={`${sizeOf(small)} rounded-full border border-b-2 border-shade/25 p-[3px] ${fills[color]}`}
     >
-      <View className="size-1.5 rounded-full bg-gloss/70" />
+      <View className={`${small ? "size-1" : "size-1.5"} rounded-full bg-gloss/70`} />
     </View>
   );
   return pops ? <Exit pop>{bubble}</Exit> : bubble;
 }
 
-function PoppedBubble({ size }: { size: string }) {
+function PoppedBubble({ small }: { small: boolean }) {
   return (
-    <View className={`${size} rounded-full border border-t-2 border-shade/20 bg-cavity`}>
+    <View className={`${sizeOf(small)} rounded-full border border-t-2 border-shade/20 bg-cavity`}>
       <View className="absolute -right-1 -top-1 h-2 w-3 rotate-45 rounded-sm border border-foil-edge bg-foil" />
     </View>
   );
@@ -52,14 +56,13 @@ export function Bubbles({
   pops?: boolean;
   small?: boolean;
 }) {
-  const size = small ? "size-4" : "size-5";
   const gap = small ? "gap-1" : "gap-1.5";
   const width = rows[0]?.reduce((sum, count) => sum + count, 0) ?? 0;
   const bubble = (at: number) =>
     at < full ? (
-      <FullBubble key={`full-${at}`} color={color} pops={pops} size={size} />
+      <FullBubble key={`full-${at}`} color={color} pops={pops} small={small} />
     ) : (
-      <PoppedBubble key={`popped-${at - full}`} size={size} />
+      <PoppedBubble key={`popped-${at - full}`} small={small} />
     );
   return (
     <View

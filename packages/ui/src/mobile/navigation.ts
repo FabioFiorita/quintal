@@ -126,6 +126,7 @@ export function sheetOptions({
       sheetAllowedDetents: [1],
       headerLargeTitleEnabled: false,
       headerLeft: close,
+      headerStyle: { backgroundColor: surface },
       contentStyle: { backgroundColor: surface, bottom: 0 },
     };
   }
@@ -137,6 +138,13 @@ export function sheetOptions({
     ...(device.platform === "ios" ? {} : { headerStyle: { backgroundColor: surface } }),
     contentStyle: { backgroundColor: surface },
   };
+}
+
+export function sheetStepOptions(
+  sheet: NativeStackNavigationOptions,
+  { tablet }: Device,
+): NativeStackNavigationOptions {
+  return { ...sheet, presentation: "card", ...(tablet ? { headerTransparent: true } : {}) };
 }
 
 export function keyboardOffset({
