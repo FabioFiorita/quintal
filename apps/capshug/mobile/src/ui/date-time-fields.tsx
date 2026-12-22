@@ -100,6 +100,24 @@ function CompactPicker({ mode, label, value, onChange }: PickerProps) {
   );
 }
 
+export function MonthCalendar({ label, value, latest, onChange }: FieldProps & { latest: string }) {
+  const picker = usePickerValue("date", value);
+  const accent = useAccent();
+  if (Platform.OS !== "ios") return <DateField label={label} value={value} onChange={onChange} />;
+  return (
+    <DateTimePicker
+      mode="date"
+      display="inline"
+      value={picker.shown}
+      maximumDate={wallClock(latest)}
+      locale={picker.locale}
+      accentColor={accent}
+      accessibilityLabel={label}
+      onValueChange={(_, picked) => onChange(picker.read(picked))}
+    />
+  );
+}
+
 function SheetPicker({ mode, label, value, onChange, error }: PickerProps) {
   const { t } = useLanguage();
   const picker = usePickerValue(mode, value);

@@ -16,10 +16,10 @@ const fills = {
 
 export type PackColor = keyof typeof fills;
 
-function FullBubble({ color, pops }: { color: PackColor; pops: boolean }) {
+function FullBubble({ color, pops, size }: { color: PackColor; pops: boolean; size: string }) {
   const bubble = (
     <View
-      className={`size-5 rounded-full border border-b-2 border-shade/25 p-[3px] ${fills[color]}`}
+      className={`${size} rounded-full border border-b-2 border-shade/25 p-[3px] ${fills[color]}`}
     >
       <View className="size-1.5 rounded-full bg-gloss/70" />
     </View>
@@ -27,9 +27,9 @@ function FullBubble({ color, pops }: { color: PackColor; pops: boolean }) {
   return pops ? <Exit pop>{bubble}</Exit> : bubble;
 }
 
-function PoppedBubble() {
+function PoppedBubble({ size }: { size: string }) {
   return (
-    <View className="size-5 rounded-full border border-t-2 border-shade/20 bg-cavity">
+    <View className={`${size} rounded-full border border-t-2 border-shade/20 bg-cavity`}>
       <View className="absolute -right-1 -top-1 h-2 w-3 rotate-45 rounded-sm border border-foil-edge bg-foil" />
     </View>
   );
@@ -42,6 +42,7 @@ export function Bubbles({
   label,
   quiet = false,
   pops = false,
+  small = false,
 }: {
   full: number;
   rows: readonly (readonly number[])[];
@@ -49,24 +50,27 @@ export function Bubbles({
   label: string;
   quiet?: boolean;
   pops?: boolean;
+  small?: boolean;
 }) {
+  const size = small ? "size-4" : "size-5";
+  const gap = small ? "gap-1" : "gap-1.5";
   const width = rows[0]?.reduce((sum, count) => sum + count, 0) ?? 0;
   const bubble = (at: number) =>
     at < full ? (
-      <FullBubble key={`full-${at}`} color={color} pops={pops} />
+      <FullBubble key={`full-${at}`} color={color} pops={pops} size={size} />
     ) : (
-      <PoppedBubble key={`popped-${at - full}`} />
+      <PoppedBubble key={`popped-${at - full}`} size={size} />
     );
   return (
     <View
       accessible
       accessibilityLabel={label}
-      className={`gap-1.5 self-start rounded-xl border border-foil-edge bg-foil p-2 ${quiet ? "opacity-50" : ""}`}
+      className={`${gap} self-start rounded-xl border border-foil-edge bg-foil p-2 ${quiet ? "opacity-50" : ""}`}
     >
       {rows.map((halves, row) => (
         <View key={row} className="flex-row gap-3">
           {halves.map((count, half) => (
-            <View key={half} className="flex-row gap-1.5">
+            <View key={half} className={`flex-row ${gap}`}>
               {Array.from({ length: count }, (_, at) =>
                 bubble(row * width + (half === 0 ? 0 : (halves[0] ?? 0)) + at),
               )}

@@ -16,24 +16,27 @@ import {
   ErrorState,
   FloatingBar,
   Loading,
-  readableWidth,
   Text,
+  TwoColumns,
   useLanguage,
   useNow,
+  usePageWidth,
   useRenderAgainAt,
   useToday,
+  useWideScreen,
 } from "../../ui/index.ts";
 import { writeWeekday } from "../../ui/dates.ts";
 import { TabHeader } from "../account/tab-header.tsx";
 import { useTrackingAccess } from "../paywall/gate.ts";
 import { RemindersBlocked } from "../reminders/blocked.tsx";
+import { takesAsNeeded } from "../take-as-needed/eligible.ts";
 import { useDoseActions, type DoseRow } from "./actions.ts";
 import { useFollowPhoneTimeZone } from "./follow-time-zone.ts";
 import { laterOpenAtFirst, nextChangeAt, snoozedUntil, todayPlan } from "./plan.ts";
 import { loadProblem } from "./problems.ts";
 import { undoText } from "./wording.ts";
 import { NothingToday } from "./nothing-today.tsx";
-import { Done, DueNow, LaterTime, Missed, WhenNeeded } from "./sections.tsx";
+import { Done, DueNow, Later, LaterTime, Missed, WhenNeeded } from "./sections.tsx";
 import { SubscriptionEnded } from "./subscription-ended.tsx";
 
 const second = 1000;
@@ -73,10 +76,11 @@ function TodayPage({
   children: ReactNode;
 }) {
   const { locale } = useLanguage();
+  const width = usePageWidth();
   return (
     <ScrollView
       className="flex-1 bg-background"
-      contentContainerClassName={`${readableWidth} gap-3 px-4 pt-3 pb-28`}
+      contentContainerClassName={`${width} gap-3 pt-3 pb-28`}
       contentInsetAdjustmentBehavior="automatic"
       onScrollBeginDrag={onScrollBeginDrag}
     >
@@ -183,6 +187,19 @@ function TodayList({
   const nothingToday = plan.left === 0 && missed.length === 0 && done.length === 0;
   const openAtFirst = laterOpenAtFirst(plan);
   const isOpen = (dueAt: string) => toggled[dueAt] ?? openAtFirst.has(dueAt);
+  const laterTimes = plan.later.map((group) => (
+    <LaterTime
+      key={group.dueAt}
+      group={group}
+      rows={rows(group.doses)}
+      open={isOpen(group.dueAt)}
+      onToggle={() => setToggled({ ...toggled, [group.dueAt]: !isOpen(group.dueAt) })}
+      actions={actions}
+    />
+  ));
+  const dueNowSection = (
+    <DueNow rows={dueNow} snoozed={snoozed} now={now} timeZone={day.timeZone} actions={actions} />
+  );
 
   return (
     <>
@@ -210,26 +227,13 @@ function TodayList({
             picture={<CapsuleHeart width={96} delay={200} />}
           />
         ) : null}
-        <DueNow
-          rows={dueNow}
-          snoozed={snoozed}
-          now={now}
-          timeZone={day.timeZone}
-          actions={actions}
+        <Sections
+          dueNow={dueNow.length > 0 ? dueNowSection : null}
+          missed={missed.length > 0 ? <Missed rows={missed} actions={actions} /> : null}
+          later={laterTimes.length > 0 ? <Later>{laterTimes}</Later> : null}
+          whenNeeded={medicines.some(takesAsNeeded) ? <WhenNeeded medicines={medicines} /> : null}
+          done={done.length > 0 ? <Done rows={done} timeZone={day.timeZone} /> : null}
         />
-        <Missed rows={missed} actions={actions} />
-        {plan.later.map((group) => (
-          <LaterTime
-            key={group.dueAt}
-            group={group}
-            rows={rows(group.doses)}
-            open={isOpen(group.dueAt)}
-            onToggle={() => setToggled({ ...toggled, [group.dueAt]: !isOpen(group.dueAt) })}
-            actions={actions}
-          />
-        ))}
-        <WhenNeeded medicines={medicines} />
-        <Done rows={done} timeZone={day.timeZone} />
       </TodayPage>
       {undoable ? (
         <FloatingBar>
@@ -240,5 +244,54 @@ function TodayList({
         </FloatingBar>
       ) : null}
     </>
+  );
+}
+
+function Sections({
+  dueNow,
+  missed,
+  later,
+  whenNeeded,
+  done,
+}: Record<"dueNow" | "missed" | "later" | "whenNeeded" | "done", ReactNode>) {
+  const wide = useWideScreen();
+  const toTake = dueNow !== null || whenNeeded !== null;
+  const beside = done !== null || (toTake && (missed !== null || later !== null));
+  if (!wide || !beside) {
+    return (
+      <>
+        {dueNow}
+        {missed}
+        {later}
+        {whenNeeded}
+        {done}
+      </>
+    );
+  }
+  const waiting = (
+    <>
+      {missed}
+      {later}
+    </>
+  );
+  return (
+    <TwoColumns
+      left={
+        toTake ? (
+          <>
+            {dueNow}
+            {whenNeeded}
+          </>
+        ) : (
+          waiting
+        )
+      }
+      right={
+        <>
+          {toTake ? waiting : null}
+          {done}
+        </>
+      }
+    />
   );
 }

@@ -10,8 +10,10 @@ import {
   IconButton,
   Loading,
   OfflineNote,
-  readableWidth,
   useLanguage,
+  usePageWidth,
+  useRoomyScreen,
+  useWideScreen,
 } from "../../ui/index.ts";
 import { TabHeader } from "../account/tab-header.tsx";
 import { ActionsSheet } from "./actions-sheet.tsx";
@@ -20,12 +22,23 @@ import { useTrackingAccess } from "../paywall/gate.ts";
 import { MedicinePack } from "./medicine-pack.tsx";
 import { loadProblem } from "./problems.ts";
 
+function perRow(wide: boolean, roomy: boolean) {
+  return roomy ? 3 : wide ? 2 : 1;
+}
+
+function endsRow<Item>(items: readonly Item[], columns: number) {
+  const missing = (columns - (items.length % columns)) % columns;
+  return [...items, ...Array.from({ length: missing }, () => null)];
+}
+
 export function MedicinesScreen() {
   const { t } = useLanguage();
   const router = useRouter();
   const medicines = useMedicines();
   const offline = useIsOffline();
   const actions = useMedicineActions();
+  const columns = perRow(useWideScreen(), useRoomyScreen());
+  const width = usePageWidth();
   const [actingOn, setActingOn] = useState<string>();
   const listed = medicines.data?.filter(({ status }) => status !== "archived");
   const acting = listed?.find(({ id }) => id === actingOn);
@@ -50,16 +63,24 @@ export function MedicinesScreen() {
         />
       ) : (
         <FlatList
-          data={listed}
-          keyExtractor={({ id }) => id}
-          renderItem={({ item }) => (
-            <MedicinePack
-              medicine={item}
-              actions={actions}
-              onOpen={() => router.navigate(`/medicines/${item.id}`)}
-              onActions={() => setActingOn(item.id)}
-            />
-          )}
+          key={columns}
+          numColumns={columns}
+          columnWrapperClassName={columns > 1 ? "gap-4" : undefined}
+          data={endsRow(listed, columns)}
+          keyExtractor={(medicine, index) => medicine?.id ?? `empty ${index}`}
+          renderItem={({ item }) =>
+            item === null ? (
+              <View className="flex-1" />
+            ) : (
+              <MedicinePack
+                medicine={item}
+                inGrid={columns > 1}
+                actions={actions}
+                onOpen={() => router.navigate(`/medicines/${item.id}`)}
+                onActions={() => setActingOn(item.id)}
+              />
+            )
+          }
           ListHeaderComponent={
             offline ? (
               <View className="mb-3">
@@ -78,8 +99,8 @@ export function MedicinesScreen() {
               </View>
             </EmptyState>
           }
-          ItemSeparatorComponent={() => <View className="h-2.5" />}
-          contentContainerClassName={`${readableWidth} px-4 pt-3 pb-8`}
+          ItemSeparatorComponent={() => <View className={columns > 1 ? "h-4" : "h-2.5"} />}
+          contentContainerClassName={`${width} pt-3 pb-8`}
           contentInsetAdjustmentBehavior="automatic"
           className="flex-1 bg-background"
         />

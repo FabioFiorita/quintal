@@ -21,10 +21,12 @@ function PackPicture({
   medicine,
   amount,
   quiet,
+  small,
 }: {
   medicine: Medicine;
   amount: string | null;
   quiet: boolean;
+  small: boolean;
 }) {
   const { t } = useLanguage();
   const pack = packOf(medicine);
@@ -43,6 +45,7 @@ function PackPicture({
           color={medicine.color}
           label={label}
           quiet={quiet}
+          small={small}
         />
       ) : (
         <View className="flex-1">
@@ -61,16 +64,18 @@ export function StockSummary({
   stock,
   status,
   quiet,
+  small = false,
 }: {
   medicine: Medicine;
   stock: StockWords;
   status: string | null;
   quiet: boolean;
+  small?: boolean;
 }) {
   const low = isRunningLow(medicine);
   return (
     <View className="gap-2">
-      <PackPicture medicine={medicine} amount={stock.amount} quiet={quiet} />
+      <PackPicture medicine={medicine} amount={stock.amount} quiet={quiet} small={small} />
       <View className="gap-0.5">
         {stock.amount ? <AmountText low={low}>{stock.amount}</AmountText> : null}
         {stock.notes.map((line) => (
@@ -87,11 +92,13 @@ export function StockSummary({
 export function MedicinePack({
   medicine,
   actions,
+  inGrid = false,
   onOpen,
   onActions,
 }: {
   medicine: Medicine;
   actions: MedicineActions;
+  inGrid?: boolean;
   onOpen: () => void;
   onActions: () => void;
 }) {
@@ -110,50 +117,54 @@ export function MedicinePack({
     { label: t("medicines.delete"), danger: true, onPress: () => actions.remove(medicine) },
   ];
 
-  return (
-    <SwipeRow actions={swipe}>
-      <View className="gap-3 rounded-2xl border border-border bg-card px-4 py-3.5">
-        <View className="flex-row items-start gap-2">
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={[
-              medicine.name,
-              medicine.strength,
-              stock.amount,
-              ...stock.notes,
-              status,
-            ]
-              .filter(Boolean)
-              .join(", ")}
-            onPress={onOpen}
-            onLongPress={onActions}
-            className="flex-1 gap-3 active:opacity-70"
-          >
-            <View className="gap-0.5">
-              <Text variant="name">{medicine.name}</Text>
-              {medicine.strength ? <Text variant="quiet">{medicine.strength}</Text> : null}
-            </View>
-            <StockSummary
-              medicine={medicine}
-              stock={stock}
-              status={status}
-              quiet={paused || medicine.finished}
-            />
-          </Pressable>
+  const pack = (
+    <View
+      className={`${inGrid ? "flex-1 justify-between" : ""} gap-3 rounded-2xl border border-border bg-card px-4 py-3.5`}
+    >
+      <View className="flex-row items-start gap-2">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={[
+            medicine.name,
+            medicine.strength,
+            stock.amount,
+            ...stock.notes,
+            status,
+          ]
+            .filter(Boolean)
+            .join(", ")}
+          onPress={onOpen}
+          onLongPress={onActions}
+          className="flex-1 gap-3 active:opacity-70"
+        >
+          <View className={`gap-0.5 ${inGrid ? "pr-11" : ""}`}>
+            <Text variant="name">{medicine.name}</Text>
+            {medicine.strength ? <Text variant="quiet">{medicine.strength}</Text> : null}
+          </View>
+          <StockSummary
+            medicine={medicine}
+            stock={stock}
+            status={status}
+            quiet={paused || medicine.finished}
+            small={inGrid}
+          />
+        </Pressable>
+        <View className={inGrid ? "absolute -top-1 -right-2" : ""}>
           <IconButton
             icon="more"
             label={t("medicines.actions", { name: medicine.name })}
             onPress={onActions}
           />
         </View>
-        {low ? (
-          <Button
-            label={t("medicines.refill")}
-            kind="secondary"
-            onPress={() => actions.refill(medicine)}
-          />
-        ) : null}
       </View>
-    </SwipeRow>
+      {low ? (
+        <Button
+          label={t("medicines.refill")}
+          kind="secondary"
+          onPress={() => actions.refill(medicine)}
+        />
+      ) : null}
+    </View>
   );
+  return inGrid ? pack : <SwipeRow actions={swipe}>{pack}</SwipeRow>;
 }

@@ -8,7 +8,7 @@ import {
   type ReportPeriod,
   type ReportQuery,
 } from "@capshug/contracts";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
 import {
@@ -21,13 +21,15 @@ import {
   Icon,
   Loading,
   OfflineNote,
-  readableWidth,
   Sheet,
   SheetOption,
   StackedBar,
   Swatch,
   Text,
+  TwoColumns,
   useLanguage,
+  usePageWidth,
+  useWideScreen,
 } from "../../ui/index.ts";
 import { formatPrice } from "../medicines/amounts.ts";
 import { Section } from "../today/dose-line.tsx";
@@ -51,6 +53,8 @@ import {
 export function ReportsScreen() {
   const { t } = useLanguage();
   const { haptics } = useIntegrations();
+  const width = usePageWidth();
+  const wide = useWideScreen();
   const [view, setView] = useState<"rhythm" | "report">("rhythm");
   const medicines = useMedicines();
   const [period, setPeriod] = useState<ReportPeriod>("week");
@@ -63,7 +67,7 @@ export function ReportsScreen() {
       <TabHeader />
       <ScrollView
         className="flex-1 bg-background"
-        contentContainerClassName={`${readableWidth} gap-3 px-4 pt-3 pb-10`}
+        contentContainerClassName={`${width} gap-3 pt-3 pb-10`}
         contentInsetAdjustmentBehavior="automatic"
       >
         <Choice
@@ -80,25 +84,34 @@ export function ReportsScreen() {
           }}
         />
         {view === "rhythm" ? (
-          <>
-            <YourRhythm />
+          <YourRhythm>
             <Achievements />
-          </>
+          </YourRhythm>
         ) : (
           <>
-            <Choice
-              label={t("reports.period")}
-              fill
-              options={reportPeriods.map((value) => ({ value, label: t(periodLabels[value]) }))}
-              value={period}
-              onChange={(next) => {
-                haptics.tap("select");
-                setPeriod(next);
-              }}
-            />
-            {choices.length > 1 ? (
-              <MedicineFilter choices={choices} chosen={medicine ?? null} onChange={setChosen} />
-            ) : null}
+            <View className={wide ? "flex-row items-center gap-4" : "gap-3"}>
+              <View className={wide ? "grow-[4] basis-0" : ""}>
+                <Choice
+                  label={t("reports.period")}
+                  fill
+                  options={reportPeriods.map((value) => ({ value, label: t(periodLabels[value]) }))}
+                  value={period}
+                  onChange={(next) => {
+                    haptics.tap("select");
+                    setPeriod(next);
+                  }}
+                />
+              </View>
+              {choices.length > 1 ? (
+                <View className={wide ? "grow-[3] basis-0" : ""}>
+                  <MedicineFilter
+                    choices={choices}
+                    chosen={medicine ?? null}
+                    onChange={setChosen}
+                  />
+                </View>
+              ) : null}
+            </View>
             <ReportBody query={query} />
           </>
         )}
@@ -137,6 +150,7 @@ function MedicineFilter({
         <Icon name="next" tone="quiet" />
       </Pressable>
       <Sheet
+        menu
         open={open}
         title={t("reports.medicine")}
         closeLabel={t("medicines.close")}
@@ -185,13 +199,47 @@ function ReportBody({ query }: { query: ReportQuery }) {
         <EmptyState title={t("reports.empty")} />
       ) : (
         <>
-          <ShareReport query={query} offline={offline} />
-          <Outcomes report={report.data} />
-          <ByMedicine report={report.data} />
-          <OverTime report={report.data} />
-          <Spending report={report.data} />
+          <ReportSections
+            report={report.data}
+            share={<ShareReport query={query} offline={offline} />}
+          />
         </>
       )}
+    </>
+  );
+}
+
+function ReportSections({ report, share }: { report: Report; share: ReactNode }) {
+  const wide = useWideScreen();
+  const doses = (
+    <>
+      <Outcomes report={report} />
+      <ByMedicine report={report} />
+    </>
+  );
+  const trends = (
+    <>
+      <OverTime report={report} />
+      <Spending report={report} />
+    </>
+  );
+  const both =
+    report.outcomes.total > 0 || (report.outcomes.asNeeded > 0 && report.spending.length > 0);
+  return wide && both ? (
+    <TwoColumns
+      left={doses}
+      right={
+        <>
+          {trends}
+          {share}
+        </>
+      }
+    />
+  ) : (
+    <>
+      {share}
+      {doses}
+      {trends}
     </>
   );
 }

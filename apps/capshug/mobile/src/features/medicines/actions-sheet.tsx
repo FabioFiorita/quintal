@@ -22,6 +22,7 @@ export function ActionsSheet({
   };
   return (
     <Sheet
+      menu
       open
       title={medicine.name}
       titleVariant="name"

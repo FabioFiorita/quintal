@@ -1,6 +1,7 @@
 import { useDosesWaiting } from "@capshug/client";
 import { doseVerb, type Dose, type Medicine, type Today } from "@capshug/contracts";
 import { useRouter } from "expo-router";
+import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import {
   Button,
@@ -10,6 +11,7 @@ import {
   Text,
   useClock,
   useLanguage,
+  useWideScreen,
 } from "../../ui/index.ts";
 import { useTrackingAccess } from "../paywall/gate.ts";
 import { takesAsNeeded } from "../take-as-needed/eligible.ts";
@@ -251,6 +253,12 @@ function OpenDoseButtons({
   );
 }
 
+export function Later({ children }: { children: ReactNode }) {
+  const { t } = useLanguage();
+  const wide = useWideScreen();
+  return wide ? <Section title={t("today.later")}>{children}</Section> : children;
+}
+
 export function LaterTime({
   group,
   rows,
@@ -269,8 +277,11 @@ export function LaterTime({
   const openMedicine = useOpenMedicine();
   const time = clock.writeTime(group.time);
   const count = laterCount(t, group);
+  const wide = useWideScreen();
+  const Group = wide ? View : Section;
+  const names = rows.map(({ medicine }) => medicine.name).join(", ");
   return (
-    <Section>
+    <Group>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${time}, ${count}`}
@@ -279,8 +290,12 @@ export function LaterTime({
         className="min-h-12 flex-row items-center justify-between gap-3"
       >
         <Text variant="label">{time}</Text>
-        <View className="flex-row items-center gap-2">
-          <Text variant="quiet">{count}</Text>
+        <View className="min-w-0 flex-1 flex-row items-center justify-end gap-2">
+          <View className="min-w-0 shrink">
+            <Text variant="quiet" lines={1}>
+              {wide && !open ? names : count}
+            </Text>
+          </View>
           <View className={open ? "rotate-90" : ""}>
             <Icon name="next" tone="quiet" />
           </View>
@@ -298,6 +313,6 @@ export function LaterTime({
             </DoseLine>
           ))
         : null}
-    </Section>
+    </Group>
   );
 }

@@ -9,15 +9,19 @@ import {
   ErrorState,
   Icon,
   Loading,
+  MonthCalendar,
   OfflineNote,
-  readableWidth,
   useClock,
+  Text,
   useLanguage,
+  usePageWidth,
   useToday,
+  useWideScreen,
   DetailLines,
   detailList,
   type Details,
 } from "../../ui/index.ts";
+import { writeWeekday } from "../../ui/dates.ts";
 import { TabHeader } from "../account/tab-header.tsx";
 import { useTrackingAccess } from "../paywall/gate.ts";
 import { Section } from "../today/dose-line.tsx";
@@ -27,19 +31,42 @@ import { historyDoseFacts, refillText } from "./wording.ts";
 import { spokenRow } from "../today/wording.ts";
 
 export function HistoryScreen() {
+  const { t, locale } = useLanguage();
   const today = useToday();
+  const wide = useWideScreen();
+  const width = usePageWidth();
   const [picked, setPicked] = useState<string | null>(null);
   const date = picked !== null && picked < today ? picked : today;
+  const choose = (day: string) => setPicked(day < today ? day : null);
   return (
     <>
       <TabHeader />
       <ScrollView
         className="flex-1 bg-background"
-        contentContainerClassName={`${readableWidth} gap-3 px-4 pt-3 pb-10`}
+        contentContainerClassName={`${width} gap-3 pt-3 pb-10`}
         contentInsetAdjustmentBehavior="automatic"
       >
-        <DayBar date={date} today={today} onChange={(day) => setPicked(day < today ? day : null)} />
-        <HistoryDay date={date} />
+        {wide ? (
+          <View className="flex-row items-start gap-4">
+            <View className="w-[360px] rounded-2xl border border-border bg-card px-3 py-2">
+              <MonthCalendar
+                label={t("history.day")}
+                value={date}
+                latest={today}
+                onChange={choose}
+              />
+            </View>
+            <View className="min-w-0 flex-1 gap-3">
+              <Text variant="heading">{writeWeekday(date, locale)}</Text>
+              <HistoryDay date={date} />
+            </View>
+          </View>
+        ) : (
+          <>
+            <DayBar date={date} today={today} onChange={choose} />
+            <HistoryDay date={date} />
+          </>
+        )}
       </ScrollView>
     </>
   );

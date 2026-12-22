@@ -247,6 +247,7 @@ export default {
   "today.dueNow_use": "Na hora de usar",
   "today.dueNow_apply": "Na hora de aplicar",
   "today.dueNow_inject": "Na hora de aplicar",
+  "today.later": "Mais tarde",
   "today.missed": "Não tomadas",
   "today.missed_use": "Não usadas",
   "today.missed_apply": "Não aplicadas",
