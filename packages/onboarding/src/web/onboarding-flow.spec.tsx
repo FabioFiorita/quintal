@@ -165,6 +165,27 @@ describe("onboarding on the web", () => {
     expect(answerValuesIn(events)).toEqual([]);
   });
 
+  test("each step opens at its top, and a problem on the same step doesn't scroll", async () => {
+    document.body.style.minHeight = "3000px";
+    const press = () => (button("Continue").element() as HTMLButtonElement).click();
+    try {
+      show();
+      await button("Get started").click();
+      await expect.element(button("Continue")).toBeInTheDocument();
+      window.scrollTo(0, 300);
+      press();
+      await expect.element(heading()).toHaveTextContent("What's your first list for?");
+      expect(window.scrollY).toBe(0);
+
+      window.scrollTo(0, 200);
+      press();
+      await expect.element(page.getByRole("alert")).toHaveTextContent("Pick one to go on.");
+      expect(window.scrollY).toBe(200);
+    } finally {
+      document.body.style.minHeight = "";
+    }
+  });
+
   test("speaks Portuguese with the product's words", async () => {
     show({ locale: "pt-BR" });
     await expect.element(heading()).toHaveTextContent("Listas que acompanham você");

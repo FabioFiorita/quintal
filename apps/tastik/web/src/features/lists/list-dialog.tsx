@@ -57,7 +57,7 @@ export function ListDialog({
   const aiFeatures = useAiFeatures();
   const field = useRef<HTMLInputElement>(null);
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={onOpenChange} closeOnOutsidePress={false}>
       <DialogContent
         className="max-h-[90dvh] overflow-y-auto sm:max-w-md"
         closeLabel={t("app.close")}

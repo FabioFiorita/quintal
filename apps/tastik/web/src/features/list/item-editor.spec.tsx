@@ -48,6 +48,17 @@ describe("the item editor", () => {
     await expect.element(field("Notes")).toHaveValue("Free range\nThe big box");
   });
 
+  test("a click outside keeps the window open with what was typed", async () => {
+    await openList([{ name: "Groceries", kind: "simple", items: [{ name: "Eggs" }] }]);
+    await page.getByRole("button", { name: "Edit Eggs" }).click();
+    await field("Notes").fill("Free range");
+    await userEvent.click(document.body, { position: { x: 2, y: 2 }, force: true });
+    await nextPaint();
+    await expect.element(field("Notes")).toHaveValue("Free range");
+    await dialog().getByRole("button", { name: "Close" }).click();
+    await expect.element(dialog()).not.toBeInTheDocument();
+  });
+
   test("refuses a link that isn't http or https", async () => {
     const { items } = await openList([
       { name: "Reading", kind: "simple", items: [{ name: "Paper" }] },
