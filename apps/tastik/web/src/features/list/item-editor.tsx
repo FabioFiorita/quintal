@@ -7,6 +7,7 @@ import { useShortcut } from "../../ui/shortcuts.ts";
 import { XIcon } from "../../ui/icons.ts";
 import { IconButton } from "@quintal/ui/web";
 import { SidePanel } from "../../ui/motion.tsx";
+import type { useDiscardChanges } from "../../ui/discard-changes.tsx";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../../ui/dialog.tsx";
 import { AddedBy } from "../sharing/added-by.tsx";
 
@@ -17,12 +18,14 @@ export function ItemEditor({
   me,
   editing,
   docked,
+  discard,
   onClose,
 }: {
   list: ListDetail;
   me: string | undefined;
   editing: Editing | null;
   docked: boolean;
+  discard: ReturnType<typeof useDiscardChanges>;
   onClose: () => void;
 }) {
   const { t } = useLanguage();
@@ -36,10 +39,12 @@ export function ItemEditor({
   function close() {
     conflict.reset();
     update.reset();
-    onClose();
+    discard.leave(onClose);
   }
 
-  useShortcut(docked && editing !== null ? "escape" : null, close, { allowInInput: true });
+  const askToClose = () => discard.ask(close);
+
+  useShortcut(docked && editing !== null ? "escape" : null, askToClose, { allowInInput: true });
   const title = t(editing?.itemId ? "editItem.title" : "editItem.newTitle");
   const addedBy = item ? (
     <AddedBy name={addedByName(list, item, me)} className="text-sm text-muted-foreground" />
@@ -59,8 +64,10 @@ export function ItemEditor({
       changedElsewhere={conflict.changedElsewhere}
       another={another}
       onAnotherChange={setAnother}
+      setUnsaved={discard.setUnsaved}
       onChangedElsewhere={conflict.reload}
       onSaved={() => setAdded((current) => current + 1)}
+      onLeave={askToClose}
       onClose={close}
     />
   );
@@ -79,7 +86,7 @@ export function ItemEditor({
           <IconButton
             label={t("app.close")}
             className="-mr-1.5 text-muted-foreground"
-            onClick={close}
+            onClick={askToClose}
           >
             <XIcon />
           </IconButton>
@@ -97,7 +104,7 @@ export function ItemEditor({
       open={editing !== null}
       closeOnOutsidePress={false}
       onOpenChange={(open) => {
-        if (!open) close();
+        if (!open) askToClose();
       }}
     >
       <DialogContent className="max-h-[90dvh] overflow-y-auto" closeLabel={t("app.close")}>

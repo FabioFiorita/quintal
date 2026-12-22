@@ -69,7 +69,9 @@ export function ListActions({ list, onSelect }: { list: ListDetail; onSelect: ()
   const { t, locale } = useLanguage();
   const navigate = useNavigate();
   const bulk = useBulkItems();
-  const remove = useDeleteOpenList(() => void navigate({ to: "/", replace: true }));
+  const remove = useDeleteOpenList(
+    () => void navigate({ to: "/", replace: true, ignoreBlocker: true }),
+  );
   const duplication = useDuplicateList();
   const newId = useNewId();
   const organize = useOrganize().open;

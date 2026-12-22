@@ -32,6 +32,7 @@ import { OrganizeProvider } from "../organize/organize.tsx";
 import { WorkspacePage } from "../workspace/page.tsx";
 import { AddItemForm } from "./add-item-form.tsx";
 import { ItemEditor, type Editing } from "./item-editor.tsx";
+import { useDiscardChanges } from "../../ui/discard-changes.tsx";
 import { ItemRow } from "./item-row.tsx";
 import { KanbanBoard } from "./kanban-board.tsx";
 import { ListActions } from "./list-actions.tsx";
@@ -61,6 +62,7 @@ function ListCanvas({ listId }: { listId: string }) {
   const [editing, setEditing] = useState<Editing | null>(null);
   const [selection, setSelection] = useState<string[] | null>(null);
   const [filterId, setFilterId] = useState<string>();
+  const discard = useDiscardChanges();
 
   const detail = list.data;
 
@@ -77,13 +79,17 @@ function ListCanvas({ listId }: { listId: string }) {
     selection === null ? null : selection.filter((id) => pool.some((item) => item.id === id));
   const shownEditing = editing ?? (foundItem === undefined ? null : { itemId: foundItem });
   const selectedId = shownEditing?.itemId;
-  const edit = (itemId: string) => setEditing({ itemId });
+  const show = (next: Editing) => discard.ask(() => setEditing(next));
+  const edit = (itemId: string) => {
+    if (itemId !== selectedId) show({ itemId });
+  };
   const editor = (
     <ItemEditor
       list={detail}
       me={me}
       editing={shownEditing}
       docked={docked}
+      discard={discard}
       onClose={() => {
         setEditing(null);
         if (foundItem !== undefined) void navigate({ search: {}, replace: true });
@@ -137,7 +143,7 @@ function ListCanvas({ listId }: { listId: string }) {
               list={detail}
               me={me}
               tagId={filter}
-              onDetails={(name) => setEditing({ tagId: filter, name })}
+              onDetails={(name) => show({ tagId: filter, name })}
             />
           )}
           <FailureNote failure={itemFailure} className="pb-2" />
@@ -159,6 +165,7 @@ function ListCanvas({ listId }: { listId: string }) {
             />
           ) : null}
           {docked ? null : editor}
+          {discard.question}
         </section>
       </WorkspacePage>
     </OrganizeProvider>

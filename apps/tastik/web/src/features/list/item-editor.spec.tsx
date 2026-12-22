@@ -55,8 +55,31 @@ describe("the item editor", () => {
     await userEvent.click(document.body, { position: { x: 2, y: 2 }, force: true });
     await nextPaint();
     await expect.element(field("Notes")).toHaveValue("Free range");
-    await dialog().getByRole("button", { name: "Close" }).click();
+  });
+
+  test("Close asks before losing what was typed, and doesn't ask when nothing changed", async () => {
+    const { items } = await openList([
+      { name: "Groceries", kind: "simple", items: [{ name: "Eggs" }] },
+    ]);
+    const close = () => dialog().getByRole("button", { name: "Close" }).click();
+    const question = page.getByRole("alertdialog", { name: "Discard changes?" });
+    await page.getByRole("button", { name: "Edit Eggs" }).click();
+    await field("Notes").fill("Free range");
+    await field("Notes").fill("");
+    await close();
     await expect.element(dialog()).not.toBeInTheDocument();
+    expect(question.query()).toBeNull();
+
+    await page.getByRole("button", { name: "Edit Eggs" }).click();
+    await field("Notes").fill("Free range");
+    await close();
+    await question.getByRole("button", { name: "Keep editing" }).click();
+    await expect.element(question).not.toBeInTheDocument();
+    await expect.element(field("Notes")).toHaveValue("Free range");
+    await userEvent.keyboard("{Escape}");
+    await question.getByRole("button", { name: "Discard" }).click();
+    await expect.element(dialog()).not.toBeInTheDocument();
+    expect((await items())[0]?.notes).toBe("");
   });
 
   test("refuses a link that isn't http or https", async () => {
@@ -178,6 +201,7 @@ describe("the item editor", () => {
     await save();
     await expect.element(field("Link")).toHaveAttribute("aria-invalid", "true");
     await dialog().getByRole("button", { name: "Close" }).click();
+    await page.getByRole("button", { name: "Discard" }).click();
     await expect.element(dialog()).not.toBeInTheDocument();
     await page.getByRole("button", { name: "Edit Laundry" }).click();
     await expect.element(field("Item name")).toHaveValue("Laundry");
