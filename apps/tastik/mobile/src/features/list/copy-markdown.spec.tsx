@@ -12,7 +12,10 @@ const wording = {
     showCompleted: "Show completed items",
     close: "Close",
     tag: "Tag",
+    flat: "420",
+    refund: "−18",
     taxi: "30.5",
+    total: "402",
   },
   "pt-BR": {
     menu: "Mais ações",
@@ -22,7 +25,10 @@ const wording = {
     showCompleted: "Mostrar itens concluídos",
     close: "Fechar",
     tag: "Etiqueta",
-    taxi: "30,5",
+    flat: "420,00",
+    refund: "−18,00",
+    taxi: "30,50",
+    total: "402,00",
   },
 } as const;
 
@@ -82,14 +88,14 @@ describe("copying a list as Markdown on the phone", () => {
       const rows = [
         "# Trip costs",
         "",
-        "- [ ] Flat: 420",
+        `- [ ] Flat: ${words.flat}`,
         `  - ${words.tag}: Lodging`,
         "  - Two nights",
         "    Pay at check-in",
         "  - https://example.com/flat",
-        "- [ ] Museum refund: −18",
+        `- [ ] Museum refund: ${words.refund}`,
       ];
-      const total = ["", "Total: 402"];
+      const total = ["", `Total: ${words.total}`];
       expect(copied.mock.calls).toEqual([
         [[...rows, `- [x] Taxi: ${words.taxi}`, ...total].join("\n")],
       ]);

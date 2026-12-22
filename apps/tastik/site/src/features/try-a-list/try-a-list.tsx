@@ -3,7 +3,7 @@
 import { around } from "@quintal/landing/contracts";
 import { ChoiceChips, type Choice } from "@quintal/landing/web";
 import { isDone, limits } from "@tastik/contracts";
-import { translator, type Locale, numbers } from "@tastik/i18n";
+import { translator, type Locale, itemPrices, numbers } from "@tastik/i18n";
 import { AmountInput } from "@tastik/web/amount-input";
 import { ListTotal } from "@tastik/web/list-total";
 import { useState, type FormEvent } from "react";
@@ -141,7 +141,7 @@ export function TryAList({ locale }: { locale: Locale }) {
         {entry.kind === "calculator" ? (
           <AmountInput
             value={entry.amount}
-            text={numbers(locale, "amount")(entry.amount)}
+            text={itemPrices(locale)(entry)}
             locale={locale}
             label={t("list.amount", { name: entry.name })}
             min={-limits.amount}

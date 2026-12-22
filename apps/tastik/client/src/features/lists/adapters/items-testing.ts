@@ -17,7 +17,7 @@ export function itemTests(test: ClientTest) {
     const expected = {
       simple: { kind: "simple", done: false },
       stepper: { kind: "stepper", done: false, count: 1, step: 1 },
-      calculator: { kind: "calculator", done: false, amount: 0 },
+      calculator: { kind: "calculator", done: false, count: 1, amount: 0 },
       kanban: { kind: "kanban", stage: "todo" },
     } as const;
     const me = (await client.session())?.account.id;
@@ -60,9 +60,10 @@ export function itemTests(test: ClientTest) {
       await client.createItem(calculator.id, {
         id: client.newId(),
         name: "Refund",
+        count: 2,
         amount: -24.5,
       }),
-    ).toMatchObject({ amount: -24.5 });
+    ).toMatchObject({ count: 2, amount: -24.5 });
     const kanban = await listOf("kanban");
     expect(
       await client.createItem(kanban.id, { id: client.newId(), name: "Plumber", stage: "doing" }),
@@ -278,6 +279,30 @@ export function itemTests(test: ClientTest) {
       card.id,
       cardCopy.id,
     ]);
+  });
+
+  test("an item that was counted keeps its count when it gets a price", async ({
+    client,
+    listOf,
+  }) => {
+    const list = await listOf("multi");
+    const coffee = await client.createItem(list.id, {
+      id: client.newId(),
+      name: "Coffee",
+      kind: "stepper",
+      count: 3,
+    });
+    expect(
+      await client.updateItem(list.id, coffee.id, {
+        kind: "calculator",
+        amount: 5.9,
+        version: coffee.version,
+      }),
+    ).toMatchObject({ count: 3, amount: 5.9 });
+    expect(await client.updateItem(list.id, coffee.id, { count: 4 })).toMatchObject({
+      count: 4,
+      version: coffee.version + 1,
+    });
   });
 
   test("changes an item's kind in a multi list, converting its state", async ({

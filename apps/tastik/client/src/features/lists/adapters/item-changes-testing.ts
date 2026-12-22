@@ -100,6 +100,23 @@ export function itemChangeTests(test: ClientTest) {
     expect((await client.getList(list.id)).items).toMatchObject([{ name: "Mint", count: 3 }]);
   });
 
+  test("an app version from before prices had a count can undo adding one", async ({
+    client,
+    listOf,
+  }) => {
+    const list = await listOf("calculator");
+    const { id, version, updatedAt } = await client.createItem(list.id, {
+      id: client.newId(),
+      name: "Mint",
+      amount: 4,
+    });
+    const undone = await client.bulkItems(list.id, {
+      action: "undoAdd",
+      expected: [{ id, version, updatedAt, state: false, count: null }],
+    });
+    expect(undone.items).toEqual([]);
+  });
+
   test("undo an addition only when the entire batch is unchanged", async ({ client, listOf }) => {
     const list = await listOf("simple");
     const add = (name: string) => client.createItem(list.id, { id: client.newId(), name });

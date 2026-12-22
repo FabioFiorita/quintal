@@ -51,7 +51,7 @@ describe("a list on the phone", () => {
             name: "Groceries",
             kind: "calculator",
             items: [
-              { name: "Coffee", amount: 18.5 },
+              { name: "Coffee", count: 2, amount: 9.25 },
               { name: "Cheese", amount: 32 },
             ],
           },
@@ -68,13 +68,13 @@ describe("a list on the phone", () => {
   );
 
   test.each([
-    { locale: "en", spoken: "Flat, 3 nights, amount 420.5" },
-    { locale: "pt-BR", spoken: "Flat, 3 nights, valor 420,50" },
+    { locale: "en", spoken: "Flat, amount 3 × 420.5" },
+    { locale: "pt-BR", spoken: "Flat, valor 3 × 420,50" },
   ] as const)("an amount is read out with its item in $locale", async ({ locale, spoken }) => {
     await show(<FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />, {
       locale,
       lists: [
-        { name: "Trip", kind: "calculator", items: [{ name: "Flat, 3 nights", amount: 420.5 }] },
+        { name: "Trip", kind: "calculator", items: [{ name: "Flat", count: 3, amount: 420.5 }] },
       ],
     });
     await page.getByRole("button", { name: spoken, exact: true }).click();

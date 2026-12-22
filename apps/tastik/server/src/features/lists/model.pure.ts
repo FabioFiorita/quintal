@@ -96,7 +96,7 @@ interface ItemBase {
 export type Item =
   | (ItemBase & { kind: "simple"; done: boolean })
   | (ItemBase & { kind: "stepper"; done: boolean; count: number; step: number })
-  | (ItemBase & { kind: "calculator"; done: boolean; amount: number })
+  | (ItemBase & { kind: "calculator"; done: boolean; count: number; amount: number })
   | (ItemBase & { kind: "kanban"; stage: Stage });
 
 export interface Tag {
@@ -250,7 +250,7 @@ export interface ListRules {
   newItemDefaults: {
     simple: { done: boolean };
     stepper: { done: boolean; count: number; step: number };
-    calculator: { done: boolean; amount: number };
+    calculator: { done: boolean; count: number; amount: number };
     kanban: { stage: Stage };
   };
 }

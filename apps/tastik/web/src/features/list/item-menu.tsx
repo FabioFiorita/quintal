@@ -1,5 +1,5 @@
 import { useDeleteItem, useDuplicateItem, useNewId } from "@tastik/client";
-import type { Item } from "@tastik/contracts";
+import { costOf, type Item } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
 import { Fragment, useState, type ComponentProps, type ReactNode } from "react";
 import { useLanguage } from "../../language.tsx";
@@ -42,7 +42,7 @@ export interface ItemActions {
 
 function valueOf(item: Item) {
   if (item.kind === "stepper") return item.count;
-  if (item.kind === "calculator") return item.amount;
+  if (item.kind === "calculator") return costOf(item);
   return undefined;
 }
 

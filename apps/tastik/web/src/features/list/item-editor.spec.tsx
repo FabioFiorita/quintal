@@ -248,6 +248,20 @@ describe("the item editor", () => {
     await expect.poll(items).toMatchObject([{ kind: "calculator", amount: 0 }]);
   });
 
+  test("adds up how many of a price", async () => {
+    const { items } = await openList([
+      { name: "Groceries", kind: "calculator", items: [{ name: "Coffee", amount: 5.9 }] },
+    ]);
+    await page.getByRole("button", { name: "Edit Coffee" }).click();
+    await field("Count").fill("3");
+    await save();
+    await expect
+      .element(page.getByRole("button", { name: "Coffee, amount" }))
+      .toHaveTextContent("3 × 5.9");
+    await expect.element(page.getByText("17.7", { exact: true })).toBeVisible();
+    await expect.poll(items).toMatchObject([{ count: 3, amount: 5.9 }]);
+  });
+
   test("duplicates a ticked item as an unticked copy and copies its title", async () => {
     const { items } = await openList([
       { name: "Errands", kind: "simple", items: [{ name: "Post", done: true, notes: "Stamps" }] },

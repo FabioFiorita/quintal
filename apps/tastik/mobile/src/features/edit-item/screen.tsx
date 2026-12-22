@@ -123,13 +123,21 @@ function ItemFields({
         </>
       ) : null}
       {draft.kind === "calculator" ? (
-        <TextField
-          label={t("list.amountField")}
-          value={draft.amount}
-          onChange={(amount) => set({ amount })}
-          keyboard="decimal"
-          error={errorFor("number")}
-        />
+        <>
+          <TextField
+            label={t("list.amountField")}
+            value={draft.amount}
+            onChange={(amount) => set({ amount })}
+            keyboard="decimal"
+          />
+          <TextField
+            label={t("editItem.count")}
+            value={draft.count}
+            onChange={(count) => set({ count })}
+            keyboard="decimal"
+            error={errorFor("number")}
+          />
+        </>
       ) : null}
       {draft.kind === "kanban" ? (
         <>
@@ -234,7 +242,7 @@ function ItemEditor({
         changes: {
           ...rest,
           ...(listKind === "multi" && changedKind ? { kind } : {}),
-          count: original.kind === "stepper" && count === original.count ? undefined : count,
+          count: "count" in original && count === original.count ? undefined : count,
           stage: original.kind === "kanban" && stage === original.stage ? undefined : stage,
           version: original.version,
         },

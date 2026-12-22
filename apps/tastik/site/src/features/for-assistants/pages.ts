@@ -1,6 +1,6 @@
 import { homeMarkdown } from "@quintal/landing/pages";
 import { sitePath } from "@tastik/i18n/site";
-import { translator, type Locale, numbers } from "@tastik/i18n";
+import { translator, type Locale, itemPrices, numbers } from "@tastik/i18n";
 import { landing } from "../home/landing.ts";
 import { choiceKinds, examples, listChoices } from "../try-a-list/examples.ts";
 import { listTotal } from "@tastik/contracts";
@@ -15,7 +15,7 @@ function row(entry: Item, locale: Locale): string {
     case "stepper":
       return `- [${entry.done ? "x" : " "}] ${entry.name}: ${number(entry.value)}`;
     case "calculator":
-      return `- [${entry.done ? "x" : " "}] ${entry.name}: ${numbers(locale, "amount")(entry.amount)}`;
+      return `- [${entry.done ? "x" : " "}] ${entry.name}: ${itemPrices(locale)(entry)}`;
     case "kanban":
       return `- ${entry.name} (${t(`try.stage.${entry.stage}`)})`;
   }

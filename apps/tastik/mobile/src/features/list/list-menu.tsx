@@ -6,7 +6,7 @@ import {
   useNewId,
 } from "@tastik/client";
 import type { ListDetail } from "@tastik/contracts";
-import { numbers } from "@tastik/i18n";
+import { itemPrices, numbers } from "@tastik/i18n";
 import { useRouter, type Href } from "expo-router";
 import { useState } from "react";
 import { Alert, View } from "react-native";
@@ -55,6 +55,7 @@ export function ListMenu({
       tag: t("copyList.tag"),
       total: t("try.total"),
       number: numbers(locale),
+      price: itemPrices(locale),
     });
     copyText(markdown)
       .then(() => setCopied(true))

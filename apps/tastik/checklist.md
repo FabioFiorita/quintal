@@ -274,9 +274,9 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### LST-13 Show the total
 
-- Does: A per-list switch, on by default for Calculator. The total adds the amounts of unticked rows ("what's left"). Once an amount is ticked, it shows two: Ticked and Left. Stepper counts never add into either.
+- Does: A per-list switch, on by default for Calculator. The total adds the amounts of unticked rows ("what's left"), each times its count. Once an amount is ticked, it shows two: Ticked and Left. Stepper counts never add into either.
 - Surfaces: web, ios, desktop, server
-- Check: 420, 35 and −12 → Total 443; tick 35 → Ticked 35 and Left 408; a Multi list with a stepper row at 6 and an amount of 10 → Total 10.
+- Check: 420, 35 and −12 → Total 443; tick 35 → Ticked 35 and Left 408; set the count of 420 to 2 → Left 828; a Multi list with a stepper row at 6 and an amount of 10 → Total 10.
 
 ### LST-14 Sort items in a list
 
@@ -328,7 +328,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### ITM-5 Edit an item
 
-- Does: The editor has name, notes, link, tag, attachments and the kind's fields (count and step, amount, stage), plus Delete.
+- Does: The editor has name, notes, link, tag, attachments and the kind's fields (count and step, amount and count, stage), plus Delete.
 - Surfaces: web, ios, desktop, server
 - Check: open an item → rename it and change the step → both are saved after a reload.
 
@@ -428,9 +428,9 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### KND-3 Calculator (site promises this)
 
-- Does: An amount per row, negatives allowed ("A refund is just a minus"), with a total (LST-13).
+- Does: An amount per row, negatives allowed ("A refund is just a minus"), with a total (LST-13). A row can hold how many at that amount (1 when new): set the count in the editor, or type "coffee 3 x 5.90" on the phone, and it shows 3 × 5.9. The Home Screen widget shows the product.
 - Surfaces: web, ios, desktop, server
-- Check: 420, 35 and −12 → Total 443.
+- Check: 420, 35 and −12 → Total 443; an amount of 5.9 with a count of 3 → the row says 3 × 5.9 and the total grows by 17.7.
 
 ### KND-4 Reverse signs
 

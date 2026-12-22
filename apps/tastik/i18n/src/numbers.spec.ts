@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { amountInput, fileSizes, numbers } from "./numbers.ts";
+import { amountInput, fileSizes, itemPrices, numbers } from "./numbers.ts";
 
 describe("numbers", () => {
   it("formats Brazilian amounts separately from quantities and keeps editable precision", () => {
@@ -14,6 +14,13 @@ describe("numbers", () => {
   it("writes a negative amount with a minus sign, not a hyphen", () => {
     expect(numbers("en")(-24)).toBe("−24");
     expect(numbers("pt-BR")(-36.8)).toBe("−36,8");
+  });
+
+  it("writes how many only when there isn't exactly one", () => {
+    expect(itemPrices("pt-BR")({ amount: 5.9, count: 3 })).toBe("3 × 5,90");
+    expect(itemPrices("en")({ amount: 5.9, count: 0.5 })).toBe("0.5 × 5.9");
+    expect(itemPrices("en")({ amount: 5.9, count: 1 })).toBe("5.9");
+    expect(itemPrices("en")({ amount: 5.9 })).toBe("5.9");
   });
 
   it("groups and rounds the way each language does", () => {

@@ -1,5 +1,5 @@
-import type { NewItem } from "@tastik/contracts";
-import { numbers } from "@tastik/i18n";
+import { costOf, type NewItem } from "@tastik/contracts";
+import { itemPrices, numbers } from "@tastik/i18n";
 import { useRef } from "react";
 import { ScrollView, View, type ScrollViewInstance } from "react-native";
 import { Button, Enter, Text, useLanguage } from "../../ui/index.ts";
@@ -24,7 +24,7 @@ export function UnderstoodItems({
   const rows = useRef<ScrollViewInstance>(null);
   const number = numbers(locale);
   const money = numbers(locale, "amount");
-  const total = items.reduce((sum, item) => sum + (item.amount ?? 0), 0);
+  const total = items.reduce((sum, item) => sum + costOf({ amount: 0, ...item }), 0);
 
   return (
     <>
@@ -54,7 +54,7 @@ export function UnderstoodItems({
                   ? number(item.count ?? 1)
                   : item.amount === undefined
                     ? undefined
-                    : money(item.amount)
+                    : itemPrices(locale)({ amount: item.amount, count: item.count })
               }
             />
           </Enter>

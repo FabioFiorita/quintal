@@ -35,6 +35,7 @@ test("sends only the fields of the kind the item changes to", () => {
     url: "https://www.example.com/eggs",
     kind: "calculator",
     tagId: null,
+    count: 12,
     amount: 0,
   });
 });
