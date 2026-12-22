@@ -148,6 +148,18 @@ describe("the item panel beside the list", () => {
     await expect.element(quickAdd).toHaveValue("");
   });
 
+  test("a name typed in the list fills the empty new item that is already open", async () => {
+    await openGroceries();
+    const quickAdd = page.getByRole("textbox", { name: "New item" });
+    await quickAdd.click();
+    await userEvent.keyboard("{Shift>}{Enter}{/Shift}");
+    await expect.element(itemName()).toHaveValue("");
+    await quickAdd.fill("Bread");
+    await quickAdd.click();
+    await userEvent.keyboard("{Shift>}{Enter}{/Shift}");
+    await expect.element(itemName()).toHaveValue("Bread");
+  });
+
   test("a save that ends late leaves the next item open", async () => {
     const { client, listId } = await openGroceries();
     const save = client.holdNext("updateItem");
@@ -155,7 +167,7 @@ describe("the item panel beside the list", () => {
     await notes().fill("Free range");
     await button("Save").click();
     await button("Edit Milk").click();
-    await answer("Discard");
+    await expect.element(itemName()).toHaveValue("Milk");
     await notes().fill("Two bottles");
     save();
     await expect

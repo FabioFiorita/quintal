@@ -175,7 +175,7 @@ describe("the list settings in New list match Edit list", () => {
 });
 
 describe("the list form's checks", () => {
-  const { open } = useTestApp(1280);
+  const { state, open } = useTestApp(1280);
   const invalidName = {
     en: "Give it a name, up to 120 characters.",
     "pt-BR": "Dê um nome, com até 120 caracteres.",
@@ -240,6 +240,28 @@ describe("the list form's checks", () => {
     await answer("Discard");
     await expect.element(editing).not.toBeInTheDocument();
     expect((await client.getList(trip)).name).toBe("Trip");
+  });
+
+  test("Discard on the way back empties New list, which stays open", async () => {
+    const client = open("/", {
+      lists: [
+        { name: "Trip", kind: "simple" },
+        { name: "Chores", kind: "simple" },
+      ],
+    });
+    const { router } = state.router;
+    const [first, second] = (await client.listLists()).map((list) => list.id);
+    const go = (listId = "") => router.navigate({ to: "/lists/$listId", params: { listId } });
+    await go(first);
+    await page.getByRole("button", { name: "New list" }).first().click();
+    const creating = page.getByRole("dialog", { name: "New list" });
+    await creating.getByRole("button", { name: "Name it" }).click();
+    const name = creating.getByRole("textbox", { name: "Name", exact: true });
+    await name.fill("Pantry");
+    void go(second);
+    await page.getByRole("button", { name: "Discard", exact: true }).click();
+    await expect.poll(() => router.state.location.pathname).toBe(`/lists/${second}`);
+    await expect.element(name).toHaveValue("");
   });
 
   test("starts empty again when New list reopens after a refused name", async () => {

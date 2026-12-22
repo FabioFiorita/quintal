@@ -293,7 +293,7 @@ export function ItemForm(props: ItemFormProps) {
   const duplication = useDuplicateItem();
   const { form, failure } = useItemForm(props);
   const edited = useSelector(form.store, (state) => !state.isDefaultValue);
-  useUnsaved(edited || Boolean(name), props.setUnsaved);
+  useUnsaved((edited || Boolean(name)) && !update.isPending, props.setUnsaved);
   const files = useAttachFiles(list.id);
   const { dropping, ...incomingFiles } = useIncomingFiles(
     item === undefined ? undefined : (incoming) => void files.attach(item.id, attachable(incoming)),

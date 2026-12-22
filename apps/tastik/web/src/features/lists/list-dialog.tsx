@@ -63,6 +63,7 @@ export function ListDialog({
   const form = {
     field,
     ask: discard.ask,
+    discards: discard.discards,
     setUnsaved: discard.setUnsaved,
     onDone: () => discard.leave(close),
   };
@@ -195,10 +196,11 @@ type ListFormApi = ReturnType<typeof useListForm>["form"];
 function NewList({
   aiFeatures,
   ask,
+  discards,
   field,
   setUnsaved,
   onDone,
-}: Omit<ListFormProps, "list"> & { aiFeatures: boolean; ask: Ask }) {
+}: Omit<ListFormProps, "list"> & { aiFeatures: boolean; ask: Ask; discards: number }) {
   const { t } = useLanguage();
   const freeLists = useV4ActiveLists().data;
   const showCreated = useShowCreated(onDone);
@@ -226,7 +228,7 @@ function NewList({
 
   if (way === "name") {
     return (
-      <ListForm field={field} setUnsaved={setUnsaved} onDone={onDone}>
+      <ListForm key={discards} field={field} setUnsaved={setUnsaved} onDone={onDone}>
         {wayChoice}
       </ListForm>
     );
@@ -238,6 +240,7 @@ function NewList({
       </DialogHeader>
       {wayChoice}
       <ListChat
+        key={discards}
         field={field}
         setUnsaved={setUnsaved}
         onNameIt={() => setWay("name")}
