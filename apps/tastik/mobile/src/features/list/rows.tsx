@@ -26,12 +26,14 @@ export function ItemRow({
   hideCheckbox,
   draggable = false,
   stageHeading = false,
+  tag,
   addedBy,
 }: {
   item: Item;
   hideCheckbox: boolean;
   draggable?: boolean;
   stageHeading?: boolean;
+  tag?: string;
   addedBy?: string;
 }) {
   const { t, locale } = useLanguage();
@@ -79,6 +81,7 @@ export function ItemRow({
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t("list.editItem", { name: item.name })}
+              accessibilityValue={{ text: tag }}
               onPress={edit}
               onLongPress={() => setMenuOpen(true)}
               className="flex-1 justify-center py-2"
@@ -90,6 +93,13 @@ export function ItemRow({
                 <Text variant="quiet" lines={1}>
                   {t(`try.stage.${item.stage}`)}
                 </Text>
+              ) : null}
+              {tag ? (
+                <View className="my-0.5 self-start rounded-full bg-muted px-2.5">
+                  <Text variant="quiet" lines={1}>
+                    {tag}
+                  </Text>
+                </View>
               ) : null}
               {firstNote ? (
                 <Text variant="quiet" lines={1}>

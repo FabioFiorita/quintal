@@ -147,6 +147,7 @@ export function BoardCard({
   hint,
   arriving,
   open,
+  detail,
   children,
   className,
   ...props
@@ -156,6 +157,7 @@ export function BoardCard({
   hint: string;
   arriving?: boolean;
   open?: { label: string; onOpen: () => void };
+  detail?: ReactNode;
   children?: ReactNode;
 }) {
   return (
@@ -169,18 +171,21 @@ export function BoardCard({
         className,
       )}
     >
-      {open === undefined ? (
-        <span className="flex-1">{label}</span>
-      ) : (
-        <button
-          type="button"
-          aria-label={open.label}
-          onClick={open.onOpen}
-          className="min-w-0 flex-1 text-left outline-none focus-visible:underline"
-        >
-          <span className="block wrap-anywhere">{label}</span>
-        </button>
-      )}
+      <div className="grid min-w-0 flex-1 justify-items-start gap-1">
+        {open === undefined ? (
+          <span>{label}</span>
+        ) : (
+          <button
+            type="button"
+            aria-label={open.label}
+            onClick={open.onOpen}
+            className="w-full text-left outline-none focus-visible:underline"
+          >
+            <span className="block wrap-anywhere">{label}</span>
+          </button>
+        )}
+        {detail}
+      </div>
       {children}
       <span
         aria-hidden="true"
