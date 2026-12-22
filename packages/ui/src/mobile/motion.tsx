@@ -240,10 +240,12 @@ export function WaitingBar({
   label,
   expected,
   done = false,
+  onMuted = false,
 }: {
   label: string;
   expected: number;
   done?: boolean;
+  onMuted?: boolean;
 }) {
   const props = useFilledProps(done, expected);
   return (
@@ -252,7 +254,7 @@ export function WaitingBar({
       accessibilityRole="progressbar"
       accessibilityLabel={label}
       accessibilityState={{ busy: !done }}
-      className="h-2.5 self-stretch overflow-hidden rounded-full bg-muted"
+      className={`h-2.5 self-stretch overflow-hidden rounded-full ${onMuted ? "bg-selected/20" : "bg-muted"}`}
     >
       <Animated.View {...props}>
         <View className="h-full rounded-full bg-selected" />

@@ -30,6 +30,7 @@ export function Text({
   children,
   center = false,
   struck = false,
+  fill = false,
   lines,
   selectable = false,
   largestScale,
@@ -38,6 +39,7 @@ export function Text({
   children: ReactNode;
   center?: boolean;
   struck?: boolean;
+  fill?: boolean;
   lines?: number;
   selectable?: boolean;
   largestScale?: number;
@@ -50,8 +52,8 @@ export function Text({
       numberOfLines={lines}
       selectable={selectable}
       maxFontSizeMultiplier={largestScale}
-      textBreakStrategy="balanced"
-      lineBreakStrategyIOS="push-out"
+      textBreakStrategy={fill ? "highQuality" : "balanced"}
+      lineBreakStrategyIOS={fill ? "standard" : "push-out"}
       className={`${variants[variant]} ${center ? "text-center" : ""} ${struck ? "text-muted-foreground line-through" : ""}`}
       accessibilityRole={roles[variant]}
       accessibilityLiveRegion={variant === "error" ? "polite" : undefined}

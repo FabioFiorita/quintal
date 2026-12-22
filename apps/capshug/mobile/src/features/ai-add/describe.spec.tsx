@@ -199,6 +199,21 @@ describe("the chat that adds a medicine", () => {
     ]);
   });
 
+  test("a keyboard that sends Enter twice answers once", async () => {
+    await show(chatStep, {
+      before: async (local) => local.ai.answer(messageRead([read({ amount: null })])),
+    });
+    await say(sentence);
+    await expect.element(button("2 pills")).toBeVisible();
+    await message().fill("2");
+    const field = message().element();
+    for (const _ of [1, 2]) {
+      field.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    }
+    await expect.element(button(t("medicineChat.dontCount"))).toBeVisible();
+    expect(said("2").elements()).toHaveLength(1);
+  });
+
   test("a correction goes with the medicine so far and changes its card, and any other text is an answer to the question", async () => {
     const sent: unknown[] = [];
     const { client } = await show(chatStep, {

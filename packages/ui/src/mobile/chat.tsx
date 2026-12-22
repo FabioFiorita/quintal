@@ -53,9 +53,9 @@ export function AppBubble({ mark, children }: { mark?: ReactNode; children: Reac
     <FromApp mark={mark}>
       <View
         accessibilityLiveRegion="polite"
-        className={`max-w-full self-start rounded-3xl bg-muted px-4 py-3 ${mark ? "rounded-tl-md" : ""}`}
+        className={`max-w-[94%] self-start rounded-3xl bg-muted px-4 py-3 ${mark ? "rounded-tl-md" : ""}`}
       >
-        {typeof children === "string" ? <Text>{children}</Text> : children}
+        {typeof children === "string" ? <Text fill>{children}</Text> : children}
       </View>
     </FromApp>
   );
@@ -90,9 +90,7 @@ export function ThinkingBubble({
         className="gap-3 rounded-3xl rounded-tl-md bg-muted px-4 py-4"
       >
         <Text variant="amount">{title}</Text>
-        <View className="rounded-full bg-background">
-          <WaitingBar label={title} expected={expected} />
-        </View>
+        <WaitingBar label={title} expected={expected} onMuted />
         <View className="flex-row items-center gap-2.5">
           <ActivityIndicator size="small" colorClassName="accent-selected" />
           <View className="flex-1">

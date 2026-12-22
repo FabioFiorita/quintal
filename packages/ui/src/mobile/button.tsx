@@ -84,16 +84,16 @@ export function Button({
       disabled={press.disabled}
       hitSlop={sizes[size].hitSlop}
       onPress={onPress}
-      className={`items-center justify-center ${padding} ${sizes[size].box} ${kinds[kind].box} ${press.dimmed}`}
+      className={`flex-row items-center justify-center gap-2 ${padding} ${sizes[size].box} ${kinds[kind].box} ${press.dimmed}`}
     >
       {icon ? (
-        <View className={`absolute left-5 ${press.content}`}>
-          <Icon name={icon} tone={kind === "primary" ? "onAction" : "text"} />
+        <View className={press.content}>
+          <Icon name={icon} size={20} tone={kind === "primary" ? "onAction" : "text"} />
         </View>
       ) : null}
       <Text
         maxFontSizeMultiplier={largestScale}
-        className={`text-center font-sans font-semibold ${sizes[size].label} ${kinds[kind].label} ${press.content}`}
+        className={`shrink text-center font-sans font-semibold ${sizes[size].label} ${kinds[kind].label} ${press.content}`}
       >
         {label}
       </Text>

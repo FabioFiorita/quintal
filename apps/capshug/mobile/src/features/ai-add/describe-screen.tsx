@@ -39,8 +39,10 @@ function Welcome() {
     <>
       <AppBubble mark={mark}>{t("medicineChat.hello")}</AppBubble>
       <AppBubble>
-        <Text>{t("medicineChat.helloDetail")}</Text>
-        <Text variant="amount">{t("aiAdd.sentenceExample")}</Text>
+        <Text fill>{t("medicineChat.helloDetail")}</Text>
+        <Text variant="amount" fill>
+          {t("aiAdd.sentenceExample")}
+        </Text>
       </AppBubble>
       <FromApp>
         <Text variant="quiet">{t("medicineChat.helloMany")}</Text>
@@ -66,17 +68,23 @@ function useMessage() {
   const dictation = useDictation(speech, locale);
   const [text, setText] = useState("");
   const [spoken, setSpoken] = useState(false);
+  const unsent = useRef("");
+
+  function write(next: string) {
+    unsent.current = next.slice(0, limits.draftTextLength);
+    setText(unsent.current);
+  }
 
   function type(typed: string) {
     dictation.dismiss();
-    setText(typed.slice(0, limits.draftTextLength));
+    write(typed);
     if (typed.trim() === "") setSpoken(false);
   }
 
   function listen() {
     const before = text.trim();
     dictation.start((heard) => {
-      setText([before, heard].filter(Boolean).join(" ").slice(0, limits.draftTextLength));
+      write([before, heard].filter(Boolean).join(" "));
       setSpoken(true);
     });
   }
@@ -87,9 +95,11 @@ function useMessage() {
     type,
     listen,
     dictation,
-    clear: () => {
-      setText("");
+    take: () => {
+      const taken = unsent.current.trim();
+      write("");
       setSpoken(false);
+      return taken;
     },
   };
 }
@@ -120,7 +130,7 @@ export function DescribeScreen() {
   function send() {
     const number = typedNumber(question, written);
     if (number !== null) {
-      message.clear();
+      if (message.take() === "") return;
       chat.answer(formatAmount(number, locale), (medicine) =>
         question?.about === "stock"
           ? withStock(medicine, number, locale)
@@ -129,9 +139,10 @@ export function DescribeScreen() {
       return;
     }
     void afterNotice(() => {
-      message.clear();
+      const sending = message.take();
+      if (sending === "") return;
       setPicked([]);
-      chat.send(written, message.via);
+      chat.send(sending, message.via);
     });
   }
 
@@ -204,7 +215,7 @@ export function DescribeScreen() {
   const pinned = (
     <>
       {problem ? <Text variant="error">{problem}</Text> : null}
-      {action ? <Button {...action} /> : null}
+      {action ? <Button key={action.label} {...action} /> : null}
     </>
   );
 
