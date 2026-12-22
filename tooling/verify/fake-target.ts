@@ -1,6 +1,6 @@
 import { VerifyCli, type VerifyRun } from "./verify-cli.ts";
 
-const [stateRoot, ...args] = process.argv.slice(2);
+const [stateRoot = "", ...args] = process.argv.slice(2);
 
 class FakeTarget extends VerifyCli {
   protected async checkDependencies() {}

@@ -8,7 +8,7 @@ export const tastik: SiteApp = {
   features: new URL("features.ts", site),
   buildEnv: { PUBLIC_TASTIK_INTEGRATIONS: "local" },
   commands: (browser, readRun) => {
-    const command = browser.command.bind(browser, readRun);
+    const command = browser.commandFor(readRun);
     return {
       drag: {
         usage: "drag <card> <column>",

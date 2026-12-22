@@ -77,7 +77,7 @@ async function sendBatch(post: Post, batch: readonly PushMessage[]): Promise<Pus
       console.error("Expo refused a batch of pushes", response.status, errors?.[0]?.code);
       return failed;
     }
-    const { data } = (await response.json()) as { data?: ExpoTicket[] };
+    const { data } = await response.json<{ data?: ExpoTicket[] }>();
     return batch.map((_message, index) => outcomeOf(data?.[index]));
   } catch (error) {
     console.error("Couldn't reach Expo to send pushes", error);
@@ -96,7 +96,7 @@ async function receiptBatch(post: Post, tickets: readonly string[]) {
       name: pushServiceUnreachable,
     });
   }
-  const { data } = (await response.json()) as { data?: Record<string, ExpoResult> };
+  const { data } = await response.json<{ data?: Record<string, ExpoResult> }>();
   return tickets.flatMap((ticket): [string, PushReceipt][] => {
     const receipt = data?.[ticket];
     return receipt === undefined ? [] : [[ticket, receiptOf(receipt)]];

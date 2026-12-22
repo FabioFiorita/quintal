@@ -3,9 +3,9 @@ import { useSyncExternalStore, type ComponentType, type ReactNode } from "react"
 type ThemeName = "light" | "dark";
 type ThemeVariables = Record<ThemeName, Record<string, string>>;
 
-const appearance = {
-  theme: "light" as ThemeName,
-  variables: { light: {}, dark: {} } as ThemeVariables,
+const appearance: { theme: ThemeName; variables: ThemeVariables } = {
+  theme: "light",
+  variables: { light: {}, dark: {} },
 };
 const listeners = new Set<() => void>();
 

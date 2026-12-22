@@ -154,7 +154,7 @@ export function keepAlarmsCurrent({
     return running;
   }
 
-  const stopChanges = onScheduleChange(client, queryClient, refresh, fallback);
+  const stopChanges = onScheduleChange(client, queryClient, () => void refresh(), fallback);
   const stopAccess = queryClient.getQueryCache().subscribe((event) => {
     if (event.type !== "updated" || event.action.type !== "success") return;
     if (

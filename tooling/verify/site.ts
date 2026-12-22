@@ -119,7 +119,7 @@ export class VerifySite extends VerifyCli {
     return {
       features: featuresCommand(this.#app.features),
       ...browser.commands(readRun),
-      inspect: browser.command(readRun, "inspect", 0, () => [
+      inspect: browser.commandFor(readRun)("inspect", 0, () => [
         "eval",
         `({
           path: location.pathname,
@@ -133,8 +133,7 @@ export class VerifySite extends VerifyCli {
           hydrated: document.querySelectorAll("astro-island:not([ssr])").length,
         })`,
       ]),
-      "call-to-action": browser.command(
-        readRun,
+      "call-to-action": browser.commandFor(readRun)(
         "call-to-action <place> <label>",
         2,
         ([place, label]) => [

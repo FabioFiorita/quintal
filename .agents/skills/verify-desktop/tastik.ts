@@ -22,7 +22,7 @@ export const tastik: DesktopApp = {
   sandboxMode,
   handOverLink,
   commands: (browser, readRun) => {
-    const command = browser.command.bind(browser, readRun);
+    const command = browser.commandFor(readRun);
     return {
       inspect: command("inspect", 0, () => [
         "eval",

@@ -90,7 +90,11 @@ export function DevicesScreen({ app }: { app: SettingsApp }) {
       return (
         <FormScreen>
           <Text variant="error">{t("devices.loadFailed")}</Text>
-          <Button kind="secondary" label={t("devices.tryAgain")} onPress={() => list.refetch()} />
+          <Button
+            kind="secondary"
+            label={t("devices.tryAgain")}
+            onPress={() => void list.refetch()}
+          />
         </FormScreen>
       );
     }

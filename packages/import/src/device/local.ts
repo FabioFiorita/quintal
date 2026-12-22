@@ -1,4 +1,4 @@
-import type { OldAppData, OldFileContents, OldFiles, OldRow, OldSettings } from "./old-app-data.ts";
+import type { OldAppData, OldFileContents, OldRow, OldSettings } from "./old-app-data.ts";
 
 export interface OldAppFixture {
   readonly files: Readonly<Record<string, Readonly<Record<string, readonly OldRow[]>>>>;
@@ -33,7 +33,7 @@ export function createLocalOldAppData(start: OldAppFixture = noOldApp) {
             )
           : null;
       }
-      return found as OldFiles;
+      return found;
     },
     async settings(keys) {
       const { settings } = fixture;

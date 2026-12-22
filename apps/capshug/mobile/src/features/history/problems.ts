@@ -9,6 +9,8 @@ export function problemMessage(t: Translate, error: unknown): string {
         return t("history.doseGone");
       case "refill_not_found":
         return t("history.refillGone");
+      default:
+        return doseProblem(t, error);
     }
   }
   return doseProblem(t, error);

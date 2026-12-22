@@ -5,6 +5,13 @@
   },
   "rules": {
     "typescript/await-thenable": "warn",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-floating-promises": "error",
+    "typescript/no-misused-promises": "error",
+    "typescript/switch-exhaustiveness-check": [
+      "error",
+      { "considerDefaultExhaustiveForUnions": true }
+    ],
     "typescript/no-deprecated": [
       "error",
       {
@@ -15,6 +22,13 @@
     "import-boundaries/imports": "error"
   },
   "overrides": [
+    {
+      "files": ["apps/*/*/src/**/*.{ts,tsx}", "packages/*/src/**/*.{ts,tsx}"],
+      "excludeFiles": ["**/*.spec.{ts,tsx}", "**/testing/**", "**/*testing.{ts,tsx}"],
+      "rules": {
+        "typescript/no-unnecessary-type-assertion": "error"
+      }
+    },
     {
       "files": ["apps/*/*/src/**/*.{ts,tsx}", "packages/*/src/**/*.{ts,tsx}"],
       "excludeFiles": [
