@@ -17,8 +17,7 @@
         "packages/ui/src/ui/shadcn/**",
         "**/*.gen.ts",
         "apps/tastik/web/src/testing.tsx",
-        "packages/api/src/testing/d1.ts",
-        "packages/onboarding/src/web/onboarding-flow.tsx"
+        "packages/api/src/testing/d1.ts"
       ],
       "rules": {
         "eslint/complexity": ["error", 20]
