@@ -56,7 +56,6 @@ export {
   Enter,
   ScanLine,
   WaitingPanel,
-  SentenceBeingRead,
   MultiChoice,
   useBeats,
   useLoop,

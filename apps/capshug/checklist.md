@@ -159,35 +159,35 @@ New customers need a subscription. The yearly plan offers a free week to eligibl
 - Check: phone: pick a fixture box photo with the local AI adapter → the review screen shows the fixture's fields, with a box of 30 and 30 now → Confirm → the medicine is on Medicines with a box of 30.
   - server: POST the photo → a draft that passes the contract; a box read as 30 → `boxSize: 30`.
 
-### ADD-2 Add from a typed sentence
+### ADD-2 Add in a chat
 
-- Does: Type "Losartana 50 mg, 1 comprimido às 8h e às 20h" and get a filled-in medicine to confirm. While the AI reads, the screen shows the sentence and a progress bar.
+- Does: Type "Losartana 50 mg, 1 comprimido às 8h e às 20h" and get a filled-in medicine to confirm on a card. The AI only reads: every sentence in the chat is the app's own. The app asks for each thing it didn't get, one at a time (the days of a weekly medicine, the times, the amount), with answers to tap, then how many are left, which can be left uncounted. Taps and typed numbers are answered on the phone. Any other message goes to the AI with the medicines so far, and changes them, adds to them or removes one. While the AI reads, the chat shows a progress bar. After Confirm the chat stays open for another medicine. The conversation is kept only while the screen is open.
 - Surfaces: ios, server
-- Check: phone: type the fixture sentence → the review shows Losartana, 50 mg, 1 tablet at 08:00 and 20:00 → Confirm.
-  - server: POST the sentence → the expected draft.
+- Check: phone: type the fixture sentence → it asks only how many are left → the card shows Losartana, 50 mg, 1 tablet at 08:00 and 20:00 → Confirm → Added. A medicine with no times or amount → it asks for both, and the answers send nothing. "na verdade é às 9h" → the same card at 09:00.
+  - server: POST the sentence → the expected draft; POST a correction with the medicine so far → that medicine changed.
 
 ### ADD-3 Add by speaking
 
-- Does: Speak the same kind of sentence. The phone turns it into text, and ADD-2 takes over.
+- Does: Speak the same kind of sentence. The phone turns it into text in the message field, to check before sending, and ADD-2 takes over.
 - Surfaces: ios
-- Check: phone: the local speech adapter returns the fixture transcript → the same review as ADD-2.
+- Check: phone: the local speech adapter returns the fixture transcript → the same card as ADD-2.
   - Integration: dictate the sentence in Portuguese on a device.
 
 ### ADD-4 Several medicines at once
 
-- Does: A prescription photo or a sentence that names several medicines gives one draft per medicine. The user confirms them one by one or all together.
+- Does: A prescription photo or a message that names several medicines gives one draft per medicine. After a photo the user confirms them one by one or all together. The chat shows a card for each, with Edit and a way to remove it, and one button confirms the rest; it doesn't ask how many are left.
 - Surfaces: ios, server
-- Check: phone: a three-medicine prescription fixture → three drafts → Confirm all → three medicines with their times.
+- Check: phone: a three-medicine prescription fixture → three drafts → Confirm all → three medicines with their times. In the chat, a message with three → three cards → remove one → Confirm both → two medicines.
 
 ### ADD-5 The AI only suggests; the user saves
 
-- Does: Every field the AI filled is editable. Fields it couldn't read stay empty, and pressing Confirm marks them. Nothing is saved until they are filled in and confirmed. The AI gives no medical advice.
+- Does: Every field the AI filled is editable. What it couldn't read stays empty instead of guessed: after a photo pressing Confirm marks it, and in the chat the app asks for it. A time counts only when the hour was said, so "in the morning" is asked. Nothing is saved until it is filled in and confirmed. The AI gives no medical advice: a question about health in the chat always gets the same words, to ask a doctor or pharmacist and to seek care when feeling unwell, and that the chat adds medicines.
 - Surfaces: ios, server
-- Check: phone: a fixture with no times → the time field says "Add a time" with no error → Confirm → the time is marked as missing and nothing is saved → set it → the mark goes away; leave the screen → no medicine is created.
+- Check: phone: a fixture with no times → the time field says "Add a time" with no error → Confirm → the time is marked as missing and nothing is saved → set it → the mark goes away; leave the screen → no medicine is created. In the chat, "Can I take ibuprofen with it?" → the fixed words, and the card stays as it was.
 
 ### ADD-6 Monthly AI limit per account
 
-- Does: Each account has a monthly limit on AI medicine readings. After the limit, the manual form still works, and a message says when the limit resets.
+- Does: Each account gets 100 AI medicine readings a month: each photo and each chat message the AI reads counts as one, and answers by tap don't count. After the limit, the manual form still works, a medicine already read can still be edited and confirmed, and a message says when the limit resets.
 - Surfaces: ios, server
 - Check: server: set the local limit to 2 → the third request answers 429 with `error: "ai_limit_reached"` and the reset date in `resetsAt`.
   - phone: the message shows, and Enter by hand opens the form.
@@ -235,7 +235,7 @@ New customers need a subscription. The yearly plan offers a free week to eligibl
   - server: the same search works before signing in, so the first run can use it; each connection gets 120 searches a minute, then `too_many_searches` (429), which the app shows as no suggestions while the name can still be typed (`medicine-info.spec.ts`, `catalog-medicines.spec.ts`).
   - phone: in the US, type "Tyle" and pick Tylenol (Oral Pill) → acetaminophen with a prefixed RxTerms code and no leaflet. In Canada, Australia and New Zealand the name saves as typed without a catalog request.
   - phone: in Brazil, type "Losa" in Enter by hand → tap Losartana Potássica → saved with its ingredient and catalog code; a name Anvisa doesn't know saves as typed.
-  - phone: describe "Losartana Potássica 50 mg" → Confirm → its medicine page links to the leaflet; renaming the draft before Confirm saves it without the match.
+  - phone: describe "Losartana Potássica 50 mg" in the chat → Confirm → its medicine page links to the leaflet; renaming the draft before Confirm saves it without the match.
 
 ## Medicines and the blister pack
 
@@ -908,9 +908,9 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 
 ### SET-6 Privacy policy and terms
 
-- Does: A new policy for Brazil's data law (LGPD) that describes what is kept, the AI service and analytics. The phone shows every section of the website's policy and terms except the policy's section about the website. Before the first AI use on a device, Capshug asks to allow AI features: it says the photo or description goes to a third-party AI service, as do medicine names and dose statistics for rhythm chapters and monthly summaries, and links to the policy; Not now sends nothing, Allow goes ahead and isn't asked again. AI features in Settings → Preferences turns AI off, so Add medicine opens straight on the form, and turning it back on asks again. Capshug discards photos after reading them. Analytics never carry medicine names.
+- Does: A new policy for Brazil's data law (LGPD) that describes what is kept, the AI service and analytics. The phone shows every section of the website's policy and terms except the policy's section about the website. Before the first AI use on a device, Capshug asks to allow AI features: it says the photo or the messages, with the details of the medicine being filled in, go to a third-party AI service, as do medicine names and dose statistics for rhythm chapters and monthly summaries, and links to the policy; Not now sends nothing, Allow goes ahead and isn't asked again. AI features in Settings → Preferences turns AI off, so Add medicine opens straight on the form, and turning it back on asks again. Capshug discards photos after reading them. Analytics never carry medicine names.
 - Surfaces: ios
-- Check: phone: open both pages in English and Portuguese → they mention what is kept, the AI service and analytics, and show no website-only section. With nothing allowed, Continue on Describe → the question; Not now → no AI request; Allow → the draft is read and the next add doesn't ask. AI features off → `+` opens the form; on again → the three ways return and the next AI add asks.
+- Check: phone: open both pages in English and Portuguese → they mention what is kept, the AI service and analytics, and show no website-only section. With nothing allowed, sending the first chat message → the question; Not now → no AI request and the text stays; Allow → the message is read and the next one doesn't ask. AI features off → `+` opens the form; on again → the three ways return and the next AI add asks.
 
 ### SET-7 Account
 

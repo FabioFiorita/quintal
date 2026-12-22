@@ -131,7 +131,7 @@ export function testCapshugDrafts(
       await client.draftMedicines({ text: sentence });
       const corrected = await client.draftMedicines({
         text: "na verdade é às 9h",
-        soFar: [read()],
+        soFar: [{ ...read(), form: "pill", unit: "count", repeats: null }],
       });
       expect(corrected.drafts).toMatchObject([{ changes: 1, times: ["09:00"] }]);
       expect(await client.listMedicines()).toEqual([]);
