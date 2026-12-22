@@ -2,8 +2,6 @@ import {
   createContext,
   use,
   useRef,
-  useState,
-  type ComponentProps,
   type ReactElement,
   type ReactNode,
   type RefObject,
@@ -18,29 +16,11 @@ import {
   useWideScreen,
 } from "@quintal/ui/mobile";
 import { FlatList, Pressable, View, type HostInstance } from "react-native";
-import { Gesture } from "react-native-gesture-handler";
-import { makeMutable } from "react-native-reanimated";
 import { ScopedVariables } from "uniwind";
 import ReorderableList, { useReorderableDrag } from "react-native-reorderable-list";
 import { offsetToShow } from "./offset-to-show.ts";
 
 const dragDelay = 150;
-const handleHeld = makeMutable(false);
-
-type DragGesture = ComponentProps<typeof ReorderableList>["panGesture"];
-
-function dragAfterHoldingHandle() {
-  return Gesture.Pan()
-    .manualActivation(true)
-    .onTouchesDown(() => {
-      "worklet";
-      handleHeld.set(false);
-    })
-    .onTouchesMove((_touches, pan) => {
-      "worklet";
-      if (handleHeld.get()) pan.activate();
-    }) as unknown as DragGesture;
-}
 
 function useColumn() {
   return useWideScreen() ? "w-full max-w-4xl self-center px-6" : `${readableWidth} px-4`;
@@ -283,7 +263,6 @@ function ReorderRows<Entry>({
   className: string;
 }) {
   const { rows, bounds } = reorderRows(groups);
-  const [drag] = useState(dragAfterHoldingHandle);
   const refreshControl = usePullToRefresh(onRefresh);
   const list = useRef<FlatList<ReorderRow<Entry>>>(null);
   const showRow: ShowRow = (row) => scrollToRow(list, hiddenTop, row);
@@ -300,7 +279,7 @@ function ReorderRows<Entry>({
           const row = rows[from];
           if (row?.kind === "entry") onReorder(row.group, from - row.start, to - row.start);
         }}
-        panGesture={drag}
+        panActivatesOnDrag
         renderItem={({ item: row }) =>
           row.kind === "heading" ? (
             <View className={row.first ? "pb-2" : "pt-4 pb-2"}>
@@ -363,10 +342,7 @@ export function DragHandle({ label }: { label: string }) {
       accessibilityRole="button"
       accessibilityLabel={label}
       hitSlop={6}
-      onLongPress={() => {
-        handleHeld.set(true);
-        drag();
-      }}
+      onLongPress={drag}
       delayLongPress={dragDelay}
       className="size-11 items-center justify-center"
     >
