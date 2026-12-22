@@ -182,6 +182,7 @@ export const Stack = {
 
 interface Prevented {
   data: { action: { type: "GO_BACK" | "POP" } };
+  repeat: () => void;
 }
 
 let preventedRemove: ((prevented: Prevented) => void) | undefined;
@@ -199,8 +200,17 @@ export function usePreventRemove(prevent: boolean, onPrevented: (prevented: Prev
 }
 
 function remove(navigation: string, type: Prevented["data"]["action"]["type"] = "GO_BACK") {
-  if (preventedRemove) preventedRemove({ data: { action: { type } } });
-  else navigations.push(navigation);
+  if (!preventedRemove) {
+    navigations.push(navigation);
+    return;
+  }
+  preventedRemove({
+    data: { action: { type } },
+    repeat: () => {
+      preventedRemove = undefined;
+      navigations.push(navigation);
+    },
+  });
 }
 
 export function systemBack() {

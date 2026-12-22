@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { useState, type ReactNode } from "react";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { ActionScreen, Choice, MainAction, useLanguage } from "../../ui/index.ts";
+import { useDiscardChanges } from "../../ui/discard-changes.ts";
 import { useAiFeatures } from "../ai/consent.ts";
 import { ListFields, useListFields } from "../lists/list-fields.tsx";
 import { changeProblem } from "../lists/problems.ts";
@@ -26,6 +27,7 @@ function NameList({
   const createList = useCreateList();
   const newId = useNewId();
   const [problem, setProblem] = useState<string>();
+  const allowLeaving = useDiscardChanges(!createList.isPending && fields.name.trim() !== "");
 
   function create() {
     if (createList.isPending) return;
@@ -42,7 +44,10 @@ function NameList({
         ...fields.newListSettings,
       },
       {
-        onSuccess: onCreated,
+        onSuccess: (list) => {
+          allowLeaving();
+          onCreated(list);
+        },
         onError: (error) => setProblem(changeProblem(t, error, "app.unexpectedError")),
       },
     );

@@ -18,6 +18,7 @@ import {
   ThinkingBubble,
   useLanguage,
 } from "../../ui/index.ts";
+import { useDiscardChanges } from "../../ui/discard-changes.ts";
 import { useAiConsent } from "../ai/consent.ts";
 import { aiProblemMessage, changeProblem } from "../lists/problems.ts";
 import { DraftCard } from "./draft-card.tsx";
@@ -154,6 +155,9 @@ export function ListChat({
   });
   const afterConsent = useAiConsent();
   const { turns } = chat;
+  const allowLeaving = useDiscardChanges(
+    !chat.creating && (turns.length > 0 || message.text.trim() !== ""),
+  );
   const latest = turns.findLast((turn) => turn.from === "app" && turn.list !== null);
 
   function send(tapped?: string) {
@@ -176,7 +180,15 @@ export function ListChat({
   return (
     <ChatScreen
       footer={
-        <ChatFooter chat={chat} message={message} onSend={() => send()} onCreated={onCreated} />
+        <ChatFooter
+          chat={chat}
+          message={message}
+          onSend={() => send()}
+          onCreated={(list) => {
+            allowLeaving();
+            onCreated(list);
+          }}
+        />
       }
     >
       {turns.length === 0 ? (
