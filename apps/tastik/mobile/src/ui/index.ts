@@ -48,6 +48,7 @@ export {
   ListeningScreen,
   MessageField,
   PersonBubble,
+  ReadFromHere,
   ThinkingBubble,
   useLoop,
   useRoomyScreen,

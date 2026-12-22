@@ -3,31 +3,52 @@ import { ScrollView } from "./react-native.tsx";
 
 type ScrollViewProps = Parameters<typeof ScrollView>[0];
 
-let keyboardVisible = false;
+let keyboardHeight = 0;
 
-export function setKeyboardVisible(visible: boolean) {
-  keyboardVisible = visible;
+export function setKeyboardVisible(visible: boolean, height = 336) {
+  keyboardHeight = visible ? height : 0;
 }
 
 export function KeyboardProvider({ children }: { children?: ReactNode }) {
   return children;
 }
 
+export function useWindowDimensions() {
+  return { width: window.innerWidth, height: window.innerHeight };
+}
+
 export function KeyboardAvoidingView({
   children,
   enabled = true,
   keyboardVerticalOffset = 0,
+  onLayout,
 }: {
   children?: ReactNode;
   behavior?: "height" | "position" | "padding" | "translate-with-padding";
   enabled?: boolean;
   keyboardVerticalOffset?: number;
+  onLayout?: ScrollViewProps["onLayout"];
 }) {
+  const [height, setHeight] = useState(0);
+  const keyboardTop = window.innerHeight - keyboardHeight - keyboardVerticalOffset;
+  const measured = (node: HTMLDivElement | null) => {
+    if (node === null) return;
+    const sizes = new ResizeObserver(() => {
+      setHeight(node.clientHeight);
+      onLayout?.({
+        nativeEvent: { layout: { x: 0, y: 0, width: node.clientWidth, height: node.clientHeight } },
+      });
+    });
+    sizes.observe(node);
+    return () => sizes.disconnect();
+  };
   return (
     <div
+      ref={measured}
       data-testid="keyboard-avoiding"
       data-keyboard-avoiding={String(enabled)}
       data-keyboard-offset={keyboardVerticalOffset}
+      data-keyboard-padding={enabled && keyboardHeight > 0 ? Math.max(0, height - keyboardTop) : 0}
     >
       {children}
     </div>
@@ -117,5 +138,5 @@ export const KeyboardController = {
 };
 
 export function useKeyboardState<T>(select: (state: { isVisible: boolean; height: number }) => T) {
-  return select({ isVisible: keyboardVisible, height: keyboardVisible ? 336 : 0 });
+  return select({ isVisible: keyboardHeight > 0, height: keyboardHeight });
 }

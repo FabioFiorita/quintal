@@ -1,24 +1,42 @@
-import { useRef, type ReactNode, type Ref } from "react";
+import { createContext, use, useRef, type ReactNode, type Ref, type RefObject } from "react";
 import {
   ActivityIndicator,
   ScrollView,
   Text as NativeText,
   View,
+  type HostInstance,
   type ScrollViewInstance,
   type TextInputInstance,
 } from "react-native";
+import { useWhenReady } from "../ui/hooks/use-when-ready.ts";
 import { Button } from "./button.tsx";
 import { IconButton } from "./icon-button.tsx";
 import { Icon, type IconName } from "./icon.tsx";
-import { KeyboardScreen } from "./keyboard-screen.tsx";
+import { closeKeyboard, KeyboardScreen, useHeaderOverlap } from "./keyboard-screen.tsx";
 import { Pulse, useBeats, WaitingBar } from "./motion.tsx";
 import { TextField } from "./text-field.tsx";
 import { Text } from "./text.tsx";
 import { readableWidth } from "./wide-screen.ts";
 
+const ReadingStart = createContext<{
+  view: RefObject<HostInstance | null>;
+  onMove: (top: number) => void;
+} | null>(null);
+
 export function ChatScreen({ children, footer }: { children: ReactNode; footer: ReactNode }) {
   const scroll = useRef<ScrollViewInstance>(null);
-  const showLatest = () => scroll.current?.scrollToEnd({ animated: true });
+  const readFrom = useRef<HostInstance>(null);
+  const place = useRef({ content: 0, viewport: 0, readFrom: 0, atTop: true });
+  const headerHeight = useHeaderOverlap();
+  const showLatest = (moved: Partial<typeof place.current>) => {
+    place.current = { ...place.current, ...moved };
+    const { content, viewport, atTop } = place.current;
+    const end = Math.max(-headerHeight, content - viewport);
+    const y = readFrom.current ? Math.min(end, place.current.readFrom - headerHeight) : end;
+    place.current.atTop = y <= -headerHeight;
+    if (atTop && place.current.atTop) return;
+    scroll.current?.scrollTo({ y, animated: true });
+  };
   return (
     <KeyboardScreen footer={<View className={`${readableWidth} gap-3`}>{footer}</View>}>
       <ScrollView
@@ -26,14 +44,31 @@ export function ChatScreen({ children, footer }: { children: ReactNode; footer: 
         className="flex-1"
         contentContainerClassName="px-4 pt-3 pb-6"
         contentInsetAdjustmentBehavior="automatic"
+        scrollToOverflowEnabled
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
-        onContentSizeChange={showLatest}
-        onLayout={showLatest}
+        onContentSizeChange={(_width, content) => showLatest({ content })}
+        onLayout={({ nativeEvent }) => showLatest({ viewport: nativeEvent.layout.height })}
       >
-        <View className={`${readableWidth} gap-3`}>{children}</View>
+        <View className={`${readableWidth} gap-3`}>
+          <ReadingStart value={{ view: readFrom, onMove: (top) => showLatest({ readFrom: top }) }}>
+            {children}
+          </ReadingStart>
+        </View>
       </ScrollView>
     </KeyboardScreen>
+  );
+}
+
+export function ReadFromHere() {
+  const start = use(ReadingStart);
+  return (
+    <View
+      ref={start?.view}
+      collapsable={false}
+      className="-mb-3"
+      onLayout={({ nativeEvent }) => start?.onMove(nativeEvent.layout.y)}
+    />
   );
 }
 
@@ -62,6 +97,7 @@ export function AppBubble({ mark, children }: { mark?: ReactNode; children: Reac
 }
 
 export function PersonBubble({ children }: { children: string }) {
+  useWhenReady("said", () => void closeKeyboard());
   return (
     <View className="max-w-[85%] self-end rounded-3xl rounded-br-md bg-primary px-4 py-3">
       <NativeText className="font-sans text-[17px] leading-[24px] text-primary-foreground">
@@ -82,6 +118,7 @@ export function ThinkingBubble({
   steps: readonly string[];
   expected: number;
 }) {
+  useWhenReady("thinking", () => void closeKeyboard());
   const step = useBeats(steps.length - 1, expected / Math.max(steps.length - 1, 1));
   return (
     <FromApp mark={mark}>

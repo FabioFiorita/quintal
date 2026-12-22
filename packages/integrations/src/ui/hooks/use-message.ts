@@ -42,8 +42,8 @@ export function useMessage({
       });
     },
     stop: () => dictation.stop(),
-    dismissProblem: () => dictation.dismiss(),
     take: () => {
+      dictation.dismiss();
       const taken = unsent.current.trim();
       write("");
       setSpoken(false);

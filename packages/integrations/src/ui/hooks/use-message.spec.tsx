@@ -110,4 +110,15 @@ describe("writing a message", () => {
     await field().fill("Bread");
     await expect.element(problem).toBeEmptyDOMElement();
   });
+
+  test("sending what was typed clears why it couldn't listen", async () => {
+    const { sent } = show({ reply: { error: "permission_denied" } });
+    await field().fill("Bread");
+    await speak();
+    const problem = page.getByRole("status");
+    await expect.element(problem).toHaveTextContent("Problem: permission_denied");
+    enter();
+    await expect.element(problem).toBeEmptyDOMElement();
+    expect(sent).toEqual(["typed: Bread"]);
+  });
 });
