@@ -2,7 +2,14 @@ import { numbers } from "@tastik/i18n";
 import { attachmentsOf, useDeleteItem, useDuplicateItem, useList, useNewId } from "@tastik/client";
 import { costOf, type Item } from "@tastik/contracts";
 import { Alert } from "react-native";
-import { MenuSheet, copyText, useLanguage, type MenuSection } from "../../ui/index.ts";
+import {
+  MenuSheet,
+  copyText,
+  useLanguage,
+  type MenuOption,
+  type MenuSection,
+} from "../../ui/index.ts";
+import { useOpenOrganize } from "../organize/open.ts";
 
 function itemValue(item: Item, number: (value: number) => string): string | undefined {
   if (item.kind === "stepper") return number(item.count);
@@ -27,7 +34,10 @@ export function useAskToDeleteItem(item: Item, onDelete?: () => void) {
     ]);
 }
 
-export function useItemMenu(item: Item, onDelete?: () => void): readonly MenuSection[] {
+export function useItemMenu(
+  item: Item,
+  { first = [], onDelete }: { first?: readonly MenuOption[]; onDelete?: () => void } = {},
+): readonly MenuSection[] {
   const { t, locale } = useLanguage();
   const duplicateItem = useDuplicateItem();
   const remove = useAskToDeleteItem(item, onDelete);
@@ -62,7 +72,10 @@ export function useItemMenu(item: Item, onDelete?: () => void): readonly MenuSec
   }
 
   return [
-    { key: "copy", options: [{ label: t("item.duplicate"), onPress: duplicate }, ...copies] },
+    {
+      key: "copy",
+      options: [...first, { label: t("item.duplicate"), onPress: duplicate }, ...copies],
+    },
     { key: "delete", options: [{ label: t("item.delete"), danger: true, onPress: remove }] },
   ];
 }
@@ -76,5 +89,12 @@ export function ItemMenu({
   open: boolean;
   onClose: () => void;
 }) {
-  return <MenuSheet title={item.name} sections={useItemMenu(item)} open={open} onClose={onClose} />;
+  const { t } = useLanguage();
+  const openOrganize = useOpenOrganize(useList(item.listId).data);
+  const sections = useItemMenu(item, {
+    first: openOrganize
+      ? [{ label: t("capture.organize"), onPress: () => openOrganize(item.id) }]
+      : [],
+  });
+  return <MenuSheet title={item.name} sections={sections} open={open} onClose={onClose} />;
 }

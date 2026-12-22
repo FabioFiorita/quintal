@@ -1,6 +1,6 @@
 import { settleCachedQuery, startCachedChange } from "@quintal/api/client";
 import { mutationOptions, useMutation } from "@tanstack/react-query";
-import type { ListDetail, OrganizeItems } from "@tastik/contracts";
+import type { ListDetail } from "@tastik/contracts";
 import type { TastikClient } from "../../client.ts";
 import { useTastikClient } from "../../provider.ts";
 import { counted } from "./items.ts";
@@ -40,15 +40,6 @@ export function usePreviewItems(listId: string) {
   const client = useTastikClient();
   return useMutation({
     mutationFn: (note: string) => client.previewItems(listId, { note }),
-    retry: false,
-    networkMode: "always",
-  });
-}
-
-export function useOrganizeItems(listId: string) {
-  const client = useTastikClient();
-  return useMutation({
-    mutationFn: (chosen: OrganizeItems) => client.organizeItems(listId, chosen),
     retry: false,
     networkMode: "always",
   });

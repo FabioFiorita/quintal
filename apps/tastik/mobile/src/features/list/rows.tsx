@@ -17,6 +17,7 @@ import {
   useLanguage,
 } from "../../ui/index.ts";
 import { linkHost } from "../edit-item/draft.ts";
+import { TagPill } from "../tags/tag-pill.tsx";
 import { AttachmentBadge } from "./attachment-badge.tsx";
 import { ItemMenu, useAskToDeleteItem } from "./item-menu.tsx";
 import { StageCircle } from "./stage-circle.tsx";
@@ -94,13 +95,7 @@ export function ItemRow({
                   {t(`try.stage.${item.stage}`)}
                 </Text>
               ) : null}
-              {tag ? (
-                <View className="my-0.5 self-start rounded-full bg-muted px-2.5">
-                  <Text variant="quiet" lines={1}>
-                    {tag}
-                  </Text>
-                </View>
-              ) : null}
+              {tag ? <TagPill name={tag} /> : null}
               {firstNote ? (
                 <Text variant="quiet" lines={1}>
                   {firstNote}

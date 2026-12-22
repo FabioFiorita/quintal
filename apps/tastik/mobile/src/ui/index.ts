@@ -22,6 +22,7 @@ export {
   LinkRow,
   MainAction,
   Row,
+  SecondaryAction,
   Rows,
   pickLocale,
   refetchWhenAppReturns,
@@ -56,6 +57,7 @@ export {
   useWhenReady,
   useWhileMounted,
   useWideScreen,
+  WaitingBar,
   paywallRoute,
 } from "@quintal/ui/mobile";
 export { Card } from "./card.tsx";

@@ -13,6 +13,7 @@ export const screens = [
   "new-list",
   "edit-list",
   "edit-item",
+  "organize",
   "tags",
   "members",
   "account",

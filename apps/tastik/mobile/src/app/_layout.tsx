@@ -71,6 +71,10 @@ function routeName(path: string) {
   return path === "/" ? "index" : path.slice(1);
 }
 
+function organizesOneItem(params: object | undefined) {
+  return params !== undefined && "item" in params && params.item !== undefined;
+}
+
 function Navigator() {
   use(restored);
   const { t } = useLanguage();
@@ -183,6 +187,15 @@ function Navigator() {
                 name="lists/[listId]/members"
                 options={sheetOnTablet(t("sharing.title"))}
                 listeners={{ focus: () => analytics.screenViewed({ screen: "members", locale }) }}
+              />
+              <Stack.Screen
+                name="lists/[listId]/organize"
+                options={({ route }) =>
+                  organizesOneItem(route.params)
+                    ? sheet(t("capture.organize"), { height: "content" })
+                    : sheet(t("organize.items"))
+                }
+                listeners={{ focus: () => analytics.screenViewed({ screen: "organize", locale }) }}
               />
               <Stack.Screen
                 name="lists/[listId]/items/[itemId]"

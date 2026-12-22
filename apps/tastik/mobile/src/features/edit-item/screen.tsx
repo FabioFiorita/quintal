@@ -232,7 +232,7 @@ function ItemEditor({
   const [original] = useState(item);
   const [problem, setProblem] = useState<Problem>();
   const [failedSaves, setFailedSaves] = useState(0);
-  const menu = useItemMenu(item, () => router.back());
+  const menu = useItemMenu(item, { onDelete: () => router.back() });
 
   function refuse(found: Problem) {
     setProblem(found);

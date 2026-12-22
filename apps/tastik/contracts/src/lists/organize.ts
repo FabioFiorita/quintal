@@ -156,18 +156,24 @@ export function organizedItems(
 
 const editedFields = ["name", "notes", "url", "tagId"] as const;
 
+function holdsEdit(item: Item | undefined, edit: ItemEdit) {
+  return (
+    item?.version === edit.version + 1 &&
+    editedFields.every((field) => edit[field] === undefined || edit[field] === item[field])
+  );
+}
+
 export function savedChanges(
   { items }: Pick<ListDetail, "items">,
-  changes: OrganizedItems["changes"],
+  changes: readonly OrganizedItems["changes"][number][],
 ) {
   const listed = new Map(items.map((item) => [item.id, item]));
-  return changes.filter(({ edit }) => {
-    const item = listed.get(edit.id);
-    return (
-      item?.version === edit.version + 1 &&
-      editedFields.every((field) => edit[field] === undefined || edit[field] === item[field])
-    );
-  });
+  return changes.filter(({ edit }) => holdsEdit(listed.get(edit.id), edit));
+}
+
+export function editsNotSaved({ items }: Pick<ListDetail, "items">, edits: readonly ItemEdit[]) {
+  const listed = new Map(items.map((item) => [item.id, item]));
+  return edits.filter((edit) => listed.has(edit.id) && !holdsEdit(listed.get(edit.id), edit));
 }
 
 export function undoingEdits(changes: OrganizedItems["changes"]): ItemEdit[] {

@@ -20,6 +20,7 @@ import {
   ListRestartIcon,
   LogOutIcon,
   Settings2Icon,
+  SparklesIcon,
   SquareCheckIcon,
   TagIcon,
   Trash2Icon,
@@ -35,6 +36,7 @@ import {
   DropdownMenuTrigger,
 } from "../../ui/menu.tsx";
 import { IconButton } from "@quintal/ui/web";
+import { useOrganize } from "../organize/organize.tsx";
 import { ListDialog } from "../lists/list-dialog.tsx";
 import { ManageTags } from "./manage-tags.tsx";
 
@@ -70,6 +72,7 @@ export function ListActions({ list, onSelect }: { list: ListDetail; onSelect: ()
   const remove = useDeleteOpenList(() => void navigate({ to: "/", replace: true }));
   const duplication = useDuplicateList();
   const newId = useNewId();
+  const organize = useOrganize().open;
   const [copied, setCopied] = useState(false);
   const [asking, setAsking] = useState<{ action: Asking; open: boolean }>({
     action: "complete",
@@ -177,6 +180,12 @@ export function ListActions({ list, onSelect }: { list: ListDetail; onSelect: ()
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
           <DropdownMenuGroup>
+            {hasItems && organize ? (
+              <DropdownMenuItem onSelect={() => organize()}>
+                <SparklesIcon />
+                {t("organize.items")}
+              </DropdownMenuItem>
+            ) : null}
             {hasItems ? (
               <DropdownMenuItem onSelect={onSelect}>
                 <SquareCheckIcon />

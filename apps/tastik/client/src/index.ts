@@ -92,11 +92,18 @@ export {
 } from "./features/lists/update-list.ts";
 export { searchable, useSearch } from "./features/lists/search.ts";
 export {
-  useOrganizeItems,
   usePreviewItems,
   useSmartAddItems,
   type SmartAddVariables,
 } from "./features/lists/smart-add.ts";
+export {
+  organizeRun,
+  useLastOrganized,
+  useOrganizing,
+  useUndoOrganized,
+  type Organized,
+  type OrganizedChange,
+} from "./features/lists/organize.ts";
 export { useAcceptInvitation } from "./features/sharing/accept-invitation.ts";
 export {
   useCancelInvitation,
