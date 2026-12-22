@@ -39,20 +39,14 @@ describe("the privacy, terms and support pages", () => {
   });
 
   it.each([
-    ["en", "a third-party AI service", "sets no cookies", "never include medicine names"],
-    [
-      "pt-BR",
-      "um serviço de IA de terceiros",
-      "não usa cookies",
-      "nunca incluem nomes de remédios",
-    ],
+    ["en", "Claude, by Anthropic", "sets no cookies", "never include medicine names"],
+    ["pt-BR", "o Claude, da Anthropic", "não usa cookies", "nunca incluem nomes de remédios"],
   ] as const)(
-    "explains AI, cookies and analytics in %s without naming the AI vendor",
+    "explains AI, cookies and analytics in %s and names the AI service",
     (locale, ai, cookies, analytics) => {
       const text = pageText(locale, "privacy");
       for (const words of [ai, cookies, analytics, "LGPD", "App Store"])
         expect(text).toContain(words);
-      expect(text).not.toMatch(/Anthropic|Claude|OpenAI/);
     },
   );
 

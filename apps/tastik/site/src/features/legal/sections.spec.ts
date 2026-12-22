@@ -29,14 +29,13 @@ describe("the privacy, terms and support pages", () => {
       .join(" ");
 
   it.each([
-    ["en", "a third-party AI service", "tag names", "Delete account"],
-    ["pt-BR", "um serviço de IA de terceiros", "as etiquetas da lista", "Apagar conta"],
+    ["en", "Claude, by Anthropic", "tag names", "Delete account"],
+    ["pt-BR", "o Claude, da Anthropic", "as etiquetas da lista", "Apagar conta"],
   ] as const)(
-    "explains AI and account deletion in %s without naming the AI vendor",
+    "explains AI and account deletion in %s and names the AI service",
     (locale, ai, tags, deletion) => {
       const text = pageText(locale, "privacy");
       for (const words of [ai, tags, deletion, "LGPD", supportEmail]) expect(text).toContain(words);
-      expect(text).not.toMatch(/Anthropic|Claude|OpenAI/);
     },
   );
 });
