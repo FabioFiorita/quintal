@@ -22,6 +22,8 @@ import { MedicineFields } from "../medicine-form/fields.tsx";
 import { problemText } from "../medicine-form/problems.ts";
 import { WithMedicine } from "../medicines/with-medicine.tsx";
 import { problemMessage } from "../medicines/problems.ts";
+import { useOtherPerson, useShownPeople } from "../people/people.ts";
+import { PersonChoice } from "../people/person-choice.tsx";
 import { useAskForReminders } from "../reminders/permission.ts";
 
 type Update = ReturnType<typeof useUpdateMedicine>;
@@ -67,10 +69,13 @@ function EditMedicineForm({
   const offline = useIsOffline();
   const [startedOn] = useState(medicine.version);
   const askForReminders = useAskForReminders();
+  const people = useShownPeople();
+  const [personId, setPersonId] = useState(medicine.personId);
   const [draft, setDraft] = useState(() => medicineDraftOf(medicine, locale));
   const [saveProblem, setSaveProblem] = useState<string>();
   const [failedSaves, setFailedSaves] = useState(0);
-  const checked = updateInput(draft, medicine, startedOn);
+  const owner = useOtherPerson(medicine.personId);
+  const checked = updateInput(draft, medicine, startedOn, owner?.timeZone);
   const invalid = failedSaves > 0 && !checked.ok;
   const problem = problemText(t, locale, invalid ? checked.problems : {});
 
@@ -81,7 +86,10 @@ function EditMedicineForm({
       return;
     }
     update.mutate(
-      { medicineId: medicine.id, changes: checked.input },
+      {
+        medicineId: medicine.id,
+        changes: personId === medicine.personId ? checked.input : { ...checked.input, personId },
+      },
       {
         onSuccess: () => {
           haptics.tap("success");
@@ -108,6 +116,7 @@ function EditMedicineForm({
     <ActionScreen failedSaves={failedSaves}>
       {changedElsewhere ? <Text variant="error">{t("medicines.changed")}</Text> : null}
       {offline ? <OfflineNote>{t("medicineForm.offline")}</OfflineNote> : null}
+      <PersonChoice people={people} value={personId} onChange={setPersonId} />
       <MedicineFields
         draft={draft}
         problem={problem}

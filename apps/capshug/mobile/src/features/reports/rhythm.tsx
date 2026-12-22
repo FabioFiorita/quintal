@@ -12,6 +12,7 @@ import {
   useWideScreen,
 } from "../../ui/index.ts";
 import { Section } from "../today/dose-line.tsx";
+import type { ShownPerson } from "../people/people.ts";
 import { Habits } from "./habits.tsx";
 import { calendarDay } from "./wording.ts";
 
@@ -39,25 +40,32 @@ function hasRhythm(rhythm: Rhythm) {
   );
 }
 
-export function YourRhythm({ children }: { children: ReactNode }) {
-  const rhythm = useRhythm();
+export function YourRhythm({
+  person,
+  children,
+}: {
+  person: ShownPerson | undefined;
+  children: ReactNode;
+}) {
+  const rhythm = useRhythm(person?.id);
   const wide = useWideScreen();
+  const other = person?.isSelf === false;
   if (!rhythm.data || !hasRhythm(rhythm.data)) {
     return (
       <>
-        <NoRhythm rhythm={rhythm} />
+        <NoRhythm rhythm={rhythm} other={other} />
         {children}
       </>
     );
   }
   const lately = (
     <>
-      <Numbers rhythm={rhythm.data} />
+      <Numbers rhythm={rhythm.data} other={other} />
       <ThisMonth rhythm={rhythm.data} />
-      <Habits />
+      {other ? null : <Habits />}
     </>
   );
-  return wide ? (
+  return wide && children !== null ? (
     <TwoColumns left={lately} right={children} />
   ) : (
     <>
@@ -67,21 +75,21 @@ export function YourRhythm({ children }: { children: ReactNode }) {
   );
 }
 
-function NoRhythm({ rhythm }: { rhythm: ReturnType<typeof useRhythm> }) {
+function NoRhythm({ rhythm, other }: { rhythm: ReturnType<typeof useRhythm>; other: boolean }) {
   const { t } = useLanguage();
   const offline = useIsOffline();
   if (rhythm.isPending && offline) {
     return (
       <Section>
-        <Text variant="quiet">{t("rhythm.notSaved")}</Text>
+        <Text variant="quiet">{t(other ? "reports.notSaved" : "rhythm.notSaved")}</Text>
       </Section>
     );
   }
-  if (rhythm.isPending) return <Loading label={t("rhythm.title")} />;
+  if (rhythm.isPending) return <Loading label={t(other ? "people.rhythm" : "rhythm.title")} />;
   if (!rhythm.data) {
     return (
       <ErrorState
-        title={t("rhythm.didntLoad")}
+        title={t(other ? "reports.didntLoad" : "rhythm.didntLoad")}
         retryLabel={t("app.retry")}
         onRetry={() => void rhythm.refetch()}
       />
@@ -99,14 +107,17 @@ export function Stat({ value, label }: { value: string; label: string }) {
   );
 }
 
-function Numbers({ rhythm }: { rhythm: Rhythm }) {
+function Numbers({ rhythm, other }: { rhythm: Rhythm; other: boolean }) {
   const { t, locale } = useLanguage();
   return (
     <Section>
       <View className="gap-4 py-2">
         <View className="flex-row gap-4">
           <Stat value={String(rhythm.streak.current)} label={t("rhythm.currentStreak")} />
-          <Stat value={String(rhythm.streak.longest)} label={t("rhythm.longestStreak")} />
+          <Stat
+            value={String(rhythm.streak.longest)}
+            label={t(other ? "people.longestStreak" : "rhythm.longestStreak")}
+          />
         </View>
         <View className="flex-row gap-4">
           <Stat

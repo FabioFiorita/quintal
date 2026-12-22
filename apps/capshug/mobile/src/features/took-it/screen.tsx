@@ -1,4 +1,4 @@
-import { useDay, useMedicines, useTakeDoses } from "@capshug/client";
+import { useDay, useTakeDoses } from "@capshug/client";
 import { doseVerb, type Dose, type Medicine } from "@capshug/contracts";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
@@ -18,6 +18,7 @@ import {
   useToday,
   detailList,
 } from "../../ui/index.ts";
+import { useNamedMedicines } from "../people/people.ts";
 import { changeAlert } from "../medicines/change-alert.ts";
 import { takenAtFor, wallTimeOf } from "../today/clock-time.ts";
 import { loadProblem, problemMessage } from "../today/problems.ts";
@@ -27,7 +28,7 @@ export function TookItScreen({ doseId }: { doseId: string }) {
   const { t } = useLanguage();
   const today = useToday();
   const day = useDay(today);
-  const medicines = useMedicines();
+  const medicines = useNamedMedicines();
   const take = useTakeDoses();
   if (day.isPending || medicines.isPending)
     return <Loading label={t("tookIt.title", { context: doseVerb() })} />;
@@ -38,7 +39,7 @@ export function TookItScreen({ doseId }: { doseId: string }) {
         retryLabel={t("app.retry")}
         onRetry={() => {
           if (day.isError) void day.refetch();
-          if (medicines.isError) void medicines.refetch();
+          if (medicines.isError) medicines.refetch();
         }}
       />
     );
@@ -59,16 +60,27 @@ export function TookItScreen({ doseId }: { doseId: string }) {
       />
     );
   }
-  return <TookItForm timeZone={day.data.timeZone} dose={dose} medicine={medicine} take={take} />;
+  const other = medicines.people.find(({ id, isSelf }) => id === medicine.personId && !isSelf);
+  return (
+    <TookItForm
+      timeZone={other?.timeZone ?? day.data.timeZone}
+      person={other?.label}
+      dose={dose}
+      medicine={medicine}
+      take={take}
+    />
+  );
 }
 
 function TookItForm({
   timeZone,
+  person,
   dose,
   medicine,
   take,
 }: {
   timeZone: string | null;
+  person: string | undefined;
   dose: Dose;
   medicine: Medicine;
   take: ReturnType<typeof useTakeDoses>;
@@ -82,6 +94,11 @@ function TookItForm({
   const [invalid, setInvalid] = useState(false);
   const takenAt = takenAtFor(time, dose, now, timeZone);
   const context = doseVerb(medicine.form);
+
+  const title =
+    person === undefined
+      ? t("tookIt.title", { context })
+      : t("tookIt.titleFor", { person, context });
 
   function save() {
     if (takenAt === null) {
@@ -97,7 +114,7 @@ function TookItForm({
 
   return (
     <ActionScreen>
-      <Stack.Screen options={{ title: t("tookIt.title", { context }) }} />
+      <Stack.Screen options={{ title }} />
       <View className="gap-0.5">
         <Text variant="name">{medicine.name}</Text>
         <Facts
@@ -116,7 +133,11 @@ function TookItForm({
         />
       </View>
       <TimeField
-        label={t("tookIt.when", { context })}
+        label={
+          person === undefined
+            ? t("tookIt.when", { context })
+            : t("tookIt.whenFor", { person, context })
+        }
         value={time}
         onChange={(value) => {
           setTime(value);
@@ -127,8 +148,11 @@ function TookItForm({
       <MainAction
         label={
           takenAt === null
-            ? t("tookIt.title", { context })
-            : t("tookIt.save", { time: clock.writeTime(time), context })
+            ? title
+            : t(person === undefined ? "tookIt.save" : "tookIt.saveFor", {
+                time: clock.writeTime(time),
+                context,
+              })
         }
         onPress={save}
       />

@@ -18,6 +18,12 @@ function resolved(dose: Dose, resolution: Resolution): Dose {
   };
 }
 
+export function isOnDay({ localDue, dueAt }: Dose, { date, timeZone }: Today) {
+  if (localDue.startsWith(date)) return true;
+  if (timeZone === null) return false;
+  return new Intl.DateTimeFormat("en-CA", { timeZone }).format(Date.parse(dueAt)) === date;
+}
+
 export function withDosesResolved(
   day: Today,
   doseIds: readonly string[],
@@ -34,8 +40,8 @@ export function withDosesResolved(
     ...day,
     groups,
     missed: day.missed.filter(({ id }) => !ids.has(id)),
-    done: [...day.done, ...changed.filter(({ localDue }) => localDue.startsWith(day.date))].sort(
-      (a, b) => a.dueAt.localeCompare(b.dueAt),
+    done: [...day.done, ...changed.filter((dose) => isOnDay(dose, day))].sort((a, b) =>
+      a.dueAt.localeCompare(b.dueAt),
     ),
     left: groups.reduce((count, { doses }) => count + doses.length, 0),
   };

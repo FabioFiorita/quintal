@@ -1,4 +1,4 @@
-import { useIsOffline, useMedicines, useRestoreMedicine } from "@capshug/client";
+import { useIsOffline, useRestoreMedicine } from "@capshug/client";
 import type { Medicine } from "@capshug/contracts";
 import { Alert, FlatList, View } from "react-native";
 import {
@@ -12,15 +12,18 @@ import {
   useLanguage,
 } from "../../ui/index.ts";
 import { loadProblem, problemMessage } from "../medicines/problems.ts";
+import { useNamedMedicines, type ShownPerson } from "../people/people.ts";
 import { useTrackingAccess } from "../paywall/gate.ts";
 import { requiresSubscription } from "../paywall/refusal.ts";
 
 function ArchivedMedicine({
   medicine,
+  other,
   restoring,
   onRestore,
 }: {
   medicine: Medicine;
+  other: ShownPerson | undefined;
   restoring: boolean;
   onRestore: () => void;
 }) {
@@ -30,6 +33,7 @@ function ArchivedMedicine({
       <View className="flex-1 gap-0.5">
         <Text variant="name">{medicine.name}</Text>
         {medicine.strength ? <Text variant="quiet">{medicine.strength}</Text> : null}
+        {other ? <Text variant="quiet">{t("people.for", { name: other.label })}</Text> : null}
       </View>
       <Button
         kind="secondary"
@@ -44,7 +48,7 @@ function ArchivedMedicine({
 
 export function ArchivedMedicinesScreen() {
   const { t } = useLanguage();
-  const medicines = useMedicines();
+  const medicines = useNamedMedicines();
   const offline = useIsOffline();
   const restore = useRestoreMedicine();
   const access = useTrackingAccess();
@@ -67,7 +71,7 @@ export function ArchivedMedicinesScreen() {
       <ErrorState
         title={loadProblem(t, medicines.error)}
         retryLabel={t("app.retry")}
-        onRetry={() => void medicines.refetch()}
+        onRetry={medicines.refetch}
       />
     );
   }
@@ -78,6 +82,7 @@ export function ArchivedMedicinesScreen() {
       renderItem={({ item }) => (
         <ArchivedMedicine
           medicine={item}
+          other={medicines.people.find(({ id, isSelf }) => id === item.personId && !isSelf)}
           restoring={restore.isPending && restore.variables === item.id}
           onRestore={access.add(() => restore.mutate(item.id, { onError: failed }))}
         />

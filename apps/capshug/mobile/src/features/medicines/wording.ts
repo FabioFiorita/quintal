@@ -158,12 +158,13 @@ export function statusText(
   uses24hourClock: boolean | null,
   medicine: Medicine,
   today: string,
+  timeZone?: string,
 ) {
   if (medicine.status === "archived") return t("medicinePage.archived");
   if (medicine.status === "paused") {
     return pausedText(t, locale, uses24hourClock, medicine.pause?.endsAt ?? null);
   }
-  const end = courseEndOf(medicine, today);
+  const end = courseEndOf(medicine, today, timeZone);
   return end ? courseEndText(t, locale, end) : null;
 }
 

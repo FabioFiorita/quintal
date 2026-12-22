@@ -1,9 +1,9 @@
 import {
   dayQueryOptions,
   doseChange,
+  isOnDay,
   useCapshugClient,
   useIsOffline,
-  useMedicines,
 } from "@capshug/client";
 import type { Dose, Medicine, Today } from "@capshug/contracts";
 import { useIsMutating, useQuery } from "@tanstack/react-query";
@@ -28,11 +28,28 @@ import {
 import { writeWeekday } from "../../ui/dates.ts";
 import { TabHeader } from "../account/tab-header.tsx";
 import { useTrackingAccess } from "../paywall/gate.ts";
+import { useChosenPerson } from "../people/chosen.tsx";
+import {
+  belongsTo,
+  useNamedMedicines,
+  usePersonToday,
+  type ShownPerson,
+} from "../people/people.ts";
+import { TodayTabs } from "../people/person-choice.tsx";
 import { RemindersBlocked } from "../reminders/blocked.tsx";
 import { takesAsNeeded } from "../take-as-needed/eligible.ts";
-import { useDoseActions, type DoseRow } from "./actions.ts";
+import { useDoseActions, type DoseActions, type DoseRow } from "./actions.ts";
 import { useFollowPhoneTimeZone } from "./follow-time-zone.ts";
-import { laterOpenAtFirst, nextChangeAt, snoozedUntil, todayPlan } from "./plan.ts";
+import {
+  dayWith,
+  laterByPerson,
+  laterKey,
+  laterOpenAtFirst,
+  nextChangeAt,
+  snoozedUntil,
+  todayPlan,
+  type TodayPlan,
+} from "./plan.ts";
 import { loadProblem } from "./problems.ts";
 import { undoText } from "./wording.ts";
 import { NothingToday } from "./nothing-today.tsx";
@@ -68,10 +85,12 @@ function latest(...instants: readonly string[]) {
 
 function TodayPage({
   date,
+  tabs,
   onScrollBeginDrag,
   children,
 }: {
   date: string;
+  tabs?: ReactNode;
   onScrollBeginDrag?: () => void;
   children: ReactNode;
 }) {
@@ -84,6 +103,7 @@ function TodayPage({
       contentInsetAdjustmentBehavior="automatic"
       onScrollBeginDrag={onScrollBeginDrag}
     >
+      {tabs}
       <Text variant="quiet">{writeWeekday(date, locale)}</Text>
       {children}
     </ScrollView>
@@ -104,7 +124,7 @@ function TodayContent() {
   const today = useToday();
   const day = useDayAsItChanges(today);
   useFollowPhoneTimeZone(day.data, day.dataUpdatedAt);
-  const medicines = useMedicines();
+  const medicines = useNamedMedicines();
   const offline = useIsOffline();
 
   if ((day.isPending || medicines.isPending) && offline) {
@@ -129,7 +149,7 @@ function TodayContent() {
           retryLabel={t("app.retry")}
           onRetry={() => {
             if (day.isError) void day.refetch();
-            if (medicines.isError) void medicines.refetch();
+            if (medicines.isError) medicines.refetch();
           }}
         />
       </TodayPage>
@@ -140,6 +160,7 @@ function TodayContent() {
       day={day.data}
       readAt={new Date(day.dataUpdatedAt).toISOString()}
       medicines={medicines.data}
+      people={medicines.people}
     />
   );
 }
@@ -147,26 +168,40 @@ function TodayContent() {
 function TodayList({
   day,
   readAt,
-  medicines,
+  medicines: everyones,
+  people,
 }: {
   day: Today;
   readAt: string;
   medicines: readonly Medicine[];
+  people: readonly ShownPerson[];
 }) {
   const { t } = useLanguage();
   const now = latest(useNow(), readAt);
-  const actions = useDoseActions(now, day.date, day.timeZone);
+  const actions = useDoseActions(now, day.date);
+  const { chooseToday } = useChosenPerson();
+  const person = usePersonToday(people, day.date);
+  const medicines = belongsTo(everyones, person);
   const access = useTrackingAccess();
   const [toggled, setToggled] = useState<Readonly<Record<string, boolean>>>({});
-  const byId = new Map(medicines.map((medicine) => [medicine.id, medicine]));
+  const byId = new Map(everyones.map((medicine) => [medicine.id, medicine]));
+  const ownerOf = ({ personId }: Medicine) => people.find(({ id }) => id === personId);
+  const tagOf = (medicine: Medicine) => (person ? undefined : ownerOf(medicine)?.label);
+  const zoneOf = (owner: ShownPerson | undefined) =>
+    owner?.isSelf === false ? owner.timeZone : day.timeZone;
   const rows = (doses: readonly Dose[]): DoseRow[] =>
     doses.flatMap((dose) => {
       const medicine = byId.get(dose.medicineId);
-      return medicine ? [{ dose, medicine }] : [];
+      if (!medicine) return [];
+      const owner = ownerOf(medicine);
+      const other = owner?.isSelf === false ? owner.label : undefined;
+      return [{ dose, medicine, timeZone: zoneOf(owner), other, tag: tagOf(medicine) }];
     });
-  const plan = todayPlan(day, now);
+  const personOf = (dose: Dose) => byId.get(dose.medicineId)?.personId;
+  const everyone = todayPlan(day, now);
+  const plan = planFor(day, now, person, people, personOf, everyone);
   const nextChange = nextChangeAt(day, now);
-  const snoozed = snoozedUntil(plan.dueNow, now);
+  const snoozed = snoozedUntil(everyone.dueNow, now);
   useRenderAgainAt(
     wholeSecondAfterSoonest(
       nextChange === null ? null : Date.parse(nextChange),
@@ -179,31 +214,42 @@ function TodayList({
   const done = rows(plan.done);
   const undoable = actions.undoable?.doses.every(
     (dose) =>
-      !dose.localDue.startsWith(day.date) ||
+      !isOnDay(dose, day) ||
       day.done.some(({ id, version }) => id === dose.id && version === dose.version),
   )
     ? actions.undoable
     : undefined;
   const nothingToday = plan.left === 0 && missed.length === 0 && done.length === 0;
   const openAtFirst = laterOpenAtFirst(plan);
-  const isOpen = (dueAt: string) => toggled[dueAt] ?? openAtFirst.has(dueAt);
-  const laterTimes = plan.later.map((group) => (
-    <LaterTime
-      key={group.dueAt}
-      group={group}
-      rows={rows(group.doses)}
-      open={isOpen(group.dueAt)}
-      onToggle={() => setToggled({ ...toggled, [group.dueAt]: !isOpen(group.dueAt) })}
-      actions={actions}
-    />
-  ));
-  const dueNowSection = (
-    <DueNow rows={dueNow} snoozed={snoozed} now={now} timeZone={day.timeZone} actions={actions} />
-  );
-
+  const isOpen = (key: string) => toggled[key] ?? openAtFirst.has(key);
+  const laterTimes = plan.later.map((group) => {
+    const key = laterKey(group);
+    return (
+      <LaterTime
+        key={key}
+        group={group}
+        rows={rows(group.doses)}
+        tag={person ? undefined : people.find(({ id }) => id === group.personId)?.label}
+        open={isOpen(key)}
+        onToggle={() => setToggled({ ...toggled, [key]: !isOpen(key) })}
+        actions={actions}
+      />
+    );
+  });
   return (
     <>
-      <TodayPage date={day.date} onScrollBeginDrag={actions.dismissUndo}>
+      <TodayPage
+        date={day.date}
+        tabs={
+          <TodayTabs
+            people={people}
+            person={person}
+            due={new Set(everyone.dueNow.flatMap((dose) => personOf(dose) ?? []))}
+            onChange={(personId) => chooseToday(personId, day.date)}
+          />
+        }
+        onScrollBeginDrag={actions.dismissUndo}
+      >
         {access.retry ? (
           <ErrorState
             title={t("subscription.checkFailed")}
@@ -218,9 +264,14 @@ function TodayList({
             neverSubscribed={day.remindersStopReason === "never_subscribed"}
           />
         ) : null}
-        <RemindersBlocked medicines={medicines} stopsAt={day.remindersStopAt} />
+        <RemindersBlocked medicines={everyones} stopsAt={day.remindersStopAt} />
         {nothingToday ? (
-          <NothingToday medicines={medicines} day={day} now={now} />
+          <NothingToday
+            medicines={medicines}
+            person={person}
+            day={{ ...day, timeZone: zoneOf(person) }}
+            now={now}
+          />
         ) : plan.left === 0 && missed.length === 0 ? (
           <EmptyState
             title={t("today.allDone")}
@@ -228,11 +279,24 @@ function TodayList({
           />
         ) : null}
         <Sections
-          dueNow={dueNow.length > 0 ? dueNowSection : null}
+          dueNow={
+            dueNow.length > 0 ? (
+              <DueNowCards
+                people={person ? [] : people}
+                rows={dueNow}
+                now={now}
+                actions={actions}
+              />
+            ) : null
+          }
           missed={missed.length > 0 ? <Missed rows={missed} actions={actions} /> : null}
           later={laterTimes.length > 0 ? <Later>{laterTimes}</Later> : null}
-          whenNeeded={medicines.some(takesAsNeeded) ? <WhenNeeded medicines={medicines} /> : null}
-          done={done.length > 0 ? <Done rows={done} timeZone={day.timeZone} /> : null}
+          whenNeeded={
+            medicines.some(takesAsNeeded) ? (
+              <WhenNeeded medicines={medicines} tagOf={tagOf} />
+            ) : null
+          }
+          done={done.length > 0 ? <Done rows={done} /> : null}
         />
       </TodayPage>
       {undoable ? (
@@ -245,6 +309,48 @@ function TodayList({
       ) : null}
     </>
   );
+}
+
+function planFor(
+  day: Today,
+  now: string,
+  person: ShownPerson | undefined,
+  people: readonly ShownPerson[],
+  personOf: (dose: Dose) => string | undefined,
+  everyone: TodayPlan,
+): TodayPlan {
+  if (people.length === 0) return everyone;
+  const plan = person
+    ? todayPlan(
+        dayWith(day, (dose) => personOf(dose) === person.id),
+        now,
+      )
+    : everyone;
+  const shown = (person ? [person] : people).map(({ id }) => id);
+  return { ...plan, later: laterByPerson(plan.later, shown, personOf) };
+}
+
+function DueNowCards({
+  people,
+  rows,
+  now,
+  actions,
+}: {
+  people: readonly ShownPerson[];
+  rows: readonly DoseRow[];
+  now: string;
+  actions: DoseActions;
+}) {
+  if (people.length === 0) return <DueNow rows={rows} now={now} actions={actions} />;
+  return people.map((person) => (
+    <DueNow
+      key={person.id}
+      person={person}
+      rows={rows.filter(({ medicine }) => medicine.personId === person.id)}
+      now={now}
+      actions={actions}
+    />
+  ));
 }
 
 function Sections({

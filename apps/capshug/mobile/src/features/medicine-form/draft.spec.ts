@@ -5,6 +5,7 @@ import {
   courseEndDraftOf,
   courseEndInput,
   createInput,
+  inputFor,
   medicineDraftOf,
   newDoseTime,
   newMedicineDraft,
@@ -188,6 +189,41 @@ describe("turning the medicine form into a new medicine", () => {
       today,
     );
     expect(checked.ok && checked.input.schedules.map(({ id }) => id)).toEqual(["s1", "s2"]);
+  });
+});
+
+describe("PPL-2: the last day of someone in another time zone", () => {
+  const courseEnd = { lastDay: "2026-12-10", stopAt: "" };
+
+  test.each([
+    { timeZone: "America/Sao_Paulo", endsAt: "2026-12-11T03:00:00.000Z" },
+    { timeZone: "Europe/Lisbon", endsAt: "2026-12-11T00:00:00.000Z" },
+    { timeZone: "Asia/Tokyo", endsAt: "2026-12-10T15:00:00.000Z" },
+  ])(
+    "ends at midnight in $timeZone and reads back as the same day",
+    async ({ timeZone, endsAt }) => {
+      const checked = createInput(draft({ courseEnd }), id, today);
+      if (!checked.ok) throw new Error("The draft is valid.");
+      const added = inputFor(checked.input, { id, isSelf: false, timeZone });
+      expect(added).toMatchObject({ personId: id, courseEndsAt: endsAt });
+      expect(courseEndDraftOf(added, "en", timeZone).lastDay).toBe("2026-12-10");
+
+      const medicine = await localClient().createMedicine({
+        ...checked.input,
+        schedules: [{ id, kind: "as_needed", startsOn: today }],
+      });
+      expect(courseEndInput(courseEnd, medicine, today, timeZone)).toMatchObject({
+        input: { courseEndsAt: endsAt },
+      });
+    },
+  );
+
+  test("the account holder's end stays on the phone's clock", () => {
+    const checked = createInput(draft({ courseEnd }), id, today);
+    if (!checked.ok) throw new Error("The draft is valid.");
+    const holder = { id, isSelf: true, timeZone: "Asia/Tokyo" };
+    expect(inputFor(checked.input, holder).courseEndsAt).toBe(checked.input.courseEndsAt);
+    expect(inputFor(checked.input, undefined)).toEqual(checked.input);
   });
 });
 

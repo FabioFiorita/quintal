@@ -18,6 +18,7 @@ import {
   type ScheduleKind,
   type UpdateMedicine,
 } from "@capshug/contracts";
+import type { ShownPerson } from "../people/people.ts";
 import { addDays, atWallClock, laterTime, localDate } from "../../ui/dates.ts";
 import { amountField, readAmount } from "../medicines/amounts.ts";
 
@@ -172,12 +173,17 @@ export function medicineDraftOf(medicine: Medicine, locale: string): MedicineDra
   };
 }
 
+function lastDayIn(courseEndsAt: string, timeZone?: string) {
+  return localDate(Date.parse(courseEndsAt) - 1, timeZone);
+}
+
 export function courseEndDraftOf(
   end: { readonly courseEndsAt?: string | null; readonly courseEndsAtStock?: number | null },
   locale: string,
+  timeZone?: string,
 ): CourseEndDraft {
   return {
-    lastDay: end.courseEndsAt == null ? null : localDate(Date.parse(end.courseEndsAt) - 1),
+    lastDay: end.courseEndsAt == null ? null : lastDayIn(end.courseEndsAt, timeZone),
     stopAt: end.courseEndsAtStock == null ? "" : amountField(end.courseEndsAtStock, locale),
   };
 }
@@ -394,6 +400,7 @@ function courseEndOf(
   draft: CourseEndDraft,
   today: string,
   counting: boolean,
+  timeZone?: string,
 ): CourseEnd {
   const { lastDay } = draft;
   if (lastDay !== null && lastDay < today) {
@@ -401,7 +408,7 @@ function courseEndOf(
   }
   const stopAt = counting ? stockOf(check, "stopAt", draft.stopAt, { kind: "stopAt" }) : null;
   return {
-    courseEndsAt: lastDay === null ? null : atWallClock(addDays(lastDay, 1)),
+    courseEndsAt: lastDay === null ? null : atWallClock(addDays(lastDay, 1), "00:00", timeZone),
     courseEndsAtStock: stopAt,
   };
 }
@@ -411,9 +418,10 @@ function refuseStartsAfterEnd(
   schedules: readonly { readonly startsOn: string }[],
   end: CourseEnd,
   field: (index: number) => string,
+  timeZone?: string,
 ) {
   if (end.courseEndsAt == null) return;
-  const lastDay = localDate(Date.parse(end.courseEndsAt) - 1);
+  const lastDay = lastDayIn(end.courseEndsAt, timeZone);
   schedules.forEach((schedule, index) => {
     if (schedule.startsOn > lastDay) {
       check.flag(field(index), { kind: "schedule", code: "schedule_starts_after_course_end" });
@@ -444,6 +452,17 @@ export function createInput(
   return result(check, { id, ...fields, stock, ...end });
 }
 
+export function inputFor(
+  input: CreateMedicine,
+  person: Pick<ShownPerson, "id" | "isSelf" | "timeZone"> | undefined,
+): CreateMedicine {
+  if (!person) return input;
+  const owned = { ...input, personId: person.id };
+  if (person.isSelf || input.courseEndsAt == null) return owned;
+  const endsOn = localDate(Date.parse(input.courseEndsAt));
+  return { ...owned, courseEndsAt: atWallClock(endsOn, "00:00", person.timeZone) };
+}
+
 export function withCatalogMatch(
   input: CreateMedicine,
   match: CatalogMedicine | null,
@@ -456,10 +475,11 @@ export function updateInput(
   draft: MedicineDraft,
   medicine: Medicine,
   version: number,
+  timeZone?: string,
 ): Checked<UpdateMedicine> {
   const check = new Checker(doseVerb(draft.form));
   const fields = medicineFields(check, draft);
-  refuseStartsAfterEnd(check, fields.schedules, medicine, startsOnField);
+  refuseStartsAfterEnd(check, fields.schedules, medicine, startsOnField, timeZone);
   return result(check, { version, ...fields });
 }
 
@@ -467,9 +487,10 @@ export function courseEndInput(
   draft: CourseEndDraft,
   medicine: Medicine,
   today: string,
+  timeZone?: string,
 ): Checked<CourseEnd> {
   const check = new Checker(doseVerb(medicine.form));
-  const end = courseEndOf(check, draft, today, medicine.stock !== null);
-  refuseStartsAfterEnd(check, medicine.schedules, end, () => "lastDay");
+  const end = courseEndOf(check, draft, today, medicine.stock !== null, timeZone);
+  refuseStartsAfterEnd(check, medicine.schedules, end, () => "lastDay", timeZone);
   return result(check, end);
 }

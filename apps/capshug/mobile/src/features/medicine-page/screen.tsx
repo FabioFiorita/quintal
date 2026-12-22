@@ -28,6 +28,7 @@ import { useMedicineActions, type MedicineActions } from "../medicines/actions.t
 import { medicineOptions } from "../medicines/options.ts";
 import { StockSummary } from "../medicines/medicine-pack.tsx";
 import { WithMedicine } from "../medicines/with-medicine.tsx";
+import { useOtherPerson } from "../people/people.ts";
 import { takesAsNeeded } from "../take-as-needed/eligible.ts";
 import { useOpenTakeAsNeeded } from "../take-as-needed/open.ts";
 import { scheduleText, statusText, stockWords } from "../medicines/wording.ts";
@@ -97,10 +98,11 @@ function Summary({ medicine, actions }: { medicine: Medicine; actions: MedicineA
   const { uses24hourClock } = useClock();
   const today = useToday();
   const info = useMedicineInfo(medicine.id);
+  const other = useOtherPerson(medicine.personId);
   const takeAsNeeded = useOpenTakeAsNeeded();
   const ingredient = medicine.activeIngredient ?? info.data?.activeIngredient ?? null;
   const low = isRunningLow(medicine);
-  const status = statusText(t, locale, uses24hourClock, medicine, today);
+  const status = statusText(t, locale, uses24hourClock, medicine, today, other?.timeZone);
   const quiet = medicine.status !== "active" || medicine.finished;
   return (
     <Section>
@@ -109,6 +111,7 @@ function Summary({ medicine, actions }: { medicine: Medicine; actions: MedicineA
           {medicine.name}
         </Text>
         {medicine.strength ? <Text variant="quiet">{medicine.strength}</Text> : null}
+        {other ? <Text variant="quiet">{t("people.for", { name: other.label })}</Text> : null}
         <Text variant="quiet">{t(`form.${medicine.form}`)}</Text>
         {ingredient ? (
           <Text variant="quiet">{t("medicinePage.ingredient", { ingredient })}</Text>

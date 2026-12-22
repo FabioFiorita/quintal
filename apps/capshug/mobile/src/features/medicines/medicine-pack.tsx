@@ -15,6 +15,7 @@ import {
   type MenuOption,
 } from "../../ui/index.ts";
 import type { MedicineActions } from "./actions.ts";
+import { useOtherPerson } from "../people/people.ts";
 import { packOf } from "./pack.ts";
 import { moreBoxesText, statusText, stockWords, type StockWords } from "./wording.ts";
 
@@ -111,7 +112,14 @@ export function MedicinePack({
   const low = isRunningLow(medicine);
   const paused = medicine.status === "paused";
   const stock = stockWords(t, locale, medicine);
-  const status = statusText(t, locale, uses24hourClock, medicine, today);
+  const status = statusText(
+    t,
+    locale,
+    uses24hourClock,
+    medicine,
+    today,
+    useOtherPerson(medicine.personId)?.timeZone,
+  );
   const swipe = [
     ...(actions.canPause(medicine)
       ? [{ label: actions.pauseLabel(medicine), onPress: () => actions.togglePause(medicine) }]

@@ -3,7 +3,9 @@ import type { CreateMedicine, Medicine } from "@capshug/contracts";
 import { useState } from "react";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { useLanguage } from "../../ui/index.ts";
+import { inputFor } from "../medicine-form/draft.ts";
 import { problemMessage } from "../medicines/problems.ts";
+import { useForWhom } from "../people/person-choice.tsx";
 import { useAskForReminders } from "../reminders/permission.ts";
 
 interface Chosen {
@@ -13,9 +15,15 @@ interface Chosen {
 
 async function saveInOrder(
   chosen: readonly Chosen[],
+  answered: () => Promise<boolean>,
   create: (input: CreateMedicine) => Promise<Medicine>,
 ) {
   const saved: { key: string; medicine: Medicine }[] = [];
+  try {
+    if (!(await answered())) return { saved, error: undefined };
+  } catch (error) {
+    return { saved, error };
+  }
   for (const { key, input } of chosen) {
     try {
       saved.push({ key, medicine: await create(input) });
@@ -30,6 +38,7 @@ export function useSaveMedicines() {
   const { t } = useLanguage();
   const { haptics } = useIntegrations();
   const createMedicine = useCreateMedicine();
+  const { person, answered } = useForWhom();
   const askForReminders = useAskForReminders();
   const [saving, setSaving] = useState<readonly string[]>();
   const [problem, setProblem] = useState<string>();
@@ -37,8 +46,8 @@ export function useSaveMedicines() {
   async function save(chosen: readonly Chosen[]) {
     setProblem(undefined);
     setSaving(chosen.map(({ key }) => key));
-    const { saved, error } = await saveInOrder(chosen, (input) =>
-      createMedicine.mutateAsync(input),
+    const { saved, error } = await saveInOrder(chosen, answered, (input) =>
+      createMedicine.mutateAsync(inputFor(input, person)),
     );
     setSaving(undefined);
     if (error !== undefined) setProblem(problemMessage(t, error));

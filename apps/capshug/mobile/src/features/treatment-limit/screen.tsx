@@ -15,28 +15,38 @@ import { CourseEndFields } from "../medicine-form/fields.tsx";
 import { problemText } from "../medicine-form/problems.ts";
 import { WithMedicine } from "../medicines/with-medicine.tsx";
 import { problemMessage } from "../medicines/problems.ts";
+import { useShownPeople } from "../people/people.ts";
 
 export function TreatmentLimitScreen({ medicineId }: { medicineId: string }) {
   const { t } = useLanguage();
   const conflict = useEditConflict();
+  const people = useShownPeople();
   return (
     <WithMedicine waitForRefresh medicineId={medicineId} title={t("courseEnd.title")}>
-      {(medicine) => (
-        <TreatmentLimitForm
-          key={conflict.formKey(medicine.version)}
-          medicine={medicine}
-          conflict={conflict}
-        />
-      )}
+      {(medicine) => {
+        const timeZone = people.find(
+          ({ id, isSelf }) => id === medicine.personId && !isSelf,
+        )?.timeZone;
+        return (
+          <TreatmentLimitForm
+            key={`${conflict.formKey(medicine.version)} ${timeZone}`}
+            medicine={medicine}
+            timeZone={timeZone}
+            conflict={conflict}
+          />
+        );
+      }}
     </WithMedicine>
   );
 }
 
 function TreatmentLimitForm({
   medicine,
+  timeZone,
   conflict,
 }: {
   medicine: Medicine;
+  timeZone: string | undefined;
   conflict: ReturnType<typeof useEditConflict>;
 }) {
   const { t, locale } = useLanguage();
@@ -48,12 +58,12 @@ function TreatmentLimitForm({
     courseEndsAt: medicine.courseEndsAt,
     courseEndsAtStock: medicine.courseEndsAtStock,
   });
-  const [draft, setDraft] = useState(() => courseEndDraftOf(medicine, locale));
+  const [draft, setDraft] = useState(() => courseEndDraftOf(medicine, locale, timeZone));
   const [problems, setProblems] = useState<Problems>({});
   const [saveProblem, setSaveProblem] = useState<string>();
 
   function save() {
-    const checked = courseEndInput(draft, medicine, today);
+    const checked = courseEndInput(draft, medicine, today, timeZone);
     setSaveProblem(undefined);
     if (!checked.ok) {
       setProblems(checked.problems);

@@ -241,8 +241,11 @@ export function createCapshugClient(baseUrl: string, options: CapshugClientOptio
     async achievements(signal?: AbortSignal) {
       return read(await api.achievements.$get(undefined, { init: { signal } }), achievementsSchema);
     },
-    async rhythm(signal?: AbortSignal) {
-      return read(await api.rhythm.$get({ query: {} }, { init: { signal } }), rhythmSchema);
+    async rhythm(signal?: AbortSignal, personId?: string) {
+      return read(
+        await api.rhythm.$get({ query: { personId } }, { init: { signal } }),
+        rhythmSchema,
+      );
     },
     async rhythmProfile(signal?: AbortSignal) {
       return read(

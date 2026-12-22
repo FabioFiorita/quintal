@@ -1,7 +1,6 @@
-import { useCreateMedicine, useIsOffline, useNewId } from "@capshug/client";
+import { useIsOffline, useNewId } from "@capshug/client";
 import type { CatalogMedicine } from "@capshug/contracts";
 import { useState } from "react";
-import { useIntegrations } from "../../integrations/provider.ts";
 import {
   ActionScreen,
   MainAction,
@@ -13,23 +12,20 @@ import {
 import { createInput, newMedicineDraft, withCatalogMatch } from "../medicine-form/draft.ts";
 import { NewMedicineFields } from "../medicine-form/fields.tsx";
 import { problemText } from "../medicine-form/problems.ts";
-import { problemMessage } from "../medicines/problems.ts";
 import { useAddMedicineFlow } from "../ai-add/flow.tsx";
-import { useAskForReminders } from "../reminders/permission.ts";
+import { useSaveMedicines } from "../ai-add/save.ts";
+import { ForWhom } from "../people/person-choice.tsx";
 import { NameSuggestions } from "../medicine-form/name-suggestions.tsx";
 
 export function AddMedicineScreen() {
   const { t, locale } = useLanguage();
-  const { haptics } = useIntegrations();
   const { close } = useAddMedicineFlow();
   const newId = useNewId();
   const today = useToday();
   const offline = useIsOffline();
-  const createMedicine = useCreateMedicine();
-  const askForReminders = useAskForReminders();
+  const { saving, problem: saveProblem, save: saveMedicines, clearProblem } = useSaveMedicines();
   const [medicineId] = useState(newId);
   const [draft, setDraft] = useState(() => newMedicineDraft(newId(), newId(), today));
-  const [saveProblem, setSaveProblem] = useState<string>();
   const [failedSaves, setFailedSaves] = useState(0);
   const [picked, setPicked] = useState<CatalogMedicine | null>(null);
   const checked = createInput(draft, medicineId, today);
@@ -42,26 +38,21 @@ export function AddMedicineScreen() {
     setDraft({ ...draft, name: medicine.name });
   }
 
-  function save() {
-    setSaveProblem(undefined);
+  async function save() {
+    clearProblem();
     if (!checked.ok) {
       setFailedSaves(failedSaves + 1);
       return;
     }
     const input = withCatalogMatch(checked.input, chosen);
-    createMedicine.mutate(input, {
-      onSuccess: () => {
-        haptics.tap("success");
-        close();
-        void askForReminders([input]);
-      },
-      onError: (error) => setSaveProblem(problemMessage(t, error)),
-    });
+    const saved = await saveMedicines([{ key: medicineId, input }]);
+    if (saved.length > 0) close();
   }
 
   return (
     <ActionScreen failedSaves={failedSaves}>
       {offline ? <OfflineNote>{t("medicineForm.offline")}</OfflineNote> : null}
+      <ForWhom />
       <NewMedicineFields
         draft={draft}
         problem={problem}
@@ -73,9 +64,9 @@ export function AddMedicineScreen() {
       {invalid ? <Text variant="error">{t("medicineForm.checkFields")}</Text> : null}
       <MainAction
         label={t("medicineForm.create")}
-        loading={createMedicine.isPending}
+        loading={saving !== undefined}
         problem={saveProblem}
-        onPress={save}
+        onPress={() => void save()}
       />
     </ActionScreen>
   );

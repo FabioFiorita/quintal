@@ -133,3 +133,9 @@ test("with more than five later doses and something due now, every later time st
   expect(busy.dueNow).toHaveLength(1);
   expect([...laterOpenAtFirst(busy)]).toEqual([]);
 });
+
+test("a dose missed by someone whose date differs from the phone's still shows as missed", () => {
+  const night = dose("2026-12-03T22:00", at("05:00"), { dueAt: at("01:00") });
+  const plan = todayPlan(day([night], { timeZone: "Europe/Lisbon" }), at("06:00"));
+  expect(plan.missed.map(({ id }) => id)).toEqual([night.id]);
+});

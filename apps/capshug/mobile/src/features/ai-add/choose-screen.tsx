@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { ActionScreen, OfflineNote, useLanguage } from "../../ui/index.ts";
 import { AddMedicineScreen } from "../add-medicine/screen.tsx";
+import { ForWhom } from "../people/person-choice.tsx";
 import { MethodChoice, type Method } from "./method-choice.tsx";
 
 const stepOf = {
@@ -31,6 +32,7 @@ function MethodScreen() {
   return (
     <ActionScreen>
       {offline ? <OfflineNote>{t("aiAdd.offline")}</OfflineNote> : null}
+      <ForWhom />
       <MethodChoice
         method={method}
         onChange={setMethod}

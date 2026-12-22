@@ -27,8 +27,18 @@ export function wallClock(date: string, time = "00:00") {
   return new Date(year, month - 1, day, hours, minutes);
 }
 
-export function atWallClock(date: string, time = "00:00") {
-  return wallClock(date, time).toISOString();
+function inTimeZone(date: string, time: string, timeZone: string) {
+  const wall = Date.parse(`${date}T${time}:00.000Z`);
+  const missing = (instant: number) => {
+    const shown = wallTimeIn(new Date(instant).toISOString(), timeZone);
+    return wall - Date.parse(`${localDate(instant, timeZone)}T${shown}:00.000Z`);
+  };
+  const near = wall + missing(wall);
+  return new Date(near + missing(near)).toISOString();
+}
+
+export function atWallClock(date: string, time = "00:00", timeZone?: string) {
+  return timeZone ? inTimeZone(date, time, timeZone) : wallClock(date, time).toISOString();
 }
 
 export function writeDay(date: string, locale: string) {

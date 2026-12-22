@@ -28,6 +28,9 @@ function confirmDose(title: string, detail: string, buttons: AlertButton[]) {
 export interface DoseRow {
   readonly dose: Dose;
   readonly medicine: Medicine;
+  readonly timeZone: string | null;
+  readonly other?: string;
+  readonly tag?: string;
 }
 
 function checkRow({ medicine, dose }: DoseRow, at: string) {
@@ -45,6 +48,7 @@ export interface Undoable {
   readonly date: string;
   readonly names: readonly string[];
   readonly verb: DoseVerb;
+  readonly other?: string;
   readonly offeredAt: string;
 }
 
@@ -52,7 +56,7 @@ const undoForMilliseconds = 10_000;
 
 const versions = (doses: readonly Dose[]) => doses.map(({ id, version }) => ({ id, version }));
 
-export function useDoseActions(now: string, date: string, timeZone: string | null) {
+export function useDoseActions(now: string, date: string) {
   const { t } = useLanguage();
   const { haptics } = useIntegrations();
   const clock = useClock();
@@ -69,6 +73,9 @@ export function useDoseActions(now: string, date: string, timeZone: string | nul
       : undefined;
   const failed = changeAlert(t, problemMessage);
 
+  const detailFor = ({ other }: DoseRow, detail: string) =>
+    other ? `${t("people.for", { name: other })}. ${detail}` : detail;
+
   function offerUndo(
     status: Undoable["status"],
     rows: readonly DoseRow[],
@@ -81,6 +88,7 @@ export function useDoseActions(now: string, date: string, timeZone: string | nul
       doses: selected.map(({ dose }) => ({ ...dose, status, version: dose.version + 1 })),
       names: selected.map(({ medicine }) => spokenRow(medicine)),
       verb: doseVerb(...selected.map(({ medicine }) => medicine.form)),
+      other: selected[0]?.other,
       offeredAt,
     });
     const pending = offer(rows);
@@ -129,17 +137,19 @@ export function useDoseActions(now: string, date: string, timeZone: string | nul
         case "early":
           return confirmDose(
             t("today.earlyTitle", { name: spokenRow(medicine), context: verb }),
-            t("today.earlyDetail", { time: dueTime(clock, dose) }),
+            detailFor(row, t("today.earlyDetail", { time: dueTime(clock, dose) })),
             [
               cancel,
               { text: t("today.takeNow", { context: verb }), onPress: () => recordTaken([row]) },
             ],
           );
         case "veryLate": {
-          const time = clock.writeTime(wallTimeOf(check.nextDoseAt, dose, timeZone));
+          const time = clock.writeTime(wallTimeOf(check.nextDoseAt, dose, row.timeZone));
           return confirmDose(
-            t("today.veryLateTitle", { name: spokenRow(medicine) }),
-            t("today.veryLateDetail", { time, context: verb }),
+            t(row.other ? "today.veryLateTitleFor" : "today.veryLateTitle", {
+              name: spokenRow(medicine),
+            }),
+            detailFor(row, t("today.veryLateDetail", { time, context: verb })),
             [
               {
                 text: t("today.takeAnyway", { context: verb }),
@@ -164,7 +174,7 @@ export function useDoseActions(now: string, date: string, timeZone: string | nul
     skip: access.track((row: DoseRow) => {
       confirmDose(
         t("today.skipTitle", { name: spokenRow(row.medicine) }),
-        t("today.skipDetail", { context: doseVerb(row.medicine.form) }),
+        detailFor(row, t("today.skipDetail", { context: doseVerb(row.medicine.form) })),
         [
           { text: t("today.cancel"), style: "cancel" },
           { text: t("today.skip"), style: "destructive", onPress: () => recordSkipped([row]) },

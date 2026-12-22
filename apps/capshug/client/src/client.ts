@@ -86,7 +86,7 @@ export interface CapshugClient extends AccountClient {
   report(query: ReportQuery, signal?: AbortSignal): Promise<Report>;
   reportPdf(query: ReportPdfQuery, signal?: AbortSignal): Promise<Uint8Array>;
   achievements(signal?: AbortSignal): Promise<Achievements>;
-  rhythm(signal?: AbortSignal): Promise<Rhythm>;
+  rhythm(signal?: AbortSignal, personId?: string): Promise<Rhythm>;
   rhythmProfile(signal?: AbortSignal): Promise<RhythmProfile>;
   writeChapter(milestone: ChapterMilestone): Promise<RhythmChapter>;
   rhythmMonth(month: string, signal?: AbortSignal): Promise<RhythmMonth>;
