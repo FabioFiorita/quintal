@@ -316,33 +316,63 @@ describe("adding a medicine with AI on the phone", () => {
     ]);
   });
 
-  test("ADD-5: a draft with no times marks the time, keeps Confirm off until one is set, and leaving adds nothing", async () => {
+  test("ADD-5: a draft with no times opens without errors, Confirm marks the time and saves nothing, and leaving adds nothing", async () => {
     const { client } = await show(describeStep, {
       before: async (local) => local.ai.answer({ medicines: [read({ times: [] })] }),
     });
     await typeSentence();
     const time = pickerField(t("schedule.timeNumber", { number: 1 }));
     await expect.element(time).toHaveTextContent("Add a time");
-    await expect.element(button(t("aiAdd.confirm"))).toHaveAttribute("aria-disabled", "true");
+    expect(page.getByText(t("schedule.missingTime")).elements()).toHaveLength(0);
+    await button(t("aiAdd.confirm")).click();
     await expect.element(page.getByText(t("schedule.missingTime"))).toBeVisible();
+    await expect.element(page.getByText(t("medicineForm.checkFields"))).toBeVisible();
     await pick(time, "09:00");
-    await expect.element(button(t("aiAdd.confirm"))).not.toHaveAttribute("aria-disabled", "true");
+    await expect.element(page.getByText(t("schedule.missingTime"))).not.toBeInTheDocument();
+    await expect.element(page.getByText(t("medicineForm.checkFields"))).not.toBeInTheDocument();
     leave();
     expect(await client.listMedicines()).toEqual([]);
     expect(routerNavigations()).toEqual(["/medicines/add/review"]);
   });
 
-  test("ADD-5: an unread name stays empty and marked until it is typed", async () => {
+  test("ADD-5: an unread name stays empty, and Confirm marks it until it is typed", async () => {
     const { client } = await show(describeStep, {
       before: async (local) => local.ai.answer({ medicines: [read({ name: null })] }),
     });
     await typeSentence();
     await expect.element(textbox(t("medicineForm.name"))).toHaveValue("");
+    expect(page.getByText(t("medicineForm.invalidName")).elements()).toHaveLength(0);
+    await button(t("aiAdd.confirm")).click();
     await expect.element(page.getByText(t("medicineForm.invalidName"))).toBeVisible();
-    await expect.element(button(t("aiAdd.confirm"))).toHaveAttribute("aria-disabled", "true");
+    expect(await client.listMedicines()).toEqual([]);
     await textbox(t("medicineForm.name")).fill("Losartana");
     await confirmAndClose();
     expect(await client.listMedicines()).toMatchObject([{ name: "Losartana" }]);
+  });
+
+  test("ADD-5: Confirm all saves none while one is unfinished, and marks only what was confirmed", async () => {
+    const { client } = await show(describeStep, {
+      before: async (local) =>
+        local.ai.answer({
+          medicines: [
+            read(),
+            read({ name: "Metformina", times: [] }),
+            read({ name: "Insulina", amount: null }),
+          ],
+        }),
+    });
+    await typeSentence();
+    await button(t("aiAdd.confirmName", { name: "Metformina" })).click();
+    await expect.element(page.getByText(t("schedule.missingTime"))).toBeVisible();
+    const missingDose = page.getByText(/^Enter the dose as a number/);
+    expect(missingDose.elements()).toHaveLength(0);
+    await button(t("aiAdd.confirmAll")).click();
+    await expect.element(missingDose.first()).toBeVisible();
+    expect(await client.listMedicines()).toEqual([]);
+    await button(t("aiAdd.confirmName", { name: "Losartana" })).click();
+    await expect
+      .poll(async () => (await client.listMedicines()).map(({ name }) => name))
+      .toEqual(["Losartana"]);
   });
 
   test("a failed read offers Try again, which reads the same sentence again", async () => {

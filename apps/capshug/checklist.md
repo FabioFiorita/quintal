@@ -181,9 +181,9 @@ New customers need a subscription. The yearly plan offers a free week to eligibl
 
 ### ADD-5 The AI only suggests; the user saves
 
-- Does: Every field the AI filled is editable. Fields it couldn't read stay empty and are marked. Nothing is saved until Confirm. The AI gives no medical advice.
+- Does: Every field the AI filled is editable. Fields it couldn't read stay empty, and pressing Confirm marks them. Nothing is saved until they are filled in and confirmed. The AI gives no medical advice.
 - Surfaces: ios, server
-- Check: phone: a fixture with no times → the time field is marked "Add a time" and Confirm stays disabled until one is set; leave the screen → no medicine is created.
+- Check: phone: a fixture with no times → the time field says "Add a time" with no error → Confirm → the time is marked as missing and nothing is saved → set it → the mark goes away; leave the screen → no medicine is created.
 
 ### ADD-6 Monthly AI limit per account
 

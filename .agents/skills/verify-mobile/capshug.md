@@ -80,7 +80,7 @@ Verbs follow the medicine's form, so a cream says Use and an injection says Inje
   with swipe back.
 - **Describe or dictate → Say it** fills in "Losartana 50 mg, 1 comprimido às 8h e às 20h".
 - **Photo** answers in turn: one medicine, a prescription with three, then Dipirona with no dose or
-  time, where Confirm stays off until both are set.
+  time, which opens without errors. Confirm marks both and saves nothing until they are set.
 - **Enter by hand**: the form changes the unit (mL, puffs, g). Try set times, every N days, weeks,
   months or years, breaks (21 on, 7 off), every few hours, after the last dose, as needed, and a
   second schedule. A missing name, a dose that isn't a number and a repeated time each show under
