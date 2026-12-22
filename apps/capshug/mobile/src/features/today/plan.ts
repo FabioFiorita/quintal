@@ -1,3 +1,4 @@
+import { isOnDay } from "@capshug/client";
 import { doseWindows, type Dose, type Medicine, type Today } from "@capshug/contracts";
 
 const minute = 60_000;
@@ -64,7 +65,7 @@ export function todayPlan(day: Today, now: string): TodayPlan {
   const missed = [
     ...day.missed,
     ...day.groups.flatMap(({ doses }) =>
-      doses.filter((dose) => isMissedBy(dose, now) && dose.localDue.startsWith(day.date)),
+      doses.filter((dose) => isMissedBy(dose, now) && isOnDay(dose, day)),
     ),
   ].sort(byDue);
   return {

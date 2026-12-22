@@ -32,7 +32,7 @@ import {
   useToday,
   detailList,
 } from "../../ui/index.ts";
-import { writeDay } from "../../ui/dates.ts";
+import { localDate, writeDay } from "../../ui/dates.ts";
 import { loadProblem, problemMessage } from "../history/problems.ts";
 import { amountField, readAmount } from "../medicines/amounts.ts";
 import { doseLabel } from "../medicines/wording.ts";
@@ -197,7 +197,7 @@ function EditDoseForm({
   }
 
   function confirmDelete() {
-    const reopens = deleteReopens(dose, today);
+    const reopens = deleteReopens(dose, other ? localDate(Date.parse(now), other.timeZone) : today);
     const givesStock = dose.status === "taken" && medicine.stock !== null;
     Alert.alert(
       t("editDose.deleteConfirm", { name: medicine.name }),

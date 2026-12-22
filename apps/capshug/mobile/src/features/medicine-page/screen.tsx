@@ -102,7 +102,7 @@ function Summary({ medicine, actions }: { medicine: Medicine; actions: MedicineA
   const takeAsNeeded = useOpenTakeAsNeeded();
   const ingredient = medicine.activeIngredient ?? info.data?.activeIngredient ?? null;
   const low = isRunningLow(medicine);
-  const status = statusText(t, locale, uses24hourClock, medicine, today);
+  const status = statusText(t, locale, uses24hourClock, medicine, today, other?.timeZone);
   const quiet = medicine.status !== "active" || medicine.finished;
   return (
     <Section>

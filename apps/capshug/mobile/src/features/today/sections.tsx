@@ -51,6 +51,8 @@ export function DueNow({
     now,
   );
   const context = doseVerb(...rows.map(({ medicine }) => medicine.form));
+  const spoken = (label: string) => (person ? `${label}, ${person.label}` : label);
+  const takeAll = t(first.other ? "today.tookAllFor" : "today.tookAll", { context });
   return (
     <Section title={person ? undefined : t("today.dueNow", { context })}>
       {person ? <PersonHeading person={person} /> : null}
@@ -61,6 +63,7 @@ export function DueNow({
           <DoseLine
             key={row.dose.id}
             medicine={row.medicine}
+            owner={row.tag}
             late={late ? { label: t("today.lateSince", { time }), time } : undefined}
             facts={doseFacts(t, locale, row.dose, row.medicine, late ? null : time)}
             onOpen={openMedicine(row.medicine)}
@@ -83,13 +86,19 @@ export function DueNow({
       ) : null}
       <View className="flex-row flex-wrap gap-2 pt-2">
         <View className="grow">
-          <Button kind="secondary" label={t("today.snooze")} onPress={() => actions.snooze(rows)} />
+          <Button
+            kind="secondary"
+            label={t("today.snooze")}
+            accessibilityLabel={spoken(t("today.snooze"))}
+            onPress={() => actions.snooze(rows)}
+          />
         </View>
         {canTakeTogether(rows, now) ? (
           <View className="grow">
             <Button
               kind="secondary"
-              label={t(first.other ? "today.tookAllFor" : "today.tookAll", { context })}
+              label={takeAll}
+              accessibilityLabel={spoken(takeAll)}
               onPress={() => actions.takeAll(rows)}
             />
           </View>
@@ -318,6 +327,7 @@ export function LaterTime({
             <DoseLine
               key={row.dose.id}
               medicine={row.medicine}
+              owner={row.tag}
               facts={doseFacts(t, locale, row.dose, row.medicine, null)}
               onOpen={openMedicine(row.medicine)}
             >

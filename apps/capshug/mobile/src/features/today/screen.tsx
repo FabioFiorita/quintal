@@ -1,4 +1,10 @@
-import { dayQueryOptions, doseChange, useCapshugClient, useIsOffline } from "@capshug/client";
+import {
+  dayQueryOptions,
+  doseChange,
+  isOnDay,
+  useCapshugClient,
+  useIsOffline,
+} from "@capshug/client";
 import type { Dose, Medicine, Today } from "@capshug/contracts";
 import { useIsMutating, useQuery } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
@@ -208,7 +214,7 @@ function TodayList({
   const done = rows(plan.done);
   const undoable = actions.undoable?.doses.every(
     (dose) =>
-      !dose.localDue.startsWith(day.date) ||
+      !isOnDay(dose, day) ||
       day.done.some(({ id, version }) => id === dose.id && version === dose.version),
   )
     ? actions.undoable

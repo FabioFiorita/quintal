@@ -242,7 +242,7 @@ export default {
   "people.rhythm": "Ritmo",
   "people.longestStreak": "Recorde",
   "people.detail":
-    "Adicione as pessoas de quem você cuida dos remédios. Os lembretes chegam no seu celular com o nome delas.",
+    "Adicione as pessoas cujos remédios você acompanha. Os lembretes chegam no seu celular com o nome delas.",
   "people.add": "Adicionar pessoa",
   "people.new": "Nova pessoa",
   "people.name": "Como você chama essa pessoa?",
@@ -360,6 +360,7 @@ export default {
   "today.takeNow_apply": "Aplicar agora",
   "today.takeNow_inject": "Aplicar agora",
   "today.veryLateTitle": "A dose de {{name}} está muito atrasada",
+  "today.veryLateTitleFor": "A dose de {{name}} está muito atrasada",
   "today.veryLateDetail":
     "A próxima dose é às {{time}}. Tomar esta agora deixa as duas muito próximas.",
   "today.veryLateDetail_use":

@@ -73,6 +73,9 @@ export function useDoseActions(now: string, date: string) {
       : undefined;
   const failed = changeAlert(t, problemMessage);
 
+  const detailFor = ({ other }: DoseRow, detail: string) =>
+    other ? `${t("people.for", { name: other })}. ${detail}` : detail;
+
   function offerUndo(
     status: Undoable["status"],
     rows: readonly DoseRow[],
@@ -133,8 +136,8 @@ export function useDoseActions(now: string, date: string) {
       switch (check.kind) {
         case "early":
           return confirmDose(
-            t("today.earlyTitle", { name: spokenRow(medicine, [row.other]), context: verb }),
-            t("today.earlyDetail", { time: dueTime(clock, dose) }),
+            t("today.earlyTitle", { name: spokenRow(medicine), context: verb }),
+            detailFor(row, t("today.earlyDetail", { time: dueTime(clock, dose) })),
             [
               cancel,
               { text: t("today.takeNow", { context: verb }), onPress: () => recordTaken([row]) },
@@ -143,8 +146,10 @@ export function useDoseActions(now: string, date: string) {
         case "veryLate": {
           const time = clock.writeTime(wallTimeOf(check.nextDoseAt, dose, row.timeZone));
           return confirmDose(
-            t("today.veryLateTitle", { name: spokenRow(medicine, [row.other]) }),
-            t("today.veryLateDetail", { time, context: verb }),
+            t(row.other ? "today.veryLateTitleFor" : "today.veryLateTitle", {
+              name: spokenRow(medicine),
+            }),
+            detailFor(row, t("today.veryLateDetail", { time, context: verb })),
             [
               {
                 text: t("today.takeAnyway", { context: verb }),
@@ -168,8 +173,8 @@ export function useDoseActions(now: string, date: string) {
     }),
     skip: access.track((row: DoseRow) => {
       confirmDose(
-        t("today.skipTitle", { name: spokenRow(row.medicine, [row.other]) }),
-        t("today.skipDetail", { context: doseVerb(row.medicine.form) }),
+        t("today.skipTitle", { name: spokenRow(row.medicine) }),
+        detailFor(row, t("today.skipDetail", { context: doseVerb(row.medicine.form) })),
         [
           { text: t("today.cancel"), style: "cancel" },
           { text: t("today.skip"), style: "destructive", onPress: () => recordSkipped([row]) },

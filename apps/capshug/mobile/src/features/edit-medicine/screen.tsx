@@ -22,7 +22,7 @@ import { MedicineFields } from "../medicine-form/fields.tsx";
 import { problemText } from "../medicine-form/problems.ts";
 import { WithMedicine } from "../medicines/with-medicine.tsx";
 import { problemMessage } from "../medicines/problems.ts";
-import { useShownPeople } from "../people/people.ts";
+import { useOtherPerson, useShownPeople } from "../people/people.ts";
 import { PersonChoice } from "../people/person-choice.tsx";
 import { useAskForReminders } from "../reminders/permission.ts";
 
@@ -74,7 +74,8 @@ function EditMedicineForm({
   const [draft, setDraft] = useState(() => medicineDraftOf(medicine, locale));
   const [saveProblem, setSaveProblem] = useState<string>();
   const [failedSaves, setFailedSaves] = useState(0);
-  const checked = updateInput(draft, medicine, startedOn);
+  const owner = useOtherPerson(medicine.personId);
+  const checked = updateInput(draft, medicine, startedOn, owner?.timeZone);
   const invalid = failedSaves > 0 && !checked.ok;
   const problem = problemText(t, locale, invalid ? checked.problems : {});
 

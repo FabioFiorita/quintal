@@ -76,8 +76,9 @@ describe("PPL-2: the tabs with several people in one account", () => {
     await expect.element(heading("Mãe")).toBeVisible();
     await expect.element(heading("Pedro")).not.toBeInTheDocument();
     await expect.element(heading("Due now")).not.toBeInTheDocument();
-    await expect.element(button("Took all")).toBeVisible();
-    await button("Took all").click();
+    await expect.element(button("Snooze, Me")).toBeVisible();
+    await expect.element(button("Snooze, Mãe")).toBeVisible();
+    await button("Took all, Mãe").click();
     await expect.element(heading("Mãe")).not.toBeInTheDocument();
     await expect.element(heading("Me")).toBeVisible();
     await expect.poll(() => stocks(client)).toEqual({ Losartana: 9, Metformina: 9, Omeprazol: 10 });
@@ -93,6 +94,9 @@ describe("PPL-2: the tabs with several people in one account", () => {
         vi.setSystemTime(at(8, 4));
       },
     });
+    await expect
+      .element(page.getByRole("button", { name: "Open Losartana, Mãe", exact: false }))
+      .toBeVisible();
     await button("Take Losartana, Mãe").click();
     await expect.element(page.getByText("Mãe took Losartana")).toBeVisible();
     await expect
@@ -171,6 +175,18 @@ describe("PPL-2: the tabs with several people in one account", () => {
     await button("Report").click();
     await expect.poll(() => report.mock.calls.at(-1)?.[0]).toMatchObject({ personId: mother?.id });
     await expect.element(button("Medicine, All medicines")).toBeVisible();
+  });
+
+  test("someone alone sees their medicines even when the list of people doesn't load", async () => {
+    await show(<TodayRoute />, {
+      ...here,
+      before: async (local) => {
+        await add(local, "Omeprazol", ["08:00"]);
+        vi.setSystemTime(at(8, 4));
+        vi.spyOn(local, "people").mockReturnValue(new Promise(() => undefined));
+      },
+    });
+    await expect.element(button("Take Omeprazol")).toBeVisible();
   });
 
   test("with one person there are no names", async () => {

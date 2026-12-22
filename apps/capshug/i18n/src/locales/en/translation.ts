@@ -354,6 +354,7 @@ export default {
   "today.takeNow_apply": "Apply now",
   "today.takeNow_inject": "Inject now",
   "today.veryLateTitle": "Your {{name}} dose is overdue",
+  "today.veryLateTitleFor": "The {{name}} dose is overdue",
   "today.veryLateDetail":
     "The next dose is at {{time}}. Taking this one now puts the two close together.",
   "today.veryLateDetail_use":

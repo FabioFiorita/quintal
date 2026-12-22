@@ -19,6 +19,7 @@ export function DoseLine({
   late,
   status,
   tag,
+  owner = tag,
   onOpen,
   children,
 }: {
@@ -27,6 +28,7 @@ export function DoseLine({
   late?: { label: string; time: string };
   status?: string;
   tag?: string;
+  owner?: string;
   onOpen?: () => void;
   children?: ReactNode;
 }) {
@@ -64,7 +66,7 @@ export function DoseLine({
           accessibilityLabel={[
             t("today.openMedicine", { name: medicine.name }),
             medicine.strength,
-            tag,
+            owner,
             late?.label,
             ...detailList(facts),
           ]

@@ -165,6 +165,36 @@ describe("PPL-2: whose medicine it is", () => {
     await expect.poll(() => owners(client)).toEqual({ Dipirona: "me", Losartana: "Mãe" });
   });
 
+  test("nothing is saved until the phone knows who is in the account", async () => {
+    let loads = false;
+    const { client } = await show(
+      <AddMedicineFlow>
+        <ManualRoute />
+      </AddMedicineFlow>,
+      {
+        ...here,
+        before: async (local) => {
+          await addMother(local);
+          const people = local.people.bind(local);
+          vi.spyOn(local, "people").mockImplementation((signal) =>
+            loads ? people(signal) : Promise.reject(new TypeError("Network request failed")),
+          );
+        },
+      },
+    );
+    const created = vi.spyOn(client, "createMedicine");
+    await textbox("Name").fill("Losartana");
+    await button("Add").click();
+    await expect.element(said(t("app.unexpectedError"))).toBeVisible();
+    loads = true;
+    await button("Add").click();
+    await expect.element(said("Who is it for?")).toBeVisible();
+    expect(created).not.toHaveBeenCalled();
+    await button("Mãe").click();
+    await button("Add").click();
+    await expect.poll(() => owners(client)).toEqual({ Losartana: "Mãe" });
+  });
+
   test("the chat asks for whom before it saves", async () => {
     const { client } = await show(
       <AddMedicineFlow>

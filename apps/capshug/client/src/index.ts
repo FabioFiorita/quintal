@@ -53,6 +53,7 @@ export {
   useUpdatePerson,
 } from "./features/people/people.ts";
 export { dayQueryOptions, useDay } from "./features/doses/day.ts";
+export { isOnDay } from "./features/doses/resolved.ts";
 export {
   phoneTimeZoneToFollow,
   timeZoneChange,

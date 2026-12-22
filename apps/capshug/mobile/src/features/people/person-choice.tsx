@@ -1,3 +1,4 @@
+import { CapshugOfflineError, useIsOffline, usePeople } from "@capshug/client";
 import { View } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { Choice, Text, useLanguage } from "../../ui/index.ts";
@@ -103,7 +104,18 @@ export function PersonChoice({
 
 export function useForWhom() {
   const { data, people } = useNamedMedicines();
-  return { people, person: usePersonShown(people, data) };
+  const known = usePeople();
+  const offline = useIsOffline();
+  return {
+    people,
+    person: usePersonShown(people, data),
+    answered: async () => {
+      if (known.data) return true;
+      if (offline) throw new CapshugOfflineError();
+      const { data: loaded } = await known.refetch({ throwOnError: true });
+      return loaded !== undefined && loaded.length < 2;
+    },
+  };
 }
 
 export function ForWhom() {

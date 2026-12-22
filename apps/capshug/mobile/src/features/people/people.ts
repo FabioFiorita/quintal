@@ -47,19 +47,19 @@ export function useNamedMedicines() {
     unnamed && people.isSuccess ? `${medicines.dataUpdatedAt}` : undefined,
     () => void people.refetch(),
   );
-  const naming =
-    (people.isPending && people.fetchStatus === "fetching") || (unnamed && !people.isError);
+  const asking = people.fetchStatus !== "idle" || medicines.fetchStatus !== "idle";
+  const naming = unnamed && !people.isError && asking;
   return {
     naming,
     unnamed,
     data: unnamed ? undefined : medicines.data,
     people: shownPeople(t, people.data),
     isPending: medicines.isPending || naming,
-    isError: medicines.isError || people.isError,
+    isError: medicines.isError || people.isError || (unnamed && !naming),
     error: medicines.error ?? people.error,
     refetch: () => {
-      if (medicines.isError) void medicines.refetch();
-      if (people.isError) void people.refetch();
+      if (medicines.isError || unnamed) void medicines.refetch();
+      if (people.isError || unnamed) void people.refetch();
     },
   };
 }
