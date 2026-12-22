@@ -1,5 +1,15 @@
-import type { ReactNode } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { useRef, type ReactNode } from "react";
+import {
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+  type LayoutRectangle,
+  type ScrollViewInstance,
+} from "react-native";
+import { useWhenReady } from "../ui/hooks/use-when-ready.ts";
+
+const rowPadding = 16;
 
 interface Option<Value extends string> {
   value: Value;
@@ -14,6 +24,7 @@ function Chip({
   selected,
   fill,
   onPress,
+  onPlaced,
 }: {
   label: string;
   mark?: Option<string>["mark"];
@@ -21,9 +32,11 @@ function Chip({
   selected: boolean;
   fill: boolean;
   onPress: () => void;
+  onPlaced?: (place: LayoutRectangle) => void;
 }) {
   return (
     <Pressable
+      onLayout={onPlaced && (({ nativeEvent }) => onPlaced(nativeEvent.layout))}
       accessibilityRole={role}
       accessibilityLabel={mark ? `${label}, ${mark.label}` : label}
       accessibilityState={role === "radio" ? { selected } : { checked: selected }}
@@ -42,6 +55,30 @@ function Chip({
   );
 }
 
+function useSelectedInView(selected: string) {
+  const row = useRef<ScrollViewInstance>(null);
+  const width = useRef(0);
+  const places = useRef(new Map<string, LayoutRectangle>());
+  const show = (animated: boolean) => {
+    const place = places.current.get(selected);
+    if (!place || width.current === 0) return;
+    const centered = rowPadding + place.x - (width.current - place.width) / 2;
+    row.current?.scrollTo({ x: Math.max(0, centered), animated });
+  };
+  useWhenReady(selected, () => show(true));
+  return {
+    row,
+    onRowPlaced: (place: LayoutRectangle) => {
+      width.current = place.width;
+      show(false);
+    },
+    onOptionPlaced: (option: string, place: LayoutRectangle) => {
+      places.current.set(option, place);
+      if (option === selected) show(false);
+    },
+  };
+}
+
 export function Choice<Value extends string>({
   label,
   options,
@@ -57,6 +94,7 @@ export function Choice<Value extends string>({
   fill?: boolean;
   scroll?: boolean;
 }) {
+  const { row, onRowPlaced, onOptionPlaced } = useSelectedInView(value);
   const group = (
     <View
       accessibilityRole="radiogroup"
@@ -72,6 +110,7 @@ export function Choice<Value extends string>({
           selected={option.value === value}
           fill={fill}
           onPress={() => onChange(option.value)}
+          onPlaced={scroll ? (place) => onOptionPlaced(option.value, place) : undefined}
         />
       ))}
     </View>
@@ -79,6 +118,8 @@ export function Choice<Value extends string>({
   if (!scroll) return group;
   return (
     <ScrollView
+      ref={row}
+      onLayout={({ nativeEvent }) => onRowPlaced(nativeEvent.layout)}
       horizontal
       showsHorizontalScrollIndicator={false}
       contentInsetAdjustmentBehavior="automatic"

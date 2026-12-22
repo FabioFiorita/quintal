@@ -8,8 +8,8 @@ import {
   type ReportPeriod,
   type ReportQuery,
 } from "@capshug/contracts";
-import { useState, type ReactNode } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { useRef, useState, type ReactNode } from "react";
+import { Pressable, ScrollView, View, type ScrollViewInstance } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
 import {
   Button,
@@ -35,7 +35,7 @@ import { formatPrice } from "../medicines/amounts.ts";
 import { Section } from "../today/dose-line.tsx";
 import { TabHeader } from "../account/tab-header.tsx";
 import { useChosenPerson } from "../people/chosen.tsx";
-import { belongsTo, useNamedMedicines, usePersonShown } from "../people/people.ts";
+import { belongsTo, useNamedMedicines, usePersonShown, useTopOnChange } from "../people/people.ts";
 import { PersonTabs } from "../people/person-choice.tsx";
 import { Achievements } from "./achievements.tsx";
 import { YourRhythm } from "./rhythm.tsx";
@@ -63,6 +63,8 @@ export function ReportsScreen() {
   const { data: medicines, people } = named;
   const person = usePersonShown(people, medicines);
   const { choose } = useChosenPerson();
+  const scroll = useRef<ScrollViewInstance>(null);
+  useTopOnChange(person, (y) => scroll.current?.scrollTo({ y, animated: false }));
   const other = person?.isSelf === false;
   const [period, setPeriod] = useState<ReportPeriod>("week");
   const [chosen, setChosen] = useState<string | null>(null);
@@ -77,9 +79,11 @@ export function ReportsScreen() {
     <>
       <TabHeader />
       <ScrollView
+        ref={scroll}
         className="flex-1 bg-background"
         contentContainerClassName={`${width} gap-3 pt-3 pb-10`}
         contentInsetAdjustmentBehavior="automatic"
+        scrollToOverflowEnabled
       >
         <PersonTabs people={people} person={person} onChange={choose} />
         <Choice

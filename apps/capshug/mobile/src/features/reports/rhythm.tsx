@@ -4,6 +4,7 @@ import type { Translate } from "@capshug/i18n";
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import {
+  EmptyState,
   ErrorState,
   Loading,
   Text,
@@ -95,7 +96,7 @@ function NoRhythm({ rhythm, other }: { rhythm: ReturnType<typeof useRhythm>; oth
       />
     );
   }
-  return null;
+  return other ? <EmptyState title={t("people.noRhythm")} /> : null;
 }
 
 export function Stat({ value, label }: { value: string; label: string }) {

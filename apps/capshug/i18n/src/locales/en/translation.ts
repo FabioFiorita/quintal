@@ -234,6 +234,7 @@ export default {
   "people.noMedicines": "No medicines for {{name}}",
   "people.noMedicinesHint": "Add the first one to get the reminders.",
   "people.rhythm": "Rhythm",
+  "people.noRhythm": "No doses logged yet",
   "people.longestStreak": "Longest streak",
   "people.detail":
     "Add the people whose medicines you look after. The reminders come to your phone with their name.",

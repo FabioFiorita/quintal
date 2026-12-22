@@ -1,7 +1,7 @@
 import { useMedicines, usePeople } from "@capshug/client";
 import type { Medicine, People } from "@capshug/contracts";
 import type { Translate } from "@capshug/i18n";
-import { useLanguage, useWhenReady } from "../../ui/index.ts";
+import { useHeaderOverlap, useLanguage, useWhenReady } from "../../ui/index.ts";
 import { useChosenPerson } from "./chosen.tsx";
 
 export interface ShownPerson {
@@ -76,6 +76,14 @@ export function usePersonShown(
 ) {
   const { chosen } = useChosenPerson();
   return people.find(({ id }) => id === chosen.person) ?? firstToShow(people, medicines);
+}
+
+export function useTopOnChange(
+  person: ShownPerson | undefined,
+  scrollTo: (offset: number) => void,
+) {
+  const hiddenTop = useHeaderOverlap();
+  useWhenReady(person?.id, () => scrollTo(-hiddenTop));
 }
 
 export function usePersonToday(people: readonly ShownPerson[], date: string) {

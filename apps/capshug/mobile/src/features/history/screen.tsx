@@ -1,8 +1,8 @@
 import { useHistory, useIsOffline } from "@capshug/client";
 import type { History, Medicine } from "@capshug/contracts";
 import { useRouter } from "expo-router";
-import { useState } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { useRef, useState } from "react";
+import { Pressable, ScrollView, View, type ScrollViewInstance } from "react-native";
 import {
   DoseName,
   EmptyState,
@@ -29,6 +29,7 @@ import {
   belongsTo,
   useNamedMedicines,
   usePersonShown,
+  useTopOnChange,
   type ShownPerson,
 } from "../people/people.ts";
 import { PersonTabs } from "../people/person-choice.tsx";
@@ -48,14 +49,18 @@ export function HistoryScreen() {
   const { data: medicines, people } = useNamedMedicines();
   const person = usePersonShown(people, medicines);
   const { choose: choosePerson } = useChosenPerson();
+  const scroll = useRef<ScrollViewInstance>(null);
+  useTopOnChange(person, (y) => scroll.current?.scrollTo({ y, animated: false }));
   const choose = (day: string) => setPicked(day < today ? day : null);
   return (
     <>
       <TabHeader />
       <ScrollView
+        ref={scroll}
         className="flex-1 bg-background"
         contentContainerClassName={`${width} gap-3 pt-3 pb-10`}
         contentInsetAdjustmentBehavior="automatic"
+        scrollToOverflowEnabled
       >
         <PersonTabs people={people} person={person} onChange={choosePerson} />
         {wide ? (
