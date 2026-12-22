@@ -274,9 +274,9 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### LST-13 Show the total
 
-- Does: A per-list switch, on by default for Calculator. The total adds the amounts of unticked rows ("what's left"). Stepper counts never add into it.
+- Does: A per-list switch, on by default for Calculator. The total adds the amounts of unticked rows ("what's left"). Once an amount is ticked, it shows two: Ticked and Left. Stepper counts never add into either.
 - Surfaces: web, ios, desktop, server
-- Check: 420, 35 and −12 with 35 ticked → Total 408; a Multi list with a stepper row at 6 and an amount of 10 → Total 10.
+- Check: 420, 35 and −12 → Total 443; tick 35 → Ticked 35 and Left 408; a Multi list with a stepper row at 6 and an amount of 10 → Total 10.
 
 ### LST-14 Sort items in a list
 
@@ -440,7 +440,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### KND-5 Kanban (site promises this)
 
-- Does: Stages To do, Doing and Done. Web: drag between columns, or Space and the arrow keys with spoken announcements. Phone, and Kanban items in a Multi list on the web: a To do card's circle moves it to Doing and a Doing card's to Done; Done's circle is ticked and doesn't move it; the editor's Stage moves it back. In My order, cards drag within their stage.
+- Does: Stages To do, Doing and Done. Web: drag between columns, or Space and the arrow keys with spoken announcements. Phone, and Kanban items in a Multi list on the web: a To do card's circle moves it to Doing and a Doing card's to Done; Done's circle is ticked and doesn't move it; the editor's Stage moves it back. In My order, cards drag within their stage. A card shows its tag, unless the board is filtered to one tag.
 - Surfaces: web, ios, desktop, server
 - Check: web: drag a card from To do to Doing → it stays after a reload; keyboard: Space, →, Space → the card moves and is announced. Phone: tap a To do card's empty circle → it moves to Doing and the circle is half filled; tap it again → Done, ticked, and tapping does nothing; choose To do as its Stage in the editor → it is back in To do.
 

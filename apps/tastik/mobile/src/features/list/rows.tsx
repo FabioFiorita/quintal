@@ -26,12 +26,14 @@ export function ItemRow({
   hideCheckbox,
   draggable = false,
   stageHeading = false,
+  tag,
   addedBy,
 }: {
   item: Item;
   hideCheckbox: boolean;
   draggable?: boolean;
   stageHeading?: boolean;
+  tag?: string;
   addedBy?: string;
 }) {
   const { t, locale } = useLanguage();
@@ -46,6 +48,7 @@ export function ItemRow({
   const change = (changes: Parameters<typeof updateItem.mutate>[0]["changes"]) =>
     updateItem.mutate({ listId: item.listId, itemId: item.id, changes });
   const edit = () => router.navigate(`/lists/${item.listId}/items/${item.id}`);
+  const editLabel = t("list.editItem", { name: item.name });
   const bare = hideCheckbox && item.kind !== "kanban";
 
   return (
@@ -78,7 +81,7 @@ export function ItemRow({
           <View className={`flex-1 self-stretch ${bare ? "pl-1" : ""}`}>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={t("list.editItem", { name: item.name })}
+              accessibilityLabel={tag ? `${editLabel}, ${tag}` : editLabel}
               onPress={edit}
               onLongPress={() => setMenuOpen(true)}
               className="flex-1 justify-center py-2"
@@ -90,6 +93,13 @@ export function ItemRow({
                 <Text variant="quiet" lines={1}>
                   {t(`try.stage.${item.stage}`)}
                 </Text>
+              ) : null}
+              {tag ? (
+                <View className="my-0.5 self-start rounded-full bg-muted px-2.5">
+                  <Text variant="quiet" lines={1}>
+                    {tag}
+                  </Text>
+                </View>
               ) : null}
               {firstNote ? (
                 <Text variant="quiet" lines={1}>

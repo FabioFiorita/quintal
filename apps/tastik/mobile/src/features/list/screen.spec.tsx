@@ -32,6 +32,42 @@ describe("a list on the phone", () => {
   });
 
   test.each([
+    { locale: "en", total: "Total", ticked: "Ticked", left: "Left", price: "18.5", rest: "32" },
+    {
+      locale: "pt-BR",
+      total: "Total",
+      ticked: "Marcado",
+      left: "Falta",
+      price: "18,50",
+      rest: "32,00",
+    },
+  ] as const)(
+    "ticking a price shows how much is ticked and how much is left in $locale",
+    async ({ locale, total, ticked, left, price, rest }) => {
+      await show(<FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />, {
+        locale,
+        lists: [
+          {
+            name: "Groceries",
+            kind: "calculator",
+            items: [
+              { name: "Coffee", amount: 18.5 },
+              { name: "Cheese", amount: 32 },
+            ],
+          },
+        ],
+      });
+      const row = (label: string) => page.getByText(label, { exact: true }).element().parentElement;
+      await expect.element(page.getByText(total, { exact: true })).toBeVisible();
+      await page.getByRole("checkbox", { name: "Coffee" }).click();
+      await expect.element(page.getByText(ticked, { exact: true })).toBeVisible();
+      await expect.poll(() => row(ticked)).toHaveTextContent(`${ticked}${price}`);
+      await expect.poll(() => row(left)).toHaveTextContent(`${left}${rest}`);
+      expect(page.getByText(total, { exact: true }).query()).toBeNull();
+    },
+  );
+
+  test.each([
     { locale: "en", spoken: "Flat, 3 nights, amount 420.5" },
     { locale: "pt-BR", spoken: "Flat, 3 nights, valor 420,50" },
   ] as const)("an amount is read out with its item in $locale", async ({ locale, spoken }) => {
@@ -121,6 +157,33 @@ describe("a list on the phone", () => {
     await page.getByRole("button", { name: "Order the sink: To do. Move to Doing" }).click();
     await expect.poll(() => stageCount("Doing")).toBe("1");
     expect(stageCount("To do")).toBe("0");
+  });
+
+  test("a tagged card on a kanban board shows its tag, until the board shows one tag only", async () => {
+    await show(<FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />, {
+      lists: [
+        { name: "Kitchen", kind: "kanban", items: [{ name: "Order the sink" }, { name: "Tiles" }] },
+      ],
+      before: async (local) => {
+        const listId = (await local.listLists())[0]?.id ?? "";
+        const [sink] = (await local.getList(listId)).items;
+        const tag = await local.createTag(listId, { id: crypto.randomUUID(), name: "Plumber" });
+        await local.bulkItems(listId, {
+          action: "tag",
+          itemIds: [sink?.id ?? ""],
+          tagId: tag.id,
+        });
+      },
+    });
+    const card = page.getByRole("button", { name: /^Edit Order the sink/ });
+    await expect.element(card.getByText("Plumber")).toBeVisible();
+    await expect.element(card).toHaveAccessibleName("Edit Order the sink, Plumber");
+    expect(
+      page.getByRole("button", { name: "Edit Tiles" }).getByText("Plumber").query(),
+    ).toBeNull();
+    await page.getByRole("button", { name: "Plumber", exact: true }).click();
+    await expect.element(card.getByText("Plumber")).not.toBeInTheDocument();
+    await expect.element(card).toHaveAccessibleName("Edit Order the sink");
   });
 
   test("a kanban list in My order is dragged to reorder within each stage", async () => {

@@ -40,6 +40,8 @@ export default {
   "try.add": "Add",
   "try.addPlaceholder": "Add an item",
   "try.total": "Total",
+  "list.ticked": "Ticked",
+  "list.left": "Left",
   "try.fewer": "{{name}}, fewer",
   "try.more": "{{name}}, more",
   "try.moveTo": "{{name}}: {{stage}}. Move to {{next}}",
