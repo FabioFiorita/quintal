@@ -65,35 +65,52 @@ function ChooseLists({ lists, active }: { lists: Lists; active: string[] }) {
   );
 }
 
-export function ReadOnlyNote({ detail }: { detail?: ListDetail }) {
+function FreeVersionNote({
+  detail,
+  lists,
+  active,
+}: {
+  detail: ListDetail | undefined;
+  lists: Lists;
+  active: NonNullable<ReturnType<typeof useV4ActiveLists>["data"]>;
+}) {
+  const { t } = useLanguage();
+  const choices = v4ListChoices(lists);
+  const access = detail && v4Editing(active, lists, detail);
+  if (access === "editing" || access === "full") return null;
+  const over =
+    access === "reduce" || (!detail && v4ItemCount(choices, active.listIds) > v4FreeLimits.items);
+  return (
+    <View className="gap-2">
+      <Text variant="quiet">
+        {t(over ? "v4Free.reduce" : detail ? "v4Free.inactive" : "v4Free.summary")}
+      </Text>
+      {choices.length === 0 && !detail ? <Text variant="quiet">{t("v4Free.empty")}</Text> : null}
+      <Text variant="quiet">{t("v4Free.boughtPro")}</Text>
+      <RestorePurchases>
+        {choices.length > 0 && (!detail || isV4FreeKind(detail.kind)) ? (
+          <ChooseLists lists={choices} active={active.listIds} />
+        ) : null}
+      </RestorePurchases>
+    </View>
+  );
+}
+
+export function ReadOnlyNote({
+  detail,
+  besideList = false,
+}: {
+  detail?: ListDetail;
+  besideList?: boolean;
+}) {
   const { t } = useLanguage();
   const router = useRouter();
   const subscription = useSubscription();
   const lists = useLists().data ?? [];
   const active = useV4ActiveLists().data;
   if (subscription.data?.active !== false || detail?.role === "editor") return null;
-  if (active) {
-    const choices = v4ListChoices(lists);
-    const access = detail && v4Editing(active, lists, detail);
-    if (access === "editing" || access === "full") return null;
-    const over =
-      access === "reduce" || (!detail && v4ItemCount(choices, active.listIds) > v4FreeLimits.items);
-    return (
-      <View className="gap-2">
-        <Text variant="quiet">
-          {t(over ? "v4Free.reduce" : detail ? "v4Free.inactive" : "v4Free.summary")}
-        </Text>
-        {choices.length === 0 && !detail ? <Text variant="quiet">{t("v4Free.empty")}</Text> : null}
-        <Text variant="quiet">{t("v4Free.boughtPro")}</Text>
-        <RestorePurchases>
-          {choices.length > 0 && (!detail || isV4FreeKind(detail.kind)) ? (
-            <ChooseLists lists={choices} active={active.listIds} />
-          ) : null}
-        </RestorePurchases>
-      </View>
-    );
-  }
-  if (!lists.some((list) => list.role === "owner")) return null;
+  if (active) return <FreeVersionNote detail={detail} lists={lists} active={active} />;
+  if (besideList || !lists.some((list) => list.role === "owner")) return null;
   return (
     <View className="gap-3 rounded-2xl border border-border bg-card px-4 py-3">
       <Text variant="quiet">{t("paywall.readOnly")}</Text>

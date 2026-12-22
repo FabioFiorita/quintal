@@ -11,6 +11,7 @@ export interface NavigationColors {
 export interface Device {
   platform: string;
   version: string | number;
+  tablet?: boolean;
 }
 
 function liquidGlassHeader({ platform, version }: Device): boolean {
@@ -116,6 +117,16 @@ export function sheetOptions({
       sheetResizeAnimationEnabled: false,
       headerShown: false,
       contentStyle: { backgroundColor: surface },
+    };
+  }
+  if (device.tablet) {
+    return {
+      title,
+      presentation: "formSheet",
+      sheetAllowedDetents: [1],
+      headerLargeTitleEnabled: false,
+      headerLeft: close,
+      contentStyle: { backgroundColor: surface, bottom: 0 },
     };
   }
   return {

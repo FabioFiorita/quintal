@@ -11,8 +11,8 @@ import {
 } from "./keyboard-screen.tsx";
 import { createPinnedAction, PinnedFooter } from "./pinned-action.tsx";
 import { PinnedActionContext } from "./pinned-context.ts";
-import { useContentHeightSheet } from "./stack-options.tsx";
-import { readableWidth } from "./wide-screen.ts";
+import { useContentHeightSheet, useInsideSheet } from "./stack-options.tsx";
+import { readableWidth, useWideScreen } from "./wide-screen.ts";
 
 export function ActionScreen({
   children,
@@ -31,6 +31,9 @@ export function ActionScreen({
   const [spots] = useState<ProblemSpots>(() => new Set());
   const [pinned] = useState(createPinnedAction);
   const contentHeight = useContentHeightSheet();
+  const insideSheet = useInsideSheet();
+  const underFields = useWideScreen() && !insideSheet;
+  const width = underFields ? "w-full max-w-lg self-center" : readableWidth;
   const keyboardHeight = useKeyboardHeight();
   const [asked, setAsked] = useState(0);
   const [showProblems] = useState(() => async () => {
@@ -45,16 +48,20 @@ export function ActionScreen({
     sizes,
     keyboardHeight,
   );
+  const buttonsUnderFields = underFields ? (
+    <PinnedFooter pinned={pinned} around={(button) => <View className="pt-1">{button}</View>} />
+  ) : null;
   const fields = (
-    <View ref={content} className={`${readableWidth} gap-5`}>
+    <View ref={content} className={`${width} gap-5`}>
       <ProblemSpotsContext value={spots}>
         <RevealProblemsContext value={showProblems}>
           <PinnedActionContext value={pinned}>{children}</PinnedActionContext>
         </RevealProblemsContext>
       </ProblemSpotsContext>
+      {buttonsUnderFields}
     </View>
   );
-  const footer = (
+  const footer = underFields ? null : (
     <PinnedFooter
       pinned={pinned}
       around={(button) => (
@@ -79,7 +86,7 @@ export function ActionScreen({
       sizesRef={sizes}
       onContentLaidOut={contentLaidOut}
       scrollKey={scrollKey}
-      header={header ? <View className={readableWidth}>{header}</View> : undefined}
+      header={header ? <View className={width}>{header}</View> : undefined}
       footer={footer}
     >
       {fields}

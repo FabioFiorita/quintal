@@ -1,21 +1,17 @@
 import {
-  listsInView,
-  listViews,
   sortedLists,
-  type ListView,
   useIsOffline,
   useLists,
   usePreferences,
   useRefreshLists,
 } from "@tastik/client";
-import { newAccountPreferences, type AccountPreferences, type List } from "@tastik/contracts";
-import { Stack, useRouter } from "expo-router";
+import type { List } from "@tastik/contracts";
+import { Stack, useIsFocused, useRouter } from "expo-router";
 import { useState, type ReactNode } from "react";
 import { View } from "react-native";
 import {
   Button,
   Card,
-  Choice,
   EmptyState,
   ErrorState,
   Icon,
@@ -26,6 +22,7 @@ import {
   Text,
   useLanguage,
   useWhenReady,
+  useWideScreen,
 } from "../../ui/index.ts";
 import { AccountButton } from "../account/button.tsx";
 import { NotSavedYet, OfflineNote } from "../offline/note.tsx";
@@ -33,9 +30,11 @@ import { useMadeStarterList } from "../onboarding/made-list.ts";
 import { ReadOnlyNote } from "../paywall/read-only-note.tsx";
 import { Invitations } from "../sharing/invitations.tsx";
 import { problemMessage } from "./problems.ts";
+import { ListsBeside } from "./beside.tsx";
 import { useNewList } from "./new-list.ts";
-import { reopenOnLaunch } from "./reopen.ts";
-import { ListSortSheet } from "./sort-sheet.tsx";
+import { listToOpenBeside, reopenOnLaunch } from "./reopen.ts";
+import { useListsInView } from "./shared-view.tsx";
+import { ListSortSheet, useListSort } from "./sort-sheet.tsx";
 
 function ListCard({ list }: { list: List }) {
   const { t } = useLanguage();
@@ -84,35 +83,82 @@ function StarterListNotMade({ onRetry }: { onRetry: () => void }) {
   );
 }
 
-export function ListsScreen() {
-  const { t } = useLanguage();
+type StarterList = ReturnType<typeof useMadeStarterList>;
+
+function useOpenFirst(made: StarterList) {
   const router = useRouter();
-  const lists = useLists();
-  const offline = useIsOffline();
-  const preferences = usePreferences();
-  const [sorting, setSorting] = useState(false);
-  const [view, setView] = useState<ListView>("all");
-  const sort = preferences.data?.listSort ?? newAccountPreferences.listSort;
-  const made = useMadeStarterList();
-  const newList = useNewList();
+  const wide = useWideScreen();
+  const inFront = useIsFocused();
+  const lists = useLists().data;
+  const preferences = usePreferences().data;
+  const settled = made.settled && !made.opens;
+  const ready = settled && lists && preferences ? { lists, preferences } : undefined;
 
   useWhenReady(made.opens, (listId) => {
     made.opened(listId);
     router.navigate(`/lists/${listId}?started=1`);
   });
+  useWhenReady(ready ? "ready" : undefined, () => {
+    if (!ready) return;
+    const reopen = reopenOnLaunch(ready.lists, ready.preferences);
+    if (reopen && !wide) router.navigate(`/lists/${reopen}`);
+  });
   useWhenReady(
-    lists.data && preferences.data && made.settled && !made.opens ? "ready" : undefined,
-    () => {
-      if (!lists.data || !preferences.data) return;
-      const reopen = reopenOnLaunch(lists.data, preferences.data);
-      if (reopen) router.navigate(`/lists/${reopen}`);
-    },
+    ready && wide && inFront && !made.failed
+      ? listToOpenBeside(ready.lists, ready.preferences)
+      : undefined,
+    (listId) => router.navigate(`/lists/${listId}`),
   );
+}
 
+export function ListsScreen() {
+  const { t } = useLanguage();
+  const lists = useLists();
+  const offline = useIsOffline();
+  const made = useMadeStarterList();
+  const wide = useWideScreen();
+  useOpenFirst(made);
+
+  const waiting =
+    lists.isPending && offline ? (
+      <NotSavedYet />
+    ) : lists.isPending || made.making ? (
+      <Loading label={t("lists.title")} />
+    ) : lists.data === undefined ? (
+      <ErrorState
+        title={problemMessage(t, lists.error)}
+        retryLabel={t("app.retry")}
+        onRetry={() => void lists.refetch()}
+      />
+    ) : null;
+  const note = offline ? (
+    <OfflineNote />
+  ) : made.failed ? (
+    <StarterListNotMade onRetry={made.retry} />
+  ) : undefined;
+  const known = lists.data ?? [];
+
+  return wide ? (
+    <ListsBeside openListId={undefined}>
+      {waiting ?? <NoListOpen note={note} empty={known.length === 0} />}
+    </ListsBeside>
+  ) : (
+    <ListsPage>{waiting ?? <ListsInView lists={known} header={note} />}</ListsPage>
+  );
+}
+
+function ListsPage({ children }: { children: ReactNode }) {
+  const { t } = useLanguage();
+  const router = useRouter();
+  const newList = useNewList();
+  const sort = useListSort();
+  const [sorting, setSorting] = useState(false);
   return (
     <>
       <Stack.Screen
         options={{
+          title: t("lists.title"),
+          headerLargeTitleEnabled: true,
           headerLeft: () => <AccountButton />,
           headerRight: () => (
             <View className="flex-row items-center gap-1">
@@ -127,53 +173,42 @@ export function ListsScreen() {
           ),
         }}
       />
-      {lists.isPending && offline ? (
-        <NotSavedYet />
-      ) : lists.isPending || made.making ? (
-        <Loading label={t("lists.title")} />
-      ) : lists.data === undefined ? (
-        <ErrorState
-          title={problemMessage(t, lists.error)}
-          retryLabel={t("app.retry")}
-          onRetry={() => void lists.refetch()}
-        />
-      ) : (
-        <ListsInView
-          lists={lists.data}
-          sort={sort}
-          view={view}
-          onViewChange={setView}
-          header={
-            offline ? (
-              <OfflineNote />
-            ) : made.failed ? (
-              <StarterListNotMade onRetry={made.retry} />
-            ) : undefined
-          }
-        />
-      )}
+      {children}
       <ListSortSheet open={sorting} sort={sort} onClose={() => setSorting(false)} />
     </>
   );
 }
 
-function ListsInView({
-  lists,
-  sort,
-  view,
-  onViewChange,
-  header,
-}: {
-  lists: readonly List[];
-  sort: AccountPreferences["listSort"];
-  view: ListView;
-  onViewChange: (view: ListView) => void;
-  header: ReactNode;
-}) {
+function NoLists() {
   const { t } = useLanguage();
   const newList = useNewList();
-  const { shown, lists: visible } = listsInView(lists, view);
-  const anyShared = lists.some((list) => list.shared);
+  return (
+    <EmptyState title={t("lists.empty")}>
+      <Button label={t("lists.new")} onPress={newList} />
+    </EmptyState>
+  );
+}
+
+function NoListOpen({ note, empty }: { note: ReactNode; empty: boolean }) {
+  return (
+    <>
+      <Stack.Screen
+        options={{ title: "", headerLargeTitleEnabled: false, headerRight: undefined }}
+      />
+      <ListScreen
+        entries={[]}
+        keyOf={String}
+        render={() => <></>}
+        header={note}
+        empty={empty ? <NoLists /> : undefined}
+      />
+    </>
+  );
+}
+
+function ListsInView({ lists, header }: { lists: readonly List[]; header: ReactNode }) {
+  const sort = useListSort();
+  const { visible, choice, nothing } = useListsInView(lists);
   const refresh = useRefreshLists();
 
   return (
@@ -187,31 +222,10 @@ function ListsInView({
           {header}
           <ReadOnlyNote />
           <Invitations />
-          {anyShared ? (
-            <Choice
-              scroll
-              label={t("sharing.view")}
-              options={listViews.map((option) => ({
-                value: option,
-                label: t(`sharing.view.${option}`),
-              }))}
-              value={shown}
-              onChange={onViewChange}
-            />
-          ) : null}
+          {choice}
         </View>
       }
-      empty={
-        shown === "all" ? (
-          <EmptyState title={t("lists.empty")}>
-            <Button label={t("lists.new")} onPress={newList} />
-          </EmptyState>
-        ) : (
-          <EmptyState
-            title={t(shown === "withMe" ? "sharing.view.emptyWithMe" : "sharing.view.emptyByMe")}
-          />
-        )
-      }
+      empty={nothing === undefined ? <NoLists /> : <EmptyState title={nothing} />}
     />
   );
 }

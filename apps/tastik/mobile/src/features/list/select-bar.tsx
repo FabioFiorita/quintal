@@ -75,6 +75,7 @@ export function SelectBar({
         </View>
       ) : null}
       <Sheet
+        menu
         open={tagging}
         title={t("editItem.tag")}
         closeLabel={t("app.close")}

@@ -6,10 +6,10 @@ import {
   useSession,
 } from "@tastik/client";
 import type { ReceivedInvitation } from "@tastik/contracts";
-import { useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 import { Button, Card, ListMark, Text, useLanguage } from "../../ui/index.ts";
+import { useOpenList } from "../lists/open-list.ts";
 import { changeProblem } from "../lists/problems.ts";
 import { NameSheet } from "./display-name.tsx";
 
@@ -29,7 +29,7 @@ export function Invitations() {
 
 function InvitationCard({ invitation }: { invitation: ReceivedInvitation }) {
   const { t } = useLanguage();
-  const router = useRouter();
+  const openList = useOpenList();
   const named = (useSession().data?.account.name ?? "") !== "";
   const acceptance = useAcceptInvitation();
   const refusal = useDeclineInvitation();
@@ -43,7 +43,7 @@ function InvitationCard({ invitation }: { invitation: ReceivedInvitation }) {
   const list = invitation.list.name;
   const accept = () =>
     void acceptance.mutateAsync(invitation.id).then(
-      ({ id }) => router.navigate(`/lists/${id}`),
+      ({ id }) => openList(id),
       () => undefined,
     );
 

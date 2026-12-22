@@ -2,7 +2,8 @@ import { TastikApiError, useEditConflict, useList, useUpdateItem } from "@tastik
 import { itemKinds, stages, type Item, type ListKind, type Tag } from "@tastik/contracts";
 import type { Translate } from "@tastik/i18n";
 import { Stack, useRouter } from "expo-router";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import { View } from "react-native";
 import {
   ActionScreen,
   Choice,
@@ -13,6 +14,7 @@ import {
   Text,
   TextField,
   useLanguage,
+  useWideScreen,
 } from "../../ui/index.ts";
 import { ItemMenu } from "../list/item-menu.tsx";
 import { ItemAttachments } from "./attachments.tsx";
@@ -66,6 +68,17 @@ export function EditItemScreen({ listId, itemId }: { listId: string; itemId: str
   return <EditItemForm item={item} listKind={list.data.kind} tags={list.data.tags} />;
 }
 
+function SideBySide({ children }: { children: readonly [ReactNode, ReactNode] }) {
+  const wide = useWideScreen();
+  const [first, second] = children;
+  return (
+    <View className={wide ? "flex-row gap-4" : "gap-5"}>
+      <View className={wide ? "flex-1" : ""}>{first}</View>
+      <View className={wide ? "flex-1" : ""}>{second}</View>
+    </View>
+  );
+}
+
 function ItemFields({
   listId,
   tags,
@@ -106,7 +119,7 @@ function ItemFields({
         </>
       ) : null}
       {draft.kind === "stepper" ? (
-        <>
+        <SideBySide>
           <TextField
             label={t("editItem.count")}
             value={draft.count}
@@ -120,10 +133,10 @@ function ItemFields({
             keyboard="decimal"
             error={errorFor("number")}
           />
-        </>
+        </SideBySide>
       ) : null}
       {draft.kind === "calculator" ? (
-        <>
+        <SideBySide>
           <TextField
             label={t("list.amountField")}
             value={draft.amount}
@@ -137,7 +150,7 @@ function ItemFields({
             keyboard="decimal"
             error={errorFor("number")}
           />
-        </>
+        </SideBySide>
       ) : null}
       {draft.kind === "kanban" ? (
         <>

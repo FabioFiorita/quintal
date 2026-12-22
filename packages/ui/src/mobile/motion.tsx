@@ -4,10 +4,13 @@ import Animated, {
   Easing,
   FadeInDown,
   FadeInLeft,
+  FadeIn,
   FadeInUp,
   FadeOut,
   ReduceMotion,
   type SharedValue,
+  SlideInLeft,
+  SlideOutLeft,
   useAnimatedProps,
   useAnimatedStyle,
   useReducedMotion as useSystemReducedMotion,
@@ -19,6 +22,7 @@ import Animated, {
   ZoomOut,
 } from "react-native-reanimated";
 import Svg, { G, Line, type GProps } from "react-native-svg";
+import { withUniwind } from "uniwind";
 import { useBeatsUnless, useLoopUnless } from "../ui/hooks/use-beats.ts";
 import { useWhenReady } from "../ui/hooks/use-when-ready.ts";
 
@@ -300,4 +304,39 @@ function usePulseProps() {
 export function Pulse({ children }: { children: ReactNode }) {
   const props = usePulseProps();
   return <Animated.View {...props}>{children}</Animated.View>;
+}
+const AnimatedPanel = withUniwind(Animated.View);
+
+export function SideDrawer({
+  open,
+  backdrop,
+  children,
+}: {
+  open: boolean;
+  backdrop: ReactNode;
+  children: ReactNode;
+}) {
+  const reduced = useReducedMotion();
+  return (
+    <View pointerEvents="box-none" className="absolute inset-0 overflow-hidden">
+      {open ? (
+        <>
+          <AnimatedPanel
+            className="absolute inset-0"
+            entering={FadeIn.duration(200)}
+            exiting={FadeOut.duration(200)}
+          >
+            {backdrop}
+          </AnimatedPanel>
+          <AnimatedPanel
+            className="absolute inset-y-0 left-0 w-80"
+            entering={reduced ? FadeIn.duration(200) : SlideInLeft.duration(260)}
+            exiting={reduced ? FadeOut.duration(200) : SlideOutLeft.duration(200)}
+          >
+            {children}
+          </AnimatedPanel>
+        </>
+      ) : null}
+    </View>
+  );
 }

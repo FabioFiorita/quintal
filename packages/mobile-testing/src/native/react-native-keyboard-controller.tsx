@@ -100,6 +100,16 @@ export function KeyboardStickyView({
   );
 }
 
+let sheetBottom = 0;
+
+export function setSheetBottom(bottom: number) {
+  sheetBottom = bottom;
+}
+
+export const KeyboardControllerNative = {
+  viewPositionInWindow: async (_tag: number) => ({ x: 0, y: sheetBottom, width: 0, height: 0 }),
+};
+
 export const KeyboardController = {
   dismiss: async () => {
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();

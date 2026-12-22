@@ -1,6 +1,7 @@
 import { routerNavigations, setRouterHistory } from "@quintal/mobile-testing/expo-router";
 import { describe, expect, test } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
+import HomeRoute from "../../app/index.tsx";
 import ListRoute from "../../app/lists/[listId]/index.tsx";
 import { FirstList, useTestScreen } from "../../testing/screen.tsx";
 import { ListDetailScreen } from "../list/screen.tsx";
@@ -89,5 +90,106 @@ describe("an open list on a wide screen", () => {
       .element(page.getByRole("button", { name: "Open Lisbon trip" }))
       .not.toBeInTheDocument();
     await expect.element(page.getByPlaceholder("Add an item")).toHaveValue("Basil");
+  });
+
+  const showRoute = (width: number, height: number) =>
+    page.viewport(width, height).then(() =>
+      show(<ListRoute />, {
+        lists,
+        before: async (local) => {
+          const groceries = (await local.listLists()).find((list) => list.name === "Groceries");
+          setRouterHistory({ params: { listId: groceries?.id ?? "" } });
+        },
+      }),
+    );
+  const sidebarButton = () => page.getByRole("button", { name: "Show or hide your lists" });
+  const trip = () => page.getByRole("button", { name: "Open Lisbon trip" });
+
+  test("the sidebar can be hidden to give the list the whole screen, and brought back", async () => {
+    await showRoute(1280, 800);
+    await expect.element(trip()).toBeVisible();
+    await sidebarButton().click();
+    await expect.element(trip()).not.toBeInTheDocument();
+    await expect.element(page.getByText("Lemons")).toBeVisible();
+    await sidebarButton().click();
+    await expect.element(trip()).toBeVisible();
+  });
+
+  test("upright, the lists wait behind their button and leave once one is chosen", async () => {
+    await showRoute(834, 1210);
+    await expect.element(page.getByText("Lemons")).toBeVisible();
+    await expect.element(trip()).not.toBeInTheDocument();
+    await sidebarButton().click();
+    await trip().click();
+    await expect.element(page.getByText("Passport")).toBeVisible();
+    await expect.element(trip()).not.toBeInTheDocument();
+  });
+
+  test("searching beside a list keeps the box in place while typing and opens the item found", async () => {
+    await showRoute(1280, 800);
+    const box = page.getByPlaceholder("Search everything");
+    await box.click();
+    await userEvent.keyboard("passport");
+    await expect.element(box).toHaveValue("passport");
+    await page.getByRole("button", { name: "Open Passport" }).click();
+    await expect.element(page.getByRole("heading", { name: "Lisbon trip" })).toBeVisible();
+    expect(routerNavigations().at(-1)).toMatch(/^\/lists\/[^/]+\/items\/[^/]+$/);
+  });
+
+  test("deleting the open list goes straight to the next one", async () => {
+    await page.viewport(1280, 800);
+    const { client } = await show(<ListRoute />, {
+      lists,
+      before: async (local) => {
+        const groceries = (await local.listLists()).find((list) => list.name === "Groceries");
+        setRouterHistory({ params: { listId: groceries?.id ?? "" } });
+      },
+    });
+    await page.getByRole("button", { name: "More actions" }).click();
+    await page.getByRole("button", { name: "Delete list" }).click();
+    await page
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "Delete", exact: true })
+      .click();
+    await expect.poll(async () => (await client.listLists()).length).toBe(1);
+    const [trip] = await client.listLists();
+    await expect.poll(routerNavigations).toEqual([`/lists/${trip?.id}`]);
+  });
+
+  test("starting on a wide screen opens a list straight away", async () => {
+    await page.viewport(1280, 800);
+    const { client } = await show(<HomeRoute />, { lists });
+    const first = (await client.listLists()).map((list) => `/lists/${list.id}`);
+    await expect.poll(() => routerNavigations().length).toBe(1);
+    expect(first).toContain(routerNavigations()[0]);
+  });
+
+  test("with no lists yet, a wide screen offers a new one", async () => {
+    await page.viewport(1280, 800);
+    await show(<HomeRoute />, { lists: [] });
+    await expect.element(page.getByRole("heading", { name: "Your lists" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "New list" }).last()).toBeVisible();
+    expect(routerNavigations()).toEqual([]);
+  });
+
+  test("a board shows its stages side by side, each in a list of its own", async () => {
+    await page.viewport(1280, 800);
+    const board = [
+      { name: "Kitchen", kind: "kanban" as const, items: [{ name: "Paint the ceiling" }] },
+    ];
+    await show(
+      <FirstList
+        screen={(listId) => (
+          <ListsBeside openListId={listId}>
+            <ListDetailScreen listId={listId} />
+          </ListsBeside>
+        )}
+      />,
+      { lists: board },
+    );
+    await expect.element(page.getByText("Paint the ceiling")).toBeVisible();
+    await expect.poll(() => page.getByTestId("reorderable").elements().length).toBe(3);
+    await page.viewport(600, 800);
+    await expect.poll(() => page.getByTestId("reorderable").elements().length).toBe(1);
   });
 });

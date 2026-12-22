@@ -1,11 +1,12 @@
 import { useIsFocused } from "expo-router";
 import { HeaderHeightContext } from "expo-router/react-navigation";
 import { createContext, use, useRef, useState, type ReactNode, type RefObject } from "react";
-import { View, type ScrollViewInstance } from "react-native";
+import { View, type HostInstance, type ScrollViewInstance } from "react-native";
 import {
   KeyboardAvoidingView,
   KeyboardAwareScrollView,
   KeyboardController,
+  KeyboardControllerNative,
   KeyboardProvider,
   KeyboardStickyView,
   useKeyboardState,
@@ -14,15 +15,17 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ScopedVariables, withUniwind } from "uniwind";
 import type { FormSizes } from "../ui/hooks/use-reveal-problems.ts";
+import { useRoomUnderSheet } from "../ui/hooks/use-room-under-sheet.ts";
 import { KeyboardRoomContext, useKeyboardRooms } from "./keyboard-room.ts";
 import { headerOverlap, keyboardOffset } from "./navigation.ts";
-import { currentDevice } from "./stack-options.tsx";
-import { readableWidth } from "./wide-screen.ts";
+import { currentDevice, useInsideSheet } from "./stack-options.tsx";
+import { readableWidth, useWindowSize } from "./wide-screen.ts";
 
 const KeyboardArea = withUniwind(KeyboardAvoidingView);
 const KeyboardAwareScroll = withUniwind(KeyboardAwareScrollView);
 const BelowTheBars = withUniwind(SafeAreaView);
 const footerGap = 28;
+export const placeInWindow = (view: number) => KeyboardControllerNative.viewPositionInWindow(view);
 
 export function KeyboardTracking({ children }: { children: ReactNode }) {
   return <KeyboardProvider>{children}</KeyboardProvider>;
@@ -72,9 +75,18 @@ export function useHeaderOverlap() {
   return headerOverlap({ device: currentDevice(), headerHeight: use(HeaderHeightContext) });
 }
 
-export function KeyboardSheetArea({ children }: { children: ReactNode }) {
+export function KeyboardSheetArea({
+  centered,
+  children,
+}: {
+  centered: boolean;
+  children: ReactNode;
+}) {
   return (
-    <KeyboardArea behavior="padding" className="flex-1 justify-end">
+    <KeyboardArea
+      behavior="padding"
+      className={`flex-1 ${centered ? "items-center justify-center" : "justify-end"}`}
+    >
       {children}
     </KeyboardArea>
   );
@@ -90,16 +102,24 @@ function KeyboardFooter({
   children: ReactNode;
 }) {
   const [homeIndicator, setHomeIndicator] = useState(0);
+  const bottomEdge = useRef<HostInstance>(null);
+  const insideSheet = useInsideSheet();
+  const roomUnderSheet = useRoomUnderSheet(bottomEdge, {
+    floats: insideSheet && currentDevice().tablet === true,
+    windowHeight: useWindowSize().height,
+    placeInWindow,
+  });
   return (
     <>
       <KeyboardStickyView
         enabled={inFront}
-        offset={{ opened: homeIndicator }}
+        offset={{ opened: homeIndicator + roomUnderSheet }}
         onLayout={(event) => onHeight(event.nativeEvent.layout.height)}
       >
         {children}
       </KeyboardStickyView>
       <HomeIndicatorRoom onHeight={setHomeIndicator} />
+      <View ref={bottomEdge} collapsable={false} />
     </>
   );
 }

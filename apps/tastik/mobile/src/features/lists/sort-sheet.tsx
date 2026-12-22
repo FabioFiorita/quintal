@@ -1,6 +1,11 @@
-import { useUpdatePreferences } from "@tastik/client";
+import { usePreferences, useUpdatePreferences } from "@tastik/client";
 import type { ReactNode } from "react";
-import { listSorts, type AccountPreferences, type ItemSort } from "@tastik/contracts";
+import {
+  listSorts,
+  newAccountPreferences,
+  type AccountPreferences,
+  type ItemSort,
+} from "@tastik/contracts";
 import { Sheet, SheetHeading, SheetOption, useLanguage } from "../../ui/index.ts";
 
 interface Sort<By extends ItemSort> {
@@ -44,7 +49,7 @@ export function SortSheet<By extends ItemSort>({
   const { t } = useLanguage();
   const labels = directions[sort.by];
   return (
-    <Sheet open={open} title={title} closeLabel={t("app.close")} onClose={onClose}>
+    <Sheet menu open={open} title={title} closeLabel={t("app.close")} onClose={onClose}>
       {children}
       <SheetHeading>{t("sort.by")}</SheetHeading>
       {options.map((by) => (
@@ -72,6 +77,10 @@ export function SortSheet<By extends ItemSort>({
       ) : null}
     </Sheet>
   );
+}
+
+export function useListSort() {
+  return (usePreferences().data ?? newAccountPreferences).listSort;
 }
 
 export function ListSortSheet({

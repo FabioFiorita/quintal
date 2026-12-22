@@ -26,6 +26,7 @@ import {
   TextField,
   useLanguage,
 } from "../../ui/index.ts";
+import { useLeaveScreenOf } from "../lists/open-list.ts";
 import { changeProblem, problemMessage } from "../lists/problems.ts";
 import { NameForm } from "./display-name.tsx";
 
@@ -212,7 +213,7 @@ function StopSharing({ list }: { list: ListDetail }) {
 
 function LeaveList({ list }: { list: ListDetail }) {
   const { t } = useLanguage();
-  const router = useRouter();
+  const leaveScreen = useLeaveScreenOf(list.id);
   const leaving = useLeaveList();
   function confirm() {
     Alert.alert(t("sharing.leaveTitle", { list: list.name }), t("sharing.leaveDetail"), [
@@ -220,7 +221,7 @@ function LeaveList({ list }: { list: ListDetail }) {
       {
         text: t("sharing.leave"),
         style: "destructive",
-        onPress: () => leaving.mutate(list.id, { onSuccess: () => router.dismissTo("/") }),
+        onPress: () => leaving.mutate(list.id, { onSuccess: leaveScreen }),
       },
     ]);
   }

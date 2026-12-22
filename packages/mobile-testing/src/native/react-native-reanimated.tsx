@@ -114,6 +114,9 @@ class Movement {
   }
 }
 
+export const FadeIn = new Movement("FadeIn");
+export const SlideInLeft = new Movement("SlideInLeft");
+export const SlideOutLeft = new Movement("SlideOutLeft");
 export const FadeInDown = new Movement("FadeInDown");
 export const FadeInUp = new Movement("FadeInUp");
 export const FadeInLeft = new Movement("FadeInLeft");

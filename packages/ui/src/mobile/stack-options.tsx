@@ -23,7 +23,11 @@ import {
 import { SheetTitle } from "./sheet-title.tsx";
 
 export function currentDevice(): Device {
-  return { platform: Platform.OS, version: Platform.Version };
+  return {
+    platform: Platform.OS,
+    version: Platform.Version,
+    tablet: Platform.OS === "ios" && Platform.isPad,
+  };
 }
 
 function useNavigationColors(): { dark: boolean; colors: NavigationColors } {
@@ -57,10 +61,20 @@ function CloseSheet({ label }: { label: string }) {
   return <IconButton icon="close" label={label} onPress={close} />;
 }
 
+const InsideSheet = createContext(false);
+
+export function useInsideSheet() {
+  return use(InsideSheet);
+}
+
 function SheetSurface({ sheet, children }: { sheet: boolean; children: ReactElement }) {
   const surface = sheetSurface(useNavigationColors());
   if (!sheet) return children;
-  return <ScopedVariables variables={sheetVariables(surface)}>{children}</ScopedVariables>;
+  return (
+    <ScopedVariables variables={sheetVariables(surface)}>
+      <InsideSheet value>{children}</InsideSheet>
+    </ScopedVariables>
+  );
 }
 
 const ContentHeightSheet = createContext(false);
@@ -105,7 +119,7 @@ function sheetLayout({
   children: ReactElement;
   closeLabel: string;
 }) {
-  if (options.presentation === "formSheet") {
+  if (options.sheetAllowedDetents === "fitToContents") {
     return (
       <SheetSurface sheet>
         <ContentHeightSheetFrame title={options.title ?? ""} closeLabel={closeLabel}>
@@ -114,12 +128,25 @@ function sheetLayout({
       </SheetSurface>
     );
   }
-  return <SheetSurface sheet={options.presentation === "modal"}>{children}</SheetSurface>;
+  return (
+    <SheetSurface sheet={options.presentation === "modal" || options.presentation === "formSheet"}>
+      {children}
+    </SheetSurface>
+  );
 }
 
 export function useSheets({ closeLabel }: { closeLabel: string }) {
   const surface = sheetSurface(useNavigationColors());
   const cornerRadius = pixels(useCSSVariable("--radius-4xl"));
+  const sheet = (title: string, { height }: { height?: SheetHeight } = {}) =>
+    sheetOptions({
+      title,
+      surface,
+      close: () => <CloseSheet label={closeLabel} />,
+      device: currentDevice(),
+      height,
+      cornerRadius,
+    });
   return {
     screenLayout: ({
       options,
@@ -128,14 +155,8 @@ export function useSheets({ closeLabel }: { closeLabel: string }) {
       options: NativeStackNavigationOptions;
       children: ReactElement;
     }) => sheetLayout({ options, children, closeLabel }),
-    sheet: (title: string, { height }: { height?: SheetHeight } = {}) =>
-      sheetOptions({
-        title,
-        surface,
-        close: () => <CloseSheet label={closeLabel} />,
-        device: currentDevice(),
-        height,
-        cornerRadius,
-      }),
+    sheet,
+    sheetOnTablet: (title: string): NativeStackNavigationOptions =>
+      currentDevice().tablet ? sheet(title) : { title, headerLargeTitleEnabled: false },
   };
 }
