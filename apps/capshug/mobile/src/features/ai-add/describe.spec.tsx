@@ -454,6 +454,8 @@ describe("the chat that adds a medicine", () => {
     const notice = page.getByRole("alertdialog", { name: t("aiNotice.title") });
     await say(sentence);
     await expect.element(notice.getByText(/a third-party AI service/)).toBeVisible();
+    for (const locale of ["en", "pt-BR"] as const)
+      expect(translator(locale)("aiNotice.detail")).not.toMatch(/Anthropic|Claude|OpenAI/);
     await notice.getByRole("button", { name: t("aiNotice.notNow") }).click();
     await expect.element(message()).toHaveValue(sentence);
     expect(sent).toEqual([]);

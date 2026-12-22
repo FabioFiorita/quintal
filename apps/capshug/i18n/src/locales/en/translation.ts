@@ -77,7 +77,7 @@ export default {
   "deleteAccount.confirm": "Delete your account?",
   "deleteAccount.finalTitle": "Delete everything for good?",
   "deleteAccount.finalDetail":
-    "Your medicines, every dose you marked and every refill in {{email}} will be gone. Capshug can't bring them back.",
+    "Every medicine, dose and refill in {{email}} will be gone. Capshug can't bring them back.",
   "deleteAccount.finalAction": "Delete for good",
   "deleteAccount.keep": "Keep my account",
   "deleteAccount.detail":
@@ -1130,7 +1130,12 @@ export default {
   "onboarding.taken_use": "Used",
   "onboarding.taken_apply": "Applied",
   "onboarding.taken_inject": "Injected",
+  "onboarding.forWhom": "Who are the medicines for?",
+  "onboarding.forWhom.for_me": "For me",
+  "onboarding.forWhom.for_someone": "For someone I look after",
+  "onboarding.forWhom.for_someoneDetail": "The reminders come to your phone.",
   "onboarding.medicine": "Which medicine do you take?",
+  "onboarding.medicineFor": "Which medicine does {{person}} take?",
   "onboarding.medicineLead": "Start with one. You can add the rest later.",
   "onboarding.medicineName": "Medicine name",
   "onboarding.medicineEmpty": "Your medicine",
@@ -1138,6 +1143,10 @@ export default {
   "onboarding.howOften_use": "How often do you use it?",
   "onboarding.howOften_apply": "How often do you apply it?",
   "onboarding.howOften_inject": "How often do you inject it?",
+  "onboarding.howOftenFor": "How often does {{person}} take it?",
+  "onboarding.howOftenFor_use": "How often does {{person}} use it?",
+  "onboarding.howOftenFor_apply": "How often does {{person}} apply it?",
+  "onboarding.howOftenFor_inject": "How often does {{person}} inject it?",
   "onboarding.howOften.every_day": "Every day",
   "onboarding.howOften.some_weekdays": "On some days of the week",
   "onboarding.howOften.every_few_hours": "Every few hours",
@@ -1146,8 +1155,13 @@ export default {
   "onboarding.times_use": "What time do you use it?",
   "onboarding.times_apply": "What time do you apply it?",
   "onboarding.times_inject": "What time do you inject it?",
+  "onboarding.timesFor": "What time does {{person}} take it?",
+  "onboarding.timesFor_use": "What time does {{person}} use it?",
+  "onboarding.timesFor_apply": "What time does {{person}} apply it?",
+  "onboarding.timesFor_inject": "What time does {{person}} inject it?",
   "onboarding.timesFirst": "When is the first dose?",
   "onboarding.timesFirstLead": "Then a reminder after each interval.",
+  "onboarding.notSaved": "The medicine you just set up wasn't saved. {{reason}}",
   "onboarding.now": "now",
   "onboarding.stock": "How many are left?",
   "onboarding.stockMuch": "How much is left?",
@@ -1272,6 +1286,9 @@ export default {
   "faq.afterTrial": "What happens after the free week?",
   "faq.afterTrial.answer":
     "On day 5 we email you to say when it ends. On day 7 the yearly plan starts, at {{price}} a year. Cancel at least a day before it ends and you pay nothing.",
+  "faq.people": "Can I look after someone else's medicines?",
+  "faq.people.answer":
+    "Yes. An account has room for five people, you included, and one subscription covers them all. The reminders come to your phone with each person's name, and they don't need the app.",
   "faq.devices": "Which devices does it work on?",
   "faq.devices.answer":
     "iPhone and iPad, with iOS 27 or later. Capshug isn't on Android. One subscription covers both, and your medicines show up on each.",
@@ -1323,9 +1340,11 @@ export default {
     "Capshug's server keeps your name if you share one, your email address, medicines, schedules, dose history and refills, so they stay in sync and your reminders arrive. For each phone you sign in on, it also keeps the IP address, notification address and time zone.",
   "privacy.server.2":
     "Brazil's data protection law (LGPD) treats medicines and doses as sensitive health information. You agree to this use when you create your account, and you can withdraw at any time by deleting it.",
+  "privacy.server.3":
+    "If you look after someone else, Capshug keeps in your account the name you give them, their time zone, and their medicines, schedules, doses and refills. Only add someone who agreed to it or who is in your care. When you delete that person in the app, all of it is deleted, and backup copies can take up to 30 days to disappear.",
   "privacy.ai.title": "AI features",
   "privacy.ai.1":
-    "AI features are optional, and Capshug asks before it first uses them. If you allow it, Capshug sends a third-party AI service the photo or the messages you use to add a medicine, along with the details of the medicine being filled in. It also sends medicine names and dose statistics to write your rhythm chapters and monthly summaries.",
+    "AI features are optional, and Capshug asks before it first uses them. If you allow it, Capshug sends a third-party AI service (Claude, by Anthropic) the photo or the messages you use to add a medicine, along with the details of the medicine being filled in. It also sends medicine names and dose statistics to write your rhythm chapters and monthly summaries.",
   "privacy.ai.2":
     "Capshug discards the photo after reading it. The AI service may keep what it receives for a limited time under its own terms. You can turn AI features off in Settings and add medicines by hand.",
   "privacy.analytics.title": "Usage and crash reports",
@@ -1336,7 +1355,7 @@ export default {
     "This website counts page views and what kind of link they came from, and records errors, all anonymously. It sets no cookies.",
   "privacy.services.title": "Services Capshug uses",
   "privacy.services.1":
-    "Other companies host Capshug, sign you in, send its emails and reminders, handle subscriptions, collect the anonymous statistics and run the AI features. Each gets only what it needs for that, and most of them work from the United States. A reminder can include the medicine's name. The App Store handles your payment details.",
+    "Other companies host Capshug, sign you in, send its emails and reminders, handle subscriptions, collect the anonymous statistics and run the AI features. Each gets only what it needs for that, and most of them work from the United States. A reminder can include the medicine's name and the name you gave the person. The App Store handles your payment details.",
   "privacy.rights.title": "Your choices",
   "privacy.rights.1":
     "To delete your account and every medicine, dose and refill in it, choose Delete account in Settings, under Sign-in and security. Backup copies can take up to 30 days to disappear. An App Store subscription keeps renewing until you cancel it in Apple's subscription settings.",

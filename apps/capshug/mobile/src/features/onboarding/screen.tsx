@@ -62,6 +62,7 @@ function FirstRunJourney({ saved }: { saved: SavedJourney | null }) {
     counted: showing.stock !== null,
     verb: doseVerb(run.draft.form),
     unit: run.draft.unit,
+    caredFor: run.caredFor,
   });
   return (
     <OnboardingFlow

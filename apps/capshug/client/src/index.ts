@@ -65,6 +65,7 @@ export { addedMedicineVia } from "./features/medicines/medicine-added.ts";
 export {
   firstMedicineOnDevice,
   madeFirstMedicineQueryOptions,
+  type FirstMedicine,
   type FirstMedicineOnDevice,
 } from "./features/medicines/first-medicine.ts";
 export { useSkipDoses } from "./features/doses/skip-doses.ts";

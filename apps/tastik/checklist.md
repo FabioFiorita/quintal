@@ -69,6 +69,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 - Surfaces: web, ios, desktop, server
 - Check: server: turn it on → a password sign-in without a code is refused; a valid code signs in; each backup code works once.
   - web: turn it on with a code generated from the shown secret → sign out → sign in asks for the code.
+  - web: with the backup codes on screen, a click outside the Account window → the codes stay.
 
 ### ACC-15 Add a way to sign in
 
@@ -331,6 +332,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 - Does: The editor has name, notes, link, tag, attachments and the kind's fields (count and step, amount and count, stage), plus Delete.
 - Surfaces: web, ios, desktop, server
 - Check: open an item → rename it and change the step → both are saved after a reload.
+  - web, narrower than 1024 pixels: type a note and click outside the window → it stays open with the note.
 
 ### ITM-6 Delete an item
 
@@ -562,10 +564,11 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### SHR-14 Invited people edit for free
 
-- Does: The owner's subscription covers a shared list. Someone invited to it sees the invitation, accepts or declines it, edits items, tags and attachments, and leaves it without subscribing. The invitation email's button opens Tastik with `invited=1`, and nothing about the person or the list: on the phone, someone signed out lands on creating their account, with a line saying a list is waiting, and someone signed in lands on Lists, where the invitation is. Accepting opens the list. On the phone, New list for someone with no plan and no list of their own opens the first run at its first question, without the account steps, then the plans; Close returns to Lists. Their own lists outside the v4 allowance, duplicates, Describe a list and Smart Add still need their own subscription. When the owner’s subscription lapses, invited editors lose write access. The owner needs paid access or an eligible v4 list to edit.
+- Does: The owner's subscription covers a shared list. Someone invited to it sees the invitation, accepts or declines it, edits items, tags and attachments, and leaves it without subscribing. The invitation email's button opens Tastik with `invited=1`, and nothing about the person or the list: on the phone and on the web, someone signed out lands on creating their account, with a line saying a list is waiting, and someone signed in lands on Lists, where the invitation is. Accepting opens the list. On the phone, New list for someone with no plan and no list of their own opens the first run at its first question, without the account steps, then the plans; Close returns to Lists. Their own lists outside the v4 allowance, duplicates, Describe a list and Smart Add still need their own subscription. When the owner’s subscription lapses, invited editors lose write access. The owner needs paid access or an eligible v4 list to edit.
 - Surfaces: web, ios, desktop, server
 - Check: server: B without a subscription accepts A's invitation and adds, edits and deletes items, tags and attachments; B's new list and B's copy of A's list answer 402 `subscription_required`; A lapses → B's change answers 402 `owner_subscription_required` and A's answers 402 `subscription_required`.
   - web and phone: B with no subscription, no lists and A's invitation opens the lists, not onboarding or the paywall, accepts, sees the list open and adds an item.
+  - web: `web/src/features/onboarding/invited.spec.tsx` opens the email's address signed out at 320 pixels: a new account and an existing one both reach the invitation without the first run.
   - phone: `mobile/src/features/onboarding/invited.spec.tsx` walks the email link, the account, New list, the plans and Close. `mobile/src/features/paywall/entry.spec.ts` says who gets the first run from New list, and `mobile/src/features/web-links/claimed.spec.ts` where the link lands.
   - web and phone: A lapses → B's change says the list is read-only until its owner subscribes again, without the paywall; A's change opens the paywall.
 
@@ -706,6 +709,7 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
 - Check: the local model answers a list → it shows under the reply; a second message sends the list so far and the last reply; Create list saves it once and opens it with its items.
   - web and phone: while the model thinks, a moving bar shows the current step and no other message is sent.
   - web and phone: a message about something else gets a reply and leaves the list as it was.
+  - web: a click outside the window keeps the chat and its list.
   - web and phone: a model error → AI features aren't available right now, with Try again, and the list can be made by name; once there is a list, it stays. Past the cap → the day the cap resets.
   - server: the older `describe-v1` still makes a list from one description, for apps released before the chat.
 

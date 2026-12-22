@@ -30,6 +30,7 @@ export function landing(locale: Locale) {
   });
   const questions: Question[] = [
     { question: t("faq.afterTrial"), answer: t("faq.afterTrial.answer", { price: price.yearly }) },
+    { question: t("faq.people"), answer: t("faq.people.answer") },
     { question: t("faq.devices"), answer: t("faq.devices.answer") },
     {
       question: t("faq.pro"),

@@ -4,6 +4,7 @@ export const firstRunFlow = defineOnboarding({
   id: "capshug_first_run",
   steps: [
     { kind: "promise", id: "promise" },
+    { kind: "form", id: "for_whom" },
     { kind: "form", id: "medicine" },
     { kind: "form", id: "how_often" },
     { kind: "form", id: "times" },

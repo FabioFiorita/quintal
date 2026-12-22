@@ -3,6 +3,7 @@ import { useResendVerification, useSession, useSignOut } from "@tastik/client";
 import { getRouteApi, Navigate, useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { AppPage } from "../../app-page.tsx";
+import { invitedWelcome } from "../../invited.ts";
 import { useAccountPages } from "../sign-in/pages.tsx";
 
 const route = getRouteApi("/verify-email");
@@ -29,7 +30,9 @@ export function VerifyEmailScreen() {
       session={session}
       resendVerification={resendVerification}
       signOut={signOut}
-      onSignedOut={() => void navigate({ to: "/welcome" })}
+      onSignedOut={() =>
+        void navigate({ to: "/welcome", search: next === invitedWelcome ? { invited: 1 } : {} })
+      }
     />
   );
 }

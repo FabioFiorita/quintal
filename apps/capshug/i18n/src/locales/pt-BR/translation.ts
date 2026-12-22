@@ -79,7 +79,7 @@ export default {
   "deleteAccount.confirm": "Apagar sua conta?",
   "deleteAccount.finalTitle": "Apagar tudo de vez?",
   "deleteAccount.finalDetail":
-    "Seus remédios, todas as doses que você marcou e todas as reposições de {{email}} vão sumir. O Capshug não consegue recuperar.",
+    "Todos os remédios, doses e reposições de {{email}} vão sumir. O Capshug não consegue recuperar.",
   "deleteAccount.finalAction": "Apagar de vez",
   "deleteAccount.keep": "Manter minha conta",
   "deleteAccount.detail":
@@ -1147,7 +1147,12 @@ export default {
   "onboarding.taken_use": "Usada",
   "onboarding.taken_apply": "Aplicada",
   "onboarding.taken_inject": "Aplicada",
+  "onboarding.forWhom": "Para quem são os remédios?",
+  "onboarding.forWhom.for_me": "Para mim",
+  "onboarding.forWhom.for_someone": "Para alguém de quem eu cuido",
+  "onboarding.forWhom.for_someoneDetail": "Os lembretes chegam no seu celular.",
   "onboarding.medicine": "Qual remédio você toma?",
+  "onboarding.medicineFor": "Qual remédio {{person}} toma?",
   "onboarding.medicineLead": "Comece por um. Os outros você adiciona depois.",
   "onboarding.medicineName": "Nome do remédio",
   "onboarding.medicineEmpty": "Seu remédio",
@@ -1155,6 +1160,10 @@ export default {
   "onboarding.howOften_use": "Com que frequência você usa?",
   "onboarding.howOften_apply": "Com que frequência você aplica?",
   "onboarding.howOften_inject": "Com que frequência você aplica?",
+  "onboarding.howOftenFor": "Com que frequência {{person}} toma?",
+  "onboarding.howOftenFor_use": "Com que frequência {{person}} usa?",
+  "onboarding.howOftenFor_apply": "Com que frequência {{person}} aplica?",
+  "onboarding.howOftenFor_inject": "Com que frequência {{person}} aplica?",
   "onboarding.howOften.every_day": "Todo dia",
   "onboarding.howOften.some_weekdays": "Em alguns dias da semana",
   "onboarding.howOften.every_few_hours": "A cada tantas horas",
@@ -1163,8 +1172,13 @@ export default {
   "onboarding.times_use": "Que horas você usa?",
   "onboarding.times_apply": "Que horas você aplica?",
   "onboarding.times_inject": "Que horas você aplica?",
+  "onboarding.timesFor": "Que horas {{person}} toma?",
+  "onboarding.timesFor_use": "Que horas {{person}} usa?",
+  "onboarding.timesFor_apply": "Que horas {{person}} aplica?",
+  "onboarding.timesFor_inject": "Que horas {{person}} aplica?",
   "onboarding.timesFirst": "Quando é a primeira dose?",
   "onboarding.timesFirstLead": "Depois, um aviso a cada intervalo.",
+  "onboarding.notSaved": "O remédio que você acabou de cadastrar não foi salvo. {{reason}}",
   "onboarding.now": "agora",
   "onboarding.stock": "Quantos ainda restam?",
   "onboarding.stockMuch": "Quanto ainda resta?",
@@ -1290,6 +1304,9 @@ export default {
   "faq.afterTrial": "O que acontece depois da semana grátis?",
   "faq.afterTrial.answer":
     "No dia 5, mandamos um e-mail dizendo quando ela termina. No dia 7, começa o plano anual, por {{price}} por ano. Cancele até um dia antes do fim e você não paga nada.",
+  "faq.people": "Posso acompanhar os remédios de outra pessoa?",
+  "faq.people.answer":
+    "Pode. Cabem até cinco pessoas em uma conta, contando você, e uma assinatura vale para todas. Os lembretes chegam no seu celular com o nome de cada uma, e a outra pessoa não precisa ter o app.",
   "faq.devices": "Funciona em quais aparelhos?",
   "faq.devices.answer":
     "No iPhone e no iPad, com iOS 27 ou mais recente. O Capshug não tem versão para Android. Uma assinatura vale nos dois, e seus remédios aparecem em cada um.",
@@ -1342,9 +1359,11 @@ export default {
     "O servidor do Capshug guarda seu nome, se você compartilhar, seu e-mail, seus remédios, horários, histórico de doses e reposições, para manter tudo sincronizado e enviar os lembretes. Para cada celular em que você entra, também guarda o endereço IP, o endereço de notificações e o fuso horário.",
   "privacy.server.2":
     "A Lei Geral de Proteção de Dados (LGPD) trata remédios e doses como dados sensíveis de saúde. Você concorda com esse uso ao criar a conta e pode voltar atrás a qualquer momento, apagando a conta.",
+  "privacy.server.3":
+    "Se você cuida de outra pessoa, o Capshug guarda na sua conta o nome que você der a ela, o fuso horário e os remédios, horários, doses e reposições dela. Adicione só quem concordou com isso ou quem está sob sua responsabilidade. Quando você apaga essa pessoa no app, tudo isso é apagado, e as cópias de segurança podem levar até 30 dias para sumir.",
   "privacy.ai.title": "Recursos de IA",
   "privacy.ai.1":
-    "Os recursos de IA são opcionais, e o Capshug pede sua permissão antes do primeiro uso. Se você permitir, o Capshug envia a um serviço de IA de terceiros a foto ou as mensagens que você usa para adicionar um remédio, com os dados do remédio que está sendo preenchido. Também envia nomes de remédios e estatísticas das doses para escrever os capítulos e resumos mensais do seu ritmo.",
+    "Os recursos de IA são opcionais, e o Capshug pede sua permissão antes do primeiro uso. Se você permitir, o Capshug envia a um serviço de IA de terceiros (o Claude, da Anthropic) a foto ou as mensagens que você usa para adicionar um remédio, com os dados do remédio que está sendo preenchido. Também envia nomes de remédios e estatísticas das doses para escrever os capítulos e resumos mensais do seu ritmo.",
   "privacy.ai.2":
     "O Capshug descarta a foto após a leitura. O serviço de IA pode guardar o que recebe por um tempo limitado, conforme os termos dele. Você pode desativar Recursos de IA em Ajustes e adicionar os remédios à mão.",
   "privacy.analytics.title": "Estatísticas de uso e erros",
@@ -1355,7 +1374,7 @@ export default {
     "Este site conta as visitas às páginas e de que tipo de link elas vieram, e registra erros, tudo de forma anônima. Ele não usa cookies.",
   "privacy.services.title": "Serviços que o Capshug usa",
   "privacy.services.1":
-    "Outras empresas hospedam o Capshug, confirmam seu acesso, enviam os e-mails e lembretes, cuidam das assinaturas, coletam as estatísticas anônimas e operam os recursos de IA. Cada uma recebe só o que precisa para isso, e a maioria funciona nos Estados Unidos. Um lembrete pode incluir o nome do remédio. A App Store cuida dos seus dados de pagamento.",
+    "Outras empresas hospedam o Capshug, confirmam seu acesso, enviam os e-mails e lembretes, cuidam das assinaturas, coletam as estatísticas anônimas e operam os recursos de IA. Cada uma recebe só o que precisa para isso, e a maioria funciona nos Estados Unidos. Um lembrete pode incluir o nome do remédio e o nome que você deu à pessoa. A App Store cuida dos seus dados de pagamento.",
   "privacy.rights.title": "Suas escolhas",
   "privacy.rights.1":
     "Para apagar sua conta e todos os remédios, doses e reposições dela, escolha Apagar conta em Ajustes, em Acesso e segurança. As cópias de segurança podem levar até 30 dias para sumir. Uma assinatura da App Store continua sendo renovada até você cancelar nos ajustes de assinaturas da Apple.",

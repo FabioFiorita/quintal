@@ -1,6 +1,6 @@
 import { localAuthenticatorCode, localPassword } from "@quintal/auth/client/local";
 import { describe, expect, test } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { openAccountMenu, useTestApp } from "../../testing.tsx";
 
 describe("two-step sign-in", () => {
@@ -37,6 +37,18 @@ describe("two-step sign-in", () => {
     await page.getByRole("button", { name: "Done" }).click();
     await expect.element(page.getByText(/It's on\./)).toBeVisible();
     expect((await client.session())?.account.twoFactorEnabled).toBe(true);
+  });
+
+  test("a click outside the account window keeps the backup codes on screen", async () => {
+    open("/");
+    await openAccountMenu();
+    await page.getByRole("menuitem", { name: "Account" }).click();
+    await security();
+    await turnOn();
+    await userEvent.click(document.body, { position: { x: 2, y: 2 }, force: true });
+    await expect.element(page.getByText("local-backup-1", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Done" }).click();
+    await expect.element(page.getByText(/It's on\./)).toBeVisible();
   });
 
   test("asks for the code after the password, and accepts a backup code once", async () => {

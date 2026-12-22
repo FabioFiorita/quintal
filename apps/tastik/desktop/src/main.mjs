@@ -2,6 +2,7 @@ import { appendFile, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { app, BrowserWindow, ipcMain, net, protocol, safeStorage, session, shell } from "electron";
 import electronUpdater from "electron-updater";
+import { contentPolicy } from "./content-policy.mjs";
 import { rendererFile } from "./files.mjs";
 import { linkedPath, linkedPathIn } from "./links.mjs";
 import { desktopSession, isToken } from "./session.mjs";
@@ -15,17 +16,7 @@ const signInArgument = "--tastik-sign-in-in-browser";
 
 const scheme = "tastik";
 const appUrl = `${scheme}://app/`;
-const csp = [
-  "default-src 'none'",
-  "script-src 'self'",
-  "style-src 'self' 'unsafe-inline'",
-  "font-src 'self'",
-  "img-src 'self' blob:",
-  `connect-src 'self'${server ? ` ${server}` : ""} https://api.revenuecat.com https://us.i.posthog.com`,
-  "base-uri 'none'",
-  "form-action 'none'",
-  "frame-ancestors 'none'",
-].join("; ");
+const csp = contentPolicy(server);
 
 protocol.registerSchemesAsPrivileged([
   { scheme, privileges: { standard: true, secure: true, supportFetchAPI: true } },

@@ -1,8 +1,8 @@
 import { useSession, useSubscription } from "@capshug/client";
 import type { LocalCapshugClient } from "@capshug/client/local";
 import type { CreateMedicine } from "@capshug/contracts";
-import { Pressable, Text } from "react-native";
-import { describe, expect, test } from "vitest";
+import { Alert, Pressable, Text } from "react-native";
+import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { OnboardingScreen } from "../onboarding/screen.tsx";
@@ -134,6 +134,29 @@ describe("ONB-3: after subscribing", () => {
       properties: { created_via: "manual" },
     });
     expect(JSON.stringify(analytics.readAll())).not.toContain("Losartana");
+  });
+
+  test("an account with no room for one more person says the first run's medicine wasn't saved", async () => {
+    const alert = vi.spyOn(Alert, "alert").mockImplementation(() => undefined);
+    const { client } = await show(<App />, {
+      firstMedicineKept: {
+        ...keptLosartana,
+        person: { id: "00000000-0000-4000-8000-0000000000d1", name: "Mom" },
+      },
+      before: async (account) => {
+        await addLosartana(account);
+        account.subscribe();
+        for (const name of ["Dad", "Bia", "Leo", "Rui"]) {
+          await account.createPerson({ id: account.newId(), name });
+        }
+      },
+    });
+    await expect
+      .poll(() => alert.mock.calls.map(([title]) => title))
+      .toEqual([
+        "The medicine you just set up wasn't saved. An account has room for 5 people, you included.",
+      ]);
+    expect(await client.listMedicines()).toHaveLength(1);
   });
 
   test("restoring a purchase opens Today", async () => {

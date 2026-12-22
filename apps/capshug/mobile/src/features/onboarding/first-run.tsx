@@ -1,5 +1,11 @@
 import { useNewId } from "@capshug/client";
-import type { CatalogMedicine, CreateMedicine } from "@capshug/contracts";
+import type { FirstMedicine } from "@capshug/client";
+import {
+  limits,
+  type CatalogMedicine,
+  type CreateMedicine,
+  type CreatePerson,
+} from "@capshug/contracts";
 import { createContext, use, useState, type ReactNode } from "react";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { useLanguage, useToday } from "../../ui/index.ts";
@@ -17,9 +23,10 @@ import {
   type ScheduleDraft,
 } from "../medicine-form/draft.ts";
 
-export type FormStep = "medicine" | "how_often" | "times" | "stock";
+export type FormStep = "for_whom" | "medicine" | "how_often" | "times" | "stock";
 
 const ownedBy: Record<FormStep, (field: string) => boolean> = {
+  for_whom: (field) => field === "person",
   medicine: (field) => field === "name",
   how_often: (field) => /^schedules\.0\.(every|unit|weekdays)$/.test(field),
   times: (field) => field.startsWith("schedules.0.times") || field === "schedules.0.everyHours",
@@ -44,7 +51,20 @@ function catalogMatchOf(kept: CreateMedicine | null): CatalogMedicine | null {
   };
 }
 
+type Owner = CreatePerson | null | undefined;
+
+function personProblems(person: Owner): Problems {
+  if (person === null) return {};
+  const typed = person?.name.trim() ?? "";
+  if (typed === "") return { person: { kind: "missingName" } };
+  return typed.length > limits.personNameLength
+    ? { person: { kind: "tooLong", max: limits.personNameLength } }
+    : {};
+}
+
 export interface FirstRun {
+  readonly person: Owner;
+  readonly caredFor: string | null;
   readonly draft: NewMedicineDraft;
   readonly schedule: ScheduleDraft;
   readonly repetition: Repetition;
@@ -54,6 +74,7 @@ export interface FirstRun {
   readonly taken: boolean;
   readonly today: string;
   readonly newId: () => string;
+  readonly care: (name: string | null) => void;
   readonly change: (draft: NewMedicineDraft) => void;
   readonly changeSchedule: (changes: Partial<ScheduleDraft>) => void;
   readonly repeat: (repetition: Repetition) => void;
@@ -74,7 +95,7 @@ export function FirstRunProvider({
   kept,
   children,
 }: {
-  kept: CreateMedicine | null;
+  kept: FirstMedicine | null;
   children: ReactNode;
 }) {
   const { locale } = useLanguage();
@@ -82,6 +103,8 @@ export function FirstRunProvider({
   const newId = useNewId();
   const today = useToday();
   const [medicineId] = useState(() => kept?.id ?? newId());
+  const [personId] = useState(() => kept?.person?.id ?? newId());
+  const [person, setPerson] = useState<Owner>(() => (kept ? (kept.person ?? null) : undefined));
   const [draft, setDraft] = useState(() =>
     kept ? newMedicineDraftOf(kept, locale) : newMedicineDraft(newId(), newId(), today),
   );
@@ -91,11 +114,16 @@ export function FirstRunProvider({
   const checked = createInput(draft, medicineId, today);
   const schedule = draft.schedules[0] ?? newSchedule(newId(), newId(), today);
 
-  function keep(next: NewMedicineDraft, match: CatalogMedicine | null) {
+  function keep(next: NewMedicineDraft, match: CatalogMedicine | null, owner: Owner = person) {
     setDraft(next);
+    setPerson(owner);
+    if (personProblems(owner).person) return;
     const input = createInput(next, medicineId, today);
     const saving = input.ok
-      ? firstMedicine.save(withCatalogMatch(input.input, match?.name === next.name ? match : null))
+      ? firstMedicine.save({
+          ...withCatalogMatch(input.input, match?.name === next.name ? match : null),
+          ...(owner ? { person: owner } : {}),
+        })
       : firstMedicine.forget();
     saving.catch(() => undefined);
   }
@@ -107,8 +135,10 @@ export function FirstRunProvider({
     );
   }
 
-  const problems = checked.ok ? {} : checked.problems;
+  const problems = { ...(checked.ok ? {} : checked.problems), ...personProblems(person) };
   const value: FirstRun = {
+    person,
+    caredFor: person?.name.trim() || null,
     draft,
     schedule,
     repetition: repetitionOf(schedule) ?? "every_day",
@@ -118,6 +148,7 @@ export function FirstRunProvider({
     taken,
     today,
     newId,
+    care: (name) => keep(draft, chosen, name === null ? null : { id: personId, name }),
     change: (next) => keep(next, chosen),
     changeSchedule,
     repeat: (repetition) => changeSchedule(withRepetition(schedule, repetition, isoWeekday(today))),

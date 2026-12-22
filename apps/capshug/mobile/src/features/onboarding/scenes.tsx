@@ -217,8 +217,9 @@ export function ScheduleScene() {
 
 function Notice({ when, delay = 0 }: { when: string; delay?: number }) {
   const { t } = useLanguage();
-  const { draft } = useFirstRun();
+  const { draft, caredFor } = useFirstRun();
   const showing = useShowing();
+  const name = showing.name || t("onboarding.welcome.first");
   return (
     <View className="gap-1.5 rounded-2xl bg-card px-3.5 py-3">
       <View className="flex-row items-center gap-2">
@@ -231,9 +232,20 @@ function Notice({ when, delay = 0 }: { when: string; delay?: number }) {
         <Text variant="quiet">{when}</Text>
       </View>
       <Text variant="label">
-        {t("reminders.dueOne", { name: showing.name, context: doseVerb(draft.form) })}
+        {caredFor
+          ? t("reminders.dueForOne", { person: caredFor, name, context: doseVerb(draft.form) })
+          : t("reminders.dueOne", { name, context: doseVerb(draft.form) })}
       </Text>
       <Text variant="quiet">{showing.detail}</Text>
+    </View>
+  );
+}
+
+export function ForWhomScene() {
+  const { t } = useLanguage();
+  return (
+    <View className="overflow-hidden rounded-3xl bg-primary px-4 py-6">
+      <Notice when={t("onboarding.now")} delay={300} />
     </View>
   );
 }
