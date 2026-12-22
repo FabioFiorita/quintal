@@ -72,6 +72,7 @@ export { Sheet, SheetHeading, SheetOption } from "./sheet.tsx";
 export { SwatchPicker } from "./swatch-picker.tsx";
 export { SwipeRow, type SwipeAction } from "./swipe-row.tsx";
 export { SwitchRow } from "./switch-row.tsx";
+export { Notice } from "./notice.tsx";
 export { Text } from "./text.tsx";
 export { TextField } from "./text-field.tsx";
 export { TextLink } from "./text-link.tsx";

@@ -1,4 +1,3 @@
-export { Notice } from "./notice.tsx";
 export { TwoColumns, usePageWidth } from "./two-columns.tsx";
 export { firstAnswerPending } from "@quintal/ui/queries";
 export {
@@ -15,6 +14,7 @@ export {
   IconButton,
   Loading,
   LoadingWhile,
+  Notice,
   OfflineNote,
   ActionRow,
   InfoRow,

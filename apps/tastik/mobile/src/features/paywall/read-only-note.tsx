@@ -11,7 +11,7 @@ import { isV4FreeKind, v4FreeLimits, type ListDetail, type Lists } from "@tastik
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
-import { Button, Sheet, SwitchRow, Text, useLanguage } from "../../ui/index.ts";
+import { Button, Notice, Sheet, SwitchRow, Text, useLanguage } from "../../ui/index.ts";
 import { RestorePurchases } from "./restore-purchases.tsx";
 
 function ChooseLists({ lists, active }: { lists: Lists; active: string[] }) {
@@ -112,13 +112,16 @@ export function ReadOnlyNote({
   if (active) return <FreeVersionNote detail={detail} lists={lists} active={active} />;
   if (besideList || !lists.some((list) => list.role === "owner")) return null;
   return (
-    <View className="gap-3 rounded-2xl border border-border bg-card px-4 py-3">
+    <Notice
+      actions={
+        <Button
+          label={t("paywall.subscribe")}
+          kind="secondary"
+          onPress={() => router.navigate("/subscribe")}
+        />
+      }
+    >
       <Text variant="quiet">{t("paywall.readOnly")}</Text>
-      <Button
-        label={t("paywall.subscribe")}
-        kind="secondary"
-        onPress={() => router.navigate("/subscribe")}
-      />
-    </View>
+    </Notice>
   );
 }
