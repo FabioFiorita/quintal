@@ -102,7 +102,7 @@ describe("tags", () => {
     await dialog().getByRole("button", { name: "Close" }).click();
     await expect.element(dialog()).not.toBeInTheDocument();
     await expect.element(page.getByRole("button", { name: "Edit Dishes" })).toBeVisible();
-    expect(taken.query()).toBeNull();
+    await expect.element(taken).not.toBeInTheDocument();
   });
 
   test("refuses a blank tag name, then renames once it is typed", async () => {
