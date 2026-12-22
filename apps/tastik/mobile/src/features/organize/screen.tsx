@@ -103,14 +103,11 @@ function Organizing({ detail, itemId }: { detail: ListDetail; itemId: string | u
     );
   }
   return (
-    <ActionScreen
-      header={
-        <View className="gap-1 pb-3">
-          <Text variant="quiet">{t("organize.tapToLeave")}</Text>
-          {unread === 0 ? null : <Text variant="quiet">{counted("unread", unread)}</Text>}
-        </View>
-      }
-    >
+    <ActionScreen>
+      <View className="gap-1">
+        <Text variant="quiet">{t("organize.tapToLeave")}</Text>
+        {unread === 0 ? null : <Text variant="quiet">{counted("unread", unread)}</Text>}
+      </View>
       <Rows>
         {changes.map((shown) => (
           <ChangeRow
@@ -205,14 +202,9 @@ function Reading({ items, oneItem }: { items: readonly Item[]; oneItem: boolean 
     );
   }
   return (
-    <ActionScreen
-      header={
-        <View className="gap-4 pb-3">
-          <Text variant="quiet">{organizeCounts(t, locale)("toOrganize", items.length)}</Text>
-          {progress}
-        </View>
-      }
-    >
+    <ActionScreen>
+      <Text variant="quiet">{organizeCounts(t, locale)("toOrganize", items.length)}</Text>
+      {progress}
       {waiting}
     </ActionScreen>
   );
