@@ -43,7 +43,14 @@ function SidebarList({ list, open }: { list: List; open: boolean }) {
       accessibilityLabel={t("lists.open", { name: list.name })}
       accessibilityState={{ selected: open }}
       onPress={() => {
-        if (!open) router.replace(`/lists/${list.id}`);
+        if (!open) {
+          router.setParams({
+            listId: list.id,
+            tag: undefined,
+            started: undefined,
+            add: undefined,
+          });
+        }
       }}
       className={`flex-row items-center gap-3 rounded-xl px-2 py-1.5 ${open ? "bg-selected/15 dark:bg-selected/25" : "active:bg-muted"}`}
     >

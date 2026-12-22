@@ -1,0 +1,219 @@
+diff --git a/ios/observers/movement/KeyboardTrackingView.swift b/ios/observers/movement/KeyboardTrackingView.swift
+index 00a852828ea968cd5d9dbec06be4840de463398e..b0b90af242e98a4b206afedb74ac1fdaf26d1a7b 100644
+--- a/ios/observers/movement/KeyboardTrackingView.swift
++++ b/ios/observers/movement/KeyboardTrackingView.swift
+@@ -16,7 +16,14 @@ public final class KeyboardTrackingView: UIView {
+     KeyboardViewLocator.shared.resolve()
+   }
+ 
+-  private var keyboardHeight = 0.0
++  /// Frame of the keyboard in the coordinate space of the screen
++  private var keyboardFrame = CGRect.zero
++  private var keyboardHeight: CGFloat {
++    keyboardHeight(for: keyboardFrame)
++  }
++
++  /// The window of `KeyboardProvider`
++  private weak var providerWindow: UIWindow?
+   private weak var currentAttachedView: UIView?
+   private var isAttaching = false
+ 
+@@ -69,6 +76,8 @@ public final class KeyboardTrackingView: UIView {
+   }
+ 
+   @objc public func attachToTopmostView(toWindow window: UIWindow? = nil) {
++    providerWindow = window ?? providerWindow
++
+     guard KeyboardControllerConfiguration.usesKeyboardLayoutGuideTracking else { return }
+ 
+     var topViewController = window?.rootViewController
+@@ -118,9 +127,25 @@ public final class KeyboardTrackingView: UIView {
+   private func updateHeightFromNotification(_ notification: Notification) {
+     let (_, frame) = notification.keyboardMetaData()
+     if let keyboardFrame = frame {
+-      let keyboardHeight = keyboardFrame.cgRectValue.size.height
+-      self.keyboardHeight = keyboardHeight
++      self.keyboardFrame = keyboardFrame.cgRectValue
++    }
++  }
++
++  /// Height of the keyboard part that covers the window of `KeyboardProvider`. `frame` of the keyboard
++  /// is in the coordinate space of the screen, and a window of an iPad app can be smaller than the screen
++  func keyboardHeight(for frame: CGRect) -> CGFloat {
++    guard let window = providerWindow else { return frame.height }
++
++    let screen = window.screen.coordinateSpace
++
++    // a window that fills the screen is covered by the whole keyboard
++    if window.convert(window.bounds, to: screen) == screen.bounds {
++      return frame.height
+     }
++
++    let coveredArea = window.bounds.intersection(window.convert(frame, from: screen))
++
++    return coveredArea.isEmpty ? 0 : window.bounds.maxY - coveredArea.minY
+   }
+ 
+   @objc var view: UIView? {
+@@ -164,6 +189,7 @@ public final class KeyboardTrackingView: UIView {
+       currentValue: keyboardPosition
+     )
+ 
+-    return position - KeyboardAreaExtender.shared.offset
++    // a keyboard that covers the window partly keeps moving after it has left the window
++    return max(position - KeyboardAreaExtender.shared.offset, 0)
+   }
+ }
+diff --git a/ios/observers/movement/observer/KeyboardMovementObserver+Lifecycle.swift b/ios/observers/movement/observer/KeyboardMovementObserver+Lifecycle.swift
+index cdbd63359be9c04fbb0cb30b3cbd1e399bb72d9a..da3ade5e02c6688ff746e14804249a80ca3e4743 100644
+--- a/ios/observers/movement/observer/KeyboardMovementObserver+Lifecycle.swift
++++ b/ios/observers/movement/observer/KeyboardMovementObserver+Lifecycle.swift
+@@ -29,6 +29,8 @@ public extension KeyboardMovementObserver {
+ 
+   @objc func unmount() {
+     isMounted = false
++    // the keyboard can be hidden while we don't listen, and `windowDidResize` must not repeat its last show
++    notification = nil
+     // swiftlint:disable:next notification_center_detachment
+     NotificationCenter.default.removeObserver(self)
+   }
+diff --git a/ios/observers/movement/observer/KeyboardMovementObserver+Listeners.swift b/ios/observers/movement/observer/KeyboardMovementObserver+Listeners.swift
+index 60ae5de6a3bbf8247d30106542c2f238658879dc..82abd58ab51e305c1ab2c5edb25fdcca78e831d4 100644
+--- a/ios/observers/movement/observer/KeyboardMovementObserver+Listeners.swift
++++ b/ios/observers/movement/observer/KeyboardMovementObserver+Listeners.swift
+@@ -12,7 +12,7 @@ extension KeyboardMovementObserver {
+     let (duration, frame) = notification.keyboardMetaData()
+     if let keyboardFrame = frame {
+       tag = UIResponder.current.reactViewTag
+-      let keyboardHeight = keyboardFrame.cgRectValue.size.height
++      let keyboardHeight = keyboardTrackingView.keyboardHeight(for: keyboardFrame.cgRectValue)
+       self.keyboardHeight = keyboardHeight
+       self.notification = notification
+ 
+@@ -23,13 +23,19 @@ extension KeyboardMovementObserver {
+ 
+       self.duration = duration
+ 
++      // foldable devices can emit `keyboardWillShow` with a `0` keyboard height when the device is rotated
++      let progress: NSNumber = self.keyboardHeight > 0 ? 1 : 0
++
+       onRequestAnimation()
+-      onEvent("onKeyboardMoveStart", Float(self.keyboardHeight) as NSNumber, 1, duration as NSNumber, tag)
++      onEvent("onKeyboardMoveStart", Float(self.keyboardHeight) as NSNumber, progress, duration as NSNumber, tag)
+       onNotify("KeyboardController::keyboardWillShow", buildEventParams(self.keyboardHeight, duration, tag))
+ 
+       setupKeyboardWatcher()
+       initializeAnimation(fromValue: prevKeyboardPosition, toValue: self.keyboardHeight)
+-      scheduleDidEvent(height: self.keyboardHeight, duration: animation?.duration ?? CGFloat(duration) / 1000)
++      // the keyboard is shown even when it doesn't cover the window
++      scheduleDidEvent(
++        height: keyboardFrame.cgRectValue.height, duration: animation?.duration ?? CGFloat(duration) / 1000
++      )
+     }
+   }
+ 
+@@ -59,13 +65,12 @@ extension KeyboardMovementObserver {
+ 
+     let (duration, frame) = notification.keyboardMetaData()
+     if let keyboardFrame = frame {
+-      let keyboardHeight = keyboardFrame.cgRectValue.size.height
++      let keyboardHeight = keyboardTrackingView.keyboardHeight(for: keyboardFrame.cgRectValue)
+       tag = UIResponder.current.reactViewTag
+       self.keyboardHeight = keyboardHeight
+ 
+       let height = self.keyboardHeight
+-      // always limit progress to the maximum possible value
+-      let progress = min(height / self.keyboardHeight, 1.0)
++      let progress = height > 0 ? 1.0 : 0.0
+ 
+       onCancelAnimation()
+       onEvent("onKeyboardMoveEnd", height as NSNumber, progress as NSNumber, duration as NSNumber, tag)
+diff --git a/ios/observers/movement/observer/KeyboardMovementObserver+Watcher.swift b/ios/observers/movement/observer/KeyboardMovementObserver+Watcher.swift
+index 61b53a1d996306663e5b2cdc08a9d7793d9d1364..91dbdb8ee67f203caaa2d6977c051675072bfbf2 100644
+--- a/ios/observers/movement/observer/KeyboardMovementObserver+Watcher.swift
++++ b/ios/observers/movement/observer/KeyboardMovementObserver+Watcher.swift
+@@ -65,10 +65,14 @@ extension KeyboardMovementObserver {
+       animation.lastValue = keyboardPosition
+     }
+ 
++    // a shown keyboard that gets smaller is above its new height, and `progress` is limited to `1` as in `onEnd`.
++    // A keyboard that stops covering the window gets `0`, as in `onStart`
++    let progress = keyboardHeight > 0 ? min(keyboardPosition / CGFloat(keyboardHeight), 1) : 0
++
+     onEvent(
+       "onKeyboardMove",
+       keyboardPosition as NSNumber,
+-      keyboardPosition / CGFloat(keyboardHeight) as NSNumber,
++      progress as NSNumber,
+       duration as NSNumber,
+       tag
+     )
+diff --git a/ios/observers/movement/observer/KeyboardMovementObserver+Window.swift b/ios/observers/movement/observer/KeyboardMovementObserver+Window.swift
+new file mode 100644
+index 0000000000000000000000000000000000000000..9a248614b2c89a016517e1fcde8c1af08dc96445
+--- /dev/null
++++ b/ios/observers/movement/observer/KeyboardMovementObserver+Window.swift
+@@ -0,0 +1,20 @@
++//
++//  KeyboardMovementObserver+Window.swift
++//  Pods
++//
++//  Created by Kiryl Ziusko on 18/12/2026.
++//
++
++public extension KeyboardMovementObserver {
++  /// UIKit posts no keyboard notification when the window gets resized, though the keyboard covers
++  /// another part of it then. We report it as a keyboard that has instantly changed its height
++  @objc func windowDidResize() {
++    guard var notification = notification, notification.name == UIResponder.keyboardWillShowNotification,
++          let keyboardFrame = notification.keyboardMetaData().1,
++          keyboardTrackingView.keyboardHeight(for: keyboardFrame.cgRectValue) != keyboardHeightWithOffset
++    else { return }
++
++    notification.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] = 0
++    keyboardWillAppear(notification)
++  }
++}
+diff --git a/ios/observers/movement/observer/KeyboardMovementObserver.swift b/ios/observers/movement/observer/KeyboardMovementObserver.swift
+index ae97d611a7f727ebbb0e17eabbb3294e1cc76a2f..c789a0989f52b9588807d746a0cc7eeb62dbd0d4 100644
+--- a/ios/observers/movement/observer/KeyboardMovementObserver.swift
++++ b/ios/observers/movement/observer/KeyboardMovementObserver.swift
+@@ -26,10 +26,11 @@ public class KeyboardMovementObserver: NSObject {
+   var interactiveKeyboardObserver: NSKeyValueObservation?
+   var isMounted = false
+   // state variables
+-  private var _keyboardHeight: CGFloat = 0.0
++  private(set) var keyboardHeightWithOffset: CGFloat = 0.0
+   var keyboardHeight: CGFloat {
+-    get { _keyboardHeight - KeyboardAreaExtender.shared.offset }
+-    set { _keyboardHeight = newValue }
++    // the invisible `inputAccessoryView` of `KeyboardGestureArea` can be the only part of the keyboard in the window
++    get { max(keyboardHeightWithOffset - KeyboardAreaExtender.shared.offset, 0) }
++    set { keyboardHeightWithOffset = newValue }
+   }
+ 
+   var duration = 0
+diff --git a/ios/views/KeyboardControllerView.mm b/ios/views/KeyboardControllerView.mm
+index ea262b916ab1f38343e0819671905f140892477a..3e580c191fa6ece0211e6853920a1b045627dfcf 100644
+--- a/ios/views/KeyboardControllerView.mm
++++ b/ios/views/KeyboardControllerView.mm
+@@ -244,6 +244,7 @@ using namespace facebook::react;
+   NSDictionary *data = @{@"width" : @(screenSize.width), @"height" : @(screenSize.height)};
+ 
+   [KeyboardController.shared sendEvent:@"KeyboardController::windowDidResize" body:data];
++  [keyboardObserver windowDidResize];
+ }
+ 
+ - (void)updateProps:(Props::Shared const &)props oldProps:(Props::Shared const &)oldProps
+diff --git a/ios/views/KeyboardControllerViewManager.swift b/ios/views/KeyboardControllerViewManager.swift
+index 1e1489d052bd0b40976ca127f313ab0a1a42bbdd..ffd648b3ab5c62fb7a1df611df5e431229dfb159 100644
+--- a/ios/views/KeyboardControllerViewManager.swift
++++ b/ios/views/KeyboardControllerViewManager.swift
+@@ -120,6 +120,7 @@ class KeyboardControllerView: UIView {
+     data["width"] = screenSize.width
+     data["height"] = screenSize.height
+     onNotify(event: "KeyboardController::windowDidResize", data: data)
++    keyboardObserver?.windowDidResize()
+   }
+ 
+   func onLayoutChanged(event: NSObject) {
