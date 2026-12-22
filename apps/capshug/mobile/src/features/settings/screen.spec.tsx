@@ -140,7 +140,7 @@ describe("Capshug's Settings", () => {
     await expect
       .element(
         page.getByText(
-          "Your medicines, every dose you marked and every refill in you@example.com will be gone. Capshug can't bring them back.",
+          "Every medicine, dose and refill in you@example.com will be gone. Capshug can't bring them back.",
         ),
       )
       .toBeVisible();

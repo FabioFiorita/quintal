@@ -6,16 +6,20 @@ import {
   Camera,
   Clock,
   Hand,
+  Heart,
   MessageCircleQuestion,
   MessageSquareText,
   PackageOpen,
   PenLine,
   Shuffle,
+  User,
 } from "lucide-react-native";
 import { ChoiceMark } from "@quintal/ui/mobile";
 import { withUniwind } from "uniwind";
 
 const glyphs = {
+  for_me: withUniwind(User),
+  for_someone: withUniwind(Heart),
   forgetting: withUniwind(AlarmClock),
   unsure: withUniwind(MessageCircleQuestion),
   stock: withUniwind(PackageOpen),

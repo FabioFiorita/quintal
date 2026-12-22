@@ -2,7 +2,9 @@ import { madeFirstMedicineQueryOptions, useCapshugClient } from "@capshug/client
 import { useKeptOnDevice } from "@quintal/onboarding/client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useIntegrations } from "../../integrations/provider.ts";
-import { useToday } from "../../ui/index.ts";
+import { useLanguage, useToday } from "../../ui/index.ts";
+import { changeAlert } from "../medicines/change-alert.ts";
+import { problemMessage } from "../medicines/problems.ts";
 import { useAskForReminders } from "../reminders/permission.ts";
 
 export function useFirstMedicineKept() {
@@ -15,6 +17,7 @@ export function useMakeFirstMedicine(account: string | undefined, subscribed: bo
   const client = useCapshugClient();
   const queryClient = useQueryClient();
   const today = useToday();
+  const { t } = useLanguage();
   const askForReminders = useAskForReminders();
   useQuery({
     ...madeFirstMedicineQueryOptions(
@@ -27,6 +30,9 @@ export function useMakeFirstMedicine(account: string | undefined, subscribed: bo
         analytics.medicineAdded({ created_via: medicine.createdVia });
         void askForReminders([medicine]);
       },
+      changeAlert(t, (translate, error) =>
+        translate("onboarding.notSaved", { reason: problemMessage(translate, error) }),
+      ),
     ),
     enabled: account !== undefined && subscribed && kept != null,
   });
