@@ -599,9 +599,9 @@ New customers need a subscription. The yearly plan offers a free week to eligibl
 
 ### STK-7 How much the first stock is
 
-- Does: The form asks how many come in a full box and how many you have now, which starts at the full box, so a new box needs nothing else typed. Leaving how many you have empty means "not counting", rather than 0, so Take still works. The edit form changes the box size. When counting starts without a box size, the stock it starts with is the box.
+- Does: The form asks how many come in a full box and how many are left, which starts at the full box, so a new box needs nothing else typed. Leaving that empty means "not counting", rather than 0, so Take still works. The edit form changes the box size. When counting starts without a box size, the stock it starts with is the box.
 - Surfaces: ios, server
-- Check: phone: save without stock → Take works, and the pack shows "not counting". A box of 30 → how many you have now shows 30; change it to 14 → saved as 14 of a box of 30. Edit → box 28 → saved, the stock unchanged.
+- Check: phone: save without stock → Take works, and the pack shows "not counting". A box of 30 → how many are left shows 30; change it to 14 → saved as 14 of a box of 30. Edit → box 28 → saved, the stock unchanged.
   - server: 14 in stock with a box of 30 → stock 14, box 30; 10 with no box → box 10; a refill of 30 on one not counting → stock 30, box 30; an edit changes the box and leaves the stock.
 
 ## Pause, archive and treatment end
@@ -1000,6 +1000,7 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 - Check: server: a holder and a second person with a medicine each at 08:00 → Today, History, reports, Your rhythm and the PDF show one person's doses when asked for them and both when not; taking one leaves the other's dose and stock alone; another account gets 404 for that person (`people/people.spec.ts`, `imports/imports.spec.ts`, and `people/adapters/testing.ts` in the client, against memory and the server).
 - Check: server and phone: the holder and a second person each with Losartana at 08:00 → two reminders and two alarms, one per person, each with only that person's dose; the 08:30 follow-up names only who is still due (`reminders/reminders.spec.ts`, `widgets/widgets.spec.ts`, `alarms/plan.spec.ts`, `alarms/keep-current.spec.ts`). iPhone: the Next medicine and Medicine widgets show "Mãe", and Siri tells the two apart.
 - Check: phone: the holder and Mãe each with Losartana at 08:00 → two Due now cards, and Took all on Mãe's leaves the holder's doses and stock alone → tap Mãe → only her doses → Medicines, History and Progress open on her (`people/tabs.spec.tsx`). Add a person, add a medicine for them by form and by chat, move a medicine, rename and delete the person (`people/screen.spec.tsx`). With one person, no names, chips or question show.
+- Check: phone: five people with long names → the name chosen stays on the screen in every tab. Someone with no doses yet → Your rhythm says so.
 
 ## Platform
 

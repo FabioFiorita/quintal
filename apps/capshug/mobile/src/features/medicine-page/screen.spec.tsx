@@ -390,7 +390,7 @@ describe("Capshug's medicine page", () => {
     await expect.element(page.getByText("Keep away from heat")).toBeVisible();
     onlineManager.setOnline(false);
     await expect
-      .element(page.getByText("Your recent doses and refills show up when you're back online."))
+      .element(page.getByText("Recent doses and refills show up when you're back online."))
       .toBeVisible();
     release();
     onlineManager.setOnline(true);

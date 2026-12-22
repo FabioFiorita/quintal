@@ -83,6 +83,20 @@ function hostRef<Node extends Element>(ref: Ref<Node> | undefined, extra: object
   };
 }
 
+function reportLayout(node: HTMLElement, onLayout: (event: LayoutEvent) => void) {
+  const sizes = new ResizeObserver(() => {
+    const layout = {
+      x: node.offsetLeft,
+      y: node.offsetTop,
+      width: node.clientWidth,
+      height: node.clientHeight,
+    };
+    onLayout({ nativeEvent: { layout } });
+  });
+  sizes.observe(node);
+  return () => sizes.disconnect();
+}
+
 export function View({
   ref,
   onLayout,
@@ -96,18 +110,9 @@ export function View({
   const attach = (node: HTMLDivElement | null) => {
     const release = hostRef(ref)(node);
     if (node === null || onLayout === undefined) return release;
-    const sizes = new ResizeObserver(() => {
-      const layout = {
-        x: node.offsetLeft,
-        y: node.offsetTop,
-        width: node.clientWidth,
-        height: node.clientHeight,
-      };
-      onLayout({ nativeEvent: { layout } });
-    });
-    sizes.observe(node);
+    const stop = reportLayout(node, onLayout);
     return () => {
-      sizes.disconnect();
+      stop();
       if (typeof release === "function") release();
     };
   };
@@ -146,12 +151,14 @@ export function reportScroll(scrollView: Element, nativeEvent: NativeScroll) {
 export function ScrollView({
   ref,
   children,
+  horizontal = false,
   onLayout,
   onContentSizeChange,
   onScroll,
 }: {
   ref?: Ref<HTMLDivElement>;
   children?: ReactNode;
+  horizontal?: boolean;
   automaticallyAdjustKeyboardInsets?: boolean;
   scrollToOverflowEnabled?: boolean;
   onLayout?: (event: LayoutEvent) => void;
@@ -161,10 +168,13 @@ export function ScrollView({
   contentInsetAdjustmentBehavior?: "automatic" | "never";
 }) {
   const scroller = (node: HTMLDivElement | null) => {
-    if (node !== null) Object.assign(node.style, { maxHeight: "100vh", overflow: "auto" });
+    if (node !== null) {
+      Object.assign(node.style, { maxHeight: "100vh", overflow: "auto" });
+      if (horizontal) node.style.whiteSpace = "nowrap";
+    }
     const release = hostRef(ref, {
-      scrollTo: ({ y = 0 }: { y?: number }) => {
-        if (node) node.scrollTop = y;
+      scrollTo: ({ x = 0, y = 0 }: { x?: number; y?: number }) => {
+        if (node) Object.assign(node, { scrollLeft: x, scrollTop: y });
       },
       scrollToEnd: () => {
         if (node) node.scrollTop = node.scrollHeight;
@@ -207,10 +217,12 @@ export function Pressable({
   onPress,
   onLongPress,
   onPressOut,
+  onLayout,
   disabled = false,
   children,
   ...props
 }: Accessible & {
+  onLayout?: (event: LayoutEvent) => void;
   onPress?: () => void;
   onLongPress?: () => void;
   onPressOut?: () => void;
@@ -219,6 +231,7 @@ export function Pressable({
 }) {
   return (
     <button
+      ref={(node) => (node && onLayout ? reportLayout(node, onLayout) : undefined)}
       type="button"
       {...accessible(props)}
       disabled={disabled}

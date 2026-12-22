@@ -103,7 +103,9 @@ export const messageReadingSchema = z.object({
     .describe("The numbers of the medicines so far the person no longer wants. Usually empty."),
   healthQuestion: z
     .boolean()
-    .describe("True when the person asks for advice about health or a medicine, or feels unwell."),
+    .describe(
+      "True when the person asks for advice about health or a medicine, or says someone feels unwell or took too much.",
+    ),
 });
 
 export type MedicineReading = z.infer<typeof medicineReadingSchema>;

@@ -314,7 +314,7 @@ describe("ONB-6: Today explains blocked reminders", () => {
     await expect
       .element(
         page.getByText(
-          "Capshug can't remind you to take your medicines. Allow notifications in your device's settings.",
+          "Capshug can't send the medicine reminders. Allow notifications in your device's settings.",
         ),
       )
       .toBeVisible();
