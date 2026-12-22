@@ -14,13 +14,19 @@ import { onboardingRoute } from "./route.ts";
 import { useTestScreen } from "../../testing/screen.tsx";
 
 const flow = "capshug_first_run";
-const steps = 12;
+const steps = 13;
 const button = (name: string) => page.getByRole("button", { name, exact: true });
 const checkbox = (name: string) => page.getByRole("checkbox", { name, exact: true });
 const textbox = (name: string) => page.getByRole("textbox", { name, exact: true });
 const agree =
   "I agree that Capshug can store my medicines and doses to remind me and show my history.";
 const title = (name: string) => page.getByRole("heading", { name, exact: true });
+
+async function careForYourself() {
+  await expect.element(title("Who are the medicines for?")).toBeVisible();
+  await button("For me").click();
+  await button("Continue").click();
+}
 
 function viewed(step: string, kind: string, position: number) {
   return {
@@ -156,6 +162,11 @@ describe("Capshug's first run on the phone", () => {
       .toBeVisible();
     await button("Get started").click();
 
+    await expect.element(title("Who are the medicines for?")).toBeVisible();
+    await button("Continue").click();
+    await expect.element(page.getByText("Pick one to go on.")).toBeVisible();
+    await careForYourself();
+
     await expect.element(title("Which medicine do you take?")).toBeVisible();
     await button("Continue").click();
     await expect.element(page.getByRole("alert")).toHaveTextContent("Enter the medicine's name.");
@@ -234,7 +245,7 @@ describe("Capshug's first run on the phone", () => {
     await expect.element(title("Check your email")).toBeVisible();
     await expect
       .element(page.getByRole("progressbar"))
-      .toHaveAttribute("aria-valuetext", "Step 11 of 12");
+      .toHaveAttribute("aria-valuetext", "Step 12 of 13");
     expect(await onboarding.saved()).toMatchObject({ step: "confirm_email", method: "email" });
     await button("I've confirmed").click();
     await expect
@@ -245,7 +256,7 @@ describe("Capshug's first run on the phone", () => {
 
     await expect
       .element(page.getByRole("progressbar"))
-      .toHaveAttribute("aria-valuetext", "Step 11 of 11");
+      .toHaveAttribute("aria-valuetext", "Step 12 of 12");
     await page.getByRole("button", { name: "$19.99 a year, first week free" }).click();
     await expect.poll(async () => (await client.subscription()).active).toBe(true);
     expect(await onboarding.saved()).toBeNull();
@@ -255,23 +266,24 @@ describe("Capshug's first run on the phone", () => {
       .toEqual([
         { event: "onboarding_started", properties: { flow, step_count: steps } },
         viewed("promise", "promise", 1),
-        viewed("medicine", "form", 2),
-        viewed("how_often", "form", 3),
-        viewed("times", "form", 4),
-        viewed("stock", "form", 5),
-        viewed("take", "demo", 6),
-        viewed("trouble", "question", 7),
+        viewed("for_whom", "form", 2),
+        viewed("medicine", "form", 3),
+        viewed("how_often", "form", 4),
+        viewed("times", "form", 5),
+        viewed("stock", "form", 6),
+        viewed("take", "demo", 7),
+        viewed("trouble", "question", 8),
         answered("trouble"),
-        viewed("found_us", "question", 8),
+        viewed("found_us", "question", 9),
         answered("found_us", "youtube"),
-        viewed("reveal", "reveal", 9),
-        viewed("save_plan", "account", 10),
+        viewed("reveal", "reveal", 10),
+        viewed("save_plan", "account", 11),
         {
           event: "onboarding_account_completed",
           properties: { flow, step: "save_plan", method: "email" },
         },
-        viewed("confirm_email", "confirm", 11),
-        viewed("paywall", "paywall", 12),
+        viewed("confirm_email", "confirm", 12),
+        viewed("paywall", "paywall", 13),
         { event: "purchase_started", properties: { period: "yearly" } },
         { event: "purchase_completed", properties: { period: "yearly", free_trial: true } },
         { event: "onboarding_completed", properties: { flow } },
@@ -290,6 +302,7 @@ describe("Capshug's first run on the phone", () => {
       subscribed: false,
       onboardingLeftAt: { step: "medicine", answers: {} },
     });
+    await careForYourself();
     const asked = vi.spyOn(client, "catalogMedicines");
     await textbox("Medicine name").fill("Omep");
     await vi.advanceTimersByTimeAsync(100);
@@ -313,6 +326,7 @@ describe("Capshug's first run on the phone", () => {
       ...signedOut,
       onboardingLeftAt: { step: "medicine", answers: {} },
     });
+    await careForYourself();
     const asked = vi.spyOn(client, "catalogMedicines");
     await expect.element(title("Which medicine do you take?")).toBeVisible();
     await expect.element(title("Your medicine")).toBeVisible();
@@ -328,6 +342,7 @@ describe("Capshug's first run on the phone", () => {
       ...signedOut,
       onboardingLeftAt: { step: "medicine", answers: {} },
     });
+    await careForYourself();
     await textbox("Medicine name").fill("Lacrifilm");
     await expect.element(button("Pill")).toHaveAttribute("aria-selected", "true");
     await button("Drops").click();
@@ -438,7 +453,7 @@ describe("Capshug's first run on the phone", () => {
     await expect.element(title("How many are left?")).toBeVisible();
     await expect
       .element(page.getByRole("progressbar"))
-      .toHaveAttribute("aria-valuetext", "Step 4 of 10");
+      .toHaveAttribute("aria-valuetext", "Step 5 of 11");
     await expect.element(page.getByText(/before (it runs|they run) out/)).not.toBeInTheDocument();
     await expect
       .element(page.getByText("Leave it empty if you don't want to count."))
@@ -538,11 +553,12 @@ describe("Capshug's first run on the phone", () => {
     },
   );
 
-  test("a device that quit after the medicine with nothing kept goes back to the medicine", async () => {
+  test("a device that quit after the medicine with nothing kept asks again who it is for, then the medicine", async () => {
     await show(<OnboardingRoute />, {
       ...signedOut,
       onboardingLeftAt: { step: "trouble", answers: {} },
     });
+    await careForYourself();
     await expect.element(title("Which medicine do you take?")).toBeVisible();
   });
 
@@ -559,9 +575,9 @@ describe("Capshug's first run on the phone", () => {
       .element(page.getByRole("heading", { name: /^Your 8:00\sAM reminder is ready$/u }))
       .toBeVisible();
     expect(analytics.read()).toEqual([
-      viewed("found_us", "question", 8),
+      viewed("found_us", "question", 9),
       answered("found_us", "friend_or_family"),
-      viewed("reveal", "reveal", 9),
+      viewed("reveal", "reveal", 10),
     ]);
   });
 
@@ -580,7 +596,7 @@ describe("Capshug's first run on the phone", () => {
     });
     await expect.element(title("Create your account to save your medicines")).toBeVisible();
     await expect.element(button("Continue with Apple")).toBeVisible();
-    await expect.poll(() => analytics.read()).toEqual([viewed("save_plan", "account", 10)]);
+    await expect.poll(() => analytics.read()).toEqual([viewed("save_plan", "account", 11)]);
     expect(purchases.read()).toEqual([]);
   });
 
@@ -605,7 +621,7 @@ describe("Capshug's first run on the phone", () => {
     await expect.element(title("Check your email")).toBeVisible();
     await expect
       .element(page.getByRole("progressbar"))
-      .toHaveAttribute("aria-valuetext", "Step 11 of 12");
+      .toHaveAttribute("aria-valuetext", "Step 12 of 13");
     expect(page.getByRole("button", { name: "Settings" }).elements()).toEqual([]);
   });
 
@@ -722,7 +738,7 @@ describe("Capshug's first run on the phone", () => {
       event: "onboarding_account_completed",
       properties: { flow, step: "save_plan", method: "apple" },
     });
-    expect(analytics.read()).toContainEqual(viewed("paywall", "paywall", 12));
+    expect(analytics.read()).toContainEqual(viewed("paywall", "paywall", 13));
     expect(purchases.read()).toEqual([]);
   });
 
@@ -759,6 +775,31 @@ describe("Capshug's first run on the phone", () => {
     await expect.element(page.getByText("Omeprazol", { exact: true }).first()).toBeVisible();
   });
 
+  test("PPL-2: someone else's first medicine keeps their name through the steps and after closing the app, and changing to For me drops it", async () => {
+    const { firstMedicine } = await show(<OnboardingRoute />, {
+      ...signedOut,
+      onboardingLeftAt: { step: "times", answers: {} },
+      firstMedicineKept: {
+        ...keptOmeprazol,
+        person: { id: "00000000-0000-4000-8000-0000000000d1", name: "Mom" },
+      },
+    });
+    await expect.element(title("What time does Mom take it?")).toBeVisible();
+    await expect.element(page.getByText("Mom: time to take Omeprazol")).toBeVisible();
+    await button("Back").click();
+    await expect.element(title("How often does Mom take it?")).toBeVisible();
+    await button("Back").click();
+    await expect.element(title("Which medicine does Mom take?")).toBeVisible();
+    await button("Back").click();
+    await expect.element(textbox("What do you call this person?")).toHaveValue("Mom");
+    await textbox("What do you call this person?").fill("");
+    expect((await firstMedicine.saved())?.person?.name).not.toBe("");
+    await careForYourself();
+    await expect.element(title("Which medicine do you take?")).toBeVisible();
+    await expect.poll(async () => (await firstMedicine.saved())?.person).toBeUndefined();
+    expect((await firstMedicine.saved())?.name).toBe("Omeprazol");
+  });
+
   test("ACC-5: signing out over the first run's paywall opens the welcome for the next person", async () => {
     await show(<OnboardingWithSignOut />, {
       subscribed: false,
@@ -770,6 +811,7 @@ describe("Capshug's first run on the phone", () => {
     await expect.element(title("Your medicines on time, without a doubt.")).toBeVisible();
     await expect.element(button("Settings")).not.toBeInTheDocument();
     await button("Get started").click();
+    await careForYourself();
     await expect.element(title("Which medicine do you take?")).toBeVisible();
     await expect.element(textbox("Medicine name")).toHaveValue("");
   });
@@ -781,7 +823,14 @@ describe("Capshug's first run on the phone", () => {
     await button("Começar").click();
     await expect
       .element(page.getByRole("progressbar"))
-      .toHaveAttribute("aria-valuetext", "Etapa 2 de 11");
+      .toHaveAttribute("aria-valuetext", "Etapa 2 de 12");
+    await button("Para alguém de quem eu cuido").click();
+    await button("Continuar").click();
+    await expect.element(page.getByText("Digite um nome.")).toBeVisible();
+    await textbox("Como você chama essa pessoa?").fill("Mãe");
+    await expect.element(page.getByText("Mãe: hora de tomar Losartana")).toBeVisible();
+    await button("Continuar").click();
+    await expect.element(title("Qual remédio Mãe toma?")).toBeVisible();
     await textbox("Nome do remédio").fill("Losartana");
     await button("Continuar").click();
     await expect.element(button("Todo dia")).toHaveAttribute("aria-selected", "true");

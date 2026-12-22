@@ -29,8 +29,10 @@ import {
 import { NameSuggestions } from "../medicine-form/name-suggestions.tsx";
 import { problemText } from "../medicine-form/problems.ts";
 import { problemsOf, useFirstRun } from "./first-run.tsx";
+import { howOftenTitle } from "./copy.ts";
 import type { FirstRunFlow } from "./flow.ts";
 import {
+  ForWhomScene,
   MedicineScene,
   NoticeScene,
   RevealScene,
@@ -47,6 +49,8 @@ export function firstRunScene({ step }: SceneProps<FirstRunFlow>) {
   switch (step) {
     case "promise":
       return <TodayLoop />;
+    case "for_whom":
+      return <ForWhomScene />;
     case "medicine":
       return <MedicineScene />;
     case "how_often":
@@ -73,6 +77,41 @@ export function FirstRunForm({ step, checked }: FormProps<FirstRunFlow>) {
   const run = useFirstRun();
   const problem = problemText(t, locale, checked ? problemsOf(run.problems, step) : {});
   switch (step) {
+    case "for_whom":
+      return (
+        <View className="gap-4">
+          <ChoiceCards
+            label={t("onboarding.forWhom")}
+            options={[
+              { value: "for_me", label: t("onboarding.forWhom.for_me") },
+              {
+                value: "for_someone",
+                label: t("onboarding.forWhom.for_someone"),
+                detail: t("onboarding.forWhom.for_someoneDetail"),
+              },
+            ]}
+            picked={run.person === undefined ? [] : [run.person ? "for_someone" : "for_me"]}
+            mark={(option, picked) => <CardMark name={option} picked={picked} />}
+            onChange={([picked]) =>
+              run.care(picked === "for_someone" ? (run.caredFor ?? "") : null)
+            }
+          />
+          {checked && run.person === undefined ? (
+            <Text variant="error">{t("onboarding.pickOne")}</Text>
+          ) : null}
+          {run.person ? (
+            <>
+              <TextField
+                label={t("people.name")}
+                value={run.person.name}
+                onChange={run.care}
+                error={checked && !run.caredFor ? t("people.nameMissing") : problem("person")}
+              />
+              <Text variant="quiet">{t("people.consent")}</Text>
+            </>
+          ) : null}
+        </View>
+      );
     case "medicine":
       return (
         <View className="gap-3">
@@ -95,7 +134,7 @@ export function FirstRunForm({ step, checked }: FormProps<FirstRunFlow>) {
       return (
         <View className="gap-4">
           <ChoiceCards
-            label={t("onboarding.howOften", { context: doseVerb(run.draft.form) })}
+            label={howOftenTitle(t, doseVerb(run.draft.form), run.caredFor)}
             options={repetitions.map((repetition) => ({
               value: repetition,
               label: t(`onboarding.howOften.${repetition}`),

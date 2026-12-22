@@ -13,8 +13,8 @@ import {
   firstMedicineOnDevice,
   sessionQueryOptions,
   useSession,
+  type FirstMedicine,
 } from "@capshug/client";
-import type { CreateMedicine } from "@capshug/contracts";
 import {
   createLocalCapshugClient,
   type LocalCapshugClient,
@@ -96,7 +96,7 @@ export function useTestScreen() {
     }: Partial<LocalCapshugClientOptions> & {
       locale?: Locale;
       onboardingLeftAt?: SavedJourney;
-      firstMedicineKept?: CreateMedicine;
+      firstMedicineKept?: FirstMedicine;
       aiChoice?: AiChoice;
       devTools?: boolean;
       nativeSignIn?: LocalNativeSignInOptions;

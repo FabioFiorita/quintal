@@ -84,6 +84,42 @@ test("an archived medicine by the same name stays archived, and the first run's 
   expect(await device.saved()).toBeNull();
 });
 
+const mother = { id: "00000000-0000-4000-8000-0000000000d1", name: "Mom" };
+
+test("the first medicine of someone else is made for that person, added once even when the first try fails", async () => {
+  const { client, device } = setup();
+  await device.save({ ...losartana, person: mother });
+  await expect(makeSavedFirstMedicine(client, device, "2026-12-08")).rejects.toThrow();
+  client.subscribe();
+  expect((await client.people()).filter(({ isSelf }) => !isSelf)).toEqual([]);
+  client.failNext("createMedicine", new TypeError("Network request failed"));
+  await expect(makeSavedFirstMedicine(client, device, "2026-12-08")).rejects.toThrow();
+  const made = await makeSavedFirstMedicine(client, device, "2026-12-08");
+  const people = await client.people();
+  expect(people.map(({ name }) => name)).toEqual(["", "Mom"]);
+  expect(made?.personId).toBe(people[1]!.id);
+  expect(await device.saved()).toBeNull();
+});
+
+test("an account that already has that person and takes the same medicine gets it for the person, not a second one", async () => {
+  const { client, device } = setup();
+  client.subscribe();
+  const known = await client.createPerson({
+    id: "00000000-0000-4000-8000-0000000000d2",
+    name: "mom",
+  });
+  await client.createMedicine({
+    ...losartana,
+    id: "00000000-0000-4000-8000-0000000000c1",
+    schedules: [{ ...losartana.schedules[0]!, id: "00000000-0000-4000-8000-0000000000c2" }],
+  });
+  await device.save({ ...losartana, person: mother });
+  const made = await makeSavedFirstMedicine(client, device, "2026-12-08");
+  expect(made?.personId).toBe(known.id);
+  expect(await client.people()).toHaveLength(2);
+  expect(await client.listMedicines()).toHaveLength(2);
+});
+
 test("before the plan, the medicine stays on the phone and nothing reaches the account", async () => {
   const { client, device } = setup();
   await device.save(losartana);

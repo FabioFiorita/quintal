@@ -1,7 +1,9 @@
 import {
   createMedicineSchema,
+  createPersonSchema,
   scheduleErrorCodes,
   type CreateMedicine,
+  type CreatePerson,
   type Medicine,
 } from "@capshug/contracts";
 import { startCachedChange } from "@quintal/api/client";
@@ -11,10 +13,16 @@ import type { CapshugClient } from "../../client.ts";
 import { CapshugApiError } from "../../errors.ts";
 import { placeMedicines, refreshMedicinesAndDays } from "./keys.ts";
 
-export type FirstMedicineOnDevice = KeptOnDevice<CreateMedicine>;
+const firstMedicineSchema = createMedicineSchema.safeExtend({
+  person: createPersonSchema.optional(),
+});
+
+export type FirstMedicine = CreateMedicine & { person?: CreatePerson | undefined };
+
+export type FirstMedicineOnDevice = KeptOnDevice<FirstMedicine>;
 
 export function firstMedicineOnDevice(storage: DeviceStorage): FirstMedicineOnDevice {
-  return keptOnDevice(storage, "onboarding.capshug_first_run.medicine", createMedicineSchema);
+  return keptOnDevice(storage, "onboarding.capshug_first_run.medicine", firstMedicineSchema);
 }
 
 function startingFrom(input: CreateMedicine, today: string): CreateMedicine {
@@ -29,11 +37,21 @@ function startingFrom(input: CreateMedicine, today: string): CreateMedicine {
 const neverMade = new Set<string>([
   "invalid_input",
   "medicine_limit_reached",
+  "person_limit_reached",
   "course_end_needs_stock",
   ...scheduleErrorCodes,
 ]);
 
 const nameKey = (name: string) => name.trim().toLocaleLowerCase();
+
+async function ownerOf(client: CapshugClient, person: CreatePerson | undefined) {
+  const people = await client.people();
+  if (!person) return people.find(({ isSelf }) => isSelf)?.id;
+  const known = people.find(
+    ({ isSelf, name }) => !isSelf && nameKey(name) === nameKey(person.name),
+  );
+  return (known ?? (await client.createPerson(person))).id;
+}
 
 export async function makeSavedFirstMedicine(
   client: CapshugClient,
@@ -42,16 +60,23 @@ export async function makeSavedFirstMedicine(
 ): Promise<Medicine | undefined> {
   const saved = await device.saved();
   if (saved === null) return undefined;
-  const medicines = await client.listMedicines();
-  const sameName = medicines.find(
-    ({ name, status }) => status !== "archived" && nameKey(name) === nameKey(saved.name),
-  );
-  if (sameName) {
-    await device.forget();
-    return sameName.id === saved.id ? sameName : undefined;
-  }
+  const { person, ...input } = saved;
   try {
-    const medicine = await client.createMedicine(startingFrom(saved, today));
+    const personId = await ownerOf(client, person);
+    const sameName = (await client.listMedicines()).find(
+      (medicine) =>
+        medicine.personId === personId &&
+        medicine.status !== "archived" &&
+        nameKey(medicine.name) === nameKey(input.name),
+    );
+    if (sameName) {
+      await device.forget();
+      return sameName.id === input.id ? sameName : undefined;
+    }
+    const medicine = await client.createMedicine({
+      ...startingFrom(input, today),
+      ...(person ? { personId } : {}),
+    });
     await device.forget();
     return medicine;
   } catch (error) {
