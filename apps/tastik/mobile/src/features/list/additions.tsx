@@ -3,7 +3,7 @@ import { additionSnapshot, type CreateItem, type Item } from "@tastik/contracts"
 import { numbers } from "@tastik/i18n";
 import { useRef, useState } from "react";
 import { View } from "react-native";
-import { Button, Text, useLanguage, useRenderAgainAt } from "../../ui/index.ts";
+import { Button, Text, useAt, useLanguage } from "../../ui/index.ts";
 import { changeProblem } from "../lists/problems.ts";
 
 const noteFor = 10_000;
@@ -18,7 +18,7 @@ export function useAdditions<Draft>(listId: string, onUndone: (draft: Draft) => 
   const waiting = useRef(new Map<string, Batch<Draft>>());
   const [last, setLast] = useState<{ items: Item[]; draft: Draft; until: number }>();
   const remove = useBulkItems();
-  useRenderAgainAt(last?.until ?? null);
+  useAt(last?.until ?? null, () => setLast(undefined));
 
   const create = useQuickAdd(listId, (item, submitted) => {
     const batch = waiting.current.get(submitted.id);
@@ -51,9 +51,7 @@ export function useAdditions<Draft>(listId: string, onUndone: (draft: Draft) => 
     );
   }
 
-  const showing = last !== undefined && last.until > Date.now();
-  const added = showing ? last.items : [];
-  return { add, undo, added, undoing: remove.isPending, create };
+  return { add, undo, added: last?.items ?? [], undoing: remove.isPending, create };
 }
 
 export type Additions = Omit<ReturnType<typeof useAdditions>, "add">;

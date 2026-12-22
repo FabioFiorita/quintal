@@ -1,4 +1,4 @@
-import { useEffect, useReducer } from "react";
+import { useEffect, useEffectEvent, useReducer } from "react";
 
 const longestTimeout = 2 ** 31 - 1;
 
@@ -12,7 +12,12 @@ export function callAt(moment: number, call: () => void) {
   return () => clearTimeout(timeout);
 }
 
+export function useAt(moment: number | null, call: () => void) {
+  const due = useEffectEvent(call);
+  useEffect(() => (moment === null ? undefined : callAt(moment, () => due())), [moment]);
+}
+
 export function useRenderAgainAt(moment: number | null) {
   const [, renderAgain] = useReducer((renders: number) => renders + 1, 0);
-  useEffect(() => (moment === null ? undefined : callAt(moment, renderAgain)), [moment]);
+  useAt(moment, renderAgain);
 }

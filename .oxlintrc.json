@@ -16,7 +16,6 @@
         "apps/*/i18n/src/locales/**",
         "packages/ui/src/ui/shadcn/**",
         "**/*.gen.ts",
-        "apps/tastik/web/src/testing.tsx",
         "packages/api/src/testing/d1.ts"
       ],
       "rules": {
@@ -120,7 +119,7 @@
     },
     {
       "files": ["apps/*/mobile/src/**/*.tsx", "packages/*/src/mobile/**/*.tsx"],
-      "excludeFiles": ["**/*.spec.tsx", "packages/ui/src/mobile/sheet.tsx"],
+      "excludeFiles": ["**/*.spec.tsx"],
       "rules": {
         "product-rules/scroll-root": "error"
       }
@@ -156,11 +155,7 @@
     },
     {
       "files": ["apps/*/mobile/src/**/*.tsx", "packages/*/src/mobile/**/*.tsx"],
-      "excludeFiles": [
-        "**/*.spec.tsx",
-        "packages/auth/src/mobile/account-exit.tsx",
-        "packages/auth/src/mobile/verify-email.tsx"
-      ],
+      "excludeFiles": ["**/*.spec.tsx", "packages/auth/src/mobile/account-exit.tsx"],
       "rules": {
         "product-rules/form-main-action": "error"
       }
@@ -208,6 +203,38 @@
       "rules": {
         "product-rules/no-manual-memo": "error",
         "product-rules/no-hookless-use-function": "error"
+      }
+    },
+    {
+      "files": [
+        "apps/*/{mobile,web,client,site}/src/**/*.{ts,tsx}",
+        "packages/*/src/**/*.{ts,tsx}"
+      ],
+      "excludeFiles": [
+        "**/*.spec.{ts,tsx}",
+        "**/testing.tsx",
+        "**/testing/**",
+        "**/*.gen.ts",
+        "packages/mobile-testing/**",
+        "packages/ui/src/ui/shadcn/**"
+      ],
+      "plugins": ["oxc", "typescript", "unicorn", "vitest", "react"],
+      "rules": {
+        "react/rules-of-hooks": "error",
+        "react/exhaustive-deps": "error",
+        "react/globals": "error",
+        "react/immutability": "error",
+        "react/incompatible-library": "error",
+        "react/jsx-key": "error",
+        "react/no-deriving-state-in-effects": "error",
+        "react/purity": "error",
+        "react/refs": "error",
+        "react/set-state-in-effect": "error",
+        "react/set-state-in-render": "error",
+        "react/static-components": "error",
+        "react/error-boundaries": "error",
+        "react/unsupported-syntax": "error",
+        "react/todo": "error"
       }
     },
     {
@@ -405,6 +432,7 @@
         "jsx-a11y/no-noninteractive-tabindex": "error",
         "jsx-a11y/no-redundant-roles": "error",
         "jsx-a11y/no-static-element-interactions": "error",
+        "jsx-a11y/prefer-tag-over-role": "off",
         "jsx-a11y/role-has-required-aria-props": "error",
         "jsx-a11y/role-supports-aria-props": "error",
         "jsx-a11y/tabindex-no-positive": "error"
@@ -566,7 +594,7 @@
     },
     {
       "files": ["apps/*/{web,site,desktop}/src/**/*.tsx", "packages/*/src/web/**/*.tsx"],
-      "excludeFiles": ["**/*.spec.tsx", "packages/ui/src/web/icon-button.tsx"],
+      "excludeFiles": ["**/*.spec.tsx"],
       "rules": {
         "ui-rules/icon-buttons": "error",
         "ui-rules/no-dialog-cancel": "error"

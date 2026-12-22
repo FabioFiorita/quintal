@@ -5,6 +5,7 @@ import {
   type UseQueryOptions,
   type UseQueryResult,
 } from "@tanstack/react-query";
+import { useState } from "react";
 import { firstAnswerPending } from "@quintal/ui/queries";
 import { recordCheckOnce, type ImportOnDevice } from "../client/device.ts";
 import type { ImportEvent } from "../contracts/events.ts";
@@ -92,6 +93,7 @@ export function useImportOffer<Payload, Summary, Receipt, Key extends readonly u
 }) {
   const queryClient = useQueryClient();
   const signedIn = accountId !== undefined;
+  const [openedAt] = useState(() => new Date());
   const { answer, seen, found, kind, looking } = useOldData(accountId, device, find);
   useRecordedCheck(accountId, device, found, record);
   const firstOpened = useQuery({
@@ -115,7 +117,7 @@ export function useImportOffer<Payload, Summary, Receipt, Key extends readonly u
     importedAt: server.data === undefined ? undefined : importedAt(server.data),
     answer,
     firstOpenedAt: firstOpened.data,
-    now: new Date(),
+    now: openedAt,
   });
   const checking =
     looking ||

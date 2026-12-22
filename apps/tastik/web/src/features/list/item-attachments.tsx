@@ -15,7 +15,7 @@ import { fileSizes, type Translate } from "@tastik/i18n";
 import { useQueryClient } from "@tanstack/react-query";
 import { useId, useRef, useState } from "react";
 import { useLanguage } from "../../language.tsx";
-import { useObjectUrl } from "../../ui/hooks/object-url.ts";
+import { BlobImage } from "../../ui/blob-image.tsx";
 import {
   DownloadIcon,
   FileIcon,
@@ -247,16 +247,15 @@ function AttachmentPreview({
   onOpen: () => void;
 }) {
   const thumbnail = useAttachmentThumbnail(listId, attachment);
-  const url = useObjectUrl(thumbnail.data);
   const [broken, setBroken] = useState(false);
   const image = isImage(attachment);
   const Icon = image ? ImageIcon : FileIcon;
   const preview =
-    url === undefined || broken ? (
+    thumbnail.data === undefined || broken ? (
       <Icon className="size-4" aria-hidden="true" />
     ) : (
-      <img
-        src={url}
+      <BlobImage
+        blob={thumbnail.data}
         alt=""
         draggable={false}
         onError={() => setBroken(true)}
@@ -290,7 +289,6 @@ function ImageViewer({
 }) {
   const { t } = useLanguage();
   const file = useAttachmentFile(listId, attachment);
-  const url = useObjectUrl(file.data);
   const [broken, setBroken] = useState(false);
 
   return (
@@ -310,11 +308,11 @@ function ImageViewer({
           </p>
         ) : broken ? (
           <p className="text-sm text-muted-foreground">{t("attachments.cantShow")}</p>
-        ) : url === undefined ? (
+        ) : file.data === undefined ? (
           <LoaderCircleIcon className="mx-auto size-6 animate-spin text-muted-foreground" />
         ) : (
-          <img
-            src={url}
+          <BlobImage
+            blob={file.data}
             alt={attachment.name}
             onError={() => setBroken(true)}
             className="mx-auto max-h-[70dvh] max-w-full rounded-md outline -outline-offset-1 outline-black/10 dark:bg-foreground dark:outline-white/10"

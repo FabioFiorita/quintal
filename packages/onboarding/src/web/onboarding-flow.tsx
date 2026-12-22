@@ -292,6 +292,14 @@ export interface PaywallProps<Of extends Flow> extends SharedPaywallProps<Of> {
 
 type WebFlowProps<Of extends Flow> = OnboardingFlowProps<Of, PaywallProps<Of>>;
 
+function SecondButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <Button type="button" variant="outline" size="lg" onClick={onClick}>
+      {label}
+    </Button>
+  );
+}
+
 export function OnboardingFlow<const Of extends Flow>(props: WebFlowProps<Of>) {
   return <FlowForOneAccount key={useSignOuts(props.accountReady)} {...props} />;
 }
@@ -392,11 +400,11 @@ function FlowForOneAccount<const Of extends Flow>(props: WebFlowProps<Of>) {
       {welcome ? copy.start : (words.action ?? copy.continue)}
     </Button>
   );
-  const skipStep =
-    copy.skip && canSkip(flow, journey)
-      ? { label: copy.skip, onClick: () => apply(skip(flow, journey, Date.now())) }
-      : undefined;
-  const second = welcome ? { label: copy.signIn, onClick: onSignIn } : skipStep;
+  const secondButton = welcome ? (
+    <SecondButton label={copy.signIn} onClick={onSignIn} />
+  ) : copy.skip && canSkip(flow, journey) ? (
+    <SecondButton label={copy.skip} onClick={() => apply(skip(flow, journey, Date.now()))} />
+  ) : null;
 
   const bar = welcome ? null : <StepRow back={goBack}>{stepBar}</StepRow>;
   const header = (
@@ -492,11 +500,7 @@ function FlowForOneAccount<const Of extends Flow>(props: WebFlowProps<Of>) {
         ) : (
           continueButton
         )}
-        {second ? (
-          <Button type="button" variant="outline" size="lg" onClick={second.onClick}>
-            {second.label}
-          </Button>
-        ) : null}
+        {secondButton}
       </div>
     </form>
   );
