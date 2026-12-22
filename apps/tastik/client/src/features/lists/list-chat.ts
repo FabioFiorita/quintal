@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import type { ListDetail, ListDraft, ListMessage, ListReply } from "@tastik/contracts";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNewId, useTastikClient } from "../../provider.ts";
 import { useCreateDraftedList } from "./drafted-list.ts";
 
@@ -28,19 +28,24 @@ export function useListChat() {
   const [turns, setTurns] = useState<readonly ListChatTurn[]>([]);
   const reading = useMutation({ mutationFn: (input: ListMessage) => client.chatList(input) });
   const creating = useCreateDraftedList();
+  const waiting = useRef(false);
   const draft = draftOf(turns);
   const latest = turns.at(-1);
 
   function read(input: ListMessage) {
+    waiting.current = true;
     reading.mutate(input, {
       onSuccess: (reply) =>
         setTurns((before) => [...before, { from: "app", id: newId(), ...reply }]),
+      onSettled: () => {
+        waiting.current = false;
+      },
     });
   }
 
   function send(text: string) {
     const message = text.trim();
-    if (message === "" || reading.isPending || creating.isPending) return;
+    if (message === "" || waiting.current || creating.isPending) return;
     creating.reset();
     setTurns((before) => [...before, { from: "person", text: message }]);
     read({ message, soFar: draft?.list, replied: lastReply(turns)?.reply });
@@ -58,7 +63,7 @@ export function useListChat() {
     reading: reading.isPending,
     readingError: reading.error,
     retry: () => {
-      if (reading.isError) read(reading.variables);
+      if (reading.isError && !waiting.current) read(reading.variables);
     },
     send,
     create,

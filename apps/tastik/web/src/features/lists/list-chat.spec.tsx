@@ -97,6 +97,21 @@ describe.each([1280, 320])("putting a list together in a chat at %i pixels", (wi
     });
   });
 
+  test("a double click on an example asks once", async () => {
+    const sent: ListMessage[] = [];
+    open("/", {
+      before: (local) => {
+        local.ai.answer(beach, longer);
+        record(local, sent);
+      },
+    });
+    await openChat();
+    const example = button("Barbecue for 8 people").element();
+    for (const _ of [1, 2]) example.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    await expect.element(page.getByText("Here is a start. How many days?")).toBeVisible();
+    expect(sent).toHaveLength(1);
+  });
+
   test("shows what it is doing while it thinks, and takes no other message until then", async () => {
     const sent: ListMessage[] = [];
     let release: () => void = () => undefined;

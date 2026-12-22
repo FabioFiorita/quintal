@@ -93,6 +93,23 @@ describe("putting a list together in a chat on the phone", () => {
     );
   });
 
+  test("a keyboard that sends Enter twice asks once", async () => {
+    const sent: ListMessage[] = [];
+    await show(<NewListScreen />, {
+      before: async (local) => {
+        local.ai.answer(beach, longer);
+        record(local, sent);
+      },
+    });
+    await message().fill("Packing for a beach weekend");
+    const field = message().element();
+    for (const _ of [1, 2]) {
+      field.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    }
+    await expect.element(page.getByText("Here is a start. How many days?")).toBeVisible();
+    expect(sent).toHaveLength(1);
+  });
+
   test("shows what it is doing while it thinks, and takes no other message until then", async () => {
     let release: () => void = () => undefined;
     await show(<NewListScreen />, {
