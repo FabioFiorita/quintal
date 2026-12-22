@@ -21,6 +21,7 @@ import {
   validatedRoutes,
   type AccountRefusal,
   type AccountVariables,
+  requestTask,
 } from "@quintal/api/server";
 import {
   SubscriptionsError,
@@ -167,7 +168,6 @@ export async function changeAlarms<Result>(
 ) {
   const {
     env,
-    req,
     var: { medicines },
   } = context;
   const now = medicines.now();
@@ -183,7 +183,7 @@ export async function changeAlarms<Result>(
     const ended = before.filter(({ id, dueAt }) => kept.get(id) !== dueAt).map(({ id }) => id);
     await clearReminders(env, medicines.accountId, ended.slice(0, limits.dosesPerAction), now, {
       where: "request",
-      task: `${req.method} ${req.routePath}`,
+      task: requestTask(context),
     });
   }
 }

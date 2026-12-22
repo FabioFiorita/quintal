@@ -8,6 +8,7 @@ import { translator } from "@capshug/i18n";
 import { AiError } from "@quintal/ai/server";
 import { localeFrom } from "@quintal/auth/server";
 import type { Context } from "hono";
+import { requestTask } from "@quintal/api/server";
 import type { PushMessage } from "../../../integrations/push/messages.ts";
 import type { DosesContext } from "../../doses/domain.ts";
 import { requireGenerationAccess, type MedicinesEnv } from "../../medicines/routes/shared.ts";
@@ -75,7 +76,7 @@ export async function openChapters(
       context.env,
       devices.map((device) => ({ deviceId: device.id, message: chapterNotice(newest, device) })),
       context.env.now(),
-      { where: "request", task: `${context.req.method} ${context.req.routePath}` },
+      { where: "request", task: requestTask(context) },
     );
   } catch (error) {
     console.error("Couldn't announce the new rhythm chapter", doses.accountId, error);

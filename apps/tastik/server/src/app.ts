@@ -1,9 +1,9 @@
 import { reportRequestError } from "@quintal/integrations/server";
-import { OpenAPIHono } from "@hono/zod-openapi";
+import { OpenAPIHono, z } from "@hono/zod-openapi";
 import { cors } from "hono/cors";
 import { AiError, aiErrorBody, aiErrorStatus } from "@quintal/ai/server";
 import { appVersionHeader, type AppVersionFile } from "@quintal/api/contracts";
-import { healthRoute, requireAppVersion } from "@quintal/api/server";
+import { healthRoute, requestTask, requireAppVersion } from "@quintal/api/server";
 import {
   accountRecoveryPaths,
   tokenSessionHeader,
@@ -88,6 +88,7 @@ import { readWidgetListsRoute } from "./features/widgets/routes/read-lists.ts";
 
 export const desktopOrigin = "tastik://app";
 
+const listIdSchema = z.uuid();
 const listWrites = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 type TastikBindings = ListsDependencies &
@@ -124,8 +125,12 @@ export function createApp({ appVersion = tastikAppVersion }: { appVersion?: AppV
   );
   app.use("/lists/:listId/*", async (context, next) => {
     await next();
-    const listId: string | undefined = context.req.param("listId");
-    if (listId !== undefined && listWrites.has(context.req.method) && context.res.ok) {
+    const listId = context.req.param("listId");
+    if (
+      listIdSchema.safeParse(listId).success &&
+      listWrites.has(context.req.method) &&
+      context.res.ok
+    ) {
       context.env.rooms.changed(listId);
     }
   });
@@ -152,11 +157,11 @@ export function createApp({ appVersion = tastikAppVersion }: { appVersion?: AppV
       }
       if (error instanceof AiError) {
         if (error.code === "ai_failed") {
-          reportRequestError(context.env.reporting, context.req, error);
+          reportRequestError(context.env.reporting, requestTask(context), error);
         }
         return context.json(aiErrorBody(error) satisfies ApiError, aiErrorStatus[error.code]);
       }
-      reportRequestError(context.env.reporting, context.req, error);
+      reportRequestError(context.env.reporting, requestTask(context), error);
       throw error;
     })
     .route("/", healthRoute(appVersion.version))
