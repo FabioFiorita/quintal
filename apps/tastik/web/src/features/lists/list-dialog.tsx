@@ -54,6 +54,7 @@ export function ListDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const { t } = useLanguage();
+  const aiFeatures = useAiFeatures();
   const field = useRef<HTMLInputElement>(null);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -63,7 +64,7 @@ export function ListDialog({
         initialFocus={() => field.current}
       >
         {list === undefined ? (
-          <NewList field={field} onDone={() => onOpenChange(false)} />
+          <NewList aiFeatures={aiFeatures} field={field} onDone={() => onOpenChange(false)} />
         ) : (
           <ListForm list={list} field={field} onDone={() => onOpenChange(false)} />
         )}
@@ -167,9 +168,12 @@ function useListForm({ list, onDone }: ListFormProps) {
 }
 
 type ListFormApi = ReturnType<typeof useListForm>["form"];
-function NewList({ field, onDone }: Omit<ListFormProps, "list">) {
+function NewList({
+  aiFeatures,
+  field,
+  onDone,
+}: Omit<ListFormProps, "list"> & { aiFeatures: boolean }) {
   const { t } = useLanguage();
-  const aiFeatures = useAiFeatures();
   const freeLists = useV4ActiveLists().data;
   const showCreated = useShowCreated(onDone);
   const [chosenWay, setWay] = useState<Way>(freeLists ? "name" : "describe");
