@@ -8,7 +8,11 @@ const Area = withUniwind(SafeAreaView);
 
 export function FloatingBar({ children }: { children: ReactNode }) {
   return (
-    <Area edges={["bottom"]} pointerEvents="box-none" className="absolute inset-x-0 bottom-0 pb-3">
+    <Area
+      edges={["bottom", "left", "right"]}
+      pointerEvents="box-none"
+      className="absolute inset-x-0 bottom-0 pb-3"
+    >
       <View pointerEvents="box-none" className={`${readableWidth} px-4`}>
         <View
           accessibilityLiveRegion="polite"
