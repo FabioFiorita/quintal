@@ -1,4 +1,5 @@
-import { PostHog, type BeforeSendFn } from "posthog-js/no-external";
+import { ErrorTrackingExtensions } from "posthog-js/dist/extension-bundles";
+import { PostHog, type BeforeSendFn } from "posthog-js/dist/module.slim.no-external";
 import type { ZodObject, z } from "zod";
 import { declaredProperties } from "../analytics/declared-properties.ts";
 import { safeErrorProperty } from "../error-reporting/exceptions.ts";
@@ -36,6 +37,7 @@ function startPostHog(
     disable_session_recording: true,
     disable_surveys: true,
     disable_web_experiments: true,
+    extensionClasses: ErrorTrackingExtensions,
     opt_out_useragent_filter: allowHeadless,
     person_profiles: "never",
     rageclick: false,
