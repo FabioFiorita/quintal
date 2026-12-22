@@ -52,7 +52,7 @@ export function checkSiteProductionBuild({
     },
     generateBundle(_options, bundle) {
       if (localRequested) return;
-      for (const path of localModulesIn(bundle as Record<string, RenderedChunk>, refused)) {
+      for (const path of localModulesIn(bundle, refused)) {
         this.error(
           `The release build contains the local integration ${path}. Release builds send analytics and errors to PostHog.`,
         );

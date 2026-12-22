@@ -18,7 +18,7 @@ import { localeFrom } from "@quintal/auth/server";
 import { z } from "@hono/zod-openapi";
 import type { AiContext } from "@quintal/ai/server";
 import type { Context, MiddlewareHandler } from "hono";
-import { createMiddleware } from "hono/factory";
+import { defineMiddleware } from "hono/handler";
 import {
   describeErrors,
   guardedRoutes,
@@ -243,18 +243,18 @@ export function sharingContext(context: Context<ListsEnv>): SharingContext {
 
 const refuse = (code: AccountRefusal) => new ListsError(code);
 
-const openLists = createMiddleware<ListsEnv>(async (context, next) => {
+const openLists = defineMiddleware<ListsEnv>(async (context, next) => {
   context.set("lists", accountListsContext(context.env, context.var.accountId));
   await next();
 });
 
-export const requireSubscribed = createMiddleware<ListsEnv>(async (context, next) => {
+export const requireSubscribed = defineMiddleware<ListsEnv>(async (context, next) => {
   await requireSubscription(subscriptionsContext(context.env), context.var.accountId);
   await next();
 });
 
 export function requireListChange(access: ListChangeAccess) {
-  return createMiddleware<ListsEnv, "/lists/:listId">(async (context, next) => {
+  return defineMiddleware<ListsEnv, "/lists/:listId">(async (context, next) => {
     context.set("lists", await listChangeContext(context, context.req.param("listId"), access));
     await next();
   });

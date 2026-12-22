@@ -184,7 +184,7 @@ export function ReorderScreen<Entry>({
           ref={list}
           data={rows}
           dragBounds={bounds}
-          autoscrollThresholdOffset={{ top: hiddenTop }}
+          autoscrollThresholdOffset={{ start: hiddenTop }}
           scrollToOverflowEnabled
           keyExtractor={(row) => (row.kind === "heading" ? row.key : keyOf(row.entry))}
           onReorder={({ from, to }) => {

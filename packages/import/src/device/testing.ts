@@ -107,7 +107,7 @@ export function testOldAppData(phone: OldAppPhone) {
   });
 }
 
-function bind(value: OldRow[string]) {
+function bind(value: OldRow[string] | undefined) {
   return value === undefined ? null : value;
 }
 

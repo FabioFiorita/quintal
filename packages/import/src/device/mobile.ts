@@ -1,13 +1,7 @@
 import { Directory, File, Paths } from "expo-file-system";
 import { openDatabaseAsync, type SQLiteDatabase } from "expo-sqlite";
 import { Platform, Settings } from "react-native";
-import type {
-  OldAppData,
-  OldDatabaseFile,
-  OldFileContents,
-  OldFiles,
-  OldRow,
-} from "./old-app-data.ts";
+import type { OldAppData, OldDatabaseFile, OldFileContents, OldRow } from "./old-app-data.ts";
 
 const companions = ["", "-wal", "-shm"] as const;
 
@@ -73,7 +67,7 @@ export function createPhoneOldAppData({ newId }: { newId: () => string }): OldAp
         const source = folder && new File(folder, file.name);
         found[file.name] = source?.exists ? await readCopy(source, file, newId) : null;
       }
-      return found as OldFiles;
+      return found;
     },
     async settings(keys) {
       if (Platform.OS !== "ios" || Settings.get(settingsWitness) == null) return null;

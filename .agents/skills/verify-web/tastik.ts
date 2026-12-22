@@ -33,7 +33,7 @@ export const tastik: WebApp = {
     },
   },
   commands: (browser, readRun) => {
-    const command = browser.command.bind(browser, readRun);
+    const command = browser.commandFor(readRun);
     return {
       integrations: command("integrations", 0, () => [
         "eval",

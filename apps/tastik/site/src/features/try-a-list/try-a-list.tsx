@@ -6,7 +6,7 @@ import { isDone, limits } from "@tastik/contracts";
 import { translator, type Locale, itemPrices, numbers } from "@tastik/i18n";
 import { AmountInput } from "@tastik/web/amount-input";
 import { ListTotal } from "@tastik/web/list-total";
-import { useState, type FormEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import { Button } from "@quintal/ui/shadcn/button";
 import { Card, CardContent } from "@quintal/ui/shadcn/card";
 import { Checkbox } from "@quintal/ui/shadcn/checkbox";
@@ -91,7 +91,7 @@ export function TryAList({ locale }: { locale: Locale }) {
     setLists((current) => ({ ...current, [choice]: next }));
   }
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const next = addItem(list, draft);
     if (next === list) return;

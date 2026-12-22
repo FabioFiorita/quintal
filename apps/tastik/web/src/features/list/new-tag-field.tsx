@@ -1,6 +1,6 @@
 import { useCreateTag, useNewId } from "@tastik/client";
 import { createTagSchema } from "@tastik/contracts";
-import { useForm, useStore } from "@tanstack/react-form";
+import { useForm, useSelector } from "@tanstack/react-form";
 import { useState, type ReactNode } from "react";
 import { useLanguage } from "../../language.tsx";
 import { FieldError } from "@quintal/ui/shadcn/field";
@@ -50,7 +50,7 @@ export function NewTagField({
       else formApi.reset();
     },
   });
-  const invalid = useStore(form.store, (state) => hasError(state.fieldMeta.name));
+  const invalid = useSelector(form.store, (state) => hasError(state.fieldMeta.name));
 
   function open() {
     creation.reset();

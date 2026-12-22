@@ -4,7 +4,7 @@ import type { BatchItem } from "drizzle-orm/batch";
 import { drizzle } from "drizzle-orm/d1";
 import type { SQLiteTable } from "drizzle-orm/sqlite-core";
 import { achievements } from "../achievements/tables.ts";
-import { boundParametersPerQuery, chunks } from "../doses/store.ts";
+import { boundParametersPerQuery, chunks } from "../../integrations/d1/store.ts";
 import { doses } from "../doses/tables.ts";
 import { scheduleValues } from "../medicines/store.ts";
 import { medicines, pauses, schedules, stockMovements } from "../medicines/tables.ts";

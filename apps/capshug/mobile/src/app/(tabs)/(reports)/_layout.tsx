@@ -13,12 +13,12 @@ export default function ReportsLayout() {
     >
       <Stack.Screen
         name="rhythm/[milestone]"
-        options={{ title: "", headerLargeTitle: false }}
+        options={{ title: "", headerLargeTitleEnabled: false }}
         listeners={{ focus: () => analytics.screenViewed({ screen: "rhythm-chapter", locale }) }}
       />
       <Stack.Screen
         name="rhythm/months/[month]"
-        options={{ title: "", headerLargeTitle: false }}
+        options={{ title: "", headerLargeTitleEnabled: false }}
         listeners={{ focus: () => analytics.screenViewed({ screen: "rhythm-month", locale }) }}
       />
     </TabStack>

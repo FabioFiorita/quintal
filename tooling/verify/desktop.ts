@@ -168,7 +168,7 @@ export class VerifyDesktop extends VerifyCli {
   protected override targetCommands() {
     const { scheme } = this.#app;
     const readRun = (id: string) => this.readRun(id);
-    const command = browser.command.bind(browser, readRun);
+    const command = browser.commandFor(readRun);
     return {
       features: featuresCommand(this.#app.features),
       "deep-link": {

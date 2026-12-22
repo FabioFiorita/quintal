@@ -14,7 +14,7 @@ const periods: Partial<Record<`${Package["packageType"]}`, PlanPeriod>> = {
 function choiceOf(rcPackage: Package): PlanChoice | undefined {
   const period = periods[rcPackage.packageType];
   if (!period) return undefined;
-  return { period, freeTrial: rcPackage.webBillingProduct.freeTrialPhase !== null };
+  return { period, freeTrial: rcPackage.product.freeTrialPhase !== null };
 }
 
 export function createRevenueCatPurchases(

@@ -178,7 +178,7 @@ test("web UI fails on trailing arrows in labels, eyebrows, pulsing dots and edge
   const result = decoratedWebUi();
   const lines = (rule: string) =>
     diagnostics(result.stdout, rule)
-      .map((line) => line.split("/features/")[1]?.split(":").slice(0, 2).join(":"))
+      .map((line) => line.split("/features/")[1]!.split(":").slice(0, 2).join(":"))
       .sort();
   expect(lines("no-eyebrows")).toEqual(["badge.tsx:2", "pricing.tsx:3"]);
   expect(lines("no-pulse")).toEqual(["badge.tsx:2", "pricing.tsx:5"]);
@@ -224,7 +224,7 @@ const rawPhoneColors = lint.packages({
 test("shared phone code fails on colors written into it", () => {
   const result = rawPhoneColors();
   const lines = diagnostics(result.stdout, "no-raw-colors")
-    .map((line) => line.split("/src/mobile/")[1]?.split(":").slice(0, 2).join(":"))
+    .map((line) => line.split("/src/mobile/")[1]!.split(":").slice(0, 2).join(":"))
     .sort();
   expect(lines).toEqual([
     "badge.tsx:2",

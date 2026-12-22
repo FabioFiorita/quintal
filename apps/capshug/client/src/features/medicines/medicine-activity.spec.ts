@@ -29,7 +29,7 @@ test("taking a dose or editing a refill refreshes the medicine's cached activity
   });
   const refillId = client.newId();
   await client.recordStock(made.id, { id: refillId, kind: "refill", quantity: 30 });
-  const activity = () => queryClient.fetchQuery(medicineActivityQueryOptions(client, made.id));
+  const activity = () => queryClient.query(medicineActivityQueryOptions(client, made.id));
   const invalidated = () => queryClient.getQueryState(medicineActivityKey(made.id))?.isInvalidated;
   expect(await activity()).toMatchObject({ doses: [], refills: [{ quantity: 30 }] });
 

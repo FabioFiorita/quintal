@@ -10,7 +10,7 @@ import {
   useShowProblems,
 } from "@quintal/ui/mobile";
 import { Stack } from "expo-router";
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode, type RefObject } from "react";
 import { AccessibilityInfo, View, type TextInputInstance } from "react-native";
 import {
   emailErrorCodes,
@@ -86,6 +86,125 @@ function useEmailField(product: AccountScreenProduct, initial = "") {
   return { email, setEmail, emailProblem, setEmailProblem, validEmail };
 }
 
+function useAgreement(agreement: SignUpAgreement | undefined) {
+  const [agreed, setAgreed] = useState(false);
+  const [problem, setProblem] = useState<string>();
+  const showProblems = useShowProblems();
+
+  function isMissing() {
+    if (!agreement || agreed) return false;
+    setProblem(agreement.problem);
+    AccessibilityInfo.announceForAccessibility(agreement.problem);
+    void showProblems();
+    return true;
+  }
+
+  function change(checked: boolean) {
+    setAgreed(checked);
+    setProblem(undefined);
+  }
+
+  return { agreed, problem, isMissing, change, clearProblem: () => setProblem(undefined) };
+}
+
+function Agreement({
+  agreement,
+  agreeing,
+}: {
+  agreement: SignUpAgreement;
+  agreeing: ReturnType<typeof useAgreement>;
+}) {
+  return (
+    <View className="gap-2">
+      <CheckboxRow
+        label={agreement.label}
+        checked={agreeing.agreed}
+        error={agreeing.problem}
+        onChange={agreeing.change}
+      />
+      <View className="pl-9">{agreement.policy}</View>
+    </View>
+  );
+}
+
+function useProviderSignIn(
+  product: AccountScreenProduct,
+  social: SocialSignIn | undefined,
+  onSignedIn: () => void,
+) {
+  const [working, setWorking] = useState<SocialProvider>();
+  const [problem, setProblem] = useState<string>();
+
+  function stop(message?: string) {
+    setWorking(undefined);
+    setProblem(message);
+  }
+
+  async function start(provider: SocialProvider) {
+    if (!social) return;
+    setWorking(provider);
+    try {
+      const credential = await social.credential(provider);
+      if (!credential) {
+        stop();
+        return;
+      }
+      social.signIn.mutate(
+        { provider, ...credential },
+        {
+          onSuccess: () => onSignedIn(),
+          onError: (error) => stop(product.failure(error).message),
+        },
+      );
+    } catch (error) {
+      stop(nativeSignInProblem(product, error));
+    }
+  }
+
+  return {
+    providers: socialProviders.filter((provider) => social?.providers.includes(provider)),
+    working,
+    problem,
+    start,
+    clearProblem: () => setProblem(undefined),
+  };
+}
+
+function ProviderButtons({
+  product,
+  withProvider: { providers, working, problem },
+  disabled,
+  onPress,
+}: {
+  product: AccountScreenProduct;
+  withProvider: ReturnType<typeof useProviderSignIn>;
+  disabled: boolean;
+  onPress: (provider: SocialProvider) => void;
+}) {
+  const t = wordsFor(product);
+  if (providers.length === 0) return null;
+  return (
+    <>
+      {providers.map((provider) => (
+        <ProviderButton
+          key={provider}
+          provider={provider}
+          label={t(socialLabels[provider])}
+          onPress={() => onPress(provider)}
+          disabled={disabled}
+          loading={working === provider}
+        />
+      ))}
+      {problem ? <Text variant="error">{problem}</Text> : null}
+      <View className="flex-row items-center gap-3">
+        <View className="h-px flex-1 bg-border" />
+        <Text variant="quiet">{t("signIn.or")}</Text>
+        <View className="h-px flex-1 bg-border" />
+      </View>
+    </>
+  );
+}
+
 export function SignInScreen({ brand, ...form }: SignInScreenProps) {
   const t = wordsFor(form.product);
   return (
@@ -103,6 +222,42 @@ export function SignInScreen({ brand, ...form }: SignInScreenProps) {
 
 export function SignInForm(props: SignInFormProps) {
   return <EmailSignIn {...props} />;
+}
+
+function PasswordPart({
+  product,
+  problem,
+  isNew,
+  keepRoom,
+  onForgot,
+  ...input
+}: {
+  product: AccountScreenProduct;
+  value: string;
+  onChange: (password: string) => void;
+  onSubmit: () => void;
+  problem: string | undefined;
+  ref: RefObject<TextInputInstance | null>;
+  isNew: boolean;
+  keepRoom: boolean;
+  onForgot: () => void;
+}) {
+  const t = wordsFor(product);
+  const field = { ...input, label: t("signIn.password"), error: problem };
+  return (
+    <View className="gap-5">
+      {isNew ? (
+        <TextField {...field} keyboard="newPassword" keepRoom={keepRoom} />
+      ) : (
+        <TextField
+          {...field}
+          keyboard="password"
+          forgotPassword={{ label: t("signIn.forgot"), onPress: onForgot }}
+        />
+      )}
+      {isNew && !problem ? <Text variant="quiet">{t("signUp.passwordHint")}</Text> : null}
+    </View>
+  );
 }
 
 function EmailSignIn({
@@ -126,57 +281,31 @@ function EmailSignIn({
   const { email, setEmail, emailProblem, setEmailProblem, validEmail } = useEmailField(product);
   const [password, setPassword] = useState("");
   const [problem, setProblem] = useState<string>();
-  const [working, setWorking] = useState<SocialProvider>();
-  const [socialProblem, setSocialProblem] = useState<string>();
   const [emailFocused, setEmailFocused] = useState(false);
   const [emailTapped, setEmailTapped] = useState(false);
-  const showProblems = useShowProblems();
-  const [agreed, setAgreed] = useState(false);
-  const [agreementProblem, setAgreementProblem] = useState<string>();
   const signingUp = signUp !== undefined && mode === "signUp";
-  const busy = working !== undefined || signIn.isPending || signUp?.isPending === true;
+  const agreeing = useAgreement(signingUp ? agreement : undefined);
+  const withProvider = useProviderSignIn(product, social, onSignedIn);
+  const sending = signIn.isPending || signUp?.isPending === true;
+  const busy = sending || withProvider.working !== undefined;
+
+  function clearProblems() {
+    setProblem(undefined);
+    setEmailProblem(undefined);
+    withProvider.clearProblem();
+  }
 
   function switchTo(next: SignInMode) {
     onModeChange?.(next);
-    setProblem(undefined);
-    setEmailProblem(undefined);
-    setSocialProblem(undefined);
-    setAgreementProblem(undefined);
+    clearProblems();
+    agreeing.clearProblem();
   }
 
-  function needsAgreement() {
-    if (!signingUp || !agreement || agreed) return false;
-    setAgreementProblem(agreement.problem);
-    AccessibilityInfo.announceForAccessibility(agreement.problem);
-    void showProblems();
-    return true;
-  }
-
-  async function continueWith(provider: SocialProvider) {
-    if (busy || !social || needsAgreement()) return;
-    setProblem(undefined);
-    setEmailProblem(undefined);
-    setSocialProblem(undefined);
+  function continueWith(provider: SocialProvider) {
+    if (busy || agreeing.isMissing()) return;
+    clearProblems();
     onStart?.(provider);
-    setWorking(provider);
-    const credential = await social.credential(provider).catch((error: unknown) => {
-      setSocialProblem(nativeSignInProblem(product, error));
-      return null;
-    });
-    if (!credential) {
-      setWorking(undefined);
-      return;
-    }
-    social.signIn.mutate(
-      { provider, ...credential },
-      {
-        onSuccess: () => onSignedIn(),
-        onError: (error) => {
-          setWorking(undefined);
-          setSocialProblem(product.failure(error).message);
-        },
-      },
-    );
+    void withProvider.start(provider);
   }
 
   function showProblem(message: string, aboutEmail = false) {
@@ -185,9 +314,8 @@ function EmailSignIn({
   }
 
   function submit() {
-    if (busy || needsAgreement()) return;
-    setProblem(undefined);
-    setSocialProblem(undefined);
+    if (busy || agreeing.isMissing()) return;
+    clearProblems();
     const address = validEmail();
     if (address === undefined) {
       emailInput.current?.focus();
@@ -219,72 +347,30 @@ function EmailSignIn({
     });
   }
 
-  const providers = socialProviders.filter((provider) => social?.providers.includes(provider));
-  const steersToProviders = signingUp && providers.length > 0;
+  const steersToProviders = signingUp && withProvider.providers.length > 0;
   const passwordWaits = steersToProviders && email.trim() === "" && !emailTapped;
-  const passwordField = {
-    label: t("signIn.password"),
-    value: password,
-    onChange: setPassword,
-    onSubmit: submit,
-    error: problem,
-    ref: passwordInput,
-  };
   const passwordPart = (
-    <View className="gap-5">
-      {signingUp ? (
-        <TextField
-          {...passwordField}
-          keyboard="newPassword"
-          keepRoom={steersToProviders && emailFocused}
-        />
-      ) : (
-        <TextField
-          {...passwordField}
-          keyboard="password"
-          forgotPassword={{
-            label: t("signIn.forgot"),
-            onPress: () => onForgotPassword(email.trim()),
-          }}
-        />
-      )}
-      {signingUp && !problem ? <Text variant="quiet">{t("signUp.passwordHint")}</Text> : null}
-    </View>
+    <PasswordPart
+      product={product}
+      value={password}
+      onChange={setPassword}
+      onSubmit={submit}
+      problem={problem}
+      ref={passwordInput}
+      isNew={signingUp}
+      keepRoom={steersToProviders && emailFocused}
+      onForgot={() => onForgotPassword(email.trim())}
+    />
   );
   return (
     <View className="gap-5">
-      {signingUp && agreement ? (
-        <View className="gap-2">
-          <CheckboxRow
-            label={agreement.label}
-            checked={agreed}
-            error={agreementProblem}
-            onChange={(checked) => {
-              setAgreed(checked);
-              setAgreementProblem(undefined);
-            }}
-          />
-          <View className="pl-9">{agreement.policy}</View>
-        </View>
-      ) : null}
-      {providers.map((provider) => (
-        <ProviderButton
-          key={provider}
-          provider={provider}
-          label={t(socialLabels[provider])}
-          onPress={() => void continueWith(provider)}
-          disabled={busy}
-          loading={working === provider}
-        />
-      ))}
-      {socialProblem ? <Text variant="error">{socialProblem}</Text> : null}
-      {providers.length > 0 ? (
-        <View className="flex-row items-center gap-3">
-          <View className="h-px flex-1 bg-border" />
-          <Text variant="quiet">{t("signIn.or")}</Text>
-          <View className="h-px flex-1 bg-border" />
-        </View>
-      ) : null}
+      {signingUp && agreement ? <Agreement agreement={agreement} agreeing={agreeing} /> : null}
+      <ProviderButtons
+        product={product}
+        withProvider={withProvider}
+        disabled={busy}
+        onPress={continueWith}
+      />
       <TextField
         label={t("signIn.email")}
         value={email}
@@ -306,7 +392,7 @@ function EmailSignIn({
           label={signingUp ? t("signUp.submit") : t("signIn.submit")}
           onPress={submit}
           disabled={busy}
-          loading={signIn.isPending || signUp?.isPending === true}
+          loading={sending}
         />
       )}
       {signUp ? (

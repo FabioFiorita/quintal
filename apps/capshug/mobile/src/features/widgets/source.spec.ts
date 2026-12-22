@@ -108,7 +108,7 @@ test("SYS-1: signing out takes the doses off the widget", async () => {
 test("SYS-1: profile and preference changes skip widgetSnapshot, but a medicine edit refreshes it", async () => {
   const { client, queryClient, keeping } = setUp();
   await addMedicine(client);
-  await queryClient.fetchQuery(sessionQueryOptions(client));
+  await queryClient.query(sessionQueryOptions(client));
   await keeping.refresh();
   const [medicine] = await client.listMedicines();
   if (!medicine) throw new Error("Expected a medicine.");

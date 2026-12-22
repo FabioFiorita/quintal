@@ -107,7 +107,7 @@ export class VerifyWeb extends VerifyCli {
     return {
       features: featuresCommand(this.#app.features),
       ...browser.commands(readRun),
-      inspect: browser.command(readRun, "inspect", 0, () => [
+      inspect: browser.commandFor(readRun)("inspect", 0, () => [
         "eval",
         `({
           path: location.pathname,
@@ -119,7 +119,7 @@ export class VerifyWeb extends VerifyCli {
         })`,
       ]),
       ...browser.pageCommands(readRun),
-      offline: browser.command(readRun, "offline <on|off>", 1, ([state]) => {
+      offline: browser.commandFor(readRun)("offline <on|off>", 1, ([state]) => {
         if (state !== "on" && state !== "off") throw new Error("Use offline on or offline off.");
         return ["set", "offline", state];
       }),

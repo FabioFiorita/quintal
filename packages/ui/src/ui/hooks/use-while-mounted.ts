@@ -1,5 +1,6 @@
-import { useEffect } from "react";
+import { useEffect, useEffectEvent } from "react";
 
 export function useWhileMounted(start: () => () => void) {
-  useEffect(() => start(), []);
+  const mounted = useEffectEvent(start);
+  useEffect(() => mounted(), []);
 }

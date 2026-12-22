@@ -75,8 +75,8 @@ async function medicineWithTwoDoses() {
     stock: 10,
     schedules: [daily(client.newId(), ["08:00", "20:00"])],
   });
-  await queryClient.fetchQuery(sessionQueryOptions(client));
-  const day = await queryClient.fetchQuery(dayQueryOptions(client, today));
+  await queryClient.query(sessionQueryOptions(client));
+  const day = await queryClient.query(dayQueryOptions(client, today));
   const [morning, evening] = day.groups.flatMap(({ doses }) => doses);
   return { made, morning: morning!, evening: evening! };
 }
@@ -92,12 +92,12 @@ test.each([
     const storage = memoryOfflineStorage();
     const stop = await keepOffline(queryClient, storage, { throttleTime: 0 });
     if (imported) await client.importLegacyData(legacySeed);
-    await queryClient.fetchQuery(sessionQueryOptions(client));
+    await queryClient.query(sessionQueryOptions(client));
     const receipt = legacyImportReceiptQueryOptions(client);
     const subscription = subscriptionQueryOptions(client);
-    const lastPlan = await queryClient.fetchQuery(subscription);
+    const lastPlan = await queryClient.query(subscription);
     expect(lastPlan.active).toBe(active);
-    const lastReceipt = await queryClient.fetchQuery(receipt);
+    const lastReceipt = await queryClient.query(receipt);
     await vi.waitFor(() =>
       expect(storage.saved()?.clientState.queries.map(({ queryKey }) => queryKey)).toContainEqual(
         receipt.queryKey,
@@ -222,9 +222,9 @@ test("SCH-11 and PLT-14: an as-needed dose taken offline waits on the phone and 
     stock: 10,
     schedules: [{ id: client.newId(), kind: "as_needed", startsOn: today }],
   });
-  await queryClient.fetchQuery(sessionQueryOptions(client));
-  await queryClient.fetchQuery(medicinesQueryOptions(client));
-  await queryClient.fetchQuery(dayQueryOptions(client, today));
+  await queryClient.query(sessionQueryOptions(client));
+  await queryClient.query(medicinesQueryOptions(client));
+  await queryClient.query(dayQueryOptions(client, today));
   const storage = memoryOfflineStorage();
   const stop = await keepOffline(queryClient, storage, { throttleTime: 0 });
   onlineManager.setOnline(false);
@@ -268,7 +268,7 @@ test("a skip waits offline too", async () => {
 test("a Take undone offline stays undone after the app reopens and sends both", async () => {
   vi.useFakeTimers({ toFake: ["Date"], now: new Date(clock.now) });
   const { made, morning } = await medicineWithTwoDoses();
-  await queryClient.fetchQuery(medicinesQueryOptions(client));
+  await queryClient.query(medicinesQueryOptions(client));
   const storage = memoryOfflineStorage();
   const stop = await keepOffline(queryClient, storage, { throttleTime: 0 });
   const stock = () =>
@@ -316,13 +316,13 @@ test("a dose changed on another device puts Today back and marks it to load the 
   const { queryKey } = dayQueryOptions(client, today);
   expect(queryClient.getQueryData(queryKey)?.done).toEqual([]);
   expect(queryClient.getQueryState(queryKey)?.isInvalidated).toBe(true);
-  const reloaded = await queryClient.fetchQuery(dayQueryOptions(client, today));
+  const reloaded = await queryClient.query(dayQueryOptions(client, today));
   expect(reloaded.done).toMatchObject([{ id: morning.id, status: "skipped" }]);
 });
 
 test("an edit made on an old version answers medicine_changed and marks the medicines to load again", async () => {
   const { made } = await medicineWithTwoDoses();
-  await queryClient.fetchQuery(medicinesQueryOptions(client));
+  await queryClient.query(medicinesQueryOptions(client));
   await client.updateMedicine(made.id, { version: made.version, name: "Losartana potássica" });
   const editing = run(updateMedicineMutationOptions(client), {
     medicineId: made.id,
@@ -332,7 +332,7 @@ test("an edit made on an old version answers medicine_changed and marks the medi
   await expect(editing).rejects.toMatchObject({ status: 409, body: { error: "medicine_changed" } });
   const { queryKey } = medicinesQueryOptions(client);
   expect(queryClient.getQueryState(queryKey)?.isInvalidated).toBe(true);
-  expect(await queryClient.fetchQuery(medicinesQueryOptions(client))).toMatchObject([
+  expect(await queryClient.query(medicinesQueryOptions(client))).toMatchObject([
     { id: made.id, name: "Losartana potássica", version: 2 },
   ]);
 });
@@ -341,7 +341,7 @@ type TestStorage = ReturnType<typeof memoryOfflineStorage>;
 
 async function takeWaitingOnThePhone(storage: TestStorage) {
   const { morning } = await medicineWithTwoDoses();
-  await queryClient.fetchQuery(medicinesQueryOptions(client));
+  await queryClient.query(medicinesQueryOptions(client));
   const stop = await keepOffline(queryClient, storage, { throttleTime: 0 });
   onlineManager.setOnline(false);
   void run(takeDosesMutationOptions(client), {
@@ -374,7 +374,7 @@ test("when the server says nobody is signed in, Today and the doses still waitin
   const stop = await takeWaitingOnThePhone(storage);
   await client.signOut();
   await expect(
-    queryClient.fetchQuery({
+    queryClient.query({
       ...medicinesQueryOptions(client),
       staleTime: 0,
       networkMode: "always",
@@ -387,7 +387,7 @@ test("when the server says nobody is signed in, Today and the doses still waitin
 
 test("a Take refused because the session ended leaves no day or medicines on the phone", async () => {
   const { morning } = await medicineWithTwoDoses();
-  await queryClient.fetchQuery(medicinesQueryOptions(client));
+  await queryClient.query(medicinesQueryOptions(client));
   const storage = memoryOfflineStorage();
   const stop = await keepOffline(queryClient, storage, { throttleTime: 0 });
   await client.signOut();

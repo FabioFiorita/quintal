@@ -2,54 +2,37 @@ import {
   dayQueryOptions,
   doseChange,
   useCapshugClient,
-  useDosesWaiting,
   useIsOffline,
   useMedicines,
 } from "@capshug/client";
-import { doseVerb, type Dose, type Medicine, type Today } from "@capshug/contracts";
+import type { Dose, Medicine, Today } from "@capshug/contracts";
 import { useIsMutating, useQuery } from "@tanstack/react-query";
-import { useRouter } from "expo-router";
 import { useState, type ReactNode } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import {
   Button,
   EmptyState,
   ErrorState,
   FloatingBar,
-  Icon,
-  IconButton,
   Loading,
   readableWidth,
   Text,
-  useClock,
   useLanguage,
   useNow,
   useRenderAgainAt,
   useToday,
-  detailList,
 } from "../../ui/index.ts";
 import { writeWeekday } from "../../ui/dates.ts";
 import { TabHeader } from "../account/tab-header.tsx";
 import { useTrackingAccess } from "../paywall/gate.ts";
 import { RemindersBlocked } from "../reminders/blocked.tsx";
-import { takesAsNeeded } from "../take-as-needed/eligible.ts";
-import { useOpenTakeAsNeeded } from "../take-as-needed/open.ts";
-import { canTakeTogether, useDoseActions, type DoseActions, type DoseRow } from "./actions.ts";
+import { useDoseActions, type DoseRow } from "./actions.ts";
 import { useFollowPhoneTimeZone } from "./follow-time-zone.ts";
-import { DoseLine, Section } from "./dose-line.tsx";
-import { wallTimeOf } from "./clock-time.ts";
-import {
-  isLateBy,
-  laterOpenAtFirst,
-  nextChangeAt,
-  snoozedUntil,
-  todayPlan,
-  type LaterGroup,
-} from "./plan.ts";
+import { laterOpenAtFirst, nextChangeAt, snoozedUntil, todayPlan } from "./plan.ts";
 import { loadProblem } from "./problems.ts";
-import { doneText, doseFacts, dueTime, laterCount, undoText, spokenRow } from "./wording.ts";
-
+import { undoText } from "./wording.ts";
 import { NothingToday } from "./nothing-today.tsx";
+import { Done, DueNow, LaterTime, Missed, WhenNeeded } from "./sections.tsx";
 import { SubscriptionEnded } from "./subscription-ended.tsx";
 
 const second = 1000;
@@ -68,11 +51,6 @@ function useDayAsItChanges(date: string) {
       );
     },
   });
-}
-
-function useOpenMedicine() {
-  const router = useRouter();
-  return (medicine: Medicine) => () => router.navigate(`/(tabs)/(today)/medicines/${medicine.id}`);
 }
 
 function wholeSecondAfterSoonest(...moments: readonly (number | null)[]) {
@@ -170,14 +148,10 @@ function TodayList({
   readAt: string;
   medicines: readonly Medicine[];
 }) {
-  const { t, locale } = useLanguage();
-  const clock = useClock();
-  const router = useRouter();
+  const { t } = useLanguage();
   const now = latest(useNow(), readAt);
   const actions = useDoseActions(now, day.date, day.timeZone);
-  const waiting = useDosesWaiting();
   const access = useTrackingAccess();
-  const openMedicine = useOpenMedicine();
   const [toggled, setToggled] = useState<Readonly<Record<string, boolean>>>({});
   const byId = new Map(medicines.map((medicine) => [medicine.id, medicine]));
   const rows = (doses: readonly Dose[]): DoseRow[] =>
@@ -205,9 +179,6 @@ function TodayList({
   )
     ? actions.undoable
     : undefined;
-  const whenNeeded = medicines
-    .filter(takesAsNeeded)
-    .sort((a, b) => a.name.localeCompare(b.name, locale, { sensitivity: "base" }));
   const nothingToday = plan.left === 0 && missed.length === 0 && done.length === 0;
   const openAtFirst = laterOpenAtFirst(plan);
   const isOpen = (dueAt: string) => toggled[dueAt] ?? openAtFirst.has(dueAt);
@@ -235,96 +206,14 @@ function TodayList({
         ) : plan.left === 0 && missed.length === 0 ? (
           <EmptyState title={t("today.allDone")} />
         ) : null}
-        {dueNow.length > 0 ? (
-          <Section
-            title={t("today.dueNow", {
-              context: doseVerb(...dueNow.map(({ medicine }) => medicine.form)),
-            })}
-          >
-            {dueNow.map((row) => {
-              const time = dueTime(clock, row.dose);
-              const late = isLateBy(row.dose, now);
-              return (
-                <DoseLine
-                  key={row.dose.id}
-                  medicine={row.medicine}
-                  late={late ? { label: t("today.lateSince", { time }), time } : undefined}
-                  facts={doseFacts(t, locale, row.dose, row.medicine, late ? null : time)}
-                  onOpen={openMedicine(row.medicine)}
-                >
-                  <OpenDoseButtons row={row} actions={actions} take="primary" />
-                </DoseLine>
-              );
-            })}
-            {snoozed ? (
-              <View className="flex-row items-start gap-2">
-                <View className="min-w-0 flex-1">
-                  <Text variant="quiet">
-                    {t("today.snoozedUntil", {
-                      time: clock.writeTime(wallTimeOf(snoozed.until, snoozed.dose, day.timeZone)),
-                    })}
-                  </Text>
-                </View>
-                {waiting.has(snoozed.dose.id) ? (
-                  <Text variant="quiet">{t("today.willSync")}</Text>
-                ) : null}
-              </View>
-            ) : null}
-            <View className="flex-row flex-wrap gap-2 pt-2">
-              <View className="grow">
-                <Button
-                  kind="secondary"
-                  label={t("today.snooze")}
-                  onPress={() => actions.snooze(dueNow)}
-                />
-              </View>
-              {canTakeTogether(dueNow, now) ? (
-                <View className="grow">
-                  <Button
-                    kind="secondary"
-                    label={t("today.tookAll", {
-                      context: doseVerb(...dueNow.map(({ medicine }) => medicine.form)),
-                    })}
-                    onPress={() => actions.takeAll(dueNow)}
-                  />
-                </View>
-              ) : null}
-            </View>
-          </Section>
-        ) : null}
-        {missed.length > 0 ? (
-          <Section
-            title={t("today.missed", {
-              context: doseVerb(...missed.map(({ medicine }) => medicine.form)),
-            })}
-          >
-            {missed.map((row) => (
-              <DoseLine
-                key={row.dose.id}
-                medicine={row.medicine}
-                facts={doseFacts(t, locale, row.dose, row.medicine, dueTime(clock, row.dose))}
-                onOpen={openMedicine(row.medicine)}
-              >
-                <IconButton
-                  icon="skip"
-                  tone="quiet"
-                  label={t("today.skipNamed", { name: spokenRow(row.medicine) })}
-                  onPress={() => actions.skip(row)}
-                />
-                <Button
-                  kind="secondary"
-                  size="compact"
-                  label={t("today.tookIt", { context: doseVerb(row.medicine.form) })}
-                  accessibilityLabel={t("today.tookItNamed", {
-                    name: spokenRow(row.medicine),
-                    context: doseVerb(row.medicine.form),
-                  })}
-                  onPress={() => actions.tookIt(row)}
-                />
-              </DoseLine>
-            ))}
-          </Section>
-        ) : null}
+        <DueNow
+          rows={dueNow}
+          snoozed={snoozed}
+          now={now}
+          timeZone={day.timeZone}
+          actions={actions}
+        />
+        <Missed rows={missed} actions={actions} />
         {plan.later.map((group) => (
           <LaterTime
             key={group.dueAt}
@@ -335,44 +224,8 @@ function TodayList({
             actions={actions}
           />
         ))}
-        {whenNeeded.length > 0 ? <WhenNeeded medicines={whenNeeded} /> : null}
-        {done.length > 0 ? (
-          <Section title={t("today.done")}>
-            {done.map((row) => {
-              const facts = doseFacts(
-                t,
-                locale,
-                row.dose,
-                row.medicine,
-                doneText(t, clock, row.dose, row.medicine, day.timeZone),
-              );
-              const willSync = waiting.has(row.dose.id);
-              const date = row.dose.localDue.slice(0, 10);
-              return (
-                <Pressable
-                  key={row.dose.id}
-                  accessibilityRole="button"
-                  accessibilityLabel={spokenRow(row.medicine, [
-                    ...detailList(facts),
-                    willSync ? t("today.willSync") : null,
-                  ])}
-                  onPress={access.track(() =>
-                    router.navigate(`/history/${date}/doses/${row.dose.id}`),
-                  )}
-                  className="active:opacity-70"
-                >
-                  <DoseLine
-                    medicine={row.medicine}
-                    facts={facts}
-                    status={willSync ? t("today.willSync") : undefined}
-                  >
-                    <Icon name="next" tone="quiet" />
-                  </DoseLine>
-                </Pressable>
-              );
-            })}
-          </Section>
-        ) : null}
+        <WhenNeeded medicines={medicines} />
+        <Done rows={done} timeZone={day.timeZone} />
       </TodayPage>
       {undoable ? (
         <FloatingBar>
@@ -383,117 +236,5 @@ function TodayList({
         </FloatingBar>
       ) : null}
     </>
-  );
-}
-
-function WhenNeeded({ medicines }: { medicines: readonly Medicine[] }) {
-  const { t } = useLanguage();
-  const take = useOpenTakeAsNeeded();
-  const openMedicine = useOpenMedicine();
-  return (
-    <Section title={t("today.whenNeeded")}>
-      {medicines.map((medicine) => (
-        <DoseLine
-          key={medicine.id}
-          medicine={medicine}
-          facts={{ text: null }}
-          onOpen={openMedicine(medicine)}
-        >
-          <Button
-            kind="secondary"
-            size="compact"
-            label={t("today.take", { context: doseVerb(medicine.form) })}
-            accessibilityLabel={t("today.takeNamed", {
-              name: spokenRow(medicine),
-              context: doseVerb(medicine.form),
-            })}
-            onPress={() => take(medicine)}
-          />
-        </DoseLine>
-      ))}
-    </Section>
-  );
-}
-
-function OpenDoseButtons({
-  row,
-  actions,
-  take,
-}: {
-  row: DoseRow;
-  actions: DoseActions;
-  take: "primary" | "secondary";
-}) {
-  const { t } = useLanguage();
-  return (
-    <>
-      <IconButton
-        icon="skip"
-        tone="quiet"
-        label={t("today.skipNamed", { name: spokenRow(row.medicine) })}
-        onPress={() => actions.skip(row)}
-      />
-      <Button
-        kind={take}
-        size="compact"
-        label={t("today.take", { context: doseVerb(row.medicine.form) })}
-        accessibilityLabel={t("today.takeNamed", {
-          name: spokenRow(row.medicine),
-          context: doseVerb(row.medicine.form),
-        })}
-        onPress={() => actions.take(row)}
-      />
-    </>
-  );
-}
-
-function LaterTime({
-  group,
-  rows,
-  open,
-  onToggle,
-  actions,
-}: {
-  group: LaterGroup;
-  rows: readonly DoseRow[];
-  open: boolean;
-  onToggle: () => void;
-  actions: DoseActions;
-}) {
-  const { t, locale } = useLanguage();
-  const clock = useClock();
-  const openMedicine = useOpenMedicine();
-  const time = clock.writeTime(group.time);
-  const count = laterCount(t, group);
-  return (
-    <Section>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${time}, ${count}`}
-        accessibilityState={{ expanded: open }}
-        onPress={onToggle}
-        className="min-h-12 flex-row items-center justify-between gap-3"
-      >
-        <Text variant="label">{time}</Text>
-        <View className="flex-row items-center gap-2">
-          <Text variant="quiet">{count}</Text>
-          <View className={open ? "rotate-90" : ""}>
-            <Icon name="next" tone="quiet" />
-          </View>
-        </View>
-      </Pressable>
-      {open
-        ? rows.map((row) => (
-            <DoseLine
-              key={row.dose.id}
-              medicine={row.medicine}
-              facts={doseFacts(t, locale, row.dose, row.medicine, null)}
-              onOpen={openMedicine(row.medicine)}
-            >
-              <OpenDoseButtons row={row} actions={actions} take="secondary" />
-            </DoseLine>
-          ))
-        : null}
-    </Section>
   );
 }

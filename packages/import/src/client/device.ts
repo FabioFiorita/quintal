@@ -20,7 +20,7 @@ export function importOnDevice(storage: ImportStorage, app: string) {
     if (saved === null) return {};
     try {
       const parsed: unknown = JSON.parse(saved);
-      return typeof parsed === "object" && parsed !== null ? (parsed as Remembered) : {};
+      return typeof parsed === "object" && parsed !== null ? parsed : {};
     } catch {
       return {};
     }

@@ -1,6 +1,6 @@
 import { and, asc, eq, exists, inArray, lte, ne } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
-import { boundParametersPerQuery, chunks } from "../../doses/store.ts";
+import { boundParametersPerQuery, chunks, runBatch } from "../../../integrations/d1/store.ts";
 import { doses } from "../../doses/tables.ts";
 import type { MedicineStore } from "../domain.ts";
 import { medicines, people } from "../tables.ts";
@@ -45,8 +45,7 @@ export function peopleStore(
           boundParametersPerQuery - 1,
         ).map((ids) => db.update(people).set({ nextPlanAt }).where(inArray(people.id, ids))),
       );
-      const [first, ...rest] = statements;
-      if (first) await db.batch([first, ...rest]);
+      await runBatch(db, statements);
     },
     async moveTimeZone(move) {
       await db.batch([

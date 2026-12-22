@@ -63,5 +63,5 @@ export function offlineAccount(scope: AccountScope): OfflineAccount {
 
 export function sessionCheck(account: Pick<AccountClient, "session">, scope: AccountScope) {
   return (queryClient: QueryClient) =>
-    queryClient.fetchQuery({ ...sessionQueryOptions(account, scope), staleTime: 0, retry: false });
+    queryClient.query({ ...sessionQueryOptions(account, scope), staleTime: 0, retry: false });
 }

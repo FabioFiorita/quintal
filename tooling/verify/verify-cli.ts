@@ -148,7 +148,7 @@ export abstract class VerifyCli {
         return 0;
       }
       validateRunId(values.run);
-      if (args.length && !Object.hasOwn(targetCommands, name)) {
+      if (args.length && !(name && Object.hasOwn(targetCommands, name))) {
         throw new Error(`Unexpected arguments. See ${name} --help.`);
       }
       this.print(await command.run(args, values.run), json);

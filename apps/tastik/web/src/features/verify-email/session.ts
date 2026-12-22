@@ -6,10 +6,10 @@ export async function currentSession({
   queryClient,
 }: Pick<TastikServices, "client" | "queryClient">) {
   const options = sessionQueryOptions(client);
-  const known = await queryClient.ensureQueryData(options);
+  const known = await queryClient.query({ ...options, staleTime: "static" });
   if (!known || known.account.emailVerified) return known;
   try {
-    return await queryClient.fetchQuery({ ...options, staleTime: 0 });
+    return await queryClient.query({ ...options, staleTime: 0 });
   } catch {
     return known;
   }

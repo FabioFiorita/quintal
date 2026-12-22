@@ -36,7 +36,7 @@ export const appVersionFileSchema = z
       minimum === undefined ||
       !isOlderVersion(parseAppVersion(version) ?? [0, 0, 0], parseAppVersion(minimum) ?? [0, 0, 0]),
     {
-      message:
+      error:
         "The minimum is newer than the version, so every build, the newest included, would be asked to update. Keep the minimum at or below the version.",
       path: ["minimum"],
     },

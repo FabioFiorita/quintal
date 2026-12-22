@@ -8,7 +8,7 @@ export const capshug: SiteApp = {
   features: new URL("features.ts", site),
   buildEnv: { PUBLIC_CAPSHUG_INTEGRATIONS: "local" },
   commands: (browser, readRun) => {
-    const command = browser.command.bind(browser, readRun);
+    const command = browser.commandFor(readRun);
     return {
       integrations: command("integrations", 0, () => [
         "eval",

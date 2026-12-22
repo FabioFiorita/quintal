@@ -9,8 +9,8 @@ import {
 } from "@tastik/client";
 import { inviteSchema, type Invitation, type ListDetail, type Member } from "@tastik/contracts";
 import { useNavigate } from "@tanstack/react-router";
-import { useForm, useStore } from "@tanstack/react-form";
-import { useId, useState } from "react";
+import { useForm, useSelector } from "@tanstack/react-form";
+import { useState } from "react";
 import { useIntegrations } from "../../integrations/index.tsx";
 import { useLanguage } from "../../language.tsx";
 import { DisplayNameForm } from "../account/display-name.tsx";
@@ -25,7 +25,6 @@ import {
   DialogTitle,
 } from "../../ui/dialog.tsx";
 import { XIcon } from "../../ui/icons.ts";
-import { FieldError } from "@quintal/ui/shadcn/field";
 import { Button, hasError, IconButton, TextField } from "@quintal/ui/web";
 
 export function Members({
@@ -68,7 +67,6 @@ function InviteForm({ listId }: { listId: string }) {
   const { analytics } = useIntegrations();
   const invitation = useInvite();
   const [invited, setInvited] = useState<Invitation>();
-  const errorId = useId();
   const form = useForm({
     defaultValues: { email: "" },
     validators: { onSubmit: inviteSchema },
@@ -86,7 +84,7 @@ function InviteForm({ listId }: { listId: string }) {
     },
   });
   const pending = usePendingInvitations(listId).data;
-  const refused = useStore(form.store, (state) => hasError(state.fieldMeta.email));
+  const refused = useSelector(form.store, (state) => hasError(state.fieldMeta.email));
 
   if (account && !account.emailVerified) {
     return <p className="text-sm text-muted-foreground">{t("sharing.verifyFirst")}</p>;
@@ -126,12 +124,10 @@ function InviteForm({ listId }: { listId: string }) {
               invitation.reset();
             }}
             description={t("sharing.inviteDetail")}
-            invalid={problem !== undefined}
-            errorId={problem === undefined ? undefined : errorId}
+            error={problem}
           />
         )}
       </form.Field>
-      {problem === undefined ? null : <FieldError id={errorId}>{problem}</FieldError>}
       <p role="status" className="sr-only">
         {waiting ? t("sharing.invited", { email: waiting.email }) : ""}
       </p>

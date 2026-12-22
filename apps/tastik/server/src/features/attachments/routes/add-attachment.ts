@@ -5,7 +5,7 @@ import {
   type ApiErrorCode,
 } from "@tastik/contracts";
 import { createRoute, z } from "@hono/zod-openapi";
-import { createMiddleware } from "hono/factory";
+import { defineMiddleware } from "hono/handler";
 import { deviceIdSchema } from "@quintal/api/contracts";
 import { guardedRoutes, validatedRoutes } from "@quintal/api/server";
 import {
@@ -52,7 +52,7 @@ const route = createRoute({
   },
 });
 
-const requireDeclaredSize = createMiddleware<ListsEnv>(async (context, next) => {
+const requireDeclaredSize = defineMiddleware<ListsEnv>(async (context, next) => {
   declaredSize(context.req.header("content-length"));
   await next();
 });

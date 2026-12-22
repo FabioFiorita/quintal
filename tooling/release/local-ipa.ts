@@ -68,8 +68,9 @@ export function verifyLocalIpa(ipa: LocalIpa, config: Config, local: string, cha
     const apps = readdirSync(payload, { withFileTypes: true }).filter(
       (entry) => entry.isDirectory() && entry.name.endsWith(".app"),
     );
-    if (apps.length !== 1) throw new Error("Expected one app in the IPA.");
-    const app = join(payload, apps[0].name);
+    const [bundle] = apps;
+    if (!bundle || apps.length !== 1) throw new Error("Expected one app in the IPA.");
+    const app = join(payload, bundle.name);
     // Apple's iPhone Distribution certificate extension, pinned to the project's team.
     const requirement = `anchor apple generic and certificate leaf[field.1.2.840.113635.100.6.1.4] exists and certificate leaf[subject.OU] = "${team}"`;
     execFileSync("/usr/bin/codesign", ["--verify", "--strict", "-R=" + requirement, app]);

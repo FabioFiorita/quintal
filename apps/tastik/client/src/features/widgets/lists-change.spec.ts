@@ -21,8 +21,8 @@ beforeEach(async () => {
     lists: [{ name: "Groceries", kind: "simple", items: [{ name: "Milk" }] }],
   });
   queryClient = createTastikQueryClient(client);
-  await queryClient.fetchQuery(sessionQueryOptions(client));
-  await queryClient.fetchQuery(listsQueryOptions(client));
+  await queryClient.query(sessionQueryOptions(client));
+  await queryClient.query(listsQueryOptions(client));
   refresh.mockClear();
   onListsChange(client, queryClient, refresh);
 });
@@ -48,7 +48,7 @@ test("WGT-1: ticking an item or making a list refreshes the widget once", async 
 
 test("WGT-1: lists read again after someone else changed them, or after an import, refresh the widget", async () => {
   await queryClient.invalidateQueries(listsQueryOptions(client));
-  await queryClient.fetchQuery(listsQueryOptions(client));
+  await queryClient.query(listsQueryOptions(client));
   expect(refresh).toHaveBeenCalledTimes(1);
 });
 

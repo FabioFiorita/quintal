@@ -96,11 +96,11 @@ test("a change stops loads of the data it changes and leaves loads under it runn
   const lists = held();
   const list = held();
   const loads = Promise.allSettled([
-    queryClient.fetchQuery({
+    queryClient.query({
       queryKey: listsKey,
       queryFn: () => lists.promise.then(() => ["Old"]),
     }),
-    queryClient.fetchQuery({
+    queryClient.query({
       queryKey: listKey,
       queryFn: () => list.promise.then(() => "Groceries"),
     }),

@@ -10,11 +10,10 @@ import {
   twoFactorCodeSchema,
   type TwoFactorSetup,
 } from "@quintal/auth/contracts";
-import { useForm, useStore } from "@tanstack/react-form";
-import { useId, useState } from "react";
+import { useForm, useSelector } from "@tanstack/react-form";
+import { useState } from "react";
 import { useLanguage } from "../../language.tsx";
 import { QrCode } from "../../ui/qr-code.tsx";
-import { FieldError } from "@quintal/ui/shadcn/field";
 import { ShieldCheckIcon } from "../../ui/icons.ts";
 import { SettingsBlock, SettingsRow } from "../../ui/settings.tsx";
 import { Button, hasError, TextField } from "@quintal/ui/web";
@@ -123,7 +122,6 @@ function PasswordStep({
   const { t } = useLanguage();
   const setUp = useSetUpTwoFactor();
   const turnOff = useTurnOffTwoFactor();
-  const errorId = useId();
   const form = useForm({
     defaultValues: { password: "" },
     validators: { onSubmit: passwordCheckSchema },
@@ -132,7 +130,7 @@ function PasswordStep({
       else setUp.mutate(value, { onSuccess: onSetUp });
     },
   });
-  const refused = useStore(form.store, (state) => hasError(state.fieldMeta.password));
+  const refused = useSelector(form.store, (state) => hasError(state.fieldMeta.password));
   const failure = [setUp, turnOff].find((mutation) => mutation.isError)?.error;
   const problem = refused
     ? t("signIn.error.wrong_password")
@@ -163,13 +161,11 @@ function PasswordStep({
               setUp.reset();
               turnOff.reset();
             }}
-            invalid={refused}
-            errorId={problem === undefined ? undefined : errorId}
+            error={problem}
             focusOnMount
           />
         )}
       </form.Field>
-      {problem === undefined ? null : <FieldError id={errorId}>{problem}</FieldError>}
       <div className="flex flex-wrap gap-2">
         <Button
           type="submit"
@@ -197,13 +193,12 @@ function CodeStep({
 }) {
   const { t } = useLanguage();
   const confirm = useConfirmTwoFactor();
-  const errorId = useId();
   const form = useForm({
     defaultValues: { code: "" },
     validators: { onSubmit: twoFactorCodeSchema },
     onSubmit: ({ value }) => confirm.mutate(value, { onSuccess: onConfirmed }),
   });
-  const refused = useStore(form.store, (state) => hasError(state.fieldMeta.code));
+  const refused = useSelector(form.store, (state) => hasError(state.fieldMeta.code));
   const problem = refused
     ? t("signIn.error.wrong_code")
     : confirm.isError
@@ -236,12 +231,10 @@ function CodeStep({
               code.handleChange(value);
               confirm.reset();
             }}
-            invalid={refused}
-            errorId={problem === undefined ? undefined : errorId}
+            error={problem}
           />
         )}
       </form.Field>
-      {problem === undefined ? null : <FieldError id={errorId}>{problem}</FieldError>}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" loading={confirm.isPending}>
           {t("twoStep.confirm")}

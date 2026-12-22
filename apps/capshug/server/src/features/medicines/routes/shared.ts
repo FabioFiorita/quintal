@@ -12,7 +12,7 @@ import {
 } from "@capshug/contracts";
 import { z } from "@hono/zod-openapi";
 import type { Context } from "hono";
-import { createMiddleware } from "hono/factory";
+import { defineMiddleware } from "hono/handler";
 import type { AiContext } from "@quintal/ai/server";
 import {
   describeErrors,
@@ -138,7 +138,7 @@ export async function medicinesContext(
 const refuse = (code: AccountRefusal) => new MedicinesError(code);
 
 function openMedicines(access: MedicinesAccess) {
-  return createMiddleware<MedicinesEnv>(async (context, next) => {
+  return defineMiddleware<MedicinesEnv>(async (context, next) => {
     context.set("medicines", await medicinesContext(context, access));
     await next();
   });

@@ -15,6 +15,8 @@ const sortLabels = {
   name: "sort.name",
 } as const satisfies Record<ItemSort, string>;
 
+const sortLabel = (by: ItemSort) => sortLabels[by];
+
 const directions = {
   manual: undefined,
   created: ["sort.oldestFirst", "sort.newestFirst"],
@@ -48,7 +50,7 @@ export function SortSheet<By extends ItemSort>({
       {options.map((by) => (
         <SheetOption
           key={by}
-          label={t(sortLabels[by as ItemSort])}
+          label={t(sortLabel(by))}
           selected={sort.by === by}
           onPress={() => onChange({ by, ascending: by === "manual" ? true : sort.ascending })}
         />

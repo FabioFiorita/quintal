@@ -68,8 +68,8 @@ export function cacheTests(test: ClientTest) {
     const list = await listOf("simple");
     const detail = listQueryOptions(client, list.id);
     const before = createTastikQueryClient(client);
-    await before.fetchQuery(sessionQueryOptions(client));
-    await before.fetchQuery(detail);
+    await before.query(sessionQueryOptions(client));
+    await before.query(detail);
     const stopBefore = await keepOffline(before, storage, { throttleTime: 0 });
     onlineManager.setOnline(false);
     try {

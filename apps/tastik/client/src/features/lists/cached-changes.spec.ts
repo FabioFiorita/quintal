@@ -473,8 +473,8 @@ test("keeps the latest visibility choice when the first save is slow", async () 
 test("a refused view change leaves another list's new count alone", async () => {
   const { client, queryClient, listId, detail } = await openGroceries({ live: true });
   const other = await client.createList({ id: client.newId(), kind: "simple", name: "Kitchen" });
-  await queryClient.fetchQuery(listsQueryOptions(client));
-  await queryClient.fetchQuery(listQueryOptions(client, other.id));
+  await queryClient.query(listsQueryOptions(client));
+  await queryClient.query(listQueryOptions(client, other.id));
   const refusal = Promise.withResolvers<never>();
   vi.spyOn(client, "updateListPreferences").mockImplementationOnce(() => refusal.promise);
   const saving = send(queryClient, updateListPreferencesMutationOptions(client), {

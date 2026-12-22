@@ -310,9 +310,9 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
           element.scrollWidth > element.clientWidth + 1 &&
           getComputedStyle(element).overflowX !== "visible",
       );
-      expect(overflowing.map((element) => `${element.className} ${element.textContent}`)).toEqual(
-        [],
-      );
+      expect(
+        overflowing.map((element) => `${element.getAttribute("class")} ${element.textContent}`),
+      ).toEqual([]);
     }
     expect(document.documentElement.scrollWidth).toBe(width);
   });

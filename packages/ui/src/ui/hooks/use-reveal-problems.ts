@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type RefObject } from "react";
+import { useEffectEvent, useLayoutEffect, useRef, type RefObject } from "react";
 import type { HostInstance, ScrollViewInstance } from "react-native";
 
 const roomAboveProblem = 120;
@@ -52,12 +52,14 @@ export function useRevealProblems(
     }
   }
 
-  useLayoutEffect(() => {
+  const attempted = useEffectEvent((count: number) => {
     waitingForLayout.current = false;
-    if (attempt === 0 || spots.size === 0) return;
+    if (count === 0 || spots.size === 0) return;
     if (content.current?.offsetHeight === laidOutHeight.current) reveal();
     else waitingForLayout.current = true;
-  }, [attempt]);
+  });
+
+  useLayoutEffect(() => attempted(attempt), [attempt]);
 
   return function contentLaidOut() {
     laidOutHeight.current = content.current?.offsetHeight ?? 0;

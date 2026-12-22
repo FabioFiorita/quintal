@@ -22,7 +22,7 @@ function list(n: number, fields: Partial<Record<string, OldRow[string]>>): OldRo
     updated_at: june(n),
     created_at: june(n),
     ...fields,
-  } as OldRow;
+  };
 }
 
 function item(n: number, list: number, fields: Partial<Record<string, OldRow[string]>>): OldRow {
@@ -41,7 +41,7 @@ function item(n: number, list: number, fields: Partial<Record<string, OldRow[str
     updated_at: june(list, 11) + n,
     created_at: june(list, 11) + n,
     ...fields,
-  } as OldRow;
+  };
 }
 
 const tag = (n: number, list: number, name: string): OldRow => ({

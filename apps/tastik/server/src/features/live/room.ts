@@ -5,7 +5,7 @@ import type { LiveRooms } from "./socket.ts";
 export class ListRoom extends DurableObject {
   override async fetch(request: Request) {
     const accountId = new URL(request.url).searchParams.get("account") ?? "";
-    const [client, server] = Object.values(new WebSocketPair());
+    const { 0: client, 1: server } = new WebSocketPair();
     this.ctx.acceptWebSocket(server, [accountId]);
     return new Response(null, { status: 101, webSocket: client });
   }

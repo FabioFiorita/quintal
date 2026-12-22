@@ -62,7 +62,7 @@ function tool<Schema extends z.ZodType>(definition: {
   input: Schema;
   run(context: ToolContext, input: z.output<Schema>): Promise<Record<string, unknown>>;
 }): Tool {
-  return definition as Tool;
+  return definition;
 }
 
 function distinctNames(names: string[]) {
