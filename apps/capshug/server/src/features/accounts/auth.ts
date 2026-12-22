@@ -10,6 +10,7 @@ export function capshugAuth({
   deleteAccountData,
   socialSignIn,
   onDevicesSignedOut,
+  waitUntil,
 }: Pick<
   AuthOptions,
   | "database"
@@ -18,6 +19,7 @@ export function capshugAuth({
   | "deleteAccountData"
   | "socialSignIn"
   | "onDevicesSignedOut"
+  | "waitUntil"
 > & {
   origin: string;
 }) {
@@ -32,5 +34,6 @@ export function capshugAuth({
     deleteAccountData,
     socialSignIn,
     onDevicesSignedOut,
+    waitUntil,
   });
 }

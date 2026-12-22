@@ -119,10 +119,12 @@ export async function createAuthTestServer({
   onAccountEmail,
   socialSignIn = testSocialProviders,
   onDevicesSignedOut,
+  waitUntil,
 }: {
   onAccountEmail?: (message: AccountEmail) => void;
   socialSignIn?: SocialSignInOptions;
   onDevicesSignedOut?: OnDevicesSignedOut;
+  waitUntil?: (work: Promise<unknown>) => void;
 } = {}) {
   const database = emptyTestDatabase<Parameters<typeof accountStore>[0]>();
   await database.migrate(authTables());
@@ -143,6 +145,7 @@ export async function createAuthTestServer({
     deleteAccountData: async () => {},
     socialSignIn,
     onDevicesSignedOut,
+    waitUntil,
     desktopSignIn: {
       returnTo: testDesktopReturn,
       page: desktopSignInPage({

@@ -20,12 +20,10 @@ describe("local server error reporting", () => {
 test("a request failure is reported once, with its route pattern and method, never the address", () => {
   const { reporting, read } = createLocalServerErrorReporting(() => {});
   const failure = new Error("D1 is down");
-  const request = { method: "PATCH", routePath: "/api/medicines/:medicineId" };
-  reportRequestError(reporting, request, failure);
-  reportRequestError(reporting, request, failure);
-  expect(read()).toEqual([
-    { type: "Error", causes: [], where: "request", task: "PATCH /api/medicines/:medicineId" },
-  ]);
+  const task = "PATCH /api/medicines/:medicineId";
+  reportRequestError(reporting, task, failure);
+  reportRequestError(reporting, task, failure);
+  expect(read()).toEqual([{ type: "Error", causes: [], where: "request", task }]);
 });
 
 test("a failed job is reported and still fails, so the platform sees it too", async () => {

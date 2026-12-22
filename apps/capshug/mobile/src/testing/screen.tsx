@@ -139,6 +139,8 @@ export function useTestScreen() {
     const errorReporting = createLocalErrorReporting(errorContextSchema);
     const reporting = errorReporting.reporting;
     const queryClient = createAppQueryClient(client);
+    const { queries } = queryClient.getDefaultOptions();
+    queryClient.setDefaultOptions({ queries: { ...queries, retry: false } });
     forgetJourneyOnSignOut(queryClient, sessionQueryOptions(client).queryKey, onboarding);
     forgetJourneyOnSignOut(queryClient, sessionQueryOptions(client).queryKey, firstMedicine);
     const storeReview = createLocalStoreReview();

@@ -41,7 +41,7 @@ export function testServerErrorReporting(create: () => ServerRecorder) {
     expect(String(failure)).toContain(marker);
     const { reporting, read, sent } = create();
 
-    reportRequestError(reporting, { method: "POST", routePath: "/api/medicines" }, failure);
+    reportRequestError(reporting, "POST /api/medicines", failure);
 
     await expect.poll(read).toHaveLength(1);
     const payload = await sent();

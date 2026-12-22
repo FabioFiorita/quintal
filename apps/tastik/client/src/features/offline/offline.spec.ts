@@ -429,7 +429,9 @@ test("a session check that fails to connect keeps the lists for the next launch"
 test("a server error is not taken for being signed out", async () => {
   await queryClient.fetchQuery(sessionQueryOptions(client));
   client.failNext("listLists", new TastikApiError(503, { error: "not_signed_in" }));
-  await expect(queryClient.fetchQuery(listsQueryOptions(client))).rejects.toThrow();
+  await expect(
+    queryClient.fetchQuery({ ...listsQueryOptions(client), retry: false }),
+  ).rejects.toThrow();
   expect(queryClient.getQueryData(sessionKey)).not.toBeNull();
   expect(queryClient.getQueryData(listQueryOptions(client, listId).queryKey)).toBeDefined();
 });
