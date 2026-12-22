@@ -9,15 +9,15 @@ struct MedicineEntity: IndexedEntity {
   static let defaultQuery = MedicineQuery()
 
   let id: String
-  let name: String
+  let label: String
 
   init(_ medicine: WidgetMedicine) {
     id = medicine.id
-    name = medicine.name
+    label = medicine.label
   }
 
   var displayRepresentation: DisplayRepresentation {
-    DisplayRepresentation(title: "\(name)")
+    DisplayRepresentation(title: "\(label)")
   }
 }
 
@@ -28,7 +28,7 @@ struct MedicineQuery: EntityStringQuery {
 
   func entities(matching string: String) async throws -> [MedicineEntity] {
     await medicines().filter {
-      $0.name.range(of: string, options: [.caseInsensitive, .diacriticInsensitive]) != nil
+      $0.label.range(of: string, options: [.caseInsensitive, .diacriticInsensitive]) != nil
     }
   }
 

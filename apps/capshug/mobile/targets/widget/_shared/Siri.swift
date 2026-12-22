@@ -53,14 +53,14 @@ struct LogDoseIntent: AppIntent {
   func perform() async throws -> some IntentResult & ProvidesDialog {
     let snapshot = try await Siri.freshSnapshot()
     let chosen = try Siri.medicine(medicine.id, in: snapshot)
-    if chosen.paused { throw SiriReply("siri.medicinePaused", chosen.name) }
+    if chosen.paused { throw SiriReply("siri.medicinePaused", chosen.label) }
     if let dose = Siri.doseToday(of: chosen.id, in: snapshot) {
       if snapshot.subscriptionRequired { throw SiriReply("widget.subscribe") }
       guard dose.canTake(at: .now) else { throw SiriReply("siri.reviewDose") }
       switch await NextMedicine.take(doses: [AlarmDose(id: dose.id, version: dose.version)]) {
       case .taken:
         WidgetCenter.shared.reloadAllTimelines()
-        return .result(dialog: Siri.dialog("siri.recorded", chosen.name))
+        return .result(dialog: Siri.dialog("siri.recorded", chosen.label))
       case .signedOut:
         throw SiriReply("widget.signIn")
       case .problem(.subscribe):
@@ -71,11 +71,11 @@ struct LogDoseIntent: AppIntent {
         throw SiriReply("siri.failed")
       }
     }
-    guard chosen.asNeeded else { throw SiriReply("siri.noDoseToday", chosen.name) }
+    guard chosen.asNeeded else { throw SiriReply("siri.noDoseToday", chosen.label) }
     guard let amount, amount > 0 else { throw $amount.needsValueError() }
     _ = try await NextMedicine.store.change(
       "POST", "api/medicines/\(chosen.id)/doses", LogDose(id: Siri.newId(), amount: amount))
-    return .result(dialog: Siri.dialog("siri.recorded", chosen.name))
+    return .result(dialog: Siri.dialog("siri.recorded", chosen.label))
   }
 }
 
@@ -111,7 +111,7 @@ struct RefillIntent: AppIntent {
       "POST", "api/medicines/\(chosen.id)/stock", refill)
     let stock = (try? JSONDecoder().decode(RefilledMedicine.self, from: data))?.stock
     return .result(
-      dialog: Siri.dialog("siri.refilled", chosen.name, (stock ?? quantity).formatted()))
+      dialog: Siri.dialog("siri.refilled", chosen.label, (stock ?? quantity).formatted()))
   }
 }
 
@@ -150,7 +150,7 @@ struct RunningLowIntent: AppIntent {
 
   func perform() async throws -> some IntentResult & ProvidesDialog {
     let snapshot = try await Siri.freshSnapshot()
-    let low = (snapshot.medicines ?? []).filter(\.runningLow).map(\.name)
+    let low = (snapshot.medicines ?? []).filter(\.runningLow).map(\.label)
     switch low.count {
     case 0:
       return .result(dialog: Siri.dialog("siri.nothingLow"))
@@ -175,10 +175,10 @@ struct PauseMedicineIntent: AppIntent {
   func perform() async throws -> some IntentResult & ProvidesDialog {
     let snapshot = try await Siri.freshSnapshot()
     let chosen = try Siri.medicine(medicine.id, in: snapshot)
-    try await requestConfirmation(dialog: Siri.dialog("siri.confirmPause", chosen.name))
+    try await requestConfirmation(dialog: Siri.dialog("siri.confirmPause", chosen.label))
     _ = try await NextMedicine.store.change(
       "POST", "api/medicines/\(chosen.id)/pause", PauseIndefinitely())
-    return .result(dialog: Siri.dialog("siri.paused", chosen.name))
+    return .result(dialog: Siri.dialog("siri.paused", chosen.label))
   }
 }
 
@@ -195,7 +195,7 @@ struct ResumeMedicineIntent: AppIntent {
     let snapshot = try await Siri.freshSnapshot()
     let chosen = try Siri.medicine(medicine.id, in: snapshot)
     _ = try await NextMedicine.store.change("POST", "api/medicines/\(chosen.id)/resume")
-    return .result(dialog: Siri.dialog("siri.resumed", chosen.name))
+    return .result(dialog: Siri.dialog("siri.resumed", chosen.label))
   }
 }
 
@@ -263,7 +263,7 @@ struct CapshugShortcuts: AppShortcutsProvider {
 final class CapshugShortcutsRefresh: NSObject, AppShortcutsRefresh {
   static func refresh() {
     let medicines = NextMedicine.store.saved()?.snapshot.medicines ?? []
-    guard AppShortcutNames.changed(to: medicines.map { "\($0.id) \($0.name)" }) else { return }
+    guard AppShortcutNames.changed(to: medicines.map { "\($0.id) \($0.label)" }) else { return }
     CapshugShortcuts.updateAppShortcutParameters()
     Task { await Spotlight.show(medicines.map(MedicineEntity.init)) { "/medicines/\($0.id)" } }
   }

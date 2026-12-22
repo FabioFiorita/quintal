@@ -4,14 +4,14 @@ import WidgetKit
 
 private enum Sample {
   static let medicine = WidgetMedicine(
-    id: "a", name: "Losartana", paused: false, asNeeded: false, stock: 12, stockUnit: "pill",
+    id: "a", name: "Losartana", person: "Mãe", paused: false, asNeeded: false, stock: 12, stockUnit: "pill",
     runningLow: false, runsOut: .inDays(12))
   static let now = Date.now
   static let open = OpenDoses(
     doses: [
       WidgetDose(
         id: "dose", version: 1, medicineId: medicine.id, name: medicine.name,
-        localDue: "08:00", dueAt: now.addingTimeInterval(600), missedAt: nil,
+        personId: "mother", person: medicine.person, localDue: "08:00", dueAt: now.addingTimeInterval(600), missedAt: nil,
         takeFrom: now.addingTimeInterval(-1200), takeUntil: nil)
     ],
     calendar: .current, date: now,

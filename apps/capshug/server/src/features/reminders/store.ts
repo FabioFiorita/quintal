@@ -16,6 +16,7 @@ import {
   sql,
 } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
+import { alias } from "drizzle-orm/sqlite-core";
 import { user } from "@quintal/auth/server";
 import { boundParametersPerQuery, chunks, runBatch } from "../../integrations/d1/store.ts";
 import { legacyImports } from "../imports/tables.ts";
@@ -37,6 +38,12 @@ const deviceColumns = {
   createdAt: devices.createdAt,
   updatedAt: devices.updatedAt,
 };
+
+const otherPersonName = sql<
+  string | null
+>`case when ${people.isSelf} then null else ${people.name} end`;
+
+const holders = alias(people, "holders");
 
 export function reminderStore(binding: D1Database): ReminderStore {
   const db = drizzle(binding);
@@ -178,6 +185,8 @@ export function reminderStore(binding: D1Database): ReminderStore {
           doseId: doses.id,
           version: doses.version,
           accountId: people.accountId,
+          personId: people.id,
+          person: otherPersonName,
           medicineId: medicines.id,
           name: medicines.name,
           form: medicines.form,
@@ -347,13 +356,15 @@ export function reminderStore(binding: D1Database): ReminderStore {
       return db
         .select({
           personId: people.id,
+          person: otherPersonName,
           accountId: people.accountId,
           timeZone: people.timeZone,
-          lowStockAlerts: people.lowStockAlerts,
+          lowStockAlerts: holders.lowStockAlerts,
           hasDevices,
         })
         .from(people)
-        .where(and(lte(people.nextDailyNoticeAt, now), eq(people.isSelf, true)))
+        .innerJoin(holders, and(eq(holders.accountId, people.accountId), eq(holders.isSelf, true)))
+        .where(lte(people.nextDailyNoticeAt, now))
         .orderBy(asc(people.nextDailyNoticeAt))
         .limit(limit);
     },

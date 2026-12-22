@@ -2,27 +2,33 @@ import { limits, type Dose, type Medicine, type Today } from "@capshug/contracts
 import { expect, test } from "vitest";
 import { coveredDoses, planAlarms } from "./plan.ts";
 
-type AlarmMedicine = Pick<Medicine, "id" | "alert" | "form" | "status">;
+type AlarmMedicine = Pick<Medicine, "id" | "personId" | "alert" | "form" | "status">;
+const ana = "00000000-0000-4000-8000-0000000000c1";
+const mother = "00000000-0000-4000-8000-0000000000c2";
 const varfarina: AlarmMedicine = {
   id: "00000000-0000-4000-8000-0000000000a1",
+  personId: ana,
   alert: "alarm",
   form: "pill",
   status: "active",
 };
 const insulina: AlarmMedicine = {
   id: "00000000-0000-4000-8000-0000000000a2",
+  personId: ana,
   alert: "alarm",
   form: "injection",
   status: "active",
 };
 const losartana: AlarmMedicine = {
   id: "00000000-0000-4000-8000-0000000000a3",
+  personId: ana,
   alert: "notification",
   form: "pill",
   status: "active",
 };
 const paused: AlarmMedicine = {
   id: "00000000-0000-4000-8000-0000000000a4",
+  personId: ana,
   alert: "alarm",
   form: "pill",
   status: "paused",
@@ -81,6 +87,7 @@ test("REM-9: the next three days of Alarm doses, one alarm per time, and the dos
   expect(plans).toEqual([
     {
       id: noonPill.id,
+      personId: ana,
       at: "2026-12-04T12:00:00.000Z",
       doses: [
         { id: noonPill.id, version: 1 },
@@ -92,6 +99,7 @@ test("REM-9: the next three days of Alarm doses, one alarm per time, and the dos
     },
     {
       id: thirdDayEight.id,
+      personId: ana,
       at: "2026-12-07T08:00:00.000Z",
       doses: [{ id: thirdDayEight.id, version: 1 }],
       medicineIds: [varfarina.id],
@@ -150,4 +158,17 @@ test("REM-10: an alarm carries the same review boundary as Today", () => {
     { id: noon.id, version: 1, reviewAt: "2026-12-04T19:12:00.000Z" },
     { id: other.id, version: 1 },
   ]);
+});
+
+test("PPL-2: two people's doses at one time ring as one alarm each, so taking one leaves the other", () => {
+  const hers = { ...varfarina, id: "00000000-0000-4000-8000-0000000000a5", personId: mother };
+  const own = dose(varfarina.id, "2026-12-04T12:00:00.000Z");
+  const herDose = dose(hers.id, "2026-12-04T12:00:00.000Z");
+  const plans = planAlarms([day([own, herDose])], [...medicines, hers], now);
+  expect(plans.map(({ id, personId, doses }) => [id, personId, doses.map(({ id }) => id)])).toEqual(
+    [
+      [own.id, ana, [own.id]],
+      [herDose.id, mother, [herDose.id]],
+    ],
+  );
 });

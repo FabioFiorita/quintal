@@ -18,6 +18,7 @@ import {
   nextDoseTooClose,
   noticeGroups,
   noticeMove,
+  personKey,
   type Delivery,
   type DueNotice,
   type NoticeGroup,
@@ -81,6 +82,7 @@ async function groupNotices(
       group.accountId,
       followUpAt(group.dueAt),
       followUpAt(followUpAt(group.dueAt)),
+      group.personId,
     );
     const others = upcoming.filter(({ source }) => source === "schedule").map(({ dueAt }) => dueAt);
     return nextDoseTooClose(group, others) ? [] : group.notices;
@@ -167,10 +169,14 @@ async function sendDoseNotices(context: ReminderJobContext, now: string) {
 
 async function dailyNotices(
   context: ReminderJobContext,
-  person: Pick<PersonForDailyNotice, "accountId" | "timeZone" | "lowStockAlerts">,
+  person: PersonForDailyNotice,
   now: string,
 ): Promise<Outgoing[]> {
-  const states = await context.medicines.medicines(person.accountId, dosesSince(now));
+  const states = await context.medicines.medicines(
+    person.accountId,
+    dosesSince(now),
+    person.personId,
+  );
   const medicines = states
     .map((state) => medicineOf(state, now))
     .filter(({ status }) => status !== "archived");
@@ -196,8 +202,8 @@ async function dailyNotices(
             {
               ...base,
               kind: "low_stock" as const,
-              key: `low_stock:${today}`,
-              message: lowStockNotice(t, low, device),
+              key: personKey(`low_stock:${today}`, person),
+              message: lowStockNotice(t, low, person.person, device),
             },
           ]
         : []),
@@ -205,7 +211,7 @@ async function dailyNotices(
         ...base,
         kind: "course_end" as const,
         key: `course_end:${medicine.id}:${today}`,
-        message: courseEndNotice(t, medicine, device),
+        message: courseEndNotice(t, medicine, person.person, device),
       })),
     ];
   });

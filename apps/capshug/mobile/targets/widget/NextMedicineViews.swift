@@ -13,7 +13,7 @@ struct NextMedicineView: View {
     case (.nothingToTake, _):
       WidgetMessage("widget.nothingToTake")
     case let (.doses(open), .accessoryInline):
-      Text(verbatim: "\(open.next.dueAt.formatted(time(open.timeZone))) · \(open.next.name)")
+      Text(verbatim: inlineText(open))
     case let (.doses(open), .accessoryRectangular):
       NextDoseRectangular(open: open)
     case let (.doses(open), .systemMedium):
@@ -40,6 +40,19 @@ private func problemText(_ problem: TakeProblem) -> LocalizedStringKey {
   }
 }
 
+private func inlineText(_ open: OpenDoses) -> String {
+  [open.next.dueAt.formatted(time(open.timeZone)), open.next.person, open.next.name]
+    .compactMap { $0 }
+    .joined(separator: " · ")
+}
+
+/// "Mãe · Tomorrow", whichever of the two apply.
+private func detailText(_ dose: WidgetDose, in open: OpenDoses) -> String? {
+  let details = [dose.person, open.isTomorrow(dose) ? String(localized: "widget.tomorrow") : nil]
+    .compactMap { $0 }
+  return details.isEmpty ? nil : details.joined(separator: " · ")
+}
+
 private func moreText(_ more: Int) -> String {
   String(format: String(localized: "widget.more"), String(more))
 }
@@ -53,8 +66,9 @@ private struct NextDoseSmall: View {
     let more = open.dueNext.count - 1
     VStack(alignment: .leading, spacing: 4) {
       VStack(alignment: .leading, spacing: 4) {
-        if open.isTomorrow(dose) {
-          Text("widget.tomorrow")
+        if let detail = detailText(dose, in: open) {
+          Text(verbatim: detail)
+            .lineLimit(1)
             .font(.caption)
             .foregroundStyle(.secondary)
         }
@@ -153,8 +167,9 @@ private struct DoseRow: View {
         Text(dose.name)
           .font(.subheadline.weight(.semibold))
           .lineLimit(1)
-        if open.isTomorrow(dose) {
-          Text("widget.tomorrow")
+        if let detail = detailText(dose, in: open) {
+          Text(verbatim: detail)
+            .lineLimit(1)
             .font(.caption2)
             .foregroundStyle(.secondary)
         }
@@ -186,8 +201,9 @@ private struct NextDoseRectangular: View {
         Text(dose.dueAt, format: time(open.timeZone))
           .font(.headline)
           .widgetAccentable()
-        if open.isTomorrow(dose) {
-          Text("widget.tomorrow")
+        if let detail = detailText(dose, in: open) {
+          Text(verbatim: detail)
+            .lineLimit(1)
             .font(.caption)
             .foregroundStyle(.secondary)
         }

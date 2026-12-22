@@ -10,6 +10,7 @@ export interface SignedOutDevices {
 
 export interface PersonForDailyNotice {
   personId: string;
+  person: string | null;
   accountId: string;
   timeZone: string;
   hasDevices: boolean;

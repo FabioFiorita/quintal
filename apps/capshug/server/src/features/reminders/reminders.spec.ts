@@ -4,6 +4,7 @@ import {
   type Device,
   type DoseChanges,
   type Medicine,
+  type Person,
   type RegisterDevice,
   type ReminderPreferences,
   type ScheduleInput,
@@ -1585,5 +1586,105 @@ test("REM-5: use the first review time in the group and recalculate after a part
   expect(server.push.sent.at(-1)?.data).toMatchObject({
     kind: "doses_follow_up",
     reviewAt: minutesAfter(eightAm, 540),
+  });
+});
+
+describe("PPL-2: reminders for several people in one account", () => {
+  async function addPerson(token: string, name: string) {
+    const response = await server.fetch(`${testOrigin}/api/people`, {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${token}`,
+        "content-type": "application/json",
+        [timeZoneHeader]: saoPaulo,
+      },
+      body: JSON.stringify({ id: crypto.randomUUID(), name }),
+    });
+    expect(response.status).toBe(201);
+    return (await response.json()) as Person;
+  }
+
+  const titles = () =>
+    server.push.sent
+      .splice(0)
+      .map((message) => (message.kind === "silent" ? null : [message.title, message.body]));
+
+  test("two people's doses at one time come as one reminder each, named, with only that person's doses", async () => {
+    const ana = await signUp();
+    const own = await create(ana.token, "Losartana");
+    const mother = await addPerson(ana.token, "Mãe");
+    const hers = await create(ana.token, "Losartana", { personId: mother.id });
+    await register(ana.token);
+    await register(ana.token, { language: "pt-BR" });
+    const [ownDose, herDose] = [own, hers].map(
+      async ({ id }) => (await dueDoses(ana.token)).find(({ medicineId }) => medicineId === id)?.id,
+    );
+
+    await runAt(eightAm);
+    const doses = server.push.sent.map((message) =>
+      message.data.kind === "doses_due" ? message.data.doses.map(({ id }) => id) : [],
+    );
+    expect(doses.sort()).toEqual(
+      [[await ownDose], [await ownDose], [await herDose], [await herDose]].sort(),
+    );
+    expect(titles().sort()).toEqual([
+      ["Está na hora de tomar Losartana", "Tomar 1 comprimido de Losartana."],
+      ["It's time to take Losartana", "Take 1 pill of Losartana."],
+      ["Mãe: hora de tomar Losartana", "1 comprimido de Losartana"],
+      ["Mãe: time to take Losartana", "1 pill of Losartana"],
+    ]);
+
+    await take(ana.token, [own]);
+    server.push.sent.length = 0;
+    await runAt(minutesAfter(eightAm, 30));
+    expect(titles()).toEqual([
+      ["Mãe: was Losartana taken?", "1 pill was due at 8:00 AM."],
+      ["Mãe: já tomou Losartana?", "Era para tomar 1 comprimido às 8:00."],
+    ]);
+  });
+
+  test("one person's next dose never drops another person's follow-up", async () => {
+    const ana = await signUp();
+    const mother = await addPerson(ana.token, "Mãe");
+    await create(ana.token, "Varfarina", { schedules: [daily(["08:40"])] });
+    await create(ana.token, "Losartana", { personId: mother.id });
+    await create(ana.token, "Metformina", { personId: mother.id });
+    await register(ana.token);
+
+    await runAt(eightAm);
+    expect(titles()).toEqual([
+      ["Mãe: time to take the medicines", "1 pill of Losartana\n1 pill of Metformina"],
+    ]);
+    await runAt(minutesAfter(eightAm, 30));
+    expect(titles().map((message) => message?.[0])).toEqual(["Mãe: were the medicines taken?"]);
+  });
+
+  test("at 10:00 each person's low stock and ending course come once, and the holder's switch covers everyone", async () => {
+    const ana = await signUp();
+    const mother = await addPerson(ana.token, "Mãe");
+    await create(ana.token, "Losartana", { stock: 3 });
+    await create(ana.token, "Metformina", {
+      stock: 3,
+      personId: mother.id,
+      courseEndsAt: "2026-12-06T03:00:00.000Z",
+    });
+    await register(ana.token);
+
+    await runAt("2026-12-04T13:00:00.000Z");
+    const daily10 = () =>
+      titles()
+        .map((message) => message?.[0])
+        .filter((title) => !title?.includes("take") && !title?.includes("taken"))
+        .sort();
+    expect(daily10()).toEqual([
+      "Mãe: Metformina ends tomorrow",
+      "Mãe: time to refill Metformina",
+      "Time to refill Losartana",
+    ]);
+
+    const off = await call(ana.token, "PATCH", "/reminders/preferences", { lowStockAlerts: false });
+    expect(off.status).toBe(200);
+    await runAt("2026-12-05T13:00:00.000Z");
+    expect(daily10()).toEqual([]);
   });
 });

@@ -14462,6 +14462,15 @@
                             "type": "string",
                             "description": "The medicine's name."
                           },
+                          "personId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "description": "Doses due together are offered one person at a time."
+                          },
+                          "person": {
+                            "type": ["string", "null"],
+                            "description": "Who takes it, by the name the account holder gave them; null for the holder."
+                          },
                           "localDue": {
                             "type": "string",
                             "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$",
@@ -14492,6 +14501,8 @@
                           "version",
                           "medicineId",
                           "name",
+                          "personId",
+                          "person",
                           "localDue",
                           "dueAt",
                           "takeFrom",
@@ -14512,6 +14523,10 @@
                           },
                           "name": {
                             "type": "string"
+                          },
+                          "person": {
+                            "type": ["string", "null"],
+                            "description": "Who takes it, by the name the account holder gave them; null for the holder."
                           },
                           "paused": {
                             "type": "boolean",
@@ -14603,6 +14618,7 @@
                         "required": [
                           "id",
                           "name",
+                          "person",
                           "paused",
                           "asNeeded",
                           "stock",

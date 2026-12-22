@@ -7,6 +7,10 @@ struct WidgetDose: Codable, Hashable, Sendable {
   let version: Int
   let medicineId: String
   let name: String
+  /// Missing in a snapshot an older app wrote.
+  let personId: String?
+  /// Who takes it, when it isn't the account holder.
+  let person: String?
   let localDue: String
   let dueAt: Date
   let missedAt: Date?
@@ -57,6 +61,8 @@ enum RunsOut: Codable, Hashable, Sendable {
 struct WidgetMedicine: Codable, Hashable, Sendable {
   let id: String
   let name: String
+  /// Who takes it, when it isn't the account holder.
+  let person: String?
   let paused: Bool
   let asNeeded: Bool
   let stock: Double?
@@ -64,6 +70,9 @@ struct WidgetMedicine: Codable, Hashable, Sendable {
   let stockUnit: String?
   let runningLow: Bool
   let runsOut: RunsOut?
+
+  /// "Losartana (Mãe)", so two people's Losartana can be told apart.
+  var label: String { person.map { "\(name) (\($0))" } ?? name }
 }
 
 struct WidgetSnapshot: Codable, Sendable {
@@ -120,8 +129,10 @@ struct OpenDoses {
   let problemDoseId: String?
 
   var next: WidgetDose { doses[0] }
-  /// The doses due at the same time as the next one: the ones Take is for.
-  var dueNext: [WidgetDose] { doses.filter { $0.dueAt == next.dueAt } }
+  /// The same person's doses due at the same time as the next one: the ones Take is for.
+  var dueNext: [WidgetDose] {
+    doses.filter { $0.dueAt == next.dueAt && $0.personId == next.personId }
+  }
   var timeZone: TimeZone { calendar.timeZone }
   func canTake(_ dose: WidgetDose) -> Bool {
     problem != .subscribe && dose.canTake(at: date)
