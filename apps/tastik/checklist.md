@@ -69,6 +69,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 - Surfaces: web, ios, desktop, server
 - Check: server: turn it on → a password sign-in without a code is refused; a valid code signs in; each backup code works once.
   - web: turn it on with a code generated from the shown secret → sign out → sign in asks for the code.
+  - web: with the backup codes on screen, a click outside the Account window → the codes stay.
 
 ### ACC-15 Add a way to sign in
 
