@@ -1,15 +1,15 @@
 import type en from "../en/translation.ts";
 
 export default {
-  "meta.title": "Tastik: listas que marcam, contam, somam e avançam",
+  "meta.title": "Tastik: listas compartilhadas de mercado, mala e contas",
   "meta.description":
-    "Marque o que já foi, conte, some ou passe as coisas de uma etapa para outra, em listas sem data.",
+    "Listas para o mercado, a viagem, a conta dividida e os projetos da casa. Elas marcam, contam e somam, sem prazos e sem lembretes.",
   "nav.home": "Início do Tastik",
   "nav.language": "English",
   "nav.skip": "Pular para o conteúdo",
-  "hero.title": "Listas que marcam, contam, somam e avançam.",
+  "hero.title": "Tem coisa que é só uma lista.",
   "hero.lead":
-    "Do mercado à conta do churrasco, cada lista funciona do jeito que precisa, no celular e no computador.",
+    "O mercado, a mala, a conta do churrasco. O Tastik marca, conta e soma, sem prazos e sem lembretes.",
   "try.kinds": "Tipo de lista",
   "try.kind.simple": "Simples",
   "try.kind.stepper": "Contador",
@@ -134,7 +134,7 @@ export default {
   "price.feature.assistant": "Seu assistente de IA também pode cuidar delas",
   "price.yearlyPlan": "Anual",
   "price.monthlyPlan": "Mensal",
-  "price.freeWeek": "7 dias grátis para quem tem direito",
+  "price.freeWeek": "7 dias grátis para novos assinantes",
   "price.perYear": "{{price}} por ano",
   "price.perMonth": "{{price}} por mês",
   "price.worksOut": "Sai a {{price}} por mês",
@@ -149,10 +149,10 @@ export default {
   "price.day7.what": "Começa o plano anual. Se cancelar até um dia antes, nada é cobrado.",
   "price.cancel": "Cancele quando quiser",
   "landing.start": "Começar",
-  "landing.trialNote": "Se tiver direito à oferta, teste o plano anual grátis por 7 dias.",
+  "landing.trialNote": "7 dias grátis no plano anual para novos assinantes. Cancele quando quiser.",
   "landing.appStore": "Baixar na App Store",
   "kinds.title": "Cinco tipos de lista, para tudo que você guarda.",
-  "kinds.lead": "Escolha o tipo quando criar a lista. Cada um se move do jeito das coisas dele.",
+  "kinds.lead": "Escolha um ao criar a lista.",
   "kinds.simple.line": "Para a mala, as tarefas da rua e tudo que você confere.",
   "kinds.stepper.line": "Cada linha guarda um número que você muda no + e no −.",
   "kinds.calculator.line": "O total soma os valores dos itens desmarcados.",
@@ -193,7 +193,7 @@ export default {
   "faq.cancel.answer":
     "Sim, quando quiser. Se assinou no iPhone ou no iPad, cancele nos ajustes da App Store. Se assinou na web, cancele em Conta, no Tastik. Depois que a assinatura acaba, suas listas continuam salvas e você ainda pode abri-las.",
   "final.title": "Crie sua primeira lista.",
-  "final.lead": "Escolha o plano mensal ou anual.",
+  "final.lead": "O mercado é um bom começo.",
   "footer.publisher": "Feito por Fábio Fiorita",
   "footer.assistants": "Para assistentes de IA",
   "md.links": "Links",
