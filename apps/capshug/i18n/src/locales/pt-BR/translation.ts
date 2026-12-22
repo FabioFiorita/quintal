@@ -1276,7 +1276,7 @@ export default {
     "A Lei Geral de Proteção de Dados (LGPD) trata remédios e doses como dados sensíveis de saúde. Você concorda com esse uso ao criar a conta e pode voltar atrás a qualquer momento, apagando a conta.",
   "privacy.ai.title": "Recursos de IA",
   "privacy.ai.1":
-    "Os recursos de IA são opcionais, e o Capshug pede sua permissão antes do primeiro uso. Se você permitir, o Capshug envia a um serviço de IA de terceiros a foto ou as mensagens que você usa para adicionar um remédio, com os dados do remédio que está sendo preenchido. Também envia nomes de remédios e estatísticas das doses para escrever os capítulos e resumos mensais do seu ritmo.",
+    "Os recursos de IA são opcionais, e o Capshug pede sua permissão antes do primeiro uso. Se você permitir, o Capshug envia a um serviço de IA de terceiros (o Claude, da Anthropic) a foto ou as mensagens que você usa para adicionar um remédio, com os dados do remédio que está sendo preenchido. Também envia nomes de remédios e estatísticas das doses para escrever os capítulos e resumos mensais do seu ritmo.",
   "privacy.ai.2":
     "O Capshug descarta a foto após a leitura. O serviço de IA pode guardar o que recebe por um tempo limitado, conforme os termos dele. Você pode desativar Recursos de IA em Ajustes e adicionar os remédios à mão.",
   "privacy.analytics.title": "Estatísticas de uso e erros",

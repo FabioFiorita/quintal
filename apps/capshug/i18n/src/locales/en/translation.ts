@@ -1257,7 +1257,7 @@ export default {
     "Brazil's data protection law (LGPD) treats medicines and doses as sensitive health information. You agree to this use when you create your account, and you can withdraw at any time by deleting it.",
   "privacy.ai.title": "AI features",
   "privacy.ai.1":
-    "AI features are optional, and Capshug asks before it first uses them. If you allow it, Capshug sends a third-party AI service the photo or the messages you use to add a medicine, along with the details of the medicine being filled in. It also sends medicine names and dose statistics to write your rhythm chapters and monthly summaries.",
+    "AI features are optional, and Capshug asks before it first uses them. If you allow it, Capshug sends a third-party AI service (Claude, by Anthropic) the photo or the messages you use to add a medicine, along with the details of the medicine being filled in. It also sends medicine names and dose statistics to write your rhythm chapters and monthly summaries.",
   "privacy.ai.2":
     "Capshug discards the photo after reading it. The AI service may keep what it receives for a limited time under its own terms. You can turn AI features off in Settings and add medicines by hand.",
   "privacy.analytics.title": "Usage and crash reports",
