@@ -55,12 +55,19 @@ function countsOf(detail: ListDetail): SummaryChange {
   });
 }
 
+function isLoading(queryClient: QueryClient, queryKey: QueryKey) {
+  return queryClient.isFetching({ queryKey, exact: true }) > 0;
+}
+
 export async function changeCachedList(
   queryClient: QueryClient,
   listId: string,
   change: (detail: ListDetail) => ListDetail,
   changeSummary?: SummaryChange,
 ): Promise<CachedListChange> {
+  if (isLoading(queryClient, listKey(listId)) || isLoading(queryClient, listsKey)) {
+    refreshListLater(queryClient, listId);
+  }
   const detail = await changeCachedQuery(queryClient, listKey(listId), change);
   const changed = queryClient.getQueryData<ListDetail>(listKey(listId));
   const summary = changeSummary ?? (changed ? countsOf(changed) : undefined);
