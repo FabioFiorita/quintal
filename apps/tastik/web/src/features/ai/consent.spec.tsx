@@ -26,14 +26,14 @@ const notAllowed = { enabled: true, consented: false };
 
 function countAiRequests(local: LocalClient, sent: string[]) {
   const smartAddItems = local.smartAddItems.bind(local);
-  const describeList = local.describeList.bind(local);
+  const chatList = local.chatList.bind(local);
   local.smartAddItems = (listId, input) => {
     sent.push(`smart add: ${input.note}`);
     return smartAddItems(listId, input);
   };
-  local.describeList = (input) => {
-    sent.push(`describe: ${input.description}`);
-    return describeList(input);
+  local.chatList = (input) => {
+    sent.push(`chat: ${input.message}`);
+    return chatList(input);
   };
 }
 
@@ -104,12 +104,12 @@ describe.each([
 
   test("Describe it asks first, links to the Privacy Policy and goes ahead on Allow", async () => {
     const sent: string[] = [];
-    const client = open("/", {
+    open("/", {
       locale,
       aiChoice: notAllowed,
       before: (local) => {
         countAiRequests(local, sent);
-        local.ai.answer(beachWeekend);
+        local.ai.answer({ list: beachWeekend, reply: "Here it is.", suggestions: [] });
       },
     });
     await page
@@ -117,8 +117,8 @@ describe.each([
       .first()
       .click();
     await button(t("listForm.byDescription")).click();
-    await page.getByRole("textbox", { name: t("lists.description") }).fill("Beach weekend");
-    await button(t("listForm.create")).click();
+    await page.getByRole("textbox", { name: t("listChat.message") }).fill("Beach weekend");
+    await button(t("listChat.send")).click();
     await expect
       .element(question().getByRole("link", { name: t("aiConsent.privacy") }))
       .toHaveAttribute(
@@ -131,10 +131,8 @@ describe.each([
     await question()
       .getByRole("button", { name: t("aiConsent.allow") })
       .click();
-    await expect
-      .poll(async () => (await client.listLists()).map(({ name }) => name))
-      .toEqual(["Beach weekend"]);
-    expect(sent).toEqual(["describe: Beach weekend"]);
+    await expect.element(page.getByText("Flip-flops")).toBeVisible();
+    expect(sent).toEqual(["chat: Beach weekend"]);
   });
 });
 
@@ -207,8 +205,8 @@ describe("sharing a browser", () => {
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await page.getByRole("button", { name: "New list" }).first().click();
     await page.getByRole("button", { name: "Describe it" }).click();
-    await page.getByRole("textbox", { name: translator("en")("lists.description") }).fill("Trip");
-    await page.getByRole("button", { name: "Create", exact: true }).click();
+    await page.getByRole("textbox", { name: "Message" }).fill("Trip");
+    await page.getByRole("button", { name: "Send message" }).click();
     await expect
       .poll(() => sent.length > 0 || page.getByRole("alertdialog").elements().length > 0)
       .toBe(true);

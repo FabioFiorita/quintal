@@ -1,33 +1,14 @@
 import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-testing/expo-router";
-import { TastikApiError } from "@tastik/client";
 import { v4Seed } from "@tastik/client/testing";
-import type { ItemDraft } from "@tastik/contracts";
 import { beforeEach, describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { NewListScreen } from "./screen.tsx";
 
-function draft(name: string): ItemDraft {
-  return { name, kind: null, count: null, amount: null, stage: null };
-}
-
-const beachWeekend = {
-  name: "Beach weekend",
-  kind: "simple",
-  icon: "luggage",
-  items: ["Sunscreen", "Towels", "Swimsuit", "Flip-flops"].map(draft),
-};
-
 describe("a new list on the phone", () => {
   const { show } = useTestScreen();
 
   beforeEach(() => forgetRouterNavigations());
-
-  async function describeList(description: string, labels = english) {
-    await page.getByRole("button", { name: labels.describe }).click();
-    await page.getByRole("textbox", { name: labels.description }).fill(description);
-    await page.getByRole("button", { name: labels.create, exact: true }).click();
-  }
 
   async function nameByHand(label = english.name) {
     await page.getByRole("button", { name: label, exact: true }).click();
@@ -47,132 +28,9 @@ describe("a new list on the phone", () => {
     await expect.element(problem).toBeVisible();
   });
 
-  test("Describe a list opens the list it made, with its items", async () => {
-    const { client, analytics } = await show(<NewListScreen />, {
-      before: async (local) => local.ai.answer(beachWeekend),
-    });
-    await describeList("Packing for a beach weekend");
-    await expect.poll(routerNavigations).toHaveLength(1);
-    const [list] = await client.listLists();
-    expect(routerNavigations()).toEqual([`/lists/${list?.id}`]);
-    expect(list).toMatchObject({ name: "Beach weekend", kind: "simple", itemCount: 4 });
-    expect(analytics.read()).toContainEqual(
-      expect.objectContaining({ event: "list_created", properties: { kind: "simple" } }),
-    );
-  });
-
-  test("shows the description being read while Tastik makes the list", async () => {
-    let release: () => void = () => undefined;
-    await show(<NewListScreen />, {
-      before: async (local) => {
-        local.ai.answer(beachWeekend);
-        release = local.holdNext("describeList");
-      },
-    });
-    await describeList("Packing for a beach weekend");
-    await expect.element(page.getByText("Packing for a beach weekend")).toBeVisible();
-    await expect
-      .element(page.getByRole("progressbar", { name: "Making your list" }))
-      .toBeInTheDocument();
-    await expect.element(page.getByText("Thinking of the items")).toBeVisible();
-    expect(page.getByRole("button", { name: english.create, exact: true }).query()).toBeNull();
-    release();
-    await expect.poll(routerNavigations).toHaveLength(1);
-  });
-
-  test("says AI features aren't available when the model fails, and a list can still be named", async () => {
-    const { client } = await show(<NewListScreen />);
-    await describeList("Packing for a beach weekend");
-    await expect
-      .element(
-        page.getByText(
-          "AI features aren't available right now. Create the list by name, or try again later.",
-        ),
-      )
-      .toBeVisible();
-    await expect
-      .element(page.getByRole("textbox", { name: english.description }))
-      .toHaveValue("Packing for a beach weekend");
-    expect(await client.listLists()).toEqual([]);
-    expect(routerNavigations()).toEqual([]);
-    await nameByHand();
-    await page.getByRole("textbox", { name: "List name" }).fill("Beach weekend");
-    await page.getByRole("button", { name: "Create", exact: true }).click();
-    await expect.poll(() => client.listLists()).toMatchObject([{ name: "Beach weekend" }]);
-  });
-
-  test("names the day the monthly limit resets", async () => {
-    await show(<NewListScreen />, {
-      before: async (local) =>
-        local.failNext(
-          "describeList",
-          new TastikApiError(429, {
-            error: "ai_limit_reached",
-            resetsAt: "2027-01-01T00:00:00.000Z",
-          }),
-        ),
-    });
-    await describeList("Packing for a beach weekend");
-    await expect
-      .element(page.getByText("You've reached this month's limit. It resets on January 1."))
-      .toBeVisible();
-  });
-
-  test("the description takes what was said from the mic in the field, and waits for Create", async () => {
-    const { client, speech } = await show(<NewListScreen />, {
-      before: async (local) => local.ai.answer(beachWeekend),
-      speech: { reply: { transcript: "for a beach weekend" } },
-    });
-    const description = page.getByRole("textbox", { name: english.description });
-    await description.fill("Packing");
-    await page.getByRole("button", { name: "Dictate" }).click();
-    await expect.element(description).toHaveValue("Packing for a beach weekend");
-    await expect
-      .element(page.getByRole("button", { name: "Dictate" }))
-      .toHaveAttribute("aria-selected", "false");
-    expect(speech.read()).toEqual([{ call: "listen", language: "en", locale: "en-US" }]);
-    expect(await client.listLists()).toEqual([]);
-    expect(routerNavigations()).toEqual([]);
-    await page.getByRole("button", { name: english.create, exact: true }).click();
-    await expect
-      .poll(async () => (await client.listLists()).map(({ name }) => name))
-      .toEqual(["Beach weekend"]);
-  });
-
-  test("shows it is listening, and stops listening on Name a list", async () => {
-    const { speech } = await show(<NewListScreen />);
-    await page.getByRole("button", { name: "Dictate" }).click();
-    await expect
-      .element(page.getByRole("button", { name: "Stop dictating" }))
-      .toHaveAttribute("aria-selected", "true");
-    await expect
-      .element(page.getByRole("textbox", { name: english.description }))
-      .toHaveAttribute("placeholder", "Listening…");
-    await nameByHand();
-    expect(speech.read()).toEqual([
-      { call: "listen", language: "en", locale: "en-US" },
-      { call: "cancel" },
-    ]);
-    await page.getByRole("button", { name: english.describe, exact: true }).click();
-    await expect
-      .element(page.getByRole("button", { name: "Dictate" }))
-      .toHaveAttribute("aria-selected", "false");
-    await expect
-      .element(page.getByRole("textbox", { name: english.description }))
-      .toHaveAttribute("placeholder", "Packing for a beach weekend");
-  });
-
-  test("says plainly when the microphone isn't allowed, until the person types", async () => {
-    await show(<NewListScreen />, { speech: { reply: { error: "permission_denied" } } });
-    await page.getByRole("button", { name: "Dictate" }).click();
-    await expect.element(page.getByText("Allow the microphone to dictate.")).toBeVisible();
-    await page.getByRole("textbox", { name: english.description }).fill("Packing");
-    expect(page.getByText("Allow the microphone to dictate.").query()).toBeNull();
-  });
-
   test("opens with no field focused, and Return doesn't create the list", async () => {
     const { client } = await show(<NewListScreen />);
-    await expect.element(page.getByRole("textbox", { name: english.description })).toBeVisible();
+    await expect.element(page.getByRole("textbox", { name: "Message" })).toBeVisible();
     expect(document.activeElement?.tagName).not.toMatch(/INPUT|TEXTAREA/);
     await nameByHand();
     const name = page.getByRole("textbox", { name: "List name" });
@@ -279,6 +137,5 @@ describe("a new list on the phone", () => {
 const english = {
   describe: "Describe a list",
   name: "Name a list",
-  description: "Description",
   create: "Create",
 };

@@ -27,7 +27,7 @@ const kinds = {
 } as const;
 
 const sizes = {
-  regular: { box: "min-h-12 rounded-4xl", label: "text-[17px]", hitSlop: 0 },
+  regular: { box: "min-h-12 rounded-4xl py-2.5", label: "text-[17px]", hitSlop: 0 },
   compact: { box: "min-h-9 rounded-4xl px-4", label: "text-[15px]", hitSlop: 6 },
 } as const;
 

@@ -98,7 +98,7 @@ testTastikSharing("HTTP clients sharing through local D1", async (nextSources) =
 });
 
 testSmartLists(
-  "Smart Add and Describe a list through local D1 and the local model",
+  "Smart Add and the list chat through local D1 and the local model",
   async (nextSources) => {
     sources = nextSources;
     await server.reset();
@@ -315,26 +315,31 @@ test("Smart Add asks the model with the list's name, kind and tags, and tells th
   expect(server.roomEvents).toEqual([{ changed: list.id }]);
 });
 
-test("Describe a list sends the description and tells no list's room", async () => {
+test("the list chat sends the message, the list so far and the last reply, and tells no list's room", async () => {
   sources = { now: () => "2026-01-15T10:00:00.000Z", newId: () => crypto.randomUUID() };
   await server.reset();
   const client = await signedIn("ada@example.com");
-  server.ai.answer({
+  const list = {
     name: "Beach weekend",
-    kind: "simple",
-    icon: "luggage",
-    items: ["Towels", "Hats", "Book", "Sunscreen"].map((name) => ({
-      name,
-      kind: null,
-      count: null,
-      amount: null,
-      stage: null,
-    })),
+    kind: "simple" as const,
+    icon: "luggage" as const,
+    items: [{ name: "Towels", kind: null, count: null, amount: null, stage: null }],
+  };
+  server.ai.answer(
+    { list, reply: "Here it is. How many days?", suggestions: ["Two days"] },
+    { list, reply: "Done.", suggestions: [] },
+  );
+  const first = await client.chatList({ message: "Packing for a beach weekend" });
+  await client.chatList({
+    message: "Two days",
+    soFar: first.list ?? undefined,
+    replied: first.reply,
   });
-  await client.describeList({ id: client.newId(), description: "Packing for a beach weekend" });
   expect(server.ai.requests.map((request) => request.prompt)).toEqual([
-    "Packing for a beach weekend",
+    "List so far: none\nYour last reply: none\nMessage:\nPacking for a beach weekend",
+    `List so far: ${JSON.stringify(list)}\nYour last reply: "Here it is. How many days?"\nMessage:\nTwo days`,
   ]);
+  expect(await client.listLists()).toEqual([]);
   expect(server.roomEvents).toEqual([]);
 });
 

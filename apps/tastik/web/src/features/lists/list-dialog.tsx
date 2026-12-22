@@ -1,14 +1,12 @@
 import {
   listEdits,
   useCreateList,
-  useDescribeList,
   useNewId,
   useUpdateList,
   useV4ActiveLists,
 } from "@tastik/client";
 import {
   createListSchema,
-  describeListSchema,
   listColors,
   listIcons,
   listKinds,
@@ -22,7 +20,7 @@ import {
 } from "@tastik/contracts";
 import { useForm, useSelector } from "@tanstack/react-form";
 import { useNavigate } from "@tanstack/react-router";
-import { useId, useRef, useState, type RefObject } from "react";
+import { useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useIntegrations } from "../../integrations/index.tsx";
 import { useLanguage } from "../../language.tsx";
 import { ChoiceGrid } from "../../ui/choice-grid.tsx";
@@ -36,18 +34,15 @@ import {
 import { ListGlyph, ToneDot } from "../../ui/list-badge.tsx";
 import { RadioChoice } from "../../ui/radio-choice.tsx";
 import { SwitchField } from "../../ui/switch-field.tsx";
-import { WaitingPanel } from "../../ui/waiting-panel.tsx";
 import { Button, fieldErrors, hasError, TextField } from "@quintal/ui/web";
 import { FieldLegend, FieldSet } from "@quintal/ui/shadcn/field";
-import { Input } from "@quintal/ui/shadcn/input";
 import { ToggleGroup, ToggleGroupItem } from "@quintal/ui/shadcn/toggle-group";
-import { useAiConsent, useAiFeatures } from "../ai/consent.tsx";
-import { useDictationField } from "../dictation/field.tsx";
-import { aiFailure, saveFailure } from "../saving.ts";
+import { useAiFeatures } from "../ai/consent.tsx";
+import { saveFailure } from "../saving.ts";
+import { ListChat } from "./list-chat.tsx";
 
 const ways = ["describe", "name"] as const;
 type Way = (typeof ways)[number];
-const expectedDescription = 5000;
 
 export function ListDialog({
   list,
@@ -68,23 +63,19 @@ export function ListDialog({
         closeLabel={t("app.close")}
         initialFocus={() => field.current}
       >
-        <ListForm
-          aiFeatures={aiFeatures}
-          list={list}
-          field={field}
-          onDone={() => onOpenChange(false)}
-        />
+        {list === undefined ? (
+          <NewList aiFeatures={aiFeatures} field={field} onDone={() => onOpenChange(false)} />
+        ) : (
+          <ListForm list={list} field={field} onDone={() => onOpenChange(false)} />
+        )}
       </DialogContent>
     </Dialog>
   );
 }
 
 const newListSchema = createListSchema.omit({ id: true });
-const describedListSchema = describeListSchema.omit({ id: true });
 
 interface ListValues {
-  readonly way: Way;
-  readonly description: string;
   readonly name: string;
   readonly kind: ListKind;
   readonly icon: ListIcon;
@@ -93,10 +84,8 @@ interface ListValues {
   readonly showTotal: boolean | null;
 }
 
-function startingValues(list: ListDetail | undefined, way: Way): ListValues {
+function startingValues(list: ListDetail | undefined): ListValues {
   return {
-    way,
-    description: "",
     name: list?.name ?? "",
     kind: list?.kind ?? "simple",
     icon: list?.icon ?? newListDefaults.icon,
@@ -131,167 +120,99 @@ function editedList({ name, kind, icon, color, hideCheckboxes, showTotal }: List
   };
 }
 
-function checkList(values: ListValues, list: ListDetail | undefined, describing: boolean) {
+function checkList(values: ListValues, list: ListDetail | undefined) {
   if (list !== undefined) return updateListSchema.safeParse(editedList(values));
-  if (describing) return describedListSchema.safeParse(values);
   return newListSchema.safeParse(newList(values));
 }
 
-function useListCreation(onDone: () => void) {
-  const { t, locale } = useLanguage();
+function useShowCreated(onDone: () => void) {
   const { analytics } = useIntegrations();
   const navigate = useNavigate();
-  const creation = useCreateList();
-  const description = useDescribeList();
-  const newId = useNewId();
-
-  function show(created: { id: string; kind: ListKind }) {
+  return (created: { id: string; kind: ListKind }) => {
     onDone();
     analytics.listCreated(created.kind);
     void navigate({ to: "/lists/$listId", params: { listId: created.id } });
-  }
-
-  return {
-    create: (list: ReturnType<typeof newList>) =>
-      creation.mutate({ id: newId(), ...list }, { onSuccess: show }),
-    describe: (text: string) =>
-      description.mutate({ id: newId(), description: text }, { onSuccess: show }),
-    describing: description.isPending ? description.variables.description : undefined,
-    forgetDescription: () => {
-      if (description.isError) description.reset();
-    },
-    pending: creation.isPending || description.isPending,
-    failure: {
-      creating: creation.isError ? t(saveFailure(creation.error)) : undefined,
-      describing: description.isError
-        ? aiFailure(t, locale, description.error, "lists.describeFailed")
-        : undefined,
-    },
   };
 }
 
 interface ListFormProps {
-  list: ListDetail | undefined;
-  aiFeatures: boolean;
+  list?: ListDetail;
   field: RefObject<HTMLInputElement | null>;
   onDone: () => void;
 }
 
-function useListForm({ list, aiFeatures, field, onDone }: ListFormProps) {
-  const creation = useListCreation(onDone);
+function useListForm({ list, onDone }: ListFormProps) {
+  const creation = useCreateList();
+  const newId = useNewId();
+  const showCreated = useShowCreated(onDone);
   const update = useUpdateList();
   const [original] = useState(list);
-  const freeLists = useV4ActiveLists().data;
-  const consent = useAiConsent();
   const form = useForm({
-    defaultValues: startingValues(list, freeLists ? "name" : "describe"),
+    defaultValues: startingValues(list),
     validators: {
-      onSubmit: ({ value }) =>
-        fieldErrors(checkList(value, list, aiFeatures && value.way === "describe")),
+      onSubmit: ({ value }) => fieldErrors(checkList(value, list)),
     },
     onSubmit: ({ value }) => {
-      if (original !== undefined) {
-        const changes = listEdits(original, editedList(value));
-        onDone();
-        if (Object.values(changes).some((change) => change !== undefined)) {
-          update.mutate({ listId: original.id, changes });
-        }
+      if (original === undefined) {
+        creation.mutate({ id: newId(), ...newList(value) }, { onSuccess: showCreated });
         return;
       }
-      if (aiFeatures && value.way === "describe") {
-        dictation.cancel();
-        void consent.afterConsent(() => creation.describe(value.description));
-        return;
+      const changes = listEdits(original, editedList(value));
+      onDone();
+      if (Object.values(changes).some((change) => change !== undefined)) {
+        update.mutate({ listId: original.id, changes });
       }
-      creation.create(newList(value));
     },
   });
-  const way = useSelector(form.store, (state) => state.values.way);
-  const description = useSelector(form.store, (state) => state.values.description);
-  const dictation = useDictationField({
-    text: description,
-    onText: (heard) => form.setFieldValue("description", heard),
-    onStart: () => {
-      creation.forgetDescription();
-      field.current?.focus();
-    },
-    disabled: creation.pending,
-  });
-  const describing = list === undefined && aiFeatures && way === "describe";
-
-  return { form, creation, dictation, describing, consentDialog: consent.dialog };
+  return { form, creation };
 }
 
 type ListFormApi = ReturnType<typeof useListForm>["form"];
-type Dictation = ReturnType<typeof useDictationField>;
-
-function WayChoice({ form, dictation }: { form: ListFormApi; dictation: Dictation }) {
-  const { t } = useLanguage();
-  return (
-    <form.Field name="way">
-      {(choice) => (
-        <ToggleGroup
-          aria-label={t("lists.new")}
-          value={[choice.state.value]}
-          deselectable={false}
-          variant="outline"
-          className="w-full"
-          onValueChange={(next) => {
-            const chosen = ways.find((option) => option === next[0]);
-            if (!chosen) return;
-            dictation.cancel();
-            dictation.dismiss();
-            choice.handleChange(chosen);
-          }}
-        >
-          {ways.map((option) => (
-            <ToggleGroupItem key={option} value={option} className="flex-1">
-              {t(option === "name" ? "listForm.byName" : "listForm.byDescription")}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-      )}
-    </form.Field>
-  );
-}
-
-function Description({
-  form,
+function NewList({
+  aiFeatures,
   field,
-  creation,
-  dictation,
-}: {
-  form: ListFormApi;
-  field: RefObject<HTMLInputElement | null>;
-  creation: ReturnType<typeof useListCreation>;
-  dictation: Dictation;
-}) {
+  onDone,
+}: Omit<ListFormProps, "list"> & { aiFeatures: boolean }) {
   const { t } = useLanguage();
+  const freeLists = useV4ActiveLists().data;
+  const showCreated = useShowCreated(onDone);
+  const [chosenWay, setWay] = useState<Way>(freeLists ? "name" : "describe");
+  const way = aiFeatures ? chosenWay : "name";
+  const wayChoice = aiFeatures ? (
+    <ToggleGroup
+      aria-label={t("lists.new")}
+      value={[way]}
+      deselectable={false}
+      variant="outline"
+      className="w-full"
+      onValueChange={(next) => {
+        const chosen = ways.find((option) => option === next[0]);
+        if (chosen) setWay(chosen);
+      }}
+    >
+      {ways.map((option) => (
+        <ToggleGroupItem key={option} value={option} className="flex-1">
+          {t(option === "name" ? "listForm.byName" : "listForm.byDescription")}
+        </ToggleGroupItem>
+      ))}
+    </ToggleGroup>
+  ) : null;
+
+  if (way === "name") {
+    return (
+      <ListForm field={field} onDone={onDone}>
+        {wayChoice}
+      </ListForm>
+    );
+  }
   return (
-    <form.Field name="description">
-      {(typed) => (
-        <div className="relative">
-          <Input
-            ref={field}
-            name={typed.name}
-            value={typed.state.value}
-            onChange={(event) => {
-              typed.handleChange(event.currentTarget.value);
-              dictation.dismiss();
-              creation.forgetDescription();
-            }}
-            onBlur={typed.handleBlur}
-            aria-label={t("lists.description")}
-            placeholder={dictation.placeholder(t("lists.descriptionPlaceholder"))}
-            autoComplete="off"
-            className={dictation.supported ? "pr-10" : undefined}
-          />
-          {dictation.mic ? (
-            <div className="absolute top-1/2 right-1 -translate-y-1/2">{dictation.mic}</div>
-          ) : null}
-        </div>
-      )}
-    </form.Field>
+    <>
+      <DialogHeader>
+        <DialogTitle>{t("lists.new")}</DialogTitle>
+      </DialogHeader>
+      {wayChoice}
+      <ListChat field={field} onNameIt={() => setWay("name")} onCreated={showCreated} />
+    </>
   );
 }
 
@@ -369,31 +290,12 @@ function SettingFields({ form }: { form: ListFormApi }) {
   );
 }
 
-function ListForm(props: ListFormProps) {
-  const { list, aiFeatures, field } = props;
+function ListForm({ list, field, onDone, children }: ListFormProps & { children?: ReactNode }) {
   const { t } = useLanguage();
-  const { form, creation, dictation, describing, consentDialog } = useListForm(props);
-  const { pending, failure } = creation;
+  const { form, creation } = useListForm({ list, field, onDone });
   const freeLists = useV4ActiveLists().data;
   const canCustomize = !freeLists || list?.role === "editor";
   const titleId = useId();
-  const problem = describing ? (failure.describing ?? dictation.problem) : failure.creating;
-
-  if (creation.describing !== undefined) {
-    return (
-      <>
-        <DialogHeader>
-          <DialogTitle>{t("lists.new")}</DialogTitle>
-        </DialogHeader>
-        <WaitingPanel
-          sentence={creation.describing}
-          title={t("describing.title")}
-          steps={[t("describing.items"), t("describing.look"), t("describing.saving")]}
-          expected={expectedDescription}
-        />
-      </>
-    );
-  }
 
   return (
     <>
@@ -406,62 +308,55 @@ function ListForm(props: ListFormProps) {
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
-          if (!pending) void form.handleSubmit();
+          if (!creation.isPending) void form.handleSubmit();
         }}
         aria-labelledby={titleId}
         className="grid gap-6"
       >
-        {list === undefined && aiFeatures ? <WayChoice form={form} dictation={dictation} /> : null}
-        {describing ? (
-          <Description form={form} field={field} creation={creation} dictation={dictation} />
-        ) : (
-          <>
-            <form.Field name="name">
-              {(name) => (
-                <TextField
-                  ref={field}
-                  label={t("listForm.name")}
-                  type="name"
-                  autoComplete="off"
-                  placeholder={list === undefined ? t("lists.namePlaceholder") : undefined}
-                  value={name.state.value}
-                  onChange={name.handleChange}
-                  error={hasError(name.state.meta) ? t("lists.invalidName") : undefined}
-                />
-              )}
-            </form.Field>
-            <FieldSet>
-              <FieldLegend variant="label">{t("try.kinds")}</FieldLegend>
-              <form.Field name="kind">
-                {(choice) => (
-                  <RadioChoice
-                    label={t("try.kinds")}
-                    value={choice.state.value}
-                    options={listKinds.map((value) => ({ value, label: t(`try.kind.${value}`) }))}
-                    onValueChange={choice.handleChange}
-                  />
-                )}
-              </form.Field>
-              {list === undefined ? null : (
-                <p className="text-sm text-muted-foreground">{t("editList.kindChange")}</p>
-              )}
-            </FieldSet>
-            {canCustomize ? <LookFields form={form} /> : null}
-            <SettingFields form={form} />
-          </>
-        )}
-        {problem === undefined ? null : (
+        {children}
+        <form.Field name="name">
+          {(name) => (
+            <TextField
+              ref={field}
+              label={t("listForm.name")}
+              type="name"
+              autoComplete="off"
+              placeholder={list === undefined ? t("lists.namePlaceholder") : undefined}
+              value={name.state.value}
+              onChange={name.handleChange}
+              error={hasError(name.state.meta) ? t("lists.invalidName") : undefined}
+            />
+          )}
+        </form.Field>
+        <FieldSet>
+          <FieldLegend variant="label">{t("try.kinds")}</FieldLegend>
+          <form.Field name="kind">
+            {(choice) => (
+              <RadioChoice
+                label={t("try.kinds")}
+                value={choice.state.value}
+                options={listKinds.map((value) => ({ value, label: t(`try.kind.${value}`) }))}
+                onValueChange={choice.handleChange}
+              />
+            )}
+          </form.Field>
+          {list === undefined ? null : (
+            <p className="text-sm text-muted-foreground">{t("editList.kindChange")}</p>
+          )}
+        </FieldSet>
+        {canCustomize ? <LookFields form={form} /> : null}
+        <SettingFields form={form} />
+        {creation.isError ? (
           <p role="alert" className="text-sm text-destructive">
-            {problem}
+            {t(saveFailure(creation.error))}
           </p>
-        )}
+        ) : null}
         <DialogFooter>
-          <Button type="submit" loading={pending}>
+          <Button type="submit" loading={creation.isPending}>
             {t(list === undefined ? "listForm.create" : "list.save")}
           </Button>
         </DialogFooter>
       </form>
-      {consentDialog}
     </>
   );
 }

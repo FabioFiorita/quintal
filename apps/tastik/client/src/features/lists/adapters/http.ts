@@ -32,7 +32,9 @@ import {
   type AssistantScope,
   type OAuthAuthorizeRequest,
   type CreateItem,
-  type DescribeList,
+  listReplySchema,
+  type CreateDraftedList,
+  type ListMessage,
   type CreateStarterList,
   type SmartAdd,
   type CreateList,
@@ -264,8 +266,11 @@ export function createTastikClient(
         smartAddResultSchema,
       );
     },
-    async describeList(input: DescribeList) {
-      return readResponse(await lists["describe-v1"].$post({ json: input }), listDetailSchema);
+    async chatList(input: ListMessage) {
+      return readResponse(await lists["chat-v1"].$post({ json: input }), listReplySchema);
+    },
+    async createDraftedList(input: CreateDraftedList) {
+      return readResponse(await lists["drafted-v1"].$post({ json: input }), listDetailSchema);
     },
     async createStarterList(input: CreateStarterList) {
       return readResponse(await lists.starter.$post({ json: input }), listDetailSchema);

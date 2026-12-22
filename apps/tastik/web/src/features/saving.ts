@@ -59,7 +59,10 @@ export function aiFailure(
   t: Translate,
   locale: Locale,
   error: unknown,
-  modelFailed: "lists.describeFailed" | "lists.saveFailure" = "lists.saveFailure",
+  modelFailed:
+    | "lists.describeFailed"
+    | "listChat.failed"
+    | "lists.saveFailure" = "lists.saveFailure",
 ): string {
   const body = error instanceof TastikApiError ? error.body : undefined;
   if (body?.error === "ai_limit_reached") {

@@ -7,7 +7,7 @@ the sample lists in `apps/tastik/mobile/src/development.ts`. `integrations` also
   paywall instead of saving, while sorting and Show completed still work.
 - **New account** opens the paywall; buying there opens the empty Lists.
 - **Dictation**: each press of the mic in quick add or in New list's Describe a list hears "Oat milk"
-  and adds it after what was typed. Nothing saves until Add or Create.
+  and adds it after what was typed. Nothing is sent or saved until Add or Send message.
 - **Forms**: Stop sharing and Leave scroll with the members, and someone who can't invite sees no
   bottom bar on Sharing. Renaming a tag and the display name asked before sharing open as sheets at
   the height of their content.

@@ -1940,6 +1940,1549 @@
         }
       }
     },
+    "/api/lists/chat-v1": {
+      "post": {
+        "description": "Reads one message about a new list with AI and answers the whole list so far with a short reply. Neither the message nor the list is saved; the app creates the list when the person asks.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "message": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "description": "What the person wrote or said, such as \"Packing for a beach weekend\"."
+                  },
+                  "soFar": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "description": "A short name for the list, in the description's language."
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": ["simple", "stepper", "calculator", "kanban", "multi"]
+                      },
+                      "icon": {
+                        "type": "string",
+                        "enum": [
+                          "list",
+                          "cart",
+                          "luggage",
+                          "house",
+                          "gift",
+                          "utensils",
+                          "book",
+                          "briefcase",
+                          "heart",
+                          "star",
+                          "plane",
+                          "wrench",
+                          "dumbbell",
+                          "paw",
+                          "car",
+                          "sprout"
+                        ]
+                      },
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "description": "The item's name in the note's language, without the count or amount held in other fields."
+                            },
+                            "kind": {
+                              "type": ["string", "null"],
+                              "enum": ["simple", "stepper", "calculator", "kanban", null],
+                              "description": "Only in a multi list: the kind that fits this item. null elsewhere."
+                            },
+                            "count": {
+                              "type": ["number", "null"],
+                              "minimum": 0,
+                              "maximum": 1000000,
+                              "description": "Stepper items: how many, such as 12 for a dozen eggs. Calculator items: how many at that amount each, only when the amount is for one. null when none is given."
+                            },
+                            "amount": {
+                              "type": ["number", "null"],
+                              "minimum": -1000000000,
+                              "maximum": 1000000000,
+                              "description": "Calculator items: the price or amount, negative for money back. null when none is given."
+                            },
+                            "stage": {
+                              "type": ["string", "null"],
+                              "enum": ["todo", "doing", "done", null],
+                              "description": "Kanban items: the column the item belongs in. null for To do."
+                            }
+                          },
+                          "required": ["name", "kind", "count", "amount", "stage"]
+                        },
+                        "minItems": 1,
+                        "maxItems": 50,
+                        "description": "Every item the list should have now, in order."
+                      }
+                    },
+                    "required": ["name", "kind", "icon", "items"],
+                    "description": "The list this conversation has put together, which nobody saved yet."
+                  },
+                  "replied": {
+                    "type": "string",
+                    "maxLength": 300,
+                    "description": "What the last answer said, so a short message such as \"three days\" makes sense."
+                  }
+                },
+                "required": ["message"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The list so far, what to say back, and answers to tap",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "list": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "description": "A short name for the list, in the description's language."
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": ["simple", "stepper", "calculator", "kanban", "multi"]
+                        },
+                        "icon": {
+                          "type": "string",
+                          "enum": [
+                            "list",
+                            "cart",
+                            "luggage",
+                            "house",
+                            "gift",
+                            "utensils",
+                            "book",
+                            "briefcase",
+                            "heart",
+                            "star",
+                            "plane",
+                            "wrench",
+                            "dumbbell",
+                            "paw",
+                            "car",
+                            "sprout"
+                          ]
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "description": "The item's name in the note's language, without the count or amount held in other fields."
+                              },
+                              "kind": {
+                                "type": ["string", "null"],
+                                "enum": ["simple", "stepper", "calculator", "kanban", null],
+                                "description": "Only in a multi list: the kind that fits this item. null elsewhere."
+                              },
+                              "count": {
+                                "type": ["number", "null"],
+                                "minimum": 0,
+                                "maximum": 1000000,
+                                "description": "Stepper items: how many, such as 12 for a dozen eggs. Calculator items: how many at that amount each, only when the amount is for one. null when none is given."
+                              },
+                              "amount": {
+                                "type": ["number", "null"],
+                                "minimum": -1000000000,
+                                "maximum": 1000000000,
+                                "description": "Calculator items: the price or amount, negative for money back. null when none is given."
+                              },
+                              "stage": {
+                                "type": ["string", "null"],
+                                "enum": ["todo", "doing", "done", null],
+                                "description": "Kanban items: the column the item belongs in. null for To do."
+                              }
+                            },
+                            "required": ["name", "kind", "count", "amount", "stage"]
+                          },
+                          "minItems": 1,
+                          "maxItems": 50,
+                          "description": "Every item the list should have now, in order."
+                        }
+                      },
+                      "required": ["name", "kind", "icon", "items"],
+                      "description": "The whole list so far, saved nowhere; null when the message held no list."
+                    },
+                    "reply": {
+                      "type": "string",
+                      "maxLength": 300
+                    },
+                    "suggestions": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 40
+                      },
+                      "maxItems": 3
+                    }
+                  },
+                  "required": ["list", "reply", "suggestions"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid, or the item's kind doesn't belong in the list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "owner_subscription_required",
+                        "starter_list_made",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "owner_subscription_required",
+                        "starter_list_made",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The account has no active subscription (subscription_required), or, for someone else's change inside a list, the list's owner has none (owner_subscription_required)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "owner_subscription_required",
+                        "starter_list_made",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A fair-use limit or the storage cap was reached, the id is already used, the starter list was made and deleted, the item changed since the edit began, or the person is already on the list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "owner_subscription_required",
+                        "starter_list_made",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes in the last minute, or the account used this month's AI requests (ai_limit_reached, with resetsAt)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "enum": [
+                            "not_signed_in",
+                            "invalid_input",
+                            "list_not_found",
+                            "item_not_found",
+                            "item_kind_not_allowed",
+                            "list_limit_reached",
+                            "item_limit_reached",
+                            "too_many_changes",
+                            "id_taken",
+                            "item_changed",
+                            "tag_not_found",
+                            "tag_name_taken",
+                            "tag_limit_reached",
+                            "forbidden",
+                            "email_not_verified",
+                            "invitation_not_found",
+                            "collaborator_not_found",
+                            "already_on_list",
+                            "collaborator_limit_reached",
+                            "attachment_not_found",
+                            "file_too_large",
+                            "storage_limit_exceeded",
+                            "owner_subscription_required",
+                            "starter_list_made",
+                            "invalid_email",
+                            "invalid_password",
+                            "email_taken",
+                            "wrong_email_or_password",
+                            "invalid_reset_link",
+                            "wrong_password",
+                            "wrong_code",
+                            "sign_in_expired",
+                            "too_many_requests",
+                            "invalid_name",
+                            "sign_in_method_taken",
+                            "subscription_required",
+                            "subscription_check_failed",
+                            "assistant_not_found",
+                            "oauth_request_invalid",
+                            "upload_link_expired",
+                            "ai_failed"
+                          ]
+                        }
+                      },
+                      "required": ["error"]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "enum": ["ai_limit_reached"]
+                        },
+                        "resetsAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "When the account's monthly AI allowance starts over: the start of next month, in UTC."
+                        }
+                      },
+                      "required": ["error", "resetsAt"]
+                    }
+                  ],
+                  "description": "Smart Add and Describe a list may also refuse with ai_limit_reached or ai_failed."
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The subscription couldn't be checked, or the model failed (ai_failed); try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "enum": [
+                            "not_signed_in",
+                            "invalid_input",
+                            "list_not_found",
+                            "item_not_found",
+                            "item_kind_not_allowed",
+                            "list_limit_reached",
+                            "item_limit_reached",
+                            "too_many_changes",
+                            "id_taken",
+                            "item_changed",
+                            "tag_not_found",
+                            "tag_name_taken",
+                            "tag_limit_reached",
+                            "forbidden",
+                            "email_not_verified",
+                            "invitation_not_found",
+                            "collaborator_not_found",
+                            "already_on_list",
+                            "collaborator_limit_reached",
+                            "attachment_not_found",
+                            "file_too_large",
+                            "storage_limit_exceeded",
+                            "owner_subscription_required",
+                            "starter_list_made",
+                            "invalid_email",
+                            "invalid_password",
+                            "email_taken",
+                            "wrong_email_or_password",
+                            "invalid_reset_link",
+                            "wrong_password",
+                            "wrong_code",
+                            "sign_in_expired",
+                            "too_many_requests",
+                            "invalid_name",
+                            "sign_in_method_taken",
+                            "subscription_required",
+                            "subscription_check_failed",
+                            "assistant_not_found",
+                            "oauth_request_invalid",
+                            "upload_link_expired",
+                            "ai_failed"
+                          ]
+                        }
+                      },
+                      "required": ["error"]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "enum": ["ai_limit_reached"]
+                        },
+                        "resetsAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "When the account's monthly AI allowance starts over: the start of next month, in UTC."
+                        }
+                      },
+                      "required": ["error", "resetsAt"]
+                    }
+                  ],
+                  "description": "Smart Add and Describe a list may also refuse with ai_limit_reached or ai_failed."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/lists/drafted-v1": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "A short name for the list, in the description's language."
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": ["simple", "stepper", "calculator", "kanban", "multi"]
+                  },
+                  "icon": {
+                    "type": "string",
+                    "enum": [
+                      "list",
+                      "cart",
+                      "luggage",
+                      "house",
+                      "gift",
+                      "utensils",
+                      "book",
+                      "briefcase",
+                      "heart",
+                      "star",
+                      "plane",
+                      "wrench",
+                      "dumbbell",
+                      "paw",
+                      "car",
+                      "sprout"
+                    ]
+                  },
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "description": "The item's name in the note's language, without the count or amount held in other fields."
+                        },
+                        "kind": {
+                          "type": ["string", "null"],
+                          "enum": ["simple", "stepper", "calculator", "kanban", null],
+                          "description": "Only in a multi list: the kind that fits this item. null elsewhere."
+                        },
+                        "count": {
+                          "type": ["number", "null"],
+                          "minimum": 0,
+                          "maximum": 1000000,
+                          "description": "Stepper items: how many, such as 12 for a dozen eggs. Calculator items: how many at that amount each, only when the amount is for one. null when none is given."
+                        },
+                        "amount": {
+                          "type": ["number", "null"],
+                          "minimum": -1000000000,
+                          "maximum": 1000000000,
+                          "description": "Calculator items: the price or amount, negative for money back. null when none is given."
+                        },
+                        "stage": {
+                          "type": ["string", "null"],
+                          "enum": ["todo", "doing", "done", null],
+                          "description": "Kanban items: the column the item belongs in. null for To do."
+                        }
+                      },
+                      "required": ["name", "kind", "count", "amount", "stage"]
+                    },
+                    "minItems": 1,
+                    "maxItems": 50,
+                    "description": "Every item the list should have now, in order."
+                  },
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Sending the same list twice with this id returns the list made first."
+                  }
+                },
+                "required": ["name", "kind", "icon", "items", "id"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The list a chat put together, saved with its items",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": ["simple", "stepper", "calculator", "kanban", "multi"]
+                    },
+                    "icon": {
+                      "type": "string",
+                      "enum": [
+                        "list",
+                        "cart",
+                        "luggage",
+                        "house",
+                        "gift",
+                        "utensils",
+                        "book",
+                        "briefcase",
+                        "heart",
+                        "star",
+                        "plane",
+                        "wrench",
+                        "dumbbell",
+                        "paw",
+                        "car",
+                        "sprout"
+                      ]
+                    },
+                    "color": {
+                      "type": "string",
+                      "enum": [
+                        "stone",
+                        "red",
+                        "orange",
+                        "amber",
+                        "green",
+                        "teal",
+                        "sky",
+                        "blue",
+                        "violet",
+                        "pink"
+                      ]
+                    },
+                    "hideCheckboxes": {
+                      "type": "boolean",
+                      "description": "Rows show no tick circle; kanban lists ignore it."
+                    },
+                    "showTotal": {
+                      "type": "boolean"
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": ["owner", "editor"],
+                      "description": "owner for the account's own lists, editor for lists shared with it."
+                    },
+                    "shared": {
+                      "type": "boolean",
+                      "description": "The list has editors or pending invitations; always true for an editor."
+                    },
+                    "itemCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "doneCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "members": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string",
+                            "description": "Empty until the person gives a name."
+                          },
+                          "email": {
+                            "type": "string"
+                          },
+                          "role": {
+                            "type": "string",
+                            "enum": ["owner", "editor"]
+                          }
+                        },
+                        "required": ["id", "name", "email", "role"]
+                      },
+                      "maxItems": 21,
+                      "description": "The owner first, then editors in the order they joined."
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "listId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "notes": {
+                                "type": "string"
+                              },
+                              "url": {
+                                "type": ["string", "null"]
+                              },
+                              "tagId": {
+                                "type": ["string", "null"],
+                                "format": "uuid",
+                                "description": "The list's tag this item has, if any."
+                              },
+                              "addedBy": {
+                                "type": ["string", "null"],
+                                "description": "The account that added the item; null when nobody on the list added it."
+                              },
+                              "version": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "description": "Goes up with each edit; ticks, steps and moves leave it unchanged."
+                              },
+                              "createdAt": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "updatedAt": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "kind": {
+                                "type": "string",
+                                "enum": ["simple"]
+                              },
+                              "done": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "listId",
+                              "name",
+                              "notes",
+                              "url",
+                              "tagId",
+                              "addedBy",
+                              "version",
+                              "createdAt",
+                              "updatedAt",
+                              "kind",
+                              "done"
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "listId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "notes": {
+                                "type": "string"
+                              },
+                              "url": {
+                                "type": ["string", "null"]
+                              },
+                              "tagId": {
+                                "type": ["string", "null"],
+                                "format": "uuid",
+                                "description": "The list's tag this item has, if any."
+                              },
+                              "addedBy": {
+                                "type": ["string", "null"],
+                                "description": "The account that added the item; null when nobody on the list added it."
+                              },
+                              "version": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "description": "Goes up with each edit; ticks, steps and moves leave it unchanged."
+                              },
+                              "createdAt": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "updatedAt": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "kind": {
+                                "type": "string",
+                                "enum": ["stepper"]
+                              },
+                              "done": {
+                                "type": "boolean"
+                              },
+                              "count": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1000000
+                              },
+                              "step": {
+                                "type": "number",
+                                "exclusiveMinimum": 0,
+                                "maximum": 1000
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "listId",
+                              "name",
+                              "notes",
+                              "url",
+                              "tagId",
+                              "addedBy",
+                              "version",
+                              "createdAt",
+                              "updatedAt",
+                              "kind",
+                              "done",
+                              "count",
+                              "step"
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "listId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "notes": {
+                                "type": "string"
+                              },
+                              "url": {
+                                "type": ["string", "null"]
+                              },
+                              "tagId": {
+                                "type": ["string", "null"],
+                                "format": "uuid",
+                                "description": "The list's tag this item has, if any."
+                              },
+                              "addedBy": {
+                                "type": ["string", "null"],
+                                "description": "The account that added the item; null when nobody on the list added it."
+                              },
+                              "version": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "description": "Goes up with each edit; ticks, steps and moves leave it unchanged."
+                              },
+                              "createdAt": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "updatedAt": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "kind": {
+                                "type": "string",
+                                "enum": ["calculator"]
+                              },
+                              "done": {
+                                "type": "boolean"
+                              },
+                              "count": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1000000,
+                                "default": 1,
+                                "description": "How many at that amount; the totals add up count × amount."
+                              },
+                              "amount": {
+                                "type": "number",
+                                "minimum": -1000000000,
+                                "maximum": 1000000000
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "listId",
+                              "name",
+                              "notes",
+                              "url",
+                              "tagId",
+                              "addedBy",
+                              "version",
+                              "createdAt",
+                              "updatedAt",
+                              "kind",
+                              "done",
+                              "amount"
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "listId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "notes": {
+                                "type": "string"
+                              },
+                              "url": {
+                                "type": ["string", "null"]
+                              },
+                              "tagId": {
+                                "type": ["string", "null"],
+                                "format": "uuid",
+                                "description": "The list's tag this item has, if any."
+                              },
+                              "addedBy": {
+                                "type": ["string", "null"],
+                                "description": "The account that added the item; null when nobody on the list added it."
+                              },
+                              "version": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "description": "Goes up with each edit; ticks, steps and moves leave it unchanged."
+                              },
+                              "createdAt": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "updatedAt": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "kind": {
+                                "type": "string",
+                                "enum": ["kanban"]
+                              },
+                              "stage": {
+                                "type": "string",
+                                "enum": ["todo", "doing", "done"]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "listId",
+                              "name",
+                              "notes",
+                              "url",
+                              "tagId",
+                              "addedBy",
+                              "version",
+                              "createdAt",
+                              "updatedAt",
+                              "kind",
+                              "stage"
+                            ]
+                          }
+                        ]
+                      },
+                      "maxItems": 5000
+                    },
+                    "attachments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "itemId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string",
+                            "description": "The file's media type, such as image/png."
+                          },
+                          "size": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 26214400,
+                            "description": "In bytes."
+                          },
+                          "addedBy": {
+                            "type": "string",
+                            "description": "The account that added the file to this list."
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": ["id", "itemId", "name", "type", "size", "addedBy", "createdAt"]
+                      },
+                      "default": [],
+                      "description": "The files on the list's items, oldest first."
+                    },
+                    "tags": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["id", "name"]
+                      },
+                      "maxItems": 100,
+                      "description": "The list's tags, by name."
+                    },
+                    "preferences": {
+                      "type": "object",
+                      "properties": {
+                        "showCompleted": {
+                          "type": "boolean"
+                        },
+                        "itemSort": {
+                          "type": "object",
+                          "properties": {
+                            "by": {
+                              "type": "string",
+                              "enum": ["manual", "created", "updated", "name"]
+                            },
+                            "ascending": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": ["by", "ascending"]
+                        }
+                      },
+                      "required": ["showCompleted", "itemSort"],
+                      "description": "How this account sorts and filters the list."
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "kind",
+                    "icon",
+                    "color",
+                    "hideCheckboxes",
+                    "showTotal",
+                    "role",
+                    "shared",
+                    "itemCount",
+                    "doneCount",
+                    "createdAt",
+                    "updatedAt",
+                    "members",
+                    "items",
+                    "tags",
+                    "preferences"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid, or the item's kind doesn't belong in the list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "owner_subscription_required",
+                        "starter_list_made",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "owner_subscription_required",
+                        "starter_list_made",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The account has no active subscription (subscription_required), or, for someone else's change inside a list, the list's owner has none (owner_subscription_required)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "owner_subscription_required",
+                        "starter_list_made",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A fair-use limit or the storage cap was reached, the id is already used, the starter list was made and deleted, the item changed since the edit began, or the person is already on the list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "owner_subscription_required",
+                        "starter_list_made",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes in the last minute",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "owner_subscription_required",
+                        "starter_list_made",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The subscription couldn't be checked; try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "owner_subscription_required",
+                        "starter_list_made",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/lists/starter": {
       "post": {
         "requestBody": {

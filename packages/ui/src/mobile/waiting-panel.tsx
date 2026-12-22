@@ -1,18 +1,7 @@
 import type { ReactNode } from "react";
 import { ActivityIndicator, View } from "react-native";
-import { ScanLine, useBeats, WaitingBar } from "./motion.tsx";
+import { useBeats, WaitingBar } from "./motion.tsx";
 import { Text } from "./text.tsx";
-
-export function SentenceBeingRead({ text }: { text: string }) {
-  return (
-    <View className="overflow-hidden rounded-3xl border border-border bg-card px-5 py-8">
-      <ScanLine />
-      <Text variant="name" center lines={6}>
-        {text}
-      </Text>
-    </View>
-  );
-}
 
 export function WaitingPanel({
   title,

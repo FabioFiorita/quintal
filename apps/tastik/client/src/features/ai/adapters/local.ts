@@ -1,9 +1,12 @@
 import {
-  describedListAnswerSchema,
-  describeListSchema,
+  createDraftedListSchema,
   itemFromDraft,
   itemPreviewSchema,
+  listAnswerSchema,
   listDetailSchema,
+  listMessageSchema,
+  listReplyFrom,
+  listReplySchema,
   previewDrafts,
   smartAddAnswerSchema,
   smartAddResultSchema,
@@ -31,7 +34,10 @@ export function localAi({
   subscription,
   answerSubscribed,
   change,
-}: LocalSession): Pick<TastikClient, "previewItems" | "smartAddItems" | "describeList"> {
+}: LocalSession): Pick<
+  TastikClient,
+  "previewItems" | "smartAddItems" | "chatList" | "createDraftedList"
+> {
   function answerFrom<Output>({ accountId }: ListsContext, schema: z.ZodType<Output>) {
     const usage = { accountId, today: now(), monthlyLimit: limits.aiRequestsPerMonth };
     return generate(ai, usage, schema);
@@ -59,19 +65,21 @@ export function localAi({
         return checked(smartAddResultSchema, { ...preview, items });
       });
     },
-    async describeList(input) {
-      const { id } = parse(describeListSchema, input);
-      return answerSubscribed("describeList", async (context) => {
-        const existing = await existingListFrom(context, id);
-        if (existing) return checked(listDetailSchema, existing);
+    async chatList(input) {
+      parse(listMessageSchema, input);
+      return answerSubscribed("chatList", async (context) => {
         await ensureRoomForList(context);
-        const answer = answerFrom(context, describedListAnswerSchema) ?? fail(503, "ai_failed");
-        const { items, ...list } = answer;
+        const answer = answerFrom(context, listAnswerSchema) ?? fail(503, "ai_failed");
+        return checked(listReplySchema, listReplyFrom(answer));
+      });
+    },
+    async createDraftedList(input) {
+      const { items, ...list } = parse(createDraftedListSchema, input);
+      return answerSubscribed("createDraftedList", async (context) => {
+        const existing = await existingListFrom(context, list.id);
+        if (existing) return checked(listDetailSchema, existing);
         const drafts = items.map((draft) => itemFromDraft(list.kind, draft));
-        return checked(
-          listDetailSchema,
-          await createListWithItems(context, { id, ...list }, drafts),
-        );
+        return checked(listDetailSchema, await createListWithItems(context, list, drafts));
       });
     },
   };

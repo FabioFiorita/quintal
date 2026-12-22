@@ -266,6 +266,25 @@ test("an AI provider failure is reported for alerting, while hitting the monthly
     );
 
     server.ai.unreachable = false;
+    server.ai.answer({
+      name: "Weekend",
+      kind: "simple",
+      icon: "luggage",
+      items: ["Towels", "Hats", "Book", "Sunscreen"].map((name) => ({
+        name,
+        kind: null,
+        count: null,
+        amount: null,
+        stage: null,
+      })),
+    });
+    const described = await post("/describe-v1", {
+      id: crypto.randomUUID(),
+      description: "Weekend packing list",
+    });
+    expect(described.status).toBe(201);
+    expect(await described.json()).toMatchObject({ name: "Weekend", itemCount: 4 });
+
     const limited = await server.fetchWith(
       {
         ai: {
