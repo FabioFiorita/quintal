@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, gt, gte, inArray, lt, lte, ne, or, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import { drizzle } from "drizzle-orm/d1";
+import { boundParametersPerQuery, chunks, runBatch } from "../../integrations/d1/store.ts";
 import { legacyImports } from "../imports/tables.ts";
 import { medicines, pauses, people, schedules, stockMovements } from "../medicines/tables.ts";
 import { nextNotifyAfterUndo } from "../reminders/notices.pure.ts";
@@ -27,14 +28,6 @@ export const doseColumns = {
 
 export function doseRecordOf(row: DoseRecord): DoseRecord {
   return { ...row, label: row.label ?? null };
-}
-
-export const boundParametersPerQuery = 100;
-
-export function chunks<Item>(items: Item[], size: number) {
-  return Array.from({ length: Math.ceil(items.length / size) }, (_, index) =>
-    items.slice(index * size, (index + 1) * size),
-  );
 }
 
 export function doseStore(binding: D1Database): DoseStore {
@@ -105,8 +98,7 @@ export function doseStore(binding: D1Database): DoseStore {
           db.insert(doses).values(values).onConflictDoNothing(),
         ),
       ];
-      const [first, ...rest] = statements;
-      if (first) await db.batch([first, ...rest]);
+      await runBatch(db, statements);
     },
     async moveToday(medicineId, { move, insert, remove }, now) {
       const open = inArray(doses.status, ["pending", "missed"]);
@@ -145,8 +137,7 @@ export function doseStore(binding: D1Database): DoseStore {
             .onConflictDoNothing(),
         ),
       ];
-      const [first, ...rest] = statements;
-      if (first) await db.batch([first, ...rest]);
+      await runBatch(db, statements);
     },
     async dosesById(accountId, ids) {
       const found = await Promise.all(
@@ -230,9 +221,7 @@ export function doseStore(binding: D1Database): DoseStore {
           recordings.set(statements.length, write.dose.id);
         statements.push(...statementsFor(write));
       }
-      const [first, ...rest] = statements;
-      if (!first) return [];
-      const results = await db.batch([first, ...rest]);
+      const results = await runBatch(db, statements);
       return [...recordings].flatMap(([index, id]) => (results[index]?.meta.changes ? [id] : []));
 
       function statementsFor(write: (typeof writes)[number]): BatchItem<"sqlite">[] {

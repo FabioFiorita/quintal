@@ -15,10 +15,9 @@ import {
   or,
   sql,
 } from "drizzle-orm";
-import type { BatchItem } from "drizzle-orm/batch";
 import { drizzle } from "drizzle-orm/d1";
 import { user } from "@quintal/auth/server";
-import { boundParametersPerQuery, chunks } from "../doses/store.ts";
+import { boundParametersPerQuery, chunks, runBatch } from "../../integrations/d1/store.ts";
 import { legacyImports } from "../imports/tables.ts";
 import { doses } from "../doses/tables.ts";
 import { medicines, pauses, people, schedules, stockMovements } from "../medicines/tables.ts";
@@ -39,13 +38,36 @@ const deviceColumns = {
   updatedAt: devices.updatedAt,
 };
 
-async function runBatch(db: ReturnType<typeof drizzle>, statements: BatchItem<"sqlite">[]) {
-  const [first, ...rest] = statements;
-  if (first) await db.batch([first, ...rest]);
-}
-
 export function reminderStore(binding: D1Database): ReminderStore {
   const db = drizzle(binding);
+
+  const hasDevices = exists(
+    db
+      .select({ id: devices.id })
+      .from(devices)
+      .where(and(eq(devices.accountId, people.accountId), isNull(devices.disabledAt))),
+  ).mapWith(Boolean);
+
+  async function setNext(
+    notice: "nextDailyNoticeAt" | "nextMonthSummaryAt",
+    next: { personId: string; at: string }[],
+  ) {
+    const byInstant = Map.groupBy(next, ({ at }) => at);
+    await runBatch(
+      db,
+      [...byInstant].flatMap(([at, group]) =>
+        chunks(
+          group.map(({ personId }) => personId),
+          boundParametersPerQuery - 1,
+        ).map((ids) =>
+          db
+            .update(people)
+            .set({ [notice]: at })
+            .where(inArray(people.id, ids)),
+        ),
+      ),
+    );
+  }
 
   return {
     async devices(accountId) {
@@ -328,32 +350,14 @@ export function reminderStore(binding: D1Database): ReminderStore {
           accountId: people.accountId,
           timeZone: people.timeZone,
           lowStockAlerts: people.lowStockAlerts,
-          hasDevices: exists(
-            db
-              .select({ id: devices.id })
-              .from(devices)
-              .where(and(eq(devices.accountId, people.accountId), isNull(devices.disabledAt))),
-          ).mapWith(Boolean),
+          hasDevices,
         })
         .from(people)
         .where(lte(people.nextDailyNoticeAt, now))
         .orderBy(asc(people.nextDailyNoticeAt))
         .limit(limit);
     },
-    async setNextDailyNotices(next) {
-      const byInstant = Map.groupBy(next, ({ at }) => at);
-      await runBatch(
-        db,
-        [...byInstant].flatMap(([at, group]) =>
-          chunks(
-            group.map(({ personId }) => personId),
-            boundParametersPerQuery - 1,
-          ).map((ids) =>
-            db.update(people).set({ nextDailyNoticeAt: at }).where(inArray(people.id, ids)),
-          ),
-        ),
-      );
-    },
+    setNextDailyNotices: (next) => setNext("nextDailyNoticeAt", next),
     async peopleForMonthSummaries(now, limit) {
       return db
         .select({
@@ -361,32 +365,14 @@ export function reminderStore(binding: D1Database): ReminderStore {
           accountId: people.accountId,
           timeZone: people.timeZone,
           progressNotifications: people.progressNotifications,
-          hasDevices: exists(
-            db
-              .select({ id: devices.id })
-              .from(devices)
-              .where(and(eq(devices.accountId, people.accountId), isNull(devices.disabledAt))),
-          ).mapWith(Boolean),
+          hasDevices,
         })
         .from(people)
         .where(lte(people.nextMonthSummaryAt, now))
         .orderBy(asc(people.nextMonthSummaryAt))
         .limit(limit);
     },
-    async setNextMonthSummaries(next) {
-      const byInstant = Map.groupBy(next, ({ at }) => at);
-      await runBatch(
-        db,
-        [...byInstant].flatMap(([at, group]) =>
-          chunks(
-            group.map(({ personId }) => personId),
-            boundParametersPerQuery - 1,
-          ).map((ids) =>
-            db.update(people).set({ nextMonthSummaryAt: at }).where(inArray(people.id, ids)),
-          ),
-        ),
-      );
-    },
+    setNextMonthSummaries: (next) => setNext("nextMonthSummaryAt", next),
     async preferences(accountId) {
       const [person] = await db
         .select({
