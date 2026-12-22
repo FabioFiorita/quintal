@@ -1046,6 +1046,9 @@ importers:
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.3
+      fast-check:
+        specifier: 'catalog:'
+        version: 5.0.1
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -1708,6 +1711,9 @@ importers:
       expo-network:
         specifier: 'catalog:'
         version: 58.0.6(@expo/dom-webview@58.0.2)(@expo/log-box@58.0.15)(@expo/metro-runtime@58.0.17)(expo-constants@58.0.16)(expo-font@58.0.12)(expo-linking@58.0.17)(expo-router@58.0.33)(expo-symbols@58.0.5)(expo@58.1.0)(react-native-worklets@0.13.0(@babel/core@7.29.16(supports-color@10.2.2))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(supports-color@10.2.2))(react-native@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(react@19.3.1)(supports-color@10.2.2))(react@19.3.1)
+      fast-check:
+        specifier: 'catalog:'
+        version: 5.0.1
       react:
         specifier: 'catalog:'
         version: 19.3.1

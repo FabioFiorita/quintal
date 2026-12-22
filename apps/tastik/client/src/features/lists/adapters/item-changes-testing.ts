@@ -69,6 +69,27 @@ export function itemChangeTests(test: ClientTest) {
     );
   });
 
+  test("an edit sent again after its answer was lost is saved once, and a different one is refused", async ({
+    client,
+    listOf,
+  }) => {
+    const list = await listOf("simple");
+    const { id, version } = await client.createItem(list.id, { id: client.newId(), name: "Mint" });
+    const edit = { name: "Basil", notes: "Fresh", version };
+    const saved = await client.updateItem(list.id, id, edit);
+    expect(await client.updateItem(list.id, id, edit)).toEqual(saved);
+    await rejectsWith(
+      client.updateItem(list.id, id, { ...edit, name: "Parsley" }),
+      409,
+      "item_changed",
+    );
+    await client.updateItem(list.id, id, { notes: "", version: saved.version });
+    await rejectsWith(client.updateItem(list.id, id, edit), 409, "item_changed");
+    expect((await client.getList(list.id)).items).toMatchObject([
+      { name: "Basil", notes: "", version: version + 2 },
+    ]);
+  });
+
   test("undo an addition refuses a changed count even with the current timestamp", async ({
     client,
     listOf,

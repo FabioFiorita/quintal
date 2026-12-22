@@ -1,15 +1,18 @@
 import { createTestApp } from "@capshug/server/testing";
 import type { Dose, DoseChanges, Medicine, Today } from "@capshug/contracts";
-import { unreliableNetwork, type Connection, type Trip } from "@quintal/api/client/testing";
-import { memorySessionStore } from "@quintal/auth/client";
 import {
-  focusManager,
-  QueryObserver,
-  type MutationOptions,
-  type QueryClient,
-} from "@tanstack/react-query";
+  connectionChange,
+  story,
+  storyBatches,
+  storyWorld,
+  unreliableNetwork,
+  type Connection,
+  type Moment,
+} from "@quintal/api/client/testing";
+import { memorySessionStore } from "@quintal/auth/client";
+import { focusManager, QueryObserver, type MutationOptions } from "@tanstack/react-query";
 import * as fc from "fast-check";
-import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
+import { expect, test } from "vitest";
 import { sessionQueryOptions } from "../account/session.ts";
 import { createCapshugClient } from "../medicines/adapters/http.ts";
 import { asNeeded, daily } from "../medicines/adapters/testing.ts";
@@ -28,26 +31,18 @@ const today = "2026-12-04";
 const start = new Date("2026-12-04T11:05:00.000Z");
 const timeZone = "America/Sao_Paulo";
 const undoOfferedFor = 10_000;
-const batches = process.env.RANDOM_STORIES
-  ? [{ numRuns: Number(process.env.RANDOM_STORIES) }]
-  : [1, 2, 3, 4, 5].map((seed) => ({ seed, numRuns: 4 }));
-
-let server: Awaited<ReturnType<typeof createTestApp>>;
-let serverBusy = 0;
 const session = memorySessionStore();
 const elsewhereSession = memorySessionStore();
 const person = { email: "ana@example.com", password: "correct horse battery" };
 
-const now = () => vi.getMockedSystemTime()!.toISOString();
-
-const reachServer: typeof fetch = async (input, init) => {
-  serverBusy += 1;
-  try {
-    return await server.fetch(input as Request, init);
-  } finally {
-    serverBusy -= 1;
-  }
-};
+const world = storyWorld(
+  start,
+  (now) => createTestApp({ now }),
+  async () => {
+    await connectClient(world.reachServer).signUp(person);
+    await connectClient(world.reachServer, elsewhereSession).signIn(person);
+  },
+);
 
 function connectClient(fetch: typeof globalThis.fetch, store = session) {
   return createCapshugClient("http://capshug.test", {
@@ -59,78 +54,23 @@ function connectClient(fetch: typeof globalThis.fetch, store = session) {
   });
 }
 
-async function serverIdle() {
-  do await new Promise((resolve) => setImmediate(resolve));
-  while (serverBusy > 0);
-}
-
-async function elapse(milliseconds: number) {
-  const step = Math.max(10, milliseconds / 10);
-  for (let passed = 0; passed < milliseconds; passed += step) {
-    await vi.advanceTimersByTimeAsync(step);
-    await serverIdle();
-  }
-}
-
-beforeAll(async () => {
-  vi.useFakeTimers({
-    toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "Date"],
-    now: start,
-  });
-  server = await createTestApp({ now });
-  await connectClient(reachServer).signUp(person);
-  await connectClient(reachServer, elsewhereSession).signIn(person);
-});
-
-beforeEach(() => vi.setSystemTime(start));
-afterEach(() => vi.clearAllTimers());
-afterAll(async () => {
-  vi.useRealTimers();
-  await server?.dispose();
-});
-
 type Step =
   | { do: "take" | "skip" | "snooze" | "elsewhere_take" | "elsewhere_skip"; pick: number }
   | { do: "as_needed"; amount: number }
   | { do: "undo" | "reopen" | "look_again" }
   | { do: "connect"; to: Connection };
 
-interface Moment {
-  readonly step: Step;
-  readonly trips: readonly Trip[];
-  readonly wait: number;
-}
-
-const trip: fc.Arbitrary<Trip> = fc.record({
-  delivery: fc.constantFrom("answered", "answered", "request_lost", "answer_lost", "server_down"),
-  latency: fc.constantFrom(10, 200, 3000),
-});
-
 const pick = fc.nat({ max: 5 });
 const onThisPhone: fc.Arbitrary<Step>[] = [
   fc.record({ do: fc.constantFrom("take", "take", "skip", "snooze"), pick }),
   fc.record({ do: fc.constant("as_needed" as const), amount: fc.constantFrom(1, 2) }),
   fc.record({ do: fc.constantFrom("undo", "undo", "reopen", "look_again") }),
-  fc.record({
-    do: fc.constant("connect" as const),
-    to: fc.constantFrom<Connection>("online", "offline", "no_internet"),
-  }),
+  connectionChange,
 ];
 const onAnotherPhone: fc.Arbitrary<Step> = fc.record({
   do: fc.constantFrom("elsewhere_take", "elsewhere_skip"),
   pick,
 });
-
-function story(...steps: fc.Arbitrary<Step>[]): fc.Arbitrary<Moment[]> {
-  return fc.array(
-    fc.record({
-      step: fc.oneof(...steps),
-      trips: fc.array(trip, { maxLength: 4 }),
-      wait: fc.constantFrom(20, 20, 100, 1000, 5000),
-    }),
-    { minLength: 1, maxLength: 10 },
-  );
-}
 
 function openDoses(day: Today) {
   return [...day.groups.flatMap(({ doses }) => doses), ...day.missed];
@@ -170,7 +110,7 @@ async function openPhone(
   const queryClient = createCapshugQueryClient(client);
   queryClient.mount();
   const restored = keepOffline(queryClient, storage, { throttleTime: 100 });
-  await elapse(10);
+  await world.elapse(10);
   const watched = [
     new QueryObserver(queryClient, sessionQueryOptions(client)).subscribe(() => {}),
     new QueryObserver(queryClient, dayQueryOptions(client, today)).subscribe(() => {}),
@@ -192,26 +132,15 @@ async function openPhone(
       for (const stop of watched) stop();
       queryClient.unmount();
       void restored.then((stop) => stop());
-      await serverIdle();
+      await world.serverIdle();
     },
   };
 }
 
-async function settled(queryClient: QueryClient) {
-  let quiet = 0;
-  for (let second = 0; second < 900 && quiet < 3; second += 1) {
-    await vi.advanceTimersByTimeAsync(1000);
-    await serverIdle();
-    quiet = queryClient.isMutating() + queryClient.isFetching() === 0 ? quiet + 1 : 0;
-  }
-  expect(quiet, "the phone never finished sending").toBe(3);
-}
-
-async function live(moments: readonly Moment[]) {
-  vi.clearAllTimers();
-  vi.setSystemTime(start);
-  const direct = connectClient(reachServer);
-  const elsewhere = connectClient(reachServer, elsewhereSession);
+async function live(moments: readonly Moment<Step>[]) {
+  world.restart();
+  const direct = connectClient(world.reachServer);
+  const elsewhere = connectClient(world.reachServer, elsewhereSession);
   for (const { id } of await direct.listMedicines()) await direct.deleteMedicine(id);
   await direct.createMedicine({
     id: direct.newId(),
@@ -228,11 +157,11 @@ async function live(moments: readonly Moment[]) {
     schedules: [asNeeded(direct.newId())],
   });
 
-  const network = unreliableNetwork(reachServer);
+  const network = unreliableNetwork(world.reachServer);
   network.connect("online");
   const storage = memoryOfflineStorage();
   let phone = await openPhone(network, storage);
-  await settled(phone.queryClient);
+  await world.settled(phone.queryClient);
 
   let offer: Offer | undefined;
   const refusals: { step: string; error: unknown }[] = [];
@@ -243,7 +172,7 @@ async function live(moments: readonly Moment[]) {
     meant.set(dose.id, status);
     const made: Offer = {
       doses: [{ ...dose, status, version: dose.version + 1 }],
-      offeredAt: Date.parse(now()),
+      offeredAt: Date.parse(world.now()),
     };
     offer = made;
     recording.then(
@@ -270,7 +199,7 @@ async function live(moments: readonly Moment[]) {
             dose,
             phone.run(takeDosesMutationOptions(phone.client), {
               doses: [version],
-              takenAt: now(),
+              takenAt: world.now(),
             }),
           );
         return;
@@ -288,7 +217,7 @@ async function live(moments: readonly Moment[]) {
             .run(snoozeDosesMutationOptions(phone.client), {
               doses: [version],
               minutes: 15,
-              snoozedAt: now(),
+              snoozedAt: world.now(),
             })
             .catch((error: unknown) => refusals.push({ step: "snooze", error }));
         return;
@@ -298,14 +227,14 @@ async function live(moments: readonly Moment[]) {
         phone
           .run(takeAsNeededMutationOptions(phone.client), {
             medicineId: dipirona.id,
-            dose: { id, amount: step.amount, takenAt: now() },
+            dose: { id, amount: step.amount, takenAt: world.now() },
           })
           .catch((error: unknown) => refusals.push({ step: "as_needed", error }));
         return;
       }
       case "undo": {
         const undoing = offer;
-        if (!undoing || Date.parse(now()) - undoing.offeredAt > undoOfferedFor) return;
+        if (!undoing || Date.parse(world.now()) - undoing.offeredAt > undoOfferedFor) return;
         offer = undefined;
         const undone = undoing.doses[0]!;
         const recorded = meant.get(undone.id);
@@ -322,7 +251,7 @@ async function live(moments: readonly Moment[]) {
         return;
       }
       case "reopen":
-        await elapse(500);
+        await world.elapse(500);
         await phone.close();
         offer = undefined;
         phone = await openPhone(network, storage);
@@ -346,15 +275,15 @@ async function live(moments: readonly Moment[]) {
   for (const { step, trips, wait } of moments) {
     network.plan(trips);
     await act(step);
-    await elapse(wait);
+    await world.elapse(wait);
   }
 
   network.plan([]);
   network.connect("online");
-  await settled(phone.queryClient);
+  await world.settled(phone.queryClient);
   const shown = { day: summary(phone.day()), stocks: stocks(phone.medicines()) };
   void phone.queryClient.invalidateQueries();
-  await settled(phone.queryClient);
+  await world.settled(phone.queryClient);
   const refreshed = { day: summary(phone.day()), stocks: stocks(phone.medicines()) };
   const saved = {
     day: summary(await direct.day(today)),
@@ -370,7 +299,7 @@ function savedStatus(day: ReturnType<typeof summary>, id: string) {
   return day?.open.some((dose) => dose.id === id) ? "open" : "gone";
 }
 
-test.each(batches)(
+test.each(storyBatches)(
   "alone on a bad connection, the phone ends up showing what the server saved and what the person did %o",
   async (batch) => {
     await fc.assert(
@@ -385,7 +314,7 @@ test.each(batches)(
   },
 );
 
-test.each(batches)(
+test.each(storyBatches)(
   "with another phone changing the same doses, opening the app again shows what the server saved %o",
   async (batch) => {
     await fc.assert(

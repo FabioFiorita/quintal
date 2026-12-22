@@ -225,6 +225,24 @@ test("a tick shows on the list and its counts at once and keeps the server's ans
   expect({ detail: detail(), summary: summary() }).toEqual(await serverCopy(client, listId));
 });
 
+test("a tick made while the list is still loading loads it again, with what another person added", async () => {
+  const { client, queryClient, listId, detail, summary } = await openGroceries();
+  await client.createItem(listId, { id: client.newId(), name: "Bread" });
+  client.holdNext("getList");
+  client.holdNext("listLists");
+  void queryClient.invalidateQueries({ queryKey: listsKey });
+  await vi.waitFor(() => expect(queryClient.isFetching()).toBe(2));
+
+  await send(queryClient, updateItemMutationOptions(client), {
+    listId,
+    itemId: detail().items[0]!.id,
+    changes: { done: true },
+  });
+
+  await vi.waitFor(() => expect(detail().items.map(({ name }) => name)).toContain("Bread"));
+  await vi.waitFor(() => expect(summary()).toMatchObject({ itemCount: 3, doneCount: 2 }));
+});
+
 test("an edit made on an older version goes back and shows the newer one", async () => {
   const { client, queryClient, listId, detail } = await openGroceries();
   const eggs = detail().items[0]!;

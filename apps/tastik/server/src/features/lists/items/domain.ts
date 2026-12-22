@@ -117,6 +117,16 @@ export async function duplicateItem(
   return copy;
 }
 
+function savedBefore(record: ItemRecord, { version, ...changes }: { version?: number }) {
+  const saved = new Map(Object.entries(itemOf(record)));
+  return (
+    version === record.version - 1 &&
+    Object.entries(changes).every(
+      ([field, value]) => value === undefined || saved.get(field) === value,
+    )
+  );
+}
+
 export async function updateItem(
   context: ListsContext,
   listId: string,
@@ -130,7 +140,10 @@ export async function updateItem(
     (field) => changes[field as keyof typeof changes] !== undefined,
   );
   if (edits && version === undefined) throw new ListsError("invalid_input");
-  if (edits && version !== record.version) throw new ListsError("item_changed");
+  if (edits && version !== record.version) {
+    if (savedBefore(record, changes)) return itemOf(record);
+    throw new ListsError("item_changed");
+  }
   await requireTag(context, listId, fieldChanges.tagId);
   const changingKind = kind !== undefined && kind !== record.kind;
   if (changingKind && list.kind !== "multi") throw new ListsError("item_kind_not_allowed");

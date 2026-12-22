@@ -379,7 +379,7 @@ export const updateItemSchema = z.object({
   version: versionSchema
     .optional()
     .describe(
-      "The version the edit was made on. Required when changing anything but done, count or stage; a stale one answers 409 item_changed.",
+      "The version the edit was made on. Required when changing anything but done, count or stage; a stale one answers 409 item_changed, unless it is the same edit sent again.",
     ),
   ...itemChanges,
 });

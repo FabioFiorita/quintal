@@ -6940,7 +6940,7 @@
                   "version": {
                     "type": "integer",
                     "minimum": 1,
-                    "description": "The version the edit was made on. Required when changing anything but done, count or stage; a stale one answers 409 item_changed."
+                    "description": "The version the edit was made on. Required when changing anything but done, count or stage; a stale one answers 409 item_changed, unless it is the same edit sent again."
                   },
                   "done": {
                     "type": "boolean"
