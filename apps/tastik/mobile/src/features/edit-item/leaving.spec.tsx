@@ -92,13 +92,28 @@ describe("leaving a phone screen with changes in it", () => {
     expect(question().query()).toBeNull();
   });
 
+  test("deleting a changed item asks only about deleting", async () => {
+    const client = await editItem();
+    await field("Notes").fill("Free range");
+    await button("Item options").click();
+    await page.getByRole("button", { name: "Delete", exact: true }).click();
+    await page
+      .getByRole("alertdialog", { name: "Delete Eggs?" })
+      .getByRole("button", { name: "Delete" })
+      .click();
+    await expect.poll(routerNavigations).toEqual(["back"]);
+    expect(question().query()).toBeNull();
+    const [list] = await client.listLists();
+    await expect.poll(async () => (await client.getList(list!.id)).items).toEqual([]);
+  });
+
   test("a list asks when changed", async () => {
     await editList();
     await field("List name").fill("Journey");
     await keepThenDiscard(() => expect.element(field("List name")).toHaveValue("Journey"));
   });
 
-  test("a list nobody touched closes at once, with its total hidden or not", async () => {
+  test("a list nobody touched closes at once, even with a total kept from another kind", async () => {
     await editList("simple", true);
     systemBack();
     expect(question().query()).toBeNull();
@@ -135,6 +150,20 @@ describe("leaving a phone screen with changes in it", () => {
     await button("Create list").click();
     await expect.poll(routerNavigations).toHaveLength(1);
     expect(question().query()).toBeNull();
+  });
+
+  test("switching between describing and naming keeps both, and either one asks", async () => {
+    await show(<NewListScreen />);
+    await field("Message").fill("A party");
+    await button("Name a list").click();
+    systemBack();
+    await question().getByRole("button", { name: "Keep editing" }).click();
+    await field("List name").fill("Party");
+    await button("Describe a list").click();
+    await expect.element(field("Message")).toHaveValue("A party");
+    await field("Message").fill("");
+    systemBack();
+    await expect.element(question()).toBeVisible();
   });
 
   test("an untouched chat closes at once", async () => {

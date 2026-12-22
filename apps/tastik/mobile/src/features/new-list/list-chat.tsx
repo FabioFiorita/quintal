@@ -1,4 +1,4 @@
-import { useListChat, type ListChatTurn } from "@tastik/client";
+import type { ListChatTurn, useListChat } from "@tastik/client";
 import { limits, type ListDetail } from "@tastik/contracts";
 import { useMessage } from "@quintal/integrations/speech/message";
 import type { ReactNode } from "react";
@@ -18,7 +18,6 @@ import {
   ThinkingBubble,
   useLanguage,
 } from "../../ui/index.ts";
-import { useDiscardChanges } from "../../ui/discard-changes.ts";
 import { useAiConsent } from "../ai/consent.ts";
 import { aiProblemMessage, changeProblem } from "../lists/problems.ts";
 import { DraftCard } from "./draft-card.tsx";
@@ -46,7 +45,7 @@ function Turn({ turn, latest }: { turn: ListChatTurn; latest: boolean }) {
 }
 
 type Chat = ReturnType<typeof useListChat>;
-type Message = ReturnType<typeof useMessage>;
+type Message = ReturnType<typeof useListMessage>;
 type Send = (text: string) => void;
 
 function TapToSay({ texts, onSay }: { texts: readonly string[]; onSay: Send }) {
@@ -135,29 +134,33 @@ function ChatFooter({
   );
 }
 
-export function ListChat({
-  wayChoice,
-  onNameIt,
-  onCreated,
-}: {
-  wayChoice: ReactNode;
-  onNameIt: () => void;
-  onCreated: (list: ListDetail) => void;
-}) {
+export function useListMessage() {
   const { t, locale } = useLanguage();
   const { speech } = useIntegrations();
-  const chat = useListChat();
-  const message = useMessage({
+  return useMessage({
     speech,
     language: locale,
     limit: limits.descriptionLength,
     problemText: (code) => t(`dictation.error.${code}`),
   });
+}
+
+export function ListChat({
+  chat,
+  message,
+  wayChoice,
+  onNameIt,
+  onCreated,
+}: {
+  chat: Chat;
+  message: Message;
+  wayChoice: ReactNode;
+  onNameIt: () => void;
+  onCreated: (list: ListDetail) => void;
+}) {
+  const { t } = useLanguage();
   const afterConsent = useAiConsent();
   const { turns } = chat;
-  const allowLeaving = useDiscardChanges(
-    !chat.creating && (turns.length > 0 || message.text.trim() !== ""),
-  );
   const latest = turns.findLast((turn) => turn.from === "app" && turn.list !== null);
 
   function send(tapped?: string) {
@@ -180,15 +183,7 @@ export function ListChat({
   return (
     <ChatScreen
       footer={
-        <ChatFooter
-          chat={chat}
-          message={message}
-          onSend={() => send()}
-          onCreated={(list) => {
-            allowLeaving();
-            onCreated(list);
-          }}
-        />
+        <ChatFooter chat={chat} message={message} onSend={() => send()} onCreated={onCreated} />
       }
     >
       {turns.length === 0 ? (
