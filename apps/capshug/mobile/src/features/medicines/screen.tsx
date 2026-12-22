@@ -1,7 +1,7 @@
 import { useIsOffline } from "@capshug/client";
 import type { Medicine } from "@capshug/contracts";
 import { useRouter } from "expo-router";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { FlatList, View } from "react-native";
 import {
   EmptyState,
@@ -19,7 +19,7 @@ import { ActionsSheet } from "./actions-sheet.tsx";
 import { useMedicineActions } from "./actions.ts";
 import { useTrackingAccess } from "../paywall/gate.ts";
 import { useChosenPerson } from "../people/chosen.tsx";
-import { belongsTo, useNamedMedicines, usePersonShown, useTopOnChange } from "../people/people.ts";
+import { belongsTo, useNamedMedicines, usePersonShown } from "../people/people.ts";
 import { PersonTabs } from "../people/person-choice.tsx";
 import { NoMedicines } from "../today/nothing-today.tsx";
 import { MedicinePack } from "./medicine-pack.tsx";
@@ -46,8 +46,6 @@ export function MedicinesScreen() {
   const actions = useMedicineActions();
   const columns = perRow(useWideScreen(), useRoomyScreen());
   const width = usePageWidth();
-  const list = useRef<FlatList<Medicine | null>>(null);
-  useTopOnChange(person, (offset) => list.current?.scrollToOffset({ offset, animated: false }));
   const [actingOn, setActingOn] = useState<string>();
   const listed =
     medicines.data &&
@@ -76,7 +74,6 @@ export function MedicinesScreen() {
         />
       ) : (
         <FlatList
-          ref={list}
           key={columns}
           numColumns={columns}
           columnWrapperClassName={columns > 1 ? "gap-4" : undefined}
@@ -108,7 +105,6 @@ export function MedicinesScreen() {
           ItemSeparatorComponent={() => <View className={columns > 1 ? "h-4" : "h-2.5"} />}
           contentContainerClassName={`${width} pt-3 pb-8`}
           contentInsetAdjustmentBehavior="automatic"
-          scrollToOverflowEnabled
           className="flex-1 bg-background"
         />
       )}

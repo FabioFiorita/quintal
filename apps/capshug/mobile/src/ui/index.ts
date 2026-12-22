@@ -68,7 +68,6 @@ export {
   type ChoiceCard,
   paywallRoute,
   useFirstInStack,
-  useHeaderOverlap,
   useKeepRoomAboveKeyboard,
 } from "@quintal/ui/mobile";
 export { addDays, atWallClock } from "./dates.ts";
