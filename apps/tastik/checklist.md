@@ -331,6 +331,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 - Does: The editor has name, notes, link, tag, attachments and the kind's fields (count and step, amount and count, stage), plus Delete.
 - Surfaces: web, ios, desktop, server
 - Check: open an item → rename it and change the step → both are saved after a reload.
+  - web, narrower than 1024 pixels: type a note and click outside the window → it stays open with the note.
 
 ### ITM-6 Delete an item
 
@@ -706,6 +707,7 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
 - Check: the local model answers a list → it shows under the reply; a second message sends the list so far and the last reply; Create list saves it once and opens it with its items.
   - web and phone: while the model thinks, a moving bar shows the current step and no other message is sent.
   - web and phone: a message about something else gets a reply and leaves the list as it was.
+  - web: a click outside the window keeps the chat and its list.
   - web and phone: a model error → AI features aren't available right now, with Try again, and the list can be made by name; once there is a list, it stays. Past the cap → the day the cap resets.
   - server: the older `describe-v1` still makes a list from one description, for apps released before the chat.
 

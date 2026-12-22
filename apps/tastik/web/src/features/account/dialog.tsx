@@ -20,7 +20,7 @@ export function AccountDialog({
   const { t } = useLanguage();
   const sidebar = useMinWidth(sidebarWidth);
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={onOpenChange} closeOnOutsidePress={false}>
       <DialogContent
         className="flex h-[min(620px,85dvh)] max-w-[calc(100%-1rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl lg:max-w-3xl lg:flex-row"
         closeLabel={t("app.close")}
