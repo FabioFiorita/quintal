@@ -23,6 +23,7 @@ import { listenForReminders } from "../features/reminders/listen.ts";
 import { RecordMedicineAdded } from "../features/add-medicine/record-medicine-added.tsx";
 import { RecordDosesTaken } from "../features/doses-taken/record-doses-taken.tsx";
 import { AskForReview } from "../features/review-prompt/ask-for-review.tsx";
+import { ChosenPersonProvider } from "../features/people/chosen.tsx";
 import { OpenRequestedPages } from "../features/spotlight/open-requested-pages.tsx";
 import { UnexpectedErrorScreen } from "../features/unexpected-error/screen.tsx";
 import { UpdateRequiredScreen } from "../features/update-required/screen.tsx";
@@ -272,7 +273,9 @@ function Providers({ children }: { children: ReactNode }) {
       <LanguageProvider locale={locale}>
         <IntegrationsProvider integrations={integrations}>
           <CapshugClientProvider client={client}>
-            <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+            <QueryClientProvider client={queryClient}>
+              <ChosenPersonProvider>{children}</ChosenPersonProvider>
+            </QueryClientProvider>
           </CapshugClientProvider>
         </IntegrationsProvider>
       </LanguageProvider>

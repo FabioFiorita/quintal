@@ -12,6 +12,7 @@ import {
   useLanguage,
   useToday,
 } from "../../ui/index.ts";
+import { ForWhom } from "../people/person-choice.tsx";
 import { factsOf, shortFacts } from "./chat-wording.ts";
 import type { ChatMedicine } from "./chat.ts";
 import { reviewedInput } from "./drafts.ts";
@@ -110,6 +111,7 @@ export function MedicineCards({
 }) {
   return (
     <View className="gap-2.5" pointerEvents={locked ? "none" : "auto"}>
+      {medicines.length > 0 ? <ForWhom /> : null}
       {medicines.map((medicine) =>
         medicines.length === 1 ? (
           <OneMedicine key={medicine.key} medicine={medicine} onEdit={() => onEdit(medicine)} />

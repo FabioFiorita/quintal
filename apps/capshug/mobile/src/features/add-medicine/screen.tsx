@@ -15,6 +15,7 @@ import { NewMedicineFields } from "../medicine-form/fields.tsx";
 import { problemText } from "../medicine-form/problems.ts";
 import { problemMessage } from "../medicines/problems.ts";
 import { useAddMedicineFlow } from "../ai-add/flow.tsx";
+import { ForWhom, useForWhom } from "../people/person-choice.tsx";
 import { useAskForReminders } from "../reminders/permission.ts";
 import { NameSuggestions } from "../medicine-form/name-suggestions.tsx";
 
@@ -26,6 +27,7 @@ export function AddMedicineScreen() {
   const today = useToday();
   const offline = useIsOffline();
   const createMedicine = useCreateMedicine();
+  const { person } = useForWhom();
   const askForReminders = useAskForReminders();
   const [medicineId] = useState(newId);
   const [draft, setDraft] = useState(() => newMedicineDraft(newId(), newId(), today));
@@ -48,7 +50,7 @@ export function AddMedicineScreen() {
       setFailedSaves(failedSaves + 1);
       return;
     }
-    const input = withCatalogMatch(checked.input, chosen);
+    const input = { ...withCatalogMatch(checked.input, chosen), personId: person?.id };
     createMedicine.mutate(input, {
       onSuccess: () => {
         haptics.tap("success");
@@ -62,6 +64,7 @@ export function AddMedicineScreen() {
   return (
     <ActionScreen failedSaves={failedSaves}>
       {offline ? <OfflineNote>{t("medicineForm.offline")}</OfflineNote> : null}
+      <ForWhom />
       <NewMedicineFields
         draft={draft}
         problem={problem}

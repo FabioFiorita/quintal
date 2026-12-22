@@ -1,4 +1,4 @@
-import { useHistory, useIsOffline, useMedicines } from "@capshug/client";
+import { useHistory, useIsOffline } from "@capshug/client";
 import type { History, Medicine } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -24,6 +24,14 @@ import {
 import { writeWeekday } from "../../ui/dates.ts";
 import { TabHeader } from "../account/tab-header.tsx";
 import { useTrackingAccess } from "../paywall/gate.ts";
+import { useChosenPerson } from "../people/chosen.tsx";
+import {
+  belongsTo,
+  useNamedMedicines,
+  usePersonShown,
+  type ShownPerson,
+} from "../people/people.ts";
+import { PersonTabs } from "../people/person-choice.tsx";
 import { Section } from "../today/dose-line.tsx";
 import { DayBar } from "./day-bar.tsx";
 import { loadProblem } from "./problems.ts";
@@ -37,6 +45,9 @@ export function HistoryScreen() {
   const width = usePageWidth();
   const [picked, setPicked] = useState<string | null>(null);
   const date = picked !== null && picked < today ? picked : today;
+  const { data: medicines, people } = useNamedMedicines();
+  const person = usePersonShown(people, medicines);
+  const { choose: choosePerson } = useChosenPerson();
   const choose = (day: string) => setPicked(day < today ? day : null);
   return (
     <>
@@ -46,6 +57,7 @@ export function HistoryScreen() {
         contentContainerClassName={`${width} gap-3 pt-3 pb-10`}
         contentInsetAdjustmentBehavior="automatic"
       >
+        <PersonTabs people={people} person={person} onChange={choosePerson} />
         {wide ? (
           <View className="flex-row items-start gap-4">
             <View className="w-[360px] rounded-2xl border border-border bg-card px-3 py-2">
@@ -58,13 +70,13 @@ export function HistoryScreen() {
             </View>
             <View className="min-w-0 flex-1 gap-3">
               <Text variant="heading">{writeWeekday(date, locale)}</Text>
-              <HistoryDay date={date} />
+              <HistoryDay date={date} person={person} />
             </View>
           </View>
         ) : (
           <>
             <DayBar date={date} today={today} onChange={choose} />
-            <HistoryDay date={date} />
+            <HistoryDay date={date} person={person} />
           </>
         )}
       </ScrollView>
@@ -72,10 +84,10 @@ export function HistoryScreen() {
   );
 }
 
-function HistoryDay({ date }: { date: string }) {
+function HistoryDay({ date, person }: { date: string; person: ShownPerson | undefined }) {
   const { t } = useLanguage();
   const history = useHistory(date);
-  const medicines = useMedicines();
+  const medicines = useNamedMedicines();
   const offline = useIsOffline();
   if ((history.isPending || medicines.isPending) && offline) {
     return <EmptyState title={t("history.notSaved")} />;
@@ -88,12 +100,18 @@ function HistoryDay({ date }: { date: string }) {
         retryLabel={t("app.retry")}
         onRetry={() => {
           if (history.isError) void history.refetch();
-          if (medicines.isError) void medicines.refetch();
+          if (medicines.isError) medicines.refetch();
         }}
       />
     );
   }
-  return <DayRecords history={history.data} medicines={medicines.data} offline={offline} />;
+  return (
+    <DayRecords
+      history={history.data}
+      medicines={belongsTo(medicines.data, person)}
+      offline={offline}
+    />
+  );
 }
 
 function DayRecords({

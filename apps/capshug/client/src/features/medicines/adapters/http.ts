@@ -208,11 +208,8 @@ export function createCapshugClient(baseUrl: string, options: CapshugClientOptio
         doseChangesSchema,
       );
     },
-    async history(date: string, signal?: AbortSignal, personId?: string) {
-      return read(
-        await api.history.$get({ query: { date, personId } }, { init: { signal } }),
-        historySchema,
-      );
+    async history(date: string, signal?: AbortSignal) {
+      return read(await api.history.$get({ query: { date } }, { init: { signal } }), historySchema);
     },
     async editDose(doseId: string, input: EditDose) {
       return read(

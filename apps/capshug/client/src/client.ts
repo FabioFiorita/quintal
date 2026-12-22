@@ -78,7 +78,7 @@ export interface CapshugClient extends AccountClient {
   undoDoses(input: DoseVersions): Promise<DoseChanges>;
   snoozeDoses(input: SnoozeDoses): Promise<DoseChanges>;
   takeAsNeeded(medicineId: string, input: TakeAsNeeded): Promise<DoseChanges>;
-  history(date: string, signal?: AbortSignal, personId?: string): Promise<History>;
+  history(date: string, signal?: AbortSignal): Promise<History>;
   editDose(doseId: string, input: EditDose): Promise<DoseChanges>;
   deleteDoses(input: DoseVersions): Promise<DoseChanges>;
   editRefill(refillId: string, input: EditRefill): Promise<Medicine>;

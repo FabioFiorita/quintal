@@ -6,6 +6,7 @@ export interface LaterGroup {
   readonly dueAt: string;
   readonly time: string;
   readonly doses: readonly Dose[];
+  readonly personId?: string;
 }
 
 export interface TodayPlan {
@@ -40,6 +41,17 @@ function isDueBy(dose: Dose, now: string) {
 
 const byDue = (a: Dose, b: Dose) => Date.parse(a.dueAt) - Date.parse(b.dueAt);
 
+export function dayWith(day: Today, shows: (dose: Dose) => boolean): Today {
+  return {
+    ...day,
+    groups: day.groups
+      .map((group) => ({ ...group, doses: group.doses.filter(shows) }))
+      .filter(({ doses }) => doses.length > 0),
+    missed: day.missed.filter(shows),
+    done: day.done.filter(shows),
+  };
+}
+
 export function todayPlan(day: Today, now: string): TodayPlan {
   const open = day.groups.map((group) => ({
     ...group,
@@ -64,13 +76,31 @@ export function todayPlan(day: Today, now: string): TodayPlan {
   };
 }
 
+export function laterByPerson(
+  later: readonly LaterGroup[],
+  personIds: readonly string[],
+  personOf: (dose: Dose) => string | undefined,
+): readonly LaterGroup[] {
+  return later.flatMap((group) =>
+    personIds.flatMap((personId) => {
+      const doses = group.doses.filter((dose) => personOf(dose) === personId);
+      const [first] = doses;
+      return first ? [{ ...group, personId, time: first.localDue.slice(11), doses }] : [];
+    }),
+  );
+}
+
+export function laterKey({ dueAt, personId }: LaterGroup) {
+  return personId === undefined ? dueAt : `${dueAt} ${personId}`;
+}
+
 const fewLaterDoses = 5;
 
 export function laterOpenAtFirst({ dueNow, later }: TodayPlan): ReadonlySet<string> {
   const count = later.reduce((total, { doses }) => total + doses.length, 0);
-  if (count <= fewLaterDoses) return new Set(later.map(({ dueAt }) => dueAt));
-  const [soonest] = later;
-  return new Set(dueNow.length === 0 && soonest ? [soonest.dueAt] : []);
+  if (count <= fewLaterDoses) return new Set(later.map(laterKey));
+  if (dueNow.length > 0) return new Set();
+  return new Set(later.filter(({ dueAt }) => dueAt === later[0]?.dueAt).map(laterKey));
 }
 
 export function nextChangeAt(day: Today, now: string): string | null {

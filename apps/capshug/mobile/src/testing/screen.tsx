@@ -42,6 +42,7 @@ import { createAppQueryClient } from "../features/paywall/refusal.ts";
 import { listenForReminders } from "../features/reminders/listen.ts";
 import { RecordMedicineAdded } from "../features/add-medicine/record-medicine-added.tsx";
 import { RecordDosesTaken } from "../features/doses-taken/record-doses-taken.tsx";
+import { ChosenPersonProvider } from "../features/people/chosen.tsx";
 import { AskForReview } from "../features/review-prompt/ask-for-review.tsx";
 import { createAnalytics } from "../integrations/analytics/events.ts";
 import { firstRunFlow } from "../features/onboarding/flow.ts";
@@ -205,7 +206,9 @@ export function useTestScreen() {
               <AskForReview />
               <RecordDosesTaken />
               <RecordMedicineAdded />
-              <DecidedEntry>{screen}</DecidedEntry>
+              <ChosenPersonProvider>
+                <DecidedEntry>{screen}</DecidedEntry>
+              </ChosenPersonProvider>
             </QueryClientProvider>
           </CapshugClientProvider>
         </IntegrationsProvider>

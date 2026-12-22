@@ -1,5 +1,5 @@
 import { useTrackingAccess } from "../paywall/gate.ts";
-import { useIsOffline, useMedicines, useReport, useReportPdf } from "@capshug/client";
+import { useIsOffline, useReport, useReportPdf } from "@capshug/client";
 import {
   doseVerb,
   reportPeriods,
@@ -34,6 +34,9 @@ import {
 import { formatPrice } from "../medicines/amounts.ts";
 import { Section } from "../today/dose-line.tsx";
 import { TabHeader } from "../account/tab-header.tsx";
+import { useChosenPerson } from "../people/chosen.tsx";
+import { belongsTo, useNamedMedicines, usePersonShown } from "../people/people.ts";
+import { PersonTabs } from "../people/person-choice.tsx";
 import { Achievements } from "./achievements.tsx";
 import { YourRhythm } from "./rhythm.tsx";
 import {
@@ -56,12 +59,20 @@ export function ReportsScreen() {
   const width = usePageWidth();
   const wide = useWideScreen();
   const [view, setView] = useState<"rhythm" | "report">("rhythm");
-  const medicines = useMedicines();
+  const named = useNamedMedicines();
+  const { data: medicines, people } = named;
+  const person = usePersonShown(people, medicines);
+  const { choose } = useChosenPerson();
+  const other = person?.isSelf === false;
   const [period, setPeriod] = useState<ReportPeriod>("week");
   const [chosen, setChosen] = useState<string | null>(null);
-  const choices = (medicines.data ?? []).filter((medicine) => medicine.status !== "archived");
+  const choices = belongsTo(medicines ?? [], person).filter(({ status }) => status !== "archived");
   const medicine = choices.find((entry) => entry.id === chosen);
-  const query: ReportQuery = medicine ? { period, medicineId: medicine.id } : { period };
+  const query: ReportQuery = {
+    period,
+    ...(medicine ? { medicineId: medicine.id } : {}),
+    ...(person ? { personId: person.id } : {}),
+  };
   return (
     <>
       <TabHeader />
@@ -70,11 +81,12 @@ export function ReportsScreen() {
         contentContainerClassName={`${width} gap-3 pt-3 pb-10`}
         contentInsetAdjustmentBehavior="automatic"
       >
+        <PersonTabs people={people} person={person} onChange={choose} />
         <Choice
           label={t("reports.title")}
           fill
           options={[
-            { value: "rhythm", label: t("rhythm.title") },
+            { value: "rhythm", label: t(other ? "people.rhythm" : "rhythm.title") },
             { value: "report", label: t("reports.report") },
           ]}
           value={view}
@@ -83,10 +95,10 @@ export function ReportsScreen() {
             setView(next);
           }}
         />
-        {view === "rhythm" ? (
-          <YourRhythm>
-            <Achievements />
-          </YourRhythm>
+        {named.naming || named.unnamed ? (
+          <NoNames named={named} />
+        ) : view === "rhythm" ? (
+          <YourRhythm person={person}>{other ? null : <Achievements />}</YourRhythm>
         ) : (
           <>
             <View className={wide ? "flex-row items-center gap-4" : "gap-3"}>
@@ -117,6 +129,20 @@ export function ReportsScreen() {
         )}
       </ScrollView>
     </>
+  );
+}
+
+function NoNames({ named }: { named: ReturnType<typeof useNamedMedicines> }) {
+  const { t } = useLanguage();
+  const offline = useIsOffline();
+  if (named.naming && offline) return <EmptyState title={t("reports.notSaved")} />;
+  if (named.naming) return <Loading label={t("reports.title")} />;
+  return (
+    <ErrorState
+      title={t("reports.didntLoad")}
+      retryLabel={t("app.retry")}
+      onRetry={named.refetch}
+    />
   );
 }
 

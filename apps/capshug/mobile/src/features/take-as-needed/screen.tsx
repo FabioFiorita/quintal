@@ -7,6 +7,7 @@ import { ActionScreen, MainAction, Text, TextField, useLanguage } from "../../ui
 import { amountField, readAmount } from "../medicines/amounts.ts";
 import { WithMedicine } from "../medicines/with-medicine.tsx";
 import { changeAlert } from "../medicines/change-alert.ts";
+import { useOtherPerson } from "../people/people.ts";
 import { problemMessage } from "../today/problems.ts";
 
 export function TakeAsNeededScreen({ medicineId }: { medicineId: string }) {
@@ -28,6 +29,19 @@ function TakeAsNeededForm({ medicine }: { medicine: Medicine }) {
   const [amount, setAmount] = useState(medicine.unit === "count" ? amountField(1, locale) : "");
   const [invalid, setInvalid] = useState(false);
   const context = doseVerb(medicine.form);
+  const person = useOtherPerson(medicine.personId)?.label;
+  const unit = medicine.unit === "count" ? null : t(`unit.${medicine.unit}`);
+
+  function question() {
+    if (person === undefined) {
+      return unit === null
+        ? t("takeAsNeeded.howMany", { context })
+        : t("takeAsNeeded.howMuch", { unit, context });
+    }
+    return unit === null
+      ? t("takeAsNeeded.howManyFor", { person, context })
+      : t("takeAsNeeded.howMuchFor", { person, unit, context });
+  }
 
   function save() {
     const taken = readAmount(amount);
@@ -48,18 +62,20 @@ function TakeAsNeededForm({ medicine }: { medicine: Medicine }) {
       <Stack.Screen options={{ title: t("takeAsNeeded.title", { context }) }} />
       <Text variant="name">{medicine.name}</Text>
       <TextField
-        label={
-          medicine.unit === "count"
-            ? t("takeAsNeeded.howMany", { context })
-            : t("takeAsNeeded.howMuch", { unit: t(`unit.${medicine.unit}`), context })
-        }
+        label={question()}
         value={amount}
         onChange={(value) => {
           setAmount(value);
           setInvalid(false);
         }}
         keyboard="decimal"
-        error={invalid ? t("takeAsNeeded.invalid", { context }) : undefined}
+        error={
+          invalid
+            ? t(person === undefined ? "takeAsNeeded.invalid" : "takeAsNeeded.invalidFor", {
+                context,
+              })
+            : undefined
+        }
       />
       <MainAction label={t("today.take", { context })} onPress={save} />
     </ActionScreen>

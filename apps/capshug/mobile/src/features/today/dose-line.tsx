@@ -1,6 +1,7 @@
 import type { Medicine } from "@capshug/contracts";
 import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
+import { PersonTag } from "../people/person-badge.tsx";
 import {
   DetailLines,
   detailList,
@@ -17,6 +18,7 @@ export function DoseLine({
   facts,
   late,
   status,
+  tag,
   onOpen,
   children,
 }: {
@@ -24,12 +26,19 @@ export function DoseLine({
   facts: Details;
   late?: { label: string; time: string };
   status?: string;
+  tag?: string;
   onOpen?: () => void;
   children?: ReactNode;
 }) {
   const { t } = useLanguage();
   const onNameLine = !facts.text && !late;
   const trailing = onNameLine ? (facts.value ?? status) : status;
+  const tagged = tag ? (
+    <View className="flex-row flex-wrap items-center gap-x-2">
+      <PersonTag label={tag} />
+      {facts.text ? <Text variant="quiet">{facts.text}</Text> : null}
+    </View>
+  ) : undefined;
   const about = (
     <>
       <MedicineMark form={medicine.form} color={medicine.color} />
@@ -42,7 +51,7 @@ export function DoseLine({
         </View>
         <DetailLines
           details={onNameLine ? { ...facts, value: null } : facts}
-          lead={late ? <LateTime label={late.label} time={late.time} /> : undefined}
+          lead={late ? <LateTime label={late.label} time={late.time} /> : tagged}
         />
       </View>
     </>
@@ -55,6 +64,7 @@ export function DoseLine({
           accessibilityLabel={[
             t("today.openMedicine", { name: medicine.name }),
             medicine.strength,
+            tag,
             late?.label,
             ...detailList(facts),
           ]

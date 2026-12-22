@@ -1,11 +1,9 @@
-import { useIsOffline, useMedicines } from "@capshug/client";
+import { useIsOffline } from "@capshug/client";
 import type { Medicine } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { FlatList, View } from "react-native";
 import {
-  Button,
-  CapsuleHeart,
   EmptyState,
   ErrorState,
   IconButton,
@@ -20,6 +18,10 @@ import { TabHeader } from "../account/tab-header.tsx";
 import { ActionsSheet } from "./actions-sheet.tsx";
 import { useMedicineActions } from "./actions.ts";
 import { useTrackingAccess } from "../paywall/gate.ts";
+import { useChosenPerson } from "../people/chosen.tsx";
+import { belongsTo, useNamedMedicines, usePersonShown } from "../people/people.ts";
+import { PersonTabs } from "../people/person-choice.tsx";
+import { NoMedicines } from "../today/nothing-today.tsx";
 import { MedicinePack } from "./medicine-pack.tsx";
 import { medicineOptions } from "./options.ts";
 import { loadProblem } from "./problems.ts";
@@ -36,13 +38,18 @@ function endsRow<Item>(items: readonly Item[], columns: number) {
 export function MedicinesScreen() {
   const { t } = useLanguage();
   const router = useRouter();
-  const medicines = useMedicines();
+  const medicines = useNamedMedicines();
+  const { people } = medicines;
+  const person = usePersonShown(people, medicines.data);
+  const { choose } = useChosenPerson();
   const offline = useIsOffline();
   const actions = useMedicineActions();
   const columns = perRow(useWideScreen(), useRoomyScreen());
   const width = usePageWidth();
   const [actingOn, setActingOn] = useState<string>();
-  const listed = medicines.data?.filter(({ status }) => status !== "archived");
+  const listed =
+    medicines.data &&
+    belongsTo(medicines.data, person).filter(({ status }) => status !== "archived");
   const acting = listed?.find(({ id }) => id === actingOn);
   const addMedicine = useTrackingAccess().add(() => router.navigate("/medicines/add"));
   const optionsOf = (medicine: Medicine) =>
@@ -63,7 +70,7 @@ export function MedicinesScreen() {
         <ErrorState
           title={loadProblem(t, medicines.error)}
           retryLabel={t("app.retry")}
-          onRetry={() => void medicines.refetch()}
+          onRetry={medicines.refetch}
         />
       ) : (
         <FlatList
@@ -87,23 +94,14 @@ export function MedicinesScreen() {
             </View>
           )}
           ListHeaderComponent={
-            offline ? (
-              <View className="mb-3">
-                <OfflineNote>{t("medicines.offline")}</OfflineNote>
+            offline || people.length > 0 ? (
+              <View className="mb-3 gap-3">
+                <PersonTabs people={people} person={person} onChange={choose} />
+                {offline ? <OfflineNote>{t("medicines.offline")}</OfflineNote> : null}
               </View>
             ) : undefined
           }
-          ListEmptyComponent={
-            <EmptyState
-              title={t("medicines.empty")}
-              hint={t("medicines.emptyHint")}
-              picture={<CapsuleHeart width={96} delay={200} />}
-            >
-              <View className="mt-2 self-stretch">
-                <Button label={t("medicines.add")} onPress={addMedicine} />
-              </View>
-            </EmptyState>
-          }
+          ListEmptyComponent={<NoMedicines person={person} />}
           ItemSeparatorComponent={() => <View className={columns > 1 ? "h-4" : "h-2.5"} />}
           contentContainerClassName={`${width} pt-3 pb-8`}
           contentInsetAdjustmentBehavior="automatic"

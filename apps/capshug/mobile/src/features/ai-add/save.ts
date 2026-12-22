@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { useLanguage } from "../../ui/index.ts";
 import { problemMessage } from "../medicines/problems.ts";
+import { useForWhom } from "../people/person-choice.tsx";
 import { useAskForReminders } from "../reminders/permission.ts";
 
 interface Chosen {
@@ -30,6 +31,7 @@ export function useSaveMedicines() {
   const { t } = useLanguage();
   const { haptics } = useIntegrations();
   const createMedicine = useCreateMedicine();
+  const { person } = useForWhom();
   const askForReminders = useAskForReminders();
   const [saving, setSaving] = useState<readonly string[]>();
   const [problem, setProblem] = useState<string>();
@@ -38,7 +40,7 @@ export function useSaveMedicines() {
     setProblem(undefined);
     setSaving(chosen.map(({ key }) => key));
     const { saved, error } = await saveInOrder(chosen, (input) =>
-      createMedicine.mutateAsync(input),
+      createMedicine.mutateAsync({ ...input, personId: person?.id }),
     );
     setSaving(undefined);
     if (error !== undefined) setProblem(problemMessage(t, error));

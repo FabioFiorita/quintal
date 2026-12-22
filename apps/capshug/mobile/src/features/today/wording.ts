@@ -91,9 +91,16 @@ export function undoText(
     readonly status: "taken" | "skipped";
     readonly names: readonly string[];
     readonly verb: DoseVerb;
+    readonly other?: string;
   },
 ) {
   const [name] = change.names;
+  const { other: person } = change;
+  if (change.names.length === 1 && name !== undefined && person !== undefined) {
+    return change.status === "taken"
+      ? t("today.takenOneFor", { person, name, context: change.verb })
+      : t("today.skippedOneFor", { person, name });
+  }
   if (change.names.length === 1 && name !== undefined) {
     return change.status === "taken"
       ? t("today.takenOne", { name, context: change.verb })

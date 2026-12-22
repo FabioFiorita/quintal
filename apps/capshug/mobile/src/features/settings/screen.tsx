@@ -1,7 +1,7 @@
 import { AiFeaturesRow } from "@quintal/ai/mobile";
 import { SettingsScreen } from "@quintal/auth/mobile";
 import { SubscriptionSection } from "@quintal/subscriptions/mobile";
-import { useMedicines } from "@capshug/client";
+import { useMedicines, usePeople } from "@capshug/client";
 import { useRouter } from "expo-router";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { LinkRow, Rows, useLanguage } from "../../ui/index.ts";
@@ -16,8 +16,14 @@ function CapshugSections() {
   const router = useRouter();
   const { status } = useNotificationPermission();
   const archived = useMedicines().data?.filter(({ status }) => status === "archived").length ?? 0;
+  const people = usePeople().data?.length ?? 0;
   return (
     <Rows>
+      <LinkRow
+        label={t("people.title")}
+        value={people > 1 ? String(people) : undefined}
+        onPress={() => router.navigate("/account/people")}
+      />
       <LinkRow
         label={t("reminders.title")}
         value={status === undefined ? undefined : remindersStatusText(t, status)}

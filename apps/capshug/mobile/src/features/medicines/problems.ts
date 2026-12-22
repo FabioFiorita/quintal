@@ -22,6 +22,10 @@ export function problemMessage(t: Translate, error: unknown): string {
         return t("medicines.gone");
       case "medicine_changed":
         return t("medicines.changed");
+      case "person_not_found":
+        return t("people.gone");
+      case "person_limit_reached":
+        return t("people.limitReached", { max: limits.peoplePerAccount });
       case "medicine_limit_reached":
         return t("medicines.limitReached");
       case "pause_end_passed":

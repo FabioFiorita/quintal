@@ -5,7 +5,6 @@ import {
   useEditDose,
   useHistory,
   useIsOffline,
-  useMedicines,
   useRecordingDose,
 } from "@capshug/client";
 import { deleteReopens, doseVerb, limits, type Dose, type Medicine } from "@capshug/contracts";
@@ -38,6 +37,7 @@ import { loadProblem, problemMessage } from "../history/problems.ts";
 import { amountField, readAmount } from "../medicines/amounts.ts";
 import { doseLabel } from "../medicines/wording.ts";
 import { doseFacts, dueTime } from "../today/wording.ts";
+import { useNamedMedicines, useOtherPerson } from "../people/people.ts";
 import {
   doseEdit,
   draftOf,
@@ -68,7 +68,7 @@ function RecordedDose({ date, doseId }: { date: string; doseId: string }) {
   const { t } = useLanguage();
   const router = useRouter();
   const history = useHistory(date);
-  const medicines = useMedicines();
+  const medicines = useNamedMedicines();
   const conflict = useEditConflict();
   const [closing, setClosing] = useState(false);
   const close = () => {
@@ -88,7 +88,7 @@ function RecordedDose({ date, doseId }: { date: string; doseId: string }) {
         retryLabel={t("app.retry")}
         onRetry={() => {
           if (history.isError) void history.refetch();
-          if (medicines.isError) void medicines.refetch();
+          if (medicines.isError) medicines.refetch();
         }}
       />
     );
@@ -152,6 +152,7 @@ function EditDoseForm({
   const [problems, setProblems] = useState<Problems>({});
   const [failedSaves, setFailedSaves] = useState(0);
   const choices = statusChoices(dose, now);
+  const other = useOtherPerson(medicine.personId);
   const scheduled = dose.source === "schedule";
   const failed = (error: unknown) => {
     if (isChanged(error)) onChangedElsewhere();
@@ -239,6 +240,7 @@ function EditDoseForm({
         <Facts
           facts={[
             medicine.strength,
+            other ? t("people.for", { name: other.label }) : null,
             ...detailList(
               doseFacts(
                 t,
@@ -278,7 +280,11 @@ function EditDoseForm({
             onChange={setDate}
           />
           <TimeField
-            label={t("tookIt.when", { context: doseVerb(medicine.form) })}
+            label={
+              other
+                ? t("tookIt.whenFor", { person: other.label, context: doseVerb(medicine.form) })
+                : t("tookIt.when", { context: doseVerb(medicine.form) })
+            }
             value={time}
             onChange={setTime}
             error={problems.time}

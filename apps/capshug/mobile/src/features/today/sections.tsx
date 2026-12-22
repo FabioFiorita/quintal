@@ -1,5 +1,5 @@
 import { useDosesWaiting } from "@capshug/client";
-import { doseVerb, type Dose, type Medicine, type Today } from "@capshug/contracts";
+import { doseVerb, type Medicine } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
@@ -14,12 +14,14 @@ import {
   useWideScreen,
 } from "../../ui/index.ts";
 import { useTrackingAccess } from "../paywall/gate.ts";
+import { PersonHeading, PersonTag } from "../people/person-badge.tsx";
+import type { ShownPerson } from "../people/people.ts";
 import { takesAsNeeded } from "../take-as-needed/eligible.ts";
 import { useOpenTakeAsNeeded } from "../take-as-needed/open.ts";
 import { canTakeTogether, type DoseActions, type DoseRow } from "./actions.ts";
 import { wallTimeOf } from "./clock-time.ts";
 import { DoseLine, Section } from "./dose-line.tsx";
-import { isLateBy, type LaterGroup } from "./plan.ts";
+import { isLateBy, snoozedUntil, type LaterGroup } from "./plan.ts";
 import { doneText, doseFacts, dueTime, laterCount, spokenRow } from "./wording.ts";
 
 function useOpenMedicine() {
@@ -29,28 +31,29 @@ function useOpenMedicine() {
 
 export function DueNow({
   rows,
-  snoozed,
+  person,
   now,
-  timeZone,
   actions,
 }: {
   rows: readonly DoseRow[];
-  snoozed: { until: string; dose: Dose } | null;
+  person?: ShownPerson;
   now: string;
-  timeZone: Today["timeZone"];
   actions: DoseActions;
 }) {
   const { t, locale } = useLanguage();
   const clock = useClock();
   const waiting = useDosesWaiting();
   const openMedicine = useOpenMedicine();
-  if (rows.length === 0) return null;
+  const [first] = rows;
+  if (first === undefined) return null;
+  const snoozed = snoozedUntil(
+    rows.map(({ dose }) => dose),
+    now,
+  );
+  const context = doseVerb(...rows.map(({ medicine }) => medicine.form));
   return (
-    <Section
-      title={t("today.dueNow", {
-        context: doseVerb(...rows.map(({ medicine }) => medicine.form)),
-      })}
-    >
+    <Section title={person ? undefined : t("today.dueNow", { context })}>
+      {person ? <PersonHeading person={person} /> : null}
       {rows.map((row) => {
         const time = dueTime(clock, row.dose);
         const late = isLateBy(row.dose, now);
@@ -71,7 +74,7 @@ export function DueNow({
           <View className="min-w-0 flex-1">
             <Text variant="quiet">
               {t("today.snoozedUntil", {
-                time: clock.writeTime(wallTimeOf(snoozed.until, snoozed.dose, timeZone)),
+                time: clock.writeTime(wallTimeOf(snoozed.until, snoozed.dose, first.timeZone)),
               })}
             </Text>
           </View>
@@ -86,9 +89,7 @@ export function DueNow({
           <View className="grow">
             <Button
               kind="secondary"
-              label={t("today.tookAll", {
-                context: doseVerb(...rows.map(({ medicine }) => medicine.form)),
-              })}
+              label={t(first.other ? "today.tookAllFor" : "today.tookAll", { context })}
               onPress={() => actions.takeAll(rows)}
             />
           </View>
@@ -113,21 +114,24 @@ export function Missed({ rows, actions }: { rows: readonly DoseRow[]; actions: D
         <DoseLine
           key={row.dose.id}
           medicine={row.medicine}
+          tag={row.tag}
           facts={doseFacts(t, locale, row.dose, row.medicine, dueTime(clock, row.dose))}
           onOpen={openMedicine(row.medicine)}
         >
           <IconButton
             icon="skip"
             tone="quiet"
-            label={t("today.skipNamed", { name: spokenRow(row.medicine) })}
+            label={t("today.skipNamed", { name: spokenRow(row.medicine, [row.tag]) })}
             onPress={() => actions.skip(row)}
           />
           <Button
             kind="secondary"
             size="compact"
-            label={t("today.tookIt", { context: doseVerb(row.medicine.form) })}
-            accessibilityLabel={t("today.tookItNamed", {
-              name: spokenRow(row.medicine),
+            label={t(row.other ? "today.tookItFor" : "today.tookIt", {
+              context: doseVerb(row.medicine.form),
+            })}
+            accessibilityLabel={t(row.other ? "today.tookItNamedFor" : "today.tookItNamed", {
+              name: spokenRow(row.medicine, [row.tag]),
               context: doseVerb(row.medicine.form),
             })}
             onPress={() => actions.tookIt(row)}
@@ -138,13 +142,7 @@ export function Missed({ rows, actions }: { rows: readonly DoseRow[]; actions: D
   );
 }
 
-export function Done({
-  rows,
-  timeZone,
-}: {
-  rows: readonly DoseRow[];
-  timeZone: Today["timeZone"];
-}) {
+export function Done({ rows }: { rows: readonly DoseRow[] }) {
   const { t, locale } = useLanguage();
   const clock = useClock();
   const router = useRouter();
@@ -159,7 +157,7 @@ export function Done({
           locale,
           row.dose,
           row.medicine,
-          doneText(t, clock, row.dose, row.medicine, timeZone),
+          doneText(t, clock, row.dose, row.medicine, row.timeZone),
         );
         const willSync = waiting.has(row.dose.id);
         const date = row.dose.localDue.slice(0, 10);
@@ -168,6 +166,7 @@ export function Done({
             key={row.dose.id}
             accessibilityRole="button"
             accessibilityLabel={spokenRow(row.medicine, [
+              row.tag,
               ...detailList(facts),
               willSync ? t("today.willSync") : null,
             ])}
@@ -176,6 +175,7 @@ export function Done({
           >
             <DoseLine
               medicine={row.medicine}
+              tag={row.tag}
               facts={facts}
               status={willSync ? t("today.willSync") : undefined}
             >
@@ -188,7 +188,13 @@ export function Done({
   );
 }
 
-export function WhenNeeded({ medicines }: { medicines: readonly Medicine[] }) {
+export function WhenNeeded({
+  medicines,
+  tagOf,
+}: {
+  medicines: readonly Medicine[];
+  tagOf: (medicine: Medicine) => string | undefined;
+}) {
   const { t, locale } = useLanguage();
   const take = useOpenTakeAsNeeded();
   const openMedicine = useOpenMedicine();
@@ -202,6 +208,7 @@ export function WhenNeeded({ medicines }: { medicines: readonly Medicine[] }) {
         <DoseLine
           key={medicine.id}
           medicine={medicine}
+          tag={tagOf(medicine)}
           facts={{ text: null }}
           onOpen={openMedicine(medicine)}
         >
@@ -210,7 +217,7 @@ export function WhenNeeded({ medicines }: { medicines: readonly Medicine[] }) {
             size="compact"
             label={t("today.take", { context: doseVerb(medicine.form) })}
             accessibilityLabel={t("today.takeNamed", {
-              name: spokenRow(medicine),
+              name: spokenRow(medicine, [tagOf(medicine)]),
               context: doseVerb(medicine.form),
             })}
             onPress={() => take(medicine)}
@@ -236,7 +243,7 @@ function OpenDoseButtons({
       <IconButton
         icon="skip"
         tone="quiet"
-        label={t("today.skipNamed", { name: spokenRow(row.medicine) })}
+        label={t("today.skipNamed", { name: spokenRow(row.medicine, [row.tag]) })}
         onPress={() => actions.skip(row)}
       />
       <Button
@@ -244,7 +251,7 @@ function OpenDoseButtons({
         size="compact"
         label={t("today.take", { context: doseVerb(row.medicine.form) })}
         accessibilityLabel={t("today.takeNamed", {
-          name: spokenRow(row.medicine),
+          name: spokenRow(row.medicine, [row.tag]),
           context: doseVerb(row.medicine.form),
         })}
         onPress={() => actions.take(row)}
@@ -262,12 +269,14 @@ export function Later({ children }: { children: ReactNode }) {
 export function LaterTime({
   group,
   rows,
+  tag,
   open,
   onToggle,
   actions,
 }: {
   group: LaterGroup;
   rows: readonly DoseRow[];
+  tag?: string;
   open: boolean;
   onToggle: () => void;
   actions: DoseActions;
@@ -284,12 +293,15 @@ export function LaterTime({
     <Group>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${time}, ${count}`}
+        accessibilityLabel={[time, tag, count].filter(Boolean).join(", ")}
         accessibilityState={{ expanded: open }}
         onPress={onToggle}
         className="min-h-12 flex-row items-center justify-between gap-3"
       >
-        <Text variant="label">{time}</Text>
+        <View className="min-w-0 shrink flex-row items-center gap-2">
+          <Text variant="label">{time}</Text>
+          {tag ? <PersonTag label={tag} /> : null}
+        </View>
         <View className="min-w-0 flex-1 flex-row items-center justify-end gap-2">
           <View className="min-w-0 shrink">
             <Text variant="quiet" lines={1}>
