@@ -144,6 +144,8 @@ export function useTestScreen() {
       devTools: devTools ? tastikDevTools(() => client, onboarding) : undefined,
     };
     const queryClient = createTastikQueryClient(client);
+    const { queries } = queryClient.getDefaultOptions();
+    queryClient.setDefaultOptions({ queries: { ...queries, retry: false } });
     forgetJourneyOnSignOut(queryClient, sessionQueryOptions(client).queryKey, onboarding);
     forgetJourneyOnSignOut(queryClient, sessionQueryOptions(client).queryKey, starterList);
     render(
