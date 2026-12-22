@@ -6,20 +6,40 @@ Each app lives here next to what it shares with the others: sign-in, subscriptio
 
 ## Apps
 
-Each product has one folder under `apps/`, with one package per part, named `@<product>/<part>`.
+### [Tastik](https://tastik.fabiofiorita.com)
 
-| Product                           | What it is                                                                      | Parts                                                                       |
-| --------------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| [Tastik](apps/tastik/AGENTS.md)   | A calm companion for lists without deadlines: groceries, a trip, a shared bill. | `web`, `mobile`, `desktop`, `server`, `site`, `client`, `contracts`, `i18n` |
-| [Capshug](apps/capshug/AGENTS.md) | Reminds people to take their medicines and keeps track of what they took.       | `mobile`, `server`, `client`, `contracts`, `i18n`                           |
+A calm companion for lists without deadlines: groceries, a trip, a shared bill. It runs on the web, iPhone, iPad and Mac, and shared lists update live for everyone on them. [Open the web app](https://tastik.fabiofiorita.com/app/).
 
-- `web`: the web app. `mobile`: the iPhone and iPad app, built with Expo. `desktop`: the Electron app with the web app inside. `site`: the marketing site.
-- `server`: the API on a Cloudflare Worker, with Hono, Zod and D1.
-- `client`: API calls, response validation and the queries screens share, with an HTTP and a local adapter.
-- `contracts`: the Zod schemas for data crossing an app boundary.
-- `i18n`: the wording in English and Brazilian Portuguese.
+![Four Tastik screens on an iPhone: every list, adding several items by typing one sentence, a kanban list, and the Home Screen widget](.github/readme/tastik.webp)
 
-## Shared packages
+### [Capshug](https://capshug.fabiofiorita.com)
+
+Reminds people to take their medicines, keeps track of what they took and says when to buy more. It runs on iPhone and iPad.
+
+![Four Capshug screens on an iPhone: the doses due today, adding a medicine from a photo of its box, the stock left in each pack, and the record of doses taken](.github/readme/capshug.webp)
+
+## Where to start reading
+
+- **A bad connection.** [This test](apps/tastik/client/src/features/lists/unreliable-network.spec.ts) plays random stories against the real server code: requests that never arrive, answers that get lost, an app closed halfway and a friend changing the same list. In the end, the phone must show what the server saved. Capshug has [its own](apps/capshug/client/src/features/doses/unreliable-network.spec.ts) for doses and stock.
+- **Business rules apart from everything else.** Files ending in `.pure.ts` have no database, network or clock, like the one that [plans every dose](apps/capshug/server/src/features/doses/plan.pure.ts). A [route](apps/capshug/server/src/features/doses/routes/take-doses.ts) only connects them to the outside.
+- **Boundaries a check enforces.** [One table](tooling/lint/import-boundary-table.ts) says what each part may import, and the linter fails on anything else.
+- **Releases that undo themselves.** [The deploy script](tooling/release/deploy.ts) records a restore point, applies migrations that [may only add](tooling/migrations/additive.ts), checks the live server and goes back to the previous version when the check fails.
+- **Native where it matters.** Widgets and Siri are written in Swift, for [Tastik](apps/tastik/mobile/targets/widget) and [Capshug](apps/capshug/mobile/targets/widget).
+
+## How it is organized
+
+Each product has one folder under `apps/`, with one package per part, named `@<product>/<part>`. Inside a part, code is grouped by feature.
+
+| Part        | What it is                                                                                      |
+| ----------- | ----------------------------------------------------------------------------------------------- |
+| `mobile`    | The iPhone and iPad app, built with Expo.                                                       |
+| `web`       | Tastik's web app, built with React and TanStack Router.                                         |
+| `desktop`   | Tastik's Mac app: Electron with the web app inside.                                             |
+| `site`      | The marketing site, built with Astro.                                                           |
+| `server`    | The API on a Cloudflare Worker, with Hono, Zod and D1.                                          |
+| `client`    | API calls, response validation and the queries screens share, with an HTTP and a local adapter. |
+| `contracts` | The Zod schemas for data crossing an app boundary.                                              |
+| `i18n`      | The wording in English and Brazilian Portuguese.                                                |
 
 Code moves to `packages/` once a second product needs it.
 
@@ -27,9 +47,12 @@ Code moves to `packages/` once a second product needs it.
 | ------------------------- | ------------------------------------------------------------------------------------------ |
 | `@quintal/ai`             | AI requests on the server, with a monthly limit per account.                               |
 | `@quintal/api`            | The API foundation: signed-in accounts, rate limits, routes and offline clients.           |
+| `@quintal/apple`          | What the phone apps share with iOS: widgets, alarms and the signed-in session.             |
 | `@quintal/auth`           | Accounts and sign-in, with the shared sign-in and account screens.                         |
 | `@quintal/email`          | Account email, such as password resets, sent through Resend.                               |
+| `@quintal/import`         | Bringing people's data over from the old Swift apps.                                       |
 | `@quintal/integrations`   | Analytics and error reporting, store review prompts and speech, each with a local version. |
+| `@quintal/landing`        | The parts both marketing sites are built from.                                             |
 | `@quintal/mobile-testing` | Stand-ins that let phone screen tests run in the browser.                                  |
 | `@quintal/onboarding`     | The first-run flow on web and phone.                                                       |
 | `@quintal/subscriptions`  | The subscription check against RevenueCat, and the client's subscription query.            |
