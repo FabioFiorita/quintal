@@ -1,4 +1,4 @@
-import { itemsToOrganize, organizedItems, type Item } from "@tastik/contracts";
+import { itemsToOrganize, organizedItems, textToOrganize, type Item } from "@tastik/contracts";
 import { describe, expect, test } from "vitest";
 
 const item = (fields: Partial<Item>) =>
@@ -115,6 +115,25 @@ describe("an organized item", () => {
       expect(after.notes.endsWith(notes)).toBe(true);
     }
   });
+});
+
+test.each([
+  [
+    "Compare https://a.example.com with https://b.example.com/x?y=1 today",
+    null,
+    "Compare with today",
+  ],
+  ["Compare https://a.example.com", "https://b.example.com", "Compare"],
+  ["Look at https://example.com/very-long…", null, "Look at"],
+  ["Order at www.example.com or example.com/shop", null, "Order at or"],
+  ["Milk 3.50/kg and/or 2.5 l", null, "Milk 3.50/kg and/or 2.5 l"],
+])("no link in %j is ever sent", (name, url, sent) => {
+  expect(textToOrganize({ name, url })).toBe(sent);
+});
+
+test("a name that is only a link has nothing to organize", () => {
+  const items = [item({ name: "https://example.com/only" })];
+  expect(itemsToOrganize({ items, tags: ["tag"] })).toEqual([]);
 });
 
 test("only unfinished items that need it are organized, unless one item was chosen", () => {

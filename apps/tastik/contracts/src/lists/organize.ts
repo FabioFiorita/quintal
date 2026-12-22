@@ -19,6 +19,7 @@ const cutMark = "…";
 const word = /[\p{L}\p{M}\p{N}]+(?:[.,'’:/@_-][\p{L}\p{M}\p{N}]+)*/gu;
 const symbol = /[^\p{L}\p{M}\p{N}\p{P}\s]/gu;
 const link = /https?:\/\/[^\s<>"…]+/i;
+const anyLink = /(?:[a-z][a-z\d+.-]*:\/\/|www\.)\S+|\S+\.[a-z]{2,}\/\S*/gi;
 const afterLink = /(?:[.,;:!?'\]}]|(?<!\([^)]*)\))+$/;
 const emptyBrackets = /\(\s*\)|\[\s*\]|<\s*>|"\s*"/g;
 const leadingMarks = /^(?:\s|[,;:.](?!\d)|[–—-]+(?=\s|$))+/;
@@ -51,11 +52,12 @@ function withoutLink({ name, url }: Pick<Item, "name" | "url">) {
 }
 
 export function textToOrganize(item: Pick<Item, "name" | "url">) {
-  return withoutLink(item).text;
+  return onOneLine(withoutLink(item).text.replace(anyLink, " "));
 }
 
 function needsOrganizing(item: Pick<Item, "name" | "url" | "tagId">, hasTags: boolean) {
   const { text } = withoutLink(item);
+  if (wordsIn(textToOrganize(item)).length === 0) return false;
   return (
     text !== item.name || wordsIn(text).length > shortNameWords || (hasTags && item.tagId === null)
   );
