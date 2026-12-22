@@ -1,5 +1,5 @@
 import { user } from "@quintal/auth/server";
-import { and, asc, eq, exists, or, sql } from "drizzle-orm";
+import { and, asc, eq, exists, inArray, or, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { listInvitations, listMembers } from "../../sharing/tables.ts";
 import { lists } from "../tables.ts";
@@ -19,11 +19,12 @@ export const listColumns = {
 export function accessibleBy(db: DrizzleD1Database, accountId: string) {
   return or(
     eq(lists.ownerId, accountId),
-    exists(
+    inArray(
+      lists.id,
       db
         .select({ listId: listMembers.listId })
         .from(listMembers)
-        .where(and(eq(listMembers.listId, lists.id), eq(listMembers.accountId, accountId))),
+        .where(eq(listMembers.accountId, accountId)),
     ),
   );
 }
