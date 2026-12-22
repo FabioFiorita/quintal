@@ -48,6 +48,20 @@ export interface CleanedCapshug {
 type ImportMedicine = LegacyImportPayload["medicines"][number];
 type ImportDose = ImportMedicine["doses"][number];
 type ImportRefill = ImportMedicine["refills"][number];
+type TimesSchedule = Extract<ScheduleInput, { kind: "times" }>;
+
+interface Setting {
+  readonly now: Date;
+  readonly timeZone: string;
+  readonly currency: string | null;
+  readonly unnamed: string;
+  readonly newId: () => string;
+}
+
+interface Cleaning extends Setting {
+  readonly changed: () => void;
+  readonly leaveBehind: (count?: number) => void;
+}
 
 const hues = {
   red: 25,
@@ -127,339 +141,344 @@ function clockAt(instant: string, timeZone: string) {
 
 const byText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
-export function cleanOldCapshug(
-  rows: OldCapshugRows,
-  {
-    now,
-    timeZone,
-    currency,
-    unnamed,
-    newId,
-  }: {
-    now: Date;
-    timeZone: string;
-    currency: string | null;
-    unnamed: string;
-    newId: () => string;
-  },
-): CleanedCapshug {
-  let adjusted = 0;
-  let leftBehind = 0;
-  const changed = () => {
-    adjusted += 1;
+function counted(setting: Setting) {
+  const report = { adjusted: 0, leftBehind: 0 };
+  const cleaning: Cleaning = {
+    ...setting,
+    changed: () => {
+      report.adjusted += 1;
+    },
+    leaveBehind: (count = 1) => {
+      report.leftBehind += count;
+    },
   };
+  return { cleaning, report };
+}
 
-  function limitedText(value: OldValue | undefined, max: number) {
-    const spaced = text(value);
-    const kept = cutBetweenCharacters(spaced, max).trim();
-    if (kept !== spaced) changed();
-    return kept;
-  }
+function limitedText({ changed }: Cleaning, value: OldValue | undefined, max: number) {
+  const spaced = text(value);
+  const kept = cutBetweenCharacters(spaced, max).trim();
+  if (kept !== spaced) changed();
+  return kept;
+}
 
-  function amountOf(value: OldValue | undefined) {
-    const amount = numberOf(value);
-    if (amount === null || amount <= 0) {
+function knownOr<Value extends string>(
+  { changed }: Cleaning,
+  options: readonly Value[],
+  value: OldValue | undefined,
+  otherwise: Value,
+) {
+  const known = oneOf(options, value);
+  if (known === undefined) changed();
+  return known ?? otherwise;
+}
+
+function amountOf({ changed }: Cleaning, value: OldValue | undefined) {
+  const amount = numberOf(value);
+  if (amount !== null && amount > 0 && amount <= limits.amount) return amount;
+  changed();
+  return amount !== null && amount > 0 ? limits.amount : 1;
+}
+
+function schedulesFromPlans(cleaning: Cleaning, plans: readonly OldRow[], afterLast: boolean) {
+  const { timeZone, newId, changed } = cleaning;
+  const schedules: ScheduleInput[] = [];
+  const scheduleOfPlan = new Map<string, string>();
+  const merged = new Map<string, TimesSchedule>();
+  for (const plan of [...plans].sort((a, b) => byText(String(a.starts_at), String(b.starts_at)))) {
+    const step = steps[String(plan.frequency)];
+    const startsAt = instantOf(plan.starts_at);
+    if (!step || !startsAt) {
       changed();
-      return 1;
+      continue;
     }
-    if (amount > limits.amount) {
-      changed();
-      return limits.amount;
-    }
-    return amount;
-  }
-
-  const plansByMedicine = Map.groupBy(rows.plans, (plan) => String(plan.medication_id));
-  const ingestionsByMedicine = Map.groupBy(rows.ingestions, (row) => String(row.medication_id));
-  const refillsByMedicine = Map.groupBy(rows.refills, (row) => String(row.medication_id));
-
-  function schedulesOf(medication: OldRow) {
-    const plans = plansByMedicine.get(String(medication.id)) ?? [];
-    const live = plans.filter((plan) => plan.ends_at == null);
-    const scheduleFor = new Map<string, string>();
-    const schedules: ScheduleInput[] = [];
-    const asNeeded = () => {
+    const { date, time } = clockAt(startsAt, timeZone);
+    const amount = amountOf(cleaning, plan.dosage);
+    const label = limitedText(cleaning, plan.label, limits.labelLength) || null;
+    const countsHours = afterLast && step.hours > 0 && step.hours <= limits.everyHours;
+    if (step.kind === "hours" || countsHours) {
       const id = newId();
+      scheduleOfPlan.set(String(plan.id), id);
       schedules.push({
         id,
-        kind: "as_needed",
-        startsOn: clockAt(now.toISOString(), timeZone).date,
+        kind: afterLast ? "after_last" : "interval",
+        everyHours: step.hours,
+        first: { time, amount },
+        startsOn: date,
+        label,
       });
-      return id;
+      continue;
+    }
+    if (afterLast) changed();
+    const key = `${step.every}${step.unit}#${date}#${label ?? ""}`;
+    const same = merged.get(key);
+    const id = same?.id ?? newId();
+    scheduleOfPlan.set(String(plan.id), id);
+    if (same) {
+      if (!same.times.some((dose) => dose.time === time)) same.times.push({ time, amount });
+      continue;
+    }
+    const schedule: TimesSchedule = {
+      id,
+      kind: "times",
+      times: [{ time, amount }],
+      every: step.every,
+      unit: step.unit,
+      weekdays: step.unit === "week" ? [isoWeekday(date)] : null,
+      startsOn: date,
+      label,
     };
-    function addLivePlans() {
-      const merged = new Map<string, Extract<ScheduleInput, { kind: "times" }>>();
-      const sorted = [...live].sort((a, b) => byText(String(a.starts_at), String(b.starts_at)));
-      for (const plan of sorted) {
-        const step = steps[String(plan.frequency)];
-        const startsAt = instantOf(plan.starts_at);
-        if (!step || !startsAt) {
-          changed();
-          continue;
-        }
-        const { date, time } = clockAt(startsAt, timeZone);
-        const amount = amountOf(plan.dosage);
-        const label = limitedText(plan.label, limits.labelLength) || null;
-        const afterLast = medication.schedule_type === "afterCompletion";
-        if (
-          step.kind === "hours" ||
-          (afterLast && step.hours > 0 && step.hours <= limits.everyHours)
-        ) {
-          const id = newId();
-          scheduleFor.set(String(plan.id), id);
-          schedules.push({
-            id,
-            kind: afterLast ? "after_last" : "interval",
-            everyHours: step.hours,
-            first: { time, amount },
-            startsOn: date,
-            label,
-          });
-          continue;
-        }
-        if (afterLast) changed();
-        const key = `${step.every}${step.unit}#${date}#${label ?? ""}`;
-        const same = merged.get(key);
-        if (same && !same.times.some((dose) => dose.time === time)) {
-          same.times.push({ time, amount });
-          scheduleFor.set(String(plan.id), same.id);
-          continue;
-        }
-        const id = same?.id ?? newId();
-        scheduleFor.set(String(plan.id), id);
-        if (same) continue;
-        const schedule = {
-          id,
-          kind: "times" as const,
-          times: [{ time, amount }],
-          every: step.every,
-          unit: step.unit,
-          weekdays: step.unit === "week" ? [isoWeekday(date)] : null,
-          startsOn: date,
-          label,
-        };
-        merged.set(key, schedule);
-        schedules.push(schedule);
-      }
-    }
-    if (medication.schedule_type === "asNeeded" || live.length === 0) {
-      asNeeded();
-    } else {
-      addLivePlans();
-      if (schedules.length === 0) asNeeded();
-    }
-    for (const schedule of schedules) {
-      if (schedule.kind === "times") schedule.times.sort((a, b) => byText(a.time, b.time));
-    }
-    const kept = schedules.slice(0, limits.schedulesPerMedicine);
-    if (kept.length < schedules.length) changed();
-    const keptIds = new Set(kept.map(({ id }) => id));
-    for (const [plan, id] of scheduleFor) if (!keptIds.has(id)) scheduleFor.delete(plan);
-    const successor = new Map<string, string>();
-    for (const plan of plans) {
-      if (plan.ends_at == null) continue;
-      const next = plans.find(
-        (other) => other.effective_from != null && other.effective_from === plan.ends_at,
-      );
-      if (next) successor.set(String(plan.id), String(next.id));
-    }
-    const resolve = (planId: string) => {
-      let current: string | undefined = planId;
-      for (let hops = 0; current !== undefined && hops <= plans.length; hops += 1) {
-        const id = scheduleFor.get(current);
-        if (id) return id;
-        current = successor.get(current);
-      }
-      return null;
-    };
-    return { schedules: kept, resolve };
+    merged.set(key, schedule);
+    schedules.push(schedule);
   }
+  for (const { times } of merged.values()) times.sort((a, b) => byText(a.time, b.time));
+  return { schedules, scheduleOfPlan };
+}
 
-  function dosesOf(medication: OldRow, resolve: (planId: string) => string | null) {
-    const doses: ImportDose[] = [];
-    const slots = new Set<string>();
-    for (const row of ingestionsByMedicine.get(String(medication.id)) ?? []) {
-      const taken = row.status === "taken" || row.legacy === 1;
-      if (!taken && row.status !== "skipped") {
-        leftBehind += 1;
-        continue;
-      }
-      const scheduleId =
-        row.legacy === 1 || row.schedule_plan_id == null
-          ? null
-          : resolve(String(row.schedule_plan_id));
-      const takenAt = instantOf(row.ingested_date);
-      const dueAt =
-        (scheduleId === null ? takenAt : instantOf(row.scheduled_date)) ??
-        instantOf(row.scheduled_date) ??
-        takenAt ??
-        instantOf(row.created_at);
-      if (dueAt === null || (scheduleId === null && !taken)) {
-        leftBehind += 1;
-        continue;
-      }
-      const slot = `${scheduleId}#${clockAt(dueAt, timeZone).date}T${clockAt(dueAt, timeZone).time}`;
-      if (scheduleId !== null && slots.has(slot)) {
-        leftBehind += 1;
+function followPlans(plans: readonly OldRow[], scheduleOfPlan: ReadonlyMap<string, string>) {
+  const successor = new Map<string, string>();
+  for (const plan of plans) {
+    if (plan.ends_at == null) continue;
+    const next = plans.find(
+      (other) => other.effective_from != null && other.effective_from === plan.ends_at,
+    );
+    if (next) successor.set(String(plan.id), String(next.id));
+  }
+  return (planId: string) => {
+    let current: string | undefined = planId;
+    for (let hops = 0; current !== undefined && hops <= plans.length; hops += 1) {
+      const id = scheduleOfPlan.get(current);
+      if (id) return id;
+      current = successor.get(current);
+    }
+    return null;
+  };
+}
+
+function schedulesOf(cleaning: Cleaning, medication: OldRow, plans: readonly OldRow[]) {
+  const live =
+    medication.schedule_type === "asNeeded" ? [] : plans.filter((plan) => plan.ends_at == null);
+  const { schedules, scheduleOfPlan } = schedulesFromPlans(
+    cleaning,
+    live,
+    medication.schedule_type === "afterCompletion",
+  );
+  if (schedules.length === 0) {
+    const startsOn = clockAt(cleaning.now.toISOString(), cleaning.timeZone).date;
+    schedules.push({ id: cleaning.newId(), kind: "as_needed", startsOn });
+  }
+  const kept = schedules.slice(0, limits.schedulesPerMedicine);
+  if (kept.length < schedules.length) cleaning.changed();
+  const keptIds = new Set(kept.map(({ id }) => id));
+  const keptPlans = new Map([...scheduleOfPlan].filter(([, id]) => keptIds.has(id)));
+  return { schedules: kept, scheduleFor: followPlans(plans, keptPlans) };
+}
+
+type ScheduleFor = ReturnType<typeof schedulesOf>["scheduleFor"];
+
+function momentOf(row: OldRow, scheduleFor: ScheduleFor) {
+  const taken = row.status === "taken" || row.legacy === 1;
+  if (!taken && row.status !== "skipped") return null;
+  const planned = row.legacy !== 1 && row.schedule_plan_id != null;
+  const scheduleId = planned ? scheduleFor(String(row.schedule_plan_id)) : null;
+  if (scheduleId === null && !taken) return null;
+  const takenAt = instantOf(row.ingested_date);
+  const scheduledAt = instantOf(row.scheduled_date);
+  const dueAt =
+    (scheduleId === null ? (takenAt ?? scheduledAt) : (scheduledAt ?? takenAt)) ??
+    instantOf(row.created_at);
+  if (dueAt === null) return null;
+  return {
+    scheduleId,
+    dueAt,
+    status: taken ? ("taken" as const) : ("skipped" as const),
+    takenAt: taken ? (takenAt ?? dueAt) : null,
+  };
+}
+
+function dosesOf(cleaning: Cleaning, rows: readonly OldRow[], scheduleFor: ScheduleFor) {
+  const doses: ImportDose[] = [];
+  const slots = new Set<string>();
+  for (const row of rows) {
+    const moment = momentOf(row, scheduleFor);
+    if (moment === null) {
+      cleaning.leaveBehind();
+      continue;
+    }
+    if (moment.scheduleId !== null) {
+      const { date, time } = clockAt(moment.dueAt, cleaning.timeZone);
+      const slot = `${moment.scheduleId}#${date}T${time}`;
+      if (slots.has(slot)) {
+        cleaning.leaveBehind();
         continue;
       }
       slots.add(slot);
-      doses.push({
-        scheduleId,
-        dueAt,
-        amount: amountOf(row.dosage),
-        status: taken ? "taken" : "skipped",
-        takenAt: taken ? (takenAt ?? dueAt) : null,
-      });
     }
-    return doses.sort((a, b) => byText(a.dueAt, b.dueAt));
+    doses.push({ ...moment, amount: amountOf(cleaning, row.dosage) });
   }
+  return doses.sort((a, b) => byText(a.dueAt, b.dueAt));
+}
 
-  function refillsOf(medication: OldRow) {
-    const refills: ImportRefill[] = [];
-    for (const row of refillsByMedicine.get(String(medication.id)) ?? []) {
-      const occurredAt = instantOf(row.date) ?? instantOf(row.created_at);
-      const quantity = numberOf(row.quantity);
-      if (occurredAt === null || quantity === null || quantity <= 0) {
-        leftBehind += 1;
-        continue;
-      }
-      const price = numberOf(row.price);
-      const priced = price !== null && price >= 0 && currency !== null;
-      refills.push({
-        quantity: Math.min(quantity, limits.stock),
-        priceCents: priced ? Math.min(Math.round(price * 100), limits.priceCents) : null,
-        currency: priced ? currency : null,
-        occurredAt,
-      });
+function refillsOf({ currency, leaveBehind }: Cleaning, rows: readonly OldRow[]) {
+  const refills: ImportRefill[] = [];
+  for (const row of rows) {
+    const occurredAt = instantOf(row.date) ?? instantOf(row.created_at);
+    const quantity = numberOf(row.quantity);
+    if (occurredAt === null || quantity === null || quantity <= 0) {
+      leaveBehind();
+      continue;
     }
-    return refills.sort((a, b) => byText(a.occurredAt, b.occurredAt));
+    const price = numberOf(row.price);
+    const priced = price !== null && price >= 0 && currency !== null;
+    refills.push({
+      quantity: Math.min(quantity, limits.stock),
+      priceCents: priced ? Math.min(Math.round(price * 100), limits.priceCents) : null,
+      currency: priced ? currency : null,
+      occurredAt,
+    });
   }
+  return refills.sort((a, b) => byText(a.occurredAt, b.occurredAt));
+}
 
-  function medicineOf(medication: OldRow): ImportMedicine {
-    const { schedules, resolve } = schedulesOf(medication);
-    const doses = dosesOf(medication, resolve);
-    const refills = refillsOf(medication);
-    const name = limitedText(medication.name, limits.nameLength);
-    if (!name) changed();
-    const form = oneOf<MedicineForm>(medicineForms, medication.form);
-    if (!form) changed();
-    const status = oneOf<MedicineStatus>(medicineStatuses, medication.status);
-    if (!status) changed();
-    const stock = numberOf(medication.remaining_quantity);
-    if (stock !== null && stock < 0) changed();
-    const clampedStock = stock === null ? null : Math.max(0, Math.min(stock, limits.stock));
-    const courseStock = numberOf(medication.treatment_ends_at_quantity);
-    const color = numberOf(medication.color);
-    const createdAt =
-      instantOf(medication.created_at) ??
-      [
-        ...doses.map(({ dueAt }) => dueAt),
-        ...refills.map(({ occurredAt }) => occurredAt),
-      ].sort()[0] ??
-      now.toISOString();
-    return {
-      name: name || unnamed,
-      activeIngredient: null,
-      strength: limitedText(medication.strength, limits.strengthLength) || null,
-      form: form ?? "pill",
-      color: color === null ? "blue" : nearestPaletteColor(packedRgba(color), hues),
-      notes: limitedText(medication.notes, limits.notesLength),
-      alert: oneOf<AlertKind>(alertKinds, medication.delivery) ?? "notification",
-      catalogCode: null,
-      status: status ?? "active",
-      pausedUntil: status === "paused" ? instantOf(medication.paused_until) : null,
-      courseEndsAt: instantOf(medication.treatment_ends_on),
-      courseEndsAtStock:
-        courseStock === null || courseStock < 0 ? null : Math.min(courseStock, limits.stock),
-      stock: clampedStock,
-      schedules,
-      doses,
-      refills,
-      createdAt,
-    };
-  }
+function stockOf(cleaning: Cleaning, medication: OldRow) {
+  const stock = numberOf(medication.remaining_quantity);
+  const courseStock = numberOf(medication.treatment_ends_at_quantity);
+  if (stock !== null && stock < 0) cleaning.changed();
+  return {
+    stock: stock === null ? null : Math.max(0, Math.min(stock, limits.stock)),
+    courseEndsAtStock:
+      courseStock === null || courseStock < 0 ? null : Math.min(courseStock, limits.stock),
+  };
+}
+
+function medicineOf(
+  cleaning: Cleaning,
+  medication: OldRow,
+  old: { plans: readonly OldRow[]; ingestions: readonly OldRow[]; refills: readonly OldRow[] },
+): ImportMedicine {
+  const { schedules, scheduleFor } = schedulesOf(cleaning, medication, old.plans);
+  const doses = dosesOf(cleaning, old.ingestions, scheduleFor);
+  const refills = refillsOf(cleaning, old.refills);
+  const name = limitedText(cleaning, medication.name, limits.nameLength);
+  if (!name) cleaning.changed();
+  const status = knownOr<MedicineStatus>(cleaning, medicineStatuses, medication.status, "active");
+  const color = numberOf(medication.color);
+  const firstRecord = [doses[0]?.dueAt, refills[0]?.occurredAt]
+    .filter((at) => at !== undefined)
+    .sort()[0];
+  return {
+    name: name || cleaning.unnamed,
+    activeIngredient: null,
+    strength: limitedText(cleaning, medication.strength, limits.strengthLength) || null,
+    form: knownOr<MedicineForm>(cleaning, medicineForms, medication.form, "pill"),
+    color: color === null ? "blue" : nearestPaletteColor(packedRgba(color), hues),
+    notes: limitedText(cleaning, medication.notes, limits.notesLength),
+    alert: oneOf<AlertKind>(alertKinds, medication.delivery) ?? "notification",
+    catalogCode: null,
+    status,
+    pausedUntil: status === "paused" ? instantOf(medication.paused_until) : null,
+    courseEndsAt: instantOf(medication.treatment_ends_on),
+    ...stockOf(cleaning, medication),
+    schedules,
+    doses,
+    refills,
+    createdAt: instantOf(medication.created_at) ?? firstRecord ?? cleaning.now.toISOString(),
+  };
+}
+
+const recordsOf = ({ doses, refills }: ImportMedicine) => doses.length + refills.length;
+
+function cleanMedicines({ cleaning, report }: ReturnType<typeof counted>, rows: OldCapshugRows) {
+  const plans = Map.groupBy(rows.plans, (row) => String(row.medication_id));
+  const ingestions = Map.groupBy(rows.ingestions, (row) => String(row.medication_id));
+  const refills = Map.groupBy(rows.refills, (row) => String(row.medication_id));
   const medicines: ImportMedicine[] = [];
-  const ordered = [...rows.medications].sort((a, b) =>
+  const oldestFirst = [...rows.medications].sort((a, b) =>
     byText(instantOf(a.created_at) ?? "", instantOf(b.created_at) ?? ""),
   );
-  for (const medication of ordered) {
-    const before = { adjusted, leftBehind };
-    const medicine = medicineOf(medication);
-    const checked = legacyImportPayloadSchema.safeParse({
+  for (const medication of oldestFirst) {
+    const id = String(medication.id);
+    const own = counted(cleaning);
+    const medicine = medicineOf(own.cleaning, medication, {
+      plans: plans.get(id) ?? [],
+      ingestions: ingestions.get(id) ?? [],
+      refills: refills.get(id) ?? [],
+    });
+    const fits = legacyImportPayloadSchema.safeParse({
       sourceVersion: "5.x",
-      timeZone,
+      timeZone: cleaning.timeZone,
       medicines: [medicine],
       badges: [],
-    });
-    if (!checked.success) {
-      adjusted = before.adjusted;
-      leftBehind = before.leftBehind + 1 + medicine.doses.length + medicine.refills.length;
+    }).success;
+    if (!fits) {
+      cleaning.leaveBehind(1 + recordsOf(medicine));
       continue;
     }
+    report.adjusted += own.report.adjusted;
+    report.leftBehind += own.report.leftBehind;
     medicines.push(medicine);
   }
+  return medicines;
+}
 
-  const keptMedicines = medicines.slice(0, limits.medicinesPerAccount);
+function startOfLatest(instants: readonly string[], max: number) {
+  return instants.length <= max ? "" : ([...instants].sort(byText).at(-max) ?? "");
+}
+
+function withinLimits({ leaveBehind }: Cleaning, medicines: readonly ImportMedicine[]) {
+  const kept = medicines.slice(0, limits.medicinesPerAccount);
   for (const dropped of medicines.slice(limits.medicinesPerAccount)) {
-    leftBehind += 1 + dropped.doses.length + dropped.refills.length;
+    leaveBehind(1 + recordsOf(dropped));
   }
-  const keepLatest = <Row>(
-    rowsOf: (medicine: ImportMedicine) => Row[],
-    at: (row: Row) => string,
-    max: number,
-  ) => {
-    const all = keptMedicines.flatMap((medicine) => rowsOf(medicine).map((row) => at(row)));
-    if (all.length <= max) return;
-    const cutoff = all.sort(byText).at(-max)!;
-    for (const medicine of keptMedicines) {
-      const kept = rowsOf(medicine).filter((row) => at(row) >= cutoff);
-      leftBehind += rowsOf(medicine).length - kept.length;
-      rowsOf(medicine).splice(0, Infinity, ...kept);
-    }
-  };
-  keepLatest(
-    (medicine) => medicine.doses,
-    ({ dueAt }) => dueAt,
+  const dosesFrom = startOfLatest(
+    kept.flatMap(({ doses }) => doses.map(({ dueAt }) => dueAt)),
     limits.importedDoses,
   );
-  keepLatest(
-    (medicine) => medicine.refills,
-    ({ occurredAt }) => occurredAt,
+  const refillsFrom = startOfLatest(
+    kept.flatMap(({ refills }) => refills.map(({ occurredAt }) => occurredAt)),
     limits.importedRefills,
   );
+  return kept.map((medicine) => {
+    const latest = {
+      ...medicine,
+      doses: medicine.doses.filter(({ dueAt }) => dueAt >= dosesFrom),
+      refills: medicine.refills.filter(({ occurredAt }) => occurredAt >= refillsFrom),
+    };
+    leaveBehind(recordsOf(medicine) - recordsOf(latest));
+    return latest;
+  });
+}
 
+function badgesOf({ leaveBehind }: Cleaning, achievements: readonly OldRow[]) {
   const earned: { badge: Badge; earnedAt: string }[] = [];
-  for (const row of rows.achievements) {
+  for (const row of achievements) {
     const badge = oneOf<Badge>(knownBadges, row.kind);
     const earnedAt = instantOf(row.earned_at) ?? instantOf(row.created_at);
-    if (!badge || !earnedAt) {
-      leftBehind += 1;
-      continue;
-    }
-    earned.push({ badge, earnedAt });
+    if (badge && earnedAt) earned.push({ badge, earnedAt });
+    else leaveBehind();
   }
+  return earned.slice(0, limits.importedBadges);
+}
 
+export function cleanOldCapshug(rows: OldCapshugRows, setting: Setting): CleanedCapshug {
+  const count = counted(setting);
   const payload: LegacyImportPayload = {
     sourceVersion: "5.x",
-    timeZone,
-    medicines: keptMedicines,
-    badges: earned.slice(0, limits.importedBadges),
+    timeZone: setting.timeZone,
+    medicines: withinLimits(count.cleaning, cleanMedicines(count, rows)),
+    badges: badgesOf(count.cleaning, rows.achievements),
   };
   const plan = normalizeLegacyImport(legacyImportPayloadSchema.parse(payload));
-  const count = (of: (medicine: (typeof plan.medicines)[number]) => number) =>
-    plan.medicines.reduce((total, medicine) => total + of(medicine), 0);
+  const missing = rows.medications.length - plan.medicines.length;
   return {
     payload,
     summary: {
       medicines: plan.medicines.length,
-      ...(rows.medications.length > plan.medicines.length
-        ? { missingMedicines: rows.medications.length - plan.medicines.length }
-        : {}),
-      doses: count(({ doses }) => doses.length),
-      refills: count(({ refills }) => refills.length),
+      ...(missing > 0 ? { missingMedicines: missing } : {}),
+      doses: plan.medicines.reduce((total, { doses }) => total + doses.length, 0),
+      refills: plan.medicines.reduce((total, { refills }) => total + refills.length, 0),
       badges: plan.badges.length,
     },
-    report: { adjusted, leftBehind },
+    report: count.report,
   };
 }
