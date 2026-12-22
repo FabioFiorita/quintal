@@ -20,6 +20,7 @@
     "./review/mobile": "./src/review/mobile.ts",
     "./speech": "./src/speech/speech.ts",
     "./speech/dictation": "./src/ui/hooks/use-dictation.ts",
+    "./speech/message": "./src/ui/hooks/use-message.ts",
     "./speech/local": "./src/speech/local.ts",
     "./speech/mobile": "./src/speech/mobile.ts",
     "./speech/web": "./src/speech/web.ts",
