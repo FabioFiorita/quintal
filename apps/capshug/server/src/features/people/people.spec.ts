@@ -456,6 +456,35 @@ test("PPL-2: nobody reaches another account's person", async () => {
   ]);
 });
 
+test("PPL-2: moving a medicine to another person clears its alarms on the phones, so none rings for the person before", async () => {
+  const { token, mother } = await household();
+  const digoxina = await addMedicine(token, "Digoxina", { alert: "alarm" });
+  await addMedicine(token, "Varfarina", { alert: "alarm" });
+  await json(
+    await call(token, "POST", "/devices", {
+      id: crypto.randomUUID(),
+      pushToken: "ExponentPushToken[ana]",
+      platform: "ios",
+      language: "en",
+      criticalAlertsEnabled: false,
+    } satisfies RegisterDevice),
+  );
+  const change = async (changes: object) => {
+    const medicines = await json<Medicine[]>(await call(token, "GET", "/medicines"));
+    const version = medicines.find(({ id }) => id === digoxina.id)?.version;
+    await json(await call(token, "PATCH", `/medicines/${digoxina.id}`, { version, ...changes }));
+    await server.flushBackground();
+  };
+
+  await change({ name: "Digoxina 0,25" });
+  expect(server.push.sent).toEqual([]);
+  await change({ personId: mother.id });
+  const doseIds = (await server.doseRows(digoxina.id)).map(({ id }) => id);
+  expect(server.push.sent).toMatchObject([
+    { kind: "silent", data: { kind: "doses_resolved", doseIds } },
+  ]);
+});
+
 test("PPL-2: deleting a person clears the alarms their medicines had on the phones, and only those", async () => {
   const { token, mother } = await household();
   const his = await addMedicine(token, "Insulina", { alert: "alarm" });

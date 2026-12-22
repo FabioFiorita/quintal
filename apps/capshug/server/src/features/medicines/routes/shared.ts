@@ -154,9 +154,13 @@ export function medicineRoutes(access: MedicinesAccess) {
 async function alarmsAhead(states: Promise<MedicineState[]>, now: string) {
   return (await states)
     .filter(({ medicine }) => medicine.alert === "alarm")
-    .flatMap(({ doses }) => doses)
-    .filter(
-      ({ status, source, dueAt }) => status === "pending" && source === "schedule" && dueAt > now,
+    .flatMap(({ medicine, doses }) =>
+      doses
+        .filter(
+          ({ status, source, dueAt }) =>
+            status === "pending" && source === "schedule" && dueAt > now,
+        )
+        .map(({ id, dueAt }) => ({ id, dueAt, rings: `${dueAt} ${medicine.personId}` })),
     )
     .sort((a, b) => a.dueAt.localeCompare(b.dueAt));
 }
@@ -194,9 +198,9 @@ export async function changeAlarmsOf<Result>(
 
   async function clearEndedAlarms() {
     const kept = new Map(
-      (await alarmsAhead(affected(now), now)).map(({ id, dueAt }) => [id, dueAt]),
+      (await alarmsAhead(affected(now), now)).map(({ id, rings }) => [id, rings]),
     );
-    const ended = before.filter(({ id, dueAt }) => kept.get(id) !== dueAt).map(({ id }) => id);
+    const ended = before.filter(({ id, rings }) => kept.get(id) !== rings).map(({ id }) => id);
     await clearReminders(env, medicines.accountId, ended.slice(0, limits.dosesPerAction), now, {
       where: "request",
       task: requestTask(context),

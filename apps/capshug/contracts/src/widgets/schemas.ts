@@ -9,9 +9,15 @@ const runsOutSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("inDays"), days: z.int().min(2) }),
 ]);
 
+const otherPerson = z
+  .string()
+  .nullable()
+  .describe("Who takes it, by the name the account holder gave them; null for the holder.");
+
 const widgetMedicineSchema = z.object({
   id: z.uuid(),
   name: z.string(),
+  person: otherPerson,
   paused: z.boolean().describe("Paused now; a timed pause whose end has passed reads as active."),
   asNeeded: z
     .boolean()
@@ -35,6 +41,7 @@ const widgetDoseSchema = z.object({
   version: versionSchema.describe("Sent back with Take, so a dose changed elsewhere answers 409."),
   medicineId: z.uuid(),
   name: z.string().describe("The medicine's name."),
+  person: otherPerson,
   localDue: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/)

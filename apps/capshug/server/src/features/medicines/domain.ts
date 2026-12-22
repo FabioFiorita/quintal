@@ -103,6 +103,10 @@ export async function personOf(
   return person;
 }
 
+export function otherNames(people: readonly { id: string; name: string; isSelf: boolean }[]) {
+  return new Map(people.filter(({ isSelf }) => !isSelf).map(({ id, name }) => [id, name]));
+}
+
 export async function personAsked(
   context: Pick<MedicinesContext, "store" | "accountId">,
   personId: string | undefined,

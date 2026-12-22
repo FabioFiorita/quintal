@@ -2,6 +2,7 @@ import {
   timeZoneHeader,
   type CreateMedicine,
   type Medicine,
+  type Person,
   type ScheduleInput,
   type WidgetSnapshot,
 } from "@capshug/contracts";
@@ -63,6 +64,7 @@ async function create(
   times: string[],
   timeZone = saoPaulo,
   stock: number | null = 30,
+  personId?: string,
 ) {
   const response = await server.fetch(`${testOrigin}/api/medicines`, {
     method: "POST",
@@ -76,6 +78,7 @@ async function create(
       name,
       form: "pill",
       stock,
+      personId,
       schedules: [daily(times)],
     } satisfies CreateMedicine),
   });
@@ -220,6 +223,7 @@ test("SYS-2: the widget gets every medicine that isn't archived, with its stock 
     {
       id: vitamina.id,
       name: "Vitamina D",
+      person: null,
       paused: false,
       asNeeded: false,
       stock: null,
@@ -285,4 +289,21 @@ test("a new account's widget has nothing to show, and a signed-out widget is ask
 
   const signedOut = await server.fetch(`${testOrigin}/api/widgets/snapshot`);
   expect(signedOut.status).toBe(401);
+});
+
+test("PPL-2: each dose and medicine says who takes it, and nobody for the account holder", async () => {
+  const token = await signUp();
+  await create(token, "Losartana", ["08:00"]);
+  const mother = (await (
+    await call(token, "POST", "/people", { id: crypto.randomUUID(), name: "Mãe" })
+  ).json()) as Person;
+  await create(token, "Losartana", ["08:00"], saoPaulo, 30, mother.id);
+
+  const { doses, medicines } = await snapshot(token);
+  expect(medicines.map(({ name, person }) => `${name} ${person}`).toSorted()).toEqual([
+    "Losartana Mãe",
+    "Losartana null",
+  ]);
+  const today = doses.filter(({ localDue }) => localDue === "2026-12-04T08:00");
+  expect(today.map(({ person }) => String(person)).toSorted()).toEqual(["Mãe", "null"]);
 });

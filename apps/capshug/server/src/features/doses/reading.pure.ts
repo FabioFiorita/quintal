@@ -1,4 +1,4 @@
-import { dosesSince, MedicinesError, personAsked } from "../medicines/domain.ts";
+import { dosesSince, MedicinesError, otherNames, personAsked } from "../medicines/domain.ts";
 import { addDays, localDateOf, localDueOf, startOfDay } from "../medicines/occurrences.pure.ts";
 import type { Dose, DosesContext, History, MedicineActivity, Today } from "./domain.ts";
 import { settledStates } from "./planning.pure.ts";
@@ -75,6 +75,8 @@ export async function readToday(
 }
 
 interface UpcomingDose {
+  personId: string;
+  person: string | null;
   takeFrom: string;
   takeUntil: string | null;
   id: string;
@@ -89,10 +91,12 @@ interface UpcomingDose {
 export async function readUpcoming(
   context: DosesContext,
 ): Promise<{ timeZone: string | null; doses: UpcomingDose[] }> {
-  const person = await context.store.selfPerson(context.accountId);
-  if (!person) return { timeZone: null, doses: [] };
+  const people = await context.store.people(context.accountId);
+  const holder = people.find(({ isSelf }) => isSelf);
+  if (!holder) return { timeZone: null, doses: [] };
   const now = context.now();
-  const { timeZone } = person;
+  const { timeZone } = holder;
+  const names = otherNames(people);
   const until = startOfDay(addDays(localDateOf(now, timeZone), 2), timeZone);
   const doses: UpcomingDose[] = [];
   for (const state of await settledStates(context, dosesSince(now))) {
@@ -113,6 +117,8 @@ export async function readUpcoming(
         id,
         version,
         medicineId,
+        personId: state.medicine.personId,
+        person: names.get(state.medicine.personId) ?? null,
         name: state.medicine.name,
         localDue,
         dueAt,

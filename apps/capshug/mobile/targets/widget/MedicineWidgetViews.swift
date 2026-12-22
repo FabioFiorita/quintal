@@ -17,9 +17,9 @@ struct MedicineView: View {
       switch family {
       case .accessoryInline:
         if let open {
-          Text(verbatim: "\(medicine.name) · \(open.next.dueAt.formatted(shortTime(open.timeZone)))")
+          Text(verbatim: "\(titleText(medicine)) · \(open.next.dueAt.formatted(shortTime(open.timeZone)))")
         } else {
-          Text(verbatim: medicine.name)
+          Text(verbatim: titleText(medicine))
         }
       case .accessoryRectangular:
         MedicineRectangular(medicine: medicine, open: open)
@@ -28,6 +28,25 @@ struct MedicineView: View {
       default:
         MedicineSmall(medicine: medicine, open: open)
       }
+    }
+  }
+}
+
+/// "Mãe · Losartana" where there is one line, with the person first so a long name can't hide them.
+private func titleText(_ medicine: WidgetMedicine) -> String {
+  [medicine.person, medicine.name].compactMap { $0 }.joined(separator: " · ")
+}
+
+/// Who takes it, above the medicine's name; nothing for the account holder.
+private struct PersonName: View {
+  let medicine: WidgetMedicine
+
+  var body: some View {
+    if let person = medicine.person {
+      Text(verbatim: person)
+        .font(.caption)
+        .foregroundStyle(.secondary)
+        .lineLimit(1)
     }
   }
 }
@@ -158,9 +177,10 @@ private struct MedicineSmall: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 4) {
       VStack(alignment: .leading, spacing: 2) {
+        PersonName(medicine: medicine)
         Text(medicine.name)
           .font(.headline)
-          .lineLimit(open?.problem == nil ? 2 : 1)
+          .lineLimit(open?.problem == nil && medicine.person == nil ? 2 : 1)
         NextDoseTime(medicine: medicine, open: open)
         StockLines(medicine: medicine)
       }
@@ -178,9 +198,10 @@ private struct MedicineMedium: View {
   var body: some View {
     HStack(alignment: .top, spacing: 16) {
       VStack(alignment: .leading, spacing: 4) {
+        PersonName(medicine: medicine)
         Text(medicine.name)
           .font(.headline)
-          .lineLimit(3)
+          .lineLimit(medicine.person == nil ? 3 : 2)
         StockLines(medicine: medicine)
       }
       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -201,7 +222,7 @@ private struct MedicineRectangular: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      Text(medicine.name)
+      Text(verbatim: titleText(medicine))
         .font(.headline)
         .lineLimit(1)
         .widgetAccentable()

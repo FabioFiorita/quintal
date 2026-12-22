@@ -1,4 +1,10 @@
-import { doseCategories, doseVerb, takeWindow, type PushData } from "@capshug/contracts";
+import {
+  doseCategories,
+  doseVerb,
+  takeWindow,
+  type DoseVerb,
+  type PushData,
+} from "@capshug/contracts";
 import type { PushMessage } from "../../integrations/push/messages.ts";
 import { amountWords } from "../medicines/amount.pure.ts";
 import {
@@ -36,6 +42,23 @@ function doseTime(dueAt: string, timeZone: string, device: ReminderDevice) {
   }).format(Date.parse(dueAt));
 }
 
+function doseTitle(
+  t: Translate,
+  { kind, person }: NoticeGroup,
+  name: string | null,
+  context: DoseVerb,
+) {
+  const followUp = kind === "follow_up";
+  if (person === null) {
+    return name === null
+      ? t(followUp ? "reminders.followUpMany" : "reminders.dueMany", { context })
+      : t(followUp ? "reminders.followUpOne" : "reminders.dueOne", { name, context });
+  }
+  return name === null
+    ? t(followUp ? "reminders.followUpForMany" : "reminders.dueForMany", { person, context })
+    : t(followUp ? "reminders.followUpForOne" : "reminders.dueForOne", { person, name, context });
+}
+
 export function doseNotice(
   t: Translate,
   group: NoticeGroup,
@@ -48,9 +71,6 @@ export function doseNotice(
   const followUp = group.kind === "follow_up";
   const verb = doseVerb(...notices.map(({ form }) => form));
   const amountOf = (notice: DueNotice) => amountWords(t, device.language, notice.amount, notice);
-  const title = oneMedicine
-    ? t(followUp ? "reminders.followUpOne" : "reminders.dueOne", { name: only.name, context: verb })
-    : t(followUp ? "reminders.followUpMany" : "reminders.dueMany", { context: verb });
   const what =
     notices.length === 1 && only
       ? [
@@ -60,7 +80,11 @@ export function doseNotice(
                 time: doseTime(group.dueAt, only.timeZone, device),
                 context: verb,
               })
-            : t("reminders.doseOne", { amount: amountOf(only), name: only.name, context: verb }),
+            : t(group.person === null ? "reminders.doseOne" : "reminders.amountOf", {
+                amount: amountOf(only),
+                name: only.name,
+                context: verb,
+              }),
         ]
       : notices
           .toSorted((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }))
@@ -82,7 +106,7 @@ export function doseNotice(
   return {
     kind: "alert",
     token: device.pushToken,
-    title,
+    title: doseTitle(t, group, oneMedicine ? only.name : null, verb),
     body: [
       ...what,
       ...(stopsOn === null ? [] : [t("reminders.stopsOn", { date: dayAndMonth(stopsOn, device) })]),
@@ -97,9 +121,19 @@ export function doseNotice(
   };
 }
 
+function lowStockTitle(t: Translate, name: string | null, person: string | null) {
+  if (person === null) {
+    return name === null ? t("reminders.lowStockMany") : t("reminders.lowStockOne", { name });
+  }
+  return name === null
+    ? t("reminders.lowStockForMany", { person })
+    : t("reminders.lowStockForOne", { person, name });
+}
+
 export function lowStockNotice(
   t: Translate,
   medicines: readonly { id: string; name: string }[],
+  person: string | null,
   device: ReminderDevice,
 ): PushMessage {
   const all = names(medicines);
@@ -108,7 +142,7 @@ export function lowStockNotice(
   return {
     kind: "alert",
     token: device.pushToken,
-    title: one ? t("reminders.lowStockOne", { name: only }) : t("reminders.lowStockMany"),
+    title: lowStockTitle(t, one ? only : null, person),
     body: one ? null : listed(t, all),
     level: "time-sensitive",
     category: null,
@@ -119,12 +153,16 @@ export function lowStockNotice(
 export function courseEndNotice(
   t: Translate,
   medicine: { id: string; name: string },
+  person: string | null,
   device: ReminderDevice,
 ): PushMessage {
   return {
     kind: "alert",
     token: device.pushToken,
-    title: t("reminders.courseEnd", { name: medicine.name }),
+    title:
+      person === null
+        ? t("reminders.courseEnd", { name: medicine.name })
+        : t("reminders.courseEndFor", { person, name: medicine.name }),
     body: t("reminders.courseEndBody"),
     level: "time-sensitive",
     category: null,

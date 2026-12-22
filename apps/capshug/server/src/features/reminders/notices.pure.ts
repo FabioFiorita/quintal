@@ -18,6 +18,8 @@ export interface DueNotice {
   doseId: string;
   version: number;
   accountId: string;
+  personId: string;
+  person: string | null;
   medicineId: string;
   name: string;
   form: MedicineForm;
@@ -38,6 +40,8 @@ export type NoticeKind = "due" | "snoozed" | "follow_up";
 
 export interface NoticeGroup {
   accountId: string;
+  personId: string;
+  person: string | null;
   kind: NoticeKind;
   key: string;
   dueAt: string;
@@ -64,6 +68,7 @@ export interface ReminderDevice {
 }
 
 export interface ReminderValues {
+  person: string;
   name: string;
   rest: string;
   last: string;
@@ -73,6 +78,7 @@ export interface ReminderValues {
 }
 
 export const blankReminderValues: ReminderValues = {
+  person: "",
   name: "",
   rest: "",
   last: "",
@@ -89,12 +95,19 @@ export type Translate = (
     | "reminders.dueMany"
     | "reminders.followUpOne"
     | "reminders.followUpMany"
+    | "reminders.dueForOne"
+    | "reminders.dueForMany"
+    | "reminders.followUpForOne"
+    | "reminders.followUpForMany"
     | "reminders.doseOne"
     | "reminders.wasDue"
     | "reminders.amountOf"
     | "reminders.lowStockOne"
     | "reminders.lowStockMany"
+    | "reminders.lowStockForOne"
+    | "reminders.lowStockForMany"
     | "reminders.courseEnd"
+    | "reminders.courseEndFor"
     | "reminders.courseEndBody"
     | AmountWording,
   values?: Partial<ReminderValues> & { context?: DoseVerb },
@@ -123,9 +136,16 @@ export function noticeMove(notice: DueNotice, now: string): NoticeMove {
   return { doseId: notice.doseId, from: notice.nextNotifyAt, to: followsUp ? followUp : null };
 }
 
+export function personKey(
+  key: string,
+  { personId, person }: { personId: string; person: string | null },
+) {
+  return person === null ? key : `${key}:${personId}`;
+}
+
 function groupKey(notice: DueNotice, kind: NoticeKind) {
-  if (kind === "snoozed") return `snooze:${notice.nextNotifyAt}`;
-  return `${kind === "due" ? "due" : "follow_up"}:${notice.dueAt}`;
+  if (kind === "snoozed") return personKey(`snooze:${notice.nextNotifyAt}`, notice);
+  return personKey(`${kind === "due" ? "due" : "follow_up"}:${notice.dueAt}`, notice);
 }
 
 export function noticeGroups(notices: readonly DueNotice[], now: string): NoticeGroup[] {
@@ -137,6 +157,8 @@ export function noticeGroups(notices: readonly DueNotice[], now: string): Notice
     const id = `${notice.accountId} ${key}`;
     const group = groups.get(id) ?? {
       accountId: notice.accountId,
+      personId: notice.personId,
+      person: notice.person,
       kind,
       key,
       dueAt: notice.dueAt,
