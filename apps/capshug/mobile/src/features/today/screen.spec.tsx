@@ -239,6 +239,33 @@ describe("Capshug's Today screen", () => {
     await expect.element(page.getByText("Omeprazol")).toBeVisible();
   });
 
+  test("on an iPad, what to take now sits beside what comes later, which names its medicines", async () => {
+    await page.viewport(1210, 834);
+    await show(<TodayRoute />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await add(client, "Losartana", ["08:00"]);
+        for (const name of ["Omeprazol", "Clonazepam"]) await add(client, name, ["20:00"]);
+        await asNeeded(client, "Dipirona");
+        vi.setSystemTime(at(8, 5));
+      },
+    });
+    await expect
+      .poll(() =>
+        page
+          .getByRole("heading")
+          .elements()
+          .map((heading) => heading.textContent),
+      )
+      .toEqual(["Due now", "When needed", "Later"]);
+    const names = page.getByText("Clonazepam, Omeprazol", { exact: true });
+    await expect.element(page.getByText("Clonazepam", { exact: true })).toBeVisible();
+    await expect.element(names).not.toBeInTheDocument();
+    await page.getByRole("button", { name: `${clock(20)}, 2 medicines` }).click();
+    await expect.element(names).toBeVisible();
+    await expect.element(page.getByText("Clonazepam", { exact: true })).not.toBeInTheDocument();
+  });
+
   test("SCH-15: when Today opens after the phone's zone changed, it tells the server and a 20:00 dose comes due at 20:00 on the phone's clock", async () => {
     const phone = { timeZone: away };
     const { client } = await show(<TodayRoute />, {
@@ -713,8 +740,9 @@ describe("Capshug's Today screen", () => {
     await page.getByRole("button", { name: "Take Losartana" }).click();
     await expect.element(page.getByText("Losartana taken")).toBeVisible();
     await expect.poll(() => stockOf(client, "Losartana")).toBe(9);
+    const undo = page.getByRole("button", { name: "Undo" }).element() as HTMLElement;
     vi.setSystemTime(at(9, 30));
-    await page.getByRole("button", { name: "Undo" }).click();
+    undo.click();
     await expect.element(page.getByText("Losartana taken")).not.toBeInTheDocument();
     await expect.element(page.getByText(`Taken at ${clock(8)}`)).toBeVisible();
     expect(await stockOf(client, "Losartana")).toBe(9);

@@ -10,11 +10,13 @@ import {
   IconButton,
   Loading,
   OfflineNote,
-  readableWidth,
   Text,
+  TwoColumns,
   useClock,
   useLanguage,
+  usePageWidth,
   useToday,
+  useWideScreen,
   DetailLines,
   detailList,
   type Details,
@@ -49,7 +51,23 @@ function MedicinePage({ medicine, actions }: { medicine: Medicine; actions: Medi
   const router = useRouter();
   const offline = useIsOffline();
   const [acting, setActing] = useState(false);
+  const wide = useWideScreen();
+  const width = usePageWidth();
   const notes = medicine.notes.trim();
+  const about = (
+    <>
+      <Summary medicine={medicine} actions={actions} />
+      <Schedules medicine={medicine} />
+      {notes ? (
+        <Section title={t("medicinePage.notes")}>
+          <Text selectable>{notes}</Text>
+        </Section>
+      ) : null}
+      <RecentActivity medicine={medicine} />
+      <Learn medicineId={medicine.id} />
+    </>
+  );
+  const charts = <Charts medicineId={medicine.id} />;
   return (
     <>
       <Stack.Screen
@@ -65,20 +83,18 @@ function MedicinePage({ medicine, actions }: { medicine: Medicine; actions: Medi
       />
       <ScrollView
         className="flex-1 bg-background"
-        contentContainerClassName={`${readableWidth} gap-3 px-4 pt-3 pb-10`}
+        contentContainerClassName={`${width} gap-3 pt-3 pb-10`}
         contentInsetAdjustmentBehavior="automatic"
       >
         {offline ? <OfflineNote>{t("medicines.offline")}</OfflineNote> : null}
-        <Summary medicine={medicine} actions={actions} />
-        <Schedules medicine={medicine} />
-        {notes ? (
-          <Section title={t("medicinePage.notes")}>
-            <Text selectable>{notes}</Text>
-          </Section>
-        ) : null}
-        <RecentActivity medicine={medicine} />
-        <Learn medicineId={medicine.id} />
-        <Charts medicineId={medicine.id} />
+        {wide ? (
+          <TwoColumns left={about} right={charts} />
+        ) : (
+          <>
+            {about}
+            {charts}
+          </>
+        )}
       </ScrollView>
       {acting ? (
         <ActionsSheet

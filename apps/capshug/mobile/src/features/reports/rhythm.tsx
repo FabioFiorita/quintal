@@ -1,8 +1,16 @@
 import { useIsOffline, useRhythm } from "@capshug/client";
 import type { DayCompleteness, Rhythm, RhythmDay } from "@capshug/contracts";
 import type { Translate } from "@capshug/i18n";
+import type { ReactNode } from "react";
 import { View } from "react-native";
-import { ErrorState, Loading, Text, useLanguage } from "../../ui/index.ts";
+import {
+  ErrorState,
+  Loading,
+  Text,
+  TwoColumns,
+  useLanguage,
+  useWideScreen,
+} from "../../ui/index.ts";
 import { Section } from "../today/dose-line.tsx";
 import { Habits } from "./habits.tsx";
 import { calendarDay } from "./wording.ts";
@@ -31,9 +39,36 @@ function hasRhythm(rhythm: Rhythm) {
   );
 }
 
-export function YourRhythm() {
-  const { t } = useLanguage();
+export function YourRhythm({ children }: { children: ReactNode }) {
   const rhythm = useRhythm();
+  const wide = useWideScreen();
+  if (!rhythm.data || !hasRhythm(rhythm.data)) {
+    return (
+      <>
+        <NoRhythm rhythm={rhythm} />
+        {children}
+      </>
+    );
+  }
+  const lately = (
+    <>
+      <Numbers rhythm={rhythm.data} />
+      <ThisMonth rhythm={rhythm.data} />
+      <Habits />
+    </>
+  );
+  return wide ? (
+    <TwoColumns left={lately} right={children} />
+  ) : (
+    <>
+      {lately}
+      {children}
+    </>
+  );
+}
+
+function NoRhythm({ rhythm }: { rhythm: ReturnType<typeof useRhythm> }) {
+  const { t } = useLanguage();
   const offline = useIsOffline();
   if (rhythm.isPending && offline) {
     return (
@@ -52,14 +87,7 @@ export function YourRhythm() {
       />
     );
   }
-  if (!hasRhythm(rhythm.data)) return null;
-  return (
-    <>
-      <Numbers rhythm={rhythm.data} />
-      <ThisMonth rhythm={rhythm.data} />
-      <Habits />
-    </>
-  );
+  return null;
 }
 
 export function Stat({ value, label }: { value: string; label: string }) {
@@ -159,18 +187,20 @@ function ThisMonth({ rhythm }: { rhythm: Rhythm }) {
   return (
     <Section title={t("rhythm.thisMonth")}>
       {rhythm.months.byMedicine.map((entry) => (
-        <View key={entry.medicineId} className="flex-row items-center gap-3 py-2">
-          <View className="flex-1">
-            <Text variant="label">{entry.name}</Text>
-          </View>
-          <View className="items-end">
+        <View key={entry.medicineId} className="py-2">
+          <View className="flex-row items-center gap-3">
+            <View className="flex-1">
+              <Text variant="label">{entry.name}</Text>
+            </View>
             <Text variant="amount">
               {t("reports.onTimePercent", { percent: entry.onTimePercent })}
             </Text>
-            {entry.difference === null ? null : (
-              <Text variant="quiet">{differenceText(t, entry.difference)}</Text>
-            )}
           </View>
+          {entry.difference === null ? null : (
+            <View className="items-end">
+              <Text variant="quiet">{differenceText(t, entry.difference)}</Text>
+            </View>
+          )}
         </View>
       ))}
     </Section>

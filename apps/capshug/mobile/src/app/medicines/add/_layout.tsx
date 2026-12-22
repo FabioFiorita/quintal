@@ -12,8 +12,8 @@ export default function AddMedicineLayout() {
   const { analytics, aiChoice } = useIntegrations();
   const firstScreen = useAiChoice(aiChoice)?.enabled === false ? "add-medicine" : "ai-add";
   const screenOptions = useStackOptions({ headingFont });
-  const { sheet } = useSheets({ closeLabel: t("medicines.close") });
-  const first = { ...sheet(t("medicineForm.newTitle")), presentation: "card" as const };
+  const { firstSheetStep } = useSheets({ closeLabel: t("medicines.close") });
+  const first = firstSheetStep(t("medicineForm.newTitle"));
   const step = (title: string) => ({ ...first, title, headerLeft: undefined });
   return (
     <AddMedicineFlow>

@@ -122,6 +122,16 @@ describe("Capshug's History screen", () => {
     await expect.element(dayField("Dia")).toHaveValue(today);
   });
 
+  test("on an iPad, a day picked in the calendar opens beside it", async () => {
+    await page.viewport(1210, 834);
+    await show(<HistoryRoute />, { timeZone: () => timeZone, before: yesterdayTaken });
+    await expect.element(page.getByText("Friday, December 4")).toBeVisible();
+    await expect.element(button("Previous day")).not.toBeInTheDocument();
+    await dayField().fill(yesterday);
+    await expect.element(page.getByText("Thursday, December 3")).toBeVisible();
+    await expect.element(page.getByText("Refills")).toBeVisible();
+  });
+
   test("in Portuguese, a cream's day reads usada and não usada", async () => {
     setUses24hourClock(true);
     await show(<HistoryRoute />, {

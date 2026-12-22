@@ -241,6 +241,7 @@ export default {
   "today.dueNow_use": "Due now",
   "today.dueNow_apply": "Due now",
   "today.dueNow_inject": "Due now",
+  "today.later": "Later",
   "today.missed": "Missed",
   "today.missed_use": "Missed",
   "today.missed_apply": "Missed",

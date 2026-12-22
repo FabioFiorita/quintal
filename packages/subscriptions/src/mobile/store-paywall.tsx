@@ -123,58 +123,60 @@ function AccountPaywall({
   return (
     <View className="flex-1 bg-background">
       {header}
-      <purchases.Paywall
-        variables={variables}
-        onPurchaseStarted={(plan) => {
-          setProblem(undefined);
-          setStoreBusy(true);
-          analytics.purchaseStarted({ period: plan.period });
-        }}
-        onPurchaseCompleted={(plan) => {
-          setStoreBusy(false);
-          analytics.purchaseCompleted({ period: plan.period, free_trial: plan.freeTrial });
-          onPurchased?.();
-          void checkSubscription();
-        }}
-        onPurchaseFailed={() => {
-          setStoreBusy(false);
-          setProblem("purchaseFailed");
-        }}
-        onPurchaseCancelled={() => setStoreBusy(false)}
-        onRestoreStarted={() => {
-          setProblem(undefined);
-          setStoreBusy(true);
-        }}
-        onRestoreCompleted={() => {
-          setStoreBusy(false);
-          analytics.purchasesRestored();
-          void checkSubscription();
-        }}
-        onNothingRestored={() => {
-          setStoreBusy(false);
-          setProblem("notYet");
-        }}
-        onRestoreFailed={() => {
-          setStoreBusy(false);
-          setProblem("restoreFailed");
-        }}
-      />
-      <View className="gap-2 px-4 pb-6 pt-2">
-        {message ? (
-          <Text variant="error" center largestScale={1.6}>
-            {message}
-          </Text>
-        ) : null}
-        <Button
-          kind="secondary"
-          label={t("paywall.checkAgain")}
-          largestScale={1.6}
-          loading={check.isPending}
-          disabled={storeBusy}
-          onPress={() =>
-            void checkSubscription((active) => analytics.subscriptionChecked({ active }))
-          }
+      <View className="w-full max-w-xl flex-1 self-center">
+        <purchases.Paywall
+          variables={variables}
+          onPurchaseStarted={(plan) => {
+            setProblem(undefined);
+            setStoreBusy(true);
+            analytics.purchaseStarted({ period: plan.period });
+          }}
+          onPurchaseCompleted={(plan) => {
+            setStoreBusy(false);
+            analytics.purchaseCompleted({ period: plan.period, free_trial: plan.freeTrial });
+            onPurchased?.();
+            void checkSubscription();
+          }}
+          onPurchaseFailed={() => {
+            setStoreBusy(false);
+            setProblem("purchaseFailed");
+          }}
+          onPurchaseCancelled={() => setStoreBusy(false)}
+          onRestoreStarted={() => {
+            setProblem(undefined);
+            setStoreBusy(true);
+          }}
+          onRestoreCompleted={() => {
+            setStoreBusy(false);
+            analytics.purchasesRestored();
+            void checkSubscription();
+          }}
+          onNothingRestored={() => {
+            setStoreBusy(false);
+            setProblem("notYet");
+          }}
+          onRestoreFailed={() => {
+            setStoreBusy(false);
+            setProblem("restoreFailed");
+          }}
         />
+        <View className="gap-2 px-4 pb-6 pt-2">
+          {message ? (
+            <Text variant="error" center largestScale={1.6}>
+              {message}
+            </Text>
+          ) : null}
+          <Button
+            kind="secondary"
+            label={t("paywall.checkAgain")}
+            largestScale={1.6}
+            loading={check.isPending}
+            disabled={storeBusy}
+            onPress={() =>
+              void checkSubscription((active) => analytics.subscriptionChecked({ active }))
+            }
+          />
+        </View>
       </View>
     </View>
   );

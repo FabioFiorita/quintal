@@ -1,5 +1,11 @@
 import { describe, expect, test } from "vitest";
-import { headerOverlap, keyboardOffset, pixels } from "./navigation.ts";
+import {
+  headerOverlap,
+  keyboardOffset,
+  pixels,
+  sheetOptions,
+  sheetStepOptions,
+} from "./navigation.ts";
 
 const iPhone = { platform: "ios", version: "26.1" };
 const olderIPhone = { platform: "ios", version: "18.6" };
@@ -11,6 +17,22 @@ describe("sheets", () => {
     expect(pixels("10px")).toBe(10);
     expect(pixels("2.275rem")).toBeCloseTo(36.4);
     expect(pixels(undefined)).toBeUndefined();
+  });
+
+  test("centre in a window on an iPad and cover the page on an iPhone, and their steps push inside them", () => {
+    const sheet = (device: typeof iPhone & { tablet?: boolean }) =>
+      sheetOptions({ title: "Add", surface: "white", close: undefined, device });
+    const iPad = { ...iPhone, tablet: true };
+    expect(sheet(iPhone).presentation).toBe("modal");
+    expect(sheet(iPad)).toMatchObject({
+      presentation: "formSheet",
+      headerStyle: { backgroundColor: "white" },
+    });
+    expect(sheetStepOptions(sheet(iPhone), iPhone)).not.toHaveProperty("headerTransparent");
+    expect(sheetStepOptions(sheet(iPad), iPad)).toMatchObject({
+      presentation: "card",
+      headerTransparent: true,
+    });
   });
 });
 

@@ -13,6 +13,10 @@ export function useSafeAreaInsets() {
   return insets;
 }
 
+export function SafeAreaProvider({ children }: { children?: ReactNode }) {
+  return children;
+}
+
 export function SafeAreaView({
   children,
   edges,

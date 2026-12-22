@@ -17,6 +17,7 @@ export {
   IconButton,
   Loading,
   LoadingWhile,
+  Notice,
   OfflineNote,
   LinkRow,
   MainAction,

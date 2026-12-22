@@ -369,6 +369,7 @@ export function FlatList<Item>({
   data,
   renderItem,
   keyExtractor,
+  numColumns = 1,
   ListHeaderComponent,
   ListEmptyComponent,
   ListFooterComponent,
@@ -376,6 +377,7 @@ export function FlatList<Item>({
   refreshControl,
 }: {
   data: readonly Item[];
+  numColumns?: number;
   renderItem: (entry: { item: Item; index: number }) => ReactNode;
   keyExtractor: (item: Item, index: number) => string;
   ListHeaderComponent?: ReactNode;
@@ -410,16 +412,25 @@ export function FlatList<Item>({
     content = node;
     return hostRef<HTMLDivElement>(undefined)(node);
   };
+  const inColumns = (node: HTMLDivElement | null) => {
+    if (node === null) return;
+    const gridTemplateColumns = `repeat(${numColumns}, minmax(0, 1fr))`;
+    Object.assign(node.style, { display: "grid", gridTemplateColumns });
+  };
   return (
     <div ref={scroller} data-testid="list" data-keyboard-taps={keyboardShouldPersistTaps}>
       <div ref={inner}>
         {refreshControl}
         {ListHeaderComponent}
-        {data.length === 0
-          ? ListEmptyComponent
-          : data.map((item, index) => (
+        {data.length === 0 ? (
+          ListEmptyComponent
+        ) : (
+          <div ref={inColumns}>
+            {data.map((item, index) => (
               <div key={keyExtractor(item, index)}>{renderItem({ item, index })}</div>
             ))}
+          </div>
+        )}
         {ListFooterComponent}
       </div>
     </div>

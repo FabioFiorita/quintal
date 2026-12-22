@@ -154,6 +154,18 @@ describe("Capshug's Reports tab", () => {
     await expect.element(chart(`Dec 2: ${price("en", 3000)}`)).toBeInTheDocument();
   });
 
+  test("on an iPad, the doses come first and Share report ends the column beside them", async () => {
+    await page.viewport(1210, 834);
+    await openReport(show);
+    const share = button("Share report");
+    await expect.element(share).toBeVisible();
+    const spending = page.getByRole("heading", { name: "Spending", exact: true });
+    expect(
+      spending.element().compareDocumentPosition(share.element()) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   test("REP-1: each period counts its own doses, by day, by week or by month", async () => {
     await openReport(show);
     await expect

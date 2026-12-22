@@ -1,6 +1,7 @@
 import { Stack, useRouter } from "expo-router";
 import type { ReactNode } from "react";
-import { IconButton, useLanguage } from "../../ui/index.ts";
+import { View } from "react-native";
+import { IconButton, useLanguage, useWideScreen } from "../../ui/index.ts";
 
 export function AccountButton() {
   const { t } = useLanguage();
@@ -15,11 +16,18 @@ export function AccountButton() {
 }
 
 export function TabHeader({ actions }: { actions?: ReactNode }) {
+  const wide = useWideScreen();
+  const beside = (
+    <View className="flex-row items-center gap-1">
+      <AccountButton />
+      {actions}
+    </View>
+  );
   return (
     <Stack.Screen
       options={{
-        headerLeft: () => <AccountButton />,
-        headerRight: actions === undefined ? undefined : () => actions,
+        headerLeft: wide ? undefined : () => <AccountButton />,
+        headerRight: wide ? () => beside : actions === undefined ? undefined : () => actions,
       }}
     />
   );
