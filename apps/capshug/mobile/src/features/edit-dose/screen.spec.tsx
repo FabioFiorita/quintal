@@ -441,7 +441,7 @@ function Correction({ warm }: { warm: boolean }) {
     <>
       <TodayRoute />
       {warm ? (
-        <button type="button" onClick={() => query.query(historyQueryOptions(client, day))}>
+        <button type="button" onClick={() => void query.query(historyQueryOptions(client, day))}>
           Prime
         </button>
       ) : null}

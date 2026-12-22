@@ -13,6 +13,11 @@ interface WorkspacePackage {
 
 const workspacePath = /^(apps\/[^/]+\/[^/]+|packages\/[^/]+|tooling)(?:\/(.*))?$/;
 const packageSpecifier = /^(?<name>(?:@[^/]+\/)?[^@/#:]+)(?:\/(?<subpath>.*))?$/;
+
+function packageNamed(specifier: string) {
+  const { name, subpath } = packageSpecifier.exec(specifier)?.groups ?? {};
+  return name === undefined ? undefined : { name, subpath };
+}
 const workspacePackages = globSync("{apps/*/*,packages/*,tooling}/package.json", { cwd: root }).map(
   (file): WorkspacePackage => ({
     ...JSON.parse(readFileSync(resolve(root, file), "utf8")),
@@ -66,21 +71,23 @@ const imports = {
       let directory: string | undefined;
       if (isFile) {
         const path = resolve(dirname(context.filename), module);
-        const linked = /^(.*\/node_modules)\/(.*)$/.exec(path.replaceAll("\\", "/"));
-        if (linked) {
-          const specifier = packageSpecifier.exec(linked[2])?.groups;
+        const [, modules, imported] =
+          /^(.*\/node_modules)\/(.*)$/.exec(path.replaceAll("\\", "/")) ?? [];
+        if (modules !== undefined && imported !== undefined) {
+          const specifier = packageNamed(imported);
           if (!specifier) return;
-          pkg = linkedPackage(resolve(linked[1], specifier.name));
+          pkg = linkedPackage(resolve(modules, specifier.name));
           subpath = specifier.subpath;
         } else {
           const [, targetDirectory, pathInPackage] =
             workspacePath.exec(relative(root, path).replaceAll("\\", "/")) ?? [];
           directory = targetDirectory;
-          pkg = packagesByDirectory.get(targetDirectory);
+          pkg =
+            targetDirectory === undefined ? undefined : packagesByDirectory.get(targetDirectory);
           subpath = pathInPackage;
         }
       } else {
-        const specifier = packageSpecifier.exec(module)?.groups;
+        const specifier = packageNamed(module);
         if (!specifier) return;
         pkg =
           (importerDirectory &&

@@ -56,6 +56,13 @@ function transferScript(
   })()`;
 }
 
+interface Words {
+  0: [];
+  1: [string];
+  2: [string, string];
+  3: [string, string, string];
+}
+
 export class BrowserDriver {
   private readonly options: { initScript?: string; connectOverCdp?: boolean };
 
@@ -102,13 +109,12 @@ export class BrowserDriver {
     return result.stdout.trim();
   }
 
-  command(
-    readRun: ReadRun,
-    usage: string,
-    count: number,
-    argsFor: (args: string[], run: VerifyRun) => string[] | Promise<string[]>,
-  ): VerifyCommand {
-    return {
+  commandFor(readRun: ReadRun) {
+    return <Count extends keyof Words>(
+      usage: string,
+      count: Count,
+      argsFor: (args: Words[Count], run: VerifyRun) => string[] | Promise<string[]>,
+    ): VerifyCommand => ({
       usage,
       run: async (args, id) => {
         if (args.length !== count) throw new Error(`Use ${usage}.`);
@@ -116,11 +122,11 @@ export class BrowserDriver {
         if (!run) throw new Error(`Run start --run ${id} before driving the browser.`);
         return this.drive(
           run.directory,
-          await argsFor(args, run),
+          await argsFor(args as Words[Count], run),
           this.options.connectOverCdp ? run.port : undefined,
         );
       },
-    };
+    });
   }
 
   commands(readRun: ReadRun) {
@@ -131,7 +137,7 @@ export class BrowserDriver {
       return url.href;
     }
 
-    const command = this.command.bind(this, readRun);
+    const command = this.commandFor(readRun);
     return {
       open: command("open <path>", 1, ([path], run) => ["open", requireLocalPath(path, run.url)]),
       snapshot: command("snapshot", 0, () => ["snapshot"]),
@@ -201,7 +207,7 @@ export class BrowserDriver {
   }
 
   pageCommands(readRun: ReadRun) {
-    const command = this.command.bind(this, readRun);
+    const command = this.commandFor(readRun);
     return {
       scheme: command("scheme <light|dark>", 1, ([scheme]) => {
         if (scheme !== "light" && scheme !== "dark")

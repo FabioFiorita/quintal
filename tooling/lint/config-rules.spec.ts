@@ -183,6 +183,18 @@ const planted: Record<string, Planted> = {
   "jsx-a11y/role-has-required-aria-props": jsx('<span role="checkbox">Done</span>'),
   "jsx-a11y/role-supports-aria-props": jsx('<a href="/lists" aria-checked="true">Lists</a>'),
   "jsx-a11y/tabindex-no-positive": jsx("<span tabIndex={1}>Lists</span>"),
+  "typescript/no-explicit-any": { source: "export const total: any = 1;" },
+  "typescript/no-floating-promises": { source: "Promise.resolve();" },
+  "typescript/no-misused-promises": {
+    source: "[1].forEach(async () => {\n  await Promise.resolve();\n});",
+  },
+  "typescript/switch-exhaustiveness-check": {
+    source:
+      'export function sample(kind: "list" | "item") {\n  switch (kind) {\n    case "list":\n      return 1;\n  }\n  return 2;\n}',
+  },
+  "typescript/no-unnecessary-type-assertion": {
+    source: 'const name: string = "Lists";\nexport const title = name as string;',
+  },
   "typescript/no-deprecated": {
     source: "/** @deprecated */\nconst total = () => 1;\nexport const sum = total();",
   },

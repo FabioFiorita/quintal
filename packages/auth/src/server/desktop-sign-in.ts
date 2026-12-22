@@ -147,7 +147,7 @@ export function desktopSignIn(
           requireRequest: true,
         },
         async (ctx) => {
-          const request = ctx.request as Request;
+          const request = ctx.request;
           const { internalAdapter } = ctx.context;
           const stored = await internalAdapter.consumeVerificationValue(
             `${flowPrefix}${ctx.query.flow}`,

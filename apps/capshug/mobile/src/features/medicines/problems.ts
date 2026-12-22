@@ -28,6 +28,8 @@ export function problemMessage(t: Translate, error: unknown): string {
         return t("medicines.pauseEndPassed");
       case "course_end_needs_stock":
         return t("medicines.needsStock");
+      default:
+        return accountProblem(t, error);
     }
   }
   return accountProblem(t, error);
