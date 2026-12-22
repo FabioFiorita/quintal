@@ -7,10 +7,10 @@ import type { ListReply } from "@tastik/contracts";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
-import { EditItemScreen } from "../features/edit-item/screen.tsx";
-import { EditListScreen } from "../features/edit-list/screen.tsx";
-import { NewListScreen } from "../features/new-list/screen.tsx";
-import { FirstList, useTestScreen } from "../testing/screen.tsx";
+import { EditItemScreen } from "./screen.tsx";
+import { EditListScreen } from "../edit-list/screen.tsx";
+import { NewListScreen } from "../new-list/screen.tsx";
+import { FirstList, useTestScreen } from "../../testing/screen.tsx";
 
 const party: ListReply = {
   list: {
