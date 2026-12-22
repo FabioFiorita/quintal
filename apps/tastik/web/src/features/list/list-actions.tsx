@@ -114,7 +114,7 @@ export function ListActions({ list, onSelect }: { list: ListDetail; onSelect: ()
     const copy = await duplication
       .mutateAsync({ listId: list.id, copy: { id: newId(), name } })
       .catch(() => undefined);
-    if (copy) await navigate({ to: "/lists/$listId", params: { listId: copy.id } });
+    if (copy) void navigate({ to: "/lists/$listId", params: { listId: copy.id } });
   }
 
   function deleteList() {
