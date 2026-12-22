@@ -1006,7 +1006,6 @@ export default {
   "reminders.courseEndBody": "Tomorrow is the last day of this course.",
   "reminders.channel": "Reminders",
   "reminders.dueTogether": "Time for medicines: {{people}}",
-  "reminders.openApp": "Open Capshug",
   "reminders.take": "Mark as taken",
   "reminders.take_use": "Mark as used",
   "reminders.take_apply": "Mark as applied",

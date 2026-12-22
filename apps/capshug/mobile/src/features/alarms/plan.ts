@@ -82,14 +82,10 @@ export function planAlarms(
       id: doses.map(({ id }) => id).sort()[0] ?? "",
       personIds,
       at,
-      doses: doses.map((dose) =>
-        personIds.length > 1
-          ? { id: dose.id, version: dose.version, reviewAt: at }
-          : alarmDose(dose, byId.get(dose.medicineId), pending),
-      ),
+      doses: doses.map((dose) => alarmDose(dose, byId.get(dose.medicineId), pending)),
       medicineIds,
       verb: doseVerb(...medicineIds.flatMap((id) => byId.get(id)?.form ?? [])),
-      take: together.every(({ take }) => take),
+      take: personIds.length === 1 && together.every(({ take }) => take),
     });
   }
   return plans;

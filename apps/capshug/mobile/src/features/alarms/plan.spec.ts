@@ -160,7 +160,7 @@ test("REM-10: an alarm carries the same review boundary as Today", () => {
   ]);
 });
 
-test("PPL-2: two people's doses at one time ring as one alarm, since iOS shows only one, and it records neither", () => {
+test("PPL-2: two people's doses at one time ring as one alarm without Take, since iOS shows only one alarm at a time", () => {
   const hers = { ...varfarina, id: "00000000-0000-4000-8000-0000000000a5", personId: mother };
   const noon = "2026-12-04T12:00:00.000Z";
   const own = dose(varfarina.id, noon);
@@ -172,14 +172,16 @@ test("PPL-2: two people's doses at one time ring as one alarm, since iOS shows o
       id: own.id,
       personIds: [ana, mother],
       doses: [
-        { id: own.id, version: 1, reviewAt: noon },
-        { id: herDose.id, version: 1, reviewAt: noon },
+        { id: own.id, version: 1 },
+        { id: herDose.id, version: 1 },
       ],
+      take: false,
     }),
     expect.objectContaining({
       id: herEvening.id,
       personIds: [mother],
       doses: [{ id: herEvening.id, version: 1 }],
+      take: true,
     }),
   ]);
   expect(coveredDoses(plans)).toEqual([own.id, herDose.id, herEvening.id]);

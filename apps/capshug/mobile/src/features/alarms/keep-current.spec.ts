@@ -318,7 +318,7 @@ test("REM-9: profile and preference changes skip listMedicines, but a medicine e
   keeping.stop();
 });
 
-test("PPL-2: another person's alarm starts with their name, and one that rings for two people names both and opens Today", async () => {
+test("PPL-2: another person's alarm starts with their name, and one that rings for two people names both and has only Stop", async () => {
   const { client, alarms, keeping } = setUp();
   await addMedicines(client);
   await register(client);
@@ -345,9 +345,8 @@ test("PPL-2: another person's alarm starts with their name, and one that rings f
   expect(both).toMatchObject({
     at: "2026-12-04T11:00:00.000Z",
     title: "Time for medicines: Me and Mãe",
-    take: { label: "Open Capshug" },
+    take: null,
   });
-  expect(both?.take?.doses.map(({ reviewAt }) => reviewAt)).toEqual([both?.at, both?.at]);
   expect(hers).toMatchObject({
     at: "2026-12-04T15:00:00.000Z",
     title: "Mãe: time to take Metformina",

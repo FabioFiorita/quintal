@@ -23,10 +23,20 @@ const daysToLoad = Array.from({ length: alarmHorizonDays + 2 }, (_, index) => in
 
 function alarmTitle(
   t: Translate,
-  person: string | undefined,
+  people: readonly Person[],
   name: string | undefined,
   context: DoseVerb,
 ) {
+  if (people.length > 1) {
+    const names = people.map(({ isSelf, name }) => (isSelf ? t("people.me") : name));
+    return t("reminders.dueTogether", {
+      people: t("reminders.list", {
+        rest: names.slice(0, -1).join(", "),
+        last: names.at(-1) ?? "",
+      }),
+    });
+  }
+  const person = people.find(({ isSelf }) => !isSelf)?.name;
   if (person === undefined) {
     return name === undefined
       ? t("reminders.dueMany", { context })
@@ -37,39 +47,19 @@ function alarmTitle(
     : t("reminders.dueForOne", { person, name, context });
 }
 
-function inOneLine(t: Translate, names: readonly string[]) {
-  return t("reminders.list", { rest: names.slice(0, -1).join(", "), last: names.at(-1) ?? "" });
-}
-
 function phoneAlarm(
   t: Translate,
   plan: PlannedAlarm,
   names: ReadonlyMap<string, string>,
-  people: readonly Person[],
+  everyone: readonly Person[],
 ): PhoneAlarm {
   const [only] = plan.medicineIds;
-  const reminded = people
-    .filter(({ id }) => plan.personIds.includes(id))
-    .map(({ isSelf, name }) => (isSelf ? undefined : name));
-  const [person] = reminded;
+  const people = everyone.filter(({ id }) => plan.personIds.includes(id));
   const name = plan.medicineIds.length === 1 && only !== undefined ? names.get(only) : undefined;
-  if (reminded.length > 1) {
-    return {
-      id: plan.id,
-      at: plan.at,
-      title: t("reminders.dueTogether", {
-        people: inOneLine(
-          t,
-          reminded.map((person) => person ?? t("people.me")),
-        ),
-      }),
-      take: plan.take ? { label: t("reminders.openApp"), doses: plan.doses } : null,
-    };
-  }
   return {
     id: plan.id,
     at: plan.at,
-    title: alarmTitle(t, person, name, plan.verb),
+    title: alarmTitle(t, people, name, plan.verb),
     take: plan.take
       ? { label: t("reminders.take", { context: plan.verb }), doses: plan.doses }
       : null,
