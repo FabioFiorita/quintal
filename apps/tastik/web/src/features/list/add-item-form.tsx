@@ -124,7 +124,7 @@ export function AddItemForm({
   listId: string;
   listKind: ListKind;
   tagId: string | undefined;
-  onDetails: (name: string) => void;
+  onDetails: (name: string, onOpened: () => void) => void;
 }) {
   const { t, locale } = useLanguage();
   const undo = useAdditionUndo(listId);
@@ -234,8 +234,7 @@ export function AddItemForm({
                     if (event.key === "Enter" && event.shiftKey) {
                       event.preventDefault();
                       dictation.cancel();
-                      onDetails(name.trim());
-                      setName("");
+                      onDetails(name.trim(), () => setName(""));
                       return;
                     }
                     if (event.key !== "Escape" || !dictation.listening) return;

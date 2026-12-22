@@ -62,6 +62,7 @@ export function ListDialog({
   const close = () => onOpenChange(false);
   const form = {
     field,
+    ask: discard.ask,
     setUnsaved: discard.setUnsaved,
     onDone: () => discard.leave(close),
   };
@@ -149,6 +150,8 @@ function useShowCreated(onDone: () => void) {
   };
 }
 
+type Ask = (go: () => void) => void;
+
 interface ListFormProps {
   list?: ListDetail;
   field: RefObject<HTMLInputElement | null>;
@@ -191,10 +194,11 @@ function useListForm({ list, setUnsaved, onDone }: Omit<ListFormProps, "field">)
 type ListFormApi = ReturnType<typeof useListForm>["form"];
 function NewList({
   aiFeatures,
+  ask,
   field,
   setUnsaved,
   onDone,
-}: Omit<ListFormProps, "list"> & { aiFeatures: boolean }) {
+}: Omit<ListFormProps, "list"> & { aiFeatures: boolean; ask: Ask }) {
   const { t } = useLanguage();
   const freeLists = useV4ActiveLists().data;
   const showCreated = useShowCreated(onDone);
@@ -209,7 +213,7 @@ function NewList({
       className="w-full"
       onValueChange={(next) => {
         const chosen = ways.find((option) => option === next[0]);
-        if (chosen) setWay(chosen);
+        if (chosen) ask(() => setWay(chosen));
       }}
     >
       {ways.map((option) => (

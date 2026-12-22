@@ -3,12 +3,14 @@ import { listToReopen } from "../../../features/lists/last-list.ts";
 import { starterListJustMade } from "../../../features/onboarding/made-list.ts";
 import { firstScreen } from "../../../features/paywall/entry.ts";
 import { ListsScreen } from "../../../features/lists/screen.tsx";
+import { invitedSearch } from "../../../invited.ts";
 import { warmLaunch } from "../../-warm.ts";
 
 export const Route = createFileRoute("/_signedIn/_workspace/")({
-  beforeLoad: async ({ context, preload }) => {
+  validateSearch: invitedSearch,
+  beforeLoad: async ({ context, preload, search }) => {
     if (preload) return;
-    const lastList = context.isLaunching() ? listToReopen(context) : undefined;
+    const lastList = context.isLaunching() && !search.invited ? listToReopen(context) : undefined;
     if (lastList) warmLaunch(context);
     const first = await firstScreen(context);
     if (first === "paywall") throw redirect({ to: "/subscribe" });

@@ -1,6 +1,6 @@
 import { addedByName, useEditConflict, useUpdateItem } from "@tastik/client";
-import { type ListDetail } from "@tastik/contracts";
-import { useState } from "react";
+import type { Item, ListDetail } from "@tastik/contracts";
+import { useState, type ComponentProps } from "react";
 import { useLanguage } from "../../language.tsx";
 import { ItemForm } from "./item-form.tsx";
 import { useShortcut } from "../../ui/shortcuts.ts";
@@ -12,6 +12,29 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../../ui/dialo
 import { AddedBy } from "../sharing/added-by.tsx";
 
 export type Editing = { itemId: string } | { itemId?: undefined; tagId?: string; name?: string };
+
+function EditedItem({
+  item,
+  ...props
+}: Omit<
+  ComponentProps<typeof ItemForm>,
+  "update" | "changedElsewhere" | "onChangedElsewhere" | "onSaved"
+> & { item: Item | undefined }) {
+  const update = useUpdateItem();
+  const conflict = useEditConflict();
+  const [added, setAdded] = useState(0);
+  return (
+    <ItemForm
+      {...props}
+      key={`${added}-${conflict.formKey(item?.version ?? 0)}`}
+      update={update}
+      item={item}
+      changedElsewhere={conflict.changedElsewhere}
+      onChangedElsewhere={conflict.reload}
+      onSaved={() => setAdded((current) => current + 1)}
+    />
+  );
+}
 
 export function ItemEditor({
   list,
@@ -29,19 +52,11 @@ export function ItemEditor({
   onClose: () => void;
 }) {
   const { t } = useLanguage();
-  const update = useUpdateItem();
-  const conflict = useEditConflict();
-  const [added, setAdded] = useState(0);
   const [another, setAnother] = useState(false);
   const item = list.items.find((entry) => entry.id === editing?.itemId);
   const missing = editing?.itemId !== undefined && item === undefined;
 
-  function close() {
-    conflict.reset();
-    update.reset();
-    discard.leave(onClose);
-  }
-
+  const close = () => discard.leave(onClose);
   const askToClose = () => discard.ask(close);
 
   useShortcut(docked && editing !== null ? "escape" : null, askToClose, { allowInInput: true });
@@ -54,19 +69,15 @@ export function ItemEditor({
       {t("error.itemNotFound")}
     </p>
   ) : editing === null ? null : (
-    <ItemForm
-      key={`${editing.itemId ?? "new"}-${added}-${conflict.formKey(item?.version ?? 0)}`}
-      update={update}
+    <EditedItem
+      key={`${editing.itemId ?? "new"}-${discard.discards}`}
       list={list}
       item={item}
       tagId={editing.itemId === undefined ? editing.tagId : undefined}
       name={editing.itemId === undefined ? editing.name : undefined}
-      changedElsewhere={conflict.changedElsewhere}
       another={another}
       onAnotherChange={setAnother}
       setUnsaved={discard.setUnsaved}
-      onChangedElsewhere={conflict.reload}
-      onSaved={() => setAdded((current) => current + 1)}
       onLeave={askToClose}
       onClose={close}
     />

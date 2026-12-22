@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { openAccountMenu, useTestApp } from "../../testing.tsx";
 
 describe("the item panel beside the list", () => {
@@ -91,6 +91,96 @@ describe("the item panel beside the list", () => {
     await expect.element(itemName()).toHaveValue("Eggs");
     await button("Close").click();
     await expect.element(itemName()).not.toBeInTheDocument();
+  });
+
+  test("an item picked in the search again after another was opened by hand opens again", async () => {
+    const { client, listId } = await openGroceries();
+    const milk = (await client.getList(listId)).items[1]?.id ?? "";
+    const pickMilk = () =>
+      state.router.router.navigate({
+        to: "/lists/$listId",
+        params: { listId },
+        search: { item: milk },
+      });
+    await pickMilk();
+    await expect.element(itemName()).toHaveValue("Milk");
+    await button("Edit Eggs").click();
+    await expect.element(itemName()).toHaveValue("Eggs");
+    await pickMilk();
+    await expect.element(itemName()).toHaveValue("Milk");
+  });
+
+  test("Discard drops the text even when the same item stays open", async () => {
+    const { client, listId } = await openGroceries();
+    const eggs = (await client.getList(listId)).items[0]?.id ?? "";
+    await button("Edit Eggs").click();
+    await notes().fill("Free range");
+    void state.router.router.navigate({
+      to: "/lists/$listId",
+      params: { listId },
+      search: { item: eggs },
+    });
+    await answer("Discard");
+    await expect.element(notes()).toHaveValue("");
+    await notes().fill("Large");
+    await button("Close").click();
+    await expect.element(question()).toBeVisible();
+  });
+
+  test("a name typed in the list waits for the answer, then takes the place of the one open", async () => {
+    await openGroceries();
+    const quickAdd = page.getByRole("textbox", { name: "New item" });
+    await quickAdd.fill("Bread");
+    await quickAdd.click();
+    await userEvent.keyboard("{Shift>}{Enter}{/Shift}");
+    await expect.element(itemName()).toHaveValue("Bread");
+    await expect.element(quickAdd).toHaveValue("");
+    await quickAdd.fill("Cheese");
+    await quickAdd.click();
+    await userEvent.keyboard("{Shift>}{Enter}{/Shift}");
+    await answer("Keep editing");
+    await expect.element(quickAdd).toHaveValue("Cheese");
+    await expect.element(itemName()).toHaveValue("Bread");
+    await quickAdd.click();
+    await userEvent.keyboard("{Shift>}{Enter}{/Shift}");
+    await answer("Discard");
+    await expect.element(itemName()).toHaveValue("Cheese");
+    await expect.element(quickAdd).toHaveValue("");
+  });
+
+  test("a save that ends late leaves the next item open", async () => {
+    const { client, listId } = await openGroceries();
+    const save = client.holdNext("updateItem");
+    await button("Edit Eggs").click();
+    await notes().fill("Free range");
+    await button("Save").click();
+    await button("Edit Milk").click();
+    await answer("Discard");
+    await notes().fill("Two bottles");
+    save();
+    await expect
+      .poll(async () => (await client.getList(listId)).items.map((item) => item.notes))
+      .toEqual(["Free range", ""]);
+    await expect.poll(() => state.router.router.options.context.queryClient.isMutating()).toBe(0);
+    await expect.element(notes()).toHaveValue("Two bottles");
+  });
+
+  test("Keep editing after duplicating a list with files leaves the page usable", async () => {
+    const { client, listId, path } = await openGroceries();
+    const eggs = (await client.getList(listId)).items[0]?.id ?? "";
+    const file = new File(["12"], "receipt.txt", { type: "text/plain" });
+    await client.addAttachment(listId, eggs, { id: client.newId(), name: file.name, file });
+    await state.router.router.options.context.queryClient.invalidateQueries();
+    await button("Edit Eggs").click();
+    await expect.element(page.getByText("receipt.txt")).toBeVisible();
+    await notes().fill("Free range");
+    await button("More actions").click();
+    await page.getByRole("menuitem", { name: "Duplicate" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Duplicate list" }).click();
+    await answer("Keep editing");
+    await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
+    await expect.element(notes()).toHaveValue("Free range");
+    expect(path()).toBe(`/lists/${listId}`);
   });
 
   test("signing out doesn't stop to ask", async () => {

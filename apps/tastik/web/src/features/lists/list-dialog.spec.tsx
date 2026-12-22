@@ -221,6 +221,11 @@ describe("the list form's checks", () => {
     await expect
       .element(creating.getByRole("textbox", { name: "Name", exact: true }))
       .toHaveValue("Pantry");
+    await creating.getByRole("button", { name: "Describe it" }).click();
+    await answer("Keep editing");
+    await expect
+      .element(creating.getByRole("textbox", { name: "Name", exact: true }))
+      .toHaveValue("Pantry");
     await creating.getByRole("button", { name: "Close" }).click();
     await answer("Discard");
     await expect.element(creating).not.toBeInTheDocument();

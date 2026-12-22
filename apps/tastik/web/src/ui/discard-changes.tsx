@@ -6,6 +6,7 @@ import { Confirm } from "./confirm.tsx";
 export function useDiscardChanges() {
   const { t } = useLanguage();
   const unsaved = useRef(false);
+  const [discards, setDiscards] = useState(0);
   const [leaving, setLeaving] = useState<{ go: () => void }>();
   const navigation = useBlocker({
     shouldBlockFn: () => unsaved.current,
@@ -19,6 +20,7 @@ export function useDiscardChanges() {
   }
 
   return {
+    discards,
     leave,
     ask: (go: () => void) => (unsaved.current ? setLeaving({ go }) : go()),
     setUnsaved: (changed: boolean) => {
@@ -37,6 +39,7 @@ export function useDiscardChanges() {
         confirm={t("discard.confirm")}
         cancel={t("discard.keep")}
         onConfirm={() => {
+          setDiscards(discards + 1);
           leave(() => {
             navigation.proceed?.();
             leaving?.go();
