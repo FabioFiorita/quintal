@@ -32,8 +32,8 @@ catalog:
   "@types/node": 24.19.4
   "@types/react": 19.3.4
   "@types/react-dom": 19.3.0
-  "@ui-sdk/core": 0.1.0-beta.23
-  "@ui-sdk/react": 0.1.0-beta.23
+  "@ui-sdk/core": 0.1.0-beta.26
+  "@ui-sdk/react": 0.1.0-beta.26
   "@vitejs/plugin-react": 6.3.1
   "@vitest/browser-playwright": 5.1.2
   babel-plugin-react-compiler: 1.0.0
@@ -42,7 +42,7 @@ catalog:
   cn: 0.5.2
   drizzle-kit: 0.31.11
   drizzle-orm: 0.45.4
-  electron: 45.5.0
+  electron: 45.8.2
   electron-builder: 26.18.0
   electron-updater: 6.8.12
   expo: 58.1.0
@@ -97,12 +97,12 @@ catalog:
   lefthook: 2.3.3
   lucide-react: 1.94.0
   lucide-react-native: 1.94.0
-  motion: 14.14.0
+  motion: 15.0.3
   oxfmt: 0.83.0
   oxlint: 1.98.0
   oxlint-tsgolint: 7.1.2000
-  posthog-js: 1.455.4
-  posthog-node: 6.7.0
+  posthog-js: 1.467.3
+  posthog-node: 6.13.2
   qrcode: 1.5.4
   "@types/qrcode": 1.5.6
   posthog-react-native: 4.87.3
@@ -113,7 +113,7 @@ catalog:
   tailwindcss: 4.3.5
   tw-animate-css: 1.5.0
   typescript: 7.1.2
-  unpdf: 2.2.3
+  unpdf: 3.1.0
   uniwind: 1.14.0
   vite: 8.4.4
   vitest: 5.1.2
