@@ -28,6 +28,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@quintal/ui/sh
 import { useMinWidth, workspaceWidths } from "../../ui/hooks/media-query.ts";
 import { TallyPicture } from "../../ui/tally.tsx";
 import { ListTotal } from "./list-total.tsx";
+import { OrganizeProvider } from "../organize/organize.tsx";
 import { WorkspacePage } from "../workspace/page.tsx";
 import { AddItemForm } from "./add-item-form.tsx";
 import { ItemEditor, type Editing } from "./item-editor.tsx";
@@ -91,74 +92,76 @@ function ListCanvas({ listId }: { listId: string }) {
   );
 
   return (
-    <WorkspacePage
-      title={
-        <h1 className="truncate font-heading text-lg font-semibold" title={detail.name}>
-          {detail.name}
-        </h1>
-      }
-      detail={
-        detail.itemCount === 0 ? undefined : (
-          <span aria-live="polite">
-            {t("try.progress", {
-              done: number(detail.doneCount),
-              total: number(detail.itemCount),
-            })}
-          </span>
-        )
-      }
-      actions={
-        <>
-          {detail.items.length === 0 ? null : (
-            <ListView list={detail} filter={filter} onFilterChange={setFilterId} />
-          )}
-          <ListActions list={detail} onSelect={() => setSelection([])} />
-        </>
-      }
-      aside={docked ? editor : null}
-    >
-      <section aria-label={detail.name} className="flex flex-1 flex-col pb-10">
-        <FailureNote failure={listFailure} className="pt-3" />
-        {started ? <MadeListNote /> : null}
-        {selected !== null ? (
-          <div className="px-4 pt-3 pb-3">
-            <SelectionBar
+    <OrganizeProvider list={detail}>
+      <WorkspacePage
+        title={
+          <h1 className="truncate font-heading text-lg font-semibold" title={detail.name}>
+            {detail.name}
+          </h1>
+        }
+        detail={
+          detail.itemCount === 0 ? undefined : (
+            <span aria-live="polite">
+              {t("try.progress", {
+                done: number(detail.doneCount),
+                total: number(detail.itemCount),
+              })}
+            </span>
+          )
+        }
+        actions={
+          <>
+            {detail.items.length === 0 ? null : (
+              <ListView list={detail} filter={filter} onFilterChange={setFilterId} />
+            )}
+            <ListActions list={detail} onSelect={() => setSelection([])} />
+          </>
+        }
+        aside={docked ? editor : null}
+      >
+        <section aria-label={detail.name} className="flex flex-1 flex-col pb-10">
+          <FailureNote failure={listFailure} className="pt-3" />
+          {started ? <MadeListNote /> : null}
+          {selected !== null ? (
+            <div className="px-4 pt-3 pb-3">
+              <SelectionBar
+                list={detail}
+                pool={pool}
+                selected={selected}
+                onSelectedChange={setSelection}
+                onFinish={() => setSelection(null)}
+              />
+            </div>
+          ) : (
+            <AddItems
               list={detail}
-              pool={pool}
-              selected={selected}
-              onSelectedChange={setSelection}
-              onFinish={() => setSelection(null)}
+              me={me}
+              tagId={filter}
+              onDetails={(name) => setEditing({ tagId: filter, name })}
             />
-          </div>
-        ) : (
-          <AddItems
+          )}
+          <FailureNote failure={itemFailure} className="pb-2" />
+          <ListItems
             list={detail}
             me={me}
-            tagId={filter}
-            onDetails={(name) => setEditing({ tagId: filter, name })}
+            items={pool}
+            filtered={filter !== undefined}
+            selected={selected}
+            onSelectedChange={setSelection}
+            selectedId={selectedId}
+            onEdit={edit}
           />
-        )}
-        <FailureNote failure={itemFailure} className="pb-2" />
-        <ListItems
-          list={detail}
-          me={me}
-          items={pool}
-          filtered={filter !== undefined}
-          selected={selected}
-          onSelectedChange={setSelection}
-          selectedId={selectedId}
-          onEdit={edit}
-        />
-        {showTotal ? (
-          <ListTotal
-            items={detail.items}
-            locale={locale}
-            className={pool.length === 0 ? "mx-4 border-t pt-4" : "mx-4 pt-4"}
-          />
-        ) : null}
-        {docked ? null : editor}
-      </section>
-    </WorkspacePage>
+          {showTotal ? (
+            <ListTotal
+              items={detail.items}
+              locale={locale}
+              className={pool.length === 0 ? "mx-4 border-t pt-4" : "mx-4 pt-4"}
+            />
+          ) : null}
+          {docked ? null : editor}
+        </section>
+      </WorkspacePage>
+    </OrganizeProvider>
   );
 }
 

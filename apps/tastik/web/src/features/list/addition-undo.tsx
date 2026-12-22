@@ -7,17 +7,24 @@ import {
   ToastRegion,
   ToastTitle,
 } from "@quintal/ui/shadcn/toast";
-import { useBulkItems } from "@tastik/client";
+import { useBulkItems, useLastOrganized } from "@tastik/client";
 import { additionSnapshot, type Item } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
 import { useState } from "react";
+import { useOrganize } from "../organize/organize.tsx";
 import { useLanguage } from "../../language.tsx";
 
 export function useAdditionUndo(listId: string) {
   const { t, locale } = useLanguage();
   const remove = useBulkItems();
+  const organized = useOrganize();
+  const organizedAt = useLastOrganized(listId).last?.at;
   const [toaster] = useState(() => createToaster({ duration: 8000 }));
+  const [addedAt, setAddedAt] = useState(0);
+  const organizedSince = organizedAt !== undefined && organizedAt > addedAt;
   function added(items: readonly Item[]) {
+    organized.dismiss();
+    setAddedAt(Date.now());
     const expected = items.map(additionSnapshot);
     toaster({
       id: "addition",
@@ -31,7 +38,7 @@ export function useAdditionUndo(listId: string) {
       },
     });
   }
-  const toast = (
+  const toast = organizedSince ? null : (
     <ToastRegion
       className="[:root:has([aria-modal=true])_&]:hidden"
       toaster={toaster}

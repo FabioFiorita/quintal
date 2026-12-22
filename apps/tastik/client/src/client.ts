@@ -32,6 +32,8 @@ import type {
   SmartAdd,
   ItemPreview,
   SmartAddResult,
+  OrganizedItems,
+  OrganizeItems,
   V4ActiveLists,
   V4ImportPayload,
   V4ImportReceipt,
@@ -77,6 +79,7 @@ export interface TastikClient extends AccountClient {
   bulkItems(listId: string, input: BulkItems): Promise<ListDetail>;
   previewItems(listId: string, input: SmartAdd): Promise<ItemPreview>;
   smartAddItems(listId: string, input: SmartAdd): Promise<SmartAddResult>;
+  organizeItems(listId: string, input: OrganizeItems): Promise<OrganizedItems>;
   chatList(input: ListMessage): Promise<ListReply>;
   createDraftedList(input: CreateDraftedList): Promise<ListDetail>;
   createStarterList(input: CreateStarterList): Promise<ListDetail>;

@@ -1853,7 +1853,7 @@
                       "required": ["error", "resetsAt"]
                     }
                   ],
-                  "description": "Smart Add and Describe a list may also refuse with ai_limit_reached or ai_failed."
+                  "description": "Smart Add, Describe a list and Organize may also refuse with ai_limit_reached or ai_failed."
                 }
               }
             }
@@ -1932,7 +1932,7 @@
                       "required": ["error", "resetsAt"]
                     }
                   ],
-                  "description": "Smart Add and Describe a list may also refuse with ai_limit_reached or ai_failed."
+                  "description": "Smart Add, Describe a list and Organize may also refuse with ai_limit_reached or ai_failed."
                 }
               }
             }
@@ -2447,7 +2447,7 @@
                       "required": ["error", "resetsAt"]
                     }
                   ],
-                  "description": "Smart Add and Describe a list may also refuse with ai_limit_reached or ai_failed."
+                  "description": "Smart Add, Describe a list and Organize may also refuse with ai_limit_reached or ai_failed."
                 }
               }
             }
@@ -2526,7 +2526,7 @@
                       "required": ["error", "resetsAt"]
                     }
                   ],
-                  "description": "Smart Add and Describe a list may also refuse with ai_limit_reached or ai_failed."
+                  "description": "Smart Add, Describe a list and Organize may also refuse with ai_limit_reached or ai_failed."
                 }
               }
             }
@@ -11234,6 +11234,54 @@
                     "properties": {
                       "action": {
                         "type": "string",
+                        "enum": ["edit"],
+                        "description": "Edits several items at once. Ticks, counts and the order stay as they are."
+                      },
+                      "edits": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "version": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "description": "The version the edit was made on. An item someone changed since then keeps their change."
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "Trimmed and whitespace-collapsed before the 1–120 character check."
+                            },
+                            "notes": {
+                              "type": "string",
+                              "maxLength": 10000
+                            },
+                            "url": {
+                              "type": ["string", "null"],
+                              "maxLength": 2048,
+                              "description": "An http or https link; null for none."
+                            },
+                            "tagId": {
+                              "type": ["string", "null"],
+                              "format": "uuid"
+                            }
+                          },
+                          "required": ["id", "version"]
+                        },
+                        "minItems": 1,
+                        "maxItems": 500
+                      }
+                    },
+                    "required": ["action", "edits"]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
                         "enum": ["undoAdd"]
                       },
                       "expected": {
@@ -11392,7 +11440,7 @@
         },
         "responses": {
           "200": {
-            "description": "The list after completing, reopening or deleting items, or reversing signs",
+            "description": "The list after completing, reopening, editing or deleting items, or reversing signs",
             "content": {
               "application/json": {
                 "schema": {
@@ -12780,7 +12828,7 @@
                       "required": ["error", "resetsAt"]
                     }
                   ],
-                  "description": "Smart Add and Describe a list may also refuse with ai_limit_reached or ai_failed."
+                  "description": "Smart Add, Describe a list and Organize may also refuse with ai_limit_reached or ai_failed."
                 }
               }
             }
@@ -13560,7 +13608,7 @@
                       "required": ["error", "resetsAt"]
                     }
                   ],
-                  "description": "Smart Add and Describe a list may also refuse with ai_limit_reached or ai_failed."
+                  "description": "Smart Add, Describe a list and Organize may also refuse with ai_limit_reached or ai_failed."
                 }
               }
             }
@@ -13619,6 +13667,539 @@
                     }
                   },
                   "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/lists/{listId}/items/organize-v1": {
+      "post": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "listId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "scope": {
+                        "type": "string",
+                        "enum": ["item"],
+                        "description": "One item, finished or not."
+                      },
+                      "itemId": {
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    },
+                    "required": ["scope", "itemId"]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "scope": {
+                        "type": "string",
+                        "enum": ["list"],
+                        "description": "The list's items. Finished ones, ticked or in Done, stay as they are."
+                      },
+                      "itemIds": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "minItems": 1,
+                        "maxItems": 500,
+                        "description": "The items to organize. Ones that already have a short name, no link in it and a tag are left out. Each 50 of the rest use one AI request."
+                      }
+                    },
+                    "required": ["scope", "itemIds"]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Short names, notes, links and tags to review, without writing any list items. Starts only when this month's AI requests cover every part",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "changes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "before": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "notes": {
+                                "type": "string"
+                              },
+                              "url": {
+                                "type": ["string", "null"]
+                              },
+                              "tagId": {
+                                "type": ["string", "null"],
+                                "format": "uuid"
+                              }
+                            },
+                            "required": ["name", "notes", "url", "tagId"]
+                          },
+                          "edit": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "version": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "description": "The version the edit was made on. An item someone changed since then keeps their change."
+                              },
+                              "name": {
+                                "type": "string",
+                                "description": "Trimmed and whitespace-collapsed before the 1–120 character check."
+                              },
+                              "notes": {
+                                "type": "string",
+                                "maxLength": 10000
+                              },
+                              "url": {
+                                "type": ["string", "null"],
+                                "maxLength": 2048,
+                                "description": "An http or https link; null for none."
+                              },
+                              "tagId": {
+                                "type": ["string", "null"],
+                                "format": "uuid"
+                              }
+                            },
+                            "required": ["id", "version"]
+                          }
+                        },
+                        "required": ["before", "edit"]
+                      },
+                      "maxItems": 500,
+                      "description": "What would change, saved nowhere. Send the edits the person accepts to items/bulk, and what they replace to undo them."
+                    },
+                    "unread": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "Items left as they are because the model failed on their part of the list."
+                    }
+                  },
+                  "required": ["changes", "unread"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid, or the item's kind doesn't belong in the list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "owner_subscription_required",
+                        "starter_list_made",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "owner_subscription_required",
+                        "starter_list_made",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The account has no active subscription (subscription_required), or, for someone else's change inside a list, the list's owner has none (owner_subscription_required)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "owner_subscription_required",
+                        "starter_list_made",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The list, item, tag, attachment, invitation or collaborator doesn't exist for this account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "list_not_found",
+                        "item_not_found",
+                        "item_kind_not_allowed",
+                        "list_limit_reached",
+                        "item_limit_reached",
+                        "too_many_changes",
+                        "id_taken",
+                        "item_changed",
+                        "tag_not_found",
+                        "tag_name_taken",
+                        "tag_limit_reached",
+                        "forbidden",
+                        "email_not_verified",
+                        "invitation_not_found",
+                        "collaborator_not_found",
+                        "already_on_list",
+                        "collaborator_limit_reached",
+                        "attachment_not_found",
+                        "file_too_large",
+                        "storage_limit_exceeded",
+                        "owner_subscription_required",
+                        "starter_list_made",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "assistant_not_found",
+                        "oauth_request_invalid",
+                        "upload_link_expired"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes in the last minute, or the account used this month's AI requests (ai_limit_reached, with resetsAt)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "enum": [
+                            "not_signed_in",
+                            "invalid_input",
+                            "list_not_found",
+                            "item_not_found",
+                            "item_kind_not_allowed",
+                            "list_limit_reached",
+                            "item_limit_reached",
+                            "too_many_changes",
+                            "id_taken",
+                            "item_changed",
+                            "tag_not_found",
+                            "tag_name_taken",
+                            "tag_limit_reached",
+                            "forbidden",
+                            "email_not_verified",
+                            "invitation_not_found",
+                            "collaborator_not_found",
+                            "already_on_list",
+                            "collaborator_limit_reached",
+                            "attachment_not_found",
+                            "file_too_large",
+                            "storage_limit_exceeded",
+                            "owner_subscription_required",
+                            "starter_list_made",
+                            "invalid_email",
+                            "invalid_password",
+                            "email_taken",
+                            "wrong_email_or_password",
+                            "invalid_reset_link",
+                            "wrong_password",
+                            "wrong_code",
+                            "sign_in_expired",
+                            "too_many_requests",
+                            "invalid_name",
+                            "sign_in_method_taken",
+                            "subscription_required",
+                            "subscription_check_failed",
+                            "assistant_not_found",
+                            "oauth_request_invalid",
+                            "upload_link_expired",
+                            "ai_failed"
+                          ]
+                        }
+                      },
+                      "required": ["error"]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "enum": ["ai_limit_reached"]
+                        },
+                        "resetsAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "When the account's monthly AI allowance starts over: the start of next month, in UTC."
+                        }
+                      },
+                      "required": ["error", "resetsAt"]
+                    }
+                  ],
+                  "description": "Smart Add, Describe a list and Organize may also refuse with ai_limit_reached or ai_failed."
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The subscription couldn't be checked, or the model failed (ai_failed); try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "enum": [
+                            "not_signed_in",
+                            "invalid_input",
+                            "list_not_found",
+                            "item_not_found",
+                            "item_kind_not_allowed",
+                            "list_limit_reached",
+                            "item_limit_reached",
+                            "too_many_changes",
+                            "id_taken",
+                            "item_changed",
+                            "tag_not_found",
+                            "tag_name_taken",
+                            "tag_limit_reached",
+                            "forbidden",
+                            "email_not_verified",
+                            "invitation_not_found",
+                            "collaborator_not_found",
+                            "already_on_list",
+                            "collaborator_limit_reached",
+                            "attachment_not_found",
+                            "file_too_large",
+                            "storage_limit_exceeded",
+                            "owner_subscription_required",
+                            "starter_list_made",
+                            "invalid_email",
+                            "invalid_password",
+                            "email_taken",
+                            "wrong_email_or_password",
+                            "invalid_reset_link",
+                            "wrong_password",
+                            "wrong_code",
+                            "sign_in_expired",
+                            "too_many_requests",
+                            "invalid_name",
+                            "sign_in_method_taken",
+                            "subscription_required",
+                            "subscription_check_failed",
+                            "assistant_not_found",
+                            "oauth_request_invalid",
+                            "upload_link_expired",
+                            "ai_failed"
+                          ]
+                        }
+                      },
+                      "required": ["error"]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "enum": ["ai_limit_reached"]
+                        },
+                        "resetsAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "When the account's monthly AI allowance starts over: the start of next month, in UTC."
+                        }
+                      },
+                      "required": ["error", "resetsAt"]
+                    }
+                  ],
+                  "description": "Smart Add, Describe a list and Organize may also refuse with ai_limit_reached or ai_failed."
                 }
               }
             }

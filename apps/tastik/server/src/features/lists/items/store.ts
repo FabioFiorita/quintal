@@ -1,7 +1,7 @@
 import { and, asc, count, eq, inArray, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { ListsError, type Item, type ItemRecord, type ListStore } from "../model.pure.ts";
-import { items, lists } from "../tables.ts";
+import { items, lists, tags } from "../tables.ts";
 import type { ListWrites } from "../writes/store.ts";
 import { itemOf } from "./records.pure.ts";
 
@@ -158,6 +158,27 @@ export function itemStore(
           .where(and(eq(lists.id, listId), sql`changes() > 0`)),
       ]);
       if (removed.length !== expected.length) throw new ListsError("item_changed");
+    },
+    async editItems(listId, edits, updatedAt) {
+      await write([
+        touchList(listId, updatedAt),
+        ...edits.map(({ id, version, tagId, ...changes }) =>
+          db
+            .update(items)
+            .set({
+              ...changes,
+              ...(tagId === undefined
+                ? {}
+                : {
+                    tagId: sql`(select ${tags.id} from ${tags} where ${tags.id} = ${tagId} and ${tags.listId} = ${listId})`,
+                  }),
+              version: version + 1,
+            })
+            .where(
+              and(eq(items.id, id), eq(items.listId, listId), eq(items.version, version), allowed),
+            ),
+        ),
+      ]);
     },
     async applyItemChanges(listId, { updated, deleted, updatedAt }) {
       const removed = sql`${items.id} in (select value from json_each(${JSON.stringify(deleted)}))`;

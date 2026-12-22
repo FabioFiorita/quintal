@@ -7,7 +7,8 @@ import type { TastikClientSources } from "./local.ts";
 import { testTastikSharing } from "./sharing-testing.ts";
 import { testAttachments } from "./attachments-testing.ts";
 import { testTastikClient } from "./testing.ts";
-import { testSmartLists } from "./ai-testing.ts";
+import { testSmartLists, type SmartListsSetup } from "./ai-testing.ts";
+import { testOrganize } from "./organize-testing.ts";
 import { testStarterList } from "./starter-list-testing.ts";
 import type { TastikClient } from "../../../client.ts";
 
@@ -97,25 +98,25 @@ testTastikSharing("HTTP clients sharing through local D1", async (nextSources) =
   };
 });
 
-testSmartLists(
-  "Smart Add and the list chat through local D1 and the local model",
-  async (nextSources) => {
-    sources = nextSources;
-    await server.reset();
-    return {
-      ...people,
-      model: {
-        answer: (...outputs) => server.ai.answer(...outputs),
-        breakDown: () => {
-          server.ai.unreachable = true;
-        },
-        repair: () => {
-          server.ai.unreachable = false;
-        },
+async function smartLists(nextSources: TastikClientSources): Promise<SmartListsSetup> {
+  sources = nextSources;
+  await server.reset();
+  return {
+    ...people,
+    model: {
+      answer: (...outputs) => server.ai.answer(...outputs),
+      breakDown: () => {
+        server.ai.unreachable = true;
       },
-    };
-  },
-);
+      repair: () => {
+        server.ai.unreachable = false;
+      },
+    },
+  };
+}
+
+testSmartLists("Smart Add and the list chat through local D1 and the local model", smartLists);
+testOrganize("Organize through local D1 and the local model", smartLists);
 
 test("an invitation cancelled during the owner subscription check cannot grant access", async ({
   onTestFinished,
@@ -313,6 +314,28 @@ test("Smart Add asks the model with the list's name, kind and tags, and tells th
     }),
   ]);
   expect(server.roomEvents).toEqual([{ changed: list.id }]);
+});
+
+test("Organize sends only the names that need it, without links or notes", async () => {
+  sources = { now: () => "2026-01-15T10:00:00.000Z", newId: () => crypto.randomUUID() };
+  await server.reset();
+  const client = await signedIn("ada@example.com");
+  const list = await client.createList({ id: client.newId(), name: "House", kind: "simple" });
+  const tag = await client.createTag(list.id, { id: client.newId(), name: "Calls" });
+  const itemIds = [];
+  for (const [name, tagId] of [
+    ["Bread", tag.id],
+    ["Call Maria about the vet https://vet.example.com", null],
+    ["Paint the fence blue", tag.id],
+  ] as const) {
+    const item = { id: client.newId(), name, notes: "Private", tagId };
+    itemIds.push((await client.createItem(list.id, item)).id);
+  }
+  server.ai.answer({ items: [] });
+  await client.organizeItems(list.id, { scope: "list", itemIds });
+  expect(server.ai.requests.map((request) => request.prompt)).toEqual([
+    'List: "House"\nTags: ["Calls"]\nItems:\n1. "Call Maria about the vet"\n2. [tagged] "Paint the fence blue"',
+  ]);
 });
 
 test("the list chat sends the message, the list so far and the last reply, and tells no list's room", async () => {

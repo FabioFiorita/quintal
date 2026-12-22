@@ -5,6 +5,7 @@ import ptBR from "./locales/pt-BR/translation.ts";
 
 export { locales, type Locale } from "./locales.ts";
 export { calendarDays, resetDays } from "./dates.ts";
+export { organizeCounts } from "./organize.ts";
 export { amountInput, fileSizes, itemPrices, numbers } from "./numbers.ts";
 export { prices, pricing } from "./prices.ts";
 

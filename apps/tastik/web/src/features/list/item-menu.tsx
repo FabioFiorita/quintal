@@ -10,6 +10,7 @@ import {
   CopyIcon,
   EllipsisIcon,
   PencilIcon,
+  SparklesIcon,
   Trash2Icon,
 } from "../../ui/icons.ts";
 import { IconButton } from "@quintal/ui/web";
@@ -25,6 +26,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "../../ui/menu.tsx";
+
+import { useOrganize } from "../organize/organize.tsx";
 
 interface ItemAction {
   readonly key: string;
@@ -59,6 +62,7 @@ export function useItemActions({
   const duplication = useDuplicateItem();
   const removal = useDeleteItem();
   const newId = useNewId();
+  const organize = useOrganize().open;
   const [leavingFiles, setLeavingFiles] = useState(false);
   const value = valueOf(item);
   const copy = (text: string) => void navigator.clipboard.writeText(text).catch(() => undefined);
@@ -105,6 +109,16 @@ export function useItemActions({
     groups: [
       [
         { key: "edit", label: t("item.edit"), icon: <PencilIcon />, onSelect: onEdit },
+        ...(organize
+          ? [
+              {
+                key: "organize",
+                label: t("capture.organize"),
+                icon: <SparklesIcon />,
+                onSelect: () => organize(item.id),
+              },
+            ]
+          : []),
         {
           key: "duplicate",
           label: t("item.duplicate"),

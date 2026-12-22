@@ -41,6 +41,16 @@ export function testAiUsageStore(name: string, setup: () => Promise<AiUsageStore
       expect(await usage.claim("account-1", "2026-12", 1)).toBe(true);
     });
 
+    test("several requests are claimed together or not at all", async () => {
+      const usage = await setup();
+      expect(await usage.claim("account-1", "2026-12", 5, 6)).toBe(false);
+      expect(await usage.claim("account-1", "2026-12", 5, 3)).toBe(true);
+      expect(await usage.claim("account-1", "2026-12", 5, 3)).toBe(false);
+      expect(await usage.used("account-1", "2026-12")).toBe(3);
+      expect(await usage.claim("account-1", "2026-12", 5, 2)).toBe(true);
+      expect(await usage.used("account-1", "2026-12")).toBe(5);
+    });
+
     test("claims made at the same time never pass the limit", async () => {
       const usage = await setup();
       const claims = await Promise.all(

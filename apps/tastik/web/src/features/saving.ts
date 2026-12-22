@@ -62,6 +62,7 @@ export function aiFailure(
   modelFailed:
     | "lists.describeFailed"
     | "listChat.failed"
+    | "organize.failed"
     | "lists.saveFailure" = "lists.saveFailure",
 ): string {
   const body = error instanceof TastikApiError ? error.body : undefined;

@@ -13,6 +13,7 @@ import { copyText, useLanguage, type MenuSection } from "../../ui/index.ts";
 import { copyName } from "../lists/copy-name.ts";
 import { useLeaveScreenOf, useOpenList } from "../lists/open-list.ts";
 import { changeProblem } from "../lists/problems.ts";
+import { useOpenOrganize } from "../organize/open.ts";
 import { listActionChanges, listActions, type ListAction } from "./list-actions.ts";
 
 export function useListMenu(
@@ -35,6 +36,7 @@ export function useListMenu(
   const duplicateList = useDuplicateList();
   const deleteList = useDeleteList();
   const newId = useNewId();
+  const openOrganize = useOpenOrganize(detail);
   const owner = detail.role === "owner";
   const actions = listActions(detail.items);
   const goTo = (path: Href) => () => router.navigate(path);
@@ -120,6 +122,9 @@ export function useListMenu(
     {
       key: "items",
       options: [
+        ...(openOrganize && detail.items.length > 0
+          ? [{ label: t("organize.items"), onPress: () => openOrganize() }]
+          : []),
         ...(detail.items.length > 0 ? [{ label: t("bulk.select"), onPress: onSelect }] : []),
         { label: t("copyList.markdown"), onPress: copyMarkdown },
         { label: t("lists.duplicate"), onPress: duplicate },

@@ -33,6 +33,8 @@ export function useAiConsent() {
         },
         () => void Linking.openURL(new URL(sitePath(locale, "privacy"), siteOrigin).href),
       );
-    if (await askBeforeAi(aiChoice, ask)) proceed();
+    const allowed = await askBeforeAi(aiChoice, ask);
+    if (allowed) proceed();
+    return allowed;
   };
 }

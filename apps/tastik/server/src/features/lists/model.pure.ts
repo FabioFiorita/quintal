@@ -145,7 +145,17 @@ export interface NewItem extends ItemChanges {
   kind?: ItemKind;
 }
 
+export interface ItemEdit {
+  id: string;
+  version: number;
+  name?: string;
+  notes?: string;
+  url?: string | null;
+  tagId?: string | null;
+}
+
 export type BulkItems =
+  | { action: "edit"; edits: ItemEdit[] }
   | { action: "complete" | "reopen"; itemIds?: string[] }
   | {
       action: "undoAdd";
@@ -339,6 +349,7 @@ export interface ListStore {
     expected: Extract<BulkItems, { action: "undoAdd" }>["expected"],
     updatedAt: string,
   ): Promise<void>;
+  editItems(listId: string, edits: ItemEdit[], updatedAt: string): Promise<void>;
   applyItemChanges(
     listId: string,
     changes: { updated: ItemRecord[]; deleted: string[]; updatedAt: string },

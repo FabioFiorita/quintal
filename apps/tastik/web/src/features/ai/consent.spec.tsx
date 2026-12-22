@@ -73,7 +73,7 @@ describe.each([
     );
     expect(t("aiConsent.detailOnWeb")).not.toMatch(/Anthropic|Claude|OpenAI/);
     expect(t("aiConsent.detailOnWeb")).toContain(t("smartAdd.action"));
-    expect(t("aiConsent.detailOnWeb")).not.toContain(t("capture.organize"));
+    expect(t("aiConsent.detailOnWeb")).toContain(t("capture.organize"));
     expect(t("aiConsent.detailOnWeb")).toContain(t("account.title"));
     expect(t("aiConsent.detailOnWeb")).not.toContain(t("settings.title"));
     expect(t("aiConsent.detailOnWeb")).toContain(

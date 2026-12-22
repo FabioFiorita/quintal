@@ -279,7 +279,7 @@ function ReorderRows<Entry>({
           const row = rows[from];
           if (row?.kind === "entry") onReorder(row.group, from - row.start, to - row.start);
         }}
-        panActivateAfterLongPress={dragDelay + 20}
+        panActivatesOnDrag
         renderItem={({ item: row }) =>
           row.kind === "heading" ? (
             <View className={row.first ? "pb-2" : "pt-4 pb-2"}>

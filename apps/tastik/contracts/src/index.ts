@@ -41,6 +41,12 @@ export {
   createStarterListSchema,
   itemFromDraft,
   noteAsItem,
+  organizeAnswerSchema,
+  organizedItemsSchema,
+  organizeItemsSchema,
+  type OrganizeAnswer,
+  type OrganizedItems,
+  type OrganizeItems,
   smartAddAnswerSchema,
   itemPreviewSchema,
   previewDrafts,
@@ -126,6 +132,16 @@ export {
   type UpdateList,
 } from "./lists/schemas.ts";
 export { costOf, isDone, listTotal, tickedTotal } from "./lists/items.pure.ts";
+export {
+  itemsToOrganize,
+  organizedItems,
+  organizeParts,
+  editsNotSaved,
+  savedChanges,
+  textToOrganize,
+  undoingEdits,
+  type ItemEdit,
+} from "./lists/organize.ts";
 export { accentedLetters, searchText } from "./lists/search-text.pure.ts";
 export { compareNames, sortedLists, visibleItems } from "./lists/order.pure.ts";
 export { stageAfter, stages, type Stage } from "./lists/stages.pure.ts";

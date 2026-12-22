@@ -78,6 +78,8 @@ export const limits = {
   replyLength: 300,
   suggestions: 3,
   suggestionLength: 40,
+  organizedItems: 500,
+  organizedPerRequest: 50,
   importedItems: 20_000,
 } as const;
 
@@ -441,7 +443,24 @@ export function additionSnapshot(item: Item) {
   };
 }
 
+export const itemEditSchema = z.object({
+  id: z.uuid(),
+  version: versionSchema.describe(
+    "The version the edit was made on. An item someone changed since then keeps their change.",
+  ),
+  name: nameSchema.optional(),
+  notes: notes.optional(),
+  url: url.optional(),
+  tagId: z.uuid().nullable().optional(),
+});
+
 export const bulkItemsSchema = z.discriminatedUnion("action", [
+  z.object({
+    action: z
+      .literal("edit")
+      .describe("Edits several items at once. Ticks, counts and the order stay as they are."),
+    edits: z.array(itemEditSchema).min(1).max(limits.organizedItems),
+  }),
   z.object({
     action: z.literal("undoAdd"),
     expected: z
@@ -527,6 +546,64 @@ export const smartAddResultSchema = z.object({
     .describe(
       "The note held more items than Smart Add adds at once, so only the first ones were added.",
     ),
+});
+
+export const organizeItemsSchema = z.discriminatedUnion("scope", [
+  z.object({
+    scope: z.literal("item").describe("One item, finished or not."),
+    itemId: z.uuid(),
+  }),
+  z.object({
+    scope: z
+      .literal("list")
+      .describe("The list's items. Finished ones, ticked or in Done, stay as they are."),
+    itemIds: z
+      .array(z.uuid())
+      .min(1)
+      .max(limits.organizedItems)
+      .describe(
+        `The items to organize. Ones that already have a short name, no link in it and a tag are left out. Each ${limits.organizedPerRequest} of the rest use one AI request.`,
+      ),
+  }),
+]);
+
+export const organizeAnswerSchema = z.object({
+  items: z.array(
+    z.object({
+      item: z.int().describe("The item's number."),
+      title: z
+        .string()
+        .nullable()
+        .describe("The short name, in the item's own words. null to keep the name."),
+      tag: z
+        .string()
+        .nullable()
+        .describe("The name of the list's tag that fits, exactly as listed. null for none."),
+    }),
+  ),
+});
+
+export const organizedItemsSchema = z.object({
+  changes: z
+    .array(
+      z.object({
+        before: z.object({
+          name: z.string(),
+          notes: z.string(),
+          url: z.string().nullable(),
+          tagId: z.uuid().nullable(),
+        }),
+        edit: itemEditSchema,
+      }),
+    )
+    .max(limits.organizedItems)
+    .describe(
+      "What would change, saved nowhere. Send the edits the person accepts to items/bulk, and what they replace to undo them.",
+    ),
+  unread: z
+    .int()
+    .min(0)
+    .describe("Items left as they are because the model failed on their part of the list."),
 });
 
 export const describeListSchema = z.object({
@@ -771,7 +848,9 @@ export const apiErrorSchema = z.object({ error: z.enum(refusalCodes) });
 
 export const apiErrorWithAiSchema = z
   .union([z.object({ error: z.enum([...refusalCodes, aiFailedCode]) }), aiLimitReachedErrorSchema])
-  .describe("Smart Add and Describe a list may also refuse with ai_limit_reached or ai_failed.");
+  .describe(
+    "Smart Add, Describe a list and Organize may also refuse with ai_limit_reached or ai_failed.",
+  );
 
 export const inviteSchema = z.object({
   email: emailSchema.describe("The person can accept after signing in with this address."),
@@ -832,6 +911,9 @@ export type UpdateAccountPreferences = z.input<typeof updateAccountPreferencesSc
 export type DuplicateList = z.input<typeof duplicateListSchema>;
 export type DuplicateItem = z.input<typeof duplicateItemSchema>;
 export type BulkItems = z.input<typeof bulkItemsSchema>;
+export type OrganizeItems = z.input<typeof organizeItemsSchema>;
+export type OrganizeAnswer = z.infer<typeof organizeAnswerSchema>;
+export type OrganizedItems = z.infer<typeof organizedItemsSchema>;
 export type SmartAdd = z.input<typeof smartAddSchema>;
 export type SmartAddResult = z.infer<typeof smartAddResultSchema>;
 export type DescribeList = z.input<typeof describeListSchema>;

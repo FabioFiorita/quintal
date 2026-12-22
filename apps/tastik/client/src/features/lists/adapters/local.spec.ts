@@ -14,11 +14,13 @@ import {
   createLocalTastikClient,
   createLocalTastikWorld,
   type LocalTastikClient,
+  type TastikClientSources,
 } from "./local.ts";
 import { testTastikSharing } from "./sharing-testing.ts";
 import { testAttachments } from "./attachments-testing.ts";
 import { rejectsWith, testLimits, testTastikClient } from "./testing.ts";
-import { testSmartLists } from "./ai-testing.ts";
+import { testSmartLists, type SmartListsSetup } from "./ai-testing.ts";
+import { testOrganize } from "./organize-testing.ts";
 import { testStarterList } from "./starter-list-testing.ts";
 
 testTastikClient("in-memory client", createLocalTastikClient);
@@ -47,7 +49,7 @@ testTastikSharing("in-memory clients sharing one world", (sources) => {
   };
 });
 
-testSmartLists("in-memory Smart Add and the list chat", (sources) => {
+function smartLists(sources: TastikClientSources): SmartListsSetup {
   const world = createLocalTastikWorld();
   const people: LocalTastikClient[] = [];
   return {
@@ -69,7 +71,10 @@ testSmartLists("in-memory Smart Add and the list chat", (sources) => {
       },
     },
   };
-});
+}
+
+testSmartLists("in-memory Smart Add and the list chat", smartLists);
+testOrganize("in-memory Organize", smartLists);
 
 testStarterList("in-memory starter list", (sources) => {
   const world = createLocalTastikWorld();

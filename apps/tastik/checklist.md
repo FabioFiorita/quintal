@@ -718,9 +718,17 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
 
 ### AI-10 Ask before AI, and turn it off
 
-- Does: The first Smart Add or Describe a list on a device asks first to allow AI features, saying that a third-party AI service gets what is sent (what was typed, and for Smart Add the list's name, kind and tag names), with a link to the Privacy Policy. Not now sends nothing. Allow sends it and isn't asked again on that device. AI features (Settings → Preferences on the phone, Account on the web) turns both off: Smart Add and Describe a list disappear, and turning them back on asks again.
+- Does: The first Smart Add, Organize or Describe a list on a device asks first to allow AI features, saying that a third-party AI service gets what is sent (what was typed, for Smart Add the list's name, kind and tag names, and for Organize the names of the items, the list's name and its tag names), with a link to the Privacy Policy. Not now sends nothing. Allow sends it and isn't asked again on that device. AI features (Settings → Preferences on the phone, Account on the web) turns them all off: Smart Add, Organize and Describe a list disappear, and turning them back on asks again.
 - Surfaces: web, ios, desktop
-- Check: web and phone: with nothing allowed, Smart Add and Describe a list → the question; Not now → no AI request; Allow → the request goes and the next one doesn't ask. AI features off in Account → no Smart Add button and no Describe a list; on again → they return and ask first.
+- Check: web and phone: with nothing allowed, Smart Add, Organize and Describe a list → the question; Not now → no AI request; Allow → the request goes and the next one doesn't ask. AI features off in Account → no Smart Add button, no Organize and no Describe a list; on again → they return and ask first.
+
+### AI-11 Organize what is already in a list
+
+- Does: Organize in an item's menu, and Organize items in the list's menu, propose a short name with the rest in the notes, a link in its field and an existing tag. Nothing changes until the person accepts, and Undo brings everything back until they leave the list, add something or organize again. The list shows only what would change, and an unticked item stays as it is. Completed items are left out of a whole-list run. The model gets the list's name, its tag names and the names of the items that need work. Notes are never sent and links are taken out first, though a plain site name such as "vet.com" can stay in a name. The app builds the notes from the person's own words. Each 50 items use one AI request, up to 500 items at a time. More than one request asks first.
+- Surfaces: web, ios, desktop, server
+- Check: server and client: the shared organize suite → a made-up word, tag or item number changes nothing; someone's newer edit wins over accepting and undoing; ticks, counts and order stay; a run the month can't finish is refused with `ai_limit_reached` and uses nothing; a part that fails gives its use back.
+  - web and phone: untick one of two items and accept → one item changes, and Undo restores it. An item changed meanwhile keeps the change, and the note says so.
+  - web and phone: 51 items that need work → a question says it uses 2 of the 50 requests. Nothing that needs work → it says so and uses no request.
 
 ## Widget, Siri and Shortcuts
 

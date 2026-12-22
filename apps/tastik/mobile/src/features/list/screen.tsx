@@ -3,6 +3,7 @@ import {
   taggedWith,
   useIsOffline,
   useItemChangeFailure,
+  useLastOrganized,
   useList,
   useLists,
   usePreferences,
@@ -28,6 +29,7 @@ import {
 } from "../../ui/index.ts";
 import { changeProblem, problemMessage } from "../lists/problems.ts";
 import { NotSavedYet } from "../offline/note.tsx";
+import { OrganizedNote } from "../organize/organized-note.tsx";
 import { AddItem } from "./add-item.tsx";
 import { stillSelected } from "./list-actions.ts";
 import { ListHeader } from "./list-header.tsx";
@@ -88,6 +90,7 @@ function OpenList({
   const [menuProblem, setMenuProblem] = useState<string>();
   const [selection, setSelection] = useState<ReadonlySet<string>>();
   const [added, setAdded] = useState<string>();
+  const organized = useLastOrganized(detail.id);
   useRememberOpenList(detail.id);
   usePreventRemove(selection !== undefined, ({ data }) => {
     setSelection(undefined);
@@ -126,13 +129,26 @@ function OpenList({
         {selected ? (
           <SelectBar detail={detail} itemIds={selected} onDone={stopSelecting} />
         ) : (
-          <AddToList
-            detail={detail}
-            tagId={filter}
-            onAdded={setAdded}
-            opened={adding}
-            onOpened={onAdding}
-          />
+          <>
+            {organized.last ? (
+              <OrganizedNote
+                key={organized.last.at}
+                listId={detail.id}
+                organized={organized.last}
+                onDone={organized.dismiss}
+              />
+            ) : null}
+            <AddToList
+              detail={detail}
+              tagId={filter}
+              onAdded={(itemId) => {
+                setAdded(itemId);
+                organized.dismiss();
+              }}
+              opened={adding}
+              onOpened={onAdding}
+            />
+          </>
         )}
       </View>
     ),

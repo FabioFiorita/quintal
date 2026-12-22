@@ -96,6 +96,14 @@ export {
   useSmartAddItems,
   type SmartAddVariables,
 } from "./features/lists/smart-add.ts";
+export {
+  organizeRun,
+  useLastOrganized,
+  useOrganizing,
+  useUndoOrganized,
+  type Organized,
+  type OrganizedChange,
+} from "./features/lists/organize.ts";
 export { useAcceptInvitation } from "./features/sharing/accept-invitation.ts";
 export {
   useCancelInvitation,

@@ -59,6 +59,7 @@ import { createDraftedListRoute } from "./features/lists/routes/create-drafted-l
 import { describeListRoute } from "./features/lists/routes/describe-list.ts";
 import { createStarterListRoute } from "./features/lists/routes/create-starter-list.ts";
 import { smartAddRoute } from "./features/lists/routes/smart-add.ts";
+import { organizeItemsRoute } from "./features/lists/routes/organize-items.ts";
 import { bulkItemsRoute } from "./features/lists/routes/bulk-items.ts";
 import { searchRoute } from "./features/lists/routes/search.ts";
 import { createTagRoute } from "./features/lists/routes/create-tag.ts";
@@ -192,6 +193,7 @@ export function createApp({ appVersion = tastikAppVersion }: { appVersion?: AppV
     .route("/", duplicateItemRoute)
     .route("/", bulkItemsRoute)
     .route("/", smartAddRoute)
+    .route("/", organizeItemsRoute)
     .route("/", searchRoute)
     .route("/", createTagRoute)
     .route("/", renameTagRoute)
