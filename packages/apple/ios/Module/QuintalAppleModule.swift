@@ -21,6 +21,8 @@ public class QuintalAppleModule: Module {
   public func definition() -> ModuleDefinition {
     Name("QuintalApple")
 
+    View(MenuTapGuard.self)
+
     Events("onPageRequested")
 
     OnStartObserving("onPageRequested") { [weak self] in
