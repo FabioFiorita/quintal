@@ -1,5 +1,6 @@
 import { Button, FormScreen, Loading, Row, Rows, Text } from "@quintal/ui/mobile";
 import { Alert, View } from "react-native";
+import { useState } from "react";
 import type { SignedInDevice } from "../contracts/schemas.ts";
 import { deviceName } from "../client/describe-device.ts";
 import { wordsFor } from "../client/screen-product.ts";
@@ -28,6 +29,7 @@ function lastActive(t: Words, locale: string, at: string, now: Date) {
 function DeviceRow({ app, device }: { app: SettingsApp; device: SignedInDevice }) {
   const t = wordsFor(app.product);
   const name = nameOf(t, device.userAgent);
+  const [openedAt] = useState(() => new Date());
   const { signOutOne } = app.devices;
 
   function confirm() {
@@ -48,7 +50,7 @@ function DeviceRow({ app, device }: { app: SettingsApp; device: SignedInDevice }
         <Text variant="quiet">
           {device.thisDevice
             ? t("devices.thisDevice")
-            : lastActive(t, app.locale, device.lastActiveAt, new Date())}
+            : lastActive(t, app.locale, device.lastActiveAt, openedAt)}
         </Text>
       </View>
       {device.thisDevice ? null : (

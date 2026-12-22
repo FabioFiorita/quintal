@@ -183,6 +183,71 @@ const planted: Record<string, Planted> = {
   "jsx-a11y/role-has-required-aria-props": jsx('<span role="checkbox">Done</span>'),
   "jsx-a11y/role-supports-aria-props": jsx('<a href="/lists" aria-checked="true">Lists</a>'),
   "jsx-a11y/tabindex-no-positive": jsx("<span tabIndex={1}>Lists</span>"),
+  "react/rules-of-hooks": {
+    source:
+      'import { useState } from "react";\nexport function useTotal(ready: boolean) {\n  return ready ? useState(1) : null;\n}',
+  },
+  "react/exhaustive-deps": {
+    source:
+      'import { useEffect } from "react";\nexport function useTitle(title: string) {\n  useEffect(() => {\n    document.title = title;\n  }, []);\n}',
+  },
+  "react/jsx-key": jsx('<ul>{["a"].map((name) => <li>{name}</li>)}</ul>'),
+  "react/globals": {
+    source: "let total = 0;\nexport function Sample() {\n  total = 1;\n  return <p>Lists</p>;\n}",
+    jsx: true,
+  },
+  "react/immutability": {
+    source:
+      'export function Sample({ list }: { list: { name: string } }) {\n  list.name = "Lists";\n  return <p>{list.name}</p>;\n}',
+    jsx: true,
+  },
+  "react/purity": {
+    source: "export function Sample() {\n  return <p>{Date.now()}</p>;\n}",
+    jsx: true,
+  },
+  "react/refs": {
+    source:
+      'import { useRef } from "react";\nexport function Sample() {\n  const name = useRef("Lists");\n  return <p>{name.current}</p>;\n}',
+    jsx: true,
+  },
+  "react/set-state-in-effect": {
+    source:
+      'import { useEffect, useState } from "react";\nexport function Sample({ name }: { name: string }) {\n  const [shown, setShown] = useState("");\n  useEffect(() => {\n    setShown(name);\n  }, [name]);\n  return <p>{shown}</p>;\n}',
+    jsx: true,
+  },
+  "react/set-state-in-render": {
+    source:
+      'import { useState } from "react";\nexport function Sample() {\n  const [shown, setShown] = useState(1);\n  setShown(2);\n  return <p>{shown}</p>;\n}',
+    jsx: true,
+  },
+  "react/static-components": {
+    source: "export function Sample() {\n  const Row = () => <p>Lists</p>;\n  return <Row />;\n}",
+    jsx: true,
+  },
+  "react/error-boundaries": {
+    source:
+      "function Row() {\n  return <p>Lists</p>;\n}\nexport function Sample() {\n  try {\n    return <Row />;\n  } catch {\n    return null;\n  }\n}",
+    jsx: true,
+  },
+  "react/incompatible-library": {
+    source:
+      'import { useVirtualizer } from "@tanstack/react-virtual";\nexport function Sample() {\n  const rows = useVirtualizer({ count: 1, getScrollElement: () => null, estimateSize: () => 1 });\n  return <p>{rows.getTotalSize()}</p>;\n}',
+    jsx: true,
+  },
+  "react/unsupported-syntax": {
+    source: 'export function Sample() {\n  return <p>{eval("1")}</p>;\n}',
+    jsx: true,
+  },
+  "react/todo": {
+    source:
+      'export function Sample({ load }: { load: () => string }) {\n  let name = "";\n  try {\n    name = load();\n  } finally {\n    name += "!";\n  }\n  return <p>{name}</p>;\n}',
+    jsx: true,
+  },
+  "react/no-deriving-state-in-effects": {
+    source:
+      'import { useEffect, useState } from "react";\nexport function Sample({ first, last }: { first: string; last: string }) {\n  const [name, setName] = useState("");\n  useEffect(() => {\n    setName(`${first} ${last}`);\n  }, [first, last]);\n  return <p>{name}</p>;\n}',
+    jsx: true,
+  },
   "shadcn/no-raw-colors": jsx('<p className="text-red-500">Lists</p>'),
   "shadcn/no-inline-styles": jsx("<p style={{ padding: 4 }}>Lists</p>"),
   "shadcn/no-unknown-classes": jsx('<p className="rounded-huge">Lists</p>'),
