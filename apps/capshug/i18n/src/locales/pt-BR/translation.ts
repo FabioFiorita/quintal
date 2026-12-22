@@ -240,6 +240,7 @@ export default {
   "people.noMedicines": "Nenhum remédio de {{name}}",
   "people.noMedicinesHint": "Adicione o primeiro para receber os lembretes.",
   "people.rhythm": "Ritmo",
+  "people.noRhythm": "Nenhuma dose registrada ainda",
   "people.longestStreak": "Recorde",
   "people.detail":
     "Adicione as pessoas cujos remédios você acompanha. Os lembretes chegam no seu celular com o nome delas.",
