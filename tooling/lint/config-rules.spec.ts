@@ -183,6 +183,9 @@ const planted: Record<string, Planted> = {
   "jsx-a11y/role-has-required-aria-props": jsx('<span role="checkbox">Done</span>'),
   "jsx-a11y/role-supports-aria-props": jsx('<a href="/lists" aria-checked="true">Lists</a>'),
   "jsx-a11y/tabindex-no-positive": jsx("<span tabIndex={1}>Lists</span>"),
+  "typescript/no-deprecated": {
+    source: "/** @deprecated */\nconst total = () => 1;\nexport const sum = total();",
+  },
   "react/rules-of-hooks": {
     source:
       'import { useState } from "react";\nexport function useTotal(ready: boolean) {\n  return ready ? useState(1) : null;\n}',

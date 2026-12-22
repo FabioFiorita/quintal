@@ -11,16 +11,22 @@ type Services = Pick<TastikServices, "client" | "queryClient">;
 const loadedByTheScreen = () => undefined;
 
 export function warmList({ client, queryClient }: Services, listId: string) {
-  queryClient.ensureQueryData(listQueryOptions(client, listId)).catch(loadedByTheScreen);
+  queryClient
+    .query({ ...listQueryOptions(client, listId), staleTime: "static" })
+    .catch(loadedByTheScreen);
 }
 
 export function warmLaunch({ client, queryClient }: Services) {
   queryClient
-    .ensureQueryData(preferencesQueryOptions(client))
+    .query({ ...preferencesQueryOptions(client), staleTime: "static" })
     .then(({ lastListId }) => {
       if (lastListId === null) return;
-      queryClient.ensureQueryData(listsQueryOptions(client)).catch(loadedByTheScreen);
-      queryClient.ensureQueryData(receivedInvitationsQueryOptions(client)).catch(loadedByTheScreen);
+      queryClient
+        .query({ ...listsQueryOptions(client), staleTime: "static" })
+        .catch(loadedByTheScreen);
+      queryClient
+        .query({ ...receivedInvitationsQueryOptions(client), staleTime: "static" })
+        .catch(loadedByTheScreen);
     })
     .catch(loadedByTheScreen);
 }

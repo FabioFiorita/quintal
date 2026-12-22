@@ -99,14 +99,14 @@ async function cachedList() {
   const [list] = await client.listLists();
   if (!list) throw new Error("The seeded list is missing.");
   const detail = listQueryOptions(client, list.id);
-  const items = (await queryClient.fetchQuery(detail)).items;
+  const items = (await queryClient.query(detail)).items;
   return { client, list, detail, items };
 }
 
 test("Smart Add puts its items into the cached list and marks the lists for a refresh", async () => {
   const { client, list, detail } = await cachedList();
   const lists = listsQueryOptions(client);
-  await queryClient.fetchQuery(lists);
+  await queryClient.query(lists);
   client.ai.answer({
     items: [{ name: "Coffee", kind: null, count: 2, amount: null, stage: null }],
   });

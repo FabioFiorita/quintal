@@ -108,7 +108,7 @@ const legacyMedicineSchema = z
         ({ scheduleId }) => scheduleId === null || scheduleIds.has(scheduleId),
       );
     },
-    { message: "invalid_input", path: ["doses"] },
+    { error: "invalid_input", path: ["doses"] },
   );
 
 export const legacyImportPayloadSchema = z
@@ -132,7 +132,7 @@ export const legacyImportPayloadSchema = z
         limits.importedDoses &&
       payload.medicines.reduce((total, medicine) => total + medicine.refills.length, 0) <=
         limits.importedRefills,
-    { message: "invalid_input", path: ["medicines"] },
+    { error: "invalid_input", path: ["medicines"] },
   )
   .describe(
     `At most ${limits.importedDoses} doses and ${limits.importedRefills} refills in all; send the latest ones.`,

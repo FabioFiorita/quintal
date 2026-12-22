@@ -294,7 +294,7 @@ test.each(storyBatches)(
   "alone on a bad connection, the list ends up as the server saved it and as the person left it %o",
   async (batch) => {
     await fc.assert(
-      fc.asyncProperty(story(...onThisPhone), async (moments) => {
+      fc.property(story(...onThisPhone), async (moments) => {
         const { shown, saved, facts } = await live(moments);
         expect(shown).toEqual(saved);
         for (const [fact, { value }] of facts) {
@@ -315,7 +315,7 @@ test.each(storyBatches)(
   "with another person changing the same list, opening the app again shows what the server saved %o",
   async (batch) => {
     await fc.assert(
-      fc.asyncProperty(story(...onThisPhone, ...byBea), async (moments) => {
+      fc.property(story(...onThisPhone, ...byBea), async (moments) => {
         const { refreshed, saved } = await live(moments);
         expect(refreshed).toEqual(saved);
       }),

@@ -9,7 +9,7 @@ import {
   type ListKind,
 } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
-import { useForm, useStore } from "@tanstack/react-form";
+import { useForm, useSelector } from "@tanstack/react-form";
 import { useRef, useState } from "react";
 import { useLanguage } from "../../language.tsx";
 import { PlusIcon, SparklesIcon } from "../../ui/icons.ts";
@@ -144,7 +144,7 @@ export function AddItemForm({
     defaultValues,
     onSubmit: ({ value }) => (smart ? addSmartly(value.name) : add(value)),
   });
-  const name = useStore(form.store, (state) => state.values.name);
+  const name = useSelector(form.store, (state) => state.values.name);
   const setName = (next: string) => form.setFieldValue("name", next);
   const dictation = useDictationField({
     text: name,

@@ -269,7 +269,7 @@ test("REM-9: once alarms are allowed, the doses ring without leaving the app", a
   await keeping.refresh();
   expect(alarms.scheduled()).toEqual([]);
   await alarms.clock.requestAccess();
-  await queryClient.fetchQuery({ queryKey: alarmAccessKey, queryFn: () => alarms.clock.access() });
+  await queryClient.query({ queryKey: alarmAccessKey, queryFn: () => alarms.clock.access() });
   await vi.waitFor(() => expect(alarms.scheduled()).toHaveLength(threeDays.length));
   keeping.stop();
 });
@@ -298,7 +298,7 @@ test.each([
 test("REM-9: profile and preference changes skip listMedicines, but a medicine edit refreshes it", async () => {
   const { client, queryClient, keeping } = setUp();
   await addMedicines(client);
-  await queryClient.fetchQuery(sessionQueryOptions(client));
+  await queryClient.query(sessionQueryOptions(client));
   await keeping.refresh();
   const [medicine] = await client.listMedicines();
   if (!medicine) throw new Error("Expected a medicine.");

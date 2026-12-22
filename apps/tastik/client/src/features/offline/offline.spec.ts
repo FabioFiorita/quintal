@@ -33,7 +33,7 @@ beforeEach(async () => {
   queryClient = createTastikQueryClient(client);
   const [list] = await client.listLists();
   listId = list!.id;
-  const detail = await queryClient.fetchQuery(listQueryOptions(client, listId));
+  const detail = await queryClient.query(listQueryOptions(client, listId));
   itemId = detail.items[0]!.id;
 });
 
@@ -66,7 +66,7 @@ test("refuses an edit or a delete made offline and leaves the list as it was", a
 
 test("keeps a tick that was still sending when the app closed, and sends it again", async () => {
   const storage = memoryOfflineStorage();
-  await queryClient.fetchQuery(sessionQueryOptions(client));
+  await queryClient.query(sessionQueryOptions(client));
   const stop = await keepOffline(queryClient, storage, { throttleTime: 0 });
   client.holdNext("updateItem");
   void run(updateItemMutationOptions(client), { listId, itemId, changes: { done: true } }).catch(
@@ -92,10 +92,10 @@ test("does not queue a tick for a known read-only imported list", async () => {
   const cache = createTastikQueryClient(returning);
   const id = (await returning.v4ActiveLists())!.listIds[0]!;
   await returning.setV4ActiveLists({ listIds: [] });
-  await cache.fetchQuery(subscriptionQueryOptions(returning));
-  await cache.fetchQuery(v4ActiveListsQueryOptions(returning));
+  await cache.query(subscriptionQueryOptions(returning));
+  await cache.query(v4ActiveListsQueryOptions(returning));
   const detail = listQueryOptions(returning, id);
-  const original = await cache.fetchQuery(detail);
+  const original = await cache.query(detail);
   onlineManager.setOnline(false);
   const mutation = cache.getMutationCache().build(cache, updateItemMutationOptions(returning));
   const tick = mutation.execute({
@@ -119,11 +119,11 @@ test.each([true, false])(
     const active = v4ActiveListsQueryOptions(returning);
     const before = createTastikQueryClient(returning);
     const storage = memoryOfflineStorage();
-    await before.fetchQuery(sessionQueryOptions(returning));
-    const selection = await before.fetchQuery(active);
+    await before.query(sessionQueryOptions(returning));
+    const selection = await before.query(active);
     const id = selection!.listIds[0]!;
     const detail = listQueryOptions(returning, id);
-    await before.fetchQuery(detail);
+    await before.query(detail);
     const stop = await keepOffline(before, storage, { throttleTime: 0 });
     onlineManager.setOnline(false);
     const item = { id: returning.newId(), name: "Pears" };
@@ -208,7 +208,7 @@ test("restores only what still matches the contracts", async () => {
 
 test("signing out forgets the lists and the queued changes on the device", async () => {
   const storage = memoryOfflineStorage();
-  await queryClient.fetchQuery(listsQueryOptions(client));
+  await queryClient.query(listsQueryOptions(client));
   const stop = await keepOffline(queryClient, storage, { throttleTime: 0 });
   onlineManager.setOnline(false);
   void run(updateItemMutationOptions(client), { listId, itemId, changes: { done: true } }).catch(
@@ -228,7 +228,7 @@ test("signing out forgets the lists and the queued changes on the device", async
 });
 
 test("a session for another account clears the previous account's lists", async () => {
-  await queryClient.fetchQuery(listsQueryOptions(client));
+  await queryClient.query(listsQueryOptions(client));
   queryClient.setQueryData(sessionKey, {
     account: {
       id: "someone-else",
@@ -238,7 +238,7 @@ test("a session for another account clears the previous account's lists", async 
       twoFactorEnabled: false,
     },
   });
-  await queryClient.fetchQuery(sessionQueryOptions(client));
+  await queryClient.query(sessionQueryOptions(client));
   expect(queryClient.getQueryData(listsQueryOptions(client).queryKey)).toBeUndefined();
   expect(queryClient.getQueryData(listQueryOptions(client, listId).queryKey)).toBeUndefined();
 });
@@ -246,8 +246,8 @@ test("a session for another account clears the previous account's lists", async 
 type TestStorage = ReturnType<typeof memoryOfflineStorage>;
 
 async function savedWithLists(storage: TestStorage, throttleTime = 0) {
-  await queryClient.fetchQuery(sessionQueryOptions(client));
-  await queryClient.fetchQuery(listsQueryOptions(client));
+  await queryClient.query(sessionQueryOptions(client));
+  await queryClient.query(listsQueryOptions(client));
   const stop = await keepOffline(queryClient, storage, { throttleTime });
   await queryClient.refetchQueries();
   await vi.waitFor(() => expect(storage.saved()?.clientState.queries).toHaveLength(3), {
@@ -279,9 +279,7 @@ test("when the server says nobody is signed in, the lists and the copy on the de
   const storage = memoryOfflineStorage();
   const stop = await savedWithLists(storage, 1000);
   await client.signOut();
-  await expect(
-    queryClient.fetchQuery({ ...listsQueryOptions(client), staleTime: 0 }),
-  ).rejects.toThrow();
+  await expect(queryClient.query({ ...listsQueryOptions(client), staleTime: 0 })).rejects.toThrow();
   expect(queryClient.getQueryData(sessionKey)).toBeNull();
   expect(queryClient.getQueryData(listQueryOptions(client, listId).queryKey)).toBeUndefined();
   expect(savedNames(storage)).not.toContain("lists");
@@ -302,13 +300,13 @@ test("a tick refused because the session ended leaves no list in memory or on th
 });
 
 test("a preference saved after the session ended elsewhere stays off the device", async () => {
-  await queryClient.fetchQuery(sessionQueryOptions(client));
-  await queryClient.fetchQuery(preferencesQueryOptions(client));
+  await queryClient.query(sessionQueryOptions(client));
+  await queryClient.query(preferencesQueryOptions(client));
   const release = client.holdNext("updatePreferences");
   const saving = run(updatePreferencesMutationOptions(client), { showCompleted: false });
   await vi.waitFor(() => expect(queryClient.isMutating()).toBe(1));
   client.failNext("listLists", new TastikApiError(401, { error: "not_signed_in" }));
-  await expect(queryClient.fetchQuery(listsQueryOptions(client))).rejects.toThrow();
+  await expect(queryClient.query(listsQueryOptions(client))).rejects.toThrow();
   release();
   await saving;
   expect(queryClient.getQueryData(sessionKey)).toBeNull();
@@ -322,9 +320,7 @@ test("a name change that lands after the session ended keeps the account off the
   const renaming = run(changeNameMutationOptions(client), { name: "Ana" });
   await vi.waitFor(() => expect(queryClient.isMutating()).toBe(1));
   client.failNext("listLists", new TastikApiError(401, { error: "not_signed_in" }));
-  await expect(
-    queryClient.fetchQuery({ ...listsQueryOptions(client), staleTime: 0 }),
-  ).rejects.toThrow();
+  await expect(queryClient.query({ ...listsQueryOptions(client), staleTime: 0 })).rejects.toThrow();
   release();
   await renaming;
   expect(queryClient.getQueryData(sessionKey)).toBeNull();
@@ -333,7 +329,7 @@ test("a name change that lands after the session ended keeps the account off the
 });
 
 test("a preference the server saves shows the server's answer", async () => {
-  await queryClient.fetchQuery(sessionQueryOptions(client));
+  await queryClient.query(sessionQueryOptions(client));
   const saved = await run(updatePreferencesMutationOptions(client), { lastListId: listId });
   expect(queryClient.getQueryData(preferencesQueryOptions(client).queryKey)).toEqual(saved);
   expect(saved).toMatchObject({ lastListId: listId });
@@ -359,7 +355,7 @@ test("a copy saved when signed out picks up a new session after returning from e
   const storage = memoryOfflineStorage();
   await client.signOut();
   const stop = await keepOffline(queryClient, storage, { throttleTime: 0 });
-  await queryClient.fetchQuery(sessionQueryOptions(client));
+  await queryClient.query(sessionQueryOptions(client));
   await vi.waitFor(() => expect(savedSession(storage)).toEqual({ saved: null }));
   stop();
 
@@ -427,11 +423,9 @@ test("a session check that fails to connect keeps the lists for the next launch"
 });
 
 test("a server error is not taken for being signed out", async () => {
-  await queryClient.fetchQuery(sessionQueryOptions(client));
+  await queryClient.query(sessionQueryOptions(client));
   client.failNext("listLists", new TastikApiError(503, { error: "not_signed_in" }));
-  await expect(
-    queryClient.fetchQuery({ ...listsQueryOptions(client), retry: false }),
-  ).rejects.toThrow();
+  await expect(queryClient.query({ ...listsQueryOptions(client), retry: false })).rejects.toThrow();
   expect(queryClient.getQueryData(sessionKey)).not.toBeNull();
   expect(queryClient.getQueryData(listQueryOptions(client, listId).queryKey)).toBeDefined();
 });
@@ -452,12 +446,12 @@ test("changes queued offline for a list the editor was removed from fail once, a
 
   const editor = createTastikQueryClient(bea);
   editor.mount();
-  await editor.fetchQuery(sessionQueryOptions(bea));
+  await editor.query(sessionQueryOptions(bea));
   const lists = new QueryObserver(editor, listsQueryOptions(bea));
   const own = (await lists.refetch()).data!.find((list) => list.role === "owner")!;
   const sharedScreen = new QueryObserver(editor, listQueryOptions(bea, shared.id));
   const stopWatching = [lists.subscribe(() => {}), sharedScreen.subscribe(() => {})];
-  const socks = (await editor.fetchQuery(listQueryOptions(bea, own.id))).items[0]!;
+  const socks = (await editor.query(listQueryOptions(bea, own.id))).items[0]!;
   await vi.waitFor(() => expect(sharedScreen.getCurrentResult().data).toBeDefined());
 
   onlineManager.setOnline(false);

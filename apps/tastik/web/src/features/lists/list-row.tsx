@@ -60,7 +60,7 @@ export function ListRow({ list }: { list: List }) {
       return;
     }
     try {
-      const detail = await queryClient.fetchQuery(listQueryOptions(client, list.id));
+      const detail = await queryClient.query(listQueryOptions(client, list.id));
       if (detail.attachments.length > 0) setCopyingFiles(true);
       else await copy().catch(() => undefined);
     } catch (error) {

@@ -12,7 +12,10 @@ const search = z.object({
 export const Route = createFileRoute("/sign-in")({
   validateSearch: search,
   beforeLoad: async ({ context, search }) => {
-    const session = await context.queryClient.ensureQueryData(sessionQueryOptions(context.client));
+    const session = await context.queryClient.query({
+      ...sessionQueryOptions(context.client),
+      staleTime: "static",
+    });
     if (session) throw redirect({ href: search.next ?? "/" });
   },
   component: SignInScreen,

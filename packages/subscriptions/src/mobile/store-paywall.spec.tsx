@@ -241,7 +241,7 @@ test("waits for the store to know the account, and offers a retry when it can't"
 test("returning to a previous account waits for a fresh store login, including after a failure", async () => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   async function session(id: string | null) {
-    await client.fetchQuery(
+    await client.query(
       sessionQueryOptions(
         {
           session: async () => (id ? sessionFor(id) : null),

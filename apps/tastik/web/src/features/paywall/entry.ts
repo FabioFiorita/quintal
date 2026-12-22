@@ -22,12 +22,15 @@ export async function firstScreen({
   onboarding,
 }: TastikServices): Promise<"lists" | "paywall" | "onboarding"> {
   try {
-    const subscription = await queryClient.ensureQueryData(subscriptionQueryOptions(client));
+    const subscription = await queryClient.query({
+      ...subscriptionQueryOptions(client),
+      staleTime: "static",
+    });
     if (subscription.active) return "lists";
     const [lists, invitations, v4ActiveLists] = await Promise.all([
-      queryClient.ensureQueryData(listsQueryOptions(client)),
-      queryClient.ensureQueryData(receivedInvitationsQueryOptions(client)),
-      queryClient.ensureQueryData(v4ActiveListsQueryOptions(client)),
+      queryClient.query({ ...listsQueryOptions(client), staleTime: "static" }),
+      queryClient.query({ ...receivedInvitationsQueryOptions(client), staleTime: "static" }),
+      queryClient.query({ ...v4ActiveListsQueryOptions(client), staleTime: "static" }),
     ]);
     const account = { subscription, lists, invitations, v4ActiveLists };
     if (!opensOnPaywall(account)) return "lists";

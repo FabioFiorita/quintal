@@ -22,7 +22,7 @@ async function canReopen({ client, queryClient }: Services, listId: string) {
   const kept = queryClient.getQueryData(list.queryKey) !== undefined;
   if (!onlineManager.isOnline()) return kept;
   try {
-    await queryClient.fetchQuery({ ...list, retry: false });
+    await queryClient.query({ ...list, retry: false });
     return true;
   } catch (error) {
     if (!isListGone(error)) return kept;
@@ -34,7 +34,10 @@ async function canReopen({ client, queryClient }: Services, listId: string) {
 export async function listToReopen(services: Services) {
   const { client, queryClient } = services;
   try {
-    const { lastListId } = await queryClient.ensureQueryData(preferencesQueryOptions(client));
+    const { lastListId } = await queryClient.query({
+      ...preferencesQueryOptions(client),
+      staleTime: "static",
+    });
     if (lastListId === null) return undefined;
     return (await canReopen(services, lastListId)) ? lastListId : undefined;
   } catch {

@@ -1,5 +1,5 @@
 import type { MiddlewareHandler } from "hono";
-import { createMiddleware } from "hono/factory";
+import { defineMiddleware } from "hono/handler";
 
 export interface SignedInDependencies {
   accountId: (request: Request) => Promise<string | null>;
@@ -20,7 +20,7 @@ export interface AccountEnv {
 export function requireAccount<RouteEnv extends AccountEnv>(
   refuse: (code: AccountRefusal) => Error,
 ): MiddlewareHandler<RouteEnv> {
-  const signedInOnly = createMiddleware<AccountEnv>(async (context, next) => {
+  const signedInOnly = defineMiddleware<AccountEnv>(async (context, next) => {
     const { accountId, allowChange } = context.env;
     const signedIn = await accountId(context.req.raw);
     if (!signedIn) throw refuse("not_signed_in");

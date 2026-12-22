@@ -47,7 +47,7 @@ test("editing a medicine refreshes its cached leaflet link", async () => {
   const queryClient = new QueryClient();
   const made = await losartana(client);
   const leaflet = async () =>
-    (await queryClient.fetchQuery(medicineInfoQueryOptions(client, made.id))).leafletUrl;
+    (await queryClient.query(medicineInfoQueryOptions(client, made.id))).leafletUrl;
   expect(await leaflet()).toMatch(/^https:\/\/consultas\.anvisa\.gov\.br\//);
 
   const run = <Data, Variables, Context>(

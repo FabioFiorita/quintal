@@ -303,7 +303,7 @@ test.each(storyBatches)(
   "alone on a bad connection, the phone ends up showing what the server saved and what the person did %o",
   async (batch) => {
     await fc.assert(
-      fc.asyncProperty(story(...onThisPhone), async (moments) => {
+      fc.property(story(...onThisPhone), async (moments) => {
         const { shown, saved, refusals, meant } = await live(moments);
         expect(refusals.map(({ step, error }) => `${step}: ${String(error)}`)).toEqual([]);
         expect(shown).toEqual(saved);
@@ -318,7 +318,7 @@ test.each(storyBatches)(
   "with another phone changing the same doses, opening the app again shows what the server saved %o",
   async (batch) => {
     await fc.assert(
-      fc.asyncProperty(story(...onThisPhone, onAnotherPhone), async (moments) => {
+      fc.property(story(...onThisPhone, onAnotherPhone), async (moments) => {
         const { refreshed, saved } = await live(moments);
         expect(refreshed).toEqual(saved);
       }),

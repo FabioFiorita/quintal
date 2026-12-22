@@ -22,7 +22,7 @@ test("taking, undoing, editing or deleting a dose refreshes the cached badges", 
   ) => queryClient.getMutationCache().build(queryClient, options).execute(variables);
   const invalidated = () => queryClient.getQueryState(achievementsKey)?.isInvalidated;
   const taken = async () =>
-    (await queryClient.fetchQuery(achievementsQueryOptions(client))).progress.takenTotal.current;
+    (await queryClient.query(achievementsQueryOptions(client))).progress.takenTotal.current;
   await client.createMedicine({
     id: client.newId(),
     name: "Losartana",

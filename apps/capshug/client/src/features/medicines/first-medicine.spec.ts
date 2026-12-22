@@ -137,7 +137,7 @@ test("after the plan, Today's medicines list shows the made medicine at once", a
   queryClient.setQueryData(medicinesKey, []);
   await device.save(losartana);
   client.subscribe();
-  const made = await queryClient.fetchQuery(
+  const made = await queryClient.query(
     madeFirstMedicineQueryOptions(client, queryClient, device, "ana", "2026-12-08"),
   );
   expect(made?.name).toBe("Losartana");
