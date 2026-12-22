@@ -139,7 +139,7 @@ describe("a list on the phone", () => {
         });
       },
     });
-    const card = page.getByRole("button", { name: "Edit Order the sink" });
+    const card = page.getByRole("button", { name: /^Edit Order the sink/ });
     await expect.element(card.getByText("Plumber")).toBeVisible();
     await expect.element(card).toHaveAccessibleName("Edit Order the sink, Plumber");
     expect(
