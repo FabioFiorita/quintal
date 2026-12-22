@@ -4,6 +4,10 @@ export const reportsKey = ["capshug", "report"] as const;
 
 export const rhythmKey = [...reportsKey, "rhythm"] as const;
 
+export function personRhythmKey(personId: string) {
+  return [...rhythmKey, "person", personId] as const;
+}
+
 export const rhythmProfileKey = [...rhythmKey, "profile"] as const;
 
 export function rhythmMonthKey(month: string) {
@@ -11,5 +15,5 @@ export function rhythmMonthKey(month: string) {
 }
 
 export function reportKey(query: ReportQuery) {
-  return [...reportsKey, query.period, query.medicineId ?? null] as const;
+  return [...reportsKey, query.period, query.medicineId ?? null, query.personId ?? null] as const;
 }

@@ -2,6 +2,7 @@ import {
   doseChange,
   legacyImportKey,
   medicineChange,
+  personChange,
   sessionQueryOptions,
   timeZoneChange,
   type CapshugClient,
@@ -9,7 +10,13 @@ import {
 import { followChanges } from "@quintal/api/client";
 import type { QueryClient } from "@tanstack/react-query";
 
-const changes = [doseChange, medicineChange, timeZoneChange, { mutationKey: legacyImportKey }];
+const changes = [
+  doseChange,
+  medicineChange,
+  personChange,
+  timeZoneChange,
+  { mutationKey: legacyImportKey },
+];
 
 export function onScheduleChange(
   client: CapshugClient,

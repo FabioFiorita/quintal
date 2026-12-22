@@ -1,15 +1,15 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
 import { useCapshugClient } from "../../provider.ts";
-import { rhythmKey } from "./keys.ts";
+import { personRhythmKey, rhythmKey } from "./keys.ts";
 
-function rhythmQueryOptions(client: CapshugClient) {
+function rhythmQueryOptions(client: CapshugClient, personId?: string) {
   return queryOptions({
-    queryKey: rhythmKey,
-    queryFn: ({ signal }) => client.rhythm(signal),
+    queryKey: personId === undefined ? rhythmKey : personRhythmKey(personId),
+    queryFn: ({ signal }) => client.rhythm(signal, personId),
   });
 }
 
-export function useRhythm() {
-  return useQuery(rhythmQueryOptions(useCapshugClient()));
+export function useRhythm(personId?: string) {
+  return useQuery(rhythmQueryOptions(useCapshugClient(), personId));
 }

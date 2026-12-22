@@ -99,11 +99,14 @@ export function localDoses({
         await refusing(async () => awarding(await takeAsNeeded(context, medicineId, dose))),
       );
     },
-    async history(date: string, signal?: AbortSignal) {
+    async history(date: string, signal?: AbortSignal, personId?: string) {
       stopIfAborted(signal);
       await begin("history");
-      const query = parse(historyQuerySchema, { date });
-      return checked(historySchema, await refusing(() => readHistory(context, query.date)));
+      const query = parse(historyQuerySchema, { date, personId });
+      return checked(
+        historySchema,
+        await refusing(() => readHistory(context, query.date, query.personId)),
+      );
     },
     async editDose(doseId: string, input: EditDose) {
       await begin("editDose", "track");

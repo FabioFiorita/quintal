@@ -45,6 +45,13 @@ export {
   useUpdateMedicine,
   type UpdateMedicineVariables,
 } from "./features/medicines/update-medicine.ts";
+export {
+  personChange,
+  useCreatePerson,
+  useDeletePerson,
+  usePeople,
+  useUpdatePerson,
+} from "./features/people/people.ts";
 export { dayQueryOptions, useDay } from "./features/doses/day.ts";
 export {
   phoneTimeZoneToFollow,

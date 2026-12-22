@@ -1,5 +1,6 @@
 import {
   achievementsSchema,
+  personQuerySchema,
   reportPdfQuerySchema,
   reportQuerySchema,
   reportSchema,
@@ -62,10 +63,11 @@ export function localReports({
       await begin("achievements");
       return checked(achievementsSchema, await readAchievements(achievementsContext));
     },
-    async rhythm(signal?: AbortSignal) {
+    async rhythm(signal?: AbortSignal, personId?: string) {
       stopIfAborted(signal);
       await begin("rhythm");
-      return checked(rhythmSchema, await readRhythm(context));
+      const query = parse(personQuerySchema, { personId });
+      return checked(rhythmSchema, await refusing(() => readRhythm(context, query.personId)));
     },
     async rhythmProfile(signal?: AbortSignal) {
       stopIfAborted(signal);

@@ -2,6 +2,7 @@ import {
   doseVersionsSchema,
   legacyImportStatusSchema,
   medicinesSchema,
+  peopleSchema,
   snoozeDosesSchema,
   takeAsNeededSchema,
   takeDosesSchema,
@@ -37,6 +38,7 @@ function keptQuery(queryKey: QueryKey): z.ZodType | undefined {
   if (name === "subscription" && date === undefined) return subscriptionSchema;
   if (name === "imports" && date === "legacy") return legacyImportStatusSchema.shape.receipt;
   if (name === "medicines" && date === undefined) return medicinesSchema;
+  if (name === "people" && date === undefined) return peopleSchema;
   if (name === "day" && todayQuerySchema.shape.date.safeParse(date).success) return todaySchema;
   return undefined;
 }
