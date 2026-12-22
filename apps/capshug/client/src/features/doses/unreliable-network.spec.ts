@@ -8,7 +8,7 @@ import {
   unreliableNetwork,
   type Connection,
   type Moment,
-} from "@quintal/api/client/testing";
+} from "@quintal/api/client/network-stories";
 import { memorySessionStore } from "@quintal/auth/client";
 import { focusManager, QueryObserver, type MutationOptions } from "@tanstack/react-query";
 import * as fc from "fast-check";

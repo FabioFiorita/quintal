@@ -6,6 +6,7 @@
   "exports": {
     "./client": "./src/client/index.ts",
     "./client/local": "./src/client/local.ts",
+    "./client/network-stories": "./src/client/network-stories.ts",
     "./client/testing": "./src/client/testing.ts",
     "./contracts": "./src/contracts/index.ts",
     "./mobile": "./src/mobile/index.ts",

@@ -3,6 +3,8 @@ import * as fc from "fast-check";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, vi } from "vitest";
 import type { Connection, Trip } from "./unreliable-network.ts";
 
+export { unreliableNetwork, type Connection } from "./unreliable-network.ts";
+
 export interface Moment<Step> {
   readonly step: Step;
   readonly trips: readonly Trip[];
