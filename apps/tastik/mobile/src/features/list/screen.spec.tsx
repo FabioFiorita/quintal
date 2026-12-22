@@ -123,6 +123,33 @@ describe("a list on the phone", () => {
     expect(stageCount("To do")).toBe("0");
   });
 
+  test("a tagged card on a kanban board shows its tag, until the board shows one tag only", async () => {
+    await show(<FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />, {
+      lists: [
+        { name: "Kitchen", kind: "kanban", items: [{ name: "Order the sink" }, { name: "Tiles" }] },
+      ],
+      before: async (local) => {
+        const listId = (await local.listLists())[0]?.id ?? "";
+        const [sink] = (await local.getList(listId)).items;
+        const tag = await local.createTag(listId, { id: crypto.randomUUID(), name: "Plumber" });
+        await local.bulkItems(listId, {
+          action: "tag",
+          itemIds: [sink?.id ?? ""],
+          tagId: tag.id,
+        });
+      },
+    });
+    const card = page.getByRole("button", { name: /^Edit Order the sink/ });
+    await expect.element(card.getByText("Plumber")).toBeVisible();
+    await expect.element(card).toHaveAccessibleName("Edit Order the sink, Plumber");
+    expect(
+      page.getByRole("button", { name: "Edit Tiles" }).getByText("Plumber").query(),
+    ).toBeNull();
+    await page.getByRole("button", { name: "Plumber", exact: true }).click();
+    await expect.element(card.getByText("Plumber")).not.toBeInTheDocument();
+    await expect.element(card).toHaveAccessibleName("Edit Order the sink");
+  });
+
   test("a kanban list in My order is dragged to reorder within each stage", async () => {
     const ids = { list: "" };
     const { client } = await show(

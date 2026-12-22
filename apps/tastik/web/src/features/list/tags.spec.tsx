@@ -37,6 +37,20 @@ describe("tags", () => {
   const headings = () =>
     [...document.querySelectorAll("main section h2")].map((heading) => heading.textContent);
 
+  test("a tagged card on a kanban board shows its tag, until the board shows one tag only", async () => {
+    await openList(
+      [{ name: "Kitchen", kind: "kanban", items: [{ name: "Order the sink" }, { name: "Tiles" }] }],
+      { "Order the sink": "Plumber" },
+    );
+    const card = (name: string) => page.getByRole("listitem").filter({ hasText: name });
+    await expect.element(card("Order the sink").getByText("Plumber")).toBeVisible();
+    expect(card("Tiles").getByText("Plumber").query()).toBeNull();
+    await filterBy("Plumber");
+    await expect.element(card("Tiles")).not.toBeInTheDocument();
+    await expect.element(card("Order the sink")).toBeVisible();
+    expect(card("Order the sink").getByText("Plumber").query()).toBeNull();
+  });
+
   test("creates, refuses a repeated name, renames and deletes a tag", async () => {
     const { detail } = await openList(
       [{ name: "Chores", kind: "simple", items: [{ name: "Dishes" }] }],

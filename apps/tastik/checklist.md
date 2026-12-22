@@ -440,7 +440,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### KND-5 Kanban (site promises this)
 
-- Does: Stages To do, Doing and Done. Web: drag between columns, or Space and the arrow keys with spoken announcements. Phone, and Kanban items in a Multi list on the web: a To do card's circle moves it to Doing and a Doing card's to Done; Done's circle is ticked and doesn't move it; the editor's Stage moves it back. In My order, cards drag within their stage.
+- Does: Stages To do, Doing and Done. Web: drag between columns, or Space and the arrow keys with spoken announcements. Phone, and Kanban items in a Multi list on the web: a To do card's circle moves it to Doing and a Doing card's to Done; Done's circle is ticked and doesn't move it; the editor's Stage moves it back. In My order, cards drag within their stage. A card shows its tag, unless the board is filtered to one tag.
 - Surfaces: web, ios, desktop, server
 - Check: web: drag a card from To do to Doing → it stays after a reload; keyboard: Space, →, Space → the card moves and is announced. Phone: tap a To do card's empty circle → it moves to Doing and the circle is half filled; tap it again → Done, ticked, and tapping does nothing; choose To do as its Stage in the editor → it is back in To do.
 

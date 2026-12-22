@@ -1,5 +1,6 @@
 import { attachmentBadge, useMoveItem } from "@tastik/client";
-import { stages, type Attachment, type Item } from "@tastik/contracts";
+import { Badge } from "@quintal/ui/shadcn/badge";
+import { stages, type Attachment, type Item, type Tag } from "@tastik/contracts";
 import { useId } from "react";
 import { useLanguage } from "../../language.tsx";
 import {
@@ -16,11 +17,13 @@ import { boardColumns, movedCard } from "./kanban.ts";
 export function KanbanBoard({
   listId,
   items,
+  tags,
   attachments,
   onEdit,
 }: {
   listId: string;
   items: readonly Item[];
+  tags: readonly Tag[];
   attachments: readonly Attachment[];
   onEdit: (itemId: string) => void;
 }) {
@@ -72,6 +75,7 @@ export function KanbanBoard({
                   <KanbanCard
                     key={id}
                     item={item}
+                    tag={tags.find((tag) => tag.id === item.tagId)?.name}
                     attachments={attachments}
                     hint={hint}
                     onEdit={() => onEdit(id)}
@@ -88,11 +92,13 @@ export function KanbanBoard({
 
 function KanbanCard({
   item,
+  tag,
   attachments,
   hint,
   onEdit,
 }: {
   item: Item;
+  tag: string | undefined;
   attachments: readonly Attachment[];
   hint: string;
   onEdit: () => void;
@@ -110,6 +116,13 @@ function KanbanCard({
           label={item.name}
           hint={hint}
           open={{ label: t("list.editItem", { name: item.name }), onOpen: onEdit }}
+          detail={
+            tag === undefined ? null : (
+              <Badge variant="secondary" className="max-w-full">
+                <span className="truncate">{tag}</span>
+              </Badge>
+            )
+          }
         >
           <AttachmentBadge badge={badge} />
           <ItemMenu actions={actions} />

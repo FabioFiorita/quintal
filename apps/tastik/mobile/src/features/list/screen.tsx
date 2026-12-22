@@ -224,6 +224,7 @@ export function ListDetailScreen({
       );
       if (moved) moveItem.mutate({ listId, ...moved });
     };
+    const tagNames = new Map<string | null, string>(detail.tags.map((tag) => [tag.id, tag.name]));
     const groups = board
       ? stageGroups(items).map((group) => ({
           ...group,
@@ -253,6 +254,7 @@ export function ListDetailScreen({
               hideCheckbox={detail.hideCheckboxes}
               draggable={manual && group.entries.length > 1}
               stageHeading={board}
+              tag={board && !filter ? tagNames.get(item.tagId) : undefined}
               addedBy={addedByName(detail, item, me)}
             />
           </AddedRow>

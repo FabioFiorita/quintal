@@ -344,6 +344,7 @@ function ListItems({
         <KanbanBoard
           listId={list.id}
           items={items}
+          tags={filtered ? [] : list.tags}
           attachments={list.attachments}
           onEdit={onEdit}
         />
