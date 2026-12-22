@@ -48,6 +48,7 @@ export function ItemRow({
   const change = (changes: Parameters<typeof updateItem.mutate>[0]["changes"]) =>
     updateItem.mutate({ listId: item.listId, itemId: item.id, changes });
   const edit = () => router.navigate(`/lists/${item.listId}/items/${item.id}`);
+  const editLabel = t("list.editItem", { name: item.name });
   const bare = hideCheckbox && item.kind !== "kanban";
 
   return (
@@ -80,8 +81,7 @@ export function ItemRow({
           <View className={`flex-1 self-stretch ${bare ? "pl-1" : ""}`}>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={t("list.editItem", { name: item.name })}
-              accessibilityValue={{ text: tag }}
+              accessibilityLabel={tag ? `${editLabel}, ${tag}` : editLabel}
               onPress={edit}
               onLongPress={() => setMenuOpen(true)}
               className="flex-1 justify-center py-2"

@@ -141,12 +141,13 @@ describe("a list on the phone", () => {
     });
     const card = page.getByRole("button", { name: "Edit Order the sink" });
     await expect.element(card.getByText("Plumber")).toBeVisible();
+    await expect.element(card).toHaveAccessibleName("Edit Order the sink, Plumber");
     expect(
       page.getByRole("button", { name: "Edit Tiles" }).getByText("Plumber").query(),
     ).toBeNull();
     await page.getByRole("button", { name: "Plumber", exact: true }).click();
     await expect.element(card.getByText("Plumber")).not.toBeInTheDocument();
-    await expect.element(card).toBeVisible();
+    await expect.element(card).toHaveAccessibleName("Edit Order the sink");
   });
 
   test("a kanban list in My order is dragged to reorder within each stage", async () => {
