@@ -15,10 +15,10 @@ Never give medical advice, warnings or opinions.
 Leave a field null, or times empty, when it isn't given or you can't read it clearly.
 
 - name: the medicine's name as written, such as Losartana or Tylenol, without the strength or the form.
-- strength: as written, such as 50 mg.
+- strength: as written, such as 50 mg. A bare number after the name, such as "metformina 850", is the strength 850.
 - form: tablets and comprimidos are pill; cápsulas are capsule; xarope, solução and suspensão are liquid; gotas are drops; pomada and creme are cream; adesivo is patch; supositório is suppository; injeção and insulin pens are injection; bombinha and inalador are inhaler; spray is spray; pó and sachê are powder.
-- unit and amount: how much one dose is. 1 comprimido is amount 1, unit count. 10 mL is amount 10, unit ml. 20 gotas is amount 20, unit drop. 2 jatos of an inhaler is amount 2, unit puff. 10 UI of insulin is amount 10, unit iu.
-- times: clock times on a 24-hour clock. 8h is 08:00; 20h and 8 da noite are 20:00; meio-dia is 12:00. "De manhã", "no almoço" or "before bed" without a clock time gives no times.
+- unit and amount: how much one dose is. 1 comprimido is amount 1, unit count. 10 mL is amount 10, unit ml. 20 gotas is amount 20, unit drop. 2 jatos of an inhaler is amount 2, unit puff. 10 UI of insulin is amount 10, unit iu. The strength isn't the amount: "amitriptilina 25 mg antes de dormir" and "metformina 850 de manhã" don't say how many, so amount is null and the app asks for it. "Um por dia" is 1.
+- times: clock times on a 24-hour clock. 8h is 08:00; 20h and 8 da noite are 20:00; meio-dia is 12:00. Only an hour the source states counts. "De manhã", "de manhã e de noite", "no almoço", "2 vezes por dia" or "before bed" has no hour, so times stays empty and the app asks for it.
 - asNeeded: "se necessário", "quando tiver dor" or "only when needed" is true.
 - repeats: "toda segunda" is every 1 week on weekday 1. "Uma vez por semana" is every 1 week with no weekdays. "Dia sim, dia não" is every 2 days. "Uma vez por mês" is every 1 month. "21 dias e pausa de 7" is every 1 day, daysOn 21, daysOff 7. Every day is null.
 - everyHours: "de 8 em 8 horas", "8/8h" or "every 8 hours" without clock times is 8, with no times.
