@@ -137,7 +137,7 @@ describe("an open list on a wide screen", () => {
     expect(routerNavigations().at(-1)).toMatch(/^\/lists\/[^/]+\/items\/[^/]+$/);
   });
 
-  test("choosing a tag of the open list in the search filters it", async () => {
+  test("choosing a tag of the open list in the search filters it every time, and keeps what is typed", async () => {
     await page.viewport(1280, 800);
     await show(<ListRoute />, {
       lists,
@@ -149,12 +149,21 @@ describe("an open list on a wide screen", () => {
         setRouterHistory({ params: { listId } });
       },
     });
-    await expect.element(page.getByText("Lemons")).toBeVisible();
+    const lemons = page.getByText("Lemons");
+    const typed = page.getByPlaceholder("Add an item");
+    await expect.element(lemons).toBeVisible();
+    await typed.fill("Basil");
     await page.getByPlaceholder("Search everything").click();
     await userEvent.keyboard("bakery");
-    await page.getByRole("button", { name: "Open Bakery" }).click();
-    await expect.element(page.getByText("Lemons")).not.toBeInTheDocument();
+    const bakery = page.getByRole("button", { name: "Open Bakery" });
+    await bakery.click();
+    await expect.element(lemons).not.toBeInTheDocument();
     await expect.element(page.getByText("Bread")).toBeVisible();
+    await expect.element(typed).toHaveValue("Basil");
+    await page.getByLabelText("All items", { exact: true }).click();
+    await expect.element(lemons).toBeVisible();
+    await bakery.click();
+    await expect.element(lemons).not.toBeInTheDocument();
   });
 
   test("deleting the open list goes straight to the next one", async () => {
