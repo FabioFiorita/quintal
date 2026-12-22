@@ -39,9 +39,18 @@ const t = translator(locale);
     href={sitePath(locale, "home")}
     aria-label={t("nav.home")}
   >
-    <img class="size-8 rounded-lg ring-1 ring-foreground/10" src="/favicon.svg" alt="" width="32" height="32" />Tastik
+    <img
+      class="size-8 rounded-lg ring-1 ring-foreground/10"
+      src="/favicon.svg"
+      alt=""
+      width="32"
+      height="32"
+    />
+    Tastik
   </a>
-  <a slot="header-action" class={buttonVariants({ variant: "outline" })} href={appPath}>{t("signIn.title")}</a>
+  <a slot="header-action" class={buttonVariants({ variant: "outline" })} href={appPath}>
+    {t("signIn.title")}
+  </a>
   <slot />
   <Fragment slot="after">
     <slot name="after" />

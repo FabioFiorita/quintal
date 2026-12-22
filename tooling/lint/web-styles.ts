@@ -278,14 +278,12 @@ const colorAttribute =
 // sets it through its Layout's title, which the layout puts only in <head>.
 const layoutTitle = /(<Layout\b[^>]*?\stitle=)(?:\{`[^`]*`\}|\{[^}]*\}|"[^"]*")/g;
 
-function pageText(line: string) {
-  return withoutTitles(line.replace(layoutTitle, "$1"));
-}
-
 export function templateProblems(path: string, source: string): Problem[] {
-  const template = source.replace(/^---\n[\s\S]*?\n---\n/, (frontmatter) =>
-    "\n".repeat(frontmatter.split("\n").length - 1),
-  );
+  const template = source
+    .replace(/^---\n[\s\S]*?\n---\n/, (frontmatter) =>
+      "\n".repeat(frontmatter.split("\n").length - 1),
+    )
+    .replace(layoutTitle, "$1");
   return template.split("\n").flatMap((text, index) => {
     const line = index + 1;
     const style =
@@ -298,7 +296,9 @@ export function templateProblems(path: string, source: string): Problem[] {
       ...(style ? [{ path, line, message: webStyleMessage }] : []),
       ...classProblems(text).map((problem) => ({ path, line, message: uiMessages[problem] })),
       ...(hasMarkupArrow(text) ? [{ path, line, message: uiMessages.labelArrows }] : []),
-      ...(hasMiddleDot(pageText(text)) ? [{ path, line, message: uiMessages.middleDots }] : []),
+      ...(hasMiddleDot(withoutTitles(text))
+        ? [{ path, line, message: uiMessages.middleDots }]
+        : []),
     ];
   });
 }

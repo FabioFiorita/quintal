@@ -233,11 +233,8 @@ export async function summarizeMonth<Badge extends string>(
   const now = context.now();
   const [states, settled] = await Promise.all([
     context.store.medicines(context.accountId, dosesSince(now)),
-    settledDoses(
-      context,
-      await doseScope(context, timeZone),
-      monthDays(monthBefore(month)).fromDate,
-      toDate,
+    doseScope(context, timeZone).then((scope) =>
+      settledDoses(context, scope, monthDays(monthBefore(month)).fromDate, toDate),
     ),
   ]);
   const badges = earned

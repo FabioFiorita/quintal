@@ -45,9 +45,13 @@ const other = otherLocale(locale);
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={address(locale)} />
-    {siteLocales.map((language) => <link rel="alternate" hreflang={language} href={address(language)} />)}
+    {siteLocales.map((language) => (
+      <link rel="alternate" hreflang={language} href={address(language)} />
+    ))}
     <link rel="alternate" hreflang="x-default" href={address("en")} />
-    {page === "home" ? <link rel="alternate" type="text/markdown" href={markdownPath(locale)} /> : null}
+    {page === "home" ? (
+      <link rel="alternate" type="text/markdown" href={markdownPath(locale)} />
+    ) : null}
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -66,13 +70,17 @@ const other = otherLocale(locale);
       followScheme();
       scheme.addEventListener("change", followScheme);
     </script>
-    {page === "home" ? <script type="application/ld+json" is:inline set:html={structuredData} /> : null}
+    {page === "home" ? (
+      <script type="application/ld+json" is:inline set:html={structuredData} />
+    ) : null}
   </head>
   <body data-page={page}>
     <a
       class="absolute -top-25 left-4 z-20 rounded-lg bg-primary px-3.5 py-2.5 text-primary-foreground underline focus:top-3"
-      href="#content">{translate("nav.skip")}</a
+      href="#content"
     >
+      {translate("nav.skip")}
+    </a>
     <header class="mx-auto flex w-full min-h-18 max-w-page items-center justify-between gap-2 px-[max(5vw,16px)]">
       <slot name="brand" />
       <nav class="flex items-center gap-1">
@@ -90,18 +98,14 @@ const other = otherLocale(locale);
     <main id="content" class="flex-1">
       <slot />
     </main>
-    <footer
-      class="mx-auto flex w-full max-w-page flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-border px-[max(5vw,16px)] pt-5 pb-8 text-sm text-muted-foreground"
-    >
+    <footer class="mx-auto flex w-full max-w-page flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-border px-[max(5vw,16px)] pt-5 pb-8 text-sm text-muted-foreground">
       <span>{translate("footer.publisher")}</span>
       <nav class="flex flex-wrap gap-x-5">
-        {
-          footerLinks.map((link) => (
-            <a class="inline-flex min-h-11 items-center hover:text-foreground" href={link.path}>
-              {link.label}
-            </a>
-          ))
-        }
+        {footerLinks.map((link) => (
+          <a class="inline-flex min-h-11 items-center hover:text-foreground" href={link.path}>
+            {link.label}
+          </a>
+        ))}
       </nav>
     </footer>
     <slot name="after" />

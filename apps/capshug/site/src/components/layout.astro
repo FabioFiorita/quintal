@@ -40,13 +40,16 @@ const t = translator(locale);
     href={sitePath(locale, "home")}
     aria-label={t("nav.home")}
   >
-    <img class="size-8 rounded-lg" src="/favicon.png" alt="" width="32" height="32" />Capshug
+    <img class="size-8 rounded-lg" src="/favicon.png" alt="" width="32" height="32" />
+    Capshug
   </a>
   <a
     slot="header-action"
     class={`${buttonVariants({ variant: "outline", size: "lg" })} max-sm:hidden`}
-    href={appStoreUrl}>{t("nav.download")}</a
+    href={appStoreUrl}
   >
+    {t("nav.download")}
+  </a>
   <slot />
   <Fragment slot="after">
     <slot name="after" />
