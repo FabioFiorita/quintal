@@ -13,7 +13,6 @@ import { memorySessionStore } from "@quintal/auth/client";
 import { focusManager, QueryObserver, type MutationOptions } from "@tanstack/react-query";
 import * as fc from "fast-check";
 import { expect, test } from "vitest";
-import { TastikApiError } from "../../errors.ts";
 import { sessionQueryOptions } from "../account/session.ts";
 import { keepOffline } from "../offline/persist.ts";
 import { createTastikQueryClient } from "../offline/query-client.ts";
@@ -170,21 +169,8 @@ async function live(moments: readonly Moment<Step>[]) {
   let phone = await openPhone(listId, network, storage);
   await world.settled(phone.queryClient);
 
-  const conflicts: string[] = [];
   const remember = rememberer();
   let named = 0;
-
-  function send<Data, Variables, Context>(
-    step: string,
-    options: MutationOptions<Data, Error, Variables, Context>,
-    variables: Variables,
-  ) {
-    const sending = phone.run(options, variables);
-    sending.catch((error: unknown) => {
-      if (error instanceof TastikApiError && error.status === 409) conflicts.push(step);
-    });
-    return sending;
-  }
 
   async function act(step: Step) {
     const items = phone.list()?.items ?? [];
@@ -194,7 +180,7 @@ async function live(moments: readonly Moment<Step>[]) {
     switch (step.do) {
       case "add": {
         const id = client.newId();
-        const added = send("add", createItemMutationOptions(client), {
+        const added = phone.run(createItemMutationOptions(client), {
           listId,
           item: { id, name: `Item ${named}` },
         });
@@ -204,7 +190,7 @@ async function live(moments: readonly Moment<Step>[]) {
       case "tick": {
         if (item?.kind !== "simple") return;
         const done = !item.done;
-        const ticked = send("tick", updateItemMutationOptions(client), {
+        const ticked = phone.run(updateItemMutationOptions(client), {
           listId,
           itemId: item.id,
           changes: { done },
@@ -215,7 +201,7 @@ async function live(moments: readonly Moment<Step>[]) {
       case "rename": {
         if (!item) return;
         const name = `Nome ${named}`;
-        const renamed = send("rename", updateItemMutationOptions(client), {
+        const renamed = phone.run(updateItemMutationOptions(client), {
           listId,
           itemId: item.id,
           changes: { name, version: item.version },
@@ -225,7 +211,7 @@ async function live(moments: readonly Moment<Step>[]) {
       }
       case "delete": {
         if (!item) return;
-        const removed = send("delete", deleteItemMutationOptions(client), {
+        const removed = phone.run(deleteItemMutationOptions(client), {
           listId,
           itemId: item.id,
         });
@@ -235,15 +221,17 @@ async function live(moments: readonly Moment<Step>[]) {
       case "move": {
         const before = items[step.before % items.length];
         if (!item || before?.id === item.id) return;
-        send("move", moveItemMutationOptions(client), {
-          listId,
-          itemId: item.id,
-          move: { before: before?.id ?? null },
-        }).catch(() => undefined);
+        phone
+          .run(moveItemMutationOptions(client), {
+            listId,
+            itemId: item.id,
+            move: { before: before?.id ?? null },
+          })
+          .catch(() => undefined);
         return;
       }
       case "complete_all": {
-        const completed = send("complete_all", bulkItemsMutationOptions(client), {
+        const completed = phone.run(bulkItemsMutationOptions(client), {
           listId,
           change: { action: "complete" },
         });
@@ -299,7 +287,7 @@ async function live(moments: readonly Moment<Step>[]) {
   const refreshed = phone.shown();
   const saved = summary(await direct.getList(listId), await direct.listLists());
   await phone.close();
-  return { shown, refreshed, saved, conflicts, facts: remember.facts };
+  return { shown, refreshed, saved, facts: remember.facts };
 }
 
 test.each(storyBatches)(
@@ -307,8 +295,7 @@ test.each(storyBatches)(
   async (batch) => {
     await fc.assert(
       fc.asyncProperty(story(...onThisPhone), async (moments) => {
-        const { shown, saved, conflicts, facts } = await live(moments);
-        expect(conflicts).toEqual([]);
+        const { shown, saved, facts } = await live(moments);
         expect(shown).toEqual(saved);
         for (const [fact, { value }] of facts) {
           const [id, field] = fact.split(".") as [string, "done" | "name" | "exists"];

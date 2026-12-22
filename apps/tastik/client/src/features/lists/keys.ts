@@ -59,19 +59,15 @@ function isLoading(queryClient: QueryClient, queryKey: QueryKey) {
   return queryClient.isFetching({ queryKey, exact: true }) > 0;
 }
 
-export function reloadIfCancelled(queryClient: QueryClient, listId: string) {
-  if (isLoading(queryClient, listKey(listId)) || isLoading(queryClient, listsKey)) {
-    refreshListLater(queryClient, listId);
-  }
-}
-
 export async function changeCachedList(
   queryClient: QueryClient,
   listId: string,
   change: (detail: ListDetail) => ListDetail,
   changeSummary?: SummaryChange,
 ): Promise<CachedListChange> {
-  reloadIfCancelled(queryClient, listId);
+  if (isLoading(queryClient, listKey(listId)) || isLoading(queryClient, listsKey)) {
+    refreshListLater(queryClient, listId);
+  }
   const detail = await changeCachedQuery(queryClient, listKey(listId), change);
   const changed = queryClient.getQueryData<ListDetail>(listKey(listId));
   const summary = changeSummary ?? (changed ? countsOf(changed) : undefined);
@@ -152,7 +148,6 @@ export function withoutList(listId: string) {
 }
 
 export function hideCachedList(queryClient: QueryClient, listId: string) {
-  reloadIfCancelled(queryClient, listId);
   return changeCachedQuery<Lists>(queryClient, listsKey, withoutList(listId));
 }
 
@@ -171,10 +166,8 @@ export function showNewList(
   queryClient: QueryClient,
   added: (lists: Lists) => List | undefined,
 ): Promise<CachedChange<Lists>> {
-  const cancelled = isLoading(queryClient, listsKey);
   return changeCachedQuery<Lists>(queryClient, listsKey, (lists) => {
     const list = added(lists);
-    if (list && cancelled) refreshListLater(queryClient, list.id);
     return list ? withListAdded(list)(lists) : lists;
   });
 }
@@ -195,9 +188,6 @@ export function settleNewList(
 ) {
   settleCachedLists(queryClient, started, withListAdded(list));
   void queryClient.invalidateQueries({ queryKey: listKey(list.id), exact: true });
-  if (staleListsOf(queryClient).delete(list.id)) {
-    void queryClient.invalidateQueries({ queryKey: listsKey, exact: true });
-  }
 }
 
 export function refreshLists(queryClient: QueryClient) {

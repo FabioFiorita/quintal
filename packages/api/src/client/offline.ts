@@ -140,12 +140,6 @@ function resumeQueuedChanges(
   }
 }
 
-class QueuedMutationCache extends MutationCache {
-  override runNext(...[mutation]: Parameters<MutationCache["runNext"]>) {
-    return super.runNext(mutation).catch(() => undefined);
-  }
-}
-
 export function createOfflineQueryClient(
   product: OfflineProduct,
   { onError, checkSession, changes }: OfflineQueryClientSetup,
@@ -157,7 +151,7 @@ export function createOfflineQueryClient(
   const queryClient: QueryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: keptOfflineFor } },
     queryCache: new QueryCache({ onError: failed }),
-    mutationCache: new QueuedMutationCache({
+    mutationCache: new MutationCache({
       onMutate: (variables, mutation) => {
         if (onlineManager.isOnline()) return;
         if (!queuesOffline(product, mutation.options.mutationKey, variables)) {
