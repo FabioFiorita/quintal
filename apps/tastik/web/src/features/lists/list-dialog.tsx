@@ -168,26 +168,19 @@ function useListCreation(onDone: () => void) {
   };
 }
 
-function ListForm({
-  aiFeatures,
-  list,
-  field,
-  onDone,
-}: {
+interface ListFormProps {
   list: ListDetail | undefined;
   aiFeatures: boolean;
   field: RefObject<HTMLInputElement | null>;
   onDone: () => void;
-}) {
-  const { t } = useLanguage();
+}
+
+function useListForm({ list, aiFeatures, field, onDone }: ListFormProps) {
   const creation = useListCreation(onDone);
-  const { pending, failure } = creation;
   const update = useUpdateList();
   const [original] = useState(list);
   const freeLists = useV4ActiveLists().data;
-  const canCustomize = !freeLists || list?.role === "editor";
   const consent = useAiConsent();
-  const titleId = useId();
   const form = useForm({
     defaultValues: startingValues(list, freeLists ? "name" : "describe"),
     validators: {
@@ -220,12 +213,169 @@ function ListForm({
       creation.forgetDescription();
       field.current?.focus();
     },
-    disabled: pending,
+    disabled: creation.pending,
   });
-  const kind = useStore(form.store, (state) => state.values.kind);
-  const applies = listSettingsFor(kind);
   const describing = list === undefined && aiFeatures && way === "describe";
 
+  return { form, creation, dictation, describing, consentDialog: consent.dialog };
+}
+
+type ListFormApi = ReturnType<typeof useListForm>["form"];
+type Dictation = ReturnType<typeof useDictationField>;
+
+function WayChoice({ form, dictation }: { form: ListFormApi; dictation: Dictation }) {
+  const { t } = useLanguage();
+  return (
+    <form.Field name="way">
+      {(choice) => (
+        <ToggleGroup
+          aria-label={t("lists.new")}
+          value={[choice.state.value]}
+          deselectable={false}
+          variant="outline"
+          className="w-full"
+          onValueChange={(next) => {
+            const chosen = ways.find((option) => option === next[0]);
+            if (!chosen) return;
+            dictation.cancel();
+            dictation.dismiss();
+            choice.handleChange(chosen);
+          }}
+        >
+          {ways.map((option) => (
+            <ToggleGroupItem key={option} value={option} className="flex-1">
+              {t(option === "name" ? "listForm.byName" : "listForm.byDescription")}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+      )}
+    </form.Field>
+  );
+}
+
+function Description({
+  form,
+  field,
+  creation,
+  dictation,
+}: {
+  form: ListFormApi;
+  field: RefObject<HTMLInputElement | null>;
+  creation: ReturnType<typeof useListCreation>;
+  dictation: Dictation;
+}) {
+  const { t } = useLanguage();
+  return (
+    <form.Field name="description">
+      {(typed) => (
+        <div className="relative">
+          <Input
+            ref={field}
+            name={typed.name}
+            value={typed.state.value}
+            readOnly={creation.describing}
+            onChange={(event) => {
+              typed.handleChange(event.currentTarget.value);
+              dictation.dismiss();
+              creation.forgetDescription();
+            }}
+            onBlur={typed.handleBlur}
+            aria-label={t("lists.description")}
+            placeholder={dictation.placeholder(t("lists.descriptionPlaceholder"))}
+            autoComplete="off"
+            className={dictation.supported ? "pr-10" : undefined}
+          />
+          {dictation.mic ? (
+            <div className="absolute top-1/2 right-1 -translate-y-1/2">{dictation.mic}</div>
+          ) : null}
+        </div>
+      )}
+    </form.Field>
+  );
+}
+
+function LookFields({ form }: { form: ListFormApi }) {
+  const { t } = useLanguage();
+  return (
+    <>
+      <FieldSet>
+        <FieldLegend variant="label">{t("editList.icon")}</FieldLegend>
+        <form.Field name="icon">
+          {(choice) => (
+            <ChoiceGrid
+              label={t("editList.icon")}
+              value={choice.state.value}
+              options={listIcons.map((value) => ({
+                value,
+                label: t(`listIcon.${value}`),
+                content: <ListGlyph glyph={value} />,
+              }))}
+              onValueChange={choice.handleChange}
+            />
+          )}
+        </form.Field>
+      </FieldSet>
+      <FieldSet>
+        <FieldLegend variant="label">{t("editList.color")}</FieldLegend>
+        <form.Field name="color">
+          {(choice) => (
+            <ChoiceGrid
+              label={t("editList.color")}
+              value={choice.state.value}
+              options={listColors.map((value) => ({
+                value,
+                label: t(`listColor.${value}`),
+                content: <ToneDot tone={value} />,
+              }))}
+              onValueChange={choice.handleChange}
+            />
+          )}
+        </form.Field>
+      </FieldSet>
+    </>
+  );
+}
+
+function SettingFields({ form }: { form: ListFormApi }) {
+  const { t } = useLanguage();
+  const applies = listSettingsFor(useStore(form.store, (state) => state.values.kind));
+  if (!applies.hideCheckboxes && !applies.showTotal) return null;
+  return (
+    <div className="grid gap-4">
+      {applies.hideCheckboxes ? (
+        <form.Field name="hideCheckboxes">
+          {(toggle) => (
+            <SwitchField
+              label={t("editList.hideCheckboxes")}
+              checked={toggle.state.value}
+              onCheckedChange={toggle.handleChange}
+            />
+          )}
+        </form.Field>
+      ) : null}
+      {applies.showTotal ? (
+        <form.Field name="showTotal">
+          {(toggle) => (
+            <SwitchField
+              label={t("editList.showTotal")}
+              checked={toggle.state.value ?? applies.showsTotalWhenNew}
+              onCheckedChange={toggle.handleChange}
+            />
+          )}
+        </form.Field>
+      ) : null}
+    </div>
+  );
+}
+
+function ListForm(props: ListFormProps) {
+  const { list, aiFeatures, field } = props;
+  const { t } = useLanguage();
+  const { form, creation, dictation, describing, consentDialog } = useListForm(props);
+  const { pending, failure } = creation;
+  const freeLists = useV4ActiveLists().data;
+  const canCustomize = !freeLists || list?.role === "editor";
+  const titleId = useId();
   const problem = describing ? (failure.describing ?? dictation.problem) : failure.creating;
 
   return (
@@ -244,58 +394,9 @@ function ListForm({
         aria-labelledby={titleId}
         className="grid gap-6"
       >
-        {list === undefined && aiFeatures ? (
-          <form.Field name="way">
-            {(choice) => (
-              <ToggleGroup
-                aria-label={t("lists.new")}
-                value={[choice.state.value]}
-                deselectable={false}
-                variant="outline"
-                className="w-full"
-                onValueChange={(next) => {
-                  const chosen = ways.find((option) => option === next[0]);
-                  if (!chosen) return;
-                  dictation.cancel();
-                  dictation.dismiss();
-                  choice.handleChange(chosen);
-                }}
-              >
-                {ways.map((option) => (
-                  <ToggleGroupItem key={option} value={option} className="flex-1">
-                    {t(option === "name" ? "listForm.byName" : "listForm.byDescription")}
-                  </ToggleGroupItem>
-                ))}
-              </ToggleGroup>
-            )}
-          </form.Field>
-        ) : null}
+        {list === undefined && aiFeatures ? <WayChoice form={form} dictation={dictation} /> : null}
         {describing ? (
-          <form.Field name="description">
-            {(typed) => (
-              <div className="relative">
-                <Input
-                  ref={field}
-                  name={typed.name}
-                  value={typed.state.value}
-                  readOnly={creation.describing}
-                  onChange={(event) => {
-                    typed.handleChange(event.currentTarget.value);
-                    dictation.dismiss();
-                    creation.forgetDescription();
-                  }}
-                  onBlur={typed.handleBlur}
-                  aria-label={t("lists.description")}
-                  placeholder={dictation.placeholder(t("lists.descriptionPlaceholder"))}
-                  autoComplete="off"
-                  className={dictation.supported ? "pr-10" : undefined}
-                />
-                {dictation.mic ? (
-                  <div className="absolute top-1/2 right-1 -translate-y-1/2">{dictation.mic}</div>
-                ) : null}
-              </div>
-            )}
-          </form.Field>
+          <Description form={form} field={field} creation={creation} dictation={dictation} />
         ) : (
           <>
             <form.Field name="name">
@@ -328,70 +429,8 @@ function ListForm({
                 <p className="text-sm text-muted-foreground">{t("editList.kindChange")}</p>
               )}
             </FieldSet>
-            {canCustomize ? (
-              <>
-                <FieldSet>
-                  <FieldLegend variant="label">{t("editList.icon")}</FieldLegend>
-                  <form.Field name="icon">
-                    {(choice) => (
-                      <ChoiceGrid
-                        label={t("editList.icon")}
-                        value={choice.state.value}
-                        options={listIcons.map((value) => ({
-                          value,
-                          label: t(`listIcon.${value}`),
-                          content: <ListGlyph glyph={value} />,
-                        }))}
-                        onValueChange={choice.handleChange}
-                      />
-                    )}
-                  </form.Field>
-                </FieldSet>
-                <FieldSet>
-                  <FieldLegend variant="label">{t("editList.color")}</FieldLegend>
-                  <form.Field name="color">
-                    {(choice) => (
-                      <ChoiceGrid
-                        label={t("editList.color")}
-                        value={choice.state.value}
-                        options={listColors.map((value) => ({
-                          value,
-                          label: t(`listColor.${value}`),
-                          content: <ToneDot tone={value} />,
-                        }))}
-                        onValueChange={choice.handleChange}
-                      />
-                    )}
-                  </form.Field>
-                </FieldSet>
-              </>
-            ) : null}
-            {applies.hideCheckboxes || applies.showTotal ? (
-              <div className="grid gap-4">
-                {applies.hideCheckboxes ? (
-                  <form.Field name="hideCheckboxes">
-                    {(toggle) => (
-                      <SwitchField
-                        label={t("editList.hideCheckboxes")}
-                        checked={toggle.state.value}
-                        onCheckedChange={toggle.handleChange}
-                      />
-                    )}
-                  </form.Field>
-                ) : null}
-                {applies.showTotal ? (
-                  <form.Field name="showTotal">
-                    {(toggle) => (
-                      <SwitchField
-                        label={t("editList.showTotal")}
-                        checked={toggle.state.value ?? applies.showsTotalWhenNew}
-                        onCheckedChange={toggle.handleChange}
-                      />
-                    )}
-                  </form.Field>
-                ) : null}
-              </div>
-            ) : null}
+            {canCustomize ? <LookFields form={form} /> : null}
+            <SettingFields form={form} />
           </>
         )}
         {problem === undefined ? null : (
@@ -405,7 +444,7 @@ function ListForm({
           </Button>
         </DialogFooter>
       </form>
-      {consent.dialog}
+      {consentDialog}
     </>
   );
 }
