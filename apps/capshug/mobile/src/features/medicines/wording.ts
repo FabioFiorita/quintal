@@ -36,6 +36,10 @@ function isCountedForm(form: Medicine["form"]): form is (typeof countedForms)[nu
   return countedForms.some((counted) => counted === form);
 }
 
+export function countedIn(t: Translate, locale: Locale, shape: Shape) {
+  return amountWord(t, locale, 2, shape);
+}
+
 function amountWord(t: Translate, locale: Locale, amount: number, { form, unit }: Shape) {
   if (unit !== "count") return unitWord(t, unit, amount);
   const one = locale === "pt-BR" ? amount < 2 : amount === 1;
@@ -168,15 +172,36 @@ export function doseAmountText(t: Translate, locale: Locale, amount: number, sha
   return `${formatAmount(amount, locale)} ${amountWord(t, locale, amount, shape)}`;
 }
 
-function listText(t: Translate, items: readonly string[]) {
+export function listText(t: Translate, items: readonly string[]) {
   if (items.length <= 1) return items.join("");
   return t("reportPdf.list", { rest: items.slice(0, -1).join(", "), last: items.at(-1) ?? "" });
 }
 
-function weekdayText(locale: Locale, day: number) {
+export function weekdayText(locale: Locale, day: number) {
   return new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }).format(
     Date.UTC(2024, 0, day),
   );
+}
+
+type TimesSchedule = Extract<ScheduleInput, { kind: "times" }>;
+
+export function repeatText(t: Translate, locale: Locale, schedule: TimesSchedule) {
+  let text: string =
+    schedule.every === 1
+      ? t(`reportPdf.every.${schedule.unit}`)
+      : t(`reportPdf.every.${schedule.unit}s`, { every: schedule.every });
+  if (schedule.weekdays) {
+    const days = listText(
+      t,
+      schedule.weekdays.map((day) => weekdayText(locale, day)),
+    );
+    text = t("reportPdf.onWeekdays", { schedule: text, days });
+  }
+  if (!schedule.cycle) return text;
+  const { onDays, offDays } = schedule.cycle;
+  return onDays === 1
+    ? t("reportPdf.cycleOne", { schedule: text, offDays })
+    : t("reportPdf.cycleMany", { schedule: text, onDays, offDays });
 }
 
 export function scheduleText(
@@ -191,29 +216,11 @@ export function scheduleText(
   const label = schedule.label ? ` — ${schedule.label}` : "";
   switch (schedule.kind) {
     case "times": {
-      let text: string =
-        schedule.every === 1
-          ? t(`reportPdf.every.${schedule.unit}`)
-          : t(`reportPdf.every.${schedule.unit}s`, { every: schedule.every });
-      if (schedule.weekdays) {
-        const days = listText(
-          t,
-          schedule.weekdays.map((day) => weekdayText(locale, day)),
-        );
-        text = t("reportPdf.onWeekdays", { schedule: text, days });
-      }
-      if (schedule.cycle) {
-        const { onDays, offDays } = schedule.cycle;
-        text =
-          onDays === 1
-            ? t("reportPdf.cycleOne", { schedule: text, offDays })
-            : t("reportPdf.cycleMany", { schedule: text, onDays, offDays });
-      }
       const times = listText(
         t,
         schedule.times.map(({ time, amount }) => at(time, amount)),
       );
-      return `${t("reportPdf.atTimes", { schedule: text, times })}${label}`;
+      return `${t("reportPdf.atTimes", { schedule: repeatText(t, locale, schedule), times })}${label}`;
     }
     case "interval": {
       const first = at(schedule.first.time, schedule.first.amount);

@@ -1,5 +1,6 @@
 import { use } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { Icon, type IconName } from "./icon.tsx";
 import { inlineMainActionMessage, PinnedActionContext } from "./pinned-context.ts";
 
 const kinds = {
@@ -57,6 +58,7 @@ export function Button({
   disabled = false,
   loading = false,
   largestScale,
+  icon,
 }: {
   label: string;
   accessibilityLabel?: string;
@@ -66,6 +68,7 @@ export function Button({
   disabled?: boolean;
   loading?: boolean;
   largestScale?: number;
+  icon?: IconName;
 }) {
   const insideActionScreen = use(PinnedActionContext) !== null;
   if (kind === "primary" && insideActionScreen && (typeof __DEV__ === "undefined" || __DEV__)) {
@@ -83,6 +86,11 @@ export function Button({
       onPress={onPress}
       className={`items-center justify-center ${padding} ${sizes[size].box} ${kinds[kind].box} ${press.dimmed}`}
     >
+      {icon ? (
+        <View className={`absolute left-5 ${press.content}`}>
+          <Icon name={icon} tone={kind === "primary" ? "onAction" : "text"} />
+        </View>
+      ) : null}
       <Text
         maxFontSizeMultiplier={largestScale}
         className={`text-center font-sans font-semibold ${sizes[size].label} ${kinds[kind].label} ${press.content}`}

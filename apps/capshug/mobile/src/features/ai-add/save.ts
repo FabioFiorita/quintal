@@ -1,0 +1,51 @@
+import { useCreateMedicine } from "@capshug/client";
+import type { CreateMedicine, Medicine } from "@capshug/contracts";
+import { useState } from "react";
+import { useIntegrations } from "../../integrations/provider.ts";
+import { useLanguage } from "../../ui/index.ts";
+import { problemMessage } from "../medicines/problems.ts";
+import { useAskForReminders } from "../reminders/permission.ts";
+
+interface Chosen {
+  readonly key: string;
+  readonly input: CreateMedicine;
+}
+
+async function saveInOrder(
+  chosen: readonly Chosen[],
+  create: (input: CreateMedicine) => Promise<Medicine>,
+) {
+  const saved: { key: string; medicine: Medicine }[] = [];
+  for (const { key, input } of chosen) {
+    try {
+      saved.push({ key, medicine: await create(input) });
+    } catch (error) {
+      return { saved, error };
+    }
+  }
+  return { saved, error: undefined };
+}
+
+export function useSaveMedicines() {
+  const { t } = useLanguage();
+  const { haptics } = useIntegrations();
+  const createMedicine = useCreateMedicine();
+  const askForReminders = useAskForReminders();
+  const [saving, setSaving] = useState<readonly string[]>();
+  const [problem, setProblem] = useState<string>();
+
+  async function save(chosen: readonly Chosen[]) {
+    setProblem(undefined);
+    setSaving(chosen.map(({ key }) => key));
+    const { saved, error } = await saveInOrder(chosen, (input) =>
+      createMedicine.mutateAsync(input),
+    );
+    setSaving(undefined);
+    if (error !== undefined) setProblem(problemMessage(t, error));
+    if (saved.length > 0) haptics.tap("success");
+    void askForReminders(saved.map(({ medicine }) => medicine));
+    return saved;
+  }
+
+  return { saving, problem, save, clearProblem: () => setProblem(undefined) };
+}

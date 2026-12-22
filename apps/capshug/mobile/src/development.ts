@@ -12,7 +12,12 @@ import { createImportDevTools } from "@quintal/import/mobile/dev-tools";
 import { createLocalCapshugClient, type LocalCapshugClient } from "@capshug/client/local";
 import type { Locale } from "@capshug/i18n";
 import { randomUUID } from "expo-crypto";
-import { sampleBoxPhoto, sampleReadings, sampleSentence } from "./development-drafts.ts";
+import {
+  sampleBoxPhoto,
+  sampleReadings,
+  sampleReply,
+  sampleSentence,
+} from "./development-drafts.ts";
 import {
   addSampleMedicines,
   writeSampleChapters,
@@ -137,6 +142,7 @@ export function developmentClient(language: string): CapshugClient {
   });
   localClient = client;
   client.ai.answer(...Array.from({ length: 10 }, () => sampleReadings).flat());
+  client.ai.answerMessagesWith(sampleReply);
   const listAfterSamples = client.holdNext("listMedicines");
   const dayAfterSamples = client.holdNext("day");
   void addSampleMedicines(client, clock)

@@ -110,15 +110,22 @@ export {
   draftsFromReading,
   medicineDraftsSchema,
   medicineReadingSchema,
+  messageReadingSchema,
+  type AskedAbout,
   type DraftMedicines,
   type MedicineDraft,
   type MedicineDrafts,
   type MedicineReading,
+  type MedicineRepeats,
+  type MedicineSoFar,
+  type MessageReading,
 } from "./drafts/schemas.ts";
 export {
-  draftInstructions,
   draftPhotoPrompt,
-  medicineReadingRequest,
+  messageInstructions,
+  messageReadingRequest,
+  photoReadingRequest,
+  type MedicineMessage,
   type MedicineSource,
 } from "./drafts/reading.ts";
 export {

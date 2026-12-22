@@ -115,7 +115,7 @@ export const limits = {
   draftTextLength: 1_000,
   draftPhotoBytes: 5_000_000,
   draftsPerRequest: 10,
-  aiDraftsPerMonth: 30,
+  aiDraftsPerMonth: 100,
   alarmsPerDevice: 500,
   recentActivity: 7,
 } as const;
@@ -243,7 +243,7 @@ const scheduleBase = {
   label: optionalText(limits.labelLength).describe('Such as "with breakfast".'),
 };
 
-const cycleSchema = z.object({
+export const cycleSchema = z.object({
   onDays: z.int().min(1).max(limits.cycleDays),
   offDays: z.int().min(1).max(limits.cycleDays),
 });

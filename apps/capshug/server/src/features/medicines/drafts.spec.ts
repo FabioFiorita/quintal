@@ -1,9 +1,5 @@
-import {
-  draftInstructions,
-  draftPhotoPrompt,
-  medicineDraftsSchema,
-  type MedicineReading,
-} from "@capshug/contracts";
+import { messageRead, read } from "@capshug/contracts/testing";
+import { draftPhotoPrompt, medicineDraftsSchema, messageInstructions } from "@capshug/contracts";
 import { tokenSessionHeader } from "@quintal/auth/contracts";
 import { afterAll, beforeEach, expect, test } from "vitest";
 import { createTestApp, testOrigin } from "../../../testing.ts";
@@ -19,24 +15,6 @@ beforeEach(async () => {
 
 const sentence = "Losartana 50 mg, 1 comprimido às 8h e às 20h";
 const boxPhoto = { mimeType: "image/jpeg", data: "/9j/4AAQSkZJRg==" } as const;
-
-type Read = MedicineReading["medicines"][number];
-
-function read(overrides: Partial<Read> = {}): Read {
-  return {
-    name: "Losartana",
-    strength: "50 mg",
-    form: "pill",
-    unit: "count",
-    amount: 1,
-    times: ["08:00", "20:00"],
-    everyHours: null,
-    courseDays: null,
-    boxSize: null,
-    notes: null,
-    ...overrides,
-  };
-}
 
 async function signUp(email = "ana@example.com") {
   const response = await server.fetch(`${testOrigin}/api/auth/sign-up/email`, {
@@ -69,7 +47,7 @@ async function errorOf(response: Response) {
 }
 
 test("a signed-out request gets 401 and never reaches the model", async () => {
-  server.ai.answer({ medicines: [read()] });
+  server.ai.answer(messageRead([read()]));
   expect(await errorOf(await draft(null, { text: sentence }))).toEqual({
     status: 401,
     error: "not_signed_in",
@@ -85,7 +63,7 @@ test("drafts use the device country, with no fallback for Canada", async () => {
     activeIngredient: "acetaminophen",
   });
   const medicine = { name: "Tylenol", strength: "500 mg" };
-  server.ai.answer({ medicines: [read(medicine)] }, { medicines: [read()] });
+  server.ai.answer(messageRead([read(medicine)]), messageRead([read()]));
   expect(
     await draftsOf(await draft(token, { text: "Tylenol 500 mg", region: "US" })),
   ).toMatchObject([{ catalogCode: "rxterms:1187315", activeIngredient: "acetaminophen" }]);
@@ -96,7 +74,7 @@ test("drafts use the device country, with no fallback for Canada", async () => {
 
 test("ADD-2: a typed sentence answers the expected draft", async () => {
   const token = await signUp();
-  server.ai.answer({ medicines: [read({ times: ["20:00", "08:00"] })] });
+  server.ai.answer(messageRead([read({ times: ["20:00", "08:00"] })]));
   expect(await draftsOf(await draft(token, { text: ` ${sentence} ` }))).toEqual([
     {
       name: "Losartana",
@@ -105,26 +83,32 @@ test("ADD-2: a typed sentence answers the expected draft", async () => {
       unit: "count",
       amount: 1,
       times: ["08:00", "20:00"],
+      asNeeded: false,
+      repeats: null,
       everyHours: null,
       courseDays: null,
       boxSize: null,
+      stock: null,
       notes: null,
       activeIngredient: losartanaInCatalog.activeIngredient,
       catalogCode: losartanaInCatalog.catalogCode,
+      changes: null,
     },
   ]);
-  expect(server.ai.requests).toMatchObject([{ instructions: draftInstructions, prompt: sentence }]);
+  expect(server.ai.requests).toMatchObject([
+    { instructions: messageInstructions, prompt: sentence },
+  ]);
   expect(server.ai.requests[0]?.images).toBeUndefined();
 });
 
 test("ADD-12: a draft for Losartana Potássica 50 mg comes back with its active ingredient and catalog code", async () => {
   const token = await signUp();
-  server.ai.answer({
-    medicines: [
+  server.ai.answer(
+    messageRead([
       read({ name: "Losartana Potássica" }),
       read({ name: "Metformina", strength: "850 mg" }),
-    ],
-  });
+    ]),
+  );
   const [losartana, metformina] = await draftsOf(
     await draft(token, { text: "Losartana Potássica 50 mg e Metformina 850 mg" }),
   );
@@ -145,7 +129,7 @@ test("ADD-12: a draft for Losartana Potássica 50 mg comes back with its active 
 test("ADD-12: drafting still answers while the catalog is unreachable, without a match", async () => {
   const token = await signUp();
   server.catalog.unreachable = true;
-  server.ai.answer({ medicines: [read({ name: "Losartana Potássica" })] });
+  server.ai.answer(messageRead([read({ name: "Losartana Potássica" })]));
   const [only] = await draftsOf(await draft(token, { text: "Losartana Potássica 50 mg" }));
   expect(only).toMatchObject({
     name: "Losartana Potássica",
@@ -157,7 +141,7 @@ test("ADD-12: drafting still answers while the catalog is unreachable, without a
 
 test("ADD-12: a draft without a name isn't looked up in the catalog", async () => {
   const token = await signUp();
-  server.ai.answer({ medicines: [read({ name: null })] });
+  server.ai.answer(messageRead([read({ name: null })]));
   const [only] = await draftsOf(await draft(token, { text: sentence }));
   expect(only).toMatchObject({ name: null, activeIngredient: null, catalogCode: null });
   expect(server.catalog.searched).toEqual([]);
@@ -165,7 +149,7 @@ test("ADD-12: a draft without a name isn't looked up in the catalog", async () =
 
 test("ADD-1: a photo of the box answers a draft that passes the contract", async () => {
   const token = await signUp();
-  server.ai.answer({ medicines: [read({ times: [] })] });
+  server.ai.answer(messageRead([read({ times: [] })]));
   const [only] = await draftsOf(await draft(token, { photo: boxPhoto }));
   expect(only).toMatchObject({ name: "Losartana", strength: "50 mg", form: "pill", times: [] });
   expect(server.ai.requests).toMatchObject([{ prompt: draftPhotoPrompt, images: [boxPhoto] }]);
@@ -173,20 +157,20 @@ test("ADD-1: a photo of the box answers a draft that passes the contract", async
 
 test("ADD-1: a box that says 30 comprimidos answers a box of 30, and a box size that can't be right is left out", async () => {
   const token = await signUp();
-  server.ai.answer({ medicines: [read({ boxSize: 30 }), read({ boxSize: -2 })] });
+  server.ai.answer(messageRead([read({ boxSize: 30 }), read({ boxSize: -2 })]));
   const drafts = await draftsOf(await draft(token, { photo: boxPhoto }));
   expect(drafts.map(({ boxSize }) => boxSize)).toEqual([30, null]);
 });
 
 test("ADD-4: a prescription that names three medicines answers three drafts", async () => {
   const token = await signUp();
-  server.ai.answer({
-    medicines: [
+  server.ai.answer(
+    messageRead([
       read(),
       read({ name: "Metformina", strength: "850 mg", times: ["07:00", "19:00"] }),
       read({ name: "Sinvastatina", strength: "20 mg", times: ["22:00"] }),
-    ],
-  });
+    ]),
+  );
   const drafts = await draftsOf(await draft(token, { photo: boxPhoto }));
   expect(drafts.map(({ name, times }) => ({ name, times }))).toEqual([
     { name: "Losartana", times: ["08:00", "20:00"] },
@@ -197,12 +181,12 @@ test("ADD-4: a prescription that names three medicines answers three drafts", as
 
 test("ADD-5: fields the AI couldn't read come back empty, and nothing is saved", async () => {
   const token = await signUp();
-  server.ai.answer({
-    medicines: [
+  server.ai.answer(
+    messageRead([
       read({ strength: null, amount: null, times: [] }),
       read({ name: null, form: null, unit: null, strength: null, amount: null, times: [] }),
-    ],
-  });
+    ]),
+  );
   expect(await draftsOf(await draft(token, { text: "Losartana" }))).toEqual([
     {
       name: "Losartana",
@@ -211,12 +195,16 @@ test("ADD-5: fields the AI couldn't read come back empty, and nothing is saved",
       unit: "count",
       amount: null,
       times: [],
+      asNeeded: false,
+      repeats: null,
       everyHours: null,
       courseDays: null,
       boxSize: null,
+      stock: null,
       notes: null,
       activeIngredient: losartanaInCatalog.activeIngredient,
       catalogCode: losartanaInCatalog.catalogCode,
+      changes: null,
     },
   ]);
   expect(await server.rowsIn("medicines")).toBe(0);
@@ -225,8 +213,8 @@ test("ADD-5: fields the AI couldn't read come back empty, and nothing is saved",
 
 test("ADD-8: a unit the form doesn't allow becomes the form's unit, and insulin keeps its units", async () => {
   const token = await signUp();
-  server.ai.answer({
-    medicines: [
+  server.ai.answer(
+    messageRead([
       read({ name: "Ozempic", form: "injection", unit: "ml", amount: 1 }),
       read({ name: "Lantus", form: "Injection", unit: "IU", amount: 10, times: ["22:00"] }),
       read({
@@ -235,8 +223,8 @@ test("ADD-8: a unit the form doesn't allow becomes the form's unit, and insulin 
         unit: "ml",
         times: ["8h00", "08:00", "25:00", "noon"],
       }),
-    ],
-  });
+    ]),
+  );
   const drafts = await draftsOf(await draft(token, { text: "Ozempic, Lantus e Novalgina" }));
   expect(drafts.map(({ form, unit, times }) => ({ form, unit, times }))).toEqual([
     { form: "injection", unit: "count", times: ["08:00", "20:00"] },
@@ -245,10 +233,77 @@ test("ADD-8: a unit the form doesn't allow becomes the form's unit, and insulin 
   ]);
 });
 
+test("a correction sends the medicines so far and what was asked, and answers only what changes", async () => {
+  const token = await signUp();
+  server.ai.answer(
+    messageRead([{ ...read({ times: ["09:00"] }), changes: 1 }, read({ name: "Vitamina D" })], {
+      removed: [2, 7],
+    }),
+  );
+  const response = await draft(token, {
+    text: "é às 9h, tira o segundo e põe vitamina D",
+    soFar: [read(), read({ name: "Metformina" })],
+    asked: { medicine: 1, about: "times" },
+  });
+  expect(medicineDraftsSchema.parse(await response.json())).toMatchObject({
+    drafts: [
+      { name: "Losartana", times: ["09:00"], changes: 1 },
+      { name: "Vitamina D", changes: null },
+    ],
+    removed: [2],
+    healthQuestion: false,
+  });
+  const prompt = server.ai.requests[0]?.prompt;
+  expect(prompt).toContain('2. {"name":"Metformina"');
+  expect(prompt).toContain("asked about medicine 1: what times it is taken at");
+  expect(await server.rowsIn("medicines")).toBe(0);
+});
+
+test("a change to a medicine that isn't in the conversation is a new one", async () => {
+  const token = await signUp();
+  server.ai.answer(messageRead([{ ...read(), changes: 3 }]));
+  expect(await draftsOf(await draft(token, { text: sentence }))).toMatchObject([{ changes: null }]);
+});
+
+test("a question about health comes back only as a question, with no words from the AI", async () => {
+  const token = await signUp();
+  server.ai.answer({
+    ...messageRead([], { healthQuestion: true }),
+    advice: "Pode tomar sim",
+  });
+  const response = await draft(token, { text: "Posso tomar ibuprofeno com losartana?" });
+  expect(await response.json()).toEqual({ drafts: [], removed: [], healthQuestion: true });
+});
+
+test("how often it is taken comes back as days the schedule can follow", async () => {
+  const token = await signUp();
+  const often = { every: 1, unit: "week", weekdays: [], daysOn: null, daysOff: null };
+  server.ai.answer(
+    messageRead([
+      read({ repeats: { ...often, weekdays: [4, 1, 1, 9] } }),
+      read({ repeats: { ...often, unit: "day", every: 2, weekdays: [1] } }),
+      read({ repeats: { ...often, unit: "day", daysOn: 21, daysOff: 7 } }),
+      read({ repeats: { ...often, unit: "day" } }),
+      read({ asNeeded: true, times: [], amount: null }),
+    ]),
+  );
+  const drafts = await draftsOf(await draft(token, { text: "cinco remédios" }));
+  expect(drafts.map(({ repeats, asNeeded }) => ({ repeats, asNeeded }))).toEqual([
+    { repeats: { every: 1, unit: "week", weekdays: [1, 4], cycle: null }, asNeeded: false },
+    { repeats: { every: 2, unit: "day", weekdays: [], cycle: null }, asNeeded: false },
+    {
+      repeats: { every: 1, unit: "day", weekdays: [], cycle: { onDays: 21, offDays: 7 } },
+      asNeeded: false,
+    },
+    { repeats: null, asNeeded: false },
+    { repeats: null, asNeeded: true },
+  ]);
+});
+
 test("ADD-6: past the monthly limit the next draft answers 429 with the reset date", async () => {
   const token = await signUp();
   server.limitAiTo(2);
-  server.ai.answer({ medicines: [read()] }, { medicines: [read()] }, { medicines: [read()] });
+  server.ai.answer(messageRead([read()]), messageRead([read()]), messageRead([read()]));
   expect((await draft(token, { text: sentence })).status).toBe(200);
   expect((await draft(token, { text: sentence })).status).toBe(200);
   expect(await errorOf(await draft(token, { text: sentence }))).toEqual({
@@ -262,7 +317,7 @@ test("ADD-6: past the monthly limit the next draft answers 429 with the reset da
   expect((await draft(other, { text: sentence })).status).toBe(200);
 
   clock.now = "2027-01-01T00:00:00.000Z";
-  server.ai.answer({ medicines: [read()] });
+  server.ai.answer(messageRead([read()]));
   expect((await draft(token, { text: sentence })).status).toBe(200);
 });
 
@@ -280,7 +335,7 @@ test("a model failure answers 503 ai_failed and doesn't use up the allowance", a
     status: 503,
     error: "ai_failed",
   });
-  server.ai.answer({ medicines: [read()] });
+  server.ai.answer(messageRead([read()]));
   expect((await draft(token, { text: sentence })).status).toBe(200);
 });
 
@@ -317,7 +372,7 @@ test("too many changes in a minute answer 429 too_many_changes before the model 
 test("ACC-6: deleting the account deletes its AI usage", async () => {
   const token = await signUp();
   const kept = await signUp("bia@example.com");
-  server.ai.answer({ medicines: [read()] }, { medicines: [read()] });
+  server.ai.answer(messageRead([read()]), messageRead([read()]));
   await draft(token, { text: sentence });
   await draft(kept, { text: sentence });
   expect(await server.rowsIn("ai_usage")).toBe(2);

@@ -1,3 +1,4 @@
+import { messageRead, read } from "@capshug/contracts/testing";
 import { QueryClient, type MutationOptions } from "@tanstack/react-query";
 import { expect, test } from "vitest";
 import { createLocalCapshugClient } from "./adapters/local.ts";
@@ -15,22 +16,7 @@ function localClient() {
 }
 
 async function losartana(client: ReturnType<typeof localClient>) {
-  client.ai.answer({
-    medicines: [
-      {
-        name: "Losartana Potássica",
-        strength: "50 mg",
-        form: "pill",
-        unit: "count",
-        amount: 1,
-        times: [],
-        everyHours: null,
-        courseDays: null,
-        boxSize: null,
-        notes: null,
-      },
-    ],
-  });
+  client.ai.answer(messageRead([read({ name: "Losartana Potássica" })]));
   const [draft] = (await client.draftMedicines({ text: "Losartana Potássica 50 mg" })).drafts;
   return client.createMedicine({
     id: client.newId(),

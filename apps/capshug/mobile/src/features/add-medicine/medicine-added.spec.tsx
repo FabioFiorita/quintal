@@ -1,5 +1,5 @@
 import { CapshugApiError } from "@capshug/client";
-import type { MedicineReading } from "@capshug/contracts";
+import { messageRead, read } from "@capshug/contracts/testing";
 import { translator } from "@capshug/i18n";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -11,28 +11,11 @@ import ReviewRoute from "../../app/medicines/add/review.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { AddMedicineFlow } from "../ai-add/flow.tsx";
 
-type Read = MedicineReading["medicines"][number];
-
 const t = translator("en");
 const sentence = "Losartana 50 mg, 1 comprimido às 8h e às 20h";
 const boxPhoto = "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8U";
 const button = (name: string) => page.getByRole("button", { name, exact: true });
 const textbox = (name: string) => page.getByRole("textbox", { name, exact: true });
-
-function read(name: string): Read {
-  return {
-    name,
-    strength: "50 mg",
-    form: "pill",
-    unit: "count",
-    amount: 1,
-    times: ["08:00"],
-    everyHours: null,
-    courseDays: null,
-    boxSize: null,
-    notes: null,
-  };
-}
 
 const byHand = (
   <AddMedicineFlow>
@@ -48,7 +31,6 @@ const photoStep = (
 const describeStep = (
   <AddMedicineFlow>
     <DescribeRoute />
-    <ReviewRoute />
   </AddMedicineFlow>
 );
 
@@ -64,7 +46,12 @@ afterEach(() => {
 describe("PLT-8: medicines added in analytics", () => {
   const { show } = useTestScreen();
 
-  async function confirm(label: string = t("aiAdd.confirm")) {
+  async function confirmInChat() {
+    await button(t("aiAdd.confirm")).click();
+    await expect.element(button(t("medicineChat.done"))).toBeVisible();
+  }
+
+  async function confirm(label: string) {
     await button(label).click();
     await expect.poll(routerNavigations).toContain("navigation.goBack");
   }
@@ -82,8 +69,7 @@ describe("PLT-8: medicines added in analytics", () => {
 
   test("a photo of a prescription records one medicine_added per medicine saved, as photo", async () => {
     const { analytics, photos } = await show(photoStep, {
-      before: async (local) =>
-        local.ai.answer({ medicines: [read("Losartana"), read("Metformina")] }),
+      before: async (local) => local.ai.answer(messageRead([read(), read({ name: "Metformina" })])),
     });
     photos.willPick("camera", { base64: boxPhoto });
     await button(t("aiAdd.takePhoto")).click();
@@ -98,11 +84,11 @@ describe("PLT-8: medicines added in analytics", () => {
 
   test("a typed sentence records created_via text", async () => {
     const { analytics, client } = await show(describeStep, {
-      before: async (local) => local.ai.answer({ medicines: [read("Losartana")] }),
+      before: async (local) => local.ai.answer(messageRead([read({ stock: 30 })])),
     });
-    await textbox(t("aiAdd.sentence")).fill(sentence);
-    await button(t("aiAdd.continue")).click();
-    await confirm();
+    await textbox(t("medicineChat.message")).fill(sentence);
+    await button(t("medicineChat.send")).click();
+    await confirmInChat();
     await expect
       .poll(analytics.read)
       .toContainEqual({ event: "medicine_added", properties: { created_via: "text" } });
@@ -112,13 +98,13 @@ describe("PLT-8: medicines added in analytics", () => {
   test("a dictated sentence records created_via voice, even after a word is corrected by typing", async () => {
     const { analytics, client } = await show(describeStep, {
       speech: { reply: { transcript: sentence } },
-      before: async (local) => local.ai.answer({ medicines: [read("Losartana")] }),
+      before: async (local) => local.ai.answer(messageRead([read({ stock: 30 })])),
     });
     await button(t("aiAdd.speak")).click();
-    await expect.element(textbox(t("aiAdd.sentence"))).toHaveValue(sentence);
-    await textbox(t("aiAdd.sentence")).fill(`${sentence}.`);
-    await button(t("aiAdd.continue")).click();
-    await confirm();
+    await expect.element(textbox(t("medicineChat.message"))).toHaveValue(sentence);
+    await textbox(t("medicineChat.message")).fill(`${sentence}.`);
+    await button(t("medicineChat.send")).click();
+    await confirmInChat();
     await expect
       .poll(analytics.read)
       .toContainEqual({ event: "medicine_added", properties: { created_via: "voice" } });
@@ -128,14 +114,14 @@ describe("PLT-8: medicines added in analytics", () => {
   test("a dictated sentence that is cleared and typed again counts as typed", async () => {
     const { analytics } = await show(describeStep, {
       speech: { reply: { transcript: sentence } },
-      before: async (local) => local.ai.answer({ medicines: [read("Losartana")] }),
+      before: async (local) => local.ai.answer(messageRead([read({ stock: 30 })])),
     });
     await button(t("aiAdd.speak")).click();
-    await expect.element(textbox(t("aiAdd.sentence"))).toHaveValue(sentence);
-    await textbox(t("aiAdd.sentence")).fill("");
-    await textbox(t("aiAdd.sentence")).fill(sentence);
-    await button(t("aiAdd.continue")).click();
-    await confirm();
+    await expect.element(textbox(t("medicineChat.message"))).toHaveValue(sentence);
+    await textbox(t("medicineChat.message")).fill("");
+    await textbox(t("medicineChat.message")).fill(sentence);
+    await button(t("medicineChat.send")).click();
+    await confirmInChat();
     await expect
       .poll(analytics.read)
       .toContainEqual({ event: "medicine_added", properties: { created_via: "text" } });

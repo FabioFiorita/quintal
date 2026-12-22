@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./app-version.json": "./src/app-version.json",
-    "./rules": "./src/rules.ts"
+    "./rules": "./src/rules.ts",
+    "./testing": "./src/drafts/testing.ts"
   },
   "scripts": {
     "typecheck": "tsc"

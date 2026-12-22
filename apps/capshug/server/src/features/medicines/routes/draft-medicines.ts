@@ -3,10 +3,11 @@ import {
   draftMedicinesSchema,
   draftsFromReading,
   medicineDraftsSchema,
-  medicineReadingRequest,
+  messageReadingRequest,
+  photoReadingRequest,
 } from "@capshug/contracts";
-import { createRoute } from "@hono/zod-openapi";
-import { generateForAccount } from "@quintal/ai/server";
+import { createRoute, z } from "@hono/zod-openapi";
+import { generateForAccount, type AiContext } from "@quintal/ai/server";
 import { describeErrors, jsonBody } from "@quintal/api/server";
 import { matchCatalog } from "../domain.ts";
 import { medicineRoutes } from "./shared.ts";
@@ -15,7 +16,7 @@ const route = createRoute({
   method: "post",
   path: "/medicines/drafts",
   description:
-    "Reads a sentence or a photo with AI and answers one draft per medicine found, each matched against the medicine catalog by its name and strength. Nothing is saved; the phone creates each medicine after the person confirms it.",
+    "Reads a message or a photo with AI and answers one draft per medicine found, each matched against the medicine catalog by its name and strength. A message can carry the medicines its conversation has put together so far, and then the answer holds only what the message adds, changes or removes. Neither the message nor a medicine is saved; the phone creates each medicine after the person confirms it.",
   request: { body: jsonBody(draftMedicinesSchema) },
   responses: {
     200: {
@@ -32,13 +33,21 @@ const route = createRoute({
   },
 });
 
+type Read = z.output<typeof draftMedicinesSchema>;
+
+function readWithAi(ai: AiContext, accountId: string, input: Read) {
+  return "photo" in input
+    ? generateForAccount(ai, accountId, photoReadingRequest(input.photo))
+    : generateForAccount(ai, accountId, messageReadingRequest(input));
+}
+
 export const draftMedicinesRoute = medicineRoutes("change").openapi(route, async (context) => {
   const input = context.req.valid("json");
-  const { drafts } = draftsFromReading(
-    await generateForAccount(context.env.ai, context.var.accountId, medicineReadingRequest(input)),
-  );
+  const reading = await readWithAi(context.env.ai, context.var.accountId, input);
+  const soFar = "soFar" in input ? input.soFar?.length : 0;
+  const read = draftsFromReading(reading, soFar);
   return context.json(
-    { drafts: await matchCatalog(context.env.catalog, drafts, input.region) },
+    { ...read, drafts: await matchCatalog(context.env.catalog, read.drafts, input.region) },
     200,
   );
 });
