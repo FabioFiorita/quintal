@@ -1,5 +1,6 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { z } from "zod";
+import { RefusedError } from "./errors.ts";
 import { createOfflineQueryClient, type OfflineProduct } from "./offline.ts";
 
 const send = { mutationKey: ["example", "send"], mutationFn: async () => "sent" };
@@ -27,4 +28,19 @@ test("refuses to start when nothing can send a change the product queues", () =>
   expect(() => createOfflineQueryClient(product, { checkSession, changes: [] })).toThrow(
     'Pass the options that send ["example","send"]',
   );
+});
+
+test("loading tries again quietly when the connection fails, and never when the server refuses", async () => {
+  const queryClient = createOfflineQueryClient(product, { checkSession, changes: [send] });
+  const load = (queryFn: () => Promise<string>) =>
+    queryClient.fetchQuery({ queryKey: ["example", queryFn], queryFn, retryDelay: 0 });
+  const weak = vi.fn(() => Promise.resolve("loaded"));
+  weak.mockRejectedValueOnce(new TypeError("Network request failed"));
+  await expect(load(weak)).resolves.toBe("loaded");
+  const refused = vi.fn(() =>
+    Promise.reject(new RefusedError("Example", 404, { error: "not_found" })),
+  );
+  await expect(load(refused)).rejects.toThrow("not_found");
+  expect(refused).toHaveBeenCalledOnce();
+  queryClient.clear();
 });
