@@ -1,18 +1,18 @@
 import { isRunningLow, type Medicine } from "@capshug/contracts";
-import { useRef } from "react";
-import { findNodeHandle, Pressable, View, type HostInstance } from "react-native";
+import { Pressable, View } from "react-native";
 import {
   AmountText,
   Bubbles,
   Button,
-  IconButton,
   Level,
+  MenuButton,
   StockText,
   SwipeRow,
   Text,
   useClock,
   useLanguage,
   useToday,
+  type MenuOption,
 } from "../../ui/index.ts";
 import type { MedicineActions } from "./actions.ts";
 import { packOf } from "./pack.ts";
@@ -93,21 +93,21 @@ export function StockSummary({
 export function MedicinePack({
   medicine,
   actions,
+  options,
   inGrid = false,
   onOpen,
   onActions,
 }: {
   medicine: Medicine;
   actions: MedicineActions;
+  options: readonly MenuOption[];
   inGrid?: boolean;
   onOpen: () => void;
-  onActions: (anchor?: number) => void;
+  onActions: () => void;
 }) {
   const { t, locale } = useLanguage();
   const { uses24hourClock } = useClock();
   const today = useToday();
-  const menuButton = useRef<HostInstance>(null);
-  const openMenu = () => onActions(findNodeHandle(menuButton.current));
   const low = isRunningLow(medicine);
   const paused = medicine.status === "paused";
   const stock = stockWords(t, locale, medicine);
@@ -137,7 +137,7 @@ export function MedicinePack({
             .filter(Boolean)
             .join(", ")}
           onPress={onOpen}
-          onLongPress={openMenu}
+          onLongPress={onActions}
           className="flex-1 gap-3 active:opacity-70"
         >
           <View className={`gap-0.5 ${inGrid ? "pr-11" : ""}`}>
@@ -152,15 +152,11 @@ export function MedicinePack({
             small={inGrid}
           />
         </Pressable>
-        <View
-          ref={menuButton}
-          collapsable={false}
-          className={inGrid ? "absolute -top-1 -right-2" : ""}
-        >
-          <IconButton
-            icon="more"
+        <View className={inGrid ? "absolute -top-1 -right-2" : ""}>
+          <MenuButton
             label={t("medicines.actions", { name: medicine.name })}
-            onPress={openMenu}
+            options={options}
+            onPress={onActions}
           />
         </View>
       </View>

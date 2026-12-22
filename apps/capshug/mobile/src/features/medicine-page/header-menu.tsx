@@ -1,14 +1,13 @@
 import { Stack } from "expo-router";
 import { useState } from "react";
 import { Platform } from "react-native";
-import { IconButton } from "../../ui/index.ts";
+import { IconButton, type MenuOption } from "../../ui/index.ts";
 import { ActionsSheet } from "../medicines/actions-sheet.tsx";
-import type { MedicineOption } from "../medicines/menu.ts";
 
 interface HeaderMenuProps {
   label: string;
   title: string;
-  options: readonly MedicineOption[];
+  options: readonly MenuOption[];
 }
 
 export function HeaderMenu(props: HeaderMenuProps) {

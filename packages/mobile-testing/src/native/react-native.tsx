@@ -556,28 +556,6 @@ export const Alert = {
   },
 };
 
-export const ActionSheetIOS = {
-  showActionSheetWithOptions(
-    { title, options }: { title?: string; options: string[] },
-    onChosen: (index: number) => void,
-  ) {
-    const sheet = document.createElement("div");
-    sheet.setAttribute("role", "dialog");
-    sheet.setAttribute("aria-label", title ?? "");
-    for (const [index, label] of options.entries()) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.textContent = label;
-      button.addEventListener("click", () => {
-        sheet.remove();
-        onChosen(index);
-      });
-      sheet.append(button);
-    }
-    document.body.append(sheet);
-  },
-};
-
 export const DevSettings = {
   reload: () => {},
 };

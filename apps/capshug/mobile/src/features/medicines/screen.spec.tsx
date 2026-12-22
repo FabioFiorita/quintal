@@ -240,17 +240,17 @@ describe("Capshug's Medicines screen", () => {
   });
 
   test.each([
-    { platform: "ios", closes: ["Cancel"] },
-    { platform: "android", closes: [] },
+    { platform: "ios", opens: "menu" },
+    { platform: "android", opens: "dialog" },
   ] as const)(
     "MED-6: pauses and resumes from the pack's actions, and archive takes it off the list, on $platform",
-    async ({ platform, closes }) => {
+    async ({ platform, opens }) => {
       setPlatform(platform);
       const { client } = await show(<MedicinesRoute />, {
         before: (client) => add(client, { name: "Clonazepam", form: "pill", stock: 20 }),
       });
       await card("Clonazepam").click();
-      const sheet = page.getByRole("dialog");
+      const sheet = page.getByRole(opens);
       expect(
         sheet
           .getByRole("button")
@@ -265,7 +265,6 @@ describe("Capshug's Medicines screen", () => {
         "Pause",
         "Archive",
         "Delete",
-        ...closes,
       ]);
       await sheet.getByRole("button", { name: "Pause" }).click();
       await page
@@ -276,11 +275,11 @@ describe("Capshug's Medicines screen", () => {
       await expect.element(page.getByText("20 of 20 pills left", { exact: true })).toBeVisible();
 
       await card("Clonazepam").click();
-      await page.getByRole("dialog").getByRole("button", { name: "Resume" }).click();
+      await page.getByRole(opens).getByRole("button", { name: "Resume" }).click();
       await expect.element(page.getByText("Stock runs out in 20 days")).toBeVisible();
 
       await card("Clonazepam").click();
-      await page.getByRole("dialog").getByRole("button", { name: "Archive" }).click();
+      await page.getByRole(opens).getByRole("button", { name: "Archive" }).click();
       await expect.element(page.getByText("No medicines yet")).toBeVisible();
       expect(await client.listMedicines()).toMatchObject([
         { name: "Clonazepam", status: "archived" },
@@ -326,7 +325,7 @@ describe("Capshug's Medicines screen", () => {
     });
     for (const action of ["Edit", "Treatment limit", "Pause"]) {
       await card("Losartana").click();
-      await page.getByRole("dialog").getByRole("button", { name: action, exact: true }).click();
+      await page.getByRole("menu").getByRole("button", { name: action, exact: true }).click();
     }
     await page
       .getByRole("alertdialog", { name: "Pause Losartana?" })
@@ -376,7 +375,7 @@ describe("Capshug's Medicines screen", () => {
       .element(page.getByRole("alert"))
       .toHaveTextContent("You're offline. Refills and other changes need a connection.");
     await card("Losartana").click();
-    await page.getByRole("dialog").getByRole("button", { name: "Archive" }).click();
+    await page.getByRole("menu").getByRole("button", { name: "Archive" }).click();
     await expect
       .element(page.getByRole("alertdialog"))
       .toHaveAccessibleName("This change needs a connection. Try again when you're back online.");

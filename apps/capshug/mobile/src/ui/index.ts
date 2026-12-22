@@ -81,6 +81,7 @@ export { useNow, useToday } from "./hooks/use-today.ts";
 export { LanguageProvider, useLanguage } from "./language.ts";
 export { AmountText, StockText } from "./stock-text.tsx";
 export { TabStack, useTabColors } from "./tab-stack.tsx";
+export { MenuButton, type MenuOption } from "./menu-button.tsx";
 export { FloatingBar } from "./floating-bar.tsx";
 export { Columns, Donut, StackedBar, Swatch, type ChartPart, type Column } from "./charts.tsx";
 export { CardMark, isCardGlyph, ReminderGlyph, type CardGlyph } from "./card-mark.tsx";

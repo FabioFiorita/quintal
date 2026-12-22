@@ -25,7 +25,7 @@ import { CountsFrom, OverTime, Outcomes, Spending } from "../reports/screen.tsx"
 import { doseStatusText, refillText } from "../history/wording.ts";
 import { formatDay } from "../medicines/course.ts";
 import { useMedicineActions, type MedicineActions } from "../medicines/actions.ts";
-import { medicineOptions } from "../medicines/menu.ts";
+import { medicineOptions } from "../medicines/options.ts";
 import { StockSummary } from "../medicines/medicine-pack.tsx";
 import { WithMedicine } from "../medicines/with-medicine.tsx";
 import { takesAsNeeded } from "../take-as-needed/eligible.ts";

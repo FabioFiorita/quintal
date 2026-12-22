@@ -130,7 +130,7 @@ describe("returning without a plan", () => {
     await page.getByRole("button", { name: "Editar" }).click();
     expect(routerNavigations()).toEqual(["/subscribe"]);
     await page.getByRole("button", { name: "Ações de Aspirina" }).click();
-    await page.getByRole("dialog").getByRole("button", { name: "Arquivar" }).click();
+    await page.getByRole("menu").getByRole("button", { name: "Arquivar" }).click();
     await expect
       .element(page.getByRole("button", { name: "Ações de Aspirina" }))
       .not.toBeInTheDocument();
@@ -197,9 +197,9 @@ describe("when the subscription ends", () => {
     await page.getByRole("button", { name: "Ações de Losartana" }).click();
     await page.getByRole("button", { name: "Editar" }).click();
     await page.getByRole("button", { name: "Ações de Losartana" }).click();
-    await page.getByRole("dialog").getByRole("button", { name: "Pausar" }).click();
+    await page.getByRole("menu").getByRole("button", { name: "Pausar" }).click();
     await page.getByRole("button", { name: "Ações de Losartana" }).click();
-    await page.getByRole("dialog").getByRole("button", { name: "Apagar" }).click();
+    await page.getByRole("menu").getByRole("button", { name: "Apagar" }).click();
     expect(routerNavigations()).toEqual(["/subscribe", "/subscribe", "/subscribe", "/subscribe"]);
     await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
   });
@@ -265,7 +265,7 @@ describe("when the subscription ends", () => {
       new CapshugApiError(503, { error: "subscription_check_failed" }),
     );
     await page.getByRole("button", { name: "Actions for Losartana" }).click();
-    await page.getByRole("dialog").getByRole("button", { name: "Archive" }).click();
+    await page.getByRole("menu").getByRole("button", { name: "Archive" }).click();
     await expect
       .element(
         page.getByRole("alertdialog", {

@@ -2,7 +2,7 @@ import { useIsOffline, useMedicines } from "@capshug/client";
 import type { Medicine } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { FlatList, Platform, View } from "react-native";
+import { FlatList, View } from "react-native";
 import {
   Button,
   CapsuleHeart,
@@ -21,7 +21,7 @@ import { ActionsSheet } from "./actions-sheet.tsx";
 import { useMedicineActions } from "./actions.ts";
 import { useTrackingAccess } from "../paywall/gate.ts";
 import { MedicinePack } from "./medicine-pack.tsx";
-import { medicineOptions, showSystemMenu } from "./menu.ts";
+import { medicineOptions } from "./options.ts";
 import { loadProblem } from "./problems.ts";
 
 function perRow(wide: boolean, roomy: boolean) {
@@ -47,18 +47,6 @@ export function MedicinesScreen() {
   const addMedicine = useTrackingAccess().add(() => router.navigate("/medicines/add"));
   const optionsOf = (medicine: Medicine) =>
     medicineOptions(t, medicine, actions, { offersRefill: true });
-  function openMenu(medicine: Medicine, anchor?: number) {
-    if (Platform.OS !== "ios") {
-      setActingOn(medicine.id);
-      return;
-    }
-    showSystemMenu({
-      title: medicine.name,
-      options: optionsOf(medicine),
-      cancelLabel: t("medicines.cancel"),
-      anchor,
-    });
-  }
 
   return (
     <>
@@ -91,8 +79,9 @@ export function MedicinesScreen() {
                   medicine={item}
                   inGrid={columns > 1}
                   actions={actions}
+                  options={optionsOf(item)}
                   onOpen={() => router.navigate(`/medicines/${item.id}`)}
-                  onActions={(anchor) => openMenu(item, anchor)}
+                  onActions={() => setActingOn(item.id)}
                 />
               )}
             </View>

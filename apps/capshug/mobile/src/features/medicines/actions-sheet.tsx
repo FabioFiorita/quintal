@@ -1,5 +1,4 @@
-import { Sheet, SheetOption, useLanguage } from "../../ui/index.ts";
-import type { MedicineOption } from "./menu.ts";
+import { Sheet, SheetOption, useLanguage, type MenuOption } from "../../ui/index.ts";
 
 export function ActionsSheet({
   title,
@@ -7,7 +6,7 @@ export function ActionsSheet({
   onClose,
 }: {
   title: string;
-  options: readonly MedicineOption[];
+  options: readonly MenuOption[];
   onClose: () => void;
 }) {
   const { t } = useLanguage();
