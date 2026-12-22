@@ -1,20 +1,26 @@
 import type { Locale } from "./locales.ts";
 
+function centDigits(value: number, locale: Locale): 0 | 2 {
+  return locale === "en" && Math.round(value * 100) % 100 === 0 ? 0 : 2;
+}
+
 export function amountInput(value: number, locale: Locale = "en"): string {
-  if (locale === "en") return String(value);
   return value.toLocaleString(locale, {
     useGrouping: false,
-    minimumFractionDigits: 2,
+    minimumFractionDigits: centDigits(value, locale),
     maximumFractionDigits: 20,
   });
 }
 
 export function numbers(locale: Locale, kind?: "amount"): (value: number) => string {
-  const format = new Intl.NumberFormat(locale, {
-    minimumFractionDigits: kind === "amount" && locale === "pt-BR" ? 2 : 0,
-    maximumFractionDigits: 2,
-  });
-  return (value) => format.format(value).replace("-", "−");
+  const formatWith = (minimumFractionDigits: 0 | 2) =>
+    new Intl.NumberFormat(locale, { minimumFractionDigits, maximumFractionDigits: 2 });
+  const plain = formatWith(0);
+  const cents = formatWith(2);
+  return (value) => {
+    const format = kind === "amount" && centDigits(value, locale) === 2 ? cents : plain;
+    return format.format(value).replace("-", "−");
+  };
 }
 
 export function itemPrices(locale: Locale) {

@@ -81,7 +81,7 @@ describe("quick add on the phone", () => {
 
   test.each([
     ["pt-BR", "Adicione um item", "Almoço 45, Uber 2 x 23,50", "92,00", "Uber, 2 × 23,50"],
-    ["en", "Add an item", "Lunch 45, Uber 2 x 23.50", "92", "Uber, 2 × 23.5"],
+    ["en", "Add an item", "Lunch 45, Uber 2 x 23.50", "92", "Uber, 2 × 23.50"],
   ] as const)(
     "a list with prices reads them and shows their sum in %s",
     async (locale, placeholder, typed, sum, uber) => {

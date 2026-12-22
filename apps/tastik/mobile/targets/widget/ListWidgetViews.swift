@@ -62,7 +62,8 @@ private func progress(of list: WidgetList, in locale: Locale) -> String {
 /// Amounts as the app writes them: always with cents in Portuguese, and only when there are any
 /// in English.
 private func amount(_ value: Double, in locale: Locale) -> String {
-  let cents = locale.language.languageCode == .portuguese ? 2 : 0
+  let whole = (value * 100).rounded().truncatingRemainder(dividingBy: 100) == 0
+  let cents = whole && locale.language.languageCode != .portuguese ? 0 : 2
   return value.formatted(.number.precision(.fractionLength(cents...2)).locale(locale))
 }
 

@@ -1,6 +1,7 @@
 import { NumberInput, NumberInputControl } from "@ui-sdk/react/number-input";
 import { useState } from "react";
 import { buttonVariants } from "@quintal/ui/shadcn/button";
+import { amountDigits } from "./amount-digits.ts";
 
 export function AmountInput({
   value,
@@ -39,7 +40,7 @@ export function AmountInput({
       min={min}
       max={max}
       step={0.01}
-      format={{ minimumFractionDigits: locale === "pt-BR" ? 2 : 0, maximumFractionDigits: 2 }}
+      format={{ ...amountDigits(locale), maximumFractionDigits: 2 }}
       onValueCommit={(next) => {
         setEditing(undefined);
         if (next !== null && next !== editing.value) editing.onCommit(next);

@@ -1,6 +1,7 @@
 import { NumberInput, NumberInputControl } from "@ui-sdk/react/number-input";
 import { useId } from "react";
 import { Field, FieldLabel } from "@quintal/ui/shadcn/field";
+import { amountDigits } from "./amount-digits.ts";
 
 export function NumberField({
   label,
@@ -31,10 +32,7 @@ export function NumberField({
         min={min}
         max={max}
         step={0.001}
-        format={{
-          minimumFractionDigits: amount && locale === "pt-BR" ? 2 : 0,
-          maximumFractionDigits: 3,
-        }}
+        format={{ ...(amount && amountDigits(locale)), maximumFractionDigits: 3 }}
         onValueChange={(next) => onValueChange(next)}
       >
         <NumberInputControl
