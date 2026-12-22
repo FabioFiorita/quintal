@@ -820,7 +820,7 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
 
 - Does: One demo per kind. You can tick, step, edit amounts, add and drag. In the trip, a Multi list, the Kanban item has the app's stage circle: it moves the item on and stops at Done. A ticked cost comes off the total, with the app's own rule (LST-13). "Try it. Nothing here is saved."
 - Surfaces: site
-- Check: verify-site --app tastik: drag a kanban card, step Toilet paper +4 → the progress and total update; in A trip, Book the cabin's half-filled circle → Done, ticked, and pressing again does nothing (`try-a-list/list.spec.ts`); in Splitting a bill, which opens at Total 53.5 with Meat ticked, tick Charcoal → Total 18.5; reload → reset.
+- Check: verify-site --app tastik: drag a kanban card, step Toilet paper +4 → the progress and total update; in A trip, Book the cabin's half-filled circle → Done, ticked, and pressing again does nothing (`try-a-list/list.spec.ts`); in Splitting a bill, which opens at Total 53.50 with Meat ticked, tick Charcoal → Total 18.50; reload → reset.
 
 ## Platform
 
