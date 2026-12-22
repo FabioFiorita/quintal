@@ -72,9 +72,7 @@ describe("the chat that adds a medicine", () => {
     await expect.element(said(sentence)).toBeVisible();
     await expect
       .element(
-        said(
-          "Losartana 50 mg. How many pills do you have now? Capshug warns you before you run out.",
-        ),
+        said("Losartana 50 mg. How many pills are left? Capshug warns you before they run out."),
       )
       .toBeVisible();
     await button("60").click();
@@ -86,7 +84,7 @@ describe("the chat that adds a medicine", () => {
     await button(t("aiAdd.confirm")).click();
     await expect.element(said(t("medicineChat.added"))).toBeVisible();
     await expect
-      .element(page.getByText(/^Losartana is on your list\. Next dose .*8:00.*\.$/))
+      .element(page.getByText(/^Losartana is on the list\. Next dose .*8:00.*\.$/))
       .toBeVisible();
     expect(await client.listMedicines()).toMatchObject([
       {
@@ -121,13 +119,13 @@ describe("the chat that adds a medicine", () => {
       },
     });
     await say("Losartana 50 mg de manhã e de noite");
-    await expect.element(said("Losartana 50 mg. What times do you take it?")).toBeVisible();
+    await expect.element(said("Losartana 50 mg. What times?")).toBeVisible();
     await expect.element(button(t("medicineChat.chooseTimes"))).toBeDisabled();
     await page.getByRole("checkbox").nth(5).click();
     await page.getByRole("checkbox").nth(2).click();
     await pick(pickerField(t("medicineChat.otherTime")), "13:30");
     await page.getByRole("button", { name: /^Use .*8:00.*1:30.*8:00/ }).click();
-    await expect.element(said("How much do you take each time?")).toBeVisible();
+    await expect.element(said("How much each time?")).toBeVisible();
     await button("1 capsule").click();
     await button(t("medicineChat.dontCount")).click();
     await button(t("aiAdd.confirm")).click();
@@ -175,7 +173,7 @@ describe("the chat that adds a medicine", () => {
     await say("Losartana");
     await button(t("medicineChat.onlyWhenNeeded")).click();
     await button(t("aiAdd.confirm")).click();
-    await expect.element(said("Losartana is on your list.")).toBeVisible();
+    await expect.element(said("Losartana is on the list.")).toBeVisible();
     expect(await client.listMedicines()).toMatchObject([{ schedules: [{ kind: "as_needed" }] }]);
   });
 
@@ -190,9 +188,7 @@ describe("the chat that adds a medicine", () => {
       },
     });
     await say("Xarope às 8h e às 20h");
-    await expect
-      .element(said("Xarope 50 mg. How much do you take each time, in mL?"))
-      .toBeVisible();
+    await expect.element(said("Xarope 50 mg. How much each time, in mL?")).toBeVisible();
     await say("7.5");
     await say("100");
     await button(t("aiAdd.confirm")).click();
@@ -477,7 +473,7 @@ describe("the chat that adds a medicine", () => {
     });
     await message().fill(sentence);
     tapKeepingFocus(button(t("medicineChat.send")));
-    await expect.element(said("Losartana 50 mg. How much do you take each time?")).toBeVisible();
+    await expect.element(said("Losartana 50 mg. How much each time?")).toBeVisible();
     await expect.element(message()).not.toHaveFocus();
     await message().click();
     await expect.element(message()).toHaveFocus();
