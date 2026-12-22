@@ -24,7 +24,9 @@ import { loadFailure, saveFailure } from "../saving.ts";
 import { Alert, AlertAction, AlertDescription } from "@quintal/ui/shadcn/alert";
 import { Button } from "@quintal/ui/web";
 import { buttonVariants } from "@quintal/ui/shadcn/button";
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@quintal/ui/shadcn/empty";
 import { useMinWidth, workspaceWidths } from "../../ui/hooks/media-query.ts";
+import { TallyPicture } from "../../ui/tally.tsx";
 import { ListTotal } from "./list-total.tsx";
 import { WorkspacePage } from "../workspace/page.tsx";
 import { AddItemForm } from "./add-item-form.tsx";
@@ -317,11 +319,20 @@ function ListItems({
 }) {
   const { t } = useLanguage();
   if (items.length === 0) {
-    const unseen = filtered ? "tags.noMatches" : "list.allHidden";
+    const untouched = list.items.length === 0;
+    if (filtered && !untouched) {
+      return <p className="px-4 py-6 text-muted-foreground">{t("tags.noMatches")}</p>;
+    }
     return (
-      <p className="px-4 py-6 text-muted-foreground">
-        {t(list.items.length === 0 ? "list.empty" : unseen)}
-      </p>
+      <Empty className="min-h-72 flex-none">
+        <TallyPicture />
+        <EmptyHeader>
+          <EmptyTitle>{t(untouched ? "list.empty" : "list.allHidden")}</EmptyTitle>
+          <EmptyDescription>
+            {t(untouched ? "list.emptyHint" : "list.allHiddenHint")}
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
     );
   }
   if (selected !== null) {

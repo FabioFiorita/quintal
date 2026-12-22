@@ -117,7 +117,7 @@ describe("choosing free lists after importing Tastik 4", () => {
     await button("More actions").click();
     await page.getByRole("menuitem", { name: "Delete list" }).click();
     await button("Delete").click();
-    await expect.element(page.getByText("No lists yet. Make your first one.")).toBeVisible();
+    await expect.element(page.getByText("No lists yet")).toBeVisible();
     await button("New list").first().click();
     await page.getByRole("textbox", { name: "Name", exact: true }).fill("New garden");
     expect(button("Cart").query()).toBeNull();

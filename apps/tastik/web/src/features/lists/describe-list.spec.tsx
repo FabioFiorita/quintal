@@ -129,7 +129,7 @@ describe("Describe a list", () => {
     expect(page.getByRole("alert").query()).toBeNull();
   });
 
-  test("holds the description and the Create button while Tastik makes the list, and makes it once", async () => {
+  test("shows the description being read while Tastik makes the list, with nothing to press twice", async () => {
     let release: () => void = () => undefined;
     const client = open("/", {
       before: (local) => {
@@ -138,13 +138,13 @@ describe("Describe a list", () => {
       },
     });
     await describeList("Packing for a beach weekend");
-    const create = page.getByRole("button", { name: "Create", exact: true });
-    await expect.element(create).toBeDisabled();
-    await expect.element(create).toHaveAttribute("aria-busy", "true");
+    await expect.element(page.getByText("Packing for a beach weekend")).toBeVisible();
     await expect
-      .element(page.getByRole("textbox", { name: "Description" }))
-      .toHaveAttribute("readonly");
-    page.getByRole("textbox", { name: "Description" }).element().closest("form")?.requestSubmit();
+      .element(page.getByRole("progressbar", { name: "Making your list" }))
+      .toBeInTheDocument();
+    await expect.element(page.getByText("Thinking of the items")).toBeVisible();
+    expect(page.getByRole("button", { name: "Create", exact: true }).query()).toBeNull();
+    expect(document.documentElement.scrollWidth).toBe(320);
     release();
     await expect.element(heading()).toHaveTextContent("Beach weekend");
     expect(await client.listLists()).toHaveLength(1);

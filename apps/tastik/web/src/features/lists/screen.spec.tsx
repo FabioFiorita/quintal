@@ -118,7 +118,7 @@ describe("the lists screen on a phone", () => {
     await page.getByRole("menuitem", { name: "Delete list" }).click();
     await expect.element(page.getByRole("alertdialog", { name: "Delete Old list?" })).toBeVisible();
     await page.getByRole("button", { name: "Delete", exact: true }).click();
-    await expect.element(page.getByText("No lists yet. Make your first one.")).toBeVisible();
+    await expect.element(page.getByText("No lists yet")).toBeVisible();
     expect(await client.listLists()).toEqual([]);
   });
 
@@ -146,7 +146,7 @@ describe("the lists screen on a phone", () => {
     await client.updatePreferences({ lastListId: packing?.id ?? null });
     await client.deleteList(packing?.id ?? "");
     release();
-    await expect.element(page.getByText("No lists yet. Make your first one.")).toBeVisible();
+    await expect.element(page.getByText("No lists yet")).toBeVisible();
     await expect.element(heading()).toHaveTextContent("Your lists");
   });
 
@@ -161,7 +161,7 @@ describe("the lists screen on a phone", () => {
     open("/", { before: (client) => client.failNext("listLists", new Error("Offline")) });
     await expect.element(page.getByText("Your lists didn't load.")).toBeVisible();
     await page.getByRole("button", { name: "Try again" }).click();
-    await expect.element(page.getByText("No lists yet. Make your first one.")).toBeVisible();
+    await expect.element(page.getByText("No lists yet")).toBeVisible();
   });
 
   test("keeps the lists on screen when the connection drops while they refresh", async () => {

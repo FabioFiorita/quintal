@@ -77,3 +77,4 @@ export { TextField } from "./text-field.tsx";
 export { TextLink } from "./text-link.tsx";
 export { UpdateRequired } from "./update-required.tsx";
 export { readableWidth, useRoomyScreen, useWideScreen } from "./wide-screen.ts";
+export { SentenceBeingRead, WaitingPanel } from "./waiting-panel.tsx";

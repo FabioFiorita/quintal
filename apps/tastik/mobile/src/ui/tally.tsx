@@ -1,7 +1,7 @@
 import { View } from "react-native";
 import Svg from "react-native-svg";
 import { useCSSVariable } from "uniwind";
-import { DrawnStroke } from "@quintal/ui/mobile";
+import { DrawnStroke, useBeats } from "@quintal/ui/mobile";
 
 const strokes = [347, 457, 567, 677];
 
@@ -41,4 +41,8 @@ export function Tally({ count, width = 88 }: { count: number; width?: number }) 
       </Svg>
     </View>
   );
+}
+
+export function TallyPicture() {
+  return <Tally count={useBeats(strokes.length + 1, 160)} width={56} />;
 }

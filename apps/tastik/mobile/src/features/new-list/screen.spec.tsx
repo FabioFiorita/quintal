@@ -61,6 +61,25 @@ describe("a new list on the phone", () => {
     );
   });
 
+  test("shows the description being read while Tastik makes the list", async () => {
+    let release: () => void = () => undefined;
+    await show(<NewListScreen />, {
+      before: async (local) => {
+        local.ai.answer(beachWeekend);
+        release = local.holdNext("describeList");
+      },
+    });
+    await describeList("Packing for a beach weekend");
+    await expect.element(page.getByText("Packing for a beach weekend")).toBeVisible();
+    await expect
+      .element(page.getByRole("progressbar", { name: "Making your list" }))
+      .toBeInTheDocument();
+    await expect.element(page.getByText("Thinking of the items")).toBeVisible();
+    expect(page.getByRole("button", { name: english.create, exact: true }).query()).toBeNull();
+    release();
+    await expect.poll(routerNavigations).toHaveLength(1);
+  });
+
   test("says AI features aren't available when the model fails, and a list can still be named", async () => {
     const { client } = await show(<NewListScreen />);
     await describeList("Packing for a beach weekend");
@@ -71,6 +90,9 @@ describe("a new list on the phone", () => {
         ),
       )
       .toBeVisible();
+    await expect
+      .element(page.getByRole("textbox", { name: english.description }))
+      .toHaveValue("Packing for a beach weekend");
     expect(await client.listLists()).toEqual([]);
     expect(routerNavigations()).toEqual([]);
     await nameByHand();

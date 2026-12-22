@@ -704,6 +704,7 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
 - Does: "Packing for a beach weekend" becomes a ready list: name, kind, icon and 4–12 items.
 - Surfaces: web, ios, desktop, server
 - Check: the local model returns a list → it opens with its items.
+  - web and phone: while the list is being made, the description shows with a moving bar and the current step, and Create is gone, so it can't be made twice.
   - web and phone: a model error → AI features aren't available right now, and the list can be made by name; past the cap → the day the cap resets.
 
 ### AI-9 Dictation in the add field

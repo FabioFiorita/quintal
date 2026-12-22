@@ -3,7 +3,15 @@ import { describeListSchema, type ListKind } from "@tastik/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useIntegrations } from "../../integrations/provider.ts";
-import { ActionScreen, Choice, MainAction, TextField, useLanguage } from "../../ui/index.ts";
+import {
+  ActionScreen,
+  Choice,
+  MainAction,
+  SentenceBeingRead,
+  TextField,
+  useLanguage,
+  WaitingPanel,
+} from "../../ui/index.ts";
 import { useAiConsent, useAiFeatures } from "../ai/consent.ts";
 import { useDictationField } from "../dictation/field.tsx";
 import { ListFields, useListFields } from "../lists/list-fields.tsx";
@@ -11,6 +19,7 @@ import { aiProblemMessage, changeProblem } from "../lists/problems.ts";
 
 const ways = ["describe", "name"] as const;
 type Way = (typeof ways)[number];
+const expectedDescription = 5000;
 
 export function NewListScreen() {
   const { t, locale } = useLanguage();
@@ -71,6 +80,21 @@ export function NewListScreen() {
         onSuccess: open,
         onError: (error) => setProblem(changeProblem(t, error, "app.unexpectedError")),
       },
+    );
+  }
+
+  if (describeList.isPending || describeList.isSuccess) {
+    return (
+      <ActionScreen>
+        <WaitingPanel
+          title={t("describing.title")}
+          steps={[t("describing.items"), t("describing.look"), t("describing.saving")]}
+          expected={expectedDescription}
+          done={describeList.isSuccess}
+        >
+          <SentenceBeingRead text={describeList.variables.description} />
+        </WaitingPanel>
+      </ActionScreen>
     );
   }
 

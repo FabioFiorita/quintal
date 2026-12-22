@@ -1,5 +1,6 @@
 import { cn } from "cn";
 import { motion, useReducedMotion } from "motion/react";
+import { useBeats } from "./beats.ts";
 
 const strokes = [347, 457, 567, 677];
 
@@ -46,4 +47,8 @@ export function Tally({ count, className }: { count: number; className?: string 
       ) : null}
     </svg>
   );
+}
+
+export function TallyPicture() {
+  return <Tally count={useBeats(strokes.length + 1, 160)} className="h-12" />;
 }

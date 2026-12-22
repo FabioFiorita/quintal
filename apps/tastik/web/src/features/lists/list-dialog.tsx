@@ -36,6 +36,7 @@ import {
 import { ListGlyph, ToneDot } from "../../ui/list-badge.tsx";
 import { RadioChoice } from "../../ui/radio-choice.tsx";
 import { SwitchField } from "../../ui/switch-field.tsx";
+import { WaitingPanel } from "../../ui/waiting-panel.tsx";
 import { Button, fieldErrors, hasError, TextField } from "@quintal/ui/web";
 import { FieldLegend, FieldSet } from "@quintal/ui/shadcn/field";
 import { Input } from "@quintal/ui/shadcn/input";
@@ -46,6 +47,7 @@ import { aiFailure, saveFailure } from "../saving.ts";
 
 const ways = ["describe", "name"] as const;
 type Way = (typeof ways)[number];
+const expectedDescription = 5000;
 
 export function ListDialog({
   list,
@@ -154,7 +156,7 @@ function useListCreation(onDone: () => void) {
       creation.mutate({ id: newId(), ...list }, { onSuccess: show }),
     describe: (text: string) =>
       description.mutate({ id: newId(), description: text }, { onSuccess: show }),
-    describing: description.isPending,
+    describing: description.isPending ? description.variables.description : undefined,
     forgetDescription: () => {
       if (description.isError) description.reset();
     },
@@ -273,7 +275,6 @@ function Description({
             ref={field}
             name={typed.name}
             value={typed.state.value}
-            readOnly={creation.describing}
             onChange={(event) => {
               typed.handleChange(event.currentTarget.value);
               dictation.dismiss();
@@ -377,6 +378,22 @@ function ListForm(props: ListFormProps) {
   const canCustomize = !freeLists || list?.role === "editor";
   const titleId = useId();
   const problem = describing ? (failure.describing ?? dictation.problem) : failure.creating;
+
+  if (creation.describing !== undefined) {
+    return (
+      <>
+        <DialogHeader>
+          <DialogTitle>{t("lists.new")}</DialogTitle>
+        </DialogHeader>
+        <WaitingPanel
+          sentence={creation.describing}
+          title={t("describing.title")}
+          steps={[t("describing.items"), t("describing.look"), t("describing.saving")]}
+          expected={expectedDescription}
+        />
+      </>
+    );
+  }
 
   return (
     <>
