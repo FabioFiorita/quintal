@@ -1,5 +1,4 @@
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
-import { useList } from "@tastik/client";
 import { createLocalTastikClient, createLocalTastikWorld } from "@tastik/client/local";
 import type React from "react";
 import { describe, expect, test } from "vitest";

@@ -57,7 +57,6 @@ export function SearchScreen() {
         hideWhenScrolling={false}
         obscureBackground={false}
         placeholder={t("search.label")}
-        cancelButtonText={t("list.cancel")}
         onChangeText={({ nativeEvent }) => setText(nativeEvent.text)}
         onCancelButtonPress={leave}
         onClose={leave}

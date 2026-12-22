@@ -5,11 +5,10 @@ import { useTestScreen } from "../../testing/screen.tsx";
 import { SearchScreen } from "./screen.tsx";
 
 const wording = {
-  en: { field: "Search lists, items and tags", none: "Nothing matches “zebra”.", cancel: "Cancel" },
+  en: { field: "Search lists, items and tags", none: "Nothing matches “zebra”." },
   "pt-BR": {
     field: "Buscar listas, itens e etiquetas",
     none: "Nada corresponde a “zebra”.",
-    cancel: "Cancelar",
   },
 } as const;
 
@@ -31,7 +30,7 @@ describe("searching on the phone", () => {
       expect(routerNavigations().at(-1)).toMatch(/^\/lists\/[^/]+\/items\/[^/]+$/);
       await field.fill("zebra");
       await expect.element(page.getByText(words.none)).toBeVisible();
-      await page.getByRole("button", { name: words.cancel }).click();
+      await page.getByRole("button", { name: "Cancel" }).click();
       expect(routerNavigations().at(-1)).toBe("/");
     },
   );

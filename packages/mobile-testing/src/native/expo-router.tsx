@@ -149,12 +149,10 @@ function ToolbarMenuAction({
 
 function SearchBar({
   placeholder,
-  cancelButtonText,
   onChangeText,
   onCancelButtonPress,
 }: {
   placeholder?: string;
-  cancelButtonText?: string;
   onChangeText?: (event: { nativeEvent: { text: string } }) => void;
   onCancelButtonPress?: () => void;
 }) {
@@ -166,7 +164,7 @@ function SearchBar({
         onChange={({ target }) => onChangeText?.({ nativeEvent: { text: target.value } })}
       />
       <button type="button" onClick={onCancelButtonPress}>
-        {cancelButtonText}
+        Cancel
       </button>
     </>
   );
