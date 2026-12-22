@@ -315,6 +315,7 @@ function stackRoutes() {
 }
 
 const navigation = {
+  addListener: () => noCleanup,
   goBack: () => remove("navigation.goBack"),
   isFocused: () => history.focused ?? true,
   getState: () => {

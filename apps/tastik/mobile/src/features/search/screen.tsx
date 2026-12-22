@@ -1,8 +1,18 @@
 import type { SearchResult } from "@tastik/contracts";
-import { Stack, useRouter } from "expo-router";
-import { useState } from "react";
-import { View } from "react-native";
-import { Card, Icon, ListMark, ListScreen, Text, useGoBack, useLanguage } from "../../ui/index.ts";
+import { Stack, useNavigation, useRouter, type NativeStackNavigationProp } from "expo-router";
+import { useRef, useState } from "react";
+import { Platform, View } from "react-native";
+import type { SearchBarCommands } from "react-native-screens";
+import {
+  Card,
+  Icon,
+  ListMark,
+  ListScreen,
+  Text,
+  useGoBack,
+  useLanguage,
+  useWhileMounted,
+} from "../../ui/index.ts";
 import { resultKey, useResultText, useSearchResults } from "./results.ts";
 
 function ResultCard({ result }: { result: SearchResult }) {
@@ -42,15 +52,30 @@ function ResultCard({ result }: { result: SearchResult }) {
   );
 }
 
+function useFocusOnceOpen() {
+  const navigation = useNavigation<NativeStackNavigationProp<Record<string, undefined>>>();
+  const field = useRef<SearchBarCommands>(null);
+  useWhileMounted(() => {
+    const stop = navigation.addListener("transitionEnd", () => {
+      stop();
+      if (Platform.OS === "ios") field.current?.focus();
+    });
+    return stop;
+  });
+  return field;
+}
+
 export function SearchScreen() {
   const { t } = useLanguage();
   const leave = useGoBack();
+  const field = useFocusOnceOpen();
   const [text, setText] = useState("");
   const { results, more, message } = useSearchResults(text);
 
   return (
     <>
       <Stack.SearchBar
+        ref={field}
         autoFocus
         autoCapitalize="none"
         placement="stacked"
