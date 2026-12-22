@@ -26,6 +26,17 @@ export function newListScreen({
   return firstList ? "/first-list" : "/new-list";
 }
 
+function accountAtEntry({
+  subscription,
+  lists,
+  invitations,
+  v4ActiveLists,
+}: Pick<EntryFacts, "subscription" | "lists" | "invitations" | "v4ActiveLists">) {
+  return subscription && lists && invitations
+    ? { subscription, lists, invitations, v4ActiveLists }
+    : undefined;
+}
+
 export function entry({
   signedIn,
   verified,
@@ -41,27 +52,23 @@ export function entry({
   const ready = signedIn && verified;
   const imports = ready && importing;
   const account =
-    ready && subscription && lists && invitations
-      ? { subscription, lists, invitations, v4ActiveLists }
+    ready && !imports
+      ? accountAtEntry({ subscription, lists, invitations, v4ActiveLists })
       : undefined;
   const welcomesBack = !signedIn && returning;
   const welcomes =
     !signedIn ||
     (unconfirmed && reachedAccount) ||
-    (!imports && account !== undefined && opensOnOnboarding(account, reachedAccount));
+    (account !== undefined && opensOnOnboarding(account, reachedAccount));
   const confirmsEmail = unconfirmed && !welcomes;
-  const paywall = !imports && account !== undefined && !welcomes && opensOnPaywall(account);
-  const firstScreen = !signedIn
-    ? "/welcome"
-    : confirmsEmail
-      ? "/verify-email"
-      : imports
-        ? "/import"
-        : welcomes
-          ? "/welcome"
-          : paywall
-            ? "/subscribe"
-            : "/";
+  const paywall = account !== undefined && !welcomes && opensOnPaywall(account);
+  function firstScreen() {
+    if (!signedIn) return "/welcome";
+    if (confirmsEmail) return "/verify-email";
+    if (imports) return "/import";
+    if (welcomes) return "/welcome";
+    return paywall ? "/subscribe" : "/";
+  }
   return {
     signsIn: !signedIn,
     confirmsEmail,
@@ -70,6 +77,6 @@ export function entry({
     imports,
     welcomes,
     welcomesBack,
-    firstScreen,
+    firstScreen: firstScreen(),
   } as const;
 }

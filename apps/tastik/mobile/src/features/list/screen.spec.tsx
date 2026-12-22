@@ -351,6 +351,24 @@ describe("a list on the phone", () => {
     await expect.element(page.getByText("Lawn")).not.toBeInTheDocument();
   });
 
+  test("keeps saying why a change failed when the person starts selecting", async () => {
+    await show(<FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />, {
+      lists: [{ name: "Chores", kind: "simple", items: [{ name: "Dishes" }] }],
+      before: async (local) => {
+        local.updateItem = async () => {
+          throw new TastikApiError(403, { error: "forbidden" });
+        };
+      },
+    });
+    const failure = page.getByText("Only the list owner can make this change.");
+    await page.getByRole("checkbox", { name: "Dishes" }).click();
+    await expect.element(failure).toBeVisible();
+    await page.getByRole("button", { name: "More actions" }).click();
+    await page.getByRole("button", { name: "Select items" }).click();
+    await expect.element(page.getByRole("button", { name: "Select Dishes" }).first()).toBeVisible();
+    await expect.element(failure).toBeVisible();
+  });
+
   test("says the files stay with the originals before duplicating a selection that has some", async () => {
     const ids = { list: "" };
     const { client } = await show(
