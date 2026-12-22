@@ -329,6 +329,7 @@ function useJourney({
   }
 
   function apply(move: Move) {
+    if (move.journey.position !== journey.position) window.scrollTo(0, 0);
     keep(move.journey);
     for (const event of move.events) onEvent(event);
   }

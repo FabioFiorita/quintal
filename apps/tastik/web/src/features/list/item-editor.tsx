@@ -95,6 +95,7 @@ export function ItemEditor({
   return (
     <Dialog
       open={editing !== null}
+      closeOnOutsidePress={false}
       onOpenChange={(open) => {
         if (!open) close();
       }}

@@ -97,6 +97,16 @@ describe.each([1280, 320])("putting a list together in a chat at %i pixels", (wi
     });
   });
 
+  test("a click outside keeps the chat and its list", async () => {
+    open("/", { before: (local) => local.ai.answer(beach, longer) });
+    await openChat();
+    await say("Packing for a beach weekend");
+    await expect.element(listCard("Beach weekend")).toBeVisible();
+    await userEvent.click(document.body, { position: { x: 2, y: 2 }, force: true });
+    await say("A week");
+    await expect.element(listCard("Beach week").getByText("Book")).toBeVisible();
+  });
+
   test("a double click on an example asks once", async () => {
     const sent: ListMessage[] = [];
     open("/", {
