@@ -46,11 +46,11 @@ private func inlineText(_ open: OpenDoses) -> String {
     .joined(separator: " · ")
 }
 
-/// "Tomorrow · Mãe", whichever of the two apply. The day comes first so a long name can't cut it.
+/// "Tomorrow, Mãe", whichever of the two apply. The day comes first so a long name can't cut it.
 private func detailText(_ dose: WidgetDose, in open: OpenDoses) -> String? {
   let details = [open.isTomorrow(dose) ? String(localized: "widget.tomorrow") : nil, dose.person]
     .compactMap { $0 }
-  return details.isEmpty ? nil : details.joined(separator: " · ")
+  return details.isEmpty ? nil : details.joined(separator: ", ")
 }
 
 private func moreText(_ more: Int) -> String {
