@@ -599,9 +599,9 @@ New customers need a subscription. The yearly plan offers a free week to eligibl
 
 ### STK-7 How much the first stock is
 
-- Does: The form asks how many come in a full box and how many you have now, which starts at the full box, so a new box needs nothing else typed. Leaving how many you have empty means "not counting", rather than 0, so Take still works. The edit form changes the box size. When counting starts without a box size, the stock it starts with is the box.
+- Does: The form asks how many come in a full box and how many are left, which starts at the full box, so a new box needs nothing else typed. Leaving that empty means "not counting", rather than 0, so Take still works. The edit form changes the box size. When counting starts without a box size, the stock it starts with is the box.
 - Surfaces: ios, server
-- Check: phone: save without stock → Take works, and the pack shows "not counting". A box of 30 → how many you have now shows 30; change it to 14 → saved as 14 of a box of 30. Edit → box 28 → saved, the stock unchanged.
+- Check: phone: save without stock → Take works, and the pack shows "not counting". A box of 30 → how many are left shows 30; change it to 14 → saved as 14 of a box of 30. Edit → box 28 → saved, the stock unchanged.
   - server: 14 in stock with a box of 30 → stock 14, box 30; 10 with no box → box 10; a refill of 30 on one not counting → stock 30, box 30; an edit changes the box and leaves the stock.
 
 ## Pause, archive and treatment end
