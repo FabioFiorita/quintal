@@ -1,5 +1,4 @@
-import { View } from "react-native";
-import { Button, Text, useLanguage } from "../../ui/index.ts";
+import { Button, Notice, Text, useLanguage } from "../../ui/index.ts";
 import { openPaywall } from "../paywall/refusal.ts";
 
 export function SubscriptionEnded({
@@ -37,15 +36,12 @@ export function SubscriptionEnded({
           ? t("paywall.endedStopped")
           : t("paywall.endedBody", { date });
   return (
-    <View className="gap-3 rounded-2xl border border-border bg-card px-4 py-3">
-      <View className="gap-1">
-        <Text variant="label">
-          {t(overLimit ? "paywall.basic" : neverSubscribed ? "paywall.noPlan" : "paywall.ended")}
-        </Text>
-        <Text variant="quiet">{body}</Text>
-        {overLimit ? <Text variant="quiet">{t("paywall.hadPro")}</Text> : null}
-      </View>
-      <Button label={t("paywall.subscribe")} onPress={openPaywall} />
-    </View>
+    <Notice
+      title={t(overLimit ? "paywall.basic" : neverSubscribed ? "paywall.noPlan" : "paywall.ended")}
+      actions={<Button label={t("paywall.subscribe")} onPress={openPaywall} />}
+    >
+      <Text variant="quiet">{body}</Text>
+      {overLimit ? <Text variant="quiet">{t("paywall.hadPro")}</Text> : null}
+    </Notice>
   );
 }
