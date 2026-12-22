@@ -4,4 +4,4 @@ export { aiErrorBody, aiErrorStatus, type AiAllowance, type AiUsageStore } from 
 export { createLocalAiModel, type LocalAiModel, type LocalAnswer } from "./local.ts";
 export { generateAllForAccount, generateForAccount, type AiContext } from "./model.ts";
 export { aiUsageStore } from "./store.ts";
-export { createClaudeModel, type AiTokens } from "./tanstack.ts";
+export { createClaudeModel } from "./tanstack.ts";

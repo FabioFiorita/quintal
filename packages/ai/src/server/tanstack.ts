@@ -7,15 +7,6 @@ import type { AiModel, AiRequest } from "../models/model.ts";
 const claudeModel = "claude-haiku-5-5";
 const defaultMaxAnswerTokens = 16_000;
 
-export interface AiTokens {
-  input: number;
-  output: number;
-}
-
-interface ClaudeOptions {
-  onTokens?: (tokens: AiTokens) => void;
-}
-
 function userMessage(request: AiRequest<unknown>) {
   return {
     role: "user" as const,
@@ -33,7 +24,7 @@ function outOfCredit(cause: unknown) {
   return cause instanceof Error && /credit balance is too low/i.test(cause.message);
 }
 
-function createTanStackModel(adapter: AnyTextAdapter, { onTokens }: ClaudeOptions): AiModel {
+function createTanStackModel(adapter: AnyTextAdapter): AiModel {
   return {
     async generate(request) {
       try {
@@ -50,12 +41,6 @@ function createTanStackModel(adapter: AnyTextAdapter, { onTokens }: ClaudeOption
             {
               onFinish: (_context, finished) => {
                 finishReason = finished.finishReason;
-                if (finished.usage) {
-                  onTokens?.({
-                    input: finished.usage.promptTokens,
-                    output: finished.usage.completionTokens,
-                  });
-                }
               },
             },
           ],
@@ -77,11 +62,8 @@ const modelWithoutKey: AiModel = {
   generate: () => Promise.reject(new AiError("ai_failed")),
 };
 
-export function createClaudeModel(
-  apiKey: string | undefined,
-  options: ClaudeOptions = {},
-): AiModel {
+export function createClaudeModel(apiKey: string | undefined): AiModel {
   const key = apiKey?.trim();
   if (!key) return modelWithoutKey;
-  return createTanStackModel(createAnthropicChat(claudeModel, key), options);
+  return createTanStackModel(createAnthropicChat(claudeModel, key));
 }

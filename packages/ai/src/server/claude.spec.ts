@@ -137,13 +137,6 @@ test("an answer may use 16,000 tokens unless the request sets its own maximum", 
   expect(claude.maxTokens).toEqual([16_000, 2_000]);
 });
 
-test("the tokens each request used can be read", async () => {
-  claude.answers.push(streamed('{"ok":true}'));
-  const onTokens = vi.fn();
-  await createClaudeModel("claude-key", { onTokens }).generate(okRequest);
-  expect(onTokens.mock.calls).toEqual([[{ input: 1, output: 1 }]]);
-});
-
 describe("the Claude model's key", () => {
   test("goes to Anthropic in the request header", async () => {
     claude.answers.push(streamed('{"ok":true}'));
