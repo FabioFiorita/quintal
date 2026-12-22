@@ -21,6 +21,8 @@ describe("numbers", () => {
     expect(amount(0)).toBe("0");
     expect(amount(0.1 + 0.2)).toBe("0.30");
     expect(amount(11.999)).toBe("12");
+    expect(amount(0.5 * 17.99)).toBe("9");
+    expect(amount(0.5 * -23.99)).toBe("−12");
     expect(amountInput(12)).toBe("12");
     expect(amountInput(-1500.5)).toBe("-1500.50");
     expect(amountInput(1.125)).toBe("1.125");

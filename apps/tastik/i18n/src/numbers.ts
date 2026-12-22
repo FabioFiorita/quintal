@@ -1,25 +1,21 @@
 import type { Locale } from "./locales.ts";
 
-function centDigits(value: number, locale: Locale): 0 | 2 {
-  return locale === "en" && Math.round(value * 100) % 100 === 0 ? 0 : 2;
-}
-
 export function amountInput(value: number, locale: Locale = "en"): string {
   return value.toLocaleString(locale, {
     useGrouping: false,
-    minimumFractionDigits: centDigits(value, locale),
+    minimumFractionDigits: locale === "en" && Number.isInteger(value) ? 0 : 2,
     maximumFractionDigits: 20,
   });
 }
 
 export function numbers(locale: Locale, kind?: "amount"): (value: number) => string {
-  const formatWith = (minimumFractionDigits: 0 | 2) =>
-    new Intl.NumberFormat(locale, { minimumFractionDigits, maximumFractionDigits: 2 });
-  const plain = formatWith(0);
-  const cents = formatWith(2);
+  const format = new Intl.NumberFormat(locale, {
+    minimumFractionDigits: kind === "amount" ? 2 : 0,
+    maximumFractionDigits: 2,
+  });
   return (value) => {
-    const format = kind === "amount" && centDigits(value, locale) === 2 ? cents : plain;
-    return format.format(value).replace("-", "−");
+    const text = format.format(value).replace("-", "−");
+    return locale === "en" ? text.replace(/\.00$/, "") : text;
   };
 }
 
