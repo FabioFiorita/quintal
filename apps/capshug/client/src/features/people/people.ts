@@ -18,7 +18,7 @@ export interface UpdatePersonVariables {
   readonly changes: UpdatePerson;
 }
 
-export function peopleQueryOptions(client: CapshugClient) {
+function peopleQueryOptions(client: CapshugClient) {
   return queryOptions({
     queryKey: peopleKey,
     queryFn: ({ signal }) => client.people(signal),
@@ -45,17 +45,17 @@ function personMutationOptions<Variables, Result>(send: (variables: Variables) =
   });
 }
 
-export function createPersonMutationOptions(client: CapshugClient) {
+function createPersonMutationOptions(client: CapshugClient) {
   return personMutationOptions((input: CreatePerson) => client.createPerson(input));
 }
 
-export function updatePersonMutationOptions(client: CapshugClient) {
+function updatePersonMutationOptions(client: CapshugClient) {
   return personMutationOptions(({ personId, changes }: UpdatePersonVariables) =>
     client.updatePerson(personId, changes),
   );
 }
 
-export function deletePersonMutationOptions(client: CapshugClient) {
+function deletePersonMutationOptions(client: CapshugClient) {
   return personMutationOptions((personId: string) => client.deletePerson(personId));
 }
 
