@@ -22,8 +22,9 @@ const link = /https?:\/\/[^\s<>"…]+/i;
 const anyLink = /(?:[a-z][a-z\d+.-]*:\/\/|www\.)\S+|\S+\.\p{L}{2,}(?:[/#]|\?(?=\S)|:(?=\d))\S*/giu;
 const afterLink = /(?:[.,;:!?'}]|(?<!\([^)]*)\)|(?<!\[[^\]]*)\])+$/;
 const closing: Record<string, string> = { "(": ")", "[": "]", "<": ">", '"': '"' };
-const leadingMarks = /^(?:\s|[,;:](?!\d)|\.(?![\p{L}\d])|[–—-]+(?=\s|$))+/u;
-const trailingMarks = /[\s,;:–—-]+$/;
+const leadingMarks = /^(?:\s|[,;:](?!\d)|\.{2,}|\.(?![\p{L}\d])|[–—-]+(?=\s|$))+/u;
+const trailingMarks = /(?:[\s,;:–—]|(?<=\s)-+)+$/;
+const attachedMinus = /^-+(?=\s|$)/;
 
 function wordsIn(text: string) {
   return (text.match(word) ?? []).map((found) => found.toLowerCase());
@@ -34,20 +35,20 @@ function onOneLine(text: string) {
 }
 
 function capitalized(text: string) {
-  return /^(?:.\p{Lu}|https?:|\S*\d)/u.test(text)
+  return /^(?:https?:|\S*[\p{Lu}\d])/u.test(text)
     ? text
     : text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 function joined(start: string, end: string) {
-  const [before, after] = [start.trimEnd(), end.trimStart()];
-  const opened = before.slice(-1);
-  if (opened !== "" && closing[opened] === after.charAt(0)) {
-    return joined(before.slice(0, -1), after.slice(1));
+  const opened = start.slice(-1);
+  if (opened !== "" && closing[opened] === end.charAt(0)) {
+    return joined(start.slice(0, -1), end.slice(1));
   }
+  const [before, after] = [start.trimEnd(), end.trimStart()];
   if (before === "") return after.replace(leadingMarks, "");
   if (after === "") return before.replace(trailingMarks, "");
-  return /^[,;:.!?)](?:\s|$)/.test(after) ? `${before}${after}` : `${before} ${after}`;
+  return /^[,;:.!?)]+(?:\s|$)/.test(after) ? `${before}${after}` : `${before} ${after}`;
 }
 
 function withoutLink({ name, url }: Pick<Item, "name" | "url">) {
@@ -95,7 +96,9 @@ export function organizeParts<Entry>(items: readonly Entry[]): Entry[][] {
 function startsWithTitle(text: string, title: string) {
   if (text.slice(0, title.length).toLowerCase() !== title.toLowerCase()) return undefined;
   const name = text.slice(0, title.length);
-  const details = text.slice(title.length).replace(leadingMarks, "");
+  const rest = text.slice(title.length);
+  if (attachedMinus.test(rest)) return undefined;
+  const details = rest.replace(leadingMarks, "");
   const kept = [...wordsIn(name), ...wordsIn(details)].join(" ");
   return kept === wordsIn(text).join(" ") ? { name, details } : undefined;
 }

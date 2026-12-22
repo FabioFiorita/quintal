@@ -65,6 +65,22 @@ describe("an organized item", () => {
       "learn",
       { name: "Learn", notes: ".NET basics before the course" },
     ],
+    [
+      "ligar pra Maria...falar do veterinário amanhã",
+      "ligar pra Maria",
+      { name: "Ligar pra Maria", notes: "falar do veterinário amanhã" },
+    ],
+    [
+      "find a donor O- for the hospital",
+      "find a donor O-",
+      { name: "Find a donor O-", notes: "for the hospital" },
+    ],
+    [
+      "find a donor O- for the hospital",
+      "find a donor O",
+      { name: "Find a donor O", notes: "find a donor O- for the hospital" },
+    ],
+    ["abcDef is the wifi password", "abcDef", { name: "abcDef", notes: "is the wifi password" }],
     ["Call the painter back tomorrow", "Call Call the painter", undefined],
     ["Buy 5 boxes of tea bags", "Buy 5% boxes", undefined],
     ["Call the painter back tomorrow", "Call the paint", undefined],
@@ -87,6 +103,19 @@ describe("an organized item", () => {
       "Watch the film (https://example.com/film) tonight",
       null,
       { name: "Watch the film tonight", url: "https://example.com/film" },
+    ],
+    [
+      'Hose 6" https://example.com/hose "Acme" (see "https://example.com/b")',
+      null,
+      {
+        name: 'Hose 6" "Acme" (see "https://example.com/b")',
+        url: "https://example.com/hose",
+      },
+    ],
+    [
+      'Buy O- (see "https://example.com/a"), then call',
+      null,
+      { name: "Buy O- (see), then call", url: "https://example.com/a" },
     ],
     ["https://example.com/only", null, undefined],
     ["Look at https://example.com/very-long…", null, undefined],
