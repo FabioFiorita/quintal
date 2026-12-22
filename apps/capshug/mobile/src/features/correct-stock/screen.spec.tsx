@@ -26,7 +26,7 @@ describe("Capshug's Correct stock screen", () => {
     const { client } = await show(<CorrectStockScreen medicineId={medicineId} />, {
       before: (local) => add(local, 15),
     });
-    const field = page.getByRole("textbox", { name: "How many do you have now?" });
+    const field = page.getByRole("textbox", { name: "How many are left?" });
     await expect.element(field).toHaveValue("15");
     await client.recordStock(medicineId, { id: client.newId(), kind: "adjust", count: 14 });
     await page.getByRole("button", { name: "Save" }).click();
@@ -42,7 +42,7 @@ describe("Capshug's Correct stock screen", () => {
     const { client } = await show(<CorrectStockScreen medicineId={medicineId} />, {
       before: (client) => add(client, 15),
     });
-    const count = page.getByRole("textbox", { name: "How many do you have now?" });
+    const count = page.getByRole("textbox", { name: "How many are left?" });
     await expect.element(count).toHaveValue("15");
     await count.fill("12");
     const answer = client.holdNext("recordStock");
@@ -59,10 +59,10 @@ describe("Capshug's Correct stock screen", () => {
       locale: "pt-BR",
       before: (client) => add(client, null),
     });
-    const count = page.getByRole("textbox", { name: "Quantos você tem agora?" });
+    const count = page.getByRole("textbox", { name: "Quantos ainda restam?" });
     await expect.element(count).toHaveValue("");
     await page.getByRole("button", { name: "Salvar" }).click();
-    await expect.element(page.getByText("Digite quanto você tem agora em números.")).toBeVisible();
+    await expect.element(page.getByText("Digite quanto ainda resta em números.")).toBeVisible();
     await count.fill("8");
     await page.getByRole("button", { name: "Salvar" }).click();
     await expect.poll(async () => (await client.listMedicines())[0]).toMatchObject({ stock: 8 });
@@ -81,7 +81,7 @@ describe("Capshug's Correct stock screen", () => {
           schedules: [{ id: client.newId(), kind: "as_needed", startsOn: "2026-12-04" }],
         }),
     });
-    const count = page.getByRole("textbox", { name: "Quanto você tem agora, em UI?" });
+    const count = page.getByRole("textbox", { name: "Quanto ainda resta, em UI?" });
     await expect.element(count).toHaveValue("300");
     await count.fill("240");
     await page.getByRole("button", { name: "Salvar" }).click();

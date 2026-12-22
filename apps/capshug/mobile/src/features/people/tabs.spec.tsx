@@ -153,6 +153,29 @@ describe("PPL-2: the tabs with several people in one account", () => {
     await expect.element(page.getByText("No medicines for Pedro")).toBeVisible();
   });
 
+  test("with many people, the name of the person shown is on the screen", async () => {
+    await show(<MedicinesRoute />, {
+      ...here,
+      before: async (local) => {
+        await household(local);
+        await local.createPerson({
+          id: local.newId(),
+          name: "Maria Aparecida dos Santos Oliveira",
+        });
+        const last = await local.createPerson({
+          id: local.newId(),
+          name: "João Pedro Ferreira da Silva Neto",
+        });
+        for (const { id, version } of await local.listMedicines()) {
+          await local.updateMedicine(id, { version, personId: last.id });
+        }
+      },
+    });
+    await expect.element(page.getByText("Metformina")).toBeVisible();
+    await expect.element(button("João Pedro Ferreira da Silva Neto")).toBeInViewport();
+    await expect.element(button("Me")).not.toBeInViewport();
+  });
+
   test("History shows only the chosen person's doses", async () => {
     await show(<HistoryRoute />, { ...here, before: morning });
     await expect.element(page.getByText("Omeprazol")).toBeVisible();
@@ -175,6 +198,13 @@ describe("PPL-2: the tabs with several people in one account", () => {
     await button("Report").click();
     await expect.poll(() => report.mock.calls.at(-1)?.[0]).toMatchObject({ personId: mother?.id });
     await expect.element(button("Medicine, All medicines")).toBeVisible();
+  });
+
+  test("Your rhythm says when another person has no doses yet", async () => {
+    await show(<ReportsRoute />, { ...here, before: morning });
+    await button("Pedro").click();
+    await expect.element(heading("No doses logged yet")).toBeVisible();
+    await expect.element(heading("Achievements")).not.toBeInTheDocument();
   });
 
   test("someone alone sees their medicines even when the list of people doesn't load", async () => {

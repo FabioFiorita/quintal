@@ -1,9 +1,4 @@
-import {
-  doseVerb,
-  type CreateMedicine,
-  type DoseUnit,
-  type MedicineForm,
-} from "@capshug/contracts";
+import { type CreateMedicine, type DoseUnit, type MedicineForm } from "@capshug/contracts";
 import type { Locale, Translate } from "@capshug/i18n";
 import { writeDay } from "../../ui/dates.ts";
 import type { NewMedicineDraft } from "../medicine-form/draft.ts";
@@ -43,23 +38,21 @@ function plainQuestion(
   t: Translate,
   locale: Locale,
   about: Question["about"],
-  { draft, formKnown }: ChatMedicine,
+  { draft }: ChatMedicine,
 ) {
-  const known = formKnown ? [draft.form] : [];
   switch (about) {
     case "name":
       return t("medicineChat.askName");
     case "weekdays":
-      return t("medicineChat.askWeekdays", { context: doseVerb(...known) });
+      return t("medicineChat.askWeekdays");
     case "times":
       return draft.schedules[0]?.kind === "times"
-        ? t("medicineChat.askTimes", { context: doseVerb(...known) })
+        ? t("medicineChat.askTimes")
         : t("medicineChat.askFirstTime");
     case "amount":
       return draft.unit === "count"
-        ? t("medicineChat.askAmount", { context: doseVerb(...known) })
+        ? t("medicineChat.askAmount")
         : t("medicineChat.askAmountIn", {
-            context: doseVerb(...known),
             unit: countedIn(t, locale, draft),
           });
     case "stock":

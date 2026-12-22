@@ -182,7 +182,7 @@ describe("Capshug's first run on the phone", () => {
     await button("Continue").click();
 
     await expect.element(title("How many are left?")).toBeVisible();
-    await page.getByRole("textbox", { name: "How many do you have now? (optional)" }).fill("30");
+    await page.getByRole("textbox", { name: "How many are left? (optional)" }).fill("30");
     await expect.element(page.getByText("30 pills left").first()).toBeVisible();
     await button("Continue").click();
 
@@ -329,7 +329,7 @@ describe("Capshug's first run on the phone", () => {
     await careForYourself();
     const asked = vi.spyOn(client, "catalogMedicines");
     await expect.element(title("Which medicine do you take?")).toBeVisible();
-    await expect.element(title("Your medicine")).toBeVisible();
+    await expect.element(title("The medicine")).toBeVisible();
     await textbox("Medicine name").fill("Omep");
     await vi.advanceTimersByTimeAsync(100);
     await expect.element(button("Omeprazol")).toBeVisible();
@@ -360,9 +360,7 @@ describe("Capshug's first run on the phone", () => {
 
     await expect.element(title("How much is left?")).toBeVisible();
     await expect.element(page.getByText("Capshug tells you before it runs out.")).toBeVisible();
-    await page
-      .getByRole("textbox", { name: "How much do you have now, in drops? (optional)" })
-      .fill("200");
+    await page.getByRole("textbox", { name: "How much is left, in drops? (optional)" }).fill("200");
     await expect.element(page.getByText("200 drops left").first()).toBeVisible();
     await button("Continue").click();
 
@@ -458,8 +456,8 @@ describe("Capshug's first run on the phone", () => {
     await expect
       .element(page.getByText("Leave it empty if you don't want to count."))
       .toBeVisible();
-    await page.getByRole("textbox", { name: "How many do you have now? (optional)" }).fill("12");
-    await page.getByRole("textbox", { name: "How many do you have now? (optional)" }).fill("");
+    await page.getByRole("textbox", { name: "How many are left? (optional)" }).fill("12");
+    await page.getByRole("textbox", { name: "How many are left? (optional)" }).fill("");
     await button("Continue").click();
     await expect.element(title("Tap Take")).toBeVisible();
     await expect

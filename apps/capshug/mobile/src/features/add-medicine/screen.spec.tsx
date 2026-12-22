@@ -40,7 +40,7 @@ describe("adding a medicine by hand on the phone", () => {
     await textbox("Name").fill("Amoxicilina");
     await button("Capsule").click();
     await textbox("Strength (optional)").fill("500 mg");
-    await textbox("How many do you have now? (optional)").fill("21");
+    await textbox("How many are left? (optional)").fill("21");
     await button("Add a time").click();
     await button("Add a time").click();
     await expect.element(pickerField("Time 1")).toHaveValue("08:00");
@@ -89,7 +89,7 @@ describe("adding a medicine by hand on the phone", () => {
     const { client } = await show(addByHand);
     await textbox("Name").fill("Losartana");
     const box = textbox("How many come in a full box? (optional)");
-    const now = textbox("How many do you have now? (optional)");
+    const now = textbox("How many are left? (optional)");
     await box.fill("30");
     await expect.element(now).toHaveValue("30");
     await now.fill("14");
@@ -349,7 +349,7 @@ describe("adding a medicine by hand on the phone", () => {
     await expect.element(page.getByText("Dose", { exact: true })).toBeVisible();
     await button("Injection").click();
     await button("Units").click();
-    await textbox("How much do you have now, in units? (optional)").fill("300");
+    await textbox("How much is left, in units? (optional)").fill("300");
     await textbox("Dose at time 1").fill("10");
     await button("Add").click();
     await expect.poll(routerNavigations).toEqual(["navigation.goBack"]);
