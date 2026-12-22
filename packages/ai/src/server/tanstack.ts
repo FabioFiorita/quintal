@@ -5,7 +5,16 @@ import { AiError, ClaudeOutOfCredit } from "../models/error.pure.ts";
 import type { AiModel, AiRequest } from "../models/model.ts";
 
 const claudeModel = "claude-haiku-5-5";
-const maxAnswerTokens = 16_000;
+const defaultMaxAnswerTokens = 16_000;
+
+export interface AiTokens {
+  input: number;
+  output: number;
+}
+
+interface ClaudeOptions {
+  onTokens?: (tokens: AiTokens) => void;
+}
 
 function userMessage(request: AiRequest<unknown>) {
   return {
@@ -24,7 +33,7 @@ function outOfCredit(cause: unknown) {
   return cause instanceof Error && /credit balance is too low/i.test(cause.message);
 }
 
-function createTanStackModel(adapter: AnyTextAdapter): AiModel {
+function createTanStackModel(adapter: AnyTextAdapter, { onTokens }: ClaudeOptions): AiModel {
   return {
     async generate(request) {
       try {
@@ -33,7 +42,7 @@ function createTanStackModel(adapter: AnyTextAdapter): AiModel {
           adapter,
           reasoning: "off",
           promptCache: "none",
-          modelOptions: { max_tokens: maxAnswerTokens },
+          modelOptions: { max_tokens: request.maxAnswerTokens ?? defaultMaxAnswerTokens },
           threadId: crypto.randomUUID(),
           systemPrompts: [request.instructions],
           messages: [userMessage(request)],
@@ -41,6 +50,12 @@ function createTanStackModel(adapter: AnyTextAdapter): AiModel {
             {
               onFinish: (_context, finished) => {
                 finishReason = finished.finishReason;
+                if (finished.usage) {
+                  onTokens?.({
+                    input: finished.usage.promptTokens,
+                    output: finished.usage.completionTokens,
+                  });
+                }
               },
             },
           ],
@@ -62,8 +77,11 @@ const modelWithoutKey: AiModel = {
   generate: () => Promise.reject(new AiError("ai_failed")),
 };
 
-export function createClaudeModel(apiKey: string | undefined): AiModel {
+export function createClaudeModel(
+  apiKey: string | undefined,
+  options: ClaudeOptions = {},
+): AiModel {
   const key = apiKey?.trim();
   if (!key) return modelWithoutKey;
-  return createTanStackModel(createAnthropicChat(claudeModel, key));
+  return createTanStackModel(createAnthropicChat(claudeModel, key), options);
 }

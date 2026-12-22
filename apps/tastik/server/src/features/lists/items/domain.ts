@@ -185,7 +185,7 @@ function ticked(record: ItemRecord, done: boolean): ItemRecord {
 
 function bulkChanges(
   records: ItemRecord[],
-  change: Exclude<BulkItems, { action: "undoAdd" }>,
+  change: Exclude<BulkItems, { action: "undoAdd" | "edit" }>,
 ): { updated: ItemRecord[]; deleted: string[] } {
   const chosen = (record: ItemRecord) =>
     !("itemIds" in change) || change.itemIds === undefined || change.itemIds.includes(record.id);
@@ -230,6 +230,8 @@ export async function bulkChangeItems(
   const updatedAt = context.now();
   if (change.action === "undoAdd") {
     await context.store.undoAddition(listId, change.expected, updatedAt);
+  } else if (change.action === "edit") {
+    await context.store.editItems(listId, change.edits, updatedAt);
   } else {
     const { updated, deleted } = bulkChanges(records, change);
     await context.store.applyItemChanges(listId, {

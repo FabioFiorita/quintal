@@ -6,6 +6,7 @@ export interface AiRequest<Output> {
   instructions: string;
   prompt: string;
   images?: readonly AiImage[];
+  maxAnswerTokens?: number;
 }
 
 export interface AiModel {

@@ -7,6 +7,12 @@ import {
   listMessageSchema,
   listReplyFrom,
   listReplySchema,
+  itemsToOrganize,
+  organizeAnswerSchema,
+  organizedItems,
+  organizedItemsSchema,
+  organizeItemsSchema,
+  organizeParts,
   previewDrafts,
   smartAddAnswerSchema,
   smartAddResultSchema,
@@ -17,13 +23,14 @@ import {
   createListWithItems,
   ensureRoomForList,
   existingListFrom,
+  getList,
   listWithRoomForItems,
   tagIdNamed,
   type ListsContext,
 } from "@tastik/server/domain";
 import type { z } from "zod";
 import type { TastikClient } from "../../../client.ts";
-import { generate } from "../../lists/adapters/local-ai.ts";
+import { generateAll } from "../../lists/adapters/local-ai.ts";
 import { checked, fail, parse } from "../../lists/adapters/local-answers.ts";
 import type { LocalSession } from "../../lists/adapters/local.ts";
 
@@ -36,11 +43,19 @@ export function localAi({
   change,
 }: LocalSession): Pick<
   TastikClient,
-  "previewItems" | "smartAddItems" | "chatList" | "createDraftedList"
+  "previewItems" | "smartAddItems" | "organizeItems" | "chatList" | "createDraftedList"
 > {
-  function answerFrom<Output>({ accountId }: ListsContext, schema: z.ZodType<Output>) {
+  function answersFrom<Output>(
+    { accountId }: ListsContext,
+    schema: z.ZodType<Output>,
+    requests: number,
+  ) {
     const usage = { accountId, today: now(), monthlyLimit: limits.aiRequestsPerMonth };
-    return generate(ai, usage, schema);
+    return generateAll(ai, usage, schema, requests);
+  }
+
+  function answerFrom<Output>(context: ListsContext, schema: z.ZodType<Output>) {
+    return answersFrom(context, schema, 1)[0];
   }
 
   async function propose(context: ListsContext, listId: string, note: string) {
@@ -63,6 +78,20 @@ export function localAi({
         const preview = await propose(context, listId, note);
         const items = await addItems(context, listId, preview.items);
         return checked(smartAddResultSchema, { ...preview, items });
+      });
+    },
+    async organizeItems(listId, input) {
+      const chosen = parse(organizeItemsSchema, input);
+      return change("organizeItems", listId, "paid", async (context) => {
+        subscription.requireSubscription();
+        const list = await getList(context, listId);
+        const parts = organizeParts(itemsToOrganize(list, chosen));
+        const answers =
+          parts.length === 0 ? [] : answersFrom(context, organizeAnswerSchema, parts.length);
+        if (parts.length > 0 && answers.every((answer) => answer === undefined)) {
+          fail(503, "ai_failed");
+        }
+        return checked(organizedItemsSchema, organizedItems(parts, answers, tagIdNamed(list.tags)));
       });
     },
     async chatList(input) {

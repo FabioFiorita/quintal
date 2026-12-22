@@ -39,10 +39,10 @@ export function memoryAiUsageStore(): AiUsageStore {
   const counts = new Map<string, number>();
   const key = (accountId: string, month: string) => JSON.stringify([accountId, month]);
   return {
-    async claim(accountId, month, limit) {
+    async claim(accountId, month, limit, requests = 1) {
       const used = counts.get(key(accountId, month)) ?? 0;
-      if (used >= limit) return false;
-      counts.set(key(accountId, month), used + 1);
+      if (used + requests > limit) return false;
+      counts.set(key(accountId, month), used + requests);
       return true;
     },
     async release(accountId, month) {

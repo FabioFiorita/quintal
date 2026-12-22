@@ -1,4 +1,4 @@
-import { and, eq, gt, lt, sql } from "drizzle-orm";
+import { and, eq, gt, lte, sql } from "drizzle-orm";
 import { drizzle, type AnyD1Database } from "drizzle-orm/d1";
 import type { AiUsageStore } from "./domain.ts";
 import { aiUsage } from "./tables.ts";
@@ -8,14 +8,15 @@ export function aiUsageStore(binding: AnyD1Database): AiUsageStore {
   const row = (accountId: string, month: string) =>
     and(eq(aiUsage.accountId, accountId), eq(aiUsage.month, month));
   return {
-    async claim(accountId, month, limit) {
+    async claim(accountId, month, limit, requests = 1) {
+      if (requests > limit) return false;
       const claimed = await db
         .insert(aiUsage)
-        .values({ accountId, month, used: 1 })
+        .values({ accountId, month, used: requests })
         .onConflictDoUpdate({
           target: [aiUsage.accountId, aiUsage.month],
-          set: { used: sql`${aiUsage.used} + 1` },
-          setWhere: lt(aiUsage.used, limit),
+          set: { used: sql`${aiUsage.used} + ${requests}` },
+          setWhere: lte(aiUsage.used, limit - requests),
         })
         .returning({ used: aiUsage.used });
       return claimed.length > 0;

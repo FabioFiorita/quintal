@@ -92,6 +92,7 @@ export {
 } from "./features/lists/update-list.ts";
 export { searchable, useSearch } from "./features/lists/search.ts";
 export {
+  useOrganizeItems,
   usePreviewItems,
   useSmartAddItems,
   type SmartAddVariables,

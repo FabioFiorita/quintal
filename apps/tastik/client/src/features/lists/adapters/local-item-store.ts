@@ -90,6 +90,19 @@ export function localItemStore(tables: LocalTables, allow: (adding?: "item" | "t
       tables.items = tables.items.filter((item) => !ids.has(item.id));
       touchList(tables, listId, updatedAt);
     },
+    async editItems(listId, edits, updatedAt) {
+      allow();
+      for (const { id, version, tagId, ...changes } of edits) {
+        const known = tables.tags.some((tag) => tag.id === tagId && tag.listId === listId);
+        const tagged = tagId === undefined ? {} : { tagId: known ? tagId : null };
+        tables.items = tables.items.map((item) =>
+          item.id === id && item.listId === listId && item.version === version
+            ? { ...item, ...changes, ...tagged, version: version + 1 }
+            : item,
+        );
+      }
+      touchList(tables, listId, updatedAt);
+    },
     async applyItemChanges(listId, { updated, deleted, updatedAt }) {
       allow();
       const gone = new Set(deleted);

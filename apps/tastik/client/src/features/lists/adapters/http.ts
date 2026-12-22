@@ -20,6 +20,7 @@ import {
   listsSchema,
   itemPreviewSchema,
   smartAddResultSchema,
+  organizedItemsSchema,
   v4ImportResultSchema,
   v4ImportStatusSchema,
   v4ActiveListsSchema,
@@ -37,6 +38,7 @@ import {
   type ListMessage,
   type CreateStarterList,
   type SmartAdd,
+  type OrganizeItems,
   type CreateList,
   type BulkItems,
   type CreateTag,
@@ -264,6 +266,12 @@ export function createTastikClient(
       return readResponse(
         await list.items["smart-add-v1"].$post({ param: { listId }, json: input }),
         smartAddResultSchema,
+      );
+    },
+    async organizeItems(listId: string, input: OrganizeItems) {
+      return readResponse(
+        await list.items["organize-v1"].$post({ param: { listId }, json: input }),
+        organizedItemsSchema,
       );
     },
     async chatList(input: ListMessage) {

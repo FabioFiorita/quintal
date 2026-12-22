@@ -9,7 +9,7 @@ import { testAiModel, type SentRequest } from "../models/testing.ts";
 
 const requestSchema = z.strictObject({
   model: z.literal("claude-haiku-5-5"),
-  max_tokens: z.literal(16_000),
+  max_tokens: z.number(),
   thinking: z.strictObject({ type: z.literal("disabled") }),
   system: z.array(z.strictObject({ type: z.literal("text"), text: z.string() })),
   messages: z.tuple([
@@ -86,16 +86,18 @@ function fakeClaude() {
   const sent: SentRequest[] = [];
   const schemas: unknown[] = [];
   const keys: (string | null)[] = [];
+  const maxTokens: number[] = [];
   const fetch = vi.fn(async (url: string, init: RequestInit) => {
     const { origin, pathname } = new URL(url);
     expect(`${origin}${pathname}`).toBe("https://api.anthropic.com/v1/messages");
     keys.push(new Headers(init.headers).get("x-api-key"));
     const request = requestSchema.parse(JSON.parse(z.string().parse(init.body)));
     sent.push(sentRequest(request));
+    maxTokens.push(request.max_tokens);
     schemas.push(request.output_config.format.schema);
     return answers.shift() ?? new Response("{}", { status: 400 });
   });
-  return { fetch, answers, sent, schemas, keys };
+  return { fetch, answers, sent, schemas, keys, maxTokens };
 }
 
 let claude = fakeClaude();
@@ -126,6 +128,21 @@ testAiModel("the Claude model", () => ({
 }));
 
 const okRequest = { schema: z.object({ ok: z.boolean() }), instructions: "Answer.", prompt: "Hi" };
+
+test("an answer may use 16,000 tokens unless the request sets its own maximum", async () => {
+  claude.answers.push(streamed('{"ok":true}'), streamed('{"ok":true}'));
+  const model = createClaudeModel("claude-key");
+  await model.generate(okRequest);
+  await model.generate({ ...okRequest, maxAnswerTokens: 2_000 });
+  expect(claude.maxTokens).toEqual([16_000, 2_000]);
+});
+
+test("the tokens each request used can be read", async () => {
+  claude.answers.push(streamed('{"ok":true}'));
+  const onTokens = vi.fn();
+  await createClaudeModel("claude-key", { onTokens }).generate(okRequest);
+  expect(onTokens.mock.calls).toEqual([[{ input: 1, output: 1 }]]);
+});
 
 describe("the Claude model's key", () => {
   test("goes to Anthropic in the request header", async () => {

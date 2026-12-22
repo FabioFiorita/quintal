@@ -234,6 +234,11 @@ export function bulkChanged(items: readonly Item[], change: BulkItems, updatedAt
   const stamped = (before: Item, after: Item) =>
     after === before || updatedAt === undefined ? after : { ...after, updatedAt };
   switch (change.action) {
+    case "edit":
+      return items.map((item) => {
+        const edit = change.edits.find((entry) => entry.id === item.id);
+        return edit?.version === item.version ? withChanges(item, edit) : item;
+      });
     case "complete":
     case "reopen":
       return items.map((item) =>

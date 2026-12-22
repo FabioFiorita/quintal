@@ -10,7 +10,8 @@ const route = createRoute({
   request: { params: listParams, body: jsonBody(bulkItemsSchema) },
   responses: {
     200: {
-      description: "The list after completing, reopening or deleting items, or reversing signs",
+      description:
+        "The list after completing, reopening, editing or deleting items, or reversing signs",
       content: { "application/json": { schema: listDetailSchema } },
     },
     400: errorResponses[400],
