@@ -14,15 +14,17 @@ export function OnboardingAccount({
   mode,
   onModeChange,
   onStart,
+  returnTo,
 }: {
   mode: OnboardingAccountMode;
   onModeChange: (mode: OnboardingAccountMode) => void;
   onStart?: AccountProps<TastikOnboarding>["choose"];
+  returnTo: string;
 }) {
   const { t } = useLanguage();
   const pages = useAccountPages();
   const router = useRouter();
-  const social = useSocialSignIn("/welcome");
+  const social = useSocialSignIn(returnTo);
   const signIn = useSignIn();
   const signUp = useSignUp();
   const verifyTwoFactor = useVerifyTwoFactor();

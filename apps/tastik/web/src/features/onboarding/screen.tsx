@@ -63,7 +63,14 @@ function ConfirmEmail({ progress }: ConfirmProps) {
 }
 
 function SaveList({ choose, mode, onModeChange }: AccountProps<TastikOnboarding>) {
-  return <OnboardingAccount onStart={choose} mode={mode} onModeChange={onModeChange} />;
+  return (
+    <OnboardingAccount
+      onStart={choose}
+      mode={mode}
+      onModeChange={onModeChange}
+      returnTo="/welcome"
+    />
+  );
 }
 
 function FirstRun({ saved }: { saved: SavedJourney | null }) {
