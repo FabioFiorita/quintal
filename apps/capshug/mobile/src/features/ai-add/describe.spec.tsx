@@ -36,6 +36,10 @@ async function say(text: string) {
   await button(t("medicineChat.send")).click();
 }
 
+function tapKeepingFocus(target: ReturnType<typeof button>) {
+  target.element().dispatchEvent(new MouseEvent("click", { bubbles: true }));
+}
+
 function record(local: LocalCapshugClient, sent: unknown[]) {
   const draftMedicines = local.draftMedicines.bind(local);
   local.draftMedicines = (input) => {
@@ -462,5 +466,36 @@ describe("the chat that adds a medicine", () => {
     await expect.element(button(t("medicineChat.dontCount"))).toBeVisible();
     expect(notice.elements()).toHaveLength(0);
     expect(JSON.stringify(analytics.read())).not.toMatch(/Losartana|50 mg/);
+  });
+
+  test("sending a message and tapping an answer close the keyboard, so the reply isn't behind it", async () => {
+    await show(chatStep, {
+      before: async (local) =>
+        local.ai.answer(messageRead([read({ amount: null, form: null, unit: null })])),
+    });
+    await message().fill(sentence);
+    tapKeepingFocus(button(t("medicineChat.send")));
+    await expect.element(said("Losartana 50 mg. How much do you take each time?")).toBeVisible();
+    await expect.element(message()).not.toHaveFocus();
+    await message().click();
+    await expect.element(message()).toHaveFocus();
+    tapKeepingFocus(button("1 capsule"));
+    await expect.element(button(t("medicineChat.dontCount"))).toBeVisible();
+    await expect.element(message()).not.toHaveFocus();
+  });
+
+  test("a reply longer than the screen is read from its start", async () => {
+    await page.viewport(390, 300);
+    await show(chatStep, {
+      before: async (local) =>
+        local.ai.answer(
+          messageRead([read(), read({ name: "Metformina" }), read({ name: "Vitamina D" })]),
+        ),
+    });
+    await say("três remédios");
+    const reply = said(t("medicineChat.checkMany", { number: 3 }));
+    await expect.element(reply).toBeInViewport();
+    await expect.element(button(t("aiAdd.edit", { name: "Vitamina D" }))).not.toBeInViewport();
+    await expect.poll(() => page.getByTestId("scroll-view").element().scrollTop).toBeGreaterThan(0);
   });
 });

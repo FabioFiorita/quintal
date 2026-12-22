@@ -12,7 +12,7 @@ import {
 } from "@quintal/mobile-testing/react-native-keyboard-controller";
 import { setSafeAreaInsets } from "@quintal/mobile-testing/react-native-safe-area-context";
 import { HeaderHeightContext } from "expo-router/react-navigation";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { describe, expect, test } from "vitest";
 import { Pressable, View } from "react-native";
 import { page } from "vitest/browser";
@@ -22,24 +22,36 @@ import { ListScreen } from "./list-screen.tsx";
 
 const header = 98;
 
+function Window() {
+  const { screenLayout, sheet } = useSheets({ closeLabel: "Close" });
+  return screenLayout({
+    options: sheet("Edit item"),
+    children: (
+      <ActionScreen>
+        <MainAction label="Save" onPress={() => {}} />
+      </ActionScreen>
+    ),
+  });
+}
+
 describe("keyboard on the phone", () => {
   const { render } = useScreenRoot();
 
-  const showList = (headerHeight: number | undefined) =>
+  const showList = (headerHeight: number | undefined, footer?: ReactNode) =>
     render(
       <HeaderHeightContext value={headerHeight}>
         <ListScreen
           entries={["Milk"]}
           keyOf={(entry) => entry}
           render={(entry) => <Text>{entry}</Text>}
-          footer={<Text>Add an item</Text>}
+          footer={footer}
         />
       </HeaderHeightContext>,
     );
 
   const avoiding = () => page.getByTestId("keyboard-avoiding");
 
-  test("under an opaque iPhone bar, the quick-add bar rises by the header's height above the keyboard", async () => {
+  test("under an opaque iPhone bar, a list clears the keyboard by the header's height", async () => {
     setPlatform("ios", "18.6");
     showList(header);
     await expect.element(avoiding()).toHaveAttribute("data-keyboard-offset", String(header));
@@ -48,11 +60,22 @@ describe("keyboard on the phone", () => {
   test("a list under another screen leaves that screen's keyboard alone", async () => {
     setPlatform("ios", "26.1");
     setRouterHistory({ focused: false });
-    showList(header);
+    showList(header, <Text>Add an item</Text>);
     await expect.element(avoiding()).toHaveAttribute("data-keyboard-avoiding", "false");
     await expect
       .element(page.getByTestId("keyboard-sticky"))
       .toHaveAttribute("data-keyboard-sticky", "false");
+  });
+
+  test("a list ends right above its quick-add bar while the keyboard is open", async () => {
+    setPlatform("ios", "27.2");
+    setSafeAreaInsets({ bottom: 34 });
+    setKeyboardVisible(true);
+    showList(header, <Text>Add an item</Text>);
+    await expect
+      .element(page.getByTestId("keyboard-sticky"))
+      .toHaveAttribute("data-keyboard-opened-offset", "34");
+    await expect.element(avoiding()).toHaveAttribute("data-keyboard-padding", "302");
   });
 
   test("a pinned Save rides the keyboard without the home-indicator room, and rises by exactly that room, so it sits fully above the keyboard", async () => {
@@ -98,23 +121,25 @@ describe("keyboard on the phone", () => {
     await page.viewport(1210, 834);
     setPlatform("ios", "27.2", { pad: true });
     setSheetBottom(702);
-    function Window() {
-      const { screenLayout, sheet } = useSheets({ closeLabel: "Close" });
-      return screenLayout({
-        options: sheet("Edit item"),
-        children: (
-          <ActionScreen>
-            <MainAction label="Save" onPress={() => {}} />
-          </ActionScreen>
-        ),
-      });
-    }
     render(<Window />);
     const sticky = page.getByTestId("keyboard-sticky");
-    await expect.element(sticky).toHaveAttribute("data-keyboard-opened-offset", "0");
+    await expect.element(sticky).toHaveAttribute("data-keyboard-opened-offset", "132");
+    setSheetBottom(747);
     await expect.poll(() => keyboardListened("keyboardWillShow")).toBe(true);
     emitKeyboard("keyboardWillShow");
-    await expect.element(sticky).toHaveAttribute("data-keyboard-opened-offset", "132");
+    await expect.element(sticky).toHaveAttribute("data-keyboard-opened-offset", "87");
+  });
+
+  test("on an iPad, a keyboard that stops below a small window leaves its button where it was", async () => {
+    await page.viewport(1210, 834);
+    setPlatform("ios", "27.2", { pad: true });
+    setSheetBottom(747);
+    setKeyboardVisible(true, 69);
+    render(<Window />);
+    const sticky = page.getByTestId("keyboard-sticky");
+    await expect.poll(() => keyboardListened("keyboardWillShow")).toBe(true);
+    emitKeyboard("keyboardWillShow");
+    await expect.element(sticky).toHaveAttribute("data-keyboard-opened-offset", "69");
   });
 
   test("on a wide page the main button sits under the fields, not at the bottom of the screen", async () => {
@@ -289,7 +314,7 @@ describe("keyboard on the phone", () => {
     await expect.element(avoiding()).toHaveAttribute("data-keyboard-offset", "0");
   });
 
-  test("under Android's opaque bar, the quick-add bar rises by the header's height above the keyboard", async () => {
+  test("under Android's opaque bar, a list clears the keyboard by the header's height", async () => {
     setPlatform("android");
     showList(header);
     await expect.element(avoiding()).toHaveAttribute("data-keyboard-avoiding", "true");

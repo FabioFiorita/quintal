@@ -10,6 +10,7 @@ export {
   ListeningScreen,
   MessageField,
   PersonBubble,
+  ReadFromHere,
   ThinkingBubble,
   type ChatAction,
   Button,

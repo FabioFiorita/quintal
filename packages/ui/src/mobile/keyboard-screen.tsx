@@ -10,6 +10,7 @@ import {
   KeyboardProvider,
   KeyboardStickyView,
   useKeyboardState,
+  useWindowDimensions,
   type KeyboardAwareScrollViewRef,
 } from "react-native-keyboard-controller";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -34,30 +35,37 @@ export function KeyboardTracking({ children }: { children: ReactNode }) {
 export function KeyboardScreen({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
   const inFront = useIsFocused();
   const headerHeight = use(HeaderHeightContext);
-  const [footerHeight, setFooterHeight] = useState(0);
-  const footerAboveHomeIndicator = footer ? footerHeight : 0;
+  const [contentHeight, setContentHeight] = useState(0);
+  const windowHeight = useWindowDimensions().height;
+  const { roomBelow, bottomEdge } = useRoomBelowFooter();
   return (
     <View className="flex-1 bg-background">
       <KeyboardArea
         behavior="padding"
         enabled={inFront}
         keyboardVerticalOffset={
-          keyboardOffset({ device: currentDevice(), headerHeight }) + footerAboveHomeIndicator
+          footer
+            ? windowHeight - contentHeight - roomBelow
+            : keyboardOffset({ device: currentDevice(), headerHeight })
         }
+        onLayout={(event) => setContentHeight(event.nativeEvent.layout.height)}
         className="flex-1"
       >
         {children}
       </KeyboardArea>
       {footer ? (
-        <KeyboardFooter inFront={inFront} onHeight={setFooterHeight}>
-          <View
-            pointerEvents="none"
-            className="absolute inset-x-0 bottom-full h-6 bg-linear-to-t from-background to-background/0"
-          />
-          <BottomBar edge={false} className="px-4">
-            {footer}
-          </BottomBar>
-        </KeyboardFooter>
+        <>
+          <KeyboardFooter inFront={inFront} roomBelow={roomBelow}>
+            <View
+              pointerEvents="none"
+              className="absolute inset-x-0 bottom-full h-6 bg-linear-to-t from-background to-background/0"
+            />
+            <BottomBar edge={false} className="px-4">
+              {footer}
+            </BottomBar>
+          </KeyboardFooter>
+          {bottomEdge}
+        </>
       ) : null}
     </View>
   );
@@ -92,35 +100,45 @@ export function KeyboardSheetArea({
   );
 }
 
-function KeyboardFooter({
-  inFront,
-  onHeight,
-  children,
-}: {
-  inFront: boolean;
-  onHeight: (height: number) => void;
-  children: ReactNode;
-}) {
+function useRoomBelowFooter() {
   const [homeIndicator, setHomeIndicator] = useState(0);
-  const bottomEdge = useRef<HostInstance>(null);
+  const edge = useRef<HostInstance>(null);
   const insideSheet = useInsideSheet();
-  const roomUnderSheet = useRoomUnderSheet(bottomEdge, {
+  const roomUnderSheet = useRoomUnderSheet(edge, {
     floats: insideSheet && currentDevice().tablet === true,
     windowHeight: useWindowSize().height,
     placeInWindow,
   });
-  return (
+  const keyboardHeight = useKeyboardHeight();
+  const room = homeIndicator + roomUnderSheet;
+  const bottomEdge = (
     <>
-      <KeyboardStickyView
-        enabled={inFront}
-        offset={{ opened: homeIndicator + roomUnderSheet }}
-        onLayout={(event) => onHeight(event.nativeEvent.layout.height)}
-      >
-        {children}
-      </KeyboardStickyView>
       <HomeIndicatorRoom onHeight={setHomeIndicator} />
-      <View ref={bottomEdge} collapsable={false} />
+      <View ref={edge} collapsable={false} />
     </>
+  );
+  return { roomBelow: keyboardHeight > 0 ? Math.min(room, keyboardHeight) : room, bottomEdge };
+}
+
+function KeyboardFooter({
+  inFront,
+  roomBelow,
+  onHeight,
+  children,
+}: {
+  inFront: boolean;
+  roomBelow: number;
+  onHeight?: (height: number) => void;
+  children: ReactNode;
+}) {
+  return (
+    <KeyboardStickyView
+      enabled={inFront}
+      offset={{ opened: roomBelow }}
+      onLayout={onHeight ? (event) => onHeight(event.nativeEvent.layout.height) : undefined}
+    >
+      {children}
+    </KeyboardStickyView>
   );
 }
 
@@ -295,6 +313,7 @@ export function KeyboardFooterScreen({
 }) {
   const inFront = useIsFocused();
   const [footerHeight, setFooterHeight] = useState(0);
+  const { roomBelow, bottomEdge } = useRoomBelowFooter();
   const underNativeHeader = (use(HeaderHeightContext) ?? 0) > 0;
   const keyboardOpen = useKeyboardState((state) => state.isVisible);
   const [contentBelow, setContentBelow] = useState(false);
@@ -318,9 +337,10 @@ export function KeyboardFooterScreen({
       >
         {children}
       </ScrollBody>
-      <KeyboardFooter inFront={inFront} onHeight={setFooterHeight}>
+      <KeyboardFooter inFront={inFront} roomBelow={roomBelow} onHeight={setFooterHeight}>
         <ContentUnderFooter value={keyboardOpen || contentBelow}>{footer}</ContentUnderFooter>
       </KeyboardFooter>
+      {bottomEdge}
     </View>
   );
 }

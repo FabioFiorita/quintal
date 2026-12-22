@@ -24,6 +24,7 @@ export function useRoomUnderSheet(
         () => undefined,
       );
     };
+    measure();
     const showing = Keyboard.addListener("keyboardWillShow", measure);
     const shown = Keyboard.addListener("keyboardDidShow", measure);
     return () => {

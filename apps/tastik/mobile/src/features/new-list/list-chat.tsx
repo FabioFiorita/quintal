@@ -12,6 +12,7 @@ import {
   ListeningScreen,
   MessageField,
   PersonBubble,
+  ReadFromHere,
   Tally,
   Text,
   ThinkingBubble,
@@ -158,7 +159,6 @@ export function ListChat({
   function send(tapped?: string) {
     void afterConsent(() => {
       const written = message.take();
-      message.dismissProblem();
       chat.send(tapped ?? written);
     });
   }
@@ -181,6 +181,7 @@ export function ListChat({
     >
       {turns.length === 0 ? (
         <>
+          <ReadFromHere />
           {wayChoice}
           <AppBubble mark={mark}>{t("listChat.hello")}</AppBubble>
           <TapToSay

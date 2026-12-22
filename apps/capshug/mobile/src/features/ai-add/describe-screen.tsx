@@ -2,7 +2,7 @@ import { useIsOffline, useNewId } from "@capshug/client";
 import { limits } from "@capshug/contracts";
 import { useMessage } from "@quintal/integrations/speech/message";
 import { useRouter } from "expo-router";
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import type { TextInputInstance } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
 import {
@@ -15,6 +15,7 @@ import {
   MessageField,
   OfflineNote,
   PersonBubble,
+  ReadFromHere,
   Text,
   ThinkingBubble,
   useClock,
@@ -82,6 +83,7 @@ export function DescribeScreen() {
   const input = useRef<TextInputInstance>(null);
   const { question, asked, medicines, entries } = chat;
   const written = message.text.trim();
+  const latestReply = entries.findLastIndex(({ from }) => from !== "app") + 1;
   const added = entries.some(({ from }) => from === "added");
   const byHand = {
     label: t("aiAdd.addManually"),
@@ -211,10 +213,14 @@ export function DescribeScreen() {
       }
     >
       {offline ? <OfflineNote>{t("aiAdd.offline")}</OfflineNote> : null}
-      {entries.length === 0 ? <Welcome /> : null}
       {entries.map((entry, index) => (
-        <Entry key={index} entry={entry} first={entries[index - 1]?.from !== "app"} />
+        <Fragment key={index}>
+          {index === latestReply ? <ReadFromHere /> : null}
+          <Entry entry={entry} first={entries[index - 1]?.from !== "app"} />
+        </Fragment>
       ))}
+      {latestReply === entries.length ? <ReadFromHere /> : null}
+      {entries.length === 0 ? <Welcome /> : null}
       {chat.reading ? (
         <ThinkingBubble
           mark={mark}
