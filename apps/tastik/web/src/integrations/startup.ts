@@ -5,6 +5,7 @@ import type { LocalSpeechReply } from "@quintal/integrations/speech/local";
 import type { Locale } from "@tastik/i18n";
 import type { Analytics } from "./analytics/events.ts";
 import { errorContextSchema, type ErrorReporting } from "./error-reporting/reports.ts";
+import { postHogInTheBackground } from "./posthog.ts";
 import type { PaywallInPage, Purchases } from "./purchases/paywall.ts";
 import { createRevenueCatPurchases } from "./purchases/revenuecat.ts";
 import { browserSpeech } from "./speech.ts";
@@ -121,16 +122,8 @@ async function integrationsFor({
     };
   }
   if (key === "") throw new Error("Set VITE_POSTHOG_KEY when building the web app for release.");
-  const [
-    { createAnalytics, eventSchemas },
-    { createPostHogAnalytics, createPostHogErrorReporting },
-  ] = await Promise.all([
-    import("./analytics/events.ts"),
-    import("@quintal/integrations/web/posthog"),
-  ]);
   return {
-    analytics: createPostHogAnalytics(createAnalytics, key, eventSchemas, { keepVisitor: true }),
-    reporting: createPostHogErrorReporting(key, errorContextSchema, { keepVisitor: true }),
+    ...postHogInTheBackground(import("@quintal/integrations/web/posthog"), key),
     purchases: createRevenueCatPurchases(requiredRevenueCatKey(revenueCatKey), { locale }),
     speech: browserSpeech(window),
   };
