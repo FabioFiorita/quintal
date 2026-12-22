@@ -29,6 +29,7 @@ export function Row({
   onLongPress,
   label,
   value,
+  checked,
   disabled = false,
   loading,
   spinner = "accent-muted-foreground",
@@ -38,6 +39,7 @@ export function Row({
   onLongPress?: () => void;
   label?: string;
   value?: string;
+  checked?: boolean;
   disabled?: boolean;
   loading?: boolean;
   spinner?: string;
@@ -46,10 +48,10 @@ export function Row({
   const press = pressState({ loading: loading === true, disabled });
   return (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole={checked === undefined ? "button" : "checkbox"}
       accessibilityLabel={label}
       accessibilityValue={value === undefined ? undefined : { text: value }}
-      accessibilityState={press.accessibilityState}
+      accessibilityState={{ ...press.accessibilityState, checked }}
       disabled={press.disabled}
       onPress={onPress}
       onLongPress={onLongPress}
