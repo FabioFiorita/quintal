@@ -136,6 +136,12 @@ allowBuilds:
   electron-winstaller: false # Its postinstall only stages Squirrel.Windows installer tools, which no app builds.
 
 patchedDependencies:
+  # On iPad the library got the keyboard wrong twice. In a window smaller than the screen it counted the
+  # whole keyboard, even the part outside the window, so the add box flew to the top. After a turn it
+  # reported an open keyboard of height 0, so the pinned bottom slid under the screen's edge. The patch
+  # is upstream's own fixes, kirillzyusko/react-native-keyboard-controller#1677 (in 1.22.8), #1871 and
+  # #1841 (merged, not released yet). Drop it once Expo picks a version with all three.
+  react-native-keyboard-controller@1.22.7: patches/react-native-keyboard-controller@1.22.7.patch
   # On Android, gesture-handler 3 attaches the list's drag to the scroll view inside the pull-to-refresh
   # wrapper, so with a refreshControl an item lifts but never follows the finger. The patch puts the drag
   # outside the wrapper, as gesture-handler 2 did. Upstream: omahili/react-native-reorderable-list#78.

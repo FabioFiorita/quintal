@@ -159,8 +159,19 @@ export function usePathname() {
   return history.pathname;
 }
 
+const noParams = {};
+
 export function useLocalSearchParams() {
-  return history.params ?? {};
+  return useSyncExternalStore(onStackChange, () => history.params ?? noParams);
+}
+
+function setParams(changes: Record<string, string | undefined>) {
+  const params = { ...history.params, ...changes };
+  setRouterHistory({
+    params: Object.fromEntries(
+      Object.entries(params).filter((entry): entry is [string, string] => entry[1] !== undefined),
+    ),
+  });
 }
 
 export const router = {
@@ -173,6 +184,7 @@ export const router = {
   dismissTo: (path: string) => navigations.push(path),
   dismiss: (count = 1) => remove(count === 1 ? "back" : `dismiss ${count}`, "POP"),
   back: () => remove("back"),
+  setParams,
   canGoBack: () => history.canGoBack || history.above !== undefined,
 };
 

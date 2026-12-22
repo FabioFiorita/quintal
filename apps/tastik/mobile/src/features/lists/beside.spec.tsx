@@ -1,6 +1,7 @@
-import { routerReplacements } from "@quintal/mobile-testing/expo-router";
+import { routerNavigations, setRouterHistory } from "@quintal/mobile-testing/expo-router";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
+import ListRoute from "../../app/lists/[listId]/index.tsx";
 import { FirstList, useTestScreen } from "../../testing/screen.tsx";
 import { ListDetailScreen } from "../list/screen.tsx";
 import { ListsBeside } from "./beside.tsx";
@@ -27,12 +28,11 @@ describe("an open list on a wide screen", () => {
 
   test("shows the lists beside it, and choosing another opens that one in its place", async () => {
     await page.viewport(1280, 800);
-    const ids = { trip: "" };
-    await show(<OpenList />, {
+    await show(<ListRoute />, {
       lists,
       before: async (local) => {
-        const all = await local.listLists();
-        ids.trip = all.find((list) => list.name === "Lisbon trip")?.id ?? "";
+        const groceries = (await local.listLists()).find((list) => list.name === "Groceries");
+        setRouterHistory({ params: { listId: groceries?.id ?? "" } });
       },
     });
     await expect.element(page.getByText("Lemons")).toBeVisible();
@@ -46,7 +46,10 @@ describe("an open list on a wide screen", () => {
       "handled",
     );
     await trip.click();
-    expect(routerReplacements()).toEqual([`/lists/${ids.trip}`]);
+    await expect.element(page.getByText("Passport")).toBeVisible();
+    await expect.element(page.getByText("Lemons")).not.toBeInTheDocument();
+    await expect.element(trip).toHaveAttribute("aria-selected", "true");
+    expect(routerNavigations()).toEqual([]);
   });
 
   test("keeps the phone layout on a phone, on a large phone turned sideways and in narrow split-screen", async () => {
