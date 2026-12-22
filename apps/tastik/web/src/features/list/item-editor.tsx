@@ -70,7 +70,7 @@ export function ItemEditor({
     </p>
   ) : editing === null ? null : (
     <EditedItem
-      key={`${editing.itemId ?? "new"}-${discard.discards}`}
+      key={`${editing.itemId ?? `new-${editing.name ?? ""}`}-${discard.discards}`}
       list={list}
       item={item}
       tagId={editing.itemId === undefined ? editing.tagId : undefined}
