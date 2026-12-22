@@ -23,3 +23,9 @@ export function memoryOfflineStorage(storageKey: string) {
     },
   };
 }
+export {
+  unreliableNetwork,
+  type Connection,
+  type Delivery,
+  type Trip,
+} from "./unreliable-network.ts";

@@ -12769,7 +12769,7 @@
                       "items": {
                         "type": "string"
                       },
-                      "description": "Dose IDs actually taken or skipped by this request, excluding earlier recordings."
+                      "description": "Dose IDs taken or skipped by this request, including when it is sent again after its answer was lost. A dose another request took is left out."
                     },
                     "doses": {
                       "type": "array",
@@ -13790,7 +13790,7 @@
                       "items": {
                         "type": "string"
                       },
-                      "description": "Dose IDs actually taken or skipped by this request, excluding earlier recordings."
+                      "description": "Dose IDs taken or skipped by this request, including when it is sent again after its answer was lost. A dose another request took is left out."
                     },
                     "doses": {
                       "type": "array",
@@ -14829,7 +14829,7 @@
                       "items": {
                         "type": "string"
                       },
-                      "description": "Dose IDs actually taken or skipped by this request, excluding earlier recordings."
+                      "description": "Dose IDs taken or skipped by this request, including when it is sent again after its answer was lost. A dose another request took is left out."
                     },
                     "doses": {
                       "type": "array",
@@ -15850,7 +15850,7 @@
                       "items": {
                         "type": "string"
                       },
-                      "description": "Dose IDs actually taken or skipped by this request, excluding earlier recordings."
+                      "description": "Dose IDs taken or skipped by this request, including when it is sent again after its answer was lost. A dose another request took is left out."
                     },
                     "doses": {
                       "type": "array",
@@ -16877,7 +16877,7 @@
                       "items": {
                         "type": "string"
                       },
-                      "description": "Dose IDs actually taken or skipped by this request, excluding earlier recordings."
+                      "description": "Dose IDs taken or skipped by this request, including when it is sent again after its answer was lost. A dose another request took is left out."
                     },
                     "doses": {
                       "type": "array",
@@ -18206,7 +18206,7 @@
                       "items": {
                         "type": "string"
                       },
-                      "description": "Dose IDs actually taken or skipped by this request, excluding earlier recordings."
+                      "description": "Dose IDs taken or skipped by this request, including when it is sent again after its answer was lost. A dose another request took is left out."
                     },
                     "doses": {
                       "type": "array",
@@ -19227,7 +19227,7 @@
                       "items": {
                         "type": "string"
                       },
-                      "description": "Dose IDs actually taken or skipped by this request, excluding earlier recordings."
+                      "description": "Dose IDs taken or skipped by this request, including when it is sent again after its answer was lost. A dose another request took is left out."
                     },
                     "doses": {
                       "type": "array",

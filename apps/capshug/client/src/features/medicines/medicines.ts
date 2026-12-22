@@ -1,10 +1,9 @@
 import type { Medicines } from "@capshug/contracts";
 import type { CachedChange } from "@quintal/api/client";
-import { queryOptions, useIsMutating, useMutationState, useQuery } from "@tanstack/react-query";
+import { queryOptions, useMutationState, useQuery } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
 import { useCapshugClient } from "../../provider.ts";
-import { doseChange } from "../doses/keys.ts";
-import { deleteMedicineChange, medicineChange, medicinesKey } from "./keys.ts";
+import { deleteMedicineChange, medicinesKey } from "./keys.ts";
 
 export function medicinesQueryOptions(client: CapshugClient) {
   return queryOptions({
@@ -13,20 +12,8 @@ export function medicinesQueryOptions(client: CapshugClient) {
   });
 }
 
-function useMedicineReads() {
-  const doses = useIsMutating(doseChange);
-  const medicines = useIsMutating(medicineChange);
-  const refresh = doses + medicines === 0;
-  return {
-    ...medicinesQueryOptions(useCapshugClient()),
-    refetchOnMount: refresh,
-    refetchOnReconnect: refresh,
-    refetchOnWindowFocus: refresh,
-  };
-}
-
 export function useMedicines() {
-  return useQuery(useMedicineReads());
+  return useQuery(medicinesQueryOptions(useCapshugClient()));
 }
 
 function useMedicineBeingDeleted(medicineId: string) {
@@ -47,7 +34,7 @@ function useMedicineBeingDeleted(medicineId: string) {
 export function useMedicine(medicineId: string) {
   const beingDeleted = useMedicineBeingDeleted(medicineId);
   return useQuery({
-    ...useMedicineReads(),
+    ...medicinesQueryOptions(useCapshugClient()),
     select: (medicines) => medicines.find(({ id }) => id === medicineId) ?? beingDeleted,
   });
 }

@@ -34,3 +34,9 @@ export const skipDosesChange = {
   scope: doseChange.scope,
   retry: retryTransient,
 } as const;
+
+export const undoDosesChange = {
+  mutationKey: [...doseChange.mutationKey, "undo"],
+  scope: doseChange.scope,
+  retry: retryTransient,
+} as const;

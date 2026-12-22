@@ -7,7 +7,7 @@ import {
   medicineChange,
   placeMedicines,
   refreshAfterChanges,
-  undoMedicinesChange,
+  restoreMedicines,
 } from "./keys.ts";
 
 export interface ForeseenChange {
@@ -32,7 +32,7 @@ export function medicineChangeOptions<Variables>(
     onSuccess: (medicine: Medicine, _variables: Variables, before, { client: queryClient }) =>
       placeMedicines(queryClient, before, [medicine]),
     onError: (_error, _variables: Variables, before, { client: queryClient }) =>
-      undoMedicinesChange(queryClient, before),
+      restoreMedicines(queryClient, before),
     onSettled: async (_medicine, _error, _variables, _before, { client: queryClient }) =>
       refreshAfterChanges(queryClient),
   });
