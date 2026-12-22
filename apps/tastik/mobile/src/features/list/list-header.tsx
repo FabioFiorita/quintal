@@ -5,12 +5,10 @@ import type { ReactNode } from "react";
 import { ScrollView, View } from "react-native";
 import {
   Choice,
-  HeaderActions,
   Text,
   useHeaderOverlap,
   useLanguage,
   useWideScreen,
-  type MenuSection,
 } from "../../ui/index.ts";
 import { useSidebarStays } from "../lists/beside.tsx";
 import { OfflineNote } from "../offline/note.tsx";
@@ -25,18 +23,12 @@ export function ListHeader({
   filter,
   onFilter,
   selectedCount,
-  onStopSelecting,
-  view,
-  menu,
 }: {
   detail: ListDetail;
   started: boolean;
   filter: string | undefined;
   onFilter: (tagId: string | undefined) => void;
   selectedCount: number | undefined;
-  onStopSelecting: () => void;
-  view: readonly MenuSection[];
-  menu: readonly MenuSection[];
 }) {
   const { t } = useLanguage();
   const selecting = selectedCount !== undefined;
@@ -55,16 +47,6 @@ export function ListHeader({
           title: wide ? "" : title,
           headerBackVisible: !selecting && !wide,
         }}
-      />
-      <HeaderActions
-        actions={
-          selecting
-            ? [{ icon: "close", label: t("list.cancel"), onPress: onStopSelecting }]
-            : [
-                { icon: "sort", label: t("list.view"), menu: view },
-                { icon: "more", label: t("bulk.menu"), menu },
-              ]
-        }
       />
       {wide ? <PaneTitle title={title}>{progress}</PaneTitle> : null}
       <OfflineNote />

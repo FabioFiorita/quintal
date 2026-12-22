@@ -1,6 +1,7 @@
 import { TastikApiError } from "@tastik/client";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
-import { describe, expect, test } from "vitest";
+import { setPlatform } from "@quintal/mobile-testing/react-native";
+import { describe, expect, onTestFinished, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { FirstList, useTestScreen } from "../../testing/screen.tsx";
 import { ListDetailScreen } from "./screen.tsx";
@@ -28,6 +29,17 @@ describe("a list on the phone", () => {
     await total.click();
     await expect.poll(async () => (await client.listLists())[0]?.showTotal).toBe(true);
     await expect.element(page.getByText("Total", { exact: true })).toBeVisible();
+  });
+
+  test("on Android, sorting by name keeps the menu open to choose the direction", async () => {
+    setPlatform("android");
+    onTestFinished(() => setPlatform("ios"));
+    await show(<FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />, {
+      lists: [{ name: "Groceries", kind: "simple", items: [{ name: "Milk" }] }],
+    });
+    await page.getByRole("button", { name: "Sort and show" }).click();
+    await page.getByRole("button", { name: "Name" }).click();
+    await expect.element(page.getByRole("button", { name: "A to Z" })).toBeVisible();
   });
 
   test.each([

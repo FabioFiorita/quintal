@@ -19,6 +19,7 @@ import { View } from "react-native";
 import {
   EmptyState,
   ErrorState,
+  HeaderActions,
   Loading,
   TallyPicture,
   Text,
@@ -116,9 +117,6 @@ function OpenList({
         filter={filter}
         onFilter={setFilterId}
         selectedCount={selected?.length}
-        onStopSelecting={stopSelecting}
-        view={view}
-        menu={menu}
       />
     ),
     footer: (
@@ -142,10 +140,24 @@ function OpenList({
       items.length > 0 ? null : <NothingShown detail={detail} filtered={filter !== undefined} />,
   };
   const reorders = detail.kind === "kanban" || detail.preferences.itemSort.by === "manual";
-  return reorders && !selection ? (
-    <ReorderableItems {...shown} />
-  ) : (
-    <SortedItems {...shown} selection={selection} onSelect={setSelection} />
+  return (
+    <>
+      <HeaderActions
+        actions={
+          selection
+            ? [{ icon: "close", label: t("list.cancel"), onPress: stopSelecting }]
+            : [
+                { icon: "sort", label: t("list.view"), menu: view },
+                { icon: "more", label: t("bulk.menu"), menu },
+              ]
+        }
+      />
+      {reorders && !selection ? (
+        <ReorderableItems {...shown} />
+      ) : (
+        <SortedItems {...shown} selection={selection} onSelect={setSelection} />
+      )}
+    </>
   );
 }
 

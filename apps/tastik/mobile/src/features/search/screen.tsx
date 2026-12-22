@@ -77,6 +77,7 @@ export function SearchScreen() {
       <Stack.SearchBar
         ref={field}
         autoFocus
+        disableBackButtonOverride
         autoCapitalize="none"
         placement="stacked"
         hideWhenScrolling={false}
