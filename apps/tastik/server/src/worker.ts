@@ -81,6 +81,7 @@ export default {
       deleteAccountData: deleteAccountData(lists, revenueCat, customerDeletionStore(env.DB)),
       socialSignIn: socialSignInFromEnv(env),
       desktopSignIn: tastikDesktopSignIn,
+      waitUntil: (work) => ctx.waitUntil(work),
     });
     return app.fetch(request, {
       auth,

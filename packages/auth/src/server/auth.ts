@@ -57,6 +57,7 @@ export interface AuthOptions {
   socialSignIn?: SocialSignInOptions;
   desktopSignIn?: DesktopSignInOptions;
   onDevicesSignedOut?: OnDevicesSignedOut;
+  waitUntil?: (work: Promise<unknown>) => void;
 }
 
 const signedInLifetime = 90 * 24 * 60 * 60;
@@ -165,6 +166,7 @@ export function createAuth({
   socialSignIn = {},
   desktopSignIn: desktop,
   onDevicesSignedOut,
+  waitUntil,
 }: AuthOptions) {
   const locale = (request: Request | undefined) =>
     localeFrom(request?.headers.get("accept-language"));
@@ -230,7 +232,10 @@ export function createAuth({
     basePath: "/api/auth",
     trustedOrigins: socialSignIn.apple ? [...trustedOrigins, appleOrigin] : trustedOrigins,
     socialProviders: socialProviders(socialSignIn),
-    advanced: { disableOriginCheck: false },
+    advanced: {
+      disableOriginCheck: false,
+      ...(waitUntil && { backgroundTasks: { handler: waitUntil } }),
+    },
     session: {
       expiresIn: signedInLifetime,
       freshAge: 0,

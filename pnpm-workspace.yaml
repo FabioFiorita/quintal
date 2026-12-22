@@ -9,7 +9,7 @@ catalog:
   "@astrojs/react": 7.1.10
   "@babel/core": 8.1.9
   "@bacons/apple-targets": 5.0.0
-  "@better-auth/expo": 1.7.29
+  "@better-auth/expo": 1.7.31
   "@fontsource-variable/figtree": 5.3.1
   "@fontsource-variable/outfit": 5.3.1
   "@hono/zod-openapi": 1.6.3
@@ -37,7 +37,7 @@ catalog:
   "@vitejs/plugin-react": 6.3.1
   "@vitest/browser-playwright": 5.1.2
   babel-plugin-react-compiler: 1.0.0
-  better-auth: 1.7.29
+  better-auth: 1.7.31
   class-variance-authority: 0.7.1
   cn: 0.5.2
   drizzle-kit: 0.31.11
