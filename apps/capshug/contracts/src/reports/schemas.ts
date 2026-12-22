@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { personQuerySchema } from "../people/schemas.ts";
 import {
   doseUnits,
   localDate,
@@ -13,7 +14,7 @@ export const reportLanguages = ["en", "pt-BR"] as const;
 export type ReportPeriod = (typeof reportPeriods)[number];
 export type ReportLanguage = (typeof reportLanguages)[number];
 
-export const reportQuerySchema = z.object({
+export const reportQuerySchema = personQuerySchema.extend({
   period: z
     .enum(reportPeriods)
     .describe(

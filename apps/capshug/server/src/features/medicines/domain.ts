@@ -21,6 +21,8 @@ import {
   type MedicinesContext,
   dosesSince,
   reviseSchedules,
+  courseEndIn,
+  doseMoves,
   pauseInForce,
   stockOf,
   boxSizeStartingAt,
@@ -91,6 +93,25 @@ export async function selfPerson(context: SelfPersonContext, timeZone: string | 
   return made;
 }
 
+export async function personOf(
+  context: Pick<MedicinesContext, "store" | "accountId">,
+  personId: string,
+) {
+  const people = await context.store.people(context.accountId);
+  const person = people.find(({ id }) => id === personId);
+  if (!person) throw new MedicinesError("person_not_found");
+  return person;
+}
+
+export async function personAsked(
+  context: Pick<MedicinesContext, "store" | "accountId">,
+  personId: string | undefined,
+) {
+  return personId === undefined
+    ? context.store.selfPerson(context.accountId)
+    : personOf(context, personId);
+}
+
 export async function listMedicines(context: MedicinesContext) {
   const now = context.now();
   const states = await context.store.medicines(context.accountId, dosesSince(now));
@@ -105,6 +126,7 @@ function unitFor(rules: MedicineRules, form: MedicineForm, sent?: DoseUnit, kept
 
 export interface CreateMedicineInput {
   id: string;
+  personId?: string;
   name: string;
   activeIngredient?: string | null;
   strength?: string | null;
@@ -123,6 +145,14 @@ export interface CreateMedicineInput {
   schedules: ScheduleInput[];
 }
 
+async function personTaking(
+  context: MedicinesContext,
+  personId: string | undefined,
+  timeZone: string | undefined,
+) {
+  return personId === undefined ? selfPerson(context, timeZone) : personOf(context, personId);
+}
+
 export async function createMedicine(
   context: MedicinesContext,
   input: CreateMedicineInput,
@@ -137,7 +167,7 @@ export async function createMedicine(
     input.id,
     input.schedules.map(({ id }) => id),
   );
-  const person = await selfPerson(context, timeZone);
+  const person = await personTaking(context, input.personId, timeZone);
   if ((await store.countMedicines(accountId)) >= rules.limits.medicinesPerAccount) {
     throw new MedicinesError("medicine_limit_reached");
   }
@@ -191,6 +221,7 @@ export async function createMedicine(
 
 export interface MedicineChanges {
   version: number;
+  personId?: string;
   name?: string;
   activeIngredient?: string | null;
   strength?: string | null;
@@ -214,6 +245,11 @@ export async function updateMedicine(
   const { medicine } = state;
   if (changes.version !== medicine.version) throw new MedicinesError("medicine_changed");
   const now = context.now();
+  const { id: personId, timeZone } =
+    changes.personId === undefined || changes.personId === medicine.personId
+      ? { id: medicine.personId, timeZone: state.timeZone }
+      : await personOf(context, changes.personId);
+  const courseEndsAt = courseEndIn(state, timeZone, now);
   const revisions = changes.schedules
     ? reviseSchedules(state.schedules, changes.schedules, now, () => context.newId())
     : { ended: [], relabeled: [], started: [] };
@@ -223,11 +259,13 @@ export async function updateMedicine(
       medicineId,
       changes.schedules.map(({ id }) => id),
     );
-    refuseSchedulesAfterEnd(state.timeZone, changes.schedules, medicine.courseEndsAt);
+    refuseSchedulesAfterEnd(timeZone, changes.schedules, courseEndsAt);
   }
   const form = changes.form ?? medicine.form;
   const next: MedicineRecord = {
     ...medicine,
+    personId,
+    courseEndsAt,
     name: changes.name ?? medicine.name,
     activeIngredient:
       changes.activeIngredient === undefined ? medicine.activeIngredient : changes.activeIngredient,
@@ -243,7 +281,8 @@ export async function updateMedicine(
     version: medicine.version + 1,
     updatedAt: now,
   };
-  await context.store.updateMedicine(next, revisions, now);
+  const moves = timeZone === state.timeZone ? [] : doseMoves(state, timeZone, now);
+  await context.store.updateMedicine(next, revisions, now, moves);
   const retimed = revisions.started
     .map(({ seriesId }) => seriesId)
     .filter((seriesId) => state.schedules.some((revision) => revision.seriesId === seriesId));

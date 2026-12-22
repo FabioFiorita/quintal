@@ -1,10 +1,18 @@
-import { planAheadDays, planDoses, type DoseRecord, type PlanInput } from "../doses/plan.pure.ts";
+import {
+  missedAfter,
+  planAheadDays,
+  planDoses,
+  type DoseRecord,
+  type PlanInput,
+} from "../doses/plan.pure.ts";
 import type { DoseTiming, DoseWindows } from "../doses/status.pure.ts";
 import {
   addDays,
   localDateOf,
+  localDueOf,
   nextOccurrence,
   startOfDay,
+  wallTimeOn,
   type DoseTime,
   type RepeatUnit,
   type ScheduleRule,
@@ -45,12 +53,22 @@ export interface Person {
   timeZone: string;
 }
 
+export interface NamedPerson extends Person {
+  name: string;
+  isSelf: boolean;
+}
+
 export interface DoseMove {
   id: string;
   version: number;
   dueAt: string;
   localDue: string;
   missedAfter: string;
+}
+
+export interface CourseEndMove {
+  medicineId: string;
+  courseEndsAt: string;
 }
 
 export interface TimeZoneMove {
@@ -61,6 +79,7 @@ export interface TimeZoneMove {
   nextDailyNoticeAt: string;
   nextMonthSummaryAt: string;
   doses: DoseMove[];
+  courseEnds: CourseEndMove[];
 }
 
 export interface PersonToPlan extends Person {
@@ -216,6 +235,8 @@ export type MedicinesErrorCode =
   | "too_many_changes"
   | "too_many_searches"
   | "time_zone_required"
+  | "person_not_found"
+  | "person_limit_reached"
   | "medicine_not_found"
   | "subscription_required"
   | "medicine_limit_reached"
@@ -252,6 +273,8 @@ export const statusFor: Record<MedicinesErrorCode, 400 | 401 | 402 | 404 | 409 |
   too_many_changes: 429,
   too_many_searches: 429,
   time_zone_required: 400,
+  person_not_found: 404,
+  person_limit_reached: 409,
   medicine_not_found: 404,
   medicine_limit_reached: 409,
   medicine_changed: 409,
@@ -278,7 +301,7 @@ export type RunsOut =
   | { readonly kind: "inDays"; readonly days: number };
 
 export interface MedicineRules {
-  limits: { medicinesPerAccount: number; recentActivity: number };
+  limits: { medicinesPerAccount: number; peoplePerAccount: number; recentActivity: number };
   unitFits: (form: MedicineForm, unit: DoseUnit) => boolean;
   unitForForm: (form: MedicineForm, kept?: DoseUnit) => DoseUnit;
   newMedicineDefaults: {
@@ -311,12 +334,17 @@ export interface RevisionChanges {
 }
 
 export interface MedicineStore {
-  selfPerson(accountId: string): Promise<Person | undefined>;
+  selfPerson(accountId: string): Promise<NamedPerson | undefined>;
+  people(accountId: string): Promise<NamedPerson[]>;
+  personAccount(personId: string): Promise<string | undefined>;
+  insertPerson(person: NamedPerson, createdAt: string, limit: number): Promise<void>;
+  renamePerson(personId: string, name: string, updatedAt: string): Promise<void>;
+  deletePerson(personId: string): Promise<void>;
   peopleToPlan(now: string, limit: number): Promise<PersonToPlan[]>;
   setNextPlans(plans: { personId: string; nextPlanAt: string }[]): Promise<void>;
   insertSelfPerson(person: Person, createdAt: string): Promise<void>;
   moveTimeZone(move: TimeZoneMove): Promise<void>;
-  medicines(accountId: string, dosesSince: string): Promise<MedicineState[]>;
+  medicines(accountId: string, dosesSince: string, personId?: string): Promise<MedicineState[]>;
   medicine(
     accountId: string,
     medicineId: string,
@@ -332,7 +360,12 @@ export interface MedicineStore {
     firstStock: StockMovement | null,
     medicineLimit?: number,
   ): Promise<void>;
-  updateMedicine(medicine: MedicineRecord, changes: RevisionChanges, at: string): Promise<void>;
+  updateMedicine(
+    medicine: MedicineRecord,
+    changes: RevisionChanges,
+    at: string,
+    moves: DoseMove[],
+  ): Promise<void>;
   savePause(medicineId: string, pause: Pause, updatedAt: string): Promise<void>;
   activate(
     medicineId: string,
@@ -354,7 +387,7 @@ export interface MedicineStore {
     updatedAt: string,
     expectedStock?: number | null,
   ): Promise<void>;
-  refills(accountId: string, from: string, until: string): Promise<Refill[]>;
+  refills(accountId: string, from: string, until: string, personId?: string): Promise<Refill[]>;
   refill(accountId: string, refillId: string): Promise<Refill | undefined>;
   recentRefills(medicineId: string, limit: number): Promise<Refill[]>;
   updateRefill(refill: Refill, correction: StockMovement | null, previous: Refill): Promise<void>;
@@ -495,6 +528,33 @@ export function planInput(
       pauses: state.pauses,
     },
   };
+}
+
+export function doseMoves(state: MedicineState, timeZone: string, now: string): DoseMove[] {
+  return state.doses.flatMap((dose) => {
+    if (dose.source !== "schedule" || dose.status !== "pending" || dose.dueAt <= now) return [];
+    const rule = dose.scheduleId === null ? undefined : state.rules[dose.scheduleId];
+    if (!rule || rule.kind === "after_last") return [];
+    const dueAt = wallTimeOn(dose.localDue.slice(0, 10), dose.localDue.slice(11), timeZone);
+    if (dueAt <= now || dueAt === dose.dueAt) return [];
+    const { id, version, localDue } = dose;
+    return [{ id, version, dueAt, localDue, missedAfter: missedAfter(rule, timeZone, dueAt) }];
+  });
+}
+
+export function courseEndIn(state: MedicineState, timeZone: string, now: string) {
+  const { courseEndsAt } = state.medicine;
+  if (courseEndsAt === null || courseEndsAt <= now || state.timeZone === timeZone) {
+    return courseEndsAt;
+  }
+  const localEnd = localDueOf(courseEndsAt, state.timeZone);
+  const end = wallTimeOn(localEnd.slice(0, 10), localEnd.slice(11), timeZone);
+  const moved = new Set(doseMoves(state, timeZone, now).map(({ id }) => id));
+  const cutsOffDose = state.doses.some(
+    ({ id, status, dueAt }) =>
+      status === "pending" && !moved.has(id) && dueAt >= end && dueAt < courseEndsAt,
+  );
+  return cutsOffDose ? courseEndsAt : end;
 }
 
 function startOfToday(state: Pick<MedicineState, "timeZone">, now: string) {

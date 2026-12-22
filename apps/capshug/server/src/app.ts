@@ -53,6 +53,10 @@ import { setCourseEndRoute } from "./features/medicines/routes/set-course-end.ts
 import { suggestCatalogMedicinesRoute } from "./features/medicines/routes/suggest-catalog-medicines.ts";
 import type { MedicinesDependencies } from "./features/medicines/routes/shared.ts";
 import { updateMedicineRoute } from "./features/medicines/routes/update-medicine.ts";
+import { createPersonRoute } from "./features/people/routes/create-person.ts";
+import { deletePersonRoute } from "./features/people/routes/delete-person.ts";
+import { listPeopleRoute } from "./features/people/routes/list-people.ts";
+import { updatePersonRoute } from "./features/people/routes/update-person.ts";
 import { getReminderPreferencesRoute } from "./features/reminders/routes/get-reminder-preferences.ts";
 import { listDevicesRoute } from "./features/reminders/routes/list-devices.ts";
 import { registerDeviceRoute } from "./features/reminders/routes/register-device.ts";
@@ -112,6 +116,10 @@ export function createApp({
     .route("/", revenueCatWebhookRoute)
     .route("/", getSubscriptionRoute)
     .route("/", getSubscriptionManagementRoute)
+    .route("/", listPeopleRoute)
+    .route("/", createPersonRoute)
+    .route("/", updatePersonRoute)
+    .route("/", deletePersonRoute)
     .route("/", listMedicinesRoute)
     .route("/", readMedicineInfoRoute)
     .route("/", suggestCatalogMedicinesRoute)

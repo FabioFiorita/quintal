@@ -1,5 +1,5 @@
 import type { DoseChanges, DosesContext } from "../doses/domain.ts";
-import { dosesSince, MedicinesError } from "../medicines/domain.ts";
+import { dosesSince, MedicinesError, personAsked, type Person } from "../medicines/domain.ts";
 import { addDays, localDateOf } from "../medicines/occurrences.pure.ts";
 import {
   countedDoses,
@@ -32,15 +32,15 @@ const utc = "UTC";
 const firstDay = "1970-01-02";
 const takenEarlyDays = 2;
 
-export async function readRhythm(context: DosesContext): Promise<Rhythm> {
+export async function readRhythm(context: DosesContext, personId?: string): Promise<Rhythm> {
   const now = context.now();
   const [person, states] = await Promise.all([
-    context.store.selfPerson(context.accountId),
-    context.store.medicines(context.accountId, dosesSince(now)),
+    personAsked(context, personId),
+    context.store.medicines(context.accountId, dosesSince(now), personId),
   ]);
   const timeZone = person?.timeZone ?? utc;
   const today = localDateOf(now, timeZone);
-  const scope = await doseScope(context, timeZone);
+  const scope = await doseScope(context, timeZone, personId);
   const settled = person
     ? await settledDoses(context, withImportedDays(scope), firstDay, addDays(today, takenEarlyDays))
     : [];
@@ -147,13 +147,12 @@ export async function unlockReachedChapters(context: RhythmContext): Promise<Mil
   );
   if (reached.length === 0) return [];
   const now = context.now();
-  const [person, states] = await Promise.all([
-    context.store.selfPerson(context.accountId),
-    context.store.medicines(context.accountId, dosesSince(now)),
-  ]);
-  const timeZone = person?.timeZone ?? utc;
+  const person = await context.store.selfPerson(context.accountId);
+  if (!person) return [];
+  const states = await context.store.medicines(context.accountId, dosesSince(now), person.id);
+  const { timeZone } = person;
   const today = localDateOf(now, timeZone);
-  const scope = await doseScope(context, timeZone);
+  const scope = await doseScope(context, timeZone, person.id);
   const settled = await settledDoses(context, withImportedDays(scope), firstDay, today);
   const named = states.map(({ medicine }) => ({ medicineId: medicine.id, name: medicine.name }));
   const unlocked: Milestone[] = [];
@@ -226,14 +225,14 @@ export interface EarnedInMonth<Badge extends string> {
 export async function summarizeMonth<Badge extends string>(
   context: DosesContext,
   month: string,
-  timeZone: string,
+  { id: personId, timeZone }: Pick<Person, "id" | "timeZone">,
   earned: readonly EarnedInMonth<Badge>[],
 ): Promise<MonthSummary<Badge> | null> {
   const { fromDate, toDate } = monthDays(month);
   const now = context.now();
   const [states, settled] = await Promise.all([
-    context.store.medicines(context.accountId, dosesSince(now)),
-    doseScope(context, timeZone).then((scope) =>
+    context.store.medicines(context.accountId, dosesSince(now), personId),
+    doseScope(context, timeZone, personId).then((scope) =>
       settledDoses(context, scope, monthDays(monthBefore(month)).fromDate, toDate),
     ),
   ]);

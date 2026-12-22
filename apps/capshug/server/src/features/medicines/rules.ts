@@ -17,6 +17,7 @@ import type { MedicineRules } from "./domain.ts";
 export const medicineRules: MedicineRules = {
   limits: {
     medicinesPerAccount: limits.medicinesPerAccount,
+    peoplePerAccount: limits.peoplePerAccount,
     recentActivity: limits.recentActivity,
   },
   unitFits,

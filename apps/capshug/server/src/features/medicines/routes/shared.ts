@@ -37,7 +37,7 @@ import { createDosesContext, type DoseStore, type DosesContext } from "../../dos
 import type { ReminderStore } from "../../reminders/domain.ts";
 import { clearReminders } from "../../reminders/push.ts";
 import type { RhythmStore } from "../../rhythm/domain.ts";
-import { MedicinesError, type MedicineStore } from "../domain.ts";
+import { MedicinesError, type MedicineState, type MedicineStore } from "../domain.ts";
 import { medicineRules } from "../rules.ts";
 
 export interface MedicinesDependencies extends SubscriptionsDependencies {
@@ -68,7 +68,7 @@ export const errorResponses = describeErrors(apiErrorSchema, {
   400: "The input is invalid, a schedule can't be followed (its stable code says why), a dose can't take the asked status, or the first medicine needs the time zone",
   401: "Not signed in",
   402: "The account has no active subscription",
-  404: "The medicine, dose, refill or device doesn't exist for this account",
+  404: "The person, medicine, dose, refill or device doesn't exist for this account",
   409: "The fair-use limit was reached, an id is already used, the medicine or dose changed since the device saw it, or the medicine is paused, archived or finished",
   429: "Too many changes in the last minute",
   503: "The subscription couldn't be checked; try again",
@@ -151,10 +151,10 @@ export function medicineRoutes(access: MedicinesAccess) {
   ]);
 }
 
-async function alarmsAhead(context: DosesContext, medicineId: string, now: string) {
-  const state = await context.store.medicine(context.accountId, medicineId, now);
-  if (state?.medicine.alert !== "alarm") return [];
-  return state.doses
+async function alarmsAhead(states: Promise<MedicineState[]>, now: string) {
+  return (await states)
+    .filter(({ medicine }) => medicine.alert === "alarm")
+    .flatMap(({ doses }) => doses)
     .filter(
       ({ status, source, dueAt }) => status === "pending" && source === "schedule" && dueAt > now,
     )
@@ -166,19 +166,35 @@ export async function changeAlarms<Result>(
   medicineId: string,
   change: (medicines: DosesContext) => Promise<Result>,
 ) {
+  const { store, accountId } = context.var.medicines;
+  return changeAlarmsOf(
+    context,
+    async (since) => {
+      const state = await store.medicine(accountId, medicineId, since);
+      return state ? [state] : [];
+    },
+    change,
+  );
+}
+
+export async function changeAlarmsOf<Result>(
+  context: Context<MedicinesEnv>,
+  affected: (since: string) => Promise<MedicineState[]>,
+  change: (medicines: DosesContext) => Promise<Result>,
+) {
   const {
     env,
     var: { medicines },
   } = context;
   const now = medicines.now();
-  const before = await alarmsAhead(medicines, medicineId, now);
+  const before = await alarmsAhead(affected(now), now);
   const result = await change(medicines);
   if (before.length > 0) env.waitUntil(clearEndedAlarms());
   return result;
 
   async function clearEndedAlarms() {
     const kept = new Map(
-      (await alarmsAhead(medicines, medicineId, now)).map(({ id, dueAt }) => [id, dueAt]),
+      (await alarmsAhead(affected(now), now)).map(({ id, dueAt }) => [id, dueAt]),
     );
     const ended = before.filter(({ id, dueAt }) => kept.get(id) !== dueAt).map(({ id }) => id);
     await clearReminders(env, medicines.accountId, ended.slice(0, limits.dosesPerAction), now, {

@@ -92,6 +92,8 @@ export type DoseSource = (typeof doseSources)[number];
 
 export const limits = {
   nameLength: 120,
+  personNameLength: 40,
+  peoplePerAccount: 5,
   strengthLength: 60,
   ingredientLength: 120,
   catalogCodeLength: 64,
@@ -151,6 +153,8 @@ const medicineErrorCodes = [
   "too_many_changes",
   "too_many_searches",
   "time_zone_required",
+  "person_not_found",
+  "person_limit_reached",
   "medicine_not_found",
   "medicine_limit_reached",
   "medicine_changed",
@@ -211,7 +215,7 @@ export const personTimeZoneSchema = z.object({
 });
 export type PersonTimeZone = z.infer<typeof personTimeZoneSchema>;
 
-const text = (max: number) => spacedTextSchema.min(1).max(max);
+export const text = (max: number) => spacedTextSchema.min(1).max(max);
 const optionalText = (max: number) => text(max).nullable().optional();
 export const instant = z.iso.datetime();
 export const timestamp = z.iso
@@ -374,6 +378,10 @@ const courseEnd = {
 export const createMedicineSchema = z
   .object({
     id: deviceIdSchema.describe("Sending the same create twice returns the medicine made first."),
+    personId: z
+      .uuid()
+      .optional()
+      .describe("Who takes it. Left out, the medicine is the account holder's."),
     ...medicineFields,
     unit: medicineFields.unit.optional(),
     color: medicineFields.color.optional(),
@@ -402,6 +410,12 @@ export const updateMedicineSchema = z
     version: versionSchema.describe(
       "The version the edit was made on; a stale one answers 409 medicine_changed.",
     ),
+    personId: z
+      .uuid()
+      .optional()
+      .describe(
+        "Moves the medicine to another person of the account, with its doses, stock and refills. Doses not yet due keep their wall-clock time in that person's time zone.",
+      ),
     name: medicineFields.name.optional(),
     activeIngredient: medicineFields.activeIngredient,
     strength: medicineFields.strength,

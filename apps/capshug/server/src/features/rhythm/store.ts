@@ -29,7 +29,7 @@ export function rhythmStore(binding: D1Database): RhythmStore<Badge> {
                 .select({ id: medicines.id })
                 .from(medicines)
                 .innerJoin(people, eq(people.id, medicines.personId))
-                .where(eq(people.accountId, accountId)),
+                .where(and(eq(people.accountId, accountId), eq(people.isSelf, true))),
             ),
             eq(doses.status, "taken"),
           ),

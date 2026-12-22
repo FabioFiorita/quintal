@@ -63,16 +63,16 @@ export async function syncDoses(context: DosesContext, medicineIds: string[]) {
   return statesOf(await context.store.medicines(context.accountId, since), medicineIds);
 }
 
-export async function settledStates(context: DosesContext, since: string) {
+export async function settledStates(context: DosesContext, since: string, personId?: string) {
   const { store, doses, accountId } = context;
   const now = context.now();
-  let states = await store.medicines(accountId, since);
+  let states = await store.medicines(accountId, since, personId);
   if (states.some((state) => state.doses.some((dose) => isMissedBy(dose, now)))) {
     await doses.recordMissed(now, { accountId });
-    states = await store.medicines(accountId, since);
+    states = await store.medicines(accountId, since, personId);
   }
   const changes = planChanges(states, now);
   if (changes.length === 0) return states;
   await doses.applyPlan(changes, now);
-  return store.medicines(accountId, since);
+  return store.medicines(accountId, since, personId);
 }

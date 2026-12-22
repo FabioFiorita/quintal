@@ -5,7 +5,7 @@ import type {
   LegacyImportReceipt,
   MedicineRecord,
   Pause,
-  Person,
+  NamedPerson,
   ScheduleRevision,
 } from "@capshug/server/domain";
 
@@ -33,7 +33,7 @@ export interface StoredMovement {
 export type StoredDose = Omit<DoseRecord, "label">;
 
 export interface LocalTables {
-  person: Person | undefined;
+  people: NamedPerson[];
   preferences: { lowStockAlerts: boolean; progressNotifications: boolean };
   medicines: MedicineRecord[];
   schedules: StoredRevision[];
@@ -46,7 +46,7 @@ export interface LocalTables {
 
 export function emptyTables(): LocalTables {
   return {
-    person: undefined,
+    people: [],
     preferences: { lowStockAlerts: true, progressNotifications: true },
     medicines: [],
     schedules: [],
@@ -61,6 +61,19 @@ export function emptyTables(): LocalTables {
 export function withLabel(tables: LocalTables, dose: StoredDose): DoseRecord {
   const label = tables.schedules.find(({ id }) => id === dose.scheduleId)?.label ?? null;
   return { ...dose, label };
+}
+
+export function selfOf(tables: LocalTables) {
+  return tables.people.find(({ isSelf }) => isSelf);
+}
+
+export function medicinesOf(tables: LocalTables, personId: string | undefined) {
+  return tables.medicines.filter((medicine) => !personId || medicine.personId === personId);
+}
+
+export function isTakenBySelf(tables: LocalTables) {
+  const own = new Set(medicinesOf(tables, selfOf(tables)?.id).map(({ id }) => id));
+  return ({ medicineId }: { medicineId: string }) => own.has(medicineId);
 }
 
 export function countNonArchived(tables: LocalTables) {

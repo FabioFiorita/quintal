@@ -204,7 +204,7 @@ async function dailyNotices(
       ...ending.map((medicine) => ({
         ...base,
         kind: "course_end" as const,
-        key: `course_end:${medicine.id}:${medicine.courseEndsAt ?? ""}`,
+        key: `course_end:${medicine.id}:${today}`,
         message: courseEndNotice(t, medicine, device),
       })),
     ];

@@ -37,7 +37,6 @@ export function localReports({
   now,
   requirePaidReport,
   rhythmContext,
-  timeZone,
   writeFacts,
   refusing,
 }: LocalSession) {
@@ -96,10 +95,12 @@ export function localReports({
       );
     },
     async summarizeMonth(month: string) {
+      const person = await context.store.selfPerson(localAccountId);
+      if (!person) return null;
       const summary = await summarizeMonth(
         context,
         month,
-        timeZone(),
+        person,
         await db.achievementStore.earned(localAccountId),
       );
       if (summary !== null) await db.rhythmStore.keepMonth(localAccountId, summary, now());

@@ -1,4 +1,4 @@
-import { dosesSince, MedicinesError } from "../medicines/domain.ts";
+import { dosesSince, MedicinesError, personAsked } from "../medicines/domain.ts";
 import { addDays, localDateOf, localDueOf, startOfDay } from "../medicines/occurrences.pure.ts";
 import type { Dose, DosesContext, History, MedicineActivity, Today } from "./domain.ts";
 import { settledStates } from "./planning.pure.ts";
@@ -11,13 +11,18 @@ function earlier(a: string, b: string) {
 export async function readToday(
   context: DosesContext,
   date: string,
+  personId?: string,
 ): Promise<Omit<Today, "remindersStopOn" | "remindersStopAt" | "remindersStopReason">> {
-  const person = await context.store.selfPerson(context.accountId);
+  const person = await personAsked(context, personId);
   if (!person) return { date, timeZone: null, groups: [], missed: [], done: [], left: 0 };
   const now = context.now();
   const { timeZone } = person;
   const today = localDateOf(now, timeZone);
-  const states = await settledStates(context, earlier(startOfDay(date, timeZone), dosesSince(now)));
+  const states = await settledStates(
+    context,
+    earlier(startOfDay(date, timeZone), dosesSince(now)),
+    personId,
+  );
   const pending = new Map<string, { dose: Dose; name: string }[]>();
   const missed: { dose: Dose; name: string }[] = [];
   const done: { dose: Dose; name: string }[] = [];
@@ -25,7 +30,11 @@ export async function readToday(
     if (state.medicine.status === "archived") continue;
     const takeable = takingRefused(state, now) === null;
     for (const record of state.doses) {
-      const onDay = record.localDue.startsWith(date);
+      const day =
+        state.timeZone === timeZone
+          ? record.localDue.slice(0, 10)
+          : localDateOf(record.dueAt, timeZone);
+      const onDay = day === date;
       const dose = doseOf(record, context, now);
       const entry = { dose, name: state.medicine.name };
       if (dose.status === "taken" || dose.status === "skipped") {
@@ -34,7 +43,7 @@ export async function readToday(
         continue;
       } else if (dose.status === "missed") {
         if (onDay) missed.push(entry);
-      } else if (onDay || (date === today && record.localDue < date)) {
+      } else if (onDay || (date === today && day < date)) {
         pending.set(dose.dueAt, [...(pending.get(dose.dueAt) ?? []), entry]);
       }
     }
@@ -122,8 +131,12 @@ export async function readUpcoming(
   return { timeZone, doses };
 }
 
-export async function readHistory(context: DosesContext, date: string): Promise<History> {
-  const person = await context.store.selfPerson(context.accountId);
+export async function readHistory(
+  context: DosesContext,
+  date: string,
+  personId?: string,
+): Promise<History> {
+  const person = await personAsked(context, personId);
   if (!person) return { date, timeZone: null, doses: [], refills: [] };
   const { timeZone } = person;
   const now = context.now();
@@ -132,11 +145,13 @@ export async function readHistory(context: DosesContext, date: string): Promise<
       context.accountId,
       startOfDay(addDays(date, -1), timeZone),
       startOfDay(addDays(date, 2), timeZone),
+      personId,
     ),
     context.store.refills(
       context.accountId,
       startOfDay(date, timeZone),
       startOfDay(addDays(date, 1), timeZone),
+      personId,
     ),
   ]);
   return {

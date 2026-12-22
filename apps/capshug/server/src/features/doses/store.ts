@@ -3,6 +3,7 @@ import type { BatchItem } from "drizzle-orm/batch";
 import { drizzle } from "drizzle-orm/d1";
 import { boundParametersPerQuery, chunks, runBatch } from "../../integrations/d1/store.ts";
 import { legacyImports } from "../imports/tables.ts";
+import { ofPerson, ownedBy } from "../medicines/statements/store.ts";
 import { medicines, pauses, people, schedules, stockMovements } from "../medicines/tables.ts";
 import { nextNotifyAfterUndo } from "../reminders/notices.pure.ts";
 import type { DoseStore } from "./domain.ts";
@@ -32,14 +33,6 @@ export function doseRecordOf(row: DoseRecord): DoseRecord {
 
 export function doseStore(binding: D1Database): DoseStore {
   const db = drizzle(binding);
-
-  function ownedBy(accountId: string) {
-    return db
-      .select({ id: medicines.id })
-      .from(medicines)
-      .innerJoin(people, eq(people.id, medicines.personId))
-      .where(eq(people.accountId, accountId));
-  }
 
   const movementFor = (doseId: string, movementId: string, quantity: number, version: number) =>
     db
@@ -146,20 +139,20 @@ export function doseStore(binding: D1Database): DoseStore {
             .select(doseColumns)
             .from(doses)
             .leftJoin(schedules, eq(schedules.id, doses.scheduleId))
-            .where(and(inArray(doses.id, part), inArray(doses.medicineId, ownedBy(accountId))))
+            .where(and(inArray(doses.id, part), inArray(doses.medicineId, ownedBy(db, accountId))))
             .orderBy(asc(doses.dueAt), asc(doses.sequence)),
         ),
       );
       return found.flat().map(doseRecordOf);
     },
-    async dosesDue(accountId, from, until) {
+    async dosesDue(accountId, from, until, personId) {
       const rows = await db
         .select(doseColumns)
         .from(doses)
         .leftJoin(schedules, eq(schedules.id, doses.scheduleId))
         .where(
           and(
-            inArray(doses.medicineId, ownedBy(accountId)),
+            inArray(doses.medicineId, ownedBy(db, accountId, ofPerson(personId))),
             gte(doses.dueAt, from),
             lt(doses.dueAt, until),
           ),
@@ -377,7 +370,7 @@ export function doseStore(binding: D1Database): DoseStore {
         .set({ status: "missed", nextNotifyAt: null, updatedAt: now })
         .where(
           "accountId" in scope
-            ? and(due, inArray(doses.medicineId, ownedBy(scope.accountId)))
+            ? and(due, inArray(doses.medicineId, ownedBy(db, scope.accountId)))
             : inArray(
                 doses.sequence,
                 db

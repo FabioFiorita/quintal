@@ -1,10 +1,12 @@
 import type {
+  CreateMedicine,
   Achievements,
   History,
   LegacyImportPayload,
   LegacyImportResult,
   LegacyImportStatus,
   Medicine,
+  Person,
   RegisterDevice,
   Report,
   Rhythm,
@@ -602,6 +604,71 @@ test("SUB-1: above two non-archived medicines, reads and reminder grace continue
   expect(await json(await call(ana.token, "GET", "/history?date=2026-12-02"))).toMatchObject({
     doses: day.doses,
   });
+});
+
+test("PPL-2: an old user's two free medicines are counted across everyone in the account", async () => {
+  server.store.subscribeEveryone = false;
+  const ana = await signUp();
+  await json(await call(ana.token, "POST", "/imports/legacy", fiveSeed), 201);
+  const active = (await json<Medicine[]>(await call(ana.token, "GET", "/medicines"))).filter(
+    ({ status }) => status !== "archived",
+  );
+  for (const { id } of active.slice(1)) {
+    await json(await call(ana.token, "POST", `/medicines/${id}/archive`));
+  }
+  const mother = await json<Person>(
+    await call(ana.token, "POST", "/people", { id: crypto.randomUUID(), name: "Mãe" }),
+    201,
+  );
+  const added = (personId?: string) =>
+    call(ana.token, "POST", "/medicines", {
+      id: crypto.randomUUID(),
+      personId,
+      name: "Dipirona",
+      form: "pill",
+      schedules: [{ id: crypto.randomUUID(), kind: "as_needed", startsOn: "2026-12-04" }],
+    } satisfies CreateMedicine);
+  await json(await added(mother.id), 201);
+  for (const personId of [mother.id, undefined]) {
+    expect(await json(await added(personId), 402)).toEqual({ error: "subscription_required" });
+  }
+});
+
+test("PPL-2: another person's medicine counts toward the free ones that keep an old user's reminders", async () => {
+  const ana = await signUp();
+  await json(
+    await call(ana.token, "POST", "/imports/legacy", {
+      ...fiveSeed,
+      medicines: fiveSeed.medicines.slice(0, 1),
+    }),
+    201,
+  );
+  const mother = await json<Person>(
+    await call(ana.token, "POST", "/people", { id: crypto.randomUUID(), name: "Mãe" }),
+    201,
+  );
+  for (const name of ["Dipirona", "Losartana"]) {
+    await json(
+      await call(ana.token, "POST", "/medicines", {
+        id: crypto.randomUUID(),
+        personId: mother.id,
+        name,
+        form: "pill",
+        schedules: [{ id: crypto.randomUUID(), kind: "as_needed", startsOn: "2026-12-04" }],
+      } satisfies CreateMedicine),
+      201,
+    );
+  }
+  server.store.subscribeEveryone = false;
+  await server.forgetSubscription(ana.accountId);
+  const stopsAt = async () =>
+    (await json<Today>(await call(ana.token, "GET", "/today?date=2026-12-04"))).remindersStopAt;
+  expect(await stopsAt()).not.toBeNull();
+
+  const medicines = await json<Medicine[]>(await call(ana.token, "GET", "/medicines"));
+  const hers = medicines.find(({ personId }) => personId === mother.id);
+  await json(await call(ana.token, "POST", `/medicines/${hers?.id}/archive`));
+  expect(await stopsAt()).toBeNull();
 });
 
 test("asks for a sign-in", async () => {

@@ -4,6 +4,8 @@ import { doseState } from "../doses/status.pure.ts";
 import {
   dosesSince,
   MedicinesError,
+  personAsked,
+  personOf,
   scheduleView,
   type MedicineState,
 } from "../medicines/domain.ts";
@@ -29,6 +31,7 @@ import {
 
 export interface ReportQuery {
   period: ReportPeriod;
+  personId?: string;
   medicineId?: string;
 }
 
@@ -67,16 +70,25 @@ function factsOf({ medicine, schedules }: MedicineState): ReportMedicineFacts {
   };
 }
 
-async function medicinesIn(context: DosesContext, medicineId: string | undefined) {
+async function reported(context: DosesContext, { medicineId, personId }: ReportQuery) {
   const since = dosesSince(context.now());
-  if (medicineId === undefined) return context.store.medicines(context.accountId, since);
+  if (medicineId === undefined) {
+    const [person, states] = await Promise.all([
+      personAsked(context, personId),
+      context.store.medicines(context.accountId, since, personId),
+    ]);
+    return { person, states };
+  }
   const state = await context.store.medicine(context.accountId, medicineId, since);
-  if (!state) throw new MedicinesError("medicine_not_found");
-  return [state];
+  if (!state || (personId !== undefined && state.medicine.personId !== personId)) {
+    throw new MedicinesError("medicine_not_found");
+  }
+  return { person: await personOf(context, state.medicine.personId), states: [state] };
 }
 
 export interface DoseScope {
   timeZone: string;
+  personId: string | undefined;
   medicineId: string | undefined;
   now: string;
   countsFrom: string | null;
@@ -85,11 +97,13 @@ export interface DoseScope {
 export async function doseScope(
   context: DosesContext,
   timeZone: string,
+  personId?: string,
   medicineId?: string,
 ): Promise<DoseScope> {
   const importedAt = await context.doses.historyImportedAt(context.accountId);
   return {
     timeZone,
+    personId,
     medicineId,
     now: context.now(),
     countsFrom: importedAt === undefined ? null : localDateOf(importedAt, timeZone),
@@ -118,6 +132,7 @@ export async function settledDoses(
     context.accountId,
     startOfDay(addDays(from, -1), scope.timeZone),
     startOfDay(addDays(to, 2), scope.timeZone),
+    scope.personId,
   );
   const settled = records.flatMap((record): SettledDose[] => {
     const date = record.localDue.slice(0, 10);
@@ -133,7 +148,7 @@ export async function settledDoses(
 
 async function pricedRefills(
   context: DosesContext,
-  scope: { timeZone: string; medicineId: string | undefined },
+  scope: DoseScope,
   from: string,
   to: string,
 ): Promise<PricedRefill[]> {
@@ -141,6 +156,7 @@ async function pricedRefills(
     context.accountId,
     startOfDay(from, scope.timeZone),
     startOfDay(addDays(to, 1), scope.timeZone),
+    scope.personId,
   );
   return refills.flatMap(({ medicineId, priceCents, currency, occurredAt }) =>
     priceCents === null ||
@@ -172,23 +188,20 @@ export async function streakDays(
   return recent.days + earlier.days;
 }
 
-export async function readReport(context: DosesContext, query: ReportQuery): Promise<Report> {
+async function personalReport(context: DosesContext, query: ReportQuery) {
   const now = context.now();
-  const [person, states] = await Promise.all([
-    context.store.selfPerson(context.accountId),
-    medicinesIn(context, query.medicineId),
-  ]);
+  const { person, states } = await reported(context, query);
   const timeZone = person?.timeZone ?? utc;
   const today = localDateOf(now, timeZone);
   const fromDate = reportBuckets(query.period, today)[0]?.startDate ?? today;
-  const scope = await doseScope(context, timeZone, query.medicineId);
+  const scope = await doseScope(context, timeZone, query.personId, query.medicineId);
   const [doses, refills] = person
     ? await Promise.all([
         settledDoses(context, scope, fromDate, today),
         pricedRefills(context, scope, fromDate, today),
       ])
     : [[], []];
-  return buildReport({
+  const report = buildReport({
     period: query.period,
     medicineId: query.medicineId ?? null,
     today,
@@ -199,6 +212,11 @@ export async function readReport(context: DosesContext, query: ReportQuery): Pro
     refills,
     streakDays: person ? await streakDays(context, scope, today, { fromDate, doses }) : 0,
   });
+  return { report, name: person?.name || null };
+}
+
+export async function readReport(context: DosesContext, query: ReportQuery): Promise<Report> {
+  return (await personalReport(context, query)).report;
 }
 
 export async function readReportPdf(
@@ -206,10 +224,6 @@ export async function readReportPdf(
   query: ReportPdfQuery,
   translate: TranslateReportPdf,
 ): Promise<ReportPdf> {
-  return reportPdf(
-    await readReport(context, query),
-    query.language,
-    translate,
-    context.rules.doseVerb,
-  );
+  const { report, name } = await personalReport(context, query);
+  return reportPdf(report, query.language, translate, context.rules.doseVerb, name);
 }

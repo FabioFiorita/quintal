@@ -33,7 +33,7 @@ async function countsOf<Badge extends string>(
 ): Promise<AchievementCounts> {
   const person = await context.store.selfPerson(context.accountId);
   if (!person) return { onTimeTotal: 0, onTimeStreak: 0, takenTotal: 0 };
-  const counted = await doseScope(context, person.timeZone);
+  const counted = await doseScope(context, person.timeZone, person.id);
   const scope = importedDays ? withImportedDays(counted) : counted;
   const [taken, onTimeStreak] = await Promise.all([
     context.achievements.takenDoses(context.accountId),

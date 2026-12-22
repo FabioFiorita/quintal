@@ -17,11 +17,12 @@ const route = createRoute({
     },
     400: errorResponses[400],
     401: errorResponses[401],
+    404: errorResponses[404],
   },
 });
 
 export const readTodayRoute = medicineRoutes("read").openapi(route, async (context) => {
-  const { date } = context.req.valid("query");
+  const { date, personId } = context.req.valid("query");
   const doses = context.var.medicines;
   const stop = await remindersStopFor(
     { subscriptions: subscriptionsContext(context.env), reminders: context.env.reminders },
@@ -30,7 +31,7 @@ export const readTodayRoute = medicineRoutes("read").openapi(route, async (conte
   );
   return context.json(
     {
-      ...(await readToday(doses, date)),
+      ...(await readToday(doses, date, personId)),
       remindersStopOn: stop?.on ?? null,
       remindersStopAt: stop?.at ?? null,
       remindersStopReason: stop?.reason ?? null,

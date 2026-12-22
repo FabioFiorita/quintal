@@ -4,7 +4,7 @@ import { doses } from "../doses/tables.ts";
 import { MedicinesError, type MedicineStore, type ScheduleRevision } from "./domain.ts";
 import type { CourseEnd } from "./medicine.pure.ts";
 import { peopleStore } from "./people/store.ts";
-import { insertWhen, ownedBy } from "./statements/store.ts";
+import { insertWhen, moveDose, ofPerson, ownedBy } from "./statements/store.ts";
 import { loadStates } from "./states/store.ts";
 import { stockStore } from "./stock/store.ts";
 import { medicines, pauses, people, schedules, stockMovements } from "./tables.ts";
@@ -53,7 +53,10 @@ function currentCourse(medicineId: string, expected?: CourseEnd) {
 
 function hasRoom(personId: string | SQL, limit: number) {
   return sql`(select count(*) from ${medicines}
-    where ${medicines.personId} = ${personId} and ${medicines.status} != 'archived') < ${limit}`;
+    where ${medicines.status} != 'archived' and ${medicines.personId} in (
+      select member.id from people member
+      where member.account_id = (select asked.account_id from people asked where asked.id = ${personId})
+    )) < ${limit}`;
 }
 
 export function medicineStore(binding: D1Database): MedicineStore {
@@ -73,12 +76,29 @@ export function medicineStore(binding: D1Database): MedicineStore {
       );
   }
 
+  async function deletePeople(which: SQL) {
+    const gone = db.select({ id: people.id }).from(people).where(which);
+    const owned = db
+      .select({ id: medicines.id })
+      .from(medicines)
+      .where(inArray(medicines.personId, gone));
+    await db.batch([
+      db.delete(doses).where(inArray(doses.medicineId, owned)),
+      db.delete(stockMovements).where(inArray(stockMovements.medicineId, owned)),
+      db.delete(pauses).where(inArray(pauses.medicineId, owned)),
+      db.delete(schedules).where(inArray(schedules.medicineId, owned)),
+      db.delete(medicines).where(inArray(medicines.personId, gone)),
+      db.delete(people).where(which),
+    ]);
+  }
+
   return {
     ...peopleStore(db),
     ...stockStore(db),
-    medicines: (accountId, dosesSince) => loadStates(db, accountId, dosesSince),
+    medicines: (accountId, dosesSince, personId) =>
+      loadStates(db, accountId, dosesSince, ofPerson(personId)),
     async medicine(accountId, medicineId, dosesSince) {
-      const [state] = await loadStates(db, accountId, dosesSince, medicineId);
+      const [state] = await loadStates(db, accountId, dosesSince, eq(medicines.id, medicineId));
       return state;
     },
     async medicineAccount(medicineId) {
@@ -126,7 +146,12 @@ export function medicineStore(binding: D1Database): MedicineStore {
       ]);
       if (result.meta.changes === 0) throw new MedicinesError("subscription_required");
     },
-    async updateMedicine({ id, createdAt: _createdAt, status: _status, ...values }, changes, at) {
+    async updateMedicine(
+      { id, createdAt: _createdAt, status: _status, ...values },
+      changes,
+      at,
+      moves,
+    ) {
       const current = and(eq(medicines.id, id), eq(medicines.version, values.version - 1));
       const canEdit = exists(db.select({ id: medicines.id }).from(medicines).where(current));
       const results = await db.batch([
@@ -143,6 +168,7 @@ export function medicineStore(binding: D1Database): MedicineStore {
         ...changes.started.map((revision) =>
           insertWhen(db, schedules, scheduleValues(id, revision), canEdit),
         ),
+        ...moves.map((move) => moveDose(db, move, at, canEdit)),
         db.update(medicines).set(values).where(current),
       ]);
       if (results.at(-1)?.meta.changes === 0) throw new MedicinesError("medicine_changed");
@@ -202,23 +228,7 @@ export function medicineStore(binding: D1Database): MedicineStore {
         db.delete(medicines).where(eq(medicines.id, medicineId)),
       ]);
     },
-    async deleteOwnedBy(accountId) {
-      const owned = ownedBy(db, accountId);
-      await db.batch([
-        db.delete(doses).where(inArray(doses.medicineId, owned)),
-        db.delete(stockMovements).where(inArray(stockMovements.medicineId, owned)),
-        db.delete(pauses).where(inArray(pauses.medicineId, owned)),
-        db.delete(schedules).where(inArray(schedules.medicineId, owned)),
-        db
-          .delete(medicines)
-          .where(
-            inArray(
-              medicines.personId,
-              db.select({ id: people.id }).from(people).where(eq(people.accountId, accountId)),
-            ),
-          ),
-        db.delete(people).where(eq(people.accountId, accountId)),
-      ]);
-    },
+    deletePerson: (personId) => deletePeople(eq(people.id, personId)),
+    deleteOwnedBy: (accountId) => deletePeople(eq(people.accountId, accountId)),
   };
 }

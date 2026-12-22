@@ -2,7 +2,9 @@ import type {
   DoseRecord,
   MedicineRecord,
   MedicineState,
+  DoseMove,
   MedicineStore,
+  NamedPerson,
   ScheduleRevision,
   StockMark,
 } from "@capshug/server/domain";
@@ -10,6 +12,8 @@ import {
   countNonArchived,
   emptyTables,
   localAccountId,
+  medicinesOf,
+  selfOf,
   withLabel,
   type LocalTables,
   type StoredMovement,
@@ -68,7 +72,7 @@ export function localMedicineStore(tables: LocalTables): MedicineStore {
     }
     return {
       medicine,
-      timeZone: tables.person!.timeZone,
+      timeZone: tables.people.find(({ id }) => id === medicine.personId)!.timeZone,
       schedules: current.map(revisionOf),
       stockTotal,
       stockMarks,
@@ -110,27 +114,60 @@ export function localMedicineStore(tables: LocalTables): MedicineStore {
     );
   }
 
+  function moveDoses(moves: readonly DoseMove[]) {
+    tables.doses = tables.doses.map((dose) => {
+      const moved = moves.find(({ id, version }) => id === dose.id && version === dose.version);
+      if (!moved || dose.status !== "pending") return dose;
+      const { dueAt, localDue, missedAfter } = moved;
+      return { ...dose, dueAt, localDue, missedAfter, version: dose.version + 1 };
+    });
+  }
+
+  function changePerson(personId: string, change: Partial<NamedPerson>) {
+    tables.people = tables.people.map((person) =>
+      person.id === personId ? { ...person, ...change } : person,
+    );
+  }
+
+  function deleteMedicines(gone: (medicine: MedicineRecord) => boolean) {
+    const ids = new Set(tables.medicines.filter(gone).map(({ id }) => id));
+    const other = (row: { medicineId: string }) => !ids.has(row.medicineId);
+    tables.doses = tables.doses.filter(other);
+    tables.movements = tables.movements.filter(other);
+    tables.pauses = tables.pauses.filter(other);
+    tables.schedules = tables.schedules.filter(other);
+    tables.medicines = tables.medicines.filter(({ id }) => !ids.has(id));
+  }
+
   return {
-    selfPerson: async () => tables.person,
+    selfPerson: async () => selfOf(tables),
+    people: async () => tables.people,
+    personAccount: async (personId) =>
+      tables.people.some(({ id }) => id === personId) ? localAccountId : undefined,
+    async insertPerson(person, _createdAt, limit) {
+      if (tables.people.length >= limit) fail(409, "person_limit_reached");
+      tables.people = [...tables.people, person];
+    },
+    async renamePerson(personId, name) {
+      changePerson(personId, { name });
+    },
+    async deletePerson(personId) {
+      deleteMedicines((medicine) => medicine.personId === personId);
+      tables.people = tables.people.filter(({ id }) => id !== personId);
+    },
     peopleToPlan: async () => [],
     async setNextPlans() {},
     async insertSelfPerson(self) {
-      tables.person ??= self;
+      if (!selfOf(tables)) tables.people = [{ ...self, name: "", isSelf: true }, ...tables.people];
     },
     async moveTimeZone(move) {
-      if (tables.person?.id !== move.personId) return;
-      tables.person = { ...tables.person, timeZone: move.timeZone };
-      tables.doses = tables.doses.map((dose) => {
-        const moved = move.doses.find(
-          ({ id, version }) => id === dose.id && version === dose.version,
-        );
-        if (!moved || dose.status !== "pending") return dose;
-        const { dueAt, localDue, missedAfter } = moved;
-        return { ...dose, dueAt, localDue, missedAfter, version: dose.version + 1 };
-      });
+      changePerson(move.personId, { timeZone: move.timeZone });
+      moveDoses(move.doses);
+      for (const { medicineId, courseEndsAt } of move.courseEnds)
+        changeMedicine(medicineId, { courseEndsAt, updatedAt: move.at });
     },
-    medicines: async (_accountId, since) =>
-      tables.medicines.map((medicine) => stateOf(medicine, since)),
+    medicines: async (_accountId, since, personId) =>
+      medicinesOf(tables, personId).map((medicine) => stateOf(medicine, since)),
     async medicine(_accountId, medicineId, since) {
       const medicine = tables.medicines.find(({ id }) => id === medicineId);
       return medicine && stateOf(medicine, since);
@@ -161,7 +198,13 @@ export function localMedicineStore(tables: LocalTables): MedicineStore {
         ];
       }
     },
-    async updateMedicine({ createdAt: _createdAt, status: _status, ...medicine }, changes, at) {
+    async updateMedicine(
+      { createdAt: _createdAt, status: _status, ...medicine },
+      changes,
+      at,
+      moves,
+    ) {
+      moveDoses(moves);
       changeMedicine(medicine.id, medicine);
       tables.schedules = [
         ...tables.schedules.map((revision) => {
@@ -204,13 +247,16 @@ export function localMedicineStore(tables: LocalTables): MedicineStore {
       tables.movements = [...tables.movements, { ...movement, medicineId, doseId: null }];
       changeMedicine(medicineId, { countsStock: true, boxSize, updatedAt });
     },
-    refills: async (_accountId, from, until) =>
-      tables.movements
+    async refills(_accountId, from, until, personId) {
+      const own = new Set(medicinesOf(tables, personId).map(({ id }) => id));
+      return tables.movements
         .filter(
-          ({ kind, occurredAt }) => kind === "refill" && occurredAt >= from && occurredAt < until,
+          ({ kind, occurredAt, medicineId }) =>
+            kind === "refill" && occurredAt >= from && occurredAt < until && own.has(medicineId),
         )
         .sort((a, b) => a.occurredAt.localeCompare(b.occurredAt))
-        .map(refillOf),
+        .map(refillOf);
+    },
     async refill(_accountId, refillId) {
       const found = tables.movements.find(isRefill(refillId));
       return found && refillOf(found);
@@ -241,12 +287,7 @@ export function localMedicineStore(tables: LocalTables): MedicineStore {
         ];
     },
     async deleteMedicine(medicineId) {
-      const other = (row: { medicineId: string }) => row.medicineId !== medicineId;
-      tables.doses = tables.doses.filter(other);
-      tables.movements = tables.movements.filter(other);
-      tables.pauses = tables.pauses.filter(other);
-      tables.schedules = tables.schedules.filter(other);
-      tables.medicines = tables.medicines.filter(({ id }) => id !== medicineId);
+      deleteMedicines(({ id }) => id === medicineId);
     },
     async deleteOwnedBy() {
       const { earned, receipt } = tables;

@@ -43,7 +43,12 @@ export interface DoseStore {
   applyPlan(changes: PlanChanges[], now: string): Promise<void>;
   moveToday(medicineId: string, changes: TodaysMove, now: string): Promise<void>;
   dosesById(accountId: string, ids: string[]): Promise<DoseRecord[]>;
-  dosesDue(accountId: string, from: string, until: string): Promise<DoseRecord[]>;
+  dosesDue(
+    accountId: string,
+    from: string,
+    until: string,
+    personId?: string,
+  ): Promise<DoseRecord[]>;
   recentDoses(medicineId: string, now: string, limit: number): Promise<DoseRecord[]>;
   endedPauses(medicineId: string, now: string, limit: number): Promise<EndedPause[]>;
   movementOf(doseId: string): Promise<number | undefined>;
