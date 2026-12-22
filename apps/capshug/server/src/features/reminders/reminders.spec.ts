@@ -1659,6 +1659,32 @@ describe("PPL-2: reminders for several people in one account", () => {
     expect(titles().map((message) => message?.[0])).toEqual(["Mãe: were the medicines taken?"]);
   });
 
+  test("snoozing one person's reminder leaves the other's follow-up, and each asks with the medicine's own verb", async () => {
+    const ana = await signUp();
+    const mother = await addPerson(ana.token, "Mãe");
+    const own = await create(ana.token, "Losartana");
+    await create(ana.token, "Hidratante", { form: "cream", personId: mother.id });
+    await register(ana.token);
+    await runAt(eightAm);
+    expect(
+      titles()
+        .map((message) => message?.[0] ?? "")
+        .toSorted(),
+    ).toEqual(["It's time to take Losartana", "Mãe: time to use Hidratante"]);
+
+    clock.now = minutesAfter(eightAm, 1);
+    const doses = (await dueDoses(ana.token)).filter(({ medicineId }) => medicineId === own.id);
+    const snoozed = await call(ana.token, "POST", "/doses/snooze", {
+      doses: doses.map(({ id, version }) => ({ id, version })),
+      minutes: 5,
+    });
+    expect(snoozed.status).toBe(200);
+    await runAt(minutesAfter(eightAm, 6));
+    expect(titles().map((message) => message?.[0])).toEqual(["It's time to take Losartana"]);
+    await runAt(minutesAfter(eightAm, 30));
+    expect(titles().map((message) => message?.[0])).toEqual(["Mãe: was Hidratante used?"]);
+  });
+
   test("at 10:00 each person's low stock and ending course come once, and the holder's switch covers everyone", async () => {
     const ana = await signUp();
     const mother = await addPerson(ana.token, "Mãe");

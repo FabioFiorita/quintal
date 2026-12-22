@@ -14462,11 +14462,6 @@
                             "type": "string",
                             "description": "The medicine's name."
                           },
-                          "personId": {
-                            "type": "string",
-                            "format": "uuid",
-                            "description": "Doses due together are offered one person at a time."
-                          },
                           "person": {
                             "type": ["string", "null"],
                             "description": "Who takes it, by the name the account holder gave them; null for the holder."
@@ -14501,7 +14496,6 @@
                           "version",
                           "medicineId",
                           "name",
-                          "personId",
                           "person",
                           "localDue",
                           "dueAt",

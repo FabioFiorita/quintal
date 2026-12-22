@@ -305,7 +305,5 @@ test("PPL-2: each dose and medicine says who takes it, and nobody for the accoun
     "Losartana null",
   ]);
   const today = doses.filter(({ localDue }) => localDue === "2026-12-04T08:00");
-  expect(today).toHaveLength(2);
-  expect(today.find(({ personId }) => personId === mother.id)?.person).toBe("Mãe");
-  expect(today.find(({ personId }) => personId !== mother.id)?.person).toBeNull();
+  expect(today.map(({ person }) => String(person)).toSorted()).toEqual(["Mãe", "null"]);
 });

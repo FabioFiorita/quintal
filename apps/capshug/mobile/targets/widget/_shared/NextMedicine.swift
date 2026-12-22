@@ -7,8 +7,6 @@ struct WidgetDose: Codable, Hashable, Sendable {
   let version: Int
   let medicineId: String
   let name: String
-  /// Missing in a snapshot an older app wrote.
-  let personId: String?
   /// Who takes it, when it isn't the account holder.
   let person: String?
   let localDue: String
@@ -129,10 +127,8 @@ struct OpenDoses {
   let problemDoseId: String?
 
   var next: WidgetDose { doses[0] }
-  /// The same person's doses due at the same time as the next one: the ones Take is for.
-  var dueNext: [WidgetDose] {
-    doses.filter { $0.dueAt == next.dueAt && $0.personId == next.personId }
-  }
+  /// The doses due at the same time as the next one, whoever takes them.
+  var dueNext: [WidgetDose] { doses.filter { $0.dueAt == next.dueAt } }
   var timeZone: TimeZone { calendar.timeZone }
   func canTake(_ dose: WidgetDose) -> Bool {
     problem != .subscribe && dose.canTake(at: date)

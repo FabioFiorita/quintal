@@ -41,7 +41,6 @@ const widgetDoseSchema = z.object({
   version: versionSchema.describe("Sent back with Take, so a dose changed elsewhere answers 409."),
   medicineId: z.uuid(),
   name: z.string().describe("The medicine's name."),
-  personId: z.uuid().describe("Doses due together are offered one person at a time."),
   person: otherPerson,
   localDue: z
     .string()
