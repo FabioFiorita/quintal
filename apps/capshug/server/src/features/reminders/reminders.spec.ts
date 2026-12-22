@@ -1622,16 +1622,16 @@ describe("PPL-2: reminders for several people in one account", () => {
 
     await runAt(eightAm);
     const doses = server.push.sent.map((message) =>
-      message.data.kind === "doses_due" ? message.data.doses.map(({ id }) => id) : [],
+      message.data.kind === "doses_due" ? message.data.doses.map(({ id }) => id).join() : "",
     );
-    expect(doses.sort()).toEqual(
-      [[await ownDose], [await ownDose], [await herDose], [await herDose]].sort(),
-    );
-    expect(titles().sort()).toEqual([
-      ["Está na hora de tomar Losartana", "Tomar 1 comprimido de Losartana."],
-      ["It's time to take Losartana", "Take 1 pill of Losartana."],
-      ["Mãe: hora de tomar Losartana", "1 comprimido de Losartana"],
-      ["Mãe: time to take Losartana", "1 pill of Losartana"],
+    const expected = [await ownDose, await ownDose, await herDose, await herDose].map(String);
+    expect(doses.toSorted()).toEqual(expected.toSorted());
+    const words = titles().map((message) => message?.join(" | ") ?? "");
+    expect(words.toSorted()).toEqual([
+      "Está na hora de tomar Losartana | Tomar 1 comprimido de Losartana.",
+      "It's time to take Losartana | Take 1 pill of Losartana.",
+      "Mãe: hora de tomar Losartana | 1 comprimido de Losartana",
+      "Mãe: time to take Losartana | 1 pill of Losartana",
     ]);
 
     await take(ana.token, [own]);
@@ -1671,12 +1671,12 @@ describe("PPL-2: reminders for several people in one account", () => {
     await register(ana.token);
 
     await runAt("2026-12-04T13:00:00.000Z");
-    const daily10 = () =>
+    const dailyTitles = () =>
       titles()
-        .map((message) => message?.[0])
-        .filter((title) => !title?.includes("take") && !title?.includes("taken"))
-        .sort();
-    expect(daily10()).toEqual([
+        .map((message) => message?.[0] ?? "")
+        .filter((title) => !/tak/.test(title))
+        .toSorted();
+    expect(dailyTitles()).toEqual([
       "Mãe: Metformina ends tomorrow",
       "Mãe: time to refill Metformina",
       "Time to refill Losartana",
@@ -1685,6 +1685,6 @@ describe("PPL-2: reminders for several people in one account", () => {
     const off = await call(ana.token, "PATCH", "/reminders/preferences", { lowStockAlerts: false });
     expect(off.status).toBe(200);
     await runAt("2026-12-05T13:00:00.000Z");
-    expect(daily10()).toEqual([]);
+    expect(dailyTitles()).toEqual([]);
   });
 });

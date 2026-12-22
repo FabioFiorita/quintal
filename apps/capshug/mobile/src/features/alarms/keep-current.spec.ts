@@ -345,11 +345,8 @@ test("PPL-2: another person's alarm starts with their name, and the account hold
     alarms
       .scheduled()
       .filter(({ at }) => at === "2026-12-04T11:00:00.000Z")
-      .map(({ title, take }) => [title, take?.doses.length])
-      .sort(),
-  ).toEqual([
-    ["It's time to take Varfarina", 1],
-    ["Mãe: time to take Metformina", 1],
-  ]);
+      .map(({ title, take }) => `${title}: ${take?.doses.length}`)
+      .toSorted(),
+  ).toEqual(["It's time to take Varfarina: 1", "Mãe: time to take Metformina: 1"]);
   keeping.stop();
 });

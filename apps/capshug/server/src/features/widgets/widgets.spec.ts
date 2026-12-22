@@ -300,12 +300,10 @@ test("PPL-2: each dose and medicine says who takes it, and nobody for the accoun
   await create(token, "Losartana", ["08:00"], saoPaulo, 30, mother.id);
 
   const { doses, medicines } = await snapshot(token);
-  expect(medicines.map(({ name, person }) => [name, person]).sort()).toEqual(
-    [
-      ["Losartana", null],
-      ["Losartana", "Mãe"],
-    ].sort(),
-  );
+  expect(medicines.map(({ name, person }) => `${name} ${person}`).toSorted()).toEqual([
+    "Losartana Mãe",
+    "Losartana null",
+  ]);
   const today = doses.filter(({ localDue }) => localDue === "2026-12-04T08:00");
   expect(today).toHaveLength(2);
   expect(today.find(({ personId }) => personId === mother.id)?.person).toBe("Mãe");
