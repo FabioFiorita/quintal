@@ -39,7 +39,16 @@ function changesInFlight(queryClient: QueryClient) {
   );
 }
 
-const medicinesLeftStale = new WeakSet<QueryClient>();
+export function reloadUnlessChanging(queryClient: QueryClient) {
+  const reloads = () => changesInFlight(queryClient) === 0;
+  for (const queryKey of [daysKey, medicinesKey]) {
+    queryClient.setQueryDefaults(queryKey, {
+      refetchOnMount: reloads,
+      refetchOnWindowFocus: reloads,
+      refetchOnReconnect: reloads,
+    });
+  }
+}
 
 export function changeCachedMedicine(
   queryClient: QueryClient,
@@ -58,13 +67,8 @@ function settleMedicines(
   before: CachedChange<Medicines> | undefined,
   change: (medicines: Medicines) => Medicines,
 ) {
-  const loading = queryClient.isFetching({ queryKey: medicinesKey, exact: true }) > 0;
-  if (loading || changesInFlight(queryClient) > 1) {
-    medicinesLeftStale.add(queryClient);
-    return;
-  }
   const medicines = queryClient.getQueryData<Medicines>(medicinesKey);
-  if (medicines) {
+  if (medicines && changesInFlight(queryClient) <= 1) {
     settleCachedQuery(queryClient, medicinesKey, before, inListOrder(change(medicines)));
   }
 }
@@ -94,32 +98,17 @@ export function forgetMedicine(
   );
 }
 
-export function undoMedicinesChange(
+export function restoreMedicines(
   queryClient: QueryClient,
   before: CachedChange<Medicines> | undefined,
 ) {
+  if (changesInFlight(queryClient) > 1) return;
   restoreCachedQuery(queryClient, medicinesKey, before);
-  medicinesLeftStale.add(queryClient);
 }
 
 export function refreshMedicinesAndDays(queryClient: QueryClient) {
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: medicinesKey }),
-    queryClient.invalidateQueries({ queryKey: daysKey }),
-    queryClient.invalidateQueries({ queryKey: historiesKey }),
-    queryClient.invalidateQueries({ queryKey: reportsKey }),
-    queryClient.invalidateQueries({ queryKey: achievementsKey }),
-  ]);
-}
-
-function refreshWhatChangesAffect(queryClient: QueryClient) {
-  const medicinesStale = medicinesLeftStale.delete(queryClient);
-  return Promise.all([
-    medicinesStale && queryClient.invalidateQueries({ queryKey: medicinesKey, exact: true }),
-    queryClient.invalidateQueries({
-      queryKey: medicinesKey,
-      predicate: ({ queryKey }) => queryKey.length > medicinesKey.length,
-    }),
     queryClient.invalidateQueries({ queryKey: daysKey }),
     queryClient.invalidateQueries({ queryKey: historiesKey }),
     queryClient.invalidateQueries({ queryKey: reportsKey }),
@@ -134,5 +123,5 @@ export function refreshAfterChangesElsewhere(queryClient: QueryClient) {
 
 export function refreshAfterChanges(queryClient: QueryClient) {
   if (changesInFlight(queryClient) > 1) return;
-  return refreshWhatChangesAffect(queryClient);
+  return refreshMedicinesAndDays(queryClient);
 }

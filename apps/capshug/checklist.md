@@ -1061,13 +1061,13 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 
 ### PLT-14 Working with no connection
 
-- Does: Today shows the last loaded day, and Take, Skip and Snooze are queued until the phone is back online. On a connection that keeps failing, or while the server is busy, they keep trying. A change that makes the server crash ten times is dropped and the app says so, also when the app was closed in between and the dose had been marked as taken. Signing out warns when dose changes are waiting to sync. Cancel keeps them on the phone.
+- Does: Today shows the last loaded day, and Take, Skip, Snooze and Undo are queued until the phone is back online. On a connection that keeps failing, or while the server is busy, they keep trying. A change that makes the server crash ten times is dropped and the app says so, also when the app was closed in between and the dose had been marked as taken. Signing out warns when dose changes are waiting to sync. Cancel keeps them on the phone.
 - Surfaces: ios
-- Check: phone: airplane mode → Take → "Will sync" → Sign out → warning → Cancel → back online → server: the dose is taken at the original time.
+- Check: phone: airplane mode → Take → "Will sync" → Sign out → warning → Cancel → back online → server: the dose is taken at the original time. Airplane mode → Take → Undo → close the app → back online → reopen: the dose is still to take and the stock is unchanged.
 
 ### PLT-16 Update required
 
-- Does: The phone app sends its version with every request. When it's below the minimum in Capshug's version file, the server answers `app_update_required`, and the app shows only "Update Capshug", with one button to the App Store. Someone signed in also sees Sign out and Delete account below it, the same steps as in Settings. Take, Skip and Snooze waiting on the phone stay there and are sent once the app is updated, if that happens within 7 days. A request with no version, sign-out and account deletion are never blocked, and a network error never shows the screen.
+- Does: The phone app sends its version with every request. When it's below the minimum in Capshug's version file, the server answers `app_update_required`, and the app shows only "Update Capshug", with one button to the App Store. Someone signed in also sees Sign out and Delete account below it, the same steps as in Settings. Take, Skip, Snooze and Undo waiting on the phone stay there and are sent once the app is updated, if that happens within 7 days. A request with no version, sign-out and account deletion are never blocked, and a network error never shows the screen.
 - Surfaces: ios, server
 - Check: server: a version below the minimum gets 426 with the code, signed in or not; sign-out and account deletion don't. Phone: a development build against a local server with the minimum raised → the screen in both languages, and the button opens the App Store. On the screen, Sign out stops reminders on this phone and signs out, and Delete account deletes after both confirmations.
 

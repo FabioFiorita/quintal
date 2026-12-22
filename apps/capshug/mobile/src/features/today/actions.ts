@@ -40,7 +40,6 @@ export function canTakeTogether(rows: readonly DoseRow[], at: string) {
 }
 
 export interface Undoable {
-  readonly recording: Promise<DoseChanges>;
   readonly status: "taken" | "skipped";
   readonly doses: readonly Dose[];
   readonly date: string;
@@ -78,7 +77,6 @@ export function useDoseActions(now: string, date: string, timeZone: string | nul
     const offeredAt = new Date().toISOString();
     const offer = (selected: readonly DoseRow[]): Undoable => ({
       status,
-      recording,
       date,
       doses: selected.map(({ dose }) => ({ ...dose, status, version: dose.version + 1 })),
       names: selected.map(({ medicine }) => spokenRow(medicine)),
@@ -201,7 +199,7 @@ export function useDoseActions(now: string, date: string, timeZone: string | nul
       void undo
         .mutateAsync({
           doses: versions(undoable.doses),
-          restore: { recording: undoable.recording, date: undoable.date, doses: undoable.doses },
+          restore: { date: undoable.date, doses: undoable.doses },
         })
         .catch(failed);
     },

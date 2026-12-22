@@ -105,7 +105,7 @@ async function serverCopy(client: LocalCapshugClient) {
   return { medicines, day };
 }
 
-test("a taken dose shows as done at once, and the medicines take the server's stock without loading again", async () => {
+test("a taken dose shows as done at once, then Today and the medicines load once from the server", async () => {
   const { client, queryClient, losartana, loads, medicines, day } = await openToday();
   const [morning] = day().groups.flatMap(({ doses }) => doses);
   const answer = client.holdNext("takeDoses");
@@ -122,7 +122,7 @@ test("a taken dose shows as done at once, and the medicines take the server's st
   await taking;
   expect(medicines().find(({ id }) => id === losartana.id)?.stock).toBe(29);
   await settled(queryClient);
-  expect(loads.medicines).not.toHaveBeenCalled();
+  expect(loads.medicines).toHaveBeenCalledOnce();
   expect(loads.day).toHaveBeenCalledOnce();
   expect({ medicines: medicines(), day: day() }).toEqual(await serverCopy(client));
 });
@@ -162,8 +162,8 @@ test("a take refused for a lapsed subscription or a conflict puts Today and the 
   expect({ medicines: medicines(), day: day() }).toEqual(before);
 });
 
-test("pausing and archiving move the medicine at once and keep the server's answer without loading again", async () => {
-  const { client, queryClient, losartana, vitamin, loads, medicines } = await openToday();
+test("pausing and archiving move the medicine at once and keep the server's answer", async () => {
+  const { client, queryClient, losartana, vitamin, medicines } = await openToday();
   expect(named(medicines())).toEqual(["Losartana active", "Vitamina D active"]);
 
   const answer = client.holdNext("pauseMedicine");
@@ -180,7 +180,6 @@ test("pausing and archiving move the medicine at once and keep the server's answ
   await send(queryClient, archiveMedicineMutationOptions(client), vitamin.id);
   expect(named(medicines())).toEqual(["Losartana paused", "Vitamina D archived"]);
   await settled(queryClient);
-  expect(loads.medicines).not.toHaveBeenCalled();
   expect(medicines()).toEqual(await client.listMedicines());
 });
 
@@ -235,8 +234,8 @@ test("a medicine change refused for a lapsed subscription or a failure puts the 
   expect(medicines()).toEqual(before);
 });
 
-test("a new, refilled or deleted medicine changes the medicines in list order without loading them again", async () => {
-  const { client, queryClient, vitamin, loads, medicines } = await openToday();
+test("a new, refilled or deleted medicine changes the medicines at once, in list order", async () => {
+  const { client, queryClient, vitamin, medicines } = await openToday();
 
   const made = await send(queryClient, createMedicineMutationOptions(client), {
     id: client.newId(),
@@ -261,7 +260,6 @@ test("a new, refilled or deleted medicine changes the medicines in list order wi
   expect(named(medicines())).toEqual(["Losartana active", "Vitamina D active"]);
 
   await settled(queryClient);
-  expect(loads.medicines).not.toHaveBeenCalled();
   expect(medicines()).toEqual(await client.listMedicines());
 });
 

@@ -6,7 +6,7 @@ describe("the pages for AI assistants", () => {
   it("prices each language in its own currency, with the free week and how to start", () => {
     const en = homePage("en", site);
     expect(en).toContain(
-      "- Yearly: $14.99 a year. Works out to $1.25 a month. 7 days free if eligible.",
+      "- Yearly: $14.99 a year. Works out to $1.25 a month. 7 days free for new subscribers.",
     );
     expect(en).toContain("- Monthly: $2.99 a month. No free week.");
     expect(en).toContain("- Day 5: We email you, before any charge.");
@@ -14,7 +14,7 @@ describe("the pages for AI assistants", () => {
     expect(en).toContain("[Download on the App Store](https://apps.apple.com/app/id6459197048)");
     const pt = homePage("pt-BR", site);
     expect(pt).toContain(
-      "- Anual: R$\u00a059,90 por ano. Sai a R$\u00a04,99 por mês. 7 dias grátis para quem tem direito.",
+      "- Anual: R$\u00a059,90 por ano. Sai a R$\u00a04,99 por mês. 7 dias grátis para novos assinantes.",
     );
     expect(pt).toContain("- Mensal: R$\u00a014,90 por mês. Sem semana grátis.");
   });

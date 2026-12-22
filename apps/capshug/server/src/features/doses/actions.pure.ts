@@ -52,12 +52,13 @@ async function finish(
   action: { medicineIds: string[]; states: MedicineState[] },
   writes: DoseWrite[],
   doseIds: string[],
+  appliedBefore: string[] = [],
 ) {
   if (writes.length === 0)
-    return { ...(await changesFor(context, doseIds, action.states)), applied: [] };
+    return { ...(await changesFor(context, doseIds, action.states)), applied: appliedBefore };
   const applied = await context.doses.resolve(writes, context.now());
   const changes = await changesFor(context, doseIds, await syncDoses(context, action.medicineIds));
-  return { ...changes, applied };
+  return { ...changes, applied: [...appliedBefore, ...applied] };
 }
 
 function refuseChanged(dose: DoseRecord, version: number, from: DoseRecord["status"][]) {
@@ -85,8 +86,12 @@ export async function takeDoses(
   const { now, doses } = action;
   const at = takenAt !== undefined && takenAt < now ? takenAt : now;
   const writes: DoseWrite[] = [];
+  const takenBefore: string[] = [];
   for (const { dose, state, version } of doses) {
-    if (dose.status === "taken") continue;
+    if (dose.status === "taken") {
+      if (dose.takenAt === takenAt && dose.version === version + 1) takenBefore.push(dose.id);
+      continue;
+    }
     refuseChanged(dose, version, ["pending", "missed"]);
     refuseTaking(state, now);
     const quantity = state.medicine.countsStock ? -dose.amount : 0;
@@ -97,6 +102,7 @@ export async function takeDoses(
     action,
     writes,
     asked.map(({ id }) => id),
+    takenBefore,
   );
 }
 
@@ -104,8 +110,12 @@ export async function skipDoses(context: DosesContext, asked: DoseVersion[]) {
   const action = await loadAction(context, asked);
   const { now, doses } = action;
   const writes: DoseWrite[] = [];
+  const skippedBefore: string[] = [];
   for (const { dose, state, version } of doses) {
-    if (dose.status === "skipped") continue;
+    if (dose.status === "skipped") {
+      if (dose.version === version + 1) skippedBefore.push(dose.id);
+      continue;
+    }
     refuseChanged(dose, version, ["pending", "missed"]);
     refuseTaking(state, now);
     writes.push({ kind: "skip", dose });
@@ -115,6 +125,7 @@ export async function skipDoses(context: DosesContext, asked: DoseVersion[]) {
     action,
     writes,
     asked.map(({ id }) => id),
+    skippedBefore,
   );
 }
 

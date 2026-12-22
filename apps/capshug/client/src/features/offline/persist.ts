@@ -24,6 +24,7 @@ import {
   snoozeDosesChange,
   takeAsNeededChange,
   takeDosesChange,
+  undoDosesChange,
 } from "../doses/keys.ts";
 
 export type { OfflineStorage };
@@ -47,6 +48,7 @@ export const capshugOffline: OfflineProduct = {
   queuedChanges: [
     { mutationKey: takeDosesChange.mutationKey, variables: takeDosesSchema.required() },
     { mutationKey: skipDosesChange.mutationKey, variables: doseVersionsSchema },
+    { mutationKey: undoDosesChange.mutationKey, variables: doseVersionsSchema },
     { mutationKey: snoozeDosesChange.mutationKey, variables: snoozeDosesSchema.required() },
     {
       mutationKey: takeAsNeededChange.mutationKey,

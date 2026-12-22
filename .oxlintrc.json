@@ -86,6 +86,7 @@
       ],
       "excludeFiles": [
         "**/*.spec.{ts,tsx}",
+        "packages/api/src/client/unreliable-network.ts",
         "packages/ui/src/ui/hooks/use-render-again-at.ts",
         "apps/tastik/desktop/src/update-scheduler.mjs"
       ],

@@ -10,7 +10,7 @@ import {
   forgetMedicine,
   medicinesKey,
   refreshAfterChanges,
-  undoMedicinesChange,
+  restoreMedicines,
 } from "./keys.ts";
 
 export function deleteMedicineMutationOptions(client: CapshugClient) {
@@ -31,7 +31,7 @@ export function deleteMedicineMutationOptions(client: CapshugClient) {
       forgetMedicine(queryClient, before?.medicines, medicineId),
     onError: (_error, _medicineId, before, { client: queryClient }) => {
       if (queryClient.isMutating(doseChange) === 0) restoreCachedDays(queryClient, before);
-      undoMedicinesChange(queryClient, before?.medicines);
+      restoreMedicines(queryClient, before?.medicines);
     },
     onSettled: async (_nothing, _error, _medicineId, _before, { client: queryClient }) =>
       refreshAfterChanges(queryClient),

@@ -6,8 +6,8 @@ import { takeAsNeededChange } from "./keys.ts";
 import { refreshAfterChanges } from "../medicines/keys.ts";
 import {
   changeCachedDays,
-  placeDoseChanges,
   restoreCachedDoses,
+  takeFromStock,
   withAsNeededTaken,
 } from "./resolved.ts";
 
@@ -31,10 +31,8 @@ export function takeAsNeededMutationOptions(client: CapshugClient) {
             amount: dose.amount,
             takenAt: dose.takenAt,
           }),
-        [{ id: dose.id, medicineId, amount: dose.amount }],
+        takeFromStock([{ medicineId, amount: dose.amount }]),
       ),
-    onSuccess: (changes, _variables, changed, { client: queryClient }) =>
-      placeDoseChanges(queryClient, changed?.medicines, changes),
     onError: (_error, _variables, changed, { client: queryClient }) =>
       restoreCachedDoses(queryClient, changed),
     onSettled: async (_changes, _error, _variables, _changed, { client: queryClient }) =>

@@ -1028,7 +1028,7 @@ describe("Capshug's Today screen", () => {
       .toHaveTextContent("Your medicines stay in your account.");
   });
 
-  test("offline, Take is saved for later, and Undo says it needs a connection", async () => {
+  test("offline, Take is saved for later, and Undo puts the dose and its stock back", async () => {
     const { client } = await show(<TodayRoute />, {
       timeZone: () => timeZone,
       before: async (client) => {
@@ -1044,19 +1044,18 @@ describe("Capshug's Today screen", () => {
       .toBeVisible();
     expect((await client.day(today)).left).toBe(1);
     await page.getByRole("button", { name: "Undo" }).click();
-    await expect
-      .element(page.getByRole("alertdialog"))
-      .toHaveAccessibleName("This change needs a connection. Try again when you're back online.");
+    await expect.element(page.getByRole("button", { name: "Take Losartana" })).toBeVisible();
+    await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
+    expect((await client.day(today)).left).toBe(1);
 
+    const release = client.holdNext("undoDoses");
     onlineManager.setOnline(true);
-    await expect
-      .poll(async () => (await client.day(today)).done)
-      .toMatchObject([
-        { status: "taken", takenAt: expect.stringMatching(at(8, 10).toISOString().slice(0, 16)) },
-      ]);
-    await expect
-      .element(page.getByRole("button", { name: `Losartana, Taken at ${clock(8, 10)}` }))
-      .toBeVisible();
+    await expect.poll(async () => (await client.day(today)).done).toHaveLength(1);
+    release();
+    await expect.poll(async () => (await client.day(today)).left).toBe(1);
+    expect((await client.day(today)).done).toEqual([]);
+    expect(await stockOf(client, "Losartana")).toBe(10);
+    await expect.element(page.getByRole("button", { name: "Take Losartana" })).toBeVisible();
   });
 
   test("PLT-14: a dose skipped, snoozed or taken when needed offline says Will sync until the server has it", async () => {

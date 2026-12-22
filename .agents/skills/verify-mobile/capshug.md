@@ -56,8 +56,8 @@ Verbs follow the medicine's form, so a cream says Use and an injection says Inje
 - **When needed**: Take asks how many. Puffs, mL and g start empty.
 - **Left open**, Today updates by itself: a later dose comes due at its time, turns late after
   30 minutes, and midnight brings the new day.
-- **Offline**: Take, Skip, Snooze and When needed show "Will sync" and keep the tapped time. Undo says
-  it needs a connection.
+- **Offline**: Take, Skip, Snooze and When needed show "Will sync" and keep the tapped time. Undo puts
+  the dose and its stock back, and both changes are sent when the phone is online again.
 
 ## Medicines
 

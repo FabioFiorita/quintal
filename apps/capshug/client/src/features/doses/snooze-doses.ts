@@ -4,12 +4,7 @@ import type { CapshugClient } from "../../client.ts";
 import { useCapshugClient } from "../../provider.ts";
 import { snoozeDosesChange } from "./keys.ts";
 import { refreshAfterChanges } from "../medicines/keys.ts";
-import {
-  changeCachedDays,
-  placeDoseChanges,
-  restoreCachedDoses,
-  withDosesSnoozed,
-} from "./resolved.ts";
+import { changeCachedDays, restoreCachedDoses, withDosesSnoozed } from "./resolved.ts";
 
 export interface SnoozeDosesVariables extends SnoozeDoses {
   readonly snoozedAt: string;
@@ -29,8 +24,6 @@ export function snoozeDosesMutationOptions(client: CapshugClient) {
           new Date(Date.parse(snoozedAt) + minutes * minute).toISOString(),
         ),
       ),
-    onSuccess: (changes, _variables, changed, { client: queryClient }) =>
-      placeDoseChanges(queryClient, changed?.medicines, changes),
     onError: (_error, _variables, changed, { client: queryClient }) =>
       restoreCachedDoses(queryClient, changed),
     onSettled: async (_changes, _error, _variables, _changed, { client: queryClient }) =>
