@@ -1,7 +1,7 @@
-import { and, eq, exists, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
+import { accessibleBy } from "../lists/access/store.ts";
 import { items, lists } from "../lists/tables.ts";
-import { listMembers } from "../sharing/tables.ts";
 import type { AttachmentCleanupStore, AttachmentStore } from "./domain.ts";
 import { attachments } from "./tables.ts";
 
@@ -33,22 +33,7 @@ export function attachmentStore(binding: D1Database): AttachmentStore & Attachme
         .select({ storageOwnerId: lists.ownerId, itemId: items.id })
         .from(lists)
         .leftJoin(items, and(eq(items.listId, lists.id), eq(items.id, itemId)))
-        .where(
-          and(
-            eq(lists.id, listId),
-            or(
-              eq(lists.ownerId, accountId),
-              exists(
-                db
-                  .select({ listId: listMembers.listId })
-                  .from(listMembers)
-                  .where(
-                    and(eq(listMembers.listId, lists.id), eq(listMembers.accountId, accountId)),
-                  ),
-              ),
-            ),
-          ),
-        );
+        .where(and(eq(lists.id, listId), accessibleBy(db, accountId)));
       return row && { storageOwnerId: row.storageOwnerId, itemFound: row.itemId !== null };
     },
     async attachment(attachmentId) {
