@@ -56,5 +56,20 @@ describe("fileSizes", () => {
     expect(fileSizes("en")(26_214_400)).toBe("26.2 MB");
     expect(fileSizes("pt-BR")(26_214_400)).toBe("26,2 MB");
     expect(fileSizes("pt-BR")(5_000_000_000)).toBe("5 GB");
+    expect(fileSizes("pt-BR")(88_428)).toBe("88 kB");
+  });
+
+  it("rounds before formatting, because iPhone keeps three decimals on a size", () => {
+    const format = Object.getOwnPropertyDescriptor(Intl.NumberFormat.prototype, "format");
+    Object.defineProperty(Intl.NumberFormat.prototype, "format", {
+      configurable: true,
+      get: () => String,
+    });
+    try {
+      expect(fileSizes("pt-BR")(88_428)).toBe("88");
+      expect(fileSizes("pt-BR")(26_214_400)).toBe("26.2");
+    } finally {
+      if (format) Object.defineProperty(Intl.NumberFormat.prototype, "format", format);
+    }
   });
 });

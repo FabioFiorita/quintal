@@ -41,6 +41,7 @@ export function fileSizes(locale: Locale): (bytes: number) => string {
       fileSizeUnits.length - 1,
       bytes < 1000 ? 0 : Math.floor(Math.log10(bytes) / 3),
     );
-    return formats[step]!.format(bytes / 1000 ** step);
+    const size = bytes / 1000 ** step;
+    return formats[step]!.format(step < 2 ? Math.round(size) : Math.round(size * 10) / 10);
   };
 }
