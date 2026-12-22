@@ -1,6 +1,42 @@
 import { TastikApiError, TastikOfflineError } from "@tastik/client";
-import { limits, nameSchema } from "@tastik/contracts";
-import { resetDays, type Locale, type Translate } from "@tastik/i18n";
+import { limits, nameSchema, type ApiErrorCode } from "@tastik/contracts";
+import { resetDays, type Locale, type Translate, type TranslationKey } from "@tastik/i18n";
+
+const messages = {
+  list_limit_reached: "lists.limitReached",
+  item_limit_reached: "list.itemLimitReached",
+  invalid_email: "signIn.error.invalid_email",
+  invalid_password: "signIn.error.invalid_password",
+  email_taken: "signIn.error.email_taken",
+  wrong_email_or_password: "signIn.error.wrong_email_or_password",
+  invalid_reset_link: "signIn.error.invalid_reset_link",
+  wrong_password: "signIn.error.wrong_password",
+  wrong_code: "signIn.error.wrong_code",
+  sign_in_expired: "signIn.error.sign_in_expired",
+  sign_in_method_taken: "signIn.error.sign_in_method_taken",
+  too_many_requests: "signIn.error.too_many_requests",
+  too_many_changes: "lists.tooManyChanges",
+  not_signed_in: "error.notSignedIn",
+  list_not_found: "error.notFound",
+  item_not_found: "error.itemNotFound",
+  item_changed: "list.itemChanged",
+  tag_name_taken: "tags.nameTaken",
+  tag_limit_reached: "tags.limitReached",
+  invalid_input: "lists.invalidName",
+  subscription_required: "paywall.changeRequired",
+  subscription_check_failed: "subscription.checkFailed",
+  forbidden: "sharing.error.forbidden",
+  email_not_verified: "sharing.error.email_not_verified",
+  already_on_list: "sharing.error.already_on_list",
+  collaborator_limit_reached: "sharing.error.collaborator_limit_reached",
+  owner_subscription_required: "sharing.error.owner_subscription_required",
+  invitation_not_found: "sharing.error.invitation_not_found",
+  collaborator_not_found: "sharing.error.collaborator_not_found",
+} as const satisfies Partial<Record<ApiErrorCode, TranslationKey>>;
+
+function hasMessage(code: string): code is keyof typeof messages {
+  return Object.hasOwn(messages, code);
+}
 
 export function problemMessage(
   t: Translate,
@@ -8,69 +44,8 @@ export function problemMessage(
   fallback: "app.unexpectedError" | "lists.saveFailure" = "app.unexpectedError",
 ): string {
   if (error instanceof TastikOfflineError) return t("offline.needsConnection");
-  if (!(error instanceof TastikApiError)) return t(fallback);
-  switch (error.body.error) {
-    case "list_limit_reached":
-      return t("lists.limitReached");
-    case "item_limit_reached":
-      return t("list.itemLimitReached");
-    case "invalid_email":
-      return t("signIn.error.invalid_email");
-    case "invalid_password":
-      return t("signIn.error.invalid_password");
-    case "email_taken":
-      return t("signIn.error.email_taken");
-    case "wrong_email_or_password":
-      return t("signIn.error.wrong_email_or_password");
-    case "invalid_reset_link":
-      return t("signIn.error.invalid_reset_link");
-    case "wrong_password":
-      return t("signIn.error.wrong_password");
-    case "wrong_code":
-      return t("signIn.error.wrong_code");
-    case "sign_in_expired":
-      return t("signIn.error.sign_in_expired");
-    case "sign_in_method_taken":
-      return t("signIn.error.sign_in_method_taken");
-    case "too_many_requests":
-      return t("signIn.error.too_many_requests");
-    case "too_many_changes":
-      return t("lists.tooManyChanges");
-    case "not_signed_in":
-      return t("error.notSignedIn");
-    case "list_not_found":
-      return t("error.notFound");
-    case "item_not_found":
-      return t("error.itemNotFound");
-    case "item_changed":
-      return t("list.itemChanged");
-    case "tag_name_taken":
-      return t("tags.nameTaken");
-    case "tag_limit_reached":
-      return t("tags.limitReached");
-    case "invalid_input":
-      return t("lists.invalidName");
-    case "subscription_required":
-      return t("paywall.changeRequired");
-    case "subscription_check_failed":
-      return t("subscription.checkFailed");
-    case "forbidden":
-      return t("sharing.error.forbidden");
-    case "email_not_verified":
-      return t("sharing.error.email_not_verified");
-    case "already_on_list":
-      return t("sharing.error.already_on_list");
-    case "collaborator_limit_reached":
-      return t("sharing.error.collaborator_limit_reached");
-    case "owner_subscription_required":
-      return t("sharing.error.owner_subscription_required");
-    case "invitation_not_found":
-      return t("sharing.error.invitation_not_found");
-    case "collaborator_not_found":
-      return t("sharing.error.collaborator_not_found");
-    default:
-      return t(fallback);
-  }
+  const code = error instanceof TastikApiError ? error.body.error : undefined;
+  return t(code !== undefined && hasMessage(code) ? messages[code] : fallback);
 }
 
 export function refusedForSubscription(error: unknown) {

@@ -17,13 +17,9 @@
         "packages/ui/src/ui/shadcn/**",
         "**/*.gen.ts",
         "apps/tastik/mobile/src/features/import/clean.ts",
-        "apps/tastik/mobile/src/features/list/screen.tsx",
-        "apps/tastik/mobile/src/features/lists/problems.ts",
-        "apps/tastik/mobile/src/features/paywall/entry.ts",
         "apps/tastik/web/src/testing.tsx",
         "packages/api/src/testing/d1.ts",
         "packages/auth/src/mobile/sign-in.tsx",
-        "packages/import/src/mobile/import-route.tsx",
         "packages/import/src/mobile/use-import-offer.ts",
         "packages/onboarding/src/web/onboarding-flow.tsx"
       ],

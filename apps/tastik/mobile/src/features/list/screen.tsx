@@ -1,101 +1,55 @@
-import { numbers } from "@tastik/i18n";
 import {
-  addedByName,
   isListGone,
   taggedWith,
-  tagSections,
   useIsOffline,
   useItemChangeFailure,
   useList,
   useLists,
-  useV4ActiveLists,
-  v4Editing,
-  placement,
-  useMoveItem,
   usePreferences,
   useSession,
   useUpdatePreferences,
+  useV4ActiveLists,
+  v4Editing,
   visibleItems,
-  useRefreshLists,
 } from "@tastik/client";
-import { listTotal, stages, tickedTotal, type Item } from "@tastik/contracts";
-import { Stack, useNavigation, usePreventRemove, useRouter } from "expo-router";
+import type { ListDetail } from "@tastik/contracts";
+import { useNavigation, usePreventRemove, useRouter } from "expo-router";
 import { useState } from "react";
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
 import {
-  AddedRow,
-  Choice,
   EmptyState,
   ErrorState,
-  IconButton,
-  ListScreen,
   Loading,
-  ReorderScreen,
-  Rows,
   Text,
   useLanguage,
   useWhenReady,
 } from "../../ui/index.ts";
 import { changeProblem, problemMessage } from "../lists/problems.ts";
-import { NotSavedYet, OfflineNote } from "../offline/note.tsx";
-import { MadeListNote } from "../onboarding/made-note.tsx";
-import { ReadOnlyNote } from "../paywall/read-only-note.tsx";
+import { NotSavedYet } from "../offline/note.tsx";
 import { AddItem } from "./add-item.tsx";
-import { stillSelected, toggled } from "./list-actions.ts";
+import { stillSelected } from "./list-actions.ts";
+import { ListHeader } from "./list-header.tsx";
+import { ReorderableItems, SortedItems } from "./list-items.tsx";
 import { ListMenu } from "./list-menu.tsx";
-import { ItemRow, SelectableRow } from "./rows.tsx";
 import { SelectBar } from "./select-bar.tsx";
 import { ListViewSheet } from "./view-sheet.tsx";
 
-const allItems = "all";
-
-export function ListDetailScreen({
-  listId,
-  tagId,
-  started = false,
-  adding = false,
-  onAdding,
-}: {
-  listId: string;
+interface OpenedWith {
   tagId?: string;
   started?: boolean;
   adding?: boolean;
   onAdding?: () => void;
-}) {
-  const { t, locale } = useLanguage();
+}
+
+export function ListDetailScreen({ listId, ...openedWith }: OpenedWith & { listId: string }) {
+  const { t } = useLanguage();
   const router = useRouter();
-  const navigation = useNavigation();
-  const list = useList(listId);
-  const active = useV4ActiveLists().data;
-  const lists = useLists().data;
-  const me = useSession().data?.account.id;
-  const changeFailure = changeProblem(t, useItemChangeFailure(listId));
   const offline = useIsOffline();
-  const preferences = usePreferences();
-  const updatePreferences = useUpdatePreferences();
-  const moveItem = useMoveItem();
-  const refresh = useRefreshLists();
-  const [viewing, setViewing] = useState(false);
-  const [filterId, setFilterId] = useState(tagId);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [menuProblem, setMenuProblem] = useState<string>();
-  const [selection, setSelection] = useState<ReadonlySet<string>>();
-  const [added, setAdded] = useState<string>();
-  const number = numbers(locale);
+  const list = useList(listId);
 
-  useWhenReady(list.data ? listId : undefined, (opened) => {
-    if (preferences.data?.lastListId !== opened) updatePreferences.mutate({ lastListId: opened });
-  });
-  usePreventRemove(selection !== undefined, ({ data }) => {
-    setSelection(undefined);
-    if (data.action.type === "REPLACE") navigation.dispatch(data.action);
-  });
-
-  if (list.isPending && offline) return <NotSavedYet />;
-  if (list.isPending) return <Loading label={t("lists.title")} />;
-  const detail = list.data;
+  if (list.isPending) return offline ? <NotSavedYet /> : <Loading label={t("lists.title")} />;
   const gone = isListGone(list.error);
-  if (detail === undefined || gone) {
+  if (list.data === undefined || gone) {
     return (
       <ErrorState
         title={problemMessage(t, list.error)}
@@ -104,230 +58,124 @@ export function ListDetailScreen({
       />
     );
   }
+  return <OpenList {...openedWith} detail={list.data} />;
+}
 
-  const free = v4Editing(active, lists ?? [], detail);
+function useRememberOpenList(listId: string) {
+  const preferences = usePreferences();
+  const updatePreferences = useUpdatePreferences();
+  useWhenReady(listId, (opened) => {
+    if (preferences.data?.lastListId !== opened) updatePreferences.mutate({ lastListId: opened });
+  });
+}
+
+function OpenList({
+  detail,
+  tagId,
+  started = false,
+  adding = false,
+  onAdding,
+}: OpenedWith & { detail: ListDetail }) {
+  const { t } = useLanguage();
+  const navigation = useNavigation();
+  const changeFailure = changeProblem(t, useItemChangeFailure(detail.id));
+  const [sheet, setSheet] = useState<"view" | "menu">();
+  const [filterId, setFilterId] = useState(tagId);
+  const [menuProblem, setMenuProblem] = useState<string>();
+  const [selection, setSelection] = useState<ReadonlySet<string>>();
+  const [added, setAdded] = useState<string>();
+  useRememberOpenList(detail.id);
+  usePreventRemove(selection !== undefined, ({ data }) => {
+    setSelection(undefined);
+    if (data.action.type === "REPLACE") navigation.dispatch(data.action);
+  });
+
   const filter = detail.tags.some((tag) => tag.id === filterId) ? filterId : undefined;
   const items = taggedWith(visibleItems(detail.items, detail.preferences), filter);
   const selected = selection ? stillSelected(selection, items) : undefined;
-  const header = (
-    <>
-      <Stack.Screen
-        options={{
-          title: selected ? t("bulk.count", { selected: selected.length }) : detail.name,
-          headerBackVisible: !selected,
-          headerRight: () =>
-            selected ? (
-              <IconButton
-                icon="close"
-                label={t("list.cancel")}
-                onPress={() => setSelection(undefined)}
-              />
-            ) : (
-              <View className="flex-row items-center gap-1">
-                <IconButton icon="sort" label={t("list.view")} onPress={() => setViewing(true)} />
-                <IconButton icon="more" label={t("bulk.menu")} onPress={() => setMenuOpen(true)} />
-              </View>
-            ),
-        }}
-      />
-      <OfflineNote />
-      <ReadOnlyNote detail={detail} />
-      {started ? <MadeListNote /> : null}
-      {detail.itemCount === 0 ? null : (
-        <Text variant="quiet">
-          {t("try.progress", { done: detail.doneCount, total: detail.itemCount })}
-        </Text>
-      )}
-      {detail.showTotal ? <ListTotal items={detail.items} /> : null}
-      {detail.tags.length > 0 ? (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentInsetAdjustmentBehavior="automatic"
-        >
-          <Choice
-            label={t("tags.filter")}
-            value={filter ?? allItems}
-            onChange={(value) => setFilterId(value === allItems ? undefined : value)}
-            options={[
-              { value: allItems, label: t("tags.all") },
-              ...detail.tags.map((tag) => ({ value: tag.id, label: tag.name })),
-            ]}
-          />
-        </ScrollView>
-      ) : null}
-      <ListViewSheet detail={detail} open={viewing} onClose={() => setViewing(false)} />
-      <ListMenu
-        detail={detail}
-        open={menuOpen}
-        onClose={() => setMenuOpen(false)}
-        onSelect={() => setSelection(new Set())}
-        onProblem={setMenuProblem}
-      />
-    </>
-  );
-  const footer = (
-    <View className="gap-2">
-      {changeFailure ? <Text variant="error">{changeFailure}</Text> : null}
-      {menuProblem ? <Text variant="error">{menuProblem}</Text> : null}
-      {selected ? (
-        <SelectBar detail={detail} itemIds={selected} onDone={() => setSelection(undefined)} />
-      ) : free === "full" ? (
-        <Text variant="quiet">{t("v4Free.full")}</Text>
-      ) : free === "inactive" || free === "reduce" ? null : (
-        <AddItem
-          key={JSON.stringify([me, listId])}
-          listId={listId}
-          listKind={detail.kind}
-          tagId={filter}
-          hasTags={detail.tags.length > 0}
-          onAdded={setAdded}
-          opened={adding}
-          onOpened={onAdding}
+  const closeSheet = () => setSheet(undefined);
+  const stopSelecting = () => setSelection(undefined);
+  const shown = {
+    detail,
+    items,
+    filtered: filter !== undefined,
+    added,
+    onAddedShown: () => setAdded(undefined),
+    header: (
+      <>
+        <ListHeader
+          detail={detail}
+          started={started}
+          filter={filter}
+          onFilter={setFilterId}
+          selectedCount={selected?.length}
+          onStopSelecting={stopSelecting}
+          onView={() => setSheet("view")}
+          onMenu={() => setSheet("menu")}
         />
-      )}
-    </View>
-  );
-  const empty =
-    items.length > 0 ? null : (
-      <EmptyState
-        title={
-          detail.items.length === 0
-            ? t("list.empty")
-            : filter
-              ? t("tags.noMatches")
-              : t("list.allHidden")
-        }
-      />
-    );
-
-  const sections = tagSections(items, detail.tags);
-  const grouped = sections.some((section) => section.tag !== null);
-  const manual = detail.preferences.itemSort.by === "manual";
-  const board = detail.kind === "kanban";
-  if ((manual || board) && !selection) {
-    const reorder = (shown: readonly string[], from: number, to: number) => {
-      const dragged = shown[from];
-      if (dragged === undefined) return;
-      const rest = shown.filter((_, index) => index !== from);
-      const next = [...rest.slice(0, to), dragged, ...rest.slice(to)];
-      const moved = placement(
-        detail.items.map((item) => item.id),
-        shown,
-        next,
-        detail.preferences.itemSort.ascending,
-      );
-      if (moved) moveItem.mutate({ listId, ...moved });
-    };
-    const tagNames = new Map<string | null, string>(detail.tags.map((tag) => [tag.id, tag.name]));
-    const groups = board
-      ? stageGroups(items).map((group) => ({
-          ...group,
-          title: t(`try.stage.${group.key}`),
-          count: number(group.entries.length),
-        }))
-      : sections.map((section) => ({
-          key: section.tag?.id ?? "untagged",
-          title: grouped && !filter ? (section.tag?.name ?? t("tags.none")) : undefined,
-          entries: section.items,
-        }));
-    return (
-      <ReorderScreen
-        groups={groups}
-        keyOf={(item) => item.id}
-        onReorder={(group, from, to) =>
-          reorder(
-            group.entries.map((item) => item.id),
-            from,
-            to,
-          )
-        }
-        render={(item, group) => (
-          <AddedRow added={item.id === added} onShown={() => setAdded(undefined)}>
-            <ItemRow
-              item={item}
-              hideCheckbox={detail.hideCheckboxes}
-              draggable={manual && group.entries.length > 1}
-              stageHeading={board}
-              tag={board && !filter ? tagNames.get(item.tagId) : undefined}
-              addedBy={addedByName(detail, item, me)}
-            />
-          </AddedRow>
+        <ListViewSheet detail={detail} open={sheet === "view"} onClose={closeSheet} />
+        <ListMenu
+          detail={detail}
+          open={sheet === "menu"}
+          onClose={closeSheet}
+          onSelect={() => setSelection(new Set())}
+          onProblem={setMenuProblem}
+        />
+      </>
+    ),
+    footer: (
+      <View className="gap-2">
+        {changeFailure ? <Text variant="error">{changeFailure}</Text> : null}
+        {menuProblem ? <Text variant="error">{menuProblem}</Text> : null}
+        {selected ? (
+          <SelectBar detail={detail} itemIds={selected} onDone={stopSelecting} />
+        ) : (
+          <AddToList
+            detail={detail}
+            tagId={filter}
+            onAdded={setAdded}
+            opened={adding}
+            onOpened={onAdding}
+          />
         )}
-        onRefresh={refresh}
-        header={header}
-        footer={footer}
-        empty={empty}
-      />
-    );
-  }
+      </View>
+    ),
+    empty:
+      items.length > 0 ? null : <NothingShown detail={detail} filtered={filter !== undefined} />,
+  };
+  const reorders = detail.kind === "kanban" || detail.preferences.itemSort.by === "manual";
+  return reorders && !selection ? (
+    <ReorderableItems {...shown} />
+  ) : (
+    <SortedItems {...shown} selection={selection} onSelect={setSelection} />
+  );
+}
+
+function AddToList({
+  detail,
+  ...adding
+}: { detail: ListDetail } & Pick<
+  Parameters<typeof AddItem>[0],
+  "tagId" | "onAdded" | "opened" | "onOpened"
+>) {
+  const { t } = useLanguage();
+  const me = useSession().data?.account.id;
+  const editing = v4Editing(useV4ActiveLists().data, useLists().data ?? [], detail);
+  if (editing === "full") return <Text variant="quiet">{t("v4Free.full")}</Text>;
+  if (editing === "inactive" || editing === "reduce") return null;
   return (
-    <ListScreen
-      entries={sections}
-      onRefresh={refresh}
-      keyOf={(section) => section.tag?.id ?? "untagged"}
-      render={(section) => (
-        <View className="gap-2">
-          {grouped && !filter ? (
-            <Text variant="label">{section.tag?.name ?? t("tags.none")}</Text>
-          ) : null}
-          <Rows>
-            {section.items.map((item) =>
-              selection ? (
-                <SelectableRow
-                  key={item.id}
-                  item={item}
-                  selected={selection.has(item.id)}
-                  onToggle={() => setSelection(toggled(selection, item.id))}
-                />
-              ) : (
-                <AddedRow
-                  key={item.id}
-                  added={item.id === added}
-                  onShown={() => setAdded(undefined)}
-                >
-                  <ItemRow
-                    item={item}
-                    hideCheckbox={detail.hideCheckboxes}
-                    addedBy={addedByName(detail, item, me)}
-                  />
-                </AddedRow>
-              ),
-            )}
-          </Rows>
-        </View>
-      )}
-      header={header}
-      footer={footer}
-      empty={empty}
+    <AddItem
+      {...adding}
+      key={JSON.stringify([me, detail.id])}
+      listId={detail.id}
+      listKind={detail.kind}
+      hasTags={detail.tags.length > 0}
     />
   );
 }
 
-function ListTotal({ items }: { items: readonly Item[] }) {
-  const { t, locale } = useLanguage();
-  const amount = numbers(locale, "amount");
-  const ticked = tickedTotal(items);
-  return (
-    <View className="gap-1 rounded-2xl border border-border bg-card px-4 py-3">
-      {ticked === undefined ? null : (
-        <View className="flex-row items-center justify-between">
-          <Text variant="quiet">{t("list.ticked")}</Text>
-          <Text variant="amount">{amount(ticked)}</Text>
-        </View>
-      )}
-      <View className="flex-row items-center justify-between">
-        <Text variant="label">{t(ticked === undefined ? "try.total" : "list.left")}</Text>
-        <Text variant="title">{amount(listTotal(items))}</Text>
-      </View>
-    </View>
-  );
-}
-
-function stageGroups(items: readonly Item[]) {
-  if (items.length === 0) return [];
-  return stages.map((stage) => ({
-    key: stage,
-    entries: items.filter((item) => item.kind === "kanban" && item.stage === stage),
-  }));
+function NothingShown({ detail, filtered }: { detail: ListDetail; filtered: boolean }) {
+  const { t } = useLanguage();
+  if (detail.items.length === 0) return <EmptyState title={t("list.empty")} />;
+  return <EmptyState title={t(filtered ? "tags.noMatches" : "list.allHidden")} />;
 }
