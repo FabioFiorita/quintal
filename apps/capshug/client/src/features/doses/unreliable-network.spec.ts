@@ -2,7 +2,12 @@ import { createTestApp } from "@capshug/server/testing";
 import type { Dose, DoseChanges, Medicine, Today } from "@capshug/contracts";
 import { unreliableNetwork, type Connection, type Trip } from "@quintal/api/client/testing";
 import { memorySessionStore } from "@quintal/auth/client";
-import { QueryObserver, type MutationOptions, type QueryClient } from "@tanstack/react-query";
+import {
+  focusManager,
+  QueryObserver,
+  type MutationOptions,
+  type QueryClient,
+} from "@tanstack/react-query";
 import * as fc from "fast-check";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { sessionQueryOptions } from "../account/session.ts";
@@ -23,9 +28,9 @@ const today = "2026-12-04";
 const start = new Date("2026-12-04T11:05:00.000Z");
 const timeZone = "America/Sao_Paulo";
 const undoOfferedFor = 10_000;
-const stories = process.env.RANDOM_STORIES
-  ? { numRuns: Number(process.env.RANDOM_STORIES) }
-  : { numRuns: 10, seed: 20261221 };
+const batches = process.env.RANDOM_STORIES
+  ? [{ numRuns: Number(process.env.RANDOM_STORIES) }]
+  : [1, 2, 3, 4, 5].map((seed) => ({ seed, numRuns: 4 }));
 
 let server: Awaited<ReturnType<typeof createTestApp>>;
 let serverBusy = 0;
@@ -167,10 +172,10 @@ async function openPhone(
   const restored = keepOffline(queryClient, storage, { throttleTime: 100 });
   await elapse(10);
   const watched = [
-    new QueryObserver(queryClient, sessionQueryOptions(client)),
-    new QueryObserver(queryClient, dayQueryOptions(client, today)),
-    new QueryObserver(queryClient, medicinesQueryOptions(client)),
-  ].map((observer) => (observer as QueryObserver).subscribe(() => {}));
+    new QueryObserver(queryClient, sessionQueryOptions(client)).subscribe(() => {}),
+    new QueryObserver(queryClient, dayQueryOptions(client, today)).subscribe(() => {}),
+    new QueryObserver(queryClient, medicinesQueryOptions(client)).subscribe(() => {}),
+  ];
   return {
     client,
     queryClient,
@@ -323,7 +328,8 @@ async function live(moments: readonly Moment[]) {
         phone = await openPhone(network, storage);
         return;
       case "look_again":
-        void phone.queryClient.invalidateQueries();
+        focusManager.setFocused(false);
+        focusManager.setFocused(true);
         return;
       case "connect":
         network.connect(step.to);
@@ -364,24 +370,30 @@ function savedStatus(day: ReturnType<typeof summary>, id: string) {
   return day?.open.some((dose) => dose.id === id) ? "open" : "gone";
 }
 
-test("alone on a bad connection, the phone ends up showing what the server saved and what the person did", async () => {
-  await fc.assert(
-    fc.asyncProperty(story(...onThisPhone), async (moments) => {
-      const { shown, saved, refusals, meant } = await live(moments);
-      expect(refusals.map(({ step, error }) => `${step}: ${String(error)}`)).toEqual([]);
-      expect(shown).toEqual(saved);
-      for (const [id, status] of meant) expect(savedStatus(saved.day, id)).toBe(status);
-    }),
-    stories,
-  );
-});
+test.each(batches)(
+  "alone on a bad connection, the phone ends up showing what the server saved and what the person did %o",
+  async (batch) => {
+    await fc.assert(
+      fc.asyncProperty(story(...onThisPhone), async (moments) => {
+        const { shown, saved, refusals, meant } = await live(moments);
+        expect(refusals.map(({ step, error }) => `${step}: ${String(error)}`)).toEqual([]);
+        expect(shown).toEqual(saved);
+        for (const [id, status] of meant) expect(savedStatus(saved.day, id)).toBe(status);
+      }),
+      batch,
+    );
+  },
+);
 
-test("with another phone changing the same doses, opening the app again shows what the server saved", async () => {
-  await fc.assert(
-    fc.asyncProperty(story(...onThisPhone, onAnotherPhone), async (moments) => {
-      const { refreshed, saved } = await live(moments);
-      expect(refreshed).toEqual(saved);
-    }),
-    stories,
-  );
-});
+test.each(batches)(
+  "with another phone changing the same doses, opening the app again shows what the server saved %o",
+  async (batch) => {
+    await fc.assert(
+      fc.asyncProperty(story(...onThisPhone, onAnotherPhone), async (moments) => {
+        const { refreshed, saved } = await live(moments);
+        expect(refreshed).toEqual(saved);
+      }),
+      batch,
+    );
+  },
+);

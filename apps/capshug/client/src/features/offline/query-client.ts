@@ -7,6 +7,7 @@ import { snoozeDosesMutationOptions } from "../doses/snooze-doses.ts";
 import { takeAsNeededMutationOptions } from "../doses/take-as-needed.ts";
 import { takeDosesMutationOptions } from "../doses/take-doses.ts";
 import { undoDosesMutationOptions } from "../doses/undo-doses.ts";
+import { reloadUnlessChanging } from "../medicines/keys.ts";
 import { capshugOffline } from "./persist.ts";
 
 export type CapshugQueryClientOptions = OfflineQueryClientOptions;
@@ -15,7 +16,7 @@ export function createCapshugQueryClient(
   client: CapshugClient,
   options: CapshugQueryClientOptions = {},
 ) {
-  return createOfflineQueryClient(capshugOffline, {
+  const queryClient = createOfflineQueryClient(capshugOffline, {
     ...options,
     checkSession: sessionCheck(client, accountScope),
     changes: [
@@ -26,4 +27,6 @@ export function createCapshugQueryClient(
       undoDosesMutationOptions(client),
     ],
   });
+  reloadUnlessChanging(queryClient);
+  return queryClient;
 }

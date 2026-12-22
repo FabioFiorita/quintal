@@ -58,9 +58,6 @@ function useDayAsItChanges(date: string) {
   const recording = useIsMutating(doseChange) > 0;
   return useQuery({
     ...dayQueryOptions(useCapshugClient(), date),
-    refetchOnMount: !recording,
-    refetchOnWindowFocus: !recording,
-    refetchOnReconnect: !recording,
     refetchInterval: ({ state }) => {
       if (recording) return false;
       const now = new Date();

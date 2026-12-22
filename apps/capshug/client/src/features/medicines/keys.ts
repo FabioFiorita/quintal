@@ -39,6 +39,17 @@ function changesInFlight(queryClient: QueryClient) {
   );
 }
 
+export function reloadUnlessChanging(queryClient: QueryClient) {
+  const reloads = () => changesInFlight(queryClient) === 0;
+  for (const queryKey of [daysKey, medicinesKey]) {
+    queryClient.setQueryDefaults(queryKey, {
+      refetchOnMount: reloads,
+      refetchOnWindowFocus: reloads,
+      refetchOnReconnect: reloads,
+    });
+  }
+}
+
 export function changeCachedMedicine(
   queryClient: QueryClient,
   medicineId: string,
