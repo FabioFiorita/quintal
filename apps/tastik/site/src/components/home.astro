@@ -1,5 +1,12 @@
 ---
-import { Actions, FinalCall, Plans, Questions, StickyBar, landing as styles } from "@quintal/landing/web";
+import {
+  Actions,
+  FinalCall,
+  Plans,
+  Questions,
+  StickyBar,
+  landing as styles,
+} from "@quintal/landing/web";
 import { translator, type Locale } from "@tastik/i18n";
 import { FiveKinds } from "../features/five-kinds/five-kinds.tsx";
 import { landing } from "../features/home/landing.ts";
@@ -18,7 +25,10 @@ const page = landing(locale);
 ---
 
 <Layout locale={locale} page="home" title={t("meta.title")} description={t("meta.description")}>
-  <section class={`${styles.wrap} ${styles.pair} pt-4 pb-16 xl:items-start xl:pt-14 xl:pb-24`} aria-labelledby="hero-title">
+  <section
+    class={`${styles.wrap} ${styles.pair} pt-4 pb-16 xl:items-start xl:pt-14 xl:pb-24`}
+    aria-labelledby="hero-title"
+  >
     <div class="xl:pt-8">
       <h1 id="hero-title" class={`${styles.title} animate-rise [animation-delay:80ms]`}>
         {t("hero.title")}
@@ -32,7 +42,9 @@ const page = landing(locale);
   </section>
 
   <section class={styles.section} aria-labelledby="kinds-title">
-    <h2 id="kinds-title" class={styles.heading}>{t("kinds.title")}</h2>
+    <h2 id="kinds-title" class={styles.heading}>
+      {t("kinds.title")}
+    </h2>
     <p class={styles.lead}>{t("kinds.lead")}</p>
     <div class="mt-10">
       <FiveKinds client:visible locale={locale} />
@@ -41,7 +53,9 @@ const page = landing(locale);
 
   <section class={`${styles.section} ${styles.pair}`} aria-labelledby="share-title">
     <div>
-      <h2 id="share-title" class={styles.heading}>{t("share.title")}</h2>
+      <h2 id="share-title" class={styles.heading}>
+        {t("share.title")}
+      </h2>
       <p class={styles.strong}>{t("share.strong")}</p>
       <p class={styles.lead}>{t("share.lead")}</p>
     </div>
@@ -50,7 +64,9 @@ const page = landing(locale);
 
   <section class={`${styles.section} ${styles.pair}`} aria-labelledby="smart-title">
     <div>
-      <h2 id="smart-title" class={styles.heading}>{t("smart.title")}</h2>
+      <h2 id="smart-title" class={styles.heading}>
+        {t("smart.title")}
+      </h2>
       <p class={styles.lead}>{t("smart.lead")}</p>
     </div>
     <SmartAddDemo client:visible locale={locale} />

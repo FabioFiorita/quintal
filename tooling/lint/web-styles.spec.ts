@@ -175,7 +175,7 @@ const color = "#0f5f43";
     expect(
       templateProblems(
         "apps/tastik/site/src/components/download.astro",
-        `---\nconst title = "Download";\n---\n<title>{title} · Tastik</title>\n<Layout locale={locale} page="download" title={\`\${t("download.title")} · Tastik\`} description={t("download.description")}>\n<Layout title="Privacy · Tastik">\n`,
+        `---\nconst title = "Download";\n---\n<title>{title} · Tastik</title>\n<Layout locale={locale} page="download" title={\`\${t("download.title")} · Tastik\`} description={t("download.description")}>\n<Layout title="Privacy · Tastik">\n<Layout\n  locale={locale}\n  title={\`\${t("download.title")} · Tastik\`}\n>\n`,
       ),
     ).toEqual([]);
   });

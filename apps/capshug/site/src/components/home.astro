@@ -1,5 +1,12 @@
 ---
-import { Actions, FinalCall, Plans, Questions, StickyBar, landing as styles } from "@quintal/landing/web";
+import {
+  Actions,
+  FinalCall,
+  Plans,
+  Questions,
+  StickyBar,
+  landing as styles,
+} from "@quintal/landing/web";
 import { translator, type Locale } from "@capshug/i18n";
 import { NameDemo } from "../features/catalog/name-demo.tsx";
 import { landing } from "../features/home/landing.ts";
@@ -18,7 +25,10 @@ const page = landing(locale);
 ---
 
 <Layout locale={locale} page="home" title={t("meta.title")} description={t("meta.description")}>
-  <section class={`${styles.wrap} ${styles.pair} pt-4 pb-16 xl:items-start xl:pt-14 xl:pb-24`} aria-labelledby="hero-title">
+  <section
+    class={`${styles.wrap} ${styles.pair} pt-4 pb-16 xl:items-start xl:pt-14 xl:pb-24`}
+    aria-labelledby="hero-title"
+  >
     <div class="xl:pt-8">
       <h1 id="hero-title" class={`${styles.title} animate-rise [animation-delay:80ms]`}>
         {t("hero.title")}
@@ -33,7 +43,9 @@ const page = landing(locale);
 
   <section class={`${styles.section} ${styles.pair}`} aria-labelledby="remind-title">
     <div>
-      <h2 id="remind-title" class={styles.heading}>{t("remind.title")}</h2>
+      <h2 id="remind-title" class={styles.heading}>
+        {t("remind.title")}
+      </h2>
       <p class={styles.lead}>{t("remind.lead")}</p>
     </div>
     <ReminderDemo client:visible locale={locale} />
@@ -41,7 +53,9 @@ const page = landing(locale);
 
   <section class={`${styles.section} ${styles.pair}`} aria-labelledby="catalog-title">
     <div>
-      <h2 id="catalog-title" class={styles.heading}>{t("catalog.title")}</h2>
+      <h2 id="catalog-title" class={styles.heading}>
+        {t("catalog.title")}
+      </h2>
       <p class={styles.lead}>{t("catalog.lead")}</p>
     </div>
     <NameDemo client:visible locale={locale} />
@@ -49,7 +63,9 @@ const page = landing(locale);
 
   <section class={`${styles.section} ${styles.pair}`} aria-labelledby="packs-title">
     <div>
-      <h2 id="packs-title" class={styles.heading}>{t("packs.title")}</h2>
+      <h2 id="packs-title" class={styles.heading}>
+        {t("packs.title")}
+      </h2>
       <p class={styles.lead}>{t("packs.lead")}</p>
     </div>
     <PacksDemo client:visible locale={locale} />
