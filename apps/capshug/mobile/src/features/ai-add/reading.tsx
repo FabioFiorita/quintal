@@ -1,7 +1,7 @@
 import { catalogRegion } from "../medicine-form/catalog-region.ts";
 import { useDraftMedicines, useNewId } from "@capshug/client";
 import type { CreatedVia, MedicineSource } from "@capshug/contracts";
-import { useRouter } from "expo-router";
+import { useIsFocused, useRouter } from "expo-router";
 import { useState } from "react";
 import { Button, MainAction, Text, useLanguage, useToday } from "../../ui/index.ts";
 import { startReview } from "./drafts.ts";
@@ -41,24 +41,28 @@ export function useDraftReading() {
   }
 
   const last = draftMedicines.variables;
+  const inFront = useIsFocused();
+  const found = draftMedicines.isSuccess && draftMedicines.data.drafts.length > 0;
+  const reading = draftMedicines.isPending;
   return {
     read,
     clear,
     notice,
     setNotice,
     problem,
-    reading: draftMedicines.isPending,
+    reading,
+    done: found,
+    source: last,
+    showsReading: reading || (found && !inFront),
     retry: last === undefined ? undefined : () => read(last, lastVia),
   };
 }
 
 export function ReadingStatus({
-  reading,
   shown,
   problem,
   onRetry,
 }: {
-  reading: boolean;
   shown: string | undefined;
   problem: ReadingProblem | null;
   onRetry: (() => void) | undefined;
@@ -68,10 +72,9 @@ export function ReadingStatus({
   const blocked = isBlocked(problem);
   return (
     <>
-      {reading ? <Text variant="quiet">{t("aiAdd.reading")}</Text> : null}
       {shown ? <Text variant="error">{shown}</Text> : null}
       {problem?.kind === "failed" && onRetry ? (
-        <Button kind="secondary" label={t("app.retry")} loading={reading} onPress={onRetry} />
+        <Button kind="secondary" label={t("app.retry")} onPress={onRetry} />
       ) : null}
       {problem === null ? null : blocked ? (
         <MainAction

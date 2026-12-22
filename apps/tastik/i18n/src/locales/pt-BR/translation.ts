@@ -1034,6 +1034,7 @@ export default {
   "import.bringIn": "Trazer as listas",
   "import.notNow": "Agora não",
   "import.bringing": "Trazendo suas listas",
+  "import.bringingBody": "Leva alguns segundos. Deixe o Tastik aberto até terminar.",
   "import.doneTitle": "Importação concluída",
   "import.doneBody": "As listas indicadas aqui já estão na sua conta.",
   "import.failedTitle": "Suas listas não chegaram",

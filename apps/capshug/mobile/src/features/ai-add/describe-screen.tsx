@@ -6,6 +6,7 @@ import { ActionScreen, OfflineNote, useLanguage } from "../../ui/index.ts";
 import { DescribeStep } from "./describe-step.tsx";
 import { useAiNotice } from "./notice.ts";
 import { speechProblem } from "./problems.ts";
+import { ReadingPanel } from "./reading-panel.tsx";
 import { isBlocked, ReadingStatus, useDraftReading } from "./reading.tsx";
 
 export function DescribeScreen() {
@@ -30,6 +31,14 @@ export function DescribeScreen() {
     });
   }
 
+  if (drafts.showsReading && drafts.source !== undefined) {
+    return (
+      <ActionScreen>
+        <ReadingPanel source={drafts.source} done={drafts.done} />
+      </ActionScreen>
+    );
+  }
+
   return (
     <ActionScreen>
       {offline ? <OfflineNote>{t("aiAdd.offline")}</OfflineNote> : null}
@@ -41,7 +50,6 @@ export function DescribeScreen() {
         }}
         dictation={dictation}
         onListen={listen}
-        reading={drafts.reading}
         blocked={isBlocked(drafts.problem)}
         onContinue={(typed) =>
           void afterNotice(() => {
@@ -50,12 +58,7 @@ export function DescribeScreen() {
           })
         }
       />
-      <ReadingStatus
-        reading={drafts.reading}
-        shown={shown}
-        problem={drafts.problem}
-        onRetry={drafts.retry}
-      />
+      <ReadingStatus shown={shown} problem={drafts.problem} onRetry={drafts.retry} />
     </ActionScreen>
   );
 }

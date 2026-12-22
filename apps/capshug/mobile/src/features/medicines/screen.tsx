@@ -4,6 +4,7 @@ import { useState } from "react";
 import { FlatList, View } from "react-native";
 import {
   Button,
+  CapsuleHeart,
   EmptyState,
   ErrorState,
   IconButton,
@@ -67,7 +68,11 @@ export function MedicinesScreen() {
             ) : undefined
           }
           ListEmptyComponent={
-            <EmptyState title={t("medicines.empty")}>
+            <EmptyState
+              title={t("medicines.empty")}
+              hint={t("medicines.emptyHint")}
+              picture={<CapsuleHeart width={96} delay={200} />}
+            >
               <View className="mt-2 self-stretch">
                 <Button label={t("medicines.add")} onPress={addMedicine} />
               </View>

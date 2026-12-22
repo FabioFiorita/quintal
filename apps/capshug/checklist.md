@@ -154,14 +154,14 @@ New customers need a subscription. The yearly plan offers a free week to eligibl
 
 ### ADD-1 Add from a photo of the box or prescription
 
-- Does: Take or pick a photo, and the AI fills in the name, strength, form, amount, times and, when the box says so ("30 comprimidos"), how many come in a full box, for the user to confirm.
+- Does: Take or pick a photo, and the AI fills in the name, strength, form, amount, times and, when the box says so ("30 comprimidos"), how many come in a full box, for the user to confirm. Before the photo, the screen shows how to frame the box. While the AI reads, it shows the photo, a progress bar and what it is looking for.
 - Surfaces: ios, server
 - Check: phone: pick a fixture box photo with the local AI adapter → the review screen shows the fixture's fields, with a box of 30 and 30 now → Confirm → the medicine is on Medicines with a box of 30.
   - server: POST the photo → a draft that passes the contract; a box read as 30 → `boxSize: 30`.
 
 ### ADD-2 Add from a typed sentence
 
-- Does: Type "Losartana 50 mg, 1 comprimido às 8h e às 20h" and get a filled-in medicine to confirm.
+- Does: Type "Losartana 50 mg, 1 comprimido às 8h e às 20h" and get a filled-in medicine to confirm. While the AI reads, the screen shows the sentence and a progress bar.
 - Surfaces: ios, server
 - Check: phone: type the fixture sentence → the review shows Losartana, 50 mg, 1 tablet at 08:00 and 20:00 → Confirm.
   - server: POST the sentence → the expected draft.
@@ -246,11 +246,11 @@ New customers need a subscription. The yearly plan offers a free week to eligibl
 - Check: phone: a medicine with 10 in stock → 1 row of 5 and 5 full bubbles; Take on Today → 9 full and 1 popped. 7 → 1 row of 5 and 2; 15 → 1 row of 5 and 5 and 1 of 5; 21 → 2 rows of 5 and 5 and 1 bubble; 30 → 3 rows of 5 and 5; 14 from a box of 30 → 30 bubbles with 16 popped; 44 with boxes of 30 → the open box of 14 of 30 with "+1 box" ("+1 caixa" in Portuguese). Under each pack: "24 of 30 pills left" ("24 de 30 comprimidos"), and "44 pills left" with the extra box.
   - server: the box size migration stores the pack each medicine showed as its box size, imported ones included (`server/src/features/medicines/box-size-migration.spec.ts`).
 
-### MED-2 Running low turns amber with Refill
+### MED-2 Running low turns the stock text amber, with Refill
 
-- Does: With fewer days of stock left than the medicine's warning limit, the pack turns amber and shows a Refill button. The limit is 7 days for a new medicine; an imported medicine keeps the one it had in the old app.
+- Does: With fewer days of stock left than the medicine's warning limit, the stock text turns amber and the pack shows a Refill button. The limit is 7 days for a new medicine; an imported medicine keeps the one it had in the old app.
 - Surfaces: ios
-- Check: phone: one daily dose and 5 in stock → amber pack with Refill → Refill 30 → normal color.
+- Check: phone: one daily dose and 5 in stock → amber stock text with Refill → Refill 30 → normal color.
 
 ### MED-3 The course end on the pack
 

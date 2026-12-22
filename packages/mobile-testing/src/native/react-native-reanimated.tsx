@@ -31,6 +31,10 @@ export function withTiming(to: number, config: { duration?: number } = {}): Timi
   return { to, duration: config.duration ?? 300, delay: 0 };
 }
 
+export function withRepeat(timing: Timing, _times?: number, _reverse?: boolean): Timing {
+  return timing;
+}
+
 export function withDelay(delay: number, timing: Timing): Timing {
   return { ...timing, delay: timing.delay + delay };
 }
@@ -62,10 +66,14 @@ export function useAnimatedProps<Props>(props: () => Props) {
   return values;
 }
 
+export const ReduceMotion = { Never: "never", Always: "always", System: "system" } as const;
+
 const identity = (value: number) => value;
 
 export const Easing = {
   cubic: identity,
+  quad: identity,
+  inOut: (easing: (value: number) => number) => easing,
   out: (easing: (value: number) => number) => easing,
   back: (_overshoot?: number) => identity,
 };

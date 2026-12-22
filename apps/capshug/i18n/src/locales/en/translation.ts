@@ -187,6 +187,7 @@ export default {
   "twoStep.done": "Done",
   "medicines.title": "Medicines",
   "medicines.empty": "No medicines yet",
+  "medicines.emptyHint": "Start with a photo of the box. Capshug fills in the details.",
   "medicines.notSaved":
     "Your medicines aren't on this phone yet. They show up when you're back online.",
   "medicines.offline": "You're offline. Refills and other changes need a connection.",
@@ -798,8 +799,16 @@ export default {
   "aiAdd.speak": "Say it",
   "aiAdd.stopListening": "Stop listening",
   "aiAdd.listening": "Listening…",
+  "aiAdd.listeningHint": "Say the name, the dose and the times.",
   "aiAdd.continue": "Continue",
-  "aiAdd.reading": "Reading…",
+  "aiAdd.readingPhoto": "Reading your photo",
+  "aiAdd.readingSentence": "Reading your sentence",
+  "aiAdd.readingName": "Looking for the name and strength",
+  "aiAdd.readingTimes": "Looking for the dose and times",
+  "aiAdd.readingCatalog": "Checking the medicine catalog",
+  "aiAdd.photoGuide": "Show the front of the box",
+  "aiAdd.photoGuideDetail":
+    "The name, strength and quantity need to be in the photo. A prescription works too.",
   "aiAdd.addManually": "Enter by hand",
   "aiAdd.offline": "You're offline. Reading a photo or a sentence needs a connection.",
   "aiAdd.limitReached":
@@ -1305,6 +1314,7 @@ export default {
   "import.bringIn": "Bring them in",
   "import.notNow": "Not now",
   "import.bringing": "Bringing your medicines in",
+  "import.bringingBody": "This takes a few seconds. Keep Capshug open until it finishes.",
   "import.doneTitle": "Your medicines are in",
   "import.doneBody":
     "They’re in your account. Open Today to check your schedule and finish setting up reminders.",

@@ -76,8 +76,7 @@ export function PacksDemo({ locale }: { locale: Locale }) {
         return (
           <div
             key={name}
-            data-low={pack.low ? "" : undefined}
-            className="grid gap-3 rounded-2xl border border-border bg-card px-4 py-3.5 text-card-foreground transition-colors duration-300 data-low:border-running-low"
+            className="grid gap-3 rounded-2xl border border-border bg-card px-4 py-3.5 text-card-foreground"
           >
             <p className="font-semibold">{name}</p>
             {unit === "ml" ? (

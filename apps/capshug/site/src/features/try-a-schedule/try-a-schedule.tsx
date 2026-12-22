@@ -175,10 +175,7 @@ export function TryASchedule({ locale }: { locale: Locale }) {
             ) : null}
           </div>
 
-          <div
-            data-low={pack.low ? "" : undefined}
-            className="grid gap-2 rounded-xl border border-border p-3 transition-colors duration-300 data-low:border-running-low"
-          >
+          <div className="grid gap-2 rounded-xl border border-border p-3">
             <div className="flex min-h-10 items-center justify-between gap-3">
               <p
                 className="text-sm font-medium text-muted-foreground data-low:text-running-low"

@@ -112,9 +112,7 @@ export function MedicinePack({
 
   return (
     <SwipeRow actions={swipe}>
-      <View
-        className={`gap-3 rounded-2xl border bg-card px-4 py-3.5 ${low ? "border-running-low" : "border-border"}`}
-      >
+      <View className="gap-3 rounded-2xl border border-border bg-card px-4 py-3.5">
         <View className="flex-row items-start gap-2">
           <Pressable
             accessibilityRole="button"
