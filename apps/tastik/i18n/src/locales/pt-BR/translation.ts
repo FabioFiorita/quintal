@@ -42,6 +42,8 @@ export default {
   "try.add": "Adicionar",
   "try.addPlaceholder": "Adicione um item",
   "try.total": "Total",
+  "list.ticked": "Marcado",
+  "list.left": "Falta",
   "try.fewer": "{{name}}, menos",
   "try.more": "{{name}}, mais",
   "try.moveTo": "{{name}}: {{stage}}. Mover para {{next}}",

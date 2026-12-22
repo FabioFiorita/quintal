@@ -302,6 +302,28 @@ describe("a list", () => {
     await expect.poll(async () => (await client.getList(listId)).showTotal).toBe(true);
   });
 
+  test("ticking a price shows how much is ticked and how much is left", async () => {
+    await openList([
+      {
+        name: "Groceries",
+        kind: "calculator",
+        items: [
+          { name: "Coffee", amount: 18.5 },
+          { name: "Cheese", amount: 32 },
+        ],
+      },
+    ]);
+    const row = (label: string) => page.getByText(label, { exact: true }).element().parentElement;
+    await expect.element(page.getByText("Total", { exact: true })).toBeVisible();
+    await page.getByRole("checkbox", { name: "Coffee" }).click();
+    await expect.element(page.getByText("Ticked", { exact: true })).toBeVisible();
+    await expect.poll(() => row("Ticked")).toHaveTextContent("Ticked18.5");
+    await expect.poll(() => row("Left")).toHaveTextContent("Left32");
+    await expect.element(page.getByText("Total", { exact: true })).not.toBeInTheDocument();
+    await page.getByRole("checkbox", { name: "Coffee" }).click();
+    await expect.poll(() => row("Total")).toHaveTextContent("Total50.5");
+  });
+
   test("hides the checkboxes and the total when asked", async () => {
     const { client, listId } = await openList([
       { name: "Trip costs", kind: "calculator", items: [{ name: "Flat", amount: 420 }] },

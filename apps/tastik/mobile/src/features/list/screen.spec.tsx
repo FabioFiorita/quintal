@@ -32,6 +32,42 @@ describe("a list on the phone", () => {
   });
 
   test.each([
+    { locale: "en", total: "Total", ticked: "Ticked", left: "Left", price: "18.5", rest: "32" },
+    {
+      locale: "pt-BR",
+      total: "Total",
+      ticked: "Marcado",
+      left: "Falta",
+      price: "18,50",
+      rest: "32,00",
+    },
+  ] as const)(
+    "ticking a price shows how much is ticked and how much is left in $locale",
+    async ({ locale, total, ticked, left, price, rest }) => {
+      await show(<FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />, {
+        locale,
+        lists: [
+          {
+            name: "Groceries",
+            kind: "calculator",
+            items: [
+              { name: "Coffee", amount: 18.5 },
+              { name: "Cheese", amount: 32 },
+            ],
+          },
+        ],
+      });
+      const row = (label: string) => page.getByText(label, { exact: true }).element().parentElement;
+      await expect.element(page.getByText(total, { exact: true })).toBeVisible();
+      await page.getByRole("checkbox", { name: "Coffee" }).click();
+      await expect.element(page.getByText(ticked, { exact: true })).toBeVisible();
+      await expect.poll(() => row(ticked)).toHaveTextContent(`${ticked}${price}`);
+      await expect.poll(() => row(left)).toHaveTextContent(`${left}${rest}`);
+      expect(page.getByText(total, { exact: true }).query()).toBeNull();
+    },
+  );
+
+  test.each([
     { locale: "en", spoken: "Flat, 3 nights, amount 420.5" },
     { locale: "pt-BR", spoken: "Flat, 3 nights, valor 420,50" },
   ] as const)("an amount is read out with its item in $locale", async ({ locale, spoken }) => {
