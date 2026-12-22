@@ -868,8 +868,9 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
 
 - Does: PostHog through two separate integrations, not tied to the account. Release builds refuse the local adapters.
 - Surfaces: web, ios, desktop, site
-- Check: a production build with the local adapter fails; create a list → a `list_created` event is sent.
+- Check: a production build with the local adapter fails; create a list → a `list_created` event is sent; send an invitation → `invitation_sent`, without the email address.
 - Check: web: reopen the app → its events keep the same anonymous ID from browser storage, with no cookie and no person profile; the site keeps nothing.
+- Check: site: open `/?from=instagram` → `page_viewed` carries `source: instagram`; without `from`, the source is a fixed word for the referring site and never its address.
 
 ### PLT-12 Marketing site
 

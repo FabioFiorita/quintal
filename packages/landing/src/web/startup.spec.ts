@@ -40,7 +40,7 @@ test("records the page, the calls to action pressed on it and its uncaught error
   await expect
     .poll(() => recorded?.analytics())
     .toEqual([
-      { event: "page_viewed", properties: { page: "home", locale: "pt-BR" } },
+      { event: "page_viewed", properties: { page: "home", locale: "pt-BR", source: "site" } },
       { event: "call_to_action_clicked", properties: { place: "hero", action: "start" } },
     ]);
   expect(recorded?.errors()).toEqual([

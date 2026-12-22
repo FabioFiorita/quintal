@@ -135,7 +135,7 @@ describe("sharing a list on the phone", () => {
     function Screen() {
       return screen(shown.listId);
     }
-    const { client } = await show(<Screen />, {
+    const { analytics, client } = await show(<Screen />, {
       world,
       account: "ana@example.com",
       name: "Ana",
@@ -145,7 +145,7 @@ describe("sharing a list on the phone", () => {
         shown.listId = list.id;
       },
     });
-    return { client, listId: shown.listId };
+    return { analytics, client, listId: shown.listId };
   }
 
   test("splits lists shared with you from lists you share", async () => {
@@ -180,7 +180,7 @@ describe("sharing a list on the phone", () => {
   });
 
   test("the owner invites, cancels an invitation and removes an editor", async () => {
-    const { client, listId } = await asAna((id) => <MembersScreen listId={id} />);
+    const { analytics, client, listId } = await asAna((id) => <MembersScreen listId={id} />);
     await expect.element(page.getByText("Ana (you)", { exact: true })).toBeVisible();
     await page.getByRole("textbox", { name: "Email address" }).fill("not an email");
     await page.getByRole("button", { name: "Invite", exact: true }).click();
@@ -189,6 +189,9 @@ describe("sharing a list on the phone", () => {
     await page.getByRole("button", { name: "Invite", exact: true }).click();
     await expect.element(page.getByText("Invited dan@example.com.")).toBeVisible();
     await expect.element(page.getByText("dan@example.com", { exact: true })).toBeVisible();
+    expect(analytics.read().filter(({ event }) => event === "invitation_sent")).toEqual([
+      { event: "invitation_sent", properties: {} },
+    ]);
 
     await page.getByRole("button", { name: "Cancel the invitation to cleo@example.com" }).click();
     await expect

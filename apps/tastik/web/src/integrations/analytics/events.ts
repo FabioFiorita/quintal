@@ -8,6 +8,7 @@ import { planPeriods } from "@quintal/subscriptions/contracts";
 export const eventSchemas = {
   screen_viewed: z.object({ screen: z.enum(screens), locale: z.enum(locales) }),
   list_created: z.object({ kind: z.enum(listKinds) }),
+  invitation_sent: z.object({}),
   purchase_started: z.object({ period: z.enum(planPeriods) }),
   purchase_completed: z.object({ period: z.enum(planPeriods), free_trial: z.boolean() }),
   subscription_checked: z.object({ active: z.boolean() }),
@@ -26,6 +27,7 @@ export type AnalyticsEntry = {
 export interface Analytics {
   screenViewed(properties: Events["screen_viewed"]): void;
   listCreated(kind: Events["list_created"]["kind"]): void;
+  invitationSent(): void;
   purchaseStarted(properties: Events["purchase_started"]): void;
   purchaseCompleted(properties: Events["purchase_completed"]): void;
   subscriptionChecked(properties: Events["subscription_checked"]): void;
@@ -42,6 +44,7 @@ export function createAnalytics(record: (entry: AnalyticsEntry) => void): Analyt
   return {
     screenViewed: (properties) => emit("screen_viewed", properties),
     listCreated: (kind) => emit("list_created", { kind }),
+    invitationSent: () => emit("invitation_sent", {}),
     purchaseStarted: (properties) => emit("purchase_started", properties),
     purchaseCompleted: (properties) => emit("purchase_completed", properties),
     subscriptionChecked: (properties) => emit("subscription_checked", properties),

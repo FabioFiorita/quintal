@@ -3,6 +3,7 @@ import { reportUncaughtPageErrors } from "@quintal/integrations/web/uncaught-err
 import {
   siteErrorContext,
   siteLocales,
+  visitSource,
   type SiteAnalytics,
   type SiteEvents,
 } from "../contracts/index.ts";
@@ -71,7 +72,10 @@ export function connectSite<Page extends string, Action extends string, Choice e
         reporting.report(error, { where: from === "error" ? "page" : "promise", page }),
       ),
     );
-    if (locale) analytics.pageViewed({ page, locale });
+    if (locale) {
+      const source = visitSource({ address: location.href, referrer: document.referrer });
+      analytics.pageViewed({ page, locale, source });
+    }
     followCallsToAction(events.actions, (click) => analytics.callToActionClicked(click));
   }
 

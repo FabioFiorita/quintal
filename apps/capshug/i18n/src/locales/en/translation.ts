@@ -1151,7 +1151,7 @@ export default {
     "In Settings, open Sign-in and security and choose Delete account. Your account and every medicine, dose and refill in it are deleted. An App Store subscription keeps renewing until you cancel it.",
   "privacy.title": "Privacy Policy",
   "privacy.description": "What Capshug keeps about you, why, and what you can do about it.",
-  "privacy.updated": "Updated December 19, 2026",
+  "privacy.updated": "Updated December 21, 2026",
   "privacy.intro":
     "Capshug is a small app made by one person. It keeps what it needs to remind you of your medicines. It has no ads, and your data is never sold.",
   "privacy.who.title": "Who makes Capshug",
@@ -1172,7 +1172,7 @@ export default {
     "Capshug counts things like which screens are opened and whether a dose was on time, and records errors, to find what to fix. This is anonymous. It isn't linked to your account, usage statistics never include medicine names, and no ad profile is built from it.",
   "privacy.site.title": "This website",
   "privacy.site.1":
-    "This website counts page views and records errors anonymously. It sets no cookies.",
+    "This website counts page views and what kind of link they came from, and records errors, all anonymously. It sets no cookies.",
   "privacy.services.title": "Services Capshug uses",
   "privacy.services.1":
     "Other companies host Capshug, sign you in, send its emails and reminders, handle subscriptions, collect the anonymous statistics and run the AI features. Each gets only what it needs for that, and most of them work from the United States. A reminder can include the medicine's name. The App Store handles your payment details.",

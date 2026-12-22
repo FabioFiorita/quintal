@@ -46,6 +46,7 @@ export const eventSchemas = {
   purchase_completed: z.object({ period: z.enum(planPeriods), free_trial: z.boolean() }),
   purchases_restored: z.object({}),
   subscription_checked: z.object({ active: z.boolean() }),
+  notifications_answered: z.object({ allowed: z.boolean() }),
   dose_taken: z.object({ timing: z.enum(doseTakenTimings) }),
   medicine_added: z.object({ created_via: z.enum(createdVia) }),
   ...onboardingEventSchemas,
@@ -67,6 +68,7 @@ export interface Analytics {
   purchaseCompleted(properties: Events["purchase_completed"]): void;
   purchasesRestored(): void;
   subscriptionChecked(properties: Events["subscription_checked"]): void;
+  notificationsAnswered(properties: Events["notifications_answered"]): void;
   doseTaken(properties: Events["dose_taken"]): void;
   medicineAdded(properties: Events["medicine_added"]): void;
   onboarding(event: OnboardingEvent): void;
@@ -86,6 +88,7 @@ export function createAnalytics(record: (entry: AnalyticsEntry) => void): Analyt
     purchaseCompleted: (properties) => emit("purchase_completed", properties),
     purchasesRestored: () => emit("purchases_restored", {}),
     subscriptionChecked: (properties) => emit("subscription_checked", properties),
+    notificationsAnswered: (properties) => emit("notifications_answered", properties),
     doseTaken: (properties) => emit("dose_taken", properties),
     medicineAdded: (properties) => emit("medicine_added", properties),
     onboarding: ({ event, properties }) => emit(event, properties as never),
