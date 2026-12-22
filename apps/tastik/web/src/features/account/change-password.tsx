@@ -1,9 +1,8 @@
 import { changePasswordSchema } from "@quintal/auth/contracts";
-import { FieldError } from "@quintal/ui/shadcn/field";
 import { Button, TextField } from "@quintal/ui/web";
 import { useChangePassword } from "@tastik/client";
 import { useForm } from "@tanstack/react-form";
-import { useId, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useLanguage } from "../../language.tsx";
 import { SettingsBlock, SettingsRow } from "../../ui/settings.tsx";
 import { accountFailure } from "../sign-in/failure.ts";
@@ -11,7 +10,6 @@ import { accountFailure } from "../sign-in/failure.ts";
 function ChangePasswordForm({ onDone }: { onDone: () => void }) {
   const { t } = useLanguage();
   const change = useChangePassword();
-  const errorId = useId();
   const [refused, setRefused] = useState<"current" | "new">();
   const form = useForm({
     defaultValues: { currentPassword: "", newPassword: "" },
@@ -60,8 +58,7 @@ function ChangePasswordForm({ onDone }: { onDone: () => void }) {
               field.handleChange(value);
               reset();
             }}
-            invalid={problem !== undefined && !newRefused}
-            errorId={problem === undefined || newRefused ? undefined : errorId}
+            error={newRefused ? undefined : problem}
             focusOnMount
           />
         )}
@@ -78,12 +75,10 @@ function ChangePasswordForm({ onDone }: { onDone: () => void }) {
               reset();
             }}
             description={newRefused ? undefined : t("signUp.passwordHint")}
-            invalid={newRefused}
-            errorId={newRefused ? errorId : undefined}
+            error={newRefused ? problem : undefined}
           />
         )}
       </form.Field>
-      {problem === undefined ? null : <FieldError id={errorId}>{problem}</FieldError>}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" loading={change.isPending}>
           {t("changePassword.title")}
