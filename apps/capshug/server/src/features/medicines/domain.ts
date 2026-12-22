@@ -144,6 +144,14 @@ export interface CreateMedicineInput {
   schedules: ScheduleInput[];
 }
 
+async function personTaking(
+  context: MedicinesContext,
+  personId: string | undefined,
+  timeZone: string | undefined,
+) {
+  return personId === undefined ? selfPerson(context, timeZone) : personOf(context, personId);
+}
+
 export async function createMedicine(
   context: MedicinesContext,
   input: CreateMedicineInput,
@@ -158,10 +166,7 @@ export async function createMedicine(
     input.id,
     input.schedules.map(({ id }) => id),
   );
-  const person =
-    input.personId === undefined
-      ? await selfPerson(context, timeZone)
-      : await personOf(context, input.personId);
+  const person = await personTaking(context, input.personId, timeZone);
   if ((await store.countMedicines(accountId)) >= rules.limits.medicinesPerAccount) {
     throw new MedicinesError("medicine_limit_reached");
   }

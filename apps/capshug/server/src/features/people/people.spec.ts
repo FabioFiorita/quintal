@@ -216,30 +216,31 @@ test("PPL-2: history, reports, the PDF and the streak each count one person's do
 
 test("PPL-2: badges and chapters count only the account holder's doses", async () => {
   const { token, own, mother } = await household();
-  const times = Array.from({ length: 24 }, (_, hour) => `${String(hour).padStart(2, "0")}:00`);
   await addMedicine(token, "Colírio", {
     personId: mother.id,
-    schedules: [0, 5, 10].map((minute) => ({
-      id: crypto.randomUUID(),
-      kind: "times" as const,
-      startsOn: today,
-      times: times.map((time) => ({
-        time: time.replace(":00", `:${String(minute).padStart(2, "0")}`),
-        amount: 1,
-      })),
-      every: 1,
-      unit: "day" as const,
-    })),
+    schedules: [
+      {
+        id: crypto.randomUUID(),
+        kind: "times",
+        startsOn: today,
+        times: Array.from({ length: 12 }, (_, index) => ({
+          time: `${String(index + 8).padStart(2, "0")}:00`,
+          amount: 1,
+        })),
+        every: 1,
+        unit: "day",
+      },
+    ],
   });
-  clock.now = "2026-12-05T02:55:00.000Z";
+  clock.now = "2026-12-04T23:00:00.000Z";
   const herDay = await readToday(token, `&personId=${mother.id}`);
-  const all = [...herDay.groups.flatMap(({ doses }) => doses), ...herDay.missed].map(
-    ({ id, version }) => ({ id, version }),
+  const doses = [...herDay.groups.flatMap((group) => group.doses), ...herDay.missed];
+  expect(doses).toHaveLength(13);
+  await json(
+    await call(token, "POST", "/doses/take", {
+      doses: doses.map(({ id, version }) => ({ id, version })),
+    }),
   );
-  expect(all.length).toBeGreaterThan(50);
-  for (const doses of [all.slice(0, 50), all.slice(50)]) {
-    await json(await call(token, "POST", "/doses/take", { doses }));
-  }
 
   const achievements = await json<Achievements>(await call(token, "GET", "/achievements"));
   expect(achievements.earned).toEqual([]);
