@@ -2,8 +2,10 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { OnboardingScreen } from "../features/onboarding/screen.tsx";
 import { firstScreen, unconfirmedScreen } from "../features/paywall/entry.ts";
 import { currentSession } from "../features/verify-email/session.ts";
+import { invitedSearch } from "../invited.ts";
 
 export const Route = createFileRoute("/welcome")({
+  validateSearch: invitedSearch,
   beforeLoad: async ({ context }) => {
     const session = await currentSession(context);
     if (!session) return { firstRunAccount: "none" as const };
