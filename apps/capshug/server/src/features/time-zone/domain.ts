@@ -1,5 +1,12 @@
 import { planAhead, type DosesContext } from "../doses/domain.ts";
-import { doseMoves, dosesSince, nextPlanAt, selfPerson, type Person } from "../medicines/domain.ts";
+import {
+  courseEndIn,
+  doseMoves,
+  dosesSince,
+  nextPlanAt,
+  selfPerson,
+  type Person,
+} from "../medicines/domain.ts";
 import { nextDailyNoticeAt } from "../reminders/notices.pure.ts";
 import { nextMonthSummaryAt } from "../rhythm/months.pure.ts";
 
@@ -15,6 +22,12 @@ export async function moveToTimeZone(context: DosesContext, person: Person, time
     nextDailyNoticeAt: nextDailyNoticeAt(timeZone, now),
     nextMonthSummaryAt: nextMonthSummaryAt(timeZone, now),
     doses: states.flatMap((state) => doseMoves(state, timeZone, now)),
+    courseEnds: states.flatMap((state) => {
+      const courseEndsAt = courseEndIn(state, timeZone, now);
+      return courseEndsAt === null || courseEndsAt === state.medicine.courseEndsAt
+        ? []
+        : [{ medicineId: state.medicine.id, courseEndsAt }];
+    }),
   });
   await planAhead(context, context.accountId, now);
 }

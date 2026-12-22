@@ -38,7 +38,7 @@ export const personQuerySchema = z.object({
     .uuid()
     .optional()
     .describe(
-      "Narrows the answer to one person, on their wall calendar; one the account doesn't have answers 404. Left out, everyone in the account is included, on the account holder's.",
+      "Narrows the answer to one person, on their wall calendar; one the account doesn't have answers 404. Left out, everyone in the account is included: today on the account holder's calendar, history and reports with each dose on the day it had for the person taking it.",
     ),
 });
 

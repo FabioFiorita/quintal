@@ -21,6 +21,7 @@ import {
   type MedicinesContext,
   dosesSince,
   reviseSchedules,
+  courseEndIn,
   doseMoves,
   pauseInForce,
   stockOf,
@@ -248,6 +249,7 @@ export async function updateMedicine(
     changes.personId === undefined || changes.personId === medicine.personId
       ? { id: medicine.personId, timeZone: state.timeZone }
       : await personOf(context, changes.personId);
+  const courseEndsAt = courseEndIn(state, timeZone, now);
   const revisions = changes.schedules
     ? reviseSchedules(state.schedules, changes.schedules, now, () => context.newId())
     : { ended: [], relabeled: [], started: [] };
@@ -257,12 +259,13 @@ export async function updateMedicine(
       medicineId,
       changes.schedules.map(({ id }) => id),
     );
-    refuseSchedulesAfterEnd(timeZone, changes.schedules, medicine.courseEndsAt);
+    refuseSchedulesAfterEnd(timeZone, changes.schedules, courseEndsAt);
   }
   const form = changes.form ?? medicine.form;
   const next: MedicineRecord = {
     ...medicine,
     personId,
+    courseEndsAt,
     name: changes.name ?? medicine.name,
     activeIngredient:
       changes.activeIngredient === undefined ? medicine.activeIngredient : changes.activeIngredient,

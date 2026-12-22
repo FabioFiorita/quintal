@@ -353,7 +353,7 @@ export function reminderStore(binding: D1Database): ReminderStore {
           hasDevices,
         })
         .from(people)
-        .where(lte(people.nextDailyNoticeAt, now))
+        .where(and(lte(people.nextDailyNoticeAt, now), eq(people.isSelf, true)))
         .orderBy(asc(people.nextDailyNoticeAt))
         .limit(limit);
     },

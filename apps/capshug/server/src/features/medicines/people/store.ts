@@ -102,6 +102,12 @@ export function peopleStore(
           })
           .where(eq(people.id, move.personId)),
         ...move.doses.map((dose) => moveDose(db, dose, move.at)),
+        ...move.courseEnds.map(({ medicineId, courseEndsAt }) =>
+          db
+            .update(medicines)
+            .set({ courseEndsAt, updatedAt: move.at })
+            .where(eq(medicines.id, medicineId)),
+        ),
       ]);
     },
     async insertSelfPerson(person, createdAt) {

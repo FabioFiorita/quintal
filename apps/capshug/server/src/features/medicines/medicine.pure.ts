@@ -9,6 +9,7 @@ import type { DoseTiming, DoseWindows } from "../doses/status.pure.ts";
 import {
   addDays,
   localDateOf,
+  localDueOf,
   nextOccurrence,
   startOfDay,
   wallTimeOn,
@@ -65,6 +66,11 @@ export interface DoseMove {
   missedAfter: string;
 }
 
+export interface CourseEndMove {
+  medicineId: string;
+  courseEndsAt: string;
+}
+
 export interface TimeZoneMove {
   personId: string;
   timeZone: string;
@@ -73,6 +79,7 @@ export interface TimeZoneMove {
   nextDailyNoticeAt: string;
   nextMonthSummaryAt: string;
   doses: DoseMove[];
+  courseEnds: CourseEndMove[];
 }
 
 export interface PersonToPlan extends Person {
@@ -533,6 +540,17 @@ export function doseMoves(state: MedicineState, timeZone: string, now: string): 
     const { id, version, localDue } = dose;
     return [{ id, version, dueAt, localDue, missedAfter: missedAfter(rule, timeZone, dueAt) }];
   });
+}
+
+export function courseEndIn(
+  { medicine, timeZone: from }: Pick<MedicineState, "medicine" | "timeZone">,
+  timeZone: string,
+  now: string,
+) {
+  const { courseEndsAt } = medicine;
+  if (courseEndsAt === null || courseEndsAt <= now || from === timeZone) return courseEndsAt;
+  const localEnd = localDueOf(courseEndsAt, from);
+  return wallTimeOn(localEnd.slice(0, 10), localEnd.slice(11), timeZone);
 }
 
 function startOfToday(state: Pick<MedicineState, "timeZone">, now: string) {

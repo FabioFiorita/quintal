@@ -163,6 +163,8 @@ export function localMedicineStore(tables: LocalTables): MedicineStore {
     async moveTimeZone(move) {
       changePerson(move.personId, { timeZone: move.timeZone });
       moveDoses(move.doses);
+      for (const { medicineId, courseEndsAt } of move.courseEnds)
+        changeMedicine(medicineId, { courseEndsAt, updatedAt: move.at });
     },
     medicines: async (_accountId, since, personId) =>
       medicinesOf(tables, personId).map((medicine) => stateOf(medicine, since)),

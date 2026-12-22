@@ -13871,10 +13871,10 @@
             "schema": {
               "type": "string",
               "format": "uuid",
-              "description": "Narrows the answer to one person, on their wall calendar; one the account doesn't have answers 404. Left out, everyone in the account is included, on the account holder's."
+              "description": "Narrows the answer to one person, on their wall calendar; one the account doesn't have answers 404. Left out, everyone in the account is included: today on the account holder's calendar, history and reports with each dose on the day it had for the person taking it."
             },
             "required": false,
-            "description": "Narrows the answer to one person, on their wall calendar; one the account doesn't have answers 404. Left out, everyone in the account is included, on the account holder's.",
+            "description": "Narrows the answer to one person, on their wall calendar; one the account doesn't have answers 404. Left out, everyone in the account is included: today on the account holder's calendar, history and reports with each dose on the day it had for the person taking it.",
             "name": "personId",
             "in": "query"
           },
@@ -19904,10 +19904,10 @@
             "schema": {
               "type": "string",
               "format": "uuid",
-              "description": "Narrows the answer to one person, on their wall calendar; one the account doesn't have answers 404. Left out, everyone in the account is included, on the account holder's."
+              "description": "Narrows the answer to one person, on their wall calendar; one the account doesn't have answers 404. Left out, everyone in the account is included: today on the account holder's calendar, history and reports with each dose on the day it had for the person taking it."
             },
             "required": false,
-            "description": "Narrows the answer to one person, on their wall calendar; one the account doesn't have answers 404. Left out, everyone in the account is included, on the account holder's.",
+            "description": "Narrows the answer to one person, on their wall calendar; one the account doesn't have answers 404. Left out, everyone in the account is included: today on the account holder's calendar, history and reports with each dose on the day it had for the person taking it.",
             "name": "personId",
             "in": "query"
           },
@@ -23798,10 +23798,10 @@
             "schema": {
               "type": "string",
               "format": "uuid",
-              "description": "Narrows the answer to one person, on their wall calendar; one the account doesn't have answers 404. Left out, everyone in the account is included, on the account holder's."
+              "description": "Narrows the answer to one person, on their wall calendar; one the account doesn't have answers 404. Left out, everyone in the account is included: today on the account holder's calendar, history and reports with each dose on the day it had for the person taking it."
             },
             "required": false,
-            "description": "Narrows the answer to one person, on their wall calendar; one the account doesn't have answers 404. Left out, everyone in the account is included, on the account holder's.",
+            "description": "Narrows the answer to one person, on their wall calendar; one the account doesn't have answers 404. Left out, everyone in the account is included: today on the account holder's calendar, history and reports with each dose on the day it had for the person taking it.",
             "name": "personId",
             "in": "query"
           },
@@ -24610,10 +24610,10 @@
             "schema": {
               "type": "string",
               "format": "uuid",
-              "description": "Narrows the answer to one person, on their wall calendar; one the account doesn't have answers 404. Left out, everyone in the account is included, on the account holder's."
+              "description": "Narrows the answer to one person, on their wall calendar; one the account doesn't have answers 404. Left out, everyone in the account is included: today on the account holder's calendar, history and reports with each dose on the day it had for the person taking it."
             },
             "required": false,
-            "description": "Narrows the answer to one person, on their wall calendar; one the account doesn't have answers 404. Left out, everyone in the account is included, on the account holder's.",
+            "description": "Narrows the answer to one person, on their wall calendar; one the account doesn't have answers 404. Left out, everyone in the account is included: today on the account holder's calendar, history and reports with each dose on the day it had for the person taking it.",
             "name": "personId",
             "in": "query"
           },
@@ -25008,10 +25008,10 @@
             "schema": {
               "type": "string",
               "format": "uuid",
-              "description": "Narrows the answer to one person, on their wall calendar; one the account doesn't have answers 404. Left out, everyone in the account is included, on the account holder's."
+              "description": "Narrows the answer to one person, on their wall calendar; one the account doesn't have answers 404. Left out, everyone in the account is included: today on the account holder's calendar, history and reports with each dose on the day it had for the person taking it."
             },
             "required": false,
-            "description": "Narrows the answer to one person, on their wall calendar; one the account doesn't have answers 404. Left out, everyone in the account is included, on the account holder's.",
+            "description": "Narrows the answer to one person, on their wall calendar; one the account doesn't have answers 404. Left out, everyone in the account is included: today on the account holder's calendar, history and reports with each dose on the day it had for the person taking it.",
             "name": "personId",
             "in": "query"
           }

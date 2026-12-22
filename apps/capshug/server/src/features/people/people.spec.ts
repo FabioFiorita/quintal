@@ -254,6 +254,119 @@ test("PPL-2: badges and chapters count only the account holder's doses", async (
   expect(dose?.status).not.toBe("taken");
 });
 
+test("PPL-2: another person's missed doses don't touch the account holder's streak or chapter", async () => {
+  const { token, own } = await household();
+  await json(await call(token, "POST", `/medicines/${own.id}/archive`));
+  const mine = await addMedicine(token, "Vitamina D", {
+    schedules: [
+      {
+        id: crypto.randomUUID(),
+        kind: "times",
+        startsOn: today,
+        times: Array.from({ length: 10 }, (_, index) => ({ time: `08:0${index}`, amount: 1 })),
+        every: 1,
+        unit: "day",
+      },
+    ],
+  });
+  for (let day = 4; day <= 8; day += 1) {
+    clock.now = `2026-12-0${day}T11:10:00.000Z`;
+    await server.runJob();
+    const read = await json<Today>(await call(token, "GET", `/today?date=2026-12-0${day}`));
+    const doses = [...read.groups.flatMap((group) => group.doses), ...read.missed].filter(
+      ({ medicineId }) => medicineId === mine.id,
+    );
+    await json(
+      await call(token, "POST", "/doses/take", {
+        doses: doses.map(({ id, version }) => ({ id, version })),
+      }),
+    );
+  }
+
+  const { progress } = await json<Achievements>(await call(token, "GET", "/achievements"));
+  expect(progress.takenTotal.current).toBe(50);
+  expect(progress.onTimeStreak.current).toBe(5);
+  const { chapters } = await json<RhythmProfile>(await call(token, "GET", "/rhythm/profile"));
+  expect(chapters.map(({ milestone }) => milestone)).toEqual([50]);
+  const facts = chapters[0]?.facts ?? [];
+  expect(facts.map(({ kind }) => kind)).not.toContain("mostMissed");
+  expect(facts).toContainEqual(expect.objectContaining({ kind: "longestStreak", streakDays: 5 }));
+  expect(facts).toContainEqual(
+    expect.objectContaining({ kind: "onTimeShare", onTimePercent: 100 }),
+  );
+});
+
+test("PPL-2: a treatment keeps its last day when the medicine or its person moves to another time zone", async () => {
+  const { token, hers, mother } = await household();
+  const treatment = await addMedicine(token, "Amoxicilina", {
+    courseEndsAt: "2026-12-06T03:00:00.000Z",
+    schedules: [
+      {
+        id: crypto.randomUUID(),
+        kind: "times",
+        startsOn: today,
+        times: [
+          { time: "08:00", amount: 1 },
+          { time: "20:00", amount: 1 },
+        ],
+        every: 1,
+        unit: "day",
+      },
+    ],
+  });
+  const week = async () =>
+    (await server.doseRows(treatment.id)).map(({ localDue }) => localDue).toSorted();
+  const whole = ["2026-12-04T08:00", "2026-12-04T20:00", "2026-12-05T08:00", "2026-12-05T20:00"];
+  expect(await week()).toEqual(whole);
+
+  await json(
+    await call(token, "PATCH", `/people/${mother.id}`, { timeZone: "America/Los_Angeles" }),
+  );
+  const moved = await json<Medicine>(
+    await call(token, "PATCH", `/medicines/${treatment.id}`, {
+      version: treatment.version,
+      personId: mother.id,
+    }),
+  );
+  expect(moved.courseEndsAt).toBe("2026-12-06T08:00:00.000Z");
+  expect(await week()).toEqual(whole);
+
+  await json(await call(token, "PATCH", `/people/${mother.id}`, { timeZone: "America/Sao_Paulo" }));
+  const medicines = await json<Medicine[]>(await call(token, "GET", "/medicines"));
+  const endOf = (medicineId: string) => medicines.find(({ id }) => id === medicineId)?.courseEndsAt;
+  expect(endOf(treatment.id)).toBe("2026-12-06T03:00:00.000Z");
+  expect(endOf(hers.id)).toBeNull();
+  expect(await week()).toEqual(whole);
+});
+
+test("PPL-2: a second person neither switches low-stock alerts back on nor sends them again", async () => {
+  const { token } = await household();
+  await addMedicine(token, "Atenolol", { stock: 2 });
+  const abroad = await json<Person[]>(await call(token, "GET", "/people"));
+  await json(await call(token, "PATCH", `/people/${abroad[1]?.id}`, { timeZone: "Asia/Tokyo" }));
+  await json(
+    await call(token, "POST", "/devices", {
+      id: crypto.randomUUID(),
+      pushToken: "ExponentPushToken[ana]",
+      platform: "ios",
+      language: "en",
+      criticalAlertsEnabled: false,
+    } satisfies RegisterDevice),
+  );
+  const lowStock = async (instant: string) => {
+    clock.now = instant;
+    await server.runJob();
+    return server.push.sent
+      .splice(0)
+      .filter((message) => message.kind === "alert" && message.data.kind === "low_stock").length;
+  };
+  expect(await lowStock("2026-12-04T13:05:00.000Z")).toBe(1);
+  expect(await lowStock("2026-12-05T01:05:00.000Z")).toBe(0);
+  await json(await call(token, "PATCH", "/reminders/preferences", { lowStockAlerts: false }));
+  expect(await lowStock("2026-12-05T13:05:00.000Z")).toBe(0);
+  expect(await lowStock("2026-12-06T01:05:00.000Z")).toBe(0);
+});
+
 test("PPL-2: the monthly summary is made once, from the account holder's doses", async () => {
   clock.now = "2026-11-10T10:00:00.000Z";
   const ana = await signUp();
