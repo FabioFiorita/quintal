@@ -211,16 +211,23 @@ const navigation = {
     const routes = stackRoutes();
     return { index: routes.length - 1, routes };
   },
-  addListener: (_event: "state", listener: () => void) => {
-    stackListeners.add(listener);
-    return () => {
-      stackListeners.delete(listener);
-    };
-  },
 };
+
+function onStackChange(listener: () => void) {
+  stackListeners.add(listener);
+  return () => {
+    stackListeners.delete(listener);
+  };
+}
 
 export function useNavigation() {
   return navigation;
+}
+
+export function useNavigationState<T>(
+  select: (state: ReturnType<typeof navigation.getState>) => T,
+) {
+  return useSyncExternalStore(onStackChange, () => select(navigation.getState()));
 }
 
 export function useRoute() {

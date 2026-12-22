@@ -1,8 +1,8 @@
-import { useNavigation } from "expo-router";
 import { useState, type ReactNode } from "react";
 import { Pressable, Text as NativeText, View } from "react-native";
 import ReanimatedSwipeable from "react-native-gesture-handler/ReanimatedSwipeable";
 import { SwipeActions } from "./motion.tsx";
+import { useFirstInStack } from "./first-screen-under.tsx";
 import { fullScreenBackSwipe } from "./navigation.ts";
 import { currentDevice } from "./stack-options.tsx";
 
@@ -15,8 +15,8 @@ export interface SwipeAction {
 const rightwardDragsGoToSwipeBack = Number.MAX_SAFE_INTEGER;
 
 function useSystemTakesRightwardDrags() {
-  const screensUnder = useNavigation().getState()?.index ?? 0;
-  return fullScreenBackSwipe(currentDevice()) && screensUnder > 0;
+  const first = useFirstInStack();
+  return fullScreenBackSwipe(currentDevice()) && !first;
 }
 
 export function SwipeRow({

@@ -66,6 +66,10 @@ onUnseenRemovalFailure(queryClient, (error) => {
 });
 startWidgets({ client, queryClient, server, ready: restored, reporting: integrations.reporting });
 
+function routeName(path: string) {
+  return path === "/" ? "index" : path.slice(1);
+}
+
 function Navigator() {
   use(restored);
   const { t } = useLanguage();
@@ -99,7 +103,7 @@ function Navigator() {
           <AskForReview />
           {reads ? <OpenRequestedPages /> : null}
           <Stack screenOptions={screenOptions} screenLayout={screenLayout}>
-            <Stack.Protected guard={signsIn} redirectTo={firstScreen}>
+            <Stack.Protected guard={signsIn} redirectTo={routeName(firstScreen)}>
               <Stack.Screen
                 name="sign-in"
                 options={{ title: t("signIn.title"), headerLargeTitleEnabled: false }}
@@ -114,7 +118,7 @@ function Navigator() {
                 options={{ title: t("twoStep.title"), headerLargeTitleEnabled: false }}
               />
             </Stack.Protected>
-            <Stack.Protected guard={confirmsEmail} redirectTo={firstScreen}>
+            <Stack.Protected guard={confirmsEmail} redirectTo={routeName(firstScreen)}>
               <Stack.Screen
                 name="verify-email"
                 options={{ title: t("verifyEmail.title"), headerShown: false }}
@@ -123,7 +127,7 @@ function Navigator() {
                 }}
               />
             </Stack.Protected>
-            <Stack.Protected guard={welcomes} redirectTo={firstScreen}>
+            <Stack.Protected guard={welcomes} redirectTo={routeName(firstScreen)}>
               <Stack.Screen
                 name="welcome"
                 options={{ headerShown: false, title: "", headerLargeTitleEnabled: false }}
@@ -132,7 +136,7 @@ function Navigator() {
                 }}
               />
             </Stack.Protected>
-            <Stack.Protected guard={reads} redirectTo={firstScreen}>
+            <Stack.Protected guard={reads} redirectTo={routeName(firstScreen)}>
               <Stack.Screen
                 name="index"
                 options={{ title: t("lists.title"), gestureEnabled: false }}
@@ -185,7 +189,7 @@ function Navigator() {
                 listeners={{ focus: () => analytics.screenViewed({ screen: "edit-item", locale }) }}
               />
             </Stack.Protected>
-            <Stack.Protected guard={ready} redirectTo={firstScreen}>
+            <Stack.Protected guard={ready} redirectTo={routeName(firstScreen)}>
               <Stack.Screen
                 name="subscribe"
                 options={(position) =>
