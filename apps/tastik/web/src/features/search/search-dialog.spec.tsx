@@ -27,9 +27,7 @@ describe("search and keyboard shortcuts", () => {
       .toHaveValue("Oat milk");
     await userEvent.keyboard("{Escape}");
     await expect.element(editor()).not.toBeInTheDocument();
-    await expect
-      .element(page.getByText("Everything here is done.", { exact: false }))
-      .toBeVisible();
+    await expect.element(page.getByText("Everything here is done")).toBeVisible();
   });
 
   test("says when nothing matches", async () => {

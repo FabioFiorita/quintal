@@ -367,9 +367,7 @@ describe("a list", () => {
     await openList([{ name: "Errands", kind: "simple", items: [{ name: "Post", done: true }] }]);
     await showCompleted();
     await userEvent.keyboard("{Escape}");
-    await expect
-      .element(page.getByText("Everything here is done. Completed items are hidden."))
-      .toBeVisible();
+    await expect.element(page.getByText("Everything here is done")).toBeVisible();
   });
 
   test("renaming a list preserves a conversion made while the dialog was open", async () => {

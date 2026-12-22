@@ -31,7 +31,7 @@ describe("the paywall", () => {
     await expect.element(page.getByRole("button", { name: /^Your account/ })).toBeVisible();
     await yearly().click();
     await expect.element(heading()).toHaveTextContent("Your lists");
-    await expect.element(page.getByText("No lists yet. Make your first one.")).toBeVisible();
+    await expect.element(page.getByText("No lists yet")).toBeVisible();
     expect(state.purchases.read()).toEqual([{ user: "local-1", planId: "$rc_annual" }]);
     expect(state.analytics.read()).toEqual([
       { event: "screen_viewed", properties: { screen: "paywall", locale: "en" } },

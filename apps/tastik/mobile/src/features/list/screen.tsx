@@ -20,6 +20,7 @@ import {
   EmptyState,
   ErrorState,
   Loading,
+  TallyPicture,
   Text,
   useLanguage,
   useWhenReady,
@@ -180,6 +181,17 @@ function AddToList({
 
 function NothingShown({ detail, filtered }: { detail: ListDetail; filtered: boolean }) {
   const { t } = useLanguage();
-  if (detail.items.length === 0) return <EmptyState title={t("list.empty")} />;
-  return <EmptyState title={t(filtered ? "tags.noMatches" : "list.allHidden")} />;
+  if (detail.items.length === 0) {
+    return (
+      <EmptyState title={t("list.empty")} hint={t("list.emptyHint")} picture={<TallyPicture />} />
+    );
+  }
+  if (filtered) return <EmptyState title={t("tags.noMatches")} />;
+  return (
+    <EmptyState
+      title={t("list.allHidden")}
+      hint={t("list.allHiddenHint")}
+      picture={<TallyPicture />}
+    />
+  );
 }

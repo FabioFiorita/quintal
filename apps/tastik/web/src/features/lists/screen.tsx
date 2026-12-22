@@ -12,10 +12,17 @@ import { useLanguage } from "../../language.tsx";
 import { loadFailure } from "../saving.ts";
 import { Alert, AlertAction, AlertDescription } from "@quintal/ui/shadcn/alert";
 import { Button, IconButton } from "@quintal/ui/web";
-import { Empty, EmptyContent, EmptyDescription } from "@quintal/ui/shadcn/empty";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@quintal/ui/shadcn/empty";
 import { useMinWidth, workspaceWidths } from "../../ui/hooks/media-query.ts";
 import { PlusIcon } from "../../ui/icons.ts";
 import { useShortcut } from "../../ui/shortcuts.ts";
+import { TallyPicture } from "../../ui/tally.tsx";
 import { StarterListNotMade } from "../onboarding/not-made-note.tsx";
 import { Invitations } from "../sharing/invitations.tsx";
 import { useWorkspace } from "../workspace/dialogs.ts";
@@ -107,7 +114,11 @@ function YourLists({ bordered }: { bordered: boolean }) {
     return (
       <div className="px-4 pt-4">
         <Empty role="status" className="min-h-72 border border-dashed">
-          <EmptyDescription>{t("lists.empty")}</EmptyDescription>
+          <TallyPicture />
+          <EmptyHeader>
+            <EmptyTitle>{t("lists.empty")}</EmptyTitle>
+            <EmptyDescription>{t("lists.emptyHint")}</EmptyDescription>
+          </EmptyHeader>
           <EmptyContent>
             <Button onClick={openNewList}>
               <PlusIcon data-icon="inline-start" />

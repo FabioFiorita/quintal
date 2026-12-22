@@ -19,6 +19,7 @@ import {
   ListMark,
   ListScreen,
   Loading,
+  TallyPicture,
   Text,
   useLanguage,
   useWhenReady,
@@ -183,7 +184,7 @@ function NoLists() {
   const { t } = useLanguage();
   const newList = useNewList();
   return (
-    <EmptyState title={t("lists.empty")}>
+    <EmptyState title={t("lists.empty")} hint={t("lists.emptyHint")} picture={<TallyPicture />}>
       <Button label={t("lists.new")} onPress={newList} />
     </EmptyState>
   );
