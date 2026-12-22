@@ -121,7 +121,7 @@ const config: ExpoConfig = {
   locales: { "pt-BR": { ios: brazilianPermissionReasons } },
   experiments: { typedRoutes: true, reactCompiler: true },
   runtimeVersion: { policy: "fingerprint" },
-  updates: { url: `https://u.expo.dev/${projectId}`, fallbackToCacheTimeout: 5000 },
+  updates: { url: `https://u.expo.dev/${projectId}` },
   extra: { eas: { projectId } },
 };
 
