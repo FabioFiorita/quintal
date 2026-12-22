@@ -1076,9 +1076,9 @@ export default {
     "When doses are due, one reminder lists them all. If one is still open 30 minutes later, Capshug asks once more. Mark it taken or snooze it right from the notification.",
   "remind.now": "now",
   "remind.medicine": "Metformin 850 mg",
-  "catalog.title": "Type a few letters. Pick the medicine.",
+  "catalog.title": "Type it, say it or take a photo of the box.",
   "catalog.lead":
-    "As you type, Capshug suggests medicines and their active ingredients from RxTerms in the US and Anvisa in Brazil. You can also add a medicine from a photo of the box or by saying it.",
+    "As you type, Capshug suggests medicines with their active ingredients, from RxTerms in the US and Anvisa in Brazil. Or say it, or take a photo of the box, and check what Capshug filled in.",
   "packs.title": "Every dose pops a bubble.",
   "packs.lead":
     "Each medicine is a blister pack, so you see what's left at a glance. With less than a week to go, it turns amber with a Refill button, and a reminder tells you it's time to buy more.",
@@ -1124,7 +1124,7 @@ export default {
   "faq.data.link": "privacy policy",
   "faq.cancel": "Can I cancel?",
   "faq.cancel.answer":
-    "Yes, any time. In Capshug, open Settings and choose Manage subscription, or cancel in the Settings app on your iPhone. You keep your records. If you have Pro or qualify for free tracking, dose reminders continue. Otherwise, they stop 30 days after your subscription ends.",
+    "Yes, any time. In Capshug, open Settings and choose Manage subscription, or cancel in the Settings app on your iPhone. You keep your records, and dose reminders keep coming for 30 days after your subscription ends.",
   "final.title": "Try Capshug free for a week.",
   "final.lead": "Add your first medicine today. We email you before anything is charged.",
   "footer.publisher": "Made by Fábio Fiorita",
@@ -1139,7 +1139,7 @@ export default {
     "In Capshug, open Settings, then Reminders, and check that Notifications says On. If it doesn't, allow notifications for Capshug in your device's settings. Reminders come from Capshug's server, so your phone needs a connection when a dose is due.",
   "support.cancel.title": "Cancel your subscription",
   "support.cancel.1":
-    "In Capshug, open Settings and choose Manage subscription, or open the Settings app on your iPhone, tap your name, then Subscriptions. If you have Pro or qualify for free tracking, dose reminders continue. Otherwise, they stop 30 days after your subscription ends.",
+    "In Capshug, open Settings and choose Manage subscription, or open the Settings app on your iPhone, tap your name, then Subscriptions. You keep your records, and dose reminders keep coming for 30 days after your subscription ends.",
   "support.leaflet.title": "Find a medicine's leaflet",
   "support.leaflet.1":
     "Open a medicine from Brazil's catalog and choose Leaflet on Anvisa. US suggestions from RxTerms don't include a leaflet.",

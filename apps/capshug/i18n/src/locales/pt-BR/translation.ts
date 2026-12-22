@@ -1093,9 +1093,9 @@ export default {
     "Quando há doses na hora, um só lembrete mostra todas. Se alguma continuar pendente 30 minutos depois, o Capshug pergunta mais uma vez. Marque como tomada ou adie direto na notificação.",
   "remind.now": "agora",
   "remind.medicine": "Metformina 850 mg",
-  "catalog.title": "Digite poucas letras. Escolha o remédio.",
+  "catalog.title": "Digite, fale ou fotografe a caixa.",
   "catalog.lead":
-    "Enquanto você digita, o Capshug sugere remédios com o princípio ativo. Os nomes vêm da Anvisa no Brasil e do RxTerms nos Estados Unidos. Você também pode adicionar um remédio pela foto da caixa ou falando.",
+    "Enquanto você digita, o Capshug sugere remédios com o princípio ativo, com nomes da Anvisa no Brasil e do RxTerms nos Estados Unidos. Você também pode falar ou fotografar a caixa e só conferir o que ele preencheu.",
   "packs.title": "Cada dose estoura uma bolha.",
   "packs.lead":
     "Cada remédio é uma cartela, então você vê de relance o que sobrou. Quando falta menos de uma semana, ela fica âmbar com o botão Repor, e um lembrete avisa que é hora de comprar mais.",
@@ -1141,7 +1141,7 @@ export default {
   "faq.data.link": "política de privacidade",
   "faq.cancel": "Posso cancelar?",
   "faq.cancel.answer":
-    "Sim, quando quiser. No Capshug, abra Ajustes e escolha Gerenciar assinatura, ou cancele no app Ajustes do iPhone. Seus registros ficam salvos. Se você tem o Pro ou pode usar o acompanhamento gratuito, os lembretes de dose continuam. Nos demais casos, eles param 30 dias após o fim da assinatura.",
+    "Sim, quando quiser. No Capshug, abra Ajustes e escolha Gerenciar assinatura, ou cancele no app Ajustes do iPhone. Seus registros ficam salvos, e os lembretes de dose continuam por 30 dias após o fim da assinatura.",
   "final.title": "Experimente o Capshug grátis por uma semana.",
   "final.lead":
     "Adicione seu primeiro remédio hoje. Avisamos por e-mail antes de qualquer cobrança.",
@@ -1157,7 +1157,7 @@ export default {
     "No Capshug, abra Ajustes, depois Lembretes, e confira se Notificações está como Ativadas. Se não estiver, permita as notificações do Capshug nos ajustes do aparelho. Os lembretes vêm do servidor do Capshug, então o celular precisa de conexão na hora da dose.",
   "support.cancel.title": "Cancelar a assinatura",
   "support.cancel.1":
-    "No Capshug, abra Ajustes e escolha Gerenciar assinatura, ou abra o app Ajustes do iPhone, toque no seu nome e depois em Assinaturas. Se você tem o Pro ou pode usar o acompanhamento gratuito, os lembretes de dose continuam. Nos demais casos, eles param 30 dias após o fim da assinatura.",
+    "No Capshug, abra Ajustes e escolha Gerenciar assinatura, ou abra o app Ajustes do iPhone, toque no seu nome e depois em Assinaturas. Seus registros ficam salvos, e os lembretes de dose continuam por 30 dias após o fim da assinatura.",
   "support.leaflet.title": "Encontrar a bula de um remédio",
   "support.leaflet.1":
     "Abra um remédio do catálogo brasileiro e escolha Bula na Anvisa. As sugestões do RxTerms nos Estados Unidos não incluem bula.",
