@@ -6,7 +6,7 @@ import {
   smartAddSchema,
 } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
-import { jsonBody } from "@quintal/api/server";
+import { jsonBody, requestTask } from "@quintal/api/server";
 import { aiFailedCode } from "@quintal/ai/contracts";
 import { AiError, generateForAccount } from "@quintal/ai/server";
 import { reportRequestError } from "@quintal/integrations/server";
@@ -71,7 +71,7 @@ async function propose(context: Context<ListsEnv>, listId: string, note: string)
     smartAddRequest(list, tags, note),
   ).catch((error: unknown) => {
     if (!(error instanceof AiError) || error.code !== aiFailedCode) throw error;
-    reportRequestError(context.env.reporting, context.req, error);
+    reportRequestError(context.env.reporting, requestTask(context), error);
     return undefined;
   });
   return { lists, preview: previewDrafts(list.kind, note, answer?.items, tagIdNamed(tags)) };

@@ -208,8 +208,8 @@ catalogs:
       specifier: 5.3.1
       version: 5.3.1
     '@hono/zod-openapi':
-      specifier: 1.6.3
-      version: 1.6.3
+      specifier: 1.6.4
+      version: 1.6.4
     '@octokit/request':
       specifier: 10.0.19
       version: 10.0.19
@@ -412,8 +412,8 @@ catalogs:
       specifier: 0.8.4
       version: 0.8.4
     hono:
-      specifier: 4.13.23
-      version: 4.13.23
+      specifier: 5.0.3
+      version: 5.0.3
     i18next:
       specifier: 27.2.16
       version: 27.2.16
@@ -591,7 +591,7 @@ importers:
         version: 5.108.4(@types/react@19.3.4)(react@19.3.1)
       hono:
         specifier: 'catalog:'
-        version: 4.13.23
+        version: 5.0.3
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -868,7 +868,7 @@ importers:
         version: link:../i18n
       '@hono/zod-openapi':
         specifier: 'catalog:'
-        version: 1.6.3(hono@4.13.23)(zod@4.6.7)
+        version: 1.6.4(hono@5.0.3)(zod@4.6.7)
       '@quintal/ai':
         specifier: workspace:*
         version: link:../../../packages/ai
@@ -895,7 +895,7 @@ importers:
         version: 0.8.4
       hono:
         specifier: 'catalog:'
-        version: 4.13.23
+        version: 5.0.3
       posthog-node:
         specifier: 'catalog:'
         version: 6.7.0(@opentelemetry/api@1.10.0)
@@ -1035,7 +1035,7 @@ importers:
         version: link:../server
       hono:
         specifier: 'catalog:'
-        version: 4.13.23
+        version: 5.0.3
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -1363,7 +1363,7 @@ importers:
     dependencies:
       '@hono/zod-openapi':
         specifier: 'catalog:'
-        version: 1.6.3(hono@4.13.23)(zod@4.6.7)
+        version: 1.6.4(hono@5.0.3)(zod@4.6.7)
       '@quintal/ai':
         specifier: workspace:*
         version: link:../../../packages/ai
@@ -1393,7 +1393,7 @@ importers:
         version: 0.45.4(@cloudflare/workers-types@5.20261216.1)(@opentelemetry/api@1.10.0)(expo-sqlite@58.0.18(@expo/dom-webview@58.0.2)(@expo/log-box@58.0.15)(@expo/metro-runtime@58.0.17)(expo-constants@58.0.16)(expo-font@58.0.12)(expo-linking@58.0.17)(expo-router@58.0.33)(expo-symbols@58.0.5)(expo@58.1.0)(react-native-worklets@0.13.0(@babel/core@7.29.16(supports-color@10.2.2))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(supports-color@10.2.2))(react-native@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.4)(react@19.3.1)(supports-color@10.2.2))(react@19.3.1)(supports-color@10.2.2))(react-native@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.4)(react@19.3.1)(supports-color@10.2.2))(react@19.3.1))(kysely@0.29.9)
       hono:
         specifier: 'catalog:'
-        version: 4.13.23
+        version: 5.0.3
       posthog-node:
         specifier: 'catalog:'
         version: 6.7.0(@opentelemetry/api@1.10.0)
@@ -1679,7 +1679,7 @@ importers:
     dependencies:
       '@hono/zod-openapi':
         specifier: 'catalog:'
-        version: 1.6.3(hono@4.13.23)(zod@4.6.7)
+        version: 1.6.4(hono@5.0.3)(zod@4.6.7)
       '@tanstack/query-async-storage-persister':
         specifier: 'catalog:'
         version: 5.108.4
@@ -1691,7 +1691,7 @@ importers:
         version: 5.108.4(@types/react@19.3.4)(react@19.3.1)
       hono:
         specifier: 'catalog:'
-        version: 4.13.23
+        version: 5.0.3
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -1765,7 +1765,7 @@ importers:
         version: 1.7.29(8085cfc9acf3d2354d1b970a3e0cba16)
       '@hono/zod-openapi':
         specifier: 'catalog:'
-        version: 1.6.3(hono@4.13.23)(zod@4.6.7)
+        version: 1.6.4(hono@5.0.3)(zod@4.6.7)
       '@quintal/api':
         specifier: workspace:*
         version: link:../api
@@ -2164,7 +2164,7 @@ importers:
     dependencies:
       '@hono/zod-openapi':
         specifier: 'catalog:'
-        version: 1.6.3(hono@4.13.23)(zod@4.6.7)
+        version: 1.6.4(hono@5.0.3)(zod@4.6.7)
       '@quintal/api':
         specifier: workspace:*
         version: link:../api
@@ -3994,8 +3994,8 @@ packages:
   '@formatjs/icu-skeleton-parser@2.1.13':
     resolution: {integrity: sha512-IdAJ9NrHn7AF0zqncD9UpxQozTYyJtbwwrZnJMEKVxTcOOXtVkUb2XYTpNOGTAv58NCsk0rjRB9G+i2SvBmGAQ==}
 
-  '@hono/zod-openapi@1.6.3':
-    resolution: {integrity: sha512-VYR82Y60plu8g3pN60OUXMVKpmxh3R04Qs++3DY9vtwZ9/sA/BRY0PcRIR+Z37/3itWtM7pYwT9bKiH9JhqV6Q==}
+  '@hono/zod-openapi@1.6.4':
+    resolution: {integrity: sha512-lovYu5WjAAKLZA+wuTfEqQUpdLJK5TSlBQoQmNscoUd+Z0W1jf9cBBtS839oA/KXhLrUKQ/DN+70U5t20slzmw==}
     engines: {node: '>=16.0.0'}
     peerDependencies:
       hono: '>=4.10.0'
@@ -8424,9 +8424,9 @@ packages:
   hermes-parser@0.36.1:
     resolution: {integrity: sha512-GApNk4zLHi2UWoWZZkx7LNCOSzLSc5lB55pZ/PhK7ycFeg7u5LcF88p/WbpIi1XUDtE0MpHE3uRR3u3KB7TjSQ==}
 
-  hono@4.13.23:
-    resolution: {integrity: sha512-OS90dj7dcsftEEWCOef8jRbnHE5lbrOq0hNRqjSyPsOnaGZvvfof1KS05hQNb4kUOCfDq1mG3PmHoX37DMnHQg==}
-    engines: {node: '>=16.9.0'}
+  hono@5.0.3:
+    resolution: {integrity: sha512-2xMH6gh8+aX9cAOtx+IflNZIwEHP5tvs7ENACWW07kyAIAdSqKl3XkfcTvZLfIgmAuPvhOSVcCW6toMOMpHANw==}
+    engines: {node: '>=22.12.0'}
 
   hosted-git-info@4.1.0:
     resolution: {integrity: sha512-kyCuEOWjJqZuDbRHzL8V93NzQhwIB71oFWSyzVo+KPZI+pnQPPxucdkrOZvkLRnrf5URsQM+IJ09Dw29cRALIA==}
@@ -13260,17 +13260,17 @@ snapshots:
 
   '@formatjs/icu-skeleton-parser@2.1.13': {}
 
-  '@hono/zod-openapi@1.6.3(hono@4.13.23)(zod@4.6.7)':
+  '@hono/zod-openapi@1.6.4(hono@5.0.3)(zod@4.6.7)':
     dependencies:
       '@asteasolutions/zod-to-openapi': 9.1.0(zod@4.6.7)
-      '@hono/zod-validator': 0.9.1(hono@4.13.23)(zod@4.6.7)
-      hono: 4.13.23
+      '@hono/zod-validator': 0.9.1(hono@5.0.3)(zod@4.6.7)
+      hono: 5.0.3
       openapi3-ts: 4.6.2
       zod: 4.6.7
 
-  '@hono/zod-validator@0.9.1(hono@4.13.23)(zod@4.6.7)':
+  '@hono/zod-validator@0.9.1(hono@5.0.3)(zod@4.6.7)':
     dependencies:
-      hono: 4.13.23
+      hono: 5.0.3
       zod: 4.6.7
 
   '@img/colour@1.1.0': {}
@@ -17679,7 +17679,7 @@ snapshots:
     dependencies:
       hermes-estree: 0.36.1
 
-  hono@4.13.23: {}
+  hono@5.0.3: {}
 
   hosted-git-info@4.1.0:
     dependencies:

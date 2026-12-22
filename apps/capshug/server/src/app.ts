@@ -5,7 +5,7 @@ import { appleAppIds, capshugRecoveryPaths, type ApiError } from "@capshug/contr
 import capshugAppVersion from "@capshug/contracts/app-version.json" with { type: "json" };
 import { AiError, aiErrorBody, aiErrorStatus } from "@quintal/ai/server";
 import type { AppVersionFile } from "@quintal/api/contracts";
-import { healthRoute, requireAppVersion } from "@quintal/api/server";
+import { healthRoute, requestTask, requireAppVersion } from "@quintal/api/server";
 import { tokenSessionHeader, twoFactorCookieHeader } from "@quintal/auth/contracts";
 import {
   appleAppSiteAssociationRoute,
@@ -100,11 +100,11 @@ export function createApp({
       }
       if (error instanceof AiError) {
         if (error.code === "ai_failed") {
-          reportRequestError(context.env.reporting, context.req, error);
+          reportRequestError(context.env.reporting, requestTask(context), error);
         }
         return context.json(aiErrorBody(error) satisfies ApiError, aiErrorStatus[error.code]);
       }
-      reportRequestError(context.env.reporting, context.req, error);
+      reportRequestError(context.env.reporting, requestTask(context), error);
       throw error;
     })
     .route("/", healthRoute(appVersion.version))

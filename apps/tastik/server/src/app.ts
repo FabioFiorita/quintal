@@ -3,7 +3,7 @@ import { OpenAPIHono } from "@hono/zod-openapi";
 import { cors } from "hono/cors";
 import { AiError, aiErrorBody, aiErrorStatus } from "@quintal/ai/server";
 import { appVersionHeader, type AppVersionFile } from "@quintal/api/contracts";
-import { healthRoute, requireAppVersion } from "@quintal/api/server";
+import { healthRoute, requestTask, requireAppVersion } from "@quintal/api/server";
 import {
   accountRecoveryPaths,
   tokenSessionHeader,
@@ -152,11 +152,11 @@ export function createApp({ appVersion = tastikAppVersion }: { appVersion?: AppV
       }
       if (error instanceof AiError) {
         if (error.code === "ai_failed") {
-          reportRequestError(context.env.reporting, context.req, error);
+          reportRequestError(context.env.reporting, requestTask(context), error);
         }
         return context.json(aiErrorBody(error) satisfies ApiError, aiErrorStatus[error.code]);
       }
-      reportRequestError(context.env.reporting, context.req, error);
+      reportRequestError(context.env.reporting, requestTask(context), error);
       throw error;
     })
     .route("/", healthRoute(appVersion.version))

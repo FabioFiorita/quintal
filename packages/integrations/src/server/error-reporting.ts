@@ -63,16 +63,12 @@ export function errorTypes(error: unknown) {
 
 const reportedRequestErrors = new WeakSet<object>();
 
-export function reportRequestError(
-  reporting: ServerErrorReporting,
-  request: { readonly method: string; readonly routePath: string },
-  error: unknown,
-) {
+export function reportRequestError(reporting: ServerErrorReporting, task: string, error: unknown) {
   if (typeof error === "object" && error !== null) {
     if (reportedRequestErrors.has(error)) return;
     reportedRequestErrors.add(error);
   }
-  reporting.report(error, { where: "request", task: `${request.method} ${request.routePath}` });
+  reporting.report(error, { where: "request", task });
 }
 
 export function reportJobError(reporting: ServerErrorReporting, job: string, error: unknown) {
