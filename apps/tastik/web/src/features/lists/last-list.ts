@@ -22,7 +22,7 @@ async function canReopen({ client, queryClient }: Services, listId: string) {
   const kept = queryClient.getQueryData(list.queryKey) !== undefined;
   if (!onlineManager.isOnline()) return kept;
   try {
-    await queryClient.fetchQuery(list);
+    await queryClient.fetchQuery({ ...list, retry: false });
     return true;
   } catch (error) {
     if (!isListGone(error)) return kept;

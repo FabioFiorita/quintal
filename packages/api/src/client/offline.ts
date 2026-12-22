@@ -10,7 +10,7 @@ import {
   type QueryKey,
 } from "@tanstack/react-query";
 import type { z } from "zod";
-import { endsSession } from "./errors.ts";
+import { endsSession, isTransient } from "./errors.ts";
 import {
   checkSession,
   forgetStoredCopy,
@@ -19,6 +19,7 @@ import {
 } from "./stored-copy.ts";
 
 const keptOfflineFor = 7 * 24 * 60 * 60 * 1000;
+const quietRetries = 2;
 
 export interface OfflineStorage {
   getItem(key: string): string | null | Promise<string | null>;
@@ -149,7 +150,12 @@ export function createOfflineQueryClient(
     onError?.(error);
   }
   const queryClient: QueryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false, gcTime: keptOfflineFor } },
+    defaultOptions: {
+      queries: {
+        retry: (failures, error) => failures < quietRetries && isTransient(error),
+        gcTime: keptOfflineFor,
+      },
+    },
     queryCache: new QueryCache({ onError: failed }),
     mutationCache: new MutationCache({
       onMutate: (variables, mutation) => {

@@ -155,8 +155,9 @@ export function useTestApp(width: number) {
           : checkoutInBrowser({ checkout, open: (url) => state.opened.push(url) }),
     };
     const queryClient = createTastikQueryClient(state.client);
+    const { queries } = queryClient.getDefaultOptions();
     queryClient.setDefaultOptions({
-      ...queryClient.getDefaultOptions(),
+      queries: { ...queries, retry: false },
       mutations: { retryDelay: 0 },
     });
     state.router = createTastikRouter(
