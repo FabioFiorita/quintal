@@ -14,7 +14,7 @@ catalog:
   "@fontsource-variable/outfit": 5.3.1
   "@hono/zod-openapi": 1.6.4
   "@octokit/request": 10.0.19
-  "@revenuecat/purchases-js": 1.79.0
+  "@revenuecat/purchases-js": 1.84.1
   "@rolldown/plugin-babel": 0.3.2
   "@shadcn/lint": 0.2.5
   "@tailwindcss/vite": 4.3.5
