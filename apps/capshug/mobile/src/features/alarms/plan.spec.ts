@@ -87,7 +87,7 @@ test("REM-9: the next three days of Alarm doses, one alarm per time, and the dos
   expect(plans).toEqual([
     {
       id: noonPill.id,
-      personId: ana,
+      personIds: [ana],
       at: "2026-12-04T12:00:00.000Z",
       doses: [
         { id: noonPill.id, version: 1 },
@@ -99,7 +99,7 @@ test("REM-9: the next three days of Alarm doses, one alarm per time, and the dos
     },
     {
       id: thirdDayEight.id,
-      personId: ana,
+      personIds: [ana],
       at: "2026-12-07T08:00:00.000Z",
       doses: [{ id: thirdDayEight.id, version: 1 }],
       medicineIds: [varfarina.id],
@@ -160,15 +160,37 @@ test("REM-10: an alarm carries the same review boundary as Today", () => {
   ]);
 });
 
-test("PPL-2: two people's doses at one time ring as one alarm each, so taking one leaves the other", () => {
+test("PPL-2: two people's doses at one time ring as one alarm, since iOS shows only one, and it records neither", () => {
   const hers = { ...varfarina, id: "00000000-0000-4000-8000-0000000000a5", personId: mother };
-  const own = dose(varfarina.id, "2026-12-04T12:00:00.000Z");
-  const herDose = dose(hers.id, "2026-12-04T12:00:00.000Z");
-  const plans = planAlarms([day([own, herDose])], [...medicines, hers], now);
-  expect(plans.map(({ id, personId, doses }) => [id, personId, doses.map(({ id }) => id)])).toEqual(
-    [
-      [own.id, ana, [own.id]],
-      [herDose.id, mother, [herDose.id]],
-    ],
-  );
+  const noon = "2026-12-04T12:00:00.000Z";
+  const own = dose(varfarina.id, noon);
+  const herDose = dose(hers.id, noon);
+  const herEvening = dose(hers.id, "2026-12-04T20:00:00.000Z");
+  const plans = planAlarms([day([own, herDose, herEvening])], [...medicines, hers], now);
+  expect(plans).toEqual([
+    expect.objectContaining({
+      id: own.id,
+      personIds: [ana, mother],
+      doses: [
+        { id: own.id, version: 1, reviewAt: noon },
+        { id: herDose.id, version: 1, reviewAt: noon },
+      ],
+    }),
+    expect.objectContaining({
+      id: herEvening.id,
+      personIds: [mother],
+      doses: [{ id: herEvening.id, version: 1 }],
+    }),
+  ]);
+  expect(coveredDoses(plans)).toEqual([own.id, herDose.id, herEvening.id]);
+});
+
+test("PPL-2: two people in different time zones still share the alarm when the moment is the same", () => {
+  const son = { ...varfarina, id: "00000000-0000-4000-8000-0000000000a6", personId: mother };
+  const moment = "2026-12-05T02:00:00.000Z";
+  const own = dose(varfarina.id, moment);
+  const his = dose(son.id, moment);
+  expect(planAlarms([day([his]), day([own])], [...medicines, son], now)).toEqual([
+    expect.objectContaining({ at: moment, personIds: [mother, ana] }),
+  ]);
 });

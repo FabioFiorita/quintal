@@ -5,7 +5,7 @@ import {
   updateMedicineMutationOptions,
   type CapshugClient,
 } from "@capshug/client";
-import type { DoseVerb } from "@capshug/contracts";
+import type { DoseVerb, Person } from "@capshug/contracts";
 import type { Translate } from "@capshug/i18n";
 import { isTransient } from "@quintal/api/client";
 import type { AlarmClock, PhoneAlarm } from "@quintal/apple";
@@ -37,15 +37,35 @@ function alarmTitle(
     : t("reminders.dueForOne", { person, name, context });
 }
 
+function inOneLine(t: Translate, names: readonly string[]) {
+  return t("reminders.list", { rest: names.slice(0, -1).join(", "), last: names.at(-1) ?? "" });
+}
+
 function phoneAlarm(
   t: Translate,
   plan: PlannedAlarm,
   names: ReadonlyMap<string, string>,
-  others: ReadonlyMap<string, string>,
+  people: readonly Person[],
 ): PhoneAlarm {
   const [only] = plan.medicineIds;
-  const person = others.get(plan.personId);
+  const reminded = people
+    .filter(({ id }) => plan.personIds.includes(id))
+    .map(({ isSelf, name }) => (isSelf ? undefined : name));
+  const [person] = reminded;
   const name = plan.medicineIds.length === 1 && only !== undefined ? names.get(only) : undefined;
+  if (reminded.length > 1) {
+    return {
+      id: plan.id,
+      at: plan.at,
+      title: t("reminders.dueTogether", {
+        people: inOneLine(
+          t,
+          reminded.map((person) => person ?? t("people.me")),
+        ),
+      }),
+      take: plan.take ? { label: t("reminders.openApp"), doses: plan.doses } : null,
+    };
+  }
   return {
     id: plan.id,
     at: plan.at,
@@ -98,10 +118,7 @@ export function keepAlarmsCurrent({
     ]);
     const plans = planAlarms(days, medicines, new Date(at).toISOString());
     const names = new Map(medicines.map(({ id, name }) => [id, name]));
-    const others = new Map(
-      people.filter(({ isSelf }) => !isSelf).map(({ id, name }) => [id, name]),
-    );
-    const idsFromIOS = await clock.replace(plans.map((plan) => phoneAlarm(t, plan, names, others)));
+    const idsFromIOS = await clock.replace(plans.map((plan) => phoneAlarm(t, plan, names, people)));
     const scheduled = new Set(idsFromIOS.map((id) => id.toLowerCase()));
     return coveredDoses(plans.filter(({ id }) => scheduled.has(id)));
   }

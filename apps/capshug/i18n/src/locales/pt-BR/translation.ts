@@ -1019,6 +1019,8 @@ export default {
   "reminders.courseEndFor": "{{person}}: {{name}} termina amanhã",
   "reminders.courseEndBody": "Amanhã é o último dia deste tratamento.",
   "reminders.channel": "Lembretes",
+  "reminders.dueTogether": "Hora dos remédios: {{people}}",
+  "reminders.openApp": "Abrir o Capshug",
   "reminders.take": "Marcar como tomada",
   "reminders.take_use": "Marcar como usada",
   "reminders.take_apply": "Marcar como aplicada",

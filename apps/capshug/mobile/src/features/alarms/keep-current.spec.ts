@@ -318,7 +318,7 @@ test("REM-9: profile and preference changes skip listMedicines, but a medicine e
   keeping.stop();
 });
 
-test("PPL-2: another person's alarm starts with their name, and the account holder's stays the same", async () => {
+test("PPL-2: another person's alarm starts with their name, and one that rings for two people names both and opens Today", async () => {
   const { client, alarms, keeping } = setUp();
   await addMedicines(client);
   await register(client);
@@ -334,19 +334,29 @@ test("PPL-2: another person's alarm starts with their name, and the account hold
         id: client.newId(),
         kind: "times",
         startsOn: "2026-12-04",
-        times: [{ time: "08:00", amount: 1 }],
+        times: ["08:00", "12:00"].map((time) => ({ time, amount: 1 })),
         every: 1,
         unit: "day",
       },
     ],
   });
   await keeping.refresh();
-  expect(
-    alarms
-      .scheduled()
-      .filter(({ at }) => at === "2026-12-04T11:00:00.000Z")
-      .map(({ title, take }) => `${title}: ${take?.doses.length}`)
-      .toSorted(),
-  ).toEqual(["It's time to take Varfarina: 1", "Mãe: time to take Metformina: 1"]);
+  const [both, hers, own] = alarms.scheduled();
+  expect(both).toMatchObject({
+    at: "2026-12-04T11:00:00.000Z",
+    title: "Time for medicines: Me and Mãe",
+    take: { label: "Open Capshug" },
+  });
+  expect(both?.take?.doses.map(({ reviewAt }) => reviewAt)).toEqual([both?.at, both?.at]);
+  expect(hers).toMatchObject({
+    at: "2026-12-04T15:00:00.000Z",
+    title: "Mãe: time to take Metformina",
+    take: { label: "Mark as taken" },
+  });
+  expect(own).toMatchObject({
+    at: "2026-12-04T23:00:00.000Z",
+    title: "It's time to take Varfarina",
+    take: { label: "Mark as taken" },
+  });
   keeping.stop();
 });

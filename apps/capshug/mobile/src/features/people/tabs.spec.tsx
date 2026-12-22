@@ -1,12 +1,14 @@
 import type { LocalCapshugClient } from "@capshug/client/local";
 import type { CreateMedicine } from "@capshug/contracts";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { Linking } from "react-native";
 import { page } from "vitest/browser";
 import HistoryRoute from "../../app/(tabs)/(history)/history.tsx";
 import MedicinesRoute from "../../app/(tabs)/(medicines)/medicines.tsx";
 import ReportsRoute from "../../app/(tabs)/(reports)/reports.tsx";
 import TodayRoute from "../../app/(tabs)/(today)/index.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
+import { useOpenPushes } from "../reminders/open-pushes.ts";
 
 const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const here = { timeZone: () => timeZone };
@@ -124,6 +126,26 @@ describe("PPL-2: the tabs with several people in one account", () => {
     await expect.element(page.getByText("No medicines for Pedro")).toBeVisible();
     await button("Everyone").click();
     await expect.element(heading("Mãe")).toBeVisible();
+  });
+
+  test("tapping a dose reminder opens Today on everyone, so it shows the dose it was about", async () => {
+    const opened = vi.spyOn(Linking, "openURL");
+    function TodayWithReminders() {
+      useOpenPushes();
+      return <TodayRoute />;
+    }
+    const { notifications } = await show(<TodayWithReminders />, { ...here, before: morning });
+    for (const kind of ["doses_due", "doses_follow_up"] as const) {
+      await button("Me").click();
+      await expect.element(heading("Due now")).toBeVisible();
+      await notifications.respond("expo.modules.notifications.actions.DEFAULT", {
+        kind,
+        dueAt: at(8).toISOString(),
+        doses: [{ id: "00000000-0000-4000-8000-000000000001", version: 1 }],
+      });
+      await expect.element(heading("Mãe")).toBeVisible();
+    }
+    expect(opened.mock.calls).toEqual([["capshug://(tabs)/(today)"], ["capshug://(tabs)/(today)"]]);
   });
 
   test("another person's times are read on their own clock", async () => {
