@@ -23,7 +23,10 @@ const wording = {
   },
 } as const;
 
-const amounts = { en: { taxi: "30.5" }, "pt-BR": { taxi: "30,5" } } as const;
+const amounts = {
+  en: { flat: "420", refund: "−18", taxi: "30.5", total: "402" },
+  "pt-BR": { flat: "420,00", refund: "−18,00", taxi: "30,50", total: "402,00" },
+} as const;
 
 describe("copying a list as Markdown", () => {
   const { state, open } = useTestApp(320);
@@ -83,14 +86,14 @@ describe("copying a list as Markdown", () => {
       const rows = [
         "# Trip costs",
         "",
-        "- [ ] Flat: 420",
+        `- [ ] Flat: ${amounts[locale].flat}`,
         `  - ${words.tag}: Lodging`,
         "  - Two nights",
         "    Pay at check-in",
         "  - https://example.com/flat",
-        "- [ ] Museum refund: −18",
+        `- [ ] Museum refund: ${amounts[locale].refund}`,
       ];
-      const total = ["", "Total: 402"];
+      const total = ["", `Total: ${amounts[locale].total}`];
       expect(copied.mock.calls).toEqual([
         [[...rows, `- [x] Taxi: ${amounts[locale].taxi}`, ...total].join("\n")],
       ]);

@@ -35,6 +35,8 @@ describe("what someone typed becomes items", () => {
     ["Aluguel 1.200", ["Aluguel =1200"]],
     ["Refund -12.30", ["Refund =-12.3"]],
     ["Reembolso −12,30", ["Reembolso =-12.3"]],
+    ["coffee 3 x 5.90, tea 2x4", ["Coffee ×3 =5.9", "Tea ×2 =4"]],
+    ["carne 0,5 x 39,90; 3 × R$ 5,90 café", ["Carne ×0.5 =39.9", "Café ×3 =5.9"]],
     ["2 coffees", ["2 coffees"]],
     ["45", ["45"]],
   ])("in a list with prices: %j", (text, items) => {
@@ -70,6 +72,12 @@ describe("organized items are written back as text", () => {
     ["stepper", ".", items, "Milk, 6 Eggs"],
     ["calculator", ",", [{ name: "Uber", kind: "calculator", amount: 23.5 }], "Uber 23,50"],
     ["multi", ".", [{ name: "Coffee", kind: "calculator", amount: 9 }], "Coffee 9.00"],
+    [
+      "calculator",
+      ",",
+      [{ name: "Carne", kind: "calculator", count: 1.5, amount: 39.9 }],
+      "Carne 1,5 x 39,90",
+    ],
     ["stepper", ".", [{ name: "7 Up", kind: "stepper", count: 2 }], "2 7 Up"],
     [
       "simple",

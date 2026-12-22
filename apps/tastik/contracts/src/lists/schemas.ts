@@ -80,14 +80,14 @@ export const limits = {
 export const itemFields = {
   simple: ["done"],
   stepper: ["done", "count", "step"],
-  calculator: ["done", "amount"],
+  calculator: ["done", "count", "amount"],
   kanban: ["stage"],
 } as const satisfies Record<ItemKind, readonly string[]>;
 
 export const newItemDefaults = {
   simple: { done: false },
   stepper: { done: false, count: 1, step: 1 },
-  calculator: { done: false, amount: 0 },
+  calculator: { done: false, count: 1, amount: 0 },
   kanban: { stage: "todo" },
 } as const;
 
@@ -184,7 +184,15 @@ const itemBase = {
 export const itemSchema = z.discriminatedUnion("kind", [
   z.object({ ...itemBase, kind: z.literal("simple"), done: z.boolean() }),
   z.object({ ...itemBase, kind: z.literal("stepper"), done: z.boolean(), count, step }),
-  z.object({ ...itemBase, kind: z.literal("calculator"), done: z.boolean(), amount }),
+  z.object({
+    ...itemBase,
+    kind: z.literal("calculator"),
+    done: z.boolean(),
+    count: count
+      .default(newItemDefaults.calculator.count)
+      .describe("How many at that amount; the totals add up count × amount."),
+    amount,
+  }),
   z.object({ ...itemBase, kind: z.literal("kanban"), stage }),
 ]);
 
@@ -425,7 +433,7 @@ export function additionSnapshot(item: Item) {
     version: item.version,
     updatedAt: item.updatedAt,
     state: item.kind === "kanban" ? item.stage : item.done,
-    count: item.kind === "stepper" ? item.count : null,
+    count: "count" in item ? item.count : null,
   };
 }
 
@@ -551,7 +559,9 @@ const itemDraftSchema = z.object({
     .describe("Only in a multi list: the kind that fits this item. null elsewhere."),
   count: count
     .nullable()
-    .describe("Stepper items: how many, such as 12 for a dozen eggs. null when none is given."),
+    .describe(
+      "Stepper items: how many, such as 12 for a dozen eggs. Calculator items: how many at that amount each, only when the amount is for one. null when none is given.",
+    ),
   amount: amount
     .nullable()
     .describe(
@@ -613,7 +623,12 @@ function kindFromDraft(listKind: ListKind, draft: ItemDraft): NewItem {
     case "stepper":
       return draft.count === null ? { name, kind } : { name, kind, count: draft.count };
     case "calculator":
-      return draft.amount === null ? { name, kind } : { name, kind, amount: draft.amount };
+      return {
+        name,
+        kind,
+        ...(draft.count === null ? {} : { count: draft.count }),
+        ...(draft.amount === null ? {} : { amount: draft.amount }),
+      };
     case "kanban":
       return draft.stage === null ? { name, kind } : { name, kind, stage: draft.stage };
   }

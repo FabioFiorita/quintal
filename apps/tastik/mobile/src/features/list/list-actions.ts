@@ -27,3 +27,8 @@ export function toggled(selected: ReadonlySet<string>, itemId: string): Set<stri
 export function stillSelected(selected: ReadonlySet<string>, items: readonly Item[]): string[] {
   return items.filter((item) => selected.has(item.id)).map((item) => item.id);
 }
+
+export function reordered(shown: readonly string[], from: number, to: number): string[] {
+  const rest = shown.filter((_, index) => index !== from);
+  return [...rest.slice(0, to), ...shown.slice(from, from + 1), ...rest.slice(to)];
+}

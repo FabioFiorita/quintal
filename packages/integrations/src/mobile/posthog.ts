@@ -55,7 +55,7 @@ export function createPostHogAnalytics<
         event: event.event,
         timestamp: event.timestamp,
         uuid: event.uuid,
-        properties: { ...properties, $geoip_disable: true, $process_person_profile: false },
+        properties: { ...properties, $geoip_disable: true },
       };
     },
   });
@@ -101,7 +101,6 @@ export function createPostHogErrorReporting({ key, host }: PostHogProject): Erro
               .map(safeErrorProperty),
           ),
           $geoip_disable: true,
-          $process_person_profile: false,
         },
       };
     },

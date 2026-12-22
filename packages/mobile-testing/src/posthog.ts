@@ -1,5 +1,4 @@
 import { registerHooks } from "node:module";
-import { gunzipSync } from "node:zlib";
 import { vi } from "vitest";
 
 const reactNativeStub = `export const Platform = { OS: "android" };
@@ -27,6 +26,8 @@ export function stubReactNative() {
 export interface SentEvent {
   distinct_id: string;
   event: string;
+  uuid: string;
+  options: Record<string, unknown>;
   properties: Record<string, unknown>;
 }
 
@@ -35,13 +36,11 @@ export function recordPostHogBatches() {
   const paths: string[] = [];
   vi.stubGlobal("fetch", async (url: string, options: RequestInit) => {
     paths.push(new URL(url).pathname);
-    const body = new Response(options.body);
-    const payload =
-      new Headers(options.headers).get("content-encoding") === "gzip"
-        ? gunzipSync(new Uint8Array(await body.arrayBuffer())).toString()
-        : await body.text();
-    batches.push(...(JSON.parse(payload) as { batch: SentEvent[] }).batch);
-    return Response.json({});
+    const { batch } = (await new Response(options.body).json()) as { batch: SentEvent[] };
+    batches.push(...batch);
+    return Response.json({
+      results: Object.fromEntries(batch.map(({ uuid }) => [uuid, { result: "ok" }])),
+    });
   });
   return { batches, paths };
 }

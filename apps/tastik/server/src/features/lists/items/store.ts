@@ -31,7 +31,7 @@ function ownKindValues(item: Item) {
     case "stepper":
       return { ...base, done: item.done, count: item.count, step: item.step };
     case "calculator":
-      return { ...base, done: item.done, amount: item.amount };
+      return { ...base, done: item.done, count: item.count, amount: item.amount };
     case "kanban":
       return { ...base, stage: item.stage };
   }
@@ -135,7 +135,7 @@ export function itemStore(
         where i.list_id = ${listId} and i.version = json_extract(e.value, '$.version')
         and i.updated_at = json_extract(e.value, '$.updatedAt')
         and (case when i.kind = 'kanban' then i.stage else i.done end) = json_extract(e.value, '$.state')
-        and i.count is json_extract(e.value, '$.count')
+        and coalesce(i.count, 1) = coalesce(json_extract(e.value, '$.count'), 1)
         and not exists (select 1 from attachments a where a.item_id = i.id)) = ${expected.length}`;
       const [removed] = await db.batch([
         db

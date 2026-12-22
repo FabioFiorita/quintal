@@ -41,7 +41,7 @@ export function examples(t: Translate): Record<ListChoice, ListSeed> {
       total: true,
       items: [
         { kind: "calculator", name: t("try.split.meat"), amount: 240, done: true },
-        { kind: "calculator", name: t("try.split.drinks"), amount: 118.5 },
+        { kind: "calculator", name: t("try.split.drinks"), count: 3, amount: 39.5 },
         { kind: "calculator", name: t("try.split.charcoal"), amount: 35 },
         { kind: "calculator", name: t("try.split.paidBack"), amount: -100 },
       ],

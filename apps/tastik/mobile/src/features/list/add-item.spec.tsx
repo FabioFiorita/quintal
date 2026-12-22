@@ -80,8 +80,8 @@ describe("quick add on the phone", () => {
   );
 
   test.each([
-    ["pt-BR", "Adicione um item", "Almoço 45, Uber 23,50", "68,50", "Uber, 23,50"],
-    ["en", "Add an item", "Lunch 45, Uber 23.50", "68.5", "Uber, 23.5"],
+    ["pt-BR", "Adicione um item", "Almoço 45, Uber 2 x 23,50", "92,00", "Uber, 2 × 23,50"],
+    ["en", "Add an item", "Lunch 45, Uber 2 x 23.50", "92", "Uber, 2 × 23.5"],
   ] as const)(
     "a list with prices reads them and shows their sum in %s",
     async (locale, placeholder, typed, sum, uber) => {
@@ -90,7 +90,9 @@ describe("quick add on the phone", () => {
       await expect.element(page.getByText(sum, { exact: true })).toBeVisible();
       await expect.element(understood(uber)).toBeVisible();
       await page.getByRole("button", { name: / 2 / }).click();
-      await expect.poll(() => items(client)).toMatchObject([{ amount: 45 }, { amount: 23.5 }]);
+      await expect
+        .poll(() => items(client))
+        .toMatchObject([{ amount: 45 }, { count: 2, amount: 23.5 }]);
     },
   );
 

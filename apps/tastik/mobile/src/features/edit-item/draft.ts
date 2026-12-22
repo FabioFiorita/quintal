@@ -34,7 +34,7 @@ export function draftOf(item: Item, locale?: Locale): ItemDraft {
     notes: item.notes,
     url: item.url ?? "",
     kind: item.kind,
-    count: String(item.kind === "stepper" ? item.count : newItemDefaults.stepper.count),
+    count: String("count" in item ? item.count : newItemDefaults.stepper.count),
     step: String(item.kind === "stepper" ? item.step : newItemDefaults.stepper.step),
     amount:
       item.kind === "calculator"
@@ -78,8 +78,9 @@ export function draftFields(draft: ItemDraft): DraftFields | DraftProblem {
     }
     case "calculator": {
       const amount = parseAmount(draft.amount);
-      if (amount === undefined) return "number";
-      return { ...base, amount };
+      const count = parseQuantity(draft.count, { min: 0, max: limits.count });
+      if (amount === undefined || count === undefined) return "number";
+      return { ...base, amount, count };
     }
     case "kanban":
       return { ...base, stage: draft.stage };

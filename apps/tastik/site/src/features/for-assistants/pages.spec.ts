@@ -20,8 +20,8 @@ describe("the pages for AI assistants", () => {
   });
 
   it("writes amounts and totals the way each language does", () => {
-    expect(homePage("en", site)).toContain("- [ ] Drinks: 118.5");
-    expect(homePage("pt-BR", site)).toContain("- [ ] Bebidas: 118,50");
+    expect(homePage("en", site)).toContain("- [ ] Drinks: 3 × 39.5");
+    expect(homePage("pt-BR", site)).toContain("- [ ] Bebidas: 3 × 39,50");
     expect(homePage("en", site)).toContain("- Total: 53.5");
   });
 });

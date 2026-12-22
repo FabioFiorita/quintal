@@ -13,7 +13,7 @@ import type { ListAccess, Tag } from "./domain.ts";
 const kinds = `The list's kind decides which values each item holds:
 - simple: only the name, for things to tick off.
 - stepper: count is how many ("a dozen eggs" is 12, "2 coffee" is 2).
-- calculator: amount is the price or amount written for the item ("coffee 8.90" is 8.9); money back is negative.
+- calculator: amount is the price or amount written for the item ("coffee 8.90" is 8.9); money back is negative. count is how many at that amount, only when the note says the amount is for each one ("3 coffees at 8.90 each" is count 3, amount 8.9).
 - kanban: stage is todo, doing or done; leave it null unless the words say where the item stands.
 - multi: each item takes the kind that fits it, from the values it has.
 Set every value the kind doesn't hold to null. When a number has no place in the kind, keep it in the name.`;

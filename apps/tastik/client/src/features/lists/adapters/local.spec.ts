@@ -191,7 +191,7 @@ test("shows a move in the cached list before the server answers", async () => {
   ]);
 });
 
-test("totals what's left: unticked amounts only, never stepper counts", async () => {
+test("totals what's left: each unticked amount times how many, never stepper counts", async () => {
   const client = createLocalTastikClient({
     lists: [
       {
@@ -199,8 +199,9 @@ test("totals what's left: unticked amounts only, never stepper counts", async ()
         kind: "calculator",
         items: [
           { name: "Hotel", amount: 420 },
-          { name: "Train", amount: 35, done: true },
+          { name: "Train", count: 2, amount: 35, done: true },
           { name: "Refund", amount: -12 },
+          { name: "Lunch", count: 3, amount: 10 },
         ],
       },
       {
@@ -214,9 +215,9 @@ test("totals what's left: unticked amounts only, never stepper counts", async ()
     ],
   });
   const [trip, barbecue] = await client.listLists();
-  expect(listTotal((await client.getList(trip!.id)).items)).toBe(408);
+  expect(listTotal((await client.getList(trip!.id)).items)).toBe(438);
   expect(listTotal((await client.getList(barbecue!.id)).items)).toBe(10);
-  expect(tickedTotal((await client.getList(trip!.id)).items)).toBe(35);
+  expect(tickedTotal((await client.getList(trip!.id)).items)).toBe(70);
   expect(tickedTotal((await client.getList(barbecue!.id)).items)).toBeUndefined();
 });
 

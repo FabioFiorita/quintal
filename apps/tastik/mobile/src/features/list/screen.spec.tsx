@@ -51,7 +51,7 @@ describe("a list on the phone", () => {
             name: "Groceries",
             kind: "calculator",
             items: [
-              { name: "Coffee", amount: 18.5 },
+              { name: "Coffee", count: 2, amount: 9.25 },
               { name: "Cheese", amount: 32 },
             ],
           },
@@ -68,13 +68,13 @@ describe("a list on the phone", () => {
   );
 
   test.each([
-    { locale: "en", spoken: "Flat, 3 nights, amount 420.5" },
-    { locale: "pt-BR", spoken: "Flat, 3 nights, valor 420,50" },
+    { locale: "en", spoken: "Flat, amount 3 × 420.5" },
+    { locale: "pt-BR", spoken: "Flat, valor 3 × 420,50" },
   ] as const)("an amount is read out with its item in $locale", async ({ locale, spoken }) => {
     await show(<FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />, {
       locale,
       lists: [
-        { name: "Trip", kind: "calculator", items: [{ name: "Flat, 3 nights", amount: 420.5 }] },
+        { name: "Trip", kind: "calculator", items: [{ name: "Flat", count: 3, amount: 420.5 }] },
       ],
     });
     await page.getByRole("button", { name: spoken, exact: true }).click();
@@ -349,6 +349,24 @@ describe("a list on the phone", () => {
     await asking.getByRole("button", { name: "Delete" }).click();
     await expect.poll(names).toEqual(["Dishes"]);
     await expect.element(page.getByText("Lawn")).not.toBeInTheDocument();
+  });
+
+  test("keeps saying why a change failed when the person starts selecting", async () => {
+    await show(<FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />, {
+      lists: [{ name: "Chores", kind: "simple", items: [{ name: "Dishes" }] }],
+      before: async (local) => {
+        local.updateItem = async () => {
+          throw new TastikApiError(403, { error: "forbidden" });
+        };
+      },
+    });
+    const failure = page.getByText("Only the list owner can make this change.");
+    await page.getByRole("checkbox", { name: "Dishes" }).click();
+    await expect.element(failure).toBeVisible();
+    await page.getByRole("button", { name: "More actions" }).click();
+    await page.getByRole("button", { name: "Select items" }).click();
+    await expect.element(page.getByRole("button", { name: "Select Dishes" }).first()).toBeVisible();
+    await expect.element(failure).toBeVisible();
   });
 
   test("says the files stay with the originals before duplicating a selection that has some", async () => {

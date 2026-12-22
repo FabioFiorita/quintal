@@ -117,7 +117,7 @@ export {
   type UpdateItem,
   type UpdateList,
 } from "./lists/schemas.ts";
-export { isDone, listTotal, tickedTotal } from "./lists/items.pure.ts";
+export { costOf, isDone, listTotal, tickedTotal } from "./lists/items.pure.ts";
 export { accentedLetters, searchText } from "./lists/search-text.pure.ts";
 export { compareNames, sortedLists, visibleItems } from "./lists/order.pure.ts";
 export { stageAfter, stages, type Stage } from "./lists/stages.pure.ts";

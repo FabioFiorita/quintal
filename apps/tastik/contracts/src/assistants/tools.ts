@@ -33,7 +33,7 @@ export const createListToolSchema = z.object({
     .enum(listKinds)
     .default("simple")
     .describe(
-      "simple ticks items; stepper counts them; calculator adds up amounts; kanban moves them through todo, doing and done; multi mixes them.",
+      "simple ticks items; stepper counts them; calculator adds up amounts, each times its count; kanban moves them through todo, doing and done; multi mixes them.",
     ),
   icon: z.enum(listIcons).optional(),
   color: z.enum(listColors).optional(),

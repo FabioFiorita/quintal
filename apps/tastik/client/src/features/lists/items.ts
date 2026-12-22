@@ -54,6 +54,7 @@ export function itemOf(record: ItemRecord): Item {
         ...base,
         kind: "calculator",
         done,
+        count: record.count ?? newItemDefaults.calculator.count,
         amount: record.amount ?? newItemDefaults.calculator.amount,
       };
     case "kanban":
@@ -85,7 +86,7 @@ function recordOf(item: Item, previous?: ItemRecord): ItemRecord {
     case "stepper":
       return { ...base, done: item.done, count: item.count, step: item.step };
     case "calculator":
-      return { ...base, done: item.done, amount: item.amount };
+      return { ...base, done: item.done, count: item.count, amount: item.amount };
     case "kanban":
       return { ...base, stage: item.stage };
   }
@@ -142,6 +143,7 @@ export function withChanges(source: Item, changes: UpdateItem): Item {
         ...item,
         name,
         done: changes.done ?? item.done,
+        count: changes.count ?? item.count,
         amount: changes.amount ?? item.amount,
       };
     case "kanban":

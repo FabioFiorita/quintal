@@ -1,12 +1,12 @@
 import { numbers } from "@tastik/i18n";
 import { attachmentsOf, useDeleteItem, useDuplicateItem, useList, useNewId } from "@tastik/client";
-import type { Item } from "@tastik/contracts";
+import { costOf, type Item } from "@tastik/contracts";
 import { Alert } from "react-native";
 import { Sheet, SheetOption, copyText, useLanguage } from "../../ui/index.ts";
 
 function itemValue(item: Item, number: (value: number) => string): string | undefined {
   if (item.kind === "stepper") return number(item.count);
-  if (item.kind === "calculator") return number(item.amount);
+  if (item.kind === "calculator") return number(costOf(item));
   return undefined;
 }
 

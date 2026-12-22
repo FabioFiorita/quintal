@@ -12,6 +12,7 @@ const phoneContexts = [
   { where: "screen", fatal: false },
   { where: "app", fatal: true },
 ] as const;
+const eventsPath = "/i/v1/analytics/events";
 const project = { key: "phc_mobile_contract_test", host: "https://us.i.posthog.com" };
 
 function phoneStorage() {
@@ -93,11 +94,11 @@ describe("PostHog analytics", () => {
         phoneStorage().storage,
       ),
       read: () => {
-        expect(paths.every((path) => path === "/batch/")).toBe(true);
-        return batches.map(({ event, properties }) => {
-          const { $geoip_disable, $process_person_profile, ...declared } = properties;
+        expect(paths.every((path) => path === eventsPath)).toBe(true);
+        return batches.map(({ event, options, properties }) => {
+          const { $geoip_disable, ...declared } = properties;
           expect($geoip_disable).toBe(true);
-          expect($process_person_profile).toBe(false);
+          expect(options).toEqual({ process_person_profile: false });
           return { event, properties: declared };
         });
       },
@@ -120,7 +121,7 @@ test("PostHog analytics sends only the properties an event declares, even from a
   );
   analytics.screenViewed("home");
   analytics.signedIn();
-  const sent = { $geoip_disable: true, $process_person_profile: false };
+  const sent = { $geoip_disable: true };
   await expect
     .poll(() => batches.map(({ event, properties }) => ({ event, properties })))
     .toEqual([
@@ -149,11 +150,19 @@ test("PostHog analytics keeps one anonymous ID per phone across app launches, wi
   expect(today).toMatch(/^[0-9a-f-]{36}$/);
   expect(tomorrow).toBe(today);
   expect(otherPhone).not.toBe(today);
-  expect(paths.every((path) => path === "/batch/")).toBe(true);
-  const sent = { $geoip_disable: true, $process_person_profile: false };
+  expect(paths.every((path) => path === eventsPath)).toBe(true);
+  const sent = { $geoip_disable: true };
   expect(batches.map((batch) => Object.keys(batch).toSorted())).toEqual(
-    Array.from({ length: 3 }, () => ["distinct_id", "event", "properties", "timestamp", "uuid"]),
+    Array.from({ length: 3 }, () => [
+      "distinct_id",
+      "event",
+      "options",
+      "properties",
+      "timestamp",
+      "uuid",
+    ]),
   );
+  expect(batches.every(({ options }) => options["process_person_profile"] === false)).toBe(true);
   expect(batches.map(({ event, properties }) => ({ event, properties }))).toEqual([
     { event: "screen_viewed", properties: { screen: "home", ...sent } },
     { event: "signed_in", properties: sent },
