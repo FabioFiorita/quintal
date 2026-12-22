@@ -16,12 +16,8 @@
         "apps/*/i18n/src/locales/**",
         "packages/ui/src/ui/shadcn/**",
         "**/*.gen.ts",
-        "apps/tastik/mobile/src/features/import/clean.ts",
         "apps/tastik/web/src/testing.tsx",
-        "packages/api/src/testing/d1.ts",
-        "packages/auth/src/mobile/sign-in.tsx",
-        "packages/import/src/mobile/use-import-offer.ts",
-        "packages/onboarding/src/web/onboarding-flow.tsx"
+        "packages/api/src/testing/d1.ts"
       ],
       "rules": {
         "eslint/complexity": ["error", 20]

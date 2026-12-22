@@ -1,13 +1,79 @@
-import { useMutation, useQuery, useQueryClient, type UseQueryOptions } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type UseQueryOptions,
+  type UseQueryResult,
+} from "@tanstack/react-query";
 import { firstAnswerPending } from "@quintal/ui/queries";
 import { recordCheckOnce, type ImportOnDevice } from "../client/device.ts";
 import type { ImportEvent } from "../contracts/events.ts";
-import { importOffer, type FoundOldData, type ImportAnswer } from "../client/offer.ts";
+import {
+  importOffer,
+  type FoundOldData,
+  type ImportAnswer,
+  type OldDataChecked,
+} from "../client/offer.ts";
 
 export const importQueryKey = ["quintal", "import"] as const;
 const foundKey = [...importQueryKey, "found"] as const;
 const answerKey = (accountId: string | undefined) =>
   [...importQueryKey, "answer", accountId ?? null] as const;
+
+function useOldData<Payload, Summary>(
+  accountId: string | undefined,
+  device: ImportOnDevice,
+  find: () => Promise<FoundOldData<Payload, Summary>>,
+) {
+  const signedIn = accountId !== undefined;
+  const answer = useQuery({
+    queryKey: answerKey(accountId),
+    queryFn: () => device.answer(accountId ?? ""),
+    enabled: signedIn,
+    networkMode: "always",
+    staleTime: Infinity,
+  });
+  const seen = answer.data === "seen";
+  const wanted = !signedIn || (answer.data !== undefined && !seen);
+  const found = useQuery({
+    queryKey: foundKey,
+    queryFn: find,
+    enabled: wanted,
+    networkMode: "always",
+    staleTime: Infinity,
+    gcTime: Infinity,
+    retry: false,
+  });
+  return {
+    answer: answer.data,
+    seen,
+    found,
+    kind: seen || found.isError ? "none" : found.data?.kind,
+    looking: (signedIn && answer.isPending) || (wanted && found.isPending),
+  };
+}
+
+function useRecordedCheck(
+  accountId: string | undefined,
+  device: ImportOnDevice,
+  found: UseQueryResult<{ checked: OldDataChecked }>,
+  record: (event: ImportEvent) => void,
+) {
+  useQuery({
+    queryKey: [...importQueryKey, "checked", accountId ?? null],
+    queryFn: () =>
+      recordCheckOnce({
+        device,
+        accountId: accountId ?? "",
+        checked: found.data?.checked ?? "failed",
+        record,
+      }),
+    enabled: accountId !== undefined && (found.isSuccess || found.isError),
+    networkMode: "always",
+    staleTime: Infinity,
+    retry: false,
+  });
+}
 
 export function useImportOffer<Payload, Summary, Receipt, Key extends readonly unknown[]>({
   accountId,
@@ -26,43 +92,13 @@ export function useImportOffer<Payload, Summary, Receipt, Key extends readonly u
 }) {
   const queryClient = useQueryClient();
   const signedIn = accountId !== undefined;
-  const answer = useQuery({
-    queryKey: answerKey(accountId),
-    queryFn: () => device.answer(accountId ?? ""),
-    enabled: signedIn,
-    networkMode: "always",
-    staleTime: Infinity,
-  });
+  const { answer, seen, found, kind, looking } = useOldData(accountId, device, find);
+  useRecordedCheck(accountId, device, found, record);
   const firstOpened = useQuery({
     queryKey: [...importQueryKey, "firstOpened"],
     queryFn: () => device.firstOpened(new Date()),
     networkMode: "always",
     staleTime: Infinity,
-  });
-  const seen = answer.data === "seen";
-  const found = useQuery({
-    queryKey: foundKey,
-    queryFn: find,
-    enabled: !signedIn || (answer.data !== undefined && !seen),
-    networkMode: "always",
-    staleTime: Infinity,
-    gcTime: Infinity,
-    retry: false,
-  });
-  const kind = seen || found.isError ? "none" : found.data?.kind;
-  useQuery({
-    queryKey: [...importQueryKey, "checked", accountId ?? null],
-    queryFn: () =>
-      recordCheckOnce({
-        device,
-        accountId: accountId ?? "",
-        checked: found.data?.checked ?? "failed",
-        record,
-      }),
-    enabled: signedIn && (found.isSuccess || found.isError),
-    networkMode: "always",
-    staleTime: Infinity,
-    retry: false,
   });
   const server = useQuery({
     ...receipt,
@@ -77,16 +113,15 @@ export function useImportOffer<Payload, Summary, Receipt, Key extends readonly u
   const offer = importOffer({
     found: kind,
     importedAt: server.data === undefined ? undefined : importedAt(server.data),
-    answer: answer.data,
+    answer,
     firstOpenedAt: firstOpened.data,
     now: new Date(),
   });
-  const checking = signedIn
-    ? answer.isPending ||
-      firstOpened.isPending ||
-      (answer.data !== undefined && !seen && found.isPending) ||
-      (kind !== undefined && kind !== "none" && firstAnswerPending(server))
-    : found.isPending;
+  const checking =
+    looking ||
+    (signedIn &&
+      (firstOpened.isPending ||
+        (kind !== undefined && kind !== "none" && firstAnswerPending(server))));
   const onPhone = found.isError ? false : found.data && found.data.kind !== "none";
   return {
     oldDataOnPhone: onPhone,
