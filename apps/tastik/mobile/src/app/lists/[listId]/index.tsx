@@ -13,7 +13,7 @@ export default function ListRoute() {
   return (
     <ListsBeside openListId={listId}>
       <ListDetailScreen
-        key={listId}
+        key={`${listId} ${tag ?? ""}`}
         listId={listId}
         tagId={tag}
         started={started === "1"}

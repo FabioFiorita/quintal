@@ -14,7 +14,7 @@ import {
   visibleItems,
 } from "@tastik/client";
 import type { ListDetail } from "@tastik/contracts";
-import { useNavigation, usePreventRemove, useRouter } from "expo-router";
+import { useNavigation, usePreventRemove } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 import {
@@ -27,6 +27,7 @@ import {
   useLanguage,
   useWhenReady,
 } from "../../ui/index.ts";
+import { useLeaveScreenOf } from "../lists/open-list.ts";
 import { changeProblem, problemMessage } from "../lists/problems.ts";
 import { NotSavedYet } from "../offline/note.tsx";
 import { OrganizedNote } from "../organize/organized-note.tsx";
@@ -47,9 +48,9 @@ interface OpenedWith {
 
 export function ListDetailScreen({ listId, ...openedWith }: OpenedWith & { listId: string }) {
   const { t } = useLanguage();
-  const router = useRouter();
   const offline = useIsOffline();
   const list = useList(listId);
+  const leaveScreen = useLeaveScreenOf(listId);
   const [deleting, setDeleting] = useState(false);
 
   if (list.isPending) return offline ? <NotSavedYet /> : <Loading label={t("lists.title")} />;
@@ -60,7 +61,7 @@ export function ListDetailScreen({ listId, ...openedWith }: OpenedWith & { listI
       <ErrorState
         title={problemMessage(t, list.error)}
         retryLabel={gone ? t("app.backToLists") : t("app.retry")}
-        onRetry={() => (gone ? router.dismissTo("/") : void list.refetch())}
+        onRetry={() => (gone ? leaveScreen() : void list.refetch())}
       />
     );
   }
