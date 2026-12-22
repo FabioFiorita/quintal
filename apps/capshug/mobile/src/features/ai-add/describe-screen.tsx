@@ -1,6 +1,6 @@
 import { useIsOffline, useNewId } from "@capshug/client";
 import { limits } from "@capshug/contracts";
-import { useDictation } from "@quintal/integrations/speech/dictation";
+import { useMessage } from "@quintal/integrations/speech/message";
 import { useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import type { TextInputInstance } from "react-native";
@@ -62,48 +62,6 @@ function Entry({ entry, first }: { entry: ChatEntry; first: boolean }) {
   }
 }
 
-function useMessage() {
-  const { locale } = useLanguage();
-  const { speech } = useIntegrations();
-  const dictation = useDictation(speech, locale);
-  const [text, setText] = useState("");
-  const [spoken, setSpoken] = useState(false);
-  const unsent = useRef("");
-
-  function write(next: string) {
-    unsent.current = next.slice(0, limits.draftTextLength);
-    setText(unsent.current);
-  }
-
-  function type(typed: string) {
-    dictation.dismiss();
-    write(typed);
-    if (typed.trim() === "") setSpoken(false);
-  }
-
-  function listen() {
-    const before = text.trim();
-    dictation.start((heard) => {
-      write([before, heard].filter(Boolean).join(" "));
-      setSpoken(true);
-    });
-  }
-
-  return {
-    text,
-    via: spoken ? ("voice" as const) : ("text" as const),
-    type,
-    listen,
-    dictation,
-    take: () => {
-      const taken = unsent.current.trim();
-      write("");
-      setSpoken(false);
-      return taken;
-    },
-  };
-}
-
 export function DescribeScreen() {
   const { t, locale } = useLanguage();
   const offline = useIsOffline();
@@ -113,11 +71,16 @@ export function DescribeScreen() {
   const { close } = useAddMedicineFlow();
   const afterNotice = useAiNotice();
   const chat = useChat();
-  const message = useMessage();
+  const { speech } = useIntegrations();
+  const message = useMessage({
+    speech,
+    language: locale,
+    limit: limits.draftTextLength,
+    problemText: (code) => speechProblem(t, code),
+  });
   const [picked, setPicked] = useState<string[]>([]);
   const input = useRef<TextInputInstance>(null);
   const { question, asked, medicines, entries } = chat;
-  const { dictation } = message;
   const written = message.text.trim();
   const added = entries.some(({ from }) => from === "added");
   const byHand = {
@@ -142,7 +105,7 @@ export function DescribeScreen() {
       const sending = message.take();
       if (sending === "") return;
       setPicked([]);
-      chat.send(sending, message.via);
+      chat.send(sending, message.spoken ? "voice" : "text");
     });
   }
 
@@ -172,8 +135,8 @@ export function DescribeScreen() {
   }
 
   function mainAction(): ChatAction | null {
-    if (dictation.listening) {
-      return { label: t("aiAdd.stopListening"), icon: "stop", onPress: () => dictation.stop() };
+    if (message.listening) {
+      return { label: t("aiAdd.stopListening"), icon: "stop", onPress: message.stop };
     }
     if (chat.reading || written !== "") return null;
     if (chat.problem && medicines.length === 0) return retry;
@@ -195,7 +158,7 @@ export function DescribeScreen() {
     }
     if (added) return { label: t("medicineChat.done"), onPress: close };
     if (chat.limited) return byHand;
-    return entries.length === 0 && dictation.supported
+    return entries.length === 0 && message.supported
       ? { label: t("aiAdd.speak"), icon: "mic", onPress: message.listen }
       : null;
   }
@@ -204,14 +167,14 @@ export function DescribeScreen() {
     if (asked !== undefined) return t("medicineChat.orWrite");
     if (medicines.length > 0) return t("medicineChat.orChange");
     if (added) return t("medicineChat.another");
-    return entries.length === 0 && dictation.supported
+    return entries.length === 0 && message.supported
       ? t("medicineChat.orWrite")
       : t("medicineChat.write");
   }
 
   const action = mainAction();
   const starts = action?.icon === "mic";
-  const problem = chat.saveProblem ?? (dictation.problem && speechProblem(t, dictation.problem));
+  const problem = chat.saveProblem ?? message.problem;
   const pinned = (
     <>
       {problem ? <Text variant="error">{problem}</Text> : null}
@@ -219,7 +182,7 @@ export function DescribeScreen() {
     </>
   );
 
-  if (dictation.listening) {
+  if (message.listening) {
     return <ListeningScreen title={t("aiAdd.listening")} heard={message.text} footer={pinned} />;
   }
 
@@ -241,7 +204,7 @@ export function DescribeScreen() {
               locked={chat.reading || chat.saving}
               onChange={message.type}
               onSend={send}
-              onListen={dictation.supported && !starts ? message.listen : undefined}
+              onListen={message.supported && !starts ? message.listen : undefined}
             />
           )}
         </>

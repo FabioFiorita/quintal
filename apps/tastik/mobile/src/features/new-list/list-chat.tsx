@@ -1,7 +1,7 @@
 import { useListChat, type ListChatTurn } from "@tastik/client";
 import { limits, type ListDetail } from "@tastik/contracts";
-import { useDictation } from "@quintal/integrations/speech/dictation";
-import { useState, type ReactNode } from "react";
+import { useMessage } from "@quintal/integrations/speech/message";
+import type { ReactNode } from "react";
 import { useIntegrations } from "../../integrations/provider.ts";
 import {
   AppBubble,
@@ -41,35 +41,6 @@ function Turn({ turn, latest }: { turn: ListChatTurn; latest: boolean }) {
       <AppBubble mark={mark}>{turn.reply}</AppBubble>
     </>
   );
-}
-
-function useMessage() {
-  const { t, locale } = useLanguage();
-  const { speech } = useIntegrations();
-  const dictation = useDictation(speech, locale);
-  const [text, setText] = useState("");
-
-  return {
-    text,
-    supported: dictation.supported,
-    listening: dictation.listening,
-    problem: dictation.problem ? t(`dictation.error.${dictation.problem}`) : undefined,
-    type: (typed: string) => {
-      dictation.dismiss();
-      setText(typed.slice(0, limits.descriptionLength));
-    },
-    listen: () => {
-      const typed = text.trim();
-      dictation.start((heard) =>
-        setText([typed, heard].filter(Boolean).join(" ").slice(0, limits.descriptionLength)),
-      );
-    },
-    stop: () => dictation.stop(),
-    clear: () => {
-      dictation.dismiss();
-      setText("");
-    },
-  };
 }
 
 type Chat = ReturnType<typeof useListChat>;
@@ -124,12 +95,12 @@ function Unanswered({ chat, onNameIt }: { chat: Chat; onNameIt: () => void }) {
 function ChatFooter({
   chat,
   message,
-  onSay,
+  onSend,
   onCreated,
 }: {
   chat: Chat;
   message: Message;
-  onSay: Send;
+  onSend: () => void;
   onCreated: (list: ListDetail) => void;
 }) {
   const { t } = useLanguage();
@@ -155,7 +126,7 @@ function ChatFooter({
         placeholder={t(chat.draft ? "listChat.orChange" : "listChat.write")}
         locked={chat.reading || chat.creating}
         onChange={message.type}
-        onSend={() => onSay(message.text)}
+        onSend={onSend}
         onListen={message.supported ? message.listen : undefined}
       />
     </>
@@ -171,19 +142,26 @@ export function ListChat({
   onNameIt: () => void;
   onCreated: (list: ListDetail) => void;
 }) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
+  const { speech } = useIntegrations();
   const chat = useListChat();
-  const message = useMessage();
+  const message = useMessage({
+    speech,
+    language: locale,
+    limit: limits.descriptionLength,
+    problemText: (code) => t(`dictation.error.${code}`),
+  });
   const afterConsent = useAiConsent();
   const { turns } = chat;
   const latest = turns.findLast((turn) => turn.from === "app" && turn.list !== null);
 
-  const say: Send = (text) => {
+  function send(tapped?: string) {
     void afterConsent(() => {
-      message.clear();
-      chat.send(text);
+      const written = message.take();
+      message.dismissProblem();
+      chat.send(tapped ?? written);
     });
-  };
+  }
 
   if (message.listening) {
     return (
@@ -197,7 +175,9 @@ export function ListChat({
 
   return (
     <ChatScreen
-      footer={<ChatFooter chat={chat} message={message} onSay={say} onCreated={onCreated} />}
+      footer={
+        <ChatFooter chat={chat} message={message} onSend={() => send()} onCreated={onCreated} />
+      }
     >
       {turns.length === 0 ? (
         <>
@@ -209,7 +189,7 @@ export function ListChat({
               t("listChat.example.party"),
               t("listChat.example.costs"),
             ]}
-            onSay={say}
+            onSay={send}
           />
         </>
       ) : null}
@@ -219,7 +199,7 @@ export function ListChat({
       {chat.reading ? <Thinking changing={chat.draft !== undefined} /> : null}
       {chat.readingError ? <Unanswered chat={chat} onNameIt={onNameIt} /> : null}
       {chat.suggestions.length > 0 && !chat.creating ? (
-        <TapToSay texts={chat.suggestions} onSay={say} />
+        <TapToSay texts={chat.suggestions} onSay={send} />
       ) : null}
     </ChatScreen>
   );
