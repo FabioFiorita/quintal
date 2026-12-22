@@ -10,7 +10,7 @@ import {
   takeDosesMutationOptions,
   type CapshugClient,
 } from "@capshug/client";
-import { createLocalCapshugClient } from "@capshug/client/local";
+import { createLocalCapshugClient, type LocalCapshugClient } from "@capshug/client/local";
 import type { AlarmAccess } from "@quintal/apple";
 import { createLocalAlarmClock } from "@quintal/apple/local";
 import { translator } from "@capshug/i18n";
@@ -318,10 +318,7 @@ test("REM-9: profile and preference changes skip listMedicines, but a medicine e
   keeping.stop();
 });
 
-test("PPL-2: another person's alarm starts with their name, and one that rings for two people names both and has only Stop", async () => {
-  const { client, alarms, keeping } = setUp();
-  await addMedicines(client);
-  await register(client);
+async function addMothers(client: LocalCapshugClient, times: string[]) {
   const mother = await client.createPerson({ id: client.newId(), name: "Mãe" });
   await client.createMedicine({
     id: client.newId(),
@@ -334,12 +331,35 @@ test("PPL-2: another person's alarm starts with their name, and one that rings f
         id: client.newId(),
         kind: "times",
         startsOn: "2026-12-04",
-        times: ["08:00", "12:00"].map((time) => ({ time, amount: 1 })),
+        times: times.map((time) => ({ time, amount: 1 })),
         every: 1,
         unit: "day",
       },
     ],
   });
+}
+
+test("PPL-2: a dose of a shared alarm taken elsewhere leaves the alarm for the other person", async () => {
+  const { client, alarms, keeping } = setUp();
+  await addMedicines(client);
+  await addMothers(client, ["08:00"]);
+  await register(client);
+  await keeping.refresh();
+  const shared = alarms.scheduled()[0];
+  const morning = (await client.day("2026-12-04")).groups.find(({ dueAt }) => dueAt === shared?.at);
+  const doseIds = morning?.doses.map(({ id }) => id) ?? [];
+  expect(doseIds.length).toBeGreaterThan(1);
+  vi.spyOn(client, "listMedicines").mockRejectedValue(new CapshugOfflineError());
+  await keeping.resolved(doseIds);
+  expect(alarms.scheduled()[0]).toEqual(shared);
+  keeping.stop();
+});
+
+test("PPL-2: another person's alarm starts with their name, and one that rings for two people names both and has only Stop", async () => {
+  const { client, alarms, keeping } = setUp();
+  await addMedicines(client);
+  await register(client);
+  await addMothers(client, ["08:00", "12:00"]);
   await keeping.refresh();
   const [both, hers, own] = alarms.scheduled();
   expect(both).toMatchObject({

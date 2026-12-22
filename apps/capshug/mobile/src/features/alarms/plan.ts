@@ -66,15 +66,17 @@ export function planAlarms(
       }
     }
   }
-  const byTime = [...Map.groupBy(ringing.values(), ({ dose }) => Date.parse(dose.dueAt))].sort(
-    ([a], [b]) => a - b,
-  );
+  const byTime = [
+    ...Map.groupBy(ringing.values(), ({ dose }) => Math.floor(Date.parse(dose.dueAt) / 60_000)),
+  ].sort(([a], [b]) => a - b);
   const plans: PlannedAlarm[] = [];
   let covered = 0;
   for (const [, together] of byTime) {
     if (covered + together.length > limits.alarmsPerDevice) return plans;
     covered += together.length;
-    const doses = together.map(({ dose }) => dose);
+    const doses = together
+      .map(({ dose }) => dose)
+      .sort((a, b) => Date.parse(a.dueAt) - Date.parse(b.dueAt));
     const at = doses[0]?.dueAt ?? "";
     const medicineIds = [...new Set(doses.map(({ medicineId }) => medicineId))];
     const personIds = [...new Set(medicineIds.flatMap((id) => byId.get(id)?.personId ?? []))];

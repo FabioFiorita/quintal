@@ -196,3 +196,18 @@ test("PPL-2: two people in different time zones still share the alarm when the m
     expect.objectContaining({ at: moment, personIds: [mother, ana] }),
   ]);
 });
+
+test("PPL-2: doses seconds apart share the alarm too, which rings at the first one", () => {
+  const hers = { ...varfarina, id: "00000000-0000-4000-8000-0000000000a7", personId: mother };
+  const later = dose(varfarina.id, "2026-12-04T12:00:23.412Z");
+  const first = dose(hers.id, "2026-12-04T12:00:00.000Z");
+  expect(planAlarms([day([later]), day([first])], [...medicines, hers], now)).toEqual([
+    expect.objectContaining({
+      at: "2026-12-04T12:00:00.000Z",
+      doses: [
+        { id: first.id, version: 1 },
+        { id: later.id, version: 1 },
+      ],
+    }),
+  ]);
+});

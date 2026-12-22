@@ -106,7 +106,9 @@ export function keepAlarmsCurrent({
       client.people(),
       ...daysToLoad.map((days) => client.day(addDays(localDate(at), days))),
     ]);
-    const plans = planAlarms(days, medicines, new Date(at).toISOString());
+    const plans = planAlarms(days, medicines, new Date(at).toISOString()).map((plan) =>
+      plan.personIds.length > 1 ? { ...plan, id: client.newId() } : plan,
+    );
     const names = new Map(medicines.map(({ id, name }) => [id, name]));
     const idsFromIOS = await clock.replace(plans.map((plan) => phoneAlarm(t, plan, names, people)));
     const scheduled = new Set(idsFromIOS.map((id) => id.toLowerCase()));
