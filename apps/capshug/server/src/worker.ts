@@ -47,6 +47,7 @@ export default {
       deleteAccountData: deleteAccountData(medicines, revenueCat),
       socialSignIn: socialSignInFromEnv(env),
       onDevicesSignedOut: (devices) => reminders.removeSignedOutDevices(devices),
+      waitUntil,
     });
     const now = () => new Date().toISOString();
     return app.fetch(request, {
