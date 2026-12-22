@@ -1,13 +1,14 @@
 import type { CreateMedicine } from "@capshug/contracts";
 import { memoryStorage } from "@quintal/onboarding/client";
-import { QueryClient } from "@tanstack/react-query";
-import { expect, test } from "vitest";
+import { QueryClient, QueryObserver } from "@tanstack/react-query";
+import { expect, test, vi } from "vitest";
 import { createLocalCapshugClient } from "./adapters/local.ts";
 import {
   firstMedicineOnDevice,
   madeFirstMedicineQueryOptions,
   makeSavedFirstMedicine,
 } from "./first-medicine.ts";
+import { peopleKey } from "../people/keys.ts";
 import { medicinesKey } from "./keys.ts";
 
 const losartana: CreateMedicine = {
@@ -165,6 +166,24 @@ test("a medicine the account would refuse is refused while it is set up, and the
   await device.save(losartana);
   await expect(device.save({ ...losartana, name: "" })).rejects.toThrow();
   expect(await device.saved()).toEqual(losartana);
+});
+
+test("after the plan, the people list read before the medicine was made shows its new person", async () => {
+  const { client, device } = setup();
+  const queryClient = new QueryClient();
+  client.subscribe();
+  const people = new QueryObserver(queryClient, {
+    queryKey: peopleKey,
+    queryFn: () => client.people(),
+  });
+  const stop = people.subscribe(() => undefined);
+  await vi.waitFor(() => expect(people.getCurrentResult().isSuccess).toBe(true));
+  await device.save({ ...losartana, person: mother });
+  await queryClient.query(
+    madeFirstMedicineQueryOptions(client, queryClient, device, "ana", "2026-12-08"),
+  );
+  expect(people.getCurrentResult().data?.map(({ name }) => name)).toContain("Mom");
+  stop();
 });
 
 test("after the plan, Today's medicines list shows the made medicine at once", async () => {

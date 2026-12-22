@@ -1161,6 +1161,7 @@ export default {
   "onboarding.timesFor_inject": "What time does {{person}} inject it?",
   "onboarding.timesFirst": "When is the first dose?",
   "onboarding.timesFirstLead": "Then a reminder after each interval.",
+  "onboarding.notSaved": "The medicine you just set up wasn't saved. {{reason}}",
   "onboarding.now": "now",
   "onboarding.stock": "How many are left?",
   "onboarding.stockMuch": "How much is left?",
@@ -1340,7 +1341,7 @@ export default {
   "privacy.server.2":
     "Brazil's data protection law (LGPD) treats medicines and doses as sensitive health information. You agree to this use when you create your account, and you can withdraw at any time by deleting it.",
   "privacy.server.3":
-    "If you look after someone else, Capshug keeps in your account the name you give them and their medicines, schedules and doses. Only add someone who agreed to it or who is in your care. When you delete that person in the app, all of it is deleted.",
+    "If you look after someone else, Capshug keeps in your account the name you give them, their time zone, and their medicines, schedules, doses and refills. Only add someone who agreed to it or who is in your care. When you delete that person in the app, all of it is deleted, and backup copies can take up to 30 days to disappear.",
   "privacy.ai.title": "AI features",
   "privacy.ai.1":
     "AI features are optional, and Capshug asks before it first uses them. If you allow it, Capshug sends a third-party AI service the photo or the messages you use to add a medicine, along with the details of the medicine being filled in. It also sends medicine names and dose statistics to write your rhythm chapters and monthly summaries.",

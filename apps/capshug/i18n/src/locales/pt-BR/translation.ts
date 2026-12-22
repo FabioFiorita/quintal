@@ -1178,6 +1178,7 @@ export default {
   "onboarding.timesFor_inject": "Que horas {{person}} aplica?",
   "onboarding.timesFirst": "Quando é a primeira dose?",
   "onboarding.timesFirstLead": "Depois, um aviso a cada intervalo.",
+  "onboarding.notSaved": "O remédio que você acabou de cadastrar não foi salvo. {{reason}}",
   "onboarding.now": "agora",
   "onboarding.stock": "Quantos ainda restam?",
   "onboarding.stockMuch": "Quanto ainda resta?",
@@ -1359,7 +1360,7 @@ export default {
   "privacy.server.2":
     "A Lei Geral de Proteção de Dados (LGPD) trata remédios e doses como dados sensíveis de saúde. Você concorda com esse uso ao criar a conta e pode voltar atrás a qualquer momento, apagando a conta.",
   "privacy.server.3":
-    "Se você cuida de outra pessoa, o Capshug guarda na sua conta o nome que você der a ela e os remédios, horários e doses dela. Adicione só quem concordou com isso ou quem está sob sua responsabilidade. Quando você apaga essa pessoa no app, tudo isso é apagado.",
+    "Se você cuida de outra pessoa, o Capshug guarda na sua conta o nome que você der a ela, o fuso horário e os remédios, horários, doses e reposições dela. Adicione só quem concordou com isso ou quem está sob sua responsabilidade. Quando você apaga essa pessoa no app, tudo isso é apagado, e as cópias de segurança podem levar até 30 dias para sumir.",
   "privacy.ai.title": "Recursos de IA",
   "privacy.ai.1":
     "Os recursos de IA são opcionais, e o Capshug pede sua permissão antes do primeiro uso. Se você permitir, o Capshug envia a um serviço de IA de terceiros a foto ou as mensagens que você usa para adicionar um remédio, com os dados do remédio que está sendo preenchido. Também envia nomes de remédios e estatísticas das doses para escrever os capítulos e resumos mensais do seu ritmo.",
