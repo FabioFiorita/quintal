@@ -15,3 +15,8 @@ export function listTotal(items: readonly (Cost | NotCost)[]): number {
     0,
   );
 }
+
+export function tickedTotal(items: readonly (Cost | NotCost)[]): number | undefined {
+  const ticked = items.filter((item) => item.kind === "calculator").filter((item) => item.done);
+  return ticked.length === 0 ? undefined : ticked.reduce((sum, item) => sum + item.amount, 0);
+}

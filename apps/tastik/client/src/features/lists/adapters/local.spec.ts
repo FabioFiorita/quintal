@@ -1,6 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import { afterEach, expect, test } from "vitest";
-import { listTotal, sortedLists, visibleItems } from "@tastik/contracts";
+import { listTotal, tickedTotal, sortedLists, visibleItems } from "@tastik/contracts";
 import { taggedWith, tagSections } from "../items.ts";
 import { listQueryOptions } from "../list.ts";
 import { moveItemMutationOptions } from "../move-item.ts";
@@ -216,6 +216,8 @@ test("totals what's left: unticked amounts only, never stepper counts", async ()
   const [trip, barbecue] = await client.listLists();
   expect(listTotal((await client.getList(trip!.id)).items)).toBe(408);
   expect(listTotal((await client.getList(barbecue!.id)).items)).toBe(10);
+  expect(tickedTotal((await client.getList(trip!.id)).items)).toBe(35);
+  expect(tickedTotal((await client.getList(barbecue!.id)).items)).toBeUndefined();
 });
 
 test("shows rows in the chosen order, hiding completed ones when asked", async () => {

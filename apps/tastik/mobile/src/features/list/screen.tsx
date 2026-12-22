@@ -18,7 +18,7 @@ import {
   visibleItems,
   useRefreshLists,
 } from "@tastik/client";
-import { listTotal, stages, type Item } from "@tastik/contracts";
+import { listTotal, stages, tickedTotal, type Item } from "@tastik/contracts";
 import { Stack, useNavigation, usePreventRemove, useRouter } from "expo-router";
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
@@ -138,12 +138,7 @@ export function ListDetailScreen({
           {t("try.progress", { done: detail.doneCount, total: detail.itemCount })}
         </Text>
       )}
-      {detail.showTotal ? (
-        <View className="flex-row items-center justify-between rounded-2xl border border-border bg-card px-4 py-3">
-          <Text variant="label">{t("try.total")}</Text>
-          <Text variant="title">{numbers(locale, "amount")(listTotal(detail.items))}</Text>
-        </View>
-      ) : null}
+      {detail.showTotal ? <ListTotal items={detail.items} /> : null}
       {detail.tags.length > 0 ? (
         <ScrollView
           horizontal
@@ -306,6 +301,26 @@ export function ListDetailScreen({
       footer={footer}
       empty={empty}
     />
+  );
+}
+
+function ListTotal({ items }: { items: readonly Item[] }) {
+  const { t, locale } = useLanguage();
+  const amount = numbers(locale, "amount");
+  const ticked = tickedTotal(items);
+  return (
+    <View className="gap-1 rounded-2xl border border-border bg-card px-4 py-3">
+      {ticked === undefined ? null : (
+        <View className="flex-row items-center justify-between">
+          <Text variant="quiet">{t("list.ticked")}</Text>
+          <Text variant="amount">{amount(ticked)}</Text>
+        </View>
+      )}
+      <View className="flex-row items-center justify-between">
+        <Text variant="label">{t(ticked === undefined ? "try.total" : "list.left")}</Text>
+        <Text variant="title">{amount(listTotal(items))}</Text>
+      </View>
+    </View>
   );
 }
 

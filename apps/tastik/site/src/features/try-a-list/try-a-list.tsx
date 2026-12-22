@@ -2,9 +2,10 @@
 
 import { around } from "@quintal/landing/contracts";
 import { ChoiceChips, type Choice } from "@quintal/landing/web";
-import { isDone, limits, listTotal } from "@tastik/contracts";
+import { isDone, limits } from "@tastik/contracts";
 import { translator, type Locale, numbers } from "@tastik/i18n";
 import { AmountInput } from "@tastik/web/amount-input";
+import { ListTotal } from "@tastik/web/list-total";
 import { useState, type FormEvent } from "react";
 import { Button } from "@quintal/ui/shadcn/button";
 import { Card, CardContent } from "@quintal/ui/shadcn/card";
@@ -206,14 +207,7 @@ export function TryAList({ locale }: { locale: Locale }) {
           )}
 
           {list.total ? (
-            <p className="flex items-baseline justify-between border-t pt-3 font-heading text-xl font-semibold">
-              <span>{t("try.total")}</span>
-              <RollingNumber
-                value={listTotal(list.items)}
-                text={numbers(locale, "amount")(listTotal(list.items))}
-                className="text-selected"
-              />
-            </p>
+            <ListTotal items={list.items} locale={locale} className="border-t pt-3" />
           ) : null}
 
           <form className="mt-auto flex gap-2 pt-1" onSubmit={submit}>

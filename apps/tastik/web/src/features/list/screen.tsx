@@ -14,7 +14,7 @@ import {
   useSession,
   useListChangeFailure,
 } from "@tastik/client";
-import { listTotal, type Item, type ListDetail } from "@tastik/contracts";
+import { type Item, type ListDetail } from "@tastik/contracts";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { numbers } from "@tastik/i18n";
 import { useState } from "react";
@@ -25,7 +25,7 @@ import { Alert, AlertAction, AlertDescription } from "@quintal/ui/shadcn/alert";
 import { Button } from "@quintal/ui/web";
 import { buttonVariants } from "@quintal/ui/shadcn/button";
 import { useMinWidth, workspaceWidths } from "../../ui/hooks/media-query.ts";
-import { RollingNumber } from "../../ui/rolling-number.tsx";
+import { ListTotal } from "./list-total.tsx";
 import { WorkspacePage } from "../workspace/page.tsx";
 import { AddItemForm } from "./add-item-form.tsx";
 import { ItemEditor, type Editing } from "./item-editor.tsx";
@@ -147,7 +147,13 @@ function ListCanvas({ listId }: { listId: string }) {
           selectedId={selectedId}
           onEdit={edit}
         />
-        {showTotal ? <ListTotal items={detail.items} ruled={pool.length === 0} /> : null}
+        {showTotal ? (
+          <ListTotal
+            items={detail.items}
+            locale={locale}
+            className={pool.length === 0 ? "mx-4 border-t pt-4" : "mx-4 pt-4"}
+          />
+        ) : null}
         {docked ? null : editor}
       </section>
     </WorkspacePage>
@@ -352,23 +358,6 @@ function ListItems({
     );
   }
   return <TaggedItems list={list} me={me} items={items} selectedId={selectedId} onEdit={onEdit} />;
-}
-
-function ListTotal({ items, ruled }: { items: readonly Item[]; ruled: boolean }) {
-  const { t, locale } = useLanguage();
-  const total = listTotal(items);
-  return (
-    <p
-      className={`mx-4 flex items-baseline justify-between pt-4 font-heading text-xl font-semibold ${ruled ? "border-t" : ""}`}
-    >
-      <span>{t("try.total")}</span>
-      <RollingNumber
-        value={total}
-        text={numbers(locale, "amount")(total)}
-        className="text-selected"
-      />
-    </p>
-  );
 }
 
 function FailureNote({ failure, className }: { failure: unknown; className: string }) {
