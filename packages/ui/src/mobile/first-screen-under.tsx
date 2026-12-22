@@ -8,7 +8,7 @@ import {
   type Href,
   type NativeStackNavigationOptions,
 } from "expo-router";
-import { useSyncExternalStore } from "react";
+import { useNavigationState } from "expo-router/react-navigation";
 import { useWhenReady } from "../ui/hooks/use-when-ready.ts";
 
 export interface StackPosition {
@@ -18,27 +18,22 @@ export interface StackPosition {
   readonly route: { readonly key?: string };
 }
 
-function firstInStack({ navigation, route }: StackPosition) {
-  const first = navigation.getState()?.routes[0];
-  return first !== undefined && first.key === route.key;
-}
-
 const firstScreenPaywall = {
   headerShown: false,
   title: "",
 } as const satisfies NativeStackNavigationOptions;
 
-export function paywallRoute(position: StackPosition, opened: NativeStackNavigationOptions) {
-  return firstInStack(position) ? firstScreenPaywall : opened;
+export function paywallRoute(
+  { navigation, route }: StackPosition,
+  opened: NativeStackNavigationOptions,
+) {
+  const first = navigation.getState()?.routes[0];
+  return first !== undefined && first.key === route.key ? firstScreenPaywall : opened;
 }
 
 export function useFirstInStack() {
-  const navigation = useNavigation();
-  const route = useRoute();
-  return useSyncExternalStore(
-    (changed) => navigation.addListener("state", changed),
-    () => firstInStack({ navigation, route }),
-  );
+  const { key } = useRoute();
+  return useNavigationState(({ routes }) => routes[0]?.key === key);
 }
 
 export function useGoBack() {

@@ -45,7 +45,7 @@ import {
   useStackOptions,
 } from "../ui/index.ts";
 
-export const unstable_settings = { initialRouteName: "(tabs)" };
+export const unstable_settings = { anchor: "(tabs)" };
 
 const sheetsOverFirstScreen = ["/account"] as const;
 

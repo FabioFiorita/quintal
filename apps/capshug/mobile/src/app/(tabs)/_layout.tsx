@@ -4,7 +4,7 @@ import { useRemindersOnThisDevice } from "../../features/reminders/device.ts";
 import { useOpenPushes } from "../../features/reminders/open-pushes.ts";
 import { useLanguage, useTabColors } from "../../ui/index.ts";
 
-export const unstable_settings = { initialRouteName: "(today)" };
+export const unstable_settings = { anchor: "(today)" };
 
 export default function TabsLayout() {
   const { t } = useLanguage();

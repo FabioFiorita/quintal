@@ -43,7 +43,7 @@ import {
   useWideScreen,
 } from "../ui/index.ts";
 
-export const unstable_settings = { initialRouteName: "index" };
+export const unstable_settings = { anchor: "index" };
 
 const sheetsOverFirstScreen = ["/account"] as const;
 
