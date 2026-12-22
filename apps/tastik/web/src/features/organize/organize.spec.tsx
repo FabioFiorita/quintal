@@ -2,7 +2,7 @@ import { TastikApiError } from "@tastik/client";
 import type { createLocalTastikClient, ListSeed } from "@tastik/client/local";
 import { translator, type Locale } from "@tastik/i18n";
 import { describe, expect, test } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { useTestApp } from "../../testing.tsx";
 
 type LocalClient = ReturnType<typeof createLocalTastikClient>;
@@ -72,6 +72,18 @@ describe.each([
     await button(t("list.undoAdd")).click();
     await expect.poll(names).toEqual([maria, "Milk", lamp]);
     await expect.element(page.getByText(t("organize.doneOne"))).not.toBeInTheDocument();
+  });
+
+  test("organizing takes the place of the note about the item just added", async () => {
+    const { names } = await openList(chores, (local) => local.ai.answer(answer));
+    await page.getByRole("textbox", { name: t("try.newItem"), exact: true }).fill("Bread");
+    await userEvent.keyboard("{Enter}");
+    await expect.element(page.getByText(t("list.itemAdded"))).toBeVisible();
+    await chooseInMenu(t("bulk.menu"), t("organize.items"));
+    await button(t("organize.applyMany", { number: "2" })).click();
+    await button(t("list.undoAdd")).click();
+    await expect.poll(names).toEqual([maria, "Milk", lamp, "Bread"]);
+    await expect.element(page.getByText(t("list.itemAdded"))).not.toBeInTheDocument();
   });
 
   test("an item's menu organizes only that item, and Leave as it is changes nothing", async () => {

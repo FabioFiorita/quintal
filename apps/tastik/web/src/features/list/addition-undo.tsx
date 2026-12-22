@@ -7,10 +7,10 @@ import {
   ToastRegion,
   ToastTitle,
 } from "@quintal/ui/shadcn/toast";
-import { useBulkItems } from "@tastik/client";
+import { useBulkItems, useLastOrganized } from "@tastik/client";
 import { additionSnapshot, type Item } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useOrganize } from "../organize/organize.tsx";
 import { useLanguage } from "../../language.tsx";
 
@@ -18,7 +18,11 @@ export function useAdditionUndo(listId: string) {
   const { t, locale } = useLanguage();
   const remove = useBulkItems();
   const organized = useOrganize();
+  const organizedAt = useLastOrganized(listId).last?.at;
   const [toaster] = useState(() => createToaster({ duration: 8000 }));
+  useEffect(() => {
+    if (organizedAt) toaster.dismiss("addition");
+  }, [organizedAt, toaster]);
   function added(items: readonly Item[]) {
     organized.dismiss();
     const expected = items.map(additionSnapshot);
