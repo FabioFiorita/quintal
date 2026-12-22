@@ -107,6 +107,24 @@ describe.each([1280, 320])("putting a list together in a chat at %i pixels", (wi
     await expect.element(listCard("Beach week").getByText("Book")).toBeVisible();
   });
 
+  test("Close asks before losing the list made so far, then starts over", async () => {
+    open("/", { before: (local) => local.ai.answer(beach, longer) });
+    await openChat();
+    await say("Packing for a beach weekend");
+    await expect.element(listCard("Beach weekend")).toBeVisible();
+    const close = () => page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
+    await close();
+    await button("Keep editing").click();
+    await expect.element(listCard("Beach weekend")).toBeVisible();
+    await close();
+    await button("Discard").click();
+    await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+    await openChat();
+    await expect.element(listCard("Beach weekend")).not.toBeInTheDocument();
+    await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
+    await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+  });
+
   test("a double click on an example asks once", async () => {
     const sent: ListMessage[] = [];
     open("/", {

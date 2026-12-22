@@ -23,6 +23,7 @@ import {
   ThinkingBubble,
 } from "../../ui/chat.tsx";
 import { SendIcon } from "../../ui/icons.ts";
+import { useUnsaved, type SetUnsaved } from "../../ui/hooks/unsaved.ts";
 import { ListBadge } from "../../ui/list-badge.tsx";
 import { useAiConsent } from "../ai/consent.tsx";
 import { useDictationField } from "../dictation/field.tsx";
@@ -149,10 +150,12 @@ function Turns({
 
 export function ListChat({
   field,
+  setUnsaved,
   onNameIt,
   onCreated,
 }: {
   field: RefObject<HTMLInputElement | null>;
+  setUnsaved: SetUnsaved;
   onNameIt: () => void;
   onCreated: (list: ListDetail) => void;
 }) {
@@ -168,6 +171,7 @@ export function ListChat({
     onSubmit: ({ value }) => say(value.message),
   });
   const text = useSelector(form.store, (state) => state.values.message);
+  useUnsaved(text.trim() !== "" || chat.turns.length > 0, setUnsaved);
   const dictation = useDictationField({
     text,
     onText: (heard) => form.setFieldValue("message", heard.slice(0, limits.descriptionLength)),

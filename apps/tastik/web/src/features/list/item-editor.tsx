@@ -1,45 +1,65 @@
 import { addedByName, useEditConflict, useUpdateItem } from "@tastik/client";
-import { type ListDetail } from "@tastik/contracts";
-import { useState } from "react";
+import type { Item, ListDetail } from "@tastik/contracts";
+import { useState, type ComponentProps } from "react";
 import { useLanguage } from "../../language.tsx";
 import { ItemForm } from "./item-form.tsx";
 import { useShortcut } from "../../ui/shortcuts.ts";
 import { XIcon } from "../../ui/icons.ts";
 import { IconButton } from "@quintal/ui/web";
 import { SidePanel } from "../../ui/motion.tsx";
+import type { useDiscardChanges } from "../../ui/discard-changes.tsx";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../../ui/dialog.tsx";
 import { AddedBy } from "../sharing/added-by.tsx";
 
 export type Editing = { itemId: string } | { itemId?: undefined; tagId?: string; name?: string };
+
+function EditedItem({
+  item,
+  ...props
+}: Omit<
+  ComponentProps<typeof ItemForm>,
+  "update" | "changedElsewhere" | "onChangedElsewhere" | "onSaved"
+> & { item: Item | undefined }) {
+  const update = useUpdateItem();
+  const conflict = useEditConflict();
+  const [added, setAdded] = useState(0);
+  return (
+    <ItemForm
+      {...props}
+      key={`${added}-${conflict.formKey(item?.version ?? 0)}`}
+      update={update}
+      item={item}
+      changedElsewhere={conflict.changedElsewhere}
+      onChangedElsewhere={conflict.reload}
+      onSaved={() => setAdded((current) => current + 1)}
+    />
+  );
+}
 
 export function ItemEditor({
   list,
   me,
   editing,
   docked,
+  discard,
   onClose,
 }: {
   list: ListDetail;
   me: string | undefined;
   editing: Editing | null;
   docked: boolean;
+  discard: ReturnType<typeof useDiscardChanges>;
   onClose: () => void;
 }) {
   const { t } = useLanguage();
-  const update = useUpdateItem();
-  const conflict = useEditConflict();
-  const [added, setAdded] = useState(0);
   const [another, setAnother] = useState(false);
   const item = list.items.find((entry) => entry.id === editing?.itemId);
   const missing = editing?.itemId !== undefined && item === undefined;
 
-  function close() {
-    conflict.reset();
-    update.reset();
-    onClose();
-  }
+  const close = () => discard.leave(onClose);
+  const askToClose = () => discard.ask(close);
 
-  useShortcut(docked && editing !== null ? "escape" : null, close, { allowInInput: true });
+  useShortcut(docked && editing !== null ? "escape" : null, askToClose, { allowInInput: true });
   const title = t(editing?.itemId ? "editItem.title" : "editItem.newTitle");
   const addedBy = item ? (
     <AddedBy name={addedByName(list, item, me)} className="text-sm text-muted-foreground" />
@@ -49,18 +69,16 @@ export function ItemEditor({
       {t("error.itemNotFound")}
     </p>
   ) : editing === null ? null : (
-    <ItemForm
-      key={`${editing.itemId ?? "new"}-${added}-${conflict.formKey(item?.version ?? 0)}`}
-      update={update}
+    <EditedItem
+      key={`${editing.itemId ?? `new-${editing.name ?? ""}`}-${discard.discards}`}
       list={list}
       item={item}
       tagId={editing.itemId === undefined ? editing.tagId : undefined}
       name={editing.itemId === undefined ? editing.name : undefined}
-      changedElsewhere={conflict.changedElsewhere}
       another={another}
       onAnotherChange={setAnother}
-      onChangedElsewhere={conflict.reload}
-      onSaved={() => setAdded((current) => current + 1)}
+      setUnsaved={discard.setUnsaved}
+      onLeave={askToClose}
       onClose={close}
     />
   );
@@ -79,7 +97,7 @@ export function ItemEditor({
           <IconButton
             label={t("app.close")}
             className="-mr-1.5 text-muted-foreground"
-            onClick={close}
+            onClick={askToClose}
           >
             <XIcon />
           </IconButton>
@@ -97,7 +115,7 @@ export function ItemEditor({
       open={editing !== null}
       closeOnOutsidePress={false}
       onOpenChange={(open) => {
-        if (!open) close();
+        if (!open) askToClose();
       }}
     >
       <DialogContent className="max-h-[90dvh] overflow-y-auto" closeLabel={t("app.close")}>

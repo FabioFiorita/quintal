@@ -35,6 +35,7 @@ import { DialogFooter } from "../../ui/dialog.tsx";
 import { Field, FieldLabel } from "@quintal/ui/shadcn/field";
 import { Textarea } from "@quintal/ui/shadcn/textarea";
 import { SwitchField } from "../../ui/switch-field.tsx";
+import { useUnsaved, type SetUnsaved } from "../../ui/hooks/unsaved.ts";
 
 const noTag = "none";
 
@@ -47,8 +48,10 @@ interface ItemFormProps {
   changedElsewhere: boolean;
   another: boolean;
   onAnotherChange: (another: boolean) => void;
+  setUnsaved: SetUnsaved;
   onChangedElsewhere: () => void;
   onSaved: () => void;
+  onLeave: () => void;
   onClose: () => void;
 }
 
@@ -230,11 +233,13 @@ function CopyOrDelete({
   list,
   item,
   duplication,
+  onLeave,
   onClose,
 }: {
   list: ListDetail;
   item: Item;
   duplication: ReturnType<typeof useDuplicateItem>;
+  onLeave: () => void;
   onClose: () => void;
 }) {
   const { t } = useLanguage();
@@ -245,7 +250,7 @@ function CopyOrDelete({
   const duplicate = () =>
     duplication
       .mutateAsync({ listId: list.id, itemId: item.id, copy: { id: newId() } })
-      .then(onClose, () => undefined);
+      .then(onLeave, () => undefined);
   return (
     <div className="flex gap-1">
       <IconButton
@@ -281,12 +286,14 @@ function CopyOrDelete({
 }
 
 export function ItemForm(props: ItemFormProps) {
-  const { update, list, item, changedElsewhere, another, onAnotherChange, onClose } = props;
+  const { update, list, item, name, changedElsewhere, another, onAnotherChange, onClose } = props;
   const { t } = useLanguage();
   const formElement = useRef<HTMLFormElement>(null);
   useShortcut("mod+s", () => formElement.current?.requestSubmit(), { layer: formElement });
   const duplication = useDuplicateItem();
   const { form, failure } = useItemForm(props);
+  const edited = useSelector(form.store, (state) => !state.isDefaultValue);
+  useUnsaved((edited || Boolean(name)) && !update.isPending, props.setUnsaved);
   const files = useAttachFiles(list.id);
   const { dropping, ...incomingFiles } = useIncomingFiles(
     item === undefined ? undefined : (incoming) => void files.attach(item.id, attachable(incoming)),
@@ -380,7 +387,13 @@ export function ItemForm(props: ItemFormProps) {
       ) : null}
       <DialogFooter className="flex-row items-center">
         {item === undefined ? null : (
-          <CopyOrDelete list={list} item={item} duplication={duplication} onClose={onClose} />
+          <CopyOrDelete
+            list={list}
+            item={item}
+            duplication={duplication}
+            onLeave={props.onLeave}
+            onClose={onClose}
+          />
         )}
         <Button
           type="submit"

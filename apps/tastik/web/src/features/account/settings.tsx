@@ -151,7 +151,9 @@ export function AccountFooter({
         }`}
         loading={signOut.isPending}
         onClick={() =>
-          signOut.mutate(undefined, { onSettled: () => void navigate({ to: "/welcome" }) })
+          signOut.mutate(undefined, {
+            onSettled: () => void navigate({ to: "/welcome", ignoreBlocker: true }),
+          })
         }
       >
         <LogOutIcon aria-hidden="true" />
@@ -203,7 +205,7 @@ function ProfilePanel() {
       <SettingsSection title={t("account.danger")} danger>
         <DeleteAccount
           triggerVariant="destructive"
-          afterLeaving={() => navigate({ to: "/welcome", replace: true })}
+          afterLeaving={() => navigate({ to: "/welcome", replace: true, ignoreBlocker: true })}
           row={(trigger) => (
             <SettingsRow
               icon={<Trash2Icon />}

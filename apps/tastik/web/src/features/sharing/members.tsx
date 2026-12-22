@@ -276,7 +276,7 @@ export function LeaveList({
             () => true,
             () => false,
           );
-          if (left) await navigate({ to: "/" });
+          if (left) await navigate({ to: "/", ignoreBlocker: true });
         }}
       />
       {leaving.isError ? (

@@ -133,6 +133,7 @@ export function createTastikRouter(
     void router.navigate({
       to: "/sign-in",
       search: { next: router.state.location.href, ended: true },
+      ignoreBlocker: true,
     });
   }
   function redirectFor(error: unknown) {
@@ -143,7 +144,11 @@ export function createTastikRouter(
       screen() !== "paywall" &&
       !isSignedOutScreen(screen())
     ) {
-      void router.navigate({ to: "/subscribe", search: { next: router.state.location.href } });
+      void router.navigate({
+        to: "/subscribe",
+        search: { next: router.state.location.href },
+        ignoreBlocker: true,
+      });
     }
   }
   forgetLastListOnceGone(context);
