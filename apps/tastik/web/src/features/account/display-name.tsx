@@ -1,6 +1,6 @@
 import { useChangeName, useSession } from "@tastik/client";
 import { changeNameSchema } from "@quintal/auth/contracts";
-import { useForm, useStore } from "@tanstack/react-form";
+import { useForm, useSelector } from "@tanstack/react-form";
 import { useState } from "react";
 import { useLanguage } from "../../language.tsx";
 import { UserIcon } from "../../ui/icons.ts";
@@ -25,7 +25,7 @@ export function DisplayNameForm({
     validators: { onSubmit: changeNameSchema },
     onSubmit: ({ value }) => changeName.mutate(value, { onSuccess: onSaved }),
   });
-  const refused = useStore(form.store, (state) => hasError(state.fieldMeta.name));
+  const refused = useSelector(form.store, (state) => hasError(state.fieldMeta.name));
   const problem = refused
     ? t("signIn.error.invalid_name")
     : changeName.isError

@@ -7,8 +7,8 @@ import { deleteAccountMutationOptions, sessionQueryOptions } from "./session.ts"
 test("deleting the account leaves the screens signed out with nothing cached", async () => {
   const queryClient = new QueryClient();
   const client = createLocalTastikClient({ lists: [{ name: "Packing", kind: "simple" }] });
-  await queryClient.fetchQuery(listsQueryOptions(client));
-  await queryClient.fetchQuery(sessionQueryOptions(client));
+  await queryClient.query(listsQueryOptions(client));
+  await queryClient.query(sessionQueryOptions(client));
   await queryClient
     .getMutationCache()
     .build(queryClient, deleteAccountMutationOptions(client))

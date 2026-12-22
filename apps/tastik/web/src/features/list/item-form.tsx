@@ -16,7 +16,7 @@ import {
   type Item,
   type ListDetail,
 } from "@tastik/contracts";
-import { useForm, useStore } from "@tanstack/react-form";
+import { useForm, useSelector } from "@tanstack/react-form";
 import { useRef, useState } from "react";
 import { useLanguage } from "../../language.tsx";
 import { saveFailure } from "../saving.ts";
@@ -109,8 +109,8 @@ const numberFields = { stepper: ["count", "step"], calculator: ["amount", "count
 
 function KindFields({ form }: { form: ItemFormApi }) {
   const { t, locale } = useLanguage();
-  const kind = useStore(form.store, (state) => state.values.kind);
-  const invalidNumber = useStore(form.store, (state) =>
+  const kind = useSelector(form.store, (state) => state.values.kind);
+  const invalidNumber = useSelector(form.store, (state) =>
     kind === "stepper" || kind === "calculator"
       ? numberFields[kind].some((field) => hasError(state.fieldMeta[field]))
       : false,

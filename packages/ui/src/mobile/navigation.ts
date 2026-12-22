@@ -32,7 +32,7 @@ export function stackOptions({
 }): NativeStackNavigationOptions {
   const bar = device.platform === "ios" ? {} : { backgroundColor: colors.background };
   return {
-    headerLargeTitle: true,
+    headerLargeTitleEnabled: true,
     headerShadowVisible: false,
     headerBackButtonDisplayMode: "minimal",
     headerStyle: bar,
@@ -121,7 +121,7 @@ export function sheetOptions({
   return {
     title,
     presentation: "modal",
-    headerLargeTitle: false,
+    headerLargeTitleEnabled: false,
     headerLeft: close,
     ...(device.platform === "ios" ? {} : { headerStyle: { backgroundColor: surface } }),
     contentStyle: { backgroundColor: surface },

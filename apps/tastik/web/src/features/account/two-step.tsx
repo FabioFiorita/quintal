@@ -10,7 +10,7 @@ import {
   twoFactorCodeSchema,
   type TwoFactorSetup,
 } from "@quintal/auth/contracts";
-import { useForm, useStore } from "@tanstack/react-form";
+import { useForm, useSelector } from "@tanstack/react-form";
 import { useState } from "react";
 import { useLanguage } from "../../language.tsx";
 import { QrCode } from "../../ui/qr-code.tsx";
@@ -130,7 +130,7 @@ function PasswordStep({
       else setUp.mutate(value, { onSuccess: onSetUp });
     },
   });
-  const refused = useStore(form.store, (state) => hasError(state.fieldMeta.password));
+  const refused = useSelector(form.store, (state) => hasError(state.fieldMeta.password));
   const failure = [setUp, turnOff].find((mutation) => mutation.isError)?.error;
   const problem = refused
     ? t("signIn.error.wrong_password")
@@ -198,7 +198,7 @@ function CodeStep({
     validators: { onSubmit: twoFactorCodeSchema },
     onSubmit: ({ value }) => confirm.mutate(value, { onSuccess: onConfirmed }),
   });
-  const refused = useStore(form.store, (state) => hasError(state.fieldMeta.code));
+  const refused = useSelector(form.store, (state) => hasError(state.fieldMeta.code));
   const problem = refused
     ? t("signIn.error.wrong_code")
     : confirm.isError

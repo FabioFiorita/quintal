@@ -102,10 +102,10 @@ test("after the purchase, the list is made once and is ready to open", async () 
   await device.save(groceries);
   client.subscribe();
   const options = madeStarterListQueryOptions(client, queryClient, device, "account");
-  const made = await queryClient.fetchQuery(options);
+  const made = await queryClient.query(options);
   expect(queryClient.getQueryData(listKey(made!.id))).toEqual(made);
   await queryClient.resetQueries({ queryKey: options.queryKey });
-  expect(await queryClient.fetchQuery(options)).toBeNull();
+  expect(await queryClient.query(options)).toBeNull();
   expect(await client.listLists()).toHaveLength(1);
 });
 
@@ -116,7 +116,7 @@ test("a list the account can never make is forgotten instead of tried on every o
   client.subscribe();
   client.failNext("createStarterList", new TastikApiError(400, { error: "invalid_input" }));
   const options = madeStarterListQueryOptions(client, queryClient, device, "account");
-  await expect(queryClient.fetchQuery(options)).rejects.toThrow("invalid_input");
+  await expect(queryClient.query(options)).rejects.toThrow("invalid_input");
   expect(await device.saved()).toBeNull();
   expect(await client.listLists()).toEqual([]);
 });

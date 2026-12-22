@@ -1,6 +1,6 @@
 import { useDeleteTag, useRenameTag } from "@tastik/client";
 import { renameTagSchema, type ListDetail, type Tag } from "@tastik/contracts";
-import { useForm, useStore } from "@tanstack/react-form";
+import { useForm, useSelector } from "@tanstack/react-form";
 import { useState } from "react";
 import { useLanguage } from "../../language.tsx";
 import { Confirm } from "../../ui/confirm.tsx";
@@ -120,7 +120,7 @@ function RenameTag({
     onSubmit: ({ value }) =>
       rename.mutate({ listId, tagId: tag.id, name: value.name }, { onSuccess: onDone }),
   });
-  const invalid = useStore(form.store, (state) => hasError(state.fieldMeta.name));
+  const invalid = useSelector(form.store, (state) => hasError(state.fieldMeta.name));
 
   return (
     <>

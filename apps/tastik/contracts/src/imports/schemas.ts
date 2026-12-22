@@ -69,7 +69,7 @@ const v4ListSchema = z
     updatedAt: timestamp,
   })
   .refine((list) => list.kind === "multi" || list.items.every((item) => item.kind === list.kind), {
-    message: "invalid_input",
+    error: "invalid_input",
     path: ["items"],
   });
 
@@ -83,7 +83,7 @@ export const v4ImportPayloadSchema = z
   .refine(
     (payload) =>
       payload.lists.reduce((total, list) => total + list.items.length, 0) <= limits.importedItems,
-    { message: "invalid_input", path: ["lists"] },
+    { error: "invalid_input", path: ["lists"] },
   )
   .describe(`At most ${limits.importedItems} items in all.`);
 

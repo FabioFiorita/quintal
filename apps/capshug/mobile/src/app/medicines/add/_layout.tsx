@@ -5,7 +5,7 @@ import { useIntegrations } from "../../../integrations/provider.ts";
 import { headingFont } from "../../../ui/font.ts";
 import { useLanguage, useSheets, useStackOptions } from "../../../ui/index.ts";
 
-export const unstable_settings = { initialRouteName: "index" };
+export const unstable_settings = { anchor: "index" };
 
 export default function AddMedicineLayout() {
   const { t, locale } = useLanguage();

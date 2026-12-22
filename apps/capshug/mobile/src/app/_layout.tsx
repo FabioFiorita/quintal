@@ -45,7 +45,7 @@ import {
   useStackOptions,
 } from "../ui/index.ts";
 
-export const unstable_settings = { initialRouteName: "(tabs)" };
+export const unstable_settings = { anchor: "(tabs)" };
 
 const sheetsOverFirstScreen = ["/account"] as const;
 
@@ -126,16 +126,16 @@ function Navigator() {
             <Stack.Protected guard={signsIn} redirectTo={firstScreen}>
               <Stack.Screen
                 name="sign-in"
-                options={{ title: t("signIn.title"), headerLargeTitle: false }}
+                options={{ title: t("signIn.title"), headerLargeTitleEnabled: false }}
                 listeners={{ focus: () => analytics.screenViewed({ screen: "sign-in", locale }) }}
               />
               <Stack.Screen
                 name="forgot-password"
-                options={{ title: t("forgot.title"), headerLargeTitle: false }}
+                options={{ title: t("forgot.title"), headerLargeTitleEnabled: false }}
               />
               <Stack.Screen
                 name="two-step-code"
-                options={{ title: t("twoStep.title"), headerLargeTitle: false }}
+                options={{ title: t("twoStep.title"), headerLargeTitleEnabled: false }}
               />
             </Stack.Protected>
             <Stack.Protected guard={confirmsEmail} redirectTo={firstScreen}>
@@ -157,7 +157,7 @@ function Navigator() {
               />
               <Stack.Screen
                 name="privacy"
-                options={{ title: t("privacy.title"), headerLargeTitle: false }}
+                options={{ title: t("privacy.title"), headerLargeTitleEnabled: false }}
                 listeners={{ focus: () => analytics.screenViewed({ screen: "privacy", locale }) }}
               />
             </Stack.Protected>
@@ -246,7 +246,7 @@ function Navigator() {
               />
               <Stack.Screen
                 name="import"
-                options={{ title: "", headerLargeTitle: false, gestureEnabled: false }}
+                options={{ title: "", headerLargeTitleEnabled: false, gestureEnabled: false }}
                 listeners={{ focus: () => analytics.screenViewed({ screen: "import", locale }) }}
               />
               <Stack.Screen

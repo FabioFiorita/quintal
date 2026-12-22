@@ -3,5 +3,5 @@ import type { NativeStackNavigationOptions } from "expo-router";
 export const onboardingRoute = {
   headerShown: false,
   title: "",
-  headerLargeTitle: false,
+  headerLargeTitleEnabled: false,
 } as const satisfies NativeStackNavigationOptions;

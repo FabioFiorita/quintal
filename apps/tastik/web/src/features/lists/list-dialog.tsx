@@ -20,7 +20,7 @@ import {
   type ListIcon,
   type ListKind,
 } from "@tastik/contracts";
-import { useForm, useStore } from "@tanstack/react-form";
+import { useForm, useSelector } from "@tanstack/react-form";
 import { useNavigate } from "@tanstack/react-router";
 import { useId, useRef, useState, type RefObject } from "react";
 import { useIntegrations } from "../../integrations/index.tsx";
@@ -204,8 +204,8 @@ function useListForm({ list, aiFeatures, field, onDone }: ListFormProps) {
       creation.create(newList(value));
     },
   });
-  const way = useStore(form.store, (state) => state.values.way);
-  const description = useStore(form.store, (state) => state.values.description);
+  const way = useSelector(form.store, (state) => state.values.way);
+  const description = useSelector(form.store, (state) => state.values.description);
   const dictation = useDictationField({
     text: description,
     onText: (heard) => form.setFieldValue("description", heard),
@@ -338,7 +338,7 @@ function LookFields({ form }: { form: ListFormApi }) {
 
 function SettingFields({ form }: { form: ListFormApi }) {
   const { t } = useLanguage();
-  const applies = listSettingsFor(useStore(form.store, (state) => state.values.kind));
+  const applies = listSettingsFor(useSelector(form.store, (state) => state.values.kind));
   if (!applies.hideCheckboxes && !applies.showTotal) return null;
   return (
     <div className="grid gap-4">

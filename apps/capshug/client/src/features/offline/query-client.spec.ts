@@ -10,8 +10,8 @@ const newId = () => crypto.randomUUID();
 test("when the server says nobody is signed in, the phone forgets the session and the account's data", async () => {
   const client = createLocalCapshugClient({ newId });
   const queryClient = createCapshugQueryClient(client);
-  await queryClient.fetchQuery(sessionQueryOptions(client));
-  await queryClient.fetchQuery(medicinesQueryOptions(client));
+  await queryClient.query(sessionQueryOptions(client));
+  await queryClient.query(medicinesQueryOptions(client));
 
   client.failNext("resendVerification", new CapshugApiError(401, { error: "not_signed_in" }));
   await expect(
@@ -29,7 +29,7 @@ test("when the server says nobody is signed in, the phone forgets the session an
 test("any other failure keeps the session", async () => {
   const client = createLocalCapshugClient({ newId });
   const queryClient = createCapshugQueryClient(client);
-  await queryClient.fetchQuery(sessionQueryOptions(client));
+  await queryClient.query(sessionQueryOptions(client));
 
   client.failNext("resendVerification", new CapshugApiError(429, { error: "too_many_requests" }));
   await expect(

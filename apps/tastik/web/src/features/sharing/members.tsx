@@ -9,7 +9,7 @@ import {
 } from "@tastik/client";
 import { inviteSchema, type Invitation, type ListDetail, type Member } from "@tastik/contracts";
 import { useNavigate } from "@tanstack/react-router";
-import { useForm, useStore } from "@tanstack/react-form";
+import { useForm, useSelector } from "@tanstack/react-form";
 import { useState } from "react";
 import { useIntegrations } from "../../integrations/index.tsx";
 import { useLanguage } from "../../language.tsx";
@@ -84,7 +84,7 @@ function InviteForm({ listId }: { listId: string }) {
     },
   });
   const pending = usePendingInvitations(listId).data;
-  const refused = useStore(form.store, (state) => hasError(state.fieldMeta.email));
+  const refused = useSelector(form.store, (state) => hasError(state.fieldMeta.email));
 
   if (account && !account.emailVerified) {
     return <p className="text-sm text-muted-foreground">{t("sharing.verifyFirst")}</p>;

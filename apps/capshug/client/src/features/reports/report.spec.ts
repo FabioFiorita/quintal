@@ -28,16 +28,16 @@ test("taking a dose or adding a refill refreshes every cached report", async () 
   const own = { period: "month", medicineId: made.id } as const;
   const invalidated = () =>
     [week, own].map((query) => queryClient.getQueryState(reportKey(query))?.isInvalidated);
-  await queryClient.fetchQuery(reportQueryOptions(client, week));
-  await queryClient.fetchQuery(reportQueryOptions(client, own));
+  await queryClient.query(reportQueryOptions(client, week));
+  await queryClient.query(reportQueryOptions(client, own));
   const [dose] = (await client.day("2026-12-04")).groups.flatMap(({ doses }) => doses);
   await run(takeDosesMutationOptions(client), {
     doses: [{ id: dose!.id, version: dose!.version }],
     takenAt: start,
   });
   expect(invalidated()).toEqual([true, true]);
-  expect((await queryClient.fetchQuery(reportQueryOptions(client, week))).outcomes.onTime).toBe(1);
-  await queryClient.fetchQuery(reportQueryOptions(client, own));
+  expect((await queryClient.query(reportQueryOptions(client, week))).outcomes.onTime).toBe(1);
+  await queryClient.query(reportQueryOptions(client, own));
   expect(invalidated()).toEqual([false, false]);
   await run(recordStockMutationOptions(client), {
     medicineId: made.id,

@@ -147,9 +147,7 @@ export function ItemAttachments({ listId, itemId }: { listId: string; itemId: st
   async function open(attachment: Attachment) {
     setProblem(null);
     try {
-      const file = await queryClient.fetchQuery(
-        attachmentFileQueryOptions(client, listId, attachment),
-      );
+      const file = await queryClient.query(attachmentFileQueryOptions(client, listId, attachment));
       const uri = await device.keep(file, attachment.name);
       if (isImage(attachment)) setViewing({ attachment, uri });
       else await device.share(uri, attachment.type);
@@ -265,7 +263,7 @@ function AttachmentPreview({ listId, attachment }: { listId: string; attachment:
     queryKey: ["tastik", "attachment-thumbnail-on-device", attachment.id],
     queryFn: async () =>
       device.keep(
-        await queryClient.fetchQuery(attachmentThumbnailQueryOptions(client, listId, attachment)),
+        await queryClient.query(attachmentThumbnailQueryOptions(client, listId, attachment)),
         `${attachment.id}-thumbnail`,
       ),
     enabled: hasThumbnail(attachment),

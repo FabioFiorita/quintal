@@ -21,7 +21,7 @@ export const onboardingEventSchemas = {
     })
     .refine(({ step, answer }) => answer === undefined || step === foundUsQuestion.id, {
       path: ["answer"],
-      message: `Only ${foundUsQuestion.id} sends its answer to analytics; every other answer stays on the device.`,
+      error: `Only ${foundUsQuestion.id} sends its answer to analytics; every other answer stays on the device.`,
     }),
   onboarding_account_completed: z.object({
     flow: codeSchema,

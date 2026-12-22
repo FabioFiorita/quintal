@@ -6,12 +6,15 @@ export async function starterListJustMade(services: TastikServices) {
   const { client, queryClient, starterList } = services;
   const session = await currentSession(services);
   if (!session) return undefined;
-  const subscription = await queryClient.ensureQueryData(subscriptionQueryOptions(client));
+  const subscription = await queryClient.query({
+    ...subscriptionQueryOptions(client),
+    staleTime: "static",
+  });
   if (!subscription.active) return undefined;
   const options = madeStarterListQueryOptions(client, queryClient, starterList, session.account.id);
   if (queryClient.getQueryData(options.queryKey) !== undefined) return undefined;
   try {
-    return (await queryClient.fetchQuery(options)) ?? undefined;
+    return (await queryClient.query(options)) ?? undefined;
   } catch {
     return undefined;
   }

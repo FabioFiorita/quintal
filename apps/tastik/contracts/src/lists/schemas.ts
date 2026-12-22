@@ -140,7 +140,7 @@ const invalidUrlCode = "invalid_url";
 
 export const nameSchema = spacedTextSchema
   .refine((value) => value.length >= 1 && value.length <= limits.nameLength, {
-    message: invalidNameCode,
+    error: invalidNameCode,
   })
   .describe(`Trimmed and whitespace-collapsed before the 1–${limits.nameLength} character check.`);
 
@@ -153,7 +153,7 @@ const url = z
   .trim()
   .max(limits.urlLength)
   .refine((value) => /^https?:\/\/\S+$/i.test(value) && URL.canParse(value), {
-    message: invalidUrlCode,
+    error: invalidUrlCode,
   })
   .nullable()
   .describe("An http or https link; null for none.");

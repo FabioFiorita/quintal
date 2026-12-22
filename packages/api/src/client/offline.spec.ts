@@ -33,7 +33,7 @@ test("refuses to start when nothing can send a change the product queues", () =>
 test("loading tries again quietly when the connection fails, and never when the server refuses", async () => {
   const queryClient = createOfflineQueryClient(product, { checkSession, changes: [send] });
   const load = (queryFn: () => Promise<string>) =>
-    queryClient.fetchQuery({ queryKey: ["example", queryFn], queryFn, retryDelay: 0 });
+    queryClient.query({ queryKey: ["example", queryFn], queryFn, retryDelay: 0 });
   const weak = vi.fn(() => Promise.resolve("loaded"));
   weak.mockRejectedValueOnce(new TypeError("Network request failed"));
   await expect(load(weak)).resolves.toBe("loaded");

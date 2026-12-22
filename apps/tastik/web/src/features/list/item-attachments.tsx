@@ -90,9 +90,7 @@ export function ItemAttachments({
   async function download(attachment: Attachment) {
     setProblem(null);
     try {
-      const file = await queryClient.fetchQuery(
-        attachmentFileQueryOptions(client, list.id, attachment),
-      );
+      const file = await queryClient.query(attachmentFileQueryOptions(client, list.id, attachment));
       saveFile(file, attachment.name);
     } catch (error) {
       setProblem(openFailure(t, error));

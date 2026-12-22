@@ -34,7 +34,7 @@ function usePermissionChanged() {
     Promise.all([
       queryClient.invalidateQueries({ queryKey: notificationPermissionKey }),
       queryClient.invalidateQueries({ queryKey: criticalAlertsKey }),
-      queryClient.fetchQuery(alarmAccessQuery(alarms)),
+      queryClient.query(alarmAccessQuery(alarms)),
     ]);
 }
 
