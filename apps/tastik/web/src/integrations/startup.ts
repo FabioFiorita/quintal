@@ -6,6 +6,7 @@ import type { Locale } from "@tastik/i18n";
 import type { Analytics } from "./analytics/events.ts";
 import { errorContextSchema, type ErrorReporting } from "./error-reporting/reports.ts";
 import type { PaywallInPage, Purchases } from "./purchases/paywall.ts";
+import { createRevenueCatPurchases } from "./purchases/revenuecat.ts";
 import { browserSpeech } from "./speech.ts";
 
 export interface Integrations {
@@ -43,9 +44,8 @@ async function analyticsAndErrorsInThePage() {
 
 const previewOffering = import.meta.env.VITE_REVENUECAT_PREVIEW_OFFERING?.trim() || undefined;
 
-async function revenueCatOr(key: string, locale: Locale, local: () => PaywallInPage) {
+function revenueCatOr(key: string, locale: Locale, local: () => PaywallInPage) {
   if (key === "") return local();
-  const { createRevenueCatPurchases } = await import("./purchases/revenuecat.ts");
   return createRevenueCatPurchases(key, { locale, previewOffering });
 }
 
@@ -104,15 +104,12 @@ async function integrationsFor({
     };
     return {
       ...inThePage,
-      purchases: await revenueCatOr(revenueCatKey, locale, () => local.purchases),
+      purchases: revenueCatOr(revenueCatKey, locale, () => local.purchases),
       speech: speech.speech,
     };
   }
   if (integrations === "development") {
-    const [{ read, ...inThePage }, { createRevenueCatPurchases }] = await Promise.all([
-      analyticsAndErrorsInThePage(),
-      import("./purchases/revenuecat.ts"),
-    ]);
+    const { read, ...inThePage } = await analyticsAndErrorsInThePage();
     window.__tastik = read;
     return {
       ...inThePage,
@@ -127,11 +124,9 @@ async function integrationsFor({
   const [
     { createAnalytics, eventSchemas },
     { createPostHogAnalytics, createPostHogErrorReporting },
-    { createRevenueCatPurchases },
   ] = await Promise.all([
     import("./analytics/events.ts"),
     import("@quintal/integrations/web/posthog"),
-    import("./purchases/revenuecat.ts"),
   ]);
   return {
     analytics: createPostHogAnalytics(createAnalytics, key, eventSchemas, { keepVisitor: true }),
