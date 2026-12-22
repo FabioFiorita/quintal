@@ -408,6 +408,7 @@ describe("a list on the phone", () => {
     await page.getByRole("button", { name: "Select items" }).click();
     const logo = page.getByRole("checkbox", { name: "Select Logo" });
     await expect.element(logo).not.toBeChecked();
+    expect(page.getByRole("button", { name: "Select Logo" }).query()).toBeNull();
     await logo.click();
     await expect.element(logo).toBeChecked();
     await page.getByRole("button", { name: "Duplicate" }).click();
