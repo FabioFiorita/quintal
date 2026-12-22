@@ -28,17 +28,17 @@ describe("an organized item", () => {
     [
       "comprar tinta branca, a mesma marca da última vez, 3,6 litros",
       "comprar tinta branca",
-      { name: "Comprar tinta branca", notes: "A mesma marca da última vez, 3,6 litros" },
+      { name: "Comprar tinta branca", notes: "a mesma marca da última vez, 3,6 litros" },
     ],
     [
       "for the party on Saturday buy a big cake",
       "Big cake",
-      { name: "Big cake", notes: "For the party on Saturday buy a big cake" },
+      { name: "Big cake", notes: "for the party on Saturday buy a big cake" },
     ],
     [
       "Paint the bedroom wall blue",
       "Paint the bedroom",
-      { name: "Paint the bedroom", notes: "Wall blue" },
+      { name: "Paint the bedroom", notes: "wall blue" },
     ],
     [
       "Rent - 1,200 due to the landlord",
@@ -50,6 +50,23 @@ describe("an organized item", () => {
       "Set the fridge to",
       { name: "Set the fridge to", notes: "-5 degrees" },
     ],
+    [
+      "wifi password for the beach house: sunny2024",
+      "wifi password",
+      { name: "Wifi password", notes: "for the beach house: sunny2024" },
+    ],
+    [
+      "sunny2024 is the wifi password",
+      "sunny2024",
+      { name: "sunny2024", notes: "is the wifi password" },
+    ],
+    [
+      "learn .NET basics before the course",
+      "learn",
+      { name: "Learn", notes: ".NET basics before the course" },
+    ],
+    ["Call the painter back tomorrow", "Call Call the painter", undefined],
+    ["Buy 5 boxes of tea bags", "Buy 5% boxes", undefined],
     ["Call the painter back tomorrow", "Call the paint", undefined],
     ["Call the painter back tomorrow", "Call the painter back tomorrow", undefined],
     ["Call the painter back tomorrow", " … ", undefined],
@@ -60,6 +77,16 @@ describe("an organized item", () => {
       "Read https://example.com/a_(b), before Monday",
       null,
       { name: "Read, before Monday", url: "https://example.com/a_(b)" },
+    ],
+    [
+      'Buy "Dune" "Emma" .5 kg, foo() https://example.com/?q=[a].',
+      null,
+      { name: 'Buy "Dune" "Emma" .5 kg, foo().', url: "https://example.com/?q=[a]" },
+    ],
+    [
+      "Watch the film (https://example.com/film) tonight",
+      null,
+      { name: "Watch the film tonight", url: "https://example.com/film" },
     ],
     ["https://example.com/only", null, undefined],
     ["Look at https://example.com/very-long…", null, undefined],
@@ -113,6 +140,9 @@ describe("an organized item", () => {
         new Set(wordsOf(`${entry.name} ${entry.notes} ${entry.url ?? ""}`));
       expect(text(after), `${name} | ${title}`).toEqual(text(before));
       expect(after.notes.endsWith(notes)).toBe(true);
+      const written = `${name} ${notes}`;
+      for (const kept of after.notes.match(/[\p{L}\p{N}]+/gu) ?? [])
+        expect(written).toContain(kept);
     }
   });
 });
@@ -126,6 +156,7 @@ test.each([
   ["Compare https://a.example.com", "https://b.example.com", "Compare"],
   ["Look at https://example.com/very-long…", null, "Look at"],
   ["Order at www.example.com or example.com/shop", null, "Order at or"],
+  ["Clinic vet.com?token=abc or vet.com:8443/a or пример.рф/путь", null, "Clinic or or"],
   ["Milk 3.50/kg and/or 2.5 l", null, "Milk 3.50/kg and/or 2.5 l"],
 ])("no link in %j is ever sent", (name, url, sent) => {
   expect(textToOrganize({ name, url })).toBe(sent);

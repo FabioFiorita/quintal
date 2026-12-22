@@ -17,12 +17,12 @@ type Organizable = Pick<Item, "id" | "version" | "name" | "notes" | "url" | "tag
 const shortNameWords = 3;
 const cutMark = "…";
 const word = /[\p{L}\p{M}\p{N}]+(?:[.,'’:/@_-][\p{L}\p{M}\p{N}]+)*/gu;
-const symbol = /[^\p{L}\p{M}\p{N}\p{P}\s]/gu;
+const symbol = /[^\p{L}\p{M}\p{N}\p{P}\s]|%/gu;
 const link = /https?:\/\/[^\s<>"…]+/i;
-const anyLink = /(?:[a-z][a-z\d+.-]*:\/\/|www\.)\S+|\S+\.[a-z]{2,}\/\S*/gi;
-const afterLink = /(?:[.,;:!?'\]}]|(?<!\([^)]*)\))+$/;
-const emptyBrackets = /\(\s*\)|\[\s*\]|<\s*>|"\s*"/g;
-const leadingMarks = /^(?:\s|[,;:.](?!\d)|[–—-]+(?=\s|$))+/;
+const anyLink = /(?:[a-z][a-z\d+.-]*:\/\/|www\.)\S+|\S+\.\p{L}{2,}(?:[/#]|\?(?=\S)|:(?=\d))\S*/giu;
+const afterLink = /(?:[.,;:!?'}]|(?<!\([^)]*)\)|(?<!\[[^\]]*)\])+$/;
+const closing: Record<string, string> = { "(": ")", "[": "]", "<": ">", '"': '"' };
+const leadingMarks = /^(?:\s|[,;:](?!\d)|\.(?![\p{L}\d])|[–—-]+(?=\s|$))+/u;
 const trailingMarks = /[\s,;:–—-]+$/;
 
 function wordsIn(text: string) {
@@ -34,7 +34,20 @@ function onOneLine(text: string) {
 }
 
 function capitalized(text: string) {
-  return /^(?:.\p{Lu}|https?:)/u.test(text) ? text : text.charAt(0).toUpperCase() + text.slice(1);
+  return /^(?:.\p{Lu}|https?:|\S*\d)/u.test(text)
+    ? text
+    : text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+function joined(start: string, end: string) {
+  const [before, after] = [start.trimEnd(), end.trimStart()];
+  const opened = before.slice(-1);
+  if (opened !== "" && closing[opened] === after.charAt(0)) {
+    return joined(before.slice(0, -1), after.slice(1));
+  }
+  if (before === "") return after.replace(leadingMarks, "");
+  if (after === "") return before.replace(trailingMarks, "");
+  return /^[,;:.!?)](?:\s|$)/.test(after) ? `${before}${after}` : `${before} ${after}`;
 }
 
 function withoutLink({ name, url }: Pick<Item, "name" | "url">) {
@@ -43,11 +56,7 @@ function withoutLink({ name, url }: Pick<Item, "name" | "url">) {
   if (!found || name[found.index + found[0].length] === cutMark) return whole;
   const address = found[0].replace(afterLink, "");
   if (!URL.canParse(address) || (url !== null && url !== address)) return whole;
-  const around = `${name.slice(0, found.index)} ${name.slice(found.index + address.length)}`;
-  const text = onOneLine(around.replace(emptyBrackets, " "))
-    .replace(/\s+(?=[,;:.!?)])/g, "")
-    .replace(leadingMarks, "")
-    .replace(trailingMarks, "");
+  const text = joined(name.slice(0, found.index), name.slice(found.index + address.length));
   return wordsIn(text).length === 0 ? whole : { text, url: address };
 }
 
@@ -91,15 +100,24 @@ function startsWithTitle(text: string, title: string) {
   return kept === wordsIn(text).join(" ") ? { name, details } : undefined;
 }
 
+function holdsEvery(available: readonly string[], used: readonly string[]) {
+  const left = [...available];
+  return used.every((one) => {
+    const at = left.indexOf(one);
+    if (at >= 0) left.splice(at, 1);
+    return at >= 0;
+  });
+}
+
 function split(text: string, suggested: string) {
   const title = onOneLine(suggested).replace(trailingMarks, "");
   const titleWords = wordsIn(title);
   const textWords = wordsIn(text);
   if (titleWords.length === 0 || titleWords.length >= textWords.length) return undefined;
-  if (titleWords.some((used) => !textWords.includes(used))) return undefined;
+  if (!holdsEvery(textWords, titleWords)) return undefined;
   if (title.match(symbol)?.some((used) => !text.includes(used))) return undefined;
   const parts = startsWithTitle(text, title) ?? { name: title, details: text };
-  return { name: capitalized(parts.name), details: capitalized(parts.details) };
+  return { name: capitalized(parts.name), details: parts.details };
 }
 
 function withDetails(notes: string, details: string, text: string) {
@@ -164,11 +182,15 @@ function holdsEdit(item: Item | undefined, edit: ItemEdit) {
 }
 
 export function savedChanges(
-  { items }: Pick<ListDetail, "items">,
+  { items, tags }: Pick<ListDetail, "items" | "tags">,
   changes: readonly OrganizedItems["changes"][number][],
 ) {
   const listed = new Map(items.map((item) => [item.id, item]));
-  return changes.filter(({ edit }) => holdsEdit(listed.get(edit.id), edit));
+  const tagIds = new Set(tags.map(({ id }) => id));
+  return changes.filter(({ edit }) => {
+    const tagDeleted = edit.tagId != null && !tagIds.has(edit.tagId);
+    return holdsEdit(listed.get(edit.id), tagDeleted ? { ...edit, tagId: null } : edit);
+  });
 }
 
 export function editsNotSaved({ items }: Pick<ListDetail, "items">, edits: readonly ItemEdit[]) {

@@ -18,6 +18,8 @@ import { useAiConsent, useAiFeatures } from "../ai/consent.tsx";
 import { saveFailure } from "../saving.ts";
 import { OrganizeDialog } from "./dialog.tsx";
 
+type OrganizeRun = ReturnType<typeof organizeRun>;
+
 interface Organize {
   readonly open?: (itemId?: string) => void;
   readonly dismiss: () => void;
@@ -39,26 +41,27 @@ export function OrganizeProvider({ list, children }: { list: ListDetail; childre
     run: 0,
     open: false,
   });
-  const [asking, setAsking] = useState(false);
-  const run = asking ? organizeRun(list) : undefined;
+  const [asking, setAsking] = useState<{ open: boolean; run?: OrganizeRun }>({ open: false });
+  const { run } = asking;
 
   function show(itemId?: string) {
     setChosen(({ run }) => ({ itemId, run: run + 1, open: true }));
   }
 
   function open(itemId?: string) {
-    const { requests } = organizeRun(list, itemId);
+    const run = organizeRun(list, itemId);
+    const { requests } = run;
     if (requests === 0) show(itemId);
     else if (requests === 1) void consent.afterConsent(() => show(itemId));
-    else setAsking(true);
+    else setAsking({ open: true, run });
   }
 
   return (
     <OrganizeContext value={{ open: aiFeatures ? open : undefined, dismiss: undo.dismiss }}>
       {children}
       <Confirm
-        open={asking}
-        onOpenChange={setAsking}
+        open={asking.open}
+        onOpenChange={(open) => setAsking((asked) => ({ ...asked, open }))}
         title={t(run?.onlyFirst ? "organize.confirmFirst" : "organize.confirmTitle", {
           number: number(run?.items.length ?? 0),
         })}

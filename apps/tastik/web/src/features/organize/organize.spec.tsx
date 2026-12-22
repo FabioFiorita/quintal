@@ -104,6 +104,20 @@ describe.each([
     await expect.poll(names).toEqual(["Call Maria", "Milk", lamp]);
   });
 
+  test("Escape while the changes are being saved doesn't lose Undo", async () => {
+    const { client, names } = await openList(chores, (local) => local.ai.answer(answer));
+    await chooseInMenu(t("bulk.menu"), t("organize.items"));
+    const apply = button(t("organize.applyMany", { number: "2" }));
+    await expect.element(apply).toBeVisible();
+    const release = client.holdNext("bulkItems");
+    await apply.click();
+    await userEvent.keyboard("{Escape}");
+    await expect.element(dialog()).toBeVisible();
+    release();
+    await button(t("list.undoAdd")).click();
+    await expect.poll(names).toEqual([maria, "Milk", lamp]);
+  });
+
   test("an item someone changed meanwhile keeps their change, and the note says so", async () => {
     const { client, listId, items, names } = await openList(chores, (local) =>
       local.ai.answer(answer),

@@ -34,19 +34,28 @@ interface Opened {
 
 export function OrganizeDialog({ open, ...opened }: Opened & { open: boolean }) {
   const { t } = useLanguage();
+  const organizing = useOrganizing(opened.list, opened.itemId);
   return (
-    <Dialog open={open} onOpenChange={(next) => (next ? undefined : opened.onClose())}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => (next || organizing.accepting ? undefined : opened.onClose())}
+    >
       <DialogContent className="sm:max-w-lg" closeLabel={t("app.close")}>
-        <Organizing {...opened} />
+        <Organizing {...opened} organizing={organizing} />
       </DialogContent>
     </Dialog>
   );
 }
 
-function Organizing({ list, itemId, onClose, onOrganized }: Opened) {
+function Organizing({
+  list,
+  itemId,
+  onClose,
+  onOrganized,
+  organizing,
+}: Opened & { organizing: ReturnType<typeof useOrganizing> }) {
   const { t, locale } = useLanguage();
   const counted = organizeCounts(t, locale);
-  const organizing = useOrganizing(list, itemId);
   const { items, changes, readingError, requests, unread } = organizing;
   const oneItem = itemId !== undefined;
   useWhenReady(items.length > 0 ? list.id : undefined, organizing.read);

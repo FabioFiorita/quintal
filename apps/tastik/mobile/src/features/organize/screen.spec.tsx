@@ -140,7 +140,7 @@ describe("organizing on the phone", () => {
     await expect.element(page.getByText("Tap an item to leave it as it is.")).toBeVisible();
     await expect
       .element(
-        page.getByText("About the vet, she's at the new clinic on Main Street", { exact: true }),
+        page.getByText("about the vet, she's at the new clinic on Main Street", { exact: true }),
       )
       .toBeVisible();
     expect(await namesIn(client)).toEqual([maria, "Milk", lamp]);

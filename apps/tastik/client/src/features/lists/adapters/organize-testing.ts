@@ -6,7 +6,7 @@ import type { TastikClientSources } from "./local.ts";
 import { rejectsWith, testLimits } from "./testing.ts";
 
 const longName = "call Maria about the vet, she's at the new clinic on Main Street";
-const longNotes = "About the vet, she's at the new clinic on Main Street";
+const longNotes = "about the vet, she's at the new clinic on Main Street";
 
 export function testOrganize(
   name: string,
@@ -162,6 +162,7 @@ export function testOrganize(
         edits: [...changes.map(({ edit }) => edit), stranger],
       });
       expect(saved.items).toMatchObject([{ name: "Call Maria", tagId: null }]);
+      expect(savedChanges(saved, changes)).toEqual(changes);
       expect((await ana.getList(other.id)).items).toMatchObject([{ name: "Bread", version: 1 }]);
     });
 
