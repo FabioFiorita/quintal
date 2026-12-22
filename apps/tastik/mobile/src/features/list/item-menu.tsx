@@ -76,7 +76,7 @@ export function ItemMenu({
   }
 
   return (
-    <Sheet open={open} title={item.name} closeLabel={t("app.close")} onClose={onClose}>
+    <Sheet menu open={open} title={item.name} closeLabel={t("app.close")} onClose={onClose}>
       <SheetOption label={t("item.duplicate")} onPress={act(duplicate)} />
       {copies.map(({ label, text }) =>
         text === undefined ? null : (

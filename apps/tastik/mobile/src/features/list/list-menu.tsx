@@ -12,6 +12,7 @@ import { useState } from "react";
 import { Alert, View } from "react-native";
 import { Sheet, SheetOption, copyText, useLanguage } from "../../ui/index.ts";
 import { copyName } from "../lists/copy-name.ts";
+import { useLeaveScreenOf, useOpenList } from "../lists/open-list.ts";
 import { changeProblem } from "../lists/problems.ts";
 import { listActionChanges, listActions, type ListAction } from "./list-actions.ts";
 
@@ -21,15 +22,19 @@ export function ListMenu({
   onClose,
   onSelect,
   onProblem,
+  onDeleting,
 }: {
   detail: ListDetail;
   open: boolean;
   onClose: () => void;
   onSelect: () => void;
   onProblem: (problem: string | undefined) => void;
+  onDeleting: (deleting: boolean) => void;
 }) {
   const { t, locale } = useLanguage();
   const router = useRouter();
+  const openList = useOpenList();
+  const leaveScreen = useLeaveScreenOf(detail.id);
   const bulkItems = useBulkItems();
   const duplicateList = useDuplicateList();
   const deleteList = useDeleteList();
@@ -77,7 +82,7 @@ export function ListMenu({
     const copied = await duplicateList
       .mutateAsync({ listId: detail.id, copy: { id: newId(), name: copyName(t, detail.name) } })
       .catch((error: unknown) => onProblem(changeProblem(t, error, "app.unexpectedError")));
-    if (copied) router.navigate(`/lists/${copied.id}`);
+    if (copied) openList(copied.id);
   }
   function duplicate() {
     close();
@@ -96,14 +101,16 @@ export function ListMenu({
   }
   async function remove() {
     onProblem(undefined);
+    onDeleting(true);
     const deleted = await deleteList.mutateAsync(detail.id).then(
       () => true,
       (error: unknown) => {
+        onDeleting(false);
         onProblem(changeProblem(t, error, "app.unexpectedError"));
         return false;
       },
     );
-    if (deleted) router.dismissTo("/");
+    if (deleted) leaveScreen();
   }
   function askToDelete() {
     close();
@@ -114,7 +121,7 @@ export function ListMenu({
   }
 
   return (
-    <Sheet open={open} title={t("bulk.menu")} closeLabel={t("app.close")} onClose={close}>
+    <Sheet menu open={open} title={t("bulk.menu")} closeLabel={t("app.close")} onClose={close}>
       {owner ? (
         <SheetOption label={t("editList.title")} onPress={() => goTo(`/lists/${detail.id}/edit`)} />
       ) : null}

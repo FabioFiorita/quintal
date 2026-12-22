@@ -101,6 +101,7 @@ function FilesSection({
         </Text>
       ))}
       <Sheet
+        menu
         open={choosing}
         title={t("attachments.add")}
         closeLabel={t("app.close")}

@@ -252,6 +252,13 @@ function EditorMenu({ listId }: { listId: string }) {
   const list = useList(listId);
   if (!list.data) return null;
   return (
-    <ListMenu detail={list.data} open onClose={() => {}} onSelect={() => {}} onProblem={() => {}} />
+    <ListMenu
+      detail={list.data}
+      open
+      onClose={() => {}}
+      onSelect={() => {}}
+      onProblem={() => {}}
+      onDeleting={() => {}}
+    />
   );
 }

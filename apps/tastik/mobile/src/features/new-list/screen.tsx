@@ -36,7 +36,7 @@ export function NewListScreen() {
 
   function open(list: { id: string; kind: ListKind }) {
     analytics.listCreated(list.kind);
-    router.replace(`/lists/${list.id}`);
+    router.dismissTo(`/lists/${list.id}`);
   }
 
   function create() {

@@ -14,6 +14,7 @@ export {
   Pulse,
   Rise,
   ScanLine,
+  SideDrawer,
   useBeats,
   useLoop,
   WaitingBar,
@@ -75,4 +76,4 @@ export { Text } from "./text.tsx";
 export { TextField } from "./text-field.tsx";
 export { TextLink } from "./text-link.tsx";
 export { UpdateRequired } from "./update-required.tsx";
-export { readableWidth, useWideScreen } from "./wide-screen.ts";
+export { readableWidth, useRoomyScreen, useWideScreen } from "./wide-screen.ts";

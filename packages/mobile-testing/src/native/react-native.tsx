@@ -471,7 +471,7 @@ export function setPlatform(
   Platform.isPad = os === "ios" && pad;
 }
 
-type KeyboardEventName = "keyboardWillShow" | "keyboardWillHide";
+type KeyboardEventName = "keyboardWillShow" | "keyboardDidShow" | "keyboardWillHide";
 
 const keyboardListeners = new Map<KeyboardEventName, Set<() => void>>();
 
@@ -483,6 +483,10 @@ export const Keyboard = {
     return { remove: () => listeners.delete(listener) };
   },
 };
+
+export function findNodeHandle(view: unknown) {
+  return view === null ? null : 1;
+}
 
 export function keyboardListened(event: KeyboardEventName) {
   return (keyboardListeners.get(event)?.size ?? 0) > 0;

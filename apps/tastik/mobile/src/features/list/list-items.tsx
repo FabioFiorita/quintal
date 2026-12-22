@@ -10,7 +10,15 @@ import { stages, type Item, type ListDetail } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
 import type { ReactNode } from "react";
 import { View } from "react-native";
-import { AddedRow, ListScreen, ReorderScreen, Rows, Text, useLanguage } from "../../ui/index.ts";
+import {
+  AddedRow,
+  ListScreen,
+  ReorderScreen,
+  Rows,
+  Text,
+  useLanguage,
+  useWideScreen,
+} from "../../ui/index.ts";
 import { reordered, toggled } from "./list-actions.ts";
 import { ItemRow, SelectableRow } from "./rows.tsx";
 
@@ -46,6 +54,7 @@ export function ReorderableItems(props: ShownItems) {
   const tagged = useTagTitles(props);
   const board = detail.kind === "kanban";
   const manual = detail.preferences.itemSort.by === "manual";
+  const wide = useWideScreen();
   const tagNames = new Map<string | null, string>(detail.tags.map((tag) => [tag.id, tag.name]));
   const groups = board
     ? stageGroups(items).map((group) => ({
@@ -67,6 +76,7 @@ export function ReorderableItems(props: ShownItems) {
 
   return (
     <ReorderScreen
+      columns={wide && board}
       groups={groups}
       keyOf={(item) => item.id}
       onReorder={(group, from, to) =>

@@ -6,7 +6,10 @@ import {
   reportScroll,
   setPlatform,
 } from "@quintal/mobile-testing/react-native";
-import { setKeyboardVisible } from "@quintal/mobile-testing/react-native-keyboard-controller";
+import {
+  setKeyboardVisible,
+  setSheetBottom,
+} from "@quintal/mobile-testing/react-native-keyboard-controller";
 import { setSafeAreaInsets } from "@quintal/mobile-testing/react-native-safe-area-context";
 import { HeaderHeightContext } from "expo-router/react-navigation";
 import { useState } from "react";
@@ -14,7 +17,7 @@ import { describe, expect, test } from "vitest";
 import { Pressable, View } from "react-native";
 import { page } from "vitest/browser";
 import { ActionScreen, SecondaryAction } from "@quintal/ui/mobile";
-import { FormScreen, MainAction, Text } from "./index.ts";
+import { FormScreen, MainAction, Text, useSheets } from "./index.ts";
 import { ListScreen } from "./list-screen.tsx";
 
 const header = 98;
@@ -90,6 +93,46 @@ describe("keyboard on the phone", () => {
         .element()
         .getAttribute("data-focused-input-assured"),
     );
+
+  test("on an iPad, Save in a small window clears the keyboard by the room under that window", async () => {
+    await page.viewport(1210, 834);
+    setPlatform("ios", "27.2", { pad: true });
+    setSheetBottom(702);
+    function Window() {
+      const { screenLayout, sheet } = useSheets({ closeLabel: "Close" });
+      return screenLayout({
+        options: sheet("Edit item"),
+        children: (
+          <ActionScreen>
+            <MainAction label="Save" onPress={() => {}} />
+          </ActionScreen>
+        ),
+      });
+    }
+    render(<Window />);
+    const sticky = page.getByTestId("keyboard-sticky");
+    await expect.element(sticky).toHaveAttribute("data-keyboard-opened-offset", "0");
+    await expect.poll(() => keyboardListened("keyboardWillShow")).toBe(true);
+    emitKeyboard("keyboardWillShow");
+    await expect.element(sticky).toHaveAttribute("data-keyboard-opened-offset", "132");
+  });
+
+  test("on a wide page the main button sits under the fields, not at the bottom of the screen", async () => {
+    await page.viewport(1210, 834);
+    render(
+      <ActionScreen>
+        <Text>Name</Text>
+        <MainAction label="Save" onPress={() => {}} />
+      </ActionScreen>,
+    );
+    const save = page.getByRole("button", { name: "Save" });
+    await expect
+      .element(page.getByTestId("keyboard-aware-scroll").getByRole("button"))
+      .toBeVisible();
+    await page.viewport(414, 800);
+    await expect.element(page.getByTestId("keyboard-sticky").getByRole("button")).toBeVisible();
+    expect(save.elements()).toHaveLength(1);
+  });
 
   test("while typing, content that grows above the field asks the scroll to keep the field above the keyboard and Save", async () => {
     setKeyboardVisible(true);

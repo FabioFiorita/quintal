@@ -1,38 +1,15 @@
-import { searchable, useSearch } from "@tastik/client";
 import type { SearchResult } from "@tastik/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 import { Card, Icon, ListMark, ListScreen, Text, TextField, useLanguage } from "../../ui/index.ts";
-import { problemMessage } from "../lists/problems.ts";
-
-function resultKey(result: SearchResult): string {
-  switch (result.match) {
-    case "list":
-      return `list-${result.list.id}`;
-    case "item":
-      return `item-${result.item.id}`;
-    case "tag":
-      return `tag-${result.tag.id}`;
-  }
-}
+import { resultKey, useResultText, useSearchResults } from "./results.ts";
 
 function ResultCard({ result }: { result: SearchResult }) {
   const { t } = useLanguage();
   const router = useRouter();
   const { list } = result;
-  const title =
-    result.match === "item"
-      ? result.item.name
-      : result.match === "tag"
-        ? result.tag.name
-        : list.name;
-  const detail =
-    result.match === "item"
-      ? list.name
-      : result.match === "tag"
-        ? t("search.tagIn", { list: list.name })
-        : t("search.list");
+  const { title, detail } = useResultText(result);
 
   function open() {
     if (result.match === "item") {
@@ -68,22 +45,11 @@ function ResultCard({ result }: { result: SearchResult }) {
 export function SearchScreen() {
   const { t } = useLanguage();
   const [text, setText] = useState("");
-  const search = useSearch(text);
-  const ready = searchable(text);
-  const found = ready ? search.data : undefined;
-
-  function status(): string | undefined {
-    if (!ready) return t("search.short");
-    if (search.isError) return problemMessage(t, search.error);
-    if (!found) return t("search.searching");
-    if (found.results.length === 0) return t("search.none", { text: text.trim() });
-    return undefined;
-  }
-  const message = status();
+  const { results, more, message } = useSearchResults(text);
 
   return (
     <ListScreen
-      entries={found?.results ?? []}
+      entries={results}
       keyOf={resultKey}
       render={(result) => <ResultCard result={result} />}
       header={
@@ -100,7 +66,7 @@ export function SearchScreen() {
         </>
       }
       empty={null}
-      footer={found?.more ? <Text variant="quiet">{t("search.more")}</Text> : undefined}
+      footer={more ? <Text variant="quiet">{t("search.more")}</Text> : undefined}
     />
   );
 }

@@ -40,6 +40,7 @@ import {
   useLanguage,
   useSheets,
   useStackOptions,
+  useWideScreen,
 } from "../ui/index.ts";
 
 export const unstable_settings = { anchor: "index" };
@@ -77,7 +78,8 @@ function Navigator() {
   const signedIn = session.data != null;
   const verified = session.data?.account.emailVerified === true;
   const screenOptions = useStackOptions({ headingFont: fontFamily });
-  const { screenLayout, sheet } = useSheets({ closeLabel: t("app.close") });
+  const { screenLayout, sheet, sheetOnTablet } = useSheets({ closeLabel: t("app.close") });
+  const wide = useWideScreen();
   if (session.isPending) return <Loading label={t("app.title")} />;
   if (session.isError && session.data === undefined) {
     return (
@@ -142,7 +144,11 @@ function Navigator() {
               />
               <Stack.Screen
                 name="lists/[listId]/index"
-                options={{ title: "", headerLargeTitleEnabled: false }}
+                options={{
+                  title: "",
+                  headerLargeTitleEnabled: false,
+                  animation: wide ? "none" : "default",
+                }}
                 listeners={{ focus: () => analytics.screenViewed({ screen: "list", locale }) }}
               />
               <Stack.Screen
@@ -169,12 +175,12 @@ function Navigator() {
               />
               <Stack.Screen
                 name="lists/[listId]/tags"
-                options={{ title: t("tags.title"), headerLargeTitleEnabled: false }}
+                options={sheetOnTablet(t("tags.title"))}
                 listeners={{ focus: () => analytics.screenViewed({ screen: "tags", locale }) }}
               />
               <Stack.Screen
                 name="lists/[listId]/members"
-                options={{ title: t("sharing.title"), headerLargeTitleEnabled: false }}
+                options={sheetOnTablet(t("sharing.title"))}
                 listeners={{ focus: () => analytics.screenViewed({ screen: "members", locale }) }}
               />
               <Stack.Screen

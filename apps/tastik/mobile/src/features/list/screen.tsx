@@ -46,9 +46,11 @@ export function ListDetailScreen({ listId, ...openedWith }: OpenedWith & { listI
   const router = useRouter();
   const offline = useIsOffline();
   const list = useList(listId);
+  const [deleting, setDeleting] = useState(false);
 
   if (list.isPending) return offline ? <NotSavedYet /> : <Loading label={t("lists.title")} />;
   const gone = isListGone(list.error);
+  if (gone && deleting) return <View className="flex-1 bg-background" />;
   if (list.data === undefined || gone) {
     return (
       <ErrorState
@@ -58,7 +60,7 @@ export function ListDetailScreen({ listId, ...openedWith }: OpenedWith & { listI
       />
     );
   }
-  return <OpenList {...openedWith} detail={list.data} />;
+  return <OpenList {...openedWith} detail={list.data} onDeleting={setDeleting} />;
 }
 
 function useRememberOpenList(listId: string) {
@@ -75,7 +77,8 @@ function OpenList({
   started = false,
   adding = false,
   onAdding,
-}: OpenedWith & { detail: ListDetail }) {
+  onDeleting,
+}: OpenedWith & { detail: ListDetail; onDeleting: (deleting: boolean) => void }) {
   const { t } = useLanguage();
   const navigation = useNavigation();
   const changeFailure = changeProblem(t, useItemChangeFailure(detail.id));
@@ -120,6 +123,7 @@ function OpenList({
           onClose={closeSheet}
           onSelect={() => setSelection(new Set())}
           onProblem={setMenuProblem}
+          onDeleting={onDeleting}
         />
       </>
     ),
