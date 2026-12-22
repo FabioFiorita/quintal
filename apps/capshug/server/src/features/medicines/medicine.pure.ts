@@ -542,15 +542,19 @@ export function doseMoves(state: MedicineState, timeZone: string, now: string): 
   });
 }
 
-export function courseEndIn(
-  { medicine, timeZone: from }: Pick<MedicineState, "medicine" | "timeZone">,
-  timeZone: string,
-  now: string,
-) {
-  const { courseEndsAt } = medicine;
-  if (courseEndsAt === null || courseEndsAt <= now || from === timeZone) return courseEndsAt;
-  const localEnd = localDueOf(courseEndsAt, from);
-  return wallTimeOn(localEnd.slice(0, 10), localEnd.slice(11), timeZone);
+export function courseEndIn(state: MedicineState, timeZone: string, now: string) {
+  const { courseEndsAt } = state.medicine;
+  if (courseEndsAt === null || courseEndsAt <= now || state.timeZone === timeZone) {
+    return courseEndsAt;
+  }
+  const localEnd = localDueOf(courseEndsAt, state.timeZone);
+  const end = wallTimeOn(localEnd.slice(0, 10), localEnd.slice(11), timeZone);
+  const moved = new Set(doseMoves(state, timeZone, now).map(({ id }) => id));
+  const cutsOffDose = state.doses.some(
+    ({ id, status, dueAt }) =>
+      status === "pending" && !moved.has(id) && dueAt >= end && dueAt < courseEndsAt,
+  );
+  return cutsOffDose ? courseEndsAt : end;
 }
 
 function startOfToday(state: Pick<MedicineState, "timeZone">, now: string) {
