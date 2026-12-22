@@ -23,11 +23,10 @@ describe("a list on the phone", () => {
       },
     );
     await page.getByRole("button", { name: "Sort and show" }).click();
-    const total = page.getByRole("switch", { name: "Show the total" });
-    expect(total.element()).not.toBeChecked();
+    const total = page.getByRole("button", { name: "Show the total" });
+    expect(total.element()).toHaveAttribute("aria-pressed", "false");
     await total.click();
     await expect.poll(async () => (await client.listLists())[0]?.showTotal).toBe(true);
-    await page.getByRole("button", { name: "Close" }).first().click();
     await expect.element(page.getByText("Total", { exact: true })).toBeVisible();
   });
 

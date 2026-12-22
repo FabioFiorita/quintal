@@ -1,4 +1,4 @@
-import { useSyncExternalStore, type ReactNode } from "react";
+import { createContext, use, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useRegistered } from "../ui/hooks/use-registered.ts";
 import { useSetOptions } from "../ui/hooks/use-set-options.ts";
 
@@ -80,7 +80,107 @@ function Screen({
   );
 }
 
-export const Stack = { Screen };
+const CloseMenu = createContext(() => {});
+
+function Toolbar({ children }: { children?: ReactNode }) {
+  return <div role="toolbar">{children}</div>;
+}
+
+function ToolbarButton({
+  accessibilityLabel,
+  onPress,
+}: {
+  accessibilityLabel?: string;
+  onPress?: () => void;
+}) {
+  return <button type="button" aria-label={accessibilityLabel} onClick={onPress} />;
+}
+
+function ToolbarMenu({
+  accessibilityLabel,
+  title,
+  inline = false,
+  children,
+}: {
+  accessibilityLabel?: string;
+  title?: string;
+  inline?: boolean;
+  children?: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  if (inline) {
+    return (
+      <div role="group" aria-label={title}>
+        {children}
+      </div>
+    );
+  }
+  return (
+    <>
+      <button type="button" aria-label={accessibilityLabel} onClick={() => setOpen(!open)} />
+      {open ? <CloseMenu value={() => setOpen(false)}>{children}</CloseMenu> : null}
+    </>
+  );
+}
+
+function ToolbarMenuAction({
+  isOn,
+  onPress,
+  children,
+}: {
+  isOn?: boolean;
+  onPress?: () => void;
+  children?: ReactNode;
+}) {
+  const close = use(CloseMenu);
+  return (
+    <button
+      type="button"
+      aria-pressed={isOn}
+      onClick={() => {
+        close();
+        onPress?.();
+      }}
+    >
+      {children}
+    </button>
+  );
+}
+
+function SearchBar({
+  placeholder,
+  cancelButtonText,
+  onChangeText,
+  onCancelButtonPress,
+}: {
+  placeholder?: string;
+  cancelButtonText?: string;
+  onChangeText?: (event: { nativeEvent: { text: string } }) => void;
+  onCancelButtonPress?: () => void;
+}) {
+  return (
+    <>
+      <input
+        type="search"
+        placeholder={placeholder}
+        onChange={({ target }) => onChangeText?.({ nativeEvent: { text: target.value } })}
+      />
+      <button type="button" onClick={onCancelButtonPress}>
+        {cancelButtonText}
+      </button>
+    </>
+  );
+}
+
+export const Stack = {
+  Screen,
+  SearchBar,
+  Toolbar: Object.assign(Toolbar, {
+    Button: ToolbarButton,
+    Menu: ToolbarMenu,
+    MenuAction: ToolbarMenuAction,
+  }),
+};
 
 interface Prevented {
   data: { action: { type: "GO_BACK" | "POP" } };

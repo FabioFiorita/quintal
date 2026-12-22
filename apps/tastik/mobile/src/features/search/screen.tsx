@@ -1,8 +1,8 @@
 import type { SearchResult } from "@tastik/contracts";
-import { useRouter } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
-import { Card, Icon, ListMark, ListScreen, Text, TextField, useLanguage } from "../../ui/index.ts";
+import { Card, Icon, ListMark, ListScreen, Text, useGoBack, useLanguage } from "../../ui/index.ts";
 import { resultKey, useResultText, useSearchResults } from "./results.ts";
 
 function ResultCard({ result }: { result: SearchResult }) {
@@ -44,29 +44,32 @@ function ResultCard({ result }: { result: SearchResult }) {
 
 export function SearchScreen() {
   const { t } = useLanguage();
+  const leave = useGoBack();
   const [text, setText] = useState("");
   const { results, more, message } = useSearchResults(text);
 
   return (
-    <ListScreen
-      entries={results}
-      keyOf={resultKey}
-      render={(result) => <ResultCard result={result} />}
-      header={
-        <>
-          <TextField
-            label={t("search.label")}
-            hideLabel
-            value={text}
-            onChange={setText}
-            placeholder={t("search.label")}
-            autoFocus
-          />
-          {message ? <Text variant="quiet">{message}</Text> : null}
-        </>
-      }
-      empty={null}
-      footer={more ? <Text variant="quiet">{t("search.more")}</Text> : undefined}
-    />
+    <>
+      <Stack.SearchBar
+        autoFocus
+        autoCapitalize="none"
+        placement="stacked"
+        hideWhenScrolling={false}
+        obscureBackground={false}
+        placeholder={t("search.label")}
+        cancelButtonText={t("list.cancel")}
+        onChangeText={({ nativeEvent }) => setText(nativeEvent.text)}
+        onCancelButtonPress={leave}
+        onClose={leave}
+      />
+      <ListScreen
+        entries={results}
+        keyOf={resultKey}
+        render={(result) => <ResultCard result={result} />}
+        header={message ? <Text variant="quiet">{message}</Text> : undefined}
+        empty={null}
+        footer={more ? <Text variant="quiet">{t("search.more")}</Text> : undefined}
+      />
+    </>
   );
 }

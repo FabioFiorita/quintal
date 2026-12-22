@@ -29,7 +29,6 @@ const wording = {
     add: "Add",
     view: "Sort and show",
     showCompleted: "Show completed items",
-    close: "Close",
   },
   "pt-BR": {
     readOnly: "Suas próprias listas ficam só para leitura até você assinar.",
@@ -39,7 +38,6 @@ const wording = {
     add: "Adicionar",
     view: "Ordenar e mostrar",
     showCompleted: "Mostrar itens concluídos",
-    close: "Fechar",
   },
 } as const;
 
@@ -72,8 +70,7 @@ describe("PAY-1: a lapsed subscriber on the phone", () => {
       await expect.element(page.getByText("Socks")).toBeVisible();
 
       await page.getByRole("button", { name: words.view }).click();
-      await page.getByRole("switch", { name: words.showCompleted }).click();
-      await page.getByRole("button", { name: words.close }).first().click();
+      await page.getByRole("button", { name: words.showCompleted }).click();
       await expect.element(page.getByText("Passport")).not.toBeInTheDocument();
       const [opened] = await client.listLists();
       await expect

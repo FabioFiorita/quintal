@@ -31,9 +31,9 @@ import { AddItem } from "./add-item.tsx";
 import { stillSelected } from "./list-actions.ts";
 import { ListHeader } from "./list-header.tsx";
 import { ReorderableItems, SortedItems } from "./list-items.tsx";
-import { ListMenu } from "./list-menu.tsx";
+import { useListMenu } from "./list-menu.tsx";
 import { SelectBar } from "./select-bar.tsx";
-import { ListViewSheet } from "./view-sheet.tsx";
+import { useListViewMenu } from "./view-menu.ts";
 
 interface OpenedWith {
   tagId?: string;
@@ -83,7 +83,6 @@ function OpenList({
   const { t } = useLanguage();
   const navigation = useNavigation();
   const changeFailure = changeProblem(t, useItemChangeFailure(detail.id));
-  const [sheet, setSheet] = useState<"view" | "menu">();
   const [filterId, setFilterId] = useState(tagId);
   const [menuProblem, setMenuProblem] = useState<string>();
   const [selection, setSelection] = useState<ReadonlySet<string>>();
@@ -97,8 +96,13 @@ function OpenList({
   const filter = detail.tags.some((tag) => tag.id === filterId) ? filterId : undefined;
   const items = taggedWith(visibleItems(detail.items, detail.preferences), filter);
   const selected = selection ? stillSelected(selection, items) : undefined;
-  const closeSheet = () => setSheet(undefined);
   const stopSelecting = () => setSelection(undefined);
+  const view = useListViewMenu(detail, setMenuProblem);
+  const menu = useListMenu(detail, {
+    onSelect: () => setSelection(new Set()),
+    onProblem: setMenuProblem,
+    onDeleting,
+  });
   const shown = {
     detail,
     items,
@@ -106,27 +110,16 @@ function OpenList({
     added,
     onAddedShown: () => setAdded(undefined),
     header: (
-      <>
-        <ListHeader
-          detail={detail}
-          started={started}
-          filter={filter}
-          onFilter={setFilterId}
-          selectedCount={selected?.length}
-          onStopSelecting={stopSelecting}
-          onView={() => setSheet("view")}
-          onMenu={() => setSheet("menu")}
-        />
-        <ListViewSheet detail={detail} open={sheet === "view"} onClose={closeSheet} />
-        <ListMenu
-          detail={detail}
-          open={sheet === "menu"}
-          onClose={closeSheet}
-          onSelect={() => setSelection(new Set())}
-          onProblem={setMenuProblem}
-          onDeleting={onDeleting}
-        />
-      </>
+      <ListHeader
+        detail={detail}
+        started={started}
+        filter={filter}
+        onFilter={setFilterId}
+        selectedCount={selected?.length}
+        onStopSelecting={stopSelecting}
+        view={view}
+        menu={menu}
+      />
     ),
     footer: (
       <View className="gap-2">

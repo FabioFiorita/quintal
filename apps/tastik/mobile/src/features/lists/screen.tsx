@@ -7,15 +7,15 @@ import {
 } from "@tastik/client";
 import type { List } from "@tastik/contracts";
 import { Stack, useIsFocused, useRouter } from "expo-router";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { View } from "react-native";
 import {
   Button,
   Card,
   EmptyState,
   ErrorState,
+  HeaderActions,
   Icon,
-  IconButton,
   ListMark,
   ListScreen,
   Loading,
@@ -35,7 +35,7 @@ import { ListsBeside } from "./beside.tsx";
 import { useNewList } from "./new-list.ts";
 import { listToOpenBeside, reopenOnLaunch } from "./reopen.ts";
 import { useListsInView } from "./shared-view.tsx";
-import { ListSortSheet, useListSort } from "./sort-sheet.tsx";
+import { useListSort, useListSortMenu } from "./sort-menu.ts";
 
 function ListCard({ list }: { list: List }) {
   const { t } = useLanguage();
@@ -152,8 +152,7 @@ function ListsPage({ children }: { children: ReactNode }) {
   const { t } = useLanguage();
   const router = useRouter();
   const newList = useNewList();
-  const sort = useListSort();
-  const [sorting, setSorting] = useState(false);
+  const sort = useListSortMenu();
   return (
     <>
       <Stack.Screen
@@ -161,21 +160,16 @@ function ListsPage({ children }: { children: ReactNode }) {
           title: t("lists.title"),
           headerLargeTitleEnabled: true,
           headerLeft: () => <AccountButton />,
-          headerRight: () => (
-            <View className="flex-row items-center gap-1">
-              <IconButton
-                icon="search"
-                label={t("search.title")}
-                onPress={() => router.navigate("/search")}
-              />
-              <IconButton icon="sort" label={t("lists.sort")} onPress={() => setSorting(true)} />
-              <IconButton icon="plus" label={t("lists.new")} onPress={newList} />
-            </View>
-          ),
         }}
       />
+      <HeaderActions
+        actions={[
+          { icon: "search", label: t("search.title"), onPress: () => router.navigate("/search") },
+          { icon: "sort", label: t("lists.sort"), menu: sort },
+          { icon: "plus", label: t("lists.new"), onPress: newList },
+        ]}
+      />
       {children}
-      <ListSortSheet open={sorting} sort={sort} onClose={() => setSorting(false)} />
     </>
   );
 }

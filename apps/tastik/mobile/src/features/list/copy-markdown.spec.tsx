@@ -7,10 +7,8 @@ const wording = {
   en: {
     menu: "More actions",
     copy: "Copy as Markdown",
-    copied: "Copied",
     view: "Sort and show",
     showCompleted: "Show completed items",
-    close: "Close",
     tag: "Tag",
     flat: "420",
     refund: "−18",
@@ -20,10 +18,8 @@ const wording = {
   "pt-BR": {
     menu: "Mais ações",
     copy: "Copiar como Markdown",
-    copied: "Copiado",
     view: "Ordenar e mostrar",
     showCompleted: "Mostrar itens concluídos",
-    close: "Fechar",
     tag: "Etiqueta",
     flat: "420,00",
     refund: "−18,00",
@@ -80,8 +76,6 @@ describe("copying a list as Markdown on the phone", () => {
       const copy = async () => {
         await page.getByRole("button", { name: words.menu }).click();
         await page.getByRole("button", { name: words.copy }).click();
-        await expect.element(page.getByRole("button", { name: words.copied })).toBeVisible();
-        await page.getByRole("button", { name: words.close }).first().click();
       };
 
       await copy();
@@ -96,16 +90,15 @@ describe("copying a list as Markdown on the phone", () => {
         `- [ ] Museum refund: ${words.refund}`,
       ];
       const total = ["", `Total: ${words.total}`];
-      expect(copied.mock.calls).toEqual([
-        [[...rows, `- [x] Taxi: ${words.taxi}`, ...total].join("\n")],
-      ]);
+      await expect
+        .poll(() => copied.mock.calls)
+        .toEqual([[[...rows, `- [x] Taxi: ${words.taxi}`, ...total].join("\n")]]);
 
       await page.getByRole("button", { name: words.view }).click();
-      await page.getByRole("switch", { name: words.showCompleted }).click();
-      await page.getByRole("button", { name: words.close }).first().click();
+      await page.getByRole("button", { name: words.showCompleted }).click();
       await expect.element(page.getByText("Taxi")).not.toBeInTheDocument();
       await copy();
-      expect(copied.mock.calls[1]).toEqual([[...rows, ...total].join("\n")]);
+      await expect.poll(() => copied.mock.calls[1]).toEqual([[...rows, ...total].join("\n")]);
     },
   );
 });

@@ -8,7 +8,7 @@ import {
   ActionScreen,
   Choice,
   ErrorState,
-  IconButton,
+  HeaderActions,
   Loading,
   MainAction,
   Text,
@@ -16,7 +16,7 @@ import {
   useLanguage,
   useWideScreen,
 } from "../../ui/index.ts";
-import { ItemMenu } from "../list/item-menu.tsx";
+import { useItemMenu } from "../list/item-menu.tsx";
 import { ItemAttachments } from "./attachments.tsx";
 import { TagField } from "../tags/tag-field.tsx";
 import { changeProblem } from "../lists/problems.ts";
@@ -232,7 +232,7 @@ function ItemEditor({
   const [original] = useState(item);
   const [problem, setProblem] = useState<Problem>();
   const [failedSaves, setFailedSaves] = useState(0);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const menu = useItemMenu(item, () => router.back());
 
   function refuse(found: Problem) {
     setProblem(found);
@@ -275,13 +275,7 @@ function ItemEditor({
 
   return (
     <>
-      <Stack.Screen
-        options={{
-          headerRight: () => (
-            <IconButton icon="more" label={t("item.menu")} onPress={() => setMenuOpen(true)} />
-          ),
-        }}
-      />
+      <HeaderActions actions={[{ icon: "more", label: t("item.menu"), menu }]} />
       <ActionScreen failedSaves={failedSaves}>
         {changedElsewhere ? <Text variant="error">{t("list.itemChanged")}</Text> : null}
         <ItemFields
@@ -300,12 +294,6 @@ function ItemEditor({
           problem={saveMessage(problem)}
         />
       </ActionScreen>
-      <ItemMenu
-        item={item}
-        open={menuOpen}
-        onClose={() => setMenuOpen(false)}
-        onDelete={() => router.back()}
-      />
     </>
   );
 }

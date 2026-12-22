@@ -2,7 +2,7 @@ import { numbers } from "@tastik/i18n";
 import { attachmentsOf, useDeleteItem, useDuplicateItem, useList, useNewId } from "@tastik/client";
 import { costOf, type Item } from "@tastik/contracts";
 import { Alert } from "react-native";
-import { Sheet, SheetOption, copyText, useLanguage } from "../../ui/index.ts";
+import { MenuSheet, copyText, useLanguage, type MenuSection } from "../../ui/index.ts";
 
 function itemValue(item: Item, number: (value: number) => string): string | undefined {
   if (item.kind === "stepper") return number(item.count);
@@ -27,17 +27,7 @@ export function useAskToDeleteItem(item: Item, onDelete?: () => void) {
     ]);
 }
 
-export function ItemMenu({
-  item,
-  open,
-  onClose,
-  onDelete,
-}: {
-  item: Item;
-  open: boolean;
-  onClose: () => void;
-  onDelete?: () => void;
-}) {
+export function useItemMenu(item: Item, onDelete?: () => void): readonly MenuSection[] {
   const { t, locale } = useLanguage();
   const duplicateItem = useDuplicateItem();
   const remove = useAskToDeleteItem(item, onDelete);
@@ -45,16 +35,12 @@ export function ItemMenu({
   const list = useList(item.listId);
   const hasFiles = attachmentsOf(list.data?.attachments ?? [], item.id).length > 0;
   const value = itemValue(item, numbers(locale, item.kind === "calculator" ? "amount" : undefined));
-  const act = (action: () => void) => () => {
-    onClose();
-    action();
-  };
   const copies = [
     { label: t("item.copyName"), text: item.name },
-    { label: t("item.copyNotes"), text: item.notes || undefined },
-    { label: t("item.copyLink"), text: item.url ?? undefined },
+    { label: t("item.copyNotes"), text: item.notes },
+    { label: t("item.copyLink"), text: item.url },
     { label: t("item.copyValue"), text: value },
-  ];
+  ].flatMap(({ label, text }) => (text ? [{ label, onPress: () => void copyText(text) }] : []));
 
   function copy() {
     duplicateItem.mutate({ listId: item.listId, itemId: item.id, copy: { id: newId() } });
@@ -75,15 +61,20 @@ export function ItemMenu({
     );
   }
 
-  return (
-    <Sheet menu open={open} title={item.name} closeLabel={t("app.close")} onClose={onClose}>
-      <SheetOption label={t("item.duplicate")} onPress={act(duplicate)} />
-      {copies.map(({ label, text }) =>
-        text === undefined ? null : (
-          <SheetOption key={label} label={label} onPress={act(() => void copyText(text))} />
-        ),
-      )}
-      <SheetOption label={t("item.delete")} danger onPress={act(remove)} />
-    </Sheet>
-  );
+  return [
+    { key: "copy", options: [{ label: t("item.duplicate"), onPress: duplicate }, ...copies] },
+    { key: "delete", options: [{ label: t("item.delete"), danger: true, onPress: remove }] },
+  ];
+}
+
+export function ItemMenu({
+  item,
+  open,
+  onClose,
+}: {
+  item: Item;
+  open: boolean;
+  onClose: () => void;
+}) {
+  return <MenuSheet title={item.name} sections={useItemMenu(item)} open={open} onClose={onClose} />;
 }

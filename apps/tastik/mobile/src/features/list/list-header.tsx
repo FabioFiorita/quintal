@@ -5,11 +5,12 @@ import type { ReactNode } from "react";
 import { ScrollView, View } from "react-native";
 import {
   Choice,
-  IconButton,
+  HeaderActions,
   Text,
   useHeaderOverlap,
   useLanguage,
   useWideScreen,
+  type MenuSection,
 } from "../../ui/index.ts";
 import { useSidebarStays } from "../lists/beside.tsx";
 import { OfflineNote } from "../offline/note.tsx";
@@ -25,8 +26,8 @@ export function ListHeader({
   onFilter,
   selectedCount,
   onStopSelecting,
-  onView,
-  onMenu,
+  view,
+  menu,
 }: {
   detail: ListDetail;
   started: boolean;
@@ -34,8 +35,8 @@ export function ListHeader({
   onFilter: (tagId: string | undefined) => void;
   selectedCount: number | undefined;
   onStopSelecting: () => void;
-  onView: () => void;
-  onMenu: () => void;
+  view: readonly MenuSection[];
+  menu: readonly MenuSection[];
 }) {
   const { t } = useLanguage();
   const selecting = selectedCount !== undefined;
@@ -53,16 +54,17 @@ export function ListHeader({
         options={{
           title: wide ? "" : title,
           headerBackVisible: !selecting && !wide,
-          headerRight: () =>
-            selecting ? (
-              <IconButton icon="close" label={t("list.cancel")} onPress={onStopSelecting} />
-            ) : (
-              <View className="flex-row items-center gap-1">
-                <IconButton icon="sort" label={t("list.view")} onPress={onView} />
-                <IconButton icon="more" label={t("bulk.menu")} onPress={onMenu} />
-              </View>
-            ),
         }}
+      />
+      <HeaderActions
+        actions={
+          selecting
+            ? [{ icon: "close", label: t("list.cancel"), onPress: onStopSelecting }]
+            : [
+                { icon: "sort", label: t("list.view"), menu: view },
+                { icon: "more", label: t("bulk.menu"), menu },
+              ]
+        }
       />
       {wide ? <PaneTitle title={title}>{progress}</PaneTitle> : null}
       <OfflineNote />

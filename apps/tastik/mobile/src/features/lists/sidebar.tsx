@@ -4,12 +4,20 @@ import { numbers } from "@tastik/i18n";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { FlatList, Pressable, View } from "react-native";
-import { Icon, IconButton, ListMark, Text, TextField, useLanguage } from "../../ui/index.ts";
+import {
+  Icon,
+  IconButton,
+  ListMark,
+  MenuSheet,
+  Text,
+  TextField,
+  useLanguage,
+} from "../../ui/index.ts";
 import { ReadOnlyNote } from "../paywall/read-only-note.tsx";
 import { resultKey, useResultText, useSearchResults } from "../search/results.ts";
 import { Invitations } from "../sharing/invitations.tsx";
 import { useListsInView } from "./shared-view.tsx";
-import { ListSortSheet, useListSort } from "./sort-sheet.tsx";
+import { useListSort, useListSortMenu } from "./sort-menu.ts";
 
 interface OpenedInPlace {
   readonly openListId: string | undefined;
@@ -38,6 +46,7 @@ export function ListsSidebar(opened: OpenedInPlace) {
   const sort = useListSort();
   const { visible, choice, nothing } = useListsInView(lists);
   const [text, setText] = useState("");
+  const sortMenu = useListSortMenu();
   const [sorting, setSorting] = useState(false);
   const searching = text.trim() !== "";
   const { results, more, message } = useSearchResults(text);
@@ -108,7 +117,12 @@ export function ListsSidebar(opened: OpenedInPlace) {
         contentContainerClassName="gap-0.5 p-2 pb-6"
         contentInsetAdjustmentBehavior="automatic"
       />
-      <ListSortSheet open={sorting} sort={sort} onClose={() => setSorting(false)} />
+      <MenuSheet
+        title={t("lists.sort")}
+        sections={sortMenu}
+        open={sorting}
+        onClose={() => setSorting(false)}
+      />
     </>
   );
 }
