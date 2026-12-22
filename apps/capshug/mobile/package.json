@@ -21,6 +21,7 @@
     "@capshug/contracts": "workspace:*",
     "@capshug/i18n": "workspace:*",
     "@expo-google-fonts/outfit": "catalog:",
+    "@expo/ui": "catalog:",
     "@quintal/ai": "workspace:*",
     "@quintal/api": "workspace:*",
     "@quintal/apple": "workspace:*",
@@ -85,5 +86,14 @@
     "lucide-react": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
+  },
+  "expo": {
+    "autolinking": {
+      "android": {
+        "exclude": [
+          "@expo/ui"
+        ]
+      }
+    }
   }
 }

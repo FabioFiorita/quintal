@@ -1,13 +1,11 @@
 import { useIsOffline, useMedicineActivity, useMedicineInfo, useReport } from "@capshug/client";
 import { doseVerb, isRunningLow, type Medicine } from "@capshug/contracts";
-import { Stack, useRouter } from "expo-router";
-import { useState } from "react";
+import { useRouter } from "expo-router";
 import { Linking, Pressable, ScrollView, View } from "react-native";
 import {
   Button,
   ErrorState,
   Icon,
-  IconButton,
   Loading,
   OfflineNote,
   Text,
@@ -26,8 +24,8 @@ import { useTrackingAccess } from "../paywall/gate.ts";
 import { CountsFrom, OverTime, Outcomes, Spending } from "../reports/screen.tsx";
 import { doseStatusText, refillText } from "../history/wording.ts";
 import { formatDay } from "../medicines/course.ts";
-import { ActionsSheet } from "../medicines/actions-sheet.tsx";
 import { useMedicineActions, type MedicineActions } from "../medicines/actions.ts";
+import { medicineOptions } from "../medicines/options.ts";
 import { StockSummary } from "../medicines/medicine-pack.tsx";
 import { WithMedicine } from "../medicines/with-medicine.tsx";
 import { takesAsNeeded } from "../take-as-needed/eligible.ts";
@@ -35,6 +33,7 @@ import { useOpenTakeAsNeeded } from "../take-as-needed/open.ts";
 import { scheduleText, statusText, stockWords } from "../medicines/wording.ts";
 import { Section } from "../today/dose-line.tsx";
 import { doseFacts } from "../today/wording.ts";
+import { HeaderMenu } from "./header-menu.tsx";
 
 export function MedicinePageScreen({ medicineId }: { medicineId: string }) {
   const { t } = useLanguage();
@@ -50,7 +49,6 @@ function MedicinePage({ medicine, actions }: { medicine: Medicine; actions: Medi
   const { t } = useLanguage();
   const router = useRouter();
   const offline = useIsOffline();
-  const [acting, setActing] = useState(false);
   const wide = useWideScreen();
   const width = usePageWidth();
   const notes = medicine.notes.trim();
@@ -70,16 +68,10 @@ function MedicinePage({ medicine, actions }: { medicine: Medicine; actions: Medi
   const charts = <Charts medicineId={medicine.id} />;
   return (
     <>
-      <Stack.Screen
-        options={{
-          headerRight: () => (
-            <IconButton
-              icon="more"
-              label={t("medicines.actions", { name: medicine.name })}
-              onPress={() => setActing(true)}
-            />
-          ),
-        }}
+      <HeaderMenu
+        label={t("medicines.actions", { name: medicine.name })}
+        title={medicine.name}
+        options={medicineOptions(t, medicine, actions, { onGone: () => router.back() })}
       />
       <ScrollView
         className="flex-1 bg-background"
@@ -96,15 +88,6 @@ function MedicinePage({ medicine, actions }: { medicine: Medicine; actions: Medi
           </>
         )}
       </ScrollView>
-      {acting ? (
-        <ActionsSheet
-          medicine={medicine}
-          actions={actions}
-          offersRefill={false}
-          onClose={() => setActing(false)}
-          onGone={() => router.back()}
-        />
-      ) : null}
     </>
   );
 }

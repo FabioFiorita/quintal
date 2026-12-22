@@ -4,14 +4,15 @@ import {
   AmountText,
   Bubbles,
   Button,
-  IconButton,
   Level,
+  MenuButton,
   StockText,
   SwipeRow,
   Text,
   useClock,
   useLanguage,
   useToday,
+  type MenuOption,
 } from "../../ui/index.ts";
 import type { MedicineActions } from "./actions.ts";
 import { packOf } from "./pack.ts";
@@ -92,12 +93,14 @@ export function StockSummary({
 export function MedicinePack({
   medicine,
   actions,
+  options,
   inGrid = false,
   onOpen,
   onActions,
 }: {
   medicine: Medicine;
   actions: MedicineActions;
+  options: readonly MenuOption[];
   inGrid?: boolean;
   onOpen: () => void;
   onActions: () => void;
@@ -150,9 +153,9 @@ export function MedicinePack({
           />
         </Pressable>
         <View className={inGrid ? "absolute -top-1 -right-2" : ""}>
-          <IconButton
-            icon="more"
+          <MenuButton
             label={t("medicines.actions", { name: medicine.name })}
+            options={options}
             onPress={onActions}
           />
         </View>

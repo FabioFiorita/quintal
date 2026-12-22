@@ -1,4 +1,5 @@
 import { useIsOffline, useMedicines } from "@capshug/client";
+import type { Medicine } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { FlatList, View } from "react-native";
@@ -20,6 +21,7 @@ import { ActionsSheet } from "./actions-sheet.tsx";
 import { useMedicineActions } from "./actions.ts";
 import { useTrackingAccess } from "../paywall/gate.ts";
 import { MedicinePack } from "./medicine-pack.tsx";
+import { medicineOptions } from "./options.ts";
 import { loadProblem } from "./problems.ts";
 
 function perRow(wide: boolean, roomy: boolean) {
@@ -43,6 +45,8 @@ export function MedicinesScreen() {
   const listed = medicines.data?.filter(({ status }) => status !== "archived");
   const acting = listed?.find(({ id }) => id === actingOn);
   const addMedicine = useTrackingAccess().add(() => router.navigate("/medicines/add"));
+  const optionsOf = (medicine: Medicine) =>
+    medicineOptions(t, medicine, actions, { offersRefill: true });
 
   return (
     <>
@@ -75,6 +79,7 @@ export function MedicinesScreen() {
                   medicine={item}
                   inGrid={columns > 1}
                   actions={actions}
+                  options={optionsOf(item)}
                   onOpen={() => router.navigate(`/medicines/${item.id}`)}
                   onActions={() => setActingOn(item.id)}
                 />
@@ -107,9 +112,8 @@ export function MedicinesScreen() {
       )}
       {acting ? (
         <ActionsSheet
-          medicine={acting}
-          actions={actions}
-          offersRefill
+          title={acting.name}
+          options={optionsOf(acting)}
           onClose={() => setActingOn(undefined)}
         />
       ) : null}
