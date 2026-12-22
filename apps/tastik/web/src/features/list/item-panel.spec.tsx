@@ -70,6 +70,29 @@ describe("the item panel beside the list", () => {
     expect(path()).not.toBe(`/lists/${listId}`);
   });
 
+  test("an item picked in the search takes the open one's place, asking first when it was edited", async () => {
+    const { client, listId } = await openGroceries();
+    const milk = (await client.getList(listId)).items[1]?.id ?? "";
+    const pickMilk = () =>
+      state.router.router.navigate({
+        to: "/lists/$listId",
+        params: { listId },
+        search: { item: milk },
+      });
+    await button("Edit Eggs").click();
+    await notes().fill("Free range");
+    void pickMilk();
+    await answer("Keep editing");
+    await expect.element(notes()).toHaveValue("Free range");
+    void pickMilk();
+    await answer("Discard");
+    await expect.element(itemName()).toHaveValue("Milk");
+    await button("Edit Eggs").click();
+    await expect.element(itemName()).toHaveValue("Eggs");
+    await button("Close").click();
+    await expect.element(itemName()).not.toBeInTheDocument();
+  });
+
   test("signing out doesn't stop to ask", async () => {
     const { path } = await openGroceries();
     await button("Edit Eggs").click();

@@ -47,6 +47,15 @@ export function ListScreen() {
   return <ListCanvas key={listId} listId={listId} />;
 }
 
+function useEditing(foundItem: string | undefined) {
+  const [opened, setOpened] = useState<{ editing: Editing; foundItem?: string } | null>(null);
+  const found = foundItem === undefined ? null : { itemId: foundItem };
+  return {
+    editing: opened !== null && opened.foundItem === foundItem ? opened.editing : found,
+    setEditing: (editing: Editing | null) => setOpened(editing && { editing, foundItem }),
+  };
+}
+
 function ListCanvas({ listId }: { listId: string }) {
   const { t, locale } = useLanguage();
   const search = route.useSearch();
@@ -59,10 +68,10 @@ function ListCanvas({ listId }: { listId: string }) {
   const listFailure = useListChangeFailure(listId);
   const docked = useMinWidth(workspaceWidths.inspector);
   const number = numbers(locale);
-  const [editing, setEditing] = useState<Editing | null>(null);
   const [selection, setSelection] = useState<string[] | null>(null);
   const [filterId, setFilterId] = useState<string>();
   const discard = useDiscardChanges();
+  const { editing, setEditing } = useEditing(foundItem);
 
   const detail = list.data;
 
@@ -77,8 +86,7 @@ function ListCanvas({ listId }: { listId: string }) {
   );
   const selected =
     selection === null ? null : selection.filter((id) => pool.some((item) => item.id === id));
-  const shownEditing = editing ?? (foundItem === undefined ? null : { itemId: foundItem });
-  const selectedId = shownEditing?.itemId;
+  const selectedId = editing?.itemId;
   const show = (next: Editing) => discard.ask(() => setEditing(next));
   const edit = (itemId: string) => {
     if (itemId !== selectedId) show({ itemId });
@@ -87,7 +95,7 @@ function ListCanvas({ listId }: { listId: string }) {
     <ItemEditor
       list={detail}
       me={me}
-      editing={shownEditing}
+      editing={editing}
       docked={docked}
       discard={discard}
       onClose={() => {
