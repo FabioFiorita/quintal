@@ -27,6 +27,7 @@ const planPeriods = ["yearly", "monthly"] as const;
 export const eventSchemas = {
   screen_viewed: z.object({ screen: z.enum(screens), locale: z.enum(locales) }),
   list_created: z.object({ kind: z.enum(listKinds) }),
+  invitation_sent: z.object({}),
   signed_in: z.object({}),
   purchase_started: z.object({ period: z.enum(planPeriods) }),
   purchase_completed: z.object({ period: z.enum(planPeriods), free_trial: z.boolean() }),
@@ -47,6 +48,7 @@ export type AnalyticsEntry = {
 export interface Analytics {
   screenViewed(properties: Events["screen_viewed"]): void;
   listCreated(kind: Events["list_created"]["kind"]): void;
+  invitationSent(): void;
   signedIn(): void;
   purchaseStarted(properties: Events["purchase_started"]): void;
   purchaseCompleted(properties: Events["purchase_completed"]): void;
@@ -65,6 +67,7 @@ export function createAnalytics(record: (entry: AnalyticsEntry) => void): Analyt
   return {
     screenViewed: (properties) => emit("screen_viewed", properties),
     listCreated: (kind) => emit("list_created", { kind }),
+    invitationSent: () => emit("invitation_sent", {}),
     signedIn: () => emit("signed_in", {}),
     purchaseStarted: (properties) => emit("purchase_started", properties),
     purchaseCompleted: (properties) => emit("purchase_completed", properties),

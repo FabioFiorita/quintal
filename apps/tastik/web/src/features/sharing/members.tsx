@@ -11,6 +11,7 @@ import { inviteSchema, type Invitation, type ListDetail, type Member } from "@ta
 import { useNavigate } from "@tanstack/react-router";
 import { useForm, useStore } from "@tanstack/react-form";
 import { useId, useState } from "react";
+import { useIntegrations } from "../../integrations/index.tsx";
 import { useLanguage } from "../../language.tsx";
 import { DisplayNameForm } from "../account/display-name.tsx";
 import { saveFailure } from "../saving.ts";
@@ -64,6 +65,7 @@ export function Members({
 function InviteForm({ listId }: { listId: string }) {
   const { t } = useLanguage();
   const account = useSession().data?.account;
+  const { analytics } = useIntegrations();
   const invitation = useInvite();
   const [invited, setInvited] = useState<Invitation>();
   const errorId = useId();
@@ -77,6 +79,7 @@ function InviteForm({ listId }: { listId: string }) {
           onSuccess: (sent) => {
             formApi.reset();
             setInvited(sent);
+            analytics.invitationSent();
           },
         },
       );

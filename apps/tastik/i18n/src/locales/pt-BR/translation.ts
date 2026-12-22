@@ -237,7 +237,7 @@ export default {
     "Adição inteligente e Descrever uma lista são opcionais, e o Tastik pede sua permissão antes do primeiro uso. Ele envia o que você digitou a um serviço de IA de terceiros. Na Adição inteligente, envia também o nome, o tipo e as etiquetas da lista. O serviço pode guardar isso por um tempo limitado, conforme os termos dele. Você pode desativar os recursos de IA em Ajustes ou Conta.",
   "privacy.collect.title": "Estatísticas de uso e erros",
   "privacy.collect.1":
-    "O Tastik conta coisas como as telas abertas e registra erros, para descobrir o que precisa melhorar. Isso é anônimo. Nunca inclui seu nome, seu e-mail nem o que está nas suas listas, e não serve para criar um perfil de publicidade.",
+    "O Tastik conta coisas como as telas abertas e de que tipo de link vieram as visitas a este site, e registra erros, para descobrir o que precisa melhorar. Isso é anônimo. Nunca inclui seu nome, seu e-mail nem o que está nas suas listas, e não serve para criar um perfil de publicidade.",
   "privacy.services.title": "Serviços que o Tastik usa",
   "privacy.services.1":
     "Outras empresas hospedam o Tastik, confirmam seu acesso, enviam os e-mails, cuidam das assinaturas, coletam as estatísticas anônimas e operam os recursos de IA. Cada uma recebe só o que precisa para isso, e a maioria funciona nos Estados Unidos. A Apple ou, na web, o Stripe cuida dos seus dados de pagamento.",

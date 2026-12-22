@@ -1025,6 +1025,7 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 - Surfaces: ios, server
 - Check: phone: add a medicine → the local analytics adapter records `medicine_added` with `created_via`.
 - Check: phone: take a dose on time, one late from a reminder and one early → the local analytics adapter records three `dose_taken` events carrying only `timing` (`on_time`, `late`, `on_time`).
+- Check: phone: save the first medicine with reminders and allow notifications → one `notifications_answered` event with `allowed: true`; Don't allow → `false`.
 
 ### PLT-9 Error reporting
 

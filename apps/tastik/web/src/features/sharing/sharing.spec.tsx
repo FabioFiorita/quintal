@@ -162,6 +162,9 @@ describe("sharing a list on a phone", () => {
       .toHaveTextContent("Invited bea@example.com.");
     await expect.element(dialog().getByText("Waiting for an answer")).toBeVisible();
     await expect.element(email).toHaveValue("");
+    expect(state.analytics.read().filter(({ event }) => event === "invitation_sent")).toEqual([
+      { event: "invitation_sent", properties: {} },
+    ]);
 
     const cancelBea = dialog().getByRole("button", {
       name: "Cancel the invitation to bea@example.com",

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { siteLocales, type SiteLocale } from "./locales.ts";
+import { visitSources, type VisitSource } from "./source.ts";
 
 export const callToActionPlaces = ["hero", "price", "final", "sticky"] as const;
 export type CallToActionPlace = (typeof callToActionPlaces)[number];
@@ -10,7 +11,7 @@ export interface CallToActionClick<Action extends string = string> {
 }
 
 export interface SiteAnalytics<Page extends string, Action extends string, Choice extends string> {
-  pageViewed(view: { page: Page; locale: SiteLocale }): void;
+  pageViewed(view: { page: Page; locale: SiteLocale; source: VisitSource }): void;
   callToActionClicked(click: CallToActionClick<Action>): void;
   heroChoiceChosen(choice: Choice): void;
 }
@@ -33,7 +34,11 @@ export function defineSiteEvents<
   choices: readonly Choice[];
 }) {
   const eventSchemas = {
-    page_viewed: z.object({ page: z.enum(pages), locale: z.enum(siteLocales) }),
+    page_viewed: z.object({
+      page: z.enum(pages),
+      locale: z.enum(siteLocales),
+      source: z.enum(visitSources),
+    }),
     call_to_action_clicked: z.object({
       place: z.enum(callToActionPlaces),
       action: z.enum(actions),
@@ -47,8 +52,8 @@ export function defineSiteEvents<
 
   function createAnalytics(record: (entry: Entry) => void): SiteAnalytics<Page, Action, Choice> {
     return {
-      pageViewed: ({ page, locale }) =>
-        record({ event: "page_viewed", properties: { page, locale } }),
+      pageViewed: ({ page, locale, source }) =>
+        record({ event: "page_viewed", properties: { page, locale, source } }),
       callToActionClicked: ({ place, action }) =>
         record({ event: "call_to_action_clicked", properties: { place, action } }),
       heroChoiceChosen: (choice) => record({ event: "hero_choice_chosen", properties: { choice } }),

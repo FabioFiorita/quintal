@@ -235,7 +235,7 @@ export default {
     "Smart Add and Describe a list are optional, and Tastik asks before it first uses them. It sends what you typed to a third-party AI service. For Smart Add, it also sends the list's name, type and tag names. The service may keep this for a limited time under its own terms. You can turn AI features off in Settings or Account.",
   "privacy.collect.title": "Usage and crash reports",
   "privacy.collect.1":
-    "Tastik counts things like which screens are opened, and records errors, to find what to fix. This is anonymous. It never includes your name, your email address or what's in your lists, and no ad profile is built from it.",
+    "Tastik counts things like which screens are opened and what kind of link brought people to this website, and records errors, to find what to fix. This is anonymous. It never includes your name, your email address or what's in your lists, and no ad profile is built from it.",
   "privacy.services.title": "Services Tastik uses",
   "privacy.services.1":
     "Other companies host Tastik, sign you in, send its emails, handle subscriptions, collect the anonymous statistics and run the AI features. Each gets only what it needs for that, and most of them work from the United States. Apple or, on the web, Stripe handles your payment details.",

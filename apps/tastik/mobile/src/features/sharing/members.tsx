@@ -12,6 +12,7 @@ import { inviteSchema, type Invitation, type ListDetail, type Member } from "@ta
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert, View } from "react-native";
+import { useIntegrations } from "../../integrations/provider.ts";
 import {
   ActionScreen,
   Button,
@@ -64,6 +65,7 @@ export function MembersScreen({ listId }: { listId: string }) {
 function InviteForm({ listId }: { listId: string }) {
   const { t } = useLanguage();
   const account = useSession().data?.account;
+  const { analytics } = useIntegrations();
   const invitation = useInvite();
   const [email, setEmail] = useState("");
   const [invalid, setInvalid] = useState(false);
@@ -88,6 +90,7 @@ function InviteForm({ listId }: { listId: string }) {
         onSuccess: (sent) => {
           setEmail("");
           setInvited(sent);
+          analytics.invitationSent();
         },
       },
     );

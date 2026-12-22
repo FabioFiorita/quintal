@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { AlarmClock } from "@quintal/apple";
 import { alarmAccessKey } from "../alarms/keep-current.ts";
 import type { Notifications } from "../../integrations/notifications/notifications.ts";
+import type { Analytics } from "../../integrations/analytics/events.ts";
 import { useIntegrations } from "../../integrations/provider.ts";
 
 const notificationPermissionKey = ["capshug-phone", "notification-permission"] as const;
@@ -37,8 +38,13 @@ function usePermissionChanged() {
     ]);
 }
 
+async function requestNotifications(notifications: Notifications, analytics: Analytics) {
+  const answer = await notifications.requestPermission();
+  if (answer !== "undetermined") analytics.notificationsAnswered({ allowed: answer === "granted" });
+}
+
 export function useNotificationPermission() {
-  const { notifications } = useIntegrations();
+  const { notifications, analytics } = useIntegrations();
   const changed = usePermissionChanged();
   const permission = useQuery({
     queryKey: notificationPermissionKey,
@@ -50,7 +56,7 @@ export function useNotificationPermission() {
   return {
     status: permission.data,
     ask: async () => {
-      await notifications.requestPermission();
+      await requestNotifications(notifications, analytics);
       await changed();
     },
     openSettings: () => notifications.openSystemSettings(),
@@ -94,34 +100,40 @@ export function useAlarmAccess() {
 async function askOnce(
   notifications: Notifications,
   alarms: AlarmClock,
+  analytics: Analytics,
   scheduled: readonly SavedReminders[],
 ) {
   const alarm = scheduled.some(({ alert }) => alert === "alarm");
   if (alarm && (await alarms.access()) === "not_asked") {
     await alarms.requestAccess();
     if ((await notifications.permission()) === "undetermined") {
-      await notifications.requestPermission();
+      await requestNotifications(notifications, analytics);
     }
     return true;
   }
   const critical = scheduled.some(({ alert }) => alert === "critical");
   if (critical && (await notifications.criticalAlerts()) === "not_asked") {
+    const before = await notifications.permission();
     await notifications.requestCriticalAlerts();
+    const answer = await notifications.permission();
+    if (before === "undetermined" && answer !== "undetermined") {
+      analytics.notificationsAnswered({ allowed: answer === "granted" });
+    }
     return true;
   }
   if ((await notifications.permission()) !== "undetermined") return false;
-  await notifications.requestPermission();
+  await requestNotifications(notifications, analytics);
   return true;
 }
 
 export function useAskForReminders() {
-  const { notifications, alarms, reporting } = useIntegrations();
+  const { notifications, alarms, analytics, reporting } = useIntegrations();
   const changed = usePermissionChanged();
   return async (medicines: readonly SavedReminders[]) => {
     const scheduled = medicines.filter(({ schedules }) => remindsOnSchedule(schedules));
     if (scheduled.length === 0) return;
     try {
-      if (await askOnce(notifications, alarms, scheduled)) await changed();
+      if (await askOnce(notifications, alarms, analytics, scheduled)) await changed();
     } catch (error) {
       reporting.report(error, { where: "app", fatal: false });
     }

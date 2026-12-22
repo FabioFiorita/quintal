@@ -103,13 +103,16 @@ describe("ONB-4: asking for notifications when the first reminder needs them", (
   const { show } = useTestScreen();
 
   test("Today and adding a medicine ask nothing until a scheduled medicine is saved", async () => {
-    const { notifications, client } = await show(addByHand);
+    const { notifications, client, analytics } = await show(addByHand);
     await page.getByRole("textbox", { name: "Name", exact: true }).fill("Losartana");
     expect(notifications.permissionRequests()).toBe(0);
     await button("Add").click();
     await expect.poll(routerNavigations).toEqual(["navigation.goBack"]);
     await expect.poll(() => notifications.permissionRequests()).toBe(1);
     await expect(notifications.notifications.permission()).resolves.toBe("granted");
+    await expect
+      .poll(analytics.read)
+      .toContainEqual({ event: "notifications_answered", properties: { allowed: true } });
     expect(await client.listMedicines()).toHaveLength(1);
   });
 
@@ -147,13 +150,18 @@ describe("REM-7, REM-8 and ONB-5: Critical alerts", () => {
   const criticalBuild = { criticalAlerts: "not_asked" } as const;
 
   test("ONB-5: saving a Critical medicine asks for critical alerts along with notifications", async () => {
-    const { notifications, client } = await show(addByHand, { notifications: criticalBuild });
+    const { notifications, client, analytics } = await show(addByHand, {
+      notifications: criticalBuild,
+    });
     await page.getByRole("textbox", { name: "Name", exact: true }).fill("Insulina");
     await button("Critical alert").click();
     await button("Add").click();
     await expect.poll(() => notifications.criticalRequests()).toBe(1);
     await expect(notifications.notifications.permission()).resolves.toBe("granted");
     await expect(notifications.notifications.criticalAlerts()).resolves.toBe("on");
+    await expect
+      .poll(analytics.read)
+      .toContainEqual({ event: "notifications_answered", properties: { allowed: true } });
     expect(await client.listMedicines()).toEqual([expect.objectContaining({ alert: "critical" })]);
   });
 

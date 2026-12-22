@@ -1169,7 +1169,7 @@ export default {
     "Em Ajustes, abra Acesso e segurança e escolha Apagar conta. Sua conta e todos os remédios, doses e reposições dela são apagados. Uma assinatura da App Store continua sendo renovada até você cancelar.",
   "privacy.title": "Política de Privacidade",
   "privacy.description": "O que o Capshug guarda sobre você, por quê, e o que você pode fazer.",
-  "privacy.updated": "Atualizada em 19 de dezembro de 2026",
+  "privacy.updated": "Atualizada em 21 de dezembro de 2026",
   "privacy.intro":
     "O Capshug é um app pequeno, feito por uma pessoa só. Ele guarda o que precisa para lembrar você dos seus remédios. Não tem anúncios, e seus dados nunca são vendidos.",
   "privacy.who.title": "Quem faz o Capshug",
@@ -1190,7 +1190,7 @@ export default {
     "O Capshug conta coisas como as telas abertas e se uma dose foi tomada na hora, e registra erros, para descobrir o que precisa melhorar. Isso é anônimo. Não fica ligado à sua conta, as estatísticas nunca incluem nomes de remédios, e nada disso serve para criar um perfil de publicidade.",
   "privacy.site.title": "Este site",
   "privacy.site.1":
-    "Este site conta as visitas às páginas e registra erros de forma anônima. Ele não usa cookies.",
+    "Este site conta as visitas às páginas e de que tipo de link elas vieram, e registra erros, tudo de forma anônima. Ele não usa cookies.",
   "privacy.services.title": "Serviços que o Capshug usa",
   "privacy.services.1":
     "Outras empresas hospedam o Capshug, confirmam seu acesso, enviam os e-mails e lembretes, cuidam das assinaturas, coletam as estatísticas anônimas e operam os recursos de IA. Cada uma recebe só o que precisa para isso, e a maioria funciona nos Estados Unidos. Um lembrete pode incluir o nome do remédio. A App Store cuida dos seus dados de pagamento.",
