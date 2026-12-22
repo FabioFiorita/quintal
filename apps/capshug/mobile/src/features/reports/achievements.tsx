@@ -7,7 +7,7 @@ import {
 } from "@capshug/contracts";
 import type { Locale, Translate } from "@capshug/i18n";
 import { View } from "react-native";
-import { ErrorState, Loading, StackedBar, Text, useLanguage } from "../../ui/index.ts";
+import { ErrorState, Icon, Loading, StackedBar, Text, useLanguage } from "../../ui/index.ts";
 import { Section } from "../today/dose-line.tsx";
 
 const targetOf = new Map(badgeTargets.map((entry) => [entry.badge, entry]));
@@ -15,6 +15,15 @@ const targetOf = new Map(badgeTargets.map((entry) => [entry.badge, entry]));
 export function badgeText(t: Translate, badge: Badge) {
   const { track, target } = targetOf.get(badge)!;
   return t(`achievements.${track}`, { target });
+}
+
+export function Medal({ badge }: { badge: Badge }) {
+  const streak = targetOf.get(badge)?.track === "onTimeStreak";
+  return (
+    <View aria-hidden className="size-10 items-center justify-center rounded-full bg-selected/15">
+      <Icon name={streak ? "streak" : "award"} tone="brand" />
+    </View>
+  );
 }
 
 function earnedDay(locale: Locale, instant: string) {
@@ -59,11 +68,14 @@ function Badges({ achievements }: { achievements: Earned }) {
   return (
     <Section title={t("achievements.title")}>
       {earned.map(({ badge, earnedAt }) => (
-        <View key={badge} className="gap-0.5 py-1.5">
-          <Text variant="label">{badgeText(t, badge)}</Text>
-          <Text variant="quiet">
-            {t("achievements.earnedOn", { date: earnedDay(locale, earnedAt) })}
-          </Text>
+        <View key={badge} className="flex-row items-center gap-3 py-1.5">
+          <Medal badge={badge} />
+          <View className="min-w-0 flex-1 gap-0.5">
+            <Text variant="label">{badgeText(t, badge)}</Text>
+            <Text variant="quiet">
+              {t("achievements.earnedOn", { date: earnedDay(locale, earnedAt) })}
+            </Text>
+          </View>
         </View>
       ))}
       {next.length > 0 ? (

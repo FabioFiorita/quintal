@@ -41,6 +41,9 @@ export {
   useWhileMounted,
   Choice,
   Enter,
+  Pulse,
+  ScanLine,
+  WaitingBar,
   MultiChoice,
   useBeats,
   useLoop,
@@ -69,3 +72,4 @@ export { TabStack, useTabColors } from "./tab-stack.tsx";
 export { FloatingBar } from "./floating-bar.tsx";
 export { Columns, Donut, StackedBar, Swatch, type ChartPart, type Column } from "./charts.tsx";
 export { CardMark, isCardGlyph, ReminderGlyph, type CardGlyph } from "./card-mark.tsx";
+export { Viewfinder } from "./viewfinder.tsx";

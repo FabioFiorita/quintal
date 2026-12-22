@@ -10,6 +10,7 @@ const words: ImportWords = {
   bringIn: "Bring them in",
   notNow: "Not now",
   bringing: "Bringing your notes in",
+  bringingBody: "This takes a few seconds.",
   doneTitle: "Your notes are in your account",
   doneBody: "The old app's copy stays on this phone.",
   failedTitle: "Your notes didn't come in",
@@ -47,7 +48,7 @@ describe("bringing the old app's data in on the phone", () => {
   }: {
     state?: ImportScreenState;
     report?: ImportReport;
-    answers?: (ImportSent | "fails")[];
+    answers?: (ImportSent | Promise<ImportSent> | "fails")[];
     olderLater?: boolean;
   } = {}) {
     const calls = { sends: 0, notNow: 0, done: 0, failed: 0 };
@@ -84,6 +85,19 @@ describe("bringing the old app's data in on the phone", () => {
     await expect.element(page.getByText("couldn't come in")).not.toBeInTheDocument();
     await button("Continue").click();
     expect(calls).toMatchObject({ sends: 1, done: 1 });
+  });
+
+  test("while it sends, it says what is coming in and how far it is", async () => {
+    const { promise, resolve } = Promise.withResolvers<ImportSent>();
+    show({ answers: [promise] });
+    await button("Bring them in").click();
+    await expect
+      .element(page.getByRole("progressbar", { name: "Bringing your notes in" }))
+      .toBeInTheDocument();
+    await expect.element(page.getByText("This takes a few seconds.")).toBeVisible();
+    await expect.element(page.getByText("Notes", { exact: true })).toBeVisible();
+    resolve(sent);
+    await expect.element(heading()).toHaveTextContent("Your notes are in your account");
   });
 
   test("a failed send can be tried again, and the second try lands", async () => {

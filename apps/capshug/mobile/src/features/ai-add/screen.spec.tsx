@@ -171,6 +171,63 @@ describe("adding a medicine with AI on the phone", () => {
     ]);
   });
 
+  function holdDrafts(local: LocalCapshugClient) {
+    const draftMedicines = local.draftMedicines.bind(local);
+    const { promise, resolve } = Promise.withResolvers<void>();
+    local.draftMedicines = async (input) => {
+      await promise;
+      return draftMedicines(input);
+    };
+    return resolve;
+  }
+
+  test("ADD-1: before the photo it shows how to take it, and while reading it shows the photo and how far it is", async () => {
+    let answerArrives = () => {};
+    const { photos } = await show(photoStep, {
+      before: async (local) => {
+        local.ai.answer({ medicines: [read()] });
+        answerArrives = holdDrafts(local);
+      },
+    });
+    await expect.element(page.getByText(t("aiAdd.photoGuide"))).toBeVisible();
+    photos.willPick("library", { base64: boxPhoto });
+    await button(t("aiAdd.choosePhoto")).click();
+    await expect
+      .element(page.getByRole("progressbar", { name: t("aiAdd.readingPhoto") }))
+      .toBeInTheDocument();
+    await expect.element(page.getByText(t("aiAdd.readingName"))).toBeVisible();
+    expect(document.querySelector("img")?.src).toContain(boxPhoto);
+    expect(button(t("aiAdd.choosePhoto")).elements()).toHaveLength(0);
+    answerArrives();
+    await expect.element(textbox(t("medicineForm.name"))).toHaveValue("Losartana");
+  });
+
+  test("ADD-2: while reading a sentence it shows the sentence and how far it is", async () => {
+    let answerArrives = () => {};
+    await show(describeStep, {
+      before: async (local) => {
+        local.ai.answer({ medicines: [read()] });
+        answerArrives = holdDrafts(local);
+      },
+    });
+    await typeSentence();
+    await expect
+      .element(page.getByRole("progressbar", { name: t("aiAdd.readingSentence") }))
+      .toBeInTheDocument();
+    await expect.element(page.getByText(sentence)).toBeVisible();
+    answerArrives();
+    await expect.element(textbox(t("medicineForm.name"))).toHaveValue("Losartana");
+  });
+
+  test("ADD-3: while listening it says so and what to say, until Stop listening", async () => {
+    await show(describeStep);
+    await button(t("aiAdd.speak")).click();
+    await expect.element(page.getByText(t("aiAdd.listeningHint"))).toBeVisible();
+    await button(t("aiAdd.stopListening")).click();
+    await expect.element(button(t("aiAdd.speak"))).toBeVisible();
+    expect(page.getByText(t("aiAdd.listeningHint")).elements()).toHaveLength(0);
+  });
+
   test("ADD-12: US drafts use RxTerms in an English app", async () => {
     setRegionCode("US");
     const { client } = await show(describeStep, {
@@ -482,7 +539,7 @@ describe("asking before the first AI use", () => {
     expect(routerNavigations()).toEqual(["/medicines/add/privacy"]);
     expect(aiChoice.current()).toEqual(notAllowed);
     expect(sent).toEqual([]);
-    expect(page.getByText(t("aiAdd.reading")).elements()).toHaveLength(0);
+    expect(page.getByText(t("aiAdd.readingPhoto")).elements()).toHaveLength(0);
   });
 });
 

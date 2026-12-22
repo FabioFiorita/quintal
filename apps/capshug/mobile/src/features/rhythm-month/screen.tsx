@@ -14,7 +14,7 @@ import {
   useLanguage,
   useWhenReady,
 } from "../../ui/index.ts";
-import { badgeText } from "../reports/achievements.tsx";
+import { badgeText, Medal } from "../reports/achievements.tsx";
 import { Stat } from "../reports/rhythm.tsx";
 import { FactLine } from "../rhythm-chapter/screen.tsx";
 import { factLine } from "../rhythm-chapter/wording.ts";
@@ -95,7 +95,8 @@ function Summary({ summary, title }: { summary: RhythmMonth; title: string }) {
         {summary.badges.length > 0 ? (
           <Section title={t("achievements.title")}>
             {summary.badges.map((badge) => (
-              <View key={badge} className="py-1.5">
+              <View key={badge} className="flex-row items-center gap-3 py-1.5">
+                <Medal badge={badge} />
                 <Text variant="label">{badgeText(t, badge)}</Text>
               </View>
             ))}

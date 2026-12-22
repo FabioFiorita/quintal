@@ -1,5 +1,4 @@
 import { useIsOffline } from "@capshug/client";
-import { useState } from "react";
 import { View } from "react-native";
 import type { PhotoSource } from "../../integrations/photo-picker/photos.ts";
 import { useIntegrations } from "../../integrations/provider.ts";
@@ -12,6 +11,8 @@ import {
   useLanguage,
 } from "../../ui/index.ts";
 import { useAiNotice } from "./notice.ts";
+import { PhotoGuide } from "./photo-guide.tsx";
+import { PhotoTaken, ReadingPanel } from "./reading-panel.tsx";
 import { isBlocked, ReadingStatus, useDraftReading } from "./reading.tsx";
 
 export function PhotoScreen() {
@@ -20,11 +21,9 @@ export function PhotoScreen() {
   const { photos } = useIntegrations();
   const afterNotice = useAiNotice();
   const drafts = useDraftReading();
-  const [picking, setPicking] = useState<PhotoSource>();
 
   async function pickPhoto(source: PhotoSource) {
     drafts.clear();
-    setPicking(source);
     try {
       const picked = await photos.pick(source);
       if ("photo" in picked) drafts.read({ photo: picked.photo }, "photo");
@@ -37,20 +36,31 @@ export function PhotoScreen() {
 
   const takePhoto = {
     label: t("aiAdd.takePhoto"),
-    disabled: drafts.reading,
-    loading: drafts.reading && picking === "camera",
     onPress: () => void afterNotice(() => void pickPhoto("camera")),
   };
   const choosePhoto = {
     label: t("aiAdd.choosePhoto"),
-    disabled: drafts.reading,
-    loading: drafts.reading && picking === "library",
     onPress: () => void afterNotice(() => void pickPhoto("library")),
   };
+
+  const { source } = drafts;
+  if (drafts.showsReading && source !== undefined) {
+    return (
+      <ActionScreen>
+        <ReadingPanel source={source} done={drafts.done} />
+      </ActionScreen>
+    );
+  }
+  const shown = drafts.notice ?? drafts.problem?.message;
 
   return (
     <ActionScreen>
       {offline ? <OfflineNote>{t("aiAdd.offline")}</OfflineNote> : null}
+      {shown !== undefined && source !== undefined && "photo" in source ? (
+        <PhotoTaken photo={source.photo} />
+      ) : (
+        <PhotoGuide />
+      )}
       {isBlocked(drafts.problem) ? (
         <View className="gap-3">
           <Button kind="secondary" {...takePhoto} />
@@ -62,12 +72,7 @@ export function PhotoScreen() {
           <SecondaryAction {...choosePhoto} />
         </>
       )}
-      <ReadingStatus
-        reading={drafts.reading}
-        shown={drafts.notice ?? drafts.problem?.message}
-        problem={drafts.problem}
-        onRetry={drafts.retry}
-      />
+      <ReadingStatus shown={shown} problem={drafts.problem} onRetry={drafts.retry} />
     </ActionScreen>
   );
 }

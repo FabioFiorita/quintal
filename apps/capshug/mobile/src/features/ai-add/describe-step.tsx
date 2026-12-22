@@ -1,13 +1,44 @@
 import type { Dictation } from "@quintal/integrations/speech/dictation";
 import { View } from "react-native";
-import { Button, IconButton, MainAction, Text, TextField, useLanguage } from "../../ui/index.ts";
+import {
+  Button,
+  Icon,
+  MainAction,
+  Pulse,
+  SecondaryAction,
+  Text,
+  TextField,
+  useLanguage,
+} from "../../ui/index.ts";
+
+function Listening() {
+  const { t } = useLanguage();
+  return (
+    <View className="items-center gap-4 pt-6" accessibilityLiveRegion="polite">
+      <Pulse>
+        <View className="size-20 items-center justify-center rounded-full bg-selected/15">
+          <View className="size-14 items-center justify-center rounded-full bg-primary">
+            <Icon name="mic" size={26} tone="onAction" />
+          </View>
+        </View>
+      </Pulse>
+      <View className="gap-1">
+        <Text variant="heading" center>
+          {t("aiAdd.listening")}
+        </Text>
+        <Text variant="quiet" center>
+          {t("aiAdd.listeningHint")}
+        </Text>
+      </View>
+    </View>
+  );
+}
 
 export function DescribeStep({
   sentence,
   onChange,
   dictation,
   onListen,
-  reading,
   blocked,
   onContinue,
 }: {
@@ -15,55 +46,37 @@ export function DescribeStep({
   onChange: (sentence: string) => void;
   dictation: Dictation;
   onListen: () => void;
-  reading: boolean;
   blocked: boolean;
   onContinue: (typed: string) => void;
 }) {
   const { t } = useLanguage();
   const typed = sentence.trim();
+  const proceed = {
+    label: t("aiAdd.continue"),
+    disabled: typed === "",
+    onPress: () => onContinue(typed),
+  };
+  const voice = dictation.listening
+    ? { label: t("aiAdd.stopListening"), onPress: () => dictation.stop() }
+    : { label: t("aiAdd.speak"), onPress: onListen };
   return (
     <View className="gap-3">
-      <View className="flex-row items-end gap-2">
-        <View className="flex-1">
-          <TextField
-            label={t("aiAdd.sentence")}
-            value={sentence}
-            onChange={onChange}
-            placeholder={t("aiAdd.sentenceExample")}
-            lines="paragraph"
-          />
-        </View>
-        {dictation.supported ? (
-          <View className="min-h-12 justify-center">
-            {dictation.listening ? (
-              <IconButton
-                icon="stop"
-                label={t("aiAdd.stopListening")}
-                onPress={() => dictation.stop()}
-              />
-            ) : (
-              <IconButton icon="mic" label={t("aiAdd.speak")} onPress={onListen} />
-            )}
-          </View>
-        ) : null}
-      </View>
-      {dictation.listening ? <Text variant="quiet">{t("aiAdd.listening")}</Text> : null}
-      {blocked ? (
-        <Button
-          kind="secondary"
-          label={t("aiAdd.continue")}
-          disabled={typed === ""}
-          loading={reading}
-          onPress={() => onContinue(typed)}
-        />
-      ) : (
-        <MainAction
-          label={t("aiAdd.continue")}
-          disabled={typed === ""}
-          loading={reading}
-          onPress={() => onContinue(typed)}
-        />
-      )}
+      <TextField
+        label={t("aiAdd.sentence")}
+        value={sentence}
+        onChange={onChange}
+        placeholder={t("aiAdd.sentenceExample")}
+        lines="paragraph"
+      />
+      {dictation.listening ? <Listening /> : null}
+      {blocked ? <Button kind="secondary" {...proceed} /> : <MainAction {...proceed} />}
+      {dictation.supported ? (
+        blocked ? (
+          <Button kind="secondary" {...voice} />
+        ) : (
+          <SecondaryAction {...voice} />
+        )
+      ) : null}
     </View>
   );
 }

@@ -191,6 +191,7 @@ export default {
   "twoStep.done": "Pronto",
   "medicines.title": "Remédios",
   "medicines.empty": "Nenhum remédio ainda",
+  "medicines.emptyHint": "Comece com uma foto da caixa. O Capshug preenche os dados.",
   "medicines.notSaved":
     "Seus remédios ainda não estão neste celular. Eles aparecem quando você voltar a ficar online.",
   "medicines.offline": "Você está offline. Reposições e outras mudanças precisam de conexão.",
@@ -811,8 +812,16 @@ export default {
   "aiAdd.speak": "Falar",
   "aiAdd.stopListening": "Parar de ouvir",
   "aiAdd.listening": "Ouvindo…",
+  "aiAdd.listeningHint": "Diga o nome, a dose e os horários.",
   "aiAdd.continue": "Continuar",
-  "aiAdd.reading": "Lendo…",
+  "aiAdd.readingPhoto": "Lendo a foto",
+  "aiAdd.readingSentence": "Lendo sua frase",
+  "aiAdd.readingName": "Procurando o nome e a dosagem",
+  "aiAdd.readingTimes": "Procurando a dose e os horários",
+  "aiAdd.readingCatalog": "Conferindo no catálogo de remédios",
+  "aiAdd.photoGuide": "Mostre a frente da caixa",
+  "aiAdd.photoGuideDetail":
+    "O nome, a dosagem e a quantidade precisam aparecer na foto. Também funciona com receita.",
   "aiAdd.addManually": "Adicionar à mão",
   "aiAdd.offline": "Você está offline. Ler uma foto ou uma frase precisa de conexão.",
   "aiAdd.limitReached":
@@ -1323,6 +1332,7 @@ export default {
   "import.bringIn": "Trazer os remédios",
   "import.notNow": "Agora não",
   "import.bringing": "Trazendo seus remédios",
+  "import.bringingBody": "Leva alguns segundos. Deixe o Capshug aberto até terminar.",
   "import.doneTitle": "Seus remédios chegaram",
   "import.doneBody":
     "Eles já estão na sua conta. Abra a tela Hoje para conferir os horários e terminar de configurar os lembretes.",

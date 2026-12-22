@@ -6,12 +6,14 @@ import Animated, {
   FadeInLeft,
   FadeInUp,
   FadeOut,
+  ReduceMotion,
   type SharedValue,
   useAnimatedProps,
   useAnimatedStyle,
   useReducedMotion as useSystemReducedMotion,
   useSharedValue,
   withDelay,
+  withRepeat,
   withTiming,
   ZoomIn,
   ZoomOut,
@@ -213,4 +215,89 @@ export function useBeats(count: number, every: number) {
 
 export function useLoop(every: number) {
   return useLoopUnless(useReducedMotion(), every);
+}
+
+function useFilledProps(done: boolean, expected: number) {
+  const filled = useSharedValue(0);
+  useWhenReady(done ? "done" : "waiting", (phase) => {
+    filled.set(
+      withTiming(phase === "done" ? 1 : 0.94, {
+        duration: phase === "done" ? 250 : expected * 2,
+        easing: Easing.out(Easing.cubic),
+        reduceMotion: ReduceMotion.Never,
+      }),
+    );
+  });
+  const style = useAnimatedStyle(() => ({ width: `${filled.get() * 100}%`, height: "100%" }));
+  return { style };
+}
+
+export function WaitingBar({
+  label,
+  expected,
+  done = false,
+}: {
+  label: string;
+  expected: number;
+  done?: boolean;
+}) {
+  const props = useFilledProps(done, expected);
+  return (
+    <View
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel={label}
+      accessibilityState={{ busy: !done }}
+      className="h-2.5 self-stretch overflow-hidden rounded-full bg-muted"
+    >
+      <Animated.View {...props}>
+        <View className="h-full rounded-full bg-selected" />
+      </Animated.View>
+    </View>
+  );
+}
+
+function useBackAndForth(duration: number) {
+  const reduced = useReducedMotion();
+  const position = useSharedValue(0);
+  useWhenReady(reduced ? undefined : "moving", () => {
+    position.set(
+      withRepeat(withTiming(1, { duration, easing: Easing.inOut(Easing.quad) }), -1, true),
+    );
+  });
+  return position;
+}
+
+function useScanProps() {
+  const position = useBackAndForth(1500);
+  const style = useAnimatedStyle(() => ({
+    position: "absolute" as const,
+    left: 0,
+    right: 0,
+    top: `${position.get() * 100}%` as const,
+  }));
+  return { style };
+}
+
+export function ScanLine() {
+  const reduced = useReducedMotion();
+  const props = useScanProps();
+  return reduced ? null : (
+    <Animated.View {...props}>
+      <View aria-hidden className="-mt-6 h-12 justify-center bg-selected/20">
+        <View className="h-1 bg-selected" />
+      </View>
+    </Animated.View>
+  );
+}
+
+function usePulseProps() {
+  const position = useBackAndForth(700);
+  const style = useAnimatedStyle(() => ({ transform: [{ scale: 1 + position.get() * 0.12 }] }));
+  return { style };
+}
+
+export function Pulse({ children }: { children: ReactNode }) {
+  const props = usePulseProps();
+  return <Animated.View {...props}>{children}</Animated.View>;
 }

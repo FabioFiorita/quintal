@@ -11,6 +11,7 @@ import { useState, type ReactNode } from "react";
 import { ScrollView, View } from "react-native";
 import {
   Button,
+  CapsuleHeart,
   EmptyState,
   ErrorState,
   FloatingBar,
@@ -204,7 +205,10 @@ function TodayList({
         {nothingToday ? (
           <NothingToday medicines={medicines} day={day} now={now} />
         ) : plan.left === 0 && missed.length === 0 ? (
-          <EmptyState title={t("today.allDone")} />
+          <EmptyState
+            title={t("today.allDone")}
+            picture={<CapsuleHeart width={96} delay={200} />}
+          />
         ) : null}
         <DueNow
           rows={dueNow}

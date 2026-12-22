@@ -6,6 +6,7 @@ import {
   Rows,
   SecondaryAction,
   Text,
+  WaitingBar,
 } from "@quintal/ui/mobile";
 import { useState } from "react";
 import { View } from "react-native";
@@ -31,6 +32,7 @@ export interface ImportWords {
   readonly bringIn: string;
   readonly notNow: string;
   readonly bringing: string;
+  readonly bringingBody: string;
   readonly doneTitle: string;
   readonly doneBody: string;
   readonly failedTitle: string;
@@ -96,6 +98,8 @@ function Message({ title, body }: { title: string; body: string }) {
   );
 }
 
+const expectedSend = 4000;
+
 type Step =
   | { kind: "asking" }
   | { kind: "sending" }
@@ -144,7 +148,15 @@ export function ImportScreen({
     );
   }
 
-  if (step.kind === "sending") return <Loading label={words.bringing} />;
+  if (step.kind === "sending") {
+    return (
+      <ActionScreen>
+        <Message title={words.bringing} body={words.bringingBody} />
+        <WaitingBar label={words.bringing} expected={expectedSend} />
+        <Counts counts={summary} />
+      </ActionScreen>
+    );
+  }
 
   if (step.kind === "sent") {
     const { sent } = step;

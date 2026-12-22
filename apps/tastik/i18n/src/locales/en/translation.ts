@@ -1021,6 +1021,7 @@ export default {
   "import.bringIn": "Bring them in",
   "import.notNow": "Not now",
   "import.bringing": "Bringing your lists in",
+  "import.bringingBody": "This takes a few seconds. Keep Tastik open until it finishes.",
   "import.doneTitle": "Import complete",
   "import.doneBody": "The lists shown here are now in your account.",
   "import.failedTitle": "Your lists didn't come in",

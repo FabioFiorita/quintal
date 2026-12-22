@@ -52,6 +52,7 @@ function importWords(
     bringIn: t("import.bringIn"),
     notNow: t("import.notNow"),
     bringing: t("import.bringing"),
+    bringingBody: t("import.bringingBody"),
     doneTitle: t("import.doneTitle"),
     doneBody: t("import.doneBody"),
     failedTitle: t("import.failedTitle"),

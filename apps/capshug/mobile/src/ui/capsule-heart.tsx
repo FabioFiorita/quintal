@@ -1,11 +1,26 @@
 import { View } from "react-native";
-import { Circle, Line } from "react-native-svg";
+import { Line, Path } from "react-native-svg";
 import { useCSSVariable } from "uniwind";
 import { Hug } from "@quintal/ui/mobile";
 
 const box = { width: 580, height: 430 };
 const thickness = 280;
 const meeting = { x: 290, y: 290 };
+
+function halfCapsule(seam: { x: number; y: number }) {
+  const length = Math.hypot(meeting.x - seam.x, meeting.y - seam.y);
+  const radius = thickness / 2;
+  const across = {
+    x: ((meeting.y - seam.y) / length) * radius,
+    y: ((seam.x - meeting.x) / length) * radius,
+  };
+  return [
+    `M${seam.x + across.x} ${seam.y + across.y}`,
+    `L${meeting.x + across.x} ${meeting.y + across.y}`,
+    `A${radius} ${radius} 0 0 1 ${meeting.x - across.x} ${meeting.y - across.y}`,
+    `L${seam.x - across.x} ${seam.y - across.y}Z`,
+  ].join(" ");
+}
 
 function Capsule({
   lobe,
@@ -28,15 +43,7 @@ function Capsule({
         strokeWidth={thickness}
         strokeLinecap="round"
       />
-      <Line
-        x1={middle.x}
-        y1={middle.y}
-        x2={meeting.x}
-        y2={meeting.y}
-        stroke={body}
-        strokeWidth={thickness}
-      />
-      <Circle cx={meeting.x} cy={meeting.y} r={thickness / 2} fill={body} />
+      <Path d={halfCapsule(middle)} fill={body} />
     </>
   );
 }

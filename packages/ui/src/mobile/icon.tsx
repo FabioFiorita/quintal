@@ -2,6 +2,7 @@ import {
   ArrowLeft,
   ArrowUp,
   ArrowUpDown,
+  Award,
   Camera,
   Check,
   ChevronDown,
@@ -11,6 +12,7 @@ import {
   Expand,
   Ellipsis,
   File,
+  Flame,
   GripVertical,
   Image,
   Mail,
@@ -33,6 +35,7 @@ import { withUniwind } from "uniwind";
 
 const icons = {
   account: withUniwind(CircleUser),
+  award: withUniwind(Award),
   attachment: withUniwind(Paperclip),
   back: withUniwind(Platform.OS === "android" ? ArrowLeft : ChevronLeft),
   camera: withUniwind(Camera),
@@ -57,6 +60,7 @@ const icons = {
   smartAdd: withUniwind(Sparkles),
   sort: withUniwind(ArrowUpDown),
   stop: withUniwind(Square),
+  streak: withUniwind(Flame),
   submit: withUniwind(ArrowUp),
   sync: withUniwind(RefreshCw),
 } as const;
