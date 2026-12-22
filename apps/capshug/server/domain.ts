@@ -66,16 +66,23 @@ export {
   setCourseEnd,
   statusFor,
   updateMedicine,
+  type DoseMove,
   type MedicineRecord,
   type MedicineState,
   type MedicineStore,
   type Pause,
-  type Person,
+  type NamedPerson,
   type Refill,
   type ScheduleRevision,
   type StockMark,
   type StockMovement,
 } from "./src/features/medicines/domain.ts";
+export {
+  createPerson,
+  deletePerson,
+  listPeople,
+  updatePerson,
+} from "./src/features/people/domain.ts";
 export {
   readReport,
   readReportPdf,

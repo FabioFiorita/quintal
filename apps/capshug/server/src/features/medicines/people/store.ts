@@ -1,23 +1,65 @@
-import { and, asc, eq, exists, inArray, lte, ne } from "drizzle-orm";
+import { and, asc, desc, eq, exists, inArray, lte, ne, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { boundParametersPerQuery, chunks, runBatch } from "../../../integrations/d1/store.ts";
-import { doses } from "../../doses/tables.ts";
-import type { MedicineStore } from "../domain.ts";
+import { MedicinesError, type MedicineStore } from "../domain.ts";
+import { insertWhen, moveDose } from "../statements/store.ts";
 import { medicines, people } from "../tables.ts";
+
+const personColumns = {
+  id: people.id,
+  accountId: people.accountId,
+  name: people.name,
+  isSelf: people.isSelf,
+  timeZone: people.timeZone,
+};
 
 export function peopleStore(
   db: DrizzleD1Database,
 ): Pick<
   MedicineStore,
-  "selfPerson" | "peopleToPlan" | "setNextPlans" | "moveTimeZone" | "insertSelfPerson"
+  | "selfPerson"
+  | "people"
+  | "personAccount"
+  | "insertPerson"
+  | "renamePerson"
+  | "peopleToPlan"
+  | "setNextPlans"
+  | "moveTimeZone"
+  | "insertSelfPerson"
 > {
   return {
     async selfPerson(accountId) {
       const [person] = await db
-        .select({ id: people.id, accountId: people.accountId, timeZone: people.timeZone })
+        .select(personColumns)
         .from(people)
         .where(and(eq(people.accountId, accountId), eq(people.isSelf, true)));
       return person;
+    },
+    async people(accountId) {
+      return db
+        .select(personColumns)
+        .from(people)
+        .where(eq(people.accountId, accountId))
+        .orderBy(desc(people.isSelf), asc(people.sequence));
+    },
+    async personAccount(personId) {
+      const [row] = await db
+        .select({ accountId: people.accountId })
+        .from(people)
+        .where(eq(people.id, personId));
+      return row?.accountId;
+    },
+    async insertPerson(person, createdAt, limit) {
+      const result = await insertWhen(
+        db,
+        people,
+        { ...person, createdAt, updatedAt: createdAt },
+        sql`(select count(*) from ${people} where ${people.accountId} = ${person.accountId}) < ${limit}`,
+      );
+      if (result.meta.changes === 0) throw new MedicinesError("person_limit_reached");
+    },
+    async renamePerson(personId, name, updatedAt) {
+      await db.update(people).set({ name, updatedAt }).where(eq(people.id, personId));
     },
     async peopleToPlan(now, limit) {
       return db
@@ -59,25 +101,7 @@ export function peopleStore(
             updatedAt: move.at,
           })
           .where(eq(people.id, move.personId)),
-        ...move.doses.map((dose) =>
-          db
-            .update(doses)
-            .set({
-              dueAt: dose.dueAt,
-              localDue: dose.localDue,
-              missedAfter: dose.missedAfter,
-              nextNotifyAt: dose.dueAt,
-              version: dose.version + 1,
-              updatedAt: move.at,
-            })
-            .where(
-              and(
-                eq(doses.id, dose.id),
-                eq(doses.version, dose.version),
-                eq(doses.status, "pending"),
-              ),
-            ),
-        ),
+        ...move.doses.map((dose) => moveDose(db, dose, move.at)),
       ]);
     },
     async insertSelfPerson(person, createdAt) {

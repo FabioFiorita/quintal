@@ -43,6 +43,10 @@ import {
   type UpdateReminderPreferences,
   personTimeZoneSchema,
   type PersonTimeZone,
+  peopleSchema,
+  personSchema,
+  type CreatePerson,
+  type UpdatePerson,
 } from "@capshug/contracts";
 import type { CapshugApp } from "@capshug/server";
 import { responseReader } from "@quintal/api/client";
@@ -83,6 +87,7 @@ export function createCapshugClient(baseUrl: string, options: CapshugClientOptio
   const { medicines, doses, subscription, devices } = api;
   const device = devices[":deviceId"];
   const medicine = medicines[":medicineId"];
+  const person = api.people[":personId"];
   const refill = api.refills[":refillId"];
   const param = (medicineId: string) => ({ param: { medicineId } });
   return {
@@ -97,6 +102,21 @@ export function createCapshugClient(baseUrl: string, options: CapshugClientOptio
         await subscription.management.$get(undefined, { init: { signal } }),
         subscriptionManagementSchema,
       );
+    },
+    async people(signal?: AbortSignal) {
+      return read(await api.people.$get(undefined, { init: { signal } }), peopleSchema);
+    },
+    async createPerson(input: CreatePerson) {
+      return read(
+        await api.people.$post({ json: input, header: { [timeZoneHeader]: options.timeZone() } }),
+        personSchema,
+      );
+    },
+    async updatePerson(personId: string, input: UpdatePerson) {
+      return read(await person.$patch({ param: { personId }, json: input }), personSchema);
+    },
+    async deletePerson(personId: string) {
+      await empty(await person.$delete({ param: { personId } }));
     },
     async listMedicines(signal?: AbortSignal) {
       return read(await medicines.$get(undefined, { init: { signal } }), medicinesSchema);
@@ -222,7 +242,7 @@ export function createCapshugClient(baseUrl: string, options: CapshugClientOptio
       return read(await api.achievements.$get(undefined, { init: { signal } }), achievementsSchema);
     },
     async rhythm(signal?: AbortSignal) {
-      return read(await api.rhythm.$get(undefined, { init: { signal } }), rhythmSchema);
+      return read(await api.rhythm.$get({ query: {} }, { init: { signal } }), rhythmSchema);
     },
     async rhythmProfile(signal?: AbortSignal) {
       return read(

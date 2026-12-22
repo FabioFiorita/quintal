@@ -23,7 +23,7 @@ export function achievementStore(binding: D1Database): AchievementStore<Badge> {
                 .select({ id: medicines.id })
                 .from(medicines)
                 .innerJoin(people, eq(people.id, medicines.personId))
-                .where(eq(people.accountId, accountId)),
+                .where(and(eq(people.accountId, accountId), eq(people.isSelf, true))),
             ),
             eq(doses.status, "taken"),
           ),

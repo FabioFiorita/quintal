@@ -72,6 +72,7 @@ import { capshugAccount } from "../../account/setup.ts";
 import { localDoses } from "../../doses/adapters/local.ts";
 import { localDrafts } from "../../drafts/adapters/local.ts";
 import { localImports } from "../../imports/adapters/local.ts";
+import { localPeople } from "../../people/adapters/local.ts";
 import { localReminders } from "../../reminders/adapters/local.ts";
 import { localReports } from "../../reports/adapters/local.ts";
 import { inMemoryDatabase } from "./local-database.ts";
@@ -337,6 +338,7 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
     timeZone: session.timeZone,
     ...account.methods,
     ...subscription.methods,
+    ...localPeople(session),
     ...localMedicines(session),
     ...localDrafts(session),
     ...localDoses(session),

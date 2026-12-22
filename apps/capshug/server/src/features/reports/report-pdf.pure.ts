@@ -354,6 +354,7 @@ export function reportPdf(
   language: ReportLanguage,
   translate: TranslateReportPdf,
   verbOf: VerbOf,
+  personName: string | null = null,
 ): ReportPdf {
   const wording: Wording = {
     t: (key, values = {}) => translate(key, { ...blankValues, ...values }),
@@ -367,6 +368,7 @@ export function reportPdf(
   const { outcomes } = report;
   layout.line(10, "bold", "Capshug", faintInk);
   layout.line(20, "bold", title, ink, 26);
+  if (personName !== null) layout.line(13, "bold", personName, ink, 20);
   layout.line(
     11,
     "regular",

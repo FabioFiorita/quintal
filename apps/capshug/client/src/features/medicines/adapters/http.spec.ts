@@ -5,6 +5,7 @@ import { testCapshugAchievements } from "../../achievements/adapters/testing.ts"
 import { testCapshugDoses } from "../../doses/adapters/testing.ts";
 import { testCapshugDrafts } from "../../drafts/adapters/testing.ts";
 import { testCapshugHistory } from "../../history/adapters/testing.ts";
+import { testCapshugPeople } from "../../people/adapters/testing.ts";
 import { testCapshugReminders } from "../../reminders/adapters/testing.ts";
 import { novemberSummaryAt, testCapshugReports } from "../../reports/adapters/testing.ts";
 import { testCapshugTimeZone } from "../../time-zone/adapters/testing.ts";
@@ -41,6 +42,7 @@ async function fresh(next: CapshugClientSources) {
 }
 
 testCapshugMedicines("HTTP client with local D1", fresh);
+testCapshugPeople("HTTP client with local D1", fresh);
 testCapshugDoses("HTTP client with local D1", fresh);
 testCapshugHistory("HTTP client with local D1", fresh);
 testCapshugDrafts("HTTP client with local D1", async (next) => ({

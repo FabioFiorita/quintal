@@ -63,7 +63,7 @@ async function personSummary(
   const summary = await summarizeMonth(
     doses,
     month,
-    person.timeZone,
+    { id: person.personId, timeZone: person.timeZone },
     await context.achievements.earned(person.accountId),
   );
   if (summary === null) return [];

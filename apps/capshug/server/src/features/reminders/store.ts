@@ -368,7 +368,7 @@ export function reminderStore(binding: D1Database): ReminderStore {
           hasDevices,
         })
         .from(people)
-        .where(lte(people.nextMonthSummaryAt, now))
+        .where(and(lte(people.nextMonthSummaryAt, now), eq(people.isSelf, true)))
         .orderBy(asc(people.nextMonthSummaryAt))
         .limit(limit);
     },
@@ -389,7 +389,7 @@ export function reminderStore(binding: D1Database): ReminderStore {
           createdAt: user.createdAt,
           timeZone: people.timeZone,
           receipt: { medicinesCount: legacyImports.medicinesCount },
-          nonArchived: sql<number>`(select count(*) from ${medicines} where ${medicines.personId} = ${people.id} and ${medicines.status} != 'archived')`,
+          nonArchived: sql<number>`(select count(*) from ${medicines} where ${medicines.status} != 'archived' and ${medicines.personId} in (select member.id from people member where member.account_id = ${people.accountId}))`,
         })
         .from(user)
         .innerJoin(people, and(eq(people.accountId, user.id), eq(people.isSelf, true)))

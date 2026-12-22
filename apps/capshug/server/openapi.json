@@ -309,6 +309,1484 @@
         }
       }
     },
+    "/api/people": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Who the account keeps medicines for",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "Empty for the account holder."
+                      },
+                      "isSelf": {
+                        "type": "boolean",
+                        "description": "The account holder, who can't be renamed or deleted."
+                      },
+                      "timeZone": {
+                        "type": "string",
+                        "maxLength": 64,
+                        "description": "The account holder's follows the phone; another person's only changes when edited."
+                      }
+                    },
+                    "required": ["id", "name", "isSelf", "timeZone"]
+                  },
+                  "maxItems": 5,
+                  "description": "The account holder first, then the others in the order they were added. Empty before the first medicine or person."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "too_many_searches",
+                        "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "chapter_not_found",
+                        "month_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "description": "The phone's time zone. Required before the account's first medicine."
+            },
+            "required": false,
+            "description": "The phone's time zone. Required before the account's first medicine.",
+            "name": "time-zone",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Sending the same create twice returns the person made first."
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40,
+                    "description": "What the account holder calls them."
+                  },
+                  "timeZone": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Left out, the account holder's."
+                  }
+                },
+                "required": ["id", "name"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Person added, with no medicines yet",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": "string",
+                      "description": "Empty for the account holder."
+                    },
+                    "isSelf": {
+                      "type": "boolean",
+                      "description": "The account holder, who can't be renamed or deleted."
+                    },
+                    "timeZone": {
+                      "type": "string",
+                      "maxLength": 64,
+                      "description": "The account holder's follows the phone; another person's only changes when edited."
+                    }
+                  },
+                  "required": ["id", "name", "isSelf", "timeZone"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid, a schedule can't be followed (its stable code says why), a dose can't take the asked status, or the first medicine needs the time zone",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "too_many_searches",
+                        "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "chapter_not_found",
+                        "month_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "too_many_searches",
+                        "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "chapter_not_found",
+                        "month_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The account has no active subscription",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "too_many_searches",
+                        "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "chapter_not_found",
+                        "month_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The fair-use limit was reached, an id is already used, the medicine or dose changed since the device saw it, or the medicine is paused, archived or finished",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "too_many_searches",
+                        "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "chapter_not_found",
+                        "month_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes in the last minute",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "too_many_searches",
+                        "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "chapter_not_found",
+                        "month_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The subscription couldn't be checked; try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "too_many_searches",
+                        "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "chapter_not_found",
+                        "month_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/people/{personId}": {
+      "patch": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "personId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40,
+                    "description": "What the account holder calls them."
+                  },
+                  "timeZone": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Doses not yet due follow it: an 08:00 dose becomes 08:00 there."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Person renamed or moved to another time zone",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": "string",
+                      "description": "Empty for the account holder."
+                    },
+                    "isSelf": {
+                      "type": "boolean",
+                      "description": "The account holder, who can't be renamed or deleted."
+                    },
+                    "timeZone": {
+                      "type": "string",
+                      "maxLength": 64,
+                      "description": "The account holder's follows the phone; another person's only changes when edited."
+                    }
+                  },
+                  "required": ["id", "name", "isSelf", "timeZone"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid, a schedule can't be followed (its stable code says why), a dose can't take the asked status, or the first medicine needs the time zone",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "too_many_searches",
+                        "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "chapter_not_found",
+                        "month_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "too_many_searches",
+                        "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "chapter_not_found",
+                        "month_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The account has no active subscription",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "too_many_searches",
+                        "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "chapter_not_found",
+                        "month_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The person, medicine, dose, refill or device doesn't exist for this account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "too_many_searches",
+                        "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "chapter_not_found",
+                        "month_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes in the last minute",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "too_many_searches",
+                        "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "chapter_not_found",
+                        "month_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The subscription couldn't be checked; try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "too_many_searches",
+                        "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "chapter_not_found",
+                        "month_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "personId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Person deleted for good, with their medicines, doses, stock and refills"
+          },
+          "400": {
+            "description": "The input is invalid, a schedule can't be followed (its stable code says why), a dose can't take the asked status, or the first medicine needs the time zone",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "too_many_searches",
+                        "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "chapter_not_found",
+                        "month_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "too_many_searches",
+                        "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "chapter_not_found",
+                        "month_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The account has no active subscription",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "too_many_searches",
+                        "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "chapter_not_found",
+                        "month_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The person, medicine, dose, refill or device doesn't exist for this account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "too_many_searches",
+                        "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "chapter_not_found",
+                        "month_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes in the last minute",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "too_many_searches",
+                        "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "chapter_not_found",
+                        "month_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The subscription couldn't be checked; try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "too_many_searches",
+                        "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "chapter_not_found",
+                        "month_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/medicines": {
       "get": {
         "responses": {
@@ -755,6 +2233,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -832,6 +2312,11 @@
                     "type": "string",
                     "format": "uuid",
                     "description": "Sending the same create twice returns the medicine made first."
+                  },
+                  "personId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Who takes it. Left out, the medicine is the account holder's."
                   },
                   "name": {
                     "type": "string",
@@ -1594,6 +3079,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -1659,6 +3146,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -1724,6 +3213,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -1789,6 +3280,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -1854,6 +3347,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -1919,6 +3414,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -2027,6 +3524,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -2092,6 +3591,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -2143,7 +3644,7 @@
             }
           },
           "404": {
-            "description": "The medicine, dose, refill or device doesn't exist for this account",
+            "description": "The person, medicine, dose, refill or device doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -2157,6 +3658,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -2289,6 +3792,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -2354,6 +3859,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -2597,6 +4104,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -2662,6 +4171,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -2713,7 +4224,7 @@
             }
           },
           "404": {
-            "description": "The medicine, dose, refill or device doesn't exist for this account",
+            "description": "The person, medicine, dose, refill or device doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -2727,6 +4238,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -3211,6 +4724,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -3276,6 +4791,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -3341,6 +4858,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -3406,6 +4925,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -3471,6 +4992,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -3548,6 +5071,11 @@
                     "type": "integer",
                     "minimum": 1,
                     "description": "The version the edit was made on; a stale one answers 409 medicine_changed."
+                  },
+                  "personId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Moves the medicine to another person of the account, with its doses, stock and refills. Doses not yet due keep their wall-clock time in that person's time zone."
                   },
                   "name": {
                     "type": "string",
@@ -4289,6 +5817,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -4354,6 +5884,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -4419,6 +5951,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -4470,7 +6004,7 @@
             }
           },
           "404": {
-            "description": "The medicine, dose, refill or device doesn't exist for this account",
+            "description": "The person, medicine, dose, refill or device doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -4484,6 +6018,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -4549,6 +6085,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -4614,6 +6152,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -4679,6 +6219,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -4762,6 +6304,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -4827,6 +6371,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -4892,6 +6438,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -4943,7 +6491,7 @@
             }
           },
           "404": {
-            "description": "The medicine, dose, refill or device doesn't exist for this account",
+            "description": "The person, medicine, dose, refill or device doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -4957,6 +6505,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -5022,6 +6572,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -5087,6 +6639,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -5610,6 +7164,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -5675,6 +7231,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -5740,6 +7298,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -5791,7 +7351,7 @@
             }
           },
           "404": {
-            "description": "The medicine, dose, refill or device doesn't exist for this account",
+            "description": "The person, medicine, dose, refill or device doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -5805,6 +7365,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -5870,6 +7432,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -5935,6 +7499,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -6000,6 +7566,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -6505,6 +8073,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -6570,6 +8140,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -6635,6 +8207,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -6686,7 +8260,7 @@
             }
           },
           "404": {
-            "description": "The medicine, dose, refill or device doesn't exist for this account",
+            "description": "The person, medicine, dose, refill or device doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -6700,6 +8274,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -6765,6 +8341,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -6830,6 +8408,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -6895,6 +8475,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -7400,6 +8982,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -7465,6 +9049,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -7530,6 +9116,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -7581,7 +9169,7 @@
             }
           },
           "404": {
-            "description": "The medicine, dose, refill or device doesn't exist for this account",
+            "description": "The person, medicine, dose, refill or device doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -7595,6 +9183,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -7660,6 +9250,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -7725,6 +9317,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -8230,6 +9824,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -8295,6 +9891,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -8360,6 +9958,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -8411,7 +10011,7 @@
             }
           },
           "404": {
-            "description": "The medicine, dose, refill or device doesn't exist for this account",
+            "description": "The person, medicine, dose, refill or device doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -8425,6 +10025,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -8490,6 +10092,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -8555,6 +10159,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -9099,6 +10705,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -9164,6 +10772,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -9229,6 +10839,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -9280,7 +10892,7 @@
             }
           },
           "404": {
-            "description": "The medicine, dose, refill or device doesn't exist for this account",
+            "description": "The person, medicine, dose, refill or device doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -9294,6 +10906,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -9359,6 +10973,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -9424,6 +11040,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -9489,6 +11107,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -10069,6 +11689,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -10134,6 +11756,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -10199,6 +11823,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -10250,7 +11876,7 @@
             }
           },
           "404": {
-            "description": "The medicine, dose, refill or device doesn't exist for this account",
+            "description": "The person, medicine, dose, refill or device doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -10264,6 +11890,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -10329,6 +11957,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -10394,6 +12024,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -10459,6 +12091,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -11000,6 +12634,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -11065,6 +12701,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -11130,6 +12768,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -11181,7 +12821,7 @@
             }
           },
           "404": {
-            "description": "The medicine, dose, refill or device doesn't exist for this account",
+            "description": "The person, medicine, dose, refill or device doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -11195,6 +12835,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -11260,6 +12902,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -11325,6 +12969,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -11390,6 +13036,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -11893,6 +13541,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -11958,6 +13608,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -12009,7 +13661,7 @@
             }
           },
           "404": {
-            "description": "The medicine, dose, refill or device doesn't exist for this account",
+            "description": "The person, medicine, dose, refill or device doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -12023,6 +13675,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -12088,6 +13742,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -12153,6 +13809,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -12209,6 +13867,17 @@
     "/api/today": {
       "get": {
         "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Narrows the answer to one person, on their wall calendar; one the account doesn't have answers 404. Left out, everyone in the account is included, on the account holder's."
+            },
+            "required": false,
+            "description": "Narrows the answer to one person, on their wall calendar; one the account doesn't have answers 404. Left out, everyone in the account is included, on the account holder's.",
+            "name": "personId",
+            "in": "query"
+          },
           {
             "schema": {
               "type": "string",
@@ -12568,6 +14237,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -12633,6 +14304,75 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "chapter_not_found",
+                        "month_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The person, medicine, dose, refill or device doesn't exist for this account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "too_many_searches",
+                        "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -12898,6 +14638,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -13534,6 +15276,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -13599,6 +15343,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -13664,6 +15410,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -13715,7 +15463,7 @@
             }
           },
           "404": {
-            "description": "The medicine, dose, refill or device doesn't exist for this account",
+            "description": "The person, medicine, dose, refill or device doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -13729,6 +15477,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -13794,6 +15544,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -13859,6 +15611,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -13924,6 +15678,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -14555,6 +16311,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -14620,6 +16378,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -14685,6 +16445,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -14736,7 +16498,7 @@
             }
           },
           "404": {
-            "description": "The medicine, dose, refill or device doesn't exist for this account",
+            "description": "The person, medicine, dose, refill or device doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -14750,6 +16512,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -14815,6 +16579,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -14880,6 +16646,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -14945,6 +16713,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -15594,6 +17364,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -15659,6 +17431,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -15724,6 +17498,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -15775,7 +17551,7 @@
             }
           },
           "404": {
-            "description": "The medicine, dose, refill or device doesn't exist for this account",
+            "description": "The person, medicine, dose, refill or device doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -15789,6 +17565,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -15854,6 +17632,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -15919,6 +17699,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -15984,6 +17766,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -16615,6 +18399,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -16680,6 +18466,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -16745,6 +18533,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -16796,7 +18586,7 @@
             }
           },
           "404": {
-            "description": "The medicine, dose, refill or device doesn't exist for this account",
+            "description": "The person, medicine, dose, refill or device doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -16810,6 +18600,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -16875,6 +18667,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -16940,6 +18734,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -17005,6 +18801,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -17642,6 +19440,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -17707,6 +19507,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -17772,6 +19574,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -17823,7 +19627,7 @@
             }
           },
           "404": {
-            "description": "The medicine, dose, refill or device doesn't exist for this account",
+            "description": "The person, medicine, dose, refill or device doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -17837,6 +19641,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -17902,6 +19708,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -17967,6 +19775,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -18032,6 +19842,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -18088,6 +19900,17 @@
     "/api/history": {
       "get": {
         "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Narrows the answer to one person, on their wall calendar; one the account doesn't have answers 404. Left out, everyone in the account is included, on the account holder's."
+            },
+            "required": false,
+            "description": "Narrows the answer to one person, on their wall calendar; one the account doesn't have answers 404. Left out, everyone in the account is included, on the account holder's.",
+            "name": "personId",
+            "in": "query"
+          },
           {
             "schema": {
               "type": "string",
@@ -18264,6 +20087,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -18329,6 +20154,75 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "chapter_not_found",
+                        "month_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The person, medicine, dose, refill or device doesn't exist for this account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "too_many_searches",
+                        "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -18971,6 +20865,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -19036,6 +20932,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -19101,6 +20999,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -19152,7 +21052,7 @@
             }
           },
           "404": {
-            "description": "The medicine, dose, refill or device doesn't exist for this account",
+            "description": "The person, medicine, dose, refill or device doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -19166,6 +21066,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -19231,6 +21133,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -19296,6 +21200,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -19361,6 +21267,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -19992,6 +21900,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -20057,6 +21967,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -20122,6 +22034,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -20173,7 +22087,7 @@
             }
           },
           "404": {
-            "description": "The medicine, dose, refill or device doesn't exist for this account",
+            "description": "The person, medicine, dose, refill or device doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -20187,6 +22101,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -20252,6 +22168,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -20317,6 +22235,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -20382,6 +22302,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -20514,6 +22436,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -20685,6 +22609,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -20750,6 +22676,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -20815,6 +22743,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -20900,6 +22830,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -20965,6 +22897,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -21072,6 +23006,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -21137,6 +23073,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -21188,7 +23126,7 @@
             }
           },
           "404": {
-            "description": "The medicine, dose, refill or device doesn't exist for this account",
+            "description": "The person, medicine, dose, refill or device doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -21202,6 +23140,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -21267,6 +23207,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -21359,6 +23301,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -21482,6 +23426,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -21547,6 +23493,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -21612,6 +23560,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -21719,6 +23669,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -21784,6 +23736,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -21840,6 +23794,17 @@
     "/api/reports": {
       "get": {
         "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Narrows the answer to one person, on their wall calendar; one the account doesn't have answers 404. Left out, everyone in the account is included, on the account holder's."
+            },
+            "required": false,
+            "description": "Narrows the answer to one person, on their wall calendar; one the account doesn't have answers 404. Left out, everyone in the account is included, on the account holder's.",
+            "name": "personId",
+            "in": "query"
+          },
           {
             "schema": {
               "type": "string",
@@ -22449,6 +24414,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -22514,6 +24481,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -22565,7 +24534,7 @@
             }
           },
           "404": {
-            "description": "The medicine, dose, refill or device doesn't exist for this account",
+            "description": "The person, medicine, dose, refill or device doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -22579,6 +24548,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -22635,6 +24606,17 @@
     "/api/reports/pdf": {
       "get": {
         "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Narrows the answer to one person, on their wall calendar; one the account doesn't have answers 404. Left out, everyone in the account is included, on the account holder's."
+            },
+            "required": false,
+            "description": "Narrows the answer to one person, on their wall calendar; one the account doesn't have answers 404. Left out, everyone in the account is included, on the account holder's.",
+            "name": "personId",
+            "in": "query"
+          },
           {
             "schema": {
               "type": "string",
@@ -22696,6 +24678,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -22761,6 +24745,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -22826,6 +24812,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -22877,7 +24865,7 @@
             }
           },
           "404": {
-            "description": "The medicine, dose, refill or device doesn't exist for this account",
+            "description": "The person, medicine, dose, refill or device doesn't exist for this account",
             "content": {
               "application/json": {
                 "schema": {
@@ -22891,6 +24879,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -22956,6 +24946,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -23011,9 +25003,22 @@
     },
     "/api/rhythm": {
       "get": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Narrows the answer to one person, on their wall calendar; one the account doesn't have answers 404. Left out, everyone in the account is included, on the account holder's."
+            },
+            "required": false,
+            "description": "Narrows the answer to one person, on their wall calendar; one the account doesn't have answers 404. Left out, everyone in the account is included, on the account holder's.",
+            "name": "personId",
+            "in": "query"
+          }
+        ],
         "responses": {
           "200": {
-            "description": "How the person's doses have gone since the first one, across every medicine: the on-time streak achievements use and the longest one, the on-time share, the doses taken, how complete each of the last 84 days was, and each medicine's on-time share this month against the same days of last month. Works without a subscription.",
+            "description": "How the person's doses have gone since the first one, across every medicine: the on-time streak, which achievements also use for the account holder, and the longest one, the on-time share, the doses taken, how complete each of the last 84 days was, and each medicine's on-time share this month against the same days of last month. Works without a subscription.",
             "content": {
               "application/json": {
                 "schema": {
@@ -23195,6 +25200,73 @@
               }
             }
           },
+          "400": {
+            "description": "The input is invalid, a schedule can't be followed (its stable code says why), a dose can't take the asked status, or the first medicine needs the time zone",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "too_many_searches",
+                        "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "chapter_not_found",
+                        "month_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
           "401": {
             "description": "Not signed in",
             "content": {
@@ -23210,6 +25282,75 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
+                        "medicine_not_found",
+                        "medicine_limit_reached",
+                        "medicine_changed",
+                        "medicine_archived",
+                        "id_taken",
+                        "course_end_needs_stock",
+                        "pause_end_passed",
+                        "medicine_paused",
+                        "medicine_finished",
+                        "medicine_not_as_needed",
+                        "dose_not_found",
+                        "dose_changed",
+                        "refill_not_found",
+                        "device_not_found",
+                        "chapter_not_found",
+                        "month_not_found",
+                        "schedule_times_repeat",
+                        "schedule_weekdays_need_weeks",
+                        "schedule_cycle_needs_every_day",
+                        "schedule_every_too_large",
+                        "schedule_ids_repeat",
+                        "schedule_starts_after_course_end",
+                        "invalid_email",
+                        "invalid_password",
+                        "email_taken",
+                        "wrong_email_or_password",
+                        "invalid_reset_link",
+                        "wrong_password",
+                        "wrong_code",
+                        "sign_in_expired",
+                        "too_many_requests",
+                        "invalid_name",
+                        "sign_in_method_taken",
+                        "subscription_required",
+                        "subscription_check_failed",
+                        "ai_limit_reached",
+                        "ai_failed"
+                      ]
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Sent with ai_limit_reached: when the monthly AI allowance starts over."
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The person, medicine, dose, refill or device doesn't exist for this account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_signed_in",
+                        "invalid_input",
+                        "too_many_changes",
+                        "too_many_searches",
+                        "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -23570,6 +25711,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -23888,6 +26031,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -23953,6 +26098,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -24018,6 +26165,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -24083,6 +26232,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -24148,6 +26299,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -24518,6 +26671,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -24583,6 +26738,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -24648,6 +26805,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -25019,6 +27178,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -25084,6 +27245,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -25149,6 +27312,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -25214,6 +27379,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -25279,6 +27446,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -25574,6 +27743,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -25701,6 +27872,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -26354,6 +28527,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -26419,6 +28594,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -26484,6 +28661,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",
@@ -26549,6 +28728,8 @@
                         "too_many_changes",
                         "too_many_searches",
                         "time_zone_required",
+                        "person_not_found",
+                        "person_limit_reached",
                         "medicine_not_found",
                         "medicine_limit_reached",
                         "medicine_changed",

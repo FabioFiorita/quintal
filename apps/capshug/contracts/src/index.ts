@@ -74,6 +74,17 @@ export {
   stockUnits,
 } from "./medicines/schemas.ts";
 export {
+  createPersonSchema,
+  peopleSchema,
+  personQuerySchema,
+  personSchema,
+  updatePersonSchema,
+  type CreatePerson,
+  type People,
+  type Person,
+  type UpdatePerson,
+} from "./people/schemas.ts";
+export {
   doseChangesSchema,
   deleteReopens,
   doseTiming,

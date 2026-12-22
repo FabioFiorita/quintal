@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { personQuerySchema } from "../people/schemas.ts";
 import { deviceIdSchema, versionSchema } from "@quintal/api/contracts";
 import {
   amount,
@@ -97,7 +98,7 @@ export const doseSchema = z.object({
   ),
 });
 
-export const todayQuerySchema = z.object({
+export const todayQuerySchema = personQuerySchema.extend({
   date: localDate.describe("The day to show, on the person's wall calendar."),
 });
 

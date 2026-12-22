@@ -1,5 +1,11 @@
 import type { isMissedBy as missedBy, DoseRecord, DoseStore } from "@capshug/server/domain";
-import { localAccountId, withLabel, type LocalTables, type StoredDose } from "./local-tables.ts";
+import {
+  localAccountId,
+  medicinesOf,
+  withLabel,
+  type LocalTables,
+  type StoredDose,
+} from "./local-tables.ts";
 
 export function localDoseStore(
   tables: LocalTables,
@@ -113,11 +119,13 @@ export function localDoseStore(
         .filter(({ id }) => ids.includes(id))
         .sort((a, b) => a.dueAt.localeCompare(b.dueAt))
         .map((dose) => withLabel(tables, dose)),
-    dosesDue: async (_accountId, from, until) =>
-      tables.doses
-        .filter(({ dueAt }) => dueAt >= from && dueAt < until)
+    dosesDue: async (_accountId, from, until, personId) => {
+      const own = new Set(medicinesOf(tables, personId).map(({ id }) => id));
+      return tables.doses
+        .filter(({ dueAt, medicineId }) => dueAt >= from && dueAt < until && own.has(medicineId))
         .sort((a, b) => a.dueAt.localeCompare(b.dueAt))
-        .map((dose) => withLabel(tables, dose)),
+        .map((dose) => withLabel(tables, dose));
+    },
     endedPauses: async (medicineId, now, limit) =>
       tables.pauses
         .flatMap(({ startsAt, endsAt, ...pause }) =>

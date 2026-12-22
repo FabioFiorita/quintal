@@ -15,10 +15,11 @@ const route = createRoute({
     },
     400: errorResponses[400],
     401: errorResponses[401],
+    404: errorResponses[404],
   },
 });
 
 export const readHistoryRoute = medicineRoutes("read").openapi(route, async (context) => {
-  const { date } = context.req.valid("query");
-  return context.json(await readHistory(context.var.medicines, date), 200);
+  const { date, personId } = context.req.valid("query");
+  return context.json(await readHistory(context.var.medicines, date, personId), 200);
 });

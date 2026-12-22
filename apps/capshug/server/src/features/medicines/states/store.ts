@@ -1,4 +1,17 @@
-import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  ne,
+  or,
+  sql,
+  type SQL,
+} from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { doseColumns, doseRecordOf } from "../../doses/store.ts";
 import { doses } from "../../doses/tables.ts";
@@ -56,11 +69,10 @@ export async function loadStates(
   db: DrizzleD1Database,
   accountId: string,
   dosesSince: string,
-  medicineId?: string,
+  which?: SQL,
 ): Promise<MedicineState[]> {
-  const byId = medicineId ? eq(medicines.id, medicineId) : undefined;
-  const mine = and(eq(people.accountId, accountId), byId);
-  const owned = ownedBy(db, accountId, byId);
+  const mine = and(eq(people.accountId, accountId), which);
+  const owned = ownedBy(db, accountId, which);
   const recentDoses = and(
     inArray(doses.medicineId, owned),
     or(gte(doses.dueAt, dosesSince), eq(doses.status, "pending")),

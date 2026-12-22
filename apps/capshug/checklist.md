@@ -993,6 +993,12 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 - Surfaces: server
 - Check: server: sign up → save a medicine → one person with `is_self: true` and the phone’s time zone. Save another medicine from a different time zone → still one person with the original time zone.
 
+### PPL-2 Several people in one account
+
+- Does: One account keeps medicines for up to five people, the account holder included (owner, 22 Dec 2026). Each has a name, their own time zone, doses, stock, history, streak and doctor's PDF, which carries their name. A medicine can move to another person with its doses, stock and refills. Only the account holder's times follow the phone when it travels. Badges, Your rhythm chapters and the monthly summary count only the account holder's doses. One subscription covers everyone, and an old user's two free medicines are counted across the account. Deleting a person deletes their medicines and history. With one person, nothing changes.
+- Surfaces: ios, server
+- Check: server: a holder and a second person with a medicine each at 08:00 → Today, History, reports, Your rhythm and the PDF show one person's doses when asked for them and both when not; taking one leaves the other's dose and stock alone; another account gets 404 for that person (`people/people.spec.ts`, `imports/imports.spec.ts`, and `people/adapters/testing.ts` in the client, against memory and the server).
+
 ## Platform
 
 ### PLT-1 iPhone app as an update
@@ -1076,6 +1082,5 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 - **MED-7 Search medicines:** Find a medicine by name in a long list.
 - **IMP-3 Import 4.x data still on the phone:** Read the SwiftData store of the old app's earlier versions, for people who never opened a 5.x version. Until then they're told their medicines are safe on the phone (IMP-1). Decided on 11 Dec 2026: no App Store session in October or November came from 4.x, so it's built only if the `import_checked` event shows 4.x-only phones after the release (#461).
 - **IMP-4 Choose whether imported data counts in reports:** A switch that includes or leaves out imported doses in reports.
-- **PPL-2 Manage several people's medicines:** For example, a parent or a child, each with their own Today and reminders.
 - **PPL-3 Share a person with another account:** A caregiver also gets the reminders and sees what was taken.
 - **PLT-3 Android app:** Not published. The Android emulator runs the phone checks during work.

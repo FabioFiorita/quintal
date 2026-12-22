@@ -2,7 +2,7 @@ import { and, asc, desc, eq, gte, inArray, lt, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { MedicinesError, type MedicineStore, type StockMovement } from "../domain.ts";
 import type { Refill } from "../medicine.pure.ts";
-import { insertWhen, ownedBy } from "../statements/store.ts";
+import { insertWhen, ofPerson, ownedBy } from "../statements/store.ts";
 import { medicines, refillColumns, stockMovements } from "../tables.ts";
 
 function currentStock(medicineId: string, count: number | null) {
@@ -70,13 +70,13 @@ export function stockStore(
       ]);
       if (!result.meta.changes) throw new MedicinesError("medicine_changed");
     },
-    async refills(accountId, from, until) {
+    async refills(accountId, from, until, personId) {
       return db
         .select(refillColumns)
         .from(stockMovements)
         .where(
           and(
-            inArray(stockMovements.medicineId, ownedBy(db, accountId)),
+            inArray(stockMovements.medicineId, ownedBy(db, accountId, ofPerson(personId))),
             eq(stockMovements.kind, "refill"),
             gte(stockMovements.occurredAt, from),
             lt(stockMovements.occurredAt, until),

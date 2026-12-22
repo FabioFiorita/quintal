@@ -42,6 +42,10 @@ import type {
   UpdateReminderPreferences,
   WidgetSnapshot,
   PersonTimeZone,
+  People,
+  Person,
+  CreatePerson,
+  UpdatePerson,
 } from "@capshug/contracts";
 
 export interface CapshugClient extends AccountClient {
@@ -49,6 +53,10 @@ export interface CapshugClient extends AccountClient {
   readonly timeZone: () => string;
   subscription(signal?: AbortSignal): Promise<Subscription>;
   subscriptionManagement(signal?: AbortSignal): Promise<SubscriptionManagement>;
+  people(signal?: AbortSignal): Promise<People>;
+  createPerson(input: CreatePerson): Promise<Person>;
+  updatePerson(personId: string, input: UpdatePerson): Promise<Person>;
+  deletePerson(personId: string): Promise<void>;
   listMedicines(signal?: AbortSignal): Promise<Medicines>;
   medicineInfo(medicineId: string, signal?: AbortSignal): Promise<MedicineInfo>;
   catalogMedicines(name: string, signal?: AbortSignal, region?: string): Promise<CatalogMedicines>;
