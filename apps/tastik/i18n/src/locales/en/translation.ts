@@ -214,7 +214,7 @@ export default {
     "Sign in to Tastik when prompted. Choose what the assistant can do and select Allow. Try asking “What’s on my grocery list?”",
   "guide.disconnect": "Disconnect an assistant",
   "guide.disconnectHow":
-    "Turning off Smart Add leaves assistants connected. On your phone or tablet, open Settings, then Assistants. On the web or your computer, open Account, then Assistants. Choose Disconnect next to the assistant.",
+    "Turning off AI features leaves assistants connected. On your phone or tablet, open Settings, then Assistants. On the web or your computer, open Account, then Assistants. Choose Disconnect next to the assistant.",
   "guide.summary": "A plain-text summary of Tastik for AI tools",
   "legal.updated": "Last updated {{date}}",
   "privacy.title": "Privacy",
@@ -642,7 +642,7 @@ export default {
   "smartAdd.hint": "Smart Add turns what you type into items",
   "smartAdd.placeholder": "Describe your items…",
   "smartAdd.tooLong":
-    "Smart Add takes up to {{number}} characters at a time. Shorten the text or add it in parts.",
+    "You can write up to {{number}} characters at a time. Shorten the text or add it in parts.",
   "smartAdd.asOneItem":
     "AI features aren't available right now. Your text became one item. Edit it, or add items one by one.",
   "smartAdd.cut": "Only the first {{number}} items were added.",
@@ -1125,7 +1125,7 @@ export default {
     "To keep sharing a list, its owner needs to send new invitations.",
   "welcomeBack.highlightAiTitle": "Smart ways to add items",
   "welcomeBack.highlightAiDetail":
-    "Dictation turns speech into text. Smart Add uses AI to split text into items.",
+    "Type or dictate a few things at once, and each becomes its own item. Organize uses AI to tidy longer notes.",
   "welcomeBack.createAccount": "Continue to account",
   "welcomeBack.accountTitle": "Create your account",
   "welcomeBack.accountSignInTitle": "Sign in to your account",

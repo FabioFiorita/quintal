@@ -53,7 +53,7 @@ describe("Tastik welcome back for returning users", () => {
     await expect
       .element(
         page.getByText(
-          "Dictation turns speech into text. Smart Add uses AI to split text into items.",
+          "Type or dictate a few things at once, and each becomes its own item. Organize uses AI to tidy longer notes.",
         ),
       )
       .toBeVisible();

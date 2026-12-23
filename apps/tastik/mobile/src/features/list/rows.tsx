@@ -103,7 +103,7 @@ export function ItemRow({
                 </Text>
               ) : null}
               {addedBy ? (
-                <Text variant="quiet" lines={1}>
+                <Text variant="quiet" lines={2}>
                   {t("sharing.addedBy", { name: addedBy })}
                 </Text>
               ) : null}

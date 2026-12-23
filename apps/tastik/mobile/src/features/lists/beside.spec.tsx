@@ -1,3 +1,4 @@
+import { TastikApiError } from "@tastik/client";
 import { routerNavigations, setRouterHistory } from "@quintal/mobile-testing/expo-router";
 import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -136,6 +137,35 @@ describe("an open list on a wide screen", () => {
     expect(routerNavigations().at(-1)).toMatch(/^\/lists\/[^/]+\/items\/[^/]+$/);
   });
 
+  test("choosing a tag of the open list in the search filters it every time, and keeps what is typed", async () => {
+    await page.viewport(1280, 800);
+    await show(<ListRoute />, {
+      lists,
+      before: async (local) => {
+        const groceries = (await local.listLists()).find((list) => list.name === "Groceries");
+        const listId = groceries?.id ?? "";
+        const tag = await local.createTag(listId, { id: crypto.randomUUID(), name: "Bakery" });
+        await local.createItem(listId, { id: crypto.randomUUID(), name: "Bread", tagId: tag.id });
+        setRouterHistory({ params: { listId } });
+      },
+    });
+    const lemons = page.getByText("Lemons");
+    const typed = page.getByPlaceholder("Add an item");
+    await expect.element(lemons).toBeVisible();
+    await typed.fill("Basil");
+    await page.getByPlaceholder("Search everything").click();
+    await userEvent.keyboard("bakery");
+    const bakery = page.getByRole("button", { name: "Open Bakery" });
+    await bakery.click();
+    await expect.element(lemons).not.toBeInTheDocument();
+    await expect.element(page.getByText("Bread")).toBeVisible();
+    await expect.element(typed).toHaveValue("Basil");
+    await page.getByLabelText("All items", { exact: true }).click();
+    await expect.element(lemons).toBeVisible();
+    await bakery.click();
+    await expect.element(lemons).not.toBeInTheDocument();
+  });
+
   test("deleting the open list goes straight to the next one", async () => {
     await page.viewport(1280, 800);
     const { client } = await show(<ListRoute />, {
@@ -153,6 +183,27 @@ describe("an open list on a wide screen", () => {
       .click();
     await expect.poll(async () => (await client.listLists()).length).toBe(1);
     const [trip] = await client.listLists();
+    await expect.poll(routerNavigations).toEqual([`/lists/${trip?.id}`]);
+  });
+
+  test("a list that is gone leads to the next one, not back to itself", async () => {
+    await page.viewport(1280, 800);
+    const { client } = await show(<ListRoute />, {
+      lists,
+      before: async (local) => {
+        const groceries = (await local.listLists()).find((list) => list.name === "Groceries");
+        const listId = groceries?.id ?? "";
+        const getList = local.getList.bind(local);
+        local.getList = (id) =>
+          id === listId
+            ? Promise.reject(new TastikApiError(404, { error: "list_not_found" }))
+            : getList(id);
+        setRouterHistory({ params: { listId } });
+      },
+    });
+    await expect.element(page.getByText("You don't have this list anymore.")).toBeVisible();
+    await page.getByRole("button", { name: "Back to your lists" }).click();
+    const trip = (await client.listLists()).find((list) => list.name === "Lisbon trip");
     await expect.poll(routerNavigations).toEqual([`/lists/${trip?.id}`]);
   });
 

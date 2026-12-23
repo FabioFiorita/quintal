@@ -14,7 +14,7 @@ import {
   visibleItems,
 } from "@tastik/client";
 import type { ListDetail } from "@tastik/contracts";
-import { useNavigation, usePreventRemove, useRouter } from "expo-router";
+import { useLocalSearchParams, useNavigation, usePreventRemove, useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 import {
@@ -27,6 +27,7 @@ import {
   useLanguage,
   useWhenReady,
 } from "../../ui/index.ts";
+import { useLeaveScreenOf } from "../lists/open-list.ts";
 import { changeProblem, problemMessage } from "../lists/problems.ts";
 import { NotSavedYet } from "../offline/note.tsx";
 import { OrganizedNote } from "../organize/organized-note.tsx";
@@ -39,7 +40,6 @@ import { SelectBar } from "./select-bar.tsx";
 import { useListViewMenu } from "./view-menu.ts";
 
 interface OpenedWith {
-  tagId?: string;
   started?: boolean;
   adding?: boolean;
   onAdding?: () => void;
@@ -47,9 +47,9 @@ interface OpenedWith {
 
 export function ListDetailScreen({ listId, ...openedWith }: OpenedWith & { listId: string }) {
   const { t } = useLanguage();
-  const router = useRouter();
   const offline = useIsOffline();
   const list = useList(listId);
+  const leaveScreen = useLeaveScreenOf(listId);
   const [deleting, setDeleting] = useState(false);
 
   if (list.isPending) return offline ? <NotSavedYet /> : <Loading label={t("lists.title")} />;
@@ -60,7 +60,7 @@ export function ListDetailScreen({ listId, ...openedWith }: OpenedWith & { listI
       <ErrorState
         title={problemMessage(t, list.error)}
         retryLabel={gone ? t("app.backToLists") : t("app.retry")}
-        onRetry={() => (gone ? router.dismissTo("/") : void list.refetch())}
+        onRetry={() => (gone ? leaveScreen() : void list.refetch())}
       />
     );
   }
@@ -77,7 +77,6 @@ function useRememberOpenList(listId: string) {
 
 function OpenList({
   detail,
-  tagId,
   started = false,
   adding = false,
   onAdding,
@@ -86,7 +85,8 @@ function OpenList({
   const { t } = useLanguage();
   const navigation = useNavigation();
   const changeFailure = changeProblem(t, useItemChangeFailure(detail.id));
-  const [filterId, setFilterId] = useState(tagId);
+  const router = useRouter();
+  const { tag: filterId } = useLocalSearchParams<{ tag?: string }>();
   const [menuProblem, setMenuProblem] = useState<string>();
   const [selection, setSelection] = useState<ReadonlySet<string>>();
   const [added, setAdded] = useState<string>();
@@ -118,7 +118,7 @@ function OpenList({
         detail={detail}
         started={started}
         filter={filter}
-        onFilter={setFilterId}
+        onFilter={(tag) => router.setParams({ tag })}
         selectedCount={selected?.length}
       />
     ),

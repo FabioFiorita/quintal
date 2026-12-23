@@ -96,7 +96,7 @@ describe("Smart Add", () => {
     await expect
       .element(
         page.getByText(
-          "Smart Add takes up to 4,000 characters at a time. Shorten the text or add it in parts.",
+          "You can write up to 4,000 characters at a time. Shorten the text or add it in parts.",
         ),
       )
       .toBeVisible();

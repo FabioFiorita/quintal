@@ -216,7 +216,7 @@ export default {
     "Quando o assistente pedir, entre no Tastik. Escolha o que ele pode fazer e toque em Permitir. Experimente perguntar “O que tem na minha lista de compras?”",
   "guide.disconnect": "Desconectar um assistente",
   "guide.disconnectHow":
-    "Desativar a Adição inteligente mantém os assistentes conectados. No celular ou tablet, abra Ajustes e depois Assistentes. Na web ou no computador, abra Conta e depois Assistentes. Escolha Desconectar ao lado do assistente.",
+    "Desativar os recursos de IA mantém os assistentes conectados. No celular ou tablet, abra Ajustes e depois Assistentes. Na web ou no computador, abra Conta e depois Assistentes. Escolha Desconectar ao lado do assistente.",
   "guide.summary": "Um resumo do Tastik em texto simples para ferramentas de IA",
   "legal.updated": "Atualizado em {{date}}",
   "privacy.title": "Privacidade",
@@ -651,7 +651,7 @@ export default {
   "smartAdd.hint": "A adição inteligente transforma o que você digitar em itens",
   "smartAdd.placeholder": "Descreva os itens…",
   "smartAdd.tooLong":
-    "A adição inteligente aceita até {{number}} caracteres por vez. Encurte o texto ou adicione em partes.",
+    "Você pode escrever até {{number}} caracteres por vez. Encurte o texto ou adicione em partes.",
   "smartAdd.asOneItem":
     "Os recursos de IA não estão disponíveis agora. Seu texto virou um item só. Edite-o ou adicione os itens um a um.",
   "smartAdd.cut": "Só os primeiros {{number}} itens foram adicionados.",
@@ -1138,7 +1138,7 @@ export default {
     "Quem criou a lista precisa enviar novos convites para voltar a compartilhá-la.",
   "welcomeBack.highlightAiTitle": "Jeitos mais práticos de adicionar itens",
   "welcomeBack.highlightAiDetail":
-    "O ditado transforma fala em texto. A Adição inteligente usa IA para separar o texto em itens.",
+    "Digite ou dite várias coisas de uma vez, e cada uma vira um item. O Organizar usa IA para arrumar anotações mais longas.",
   "welcomeBack.createAccount": "Ir para a conta",
   "welcomeBack.accountTitle": "Crie sua conta",
   "welcomeBack.accountSignInTitle": "Entre na sua conta",
