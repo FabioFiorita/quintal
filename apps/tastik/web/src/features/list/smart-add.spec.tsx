@@ -126,7 +126,7 @@ describe("Smart Add", () => {
       expect.objectContaining({ name: "Coffee", kind: "calculator", amount: 8.9 }),
     ]);
     await expect.element(page.getByText("12", { exact: true })).toBeVisible();
-    await expect.element(page.getByText("8.9", { exact: true }).first()).toBeVisible();
+    await expect.element(page.getByText("8.90", { exact: true }).first()).toBeVisible();
     expect(document.documentElement.scrollWidth).toBe(320);
   });
 

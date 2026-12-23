@@ -292,8 +292,8 @@ describe("the item editor", () => {
     await save();
     await expect
       .element(page.getByRole("button", { name: "Coffee, amount" }))
-      .toHaveTextContent("3 × 5.9");
-    await expect.element(page.getByText("17.7", { exact: true })).toBeVisible();
+      .toHaveTextContent("3 × 5.90");
+    await expect.element(page.getByText("17.70", { exact: true })).toBeVisible();
     await expect.poll(items).toMatchObject([{ count: 3, amount: 5.9 }]);
   });
 

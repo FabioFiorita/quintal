@@ -43,7 +43,7 @@ describe("a list on the phone", () => {
   });
 
   test.each([
-    { locale: "en", total: "Total", ticked: "Ticked", left: "Left", price: "18.5", rest: "32" },
+    { locale: "en", total: "Total", ticked: "Ticked", left: "Left", price: "18.50", rest: "32" },
     {
       locale: "pt-BR",
       total: "Total",
@@ -79,7 +79,7 @@ describe("a list on the phone", () => {
   );
 
   test.each([
-    { locale: "en", spoken: "Flat, amount 3 × 420.5" },
+    { locale: "en", spoken: "Flat, amount 3 × 420.50" },
     { locale: "pt-BR", spoken: "Flat, valor 3 × 420,50" },
   ] as const)("an amount is read out with its item in $locale", async ({ locale, spoken }) => {
     await show(<FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />, {

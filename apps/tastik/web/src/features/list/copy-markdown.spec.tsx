@@ -24,7 +24,7 @@ const wording = {
 } as const;
 
 const amounts = {
-  en: { flat: "420", refund: "−18", taxi: "30.5", total: "402" },
+  en: { flat: "420", refund: "−18", taxi: "30.50", total: "402" },
   "pt-BR": { flat: "420,00", refund: "−18,00", taxi: "30,50", total: "402,00" },
 } as const;
 

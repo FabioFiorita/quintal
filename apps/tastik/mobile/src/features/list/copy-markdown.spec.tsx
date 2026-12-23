@@ -12,7 +12,7 @@ const wording = {
     tag: "Tag",
     flat: "420",
     refund: "−18",
-    taxi: "30.5",
+    taxi: "30.50",
     total: "402",
   },
   "pt-BR": {

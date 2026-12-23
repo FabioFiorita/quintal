@@ -431,9 +431,9 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### KND-3 Calculator (site promises this)
 
-- Does: An amount per row, negatives allowed ("A refund is just a minus"), with a total (LST-13). A row can hold how many at that amount (1 when new): set the count in the editor, or type "coffee 3 x 5.90" on the phone, and it shows 3 × 5.9. The Home Screen widget shows the product.
+- Does: An amount per row, negatives allowed ("A refund is just a minus"), with a total (LST-13). A row can hold how many at that amount (1 when new): set the count in the editor, or type "coffee 3 x 5.90" on the phone, and it shows 3 × 5.90. The Home Screen widget shows the product.
 - Surfaces: web, ios, desktop, server
-- Check: 420, 35 and −12 → Total 443; an amount of 5.9 with a count of 3 → the row says 3 × 5.9 and the total grows by 17.7.
+- Check: 420, 35 and −12 → Total 443; an amount of 5.9 with a count of 3 → the row says 3 × 5.90 and the total grows by 17.70.
 
 ### KND-4 Reverse signs
 
@@ -820,7 +820,7 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
 
 - Does: One demo per kind. You can tick, step, edit amounts, add and drag. In the trip, a Multi list, the Kanban item has the app's stage circle: it moves the item on and stops at Done. A ticked cost comes off the total, with the app's own rule (LST-13). "Try it. Nothing here is saved."
 - Surfaces: site
-- Check: verify-site --app tastik: drag a kanban card, step Toilet paper +4 → the progress and total update; in A trip, Book the cabin's half-filled circle → Done, ticked, and pressing again does nothing (`try-a-list/list.spec.ts`); in Splitting a bill, which opens at Total 53.5 with Meat ticked, tick Charcoal → Total 18.5; reload → reset.
+- Check: verify-site --app tastik: drag a kanban card, step Toilet paper +4 → the progress and total update; in A trip, Book the cabin's half-filled circle → Done, ticked, and pressing again does nothing (`try-a-list/list.spec.ts`); in Splitting a bill, which opens at Total 53.50 with Meat ticked, tick Charcoal → Total 18.50; reload → reset.
 
 ## Platform
 
