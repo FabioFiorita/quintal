@@ -39,7 +39,7 @@ export function KeyboardScreen({ children, footer }: { children: ReactNode; foot
   const windowHeight = useWindowDimensions().height;
   const { roomBelow, bottomEdge } = useRoomBelowFooter();
   return (
-    <View className="flex-1 bg-background">
+    <View className="flex-1">
       <KeyboardArea
         behavior="padding"
         enabled={inFront}
