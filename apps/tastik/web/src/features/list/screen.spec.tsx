@@ -143,6 +143,38 @@ describe("a list", () => {
       .toHaveValue("24,90");
   });
 
+  test("shows English cents only when there are any, in the row, total and both editors", async () => {
+    await openList([
+      {
+        name: "Groceries",
+        kind: "calculator",
+        items: [
+          { name: "Coffee", amount: 11.8 },
+          { name: "Bread", amount: 12 },
+        ],
+      },
+    ]);
+    const price = (name: string) => page.getByRole("button", { name: `${name}, amount` });
+    await expect.element(page.getByText("23.80", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("11.80", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("12", { exact: true })).toBeVisible();
+    for (const [name, value] of [
+      ["Coffee", "11.80"],
+      ["Bread", "12"],
+    ] as const) {
+      await price(name).click();
+      await expect
+        .element(page.getByRole("textbox", { name: `${name}, amount` }))
+        .toHaveValue(value);
+      await userEvent.keyboard("{Enter}");
+      await page.getByRole("button", { name: `Edit ${name}` }).click();
+      await expect
+        .element(page.getByRole("textbox", { name: "Amount", exact: true }))
+        .toHaveValue(value);
+      await page.getByRole("button", { name: "Close" }).click();
+    }
+  });
+
   test("adds up amounts and writes a refund with a minus sign", async () => {
     const { client, listId } = await openList([
       { name: "Trip costs", kind: "calculator", items: [{ name: "Flat", amount: 420 }] },
@@ -317,11 +349,11 @@ describe("a list", () => {
     await expect.element(page.getByText("Total", { exact: true })).toBeVisible();
     await page.getByRole("checkbox", { name: "Coffee" }).click();
     await expect.element(page.getByText("Ticked", { exact: true })).toBeVisible();
-    await expect.poll(() => row("Ticked")).toHaveTextContent("Ticked18.5");
+    await expect.poll(() => row("Ticked")).toHaveTextContent("Ticked18.50");
     await expect.poll(() => row("Left")).toHaveTextContent("Left32");
     await expect.element(page.getByText("Total", { exact: true })).not.toBeInTheDocument();
     await page.getByRole("checkbox", { name: "Coffee" }).click();
-    await expect.poll(() => row("Total")).toHaveTextContent("Total50.5");
+    await expect.poll(() => row("Total")).toHaveTextContent("Total50.50");
   });
 
   test("hides the checkboxes and the total when asked", async () => {

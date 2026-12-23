@@ -5,7 +5,7 @@ import {
   updateMedicineMutationOptions,
   type CapshugClient,
 } from "@capshug/client";
-import type { DoseVerb } from "@capshug/contracts";
+import type { DoseVerb, Person } from "@capshug/contracts";
 import type { Translate } from "@capshug/i18n";
 import { isTransient } from "@quintal/api/client";
 import type { AlarmClock, PhoneAlarm } from "@quintal/apple";
@@ -23,10 +23,20 @@ const daysToLoad = Array.from({ length: alarmHorizonDays + 2 }, (_, index) => in
 
 function alarmTitle(
   t: Translate,
-  person: string | undefined,
+  people: readonly Person[],
   name: string | undefined,
   context: DoseVerb,
 ) {
+  if (people.length > 1) {
+    const names = people.map(({ isSelf, name }) => (isSelf ? t("people.me") : name));
+    return t("reminders.dueTogether", {
+      people: t("reminders.list", {
+        rest: names.slice(0, -1).join(", "),
+        last: names.at(-1) ?? "",
+      }),
+    });
+  }
+  const person = people.find(({ isSelf }) => !isSelf)?.name;
   if (person === undefined) {
     return name === undefined
       ? t("reminders.dueMany", { context })
@@ -41,15 +51,15 @@ function phoneAlarm(
   t: Translate,
   plan: PlannedAlarm,
   names: ReadonlyMap<string, string>,
-  others: ReadonlyMap<string, string>,
+  everyone: readonly Person[],
 ): PhoneAlarm {
   const [only] = plan.medicineIds;
-  const person = others.get(plan.personId);
+  const people = everyone.filter(({ id }) => plan.personIds.includes(id));
   const name = plan.medicineIds.length === 1 && only !== undefined ? names.get(only) : undefined;
   return {
     id: plan.id,
     at: plan.at,
-    title: alarmTitle(t, person, name, plan.verb),
+    title: alarmTitle(t, people, name, plan.verb),
     take: plan.take
       ? { label: t("reminders.take", { context: plan.verb }), doses: plan.doses }
       : null,
@@ -96,12 +106,11 @@ export function keepAlarmsCurrent({
       client.people(),
       ...daysToLoad.map((days) => client.day(addDays(localDate(at), days))),
     ]);
-    const plans = planAlarms(days, medicines, new Date(at).toISOString());
-    const names = new Map(medicines.map(({ id, name }) => [id, name]));
-    const others = new Map(
-      people.filter(({ isSelf }) => !isSelf).map(({ id, name }) => [id, name]),
+    const plans = planAlarms(days, medicines, new Date(at).toISOString()).map((plan) =>
+      plan.personIds.length > 1 ? { ...plan, id: client.newId() } : plan,
     );
-    const idsFromIOS = await clock.replace(plans.map((plan) => phoneAlarm(t, plan, names, others)));
+    const names = new Map(medicines.map(({ id, name }) => [id, name]));
+    const idsFromIOS = await clock.replace(plans.map((plan) => phoneAlarm(t, plan, names, people)));
     const scheduled = new Set(idsFromIOS.map((id) => id.toLowerCase()));
     return coveredDoses(plans.filter(({ id }) => scheduled.has(id)));
   }

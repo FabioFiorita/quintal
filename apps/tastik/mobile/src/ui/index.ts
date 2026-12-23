@@ -61,7 +61,7 @@ export {
   paywallRoute,
 } from "@quintal/ui/mobile";
 export { Card } from "./card.tsx";
-export { Checkbox, StepCircle } from "./checkbox.tsx";
+export { Checkbox, StepCircle, Tick } from "./checkbox.tsx";
 export { copyText } from "./clipboard.ts";
 export { useCacheFailures } from "./hooks/use-cache-failures.ts";
 export { LanguageProvider, useLanguage } from "./language.ts";

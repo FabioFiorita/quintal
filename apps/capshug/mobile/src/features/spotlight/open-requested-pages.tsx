@@ -1,10 +1,15 @@
 import { openRequestedPages } from "@quintal/apple/mobile";
 import { useWhileMounted } from "../../ui/index.ts";
-import { requestedPageLink } from "./requested-page-link.ts";
-
-const open = () => openRequestedPages(requestedPageLink);
+import { useChosenPerson } from "../people/chosen.tsx";
+import { requestedPageLink, todayPage } from "./requested-page-link.ts";
 
 export function OpenRequestedPages() {
-  useWhileMounted(open);
+  const { showEveryoneToday } = useChosenPerson();
+  useWhileMounted(() =>
+    openRequestedPages((path) => {
+      if (path === todayPage) showEveryoneToday();
+      return requestedPageLink(path);
+    }),
+  );
   return null;
 }

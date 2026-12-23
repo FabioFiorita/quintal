@@ -8,7 +8,24 @@ describe("numbers", () => {
     expect(amountInput(1500.5, "pt-BR")).toBe("1500,50");
     expect(amountInput(-1.125, "pt-BR")).toBe("-1,125");
     expect(amountInput(0, "pt-BR")).toBe("0,00");
-    expect(amountInput(24.9, "en")).toBe("24.9");
+    expect(amountInput(24.9, "en")).toBe("24.90");
+  });
+
+  it("writes English amounts with two decimals only when they have cents", () => {
+    const amount = numbers("en", "amount");
+    expect(amount(11.8)).toBe("11.80");
+    expect(amount(12)).toBe("12");
+    expect(amount(1500.5)).toBe("1,500.50");
+    expect(amount(-18.5)).toBe("−18.50");
+    expect(amount(-24)).toBe("−24");
+    expect(amount(0)).toBe("0");
+    expect(amount(0.1 + 0.2)).toBe("0.30");
+    expect(amount(11.999)).toBe("12");
+    expect(amount(0.5 * 17.99)).toBe("9");
+    expect(amount(0.5 * -23.99)).toBe("−12");
+    expect(amountInput(12)).toBe("12");
+    expect(amountInput(-1500.5)).toBe("-1500.50");
+    expect(amountInput(1.125)).toBe("1.125");
   });
 
   it("writes a negative amount with a minus sign, not a hyphen", () => {
@@ -18,9 +35,9 @@ describe("numbers", () => {
 
   it("writes how many only when there isn't exactly one", () => {
     expect(itemPrices("pt-BR")({ amount: 5.9, count: 3 })).toBe("3 × 5,90");
-    expect(itemPrices("en")({ amount: 5.9, count: 0.5 })).toBe("0.5 × 5.9");
-    expect(itemPrices("en")({ amount: 5.9, count: 1 })).toBe("5.9");
-    expect(itemPrices("en")({ amount: 5.9 })).toBe("5.9");
+    expect(itemPrices("en")({ amount: 5.9, count: 0.5 })).toBe("0.5 × 5.90");
+    expect(itemPrices("en")({ amount: 5.9, count: 1 })).toBe("5.90");
+    expect(itemPrices("en")({ amount: 5.9 })).toBe("5.90");
   });
 
   it("groups and rounds the way each language does", () => {

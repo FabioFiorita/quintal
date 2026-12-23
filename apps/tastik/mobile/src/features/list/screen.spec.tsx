@@ -43,7 +43,7 @@ describe("a list on the phone", () => {
   });
 
   test.each([
-    { locale: "en", total: "Total", ticked: "Ticked", left: "Left", price: "18.5", rest: "32" },
+    { locale: "en", total: "Total", ticked: "Ticked", left: "Left", price: "18.50", rest: "32" },
     {
       locale: "pt-BR",
       total: "Total",
@@ -79,7 +79,7 @@ describe("a list on the phone", () => {
   );
 
   test.each([
-    { locale: "en", spoken: "Flat, amount 3 × 420.5" },
+    { locale: "en", spoken: "Flat, amount 3 × 420.50" },
     { locale: "pt-BR", spoken: "Flat, valor 3 × 420,50" },
   ] as const)("an amount is read out with its item in $locale", async ({ locale, spoken }) => {
     await show(<FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />, {
@@ -376,7 +376,7 @@ describe("a list on the phone", () => {
     await expect.element(failure).toBeVisible();
     await page.getByRole("button", { name: "More actions" }).click();
     await page.getByRole("button", { name: "Select items" }).click();
-    await expect.element(page.getByRole("button", { name: "Select Dishes" }).first()).toBeVisible();
+    await expect.element(page.getByRole("checkbox", { name: "Select Dishes" })).toBeVisible();
     await expect.element(failure).toBeVisible();
   });
 
@@ -406,13 +406,17 @@ describe("a list on the phone", () => {
     });
     await page.getByRole("button", { name: "More actions" }).click();
     await page.getByRole("button", { name: "Select items" }).click();
-    await page.getByRole("button", { name: "Select Logo" }).first().click();
+    const logo = page.getByRole("checkbox", { name: "Select Logo" });
+    await expect.element(logo).not.toBeChecked();
+    expect(page.getByRole("button", { name: "Select Logo" }).query()).toBeNull();
+    await logo.click();
+    await expect.element(logo).toBeChecked();
     await page.getByRole("button", { name: "Duplicate" }).click();
     await expect.poll(names).toEqual(["Landing", "Logo", "Logo"]);
     expect(asking.query()).toBeNull();
     await page.getByRole("button", { name: "More actions" }).click();
     await page.getByRole("button", { name: "Select items" }).click();
-    await page.getByRole("button", { name: "Select Landing" }).first().click();
+    await page.getByRole("checkbox", { name: "Select Landing" }).click();
     await page.getByRole("button", { name: "Duplicate" }).click();
     await expect.element(asking.getByText("Files stay with the original items.")).toBeVisible();
     await asking.getByRole("button", { name: "Cancel" }).click();

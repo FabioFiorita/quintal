@@ -149,10 +149,10 @@ describe("copying a list as Markdown", () => {
         "# Weekend",
         "",
         "- [ ] Flat: 3 × 140",
-        "- [ ] Museum refund: −18.5",
+        "- [ ] Museum refund: −18.50",
         "- [x] Taxi: 30",
         "",
-        "Total: 401.5",
+        "Total: 401.50",
       ].join("\n"),
     );
     expect(listAsMarkdown({ ...calculator, showTotal: false }, portuguese)).toBe(

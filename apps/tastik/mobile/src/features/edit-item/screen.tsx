@@ -16,6 +16,7 @@ import {
   useLanguage,
   useWideScreen,
 } from "../../ui/index.ts";
+import { useChanged, useDiscardChanges } from "../../ui/discard-changes.ts";
 import { useItemMenu } from "../list/item-menu.tsx";
 import { ItemAttachments } from "./attachments.tsx";
 import { TagField } from "../tags/tag-field.tsx";
@@ -229,10 +230,17 @@ function ItemEditor({
   const { t, locale } = useLanguage();
   const router = useRouter();
   const [draft, setDraft] = useState(() => draftOf(item, locale));
+  const changed = useChanged(draft);
   const [original] = useState(item);
   const [problem, setProblem] = useState<Problem>();
   const [failedSaves, setFailedSaves] = useState(0);
-  const menu = useItemMenu(item, { onDelete: () => router.back() });
+  const allowLeaving = useDiscardChanges(changed && !updateItem.isPending);
+  const menu = useItemMenu(item, { onDelete: close });
+
+  function close() {
+    allowLeaving();
+    router.back();
+  }
 
   function refuse(found: Problem) {
     setProblem(found);
@@ -261,7 +269,7 @@ function ItemEditor({
         },
       },
       {
-        onSuccess: () => router.back(),
+        onSuccess: close,
         onError: (error) => {
           if (error instanceof TastikApiError && error.body.error === "item_changed") {
             onChangedElsewhere();

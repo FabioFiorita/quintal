@@ -13,7 +13,7 @@ export const alarmHorizonDays = 3;
 
 export interface PlannedAlarm {
   id: string;
-  personId: string;
+  personIds: string[];
   at: string;
   doses: { id: string; version: number; reviewAt?: string }[];
   medicineIds: string[];
@@ -49,45 +49,48 @@ export function planAlarms(
     .flatMap((day) => day.groups.flatMap((group) => group.doses))
     .filter((dose) => dose.status === "pending")
     .sort((a, b) => a.dueAt.localeCompare(b.dueAt));
-  const seen = new Set<string>();
-  const plans: PlannedAlarm[] = [];
-  let covered = 0;
+  const ringing = new Map<string, { dose: Dose; take: boolean }>();
   for (const { groups, remindersStopAt } of days) {
-    for (const group of groups) {
-      const at = Date.parse(group.dueAt);
+    for (const { dueAt, doses } of groups) {
+      const at = Date.parse(dueAt);
       if (at <= Date.parse(now) || at > until) continue;
-      const reminder = doseReminderAt(group.dueAt, remindersStopAt);
+      const reminder = doseReminderAt(dueAt, remindersStopAt);
       if (reminder === "none") continue;
-      const ringing = group.doses.filter(
-        (dose) =>
-          !seen.has(dose.id) &&
+      for (const dose of doses) {
+        if (
           dose.status === "pending" &&
           dose.source === "schedule" &&
-          byId.get(dose.medicineId)?.alert === "alarm",
-      );
-      const byPerson = Map.groupBy(
-        ringing,
-        ({ medicineId }) => byId.get(medicineId)?.personId ?? "",
-      );
-      for (const [personId, doses] of byPerson) {
-        if (covered + doses.length > limits.alarmsPerDevice) return plans;
-        for (const { id } of doses) seen.add(id);
-        covered += doses.length;
-        const medicineIds = [...new Set(doses.map(({ medicineId }) => medicineId))];
-        const ids = doses.map(({ id }) => id).sort();
-        plans.push({
-          id: ids[0] ?? "",
-          personId,
-          at: group.dueAt,
-          doses: doses.map((dose) => alarmDose(dose, byId.get(dose.medicineId), pending)),
-          medicineIds,
-          verb: doseVerb(...medicineIds.flatMap((id) => byId.get(id)?.form ?? [])),
-          take: reminder === "with_actions",
-        });
+          byId.get(dose.medicineId)?.alert === "alarm"
+        )
+          ringing.set(dose.id, { dose, take: reminder === "with_actions" });
       }
     }
   }
-  return plans.sort((a, b) => a.at.localeCompare(b.at));
+  const byTime = [
+    ...Map.groupBy(ringing.values(), ({ dose }) => Math.floor(Date.parse(dose.dueAt) / 60_000)),
+  ].sort(([a], [b]) => a - b);
+  const plans: PlannedAlarm[] = [];
+  let covered = 0;
+  for (const [, together] of byTime) {
+    if (covered + together.length > limits.alarmsPerDevice) return plans;
+    covered += together.length;
+    const doses = together
+      .map(({ dose }) => dose)
+      .sort((a, b) => Date.parse(a.dueAt) - Date.parse(b.dueAt));
+    const at = doses[0]?.dueAt ?? "";
+    const medicineIds = [...new Set(doses.map(({ medicineId }) => medicineId))];
+    const personIds = [...new Set(medicineIds.flatMap((id) => byId.get(id)?.personId ?? []))];
+    plans.push({
+      id: doses.map(({ id }) => id).sort()[0] ?? "",
+      personIds,
+      at,
+      doses: doses.map((dose) => alarmDose(dose, byId.get(dose.medicineId), pending)),
+      medicineIds,
+      verb: doseVerb(...medicineIds.flatMap((id) => byId.get(id)?.form ?? [])),
+      take: personIds.length === 1 && together.every(({ take }) => take),
+    });
+  }
+  return plans;
 }
 
 export function coveredDoses(plans: readonly PlannedAlarm[]) {

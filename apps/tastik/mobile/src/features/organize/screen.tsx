@@ -10,13 +10,13 @@ import { numbers, organizeCounts, resetDays, type Locale, type Translate } from 
 import { View } from "react-native";
 import {
   ActionScreen,
-  Checkbox,
   Loading,
   MainAction,
   Row,
   Rows,
   SecondaryAction,
   Text,
+  Tick,
   useGoBack,
   useLanguage,
   useWhenReady,
@@ -267,14 +267,11 @@ function ChangeRow({
   disabled: boolean;
   onToggle: () => void;
 }) {
-  const { t } = useLanguage();
   const { before, edit } = change;
-  const name = edit.name ?? before.name;
-  const label = t("bulk.selectItem", { name });
   return (
-    <Row label={label} onPress={onToggle} disabled={disabled}>
+    <Row checked={checked} onPress={onToggle} disabled={disabled}>
       <View className="self-start pt-0.5">
-        <Checkbox checked={checked} label={label} onChange={onToggle} />
+        <Tick ticked={checked} />
       </View>
       <View className={`flex-1 gap-0.5 py-2 ${checked ? "" : "opacity-50"}`}>
         {edit.name === undefined ? null : (
@@ -282,7 +279,7 @@ function ChangeRow({
             {before.name}
           </Text>
         )}
-        <Text variant="label">{name}</Text>
+        <Text variant="label">{edit.name ?? before.name}</Text>
         <Details change={change} tags={tags} />
       </View>
     </Row>

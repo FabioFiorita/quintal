@@ -12,6 +12,7 @@ const device = vi.hoisted(() => ({
   shared: [] as { uri: string; type: string }[],
   reads: 0,
   uploads: [] as { sessionType?: string }[],
+  photosAs: [] as unknown[],
   server: (async () => new Response(null, { status: 500 })) as (
     request: Request,
   ) => Promise<Response>,
@@ -26,7 +27,11 @@ function next(source: string) {
 vi.mock("expo-image-picker", () => ({
   requestCameraPermissionsAsync: async () => ({ granted: device.cameraAllowed }),
   launchCameraAsync: async () => next("camera"),
-  launchImageLibraryAsync: async () => next("library"),
+  launchImageLibraryAsync: async (options: { preferredAssetRepresentationMode?: string }) => {
+    device.photosAs.push(options.preferredAssetRepresentationMode);
+    return next("library");
+  },
+  UIImagePickerPreferredAssetRepresentationMode: { Compatible: "compatible" },
 }));
 
 vi.mock("expo-document-picker", () => ({
@@ -173,6 +178,12 @@ describe("expo files", () => {
     const picked = await createExpoFiles().pick("files");
     expect("files" in picked && picked.files.map(({ file }) => file.size)).toEqual([30_000_000]);
     expect(device.reads).toBe(0);
+  });
+
+  test("asks the iPhone for a JPEG of a HEIC photo, which Chrome and the Mac app can't show", async () => {
+    device.photosAs.length = 0;
+    await createExpoFiles().pick("library");
+    expect(device.photosAs).toEqual(["compatible"]);
   });
 
   test("names a new camera photo by when it was taken", async () => {

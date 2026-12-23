@@ -211,7 +211,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 - Does: Shows owned and shared lists, each with its name across the row (two lines at most on the phone) and one quieter line below: its kind, "Shared" with a people icon for a shared list, and "{done} of {total} done" at the end. Has empty, loading and retry states.
 - Surfaces: web, ios, desktop, server
-- Check: seed 3 lists → 3 rows with the right progress.
+- Check: seed 3 lists → 3 rows with the right progress. iOS simulator: with more lists than fit, scroll → the large title folds into the bar instead of staying over the cards.
 
 ### LST-2 Sort the lists
 
@@ -333,6 +333,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 - Surfaces: web, ios, desktop, server
 - Check: open an item → rename it and change the step → both are saved after a reload.
   - web, narrower than 1024 pixels: type a note and click outside the window → it stays open with the note.
+  - phone: type a note, then swipe down, press Close or go back → Discard changes?; Save, Delete and an untouched item don't ask. Edit list and New list do the same: `mobile/src/features/edit-item/leaving.spec.tsx`.
   - web: type a note, then close, pick another item beside the list, open another list or go back → Discard changes?; Keep editing keeps the note, Discard goes on. With nothing changed, or after Save, nothing is asked. An item picked in the search takes the place of the one open. New list and Edit list ask on closing too: `web/src/features/list/item-panel.spec.tsx`, `lists/list-dialog.spec.tsx` and `lists/list-chat.spec.tsx`.
 
 ### ITM-6 Delete an item
@@ -431,9 +432,9 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### KND-3 Calculator (site promises this)
 
-- Does: An amount per row, negatives allowed ("A refund is just a minus"), with a total (LST-13). A row can hold how many at that amount (1 when new): set the count in the editor, or type "coffee 3 x 5.90" on the phone, and it shows 3 × 5.9. The Home Screen widget shows the product.
+- Does: An amount per row, negatives allowed ("A refund is just a minus"), with a total (LST-13). A row can hold how many at that amount (1 when new): set the count in the editor, or type "coffee 3 x 5.90" on the phone, and it shows 3 × 5.90. The Home Screen widget shows the product.
 - Surfaces: web, ios, desktop, server
-- Check: 420, 35 and −12 → Total 443; an amount of 5.9 with a count of 3 → the row says 3 × 5.9 and the total grows by 17.7.
+- Check: 420, 35 and −12 → Total 443; an amount of 5.9 with a count of 3 → the row says 3 × 5.90 and the total grows by 17.70.
 
 ### KND-4 Reverse signs
 
@@ -583,7 +584,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### ATT-2 Take a photo or paste a screenshot
 
-- Does: Phone: camera or photo library. Web and desktop: paste, drag and drop, or a file picker.
+- Does: Phone: camera or photo library; an iPhone's HEIC photo arrives as a JPEG, so the web and the Mac app can show it. Web and desktop: paste, drag and drop, or a file picker.
 - Surfaces: web, ios, desktop
 - Check: web: paste an image into the item → an attachment is made. Phone: pick a photo from the library → an attachment is made.
 
@@ -820,7 +821,7 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
 
 - Does: One demo per kind. You can tick, step, edit amounts, add and drag. In the trip, a Multi list, the Kanban item has the app's stage circle: it moves the item on and stops at Done. A ticked cost comes off the total, with the app's own rule (LST-13). "Try it. Nothing here is saved."
 - Surfaces: site
-- Check: verify-site --app tastik: drag a kanban card, step Toilet paper +4 → the progress and total update; in A trip, Book the cabin's half-filled circle → Done, ticked, and pressing again does nothing (`try-a-list/list.spec.ts`); in Splitting a bill, which opens at Total 53.5 with Meat ticked, tick Charcoal → Total 18.5; reload → reset.
+- Check: verify-site --app tastik: drag a kanban card, step Toilet paper +4 → the progress and total update; in A trip, Book the cabin's half-filled circle → Done, ticked, and pressing again does nothing (`try-a-list/list.spec.ts`); in Splitting a bill, which opens at Total 53.50 with Meat ticked, tick Charcoal → Total 18.50; reload → reset.
 
 ## Platform
 

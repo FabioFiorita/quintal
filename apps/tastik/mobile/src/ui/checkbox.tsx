@@ -23,6 +23,14 @@ function TickCircle({ fill }: { fill: TickFill }) {
   );
 }
 
+export function Tick({ ticked }: { ticked: boolean }) {
+  return (
+    <View className={slot}>
+      <TickCircle fill={ticked ? "full" : "empty"} />
+    </View>
+  );
+}
+
 export function Checkbox({
   checked,
   label,

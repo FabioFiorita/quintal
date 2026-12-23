@@ -1,4 +1,4 @@
-import { useListChat, type ListChatTurn } from "@tastik/client";
+import type { ListChatTurn, useListChat } from "@tastik/client";
 import { limits, type ListDetail } from "@tastik/contracts";
 import { useMessage } from "@quintal/integrations/speech/message";
 import type { ReactNode } from "react";
@@ -45,7 +45,7 @@ function Turn({ turn, latest }: { turn: ListChatTurn; latest: boolean }) {
 }
 
 type Chat = ReturnType<typeof useListChat>;
-type Message = ReturnType<typeof useMessage>;
+type Message = ReturnType<typeof useListMessage>;
 type Send = (text: string) => void;
 
 function TapToSay({ texts, onSay }: { texts: readonly string[]; onSay: Send }) {
@@ -134,24 +134,31 @@ function ChatFooter({
   );
 }
 
-export function ListChat({
-  wayChoice,
-  onNameIt,
-  onCreated,
-}: {
-  wayChoice: ReactNode;
-  onNameIt: () => void;
-  onCreated: (list: ListDetail) => void;
-}) {
+export function useListMessage() {
   const { t, locale } = useLanguage();
   const { speech } = useIntegrations();
-  const chat = useListChat();
-  const message = useMessage({
+  return useMessage({
     speech,
     language: locale,
     limit: limits.descriptionLength,
     problemText: (code) => t(`dictation.error.${code}`),
   });
+}
+
+export function ListChat({
+  chat,
+  message,
+  wayChoice,
+  onNameIt,
+  onCreated,
+}: {
+  chat: Chat;
+  message: Message;
+  wayChoice: ReactNode;
+  onNameIt: () => void;
+  onCreated: (list: ListDetail) => void;
+}) {
+  const { t } = useLanguage();
   const afterConsent = useAiConsent();
   const { turns } = chat;
   const latest = turns.findLast((turn) => turn.from === "app" && turn.list !== null);

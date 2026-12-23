@@ -9,6 +9,7 @@ interface ChosenPersonState {
   readonly chosen: ChosenPeople;
   readonly choose: (personId: string) => void;
   readonly chooseToday: (personId: string | null, date: string) => void;
+  readonly showEveryoneToday: () => void;
 }
 
 const ChosenPersonContext = createContext<ChosenPersonState | null>(null);
@@ -26,6 +27,7 @@ export function ChosenPersonProvider({ children }: { children: ReactNode }) {
               ? { ...current, today: null }
               : { person: personId, today: { personId, date } },
           ),
+        showEveryoneToday: () => setChosen((current) => ({ ...current, today: null })),
       }}
     >
       {children}

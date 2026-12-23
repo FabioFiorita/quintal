@@ -62,8 +62,10 @@ private func progress(of list: WidgetList, in locale: Locale) -> String {
 /// Amounts as the app writes them: always with cents in Portuguese, and only when there are any
 /// in English.
 private func amount(_ value: Double, in locale: Locale) -> String {
-  let cents = locale.language.languageCode == .portuguese ? 2 : 0
-  return value.formatted(.number.precision(.fractionLength(cents...2)).locale(locale))
+  let text = value.formatted(.number.precision(.fractionLength(2)).locale(locale))
+  let noCents = (locale.decimalSeparator ?? ".") + "00"
+  guard locale.language.languageCode != .portuguese, text.hasSuffix(noCents) else { return text }
+  return String(text.dropLast(noCents.count))
 }
 
 /// The Home Screen sizes: the list's name, then as many items as fit.
