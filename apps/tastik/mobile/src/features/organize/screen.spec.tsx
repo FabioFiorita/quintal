@@ -145,7 +145,14 @@ describe("organizing on the phone", () => {
       .toBeVisible();
     expect(await namesIn(client)).toEqual([maria, "Milk", lamp]);
 
-    await button("Select Change the kitchen lamp").click();
+    const lampChange = page.getByRole("checkbox", { name: /Change the kitchen lamp/ });
+    await expect
+      .element(
+        page.getByRole("checkbox", { name: /Call Maria.*she's at the new clinic/, checked: true }),
+      )
+      .toBeVisible();
+    await lampChange.click();
+    await expect.element(lampChange).not.toBeChecked();
     await button("Organize 1 item").click();
     await expect.poll(() => namesIn(client)).toEqual(["Call Maria", "Milk", lamp]);
     await expect.element(page.getByText("1 item organized")).toBeVisible();

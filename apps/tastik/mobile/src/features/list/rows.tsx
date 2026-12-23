@@ -14,6 +14,7 @@ import {
   SwipeRow,
   Text,
   TextLink,
+  Tick,
   useLanguage,
 } from "../../ui/index.ts";
 import { linkHost } from "../edit-item/draft.ts";
@@ -159,10 +160,9 @@ export function SelectableRow({
   onToggle: () => void;
 }) {
   const { t } = useLanguage();
-  const label = t("bulk.selectItem", { name: item.name });
   return (
-    <Row label={label} onPress={onToggle}>
-      <Checkbox checked={selected} label={label} onChange={onToggle} />
+    <Row label={t("bulk.selectItem", { name: item.name })} checked={selected} onPress={onToggle}>
+      <Tick ticked={selected} />
       <View className="flex-1 py-2">
         <Text struck={isDone(item)} lines={2}>
           {item.name}
