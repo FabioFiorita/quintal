@@ -114,12 +114,13 @@ index 1ed661b30013aa0d1dc676de41c39271591b412f..1d8898bf183b2b893cff9208949f25b5
      ],
    );
  
-@@ -411,12 +455,30 @@ const ReorderableListCore = <T,>(
+@@ -411,12 +455,31 @@ const ReorderableListCore = <T,>(
        panGestureHandler.activateAfterLongPress(panActivateAfterLongPress);
      }
  
 +    if (panActivatesOnDrag) {
 +      panGestureHandler
++        .minDistance(Number.MAX_SAFE_INTEGER)
 +        .manualActivation(true)
 +        .onTouchesMove((_e, manager) => {
 +          'worklet';
@@ -146,7 +147,7 @@ index 1ed661b30013aa0d1dc676de41c39271591b412f..1d8898bf183b2b893cff9208949f25b5
  
    const gestureHandler = useMemo(
      () =>
-@@ -466,6 +528,7 @@ const ReorderableListCore = <T,>(
+@@ -466,6 +529,7 @@ const ReorderableListCore = <T,>(
  
      state.value = ReorderableListState.IDLE;
      draggedIndex.value = -1;
@@ -154,7 +155,7 @@ index 1ed661b30013aa0d1dc676de41c39271591b412f..1d8898bf183b2b893cff9208949f25b5
      dragXY.value = 0;
      dragScrollTranslationXY.value = 0;
      scrollViewDragScrollTranslationXY.value = 0;
-@@ -561,11 +624,13 @@ const ReorderableListCore = <T,>(
+@@ -561,11 +625,13 @@ const ReorderableListCore = <T,>(
      const currentSize = itemSize.value[currentIndex.value];
      const currentCenter = currentOffset + currentSize * 0.5;
  
@@ -171,7 +172,7 @@ index 1ed661b30013aa0d1dc676de41c39271591b412f..1d8898bf183b2b893cff9208949f25b5
  
      if (currentIndex.value !== possibleIndex) {
        let possibleOffset = itemOffset.value[possibleIndex];
-@@ -590,6 +655,8 @@ const ReorderableListCore = <T,>(
+@@ -590,6 +656,8 @@ const ReorderableListCore = <T,>(
    }, [
      currentIndex,
      currentItemDragCenterXY,
@@ -180,7 +181,7 @@ index 1ed661b30013aa0d1dc676de41c39271591b412f..1d8898bf183b2b893cff9208949f25b5
      itemCount,
      itemOffset,
      itemSize,
-@@ -917,7 +984,26 @@ const ReorderableListCore = <T,>(
+@@ -917,7 +985,26 @@ const ReorderableListCore = <T,>(
              listRef =
                scrollViewContainerRef as unknown as AnimatedRef<Animated.ScrollView>;
            }
@@ -208,7 +209,7 @@ index 1ed661b30013aa0d1dc676de41c39271591b412f..1d8898bf183b2b893cff9208949f25b5
  
            scrollTo(
              listRef,
-@@ -951,10 +1037,11 @@ const ReorderableListCore = <T,>(
+@@ -951,10 +1038,11 @@ const ReorderableListCore = <T,>(
        // See issue #68 for details.
        setCurrentIndex();
  
@@ -223,7 +224,7 @@ index 1ed661b30013aa0d1dc676de41c39271591b412f..1d8898bf183b2b893cff9208949f25b5
  
        lastAutoscrollTrigger.value = autoscrollTrigger.value;
        autoscrollTrigger.value = withDelay(
-@@ -984,9 +1071,10 @@ const ReorderableListCore = <T,>(
+@@ -984,9 +1072,10 @@ const ReorderableListCore = <T,>(
            // See issue #68 for details.
            setCurrentIndex();
  
@@ -236,7 +237,7 @@ index 1ed661b30013aa0d1dc676de41c39271591b412f..1d8898bf183b2b893cff9208949f25b5
  
            lastAutoscrollTrigger.value = autoscrollTrigger.value;
            autoscrollTrigger.value = withDelay(
-@@ -1023,6 +1111,15 @@ const ReorderableListCore = <T,>(
+@@ -1023,6 +1112,15 @@ const ReorderableListCore = <T,>(
          draggedSize.value = itemSize.value[index];
          dropIndicatorTranslationXY.value = itemOffset.value[index];
          draggedIndex.value = index;
@@ -252,7 +253,7 @@ index 1ed661b30013aa0d1dc676de41c39271591b412f..1d8898bf183b2b893cff9208949f25b5
          currentIndex.value = index;
          state.value = ReorderableListState.DRAGGED;
  
-@@ -1139,24 +1236,34 @@ const ReorderableListCore = <T,>(
+@@ -1139,24 +1237,34 @@ const ReorderableListCore = <T,>(
      ),
    );
  
