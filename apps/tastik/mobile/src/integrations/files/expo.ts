@@ -5,6 +5,7 @@ import {
   launchCameraAsync,
   launchImageLibraryAsync,
   requestCameraPermissionsAsync,
+  UIImagePickerPreferredAssetRepresentationMode,
 } from "expo-image-picker";
 import { shareAsync } from "expo-sharing";
 import type { DeviceFiles, FileSource, Picked } from "./files.ts";
@@ -80,6 +81,7 @@ async function choose(source: FileSource): Promise<Picked> {
   const result = await launchImageLibraryAsync({
     mediaTypes: ["images", "videos"],
     allowsMultipleSelection: true,
+    preferredAssetRepresentationMode: UIImagePickerPreferredAssetRepresentationMode.Compatible,
   });
   return result.canceled
     ? { files: [] }

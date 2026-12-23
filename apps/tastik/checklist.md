@@ -583,7 +583,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### ATT-2 Take a photo or paste a screenshot
 
-- Does: Phone: camera or photo library. Web and desktop: paste, drag and drop, or a file picker.
+- Does: Phone: camera or photo library; an iPhone's HEIC photo arrives as a JPEG, so the web and the Mac app can show it. Web and desktop: paste, drag and drop, or a file picker.
 - Surfaces: web, ios, desktop
 - Check: web: paste an image into the item → an attachment is made. Phone: pick a photo from the library → an attachment is made.
 
