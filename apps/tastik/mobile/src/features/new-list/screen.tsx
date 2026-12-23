@@ -1,29 +1,31 @@
-import { useCreateList, useNewId } from "@tastik/client";
+import { useCreateList, useListChat, useNewId } from "@tastik/client";
 import type { ListKind } from "@tastik/contracts";
 import { useRouter } from "expo-router";
 import { useState, type ReactNode } from "react";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { ActionScreen, Choice, MainAction, useLanguage } from "../../ui/index.ts";
+import { useDiscardChanges } from "../../ui/discard-changes.ts";
 import { useAiFeatures } from "../ai/consent.ts";
 import { ListFields, useListFields } from "../lists/list-fields.tsx";
 import { changeProblem } from "../lists/problems.ts";
-import { ListChat } from "./list-chat.tsx";
+import { ListChat, useListMessage } from "./list-chat.tsx";
 
 const ways = ["describe", "name"] as const;
 type Way = (typeof ways)[number];
 type OnCreated = (list: { id: string; kind: ListKind }) => void;
 
 function NameList({
+  createList,
   fields,
   wayChoice,
   onCreated,
 }: {
+  createList: ReturnType<typeof useCreateList>;
   fields: ReturnType<typeof useListFields>;
   wayChoice: ReactNode;
   onCreated: OnCreated;
 }) {
   const { t } = useLanguage();
-  const createList = useCreateList();
   const newId = useNewId();
   const [problem, setProblem] = useState<string>();
 
@@ -69,8 +71,16 @@ export function NewListScreen() {
   const fields = useListFields();
   const aiFeatures = useAiFeatures() && !fields.free;
   const [way, setWay] = useState<Way>("describe");
+  const createList = useCreateList();
+  const chat = useListChat();
+  const message = useListMessage();
+  const typed = [fields.name, message.text].some((text) => text.trim() !== "");
+  const allowLeaving = useDiscardChanges(
+    (typed || chat.turns.length > 0) && !createList.isPending && !chat.creating,
+  );
 
   const onCreated: OnCreated = (list) => {
+    allowLeaving();
     analytics.listCreated(list.kind);
     router.dismissTo(`/lists/${list.id}`);
   };
@@ -89,8 +99,14 @@ export function NewListScreen() {
   ) : null;
 
   return aiFeatures && way === "describe" ? (
-    <ListChat wayChoice={wayChoice} onNameIt={() => setWay("name")} onCreated={onCreated} />
+    <ListChat
+      chat={chat}
+      message={message}
+      wayChoice={wayChoice}
+      onNameIt={() => setWay("name")}
+      onCreated={onCreated}
+    />
   ) : (
-    <NameList fields={fields} wayChoice={wayChoice} onCreated={onCreated} />
+    <NameList createList={createList} fields={fields} wayChoice={wayChoice} onCreated={onCreated} />
   );
 }

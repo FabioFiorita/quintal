@@ -3,6 +3,7 @@ import type { ListDetail } from "@tastik/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { ActionScreen, Loading, MainAction, useLanguage } from "../../ui/index.ts";
+import { useChanged, useDiscardChanges } from "../../ui/discard-changes.ts";
 import { ListFields, useListFields } from "../lists/list-fields.tsx";
 import { changeProblem } from "../lists/problems.ts";
 
@@ -21,6 +22,14 @@ function EditListForm({ list }: { list: ListDetail }) {
   const fields = useListFields(original);
   const [saveProblem, setSaveProblem] = useState<string>();
   const [failedSaves, setFailedSaves] = useState(0);
+  const { name, kind, icon, color, hideCheckboxes, showTotal } = fields;
+  const changed = useChanged({ name, kind, icon, color, hideCheckboxes, showTotal });
+  const allowLeaving = useDiscardChanges(changed && !updateList.isPending);
+
+  function close() {
+    allowLeaving();
+    router.back();
+  }
 
   function save() {
     const valid = fields.validateName();
@@ -29,7 +38,6 @@ function EditListForm({ list }: { list: ListDetail }) {
       return;
     }
     setSaveProblem(undefined);
-    const { kind, icon, color, hideCheckboxes, showTotal } = fields;
     const changes = listEdits(original, {
       name: valid,
       kind,
@@ -39,7 +47,7 @@ function EditListForm({ list }: { list: ListDetail }) {
       showTotal,
     });
     if (Object.values(changes).every((change) => change === undefined)) {
-      router.back();
+      close();
       return;
     }
     updateList.mutate(
@@ -48,7 +56,7 @@ function EditListForm({ list }: { list: ListDetail }) {
         changes,
       },
       {
-        onSuccess: () => router.back(),
+        onSuccess: close,
         onError: (error) => setSaveProblem(changeProblem(t, error)),
       },
     );

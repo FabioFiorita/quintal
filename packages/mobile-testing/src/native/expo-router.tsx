@@ -181,7 +181,8 @@ export const Stack = {
 };
 
 interface Prevented {
-  data: { action: { type: "GO_BACK" | "POP" } };
+  data: { action: { type: "GO_BACK" | "POP" | "POP_TO" } };
+  repeat: () => void;
 }
 
 let preventedRemove: ((prevented: Prevented) => void) | undefined;
@@ -199,8 +200,17 @@ export function usePreventRemove(prevent: boolean, onPrevented: (prevented: Prev
 }
 
 function remove(navigation: string, type: Prevented["data"]["action"]["type"] = "GO_BACK") {
-  if (preventedRemove) preventedRemove({ data: { action: { type } } });
-  else navigations.push(navigation);
+  if (!preventedRemove) {
+    navigations.push(navigation);
+    return;
+  }
+  preventedRemove({
+    data: { action: { type } },
+    repeat: () => {
+      preventedRemove = undefined;
+      navigations.push(navigation);
+    },
+  });
 }
 
 export function systemBack() {
@@ -279,7 +289,7 @@ export const router = {
     replacements.push(path);
     return navigations.push(path);
   },
-  dismissTo: (path: string) => navigations.push(path),
+  dismissTo: (path: string) => remove(path, "POP_TO"),
   dismiss: (count = 1) => remove(count === 1 ? "back" : `dismiss ${count}`, "POP"),
   back: () => remove("back"),
   setParams,

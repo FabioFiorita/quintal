@@ -333,6 +333,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 - Surfaces: web, ios, desktop, server
 - Check: open an item → rename it and change the step → both are saved after a reload.
   - web, narrower than 1024 pixels: type a note and click outside the window → it stays open with the note.
+  - phone: type a note, then swipe down, press Close or go back → Discard changes?; Save, Delete and an untouched item don't ask. Edit list and New list do the same: `mobile/src/features/edit-item/leaving.spec.tsx`.
   - web: type a note, then close, pick another item beside the list, open another list or go back → Discard changes?; Keep editing keeps the note, Discard goes on. With nothing changed, or after Save, nothing is asked. An item picked in the search takes the place of the one open. New list and Edit list ask on closing too: `web/src/features/list/item-panel.spec.tsx`, `lists/list-dialog.spec.tsx` and `lists/list-chat.spec.tsx`.
 
 ### ITM-6 Delete an item
