@@ -211,7 +211,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 - Does: Shows owned and shared lists, each with its name across the row (two lines at most on the phone) and one quieter line below: its kind, "Shared" with a people icon for a shared list, and "{done} of {total} done" at the end. Has empty, loading and retry states.
 - Surfaces: web, ios, desktop, server
-- Check: seed 3 lists → 3 rows with the right progress.
+- Check: seed 3 lists → 3 rows with the right progress. iOS simulator: with more lists than fit, scroll → the large title folds into the bar instead of staying over the cards.
 
 ### LST-2 Sort the lists
 

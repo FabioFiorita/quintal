@@ -57,6 +57,13 @@ describe("keyboard on the phone", () => {
     await expect.element(avoiding()).toHaveAttribute("data-keyboard-offset", String(header));
   });
 
+  test("nothing is painted around a list, so iOS drops that view, finds the list and folds the large title when it scrolls", async () => {
+    setPlatform("ios", "27.3");
+    showList(header);
+    await expect.element(avoiding()).toBeVisible();
+    expect(avoiding().element().parentElement?.className).toBe("flex-1");
+  });
+
   test("a list under another screen leaves that screen's keyboard alone", async () => {
     setPlatform("ios", "26.1");
     setRouterHistory({ focused: false });
