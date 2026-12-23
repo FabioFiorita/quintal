@@ -391,6 +391,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 - Surfaces: web, ios, desktop, server
 - Check: drag the third item to the top → the order holds after a reload and on the other surface; keyboard: move a row up → it moves and is announced.
   - phone and web: in a list grouped by tags, each row has a handle and moves within its own tag (`list/screen.spec.tsx` in the phone app); a row can't be dragged into another tag.
+  - phone: in a list with handles, swipe right from the edge and from the middle (iPhone) → back to Lists; hold a row → its menu; drag a handle → the row moves.
 
 ### ITM-15 "Changed elsewhere" protection
 
