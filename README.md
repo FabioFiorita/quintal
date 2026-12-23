@@ -58,7 +58,7 @@ Code moves to `packages/` once a second product needs it.
 | `@quintal/subscriptions`  | The subscription check against RevenueCat, and the client's subscription query.            |
 | `@quintal/ui`             | shadcn components, phone UI parts, theme tokens and hooks.                                 |
 
-`tooling/` holds the shared configuration and repository checks (`@quintal/tooling`).
+`tooling/` holds the shared configuration and repository checks (`@quintal/tooling`), and `tooling/studio` makes the videos and pictures for both apps' social posts with Remotion.
 
 ## Working here
 

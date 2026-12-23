@@ -175,6 +175,13 @@ test.each([
   expect(affectedPackages([path], products)).toEqual(["@quintal/tooling"]);
 });
 
+test("a change to the studio checks only the studio", () => {
+  const path = "tooling/studio/src/example.tsx";
+  const selected = affectedPackages([path], realWorkspace, references);
+  expect(selected).toEqual(["@quintal/studio"]);
+  expect(planShards(selected, realWorkspace).map(({ shard }) => shard)).toEqual(["repo", "shared"]);
+});
+
 test("an empty diff still plans repository lint and format", () => {
   expect(planShards([], products)).toEqual([{ shard: "repo", packages: [] }]);
 });

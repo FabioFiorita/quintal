@@ -18,6 +18,10 @@
       // pnpm exec runs these in the app or package that installs them, and Linux supplies systemd-run.
       "ignoreBinaries": ["drizzle-kit", "expo", "expo-updates", "shadcn", "systemd-run"],
     },
+    "tooling/studio": {
+      // voice.ts finds the pauses in a narration with the machine's own ffmpeg.
+      "ignoreBinaries": ["ffmpeg"],
+    },
     "apps/*/{client,contracts}": {
       "includeEntryExports": true,
     },

@@ -21,6 +21,7 @@ const checkedByTooling =
   /^(tooling|\.agents|\.github)\/|^(\.oxlintrc\.json|\.oxfmtrc\.json|knip\.jsonc|lefthook\.yml)$/;
 
 function directoryOf(path: string) {
+  if (path.startsWith("tooling/studio/")) return "tooling/studio";
   if (checkedByTooling.test(path)) return "tooling";
   return /^(apps\/[^/]+\/[^/]+|packages\/[^/]+)\//.exec(path)?.[1];
 }
@@ -76,7 +77,7 @@ const packageShards: Record<
   { owns: (directory: string) => boolean; scripts: readonly string[] }
 > = {
   shared: {
-    owns: (directory) => directory === "tooling" || directory.startsWith("packages/"),
+    owns: (directory) => /^(tooling$|tooling\/|packages\/)/.test(directory),
     scripts: typecheckAndTest,
   },
   "tastik-web-chromium-1": {
