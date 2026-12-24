@@ -418,3 +418,22 @@ test("a function named use calls a hook while it renders", () => {
   const acceptedResult = realHooks();
   expect(acceptedResult.stdout).toBe("");
 });
+
+const replacedParts = lint.apps({
+  "mobile/src/features/lists/screen.tsx":
+    "export const Lists = () => <KeyboardAvoidingView><ListRows /></KeyboardAvoidingView>;",
+  "web/src/features/lists/refresh.ts":
+    "export const watch = (client: { getMutationCache: () => { subscribe: (listen: () => void) => void } }) => client.getMutationCache().subscribe(() => undefined);",
+});
+const sharedParts = lint.apps({
+  "mobile/src/features/lists/screen.tsx":
+    "export const Lists = () => <KeyboardScreen><ListRows /></KeyboardScreen>;",
+  "web/src/features/lists/refresh.ts":
+    "export const watch = (followChanges: (listen: () => void) => void) => followChanges(() => undefined);",
+});
+
+test("screens use KeyboardScreen and followChanges instead of what they replaced", () => {
+  expect(replacedParts().stdout).toMatch(/screen\.tsx.*product-rules\(keyboard-screen\)/);
+  expect(replacedParts().stdout).toMatch(/refresh\.ts.*product-rules\(no-mutation-cache\)/);
+  expect(sharedParts().stdout).toBe("");
+});

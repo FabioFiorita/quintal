@@ -308,7 +308,11 @@
     },
     {
       "files": ["apps/*/web/src/**/*.tsx"],
-      "excludeFiles": ["apps/*/web/src/ui/dialog.tsx", "apps/*/web/src/ui/menu.tsx"],
+      "excludeFiles": [
+        "**/*.spec.tsx",
+        "apps/*/web/src/ui/dialog.tsx",
+        "apps/*/web/src/ui/menu.tsx"
+      ],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -336,7 +340,7 @@
     },
     {
       "files": ["packages/*/src/web/**/*.tsx"],
-      "excludeFiles": ["packages/ui/src/web/button.tsx"],
+      "excludeFiles": ["**/*.spec.tsx", "packages/ui/src/web/button.tsx"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -448,7 +452,10 @@
       }
     },
     {
-      "files": ["apps/*/{web,site,mobile}/**/*.spec.{ts,tsx}"],
+      "files": [
+        "apps/*/{web,site,mobile}/**/*.spec.{ts,tsx}",
+        "packages/*/src/{mobile,haptics,speech,review,native-sign-in,web}/**/*.spec.{ts,tsx}"
+      ],
       "rules": {
         "no-restricted-globals": [
           "error",
@@ -523,7 +530,6 @@
         "apps/*/{mobile,client,contracts,i18n}/src/**/*.{ts,tsx}",
         "apps/*/server/**/{domain,*.pure}.ts",
         "packages/*/src/contracts/**/*.{ts,tsx}",
-        "packages/*/src/apple/**/*.{ts,tsx}",
         "packages/*/src/models/**/*.{ts,tsx}",
         "packages/*/src/client/**/*.{ts,tsx}",
         "packages/*/src/analytics/**/*.{ts,tsx}",

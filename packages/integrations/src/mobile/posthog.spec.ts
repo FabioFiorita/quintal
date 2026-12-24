@@ -21,7 +21,7 @@ function phoneStorage() {
     saved,
     storage: {
       getItem: async (key: string) => {
-        await new Promise((resolve) => setTimeout(resolve, 10));
+        await new Promise(setImmediate);
         return saved.get(key) ?? null;
       },
       setItem: async (key: string, value: string) => {
