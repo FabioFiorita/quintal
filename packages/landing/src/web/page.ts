@@ -14,6 +14,22 @@ export function followCallsToAction<Action extends string>(
   });
 }
 
+const signsOfAPerson = ["pointermove", "pointerdown", "touchstart", "wheel", "keydown", "click"];
+
+export function whenAPersonIsHere(record: () => void) {
+  const here = new AbortController();
+  for (const sign of signsOfAPerson)
+    window.addEventListener(
+      sign,
+      () => {
+        if (here.signal.aborted) return;
+        here.abort();
+        record();
+      },
+      { capture: true, passive: true, signal: here.signal },
+    );
+}
+
 export function followStickyBar() {
   const bar = document.querySelector<HTMLElement>("[data-sticky-bar]");
   const primaries = Array.from(document.querySelectorAll<HTMLElement>("[data-primary]"));

@@ -5,6 +5,8 @@ import { postHogInTheBackground } from "./posthog.ts";
 
 type PostHogModule = Awaited<Parameters<typeof postHogInTheBackground>[0]>;
 
+const app = { name: "web", version: "5.0.0" } as const;
+
 function recordingPostHog() {
   const sent: unknown[] = [];
   const postHog: PostHogModule = {
@@ -21,7 +23,7 @@ describe("PostHog loading in the background", () => {
   testAnalytics(() => {
     const { postHog, sent } = recordingPostHog();
     return {
-      analytics: postHogInTheBackground(Promise.resolve(postHog), "phc_test").analytics,
+      analytics: postHogInTheBackground(Promise.resolve(postHog), "phc_test", app).analytics,
       read: () => sent,
     };
   });
@@ -29,7 +31,7 @@ describe("PostHog loading in the background", () => {
   test("sends what happened before PostHog loaded, in order", async () => {
     const { postHog, sent } = recordingPostHog();
     const loading = Promise.withResolvers<PostHogModule>();
-    const { analytics, reporting } = postHogInTheBackground(loading.promise, "phc_test");
+    const { analytics, reporting } = postHogInTheBackground(loading.promise, "phc_test", app);
     const error = new Error("The list didn't open.");
 
     analytics.screenViewed({ screen: "lists", locale: "en" });
@@ -50,7 +52,11 @@ describe("PostHog loading in the background", () => {
   test("a blocked PostHog is logged once and the app carries on", async () => {
     const logged = vi.spyOn(console, "error").mockReturnValue();
     const blocked = new TypeError("Failed to fetch dynamically imported module");
-    const { analytics, reporting } = postHogInTheBackground(Promise.reject(blocked), "phc_test");
+    const { analytics, reporting } = postHogInTheBackground(
+      Promise.reject(blocked),
+      "phc_test",
+      app,
+    );
 
     analytics.screenViewed({ screen: "lists", locale: "en" });
     reporting.report(new Error("The list didn't open."), { where: "window", screen: "lists" });

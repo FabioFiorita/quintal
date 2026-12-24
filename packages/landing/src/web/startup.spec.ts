@@ -15,7 +15,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-test("records the page, the calls to action pressed on it and its uncaught errors", async () => {
+test("records the page once a person does something on it, the calls to action pressed on it and its uncaught errors", async () => {
   document.body.dataset["page"] = "home";
   document.documentElement.lang = "pt-BR";
   const link = document.createElement("a");
@@ -34,13 +34,17 @@ test("records the page, the calls to action pressed on it and its uncaught error
   });
 
   site.watchPage();
-  link.click();
   window.dispatchEvent(new ErrorEvent("error", { error: new Error("The demo didn't open") }));
+  await expect.poll(() => recorded?.errors().length).toBe(1);
+  expect(recorded?.analytics()).toEqual([]);
+  link.click();
+  link.click();
 
   await expect
     .poll(() => recorded?.analytics())
     .toEqual([
       { event: "page_viewed", properties: { page: "home", locale: "pt-BR", source: "site" } },
+      { event: "call_to_action_clicked", properties: { place: "hero", action: "start" } },
       { event: "call_to_action_clicked", properties: { place: "hero", action: "start" } },
     ]);
   expect(recorded?.errors()).toEqual([

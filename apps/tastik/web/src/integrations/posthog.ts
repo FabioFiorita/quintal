@@ -1,9 +1,11 @@
+import type { WebPostHogOptions } from "@quintal/integrations/web/posthog";
 import {
   type Analytics,
   type AnalyticsEntry,
   createAnalytics,
   eventSchemas,
 } from "./analytics/events.ts";
+
 import { errorContextSchema, type ErrorReporting } from "./error-reporting/reports.ts";
 
 type PostHogModule = Pick<
@@ -14,8 +16,9 @@ type PostHogModule = Pick<
 export function postHogInTheBackground(
   loading: Promise<PostHogModule>,
   key: string,
+  app: WebPostHogOptions["app"],
 ): { analytics: Analytics; reporting: ErrorReporting } {
-  const options = { keepVisitor: true };
+  const options = { keepVisitor: true, app };
   const started = loading
     .then(({ createPostHogAnalytics, createPostHogErrorReporting }) => ({
       record: createPostHogAnalytics(

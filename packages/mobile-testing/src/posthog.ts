@@ -1,23 +1,33 @@
 import { registerHooks } from "node:module";
 import { vi } from "vitest";
 
-const reactNativeStub = `export const Platform = { OS: "android" };
+const reactNativeStub = `export const Platform = { OS: "android", select: (choices) => choices.android ?? choices.default };
 export const AppState = { currentState: "active", addEventListener: () => ({ remove() {} }) };
 export const Dimensions = { get: () => ({ width: 320, height: 640 }) };`;
-const nativeUrl = `data:text/javascript,${encodeURIComponent(reactNativeStub)}`;
+const applicationStub = `export const nativeApplicationVersion = "6.0.0";
+export const nativeBuildVersion = "24";
+export const applicationId = "com.example.app";
+export const applicationName = "Example";`;
+const stubs = new Map(
+  [
+    ["react-native", reactNativeStub],
+    ["expo-application", applicationStub],
+  ].map(([name = "", source = ""]) => [
+    name,
+    { url: `data:text/javascript,${encodeURIComponent(source)}`, source },
+  ]),
+);
 
 export function stubReactNative() {
   return registerHooks({
     resolve(specifier, context, next) {
-      if (specifier === "react-native") {
-        return { url: nativeUrl, format: "module", shortCircuit: true };
-      }
+      const stub = stubs.get(specifier);
+      if (stub) return { url: stub.url, format: "module", shortCircuit: true };
       return next(specifier, context);
     },
     load(url, context, next) {
-      if (url === nativeUrl) {
-        return { format: "module", source: reactNativeStub, shortCircuit: true };
-      }
+      const stub = [...stubs.values()].find((known) => known.url === url);
+      if (stub) return { format: "module", source: stub.source, shortCircuit: true };
       return next(url, context);
     },
   });

@@ -48,7 +48,13 @@ const t = translator(locale);
     />
     Tastik
   </a>
-  <a slot="header-action" class={buttonVariants({ variant: "outline" })} href={appPath}>
+  <a
+    slot="header-action"
+    class={buttonVariants({ variant: "outline" })}
+    href={appPath}
+    data-call-to-action="header"
+    data-action="sign_in"
+  >
     {t("signIn.title")}
   </a>
   <slot />

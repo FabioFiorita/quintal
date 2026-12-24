@@ -48,6 +48,8 @@ const t = translator(locale);
       slot="header-action"
       class={`${buttonVariants({ variant: "outline", size: "lg" })} max-sm:hidden`}
       href={appStoreUrl}
+      data-call-to-action="header"
+      data-action="app_store"
     >
       {t("nav.download")}
     </a>

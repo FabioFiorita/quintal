@@ -2,7 +2,7 @@ import { z } from "zod";
 import { siteLocales, type SiteLocale } from "./locales.ts";
 import { visitSources, type VisitSource } from "./source.ts";
 
-export const callToActionPlaces = ["hero", "price", "final", "sticky"] as const;
+export const callToActionPlaces = ["header", "hero", "price", "final", "sticky"] as const;
 export type CallToActionPlace = (typeof callToActionPlaces)[number];
 
 export interface CallToActionClick<Action extends string = string> {
