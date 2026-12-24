@@ -4,7 +4,7 @@ import {
   resetPasswordPage,
   type SendAccountEmail,
 } from "@quintal/auth/server";
-import { resendEmail } from "@quintal/email";
+import type { SendEmail } from "@quintal/email";
 import { appStoreSubscriptionsUrl, trialEndingEmail } from "@quintal/subscriptions/server";
 import { appLink } from "@capshug/contracts";
 import { translator } from "@capshug/i18n";
@@ -28,12 +28,9 @@ export const capshugResetPassword = resetPasswordPage({
   appLink,
 });
 
-export function resendAccountEmails(
-  apiKey: string,
-  request: typeof fetch = fetch,
-): SendAccountEmail {
+export function capshugAccountEmails(send: SendEmail): SendAccountEmail {
   return accountEmails({
-    send: resendEmail({ apiKey, from: capshugEmail.from }, request),
+    send,
     translate: (locale, key) => translator(locale)(key),
     brand: capshugEmail.brand,
   });

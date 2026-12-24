@@ -1,5 +1,6 @@
+import { resendEmail } from "@quintal/email";
 import { expect, test } from "vitest";
-import { resendAccountEmails } from "./email.ts";
+import { capshugAccountEmails, capshugEmail } from "./email.ts";
 
 function capturing() {
   const requests: Request[] = [];
@@ -7,7 +8,8 @@ function capturing() {
     requests.push(new Request(input, init));
     return Response.json({ id: "email-1" });
   };
-  return { requests, send: resendAccountEmails("re_test", request) };
+  const resend = resendEmail({ apiKey: "re_test", from: capshugEmail.from }, request);
+  return { requests, send: capshugAccountEmails(resend) };
 }
 
 const link = "https://capshug.test/api/auth/reset-password/abc?callbackURL=/app&lang=pt";

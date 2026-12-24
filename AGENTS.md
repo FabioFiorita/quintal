@@ -8,6 +8,7 @@ Quintal builds Tastik and Capshug. This file holds only what the code, checks an
 - **Other agents are working here.** Use your own worktree, ports and data, and give each simulator or emulator to one run at a time.
 - **A change reaches every surface it affects**: web, mobile, desktop, server and marketing site, in English and Brazilian Portuguese.
 - **Code moves to `packages/`** only when a second product needs it. It takes each product's wording and settings as options, as in `packages/auth/`.
+- **Resend is for production**, and its small daily limit counts received email too. Test sign-up, resets and invitations on a local or development server, which [keeps its emails for you to read](.agents/skills/verify-mobile/SKILL.md#email-on-the-development-servers). Use Resend only to check delivery itself.
 - **Social posts and videos** are made in `tooling/studio`; its `AGENTS.md` says where the files, captions and rules are.
 - **A well-known library** needs no approval: add it to the catalog in `pnpm-workspace.yaml` and give the reason in the PR. One that does the same job as a library the repo uses is an open question.
 

@@ -1,5 +1,7 @@
+import { resendEmail } from "@quintal/email";
 import { expect, test } from "vitest";
-import { resendInvitationEmails } from "./email.ts";
+import { tastikEmail } from "../accounts/email.ts";
+import { invitationEmails } from "./email.ts";
 
 function capturing() {
   const requests: Request[] = [];
@@ -7,7 +9,8 @@ function capturing() {
     requests.push(new Request(input, init));
     return Response.json({ id: "email-1" });
   };
-  return { requests, send: resendInvitationEmails("re_test", "https://tastik.test", request) };
+  const resend = resendEmail({ apiKey: "re_test", from: tastikEmail.from }, request);
+  return { requests, send: invitationEmails(resend, "https://tastik.test") };
 }
 
 test.each([

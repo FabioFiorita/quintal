@@ -131,7 +131,8 @@ export interface Release {
 }
 
 interface WranglerEnvironment {
-  vars?: { ORIGIN?: string };
+  vars?: { ORIGIN?: string; KEEP_EMAILS?: string };
+  secrets?: { required?: string[] };
   d1_databases?: { database_name: string }[];
   routes?: { pattern: string; custom_domain?: boolean }[];
 }
