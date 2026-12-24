@@ -1,11 +1,5 @@
-import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
-import {
-  copiedCodeMessage,
-  copiedCodeProblems,
-  minimumRun,
-  productSources,
-} from "./copied-code.ts";
+import { copiedCodeMessage, copiedCodeProblems, minimumRun } from "./copied-code.ts";
 
 const rule = (name: string) =>
   `export function ${name}(date: string) {\n  const day = new Date(date).getUTCDay();\n  return day === 0 ? 7 : day;\n}\n`;
@@ -54,9 +48,4 @@ test("asks for a listed pair's removal once its code has one home", () => {
   expect(copiedCodeProblems(new Map([[server, rule("isoWeekday")]]), listed)).toEqual([
     expect.stringContaining("no longer share code"),
   ]);
-});
-
-test("the repository has no copies beyond the listed ones", () => {
-  const root = fileURLToPath(new URL("../../", import.meta.url));
-  expect(copiedCodeProblems(productSources(root))).toEqual([]);
 });

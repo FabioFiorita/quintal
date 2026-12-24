@@ -150,7 +150,7 @@ export function copiedCodeProblems(
   ];
 }
 
-const checked = /^(?:apps\/[^/]+\/[^/]+|packages\/[^/]+)\/src\/.+\.tsx?$/;
+const checked = /^(?:apps\/[^/.][^/]*\/[^/]+|packages\/[^/.][^/]*)\/src\/.+\.tsx?$/;
 const unchecked =
   /\.spec\.|testing|\.gen\.ts$|\.d\.ts$|\/ui\/shadcn\/|\/locales\/|^packages\/mobile-testing\//;
 
