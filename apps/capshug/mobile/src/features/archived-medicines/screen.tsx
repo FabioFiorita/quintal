@@ -16,36 +16,6 @@ import { useNamedMedicines, type ShownPerson } from "../people/people.ts";
 import { useTrackingAccess } from "../paywall/gate.ts";
 import { requiresSubscription } from "../paywall/refusal.ts";
 
-function ArchivedMedicine({
-  medicine,
-  other,
-  restoring,
-  onRestore,
-}: {
-  medicine: Medicine;
-  other: ShownPerson | undefined;
-  restoring: boolean;
-  onRestore: () => void;
-}) {
-  const { t } = useLanguage();
-  return (
-    <View className="flex-row items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3.5">
-      <View className="flex-1 gap-0.5">
-        <Text variant="name">{medicine.name}</Text>
-        {medicine.strength ? <Text variant="quiet">{medicine.strength}</Text> : null}
-        {other ? <Text variant="quiet">{t("people.for", { name: other.label })}</Text> : null}
-      </View>
-      <Button
-        kind="secondary"
-        label={t("archived.restore")}
-        accessibilityLabel={t("archived.restoreName", { name: medicine.name })}
-        onPress={onRestore}
-        loading={restoring}
-      />
-    </View>
-  );
-}
-
 export function ArchivedMedicinesScreen() {
   const { t } = useLanguage();
   const medicines = useNamedMedicines();
@@ -100,5 +70,35 @@ export function ArchivedMedicinesScreen() {
       contentInsetAdjustmentBehavior="automatic"
       className="flex-1 bg-background"
     />
+  );
+}
+
+function ArchivedMedicine({
+  medicine,
+  other,
+  restoring,
+  onRestore,
+}: {
+  medicine: Medicine;
+  other: ShownPerson | undefined;
+  restoring: boolean;
+  onRestore: () => void;
+}) {
+  const { t } = useLanguage();
+  return (
+    <View className="flex-row items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3.5">
+      <View className="flex-1 gap-0.5">
+        <Text variant="name">{medicine.name}</Text>
+        {medicine.strength ? <Text variant="quiet">{medicine.strength}</Text> : null}
+        {other ? <Text variant="quiet">{t("people.for", { name: other.label })}</Text> : null}
+      </View>
+      <Button
+        kind="secondary"
+        label={t("archived.restore")}
+        accessibilityLabel={t("archived.restoreName", { name: medicine.name })}
+        onPress={onRestore}
+        loading={restoring}
+      />
+    </View>
   );
 }

@@ -20,116 +20,6 @@ import { useIntegrations } from "../../integrations/provider.ts";
 import { refusedForSubscription } from "../lists/problems.ts";
 import { Button, Icon, IconButton, Sheet, SheetOption, Text, useLanguage } from "../../ui/index.ts";
 
-function attachProblem(t: Translate, { name, code }: AttachProblem) {
-  switch (code) {
-    case "offline":
-      return t("offline.needsConnection");
-    case "too_large":
-      return t("attachments.tooLarge", { name });
-    case "storage_full":
-      return t("attachments.storageFull", { name });
-    case "owner_lapsed":
-      return t("sharing.error.owner_subscription_required");
-    case "failed":
-      return t("attachments.failed", { name });
-  }
-}
-
-function openFailure(t: Translate, error: unknown) {
-  return error instanceof TastikOfflineError
-    ? t("offline.needsConnection")
-    : t("attachments.openFailed");
-}
-
-const sources = [
-  { source: "camera", label: "attachments.fromCamera" },
-  { source: "library", label: "attachments.fromLibrary" },
-  { source: "files", label: "attachments.fromFiles" },
-] as const satisfies readonly { source: FileSource; label: string }[];
-
-function FilesSection({
-  onPicked,
-  messages,
-  children,
-}: {
-  onPicked: (files: readonly PickedFile[]) => void;
-  messages: readonly string[];
-  children: ReactNode;
-}) {
-  const { t } = useLanguage();
-  const { files: device } = useIntegrations();
-  const [choosing, setChoosing] = useState(false);
-  const [chosen, setChosen] = useState<FileSource | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
-
-  function choose(source: FileSource) {
-    setChosen(source);
-    setChoosing(false);
-  }
-
-  async function pickChosen() {
-    if (chosen === null) return;
-    setChosen(null);
-    setProblem(null);
-    const picked = await device.pick(chosen).catch(() => null);
-    if (picked === null) setProblem(t("attachments.pickFailed"));
-    else if ("denied" in picked) setProblem(t("attachments.cameraDenied"));
-    else onPicked(picked.files);
-  }
-
-  return (
-    <View className="gap-2">
-      <View className="flex-row items-center justify-between">
-        <Text variant="label">{t("attachments.title")}</Text>
-        <View className="-my-2.5 -mr-2">
-          <IconButton
-            icon="plus"
-            tone="quiet"
-            label={t("attachments.add")}
-            onPress={() => {
-              setProblem(null);
-              setChoosing(true);
-            }}
-          />
-        </View>
-      </View>
-      <Text variant="quiet">{t("attachments.limit")}</Text>
-      {children}
-      {[...messages, ...(problem === null ? [] : [problem])].map((message) => (
-        <Text key={message} variant="error">
-          {message}
-        </Text>
-      ))}
-      <Sheet
-        menu
-        open={choosing}
-        title={t("attachments.add")}
-        closeLabel={t("app.close")}
-        onClose={() => setChoosing(false)}
-        onClosed={() => void pickChosen()}
-      >
-        {sources.map(({ source, label }) => (
-          <SheetOption key={source} label={t(label)} onPress={() => choose(source)} />
-        ))}
-      </Sheet>
-    </View>
-  );
-}
-
-function AddingRows({ adding }: { adding: readonly { id: string; name: string }[] }) {
-  const { t } = useLanguage();
-  return adding.map((entry) => (
-    <View
-      key={entry.id}
-      className="min-h-14 flex-row items-center rounded-2xl border border-dashed border-border px-3"
-    >
-      <Text variant="quiet" lines={1}>
-        {t("attachments.adding", { name: entry.name })}
-      </Text>
-    </View>
-  ));
-}
-
 export function ItemAttachments({ listId, itemId }: { listId: string; itemId: string }) {
   const { t, locale } = useLanguage();
   const { files: device } = useIntegrations();
@@ -253,6 +143,116 @@ export function ItemAttachments({ listId, itemId }: { listId: string; itemId: st
       </Sheet>
     </FilesSection>
   );
+}
+
+function attachProblem(t: Translate, { name, code }: AttachProblem) {
+  switch (code) {
+    case "offline":
+      return t("offline.needsConnection");
+    case "too_large":
+      return t("attachments.tooLarge", { name });
+    case "storage_full":
+      return t("attachments.storageFull", { name });
+    case "owner_lapsed":
+      return t("sharing.error.owner_subscription_required");
+    case "failed":
+      return t("attachments.failed", { name });
+  }
+}
+
+function openFailure(t: Translate, error: unknown) {
+  return error instanceof TastikOfflineError
+    ? t("offline.needsConnection")
+    : t("attachments.openFailed");
+}
+
+const sources = [
+  { source: "camera", label: "attachments.fromCamera" },
+  { source: "library", label: "attachments.fromLibrary" },
+  { source: "files", label: "attachments.fromFiles" },
+] as const satisfies readonly { source: FileSource; label: string }[];
+
+function FilesSection({
+  onPicked,
+  messages,
+  children,
+}: {
+  onPicked: (files: readonly PickedFile[]) => void;
+  messages: readonly string[];
+  children: ReactNode;
+}) {
+  const { t } = useLanguage();
+  const { files: device } = useIntegrations();
+  const [choosing, setChoosing] = useState(false);
+  const [chosen, setChosen] = useState<FileSource | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  function choose(source: FileSource) {
+    setChosen(source);
+    setChoosing(false);
+  }
+
+  async function pickChosen() {
+    if (chosen === null) return;
+    setChosen(null);
+    setProblem(null);
+    const picked = await device.pick(chosen).catch(() => null);
+    if (picked === null) setProblem(t("attachments.pickFailed"));
+    else if ("denied" in picked) setProblem(t("attachments.cameraDenied"));
+    else onPicked(picked.files);
+  }
+
+  return (
+    <View className="gap-2">
+      <View className="flex-row items-center justify-between">
+        <Text variant="label">{t("attachments.title")}</Text>
+        <View className="-my-2.5 -mr-2">
+          <IconButton
+            icon="plus"
+            tone="quiet"
+            label={t("attachments.add")}
+            onPress={() => {
+              setProblem(null);
+              setChoosing(true);
+            }}
+          />
+        </View>
+      </View>
+      <Text variant="quiet">{t("attachments.limit")}</Text>
+      {children}
+      {[...messages, ...(problem === null ? [] : [problem])].map((message) => (
+        <Text key={message} variant="error">
+          {message}
+        </Text>
+      ))}
+      <Sheet
+        menu
+        open={choosing}
+        title={t("attachments.add")}
+        closeLabel={t("app.close")}
+        onClose={() => setChoosing(false)}
+        onClosed={() => void pickChosen()}
+      >
+        {sources.map(({ source, label }) => (
+          <SheetOption key={source} label={t(label)} onPress={() => choose(source)} />
+        ))}
+      </Sheet>
+    </View>
+  );
+}
+
+function AddingRows({ adding }: { adding: readonly { id: string; name: string }[] }) {
+  const { t } = useLanguage();
+  return adding.map((entry) => (
+    <View
+      key={entry.id}
+      className="min-h-14 flex-row items-center rounded-2xl border border-dashed border-border px-3"
+    >
+      <Text variant="quiet" lines={1}>
+        {t("attachments.adding", { name: entry.name })}
+      </Text>
+    </View>
+  ));
 }
 
 function AttachmentPreview({ listId, attachment }: { listId: string; attachment: Attachment }) {

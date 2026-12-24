@@ -27,14 +27,6 @@ import { Empty, EmptyContent, EmptyDescription } from "@quintal/ui/shadcn/empty"
 
 const invalidRequestCodes = new Set(["oauth_request_invalid", "invalid_input"]);
 
-function isInvalidRequest(error: unknown) {
-  return error instanceof TastikApiError && invalidRequestCodes.has(error.body.error);
-}
-
-function requestFrom(search: string) {
-  return oauthAuthorizeRequestSchema.safeParse(Object.fromEntries(new URLSearchParams(search)));
-}
-
 export function ConnectScreen() {
   const { t } = useLanguage();
   const search = useLocation({ select: (location) => location.searchStr });
@@ -44,6 +36,14 @@ export function ConnectScreen() {
       {request.success ? <Consent request={request.data} /> : <InvalidRequest />}
     </AppPage>
   );
+}
+
+function isInvalidRequest(error: unknown) {
+  return error instanceof TastikApiError && invalidRequestCodes.has(error.body.error);
+}
+
+function requestFrom(search: string) {
+  return oauthAuthorizeRequestSchema.safeParse(Object.fromEntries(new URLSearchParams(search)));
 }
 
 function InvalidRequest() {

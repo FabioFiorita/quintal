@@ -8,16 +8,6 @@ import { useTastikImport } from "../import/offer.ts";
 import { importCounts } from "../import/screen.tsx";
 import { OnboardingAccount } from "./account.tsx";
 
-function TallyScene() {
-  return (
-    <ScenePanel>
-      <View className="items-center">
-        <Tally count={5} width={96} />
-      </View>
-    </ScenePanel>
-  );
-}
-
 export function WelcomeBackScreen() {
   const { t, locale } = useLanguage();
   const router = useRouter();
@@ -68,5 +58,15 @@ export function WelcomeBackScreen() {
       Account={OnboardingAccount}
       onSignIn={() => router.navigate("/sign-in")}
     />
+  );
+}
+
+function TallyScene() {
+  return (
+    <ScenePanel>
+      <View className="items-center">
+        <Tally count={5} width={96} />
+      </View>
+    </ScenePanel>
   );
 }

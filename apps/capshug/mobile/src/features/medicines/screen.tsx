@@ -26,15 +26,6 @@ import { MedicinePack } from "./medicine-pack.tsx";
 import { medicineOptions } from "./options.ts";
 import { loadProblem } from "./problems.ts";
 
-function perRow(wide: boolean, roomy: boolean) {
-  return roomy ? 3 : wide ? 2 : 1;
-}
-
-function endsRow<Item>(items: readonly Item[], columns: number) {
-  const missing = (columns - (items.length % columns)) % columns;
-  return [...items, ...Array.from({ length: missing }, () => null)];
-}
-
 export function MedicinesScreen() {
   const { t } = useLanguage();
   const router = useRouter();
@@ -117,4 +108,13 @@ export function MedicinesScreen() {
       ) : null}
     </>
   );
+}
+
+function perRow(wide: boolean, roomy: boolean) {
+  return roomy ? 3 : wide ? 2 : 1;
+}
+
+function endsRow<Item>(items: readonly Item[], columns: number) {
+  const missing = (columns - (items.length % columns)) % columns;
+  return [...items, ...Array.from({ length: missing }, () => null)];
 }

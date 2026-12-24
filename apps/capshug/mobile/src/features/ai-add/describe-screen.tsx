@@ -34,35 +34,6 @@ import { useChat, type ChatEntry } from "./use-chat.ts";
 
 const mark = <CapsuleHeart width={30} />;
 
-function Welcome() {
-  const { t } = useLanguage();
-  return (
-    <>
-      <AppBubble mark={mark}>{t("medicineChat.hello")}</AppBubble>
-      <AppBubble>
-        <Text fill>{t("medicineChat.helloDetail")}</Text>
-        <Text variant="amount" fill>
-          {t("aiAdd.sentenceExample")}
-        </Text>
-      </AppBubble>
-      <FromApp>
-        <Text variant="quiet">{t("medicineChat.helloMany")}</Text>
-      </FromApp>
-    </>
-  );
-}
-
-function Entry({ entry, first }: { entry: ChatEntry; first: boolean }) {
-  switch (entry.from) {
-    case "person":
-      return <PersonBubble>{entry.text}</PersonBubble>;
-    case "app":
-      return <AppBubble mark={first ? mark : undefined}>{entry.text}</AppBubble>;
-    case "added":
-      return <AddedCard medicine={entry.medicine} />;
-  }
-}
-
 export function DescribeScreen() {
   const { t, locale } = useLanguage();
   const offline = useIsOffline();
@@ -261,4 +232,33 @@ export function DescribeScreen() {
       )}
     </ChatScreen>
   );
+}
+
+function Welcome() {
+  const { t } = useLanguage();
+  return (
+    <>
+      <AppBubble mark={mark}>{t("medicineChat.hello")}</AppBubble>
+      <AppBubble>
+        <Text fill>{t("medicineChat.helloDetail")}</Text>
+        <Text variant="amount" fill>
+          {t("aiAdd.sentenceExample")}
+        </Text>
+      </AppBubble>
+      <FromApp>
+        <Text variant="quiet">{t("medicineChat.helloMany")}</Text>
+      </FromApp>
+    </>
+  );
+}
+
+function Entry({ entry, first }: { entry: ChatEntry; first: boolean }) {
+  switch (entry.from) {
+    case "person":
+      return <PersonBubble>{entry.text}</PersonBubble>;
+    case "app":
+      return <AppBubble mark={first ? mark : undefined}>{entry.text}</AppBubble>;
+    case "added":
+      return <AddedCard medicine={entry.medicine} />;
+  }
 }

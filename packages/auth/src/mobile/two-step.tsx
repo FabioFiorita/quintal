@@ -15,22 +15,6 @@ import type { AccountScreenProduct } from "./wording.ts";
 
 type Step = "status" | "password" | "add" | "backup";
 
-function authenticatorKey(link: string) {
-  return decodeURIComponent(/[?&]secret=([^&]+)/.exec(link)?.[1] ?? "");
-}
-
-export interface TwoStepScreenProps {
-  product: AccountScreenProduct;
-  session: Session | null | undefined;
-  setUpTwoFactor: AccountMutation<PasswordCheck, TwoFactorSetup>;
-  confirmTwoFactor: AccountMutation<TwoFactorCode, Session>;
-  turnOffTwoFactor: AccountMutation<PasswordCheck>;
-  password: { has: boolean | undefined; addPassword: AccountMutation<RequestPasswordReset> };
-  onDone: () => void;
-}
-
-const previousStep: Partial<Record<Step, Step>> = { password: "status", add: "password" };
-
 export function TwoStepScreen({
   product,
   session,
@@ -191,3 +175,19 @@ export function TwoStepScreen({
     </ActionScreen>
   );
 }
+
+function authenticatorKey(link: string) {
+  return decodeURIComponent(/[?&]secret=([^&]+)/.exec(link)?.[1] ?? "");
+}
+
+export interface TwoStepScreenProps {
+  product: AccountScreenProduct;
+  session: Session | null | undefined;
+  setUpTwoFactor: AccountMutation<PasswordCheck, TwoFactorSetup>;
+  confirmTwoFactor: AccountMutation<TwoFactorCode, Session>;
+  turnOffTwoFactor: AccountMutation<PasswordCheck>;
+  password: { has: boolean | undefined; addPassword: AccountMutation<RequestPasswordReset> };
+  onDone: () => void;
+}
+
+const previousStep: Partial<Record<Step, Step>> = { password: "status", add: "password" };

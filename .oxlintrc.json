@@ -75,6 +75,48 @@
       }
     },
     {
+      "files": ["apps/*/*/src/**/*.tsx", "packages/*/src/**/*.tsx"],
+      "excludeFiles": [
+        "**/*.spec.tsx",
+        "**/*testing.tsx",
+        "**/testing/**",
+        "packages/ui/src/ui/shadcn/**"
+      ],
+      "rules": {
+        "structure-rules/main-component-first": "error"
+      }
+    },
+    {
+      "files": ["apps/*/*/src/**/*.tsx", "packages/*/src/**/*.tsx"],
+      "excludeFiles": [
+        "**/*.spec.tsx",
+        "apps/capshug/mobile/src/features/edit-dose/screen.tsx",
+        "apps/capshug/mobile/src/features/edit-medicine/screen.tsx",
+        "apps/capshug/mobile/src/features/edit-refill/screen.tsx",
+        "apps/tastik/mobile/src/features/list/add-item.tsx",
+        "apps/tastik/mobile/src/features/list/screen.tsx",
+        "apps/tastik/web/src/features/list/add-item-form.tsx"
+      ],
+      "rules": {
+        "structure-rules/component-hooks": "error"
+      }
+    },
+    {
+      "files": [
+        "apps/*/{mobile,web}/src/**/*.{ts,tsx}",
+        "packages/*/src/mobile/**/*.{ts,tsx}",
+        "packages/*/src/web/**/*.{ts,tsx}"
+      ],
+      "excludeFiles": [
+        "**/*.spec.{ts,tsx}",
+        "apps/capshug/mobile/src/features/today/actions.ts",
+        "apps/tastik/web/src/features/list/add-item-form.tsx"
+      ],
+      "rules": {
+        "structure-rules/no-version-math": "error"
+      }
+    },
+    {
       "files": ["apps/*/{mobile,web}/src/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}"],
       "excludeFiles": ["**/*.spec.*"],
       "rules": {
@@ -641,6 +683,7 @@
   "jsPlugins": [
     "./tooling/lint/import-boundaries.ts",
     "./tooling/lint/product-rules.ts",
+    "./tooling/lint/structure-rules.ts",
     "./tooling/lint/ui-rules.ts"
   ],
   "settings": {

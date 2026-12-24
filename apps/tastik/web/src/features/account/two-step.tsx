@@ -22,10 +22,6 @@ import { CreatePasswordRow } from "./sign-in-methods.tsx";
 
 type Step = "idle" | "password" | "scan" | "backup";
 
-function authenticatorKey(link: string) {
-  return new URL(link).searchParams.get("secret") ?? "";
-}
-
 export function TwoStepSignIn() {
   const { t } = useLanguage();
   const session = useSession();
@@ -106,6 +102,10 @@ export function TwoStepSignIn() {
       ) : null}
     </SettingsBlock>
   );
+}
+
+function authenticatorKey(link: string) {
+  return new URL(link).searchParams.get("secret") ?? "";
 }
 
 function PasswordStep({

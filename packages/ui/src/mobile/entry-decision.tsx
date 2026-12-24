@@ -1,6 +1,18 @@
 import { createContext, use, useState, type ReactNode } from "react";
 import { Loading } from "./loading.tsx";
 
+export function LoadingWhile({
+  waiting,
+  label,
+  children,
+}: {
+  waiting: boolean;
+  label: string;
+  children: ReactNode;
+}) {
+  return waiting ? <Loading label={label} /> : children;
+}
+
 function changed<Decision extends Readonly<Record<string, unknown>>>(
   decided: Decision,
   last: Decision | undefined,
@@ -37,16 +49,4 @@ export function entryDecision<Entry extends Readonly<Record<string, unknown>>>()
   }
 
   return { KeepEntry, useEntry };
-}
-
-export function LoadingWhile({
-  waiting,
-  label,
-  children,
-}: {
-  waiting: boolean;
-  label: string;
-  children: ReactNode;
-}) {
-  return waiting ? <Loading label={label} /> : children;
 }

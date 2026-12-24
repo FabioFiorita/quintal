@@ -14,11 +14,6 @@ export interface SwipeAction {
 
 const rightwardDragsGoToSwipeBack = Number.MAX_SAFE_INTEGER;
 
-function useSystemTakesRightwardDrags() {
-  const first = useFirstInStack();
-  return fullScreenBackSwipe(currentDevice()) && !first;
-}
-
 export function SwipeRow({
   actions,
   children,
@@ -64,4 +59,9 @@ export function SwipeRow({
       {children}
     </ReanimatedSwipeable>
   );
+}
+
+function useSystemTakesRightwardDrags() {
+  const first = useFirstInStack();
+  return fullScreenBackSwipe(currentDevice()) && !first;
 }

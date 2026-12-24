@@ -6,10 +6,6 @@ import { Confirm } from "../../ui/confirm.tsx";
 import { MonitorSmartphoneIcon } from "../../ui/icons.ts";
 import { SettingsBlock, SettingsRow, SettingsSection } from "../../ui/settings.tsx";
 
-function sameDay(a: Date, b: Date) {
-  return a.toDateString() === b.toDateString();
-}
-
 export function SignedInDevices() {
   const { t, locale } = useLanguage();
   const devices = useSignedInDevices();
@@ -93,4 +89,8 @@ export function SignedInDevices() {
       ) : null}
     </SettingsSection>
   );
+}
+
+function sameDay(a: Date, b: Date) {
+  return a.toDateString() === b.toDateString();
 }

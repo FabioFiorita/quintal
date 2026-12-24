@@ -35,33 +35,6 @@ import {
   DialogTitle,
 } from "../../ui/dialog.tsx";
 
-function attachProblem(t: Translate, { name, code }: AttachProblem) {
-  switch (code) {
-    case "offline":
-      return t("offline.needsConnection");
-    case "too_large":
-      return t("attachments.tooLarge", { name });
-    case "storage_full":
-      return t("attachments.storageFull", { name });
-    case "owner_lapsed":
-      return t("sharing.error.owner_subscription_required");
-    case "failed":
-      return t("attachments.failed", { name });
-  }
-}
-
-function openFailure(t: Translate, error: unknown) {
-  return error instanceof TastikOfflineError
-    ? t("offline.needsConnection")
-    : t("attachments.openFailed");
-}
-
-export function attachable(files: readonly File[]) {
-  return files.map((file) => ({ name: file.name, file }));
-}
-
-type AttachFiles = ReturnType<typeof useAttachFiles>;
-
 export function ItemAttachments({
   list,
   itemId,
@@ -231,6 +204,33 @@ export function ItemAttachments({
     </section>
   );
 }
+
+function attachProblem(t: Translate, { name, code }: AttachProblem) {
+  switch (code) {
+    case "offline":
+      return t("offline.needsConnection");
+    case "too_large":
+      return t("attachments.tooLarge", { name });
+    case "storage_full":
+      return t("attachments.storageFull", { name });
+    case "owner_lapsed":
+      return t("sharing.error.owner_subscription_required");
+    case "failed":
+      return t("attachments.failed", { name });
+  }
+}
+
+function openFailure(t: Translate, error: unknown) {
+  return error instanceof TastikOfflineError
+    ? t("offline.needsConnection")
+    : t("attachments.openFailed");
+}
+
+export function attachable(files: readonly File[]) {
+  return files.map((file) => ({ name: file.name, file }));
+}
+
+type AttachFiles = ReturnType<typeof useAttachFiles>;
 
 const previewFrame =
   "flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-muted text-muted-foreground";

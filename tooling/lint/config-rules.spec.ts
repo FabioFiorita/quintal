@@ -14,6 +14,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, matchesGlob } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
+import { maximumHooks } from "./structure-rules.ts";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const oxlint = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
@@ -272,6 +273,18 @@ const planted: Record<string, Planted> = {
     jsx: true,
   },
   "shadcn/no-arbitrary-values": jsx('<p className="text-[#ff0000]">Lists</p>'),
+  "structure-rules/main-component-first": {
+    source:
+      "function Row() {\n  return <p>Lists</p>;\n}\nexport function Sample() {\n  return <Row />;\n}",
+    jsx: true,
+  },
+  "structure-rules/component-hooks": {
+    source: `import { useId } from "react";\nexport function Sample() {\n${"  useId();\n".repeat(maximumHooks + 1)}  return <p>Lists</p>;\n}`,
+    jsx: true,
+  },
+  "structure-rules/no-version-math": {
+    source: "export const next = (list: { version: number }) => list.version + 1;",
+  },
   "ui-rules/no-dashes": { source: 'export default { lead: "Lists — and more" };' },
   "ui-rules/no-semicolons": { source: 'export default { lead: "It saves; it syncs" };' },
   "ui-rules/no-middle-dots": { source: 'export const detail = `${"08:00"} · 1 pill`;' },

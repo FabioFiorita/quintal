@@ -32,20 +32,6 @@ const rowDelays = ["[animation-delay:0ms]", "[animation-delay:60ms]", "[animatio
 
 const isoWeek = [1, 2, 3, 4, 5, 6, 7] as const;
 
-function openAll(): Record<ScheduleChoice, Day> {
-  return {
-    daily: openDay("daily"),
-    weekdays: openDay("weekdays"),
-    hours: openDay("hours"),
-    as_needed: openDay("as_needed"),
-  };
-}
-
-function timeNow() {
-  const now = new Date();
-  return `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-}
-
 export function TryASchedule({ locale }: { locale: Locale }) {
   const t = translator(locale);
   const clock = wallClock(locale);
@@ -219,4 +205,18 @@ export function TryASchedule({ locale }: { locale: Locale }) {
       </p>
     </div>
   );
+}
+
+function openAll(): Record<ScheduleChoice, Day> {
+  return {
+    daily: openDay("daily"),
+    weekdays: openDay("weekdays"),
+    hours: openDay("hours"),
+    as_needed: openDay("as_needed"),
+  };
+}
+
+function timeNow() {
+  const now = new Date();
+  return `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
 }

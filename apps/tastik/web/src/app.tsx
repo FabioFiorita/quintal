@@ -71,6 +71,38 @@ export interface TastikRouterContext extends TastikServices {
   isLaunching: () => boolean;
 }
 
+export function TastikWeb({
+  client,
+  integrations,
+  locale,
+  queryClient,
+  router,
+  updateRequired,
+}: {
+  client: TastikClient;
+  integrations: Integrations;
+  locale: Locale;
+  queryClient: QueryClient;
+  router: TastikRouter;
+  updateRequired?: UpdateRequiredServices;
+}) {
+  return (
+    <LanguageProvider locale={locale}>
+      <IntegrationsProvider integrations={integrations}>
+        <TastikClientProvider client={client}>
+          <QueryClientProvider client={queryClient}>
+            <MotionRoot>
+              <RouterProvider router={router.router} />
+              <RemovalFailure store={router.removalFailure} />
+              {updateRequired ? <UpdateRequiredScreen {...updateRequired} /> : null}
+            </MotionRoot>
+          </QueryClientProvider>
+        </TastikClientProvider>
+      </IntegrationsProvider>
+    </LanguageProvider>
+  );
+}
+
 function valueAsWritten(value: string) {
   return value;
 }
@@ -185,37 +217,5 @@ function RemovalFailure({ store }: { store: TastikRouter["removalFailure"] }) {
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
-  );
-}
-
-export function TastikWeb({
-  client,
-  integrations,
-  locale,
-  queryClient,
-  router,
-  updateRequired,
-}: {
-  client: TastikClient;
-  integrations: Integrations;
-  locale: Locale;
-  queryClient: QueryClient;
-  router: TastikRouter;
-  updateRequired?: UpdateRequiredServices;
-}) {
-  return (
-    <LanguageProvider locale={locale}>
-      <IntegrationsProvider integrations={integrations}>
-        <TastikClientProvider client={client}>
-          <QueryClientProvider client={queryClient}>
-            <MotionRoot>
-              <RouterProvider router={router.router} />
-              <RemovalFailure store={router.removalFailure} />
-              {updateRequired ? <UpdateRequiredScreen {...updateRequired} /> : null}
-            </MotionRoot>
-          </QueryClientProvider>
-        </TastikClientProvider>
-      </IntegrationsProvider>
-    </LanguageProvider>
   );
 }

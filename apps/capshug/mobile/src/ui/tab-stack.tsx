@@ -8,16 +8,6 @@ import { tabColors } from "./tab-colors.ts";
 
 const PageArea = withUniwind(SafeAreaView);
 
-function BesideSidebar({ children }: { children: ReactNode }) {
-  return (
-    <SafeAreaProvider>
-      <PageArea edges={["left", "right"]} className="flex-1 bg-background">
-        {children}
-      </PageArea>
-    </SafeAreaProvider>
-  );
-}
-
 export function TabStack({
   screen,
   title,
@@ -37,6 +27,16 @@ export function TabStack({
       <Stack.Screen name={screen} options={{ title }} listeners={{ focus: onFocus }} />
       {children}
     </Stack>
+  );
+}
+
+function BesideSidebar({ children }: { children: ReactNode }) {
+  return (
+    <SafeAreaProvider>
+      <PageArea edges={["left", "right"]} className="flex-1 bg-background">
+        {children}
+      </PageArea>
+    </SafeAreaProvider>
   );
 }
 

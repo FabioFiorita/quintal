@@ -12,26 +12,6 @@ import { useEntry } from "../paywall/entry-gate.tsx";
 import { CreateAccountForm } from "../sign-in/screen.tsx";
 import { HeartScene } from "./scenes.tsx";
 
-function WelcomeBackAccount({
-  mode,
-  onModeChange,
-}: {
-  mode: WelcomeBackAccountMode;
-  onModeChange: (mode: WelcomeBackAccountMode) => void;
-}) {
-  const { t } = useLanguage();
-  const session = useSession();
-  const { ready } = useEntry();
-  return (
-    <LoadingWhile
-      waiting={session.data?.account.emailVerified === true && !ready}
-      label={t("app.title")}
-    >
-      <CreateAccountForm onStart={() => {}} mode={mode} onModeChange={onModeChange} />
-    </LoadingWhile>
-  );
-}
-
 export function WelcomeBackScreen() {
   const { t, locale } = useLanguage();
   const router = useRouter();
@@ -84,5 +64,25 @@ export function WelcomeBackScreen() {
       Account={WelcomeBackAccount}
       onSignIn={() => router.navigate("/sign-in")}
     />
+  );
+}
+
+function WelcomeBackAccount({
+  mode,
+  onModeChange,
+}: {
+  mode: WelcomeBackAccountMode;
+  onModeChange: (mode: WelcomeBackAccountMode) => void;
+}) {
+  const { t } = useLanguage();
+  const session = useSession();
+  const { ready } = useEntry();
+  return (
+    <LoadingWhile
+      waiting={session.data?.account.emailVerified === true && !ready}
+      label={t("app.title")}
+    >
+      <CreateAccountForm onStart={() => {}} mode={mode} onModeChange={onModeChange} />
+    </LoadingWhile>
   );
 }

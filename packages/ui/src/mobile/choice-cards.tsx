@@ -12,6 +12,56 @@ export interface ChoiceCard<Value extends string = string> {
   reply?: string;
 }
 
+export function ChoiceCards<Value extends string>({
+  label,
+  options,
+  picked,
+  many = false,
+  mark,
+  under,
+  onChange,
+}: {
+  label: string;
+  options: readonly ChoiceCard<Value>[];
+  picked: readonly Value[];
+  many?: boolean;
+  mark?: (option: Value, picked: boolean) => ReactNode;
+  under?: (option: Value) => ReactNode;
+  onChange: (picked: readonly Value[]) => void;
+}) {
+  return (
+    <View
+      accessibilityRole={many ? undefined : "radiogroup"}
+      accessibilityLabel={label}
+      className="gap-3"
+    >
+      {options.map((option) => {
+        const chosen = picked.includes(option.value);
+        return (
+          <Fragment key={option.value}>
+            <Card
+              option={option}
+              picked={chosen}
+              many={many}
+              mark={mark?.(option.value, chosen)}
+              onPress={() =>
+                onChange(
+                  !many
+                    ? [option.value]
+                    : chosen
+                      ? picked.filter((value) => value !== option.value)
+                      : [...picked, option.value],
+                )
+              }
+            />
+            {chosen ? under?.(option.value) : null}
+          </Fragment>
+        );
+      })}
+    </View>
+  );
+}
+
 function Card<Value extends string>({
   option,
   picked,
@@ -61,55 +111,5 @@ function Card<Value extends string>({
         </Enter>
       ) : null}
     </Pressable>
-  );
-}
-
-export function ChoiceCards<Value extends string>({
-  label,
-  options,
-  picked,
-  many = false,
-  mark,
-  under,
-  onChange,
-}: {
-  label: string;
-  options: readonly ChoiceCard<Value>[];
-  picked: readonly Value[];
-  many?: boolean;
-  mark?: (option: Value, picked: boolean) => ReactNode;
-  under?: (option: Value) => ReactNode;
-  onChange: (picked: readonly Value[]) => void;
-}) {
-  return (
-    <View
-      accessibilityRole={many ? undefined : "radiogroup"}
-      accessibilityLabel={label}
-      className="gap-3"
-    >
-      {options.map((option) => {
-        const chosen = picked.includes(option.value);
-        return (
-          <Fragment key={option.value}>
-            <Card
-              option={option}
-              picked={chosen}
-              many={many}
-              mark={mark?.(option.value, chosen)}
-              onPress={() =>
-                onChange(
-                  !many
-                    ? [option.value]
-                    : chosen
-                      ? picked.filter((value) => value !== option.value)
-                      : [...picked, option.value],
-                )
-              }
-            />
-            {chosen ? under?.(option.value) : null}
-          </Fragment>
-        );
-      })}
-    </View>
   );
 }

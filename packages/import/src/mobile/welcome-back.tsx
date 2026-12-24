@@ -47,71 +47,6 @@ export interface WelcomeBackWords {
 type Step = 0 | 1 | 2;
 const stepCount = 3;
 
-function SummaryCard({ summary }: { summary: readonly ImportCount[] }) {
-  if (summary.length === 0) return null;
-  return (
-    <Rows>
-      {summary.map(({ label, value }) => (
-        <InfoRow key={label} label={label} value={value} />
-      ))}
-    </Rows>
-  );
-}
-
-function ProNotice({ note }: { note: string }) {
-  return (
-    <View className="flex-row items-center gap-3 rounded-2xl border border-border bg-card p-4">
-      <View className="size-8 items-center justify-center rounded-full bg-selected/15">
-        <Icon name="check" size={16} bold tone="brand" />
-      </View>
-      <View className="min-w-0 flex-1">
-        <Text variant="quiet">{note}</Text>
-      </View>
-    </View>
-  );
-}
-
-function FounderNote({
-  heading,
-  paragraphs,
-  signature,
-}: {
-  heading: string;
-  paragraphs: readonly string[];
-  signature: string;
-}) {
-  return (
-    <View className="gap-3 rounded-2xl border border-border bg-card p-4">
-      <Text variant="section">{heading}</Text>
-      {paragraphs.map((paragraph) => (
-        <Text key={paragraph}>{paragraph}</Text>
-      ))}
-      <Text variant="label">{signature}</Text>
-    </View>
-  );
-}
-
-function Highlights({ highlights }: { highlights: readonly WelcomeBackHighlight[] }) {
-  return (
-    <View className="gap-3">
-      {highlights.map((item) => (
-        <View
-          key={item.title}
-          className="flex-row items-start gap-3 rounded-2xl border border-border bg-card p-4"
-        >
-          <View className="size-10 items-center justify-center rounded-full bg-selected/15">
-            <Icon name={item.icon} size={20} tone="brand" />
-          </View>
-          <View className="min-w-0 flex-1 gap-0.5">
-            <Text variant="label">{item.title}</Text>
-            <Text variant="quiet">{item.detail}</Text>
-          </View>
-        </View>
-      ))}
-    </View>
-  );
-}
-
 export function WelcomeBackFlow({
   words,
   summary = [],
@@ -210,5 +145,70 @@ export function WelcomeBackFlow({
         </Rise>
       </View>
     </ActionScreen>
+  );
+}
+
+function SummaryCard({ summary }: { summary: readonly ImportCount[] }) {
+  if (summary.length === 0) return null;
+  return (
+    <Rows>
+      {summary.map(({ label, value }) => (
+        <InfoRow key={label} label={label} value={value} />
+      ))}
+    </Rows>
+  );
+}
+
+function ProNotice({ note }: { note: string }) {
+  return (
+    <View className="flex-row items-center gap-3 rounded-2xl border border-border bg-card p-4">
+      <View className="size-8 items-center justify-center rounded-full bg-selected/15">
+        <Icon name="check" size={16} bold tone="brand" />
+      </View>
+      <View className="min-w-0 flex-1">
+        <Text variant="quiet">{note}</Text>
+      </View>
+    </View>
+  );
+}
+
+function FounderNote({
+  heading,
+  paragraphs,
+  signature,
+}: {
+  heading: string;
+  paragraphs: readonly string[];
+  signature: string;
+}) {
+  return (
+    <View className="gap-3 rounded-2xl border border-border bg-card p-4">
+      <Text variant="section">{heading}</Text>
+      {paragraphs.map((paragraph) => (
+        <Text key={paragraph}>{paragraph}</Text>
+      ))}
+      <Text variant="label">{signature}</Text>
+    </View>
+  );
+}
+
+function Highlights({ highlights }: { highlights: readonly WelcomeBackHighlight[] }) {
+  return (
+    <View className="gap-3">
+      {highlights.map((item) => (
+        <View
+          key={item.title}
+          className="flex-row items-start gap-3 rounded-2xl border border-border bg-card p-4"
+        >
+          <View className="size-10 items-center justify-center rounded-full bg-selected/15">
+            <Icon name={item.icon} size={20} tone="brand" />
+          </View>
+          <View className="min-w-0 flex-1 gap-0.5">
+            <Text variant="label">{item.title}</Text>
+            <Text variant="quiet">{item.detail}</Text>
+          </View>
+        </View>
+      ))}
+    </View>
   );
 }

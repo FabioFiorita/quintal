@@ -11,16 +11,16 @@ import { SidebarInset, SidebarProvider } from "@quintal/ui/shadcn/sidebar";
 import { WorkspaceDialogsContext, type AccountSection } from "./dialogs.ts";
 import { WorkspaceSidebar } from "./sidebar.tsx";
 
+export function Workspace() {
+  const accountId = useSession().data?.account.id;
+  return accountId ? <AccountWorkspace key={accountId} accountId={accountId} /> : null;
+}
+
 function clearAnnouncements() {
   document.querySelectorAll("[data-ui-sdk-announcer]").forEach((region) => region.remove());
 }
 
 const clearAnnouncementsOnLeaving = () => clearAnnouncements;
-
-export function Workspace() {
-  const accountId = useSession().data?.account.id;
-  return accountId ? <AccountWorkspace key={accountId} accountId={accountId} /> : null;
-}
 
 function AccountWorkspace({ accountId }: { accountId: string }) {
   const { aiChoice, analytics } = useIntegrations();

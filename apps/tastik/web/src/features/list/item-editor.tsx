@@ -13,29 +13,6 @@ import { AddedBy } from "../sharing/added-by.tsx";
 
 export type Editing = { itemId: string } | { itemId?: undefined; tagId?: string; name?: string };
 
-function EditedItem({
-  item,
-  ...props
-}: Omit<
-  ComponentProps<typeof ItemForm>,
-  "update" | "changedElsewhere" | "onChangedElsewhere" | "onSaved"
-> & { item: Item | undefined }) {
-  const update = useUpdateItem();
-  const conflict = useEditConflict();
-  const [added, setAdded] = useState(0);
-  return (
-    <ItemForm
-      {...props}
-      key={`${added}-${conflict.formKey(item?.version ?? 0)}`}
-      update={update}
-      item={item}
-      changedElsewhere={conflict.changedElsewhere}
-      onChangedElsewhere={conflict.reload}
-      onSaved={() => setAdded((current) => current + 1)}
-    />
-  );
-}
-
 export function ItemEditor({
   list,
   me,
@@ -126,5 +103,28 @@ export function ItemEditor({
         {body}
       </DialogContent>
     </Dialog>
+  );
+}
+
+function EditedItem({
+  item,
+  ...props
+}: Omit<
+  ComponentProps<typeof ItemForm>,
+  "update" | "changedElsewhere" | "onChangedElsewhere" | "onSaved"
+> & { item: Item | undefined }) {
+  const update = useUpdateItem();
+  const conflict = useEditConflict();
+  const [added, setAdded] = useState(0);
+  return (
+    <ItemForm
+      {...props}
+      key={`${added}-${conflict.formKey(item?.version ?? 0)}`}
+      update={update}
+      item={item}
+      changedElsewhere={conflict.changedElsewhere}
+      onChangedElsewhere={conflict.reload}
+      onSaved={() => setAdded((current) => current + 1)}
+    />
   );
 }

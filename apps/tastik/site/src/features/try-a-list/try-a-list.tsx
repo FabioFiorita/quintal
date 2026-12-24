@@ -56,18 +56,6 @@ const icons = {
   household: HouseIcon,
 };
 
-function openAll(locale: Locale): Record<ListChoice, List> {
-  const seeds = examples(translator(locale));
-  const open = (choice: ListChoice) => openList(choiceKinds[choice], seeds[choice]);
-  return {
-    groceries: open("groceries"),
-    trip: open("trip"),
-    split: open("split"),
-    project: open("project"),
-    household: open("household"),
-  };
-}
-
 export function TryAList({ locale }: { locale: Locale }) {
   const t = translator(locale);
   const choices: Choice<ListChoice>[] = listChoices.map((choice) => ({
@@ -230,4 +218,16 @@ export function TryAList({ locale }: { locale: Locale }) {
       </p>
     </div>
   );
+}
+
+function openAll(locale: Locale): Record<ListChoice, List> {
+  const seeds = examples(translator(locale));
+  const open = (choice: ListChoice) => openList(choiceKinds[choice], seeds[choice]);
+  return {
+    groceries: open("groceries"),
+    trip: open("trip"),
+    split: open("split"),
+    project: open("project"),
+    household: open("household"),
+  };
 }

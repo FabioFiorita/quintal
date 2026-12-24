@@ -20,6 +20,73 @@ import { reviewedInput, type Review, type ReviewedMedicine } from "./drafts.ts";
 import { useAddMedicineFlow } from "./flow.tsx";
 import { useSaveMedicines } from "./save.ts";
 
+export function DraftReview({
+  review,
+  onChange,
+  onRemove,
+}: {
+  review: Review;
+  onChange: (medicine: ReviewedMedicine) => void;
+  onRemove: (keys: readonly string[]) => void;
+}) {
+  const { t } = useLanguage();
+  const { close } = useAddMedicineFlow();
+  const today = useToday();
+  const { saving, problem, save, clearProblem } = useSaveMedicines();
+  const showProblems = useShowProblems();
+  const [marked, setMarked] = useState<readonly string[]>([]);
+  const { medicines, via } = review;
+  const several = medicines.length > 1;
+  const checked = medicines.map((medicine) => ({
+    key: medicine.key,
+    input: reviewedInput(medicine, today),
+  }));
+  const unfinished = checked.flatMap(({ key, input }) => (input.ok ? [] : [key]));
+  const invalid = unfinished.some((key) => marked.includes(key));
+
+  async function confirm(keys: readonly string[]) {
+    clearProblem();
+    if (unfinished.some((key) => keys.includes(key))) {
+      setMarked([...marked, ...keys]);
+      void showProblems();
+      return;
+    }
+    const chosen = checked.flatMap(({ key, input }) =>
+      keys.includes(key) && input.ok ? [{ key, input: { ...input.input, createdVia: via } }] : [],
+    );
+    const saved = await save(chosen);
+    if (saved.length === medicines.length) close();
+    else if (saved.length > 0) onRemove(saved.map(({ key }) => key));
+  }
+
+  return (
+    <>
+      {medicines.map((medicine, index) => (
+        <ReviewedFields
+          key={medicine.key}
+          medicine={medicine}
+          number={index + 1}
+          several={several}
+          marked={marked.includes(medicine.key)}
+          saving={saving !== undefined}
+          confirming={several && saving?.length === 1 && saving[0] === medicine.key}
+          onChange={onChange}
+          onRemove={() => onRemove([medicine.key])}
+          onConfirm={() => void confirm([medicine.key])}
+        />
+      ))}
+      {invalid ? <Text variant="error">{t("medicineForm.checkFields")}</Text> : null}
+      <MainAction
+        label={several ? t("aiAdd.confirmAll") : t("aiAdd.confirm")}
+        disabled={saving !== undefined}
+        loading={saving?.length === medicines.length}
+        problem={problem}
+        onPress={() => void confirm(medicines.map(({ key }) => key))}
+      />
+    </>
+  );
+}
+
 function titleOf(t: Translate, draft: NewMedicineDraft, number: number) {
   return draft.name.trim() || t("aiAdd.untitled", { number });
 }
@@ -121,72 +188,5 @@ function ReviewedFields({
         />
       ) : null}
     </View>
-  );
-}
-
-export function DraftReview({
-  review,
-  onChange,
-  onRemove,
-}: {
-  review: Review;
-  onChange: (medicine: ReviewedMedicine) => void;
-  onRemove: (keys: readonly string[]) => void;
-}) {
-  const { t } = useLanguage();
-  const { close } = useAddMedicineFlow();
-  const today = useToday();
-  const { saving, problem, save, clearProblem } = useSaveMedicines();
-  const showProblems = useShowProblems();
-  const [marked, setMarked] = useState<readonly string[]>([]);
-  const { medicines, via } = review;
-  const several = medicines.length > 1;
-  const checked = medicines.map((medicine) => ({
-    key: medicine.key,
-    input: reviewedInput(medicine, today),
-  }));
-  const unfinished = checked.flatMap(({ key, input }) => (input.ok ? [] : [key]));
-  const invalid = unfinished.some((key) => marked.includes(key));
-
-  async function confirm(keys: readonly string[]) {
-    clearProblem();
-    if (unfinished.some((key) => keys.includes(key))) {
-      setMarked([...marked, ...keys]);
-      void showProblems();
-      return;
-    }
-    const chosen = checked.flatMap(({ key, input }) =>
-      keys.includes(key) && input.ok ? [{ key, input: { ...input.input, createdVia: via } }] : [],
-    );
-    const saved = await save(chosen);
-    if (saved.length === medicines.length) close();
-    else if (saved.length > 0) onRemove(saved.map(({ key }) => key));
-  }
-
-  return (
-    <>
-      {medicines.map((medicine, index) => (
-        <ReviewedFields
-          key={medicine.key}
-          medicine={medicine}
-          number={index + 1}
-          several={several}
-          marked={marked.includes(medicine.key)}
-          saving={saving !== undefined}
-          confirming={several && saving?.length === 1 && saving[0] === medicine.key}
-          onChange={onChange}
-          onRemove={() => onRemove([medicine.key])}
-          onConfirm={() => void confirm([medicine.key])}
-        />
-      ))}
-      {invalid ? <Text variant="error">{t("medicineForm.checkFields")}</Text> : null}
-      <MainAction
-        label={several ? t("aiAdd.confirmAll") : t("aiAdd.confirm")}
-        disabled={saving !== undefined}
-        loading={saving?.length === medicines.length}
-        problem={problem}
-        onPress={() => void confirm(medicines.map(({ key }) => key))}
-      />
-    </>
   );
 }

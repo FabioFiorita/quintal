@@ -13,18 +13,6 @@ import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
 import { useVerifyEmail, type SessionCheck } from "../client/verify-email.ts";
 import type { AccountScreenProduct } from "./wording.ts";
 
-function unbrokenAddress(email: string) {
-  return email.replace(/[.@-]/g, "\u2060$&\u2060");
-}
-
-export interface VerifyEmailScreenProps {
-  product: AccountScreenProduct;
-  session: SessionCheck;
-  resendVerification: AccountMutation<void>;
-  signOut: AccountMutation<void>;
-  progress?: ReactNode;
-}
-
 export function VerifyEmailScreen({
   product,
   session,
@@ -85,4 +73,16 @@ export function VerifyEmailScreen({
       />
     </ActionScreen>
   );
+}
+
+function unbrokenAddress(email: string) {
+  return email.replace(/[.@-]/g, "\u2060$&\u2060");
+}
+
+export interface VerifyEmailScreenProps {
+  product: AccountScreenProduct;
+  session: SessionCheck;
+  resendVerification: AccountMutation<void>;
+  signOut: AccountMutation<void>;
+  progress?: ReactNode;
 }

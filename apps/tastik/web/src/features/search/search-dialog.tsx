@@ -7,12 +7,6 @@ import { ListBadge } from "../../ui/list-badge.tsx";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../../ui/dialog.tsx";
 import { Input } from "@quintal/ui/shadcn/input";
 
-function keyOf(result: SearchResult) {
-  if (result.match === "item") return `item-${result.item.id}`;
-  if (result.match === "tag") return `tag-${result.tag.id}`;
-  return `list-${result.list.id}`;
-}
-
 export function SearchDialog({
   open,
   onOpenChange,
@@ -105,4 +99,10 @@ export function SearchDialog({
       </DialogContent>
     </Dialog>
   );
+}
+
+function keyOf(result: SearchResult) {
+  if (result.match === "item") return `item-${result.item.id}`;
+  if (result.match === "tag") return `tag-${result.tag.id}`;
+  return `list-${result.list.id}`;
 }

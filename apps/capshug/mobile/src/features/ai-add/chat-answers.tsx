@@ -17,6 +17,45 @@ const weekdays = ["1", "2", "3", "4", "5", "6", "7"];
 
 export type Answer = (text: string, change: (medicine: ChatMedicine) => ChatMedicine) => void;
 
+export function QuestionAnswers({
+  question,
+  medicine,
+  picked,
+  onPick,
+  onAnswer,
+  onType,
+}: {
+  question: Question;
+  medicine: ChatMedicine;
+  picked: readonly string[];
+  onPick: (picked: string[]) => void;
+  onAnswer: Answer;
+  onType: (() => void) | undefined;
+}) {
+  const { t, locale } = useLanguage();
+  switch (question.about) {
+    case "name":
+      return null;
+    case "weekdays":
+      return (
+        <MultiChoice
+          label={t("schedule.weekdays")}
+          value={picked}
+          onChange={(days) => onPick(days.sort())}
+          options={weekdays.map((day) => ({ value: day, label: weekdayText(locale, Number(day)) }))}
+        />
+      );
+    case "times":
+      return (
+        <TimeAnswers medicine={medicine} picked={picked} onPick={onPick} onAnswer={onAnswer} />
+      );
+    case "amount":
+      return <AmountAnswers medicine={medicine} onAnswer={onAnswer} />;
+    case "stock":
+      return <StockAnswers medicine={medicine} onAnswer={onAnswer} onType={onType} />;
+  }
+}
+
 function TimeAnswers({
   medicine,
   picked,
@@ -109,43 +148,4 @@ function StockAnswers({
       ]}
     />
   );
-}
-
-export function QuestionAnswers({
-  question,
-  medicine,
-  picked,
-  onPick,
-  onAnswer,
-  onType,
-}: {
-  question: Question;
-  medicine: ChatMedicine;
-  picked: readonly string[];
-  onPick: (picked: string[]) => void;
-  onAnswer: Answer;
-  onType: (() => void) | undefined;
-}) {
-  const { t, locale } = useLanguage();
-  switch (question.about) {
-    case "name":
-      return null;
-    case "weekdays":
-      return (
-        <MultiChoice
-          label={t("schedule.weekdays")}
-          value={picked}
-          onChange={(days) => onPick(days.sort())}
-          options={weekdays.map((day) => ({ value: day, label: weekdayText(locale, Number(day)) }))}
-        />
-      );
-    case "times":
-      return (
-        <TimeAnswers medicine={medicine} picked={picked} onPick={onPick} onAnswer={onAnswer} />
-      );
-    case "amount":
-      return <AmountAnswers medicine={medicine} onAnswer={onAnswer} />;
-    case "stock":
-      return <StockAnswers medicine={medicine} onAnswer={onAnswer} onType={onType} />;
-  }
 }

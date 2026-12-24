@@ -14,6 +14,53 @@ const ways = ["describe", "name"] as const;
 type Way = (typeof ways)[number];
 type OnCreated = (list: { id: string; kind: ListKind }) => void;
 
+export function NewListScreen() {
+  const { t } = useLanguage();
+  const router = useRouter();
+  const { analytics } = useIntegrations();
+  const fields = useListFields();
+  const aiFeatures = useAiFeatures() && !fields.free;
+  const [way, setWay] = useState<Way>("describe");
+  const createList = useCreateList();
+  const chat = useListChat();
+  const message = useListMessage();
+  const typed = [fields.name, message.text].some((text) => text.trim() !== "");
+  const allowLeaving = useDiscardChanges(
+    (typed || chat.turns.length > 0) && !createList.isPending && !chat.creating,
+  );
+
+  const onCreated: OnCreated = (list) => {
+    allowLeaving();
+    analytics.listCreated(list.kind);
+    router.dismissTo(`/lists/${list.id}`);
+  };
+
+  const wayChoice = aiFeatures ? (
+    <Choice
+      label={t("lists.new")}
+      fill
+      value={way}
+      onChange={setWay}
+      options={ways.map((value) => ({
+        value,
+        label: t(value === "name" ? "lists.nameIt" : "lists.describeIt"),
+      }))}
+    />
+  ) : null;
+
+  return aiFeatures && way === "describe" ? (
+    <ListChat
+      chat={chat}
+      message={message}
+      wayChoice={wayChoice}
+      onNameIt={() => setWay("name")}
+      onCreated={onCreated}
+    />
+  ) : (
+    <NameList createList={createList} fields={fields} wayChoice={wayChoice} onCreated={onCreated} />
+  );
+}
+
 function NameList({
   createList,
   fields,
@@ -61,52 +108,5 @@ function NameList({
       />
       <MainAction label={t("listForm.create")} onPress={create} loading={createList.isPending} />
     </ActionScreen>
-  );
-}
-
-export function NewListScreen() {
-  const { t } = useLanguage();
-  const router = useRouter();
-  const { analytics } = useIntegrations();
-  const fields = useListFields();
-  const aiFeatures = useAiFeatures() && !fields.free;
-  const [way, setWay] = useState<Way>("describe");
-  const createList = useCreateList();
-  const chat = useListChat();
-  const message = useListMessage();
-  const typed = [fields.name, message.text].some((text) => text.trim() !== "");
-  const allowLeaving = useDiscardChanges(
-    (typed || chat.turns.length > 0) && !createList.isPending && !chat.creating,
-  );
-
-  const onCreated: OnCreated = (list) => {
-    allowLeaving();
-    analytics.listCreated(list.kind);
-    router.dismissTo(`/lists/${list.id}`);
-  };
-
-  const wayChoice = aiFeatures ? (
-    <Choice
-      label={t("lists.new")}
-      fill
-      value={way}
-      onChange={setWay}
-      options={ways.map((value) => ({
-        value,
-        label: t(value === "name" ? "lists.nameIt" : "lists.describeIt"),
-      }))}
-    />
-  ) : null;
-
-  return aiFeatures && way === "describe" ? (
-    <ListChat
-      chat={chat}
-      message={message}
-      wayChoice={wayChoice}
-      onNameIt={() => setWay("name")}
-      onCreated={onCreated}
-    />
-  ) : (
-    <NameList createList={createList} fields={fields} wayChoice={wayChoice} onCreated={onCreated} />
   );
 }

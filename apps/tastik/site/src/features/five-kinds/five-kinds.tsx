@@ -12,6 +12,32 @@ import { listTypes, type ListType } from "../try-a-list/list.ts";
 
 const doneMarker = "⁠⁣⁠";
 
+export function FiveKinds({ locale }: { locale: Locale }) {
+  const t = translator(locale);
+  return (
+    <ul className="-mx-[max(5vw,16px)] flex snap-x snap-mandatory scroll-px-[max(5vw,16px)] gap-3 overflow-x-auto px-[max(5vw,16px)] pb-2 md:mx-0 md:grid md:grid-flow-row-dense md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 md:pb-0 xl:grid-cols-3">
+      {listTypes.map((kind) => {
+        const Demo = demos[kind];
+        return (
+          <li
+            key={kind}
+            data-wide={kind === "kanban" ? "" : undefined}
+            className="grid w-[84%] shrink-0 snap-start content-start gap-4 rounded-2xl bg-muted/50 p-4 ring-1 ring-foreground/5 sm:p-5 md:w-auto md:data-wide:col-span-2"
+          >
+            <div>
+              <h3 className="text-2xl font-bold tracking-tight">{t(`try.kind.${kind}`)}</h3>
+              <p className="mt-1 text-[15px] text-muted-foreground">{t(`kinds.${kind}.line`)}</p>
+            </div>
+            <div aria-hidden="true">
+              <Demo locale={locale} />
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 function Progress({ locale, done, total }: { locale: Locale; done: number; total: number }) {
   const t = translator(locale);
   const parts = around(t("try.progress", { done: doneMarker, total }), doneMarker);
@@ -237,29 +263,3 @@ const demos: Record<ListType, (props: { locale: Locale }) => ReactNode> = {
   kanban: KanbanDemo,
   multi: MultiDemo,
 };
-
-export function FiveKinds({ locale }: { locale: Locale }) {
-  const t = translator(locale);
-  return (
-    <ul className="-mx-[max(5vw,16px)] flex snap-x snap-mandatory scroll-px-[max(5vw,16px)] gap-3 overflow-x-auto px-[max(5vw,16px)] pb-2 md:mx-0 md:grid md:grid-flow-row-dense md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 md:pb-0 xl:grid-cols-3">
-      {listTypes.map((kind) => {
-        const Demo = demos[kind];
-        return (
-          <li
-            key={kind}
-            data-wide={kind === "kanban" ? "" : undefined}
-            className="grid w-[84%] shrink-0 snap-start content-start gap-4 rounded-2xl bg-muted/50 p-4 ring-1 ring-foreground/5 sm:p-5 md:w-auto md:data-wide:col-span-2"
-          >
-            <div>
-              <h3 className="text-2xl font-bold tracking-tight">{t(`try.kind.${kind}`)}</h3>
-              <p className="mt-1 text-[15px] text-muted-foreground">{t(`kinds.${kind}.line`)}</p>
-            </div>
-            <div aria-hidden="true">
-              <Demo locale={locale} />
-            </div>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}

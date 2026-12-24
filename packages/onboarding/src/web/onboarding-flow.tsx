@@ -45,6 +45,10 @@ import {
 
 const subscribeNever = () => () => {};
 
+export function OnboardingFlow<const Of extends Flow>(props: WebFlowProps<Of>) {
+  return <FlowForOneAccount key={useSignOuts(props.accountReady)} {...props} />;
+}
+
 function useProgressTicks(lines: number, from: number, milliseconds: number) {
   const schedule = progressSchedule(milliseconds, lines, from);
   const ticks = useSyncExternalStore(subscribeNever, () => schedule.ticksAt(Date.now()));
@@ -298,10 +302,6 @@ function SecondButton({ label, onClick }: { label: string; onClick: () => void }
       {label}
     </Button>
   );
-}
-
-export function OnboardingFlow<const Of extends Flow>(props: WebFlowProps<Of>) {
-  return <FlowForOneAccount key={useSignOuts(props.accountReady)} {...props} />;
 }
 
 function useJourney({

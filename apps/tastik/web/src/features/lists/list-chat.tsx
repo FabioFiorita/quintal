@@ -31,6 +31,109 @@ import { aiFailure, saveFailure } from "../saving.ts";
 
 const expectedReply = 4000;
 
+export function ListChat({
+  field,
+  setUnsaved,
+  onNameIt,
+  onCreated,
+}: {
+  field: RefObject<HTMLInputElement | null>;
+  setUnsaved: SetUnsaved;
+  onNameIt: () => void;
+  onCreated: (list: ListDetail) => void;
+}) {
+  const { t } = useLanguage();
+  const chat = useListChat();
+  const consent = useAiConsent();
+  const busy = chat.reading || chat.creating;
+  const form = useForm({
+    defaultValues: { message: "" },
+    validators: {
+      onSubmit: ({ value }) => (listMessageSchema.safeParse(value).success ? undefined : "empty"),
+    },
+    onSubmit: ({ value }) => say(value.message),
+  });
+  const text = useSelector(form.store, (state) => state.values.message);
+  useUnsaved(text.trim() !== "" || chat.turns.length > 0, setUnsaved);
+  const dictation = useDictationField({
+    text,
+    onText: (heard) => form.setFieldValue("message", heard.slice(0, limits.descriptionLength)),
+    onStart: () => field.current?.focus(),
+    disabled: busy,
+  });
+  const problem =
+    dictation.problem ?? (chat.creatingError ? t(saveFailure(chat.creatingError)) : undefined);
+
+  function say(message: string) {
+    dictation.cancel();
+    void consent.afterConsent(() => {
+      form.reset();
+      chat.send(message);
+      field.current?.focus();
+    });
+  }
+
+  return (
+    <div className="grid gap-4">
+      <Turns chat={chat} onSay={say} onNameIt={onNameIt} />
+      {problem === undefined ? null : (
+        <p role="alert" className="text-sm text-destructive">
+          {problem}
+        </p>
+      )}
+      <form
+        className="flex items-center gap-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!busy) void form.handleSubmit();
+        }}
+      >
+        <div className="relative min-w-0 flex-1">
+          <form.Field name="message">
+            {(typed) => (
+              <Input
+                ref={field}
+                name={typed.name}
+                value={typed.state.value}
+                readOnly={busy}
+                maxLength={limits.descriptionLength}
+                onChange={(event) => {
+                  dictation.dismiss();
+                  typed.handleChange(event.currentTarget.value);
+                }}
+                onBlur={typed.handleBlur}
+                aria-label={t("listChat.message")}
+                placeholder={dictation.placeholder(
+                  t(chat.draft ? "listChat.orChange" : "listChat.write"),
+                )}
+                autoComplete="off"
+                className={dictation.supported ? "pr-10" : undefined}
+              />
+            )}
+          </form.Field>
+          {dictation.mic ? (
+            <div className="absolute top-1/2 right-1 -translate-y-1/2">{dictation.mic}</div>
+          ) : null}
+        </div>
+        <IconButton
+          type="submit"
+          variant="default"
+          label={t("listChat.send")}
+          aria-disabled={text.trim() === "" || busy}
+        >
+          <SendIcon aria-hidden="true" />
+        </IconButton>
+      </form>
+      {chat.draft && !chat.reading ? (
+        <Button loading={chat.creating} onClick={() => chat.create(onCreated)}>
+          {t("listChat.create")}
+        </Button>
+      ) : null}
+      {consent.dialog}
+    </div>
+  );
+}
+
 function itemValue(locale: Locale, item: NewItem) {
   if (item.kind === "stepper") return numbers(locale)(item.count ?? 1);
   if (item.amount === undefined) return undefined;
@@ -145,108 +248,5 @@ function Turns({
         <ChatAnswers answers={toSay(chat.suggestions)} />
       ) : null}
     </Conversation>
-  );
-}
-
-export function ListChat({
-  field,
-  setUnsaved,
-  onNameIt,
-  onCreated,
-}: {
-  field: RefObject<HTMLInputElement | null>;
-  setUnsaved: SetUnsaved;
-  onNameIt: () => void;
-  onCreated: (list: ListDetail) => void;
-}) {
-  const { t } = useLanguage();
-  const chat = useListChat();
-  const consent = useAiConsent();
-  const busy = chat.reading || chat.creating;
-  const form = useForm({
-    defaultValues: { message: "" },
-    validators: {
-      onSubmit: ({ value }) => (listMessageSchema.safeParse(value).success ? undefined : "empty"),
-    },
-    onSubmit: ({ value }) => say(value.message),
-  });
-  const text = useSelector(form.store, (state) => state.values.message);
-  useUnsaved(text.trim() !== "" || chat.turns.length > 0, setUnsaved);
-  const dictation = useDictationField({
-    text,
-    onText: (heard) => form.setFieldValue("message", heard.slice(0, limits.descriptionLength)),
-    onStart: () => field.current?.focus(),
-    disabled: busy,
-  });
-  const problem =
-    dictation.problem ?? (chat.creatingError ? t(saveFailure(chat.creatingError)) : undefined);
-
-  function say(message: string) {
-    dictation.cancel();
-    void consent.afterConsent(() => {
-      form.reset();
-      chat.send(message);
-      field.current?.focus();
-    });
-  }
-
-  return (
-    <div className="grid gap-4">
-      <Turns chat={chat} onSay={say} onNameIt={onNameIt} />
-      {problem === undefined ? null : (
-        <p role="alert" className="text-sm text-destructive">
-          {problem}
-        </p>
-      )}
-      <form
-        className="flex items-center gap-2"
-        onSubmit={(event) => {
-          event.preventDefault();
-          if (!busy) void form.handleSubmit();
-        }}
-      >
-        <div className="relative min-w-0 flex-1">
-          <form.Field name="message">
-            {(typed) => (
-              <Input
-                ref={field}
-                name={typed.name}
-                value={typed.state.value}
-                readOnly={busy}
-                maxLength={limits.descriptionLength}
-                onChange={(event) => {
-                  dictation.dismiss();
-                  typed.handleChange(event.currentTarget.value);
-                }}
-                onBlur={typed.handleBlur}
-                aria-label={t("listChat.message")}
-                placeholder={dictation.placeholder(
-                  t(chat.draft ? "listChat.orChange" : "listChat.write"),
-                )}
-                autoComplete="off"
-                className={dictation.supported ? "pr-10" : undefined}
-              />
-            )}
-          </form.Field>
-          {dictation.mic ? (
-            <div className="absolute top-1/2 right-1 -translate-y-1/2">{dictation.mic}</div>
-          ) : null}
-        </div>
-        <IconButton
-          type="submit"
-          variant="default"
-          label={t("listChat.send")}
-          aria-disabled={text.trim() === "" || busy}
-        >
-          <SendIcon aria-hidden="true" />
-        </IconButton>
-      </form>
-      {chat.draft && !chat.reading ? (
-        <Button loading={chat.creating} onClick={() => chat.create(onCreated)}>
-          {t("listChat.create")}
-        </Button>
-      ) : null}
-      {consent.dialog}
-    </div>
   );
 }

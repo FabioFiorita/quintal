@@ -6,6 +6,30 @@ import { Text } from "./text.tsx";
 
 const Glass = withUniwind(GlassView, { style: { fromClassName: "className" } });
 
+export function SheetTitle({
+  title,
+  variant = "heading",
+  closeLabel,
+  onClose,
+}: {
+  title: string;
+  variant?: "heading" | "name";
+  closeLabel: string;
+  onClose: () => void;
+}) {
+  return (
+    <View className="flex-row items-center gap-2 pb-3">
+      <SheetCloseButton label={closeLabel} onPress={onClose} />
+      <View className="flex-1 items-center">
+        <Text variant={variant} center>
+          {title}
+        </Text>
+      </View>
+      <View aria-hidden className="size-11" />
+    </View>
+  );
+}
+
 function SheetCloseButton({ label, onPress }: { label: string; onPress: () => void }) {
   if (isLiquidGlassAvailable()) {
     return (
@@ -36,29 +60,5 @@ function SheetCloseButton({ label, onPress }: { label: string; onPress: () => vo
     >
       <Icon name="close" size={20} tone="text" />
     </Pressable>
-  );
-}
-
-export function SheetTitle({
-  title,
-  variant = "heading",
-  closeLabel,
-  onClose,
-}: {
-  title: string;
-  variant?: "heading" | "name";
-  closeLabel: string;
-  onClose: () => void;
-}) {
-  return (
-    <View className="flex-row items-center gap-2 pb-3">
-      <SheetCloseButton label={closeLabel} onPress={onClose} />
-      <View className="flex-1 items-center">
-        <Text variant={variant} center>
-          {title}
-        </Text>
-      </View>
-      <View aria-hidden className="size-11" />
-    </View>
   );
 }

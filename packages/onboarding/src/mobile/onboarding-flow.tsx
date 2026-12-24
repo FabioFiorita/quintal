@@ -47,6 +47,10 @@ import {
 
 const subscribeNever = () => () => {};
 
+export function OnboardingFlow<const Of extends Flow>(props: MobileFlowProps<Of>) {
+  return <FlowForOneAccount key={useSignOuts(props.accountReady)} {...props} />;
+}
+
 function ProgressLines({
   lines,
   from,
@@ -83,10 +87,6 @@ function ProgressLines({
 type MobileFlowProps<Of extends Flow> = OnboardingFlowProps<Of> & {
   settings?: ReactNode;
 };
-
-export function OnboardingFlow<const Of extends Flow>(props: MobileFlowProps<Of>) {
-  return <FlowForOneAccount key={useSignOuts(props.accountReady)} {...props} />;
-}
 
 function Part({ moves, order, children }: { moves: boolean; order: number; children: ReactNode }) {
   return moves ? <Rise order={order}>{children}</Rise> : children;

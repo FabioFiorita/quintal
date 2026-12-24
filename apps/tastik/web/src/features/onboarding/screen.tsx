@@ -37,6 +37,19 @@ import { TryNudge } from "./try-list.tsx";
 
 const route = getRouteApi("/welcome");
 
+export function OnboardingScreen() {
+  const { onboarding, firstRunAccount } = route.useRouteContext();
+  const { invited } = route.useSearch();
+  const saved = useKeptOnDevice(onboarding);
+  if (invited && firstRunAccount === "none") return <InvitedScreen />;
+  if (saved === undefined) return null;
+  return (
+    <TryListProvider>
+      <FirstRun saved={saved} />
+    </TryListProvider>
+  );
+}
+
 function OnboardingPaywall({ complete, progress }: PaywallProps<TastikOnboarding>) {
   return <Paywall onSubscribed={complete} progress={progress} />;
 }
@@ -115,18 +128,5 @@ function FirstRun({ saved }: { saved: SavedJourney | null }) {
         }
       />
     </Page>
-  );
-}
-
-export function OnboardingScreen() {
-  const { onboarding, firstRunAccount } = route.useRouteContext();
-  const { invited } = route.useSearch();
-  const saved = useKeptOnDevice(onboarding);
-  if (invited && firstRunAccount === "none") return <InvitedScreen />;
-  if (saved === undefined) return null;
-  return (
-    <TryListProvider>
-      <FirstRun saved={saved} />
-    </TryListProvider>
   );
 }
