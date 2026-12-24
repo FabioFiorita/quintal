@@ -7,6 +7,7 @@
     "typecheck": "pnpm -r --if-present run typecheck",
     "lint": "pnpm run --no-bail \"/^lint:/\" && pnpm -r --if-present run prepare:types && oxlint --disable-nested-config",
     "lint:suppressions": "oxlint -c tooling/lint/no-inline-suppressions.json --disable-nested-config --no-error-on-unmatched-pattern --ignore-pattern 'apps/*/web/src/routeTree.gen.ts' apps packages",
+    "lint:config": "node tooling/lint/lint-config.ts",
     "lint:web-styles": "node tooling/lint/web-styles.ts",
     "lint:mobile-tokens": "node tooling/lint/mobile-tokens.ts",
     "lint:app-parts": "node tooling/lint/app-parts.ts",
