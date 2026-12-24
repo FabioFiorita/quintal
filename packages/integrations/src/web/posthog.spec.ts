@@ -146,3 +146,41 @@ test("the web app keeps one anonymous ID across visits, with no cookie and no pe
   expect(first?.properties["$process_person_profile"]).toBe(false);
   expect(document.cookie).not.toContain("ph_");
 });
+
+test("each event and error of the web app says which app sent it and its version", async () => {
+  await commands.recordPostHog();
+  const app = { name: "desktop", version: "5.0.0-beta.5" } as const;
+  analyticsFor({ app }).screenViewed("home");
+  createPostHogErrorReporting("phc_contract_test", contextSchema, { ...options(), app }).report(
+    new Error("The page didn't load"),
+    { where: "page", page: "home" },
+  );
+  await expect.poll(async () => (await commands.readPostHog()).length).toBe(2);
+  for (const { properties } of await commands.readPostHog())
+    expect(properties).toMatchObject({ app: "desktop", $app_version: "5.0.0-beta.5" });
+});
+
+test("a browser that opened ?count=no isn't counted until it opens ?count=yes, and its errors still arrive", async () => {
+  await commands.recordPostHog();
+  const visit = (count?: string) => {
+    const address = new URL(testerUrl);
+    if (count) address.searchParams.set("count", count);
+    window.history.replaceState(null, "", address);
+    analyticsFor().screenViewed("home");
+  };
+
+  visit("no");
+  visit();
+  createPostHogErrorReporting("phc_contract_test", contextSchema, options()).report(
+    new Error("The page didn't load"),
+    { where: "page", page: "home" },
+  );
+  await expect
+    .poll(async () => (await commands.readPostHog()).map(({ event }) => event))
+    .toEqual(["$exception"]);
+
+  visit("yes");
+  await expect
+    .poll(async () => (await commands.readPostHog()).map(({ event }) => event))
+    .toEqual(["$exception", "screen_viewed"]);
+});

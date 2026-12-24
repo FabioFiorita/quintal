@@ -1,5 +1,6 @@
 import type { AiChoiceOnDevice } from "@quintal/ai/client";
 import { aiChoices } from "@tastik/client";
+import appVersion from "@tastik/contracts/app-version.json";
 import type { SpeechRecognition } from "@quintal/integrations/speech";
 import type { LocalSpeechReply } from "@quintal/integrations/speech/local";
 import type { Locale } from "@tastik/i18n";
@@ -123,7 +124,10 @@ async function integrationsFor({
   }
   if (key === "") throw new Error("Set VITE_POSTHOG_KEY when building the web app for release.");
   return {
-    ...postHogInTheBackground(import("@quintal/integrations/web/posthog"), key),
+    ...postHogInTheBackground(import("@quintal/integrations/web/posthog"), key, {
+      name: window.tastikDesktop ? "desktop" : "web",
+      version: window.tastikDesktop?.updates.running || appVersion.version,
+    }),
     purchases: createRevenueCatPurchases(requiredRevenueCatKey(revenueCatKey), { locale }),
     speech: browserSpeech(window),
   };

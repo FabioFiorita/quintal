@@ -7,7 +7,7 @@ import {
   type SiteAnalytics,
   type SiteEvents,
 } from "../contracts/index.ts";
-import { followCallsToAction } from "./page.ts";
+import { followCallsToAction, whenAPersonIsHere } from "./page.ts";
 
 export interface SiteRecordings {
   analytics: () => unknown[];
@@ -74,7 +74,7 @@ export function connectSite<Page extends string, Action extends string, Choice e
     );
     if (locale) {
       const source = visitSource({ address: location.href, referrer: document.referrer });
-      analytics.pageViewed({ page, locale, source });
+      whenAPersonIsHere(() => analytics.pageViewed({ page, locale, source }));
     }
     followCallsToAction(events.actions, (click) => analytics.callToActionClicked(click));
   }

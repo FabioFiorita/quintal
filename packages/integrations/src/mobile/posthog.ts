@@ -37,7 +37,10 @@ export function createPostHogAnalytics<
     captureAppLifecycleEvents: false,
     capturePushNotificationSubscriptions: false,
     capturePushNotificationOpened: false,
-    customAppProperties: {},
+    customAppProperties: ({ $app_version = null, $app_build = null }) => ({
+      $app_version,
+      $app_build,
+    }),
     disableRemoteFeatureFlags: true,
     disableSurveys: true,
     enableSessionReplay: false,
@@ -55,7 +58,13 @@ export function createPostHogAnalytics<
         event: event.event,
         timestamp: event.timestamp,
         uuid: event.uuid,
-        properties: { ...properties, $geoip_disable: true },
+        properties: {
+          ...properties,
+          app: "phone",
+          $app_version: event.properties?.["$app_version"] ?? null,
+          $app_build: event.properties?.["$app_build"] ?? null,
+          $geoip_disable: true,
+        },
       };
     },
   });

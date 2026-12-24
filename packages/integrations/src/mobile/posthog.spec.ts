@@ -13,6 +13,12 @@ const phoneContexts = [
   { where: "app", fatal: true },
 ] as const;
 const eventsPath = "/i/v1/analytics/events";
+const sentWithEvery = {
+  $geoip_disable: true,
+  app: "phone",
+  $app_version: "6.0.0",
+  $app_build: "24",
+};
 const project = { key: "phc_mobile_contract_test", host: "https://us.i.posthog.com" };
 
 function phoneStorage() {
@@ -96,8 +102,8 @@ describe("PostHog analytics", () => {
       read: () => {
         expect(paths.every((path) => path === eventsPath)).toBe(true);
         return batches.map(({ event, options, properties }) => {
-          const { $geoip_disable, ...declared } = properties;
-          expect($geoip_disable).toBe(true);
+          const { $geoip_disable, app, $app_version, $app_build, ...declared } = properties;
+          expect({ $geoip_disable, app, $app_version, $app_build }).toEqual(sentWithEvery);
           expect(options).toEqual({ process_person_profile: false });
           return { event, properties: declared };
         });
@@ -121,12 +127,11 @@ test("PostHog analytics sends only the properties an event declares, even from a
   );
   analytics.screenViewed("home");
   analytics.signedIn();
-  const sent = { $geoip_disable: true };
   await expect
     .poll(() => batches.map(({ event, properties }) => ({ event, properties })))
     .toEqual([
-      { event: "screen_viewed", properties: { screen: "home", ...sent } },
-      { event: "signed_in", properties: sent },
+      { event: "screen_viewed", properties: { screen: "home", ...sentWithEvery } },
+      { event: "signed_in", properties: sentWithEvery },
     ]);
 });
 
@@ -151,7 +156,6 @@ test("PostHog analytics keeps one anonymous ID per phone across app launches, wi
   expect(tomorrow).toBe(today);
   expect(otherPhone).not.toBe(today);
   expect(paths.every((path) => path === eventsPath)).toBe(true);
-  const sent = { $geoip_disable: true };
   expect(batches.map((batch) => Object.keys(batch).toSorted())).toEqual(
     Array.from({ length: 3 }, () => [
       "distinct_id",
@@ -164,9 +168,9 @@ test("PostHog analytics keeps one anonymous ID per phone across app launches, wi
   );
   expect(batches.every(({ options }) => options["process_person_profile"] === false)).toBe(true);
   expect(batches.map(({ event, properties }) => ({ event, properties }))).toEqual([
-    { event: "screen_viewed", properties: { screen: "home", ...sent } },
-    { event: "signed_in", properties: sent },
-    { event: "signed_in", properties: sent },
+    { event: "screen_viewed", properties: { screen: "home", ...sentWithEvery } },
+    { event: "signed_in", properties: sentWithEvery },
+    { event: "signed_in", properties: sentWithEvery },
   ]);
 });
 

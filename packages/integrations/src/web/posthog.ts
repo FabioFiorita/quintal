@@ -4,11 +4,13 @@ import type { ZodObject, z } from "zod";
 import { declaredProperties } from "../analytics/declared-properties.ts";
 import { safeErrorProperty } from "../error-reporting/exceptions.ts";
 import { createErrorReporting, type ErrorReporting } from "../error-reporting/reports.ts";
+import { countsThisBrowser } from "./counted.ts";
 
 export interface WebPostHogOptions {
   readonly host?: string;
   readonly keepVisitor?: boolean;
   readonly allowHeadless?: boolean;
+  readonly app?: { readonly name: "web" | "desktop"; readonly version: string };
 }
 
 const sdkProperties = ["distinct_id", "token", "$process_person_profile", "$geoip_disable"];
@@ -46,6 +48,10 @@ function startPostHog(
   });
 }
 
+function appProperties({ app }: WebPostHogOptions) {
+  return app ? { app: app.name, $app_version: app.version } : {};
+}
+
 function kept(properties: Record<string, unknown> | undefined, names: ReadonlySet<string>) {
   return Object.entries(properties ?? {}).filter(([name]) => names.has(name));
 }
@@ -59,6 +65,7 @@ export function createPostHogAnalytics<
   eventSchemas: Readonly<Record<Entry["event"], ZodObject>>,
   options: WebPostHogOptions = {},
 ): Analytics {
+  if (!countsThisBrowser()) return createAnalytics(() => {});
   const sdk = startPostHog(key, options, (event) => {
     if (!event) return null;
     const properties = declaredProperties(eventSchemas, event.event, event.properties);
@@ -68,6 +75,7 @@ export function createPostHogAnalytics<
       properties: {
         ...Object.fromEntries(kept(event.properties, new Set(sdkProperties))),
         ...properties,
+        ...appProperties(options),
       },
     };
   });
@@ -96,7 +104,10 @@ export function createPostHogErrorReporting<Schema extends ZodObject>(
     if (!event || event.event !== "$exception") return null;
     return {
       ...event,
-      properties: Object.fromEntries(kept(event.properties, keptProperties).map(safeErrorProperty)),
+      properties: {
+        ...Object.fromEntries(kept(event.properties, keptProperties).map(safeErrorProperty)),
+        ...appProperties(options),
+      },
     };
   });
   return createErrorReporting(contextSchema, ({ error, ...context }) =>
