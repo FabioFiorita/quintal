@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import type { LandingAction } from "../contracts/index.ts";
+import type { LandingOffer } from "../contracts/index.ts";
 import { Actions } from "./actions.tsx";
 import { landing } from "./styles.ts";
 
@@ -14,8 +14,8 @@ export function FinalCall({
   icon: string;
   title: string;
   lead: string;
-  primary: LandingAction;
-  secondary?: readonly LandingAction[];
+  primary: LandingOffer;
+  secondary?: readonly LandingOffer[];
   note: string;
 }) {
   return (

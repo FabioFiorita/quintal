@@ -71,17 +71,19 @@ const page = landing(locale);
     <PacksDemo client:visible locale={locale} />
   </section>
 
-  <Plans copy={page.plans} action={page.download} />
+  <Plans copy={page.plans} offer={page.download} />
 
   <Questions title={t("faq.title")} questions={page.questions} />
 
   <FinalCall
     icon="/capshug-icon.png"
     title={t("final.title")}
-    lead={t("final.lead")}
+    lead={page.finalLead}
     primary={page.download}
     note={page.note}
   />
 
-  <StickyBar slot="after" action={page.download} note={page.note} />
+  {page.download.href === undefined ? null : (
+    <StickyBar slot="after" action={page.download} note={page.note} />
+  )}
 </Layout>

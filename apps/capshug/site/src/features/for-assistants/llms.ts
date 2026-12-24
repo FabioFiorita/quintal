@@ -1,10 +1,10 @@
 import { llmsText } from "@quintal/landing/pages";
 import { pricing, translator } from "@capshug/i18n";
 import { appStoreUrl, sitePath } from "@capshug/i18n/site";
-import { supportEmail } from "../../site.ts";
+import { onAppStore, supportEmail } from "../../site.ts";
 import { landing } from "../home/landing.ts";
 
-export function assistantSummary(origin: URL): string {
+export function assistantSummary(origin: URL, released = onAppStore): string {
   return llmsText({
     origin,
     name: "Capshug",
@@ -16,7 +16,9 @@ export function assistantSummary(origin: URL): string {
       "",
       "The home page describes each one.",
       "",
-      `Get it on the App Store: ${appStoreUrl}`,
+      released
+        ? `Get it on the App Store: ${appStoreUrl}`
+        : "Capshug isn't out yet. It's coming soon to the App Store.",
     ],
     pricing,
     freeWeek: "the first week free",

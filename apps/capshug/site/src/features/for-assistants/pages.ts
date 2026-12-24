@@ -2,11 +2,12 @@ import { homeMarkdown } from "@quintal/landing/pages";
 import { translator, type Locale } from "@capshug/i18n";
 import { sitePath } from "@capshug/i18n/site";
 import { landing } from "../home/landing.ts";
+import { onAppStore } from "../../site.ts";
 import { scheduleChoices } from "../try-a-schedule/schedule.ts";
 
-export function homePage(locale: Locale, origin: URL): string {
+export function homePage(locale: Locale, origin: URL, released = onAppStore): string {
   const t = translator(locale);
-  const { download, note, plans, questions } = landing(locale);
+  const { download, note, plans, questions } = landing(locale, released);
   return homeMarkdown({
     origin,
     locale,
