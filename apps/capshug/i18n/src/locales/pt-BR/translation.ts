@@ -1240,7 +1240,6 @@ export default {
     "O Capshug lembra você na hora de cada dose, registra o que você tomou e avisa quando é hora de repor. No iPhone e no iPad.",
   "hero.download": "Baixar na App Store",
   "soon.appStore": "Em breve na App Store",
-  "soon.finalLead": "Avisamos por e-mail antes de qualquer cobrança.",
   "landing.note": "7 dias grátis no plano anual. Cancele quando quiser.",
   "try.daily": "Todo dia",
   "try.weekdays": "Dias da semana",

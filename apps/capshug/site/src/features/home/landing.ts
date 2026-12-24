@@ -48,6 +48,6 @@ export function landing(locale: Locale, released = onAppStore) {
     note: t("landing.note"),
     plans,
     questions,
-    finalLead: released ? t("final.lead") : t("soon.finalLead"),
+    finalLead: released ? t("final.lead") : undefined,
   };
 }
