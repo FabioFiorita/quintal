@@ -4,7 +4,7 @@ import { listChoices } from "../../features/try-a-list/examples.ts";
 
 export const siteEvents = defineSiteEvents({
   pages: sitePages,
-  actions: ["start", "app_store"],
+  actions: ["start", "app_store", "sign_in"],
   choices: listChoices,
 });
 

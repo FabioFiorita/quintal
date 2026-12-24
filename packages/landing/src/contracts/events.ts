@@ -2,7 +2,7 @@ import { locales } from "@quintal/i18n/locales";
 import { z } from "zod";
 import { visitSources } from "./source.ts";
 
-export const callToActionPlaces = ["hero", "price", "final", "sticky"] as const;
+export const callToActionPlaces = ["header", "hero", "price", "final", "sticky"] as const;
 export type CallToActionPlace = (typeof callToActionPlaces)[number];
 
 export interface CallToActionClick<Action extends string = string> {
