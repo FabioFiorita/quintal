@@ -2,32 +2,6 @@ import type { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 import { Icon } from "@quintal/ui/mobile";
 
-function StepButton({
-  label,
-  disabled,
-  onPress,
-  children,
-}: {
-  label: string;
-  disabled: boolean;
-  onPress: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      hitSlop={4}
-      onPress={onPress}
-      className={`size-10 items-center justify-center rounded-4xl border border-border bg-input/30 active:bg-muted ${disabled ? "opacity-40" : ""}`}
-    >
-      {children}
-    </Pressable>
-  );
-}
-
 export function Stepper({
   value,
   display,
@@ -67,5 +41,31 @@ export function Stepper({
         <Icon name="plus" size={18} />
       </StepButton>
     </View>
+  );
+}
+
+function StepButton({
+  label,
+  disabled,
+  onPress,
+  children,
+}: {
+  label: string;
+  disabled: boolean;
+  onPress: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      hitSlop={4}
+      onPress={onPress}
+      className={`size-10 items-center justify-center rounded-4xl border border-border bg-input/30 active:bg-muted ${disabled ? "opacity-40" : ""}`}
+    >
+      {children}
+    </Pressable>
   );
 }

@@ -15,6 +15,40 @@ import {
 } from "../../ui/index.ts";
 import { resultKey, useResultText, useSearchResults } from "./results.ts";
 
+export function SearchScreen() {
+  const { t } = useLanguage();
+  const leave = useGoBack();
+  const field = useFocusOnceOpen();
+  const [text, setText] = useState("");
+  const { results, more, message } = useSearchResults(text);
+
+  return (
+    <>
+      <Stack.SearchBar
+        ref={field}
+        autoFocus
+        disableBackButtonOverride
+        autoCapitalize="none"
+        placement="stacked"
+        hideWhenScrolling={false}
+        obscureBackground={false}
+        placeholder={t("search.label")}
+        onChangeText={({ nativeEvent }) => setText(nativeEvent.text)}
+        onCancelButtonPress={leave}
+        onClose={leave}
+      />
+      <ListScreen
+        entries={results}
+        keyOf={resultKey}
+        render={(result) => <ResultCard result={result} />}
+        header={message ? <Text variant="quiet">{message}</Text> : undefined}
+        empty={null}
+        footer={more ? <Text variant="quiet">{t("search.more")}</Text> : undefined}
+      />
+    </>
+  );
+}
+
 function ResultCard({ result }: { result: SearchResult }) {
   const { t } = useLanguage();
   const router = useRouter();
@@ -63,38 +97,4 @@ function useFocusOnceOpen() {
     return stop;
   });
   return field;
-}
-
-export function SearchScreen() {
-  const { t } = useLanguage();
-  const leave = useGoBack();
-  const field = useFocusOnceOpen();
-  const [text, setText] = useState("");
-  const { results, more, message } = useSearchResults(text);
-
-  return (
-    <>
-      <Stack.SearchBar
-        ref={field}
-        autoFocus
-        disableBackButtonOverride
-        autoCapitalize="none"
-        placement="stacked"
-        hideWhenScrolling={false}
-        obscureBackground={false}
-        placeholder={t("search.label")}
-        onChangeText={({ nativeEvent }) => setText(nativeEvent.text)}
-        onCancelButtonPress={leave}
-        onClose={leave}
-      />
-      <ListScreen
-        entries={results}
-        keyOf={resultKey}
-        render={(result) => <ResultCard result={result} />}
-        header={message ? <Text variant="quiet">{message}</Text> : undefined}
-        empty={null}
-        footer={more ? <Text variant="quiet">{t("search.more")}</Text> : undefined}
-      />
-    </>
-  );
 }

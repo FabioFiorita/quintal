@@ -9,18 +9,6 @@ const fills = {
   done: "border-primary bg-primary text-primary-foreground",
 } as const;
 
-function Fill({ stage }: { stage: Stage }) {
-  if (stage === "doing") {
-    return (
-      <span className="absolute inset-0 overflow-hidden rounded-full">
-        <span className="absolute inset-y-0 left-0 w-1/2 bg-primary" />
-      </span>
-    );
-  }
-  if (stage === "done") return <CheckIcon className="size-3.5" />;
-  return null;
-}
-
 export function StageCircle({
   name,
   stage,
@@ -53,4 +41,16 @@ export function StageCircle({
       <Fill stage={stage} />
     </button>
   );
+}
+
+function Fill({ stage }: { stage: Stage }) {
+  if (stage === "doing") {
+    return (
+      <span className="absolute inset-0 overflow-hidden rounded-full">
+        <span className="absolute inset-y-0 left-0 w-1/2 bg-primary" />
+      </span>
+    );
+  }
+  if (stage === "done") return <CheckIcon className="size-3.5" />;
+  return null;
 }

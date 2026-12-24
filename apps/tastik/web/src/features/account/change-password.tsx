@@ -7,6 +7,29 @@ import { useLanguage } from "../../language.tsx";
 import { SettingsBlock, SettingsRow } from "../../ui/settings.tsx";
 import { accountFailure } from "../sign-in/failure.ts";
 
+export function PasswordRow({ icon, title }: { icon: ReactNode; title: string }) {
+  const { t } = useLanguage();
+  const [changing, setChanging] = useState(false);
+  if (changing) {
+    return (
+      <SettingsBlock>
+        <ChangePasswordForm onDone={() => setChanging(false)} />
+      </SettingsBlock>
+    );
+  }
+  return (
+    <SettingsRow
+      icon={icon}
+      title={title}
+      action={
+        <Button variant="outline" type="button" onClick={() => setChanging(true)}>
+          {t("changePassword.title")}
+        </Button>
+      }
+    />
+  );
+}
+
 function ChangePasswordForm({ onDone }: { onDone: () => void }) {
   const { t } = useLanguage();
   const change = useChangePassword();
@@ -88,28 +111,5 @@ function ChangePasswordForm({ onDone }: { onDone: () => void }) {
         </Button>
       </div>
     </form>
-  );
-}
-
-export function PasswordRow({ icon, title }: { icon: ReactNode; title: string }) {
-  const { t } = useLanguage();
-  const [changing, setChanging] = useState(false);
-  if (changing) {
-    return (
-      <SettingsBlock>
-        <ChangePasswordForm onDone={() => setChanging(false)} />
-      </SettingsBlock>
-    );
-  }
-  return (
-    <SettingsRow
-      icon={icon}
-      title={title}
-      action={
-        <Button variant="outline" type="button" onClick={() => setChanging(true)}>
-          {t("changePassword.title")}
-        </Button>
-      }
-    />
   );
 }

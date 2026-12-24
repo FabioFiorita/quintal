@@ -37,6 +37,42 @@ import { listToOpenBeside, reopenOnLaunch } from "./reopen.ts";
 import { useListsInView } from "./shared-view.tsx";
 import { useListSort, useListSortMenu } from "./sort-menu.ts";
 
+export function ListsScreen() {
+  const { t } = useLanguage();
+  const lists = useLists();
+  const offline = useIsOffline();
+  const made = useMadeStarterList();
+  const wide = useWideScreen();
+  useOpenFirst(made);
+
+  const waiting =
+    lists.isPending && offline ? (
+      <NotSavedYet />
+    ) : lists.isPending || made.making ? (
+      <Loading label={t("lists.title")} />
+    ) : lists.data === undefined ? (
+      <ErrorState
+        title={problemMessage(t, lists.error)}
+        retryLabel={t("app.retry")}
+        onRetry={() => void lists.refetch()}
+      />
+    ) : null;
+  const note = offline ? (
+    <OfflineNote />
+  ) : made.failed ? (
+    <StarterListNotMade onRetry={made.retry} />
+  ) : undefined;
+  const known = lists.data ?? [];
+
+  return wide ? (
+    <ListsBeside openListId={undefined}>
+      {waiting ?? <NoListOpen note={note} empty={known.length === 0} />}
+    </ListsBeside>
+  ) : (
+    <ListsPage>{waiting ?? <ListsInView lists={known} header={note} />}</ListsPage>
+  );
+}
+
 function ListCard({ list }: { list: List }) {
   const { t } = useLanguage();
   const router = useRouter();
@@ -109,42 +145,6 @@ function useOpenFirst(made: StarterList) {
       ? listToOpenBeside(ready.lists, ready.preferences)
       : undefined,
     (listId) => router.navigate(`/lists/${listId}`),
-  );
-}
-
-export function ListsScreen() {
-  const { t } = useLanguage();
-  const lists = useLists();
-  const offline = useIsOffline();
-  const made = useMadeStarterList();
-  const wide = useWideScreen();
-  useOpenFirst(made);
-
-  const waiting =
-    lists.isPending && offline ? (
-      <NotSavedYet />
-    ) : lists.isPending || made.making ? (
-      <Loading label={t("lists.title")} />
-    ) : lists.data === undefined ? (
-      <ErrorState
-        title={problemMessage(t, lists.error)}
-        retryLabel={t("app.retry")}
-        onRetry={() => void lists.refetch()}
-      />
-    ) : null;
-  const note = offline ? (
-    <OfflineNote />
-  ) : made.failed ? (
-    <StarterListNotMade onRetry={made.retry} />
-  ) : undefined;
-  const known = lists.data ?? [];
-
-  return wide ? (
-    <ListsBeside openListId={undefined}>
-      {waiting ?? <NoListOpen note={note} empty={known.length === 0} />}
-    </ListsBeside>
-  ) : (
-    <ListsPage>{waiting ?? <ListsInView lists={known} header={note} />}</ListsPage>
   );
 }
 

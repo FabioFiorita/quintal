@@ -25,6 +25,74 @@ import { DraftCard } from "./draft-card.tsx";
 const mark = <Tally count={5} width={30} />;
 const expectedReply = 4000;
 
+export function ListChat({
+  chat,
+  message,
+  wayChoice,
+  onNameIt,
+  onCreated,
+}: {
+  chat: Chat;
+  message: Message;
+  wayChoice: ReactNode;
+  onNameIt: () => void;
+  onCreated: (list: ListDetail) => void;
+}) {
+  const { t } = useLanguage();
+  const afterConsent = useAiConsent();
+  const { turns } = chat;
+  const latest = turns.findLast((turn) => turn.from === "app" && turn.list !== null);
+
+  function send(tapped?: string) {
+    void afterConsent(() => {
+      const written = message.take();
+      chat.send(tapped ?? written);
+    });
+  }
+
+  if (message.listening) {
+    return (
+      <ListeningScreen
+        title={t("dictation.listening")}
+        heard={message.text}
+        footer={<Button label={t("dictation.stop")} icon="stop" onPress={message.stop} />}
+      />
+    );
+  }
+
+  return (
+    <ChatScreen
+      footer={
+        <ChatFooter chat={chat} message={message} onSend={() => send()} onCreated={onCreated} />
+      }
+    >
+      {turns.length === 0 ? (
+        <>
+          <ReadFromHere />
+          {wayChoice}
+          <AppBubble mark={mark}>{t("listChat.hello")}</AppBubble>
+          <TapToSay
+            texts={[
+              t("lists.descriptionPlaceholder"),
+              t("listChat.example.party"),
+              t("listChat.example.costs"),
+            ]}
+            onSay={send}
+          />
+        </>
+      ) : null}
+      {turns.map((turn, index) => (
+        <Turn key={index} turn={turn} latest={turn === latest} />
+      ))}
+      {chat.reading ? <Thinking changing={chat.draft !== undefined} /> : null}
+      {chat.readingError ? <Unanswered chat={chat} onNameIt={onNameIt} /> : null}
+      {chat.suggestions.length > 0 && !chat.creating ? (
+        <TapToSay texts={chat.suggestions} onSay={send} />
+      ) : null}
+    </ChatScreen>
+  );
+}
+
 function Turn({ turn, latest }: { turn: ListChatTurn; latest: boolean }) {
   const { t } = useLanguage();
   if (turn.from === "person") return <PersonBubble>{turn.text}</PersonBubble>;
@@ -143,72 +211,4 @@ export function useListMessage() {
     limit: limits.descriptionLength,
     problemText: (code) => t(`dictation.error.${code}`),
   });
-}
-
-export function ListChat({
-  chat,
-  message,
-  wayChoice,
-  onNameIt,
-  onCreated,
-}: {
-  chat: Chat;
-  message: Message;
-  wayChoice: ReactNode;
-  onNameIt: () => void;
-  onCreated: (list: ListDetail) => void;
-}) {
-  const { t } = useLanguage();
-  const afterConsent = useAiConsent();
-  const { turns } = chat;
-  const latest = turns.findLast((turn) => turn.from === "app" && turn.list !== null);
-
-  function send(tapped?: string) {
-    void afterConsent(() => {
-      const written = message.take();
-      chat.send(tapped ?? written);
-    });
-  }
-
-  if (message.listening) {
-    return (
-      <ListeningScreen
-        title={t("dictation.listening")}
-        heard={message.text}
-        footer={<Button label={t("dictation.stop")} icon="stop" onPress={message.stop} />}
-      />
-    );
-  }
-
-  return (
-    <ChatScreen
-      footer={
-        <ChatFooter chat={chat} message={message} onSend={() => send()} onCreated={onCreated} />
-      }
-    >
-      {turns.length === 0 ? (
-        <>
-          <ReadFromHere />
-          {wayChoice}
-          <AppBubble mark={mark}>{t("listChat.hello")}</AppBubble>
-          <TapToSay
-            texts={[
-              t("lists.descriptionPlaceholder"),
-              t("listChat.example.party"),
-              t("listChat.example.costs"),
-            ]}
-            onSay={send}
-          />
-        </>
-      ) : null}
-      {turns.map((turn, index) => (
-        <Turn key={index} turn={turn} latest={turn === latest} />
-      ))}
-      {chat.reading ? <Thinking changing={chat.draft !== undefined} /> : null}
-      {chat.readingError ? <Unanswered chat={chat} onNameIt={onNameIt} /> : null}
-      {chat.suggestions.length > 0 && !chat.creating ? (
-        <TapToSay texts={chat.suggestions} onSay={send} />
-      ) : null}
-    </ChatScreen>
-  );
 }

@@ -9,6 +9,59 @@ import type { AccountScreenKey } from "./wording.ts";
 
 type Words = ReturnType<typeof wordsFor<AccountScreenKey>>;
 
+export function DevicesScreen({ app }: { app: SettingsApp }) {
+  const t = wordsFor(app.product);
+  const { list, signOutOthers, signOutOne } = app.devices;
+  const devices = list.data;
+  const others = devices?.filter(({ thisDevice }) => !thisDevice) ?? [];
+
+  function confirmSignOutOthers() {
+    Alert.alert(t("devices.signOutOthersConfirm"), t("devices.signOutOthersDetail"), [
+      { text: t("account.cancel"), style: "cancel" },
+      {
+        text: t("devices.signOutOthers"),
+        style: "destructive",
+        onPress: () => signOutOthers.mutate(undefined),
+      },
+    ]);
+  }
+
+  if (!devices) {
+    if (list.isError) {
+      return (
+        <FormScreen>
+          <Text variant="error">{t("devices.loadFailed")}</Text>
+          <Button
+            kind="secondary"
+            label={t("devices.tryAgain")}
+            onPress={() => void list.refetch()}
+          />
+        </FormScreen>
+      );
+    }
+    return <Loading label={t("devices.title")} />;
+  }
+  const failed = signOutOne.isError || signOutOthers.isError;
+  return (
+    <FormScreen>
+      <Rows>
+        {devices.map((device) => (
+          <DeviceRow key={device.id} app={app} device={device} />
+        ))}
+      </Rows>
+      {failed ? <Text variant="error">{t("devices.signOutFailed")}</Text> : null}
+      {others.length > 0 ? (
+        <Button
+          kind="secondary"
+          label={t("devices.signOutOthers")}
+          onPress={confirmSignOutOthers}
+          loading={signOutOthers.isPending}
+        />
+      ) : null}
+    </FormScreen>
+  );
+}
+
 function nameOf(t: Words, userAgent: string) {
   return deviceName(userAgent, {
     browserOn: (browser, system) => t("devices.browserOn", { browser, system }),
@@ -65,58 +118,5 @@ function DeviceRow({ app, device }: { app: SettingsApp; device: SignedInDevice }
         />
       )}
     </Row>
-  );
-}
-
-export function DevicesScreen({ app }: { app: SettingsApp }) {
-  const t = wordsFor(app.product);
-  const { list, signOutOthers, signOutOne } = app.devices;
-  const devices = list.data;
-  const others = devices?.filter(({ thisDevice }) => !thisDevice) ?? [];
-
-  function confirmSignOutOthers() {
-    Alert.alert(t("devices.signOutOthersConfirm"), t("devices.signOutOthersDetail"), [
-      { text: t("account.cancel"), style: "cancel" },
-      {
-        text: t("devices.signOutOthers"),
-        style: "destructive",
-        onPress: () => signOutOthers.mutate(undefined),
-      },
-    ]);
-  }
-
-  if (!devices) {
-    if (list.isError) {
-      return (
-        <FormScreen>
-          <Text variant="error">{t("devices.loadFailed")}</Text>
-          <Button
-            kind="secondary"
-            label={t("devices.tryAgain")}
-            onPress={() => void list.refetch()}
-          />
-        </FormScreen>
-      );
-    }
-    return <Loading label={t("devices.title")} />;
-  }
-  const failed = signOutOne.isError || signOutOthers.isError;
-  return (
-    <FormScreen>
-      <Rows>
-        {devices.map((device) => (
-          <DeviceRow key={device.id} app={app} device={device} />
-        ))}
-      </Rows>
-      {failed ? <Text variant="error">{t("devices.signOutFailed")}</Text> : null}
-      {others.length > 0 ? (
-        <Button
-          kind="secondary"
-          label={t("devices.signOutOthers")}
-          onPress={confirmSignOutOthers}
-          loading={signOutOthers.isPending}
-        />
-      ) : null}
-    </FormScreen>
   );
 }

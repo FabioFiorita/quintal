@@ -14,6 +14,36 @@ import { View } from "react-native";
 import { Button, Notice, Sheet, SwitchRow, Text, useLanguage } from "../../ui/index.ts";
 import { RestorePurchases } from "./restore-purchases.tsx";
 
+export function ReadOnlyNote({
+  detail,
+  besideList = false,
+}: {
+  detail?: ListDetail;
+  besideList?: boolean;
+}) {
+  const { t } = useLanguage();
+  const router = useRouter();
+  const subscription = useSubscription();
+  const lists = useLists().data ?? [];
+  const active = useV4ActiveLists().data;
+  if (subscription.data?.active !== false || detail?.role === "editor") return null;
+  if (active) return <FreeVersionNote detail={detail} lists={lists} active={active} />;
+  if (besideList || !lists.some((list) => list.role === "owner")) return null;
+  return (
+    <Notice
+      actions={
+        <Button
+          label={t("paywall.subscribe")}
+          kind="secondary"
+          onPress={() => router.navigate("/subscribe")}
+        />
+      }
+    >
+      <Text variant="quiet">{t("paywall.readOnly")}</Text>
+    </Notice>
+  );
+}
+
 function ChooseLists({ lists, active }: { lists: Lists; active: string[] }) {
   const { t } = useLanguage();
   const save = useSetV4ActiveLists();
@@ -93,35 +123,5 @@ function FreeVersionNote({
         ) : null}
       </RestorePurchases>
     </View>
-  );
-}
-
-export function ReadOnlyNote({
-  detail,
-  besideList = false,
-}: {
-  detail?: ListDetail;
-  besideList?: boolean;
-}) {
-  const { t } = useLanguage();
-  const router = useRouter();
-  const subscription = useSubscription();
-  const lists = useLists().data ?? [];
-  const active = useV4ActiveLists().data;
-  if (subscription.data?.active !== false || detail?.role === "editor") return null;
-  if (active) return <FreeVersionNote detail={detail} lists={lists} active={active} />;
-  if (besideList || !lists.some((list) => list.role === "owner")) return null;
-  return (
-    <Notice
-      actions={
-        <Button
-          label={t("paywall.subscribe")}
-          kind="secondary"
-          onPress={() => router.navigate("/subscribe")}
-        />
-      }
-    >
-      <Text variant="quiet">{t("paywall.readOnly")}</Text>
-    </Notice>
   );
 }

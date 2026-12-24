@@ -25,6 +25,21 @@ import { useShowing } from "./showing.ts";
 import { AnswerOption, FirstRunForm, FirstRunReveal, firstRunScene, TakeNudge } from "./steps.tsx";
 import { WelcomeBackScreen } from "./welcome-back.tsx";
 
+export function OnboardingScreen() {
+  const { t } = useLanguage();
+  const saved = useSavedOnboarding();
+  const kept = useFirstMedicineKept();
+  const { ready, welcomesBack } = useEntry();
+  const signOuts = useSignOuts(ready);
+  if (welcomesBack) return <WelcomeBackScreen />;
+  if (saved === undefined || kept === undefined) return <Loading label={t("app.title")} />;
+  return (
+    <FirstRunProvider key={signOuts} kept={kept}>
+      <FirstRunJourney saved={saved} />
+    </FirstRunProvider>
+  );
+}
+
 function SavePlan({ choose, mode, onModeChange }: AccountProps<FirstRunFlow>) {
   const { t } = useLanguage();
   const session = useSession();
@@ -87,20 +102,5 @@ function FirstRunJourney({ saved }: { saved: SavedJourney | null }) {
       onEvent={(event) => analytics.onboarding(event)}
       onComplete={() => void onboarding.forget()}
     />
-  );
-}
-
-export function OnboardingScreen() {
-  const { t } = useLanguage();
-  const saved = useSavedOnboarding();
-  const kept = useFirstMedicineKept();
-  const { ready, welcomesBack } = useEntry();
-  const signOuts = useSignOuts(ready);
-  if (welcomesBack) return <WelcomeBackScreen />;
-  if (saved === undefined || kept === undefined) return <Loading label={t("app.title")} />;
-  return (
-    <FirstRunProvider key={signOuts} kept={kept}>
-      <FirstRunJourney saved={saved} />
-    </FirstRunProvider>
   );
 }

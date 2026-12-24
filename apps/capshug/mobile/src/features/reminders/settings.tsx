@@ -22,6 +22,14 @@ import {
 } from "../../ui/index.ts";
 import { useAlarmAccess, useCriticalAlerts, useNotificationPermission } from "./permission.ts";
 
+export function RemindersScreen() {
+  return (
+    <FormScreen>
+      <RemindersSection />
+    </FormScreen>
+  );
+}
+
 function permissionText(t: Translate, status: NotificationPermission) {
   if (status === "granted") return t("reminders.notificationsOn");
   if (status === "denied") return t("reminders.notificationsOff");
@@ -137,13 +145,5 @@ function RemindersSection() {
         </Row>
       ) : null}
     </Rows>
-  );
-}
-
-export function RemindersScreen() {
-  return (
-    <FormScreen>
-      <RemindersSection />
-    </FormScreen>
   );
 }

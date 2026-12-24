@@ -15,6 +15,7 @@
     "lint:shadcn-generated": "node tooling/lint/shadcn-generated.ts",
     "lint:privacy-guards": "node tooling/checks/privacy-guards.ts",
     "lint:cross-app-copies": "node tooling/checks/cross-app-copies.ts",
+    "lint:copied-code": "node tooling/checks/copied-code.ts",
     "lint:dose-verb": "node tooling/checks/dose-verb.ts",
     "lint:old-names": "node tooling/checks/old-names.ts",
     "lint:agent-text": "node tooling/checks/agent-text.ts",

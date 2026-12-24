@@ -58,6 +58,15 @@ import { SubscriptionEnded } from "./subscription-ended.tsx";
 
 const second = 1000;
 
+export function TodayScreen() {
+  return (
+    <>
+      <TabHeader />
+      <TodayContent />
+    </>
+  );
+}
+
 function useDayAsItChanges(date: string) {
   const recording = useIsMutating(doseChange) > 0;
   return useQuery({
@@ -107,15 +116,6 @@ function TodayPage({
       <Text variant="quiet">{writeWeekday(date, locale)}</Text>
       {children}
     </ScrollView>
-  );
-}
-
-export function TodayScreen() {
-  return (
-    <>
-      <TabHeader />
-      <TodayContent />
-    </>
   );
 }
 

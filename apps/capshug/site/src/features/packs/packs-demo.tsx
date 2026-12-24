@@ -11,24 +11,6 @@ import { stockText } from "./stock.ts";
 
 const started = { startsOn: "2026-01-05", label: null, effectiveFrom: "2026-01-05T00:00:00.000Z" };
 
-function twiceADay(id: string, amount: number): Schedule {
-  return {
-    ...started,
-    id,
-    kind: "times",
-    times: [
-      { time: "08:00", amount },
-      { time: "20:00", amount },
-    ],
-    every: 1,
-    unit: "day",
-    weekdays: null,
-    cycle: null,
-  };
-}
-
-const metforminStock = [16, 15, 14, 13, 13] as const;
-
 export function PacksDemo({ locale }: { locale: Locale }) {
   const t = translator(locale);
   const { ref, step } = useLoop<HTMLDivElement>(metforminStock.length, 1300);
@@ -103,3 +85,21 @@ export function PacksDemo({ locale }: { locale: Locale }) {
     </div>
   );
 }
+
+function twiceADay(id: string, amount: number): Schedule {
+  return {
+    ...started,
+    id,
+    kind: "times",
+    times: [
+      { time: "08:00", amount },
+      { time: "20:00", amount },
+    ],
+    every: 1,
+    unit: "day",
+    weekdays: null,
+    cycle: null,
+  };
+}
+
+const metforminStock = [16, 15, 14, 13, 13] as const;

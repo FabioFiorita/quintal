@@ -4,20 +4,6 @@ import type { ReactNode } from "react";
 import type { Question } from "../contracts/index.ts";
 import { landing } from "./styles.ts";
 
-function answerWithLink({ answer, link }: Question): ReactNode {
-  const at = link ? answer.indexOf(link.text) : -1;
-  if (!link || at === -1) return answer;
-  return (
-    <>
-      {answer.slice(0, at)}
-      <a className="font-medium text-foreground underline underline-offset-4" href={link.href}>
-        {link.text}
-      </a>
-      {answer.slice(at + link.text.length)}
-    </>
-  );
-}
-
 export function Questions({ title, questions }: { title: string; questions: readonly Question[] }) {
   return (
     <section
@@ -49,5 +35,19 @@ export function Questions({ title, questions }: { title: string; questions: read
         ))}
       </div>
     </section>
+  );
+}
+
+function answerWithLink({ answer, link }: Question): ReactNode {
+  const at = link ? answer.indexOf(link.text) : -1;
+  if (!link || at === -1) return answer;
+  return (
+    <>
+      {answer.slice(0, at)}
+      <a className="font-medium text-foreground underline underline-offset-4" href={link.href}>
+        {link.text}
+      </a>
+      {answer.slice(at + link.text.length)}
+    </>
   );
 }

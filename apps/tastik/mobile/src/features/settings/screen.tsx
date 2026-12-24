@@ -10,21 +10,6 @@ import { ImportSection } from "../import/screen.tsx";
 import { useManageSubscription } from "../paywall/manage-subscription.ts";
 import { useSettingsApp } from "./app.ts";
 
-function TastikSections() {
-  const { t } = useLanguage();
-  const router = useRouter();
-  const connected = useConnectedAssistants().data?.length ?? 0;
-  return (
-    <Rows>
-      <LinkRow
-        label={t("account.assistants")}
-        value={connected > 0 ? String(connected) : undefined}
-        onPress={() => router.navigate("/account/assistants")}
-      />
-    </Rows>
-  );
-}
-
 export function SettingsHome() {
   const { t } = useLanguage();
   const router = useRouter();
@@ -53,5 +38,20 @@ export function SettingsHome() {
         </>
       }
     />
+  );
+}
+
+function TastikSections() {
+  const { t } = useLanguage();
+  const router = useRouter();
+  const connected = useConnectedAssistants().data?.length ?? 0;
+  return (
+    <Rows>
+      <LinkRow
+        label={t("account.assistants")}
+        value={connected > 0 ? String(connected) : undefined}
+        onPress={() => router.navigate("/account/assistants")}
+      />
+    </Rows>
   );
 }

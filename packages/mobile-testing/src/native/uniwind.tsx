@@ -9,6 +9,10 @@ const appearance: { theme: ThemeName; variables: ThemeVariables } = {
 };
 const listeners = new Set<() => void>();
 
+export function ScopedVariables({ children }: { children?: ReactNode }) {
+  return <>{children}</>;
+}
+
 function subscribe(listener: () => void) {
   listeners.add(listener);
   return () => {
@@ -50,8 +54,4 @@ export function useCSSVariable(name: string | string[]) {
 
 export function useUniwind() {
   return { theme: useTheme(), hasAdaptiveThemes: true };
-}
-
-export function ScopedVariables({ children }: { children?: ReactNode }) {
-  return <>{children}</>;
 }

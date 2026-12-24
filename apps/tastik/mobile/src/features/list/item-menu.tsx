@@ -11,6 +11,25 @@ import {
 } from "../../ui/index.ts";
 import { useOpenOrganize } from "../organize/open.ts";
 
+export function ItemMenu({
+  item,
+  open,
+  onClose,
+}: {
+  item: Item;
+  open: boolean;
+  onClose: () => void;
+}) {
+  const { t } = useLanguage();
+  const openOrganize = useOpenOrganize(useList(item.listId).data);
+  const sections = useItemMenu(item, {
+    first: openOrganize
+      ? [{ label: t("capture.organize"), onPress: () => openOrganize(item.id) }]
+      : [],
+  });
+  return <MenuSheet title={item.name} sections={sections} open={open} onClose={onClose} />;
+}
+
 function itemValue(item: Item, number: (value: number) => string): string | undefined {
   if (item.kind === "stepper") return number(item.count);
   if (item.kind === "calculator") return number(costOf(item));
@@ -78,23 +97,4 @@ export function useItemMenu(
     },
     { key: "delete", options: [{ label: t("item.delete"), danger: true, onPress: remove }] },
   ];
-}
-
-export function ItemMenu({
-  item,
-  open,
-  onClose,
-}: {
-  item: Item;
-  open: boolean;
-  onClose: () => void;
-}) {
-  const { t } = useLanguage();
-  const openOrganize = useOpenOrganize(useList(item.listId).data);
-  const sections = useItemMenu(item, {
-    first: openOrganize
-      ? [{ label: t("capture.organize"), onPress: () => openOrganize(item.id) }]
-      : [],
-  });
-  return <MenuSheet title={item.name} sections={sections} open={open} onClose={onClose} />;
 }

@@ -23,6 +23,14 @@ import {
 } from "../../ui/index.ts";
 import { problemMessage } from "../lists/problems.ts";
 
+export function AssistantsScreen() {
+  return (
+    <FormScreen>
+      <ConnectedAssistants />
+    </FormScreen>
+  );
+}
+
 function ConnectedAssistants() {
   const { t, locale } = useLanguage();
   const offline = useIsOffline();
@@ -152,13 +160,5 @@ function AssistantRow({ assistant }: { assistant: ConnectedAssistant }) {
         onPress={confirm}
       />
     </Row>
-  );
-}
-
-export function AssistantsScreen() {
-  return (
-    <FormScreen>
-      <ConnectedAssistants />
-    </FormScreen>
   );
 }

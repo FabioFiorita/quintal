@@ -54,58 +54,6 @@ export interface ImportScreenEvents {
   onFailed?: (error: unknown) => void;
 }
 
-function Counts({ counts }: { counts: readonly ImportCount[] }) {
-  if (counts.length === 0) return null;
-  return (
-    <Rows>
-      {counts.map(({ label, value }) => (
-        <InfoRow key={label} label={label} value={value} />
-      ))}
-    </Rows>
-  );
-}
-
-function Notes({
-  words,
-  report,
-  note,
-  olderLater,
-}: {
-  words: ImportWords;
-  report: ImportReport | undefined;
-  note: string | undefined;
-  olderLater: boolean;
-}) {
-  const adjusted = report?.adjusted ?? 0;
-  const leftBehind = report?.leftBehind ?? 0;
-  if (adjusted === 0 && leftBehind === 0 && !note && !olderLater) return null;
-  return (
-    <View className="gap-2">
-      {adjusted > 0 ? <Text variant="quiet">{words.adjusted(adjusted)}</Text> : null}
-      {leftBehind > 0 ? <Text variant="quiet">{words.leftBehind(leftBehind)}</Text> : null}
-      {note ? <Text variant="quiet">{note}</Text> : null}
-      {olderLater ? <Text variant="quiet">{words.olderLater}</Text> : null}
-    </View>
-  );
-}
-
-function Message({ title, body }: { title: string; body: string }) {
-  return (
-    <View className="gap-2">
-      <Text variant="title">{title}</Text>
-      <Text>{body}</Text>
-    </View>
-  );
-}
-
-const expectedSend = 4000;
-
-type Step =
-  | { kind: "asking" }
-  | { kind: "sending" }
-  | { kind: "sent"; sent: ImportSent }
-  | { kind: "failed" };
-
 export function ImportScreen({
   state,
   words,
@@ -219,3 +167,55 @@ export function ImportScreen({
     </ActionScreen>
   );
 }
+
+function Counts({ counts }: { counts: readonly ImportCount[] }) {
+  if (counts.length === 0) return null;
+  return (
+    <Rows>
+      {counts.map(({ label, value }) => (
+        <InfoRow key={label} label={label} value={value} />
+      ))}
+    </Rows>
+  );
+}
+
+function Notes({
+  words,
+  report,
+  note,
+  olderLater,
+}: {
+  words: ImportWords;
+  report: ImportReport | undefined;
+  note: string | undefined;
+  olderLater: boolean;
+}) {
+  const adjusted = report?.adjusted ?? 0;
+  const leftBehind = report?.leftBehind ?? 0;
+  if (adjusted === 0 && leftBehind === 0 && !note && !olderLater) return null;
+  return (
+    <View className="gap-2">
+      {adjusted > 0 ? <Text variant="quiet">{words.adjusted(adjusted)}</Text> : null}
+      {leftBehind > 0 ? <Text variant="quiet">{words.leftBehind(leftBehind)}</Text> : null}
+      {note ? <Text variant="quiet">{note}</Text> : null}
+      {olderLater ? <Text variant="quiet">{words.olderLater}</Text> : null}
+    </View>
+  );
+}
+
+function Message({ title, body }: { title: string; body: string }) {
+  return (
+    <View className="gap-2">
+      <Text variant="title">{title}</Text>
+      <Text>{body}</Text>
+    </View>
+  );
+}
+
+const expectedSend = 4000;
+
+type Step =
+  | { kind: "asking" }
+  | { kind: "sending" }
+  | { kind: "sent"; sent: ImportSent }
+  | { kind: "failed" };

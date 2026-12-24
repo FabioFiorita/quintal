@@ -8,14 +8,6 @@ import { useAccountPages } from "../sign-in/pages.tsx";
 
 const route = getRouteApi("/verify-email");
 
-function GatePage({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <AppPage title={title} hideAccount hideReadOnlyNote>
-      {children}
-    </AppPage>
-  );
-}
-
 export function VerifyEmailScreen() {
   const { next } = route.useSearch();
   const navigate = useNavigate();
@@ -34,5 +26,13 @@ export function VerifyEmailScreen() {
         void navigate({ to: "/welcome", search: next === invitedWelcome ? { invited: 1 } : {} })
       }
     />
+  );
+}
+
+function GatePage({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <AppPage title={title} hideAccount hideReadOnlyNote>
+      {children}
+    </AppPage>
   );
 }

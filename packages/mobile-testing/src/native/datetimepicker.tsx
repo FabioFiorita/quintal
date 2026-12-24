@@ -14,6 +14,22 @@ interface PickerProps {
 
 const pad = (number: number) => String(number).padStart(2, "0");
 
+export default function DateTimePicker({
+  mode = "date",
+  value,
+  accessibilityLabel,
+  onValueChange,
+}: PickerProps) {
+  return (
+    <input
+      type={mode}
+      aria-label={accessibilityLabel}
+      value={written(mode, value)}
+      onChange={(event) => report(onValueChange, picked(mode, event.currentTarget.value, value))}
+    />
+  );
+}
+
 function written(mode: Mode, value: Date) {
   return mode === "time"
     ? `${pad(value.getHours())}:${pad(value.getMinutes())}`
@@ -42,22 +58,6 @@ function input(mode: Mode, value: Date, label: string) {
   field.value = written(mode, value);
   field.setAttribute("aria-label", label);
   return field;
-}
-
-export default function DateTimePicker({
-  mode = "date",
-  value,
-  accessibilityLabel,
-  onValueChange,
-}: PickerProps) {
-  return (
-    <input
-      type={mode}
-      aria-label={accessibilityLabel}
-      value={written(mode, value)}
-      onChange={(event) => report(onValueChange, picked(mode, event.currentTarget.value, value))}
-    />
-  );
 }
 
 export const DateTimePickerAndroid = {

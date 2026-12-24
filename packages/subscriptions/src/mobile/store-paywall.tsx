@@ -48,6 +48,13 @@ export interface StorePaywallProps {
   onSubscribed?: () => void;
 }
 
+export function StorePaywall({ session, variables, ...paywall }: StorePaywallProps) {
+  if (!session || !variables) {
+    return <Loading label={paywall.translate("app.title", { date: "" })} />;
+  }
+  return <AccountPaywall {...paywall} account={purchasesUserId(session)} variables={variables} />;
+}
+
 function AccountHeader({ button }: { button: ReactNode }) {
   if (!useFirstInStack()) return null;
   return (
@@ -55,13 +62,6 @@ function AccountHeader({ button }: { button: ReactNode }) {
       <StepRow left={button} />
     </FloatingHeader>
   );
-}
-
-export function StorePaywall({ session, variables, ...paywall }: StorePaywallProps) {
-  if (!session || !variables) {
-    return <Loading label={paywall.translate("app.title", { date: "" })} />;
-  }
-  return <AccountPaywall {...paywall} account={purchasesUserId(session)} variables={variables} />;
 }
 
 function AccountPaywall({

@@ -55,6 +55,130 @@ interface ItemFormProps {
   onClose: () => void;
 }
 
+export function ItemForm(props: ItemFormProps) {
+  const { update, list, item, name, changedElsewhere, another, onAnotherChange, onClose } = props;
+  const { t } = useLanguage();
+  const formElement = useRef<HTMLFormElement>(null);
+  useShortcut("mod+s", () => formElement.current?.requestSubmit(), { layer: formElement });
+  const duplication = useDuplicateItem();
+  const { form, failure } = useItemForm(props);
+  const edited = useSelector(form.store, (state) => !state.isDefaultValue);
+  useUnsaved((edited || Boolean(name)) && !update.isPending, props.setUnsaved);
+  const files = useAttachFiles(list.id);
+  const { dropping, ...incomingFiles } = useIncomingFiles(
+    item === undefined ? undefined : (incoming) => void files.attach(item.id, attachable(incoming)),
+  );
+  return (
+    <form
+      ref={formElement}
+      noValidate
+      {...incomingFiles}
+      onSubmit={(event) => {
+        event.preventDefault();
+        void form.handleSubmit();
+      }}
+      className="grid gap-5"
+    >
+      {changedElsewhere ? (
+        <p role="alert" className="text-sm text-destructive">
+          {t("list.itemChanged")}
+        </p>
+      ) : null}
+      <form.Field name="name">
+        {(field) => (
+          <TextField
+            label={t("editItem.name")}
+            type="name"
+            autoComplete="off"
+            value={field.state.value}
+            onChange={field.handleChange}
+            error={hasError(field.state.meta) ? t("lists.invalidName") : undefined}
+            focusOnMount
+          />
+        )}
+      </form.Field>
+      <form.Field name="notes">
+        {(field) => (
+          <Field>
+            <FieldLabel htmlFor="item-notes">{t("editItem.notes")}</FieldLabel>
+            <Textarea
+              id="item-notes"
+              className="rounded-lg"
+              name={field.name}
+              value={field.state.value}
+              maxLength={limits.notesLength}
+              onChange={(event) => field.handleChange(event.currentTarget.value)}
+              onBlur={field.handleBlur}
+            />
+          </Field>
+        )}
+      </form.Field>
+      <form.Field name="url">
+        {(field) => (
+          <TextField
+            label={t("editItem.link")}
+            type="url"
+            autoComplete="off"
+            placeholder="https://"
+            value={field.state.value}
+            onChange={field.handleChange}
+            error={hasError(field.state.meta) ? t("editItem.invalidUrl") : undefined}
+          />
+        )}
+      </form.Field>
+      <TagChoice form={form} list={list} />
+      {list.kind === "multi" ? (
+        <form.Field name="kind">
+          {(field) => (
+            <RadioChoice
+              label={t("list.itemKind")}
+              value={field.state.value}
+              options={itemKinds.map((value) => ({ value, label: t(`try.kind.${value}`) }))}
+              onValueChange={field.handleChange}
+            />
+          )}
+        </form.Field>
+      ) : null}
+      <KindFields form={form} />
+      {item === undefined ? null : (
+        <ItemAttachments list={list} itemId={item.id} files={files} dropping={dropping} />
+      )}
+      {item === undefined ? (
+        <SwitchField
+          label={t("editItem.createAnother")}
+          checked={another}
+          onCheckedChange={onAnotherChange}
+        />
+      ) : null}
+      {failure && !changedElsewhere ? (
+        <p role="alert" className="text-sm text-destructive">
+          {t(saveFailure(failure))}
+        </p>
+      ) : null}
+      <DialogFooter className="flex-row items-center">
+        {item === undefined ? null : (
+          <CopyOrDelete
+            list={list}
+            item={item}
+            duplication={duplication}
+            onLeave={props.onLeave}
+            onClose={onClose}
+          />
+        )}
+        <Button
+          type="submit"
+          className="ml-auto"
+          aria-label={item === undefined ? t("editItem.create") : undefined}
+          disabled={duplication.isPending}
+          loading={update.isPending}
+        >
+          {item === undefined ? t("try.add") : t("list.save")}
+        </Button>
+      </DialogFooter>
+    </form>
+  );
+}
+
 function useItemForm({
   update,
   list,
@@ -282,129 +406,5 @@ function CopyOrDelete({
         onConfirm={duplicate}
       />
     </div>
-  );
-}
-
-export function ItemForm(props: ItemFormProps) {
-  const { update, list, item, name, changedElsewhere, another, onAnotherChange, onClose } = props;
-  const { t } = useLanguage();
-  const formElement = useRef<HTMLFormElement>(null);
-  useShortcut("mod+s", () => formElement.current?.requestSubmit(), { layer: formElement });
-  const duplication = useDuplicateItem();
-  const { form, failure } = useItemForm(props);
-  const edited = useSelector(form.store, (state) => !state.isDefaultValue);
-  useUnsaved((edited || Boolean(name)) && !update.isPending, props.setUnsaved);
-  const files = useAttachFiles(list.id);
-  const { dropping, ...incomingFiles } = useIncomingFiles(
-    item === undefined ? undefined : (incoming) => void files.attach(item.id, attachable(incoming)),
-  );
-  return (
-    <form
-      ref={formElement}
-      noValidate
-      {...incomingFiles}
-      onSubmit={(event) => {
-        event.preventDefault();
-        void form.handleSubmit();
-      }}
-      className="grid gap-5"
-    >
-      {changedElsewhere ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t("list.itemChanged")}
-        </p>
-      ) : null}
-      <form.Field name="name">
-        {(field) => (
-          <TextField
-            label={t("editItem.name")}
-            type="name"
-            autoComplete="off"
-            value={field.state.value}
-            onChange={field.handleChange}
-            error={hasError(field.state.meta) ? t("lists.invalidName") : undefined}
-            focusOnMount
-          />
-        )}
-      </form.Field>
-      <form.Field name="notes">
-        {(field) => (
-          <Field>
-            <FieldLabel htmlFor="item-notes">{t("editItem.notes")}</FieldLabel>
-            <Textarea
-              id="item-notes"
-              className="rounded-lg"
-              name={field.name}
-              value={field.state.value}
-              maxLength={limits.notesLength}
-              onChange={(event) => field.handleChange(event.currentTarget.value)}
-              onBlur={field.handleBlur}
-            />
-          </Field>
-        )}
-      </form.Field>
-      <form.Field name="url">
-        {(field) => (
-          <TextField
-            label={t("editItem.link")}
-            type="url"
-            autoComplete="off"
-            placeholder="https://"
-            value={field.state.value}
-            onChange={field.handleChange}
-            error={hasError(field.state.meta) ? t("editItem.invalidUrl") : undefined}
-          />
-        )}
-      </form.Field>
-      <TagChoice form={form} list={list} />
-      {list.kind === "multi" ? (
-        <form.Field name="kind">
-          {(field) => (
-            <RadioChoice
-              label={t("list.itemKind")}
-              value={field.state.value}
-              options={itemKinds.map((value) => ({ value, label: t(`try.kind.${value}`) }))}
-              onValueChange={field.handleChange}
-            />
-          )}
-        </form.Field>
-      ) : null}
-      <KindFields form={form} />
-      {item === undefined ? null : (
-        <ItemAttachments list={list} itemId={item.id} files={files} dropping={dropping} />
-      )}
-      {item === undefined ? (
-        <SwitchField
-          label={t("editItem.createAnother")}
-          checked={another}
-          onCheckedChange={onAnotherChange}
-        />
-      ) : null}
-      {failure && !changedElsewhere ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t(saveFailure(failure))}
-        </p>
-      ) : null}
-      <DialogFooter className="flex-row items-center">
-        {item === undefined ? null : (
-          <CopyOrDelete
-            list={list}
-            item={item}
-            duplication={duplication}
-            onLeave={props.onLeave}
-            onClose={onClose}
-          />
-        )}
-        <Button
-          type="submit"
-          className="ml-auto"
-          aria-label={item === undefined ? t("editItem.create") : undefined}
-          disabled={duplication.isPending}
-          loading={update.isPending}
-        >
-          {item === undefined ? t("try.add") : t("list.save")}
-        </Button>
-      </DialogFooter>
-    </form>
   );
 }

@@ -97,41 +97,6 @@ type TextFieldProps = {
   | { keyboard?: Exclude<Keyboard, "password">; forgotPassword?: never }
 );
 
-function returnKey(
-  lines: Lines,
-  onSubmit: (() => void) | undefined,
-  next: RefObject<TextInputInstance | null> | undefined,
-) {
-  if (lines === "paragraph")
-    return {
-      submitBehavior: "newline",
-      returnKeyType: "default",
-      onSubmitEditing: onSubmit,
-    } as const;
-  if (next) {
-    return {
-      submitBehavior: "submit",
-      returnKeyType: "next",
-      onSubmitEditing: () => (next.current ? next.current.focus() : onSubmit?.()),
-    } as const;
-  }
-  return {
-    submitBehavior: onSubmit ? "submit" : "blurAndSubmit",
-    returnKeyType: onSubmit && lines === "note" ? "send" : "done",
-    onSubmitEditing: onSubmit,
-  } as const;
-}
-
-function FieldProblem({ text, focused }: { text: string; focused: boolean }) {
-  const [height, setHeight] = useState(0);
-  useKeepRoomAboveKeyboard(focused && height > 0 ? height + problemGap : 0);
-  return (
-    <View onLayout={(event) => setHeight(event.nativeEvent.layout.height)}>
-      <Text variant="error">{text}</Text>
-    </View>
-  );
-}
-
 export function TextField({
   label,
   value,
@@ -197,6 +162,41 @@ export function TextField({
           <LinkLook label={forgotPassword.label} onPress={forgotPassword.onPress} padded />
         </View>
       ) : null}
+    </View>
+  );
+}
+
+function returnKey(
+  lines: Lines,
+  onSubmit: (() => void) | undefined,
+  next: RefObject<TextInputInstance | null> | undefined,
+) {
+  if (lines === "paragraph")
+    return {
+      submitBehavior: "newline",
+      returnKeyType: "default",
+      onSubmitEditing: onSubmit,
+    } as const;
+  if (next) {
+    return {
+      submitBehavior: "submit",
+      returnKeyType: "next",
+      onSubmitEditing: () => (next.current ? next.current.focus() : onSubmit?.()),
+    } as const;
+  }
+  return {
+    submitBehavior: onSubmit ? "submit" : "blurAndSubmit",
+    returnKeyType: onSubmit && lines === "note" ? "send" : "done",
+    onSubmitEditing: onSubmit,
+  } as const;
+}
+
+function FieldProblem({ text, focused }: { text: string; focused: boolean }) {
+  const [height, setHeight] = useState(0);
+  useKeepRoomAboveKeyboard(focused && height > 0 ? height + problemGap : 0);
+  return (
+    <View onLayout={(event) => setHeight(event.nativeEvent.layout.height)}>
+      <Text variant="error">{text}</Text>
     </View>
   );
 }

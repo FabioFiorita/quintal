@@ -11,6 +11,15 @@ const packing = starterLists.packing;
 const beat = 900;
 const strokes = packing.items.length;
 
+export function PromiseLoop() {
+  const round = useLoop(beat * (strokes + 1) + 2400);
+  return (
+    <div aria-hidden inert>
+      <PackingRound key={round} />
+    </div>
+  );
+}
+
 function PackingRound() {
   const { t } = useLanguage();
   const words = starterListWords(t);
@@ -37,14 +46,5 @@ function PackingRound() {
         })}
       </ul>
     </ScenePanel>
-  );
-}
-
-export function PromiseLoop() {
-  const round = useLoop(beat * (strokes + 1) + 2400);
-  return (
-    <div aria-hidden inert>
-      <PackingRound key={round} />
-    </div>
   );
 }

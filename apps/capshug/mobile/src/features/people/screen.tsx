@@ -17,34 +17,6 @@ import { loadProblem } from "../medicines/problems.ts";
 import { useTrackingAccess } from "../paywall/gate.ts";
 import { PersonAvatar } from "./person-badge.tsx";
 
-function PersonRow({
-  label,
-  count,
-  onPress,
-}: {
-  label: string;
-  count: number;
-  onPress?: () => void;
-}) {
-  const { t } = useLanguage();
-  const detail =
-    count === 0
-      ? t("people.none")
-      : count === 1
-        ? t("today.laterOne")
-        : t("today.laterMany", { number: count });
-  return (
-    <Row label={`${label}, ${detail}`} onPress={onPress}>
-      <PersonAvatar label={label} />
-      <View className="min-w-0 flex-1 gap-0.5 py-2 pl-1">
-        <Text>{label}</Text>
-        <Text variant="quiet">{detail}</Text>
-      </View>
-      {onPress ? <Icon name="next" size={18} tone="quiet" /> : null}
-    </Row>
-  );
-}
-
 export function PeopleScreen() {
   const { t } = useLanguage();
   const router = useRouter();
@@ -93,5 +65,33 @@ export function PeopleScreen() {
         <Text variant="quiet">{t("people.limitReached", { max: limits.peoplePerAccount })}</Text>
       )}
     </ActionScreen>
+  );
+}
+
+function PersonRow({
+  label,
+  count,
+  onPress,
+}: {
+  label: string;
+  count: number;
+  onPress?: () => void;
+}) {
+  const { t } = useLanguage();
+  const detail =
+    count === 0
+      ? t("people.none")
+      : count === 1
+        ? t("today.laterOne")
+        : t("today.laterMany", { number: count });
+  return (
+    <Row label={`${label}, ${detail}`} onPress={onPress}>
+      <PersonAvatar label={label} />
+      <View className="min-w-0 flex-1 gap-0.5 py-2 pl-1">
+        <Text>{label}</Text>
+        <Text variant="quiet">{detail}</Text>
+      </View>
+      {onPress ? <Icon name="next" size={18} tone="quiet" /> : null}
+    </Row>
   );
 }

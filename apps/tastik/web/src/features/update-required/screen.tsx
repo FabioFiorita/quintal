@@ -17,25 +17,6 @@ export interface UpdateRequiredServices {
   openInBrowser: (url: string) => void;
 }
 
-function WayOut() {
-  const { t } = useLanguage();
-  const signOut = useSignOut();
-  return (
-    <div className="flex flex-wrap justify-center gap-1">
-      <Button
-        variant="ghost"
-        type="button"
-        className="text-muted-foreground"
-        loading={signOut.isPending}
-        onClick={() => signOut.mutate()}
-      >
-        {t("app.signOut")}
-      </Button>
-      <DeleteAccount triggerVariant="ghost" afterLeaving={() => undefined} />
-    </div>
-  );
-}
-
 export function UpdateRequiredScreen({ gate, openInBrowser }: UpdateRequiredServices) {
   const { t, locale } = useLanguage();
   const signedIn = Boolean(useSession().data);
@@ -54,5 +35,24 @@ export function UpdateRequiredScreen({ gate, openInBrowser }: UpdateRequiredServ
         </div>
       </AlertDialogContent>
     </AlertDialog>
+  );
+}
+
+function WayOut() {
+  const { t } = useLanguage();
+  const signOut = useSignOut();
+  return (
+    <div className="flex flex-wrap justify-center gap-1">
+      <Button
+        variant="ghost"
+        type="button"
+        className="text-muted-foreground"
+        loading={signOut.isPending}
+        onClick={() => signOut.mutate()}
+      >
+        {t("app.signOut")}
+      </Button>
+      <DeleteAccount triggerVariant="ghost" afterLeaving={() => undefined} />
+    </div>
   );
 }

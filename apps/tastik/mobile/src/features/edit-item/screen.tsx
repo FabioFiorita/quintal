@@ -28,26 +28,6 @@ interface Problem {
   readonly message: string;
 }
 
-function draftProblem(t: Translate, field: DraftProblem): Problem {
-  switch (field) {
-    case "name":
-      return { field, message: t("lists.invalidName") };
-    case "url":
-      return { field, message: t("editItem.invalidUrl") };
-    case "number":
-      return { field, message: t("error.invalidNumber") };
-  }
-}
-
-function saveMessage(problem: Problem | undefined) {
-  return problem?.field === "save" ? problem.message : undefined;
-}
-
-function saveProblem(t: Translate, error: unknown): Problem | undefined {
-  const message = changeProblem(t, error);
-  return message === undefined ? undefined : { field: "save", message };
-}
-
 export function EditItemScreen({ listId, itemId }: { listId: string; itemId: string }) {
   const { t } = useLanguage();
   const router = useRouter();
@@ -67,6 +47,26 @@ export function EditItemScreen({ listId, itemId }: { listId: string; itemId: str
   }
   if (!list.data || !item) return <Loading label={t("editItem.title")} />;
   return <EditItemForm item={item} listKind={list.data.kind} tags={list.data.tags} />;
+}
+
+function draftProblem(t: Translate, field: DraftProblem): Problem {
+  switch (field) {
+    case "name":
+      return { field, message: t("lists.invalidName") };
+    case "url":
+      return { field, message: t("editItem.invalidUrl") };
+    case "number":
+      return { field, message: t("error.invalidNumber") };
+  }
+}
+
+function saveMessage(problem: Problem | undefined) {
+  return problem?.field === "save" ? problem.message : undefined;
+}
+
+function saveProblem(t: Translate, error: unknown): Problem | undefined {
+  const message = changeProblem(t, error);
+  return message === undefined ? undefined : { field: "save", message };
 }
 
 function SideBySide({ children }: { children: readonly [ReactNode, ReactNode] }) {

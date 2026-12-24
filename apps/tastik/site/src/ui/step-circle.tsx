@@ -9,18 +9,6 @@ const fills = {
 
 type StepFill = keyof typeof fills;
 
-function Fill({ fill }: { fill: StepFill }) {
-  if (fill === "half") {
-    return (
-      <span className="absolute inset-0 overflow-hidden rounded-full">
-        <span className="absolute inset-y-0 left-0 w-1/2 bg-primary" />
-      </span>
-    );
-  }
-  if (fill === "full") return <CheckIcon className="size-3.5" />;
-  return null;
-}
-
 export function StepCircle({
   fill,
   label,
@@ -47,4 +35,16 @@ export function StepCircle({
       <Fill fill={fill} />
     </button>
   );
+}
+
+function Fill({ fill }: { fill: StepFill }) {
+  if (fill === "half") {
+    return (
+      <span className="absolute inset-0 overflow-hidden rounded-full">
+        <span className="absolute inset-y-0 left-0 w-1/2 bg-primary" />
+      </span>
+    );
+  }
+  if (fill === "full") return <CheckIcon className="size-3.5" />;
+  return null;
 }

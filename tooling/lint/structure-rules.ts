@@ -1,0 +1,99 @@
+import { memberName, nodeName, type Node, type Rule } from "./ast.ts";
+
+const componentName = /^[A-Z]/;
+const hookName = /^use[A-Z]/;
+
+function declaredFunction(statement: Node) {
+  const declaration =
+    statement.type === "ExportNamedDeclaration" || statement.type === "ExportDefaultDeclaration"
+      ? statement.declaration
+      : statement;
+  return declaration?.type === "FunctionDeclaration" ? declaration : undefined;
+}
+
+export const mainComponentFirst = {
+  create(context) {
+    return {
+      Program(node) {
+        const functions = node.body.flatMap((statement) => {
+          const declaration = declaredFunction(statement);
+          const name = declaration?.id?.name;
+          return declaration && name !== undefined
+            ? [{ declaration, name, exported: declaration !== statement }]
+            : [];
+        });
+        const exported = functions.filter(
+          (entry) => entry.exported && componentName.test(entry.name),
+        );
+        const [main] = exported;
+        if (!main || exported.length > 1) return;
+        const [first] = functions;
+        if (!first || first.exported) return;
+        context.report({
+          node: first.declaration,
+          message: `Put ${main.name}, the component this file is named for, above its private parts. Whoever opens the file, person or agent, then reads what it does first, and ${first.name} and the other parts follow in the order ${main.name} uses them.`,
+        });
+      },
+    };
+  },
+} satisfies Rule;
+
+export const maximumHooks = 12;
+
+export const componentHooks = {
+  create(context) {
+    const open: { node: Node; name: string; hooks: number }[] = [];
+    return {
+      FunctionDeclaration(node) {
+        const name = node.id?.name;
+        if (name !== undefined && componentName.test(name)) open.push({ node, name, hooks: 0 });
+      },
+      CallExpression(node) {
+        const current = open.at(-1);
+        const callee = nodeName(node.callee) ?? memberName(node.callee);
+        if (current && callee !== undefined && hookName.test(callee)) current.hooks += 1;
+      },
+      "FunctionDeclaration:exit"(node) {
+        if (open.at(-1)?.node !== node) return;
+        const { name, hooks } = open.pop()!;
+        if (hooks <= maximumHooks) return;
+        context.report({
+          node,
+          message: `${name} calls ${hooks} hooks, and ${maximumHooks} is the most one component may call. It is doing several jobs. Give each job its own hook or component, named for what it does, in a file beside this one, and let ${name} put them together.`,
+        });
+      },
+    };
+  },
+} satisfies Rule;
+
+const arithmetic = new Set(["+", "-"]);
+const versionMessage =
+  "Read the version from what the server or @<product>/client answered. When a version changes is the server's rule, and a screen that adds to it by hand goes wrong the day that rule changes. Put the calculation in the product's client or contracts, next to the rule.";
+
+function isVersion(node: Node) {
+  return (nodeName(node) ?? memberName(node)) === "version";
+}
+
+export const noVersionMath = {
+  create(context) {
+    return {
+      BinaryExpression(node) {
+        if (!arithmetic.has(node.operator)) return;
+        if (isVersion(node.left) || isVersion(node.right))
+          context.report({ node, message: versionMessage });
+      },
+      UpdateExpression(node) {
+        if (isVersion(node.argument)) context.report({ node, message: versionMessage });
+      },
+    };
+  },
+} satisfies Rule;
+
+export default {
+  meta: { name: "structure-rules" },
+  rules: {
+    "main-component-first": mainComponentFirst,
+    "component-hooks": componentHooks,
+    "no-version-math": noVersionMath,
+  },
+};

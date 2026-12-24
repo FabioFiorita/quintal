@@ -22,99 +22,6 @@ import { useDictationField } from "../dictation/field.tsx";
 import { useAdditionUndo } from "./addition-undo.tsx";
 import { aiFailure, saveFailure } from "../saving.ts";
 
-function useSmartAdding(
-  listId: string,
-  tagId: string | undefined,
-  onAdded: (items: readonly Item[]) => void,
-) {
-  const smartAdd = useSmartAddItems();
-  const tagging = useBulkItems();
-
-  function tag(items: readonly Item[], tagId: string) {
-    const change = { action: "tag", itemIds: items.map((item) => item.id), tagId } as const;
-    tagging.mutate(
-      { listId, change },
-      {
-        onSuccess: (detail) =>
-          onAdded(
-            items.map((created) => {
-              if (created.tagId === tagId) return created;
-              const tagged = detail.items.find((item) => item.id === created.id);
-              return {
-                ...created,
-                version: created.version + 1,
-                updatedAt: tagged?.updatedAt ?? created.updatedAt,
-              };
-            }),
-          ),
-      },
-    );
-  }
-
-  function send(note: string, onSent: () => void) {
-    smartAdd.mutate(
-      { listId, note },
-      {
-        onSuccess: ({ items }) => {
-          onSent();
-          if (items.length === 0) return;
-          if (tagId === undefined) onAdded(items);
-          else tag(items, tagId);
-        },
-      },
-    );
-  }
-
-  return { ...smartAdd, send };
-}
-
-function SmartAddNotice({
-  problem,
-  result,
-}: {
-  problem: string | undefined;
-  result: ReturnType<typeof useSmartAddItems>["data"];
-}) {
-  const { t, locale } = useLanguage();
-  if (problem !== undefined) {
-    return (
-      <p role="alert" className="text-sm text-destructive">
-        {problem}
-      </p>
-    );
-  }
-  if (!result?.fallback && !result?.cut) return null;
-  return (
-    <p role="status" className="text-sm text-muted-foreground">
-      {result.fallback
-        ? t("smartAdd.asOneItem")
-        : t("smartAdd.cut", { number: numbers(locale)(limits.smartAddItems) })}
-    </p>
-  );
-}
-
-function FailedAddition({ creation }: { creation: ReturnType<typeof useQuickAdd> }) {
-  const { t } = useLanguage();
-  const { failed } = creation;
-  if (!failed) return null;
-  return (
-    <div className="flex flex-wrap items-center gap-2 px-4 pb-2 text-sm">
-      <div className="min-w-0 flex-1 basis-48">
-        <p className="truncate">{failed.variables.item.name}</p>
-        <p role="alert" className="text-destructive">
-          {t(saveFailure(failed.error))}
-        </p>
-      </div>
-      <Button size="sm" onClick={creation.retry}>
-        {t("app.retry")}
-      </Button>
-      <Button size="sm" variant="ghost" onClick={creation.dismiss}>
-        {t("app.close")}
-      </Button>
-    </div>
-  );
-}
-
 export function AddItemForm({
   listId,
   listKind,
@@ -291,5 +198,98 @@ export function AddItemForm({
       {undo.toast}
       {consent.dialog}
     </>
+  );
+}
+
+function useSmartAdding(
+  listId: string,
+  tagId: string | undefined,
+  onAdded: (items: readonly Item[]) => void,
+) {
+  const smartAdd = useSmartAddItems();
+  const tagging = useBulkItems();
+
+  function tag(items: readonly Item[], tagId: string) {
+    const change = { action: "tag", itemIds: items.map((item) => item.id), tagId } as const;
+    tagging.mutate(
+      { listId, change },
+      {
+        onSuccess: (detail) =>
+          onAdded(
+            items.map((created) => {
+              if (created.tagId === tagId) return created;
+              const tagged = detail.items.find((item) => item.id === created.id);
+              return {
+                ...created,
+                version: created.version + 1,
+                updatedAt: tagged?.updatedAt ?? created.updatedAt,
+              };
+            }),
+          ),
+      },
+    );
+  }
+
+  function send(note: string, onSent: () => void) {
+    smartAdd.mutate(
+      { listId, note },
+      {
+        onSuccess: ({ items }) => {
+          onSent();
+          if (items.length === 0) return;
+          if (tagId === undefined) onAdded(items);
+          else tag(items, tagId);
+        },
+      },
+    );
+  }
+
+  return { ...smartAdd, send };
+}
+
+function SmartAddNotice({
+  problem,
+  result,
+}: {
+  problem: string | undefined;
+  result: ReturnType<typeof useSmartAddItems>["data"];
+}) {
+  const { t, locale } = useLanguage();
+  if (problem !== undefined) {
+    return (
+      <p role="alert" className="text-sm text-destructive">
+        {problem}
+      </p>
+    );
+  }
+  if (!result?.fallback && !result?.cut) return null;
+  return (
+    <p role="status" className="text-sm text-muted-foreground">
+      {result.fallback
+        ? t("smartAdd.asOneItem")
+        : t("smartAdd.cut", { number: numbers(locale)(limits.smartAddItems) })}
+    </p>
+  );
+}
+
+function FailedAddition({ creation }: { creation: ReturnType<typeof useQuickAdd> }) {
+  const { t } = useLanguage();
+  const { failed } = creation;
+  if (!failed) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-2 px-4 pb-2 text-sm">
+      <div className="min-w-0 flex-1 basis-48">
+        <p className="truncate">{failed.variables.item.name}</p>
+        <p role="alert" className="text-destructive">
+          {t(saveFailure(failed.error))}
+        </p>
+      </div>
+      <Button size="sm" onClick={creation.retry}>
+        {t("app.retry")}
+      </Button>
+      <Button size="sm" variant="ghost" onClick={creation.dismiss}>
+        {t("app.close")}
+      </Button>
+    </div>
   );
 }

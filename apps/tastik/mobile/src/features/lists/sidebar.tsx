@@ -28,18 +28,6 @@ type SidebarEntry =
   | { readonly key: string; readonly list: List }
   | { readonly key: string; readonly result: SearchResult };
 
-function useOpenInPlace({ openListId, onOpened }: OpenedInPlace) {
-  const router = useRouter();
-  return (listId: string, tag?: string) => {
-    onOpened();
-    if (openListId === undefined) {
-      router.navigate({ pathname: "/lists/[listId]", params: { listId, tag } });
-    } else if (openListId !== listId || tag !== undefined) {
-      router.setParams({ listId, tag, started: undefined, add: undefined });
-    }
-  };
-}
-
 export function ListsSidebar(opened: OpenedInPlace) {
   const { t } = useLanguage();
   const lists = useLists().data ?? [];
@@ -125,6 +113,18 @@ export function ListsSidebar(opened: OpenedInPlace) {
       />
     </>
   );
+}
+
+function useOpenInPlace({ openListId, onOpened }: OpenedInPlace) {
+  const router = useRouter();
+  return (listId: string, tag?: string) => {
+    onOpened();
+    if (openListId === undefined) {
+      router.navigate({ pathname: "/lists/[listId]", params: { listId, tag } });
+    } else if (openListId !== listId || tag !== undefined) {
+      router.setParams({ listId, tag, started: undefined, add: undefined });
+    }
+  };
 }
 
 function FoundRow({ result, ...opened }: OpenedInPlace & { result: SearchResult }) {

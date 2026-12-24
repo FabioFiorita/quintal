@@ -2,30 +2,6 @@ import { Pressable, View } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { addDays, Button, DateField, Icon, useLanguage } from "../../ui/index.ts";
 
-function DayStep({
-  label,
-  earlier,
-  onPress,
-}: {
-  label: string;
-  earlier: boolean;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      hitSlop={10}
-      onPress={onPress}
-      className="size-10 items-center justify-center rounded-4xl active:bg-muted"
-    >
-      <View className={earlier ? "rotate-180" : ""}>
-        <Icon name="next" size={22} />
-      </View>
-    </Pressable>
-  );
-}
-
 export function DayBar({
   date,
   today,
@@ -61,5 +37,29 @@ export function DayBar({
         <Button kind="secondary" label={t("history.today")} onPress={() => stepTo(today)} />
       </View>
     </View>
+  );
+}
+
+function DayStep({
+  label,
+  earlier,
+  onPress,
+}: {
+  label: string;
+  earlier: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      hitSlop={10}
+      onPress={onPress}
+      className="size-10 items-center justify-center rounded-4xl active:bg-muted"
+    >
+      <View className={earlier ? "rotate-180" : ""}>
+        <Icon name="next" size={22} />
+      </View>
+    </Pressable>
   );
 }
