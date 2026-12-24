@@ -110,6 +110,11 @@ new build first. `build:ios` refuses to start when the entitlements differ from
 `tooling/release/apple-app-ids.ts`; an entitlement the App ID lacks waits for the owner to enable it in the
 Apple Developer portal. Set up iOS credentials with `secret expo -- pnpm credentials:ios`.
 
+## Launch day
+
+A site says its iPhone app is coming soon until `onAppStore` is `true` in `apps/<product>/site/src/site.ts`.
+Once the new version is live on the App Store, set it for that product, merge and release its site.
+
 ## Report
 
 For each surface: done or skipped, the version and commit now live, the checks that ran, the workflow run

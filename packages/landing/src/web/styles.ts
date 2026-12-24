@@ -16,6 +16,8 @@ export const primaryAction = buttonVariants({
   className: "h-12 px-6 text-base font-semibold shadow-sm shadow-primary/20",
 });
 
+export const comingSoon = "w-fit rounded-full bg-primary/12 px-4 py-2 font-semibold text-selected";
+
 export const secondaryAction = buttonVariants({
   variant: "outline",
   size: "lg",

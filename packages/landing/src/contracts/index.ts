@@ -1,4 +1,4 @@
-export type { LandingAction, PlansCopy, Question } from "./copy.ts";
+export type { ComingSoon, LandingAction, LandingOffer, PlansCopy, Question } from "./copy.ts";
 export {
   callToActionPlaces,
   defineSiteEvents,

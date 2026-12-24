@@ -1,6 +1,7 @@
 import { homeMarkdown } from "@quintal/landing/pages";
 import { sitePath } from "@tastik/i18n/site";
 import { translator, type Locale, itemPrices, numbers } from "@tastik/i18n";
+import { onAppStore } from "../../site.ts";
 import { landing } from "../home/landing.ts";
 import { choiceKinds, examples, listChoices } from "../try-a-list/examples.ts";
 import { listTotal } from "@tastik/contracts";
@@ -37,10 +38,10 @@ function example(heading: string, list: List, locale: Locale): string {
   ].join("\n");
 }
 
-export function homePage(locale: Locale, origin: URL): string {
+export function homePage(locale: Locale, origin: URL, released = onAppStore): string {
   const t = translator(locale);
   const seeds = examples(t);
-  const { start, elsewhere, note, plans, questions } = landing(locale);
+  const { start, elsewhere, note, plans, questions } = landing(locale, released);
   return homeMarkdown({
     origin,
     locale,

@@ -1,6 +1,7 @@
 import { cn } from "cn";
-import type { CallToActionPlace, LandingAction } from "../contracts/index.ts";
-import { primaryAction, secondaryAction } from "./styles.ts";
+import type { CallToActionPlace, LandingOffer } from "../contracts/index.ts";
+import { PrimaryOffer } from "./offer.tsx";
+import { secondaryAction } from "./styles.ts";
 
 export function Actions({
   place,
@@ -10,8 +11,8 @@ export function Actions({
   centered = false,
 }: {
   place: CallToActionPlace;
-  primary: LandingAction;
-  secondary?: readonly LandingAction[];
+  primary: LandingOffer;
+  secondary?: readonly LandingOffer[];
   note: string;
   centered?: boolean;
 }) {
@@ -20,28 +21,32 @@ export function Actions({
       <div
         className={cn("grid gap-2.5", centered ? "justify-items-center" : "justify-items-start")}
       >
-        <a
-          className={cn(primaryAction, "w-full sm:w-auto")}
-          href={primary.href}
-          data-primary=""
-          data-call-to-action={place}
-          data-action={primary.action}
-        >
-          {primary.label}
-        </a>
+        <PrimaryOffer place={place} offer={primary} className="w-full sm:w-auto" />
         {secondary.length > 0 ? (
           <div className="flex w-full flex-wrap justify-center gap-2.5 sm:w-auto">
-            {secondary.map((action) => (
-              <a
-                key={action.action}
-                className={cn(secondaryAction, "max-sm:grow max-sm:px-3 max-sm:text-[15px]")}
-                href={action.href}
-                data-call-to-action={place}
-                data-action={action.action}
-              >
-                {action.label}
-              </a>
-            ))}
+            {secondary.map((offer) =>
+              offer.href === undefined ? (
+                <p
+                  key={offer.label}
+                  className={cn(
+                    "w-full text-sm font-semibold text-selected",
+                    centered && "text-center",
+                  )}
+                >
+                  {offer.label}
+                </p>
+              ) : (
+                <a
+                  key={offer.label}
+                  className={cn(secondaryAction, "max-sm:grow max-sm:px-3 max-sm:text-[15px]")}
+                  href={offer.href}
+                  data-call-to-action={place}
+                  data-action={offer.action}
+                >
+                  {offer.label}
+                </a>
+              ),
+            )}
           </div>
         ) : null}
       </div>

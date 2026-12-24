@@ -5,7 +5,7 @@ import { appStoreUrl, siteFooterLinks, sitePath, type SitePage } from "@capshug/
 import "../styles/site.css";
 import { translator, type Locale } from "@capshug/i18n";
 import { structuredData } from "../features/for-assistants/structured-data.ts";
-import { siteUrl } from "../site.ts";
+import { onAppStore, siteUrl } from "../site.ts";
 
 interface Props {
   locale: Locale;
@@ -30,7 +30,7 @@ const t = translator(locale);
   icon={{ type: "image/png", href: "/favicon.png" }}
   touchIcon="/capshug-icon.png"
   themeColor={{ light: "#fbf8ff", dark: "#140f21" }}
-  appStoreId="1580757092"
+  appStoreId={onAppStore ? "1580757092" : undefined}
   translate={t}
   footerLinks={siteFooterLinks(locale).map(({ label, path }) => ({ label: t(label), path }))}
 >
@@ -43,13 +43,15 @@ const t = translator(locale);
     <img class="size-8 rounded-lg" src="/favicon.png" alt="" width="32" height="32" />
     Capshug
   </a>
-  <a
-    slot="header-action"
-    class={`${buttonVariants({ variant: "outline", size: "lg" })} max-sm:hidden`}
-    href={appStoreUrl}
-  >
-    {t("nav.download")}
-  </a>
+  {onAppStore ? (
+    <a
+      slot="header-action"
+      class={`${buttonVariants({ variant: "outline", size: "lg" })} max-sm:hidden`}
+      href={appStoreUrl}
+    >
+      {t("nav.download")}
+    </a>
+  ) : null}
   <slot />
   <Fragment slot="after">
     <slot name="after" />

@@ -18,14 +18,28 @@ describe("the pages for AI assistants", () => {
     );
   });
 
-  it("links each language, the App Store, the prices and the privacy page in llms.txt", () => {
+  it("links each language, the prices and the privacy page in llms.txt", () => {
     const text = assistantSummary(site);
     expect(text).toContain("https://capshug.fabiofiorita.com/index.md");
     expect(text).toContain("https://capshug.fabiofiorita.com/pt-BR.md");
-    expect(text).toContain("https://apps.apple.com/app/id1580757092");
     expect(text).toContain("$19.99 a year (R$ 79,99 in Brazil)");
     expect(text).toContain("$3.99 a month (R$ 19,90 in Brazil)");
     expect(text).toContain("https://capshug.fabiofiorita.com/privacy");
     expect(text).toContain("support@capshug.fabiofiorita.com");
+  });
+
+  it("links the App Store once the app is out, and says it's coming soon until then", () => {
+    const store = "https://apps.apple.com/app/id1580757092";
+    expect(assistantSummary(site, true)).toContain(store);
+    expect(homePage("en", site, true)).toContain(`[Download on the App Store](${store})`);
+    for (const text of [
+      assistantSummary(site, false),
+      homePage("en", site, false),
+      homePage("pt-BR", site, false),
+    ])
+      expect(text).not.toContain("apps.apple.com");
+    expect(assistantSummary(site, false)).toContain("coming soon to the App Store");
+    expect(homePage("en", site, false)).toContain("Coming soon to the App Store");
+    expect(homePage("pt-BR", site, false)).toContain("Em breve na App Store");
   });
 });

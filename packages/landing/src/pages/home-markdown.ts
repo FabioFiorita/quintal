@@ -1,7 +1,7 @@
 import {
   otherLocale,
   siteLocales,
-  type LandingAction,
+  type LandingOffer,
   type PlansCopy,
   type Question,
   type SiteLocale,
@@ -51,7 +51,7 @@ export function homeMarkdown({
   origin: URL;
   locale: SiteLocale;
   translate: (key: HomeKey) => string;
-  actions: readonly LandingAction[];
+  actions: readonly LandingOffer[];
   note: string;
   sections: readonly MarkdownSection[];
   plans: PlansCopy;
@@ -61,7 +61,9 @@ export function homeMarkdown({
   links: readonly { label: string; path: string }[];
 }): string {
   const link = (label: string, path: string) => `[${label}](${new URL(path, origin).href})`;
-  const actionLinks = actions.map(({ label, href }) => link(label, href));
+  const actionLinks = actions.map(({ label, href }) =>
+    href === undefined ? label : link(label, href),
+  );
   return [
     `# ${translate("meta.title")}`,
     "",

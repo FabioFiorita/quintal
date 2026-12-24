@@ -3,19 +3,18 @@ import { appStoreUrl, sitePath } from "@capshug/i18n/site";
 import {
   plansCopy,
   yearlyPerMonth,
-  type LandingAction,
+  type LandingOffer,
   type Question,
 } from "@quintal/landing/contracts";
 import type { CallToAction } from "../../integrations/analytics/events.ts";
+import { onAppStore } from "../../site.ts";
 
-export function landing(locale: Locale) {
+export function landing(locale: Locale, released = onAppStore) {
   const t = translator(locale);
   const price = pricing(locale);
-  const download: LandingAction<CallToAction> = {
-    label: t("hero.download"),
-    href: appStoreUrl,
-    action: "app_store",
-  };
+  const download: LandingOffer<CallToAction> = released
+    ? { label: t("hero.download"), href: appStoreUrl, action: "app_store" }
+    : { label: t("soon.appStore") };
   const plans = plansCopy({
     translate: t,
     price: { ...price, yearlyPerMonth: yearlyPerMonth(locale, prices[locale]) },
@@ -44,5 +43,11 @@ export function landing(locale: Locale) {
     },
     { question: t("faq.cancel"), answer: t("faq.cancel.answer") },
   ];
-  return { download, note: t("landing.note"), plans, questions };
+  return {
+    download,
+    note: t("landing.note"),
+    plans,
+    questions,
+    finalLead: released ? t("final.lead") : undefined,
+  };
 }
