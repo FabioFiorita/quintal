@@ -245,8 +245,7 @@ export default {
   "privacy.services.stripe": "pagamentos na web",
   "privacy.services.anthropic": "IA, se você permitir",
   "privacy.services.posthog": "estatísticas de uso e erros",
-  "privacy.services.1":
-    "A maioria fica nos Estados Unidos. Cada uma recebe só o que precisa e tem que proteger seus dados.",
+  "privacy.services.1": "Cada empresa recebe só o que precisa e tem que proteger seus dados.",
   "privacy.services.2":
     "As estatísticas são anônimas e só me ajudam a melhorar o Tastik. Não há anúncios, e seus dados nunca são vendidos.",
   "privacy.rights.title": "Você decide",

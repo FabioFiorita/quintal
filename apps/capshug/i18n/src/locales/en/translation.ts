@@ -1338,8 +1338,7 @@ export default {
   "privacy.services.google": "sign-in",
   "privacy.services.anthropic": "AI, if you allow it",
   "privacy.services.posthog": "usage statistics and errors",
-  "privacy.services.1":
-    "Most are in the United States. Each gets only what it needs and has to protect your data.",
+  "privacy.services.1": "Each company gets only what it needs and has to protect your data.",
   "privacy.services.2":
     "The statistics are anonymous and only help me improve Capshug. There are no ads, and your data is never sold.",
   "privacy.rights.title": "You're in control",
