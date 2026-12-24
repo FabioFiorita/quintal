@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
 export interface Line {
   line: string;
@@ -8,19 +8,16 @@ export interface Line {
   end: number;
 }
 
-interface Alignment {
-  character_start_times_seconds: number[];
-  character_end_times_seconds: number[];
+interface Word {
+  text: string;
+  start: number;
+  end: number;
 }
 
 interface Silence {
   start: number;
   end: number;
 }
-
-const api = "https://api.elevenlabs.io/v1";
-const scheila = "cyD08lEy76q03ER1jZ7y";
-const separator = "\n\n";
 
 const pronunciations: Readonly<Record<string, string>> = {
   Capshug: '"/ˌkæps ˈhʌɡ/"',
@@ -40,16 +37,17 @@ function middle({ start, end }: Silence) {
 
 export function cutLines(
   lines: readonly string[],
-  { character_start_times_seconds: starts, character_end_times_seconds: ends }: Alignment,
+  words: readonly Word[],
   silences: readonly Silence[],
 ): Line[] {
+  const sent = lines.map((line) => pronounced(line).split(/\s+/));
+  if (sent.flat().join(" ") !== words.map(({ text }) => text).join(" "))
+    throw new Error("The words are not the ones in the script. Send the text this script prints.");
   let from = 0;
-  const estimated = lines.map((line) => {
-    const said = pronounced(line);
-    const last = from + said.length - 1;
-    const place = { line, start: starts[from] ?? 0, end: ends[last] ?? 0 };
-    from = last + 1 + separator.length;
-    return place;
+  const estimated = lines.map((line, index) => {
+    const said = words.slice(from, from + (sent[index]?.length ?? 0));
+    from += said.length;
+    return { line, start: said[0]?.start ?? 0, end: said.at(-1)?.end ?? 0 };
   });
   const cuts = estimated.slice(1).map(({ start }, index) => {
     const estimate = middle({ start: estimated[index]?.end ?? start, end: start });
@@ -85,32 +83,20 @@ function silencesIn(audio: string): Silence[] {
   });
 }
 
-async function speak(key: string, text: string) {
-  const response = await fetch(
-    `${api}/text-to-speech/${scheila}/with-timestamps?output_format=mp3_44100_128`,
-    {
-      method: "POST",
-      headers: { "xi-api-key": key, "content-type": "application/json" },
-      body: JSON.stringify({ text, model_id: "eleven_v4", language_code: "pt" }),
-    },
-  );
-  if (!response.ok) throw new Error(`ElevenLabs ${response.status}: ${await response.text()}`);
-  return (await response.json()) as { audio_base64: string; alignment: Alignment };
-}
-
 if (import.meta.main) {
   const [script, name] = process.argv.slice(2);
-  if (!script || !name) throw new Error("node src/voice.ts <script.txt> <name in public/>");
-  const key = readFileSync(0, "utf8").trim();
+  if (!script) throw new Error("node src/voice.ts <script.txt> [name in public/]");
   const lines = readFileSync(script, "utf8")
     .split("\n")
     .map((line) => line.trim())
     .filter(Boolean);
-  const { audio_base64, alignment } = await speak(key, lines.map(pronounced).join(separator));
-  const out = join(import.meta.dirname, "../public", name);
-  mkdirSync(dirname(out), { recursive: true });
-  writeFileSync(`${out}.mp3`, audio_base64, "base64");
-  const spoken = cutLines(lines, alignment, silencesIn(`${out}.mp3`));
-  writeFileSync(`${out}.json`, `${JSON.stringify(spoken, null, 2)}\n`);
-  console.log(`${out}.mp3, ${spoken.at(-1)?.end.toFixed(1)} s`);
+  if (name) {
+    const out = join(import.meta.dirname, "../public", name);
+    const words = JSON.parse(readFileSync(0, "utf8")) as Word[];
+    const spoken = cutLines(lines, words, silencesIn(`${out}.mp3`));
+    writeFileSync(`${out}.json`, `${JSON.stringify(spoken, null, 2)}\n`);
+    console.log(`${out}.json, ${spoken.at(-1)?.end.toFixed(1)} s`);
+  } else {
+    console.log(lines.map(pronounced).join("\n\n"));
+  }
 }
