@@ -1,7 +1,7 @@
 import type { CreateMedicine } from "@capshug/contracts";
+import { readNumber } from "@quintal/ui/numbers";
 import { localTime } from "../../ui/dates.ts";
 import { useClock, useLanguage, useNow } from "../../ui/index.ts";
-import { readAmount } from "../medicines/amounts.ts";
 import { packOf, type Pack } from "../medicines/pack.ts";
 import { doseAmountText, leftText, scheduleText } from "../medicines/wording.ts";
 import type { Repetition } from "../medicine-form/draft.ts";
@@ -50,7 +50,7 @@ export function useShowing(): Showing {
   const times = doseTimes(medicine);
   const amount = firstAmount(medicine);
   const shape = { form: draft.form, unit: draft.unit };
-  const stock = draft.stock.trim() === "" ? null : readAmount(draft.stock);
+  const stock = draft.stock.trim() === "" ? null : readNumber(draft.stock, locale);
   const schedule = medicine?.schedules[0];
   return {
     name: draft.name.trim(),

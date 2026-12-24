@@ -9,6 +9,7 @@ import {
   type MedicineForm,
   type MedicineSoFar,
 } from "@capshug/contracts";
+import { writeNumber } from "@quintal/ui/numbers";
 import { addDays } from "../../ui/dates.ts";
 import {
   createInput,
@@ -17,7 +18,6 @@ import {
   type NewMedicineDraft,
   type ScheduleDraft,
 } from "../medicine-form/draft.ts";
-import { amountField } from "../medicines/amounts.ts";
 
 export interface UnsavedMedicine {
   readonly key: string;
@@ -49,7 +49,7 @@ export function scheduleOf(
   newId: () => string,
   locale: string,
 ): ScheduleDraft {
-  const amount = read.amount === null ? "" : amountField(read.amount, locale);
+  const amount = read.amount === null ? "" : writeNumber(read.amount, locale);
   const row = (time: string | null) => ({ key: newId(), time, amount });
   const times = read.times.length > 0 ? read.times.map(row) : [row(null)];
   if (read.asNeeded) return { ...blank, kind: "as_needed", times };
@@ -80,7 +80,7 @@ export function reviewedDraftOf(
   today: string,
   locale: string,
 ): NewMedicineDraft {
-  const blank = newMedicineDraft(newId(), newId(), today);
+  const blank = newMedicineDraft(newId(), newId(), today, locale);
   const form = formOf(read.form, read.unit);
   const stock = read.stock ?? read.boxSize;
   return {
@@ -89,8 +89,8 @@ export function reviewedDraftOf(
     form,
     unit: unitForForm(form, read.unit ?? undefined),
     strength: read.strength ?? "",
-    boxSize: read.boxSize === null ? "" : amountField(read.boxSize, locale),
-    stock: stock === null ? "" : amountField(stock, locale),
+    boxSize: read.boxSize === null ? "" : writeNumber(read.boxSize, locale),
+    stock: stock === null ? "" : writeNumber(stock, locale),
     notes: read.notes ?? "",
     schedules: blank.schedules.map((schedule) => scheduleOf(read, schedule, newId, locale)),
     courseEnd: { lastDay: lastDayOf(read.courseDays, today), stopAt: "" },

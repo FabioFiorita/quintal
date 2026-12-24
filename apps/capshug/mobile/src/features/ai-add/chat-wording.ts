@@ -1,8 +1,8 @@
 import { type CreateMedicine, type DoseUnit, type MedicineForm } from "@capshug/contracts";
 import type { Locale, Translate } from "@capshug/i18n";
+import { readNumber } from "@quintal/ui/numbers";
 import { writeDay } from "../../ui/dates.ts";
 import type { NewMedicineDraft } from "../medicine-form/draft.ts";
-import { readAmount } from "../medicines/amounts.ts";
 import {
   countedIn,
   doseAmountText,
@@ -135,7 +135,7 @@ export function factsOf(
 ): Fact[] {
   const { form, unit } = draft;
   const shape = { form, unit };
-  const box = readAmount(draft.boxSize);
+  const box = readNumber(draft.boxSize, locale);
   const { stock, strength, notes } = input;
   const { lastDay } = draft.courseEnd;
   return [

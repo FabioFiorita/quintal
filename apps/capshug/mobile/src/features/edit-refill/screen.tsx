@@ -11,6 +11,7 @@ import type { EditRefill, Medicine, Refill } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert } from "react-native";
+import { readNumber, writeNumber } from "@quintal/ui/numbers";
 import {
   MainAction,
   atWallClock,
@@ -21,14 +22,14 @@ import {
   Loading,
   OfflineNote,
   Text,
-  TextField,
+  NumberField,
   useLanguage,
   useNow,
   useToday,
 } from "../../ui/index.ts";
 import { localDate } from "../../ui/dates.ts";
 import { loadProblem, problemMessage } from "../history/problems.ts";
-import { amountField, priceField, readAmount, readPriceCents } from "../medicines/amounts.ts";
+import { priceField, readPriceCents } from "../medicines/amounts.ts";
 import { howMuchLabel, quantityText } from "../medicines/wording.ts";
 import { deviceCurrency, priceCurrency } from "../refill/currency.ts";
 
@@ -121,7 +122,7 @@ function EditRefillForm({
   const [boughtBefore] = useState(() =>
     localDate(Date.parse(refill.occurredAt), timeZone ?? undefined),
   );
-  const [quantity, setQuantity] = useState(() => amountField(refill.quantity, locale));
+  const [quantity, setQuantity] = useState(() => writeNumber(refill.quantity, locale));
   const [boughtOn, setBoughtOn] = useState(boughtBefore);
   const [price, setPrice] = useState(() =>
     refill.priceCents === null ? "" : priceField(refill.priceCents, locale),
@@ -134,8 +135,8 @@ function EditRefillForm({
       ? conflict.reload()
       : setSaveProblem(problemMessage(t, error));
 
-  const amount = readAmount(quantity);
-  const cents = price.trim() === "" ? undefined : readPriceCents(price);
+  const amount = readNumber(quantity, locale);
+  const cents = price.trim() === "" ? undefined : readPriceCents(price, locale);
   const futureDate = boughtOn > today;
   const problems: Problems =
     failedSaves > 0
@@ -200,11 +201,10 @@ function EditRefillForm({
       {conflict.changedElsewhere ? <Text variant="error">{t("medicines.changed")}</Text> : null}
       {offline ? <OfflineNote>{t("history.offline")}</OfflineNote> : null}
       <Text variant="name">{medicine.name}</Text>
-      <TextField
+      <NumberField
         label={howMuchLabel(t, medicine.unit, { many: "refill.howMany", much: "refill.howMuch" })}
         value={quantity}
         onChange={setQuantity}
-        keyboard="decimal"
         error={problems.quantity}
       />
       <DateField
@@ -214,11 +214,10 @@ function EditRefillForm({
         error={problems.date}
       />
       {currency === null ? null : (
-        <TextField
+        <NumberField
           label={t("refill.price", { currency: priceCurrency(currency, locale) })}
           value={price}
           onChange={setPrice}
-          keyboard="decimal"
           error={problems.price}
         />
       )}

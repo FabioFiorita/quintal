@@ -2,9 +2,9 @@ import { useNewId, useTakeAsNeeded } from "@capshug/client";
 import { doseVerb, type Medicine } from "@capshug/contracts";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
+import { readNumber, writeNumber } from "@quintal/ui/numbers";
 import { useIntegrations } from "../../integrations/provider.ts";
-import { ActionScreen, MainAction, Text, TextField, useLanguage } from "../../ui/index.ts";
-import { amountField, readAmount } from "../medicines/amounts.ts";
+import { ActionScreen, MainAction, Text, NumberField, useLanguage } from "../../ui/index.ts";
 import { WithMedicine } from "../medicines/with-medicine.tsx";
 import { changeAlert } from "../medicines/change-alert.ts";
 import { useOtherPerson } from "../people/people.ts";
@@ -26,7 +26,7 @@ function TakeAsNeededForm({ medicine }: { medicine: Medicine }) {
   const newId = useNewId();
   const take = useTakeAsNeeded();
   const [doseId] = useState(newId);
-  const [amount, setAmount] = useState(medicine.unit === "count" ? amountField(1, locale) : "");
+  const [amount, setAmount] = useState(medicine.unit === "count" ? writeNumber(1, locale) : "");
   const [invalid, setInvalid] = useState(false);
   const context = doseVerb(medicine.form);
   const person = useOtherPerson(medicine.personId)?.label;
@@ -44,7 +44,7 @@ function TakeAsNeededForm({ medicine }: { medicine: Medicine }) {
   }
 
   function save() {
-    const taken = readAmount(amount);
+    const taken = readNumber(amount, locale);
     setInvalid(taken === null || taken <= 0);
     if (taken === null || taken <= 0) return;
     haptics.tap("success");
@@ -61,14 +61,13 @@ function TakeAsNeededForm({ medicine }: { medicine: Medicine }) {
     <ActionScreen>
       <Stack.Screen options={{ title: t("takeAsNeeded.title", { context }) }} />
       <Text variant="name">{medicine.name}</Text>
-      <TextField
+      <NumberField
         label={question()}
         value={amount}
         onChange={(value) => {
           setAmount(value);
           setInvalid(false);
         }}
-        keyboard="decimal"
         error={
           invalid
             ? t(person === undefined ? "takeAsNeeded.invalid" : "takeAsNeeded.invalidFor", {

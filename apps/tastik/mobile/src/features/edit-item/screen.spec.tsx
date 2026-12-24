@@ -43,6 +43,33 @@ describe("editing an item on the phone", () => {
       .toMatchObject({ count: 1.5, amount: 18.5 });
   });
 
+  test("asks which number 1.500 is and saves the one the person picks", async () => {
+    const ids = { list: "", item: "" };
+    function Screen() {
+      return <EditItemScreen listId={ids.list} itemId={ids.item} />;
+    }
+    const { client } = await show(<Screen />, {
+      locale: "pt-BR",
+      lists: [{ name: "Contas", kind: "calculator", items: [{ name: "Aluguel", amount: 900 }] }],
+      before: async (local) => {
+        ids.list = (await local.listLists())[0]!.id;
+        ids.item = (await local.getList(ids.list)).items[0]!.id;
+      },
+    });
+    const amount = page.getByRole("textbox", { name: "Valor" });
+    const save = page.getByRole("button", { name: "Salvar" });
+    const saved = async () => (await client.getList(ids.list)).items[0];
+    await amount.fill("1.500");
+    await save.click();
+    await expect.element(page.getByText("Você quis dizer 1.500 ou 1,5?")).toBeVisible();
+    expect(await saved()).toMatchObject({ amount: 900 });
+    await page.getByRole("button", { name: "1.500" }).click();
+    await expect.element(amount).toHaveValue("1500");
+    await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+    await save.click();
+    await expect.poll(saved).toMatchObject({ amount: 1500 });
+  });
+
   for (const kind of ["stepper", "kanban"] as const)
     test("keeps newer progress when renaming a " + kind, async () => {
       const ids = { list: "", item: "" };

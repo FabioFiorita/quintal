@@ -18,9 +18,9 @@ import {
   type ScheduleKind,
   type UpdateMedicine,
 } from "@capshug/contracts";
+import { readNumber, writeNumber } from "@quintal/ui/numbers";
 import type { ShownPerson } from "../people/people.ts";
 import { addDays, atWallClock, laterTime, localDate } from "../../ui/dates.ts";
-import { amountField, readAmount } from "../medicines/amounts.ts";
 
 export interface DoseTimeDraft {
   readonly key: string;
@@ -44,6 +44,8 @@ export interface ScheduleDraft {
 }
 
 export interface MedicineDraft {
+  /** The language its numbers are written in. */
+  readonly locale: string;
   readonly name: string;
   readonly form: MedicineForm;
   readonly unit: DoseUnit;
@@ -114,8 +116,10 @@ export function newMedicineDraft(
   scheduleId: string,
   timeKey: string,
   today: string,
+  locale: string,
 ): NewMedicineDraft {
   return {
+    locale,
     name: "",
     form: "pill",
     unit: unitForForm("pill"),
@@ -136,7 +140,7 @@ function scheduleDraftOf(schedule: ScheduleInput, locale: string): ScheduleDraft
     times.map(({ time, amount }, row) => ({
       key: `${schedule.id}-${row}`,
       time,
-      amount: amountField(amount, locale),
+      amount: writeNumber(amount, locale),
     }));
   const common = { ...base, kind: schedule.kind, label: schedule.label ?? "" };
   switch (schedule.kind) {
@@ -161,11 +165,12 @@ function scheduleDraftOf(schedule: ScheduleInput, locale: string): ScheduleDraft
 
 export function medicineDraftOf(medicine: Medicine, locale: string): MedicineDraft {
   return {
+    locale,
     name: medicine.name,
     form: medicine.form,
     unit: medicine.unit,
     strength: medicine.strength ?? "",
-    boxSize: medicine.boxSize === null ? "" : amountField(medicine.boxSize, locale),
+    boxSize: medicine.boxSize === null ? "" : writeNumber(medicine.boxSize, locale),
     color: medicine.color,
     alert: medicine.alert,
     notes: medicine.notes,
@@ -184,22 +189,23 @@ export function courseEndDraftOf(
 ): CourseEndDraft {
   return {
     lastDay: end.courseEndsAt == null ? null : lastDayIn(end.courseEndsAt, timeZone),
-    stopAt: end.courseEndsAtStock == null ? "" : amountField(end.courseEndsAtStock, locale),
+    stopAt: end.courseEndsAtStock == null ? "" : writeNumber(end.courseEndsAtStock, locale),
   };
 }
 
 export function newMedicineDraftOf(input: CreateMedicine, locale: string): NewMedicineDraft {
   return {
+    locale,
     name: input.name,
     form: input.form,
     unit: input.unit ?? unitForForm(input.form),
     strength: input.strength ?? "",
-    boxSize: input.boxSize == null ? "" : amountField(input.boxSize, locale),
+    boxSize: input.boxSize == null ? "" : writeNumber(input.boxSize, locale),
     color: input.color ?? newMedicineDefaults.color,
     alert: input.alert ?? newMedicineDefaults.alert,
     notes: input.notes ?? "",
     schedules: input.schedules.map((schedule) => scheduleDraftOf(schedule, locale)),
-    stock: input.stock == null ? "" : amountField(input.stock, locale),
+    stock: input.stock == null ? "" : writeNumber(input.stock, locale),
     courseEnd: courseEndDraftOf(input, locale),
   };
 }
@@ -261,8 +267,11 @@ class Checker {
 
   readonly verb: DoseVerb;
 
-  constructor(verb: DoseVerb) {
+  readonly locale: string;
+
+  constructor(verb: DoseVerb, locale: string) {
     this.verb = verb;
+    this.locale = locale;
   }
 
   flag(field: string, problem: FieldProblem) {
@@ -289,7 +298,7 @@ class Checker {
   }
 
   dose(field: string, value: string) {
-    const amount = readAmount(value);
+    const amount = readNumber(value, this.locale);
     const valid = amount !== null && amount > 0 && amount <= limits.amount;
     if (!valid) this.flag(field, { kind: "dose" });
     return valid ? amount : 1;
@@ -377,7 +386,7 @@ function medicineFields(check: Checker, draft: MedicineDraft) {
 
 function stockOf(check: Checker, field: string, value: string, problem: FieldProblem) {
   if (value.trim() === "") return null;
-  const amount = readAmount(value);
+  const amount = readNumber(value, check.locale);
   if (amount === null || amount > limits.stock) {
     check.flag(field, problem);
     return null;
@@ -387,7 +396,7 @@ function stockOf(check: Checker, field: string, value: string, problem: FieldPro
 
 function boxSizeOf(check: Checker, value: string) {
   if (value.trim() === "") return null;
-  const amount = readAmount(value);
+  const amount = readNumber(value, check.locale);
   if (amount === null || amount <= 0 || amount > limits.stock) {
     check.flag("boxSize", { kind: "boxSize" });
     return null;
@@ -444,7 +453,7 @@ export function createInput(
   id: string,
   today: string,
 ): Checked<CreateMedicine> {
-  const check = new Checker(doseVerb(draft.form));
+  const check = new Checker(doseVerb(draft.form), draft.locale);
   const fields = medicineFields(check, draft);
   const stock = stockOf(check, "stock", draft.stock, { kind: "stock" });
   const end = courseEndOf(check, draft.courseEnd, today, stock !== null);
@@ -477,7 +486,7 @@ export function updateInput(
   version: number,
   timeZone?: string,
 ): Checked<UpdateMedicine> {
-  const check = new Checker(doseVerb(draft.form));
+  const check = new Checker(doseVerb(draft.form), draft.locale);
   const fields = medicineFields(check, draft);
   refuseStartsAfterEnd(check, fields.schedules, medicine, startsOnField, timeZone);
   return result(check, { version, ...fields });
@@ -487,9 +496,10 @@ export function courseEndInput(
   draft: CourseEndDraft,
   medicine: Medicine,
   today: string,
+  locale: string,
   timeZone?: string,
 ): Checked<CourseEnd> {
-  const check = new Checker(doseVerb(medicine.form));
+  const check = new Checker(doseVerb(medicine.form), locale);
   const end = courseEndOf(check, draft, today, medicine.stock !== null, timeZone);
   refuseStartsAfterEnd(check, medicine.schedules, end, () => "lastDay", timeZone);
   return result(check, end);
