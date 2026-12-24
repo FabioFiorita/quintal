@@ -29,8 +29,8 @@ describe("the privacy, terms and support pages", () => {
       .join(" ");
 
   it.each([
-    ["en", "Claude, by Anthropic", "tag names", "Delete account"],
-    ["pt-BR", "o Claude, da Anthropic", "as etiquetas da lista", "Apagar conta"],
+    ["en", "Claude, an AI service by Anthropic", "items and tags", "Delete account"],
+    ["pt-BR", "o Claude, um serviço de IA da Anthropic", "itens e etiquetas", "Apagar conta"],
   ] as const)(
     "explains AI and account deletion in %s and names the AI service",
     (locale, ai, tags, deletion) => {

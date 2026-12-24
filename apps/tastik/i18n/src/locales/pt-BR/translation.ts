@@ -222,34 +222,27 @@ export default {
   "privacy.title": "Privacidade",
   "privacy.description": "O que o Tastik guarda sobre você, por quê, e como perguntar sobre isso.",
   "privacy.intro":
-    "O Tastik é um app pequeno, feito por uma pessoa só. Ele guarda o que precisa para sincronizar suas listas. Não tem anúncios, e seus dados nunca são vendidos.",
-  "privacy.who.title": "Quem faz o Tastik",
-  "privacy.who.1":
-    "Fábio Fiorita faz o Tastik e é o responsável pelos seus dados. Escreva para {{email}} se tiver qualquer dúvida sobre esta página.",
-  "privacy.account.title": "Sua conta e suas listas",
+    "Sou o Fábio Fiorita. Faço o Tastik sozinho e sou o responsável pelos seus dados. Não há anúncios, e eu nunca vendo seus dados.",
+  "privacy.account.title": "O que o Tastik guarda",
   "privacy.account.1":
-    "O Tastik guarda seu e-mail, seu nome, se você compartilhar, e as listas, os itens e os arquivos que você adiciona, para manter tudo sincronizado entre seus aparelhos. Para proteger sua conta, também guarda um registro de cada acesso, com o endereço IP e o navegador. Na web, um cookie mantém você conectado.",
+    "Seu e-mail, seu nome, se você informar, e as listas, os itens e os arquivos que você adiciona, para seus aparelhos ficarem sincronizados. Para proteger sua conta, também o endereço IP e o navegador ou aparelho de cada acesso. Na web, um cookie mantém você conectado.",
   "privacy.account.2":
-    "Quem você convida pode ver e editar tudo na lista que você compartilha, e os assistentes que essa pessoa conectar podem ler a lista.",
-  "privacy.assistants.title": "Assistentes de IA que você conecta",
-  "privacy.assistants.1":
-    "Se você conectar um assistente de IA, a empresa que oferece o serviço pode ler suas listas, inclusive as listas compartilhadas, e mudá-las, se você permitir. Para encerrar o acesso, abra Assistentes no Tastik e escolha Desconectar. O que ela já recebeu segue a política de privacidade dela.",
-  "privacy.ai.title": "Recursos de IA",
+    "Quem recebe uma lista sua pode ver e editar tudo nela, e abri-la nos próprios assistentes de IA.",
+  "privacy.ai.title": "A IA é opcional",
   "privacy.ai.1":
-    "Adição inteligente, Organizar e Descrever uma lista são opcionais, e o Tastik pede sua permissão antes do primeiro uso. Ele envia o que você digitou a um serviço de IA de terceiros: o Claude, da Anthropic. Na Adição inteligente, envia também o nome, o tipo e as etiquetas da lista. Em Organizar, envia os nomes dos itens a organizar, e o nome e as etiquetas da lista. As notas não são enviadas e os links são retirados antes, mas o nome simples de um site, como “vet.com”, pode ficar no nome do item. Em Descrever uma lista, envia também a lista que você está montando. O serviço pode guardar isso por um tempo limitado, conforme os termos dele. Você pode desativar os recursos de IA em Ajustes ou Conta.",
-  "privacy.collect.title": "Estatísticas de uso e erros",
-  "privacy.collect.1":
-    "O Tastik conta coisas como as telas abertas e de que tipo de link vieram as visitas a este site, e registra erros, para descobrir o que precisa melhorar. Isso é anônimo. Nunca inclui seu nome, seu e-mail nem o que está nas suas listas, e não serve para criar um perfil de publicidade.",
-  "privacy.services.title": "Serviços que o Tastik usa",
+    "Se você permitir, o que você digita nos recursos de IA vai para o Claude, um serviço de IA da Anthropic, com dados da lista, como nome, itens e etiquetas. A Anthropic pode guardar isso por um tempo limitado. Você pode desativar a IA em Ajustes ou Conta.",
+  "privacy.ai.2":
+    "Se você conectar seu próprio assistente, ele pode ler suas listas, inclusive as compartilhadas, e mudá-las, se você permitir. Vale a política de privacidade dele, e você pode desconectá-lo em Assistentes.",
+  "privacy.services.title": "Quem ajuda o Tastik a funcionar",
   "privacy.services.1":
-    "Outras empresas hospedam o Tastik, confirmam seu acesso, enviam os e-mails, cuidam das assinaturas, coletam as estatísticas anônimas e operam os recursos de IA. Cada uma recebe só o que precisa para isso, e a maioria funciona nos Estados Unidos. A Apple ou, na web, o Stripe cuida dos seus dados de pagamento.",
-  "privacy.rights.title": "Suas escolhas",
+    "Outras empresas, a maioria nos Estados Unidos, cuidam de hospedagem, acesso, e-mails, assinaturas e estatísticas. Cada uma recebe só o que precisa e tem que proteger esses dados.",
+  "privacy.services.2":
+    "As estatísticas de uso e os avisos de erro são anônimos e me mostram o que melhorar. Eles nunca incluem o que está nas suas listas.",
+  "privacy.rights.title": "Você decide",
   "privacy.rights.1":
     "Para apagar sua conta e as listas que você criou, escolha Apagar conta. Fica em Conta, na web ou no computador, e em Ajustes, em Acesso e segurança, no celular ou tablet. As cópias de segurança podem levar até 30 dias para sumir.",
   "privacy.rights.2":
-    "Cancele sua assinatura antes, nos ajustes de assinaturas da Apple ou, se você assinou pela web, em Conta.",
-  "privacy.rights.3":
-    "Você também pode pedir uma cópia dos seus dados, ou que sejam corrigidos ou apagados, conforme leis como a LGPD e o GDPR europeu. Escreva para {{email}}.",
+    "Para pedir uma cópia, corrigir algo ou tirar dúvidas, escreva para {{email}}. Leis como a LGPD e o GDPR europeu garantem esses direitos, e você também pode falar com a autoridade de proteção de dados do seu país.",
   "terms.title": "Termos",
   "terms.description": "Os termos de uso do Tastik e do site dele.",
   "terms.intro": "Estes termos valem para o Tastik em qualquer aparelho e para este site.",

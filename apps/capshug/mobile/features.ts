@@ -238,7 +238,7 @@ export function features() {
               title: t("privacy.title"),
               server: t("privacy.server.title"),
               ai: t("privacy.ai.title"),
-              analytics: t("privacy.analytics.title"),
+              services: t("privacy.services.title"),
             },
             terms: { title: t("terms.title") },
             reminderActions: {

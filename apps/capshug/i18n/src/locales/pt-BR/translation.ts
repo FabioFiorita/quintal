@@ -1338,38 +1338,27 @@ export default {
     "Em Ajustes, abra Acesso e segurança e escolha Apagar conta. Sua conta e todos os remédios, doses e reposições dela são apagados. Uma assinatura da App Store continua sendo renovada até você cancelar.",
   "privacy.title": "Política de Privacidade",
   "privacy.description": "O que o Capshug guarda sobre você, por quê, e o que você pode fazer.",
-  "privacy.updated": "Atualizada em 22 de dezembro de 2026",
+  "privacy.updated": "Atualizada em 24 de dezembro de 2026",
   "privacy.intro":
-    "O Capshug é um app pequeno, feito por uma pessoa só. Ele guarda o que precisa para lembrar você dos seus remédios. Não tem anúncios, e seus dados nunca são vendidos.",
-  "privacy.who.title": "Quem faz o Capshug",
-  "privacy.who.1":
-    "Fábio Fiorita faz o Capshug e é o responsável pelos seus dados. Escreva para {{email}} se tiver qualquer dúvida sobre esta política.",
+    "Sou o Fábio Fiorita. Faço o Capshug sozinho e sou o responsável pelos seus dados. Não há anúncios, e eu nunca vendo seus dados.",
   "privacy.server.title": "O que o Capshug guarda",
   "privacy.server.1":
-    "O servidor do Capshug guarda seu nome, se você compartilhar, seu e-mail, seus remédios, horários, histórico de doses e reposições, para manter tudo sincronizado e enviar os lembretes. Para cada celular em que você entra, também guarda o endereço IP, o endereço de notificações e o fuso horário.",
+    "Seu e-mail, remédios, horários, doses, reposições e, se você informar, seu nome, para os lembretes chegarem e seus aparelhos ficarem sincronizados. Também seu fuso horário e o tipo, o endereço IP e o endereço de notificações de cada aparelho.",
   "privacy.server.2":
-    "A Lei Geral de Proteção de Dados (LGPD) trata remédios e doses como dados sensíveis de saúde. Você concorda com esse uso ao criar a conta e pode voltar atrás a qualquer momento, apagando a conta.",
-  "privacy.server.3":
-    "Se você cuida de outra pessoa, o Capshug guarda na sua conta o nome que você der a ela, o fuso horário e os remédios, horários, doses e reposições dela. Adicione só quem concordou com isso ou quem está sob sua responsabilidade. Quando você apaga essa pessoa no app, tudo isso é apagado, e as cópias de segurança podem levar até 30 dias para sumir.",
-  "privacy.ai.title": "Recursos de IA",
+    "Remédios são dados de saúde, por isso o Capshug só os guarda com o consentimento que você dá ao criar a conta. Ele guarda o mesmo sobre quem você adicionar, então confira se a pessoa concorda ou está sob sua responsabilidade.",
+  "privacy.ai.title": "A IA é opcional",
   "privacy.ai.1":
-    "Os recursos de IA são opcionais, e o Capshug pede sua permissão antes do primeiro uso. Se você permitir, o Capshug envia a um serviço de IA de terceiros (o Claude, da Anthropic) a foto ou as mensagens que você usa para adicionar um remédio, com os dados do remédio que está sendo preenchido. Também envia nomes de remédios e estatísticas das doses para escrever os capítulos e resumos mensais do seu ritmo.",
-  "privacy.ai.2":
-    "O Capshug descarta a foto após a leitura. O serviço de IA pode guardar o que recebe por um tempo limitado, conforme os termos dele. Você pode desativar Recursos de IA em Ajustes e adicionar os remédios à mão.",
-  "privacy.analytics.title": "Estatísticas de uso e erros",
-  "privacy.analytics.1":
-    "O Capshug conta coisas como as telas abertas e se uma dose foi tomada na hora, e registra erros, para descobrir o que precisa melhorar. Isso é anônimo. Não fica ligado à sua conta, as estatísticas nunca incluem nomes de remédios, e nada disso serve para criar um perfil de publicidade.",
-  "privacy.site.title": "Este site",
-  "privacy.site.1":
-    "Este site conta as visitas às páginas e de que tipo de link elas vieram, e registra erros, tudo de forma anônima. Ele não usa cookies.",
-  "privacy.services.title": "Serviços que o Capshug usa",
+    "Se você permitir, as fotos e mensagens que você usa para adicionar remédios vão para o Claude, um serviço de IA da Anthropic, assim como nomes de remédios e estatísticas das doses para seus resumos. O Capshug não guarda as fotos. A Anthropic pode guardar o que recebe por um tempo limitado. Você pode desativar a IA em Ajustes.",
+  "privacy.services.title": "Quem ajuda o Capshug a funcionar",
   "privacy.services.1":
-    "Outras empresas hospedam o Capshug, confirmam seu acesso, enviam os e-mails e lembretes, cuidam das assinaturas, coletam as estatísticas anônimas e operam os recursos de IA. Cada uma recebe só o que precisa para isso, e a maioria funciona nos Estados Unidos. Um lembrete pode incluir o nome do remédio e o nome que você deu à pessoa. A App Store cuida dos seus dados de pagamento.",
-  "privacy.rights.title": "Suas escolhas",
+    "Outras empresas, a maioria nos Estados Unidos, cuidam de hospedagem, acesso, e-mails, lembretes, assinaturas e estatísticas. Cada uma recebe só o que precisa e tem que proteger esses dados. Os lembretes podem incluir o nome do remédio.",
+  "privacy.services.2":
+    "As estatísticas de uso e os avisos de erro são anônimos e me mostram o que melhorar. As estatísticas nunca incluem nomes de remédios, e o site não usa cookies.",
+  "privacy.rights.title": "Você decide",
   "privacy.rights.1":
-    "Para apagar sua conta e todos os remédios, doses e reposições dela, escolha Apagar conta em Ajustes, em Acesso e segurança. As cópias de segurança podem levar até 30 dias para sumir. Uma assinatura da App Store continua sendo renovada até você cancelar nos ajustes de assinaturas da Apple.",
+    "Para retirar seu consentimento e apagar tudo, escolha Apagar conta em Ajustes, em Acesso e segurança. As cópias de segurança podem levar até 30 dias para sumir.",
   "privacy.rights.2":
-    "Pela LGPD, você também pode pedir uma cópia dos seus dados, ou que sejam corrigidos ou apagados. Escreva para {{email}}.",
+    "Para pedir uma cópia, corrigir algo ou tirar dúvidas, escreva para {{email}}. A LGPD garante esses direitos, e você também pode falar com a ANPD, a autoridade brasileira de proteção de dados.",
   "terms.title": "Termos de Uso",
   "terms.description": "Os termos de uso do Capshug e deste site.",
   "terms.updated": "Atualizados em 19 de dezembro de 2026",

@@ -11,12 +11,10 @@ describe("Capshug's privacy policy", () => {
 
   const titleOf = (title: LegalKey) => legalWriter({ email: "" })(t, title);
 
-  test("SET-6: shows every section the website shows, except the one about the website", async () => {
+  test("SET-6: shows every section the website shows", async () => {
     await show(<PrivacyRoute />);
-    for (const { title, websiteOnly } of privacyPolicy.sections) {
-      const heading = page.getByRole("heading", { name: titleOf(title) });
-      if (websiteOnly) expect(heading.elements()).toHaveLength(0);
-      else await expect.element(heading).toBeVisible();
+    for (const { title } of privacyPolicy.sections) {
+      await expect.element(page.getByRole("heading", { name: titleOf(title) })).toBeVisible();
     }
   });
 });

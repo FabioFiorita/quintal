@@ -1,4 +1,4 @@
-import { inTheApp, legalWriter, type LegalDocument } from "@capshug/i18n/legal";
+import { legalWriter, type LegalDocument } from "@capshug/i18n/legal";
 import type { TranslationKey } from "@capshug/i18n";
 import type { ReactNode } from "react";
 import { View } from "react-native";
@@ -19,7 +19,7 @@ export function LegalDocumentScreen({
     <FormScreen>
       <Text variant="quiet">{write(t, document.updated)}</Text>
       <Text>{write(t, document.intro)}</Text>
-      {inTheApp(document).map(({ title, paragraphs }) => (
+      {document.sections.map(({ title, paragraphs }) => (
         <View key={title} className="gap-2">
           <Text variant="heading">{write(t, title)}</Text>
           {paragraphs.map((paragraph) => (

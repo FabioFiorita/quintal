@@ -3,7 +3,7 @@
 Use `--app capshug` with the [verify-site skill](SKILL.md). The hero has a playable Today card with a chip per
 way of taking a medicine. Take pops a bubble from the pack, which turns amber with Refill when less than a week
 is left. On a phone width the sticky bar appears once the hero's button scrolls away. The privacy policy and
-terms are the phone app's documents from `@capshug/i18n/legal`, with a section for the website.
+terms are the phone app's documents from `@capshug/i18n/legal`.
 
 ```sh
 v open /
