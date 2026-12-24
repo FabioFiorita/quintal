@@ -26,7 +26,7 @@ import {
   type LocalNativeSignInOptions,
 } from "@quintal/auth/native-sign-in/local";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
-import { aiChoiceOnDevice, type AiChoice } from "@quintal/ai/client";
+import { aiChoices, type AiChoice } from "@quintal/ai/client";
 import {
   forgetJourneyOnSignOut,
   memoryStorage,
@@ -129,9 +129,10 @@ export function useTestScreen() {
     if (onboardingLeftAt) await onboarding.save(onboardingLeftAt);
     const firstMedicine = firstMedicineOnDevice(memoryStorage());
     if (firstMedicineKept) await firstMedicine.save(firstMedicineKept);
-    const deviceAiChoice = aiChoiceOnDevice(memoryStorage());
-    if (aiChoice.consented) await deviceAiChoice.allow();
-    if (!aiChoice.enabled) await deviceAiChoice.setEnabled(false);
+    const choices = aiChoices(phone);
+    const accountAiChoice = choices((await client.session())?.account.id);
+    if (aiChoice.consented) await accountAiChoice.allow();
+    if (!aiChoice.enabled) await accountAiChoice.setEnabled(false);
     const notifications = createLocalNotifications(notificationOptions);
     const alarms = createLocalAlarmClock(alarmOptions);
     const oldAppData = createLocalOldAppData(oldApp);
@@ -160,7 +161,7 @@ export function useTestScreen() {
       purchases: purchases.purchases,
       onboarding,
       firstMedicine,
-      aiChoice: deviceAiChoice,
+      aiChoice: choices,
       notifications: notifications.notifications,
       alarms: alarms.clock,
       oldAppData: oldAppData.data,
@@ -225,7 +226,7 @@ export function useTestScreen() {
       purchases,
       onboarding,
       firstMedicine,
-      aiChoice: deviceAiChoice,
+      aiChoice: accountAiChoice,
       notifications,
       alarms: { ...alarms, switched: () => switched },
       oldAppData,

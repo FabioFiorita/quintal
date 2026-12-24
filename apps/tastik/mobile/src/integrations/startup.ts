@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
+import { aiChoices, type AiChoices } from "@quintal/ai/client";
 import { importOnDevice, type ImportOnDevice } from "@quintal/import/client";
 import type { OldAppData } from "@quintal/import/device";
 import { createPhoneOldAppData } from "@quintal/import/device/mobile";
@@ -9,12 +10,7 @@ import type { NativeSignIn } from "@quintal/auth/native-sign-in";
 import { createNativeSignIn } from "@quintal/auth/native-sign-in/mobile";
 import { Platform } from "react-native";
 import { onboardingOnDevice, type OnboardingOnDevice } from "@quintal/onboarding/client";
-import {
-  aiChoices,
-  starterListOnDevice,
-  tastikOnboarding,
-  type StarterListOnDevice,
-} from "@tastik/client";
+import { starterListOnDevice, tastikOnboarding, type StarterListOnDevice } from "@tastik/client";
 import type { Locale } from "@tastik/i18n";
 import type { ErrorReporting } from "@quintal/integrations/mobile";
 import type { ReviewPrompt } from "@quintal/integrations/review";
@@ -41,7 +37,7 @@ export interface Integrations {
   speech: SpeechRecognition;
   onboarding: OnboardingOnDevice;
   starterList: StarterListOnDevice;
-  aiChoice: ReturnType<typeof aiChoices>;
+  aiChoice: AiChoices;
   reviewPrompt: ReviewPrompt;
   oldAppData: OldAppData;
   importDevice: ImportOnDevice;

@@ -3,11 +3,11 @@ import { useIsOffline } from "@capshug/client";
 import { useAiChoice } from "@quintal/ai/client";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { useIntegrations } from "../../integrations/provider.ts";
 import { ActionScreen, OfflineNote, useLanguage } from "../../ui/index.ts";
 import { AddMedicineScreen } from "../add-medicine/screen.tsx";
 import { ForWhom } from "../people/person-choice.tsx";
 import { MethodChoice, type Method } from "./method-choice.tsx";
+import { useAccountAiChoice } from "./notice.ts";
 
 const stepOf = {
   photo: "/medicines/add/photo",
@@ -16,9 +16,8 @@ const stepOf = {
 } as const satisfies Record<Method, string>;
 
 export function ChooseScreen() {
-  const { aiChoice } = useIntegrations();
   const { basic } = useTrackingAccess();
-  const choice = useAiChoice(aiChoice);
+  const choice = useAiChoice(useAccountAiChoice());
   if (choice === undefined) return null;
   if (basic || !choice.enabled) return <AddMedicineScreen />;
   return <MethodScreen />;
