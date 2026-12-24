@@ -7,15 +7,17 @@ description: Prepare and verify Tastik or Capshug on mobile with local fixtures,
 
 Split the checks before reserving a device:
 
-1. **Business logic** (schedules, stock, totals, permissions, sync rules) is proven by server tests. It
-   needs no device.
+1. **Business logic** (schedules, stock, totals, permissions, sync rules) is proven by server or
+   client tests. It needs no device.
 2. **Shared behavior and UI** (JavaScript, copy, layout, state, both languages, light and dark) is checked
    on the Android emulator.
-3. **What exists only on iOS** is checked on an iOS Simulator: widgets, Siri, AlarmKit, native glass, iOS
-   pickers, entitlements, Apple sign-in and purchases, iPad split view, and importing the old app's data.
+3. **What exists only on iOS** is checked on an iOS Simulator: widgets, Siri, Spotlight, AlarmKit, native
+   glass, navigation bars and tabs, iOS pickers, the iPad layout, the app's Apple entitlements, Apple's
+   native sign-in, StoreKit purchases, and reading the old app's data from the phone. The screens around
+   them, such as the paywall and the import offer, are shared.
 
 Needing iOS for one check doesn't move the others there, and neither does an upcoming release. The Mac
-that runs the simulators is easily overloaded, so use one simulator, check only the iOS part and release it
+that runs the simulators is easily overloaded, so use one simulator at a time, check only the iOS part and release it
 before going back to Android. In the PR, name the iOS-only feature behind each simulator run.
 
 Give each run its own device and ports. If every Android device is busy, wait or hand off the commit and the
