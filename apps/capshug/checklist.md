@@ -12,7 +12,7 @@ This file is temporary. Each entry is one feature of the first release, with the
   - **phone:** a screen spec in the browser (`mobile/src/**/*.spec.tsx`), plus a walk on the Android emulator with the verify-mobile skill. Android doesn't ship; the emulator is the everyday check for what the phone app shares across platforms.
   - **iOS simulator:** for what only iOS has: AlarmKit, widgets, Siri, Spotlight, Apple's native sign-in and the import of the old app's data on the phone. These run on one simulator at a time.
   - **Device:** a real iPhone, for critical alerts and push delivery.
-  - **Integration:** the same behavior with a real vendor account (Apple, Google, RevenueCat sandbox, Resend). Run it before release.
+  - **Integration:** the same behavior with a real vendor account (Apple, Google, RevenueCat sandbox, Resend). Run it before release. Only the production server sends email; the others keep it for you to read.
 - An entry checks every surface it lists. A check line that names one surface applies to that surface; the rest run the same flow.
 
 ## Accounts and sign-in

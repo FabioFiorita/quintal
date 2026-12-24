@@ -69,8 +69,14 @@ test("kept emails are dropped after a week", async () => {
 });
 
 test("a server with only a Resend key sends through Resend and keeps nothing", async () => {
-  await emailFromEnv({ RESEND_API_KEY: "re_test", DB: database.db }, from, request)(email);
-  expect(requests).toEqual(["https://api.resend.com/emails"]);
+  for (const env of [{}, { KEEP_EMAILS: "false" }]) {
+    await emailFromEnv(
+      { ...env, RESEND_API_KEY: "re_test", DB: database.db },
+      from,
+      request,
+    )(email);
+  }
+  expect(requests).toEqual(["https://api.resend.com/emails", "https://api.resend.com/emails"]);
   expect(await tables()).toEqual([]);
 });
 

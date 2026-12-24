@@ -12,7 +12,7 @@ export function emailFromEnv(
   from: string,
   request: typeof fetch = fetch,
 ): SendEmail {
-  if (env.KEEP_EMAILS) return keptEmail(env.DB);
+  if (env.KEEP_EMAILS === "true") return keptEmail(env.DB);
   const apiKey = env.RESEND_API_KEY;
   if (apiKey) return resendEmail({ apiKey, from }, request);
   return async () => {
