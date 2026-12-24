@@ -6,7 +6,7 @@ import {
   type AuthOptions,
   type SocialSignInEnv,
 } from "@quintal/auth/server";
-import { resendEmail } from "@quintal/email";
+import { emailFromEnv, type EmailEnv } from "@quintal/email";
 import { keepValuesOutOfLogs } from "@quintal/integrations/server";
 import { startServerErrorReporting } from "@quintal/integrations/server/posthog";
 import { createRevenueCat, subscriptionStore } from "@quintal/subscriptions/server";
@@ -16,11 +16,10 @@ import { productAccountEmails, productAuth, type ServerProduct } from "./product
 
 type RateLimiters = Parameters<typeof rateLimits>[0];
 
-export interface ServerEnv extends SocialSignInEnv, RateLimiters {
+export interface ServerEnv extends EmailEnv, SocialSignInEnv, RateLimiters {
   DB: JobServices["db"];
   ORIGIN: string;
   BETTER_AUTH_SECRET: string;
-  RESEND_API_KEY: string;
   ANTHROPIC_API_KEY: string;
   REVENUECAT_API_KEY: string;
   REVENUECAT_PROJECT_ID: string;
@@ -49,7 +48,7 @@ function services(product: ServerProduct, env: ServerEnv, execution: Execution):
       projectId: env.REVENUECAT_PROJECT_ID,
       entitlementId: env.REVENUECAT_ENTITLEMENT_ID,
     }),
-    sendEmail: resendEmail({ apiKey: env.RESEND_API_KEY, from: product.emailFrom }),
+    sendEmail: emailFromEnv(env, product.emailFrom),
     reporting: startServerErrorReporting(env.POSTHOG_KEY, waitUntil),
     now: () => new Date().toISOString(),
     waitUntil,

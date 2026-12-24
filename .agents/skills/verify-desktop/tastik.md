@@ -40,9 +40,10 @@ v posthog
 v stop
 ```
 
-This build talks to `dev.tastik.fabiofiorita.com`, so it signs in to real accounts there and sends real
-email. Use an address on `tastik.fabiofiorita.com` and read the link through Resend's receiving API. It
-keeps analytics in memory, so `posthog` lists nothing. To check PostHog, package with
+This build talks to `dev.tastik.fabiofiorita.com`, so it signs in to real accounts there. That server keeps
+its email instead of sending it: use any `@example.com` address and
+[read the link](../verify-mobile/SKILL.md#email-on-the-development-servers). The build keeps analytics in
+memory, so `posthog` lists nothing. To check PostHog, package with
 `pnpm --filter @tastik/desktop package:production`; `inspect` then shows `integrations: "posthog"`.
 
 The sign-in token stays on disk only when the system keyring encrypts it. On a headless Linux host the

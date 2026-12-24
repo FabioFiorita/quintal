@@ -1960,6 +1960,9 @@ importers:
 
   packages/email:
     devDependencies:
+      '@quintal/api':
+        specifier: workspace:*
+        version: link:../api
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
