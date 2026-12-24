@@ -39,8 +39,8 @@ v fill-label Password a-local-password
 v click button 'Sign in'
 ```
 
-`email-link <email> <verify_email|reset_password>` prints the link the adapter "emailed". Real email runs only on
-dev.tastik.fabiofiorita.com. Without a RevenueCat key the paywall is a stand-in with a Subscribe button per plan.
+`email-link <email> <verify_email|reset_password>` prints the link the adapter "emailed". No test sends a
+real email. Without a RevenueCat key the paywall is a stand-in with a Subscribe button per plan.
 
 ## Lists and boards
 

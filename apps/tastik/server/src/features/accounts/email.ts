@@ -6,7 +6,7 @@ import {
   type SendAccountEmail,
 } from "@quintal/auth/server";
 import { appLink, desktopSignInReturn } from "@tastik/contracts";
-import { resendEmail } from "@quintal/email";
+import type { SendEmail } from "@quintal/email";
 import { appStoreSubscriptionsUrl, trialEndingEmail } from "@quintal/subscriptions/server";
 import { translator } from "@tastik/i18n";
 
@@ -29,12 +29,9 @@ export const tastikDesktopSignIn: DesktopSignInOptions = {
   }),
 };
 
-export function resendAccountEmails(
-  apiKey: string,
-  request: typeof fetch = fetch,
-): SendAccountEmail {
+export function tastikAccountEmails(send: SendEmail): SendAccountEmail {
   return accountEmails({
-    send: resendEmail({ apiKey, from: tastikEmail.from }, request),
+    send,
     translate: (locale, key) => translator(locale)(key),
     brand: tastikEmail.brand,
   });

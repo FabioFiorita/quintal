@@ -2,7 +2,7 @@ import { limits } from "@capshug/contracts";
 import { aiUsageStore, createClaudeModel } from "@quintal/ai/server";
 import { perConnection, rateLimits } from "@quintal/api/server";
 import { accountStore, socialSignInFromEnv } from "@quintal/auth/server";
-import { resendEmail } from "@quintal/email";
+import { emailFromEnv } from "@quintal/email";
 import { keepValuesOutOfLogs } from "@quintal/integrations/server";
 import { startServerErrorReporting } from "@quintal/integrations/server/posthog";
 import { createRevenueCat, subscriptionStore } from "@quintal/subscriptions/server";
@@ -11,7 +11,7 @@ import { capshugAuth } from "./features/accounts/auth.ts";
 import { achievementStore } from "./features/achievements/store.ts";
 import { rhythmStore } from "./features/rhythm/store.ts";
 import { deleteAccountData } from "./features/accounts/delete-account-data.ts";
-import { capshugEmail, resendAccountEmails } from "./features/accounts/email.ts";
+import { capshugAccountEmails, capshugEmail } from "./features/accounts/email.ts";
 import { doseStore } from "./features/doses/store.ts";
 import { importStore } from "./features/imports/store.ts";
 import { medicineStore } from "./features/medicines/store.ts";
@@ -43,7 +43,7 @@ export default {
       database: accountStore(env.DB),
       secret: env.BETTER_AUTH_SECRET,
       origin: env.ORIGIN,
-      sendAccountEmail: resendAccountEmails(env.RESEND_API_KEY),
+      sendAccountEmail: capshugAccountEmails(emailFromEnv(env, capshugEmail.from)),
       deleteAccountData: deleteAccountData(medicines, revenueCat),
       socialSignIn: socialSignInFromEnv(env),
       onDevicesSignedOut: (devices) => reminders.removeSignedOutDevices(devices),
@@ -84,7 +84,7 @@ export default {
         db: env.DB,
         push: expoPush({ accessToken: env.EXPO_PUSH_ACCESS_TOKEN }),
         revenueCat: connectRevenueCat(env),
-        sendEmail: resendEmail({ apiKey: env.RESEND_API_KEY, from: capshugEmail.from }),
+        sendEmail: emailFromEnv(env, capshugEmail.from),
         request: fetch,
         reporting: startServerErrorReporting(env.POSTHOG_KEY, (work) => ctx.waitUntil(work)),
       },

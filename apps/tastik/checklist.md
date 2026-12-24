@@ -15,7 +15,7 @@ This file is temporary. Each entry is one feature of the first release, with the
   - **web:** an agent-browser flow. The same flow runs in the desktop app, which is reached through `--remote-debugging-port` and `agent-browser connect`.
   - **phone:** a screen spec in the browser (`mobile/src/**/*.spec.tsx`), plus a walk on the Android emulator with the verify-mobile skill. Android doesn't ship; the emulator is the everyday check for what the phone app shares across platforms.
   - **iOS simulator:** for what only iOS has: Apple's native sign-in, store purchases, the widget, Siri and the v4 import. These run on one simulator at a time.
-  - **Integration:** the same behavior with a real account (Apple, Google, RevenueCat sandbox, Resend). Run it before release.
+  - **Integration:** the same behavior with a real account (Apple, Google, RevenueCat sandbox, Resend). Run it before release. Only the production server sends email; the others keep it for you to read.
 - An entry checks every surface it lists. A check line that names one surface applies to that surface; the rest run the same flow.
 - "Site promises this" means the live site already sells the feature.
 

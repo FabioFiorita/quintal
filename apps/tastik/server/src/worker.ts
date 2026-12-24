@@ -3,7 +3,7 @@ import { rateLimits } from "@quintal/api/server";
 import { limits, liveSocket, phoneOrigins } from "@tastik/contracts";
 import { createApp, desktopOrigin } from "./app.ts";
 import { accountStore, createAuth, socialSignInFromEnv } from "@quintal/auth/server";
-import { resendEmail } from "@quintal/email";
+import { emailFromEnv } from "@quintal/email";
 import { keepValuesOutOfLogs, runReportedJob } from "@quintal/integrations/server";
 import { startServerErrorReporting } from "@quintal/integrations/server/posthog";
 import {
@@ -18,7 +18,7 @@ import {
   retryCustomerDeletions,
 } from "./features/accounts/delete-account-data.ts";
 import {
-  resendAccountEmails,
+  tastikAccountEmails,
   tastikDesktopSignIn,
   tastikEmail,
   tastikEmailConfirmed,
@@ -28,7 +28,7 @@ import { importStore } from "./features/imports/store.ts";
 import { listStore } from "./features/lists/store.ts";
 import { durableListRooms } from "./features/live/room.ts";
 import { openLiveSocket } from "./features/live/socket.ts";
-import { resendInvitationEmails } from "./features/sharing/email.ts";
+import { invitationEmails } from "./features/sharing/email.ts";
 import { sharingStore } from "./features/sharing/store.ts";
 import { r2Files } from "./features/attachments/files.ts";
 import { cloudflareThumbnails } from "./features/attachments/thumbnails.ts";
@@ -70,13 +70,14 @@ export default {
       });
     }
     const revenueCat = connectRevenueCat(env);
+    const sendEmail = emailFromEnv(env, tastikEmail.from);
     const auth = createAuth({
       issuer: "Tastik",
       database: accountStore(env.DB),
       secret: env.BETTER_AUTH_SECRET,
       baseURL: origin,
       trustedOrigins: [origin, desktopOrigin, ...phoneOrigins],
-      sendAccountEmail: resendAccountEmails(env.RESEND_API_KEY),
+      sendAccountEmail: tastikAccountEmails(sendEmail),
       emailConfirmedPage: tastikEmailConfirmed,
       deleteAccountData: deleteAccountData(lists, revenueCat, customerDeletionStore(env.DB)),
       socialSignIn: socialSignInFromEnv(env),
@@ -89,7 +90,7 @@ export default {
       lists,
       imports: importStore(env.DB),
       sharing: sharingStore(env.DB),
-      sendInvitation: resendInvitationEmails(env.RESEND_API_KEY, origin),
+      sendInvitation: invitationEmails(sendEmail, origin),
       attachments: attachmentStore(env.DB),
       thumbnails: cloudflareThumbnails(env.IMAGES),
       files: r2Files(env.FILES),
@@ -126,7 +127,7 @@ export default {
         remindTrialsEnding({
           store: trialReminderStore(env.DB),
           revenueCat: connectRevenueCat(env),
-          send: resendEmail({ apiKey: env.RESEND_API_KEY, from: tastikEmail.from }),
+          send: emailFromEnv(env, tastikEmail.from),
           email: tastikTrialEnding(env.ORIGIN),
           now: new Date(controller.scheduledTime).toISOString(),
         }),

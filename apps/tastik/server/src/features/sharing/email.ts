@@ -1,4 +1,4 @@
-import { actionEmail, resendEmail, type SendEmail } from "@quintal/email";
+import { actionEmail, type SendEmail } from "@quintal/email";
 import { invitedQuery } from "@tastik/contracts";
 import { translator } from "@tastik/i18n";
 import { tastikEmail } from "../accounts/email.ts";
@@ -29,12 +29,4 @@ export function invitationEmails(send: SendEmail, origin: string) {
       );
     }
   };
-}
-
-export function resendInvitationEmails(
-  apiKey: string,
-  origin: string,
-  request: typeof fetch = fetch,
-) {
-  return invitationEmails(resendEmail({ apiKey, from: tastikEmail.from }, request), origin);
 }

@@ -11,6 +11,7 @@
     "test": "vitest run"
   },
   "devDependencies": {
+    "@quintal/api": "workspace:*",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

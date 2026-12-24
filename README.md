@@ -49,7 +49,7 @@ Code moves to `packages/` once a second product needs it.
 | `@quintal/api`            | The API foundation: signed-in accounts, rate limits, routes and offline clients.           |
 | `@quintal/apple`          | What the phone apps share with iOS: widgets, alarms and the signed-in session.             |
 | `@quintal/auth`           | Accounts and sign-in, with the shared sign-in and account screens.                         |
-| `@quintal/email`          | Account email, such as password resets, sent through Resend.                               |
+| `@quintal/email`          | Account email, such as password resets. Production sends it through Resend.                |
 | `@quintal/import`         | Bringing people's data over from the old Swift apps.                                       |
 | `@quintal/integrations`   | Analytics and error reporting, store review prompts and speech, each with a local version. |
 | `@quintal/landing`        | The parts both marketing sites are built from.                                             |
