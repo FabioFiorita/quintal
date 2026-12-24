@@ -6,7 +6,10 @@ import { legalPages, legalText } from "./sections.ts";
 function pageText(locale: (typeof locales)[number], page: keyof typeof legalPages) {
   const t = translator(locale);
   const content = legalPages[page];
-  return [content.intro, ...content.sections.flatMap((section) => section.paragraphs)]
+  return [
+    ...(content.intro ? [content.intro] : []),
+    ...content.sections.flatMap((section) => section.paragraphs),
+  ]
     .map((key) => legalText(t, key))
     .join(" ");
 }
@@ -19,9 +22,13 @@ describe("the privacy, terms and support pages", () => {
         const keys = [
           content.title,
           content.description,
-          content.intro,
+          ...(content.intro ? [content.intro] : []),
           ...(content.updated ? [content.updated] : []),
-          ...content.sections.flatMap((section) => [section.title, ...section.paragraphs]),
+          ...content.sections.flatMap((section) => [
+            section.title,
+            ...(section.services ?? []).map(({ role }) => role),
+            ...section.paragraphs,
+          ]),
         ];
         for (const key of keys) {
           const text = legalText(t, key);
@@ -39,14 +46,23 @@ describe("the privacy, terms and support pages", () => {
   });
 
   it.each([
-    ["en", "Claude, by Anthropic", "sets no cookies", "never include medicine names"],
-    ["pt-BR", "o Claude, da Anthropic", "não usa cookies", "nunca incluem nomes de remédios"],
+    [
+      "en",
+      "Claude, an AI service by Anthropic",
+      "your data is never sold",
+      "The statistics are anonymous",
+    ],
+    [
+      "pt-BR",
+      "o Claude, um serviço de IA da Anthropic",
+      "seus dados nunca são vendidos",
+      "As estatísticas são anônimas",
+    ],
   ] as const)(
-    "explains AI, cookies and analytics in %s and names the AI service",
-    (locale, ai, cookies, analytics) => {
+    "explains AI, analytics and that data is never sold in %s and names the AI service",
+    (locale, ai, sold, analytics) => {
       const text = pageText(locale, "privacy");
-      for (const words of [ai, cookies, analytics, "LGPD", "App Store"])
-        expect(text).toContain(words);
+      for (const words of [ai, sold, analytics]) expect(text).toContain(words);
     },
   );
 

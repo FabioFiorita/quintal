@@ -1320,38 +1320,32 @@ export default {
     "In Settings, open Sign-in and security and choose Delete account. Your account and every medicine, dose and refill in it are deleted. An App Store subscription keeps renewing until you cancel it.",
   "privacy.title": "Privacy Policy",
   "privacy.description": "What Capshug keeps about you, why, and what you can do about it.",
-  "privacy.updated": "Updated December 22, 2026",
-  "privacy.intro":
-    "Capshug is a small app made by one person. It keeps what it needs to remind you of your medicines. It has no ads, and your data is never sold.",
-  "privacy.who.title": "Who makes Capshug",
-  "privacy.who.1":
-    "Fábio Fiorita makes Capshug and is responsible for your data. Write to {{email}} with any question about this policy.",
+  "privacy.updated": "Updated December 24, 2026",
   "privacy.server.title": "What Capshug keeps",
   "privacy.server.1":
-    "Capshug's server keeps your name if you share one, your email address, medicines, schedules, dose history and refills, so they stay in sync and your reminders arrive. For each phone you sign in on, it also keeps the IP address, notification address and time zone.",
+    "Your email, medicines, schedules, doses, refills and, if you share it, your name, so reminders arrive and your devices stay in sync. Also your time zone and each device's type, IP address and notification address.",
   "privacy.server.2":
-    "Brazil's data protection law (LGPD) treats medicines and doses as sensitive health information. You agree to this use when you create your account, and you can withdraw at any time by deleting it.",
-  "privacy.server.3":
-    "If you look after someone else, Capshug keeps in your account the name you give them, their time zone, and their medicines, schedules, doses and refills. Only add someone who agreed to it or who is in your care. When you delete that person in the app, all of it is deleted, and backup copies can take up to 30 days to disappear.",
-  "privacy.ai.title": "AI features",
+    "Medicines say a lot about your health, and Capshug only keeps yours because you said yes when you created your account. If you add someone you care for, check with them first.",
+  "privacy.ai.title": "AI is optional",
   "privacy.ai.1":
-    "AI features are optional, and Capshug asks before it first uses them. If you allow it, Capshug sends a third-party AI service (Claude, by Anthropic) the photo or the messages you use to add a medicine, along with the details of the medicine being filled in. It also sends medicine names and dose statistics to write your rhythm chapters and monthly summaries.",
-  "privacy.ai.2":
-    "Capshug discards the photo after reading it. The AI service may keep what it receives for a limited time under its own terms. You can turn AI features off in Settings and add medicines by hand.",
-  "privacy.analytics.title": "Usage and crash reports",
-  "privacy.analytics.1":
-    "Capshug counts things like which screens are opened and whether a dose was on time, and records errors, to find what to fix. This is anonymous. It isn't linked to your account, usage statistics never include medicine names, and no ad profile is built from it.",
-  "privacy.site.title": "This website",
-  "privacy.site.1":
-    "This website counts page views and what kind of link they came from, and records errors, all anonymously. It sets no cookies.",
-  "privacy.services.title": "Services Capshug uses",
-  "privacy.services.1":
-    "Other companies host Capshug, sign you in, send its emails and reminders, handle subscriptions, collect the anonymous statistics and run the AI features. Each gets only what it needs for that, and most of them work from the United States. A reminder can include the medicine's name and the name you gave the person. The App Store handles your payment details.",
-  "privacy.rights.title": "Your choices",
+    "If you allow it, the photos and messages you use to add medicines go to Claude, an AI service by Anthropic, and so do medicine names and dose statistics for your summaries. Capshug doesn't keep the photos. Anthropic may keep what it gets for a limited time. You can turn AI off in Settings.",
+  "privacy.services.title": "Who helps run Capshug",
+  "privacy.services.cloudflare": "hosting",
+  "privacy.services.resend": "emails",
+  "privacy.services.expo": "app updates and notifications, which can include a medicine's name",
+  "privacy.services.revenuecat": "subscriptions",
+  "privacy.services.apple": "sign-in and payments",
+  "privacy.services.google": "sign-in",
+  "privacy.services.anthropic": "AI, if you allow it",
+  "privacy.services.posthog": "usage statistics and errors",
+  "privacy.services.1": "Each company gets only what it needs and has to protect your data.",
+  "privacy.services.2":
+    "The statistics are anonymous and only help me improve Capshug. There are no ads, and your data is never sold.",
+  "privacy.rights.title": "You're in control",
   "privacy.rights.1":
-    "To delete your account and every medicine, dose and refill in it, choose Delete account in Settings, under Sign-in and security. Backup copies can take up to 30 days to disappear. An App Store subscription keeps renewing until you cancel it in Apple's subscription settings.",
+    "If you change your mind, choose Delete account in Settings, under Sign-in and security, and everything is deleted. Automatic backups are gone within 30 days.",
   "privacy.rights.2":
-    "Under the LGPD, you can also ask for a copy of your data, or to have it corrected or deleted. Write to {{email}}.",
+    "To ask for a copy of your data, fix something or ask a question, write to {{email}}.",
   "terms.title": "Terms of Use",
   "terms.description": "The terms for using Capshug and this website.",
   "terms.updated": "Updated December 19, 2026",

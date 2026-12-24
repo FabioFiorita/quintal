@@ -10,8 +10,12 @@ describe("the privacy, terms and support pages", () => {
       for (const content of Object.values(legalPages)) {
         const keys = [
           content.title,
-          content.intro,
-          ...content.sections.flatMap((section) => [section.title, ...section.paragraphs]),
+          ...(content.intro ? [content.intro] : []),
+          ...content.sections.flatMap((section) => [
+            section.title,
+            ...(section.services ?? []).map(({ role }) => role),
+            ...section.paragraphs,
+          ]),
         ];
         for (const key of keys) {
           const text = legalText(t, key);
@@ -29,13 +33,13 @@ describe("the privacy, terms and support pages", () => {
       .join(" ");
 
   it.each([
-    ["en", "Claude, by Anthropic", "tag names", "Delete account"],
-    ["pt-BR", "o Claude, da Anthropic", "as etiquetas da lista", "Apagar conta"],
+    ["en", "Claude, an AI service by Anthropic", "items and tags", "Delete account"],
+    ["pt-BR", "o Claude, um serviço de IA da Anthropic", "itens e etiquetas", "Apagar conta"],
   ] as const)(
     "explains AI and account deletion in %s and names the AI service",
     (locale, ai, tags, deletion) => {
       const text = pageText(locale, "privacy");
-      for (const words of [ai, tags, deletion, "LGPD", supportEmail]) expect(text).toContain(words);
+      for (const words of [ai, tags, deletion, supportEmail]) expect(text).toContain(words);
     },
   );
 });

@@ -222,35 +222,35 @@ export default {
   "legal.updated": "Last updated {{date}}",
   "privacy.title": "Privacy",
   "privacy.description": "What Tastik keeps about you, why, and how to ask about it.",
-  "privacy.intro":
-    "Tastik is a small app made by one person. It keeps what it needs to sync your lists. It has no ads, and your data is never sold.",
-  "privacy.who.title": "Who makes Tastik",
-  "privacy.who.1":
-    "Fábio Fiorita makes Tastik and is responsible for your data. Write to {{email}} with any question about this page.",
-  "privacy.account.title": "Your account and lists",
+  "privacy.account.title": "What Tastik keeps",
   "privacy.account.1":
-    "Tastik keeps your email address, your name if you share one, and the lists, items and files you add, so they stay in sync across your devices. To protect your account, it also keeps a record of each sign-in with its IP address and browser. On the web, one cookie keeps you signed in.",
+    "Your email, your name if you share it, and the lists, items and files you add, so your devices stay in sync. To protect your account, also the IP address and browser or device of each sign-in. On the web, one cookie keeps you signed in.",
   "privacy.account.2":
-    "People you invite can see and edit everything in the list you share, and assistants they connect can read it.",
-  "privacy.assistants.title": "AI assistants you connect",
-  "privacy.assistants.1":
-    "If you connect an AI assistant, its provider can read your lists, including shared lists, and change them if you allow it. To stop its access, open Assistants in Tastik and choose Disconnect. What it already received follows that provider's own privacy policy.",
-  "privacy.ai.title": "AI features",
+    "People you share a list with can see and edit everything in it, and open it in their own AI assistants.",
+  "privacy.ai.title": "AI is optional",
   "privacy.ai.1":
-    "Smart Add, Organize and Describe a list are optional, and Tastik asks before it first uses them. It sends what you typed to a third-party AI service: Claude, by Anthropic. For Smart Add, it also sends the list's name, type and tag names. For Organize, it sends the names of the items to organize, and the list's name and tag names. Notes aren't sent and links are taken out first, but a plain site name such as “vet.com” can stay in an item's name. For Describe a list, it also sends the list you're putting together. The service may keep this for a limited time under its own terms. You can turn AI features off in Settings or Account.",
-  "privacy.collect.title": "Usage and crash reports",
-  "privacy.collect.1":
-    "Tastik counts things like which screens are opened and what kind of link brought people to this website, and records errors, to find what to fix. This is anonymous. It never includes your name, your email address or what's in your lists, and no ad profile is built from it.",
-  "privacy.services.title": "Services Tastik uses",
-  "privacy.services.1":
-    "Other companies host Tastik, sign you in, send its emails, handle subscriptions, collect the anonymous statistics and run the AI features. Each gets only what it needs for that, and most of them work from the United States. Apple or, on the web, Stripe handles your payment details.",
-  "privacy.rights.title": "Your choices",
+    "If you allow it, what you type in AI features goes to Claude, an AI service by Anthropic, with details of the list such as its name, items and tags. Anthropic may keep it for a limited time. You can turn AI off in Settings or Account.",
+  "privacy.ai.2":
+    "If you connect your own assistant, it can read your lists, including shared ones, and change them if you allow it. Its own privacy policy applies, and you can disconnect it in Assistants.",
+  "privacy.services.title": "Who helps run Tastik",
+  "privacy.services.cloudflare": "hosting",
+  "privacy.services.resend": "emails",
+  "privacy.services.expo": "phone app updates",
+  "privacy.services.github": "Mac app downloads and updates",
+  "privacy.services.revenuecat": "subscriptions",
+  "privacy.services.apple": "sign-in and payments",
+  "privacy.services.google": "sign-in",
+  "privacy.services.stripe": "payments on the web",
+  "privacy.services.anthropic": "AI, if you allow it",
+  "privacy.services.posthog": "usage statistics and errors",
+  "privacy.services.1": "Each company gets only what it needs and has to protect your data.",
+  "privacy.services.2":
+    "The statistics are anonymous and only help me improve Tastik. There are no ads, and your data is never sold.",
+  "privacy.rights.title": "You're in control",
   "privacy.rights.1":
-    "To delete your account and the lists you own, choose Delete account. It's in Account on the web or your computer, and in Settings, under Sign-in and security, on your phone or tablet. Backup copies can take up to 30 days to disappear.",
+    "To delete your account and the lists you own, choose Delete account. It's in Account on the web and computer, and in Settings, under Sign-in and security, on phones and tablets. Automatic backups are gone within 30 days.",
   "privacy.rights.2":
-    "Cancel your subscription first, in Apple's subscription settings or, if you subscribed on the web, in Account.",
-  "privacy.rights.3":
-    "You can also ask for a copy of your data, or to have it corrected or deleted, under laws such as Brazil's LGPD and Europe's GDPR. Write to {{email}}.",
+    "To ask for a copy of your data, fix something or ask a question, write to {{email}}.",
   "terms.title": "Terms",
   "terms.description": "The terms for using Tastik and its website.",
   "terms.intro": "These terms cover Tastik on every device, and this website.",

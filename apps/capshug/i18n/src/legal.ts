@@ -2,33 +2,72 @@ import type { Translate, TranslationKey } from "./index.ts";
 
 export type LegalKey = Extract<TranslationKey, `${"privacy" | "terms" | "support"}.${string}`>;
 
+export interface LegalService {
+  readonly name: string;
+  readonly url: string;
+  readonly role: LegalKey;
+}
+
 export interface LegalSection {
   readonly title: LegalKey;
+  readonly services?: readonly LegalService[];
   readonly paragraphs: readonly LegalKey[];
-  readonly websiteOnly?: true;
 }
 
 export interface LegalDocument {
   readonly title: LegalKey;
   readonly updated: LegalKey;
-  readonly intro: LegalKey;
+  readonly intro?: LegalKey;
   readonly sections: readonly LegalSection[];
 }
 
 export const privacyPolicy: LegalDocument = {
   title: "privacy.title",
   updated: "privacy.updated",
-  intro: "privacy.intro",
   sections: [
-    { title: "privacy.who.title", paragraphs: ["privacy.who.1"] },
     {
       title: "privacy.server.title",
-      paragraphs: ["privacy.server.1", "privacy.server.2", "privacy.server.3"],
+      paragraphs: ["privacy.server.1", "privacy.server.2"],
     },
-    { title: "privacy.ai.title", paragraphs: ["privacy.ai.1", "privacy.ai.2"] },
-    { title: "privacy.analytics.title", paragraphs: ["privacy.analytics.1"] },
-    { title: "privacy.site.title", paragraphs: ["privacy.site.1"], websiteOnly: true },
-    { title: "privacy.services.title", paragraphs: ["privacy.services.1"] },
+    { title: "privacy.ai.title", paragraphs: ["privacy.ai.1"] },
+    {
+      title: "privacy.services.title",
+      services: [
+        {
+          name: "Cloudflare",
+          url: "https://www.cloudflare.com/privacypolicy/",
+          role: "privacy.services.cloudflare",
+        },
+        {
+          name: "Resend",
+          url: "https://resend.com/legal/privacy-policy",
+          role: "privacy.services.resend",
+        },
+        { name: "Expo", url: "https://expo.dev/privacy", role: "privacy.services.expo" },
+        {
+          name: "RevenueCat",
+          url: "https://www.revenuecat.com/privacy",
+          role: "privacy.services.revenuecat",
+        },
+        {
+          name: "Apple",
+          url: "https://www.apple.com/legal/privacy/",
+          role: "privacy.services.apple",
+        },
+        {
+          name: "Google",
+          url: "https://policies.google.com/privacy",
+          role: "privacy.services.google",
+        },
+        {
+          name: "Anthropic",
+          url: "https://www.anthropic.com/legal/privacy",
+          role: "privacy.services.anthropic",
+        },
+        { name: "PostHog", url: "https://posthog.com/privacy", role: "privacy.services.posthog" },
+      ],
+      paragraphs: ["privacy.services.1", "privacy.services.2"],
+    },
     { title: "privacy.rights.title", paragraphs: ["privacy.rights.1", "privacy.rights.2"] },
   ],
 };
@@ -57,8 +96,4 @@ interface LegalValues {
 
 export function legalWriter(values: LegalValues) {
   return (t: Translate, key: LegalKey): string => t(key, { email: values.email });
-}
-
-export function inTheApp(document: LegalDocument): readonly LegalSection[] {
-  return document.sections.filter((section) => section.websiteOnly !== true);
 }
