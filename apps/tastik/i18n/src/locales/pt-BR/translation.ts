@@ -252,7 +252,7 @@ export default {
   "privacy.rights.1":
     "Para apagar sua conta e as listas que você criou, escolha Apagar conta. Fica em Conta, na web ou no computador, e em Ajustes, em Acesso e segurança, no celular ou tablet. As cópias automáticas somem em até 30 dias.",
   "privacy.rights.2":
-    "Fábio Fiorita faz o Tastik. Para pedir uma cópia dos seus dados, corrigir algo ou tirar uma dúvida, escreva para {{email}}.",
+    "Para pedir uma cópia dos seus dados, corrigir algo ou tirar uma dúvida, escreva para {{email}}.",
   "terms.title": "Termos",
   "terms.description": "Os termos de uso do Tastik e do site dele.",
   "terms.intro": "Estes termos valem para o Tastik em qualquer aparelho e para este site.",

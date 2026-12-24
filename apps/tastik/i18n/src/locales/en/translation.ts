@@ -250,7 +250,7 @@ export default {
   "privacy.rights.1":
     "To delete your account and the lists you own, choose Delete account. It's in Account on the web and computer, and in Settings, under Sign-in and security, on phones and tablets. Automatic backups are gone within 30 days.",
   "privacy.rights.2":
-    "Fábio Fiorita makes Tastik. To ask for a copy of your data, fix something or ask a question, write to {{email}}.",
+    "To ask for a copy of your data, fix something or ask a question, write to {{email}}.",
   "terms.title": "Terms",
   "terms.description": "The terms for using Tastik and its website.",
   "terms.intro": "These terms cover Tastik on every device, and this website.",

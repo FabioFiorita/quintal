@@ -1364,7 +1364,7 @@ export default {
   "privacy.rights.1":
     "Se mudar de ideia, escolha Apagar conta em Ajustes, em Acesso e segurança, e tudo é apagado. As cópias automáticas somem em até 30 dias.",
   "privacy.rights.2":
-    "Fábio Fiorita faz o Capshug. Para pedir uma cópia dos seus dados, corrigir algo ou tirar uma dúvida, escreva para {{email}}.",
+    "Para pedir uma cópia dos seus dados, corrigir algo ou tirar uma dúvida, escreva para {{email}}.",
   "terms.title": "Termos de Uso",
   "terms.description": "Os termos de uso do Capshug e deste site.",
   "terms.updated": "Atualizados em 19 de dezembro de 2026",

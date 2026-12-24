@@ -1345,7 +1345,7 @@ export default {
   "privacy.rights.1":
     "If you change your mind, choose Delete account in Settings, under Sign-in and security, and everything is deleted. Automatic backups are gone within 30 days.",
   "privacy.rights.2":
-    "Fábio Fiorita makes Capshug. To ask for a copy of your data, fix something or ask a question, write to {{email}}.",
+    "To ask for a copy of your data, fix something or ask a question, write to {{email}}.",
   "terms.title": "Terms of Use",
   "terms.description": "The terms for using Capshug and this website.",
   "terms.updated": "Updated December 19, 2026",
