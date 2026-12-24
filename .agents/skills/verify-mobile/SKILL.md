@@ -75,6 +75,7 @@ Preview builds and packaged desktop builds use the development servers. Those se
 `@example.com` address and read the newest email for it:
 
 ```sh
+app=capshug # or tastik
 pnpm --filter "@$app/server" exec wrangler d1 execute DB --env development --remote \
   --command "SELECT subject, text FROM kept_emails WHERE recipient = 'ana@example.com' ORDER BY id DESC LIMIT 1"
 ```
