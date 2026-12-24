@@ -152,6 +152,9 @@ export default {
   "landing.start": "Get started",
   "landing.trialNote": "7 days free on the yearly plan for new subscribers. Cancel any time.",
   "landing.appStore": "Download on the App Store",
+  "soon.app": "iPhone and iPad app coming soon",
+  "soon.devices":
+    "Yes, in the browser on your computer or phone. The iPhone and iPad app is coming soon. One subscription covers all your devices.",
   "kinds.title": "Five kinds of list, for everything you keep.",
   "kinds.lead": "Pick one when you make a list.",
   "kinds.simple.line": "For packing, errands and anything you check off.",

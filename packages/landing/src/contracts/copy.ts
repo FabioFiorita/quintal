@@ -4,6 +4,13 @@ export interface LandingAction<Action extends string = string> {
   action: Action;
 }
 
+export interface ComingSoon {
+  label: string;
+  href?: undefined;
+}
+
+export type LandingOffer<Action extends string = string> = LandingAction<Action> | ComingSoon;
+
 export interface PlansCopy {
   title: string;
   yearly: { name: string; price: string; perMonth: string; badge: string };

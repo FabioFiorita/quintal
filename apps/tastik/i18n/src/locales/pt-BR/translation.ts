@@ -153,6 +153,9 @@ export default {
   "landing.start": "Começar",
   "landing.trialNote": "7 dias grátis no plano anual para novos assinantes. Cancele quando quiser.",
   "landing.appStore": "Baixar na App Store",
+  "soon.app": "App para iPhone e iPad em breve",
+  "soon.devices":
+    "Sim, no navegador do computador ou do celular. O app para iPhone e iPad chega em breve. Uma assinatura vale em todos os aparelhos.",
   "kinds.title": "Cinco tipos de lista, para tudo que você guarda.",
   "kinds.lead": "Escolha um ao criar a lista.",
   "kinds.simple.line": "Para a mala, as tarefas da rua e tudo que você confere.",

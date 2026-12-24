@@ -1,6 +1,7 @@
 import { cn } from "cn";
-import type { LandingAction, PlansCopy } from "../contracts/index.ts";
-import { landing, primaryAction } from "./styles.ts";
+import type { LandingOffer, PlansCopy } from "../contracts/index.ts";
+import { PrimaryOffer } from "./offer.tsx";
+import { landing } from "./styles.ts";
 
 const played =
   "[@media(scripting:enabled)]:[animation-play-state:paused] group-data-shown/play:[animation-play-state:running]";
@@ -10,7 +11,7 @@ const stepDelays = [
   "[animation-delay:750ms]",
 ];
 
-export function Plans({ copy, action }: { copy: PlansCopy; action: LandingAction }) {
+export function Plans({ copy, offer }: { copy: PlansCopy; offer: LandingOffer }) {
   return (
     <section className={landing.section} aria-labelledby="price-title" id="price">
       <h2 id="price-title" className={cn(landing.heading, "max-w-[18ch]")}>
@@ -78,16 +79,8 @@ export function Plans({ copy, action }: { copy: PlansCopy; action: LandingAction
               </li>
             ))}
           </ol>
-          <div className="mt-7 grid gap-2">
-            <a
-              className={cn(primaryAction, "w-full")}
-              href={action.href}
-              data-primary=""
-              data-call-to-action="price"
-              data-action={action.action}
-            >
-              {action.label}
-            </a>
+          <div className="mt-7 grid justify-items-center gap-2">
+            <PrimaryOffer place="price" offer={offer} className="w-full" />
             <p className="text-center text-sm text-muted-foreground">{copy.cancel}</p>
           </div>
         </div>

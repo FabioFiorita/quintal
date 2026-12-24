@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import type { LandingAction } from "../contracts/index.ts";
+import type { LandingOffer } from "../contracts/index.ts";
 import { Actions } from "./actions.tsx";
 import { landing } from "./styles.ts";
 
@@ -13,9 +13,9 @@ export function FinalCall({
 }: {
   icon: string;
   title: string;
-  lead: string;
-  primary: LandingAction;
-  secondary?: readonly LandingAction[];
+  lead?: string | undefined;
+  primary: LandingOffer;
+  secondary?: readonly LandingOffer[];
   note: string;
 }) {
   return (
@@ -33,7 +33,9 @@ export function FinalCall({
         <h2 id="final-title" className={cn(landing.heading, "max-w-[20ch]")}>
           {title}
         </h2>
-        <p className="max-w-lead text-lg text-muted-foreground">{lead}</p>
+        {lead === undefined ? null : (
+          <p className="max-w-lead text-lg text-muted-foreground">{lead}</p>
+        )}
         <div className="mt-3">
           <Actions place="final" primary={primary} secondary={secondary} note={note} centered />
         </div>

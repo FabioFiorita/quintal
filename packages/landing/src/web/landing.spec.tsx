@@ -65,7 +65,7 @@ test("each call to action reports its place and action, and unknown ones are ign
   await show(
     <>
       <Actions place="hero" primary={start} secondary={[store]} note="7 days free" />
-      <Plans copy={plans} action={start} />
+      <Plans copy={plans} offer={start} />
       <a href="#mac" data-call-to-action="hero" data-action="mac">
         Mac app
       </a>
@@ -82,12 +82,25 @@ test("each call to action reports its place and action, and unknown ones are ign
   ]);
 });
 
+test("an app that isn't out yet says so and leads nowhere", async () => {
+  await show(
+    <>
+      <Actions place="hero" primary={start} secondary={[{ label: "iPhone app soon" }]} note="" />
+      <Plans copy={plans} offer={{ label: "Coming soon to the App Store" }} />
+    </>,
+  );
+
+  await expect.element(page.getByText("iPhone app soon")).toBeVisible();
+  await expect.element(page.getByText("Coming soon to the App Store")).toBeVisible();
+  expect(Array.from(host.querySelectorAll("a"), (link) => link.textContent)).toEqual([start.label]);
+});
+
 test("the sticky bar appears once the hero's button scrolls away and hides at the next main button", async () => {
   await show(
     <>
       <Actions place="hero" primary={start} note="7 days free" />
       <div style={{ height: "300vh" }} />
-      <Plans copy={plans} action={start} />
+      <Plans copy={plans} offer={start} />
       <div style={{ height: "50vh" }} />
       <StickyBar action={start} note="Cancel any time" />
     </>,

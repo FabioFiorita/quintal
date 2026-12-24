@@ -1,10 +1,10 @@
 import { llmsText } from "@quintal/landing/pages";
 import { pricing, translator } from "@tastik/i18n";
 import { sitePath, supportEmail } from "@tastik/i18n/site";
-import { connectorUrl } from "../../site.ts";
+import { connectorUrl, onAppStore } from "../../site.ts";
 import { listTypes } from "../try-a-list/list.ts";
 
-export function assistantSummary(origin: URL): string {
+export function assistantSummary(origin: URL, released = onAppStore): string {
   const t = translator("en");
   return llmsText({
     origin,
@@ -12,6 +12,9 @@ export function assistantSummary(origin: URL): string {
     translator,
     about: [
       `Kinds of list: ${listTypes.map((type) => t(`try.kind.${type}`)).join(", ")}. The home page describes each one with an example.`,
+      ...(released
+        ? []
+        : ["", "Tastik works in the browser today. The iPhone and iPad app is coming soon."]),
     ],
     pricing,
     freeWeek: "the first week free if eligible",

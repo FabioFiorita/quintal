@@ -1222,6 +1222,7 @@ export default {
   "hero.lead":
     "Capshug reminds you when each dose is due, keeps track of what you took and tells you when to refill. On iPhone and iPad.",
   "hero.download": "Download on the App Store",
+  "soon.appStore": "Coming soon to the App Store",
   "landing.note": "7 days free on the yearly plan. Cancel any time.",
   "try.daily": "Every day",
   "try.weekdays": "Days of the week",

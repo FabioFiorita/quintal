@@ -1,7 +1,7 @@
 import {
   siteErrorContext,
   siteLocales,
-  type LandingAction,
+  type LandingOffer,
   type SiteEvents,
   type SiteLocale,
   type SitePath,
@@ -21,7 +21,7 @@ export function siteFeatures<Page extends string, Action extends string, Choice 
   pricing: (locale: SiteLocale) => { yearly: string; monthly: string };
   language: (locale: SiteLocale) => {
     chips: Readonly<Record<string, unknown>>;
-    actions: readonly LandingAction[];
+    actions: readonly LandingOffer[];
     sections?: readonly string[];
   };
 }) {
@@ -36,7 +36,9 @@ export function siteFeatures<Page extends string, Action extends string, Choice 
             markdown: markdownPath(locale),
             headline: translator(locale)("hero.title"),
             chips,
-            callsToAction: Object.fromEntries(actions.map(({ label, href }) => [label, href])),
+            callsToAction: Object.fromEntries(
+              actions.map(({ label, href }) => [label, href ?? null]),
+            ),
             ...(sections ? { sections } : {}),
             prices: pricing(locale),
           },
