@@ -222,8 +222,6 @@ export default {
   "legal.updated": "Last updated {{date}}",
   "privacy.title": "Privacy",
   "privacy.description": "What Tastik keeps about you, why, and how to ask about it.",
-  "privacy.intro":
-    "I'm Fábio Fiorita. I make Tastik on my own, and I'm responsible for your data. There are no ads, and I never sell your data.",
   "privacy.account.title": "What Tastik keeps",
   "privacy.account.1":
     "Your email, your name if you share it, and the lists, items and files you add, so your devices stay in sync. To protect your account, also the IP address and browser or device of each sign-in. On the web, one cookie keeps you signed in.",
@@ -235,15 +233,25 @@ export default {
   "privacy.ai.2":
     "If you connect your own assistant, it can read your lists, including shared ones, and change them if you allow it. Its own privacy policy applies, and you can disconnect it in Assistants.",
   "privacy.services.title": "Who helps run Tastik",
+  "privacy.services.cloudflare": "hosting",
+  "privacy.services.resend": "emails",
+  "privacy.services.expo": "phone app updates",
+  "privacy.services.github": "Mac app downloads and updates",
+  "privacy.services.revenuecat": "subscriptions",
+  "privacy.services.apple": "sign-in and payments",
+  "privacy.services.google": "sign-in",
+  "privacy.services.stripe": "payments on the web",
+  "privacy.services.anthropic": "AI, if you allow it",
+  "privacy.services.posthog": "usage statistics and errors",
   "privacy.services.1":
-    "Other companies, mostly in the United States, handle hosting, sign-in, emails, subscriptions and statistics. Each gets only what it needs and has to protect it.",
+    "Most are in the United States. Each gets only what it needs and has to protect your data.",
   "privacy.services.2":
-    "Usage statistics and error reports are anonymous and show me what to fix. They never include what's in your lists.",
+    "The statistics are anonymous and only help me improve Tastik. There are no ads, and your data is never sold.",
   "privacy.rights.title": "You're in control",
   "privacy.rights.1":
-    "To delete your account and the lists you own, choose Delete account. It's in Account on the web and computer, and in Settings, under Sign-in and security, on phones and tablets. Backup copies can take up to 30 days to disappear.",
+    "To delete your account and the lists you own, choose Delete account. It's in Account on the web and computer, and in Settings, under Sign-in and security, on phones and tablets. Automatic backups are gone within 30 days.",
   "privacy.rights.2":
-    "For a copy, a correction or any question, write to me at {{email}}. Laws such as Brazil's LGPD and Europe's GDPR give you these rights, and you can also contact your data protection authority.",
+    "Fábio Fiorita makes Tastik. To ask for a copy of your data, fix something or ask a question, write to {{email}}.",
   "terms.title": "Terms",
   "terms.description": "The terms for using Tastik and its website.",
   "terms.intro": "These terms cover Tastik on every device, and this website.",

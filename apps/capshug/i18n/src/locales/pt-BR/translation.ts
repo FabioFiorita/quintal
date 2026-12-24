@@ -1340,26 +1340,32 @@ export default {
   "privacy.title": "Política de Privacidade",
   "privacy.description": "O que o Capshug guarda sobre você, por quê, e o que você pode fazer.",
   "privacy.updated": "Atualizada em 24 de dezembro de 2026",
-  "privacy.intro":
-    "Sou o Fábio Fiorita. Faço o Capshug sozinho e sou o responsável pelos seus dados. Não há anúncios, e eu nunca vendo seus dados.",
   "privacy.server.title": "O que o Capshug guarda",
   "privacy.server.1":
     "Seu e-mail, remédios, horários, doses, reposições e, se você informar, seu nome, para os lembretes chegarem e seus aparelhos ficarem sincronizados. Também seu fuso horário e o tipo, o endereço IP e o endereço de notificações de cada aparelho.",
   "privacy.server.2":
-    "Remédios são dados de saúde, por isso o Capshug só os guarda com o consentimento que você dá ao criar a conta. Ele guarda o mesmo sobre quem você adicionar, então confira se a pessoa concorda ou está sob sua responsabilidade.",
+    "Remédios dizem muito sobre a sua saúde, e o Capshug só guarda os seus porque você disse sim ao criar a conta. Se adicionar alguém de quem você cuida, combine com a pessoa antes.",
   "privacy.ai.title": "A IA é opcional",
   "privacy.ai.1":
     "Se você permitir, as fotos e mensagens que você usa para adicionar remédios vão para o Claude, um serviço de IA da Anthropic, assim como nomes de remédios e estatísticas das doses para seus resumos. O Capshug não guarda as fotos. A Anthropic pode guardar o que recebe por um tempo limitado. Você pode desativar a IA em Ajustes.",
   "privacy.services.title": "Quem ajuda o Capshug a funcionar",
+  "privacy.services.cloudflare": "hospedagem",
+  "privacy.services.resend": "e-mails",
+  "privacy.services.expo": "atualizações do app e notificações, que podem ter o nome do remédio",
+  "privacy.services.revenuecat": "assinaturas",
+  "privacy.services.apple": "login e pagamentos",
+  "privacy.services.google": "login",
+  "privacy.services.anthropic": "IA, se você permitir",
+  "privacy.services.posthog": "estatísticas de uso e erros",
   "privacy.services.1":
-    "Outras empresas, a maioria nos Estados Unidos, cuidam de hospedagem, acesso, e-mails, lembretes, assinaturas e estatísticas. Cada uma recebe só o que precisa e tem que proteger esses dados. Os lembretes podem incluir o nome do remédio.",
+    "A maioria fica nos Estados Unidos. Cada uma recebe só o que precisa e tem que proteger seus dados.",
   "privacy.services.2":
-    "As estatísticas de uso e os avisos de erro são anônimos e me mostram o que melhorar. As estatísticas nunca incluem nomes de remédios, e o site não usa cookies.",
+    "As estatísticas são anônimas e só me ajudam a melhorar o Capshug. Não há anúncios, e seus dados nunca são vendidos.",
   "privacy.rights.title": "Você decide",
   "privacy.rights.1":
-    "Para retirar seu consentimento e apagar tudo, escolha Apagar conta em Ajustes, em Acesso e segurança. As cópias de segurança podem levar até 30 dias para sumir.",
+    "Se mudar de ideia, escolha Apagar conta em Ajustes, em Acesso e segurança, e tudo é apagado. As cópias automáticas somem em até 30 dias.",
   "privacy.rights.2":
-    "Para pedir uma cópia, corrigir algo ou tirar dúvidas, escreva para {{email}}. A LGPD garante esses direitos, e você também pode falar com a ANPD, a autoridade brasileira de proteção de dados.",
+    "Fábio Fiorita faz o Capshug. Para pedir uma cópia dos seus dados, corrigir algo ou tirar uma dúvida, escreva para {{email}}.",
   "terms.title": "Termos de Uso",
   "terms.description": "Os termos de uso do Capshug e deste site.",
   "terms.updated": "Atualizados em 19 de dezembro de 2026",

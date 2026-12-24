@@ -1321,26 +1321,32 @@ export default {
   "privacy.title": "Privacy Policy",
   "privacy.description": "What Capshug keeps about you, why, and what you can do about it.",
   "privacy.updated": "Updated December 24, 2026",
-  "privacy.intro":
-    "I'm Fábio Fiorita. I make Capshug on my own, and I'm responsible for your data. There are no ads, and I never sell your data.",
   "privacy.server.title": "What Capshug keeps",
   "privacy.server.1":
     "Your email, medicines, schedules, doses, refills and, if you share it, your name, so reminders arrive and your devices stay in sync. Also your time zone and each device's type, IP address and notification address.",
   "privacy.server.2":
-    "Medicines are health data, so Capshug keeps them only with the consent you give when you create your account. It keeps the same for anyone you add, so make sure they agree or are in your care.",
+    "Medicines say a lot about your health, and Capshug only keeps yours because you said yes when you created your account. If you add someone you care for, check with them first.",
   "privacy.ai.title": "AI is optional",
   "privacy.ai.1":
     "If you allow it, the photos and messages you use to add medicines go to Claude, an AI service by Anthropic, and so do medicine names and dose statistics for your summaries. Capshug doesn't keep the photos. Anthropic may keep what it gets for a limited time. You can turn AI off in Settings.",
   "privacy.services.title": "Who helps run Capshug",
+  "privacy.services.cloudflare": "hosting",
+  "privacy.services.resend": "emails",
+  "privacy.services.expo": "app updates and notifications, which can include a medicine's name",
+  "privacy.services.revenuecat": "subscriptions",
+  "privacy.services.apple": "sign-in and payments",
+  "privacy.services.google": "sign-in",
+  "privacy.services.anthropic": "AI, if you allow it",
+  "privacy.services.posthog": "usage statistics and errors",
   "privacy.services.1":
-    "Other companies, mostly in the United States, handle hosting, sign-in, emails, reminders, subscriptions and statistics. Each gets only what it needs and has to protect it. Reminders can include the medicine's name.",
+    "Most are in the United States. Each gets only what it needs and has to protect your data.",
   "privacy.services.2":
-    "Usage statistics and error reports are anonymous and show me what to fix. The statistics never include medicine names, and the website has no cookies.",
+    "The statistics are anonymous and only help me improve Capshug. There are no ads, and your data is never sold.",
   "privacy.rights.title": "You're in control",
   "privacy.rights.1":
-    "To withdraw your consent and delete everything, choose Delete account in Settings, under Sign-in and security. Backup copies can take up to 30 days to disappear.",
+    "If you change your mind, choose Delete account in Settings, under Sign-in and security, and everything is deleted. Automatic backups are gone within 30 days.",
   "privacy.rights.2":
-    "For a copy, a correction or any question, write to me at {{email}}. Laws such as Brazil's LGPD give you these rights, and you can also contact your data protection authority.",
+    "Fábio Fiorita makes Capshug. To ask for a copy of your data, fix something or ask a question, write to {{email}}.",
   "terms.title": "Terms of Use",
   "terms.description": "The terms for using Capshug and this website.",
   "terms.updated": "Updated December 19, 2026",

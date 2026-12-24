@@ -12,7 +12,7 @@ export type LegalPage = "privacy" | "terms" | "support";
 export interface LegalContent {
   readonly title: LegalKey;
   readonly description: LegalKey;
-  readonly intro: LegalKey;
+  readonly intro?: LegalKey;
   readonly updated?: LegalKey;
   readonly sections: readonly LegalSection[];
 }

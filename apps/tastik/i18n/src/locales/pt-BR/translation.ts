@@ -224,8 +224,6 @@ export default {
   "legal.updated": "Atualizado em {{date}}",
   "privacy.title": "Privacidade",
   "privacy.description": "O que o Tastik guarda sobre você, por quê, e como perguntar sobre isso.",
-  "privacy.intro":
-    "Sou o Fábio Fiorita. Faço o Tastik sozinho e sou o responsável pelos seus dados. Não há anúncios, e eu nunca vendo seus dados.",
   "privacy.account.title": "O que o Tastik guarda",
   "privacy.account.1":
     "Seu e-mail, seu nome, se você informar, e as listas, os itens e os arquivos que você adiciona, para seus aparelhos ficarem sincronizados. Para proteger sua conta, também o endereço IP e o navegador ou aparelho de cada acesso. Na web, um cookie mantém você conectado.",
@@ -237,15 +235,25 @@ export default {
   "privacy.ai.2":
     "Se você conectar seu próprio assistente, ele pode ler suas listas, inclusive as compartilhadas, e mudá-las, se você permitir. Vale a política de privacidade dele, e você pode desconectá-lo em Assistentes.",
   "privacy.services.title": "Quem ajuda o Tastik a funcionar",
+  "privacy.services.cloudflare": "hospedagem",
+  "privacy.services.resend": "e-mails",
+  "privacy.services.expo": "atualizações do app no celular",
+  "privacy.services.github": "download e atualizações do app para Mac",
+  "privacy.services.revenuecat": "assinaturas",
+  "privacy.services.apple": "login e pagamentos",
+  "privacy.services.google": "login",
+  "privacy.services.stripe": "pagamentos na web",
+  "privacy.services.anthropic": "IA, se você permitir",
+  "privacy.services.posthog": "estatísticas de uso e erros",
   "privacy.services.1":
-    "Outras empresas, a maioria nos Estados Unidos, cuidam de hospedagem, acesso, e-mails, assinaturas e estatísticas. Cada uma recebe só o que precisa e tem que proteger esses dados.",
+    "A maioria fica nos Estados Unidos. Cada uma recebe só o que precisa e tem que proteger seus dados.",
   "privacy.services.2":
-    "As estatísticas de uso e os avisos de erro são anônimos e me mostram o que melhorar. Eles nunca incluem o que está nas suas listas.",
+    "As estatísticas são anônimas e só me ajudam a melhorar o Tastik. Não há anúncios, e seus dados nunca são vendidos.",
   "privacy.rights.title": "Você decide",
   "privacy.rights.1":
-    "Para apagar sua conta e as listas que você criou, escolha Apagar conta. Fica em Conta, na web ou no computador, e em Ajustes, em Acesso e segurança, no celular ou tablet. As cópias de segurança podem levar até 30 dias para sumir.",
+    "Para apagar sua conta e as listas que você criou, escolha Apagar conta. Fica em Conta, na web ou no computador, e em Ajustes, em Acesso e segurança, no celular ou tablet. As cópias automáticas somem em até 30 dias.",
   "privacy.rights.2":
-    "Para pedir uma cópia, corrigir algo ou tirar dúvidas, escreva para {{email}}. Leis como a LGPD e o GDPR europeu garantem esses direitos, e você também pode falar com a autoridade de proteção de dados do seu país.",
+    "Fábio Fiorita faz o Tastik. Para pedir uma cópia dos seus dados, corrigir algo ou tirar uma dúvida, escreva para {{email}}.",
   "terms.title": "Termos",
   "terms.description": "Os termos de uso do Tastik e do site dele.",
   "terms.intro": "Estes termos valem para o Tastik em qualquer aparelho e para este site.",

@@ -6,8 +6,12 @@ function keysOf(document: LegalDocument) {
   return [
     document.title,
     document.updated,
-    document.intro,
-    ...document.sections.flatMap((section) => [section.title, ...section.paragraphs]),
+    ...(document.intro ? [document.intro] : []),
+    ...document.sections.flatMap((section) => [
+      section.title,
+      ...(section.services ?? []).map(({ role }) => role),
+      ...section.paragraphs,
+    ]),
   ];
 }
 

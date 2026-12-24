@@ -19,7 +19,7 @@ const say = (key: LegalKey) => {
   return { text, parts: around(text, supportEmail) };
 };
 const [mailbox, domain] = supportEmail.split("@");
-const intro = say(content.intro);
+const intro = content.intro ? say(content.intro) : undefined;
 ---
 
 <Layout
@@ -35,26 +35,43 @@ const intro = say(content.intro);
     {content.updated ? (
       <p class="mt-3 text-sm text-muted-foreground">{t(content.updated)}</p>
     ) : null}
-    <p class="mt-6 text-lg">
-      {intro.parts ? (
-        <>
-          {intro.parts[0]}
-          <a
-            class="font-semibold break-words underline decoration-selected underline-offset-4"
-            href={`mailto:${supportEmail}`}
-          >
-            {mailbox}@<wbr class="min-[22.5rem]:hidden" />
-            {domain}
-          </a>
-          {intro.parts[1]}
-        </>
-      ) : (
-        intro.text
-      )}
-    </p>
+    {intro ? (
+      <p class="mt-6 text-lg">
+        {intro.parts ? (
+          <>
+            {intro.parts[0]}
+            <a
+              class="font-semibold break-words underline decoration-selected underline-offset-4"
+              href={`mailto:${supportEmail}`}
+            >
+              {mailbox}@<wbr class="min-[22.5rem]:hidden" />
+              {domain}
+            </a>
+            {intro.parts[1]}
+          </>
+        ) : (
+          intro.text
+        )}
+      </p>
+    ) : null}
     {content.sections.map((section) => (
       <section class="mt-10">
         <h2 class="text-xl font-semibold">{t(section.title)}</h2>
+        {section.services ? (
+          <ul class="mt-3 space-y-2 text-muted-foreground">
+            {section.services.map(({ name, url, role }) => (
+              <li>
+                <a
+                  class="text-foreground underline decoration-selected underline-offset-4"
+                  href={url}
+                >
+                  {name}
+                </a>
+                {`: ${t(role)}`}
+              </li>
+            ))}
+          </ul>
+        ) : null}
         {section.paragraphs.map((key) => {
           const line = say(key);
           return (
