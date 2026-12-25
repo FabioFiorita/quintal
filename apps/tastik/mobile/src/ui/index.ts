@@ -38,6 +38,7 @@ export {
   Text,
   TextField,
   useAt,
+  useChanged,
   TextLink,
   useSavedChanges,
   useSheets,
@@ -64,7 +65,7 @@ export { Card } from "./card.tsx";
 export { Checkbox, StepCircle, Tick } from "./checkbox.tsx";
 export { copyText } from "./clipboard.ts";
 export { useCacheFailures } from "./hooks/use-cache-failures.ts";
-export { LanguageProvider, useLanguage } from "./language.ts";
+export { LanguageProvider, useDiscardChanges, useLanguage } from "./language.ts";
 export { AnswerGlyph } from "./answer-glyph.tsx";
 export { ListMark, type ListMarkColor, type ListMarkIcon } from "./list-mark.tsx";
 export { AddedRow, DragHandle, ListScreen, ReorderScreen } from "./list-screen.tsx";

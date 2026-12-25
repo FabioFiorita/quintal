@@ -667,6 +667,10 @@ export default {
   "medicines.pauseEndPassed": "Esse horário já passou. Escolha um mais tarde.",
   "medicines.needsStock":
     "Para parar numa quantidade, o Capshug precisa contar o estoque. Digite primeiro quanto ainda resta.",
+  "discard.title": "Descartar alterações?",
+  "discard.detail": "Suas alterações ainda não foram salvas.",
+  "discard.confirm": "Descartar",
+  "discard.keep": "Continuar editando",
   "medicineForm.newTitle": "Adicionar remédio",
   "medicineForm.editTitle": "Editar remédio",
   "medicineForm.offline": "Você está offline. Salvar um remédio precisa de conexão.",

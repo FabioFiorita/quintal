@@ -657,6 +657,10 @@ export default {
   "medicines.pauseEndPassed": "That moment has already passed. Choose a later one.",
   "medicines.needsStock":
     "To stop at an amount, Capshug has to count the stock. Enter how many are left first.",
+  "discard.title": "Discard changes?",
+  "discard.detail": "Your changes haven't been saved.",
+  "discard.confirm": "Discard",
+  "discard.keep": "Keep editing",
   "medicineForm.newTitle": "Add medicine",
   "medicineForm.editTitle": "Edit medicine",
   "medicineForm.offline": "You're offline. Saving a medicine needs a connection.",

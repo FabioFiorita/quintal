@@ -14,10 +14,11 @@ import {
   NumberField,
   Text,
   TextField,
+  useChanged,
+  useDiscardChanges,
   useLanguage,
   useWideScreen,
 } from "../../ui/index.ts";
-import { useChanged, useDiscardChanges } from "../../ui/discard-changes.ts";
 import { useItemMenu } from "../list/item-menu.tsx";
 import { ItemAttachments } from "./attachments.tsx";
 import { TagField } from "../tags/tag-field.tsx";

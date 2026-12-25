@@ -8,6 +8,7 @@ import {
   IconButton,
   MainAction,
   Text,
+  useDiscardChanges,
   useLanguage,
   useShowProblems,
   useToday,
@@ -38,6 +39,7 @@ export function DraftReview({
   const [marked, setMarked] = useState<readonly string[]>([]);
   const { medicines, via } = review;
   const several = medicines.length > 1;
+  const allowLeaving = useDiscardChanges(medicines.length > 0 && saving === undefined);
   const checked = medicines.map((medicine) => ({
     key: medicine.key,
     input: reviewedInput(medicine, today),
@@ -56,8 +58,10 @@ export function DraftReview({
       keys.includes(key) && input.ok ? [{ key, input: { ...input.input, createdVia: via } }] : [],
     );
     const saved = await save(chosen);
-    if (saved.length === medicines.length) close();
-    else if (saved.length > 0) onRemove(saved.map(({ key }) => key));
+    if (saved.length === medicines.length) {
+      allowLeaving();
+      close();
+    } else if (saved.length > 0) onRemove(saved.map(({ key }) => key));
   }
 
   return (

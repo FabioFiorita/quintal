@@ -69,6 +69,7 @@ export {
   paywallRoute,
   useFirstInStack,
   useKeepRoomAboveKeyboard,
+  useChanged,
 } from "@quintal/ui/mobile";
 export { addDays, atWallClock } from "./dates.ts";
 export { CapsuleHeart } from "./capsule-heart.tsx";
@@ -79,7 +80,7 @@ export { DetailLines, detailList, DoseName, Facts, type Details } from "./dose-n
 export { LateTime } from "./late-time.tsx";
 export { MedicineMark, type MarkForm } from "./medicine-mark.tsx";
 export { useNow, useToday } from "./hooks/use-today.ts";
-export { LanguageProvider, useLanguage } from "./language.ts";
+export { LanguageProvider, useDiscardChanges, useLanguage } from "./language.ts";
 export { AmountText, StockText } from "./stock-text.tsx";
 export { TabStack, useTabColors } from "./tab-stack.tsx";
 export { NumberField } from "./number-field.tsx";
