@@ -15,11 +15,13 @@ import { CreateAccountForm, VerifyEmailScreen } from "../account/screens.tsx";
 import { PaywallScreen } from "../paywall/screens.ts";
 import { AnswerMark } from "./answer-mark.tsx";
 import { InvitedScreen } from "./invited.tsx";
-import { onboardingScene } from "./scenes.tsx";
+import { PromiseLoop } from "./promise-loop.tsx";
+import { SettingUpScene } from "./setting-up.tsx";
 import { StarterListEditor } from "./starter-list.tsx";
-import { TryNudge } from "./try-list.tsx";
+import { TryListScene, TryNudge } from "./try-list.tsx";
 import { WelcomeBackScreen } from "./welcome-back.tsx";
 
+const onboardingScenes = { promise: PromiseLoop, demo: TryListScene, setting_up: SettingUpScene };
 const OnboardingFlow = phoneOnboarding({ CreateAccountForm, VerifyEmailScreen, PaywallScreen });
 
 export function FirstRun({
@@ -37,7 +39,7 @@ export function FirstRun({
     <OnboardingFlow
       flow={tastikOnboarding}
       copy={onboardingCopy(t)}
-      scene={onboardingScene}
+      scenes={onboardingScenes}
       OptionMark={AnswerMark}
       Demo={TryNudge}
       stepDone={(step, answers) => step !== "demo" || tried(firstListName(answers))}

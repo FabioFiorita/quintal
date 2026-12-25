@@ -1,10 +1,11 @@
-import { ScenePanel } from "@quintal/onboarding/mobile";
+import { ScenePanel, type SceneProps } from "@quintal/onboarding/mobile";
 import {
+  firstListName,
   settingUpBeat,
   startingItems,
   starterListWords,
   starterLists,
-  type StarterListName,
+  type TastikOnboarding,
   type TryItem,
 } from "@tastik/client";
 import { isDone } from "@tastik/contracts";
@@ -24,8 +25,9 @@ import {
 } from "../../ui/index.ts";
 import { StageCircle } from "../list/stage-circle.tsx";
 
-export function SettingUpScene({ name }: { name: StarterListName }) {
+export function SettingUpScene({ answers }: SceneProps<TastikOnboarding>) {
   const { t } = useLanguage();
+  const name = firstListName(answers);
   const { icon, color } = starterLists[name];
   const items = startingItems(name);
   const shown = useBeats(items.length, settingUpBeat(items.length));

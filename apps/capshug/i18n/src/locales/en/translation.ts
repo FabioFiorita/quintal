@@ -1248,14 +1248,14 @@ export default {
     "I built the first version of Capshug in college to help my dad keep track of his medicines after heart surgery. Seeing it help so many other people along the way has meant the world to me.",
   "welcomeBack.whatsNewLead":
     "Moving to an account lets Capshug sync reliably across your devices and move much faster on quality and new features.",
-  "welcomeBack.highlightSyncTitle": "Reliable sync and reminders",
-  "welcomeBack.highlightSyncDetail":
+  "welcomeBack.new1Title": "Reliable sync and reminders",
+  "welcomeBack.new1Detail":
     "With an internet connection, Capshug syncs your schedule and dose history across your devices.",
-  "welcomeBack.highlightAiTitle": "Add by photo or voice",
-  "welcomeBack.highlightAiDetail":
+  "welcomeBack.new2Title": "Add by photo or voice",
+  "welcomeBack.new2Detail":
     "Take a photo of the box or say what you take. Review the suggested times before saving.",
-  "welcomeBack.highlightProgressTitle": "Clearer progress and reports",
-  "welcomeBack.highlightProgressDetail":
+  "welcomeBack.new3Title": "Clearer progress and reports",
+  "welcomeBack.new3Detail":
     "Track adherence over time, watch your stock, and export a clean PDF report for your doctor.",
   "welcomeBack.accountLead":
     "Right after this, we will bring your medicines from this device into your account.",

@@ -28,6 +28,12 @@ interface WordsOfEachApp {
   "onboarding.signIn": string;
   "welcomeBack.accountLead": string;
   "welcomeBack.lead": string;
+  "welcomeBack.new1Detail": string;
+  "welcomeBack.new1Title": string;
+  "welcomeBack.new2Detail": string;
+  "welcomeBack.new2Title": string;
+  "welcomeBack.new3Detail": string;
+  "welcomeBack.new3Title": string;
   "welcomeBack.noteOrigin": string;
   "welcomeBack.proNote": string;
   "welcomeBack.whatsNewLead": string;

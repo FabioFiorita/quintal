@@ -1,11 +1,10 @@
-import { ScenePanel, type DemoProps } from "@quintal/onboarding/mobile";
+import { ScenePanel, type DemoProps, type SceneProps } from "@quintal/onboarding/mobile";
 import {
   firstListName,
   starterListWords,
   starterLists,
   useTriedLists,
   useTryList,
-  type StarterListName,
   type TastikOnboarding,
 } from "@tastik/client";
 import { isDone, limits } from "@tastik/contracts";
@@ -23,9 +22,10 @@ export function TryNudge({ checked, answers }: DemoProps<TastikOnboarding>) {
   ) : null;
 }
 
-export function TryListScene({ name }: { name: StarterListName }) {
+export function TryListScene({ answers }: SceneProps<TastikOnboarding>) {
   const { t, locale } = useLanguage();
   const { haptics } = useIntegrations();
+  const name = firstListName(answers);
   const list = useTryList(name);
   const words = starterListWords(t);
   const number = numbers(locale);

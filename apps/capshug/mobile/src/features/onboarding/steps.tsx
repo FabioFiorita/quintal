@@ -5,7 +5,6 @@ import {
   type OptionMarkProps,
   type RevealProps,
   type ReviewRow,
-  type SceneProps,
 } from "@quintal/onboarding/mobile";
 import { doseVerb } from "@capshug/contracts";
 import { View } from "react-native";
@@ -31,42 +30,9 @@ import { problemText } from "../medicine-form/problems.ts";
 import { problemsOf, useFirstRun } from "./first-run.tsx";
 import { howOftenTitle } from "./copy.ts";
 import type { FirstRunFlow } from "@capshug/client";
-import {
-  ForWhomScene,
-  MedicineScene,
-  NoticeScene,
-  RevealScene,
-  ScheduleScene,
-  StockScene,
-  TakeScene,
-  TodayCard,
-  TodayLoop,
-} from "./scenes.tsx";
+import { TodayCard } from "./scenes.tsx";
 import { revealReplies } from "./replies.ts";
 import { useShowing } from "./showing.ts";
-
-export function firstRunScene({ step }: SceneProps<FirstRunFlow>) {
-  switch (step) {
-    case "promise":
-      return <TodayLoop />;
-    case "for_whom":
-      return <ForWhomScene />;
-    case "medicine":
-      return <MedicineScene />;
-    case "how_often":
-      return <ScheduleScene />;
-    case "times":
-      return <NoticeScene />;
-    case "stock":
-      return <StockScene />;
-    case "take":
-      return <TakeScene />;
-    case "reveal":
-      return <RevealScene />;
-    default:
-      return null;
-  }
-}
 
 export function AnswerOption({ option, picked }: OptionMarkProps<FirstRunFlow>) {
   return isCardGlyph(option) ? <CardMark name={option} picked={picked} /> : null;

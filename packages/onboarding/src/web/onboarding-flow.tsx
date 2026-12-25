@@ -1,61 +1,25 @@
 import { Checkbox } from "@quintal/ui/shadcn/checkbox";
 import { Field, FieldContent, FieldLabel, FieldTitle } from "@quintal/ui/shadcn/field";
 import { RadioGroup, RadioGroupItem } from "@quintal/ui/shadcn/radio-group";
-import {
-  BackButton,
-  Button,
-  StepHeading,
-  StepRow,
-  useRenderAgainAt,
-  useWhenReady,
-  FormProblem,
-} from "@quintal/ui/web";
+import { BackButton, Button, StepHeading, StepRow, FormProblem } from "@quintal/ui/web";
 import { useForm } from "@tanstack/react-form";
 import { CheckIcon } from "lucide-react";
-import { useId, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { answerLimits, type OnboardingFlow as Flow } from "../contracts/index.ts";
-import {
-  back,
-  canGoBack,
-  canSkip,
-  choose,
-  finish,
-  followAccount,
-  next,
-  opened,
-  pick,
-  place,
-  progressSchedule,
-  resume,
-  saved,
-  skip,
-  stepAt,
-  type Journey,
-  type Move,
-} from "../contracts/journey.ts";
-import { useCopy } from "../client/copy.ts";
 import { useSignOuts } from "../client/sign-outs.ts";
+import { StepSlot } from "../client/step-slot.tsx";
+import { useJourney, useProgressTicks } from "../client/use-journey.ts";
 import {
   headingFor,
   looseProps,
   optionsFor,
   wordsFor,
-  type AccountMode,
   type OnboardingFlowProps,
   type PaywallProps as SharedPaywallProps,
 } from "../contracts/screen.ts";
 
-const subscribeNever = () => () => {};
-
 export function OnboardingFlow<const Of extends Flow>(props: WebFlowProps<Of>) {
   return <FlowForOneAccount key={useSignOuts(props.accountReady)} {...props} />;
-}
-
-function useProgressTicks(lines: number, from: number, milliseconds: number) {
-  const schedule = progressSchedule(milliseconds, lines, from);
-  const ticks = useSyncExternalStore(subscribeNever, () => schedule.ticksAt(Date.now()));
-  useRenderAgainAt(schedule.nextAt(ticks));
-  return { ticks, done: ticks === schedule.count };
 }
 
 function ProgressLines({
@@ -230,7 +194,7 @@ function ManyChoices({
 }
 
 type Slots = ReturnType<typeof looseProps>["slots"];
-type Step = ReturnType<typeof stepAt>;
+type Step = ReturnType<typeof useJourney>["step"];
 
 function Question({
   step,
@@ -268,23 +232,6 @@ function Question({
   );
 }
 
-function StepSlot({
-  step,
-  slots: { Demo, Tip, Reveal, Form },
-  journey: { answers, checked },
-}: {
-  step: Step;
-  slots: Slots;
-  journey: Journey;
-}) {
-  if (step.kind === "demo" && Demo) return <Demo checked={checked} answers={answers} />;
-  if (step.kind === "tip" && Tip) return <Tip step={step.id} answers={answers} />;
-  if (step.kind === "reveal" && Reveal) return <Reveal answers={answers} />;
-  if (step.kind === "form" && Form)
-    return <Form step={step.id} answers={answers} checked={checked} />;
-  return null;
-}
-
 const frame =
   "flex w-full max-w-xl flex-col gap-8 justify-self-center sm:min-h-[min(38rem,calc(100dvh-14rem))] sm:rounded-2xl sm:bg-card sm:p-10 sm:text-card-foreground sm:ring-1 sm:ring-foreground/10";
 
@@ -294,75 +241,13 @@ export interface PaywallProps<Of extends Flow> extends SharedPaywallProps<Of> {
 
 type WebFlowProps<Of extends Flow> = OnboardingFlowProps<Of, PaywallProps<Of>>;
 
-function SecondButton({ label, onClick }: { label: string; onClick: () => void }) {
-  return (
-    <Button type="button" variant="outline" size="lg" onClick={onClick}>
-      {label}
-    </Button>
-  );
-}
-
-function useJourney({
-  flow,
-  slots,
-  saved: savedJourney,
-  account,
-  onEvent,
-  onSave,
-}: ReturnType<typeof looseProps>) {
-  const leftOut = slots.leftOut ?? [];
-  const stepDone = slots.stepDone ?? (() => true);
-  const [start] = useState(() => ({
-    resumed: savedJourney != null,
-    journey: resume(flow, savedJourney, { account, now: Date.now(), leftOut, stepDone }),
-  }));
-  const [journey, setJourney] = useState<Journey>(start.journey);
-  useWhenReady(flow.id, () => {
-    for (const event of opened(flow, start.journey, start.resumed)) onEvent(event);
-  });
-
-  function keep(next: Journey) {
-    setJourney(next);
-    onSave(saved(flow, next));
-  }
-
-  function apply(move: Move) {
-    if (move.journey.position !== journey.position) window.scrollTo(0, 0);
-    keep(move.journey);
-    for (const event of move.events) onEvent(event);
-  }
-
-  const step = stepAt(flow, journey.position);
-  useWhenReady(`${step.kind}:${account}`, () => {
-    const move = followAccount(flow, journey, account, Date.now());
-    if (move.journey !== journey) apply(move);
-  });
-
-  return { journey, step, firstAnswers: start.journey.answers, leftOut, stepDone, keep, apply };
-}
-
 function FlowForOneAccount<const Of extends Flow>(props: WebFlowProps<Of>) {
   const loose = looseProps(props);
-  const { flow, slots, onComplete, onSignIn } = loose;
-  const copy = useCopy(loose.copy);
-  const { journey, step, firstAnswers, leftOut, stepDone, keep, apply } = useJourney(loose);
-  const [accountMode, setAccountMode] = useState<AccountMode>("signUp");
-  const form = useForm({
-    defaultValues: { answers: firstAnswers },
-    onSubmit: () => {
-      const ready =
-        step.kind === "form" || step.kind === "demo" ? stepDone(step.id, journey.answers) : true;
-      apply(next(flow, journey, Date.now(), { leftOut, ready }));
-    },
-  });
-  const shown = place(flow, journey.position, leftOut);
-  const stepBar = (
-    <StepBar
-      position={shown.position}
-      count={shown.count}
-      label={copy.position(shown.position + 1, shown.count)}
-    />
-  );
+  const { slots } = loose;
+  const run = useJourney(loose, () => window.scrollTo(0, 0));
+  const { copy, journey, step, goBack, secondAction } = run;
+  const form = useForm({ defaultValues: { answers: run.startingAnswers }, onSubmit: run.goOn });
+  const stepBar = <StepBar {...run.bar} />;
 
   if (step.kind === "confirm") {
     const { Confirm } = slots;
@@ -375,62 +260,45 @@ function FlowForOneAccount<const Of extends Flow>(props: WebFlowProps<Of>) {
 
   if (step.kind === "paywall") {
     const { Paywall } = slots;
-    return (
-      <Paywall
-        answers={journey.answers}
-        progress={stepBar}
-        complete={() => {
-          const move = finish(flow, journey);
-          apply(move);
-          if (move.events.length > 0) onComplete(journey.answers);
-        }}
-      />
-    );
+    return <Paywall answers={journey.answers} progress={stepBar} complete={run.complete} />;
   }
 
   const words = wordsFor(copy, step.id, journey.answers);
-  const heading = headingFor(words, accountMode);
+  const heading = headingFor(words, run.account.mode);
   const welcome = step.kind === "promise";
-  const goBack = canGoBack(flow, journey, leftOut) ? (
-    <BackButton label={copy.back} onClick={() => apply(back(flow, journey, Date.now(), leftOut))} />
-  ) : null;
-
+  const Scene = slots.scenes?.[step.id];
   const continueButton = (
     <Button type="submit" size="lg" className="sm:min-w-36">
       {welcome ? copy.start : (words.action ?? copy.continue)}
     </Button>
   );
-  const secondButton = welcome ? (
-    <SecondButton label={copy.signIn} onClick={onSignIn} />
-  ) : copy.skip && canSkip(flow, journey) ? (
-    <SecondButton label={copy.skip} onClick={() => apply(skip(flow, journey, Date.now()))} />
-  ) : null;
 
-  const bar = welcome ? null : <StepRow back={goBack}>{stepBar}</StepRow>;
+  const bar = welcome ? null : (
+    <StepRow back={goBack ? <BackButton label={copy.back} onClick={goBack} /> : null}>
+      {stepBar}
+    </StepRow>
+  );
   const header = (
     <header className="grid gap-5">
-      {slots.scene?.({ step: step.id, answers: journey.answers }) ?? null}
+      {Scene ? <Scene answers={journey.answers} /> : null}
       <StepHeading title={heading.title} lead={heading.lead} />
     </header>
   );
   const stage =
     "flex flex-1 flex-col gap-8 transition-[opacity,translate] duration-200 ease-out starting:translate-x-2 starting:opacity-0";
+  const slot = (
+    <div className="grid flex-1 content-start gap-6">
+      <StepSlot slots={slots} run={run} />
+    </div>
+  );
 
   if (step.kind === "account") {
-    const { Account } = slots;
     return (
       <section aria-label={heading.title} className={frame}>
         {bar}
         <div key={journey.position} className={stage}>
           {header}
-          <div className="grid flex-1 content-start gap-6">
-            <Account
-              answers={journey.answers}
-              choose={(method) => keep(choose(journey, method))}
-              mode={accountMode}
-              onModeChange={setAccountMode}
-            />
-          </div>
+          {slot}
         </div>
       </section>
     );
@@ -456,32 +324,28 @@ function FlowForOneAccount<const Of extends Flow>(props: WebFlowProps<Of>) {
             from={journey.enteredAt}
             milliseconds={step.milliseconds}
           />
-        ) : (
+        ) : step.kind === "question" ? (
           <div className="grid flex-1 content-start gap-6">
-            {step.kind === "question" ? (
-              <form.Field name={`answers.${step.id}`}>
-                {(field) => (
-                  <Question
-                    step={step}
-                    words={words}
-                    picked={field.state.value ?? []}
-                    OptionMark={slots.OptionMark}
-                    problem={
-                      journey.problem
-                        ? copy.problem(journey.problem, answerLimits(step))
-                        : undefined
-                    }
-                    onChange={(values) => {
-                      field.handleChange(values);
-                      keep(pick(journey, step.id, values));
-                    }}
-                  />
-                )}
-              </form.Field>
-            ) : (
-              <StepSlot step={step} slots={slots} journey={journey} />
-            )}
+            <form.Field name={`answers.${step.id}`}>
+              {(field) => (
+                <Question
+                  step={step}
+                  words={words}
+                  picked={field.state.value ?? []}
+                  OptionMark={slots.OptionMark}
+                  problem={
+                    journey.problem ? copy.problem(journey.problem, answerLimits(step)) : undefined
+                  }
+                  onChange={(values) => {
+                    field.handleChange(values);
+                    run.pick(values);
+                  }}
+                />
+              )}
+            </form.Field>
           </div>
+        ) : (
+          slot
         )}
       </div>
       <div
@@ -500,7 +364,11 @@ function FlowForOneAccount<const Of extends Flow>(props: WebFlowProps<Of>) {
         ) : (
           continueButton
         )}
-        {secondButton}
+        {secondAction ? (
+          <Button type="button" variant="outline" size="lg" onClick={secondAction.go}>
+            {secondAction.label}
+          </Button>
+        ) : null}
       </div>
     </form>
   );

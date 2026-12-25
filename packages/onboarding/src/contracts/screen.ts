@@ -83,7 +83,6 @@ export interface FormProps<Of extends Flow> {
 }
 
 export interface SceneProps<Of extends Flow> {
-  step: StepIn<Of>["id"];
   answers: Partial<OnboardingAnswers<Of>>;
 }
 
@@ -127,7 +126,7 @@ type Slots<Of extends Flow, Plans> = {
         stepDone: (step: HeldId<Of>, answers: Partial<OnboardingAnswers<Of>>) => boolean;
       }
     : unknown) & {
-    scene?: (props: SceneProps<Of>) => ReactNode;
+    scenes?: { readonly [Step in StepIn<Of>["id"]]?: ComponentType<SceneProps<Of>> };
     OptionMark?: ComponentType<OptionMarkProps<Of>>;
     leftOut?: readonly StepIn<Of>["id"][];
   };
@@ -179,7 +178,7 @@ export interface AnySlots {
   confirming?: boolean;
   Form?: ComponentType<{ step: string; answers: Partial<Answers>; checked: boolean }>;
   stepDone?: (step: string, answers: Answers) => boolean;
-  scene?: (props: { step: string; answers: Answers }) => ReactNode;
+  scenes?: { readonly [step: string]: ComponentType<{ answers: Partial<Answers> }> | undefined };
   OptionMark?: ComponentType<{ step: string; option: string; picked: boolean }>;
   leftOut?: readonly string[];
 }

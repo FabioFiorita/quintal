@@ -869,14 +869,12 @@ export default {
   "welcomeBack.noteOrigin":
     "I built the first version of Tastik in college to keep my own lists organized. Seeing it help so many people along the way has meant the world to me.",
   "welcomeBack.whatsNewLead": "Your account keeps your lists in sync across devices.",
-  "welcomeBack.highlightDevicesTitle": "iPhone, iPad and the web",
-  "welcomeBack.highlightDevicesDetail":
-    "Sign in with the same account to see your lists on each device.",
-  "welcomeBack.highlightSyncTitle": "Sharing your lists",
-  "welcomeBack.highlightSyncDetail":
-    "To keep sharing a list, its owner needs to send new invitations.",
-  "welcomeBack.highlightAiTitle": "Smart ways to add items",
-  "welcomeBack.highlightAiDetail":
+  "welcomeBack.new1Title": "iPhone, iPad and the web",
+  "welcomeBack.new1Detail": "Sign in with the same account to see your lists on each device.",
+  "welcomeBack.new2Title": "Sharing your lists",
+  "welcomeBack.new2Detail": "To keep sharing a list, its owner needs to send new invitations.",
+  "welcomeBack.new3Title": "Smart ways to add items",
+  "welcomeBack.new3Detail":
     "Type or dictate a few things at once, and each becomes its own item. Organize uses AI to tidy longer notes.",
   "welcomeBack.accountLead":
     "After you sign in, you can add these lists to your account or skip this step.",

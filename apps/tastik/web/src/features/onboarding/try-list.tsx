@@ -1,4 +1,4 @@
-import { ScenePanel, type DemoProps } from "@quintal/onboarding/web";
+import { ScenePanel, type DemoProps, type SceneProps } from "@quintal/onboarding/web";
 import { Checkbox } from "@quintal/ui/shadcn/checkbox";
 import {
   firstListName,
@@ -6,7 +6,6 @@ import {
   starterLists,
   useTriedLists,
   useTryList,
-  type StarterListName,
   type TastikOnboarding,
 } from "@tastik/client";
 import { isDone, limits } from "@tastik/contracts";
@@ -30,9 +29,10 @@ export function TryNudge({ checked, answers }: DemoProps<TastikOnboarding>) {
   ) : null;
 }
 
-export function TryListScene({ name }: { name: StarterListName }) {
+export function TryListScene({ answers }: SceneProps<TastikOnboarding>) {
   const { t, locale } = useLanguage();
   const id = useId();
+  const name = firstListName(answers);
   const list = useTryList(name);
   const words = starterListWords(t);
   const { kind, icon, color } = starterLists[name];
