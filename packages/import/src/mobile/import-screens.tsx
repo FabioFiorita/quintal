@@ -81,7 +81,7 @@ export function importScreens<
     const { t } = useImportLanguage();
     const { analytics } = useIntegrations();
     const { offer, found, receipt, checking, remember } = useImport({ enabled: true });
-    const { send, counts, note, beforeSending, later } = useOldApp();
+    const { send, counts, note, later } = useOldApp();
     const { onSent, onContinue } = useAfterSending();
     const receiptView = useReceiptView();
     const sending = useMutation({ ...send, networkMode: "always" });
@@ -127,7 +127,6 @@ export function importScreens<
     return (
       <ImportScreen
         state={state}
-        beforeSending={beforeSending}
         later={later}
         summary={summary === null ? [] : counts(summary)}
         report={ready?.report}

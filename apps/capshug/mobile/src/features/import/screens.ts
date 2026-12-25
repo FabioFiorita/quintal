@@ -22,9 +22,8 @@ export const {
   product: capshug,
   useIntegrations,
   useOldApp: () => {
-    const { t, locale } = useLanguage();
+    const { t } = useLanguage();
     const client = useCapshugClient();
-    const number = new Intl.NumberFormat(locale);
     return {
       find: (data) =>
         findOldCapshug(data, {
@@ -48,16 +47,6 @@ export const {
         refills: refillsCount,
         badges: badgesCount,
       }),
-      beforeSending: {
-        adjusted: (count) =>
-          count === 1
-            ? t("import.willAdjustOne")
-            : t("import.willAdjust", { number: number.format(count) }),
-        leftBehind: (count) =>
-          count === 1
-            ? t("import.willLeaveBehindOne")
-            : t("import.willLeaveBehind", { number: number.format(count) }),
-      },
       later: {
         title: t("import.waitingTitle"),
         body: t("import.waitingBody"),

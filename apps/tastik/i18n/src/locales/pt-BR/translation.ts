@@ -853,6 +853,12 @@ export default {
   "import.receiptTitle": "Importação já realizada",
   "import.receiptBody":
     "Esta conta importou as listas indicadas aqui em {{date}}. Cada conta pode importar uma vez.",
+  "import.willAdjustOne": "1 nome, nota ou número vai mudar para caber.",
+  "import.willAdjust": "{{number}} nomes, notas ou números vão mudar para caber.",
+  "import.willLeaveBehindOne":
+    "1 lista, item ou etiqueta passa dos limites do Tastik, então não vai vir.",
+  "import.willLeaveBehind":
+    "{{number}} listas, itens ou etiquetas passam dos limites do Tastik, então não vão vir.",
   "import.adjustedOne": "1 nome, nota ou número mudou para caber.",
   "import.adjusted": "{{number}} nomes, notas ou números mudaram para caber.",
   "import.leftBehindOne": "1 lista, item ou etiqueta passou dos limites do Tastik e não veio.",

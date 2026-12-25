@@ -27,13 +27,7 @@ export interface OldApp<
   readonly counts: (summary: Summary) => readonly ImportCount[];
   readonly received: (receipt: Receipt) => Summary;
   readonly note?: (summary: Summary) => string | undefined;
-  readonly beforeSending?: ChangesInWords;
   readonly later?: LaterWords;
-}
-
-export interface ChangesInWords {
-  readonly adjusted: (count: number) => string;
-  readonly leftBehind: (count: number) => string;
 }
 
 export interface LaterWords {
