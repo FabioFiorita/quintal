@@ -19,6 +19,7 @@ import {
   OptionalDateField,
   SwatchPicker,
   Text,
+  NumberField,
   TextField,
   useLanguage,
 } from "../../ui/index.ts";
@@ -50,14 +51,13 @@ export function StockField({
   const { t } = useLanguage();
   return (
     <View className="gap-1.5">
-      <TextField
+      <NumberField
         label={howMuchLabel(t, unit, {
           many: "medicineForm.stockHowMany",
           much: "medicineForm.stockHowMuch",
         })}
         value={value}
         onChange={onChange}
-        keyboard="decimal"
         hideLabel={hideLabel}
         error={problem("stock")}
       />
@@ -79,14 +79,13 @@ function BoxSizeField({
 }) {
   const { t } = useLanguage();
   return (
-    <TextField
+    <NumberField
       label={howMuchLabel(t, unit, {
         many: "medicineForm.boxHowMany",
         much: "medicineForm.boxHowMuch",
       })}
       value={value}
       onChange={onChange}
-      keyboard="decimal"
       error={problem("boxSize")}
     />
   );
@@ -116,14 +115,13 @@ export function CourseEndFields({
         error={problem("lastDay")}
       />
       {counting ? (
-        <TextField
+        <NumberField
           label={howMuchLabel(t, unit, {
             many: "courseEnd.stopAtMany",
             much: "courseEnd.stopAtMuch",
           })}
           value={draft.stopAt}
           onChange={(stopAt) => onChange({ ...draft, stopAt })}
-          keyboard="decimal"
           error={problem("stopAt")}
         />
       ) : null}

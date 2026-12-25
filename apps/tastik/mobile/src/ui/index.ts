@@ -76,6 +76,7 @@ export {
   type MenuSection,
 } from "./menu.tsx";
 export { ColorPicker, IconPicker } from "./mark-picker.tsx";
+export { NumberField } from "./number-field.tsx";
 export { Pill } from "./pill.tsx";
 export { Stepper } from "./stepper.tsx";
 export { Tally, TallyPicture } from "./tally.tsx";

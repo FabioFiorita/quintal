@@ -10,7 +10,7 @@ import {
   useLanguage,
   useToday,
 } from "../../ui/index.ts";
-import { courseEndDraftOf, courseEndInput, type Problems } from "../medicine-form/draft.ts";
+import { courseEndDraftOf, courseEndInput } from "../medicine-form/draft.ts";
 import { CourseEndFields } from "../medicine-form/fields.tsx";
 import { problemText } from "../medicine-form/problems.ts";
 import { WithMedicine } from "../medicines/with-medicine.tsx";
@@ -59,17 +59,15 @@ function TreatmentLimitForm({
     courseEndsAtStock: medicine.courseEndsAtStock,
   });
   const [draft, setDraft] = useState(() => courseEndDraftOf(medicine, locale, timeZone));
-  const [problems, setProblems] = useState<Problems>({});
+  const [submitted, setSubmitted] = useState(false);
   const [saveProblem, setSaveProblem] = useState<string>();
 
+  const checked = courseEndInput(draft, medicine, today, locale, timeZone);
+
   function save() {
-    const checked = courseEndInput(draft, medicine, today, timeZone);
+    setSubmitted(true);
     setSaveProblem(undefined);
-    if (!checked.ok) {
-      setProblems(checked.problems);
-      return;
-    }
-    setProblems({});
+    if (!checked.ok) return;
     setCourseEnd.mutate(
       { medicineId: medicine.id, end: { ...checked.input, expected } },
       {
@@ -91,7 +89,7 @@ function TreatmentLimitForm({
         draft={draft}
         unit={medicine.unit}
         counting={medicine.stock !== null}
-        problem={problemText(t, locale, problems)}
+        problem={problemText(t, locale, submitted && !checked.ok ? checked.problems : {})}
         onChange={setDraft}
       />
       <MainAction

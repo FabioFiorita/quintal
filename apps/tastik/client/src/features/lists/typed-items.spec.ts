@@ -33,6 +33,7 @@ describe("what someone typed becomes items", () => {
     ["lunch was 45 and 2 coffees 9", ["Lunch =45", "2 coffees =9"]],
     ["Hotel 1,200.00", ["Hotel =1200"]],
     ["Aluguel 1.200", ["Aluguel =1200"]],
+    ["Saffron 0,125", ["Saffron =0.125"]],
     ["Refund -12.30", ["Refund =-12.3"]],
     ["Reembolso −12,30", ["Reembolso =-12.3"]],
     ["coffee 3 x 5.90, tea 2x4", ["Coffee ×3 =5.9", "Tea ×2 =4"]],

@@ -8,7 +8,8 @@ import {
   useClock,
   useLanguage,
 } from "../../ui/index.ts";
-import { formatAmount, readAmount } from "../medicines/amounts.ts";
+import { readNumber } from "../../ui/numbers.ts";
+import { formatAmount } from "../medicines/amounts.ts";
 import { doseAmountText, weekdayText } from "../medicines/wording.ts";
 import { onlyWhenNeeded, withAmount, withStock, type ChatMedicine, type Question } from "./chat.ts";
 
@@ -126,7 +127,7 @@ function StockAnswers({
   onType: (() => void) | undefined;
 }) {
   const { t, locale } = useLanguage();
-  const box = readAmount(medicine.draft.boxSize);
+  const box = readNumber(medicine.draft.boxSize, locale);
   const usual = medicine.draft.unit === "count" ? [30, 60] : [];
   const amounts = [...new Set(box === null ? usual : [box, ...usual])].sort((a, b) => a - b);
   return (

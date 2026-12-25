@@ -9,8 +9,8 @@ import {
   type MedicineSoFar,
 } from "@capshug/contracts";
 import { daysBetween } from "../../ui/dates.ts";
+import { readNumber, writeNumber } from "../../ui/numbers.ts";
 import type { NewMedicineDraft, ScheduleDraft } from "../medicine-form/draft.ts";
-import { amountField, readAmount } from "../medicines/amounts.ts";
 import {
   catalogMatchOf,
   lastDayOf,
@@ -37,12 +37,12 @@ export interface Reading {
   readonly locale: string;
 }
 
-function doseOf(amount: string) {
-  const read = readAmount(amount);
+function doseOf(amount: string, locale: string) {
+  const read = readNumber(amount, locale);
   return read === null || read <= 0 || read > limits.amount ? null : read;
 }
 
-function missingFrom({ name, schedules }: NewMedicineDraft): AskedAbout | undefined {
+function missingFrom({ name, schedules, locale }: NewMedicineDraft): AskedAbout | undefined {
   if (name.trim() === "") return "name";
   const timed = schedules.filter(({ kind }) => kind !== "as_needed");
   if (
@@ -54,7 +54,7 @@ function missingFrom({ name, schedules }: NewMedicineDraft): AskedAbout | undefi
   }
   const doses = timed.flatMap(({ kind, times }) => (kind === "times" ? times : times.slice(0, 1)));
   if (doses.some(({ time }) => time === null)) return "times";
-  return doses.some(({ amount }) => doseOf(amount) === null) ? "amount" : undefined;
+  return doses.some(({ amount }) => doseOf(amount, locale) === null) ? "amount" : undefined;
 }
 
 export function nextQuestion(medicines: readonly ChatMedicine[]): Question | undefined {
@@ -92,7 +92,7 @@ export function soFarOf(draft: NewMedicineDraft, today: string): MedicineSoFar {
     strength: draft.strength.trim() || null,
     form: draft.form,
     unit: draft.unit,
-    amount: doseOf(schedule?.times[0]?.amount ?? ""),
+    amount: doseOf(schedule?.times[0]?.amount ?? "", draft.locale),
     times: asNeeded
       ? []
       : (schedule?.times ?? [])
@@ -103,8 +103,8 @@ export function soFarOf(draft: NewMedicineDraft, today: string): MedicineSoFar {
     repeats: schedule === undefined ? null : repeatsOf(schedule),
     everyHours: hourly ? Number(schedule.everyHours) : null,
     courseDays: lastDay === null ? null : daysBetween(today, lastDay) + 1,
-    boxSize: readAmount(draft.boxSize),
-    stock: readAmount(draft.stock),
+    boxSize: readNumber(draft.boxSize, draft.locale),
+    stock: readNumber(draft.stock, draft.locale),
     notes: draft.notes.trim() || null,
   };
 }
@@ -119,7 +119,7 @@ function newMedicine(
     medicineId: newId(),
     draft: {
       ...reviewedDraftOf(read, newId, today, locale),
-      stock: read.stock === null ? "" : amountField(read.stock, locale),
+      stock: read.stock === null ? "" : writeNumber(read.stock, locale),
     },
     match: catalogMatchOf(read),
     via,
@@ -148,7 +148,7 @@ function changedFields(
   differs: (field: keyof MedicineSoFar) => boolean,
   { locale, today }: Reading,
 ): Partial<NewMedicineDraft> {
-  const amount = (value: number | null) => (value === null ? "" : amountField(value, locale));
+  const amount = (value: number | null) => (value === null ? "" : writeNumber(value, locale));
   const form = read.form ?? draft.form;
   const next: Partial<Record<keyof MedicineSoFar, Partial<NewMedicineDraft>>> = {
     name: { name: read.name ?? "" },
@@ -266,7 +266,7 @@ export function withAmount(
   const dosed = withSchedules(medicine, (schedule) => ({
     ...schedule,
     times: schedule.times.map((row) =>
-      doseOf(row.amount) === null ? { ...row, amount: amountField(amount, locale) } : row,
+      doseOf(row.amount, locale) === null ? { ...row, amount: writeNumber(amount, locale) } : row,
     ),
   }));
   if (form === undefined) return dosed;
@@ -281,13 +281,13 @@ export function withStock(
   return {
     ...medicine,
     stockAsked: true,
-    draft: { ...medicine.draft, stock: stock === null ? "" : amountField(stock, locale) },
+    draft: { ...medicine.draft, stock: stock === null ? "" : writeNumber(stock, locale) },
   };
 }
 
-export function typedNumber(question: Question | undefined, text: string) {
-  const number = readAmount(text);
+export function typedNumber(question: Question | undefined, text: string, locale: string) {
+  const number = readNumber(text, locale);
   if (number === null) return null;
-  if (question?.about === "amount") return doseOf(text);
+  if (question?.about === "amount") return doseOf(text, locale);
   return question?.about === "stock" && number <= limits.stock ? number : null;
 }

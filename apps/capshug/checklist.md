@@ -580,7 +580,7 @@ New customers need a subscription. The yearly plan offers a free week to eligibl
 
 ### STK-4 Refill
 
-- Does: Quantity added, purchase date, and an optional price. The quantity starts at one box. The price is opt-in and offers the last price paid. A refill leaves the box size as it is.
+- Does: Quantity added, purchase date, and an optional price. The quantity starts at one box. The price is opt-in and offers the last price paid. A refill leaves the box size as it is. Here and in every other amount, a number that can mean two things, such as "1,000", asks which one before it saves.
 - Surfaces: ios, server
 - Check: phone: Refill +30 with R$ 24,90 → stock +30; the next refill offers R$ 24,90. A box of 30 with 14 left → Refill offers 30 → Add to stock → 44.
   - server: a box of 30 with 14 left, refill 30 → stock 44, and the box is still 30.
