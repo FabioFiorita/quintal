@@ -27,14 +27,14 @@ export function ItemRow({
   item,
   hideCheckbox,
   draggable = false,
-  stageHeading = false,
+  onBoard = false,
   tag,
   addedBy,
 }: {
   item: Item;
   hideCheckbox: boolean;
   draggable?: boolean;
-  stageHeading?: boolean;
+  onBoard?: boolean;
   tag?: string;
   addedBy?: string;
 }) {
@@ -63,11 +63,13 @@ export function ItemRow({
               stage={item.stage}
               onAdvance={(stage) => {
                 haptics.tap("tick");
-                moveItem.mutate({
-                  listId: item.listId,
-                  itemId: item.id,
-                  move: { before: null, stage },
-                });
+                if (onBoard) {
+                  moveItem.mutate({
+                    listId: item.listId,
+                    itemId: item.id,
+                    move: { before: null, stage },
+                  });
+                } else change({ stage });
               }}
             />
           ) : hideCheckbox ? null : (
@@ -91,7 +93,7 @@ export function ItemRow({
               <Text struck={isDone(item)} lines={3}>
                 {item.name}
               </Text>
-              {item.kind === "kanban" && !stageHeading ? (
+              {item.kind === "kanban" && !onBoard ? (
                 <Text variant="quiet" lines={1}>
                   {t(`try.stage.${item.stage}`)}
                 </Text>
