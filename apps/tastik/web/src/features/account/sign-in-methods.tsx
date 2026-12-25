@@ -21,7 +21,7 @@ import { appPath } from "../../return-to.ts";
 import { Confirm } from "../../ui/confirm.tsx";
 import { KeyRoundIcon } from "../../ui/icons.ts";
 import { SettingsRow, SettingsSection } from "../../ui/settings.tsx";
-import { accountFailure } from "../sign-in/failure.ts";
+import { accountProblem } from "../sign-in/failure.ts";
 import { PasswordRow } from "./change-password.tsx";
 
 const names = {
@@ -61,7 +61,7 @@ export function SignInMethods() {
   if (methods === undefined) return null;
 
   function problemFor(provider: SocialProvider) {
-    if (starting === provider && link.isError) return t(accountFailure(link.error));
+    if (starting === provider && link.isError) return accountProblem(t, link.error);
     if (returned.adding !== provider) return undefined;
     const code = addSignInMethodProblem(returned.error ?? null);
     if (code === undefined) return undefined;
@@ -149,7 +149,7 @@ export function CreatePasswordRow({
   else if (send.isError)
     description = (
       <span role="alert" className="text-destructive">
-        {t(accountFailure(send.error))}
+        {accountProblem(t, send.error)}
       </span>
     );
   return (

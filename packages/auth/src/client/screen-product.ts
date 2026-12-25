@@ -18,14 +18,9 @@ const noValues: AccountScreenValues = {
   date: "",
 };
 
-export interface AccountFailure {
-  code: string | undefined;
-  message: string;
-}
-
 export interface ScreenProduct<Key extends string> {
   translate: (key: Key, values: AccountScreenValues) => string;
-  failure: (error: unknown) => AccountFailure;
+  problem: (error: unknown) => string;
 }
 
 export type AccountMutation<Input, Output = unknown> = Pick<

@@ -30,6 +30,14 @@ const result = lint.apps({
     "export const same = (item: { version: number }, other: { version: number }) => item.version === other.version;\n",
   "server/src/one-line-each.ts": `${table}export const responses = { 404: table[404] };\n`,
   "server/src/one-call.ts": `${table}const errors = (status: 404) => ({ [status]: table[status] });\nexport const responses = { ...errors(404) };\n`,
+  "mobile/src/by-hand.ts":
+    'export const gone = (refused: { body?: { error: string } }) => refused.body?.error === "list_not_found";\n',
+  "web/src/plan-by-hand.ts":
+    'export const ended = (code: string) => code === "subscription_required";\n',
+  "client/src/plan-by-code.ts":
+    'import { refusedWith } from "./product.ts";\nexport const ended = (error: unknown) => refusedWith(error, "subscription_required");\n',
+  "client/src/asked.ts":
+    'import { requiresSubscription } from "@quintal/subscriptions/client";\nimport { refusal, refusedWith } from "./product.ts";\nexport const gone = (error: unknown) => refusedWith(error, "list_not_found") || requiresSubscription(error);\nexport const code = (error: unknown) => refusal(error)?.error;\n',
 });
 
 const reported = (file: string) =>
@@ -43,6 +51,9 @@ test.each([
   ["crowded.tsx", `Crowded calls ${maximumHooks + 1} hooks`],
   ["web/src/bumped.ts", "server's rule"],
   ["one-line-each.ts", "...errors(400, 401)"],
+  ["by-hand.ts", "refusedWith(error"],
+  ["plan-by-hand.ts", "requiresSubscription(error)"],
+  ["plan-by-code.ts", "requiresSubscription(error)"],
 ])("refuses %s", (file, message) => {
   expect(reported(file)).toEqual([expect.stringContaining(message)]);
 });
@@ -55,6 +66,7 @@ test.each([
   "client/src/bumped.ts",
   "read.ts",
   "one-call.ts",
+  "asked.ts",
 ])("accepts %s", (file) => {
   expect(reported(file)).toEqual([]);
 });

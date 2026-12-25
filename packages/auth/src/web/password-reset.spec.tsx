@@ -50,7 +50,7 @@ describe("resetting the password on the web", () => {
     expect(places).toEqual(["signIn"]);
     await expect(
       client.signIn({ email: "you@example.com", password: localPassword }),
-    ).rejects.toThrow("Refused with HTTP 401: wrong_email_or_password");
+    ).rejects.toThrow("Example API returned HTTP 401: wrong_email_or_password");
     expect(
       await client.signIn({ email: "you@example.com", password: "a brand new password" }),
     ).toHaveProperty("account");

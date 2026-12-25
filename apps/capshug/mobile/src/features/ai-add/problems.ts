@@ -1,4 +1,4 @@
-import { CapshugApiError, CapshugOfflineError } from "@capshug/client";
+import { CapshugOfflineError, refusal } from "@capshug/client";
 import type { Locale, Translate } from "@capshug/i18n";
 import type { SpeechErrorCode } from "@quintal/integrations/speech";
 import { problemMessage } from "../medicines/problems.ts";
@@ -18,11 +18,12 @@ export type ReadingProblem =
 
 export function readingProblem(t: Translate, locale: Locale, error: unknown): ReadingProblem {
   if (error instanceof CapshugOfflineError) return { kind: "offline", message: t("aiAdd.offline") };
-  if (error instanceof CapshugApiError && error.body.error === "ai_limit_reached") {
-    const date = resetDay(error.body.resetsAt, locale);
+  const refused = refusal(error);
+  if (refused?.error === "ai_limit_reached") {
+    const date = resetDay(refused.resetsAt, locale);
     return { kind: "limit", date, message: t("aiAdd.limitReached", { date }) };
   }
-  if (error instanceof CapshugApiError && error.body.error === "ai_failed") {
+  if (refused?.error === "ai_failed") {
     return { kind: "failed", message: t("aiAdd.failed") };
   }
   return { kind: "failed", message: problemMessage(t, error) };

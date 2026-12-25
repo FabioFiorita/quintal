@@ -1,4 +1,4 @@
-import { itemEdits, TastikApiError, useEditConflict, useList, useUpdateItem } from "@tastik/client";
+import { itemEdits, refusedWith, useEditConflict, useList, useUpdateItem } from "@tastik/client";
 import { itemKinds, stages, type Item, type ListKind, type Tag } from "@tastik/contracts";
 import type { TranslationKey } from "@tastik/i18n";
 import { Stack, useRouter } from "expo-router";
@@ -247,7 +247,7 @@ function ItemEditor({
     updateItem.mutate(edit, {
       onSuccess: close,
       onError: (error) => {
-        if (error instanceof TastikApiError && error.body.error === "item_changed") {
+        if (refusedWith(error, "item_changed")) {
           onChangedElsewhere();
           return;
         }

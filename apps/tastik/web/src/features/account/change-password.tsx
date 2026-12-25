@@ -1,3 +1,4 @@
+import { accountFailure } from "@quintal/auth/client";
 import { changePasswordSchema } from "@quintal/auth/contracts";
 import { Button, TextField } from "@quintal/ui/web";
 import { useChangePassword } from "@tastik/client";
@@ -5,7 +6,7 @@ import { useForm } from "@tanstack/react-form";
 import { useState, type ReactNode } from "react";
 import { useLanguage } from "../../language.tsx";
 import { SettingsBlock, SettingsRow } from "../../ui/settings.tsx";
-import { accountFailure } from "../sign-in/failure.ts";
+import { accountProblem } from "../sign-in/failure.ts";
 
 export function PasswordRow({ icon, title }: { icon: ReactNode; title: string }) {
   const { t } = useLanguage();
@@ -45,16 +46,15 @@ function ChangePasswordForm({ onDone }: { onDone: () => void }) {
       change.mutate(parsed.data, { onSuccess: onDone });
     },
   });
-  const failure = change.isError ? accountFailure(change.error) : undefined;
-  const newRefused = refused === "new" || failure === "signIn.error.invalid_password";
+  const newRefused = refused === "new" || accountFailure(change.error) === "invalid_password";
   const problem =
     refused === "current"
       ? t("signIn.error.wrong_password")
       : newRefused
         ? t("signUp.passwordHint")
-        : failure === undefined
-          ? undefined
-          : t(failure);
+        : change.isError
+          ? accountProblem(t, change.error)
+          : undefined;
   const reset = () => {
     setRefused(undefined);
     change.reset();

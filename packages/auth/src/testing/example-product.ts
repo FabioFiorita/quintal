@@ -1,5 +1,6 @@
+import { productErrors } from "@quintal/api/client";
 import type { Locale } from "@quintal/i18n/locales";
-import type { AccountFailureCode, AccountProduct } from "../client/account.ts";
+import type { AccountFailures, AccountProduct } from "../client/account.ts";
 import type { ScreenProduct } from "../client/screen-product.ts";
 import { accountWording } from "../locales/index.ts";
 import type { AccountScreenKey } from "../mobile/wording.ts";
@@ -62,14 +63,8 @@ const somethingWentWrong: Record<Locale, string> = {
   "pt-BR": "Algo deu errado. Tente de novo.",
 };
 
-export class Refused extends Error {
-  readonly code: AccountFailureCode;
-
-  constructor(status: number, code: AccountFailureCode) {
-    super(`Refused with HTTP ${status}: ${code}`);
-    this.code = code;
-  }
-}
+const { ApiError, ContractError, refusal } =
+  productErrors<Parameters<AccountFailures["refused"]>[1]>("Example");
 
 export const exampleAccount: AccountProduct & { origin: string } = {
   name: "Example",
@@ -77,8 +72,8 @@ export const exampleAccount: AccountProduct & { origin: string } = {
   resetPasswordPath: "/reset-password",
   afterVerificationPath: "/",
   failures: {
-    refused: (status, { error }) => new Refused(status, error),
-    malformed: (status, cause) => new Error(`Malformed HTTP ${status}`, { cause }),
+    refused: (status, body) => new ApiError(status, body),
+    malformed: (status, cause) => new ContractError(status, cause),
   },
 };
 
@@ -89,11 +84,9 @@ export function exampleProduct<Key extends ExampleKey>(locale: ExampleLocale): S
         /{{(\w+)}}/g,
         (match, name: string) => values[name as keyof typeof values] ?? match,
       ),
-    failure: (error) => {
-      const code = error instanceof Refused ? error.code : undefined;
-      const key = `signIn.error.${code}`;
+    problem: (error) => {
       const words: Partial<Record<string, string>> = wording[locale];
-      return { code, message: words[key] ?? somethingWentWrong[locale] };
+      return words[`signIn.error.${refusal(error)?.error}`] ?? somethingWentWrong[locale];
     },
   };
 }

@@ -1,10 +1,7 @@
-import { TastikApiError } from "@tastik/client";
-import { accountErrorCodes, type AccountErrorCode } from "@quintal/auth/contracts";
+import { accountFailure } from "@quintal/auth/client";
+import type { Translate } from "@tastik/i18n";
 
-export function accountFailure(
-  error: unknown,
-): `signIn.error.${AccountErrorCode}` | "signIn.failure" {
-  const code = error instanceof TastikApiError ? error.body.error : undefined;
-  const known = accountErrorCodes.find((candidate) => candidate === code);
-  return known ? `signIn.error.${known}` : "signIn.failure";
+export function accountProblem(t: Translate, error: unknown) {
+  const code = accountFailure(error);
+  return t(code ? `signIn.error.${code}` : "signIn.failure");
 }

@@ -1,6 +1,12 @@
 import { capshug } from "./product.ts";
 
-export { CapshugApiError, CapshugOfflineError, useCapshugClient } from "./product.ts";
+export {
+  CapshugApiError,
+  CapshugOfflineError,
+  refusal,
+  refusedWith,
+  useCapshugClient,
+} from "./product.ts";
 export type { CapshugClient } from "./client.ts";
 export type { PurchasesUserId } from "@quintal/subscriptions/client";
 export {

@@ -1,5 +1,5 @@
 import {
-  CapshugApiError,
+  refusedWith,
   CapshugOfflineError,
   endsSession,
   updateMedicineMutationOptions,
@@ -13,7 +13,7 @@ import type { ErrorReporting } from "@quintal/integrations/mobile";
 import { matchQuery, MutationObserver, type QueryClient } from "@tanstack/react-query";
 import { addDays, localDate } from "../../ui/dates.ts";
 import { oldRemindersKey } from "../reminders/old-reminders.ts";
-import { requiresSubscription } from "../paywall/requires-subscription.ts";
+import { requiresSubscription } from "@quintal/subscriptions/client";
 import { onScheduleChange } from "../reminders/schedule-changes.ts";
 import { alarmHorizonDays, coveredDoses, planAlarms, type PlannedAlarm } from "./plan.ts";
 
@@ -67,7 +67,7 @@ function phoneAlarm(
 }
 
 function notRegisteredHere(error: unknown) {
-  return error instanceof CapshugApiError && error.body.error === "device_not_found";
+  return refusedWith(error, "device_not_found");
 }
 
 export function keepAlarmsCurrent({

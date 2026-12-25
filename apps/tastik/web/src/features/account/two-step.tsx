@@ -17,7 +17,7 @@ import { QrCode } from "../../ui/qr-code.tsx";
 import { ShieldCheckIcon } from "../../ui/icons.ts";
 import { SettingsBlock, SettingsRow } from "../../ui/settings.tsx";
 import { Button, hasError, TextField } from "@quintal/ui/web";
-import { accountFailure } from "../sign-in/failure.ts";
+import { accountProblem } from "../sign-in/failure.ts";
 import { CreatePasswordRow } from "./sign-in-methods.tsx";
 
 type Step = "idle" | "password" | "scan" | "backup";
@@ -135,7 +135,7 @@ function PasswordStep({
   const problem = refused
     ? t("signIn.error.wrong_password")
     : failure
-      ? t(accountFailure(failure))
+      ? accountProblem(t, failure)
       : undefined;
 
   return (
@@ -202,7 +202,7 @@ function CodeStep({
   const problem = refused
     ? t("signIn.error.wrong_code")
     : confirm.isError
-      ? t(accountFailure(confirm.error))
+      ? accountProblem(t, confirm.error)
       : undefined;
 
   return (

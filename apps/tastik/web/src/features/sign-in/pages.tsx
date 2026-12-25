@@ -1,9 +1,8 @@
 import type { AccountPageLinkProps, AccountPages } from "@quintal/auth/web";
-import { TastikApiError } from "@tastik/client";
 import { Link, useSearch } from "@tanstack/react-router";
 import { AppPage } from "../../app-page.tsx";
 import { useLanguage } from "../../language.tsx";
-import { accountFailure } from "./failure.ts";
+import { accountProblem } from "./failure.ts";
 
 function AccountPageLink({ to, className, children }: AccountPageLinkProps) {
   const { next } = useSearch({ strict: false });
@@ -26,10 +25,7 @@ export function useAccountPages(): AccountPages {
   return {
     product: {
       translate: (key, values) => t(key, values),
-      failure: (error) => ({
-        code: error instanceof TastikApiError ? error.body.error : undefined,
-        message: t(accountFailure(error)),
-      }),
+      problem: (error) => accountProblem(t, error),
     },
     Page: AppPage,
     Link: AccountPageLink,

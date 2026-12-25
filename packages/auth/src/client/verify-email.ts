@@ -19,7 +19,7 @@ export function useVerifyEmail(
 ) {
   const [notice, setNotice] = useState<Notice>();
   const problem = (error: unknown) =>
-    setNotice({ kind: "problem", message: product.failure(error).message });
+    setNotice({ kind: "problem", message: product.problem(error) });
 
   function check() {
     if (session.isFetching) return;

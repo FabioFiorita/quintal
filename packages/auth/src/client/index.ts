@@ -13,6 +13,7 @@ export {
   type AccountFetchOptions,
   type HttpAccountOptions,
 } from "./adapters/http.ts";
+export { accountFailure } from "./account-failure.ts";
 export { accountHooks } from "./account-hooks.ts";
 export { changeNameMutationOptions } from "./change-name.ts";
 export { changePasswordMutationOptions } from "./change-password.ts";

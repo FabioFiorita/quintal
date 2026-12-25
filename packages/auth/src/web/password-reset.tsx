@@ -49,7 +49,7 @@ export function ForgotPasswordScreen({
                 const problem = hasError(field.state.meta)
                   ? t("signIn.error.invalid_email")
                   : requestPasswordReset.isError
-                    ? product.failure(requestPasswordReset.error).message
+                    ? product.problem(requestPasswordReset.error)
                     : undefined;
                 return (
                   <TextField
@@ -179,7 +179,7 @@ export function ResetPasswordScreen({
                 const problem = hasError(field.state.meta)
                   ? t("signIn.error.invalid_password")
                   : resetPassword.isError
-                    ? product.failure(resetPassword.error).message
+                    ? product.problem(resetPassword.error)
                     : undefined;
                 return (
                   <TextField

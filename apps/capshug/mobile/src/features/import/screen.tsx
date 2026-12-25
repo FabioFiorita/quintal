@@ -1,8 +1,4 @@
-import {
-  CapshugApiError,
-  importLegacyDataMutationOptions,
-  useCapshugClient,
-} from "@capshug/client";
+import { refusal, importLegacyDataMutationOptions, useCapshugClient } from "@capshug/client";
 import { hasImportedMedicines, type LegacyImportReceipt } from "@capshug/contracts";
 import type { Locale, Translate } from "@capshug/i18n";
 import { ImportRoute, ImportRow, type ImportCount, type ImportWords } from "@quintal/import/mobile";
@@ -108,8 +104,7 @@ function formats(locale: Locale) {
 }
 
 function failureCode(error: unknown) {
-  if (error instanceof CapshugApiError) return error.body.error;
-  return "unreachable";
+  return refusal(error)?.error ?? "unreachable";
 }
 
 export function ImportScreen() {

@@ -1,5 +1,5 @@
 import {
-  TastikApiError,
+  refusedWith,
   TastikOfflineError,
   useApproveOAuthConsent,
   useDenyOAuthConsent,
@@ -25,8 +25,6 @@ import { buttonVariants } from "@quintal/ui/shadcn/button";
 import { Card, CardContent } from "@quintal/ui/shadcn/card";
 import { Empty, EmptyContent, EmptyDescription } from "@quintal/ui/shadcn/empty";
 
-const invalidRequestCodes = new Set(["oauth_request_invalid", "invalid_input"]);
-
 export function ConnectScreen() {
   const { t } = useLanguage();
   const search = useLocation({ select: (location) => location.searchStr });
@@ -39,7 +37,7 @@ export function ConnectScreen() {
 }
 
 function isInvalidRequest(error: unknown) {
-  return error instanceof TastikApiError && invalidRequestCodes.has(error.body.error);
+  return refusedWith(error, "oauth_request_invalid", "invalid_input");
 }
 
 function requestFrom(search: string) {

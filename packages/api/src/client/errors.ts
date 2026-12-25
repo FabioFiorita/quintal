@@ -30,13 +30,23 @@ class OfflineChangeError extends Error {
   }
 }
 
+export function refusedWith(error: unknown, ...codes: readonly string[]) {
+  return error instanceof RefusedError && codes.includes(error.body.error);
+}
+
 export function productErrors<Body extends { readonly error: string }>(product: string) {
+  class ApiError extends RefusedError<Body["error"], Body> {
+    constructor(status: number, body: Body) {
+      super(product, status, body);
+    }
+  }
+  const refusedWithCode: (error: unknown, ...codes: readonly Body["error"][]) => boolean =
+    refusedWith;
   return {
-    ApiError: class extends RefusedError<Body["error"], Body> {
-      constructor(status: number, body: Body) {
-        super(product, status, body);
-      }
-    },
+    ApiError,
+    refusal: (error: unknown): Body | undefined =>
+      error instanceof ApiError ? error.body : undefined,
+    refusedWith: refusedWithCode,
     ContractError: class extends MalformedResponseError {
       constructor(status: number, cause: unknown) {
         super(product, status, cause);
@@ -57,6 +67,6 @@ export function isTransient(error: unknown) {
 
 export function endsSession(error: unknown) {
   return (
-    error instanceof RefusedError && error.status === 401 && error.body.error === "not_signed_in"
+    error instanceof RefusedError && error.status === 401 && refusedWith(error, "not_signed_in")
   );
 }

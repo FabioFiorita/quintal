@@ -1,5 +1,5 @@
 import {
-  CapshugApiError,
+  refusedWith,
   useEditConflict,
   useIsOffline,
   useNewId,
@@ -107,7 +107,7 @@ function EditMedicineForm({
           ]);
         },
         onError: (error) => {
-          if (error instanceof CapshugApiError && error.body.error === "medicine_changed") {
+          if (refusedWith(error, "medicine_changed")) {
             onChangedElsewhere();
             return;
           }

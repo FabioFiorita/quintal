@@ -10,6 +10,7 @@ import {
 } from "@quintal/ui/mobile";
 import { useState, type ReactNode } from "react";
 import { Alert, View } from "react-native";
+import { accountFailure } from "../client/account-failure.ts";
 import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
 import {
   isAppleRelayEmail,
@@ -77,7 +78,7 @@ export function useCreatePassword({
             setProblem(undefined);
             addPassword.mutate(
               { email },
-              { onError: (error) => setProblem(product.failure(error).message) },
+              { onError: (error) => setProblem(product.problem(error)) },
             );
           },
         },
@@ -175,9 +176,10 @@ export function SignInMethodsSection({
       { provider, ...credential },
       {
         onError: (error) => {
-          const failure = product.failure(error);
           setProblem(
-            failure.code === "sign_in_method_taken" ? t(inUse[provider]) : failure.message,
+            accountFailure(error) === "sign_in_method_taken"
+              ? t(inUse[provider])
+              : product.problem(error),
           );
         },
       },

@@ -3,7 +3,7 @@ import type { BrowserSignIn, BrowserSignInOutcome } from "./social.tsx";
 import { page } from "vitest/browser";
 import type { AccountClient } from "../client/account.ts";
 import { localAuthenticatorCode, localPassword } from "../client/adapters/local.ts";
-import { Refused } from "../testing/example-product.ts";
+import { exampleAccount } from "../testing/example-product.ts";
 import { useAccountPagesTest } from "./testing/screen.tsx";
 
 async function turnOnTwoStep(client: AccountClient) {
@@ -108,7 +108,10 @@ describe("signing in on the web", () => {
 
     test("says when the provider's page can't be opened, and lets the person try again", async () => {
       const { failNext, opened } = await show("signIn", { social: ["apple"] });
-      failNext("socialSignInLink", new Refused(429, "too_many_requests"));
+      failNext(
+        "socialSignInLink",
+        exampleAccount.failures.refused(429, { error: "too_many_requests" }),
+      );
       const apple = page.getByRole("button", { name: "Continue with Apple" });
       await apple.click();
       await expect

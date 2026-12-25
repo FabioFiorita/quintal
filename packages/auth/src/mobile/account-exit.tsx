@@ -24,7 +24,7 @@ export function useAccountExit({
   const t = wordsFor(product);
   const [problem, setProblem] = useState<string>();
   const [deleting, setDeleting] = useState(false);
-  const onError = (error: unknown) => setProblem(product.failure(error).message);
+  const onError = (error: unknown) => setProblem(product.problem(error));
 
   function confirmSignOut() {
     Alert.alert(t("signOut.confirm", { email }), t("signOut.detail"), [

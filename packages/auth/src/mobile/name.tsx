@@ -30,7 +30,7 @@ export function NameForm({ product, session, changeName, detail, submit, onSaved
     setProblem(undefined);
     changeName.mutate(parsed.data, {
       onSuccess: onSaved,
-      onError: (error) => setProblem(product.failure(error).message),
+      onError: (error) => setProblem(product.problem(error)),
     });
   }
 

@@ -1,5 +1,5 @@
 import {
-  CapshugApiError,
+  refusedWith,
   useDeleteDoses,
   useEditConflict,
   useEditDose,
@@ -47,8 +47,7 @@ import {
   type StatusChoice,
 } from "./dose-edit.ts";
 
-const isChanged = (error: unknown) =>
-  error instanceof CapshugApiError && error.body.error === "dose_changed";
+const isChanged = (error: unknown) => refusedWith(error, "dose_changed");
 
 export function EditDoseScreen({ date, doseId }: { date: string; doseId: string }) {
   const { t } = useLanguage();

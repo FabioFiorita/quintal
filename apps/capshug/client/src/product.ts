@@ -28,6 +28,8 @@ export const {
   ApiError: CapshugApiError,
   ContractError: CapshugContractError,
   OfflineError: CapshugOfflineError,
+  refusal,
+  refusedWith,
   useClient: useCapshugClient,
 } = capshug;
 

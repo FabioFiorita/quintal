@@ -321,13 +321,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
   },
   {
     files: [
-      "apps/capshug/mobile/src/features/account/product.ts",
-      "apps/tastik/mobile/src/features/account/product.ts",
-    ],
-    lines: 14,
-  },
-  {
-    files: [
       "apps/capshug/mobile/src/features/onboarding/screen.tsx",
       "apps/tastik/mobile/src/features/onboarding/account.tsx",
     ],
@@ -470,13 +463,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
     files: [
       "apps/capshug/server/src/integrations/d1/store.ts",
       "apps/capshug/server/src/integrations/push/expo.ts",
-    ],
-    lines: 5,
-  },
-  {
-    files: [
-      "apps/tastik/mobile/src/features/lists/problems.ts",
-      "apps/tastik/web/src/features/saving.ts",
     ],
     lines: 5,
   },

@@ -107,6 +107,44 @@ export const errorsInOneCall = {
   },
 } satisfies Rule;
 
+const comparisons = new Set(["==", "===", "!=", "!=="]);
+const planEnded = "subscription_required";
+const planEndedMessage =
+  "Ask whether the plan ended with requiresSubscription(error) from @quintal/subscriptions/client.";
+
+function isPlanEnded(node: Node) {
+  return node.type === "Literal" && node.value === planEnded;
+}
+
+function readsRefusal(node: Node): boolean {
+  if (node.type === "ChainExpression") return readsRefusal(node.expression);
+  return memberName(node) === "body";
+}
+
+export const refusalReaders = {
+  create(context) {
+    return {
+      MemberExpression(node) {
+        if (memberName(node) !== "error" || !readsRefusal(node.object)) return;
+        context.report({
+          node,
+          message:
+            "Ask with refusedWith(error, \"<code>\") from the product's client. It knows the product's codes, so a misspelled one doesn't compile. To choose words by code, switch on refusal(error)?.error.",
+        });
+      },
+      BinaryExpression(node) {
+        if (!comparisons.has(node.operator)) return;
+        if (!isPlanEnded(node.left) && !isPlanEnded(node.right)) return;
+        context.report({ node, message: planEndedMessage });
+      },
+      CallExpression(node) {
+        if (nodeName(node.callee) !== "refusedWith" || !node.arguments.some(isPlanEnded)) return;
+        context.report({ node, message: planEndedMessage });
+      },
+    };
+  },
+} satisfies Rule;
+
 export default {
   meta: { name: "structure-rules" },
   rules: {
@@ -114,5 +152,6 @@ export default {
     "component-hooks": componentHooks,
     "no-version-math": noVersionMath,
     "errors-in-one-call": errorsInOneCall,
+    "refusal-readers": refusalReaders,
   },
 };

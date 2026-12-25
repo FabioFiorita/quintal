@@ -27,10 +27,6 @@ export {
 export type { TwoStepScreenProps } from "./two-step.tsx";
 export { VerifyEmailScreen, type VerifyEmailScreenProps } from "./verify-email.tsx";
 export type { SessionCheck } from "../client/verify-email.ts";
-export type {
-  AccountFailure,
-  AccountMutation,
-  AccountScreenValues,
-} from "../client/screen-product.ts";
+export type { AccountMutation, AccountScreenValues } from "../client/screen-product.ts";
 export type { AccountScreenKey, AccountScreenProduct, TranslateAccountScreen } from "./wording.ts";
 export { UpdateRequiredScreen, type UpdateRequiredScreenProps } from "./update-required.tsx";

@@ -87,7 +87,7 @@ export function useProviderSignIn(
       { provider, returnTo: social.returnTo, returnOnFailure: social.returnOnFailure },
       {
         onSuccess: (url) => social.open(url),
-        onError: (error) => fail(product.failure(error).message),
+        onError: (error) => fail(product.problem(error)),
       },
     );
   }

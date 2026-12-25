@@ -1,6 +1,6 @@
 import type { Translate } from "@capshug/i18n";
 import { Alert, Platform } from "react-native";
-import { requiresSubscription } from "../paywall/refusal.ts";
+import { requiresSubscription } from "@quintal/subscriptions/client";
 
 export function changeAlert(t: Translate, message: (t: Translate, error: unknown) => string) {
   return (error: unknown) => {

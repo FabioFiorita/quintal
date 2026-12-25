@@ -17,7 +17,7 @@ import type {
   ReminderLabels,
 } from "../../integrations/notifications/notifications.ts";
 import { changeAlert } from "../medicines/change-alert.ts";
-import { requiresSubscription } from "../paywall/refusal.ts";
+import { requiresSubscription } from "@quintal/subscriptions/client";
 
 function reminderLabels(t: Translate): ReminderLabels {
   return {

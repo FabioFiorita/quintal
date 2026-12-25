@@ -1,4 +1,5 @@
 import { endsSession, useIsOffline } from "@quintal/api/client";
+import { requiresSubscription } from "@quintal/subscriptions/client";
 import {
   useMutationState,
   type Mutation,
@@ -16,10 +17,7 @@ export const removesItsRow = { meta: { removesItsRow: true } } as const;
 export const showsItsOwnFailure = { meta: { showsItsOwnFailure: true } } as const;
 
 function opensAnotherScreen(error: unknown) {
-  return (
-    endsSession(error) ||
-    (error instanceof TastikApiError && error.body.error === "subscription_required")
-  );
+  return endsSession(error) || requiresSubscription(error);
 }
 
 export function onUnseenRemovalFailure(queryClient: QueryClient, failed: (error: unknown) => void) {

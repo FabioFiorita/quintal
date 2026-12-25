@@ -1,4 +1,5 @@
-import { TastikApiError, TastikOfflineError } from "@tastik/client";
+import { requiresSubscription } from "@quintal/subscriptions/client";
+import { refusal, TastikOfflineError } from "@tastik/client";
 import { nameSchema, type ApiErrorCode } from "@tastik/contracts";
 import { resetDays, type Locale, type Translate, type TranslationKey } from "@tastik/i18n";
 
@@ -44,12 +45,8 @@ export function problemMessage(
   fallback: "app.unexpectedError" | "lists.saveFailure" = "app.unexpectedError",
 ): string {
   if (error instanceof TastikOfflineError) return t("offline.needsConnection");
-  const code = error instanceof TastikApiError ? error.body.error : undefined;
+  const code = refusal(error)?.error;
   return t(code !== undefined && hasMessage(code) ? messages[code] : fallback);
-}
-
-export function refusedForSubscription(error: unknown) {
-  return error instanceof TastikApiError && error.body.error === "subscription_required";
 }
 
 export function changeProblem(
@@ -57,7 +54,7 @@ export function changeProblem(
   error: unknown,
   fallback: "app.unexpectedError" | "lists.saveFailure" = "lists.saveFailure",
 ): string | undefined {
-  if (error === undefined || error === null || refusedForSubscription(error)) return undefined;
+  if (error === undefined || error === null || requiresSubscription(error)) return undefined;
   return problemMessage(t, error, fallback);
 }
 
@@ -71,7 +68,7 @@ export function aiProblemMessage(
     | "organize.failed"
     | "lists.saveFailure" = "lists.saveFailure",
 ): string | undefined {
-  const body = error instanceof TastikApiError ? error.body : undefined;
+  const body = refusal(error);
   if (body?.error === "ai_limit_reached") {
     return t("ai.limitReached", { date: resetDays(locale)(body.resetsAt) });
   }

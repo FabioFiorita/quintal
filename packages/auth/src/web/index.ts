@@ -1,8 +1,4 @@
-export type {
-  AccountFailure,
-  AccountMutation,
-  AccountScreenValues,
-} from "../client/screen-product.ts";
+export type { AccountMutation, AccountScreenValues } from "../client/screen-product.ts";
 export type { AccountPageLinkProps, AccountPageName, AccountPages } from "./pages.ts";
 export {
   ForgotPasswordScreen,

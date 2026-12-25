@@ -126,6 +126,13 @@
       }
     },
     {
+      "files": ["apps/*/{client,mobile,web}/src/**/*.{ts,tsx}"],
+      "excludeFiles": ["**/*.spec.{ts,tsx}"],
+      "rules": {
+        "structure-rules/refusal-readers": "error"
+      }
+    },
+    {
       "files": ["apps/*/{mobile,web}/src/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}"],
       "excludeFiles": ["**/*.spec.*"],
       "rules": {

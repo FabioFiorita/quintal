@@ -2,7 +2,7 @@ import { focusManager } from "@tanstack/react-query";
 import { afterEach, describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { localIdToken } from "../client/adapters/local.ts";
-import { Refused } from "../testing/example-product.ts";
+import { exampleAccount } from "../testing/example-product.ts";
 import { useAccountTestScreen } from "./testing/screen.tsx";
 
 const ana = { email: "ana-lima@example.com", password: "correct horse battery" };
@@ -44,7 +44,10 @@ describe("confirming the email on the phone", () => {
     await resend().click();
     await expect.element(page.getByText("A new link is on its way.")).toBeVisible();
     expect(account.lastEmail(ana.email, "verify_email")).not.toEqual(first);
-    failNext("resendVerification", new Refused(429, "too_many_requests"));
+    failNext(
+      "resendVerification",
+      exampleAccount.failures.refused(429, { error: "too_many_requests" }),
+    );
     await resend().click();
     await expect
       .element(page.getByRole("alert"))

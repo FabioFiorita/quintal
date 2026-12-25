@@ -1,10 +1,9 @@
-import { CapshugApiError } from "@capshug/client";
+import { refusal } from "@capshug/client";
 import type { Translate } from "@capshug/i18n";
 import { problemMessage as medicineProblem } from "../medicines/problems.ts";
 
 export function problemMessage(t: Translate, error: unknown): string {
-  if (!(error instanceof CapshugApiError)) return medicineProblem(t, error);
-  switch (error.body.error) {
+  switch (refusal(error)?.error) {
     case "dose_changed":
       return t("today.doseChanged");
     case "dose_not_found":

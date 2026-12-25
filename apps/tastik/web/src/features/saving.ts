@@ -1,4 +1,4 @@
-import { TastikApiError, TastikOfflineError } from "@tastik/client";
+import { refusal, refusedWith, TastikOfflineError } from "@tastik/client";
 import { resetDays, type Locale, type Translate } from "@tastik/i18n";
 
 type SaveFailure =
@@ -38,21 +38,21 @@ const messages: Partial<Record<string, SaveFailure>> = {
 
 export function saveFailure(error: unknown): SaveFailure {
   if (error instanceof TastikOfflineError) return "offline.needsConnection";
-  const code = error instanceof TastikApiError ? error.body.error : undefined;
+  const code = refusal(error)?.error;
   return (code && messages[code]) ?? "lists.saveFailure";
 }
 
 export function checkFailure(error: unknown): "subscription.checkFailed" | "signIn.failure" {
-  const code = error instanceof TastikApiError ? error.body.error : undefined;
-  return code === "subscription_check_failed" ? "subscription.checkFailed" : "signIn.failure";
+  return refusedWith(error, "subscription_check_failed")
+    ? "subscription.checkFailed"
+    : "signIn.failure";
 }
 
 export function loadFailure<Fallback extends "lists.loadFailure" | "list.loadFailure">(
   error: unknown,
   fallback: Fallback,
 ): Fallback | "subscription.checkFailed" {
-  const code = error instanceof TastikApiError ? error.body.error : undefined;
-  return code === "subscription_check_failed" ? "subscription.checkFailed" : fallback;
+  return refusedWith(error, "subscription_check_failed") ? "subscription.checkFailed" : fallback;
 }
 
 export function aiFailure(
@@ -65,7 +65,7 @@ export function aiFailure(
     | "organize.failed"
     | "lists.saveFailure" = "lists.saveFailure",
 ): string {
-  const body = error instanceof TastikApiError ? error.body : undefined;
+  const body = refusal(error);
   if (body?.error === "ai_limit_reached") {
     return t("ai.limitReached", { date: resetDays(locale)(body.resetsAt) });
   }
