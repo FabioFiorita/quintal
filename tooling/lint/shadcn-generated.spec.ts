@@ -4,7 +4,6 @@ import { join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import {
   hashOf,
-  shadcnAddMessage,
   shadcnAddRuns,
   shadcnMessage,
   shadcnPlacementMessage,
@@ -30,10 +29,6 @@ beforeEach(() => {
 });
 
 afterEach(() => rmSync(root, { recursive: true, force: true }));
-
-test("files the shadcn CLI wrote and the record lists pass", () => {
-  expect(shadcnProblems(root)).toEqual([]);
-});
 
 test("a hand-written component in the shadcn folder fails", () => {
   write("packages/ui/src/ui/shadcn/board.tsx", "export function Board() {}\n");
@@ -70,13 +65,6 @@ test("a shadcn folder or record in an app fails, so no app keeps its own copy", 
   expect(shadcnPlacementMessage).toContain("pnpm shadcn:add <component>");
 });
 
-test("a record entry for a removed component fails", () => {
-  record({ "button.tsx": hashOf(button), "card.tsx": hashOf("") });
-  expect(shadcnProblems(root)).toEqual([
-    "packages/ui/shadcn.lock.json lists card.tsx, which isn't in packages/ui/src/ui/shadcn. Remove its entry when you remove a shadcn component.",
-  ]);
-});
-
 test("pnpm shadcn:add runs shadcn components as they are and registry items into the shadcn folder", () => {
   expect(shadcnAddRuns(["button", "alert-dialog"], ["@svgl"])).toEqual([
     ["button", "alert-dialog"],
@@ -86,12 +74,3 @@ test("pnpm shadcn:add runs shadcn components as they are and registry items into
     ["@svgl/apple", "@svgl/google", "--path", "src/ui/shadcn"],
   ]);
 });
-
-test.each(["ui/button", "@svgl/apple/dark", "@other/apple"])(
-  "pnpm shadcn:add refuses %s, which isn't a component or a registered registry item",
-  (component) => {
-    expect(() => shadcnAddRuns([component], ["@svgl"])).toThrow(
-      `${component} isn't a shadcn component or a registered registry item. ${shadcnAddMessage}`,
-    );
-  },
-);

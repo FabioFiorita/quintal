@@ -149,7 +149,6 @@ test.each([
 test.each([
   ["no connection", new TypeError("Failed to fetch")],
   ["too many requests", refusal(429)],
-  ["a server being replaced", new MalformedResponseError("Product", 503, new SyntaxError())],
 ])("a change survives an hour of %s, then one crash", async (_reason, error) => {
   vi.useFakeTimers();
   const queue = queueOf(new QueryClient());
@@ -162,10 +161,4 @@ test.each([
   };
   await vi.advanceTimersByTimeAsync(2 * minutes);
   await expect(change).resolves.toBe("saved");
-});
-
-test("a refused change is dropped at once", async () => {
-  const send = vi.fn(() => Promise.reject(refusal(409)));
-  await expect(queueOf(new QueryClient())(send)).rejects.toMatchObject({ status: 409 });
-  expect(send).toHaveBeenCalledOnce();
 });

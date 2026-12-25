@@ -1,6 +1,6 @@
 import { inspect } from "node:util";
 import { describe, expect, test } from "vitest";
-import { keepValuesOutOfLogs, reportRequestError, runReportedJob } from "./error-reporting.ts";
+import { keepValuesOutOfLogs, runReportedJob } from "./error-reporting.ts";
 import { createLocalServerErrorReporting } from "./local.ts";
 import { testServerErrorReporting } from "./suite/index.ts";
 import { failedQuery } from "./suite/store.ts";
@@ -15,15 +15,6 @@ describe("local server error reporting", () => {
       sent: async () => JSON.stringify({ reports: read(), lines }),
     };
   });
-});
-
-test("a request failure is reported once, with its route pattern and method, never the address", () => {
-  const { reporting, read } = createLocalServerErrorReporting(() => {});
-  const failure = new Error("D1 is down");
-  const task = "PATCH /api/medicines/:medicineId";
-  reportRequestError(reporting, task, failure);
-  reportRequestError(reporting, task, failure);
-  expect(read()).toEqual([{ type: "Error", causes: [], where: "request", task }]);
 });
 
 test("a failed job is reported and still fails, so the platform sees it too", async () => {

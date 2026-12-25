@@ -9,6 +9,8 @@ test("limits changes to two-factor protection and account deletion before handli
       "two-factor/enable",
       "two-factor/disable",
       "two-factor/generate-backup-codes",
+      "two-factor/verify-totp",
+      "two-factor/verify-backup-code",
       "delete-user",
     ]) {
       const response = await server.fetch(`/api/auth/${path}`, { method: "POST" });

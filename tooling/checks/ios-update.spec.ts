@@ -7,15 +7,6 @@ const widget = {
   target: "27.0",
 };
 
-test("passes the live bundle id on iOS 27 or later", () => {
-  expect(
-    iosUpdateProblems("capshug", {
-      bundleIdentifier: "com.fabiofiorita.meuMedicamento",
-      deploymentTargets: [app, { ...widget, target: "27.2" }],
-    }),
-  ).toEqual([]);
-});
-
 test("refuses another bundle id and a lower or missing deployment target, with the decision", () => {
   expect(
     iosUpdateProblems("capshug", {

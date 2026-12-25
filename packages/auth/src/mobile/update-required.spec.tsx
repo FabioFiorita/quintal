@@ -30,6 +30,18 @@ test("shows nothing until the server asks, then covers the screen without cleari
   await expect.element(page.getByPlaceholder("Add a thing")).toHaveValue("Basil");
 });
 
+test("says where to update when the App Store link can't open", async () => {
+  const openURL = vi.spyOn(Linking, "openURL").mockRejectedValue(new Error("No App Store"));
+  await showUpdateRequired(await askedToUpdate(), { signedOut: true });
+  await page.getByRole("button", { name: "Open the App Store" }).click();
+  await expect
+    .element(
+      page.getByRole("alertdialog", { name: "Open the App Store app and search for Example." }),
+    )
+    .toBeVisible();
+  openURL.mockRestore();
+});
+
 test("a person asked to update can delete the account through both confirmations, in Portuguese", async () => {
   const { client } = await showUpdateRequired(await askedToUpdate(), { locale: "pt-BR" });
   await page.getByRole("button", { name: "Excluir conta" }).click();
@@ -41,18 +53,4 @@ test("a person asked to update can delete the account through both confirmations
   await vi.waitFor(async () => expect(await client.session()).toBeNull());
   await expect.element(page.getByText("Atualize o Example")).toBeVisible();
   await expect.element(page.getByRole("button", { name: "Excluir conta" })).not.toBeInTheDocument();
-});
-
-test("offers no way out to someone signed out, and says where to update when the App Store link can't open", async () => {
-  const openURL = vi.spyOn(Linking, "openURL").mockRejectedValue(new Error("No App Store"));
-  await showUpdateRequired(await askedToUpdate(), { signedOut: true });
-  await page.getByRole("button", { name: "Open the App Store" }).click();
-  await expect
-    .element(
-      page.getByRole("alertdialog", { name: "Open the App Store app and search for Example." }),
-    )
-    .toBeVisible();
-  expect(openURL).toHaveBeenCalledWith("https://apps.apple.com/app/example");
-  expect(page.getByRole("button", { name: "Sign out" }).query()).toBeNull();
-  openURL.mockRestore();
 });

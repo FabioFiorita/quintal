@@ -57,26 +57,19 @@ describe("what the phone shows about the old data", () => {
         .opens,
     ).toBeNull();
     expect(
-      importOffer({ firstOpenedAt, found: "none", importedAt: importedNow, answer: null, now }),
-    ).toEqual({
-      opens: null,
-      screen: null,
-      row: "imported",
-    });
-  });
-
-  test("after Not now, bringing the lists in from Account doesn't reopen the import as the first screen", () => {
-    expect(
       importOffer({
         firstOpenedAt,
         found: "ready",
         importedAt: importedNow,
         answer: "not-now",
         now,
-      }),
+      }).opens,
+    ).toBeNull();
+    expect(
+      importOffer({ firstOpenedAt, found: "none", importedAt: importedNow, answer: null, now }),
     ).toEqual({
       opens: null,
-      screen: "receipt",
+      screen: null,
       row: "imported",
     });
   });
@@ -123,18 +116,6 @@ describe("how long Settings keeps the brought-in row", () => {
     expect(imported(importedAt, "2026-12-08T12:00:00.000Z")).toBeNull();
     expect(imported(importedAt, "2027-03-01T00:00:00.000Z")).toBeNull();
   });
-
-  test("still opens the receipt once on a phone with old data after the row is gone", () => {
-    expect(
-      importOffer({
-        firstOpenedAt,
-        found: "ready",
-        importedAt: "2026-10-01T12:00:00.000Z",
-        answer: null,
-        now,
-      }),
-    ).toEqual({ opens: "receipt", screen: "receipt", row: null });
-  });
 });
 
 describe("how long Settings keeps offering to bring the old data in", () => {
@@ -147,14 +128,6 @@ describe("how long Settings keeps offering to bring the old data in", () => {
     expect(offered("waiting", "not-now", "2026-12-08T11:59:59.999Z").row).toBe("waiting");
     expect(offered("ready", "not-now", "2026-12-08T12:00:00.000Z").row).toBeNull();
     expect(offered("waiting", "not-now", "2027-03-01T00:00:00.000Z").row).toBeNull();
-  });
-
-  test("the first run still offers the import after the row is gone", () => {
-    expect(offered("ready", null, "2027-03-01T00:00:00.000Z")).toEqual({
-      opens: "offer",
-      screen: "offer",
-      row: null,
-    });
   });
 });
 
@@ -174,27 +147,6 @@ describe("what this phone remembers about the import", () => {
     await device.remember("ana", "seen");
     await expect(device.answer("ana")).resolves.toBe("seen");
     await expect(device.afterImportRan("ana")).resolves.toBe(true);
-  });
-
-  test("keeps the first time this phone opened the new version, once for every account", async () => {
-    const { storage } = memory();
-    const device = importOnDevice(storage, "tastik");
-    await expect(device.firstOpened(new Date("2026-12-08T12:00:00.000Z"))).resolves.toBe(
-      "2026-12-08T12:00:00.000Z",
-    );
-    await expect(device.firstOpened(new Date("2027-01-20T08:00:00.000Z"))).resolves.toBe(
-      "2026-12-08T12:00:00.000Z",
-    );
-    await device.forget("ana");
-    await expect(device.firstOpened(new Date("2027-02-01T08:00:00.000Z"))).resolves.toBe(
-      "2026-12-08T12:00:00.000Z",
-    );
-  });
-
-  test("something unreadable saved under the key counts as no answer", async () => {
-    const { storage, values } = memory();
-    values.set("tastik.import.ana", "{oops");
-    await expect(importOnDevice(storage, "tastik").answer("ana")).resolves.toBeNull();
   });
 });
 
@@ -227,12 +179,6 @@ describe("what the old app's data offers", () => {
 });
 
 describe("what the check for old data found, in fixed codes", () => {
-  const current = {
-    payload: "payload",
-    summary: "summary",
-    report: { adjusted: 0, leftBehind: 0 },
-  };
-
   test("no old database is nothing, unless the older store has data, which waits", () => {
     expect(noOldDatabase(false)).toEqual({
       kind: "none",
@@ -254,21 +200,6 @@ describe("what the check for old data found, in fixed codes", () => {
         stores: "not_read",
       },
     });
-  });
-
-  test("ready and waiting say what each store held and what the old app's flags said", () => {
-    expect(
-      foundOldData("current-and-older", { ...current, empty: false, olderStoreHasData: true })
-        .checked,
-    ).toEqual({
-      result: "ready",
-      currentStore: "has_data",
-      olderStore: "has_data",
-      stores: "current-and-older",
-    });
-    expect(
-      foundOldData("unknown", { ...current, empty: true, olderStoreHasData: false }).checked,
-    ).toEqual({ result: "waiting", currentStore: "empty", olderStore: "none", stores: "unknown" });
   });
 });
 

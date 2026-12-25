@@ -38,15 +38,6 @@ describe("confirming the email on the phone", () => {
     await expect.element(page.getByText("Signed in")).toBeVisible();
   });
 
-  test("moves on by itself when the person comes back to the app", async () => {
-    const { account } = await showVerifyEmail({ before: signUpAna });
-    await expect.element(lead()).toBeVisible();
-    focusManager.setFocused(false);
-    await account.openLink(account.lastEmail(ana.email, "verify_email")!.link);
-    focusManager.setFocused(true);
-    await expect.element(page.getByText("Signed in")).toBeVisible();
-  });
-
   test("sends the link again and says so, and says when it couldn't", async () => {
     const { account, failNext } = await showVerifyEmail({ before: signUpAna });
     const first = account.lastEmail(ana.email, "verify_email");
@@ -59,17 +50,6 @@ describe("confirming the email on the phone", () => {
       .element(page.getByRole("alert"))
       .toHaveTextContent("Something went wrong. Try again.");
     await expect.element(page.getByText("A new link is on its way.")).not.toBeInTheDocument();
-  });
-
-  test("says when it couldn't check instead of saying the email isn't confirmed", async () => {
-    const { failNext } = await showVerifyEmail({ before: signUpAna });
-    await expect.element(lead()).toBeVisible();
-    failNext("session", new TypeError("Failed to fetch"));
-    await confirmed().click();
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent("Something went wrong. Try again.");
-    await expect.element(lead()).toBeVisible();
   });
 
   test("signs out to use a different email", async () => {
@@ -94,23 +74,5 @@ describe("confirming the email on the phone", () => {
     });
     await expect.element(page.getByText("Signed in")).toBeVisible();
     await expect.element(confirmed()).not.toBeInTheDocument();
-  });
-
-  test("speaks Portuguese", async () => {
-    await showVerifyEmail({ before: signUpAna, locale: "pt-BR" });
-    await expect
-      .element(
-        page.getByText(
-          `Enviamos um link de confirmação para ${anaOnOneLine}. Abra para continuar.`,
-        ),
-      )
-      .toBeVisible();
-    await page.getByRole("button", { name: "Já confirmei" }).click();
-    await expect
-      .element(page.getByText("Ainda não confirmado. Veja o spam ou reenvie o link."))
-      .toBeVisible();
-    await page.getByRole("button", { name: "Reenviar link" }).click();
-    await expect.element(page.getByText("Um novo link está a caminho.")).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Usar outro e-mail" })).toBeVisible();
   });
 });

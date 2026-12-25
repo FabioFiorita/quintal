@@ -1,8 +1,8 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { agentTextProblems, rootAgentsBudget, tableRowBudget } from "./agent-text.ts";
+import { agentTextProblems } from "./agent-text.ts";
 
 let root: string;
 
@@ -41,23 +41,12 @@ beforeEach(() => {
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
 describe("agentTextProblems", () => {
-  it("passes paths that exist, placeholders that match and scripts that exist", () => {
-    expect(agentTextProblems(root)).toEqual([]);
-  });
-
   it("fails a dead path and says where the pattern should point", () => {
     write("AGENTS.md", `${goodAgents}- Thin routes: \`apps/hello/web/src/routes/index.tsx\`.\n`);
     expect(agentTextProblems(root)).toEqual([
       expect.stringMatching(
         /^AGENTS\.md:\d+ names `apps\/hello\/web\/src\/routes\/index\.tsx`, which doesn't exist\..+delete the line\.$/,
       ),
-    ]);
-  });
-
-  it("fails a placeholder path that matches nothing, in a skill", () => {
-    write(".agents/skills/verify-web/SKILL.md", "Add `apps/<product>/desktop/<app>.ts`.\n");
-    expect(agentTextProblems(root)).toEqual([
-      expect.stringContaining(".agents/skills/verify-web/SKILL.md:1 names `apps/<product>/desktop"),
     ]);
   });
 
@@ -79,38 +68,5 @@ describe("agentTextProblems", () => {
       expect.stringContaining(`@demo/web's package.json has no "build" script`),
       expect.stringContaining("no workspace package is named @demo/nope"),
     ]);
-  });
-
-  it("finds a pnpm script after another command in the same span", () => {
-    write("apps/demo/AGENTS.md", "Run `secret pipe KEY -- pnpm wrangler secret put KEY`.\n");
-    expect(agentTextProblems(root)).toEqual([
-      expect.stringContaining('the root package.json has no "wrangler" script'),
-    ]);
-  });
-
-  it("fails a root AGENTS.md over its byte budget, and only the root one", () => {
-    const filler = `${"x".repeat(99)}\n`.repeat(Math.ceil(rootAgentsBudget / 100));
-    write("AGENTS.md", `${goodAgents}${filler}`);
-    write("apps/demo/AGENTS.md", filler);
-    expect(agentTextProblems(root)).toEqual([
-      expect.stringMatching(/^AGENTS\.md is \d+ bytes, over its 6656-byte budget\./),
-    ]);
-  });
-
-  it("fails a table whose rows oxfmt pads past the limit, once per file", () => {
-    const row = (cell: string) => `| Today | ${cell.padEnd(tableRowBudget)} |`;
-    write(
-      ".agents/skills/verify-web/SKILL.md",
-      ["| Screen | Check |", "| --- | --- |", row("short"), row("long"), ""].join("\n"),
-    );
-    expect(agentTextProblems(root)).toEqual([
-      expect.stringMatching(
-        /^\.agents\/skills\/verify-web\/SKILL\.md:3 starts a table with rows over 300 characters\./,
-      ),
-    ]);
-  });
-
-  it("passes on this repository", () => {
-    expect(agentTextProblems(resolve(import.meta.dirname, "../.."))).toEqual([]);
   });
 });

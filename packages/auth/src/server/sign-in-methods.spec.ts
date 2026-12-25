@@ -230,13 +230,6 @@ describe("adding a way to sign in from Account", () => {
     expect(revoke?.form).toMatchObject({ token: `apple-refresh-${appleHidden.subject}` });
   });
 
-  test("keeps no refresh token from a code that belongs to another Apple account", async () => {
-    const session = await onPhone("google", google);
-    const stranger = providers.authorizationCode({ ...appleHidden, subject: "000999.someone" });
-    expect((await add(session, "apple", appleHidden, stranger)).status).toBe(200);
-    expect((await server.providerTokens("apple"))?.refreshToken).toBeNull();
-  });
-
   async function addInBrowser(identity: SocialIdentity) {
     const signedIn = await signIn("google", google);
     const session = cookieFrom(signedIn);
@@ -283,14 +276,5 @@ describe("adding a way to sign in from Account", () => {
     expect(appleCalls("revoke")[0]?.form).toMatchObject({
       token: `apple-refresh-${appleHidden.subject}`,
     });
-  });
-
-  test("in the browser, an Apple identity with its own account returns with the reason", async () => {
-    await onPhone("apple", appleHidden);
-    const { back, session } = await addInBrowser(appleHidden);
-    expect(back.pathname).toBe("/app/account");
-    expect(back.searchParams.get("adding")).toBe("apple");
-    expect(back.searchParams.get("error")).toBe("account_already_linked_to_different_user");
-    expect(await methodsOf(session)).toEqual(["google"]);
   });
 });

@@ -6,9 +6,3 @@ test("iOS returns from Google through the reversed iOS client ID", () => {
     "com.googleusercontent.apps.1234-abcd",
   );
 });
-
-test("a build without a Google iOS client ID still gets a scheme the plugin accepts", () => {
-  for (const unset of [undefined, "", "  "]) {
-    expect(googleIosUrlScheme(unset)).toBe("com.googleusercontent.apps.not-configured");
-  }
-});

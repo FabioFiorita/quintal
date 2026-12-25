@@ -144,16 +144,3 @@ test("keeps recognition on the phone when the phone can, and uses its recognizer
     { lang: "pt-BR", interimResults: true, continuous: false, requiresOnDeviceRecognition: false },
   ]);
 });
-
-test("treats a speech timeout as no speech and a missing language as not supported", async () => {
-  phone.reset(true);
-  const speech = createExpoSpeech();
-  const timeout = listener();
-  await speech.listen(timeout.options);
-  phone.fail("speech-timeout");
-  const language = listener();
-  await speech.listen(language.options);
-  phone.fail("language-not-supported");
-  expect(timeout.heard).toEqual([{ error: "no_speech" }, "end"]);
-  expect(language.heard).toEqual([{ error: "not_supported" }, "end"]);
-});

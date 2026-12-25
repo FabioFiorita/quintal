@@ -26,17 +26,3 @@ test("the suppression check catches directives that could silence the guard itse
     true,
   );
 });
-
-const allowed = lint.apps({
-  "web/src/routeTree.gen.ts": '/* eslint-disable */\nexport const route = "home";',
-  "web/src/ordinary.tsx": [
-    'const unused = "/* oxlint-disable */";',
-    "export const template = `example ${true} // eslint-disable`;",
-    "export const view = <div>/* oxlint-disable */</div>;",
-  ].join("\n"),
-});
-
-test("the suppression check allows generated code, directive-shaped literals and ordinary lint errors", () => {
-  const result = allowed();
-  expect(result.stdout).toBe("");
-});

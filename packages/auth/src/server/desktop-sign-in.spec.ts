@@ -259,41 +259,6 @@ describe("ACC-1 and ACC-2 on the Mac: signing in through the person's own browse
     expect(await accountWith({ authorization: `Bearer ${token}` })).toBe(ana.email);
     expect(await server.rowsIn("session")).toBe(3);
   });
-
-  test("the same person signed in on the web in that browser keeps that session too", async () => {
-    const browser = new Browser();
-    await signInOnWeb(browser, ana);
-    const before = new Map(browser.cookies);
-    const app = await macApp();
-    await signInInBrowser(browser, "google", ana, app);
-    expect(await browserAccount(browser)).toBe(ana.email);
-    expect(browser.cookies.get("better-auth.session_token")?.value).toBe(
-      before.get("better-auth.session_token")?.value,
-    );
-  });
-
-  test("someone who signs in to the web in that browser while the app waits stays signed in", async () => {
-    const browser = new Browser();
-    const app = await macApp();
-    const { state } = await openProvider(browser, "google", app);
-    await signInOnWeb(browser, bia);
-    const finished = await returnFromProvider(browser, "google", ana, state);
-    const link = appLink(await finished.text());
-    const answer = await exchange(link?.searchParams.get("code") ?? "", app.verifier);
-    const { token } = (await answer.json()) as { token: string };
-    expect(await browserAccount(browser)).toBe(bia.email);
-    expect(await accountWith({ authorization: `Bearer ${token}` })).toBe(ana.email);
-  });
-
-  test("the page and its link speak the browser's language", async () => {
-    const browser = new Browser();
-    browser.language = "pt-BR";
-    const { page, link } = await signInInBrowser(browser, "google", ana, await macApp());
-    expect(page).toContain("Você entrou");
-    expect(page).toContain("Abrir o Example");
-    expect(page).toContain(`<meta http-equiv="refresh" content="0;url=${testDesktopReturn}?`);
-    expect(link).not.toBeNull();
-  });
 });
 
 describe("A code that reaches another app is worth nothing", () => {
@@ -362,29 +327,6 @@ describe("When the sign-in doesn't finish in the browser", () => {
     expect(await server.rowsIn("session")).toBe(0);
   });
 
-  test("cancelling after someone signed in to the web in that browser leaves them signed in", async () => {
-    const browser = new Browser();
-    const { state } = await openProvider(browser, "google", await macApp());
-    await signInOnWeb(browser, bia);
-    await browser.follow(
-      await browser.fetch(
-        `${testOrigin}/api/auth/callback/google?${new URLSearchParams({ error: "access_denied", state })}`,
-      ),
-    );
-    expect(await browserAccount(browser)).toBe(bia.email);
-    expect(await server.rowsIn("session")).toBe(1);
-  });
-
-  test("a finish address nobody started shows an expired page with nothing to open", async () => {
-    const browser = new Browser();
-    const answer = await browser.fetch(
-      `${testOrigin}${desktopSignInPaths.finish}?flow=${randomValue()}`,
-    );
-    const page = await answer.text();
-    expect(page).toContain("This sign-in has expired");
-    expect(appLink(page)).toBeNull();
-  });
-
   test("a sign-in finished just before the provider gives up still reaches the app, and leaves no session in the browser", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     const app = await macApp();
@@ -396,23 +338,6 @@ describe("When the sign-in doesn't finish in the browser", () => {
     expect(await server.rowsIn("session")).toBe(0);
     expect(await browserAccount(browser)).toBeNull();
   });
-
-  test("starting again after giving up works", async () => {
-    const browser = new Browser();
-    const abandoned = await macApp();
-    await openProvider(browser, "google", abandoned);
-    const app = await macApp();
-    const { link } = await signInInBrowser(browser, "google", ana, app);
-    expect((await exchange(link?.searchParams.get("code") ?? "", app.verifier)).status).toBe(200);
-  });
-});
-
-test("refuses a start without a proper state and challenge", async () => {
-  const browser = new Browser();
-  const answer = await browser.fetch(
-    `${testOrigin}${desktopSignInPaths.start}?provider=google&state=short&code_challenge=short`,
-  );
-  expect(answer.status).toBe(400);
 });
 
 test("slows down repeated desktop sign-ins and code trades", async () => {

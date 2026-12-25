@@ -4,7 +4,7 @@ import type { SignedInDevice, SignOutDevice } from "../contracts/schemas.ts";
 import type { AccountClient } from "./account.ts";
 import type { AccountScope } from "./session.ts";
 
-export function signedInDevicesKey<Prefix extends string>(prefix: Prefix) {
+function signedInDevicesKey<Prefix extends string>(prefix: Prefix) {
   return [prefix, "signed-in-devices"] as const;
 }
 

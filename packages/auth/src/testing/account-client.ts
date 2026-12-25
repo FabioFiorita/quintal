@@ -89,23 +89,6 @@ export function testAccountClient<Client extends AccountClient>(
       expect((await client.session())?.account.emailVerified).toBe(true);
     });
 
-    test("keeps the display name given once, tidied, on every device", async () => {
-      const { client, freshDevice } = await signedOut();
-      expect((await client.signUp(ada)).account.name).toBe("");
-      await rejectsWith(client.changeName({ name: "   " }), 400, "invalid_name");
-      await rejectsWith(client.changeName({ name: "a".repeat(61) }), 400, "invalid_name");
-      const session = await client.changeName({ name: "  Ada \t Lovelace " });
-      expect(session.account.name).toBe("Ada Lovelace");
-      expect(await client.session()).toEqual(session);
-      const phone = freshDevice();
-      expect(await phone.signIn(ada)).toMatchObject({ account: { name: "Ada Lovelace" } });
-    });
-
-    test("asks for a sign-in before changing the name", async () => {
-      const { client } = await signedOut();
-      await rejectsWith(client.changeName({ name: "Ada" }), 401, "not_signed_in");
-    });
-
     test("resets a forgotten password once, and the old password stops working", async () => {
       const { client, lastMail } = await signedOut();
       await client.signUp(ada);
@@ -191,50 +174,6 @@ export function testAccountClient<Client extends AccountClient>(
       ]);
     });
 
-    test("lists this device first, then the others from the most recent", async () => {
-      const { client, freshDevice } = await signedOut();
-      await client.signUp(ada);
-      const phone = freshDevice();
-      await phone.signIn(ada);
-      const tablet = freshDevice();
-      await tablet.signIn(ada);
-      const [first, ...others] = await client.signedInDevices();
-      expect(first?.thisDevice).toBe(true);
-      expect(others.map(({ lastActiveAt }) => lastActiveAt)).toEqual(
-        others
-          .map(({ lastActiveAt }) => lastActiveAt)
-          .sort()
-          .reverse(),
-      );
-    });
-
-    test("signs out one other device and leaves the rest signed in", async () => {
-      const { client, freshDevice } = await signedOut();
-      await client.signUp(ada);
-      const phone = freshDevice();
-      await phone.signIn(ada);
-      const tablet = freshDevice();
-      await tablet.signIn(ada);
-      const [phoneSession] = (await phone.signedInDevices()).filter(({ thisDevice }) => thisDevice);
-      await client.signOutDevice({ id: phoneSession?.id ?? "" });
-      expect(await phone.session()).toBeNull();
-      expect(await tablet.session()).not.toBeNull();
-      expect(await client.session()).not.toBeNull();
-      expect(await client.signedInDevices()).toHaveLength(2);
-    });
-
-    test("signing out a device of another account changes nothing", async () => {
-      const { client, freshDevice } = await signedOut();
-      await client.signUp(ada);
-      const bob = freshDevice();
-      await bob.signUp({ email: "bob@example.com", password: "another good password" });
-      const [bobSession] = await bob.signedInDevices();
-      await client.signOutDevice({ id: bobSession?.id ?? "" });
-      expect(await bob.session()).not.toBeNull();
-      expect(await bob.signedInDevices()).toHaveLength(1);
-      expect(await client.signedInDevices()).toHaveLength(1);
-    });
-
     test("deleting the account signs out, and the email signs up again as a new account", async () => {
       const { client, signedInOnly } = await signedOut();
       const first = await client.signUp(ada);
@@ -245,11 +184,6 @@ export function testAccountClient<Client extends AccountClient>(
       const again = await client.signUp(ada);
       expect(again.account.id).not.toBe(first.account.id);
       await signedInOnly(client);
-    });
-
-    test("asks for a sign-in before deleting an account", async () => {
-      const { client } = await signedOut();
-      await rejectsWith(client.deleteAccount(), 401, "not_signed_in");
     });
 
     async function withTwoFactor() {

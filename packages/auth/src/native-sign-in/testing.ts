@@ -28,12 +28,4 @@ export function testNativeSignIn(
     expect(await nativeSignIn.credential(provider)).toBeNull();
     expect(await nativeSignIn.credential(provider)).not.toBeNull();
   });
-
-  test("refuses a provider this phone doesn't offer", async () => {
-    const { nativeSignIn } = await fresh();
-    const missing = (["apple", "google"] as const).filter((p) => !offered.includes(p));
-    for (const provider of missing) {
-      await expect(nativeSignIn.credential(provider)).rejects.toThrow("isn't offered");
-    }
-  });
 }

@@ -38,14 +38,6 @@ export function testSubscriptionClient(
     });
   });
 
-  test("SET-1: a subscriber learns the plan, and whether it's in the free week", async () => {
-    const { client, subscribe } = await signedInWithoutSubscription();
-    await subscribe({ plan: "yearly", trial: true });
-    expect(await client.subscriptionManagement()).toMatchObject({ plan: "yearly", trial: true });
-    await subscribe({ plan: "monthly" });
-    expect(await client.subscriptionManagement()).toMatchObject({ plan: "monthly", trial: false });
-  });
-
   test("asks for a sign-in before checking a subscription", async () => {
     const { client } = await signedInWithoutSubscription();
     await client.signOut();

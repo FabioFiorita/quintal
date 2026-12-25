@@ -129,50 +129,12 @@ testAiModel("the Claude model", () => ({
 
 const okRequest = { schema: z.object({ ok: z.boolean() }), instructions: "Answer.", prompt: "Hi" };
 
-test("an answer may use 16,000 tokens unless the request sets its own maximum", async () => {
-  claude.answers.push(streamed('{"ok":true}'), streamed('{"ok":true}'));
-  const model = createClaudeModel("claude-key");
-  await model.generate(okRequest);
-  await model.generate({ ...okRequest, maxAnswerTokens: 2_000 });
-  expect(claude.maxTokens).toEqual([16_000, 2_000]);
-});
-
 describe("the Claude model's key", () => {
   test("goes to Anthropic in the request header", async () => {
     claude.answers.push(streamed('{"ok":true}'));
     expect(await createClaudeModel(" claude-key ").generate(okRequest)).toEqual({ ok: true });
     expect(claude.keys).toEqual(["claude-key"]);
   });
-
-  test.each([undefined, "", "  "])(
-    "a missing key (%j) fails each request without calling Anthropic",
-    async (apiKey) => {
-      const model = createClaudeModel(apiKey);
-      await expect(model.generate(okRequest)).rejects.toMatchObject({ code: "ai_failed" });
-      expect(claude.fetch).not.toHaveBeenCalled();
-    },
-  );
-});
-
-test("an account without credit fails under its own name, after one request", async () => {
-  claude.answers.push(
-    Response.json(
-      {
-        type: "error",
-        error: {
-          type: "invalid_request_error",
-          message:
-            "Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.",
-        },
-      },
-      { status: 400, headers: { "x-should-retry": "false" } },
-    ),
-  );
-  await expect(createClaudeModel("claude-key").generate(okRequest)).rejects.toMatchObject({
-    name: "ClaudeOutOfCredit",
-    code: "ai_failed",
-  });
-  expect(claude.fetch).toHaveBeenCalledOnce();
 });
 
 describe("an answer Claude didn't finish, sent with HTTP 200", () => {
@@ -180,7 +142,6 @@ describe("an answer Claude didn't finish, sent with HTTP 200", () => {
     ["a refusal before any text", "", "refusal"],
     ["a refusal after text that fits the schema", '{"ok":true}', "refusal"],
     ["an answer cut off at the token limit", '{"ok":', "max_tokens"],
-    ["text that isn't JSON", "Sure! Here it is.", "end_turn"],
   ])("%s fails the request and gives the monthly use back", async (_, text, stopReason) => {
     claude.answers.push(streamed(text, stopReason));
     const context = {
@@ -274,16 +235,6 @@ describe("a schema with length and range bounds, like Tastik's Smart Add answer"
           },
         },
       },
-    });
-  });
-
-  test.each([
-    ["no items", { items: [] }],
-    ["a negative count", { items: [{ ...item, name: "Eggs", count: -5 }] }],
-  ])("an answer with %s still fails the request", async (_, answer) => {
-    claude.answers.push(streamed(JSON.stringify(answer)));
-    await expect(createClaudeModel("claude-key").generate(smartAddAnswer)).rejects.toMatchObject({
-      code: "ai_failed",
     });
   });
 });

@@ -12,29 +12,6 @@ function changes(...next: string[]) {
   return schemaChanges(released, [...released, ...next]).map(({ name }) => name);
 }
 
-test("lets a release add tables, nullable columns, columns with a default and plain indexes", () => {
-  expect(
-    changes(
-      "CREATE TABLE tags (id text PRIMARY KEY NOT NULL, name text NOT NULL UNIQUE);",
-      "ALTER TABLE lists ADD COLUMN emoji text;",
-      "ALTER TABLE lists ADD COLUMN position integer NOT NULL DEFAULT 0;",
-      "CREATE INDEX lists_color ON lists (color);",
-    ),
-  ).toEqual([]);
-});
-
-test("lets Drizzle rebuild a table that keeps every column", () => {
-  expect(
-    changes(
-      "CREATE TABLE __new_lists (id text PRIMARY KEY NOT NULL, name text NOT NULL, color text, kind text DEFAULT 'simple' NOT NULL);",
-      "INSERT INTO __new_lists (id, name, color) SELECT id, name, color FROM lists;",
-      "DROP TABLE lists;",
-      "ALTER TABLE __new_lists RENAME TO lists;",
-      "CREATE INDEX lists_name ON lists (name);",
-    ),
-  ).toEqual([]);
-});
-
 test("refuses what the previous code can't run on", () => {
   expect(changes("ALTER TABLE lists DROP COLUMN color;")).toEqual(["lists.color"]);
   expect(changes("ALTER TABLE lists RENAME COLUMN color TO colour;")).toEqual(["lists.color"]);

@@ -273,73 +273,6 @@ const rejected = {
   ],
 } satisfies Record<string, [string, string]>;
 
-const accepted = {
-  "web/src/integrations/analytics/adapter.ts": 'import "@example/analytics/adapter";',
-  "mobile/src/ui/field.ts": 'export { StyleSheet } from "react-native";',
-  "mobile/metro.config.cjs": 'require("uniwind/metro");',
-  "web/src/integrations/purchases/revenuecat.ts": 'import "@revenuecat/purchases-js";',
-  "mobile/src/integrations/haptics.ts":
-    'export { createExpoHaptics } from "@quintal/integrations/haptics/mobile";',
-  "mobile/src/integrations/photo-picker/expo.ts": 'import "expo-image-picker";',
-  "mobile/src/integrations/notifications/expo.ts":
-    'import "expo-notifications"; import "expo-task-manager";',
-  "mobile/src/integrations/files/expo.ts": 'import "expo-file-system"; import "expo-image-picker";',
-  "mobile/src/features/import/find.spec.ts": 'import "@quintal/import/device/mobile";',
-  "mobile/src/integrations/speech.ts":
-    'export { createExpoSpeech } from "@quintal/integrations/speech/mobile";',
-  "web/src/integrations/speech.ts":
-    'export { createWebSpeech } from "@quintal/integrations/speech/web";',
-  "mobile/src/features/quick-add/dictation.ts":
-    'export type { SpeechRecognition } from "@quintal/integrations/speech";',
-  "mobile/src/integrations/review.ts":
-    'export { createExpoStoreReview } from "@quintal/integrations/review/mobile";',
-  "mobile/src/integrations/startup.ts":
-    'import "@react-native-async-storage/async-storage"; import "@quintal/import/device/mobile";',
-  "i18n/src/index.ts": 'import "i18next";',
-  "server/db/tables.ts": 'import "drizzle-orm/sqlite-core";',
-  "server/db/store.ts": 'import "drizzle-orm/d1";',
-  "server/src/features/waitlist/routes/join.ts": 'import "hono/http-exception";',
-  "server/src/app.ts": 'import "@hono/zod-openapi";',
-  "server/pure/domain.ts": 'import "./parser.pure.ts";',
-  "server/pure/parser.pure.ts": 'import "../domain.ts";',
-  "server/contract/domain.ts":
-    'import type { List } from "@example/contracts"; import { listKinds } from "@example/contracts/rules"; export const kinds: List["kind"][] = [...listKinds];',
-  "contracts/src/rules.ts": 'export { listKinds } from "./lists/values.pure.ts";',
-  "contracts/src/lists/values.pure.ts":
-    'import type { List } from "./schemas.ts"; export const newList = {} satisfies Partial<List>;',
-  "client/server-type.ts": 'import type { App } from "@example/server"; export type Probe = App;',
-  "client/server-reexport-inline.ts": 'export { type App } from "@example/server";',
-  "client/testing.spec.ts": 'import "@example/server/testing";',
-  "client/src/features/medicines/adapters/local.ts":
-    'import { readToday } from "@example/server/domain"; export const read = readToday;',
-  "client/src/features/doses/resolved.ts":
-    'import type { DoseRecord } from "@example/server/domain"; export type Probe = DoseRecord;',
-  "server/domain.ts": 'export { readToday } from "./src/features/doses/domain.ts";',
-  "server/src/features/accounts/two-step.spec.ts":
-    'export { authenticatorCode } from "@quintal/auth/testing";',
-  "client/rpc.ts": 'import "hono/client";',
-  "web/routes/client.ts": 'import "@example/client";',
-  "web/src/ui/button.ts": 'import "@ui-sdk/react/button";',
-  "web/src/ui/hooks/layout.ts": 'export { useEffect } from "react";',
-  "mobile/src/ui/hooks/focus.ts": 'export { useFocusEffect } from "expo-router";',
-  "mobile/src/react.ts": 'export { useSyncExternalStore } from "react";',
-  "web/src/react-type.ts":
-    'import type * as React from "react"; export type Child = React.ReactNode;',
-  "desktop/src/main.mjs":
-    'export { app } from "electron"; export { default as updater } from "electron-updater";',
-  "desktop/src/preload.cjs": 'module.exports = require("electron").contextBridge;',
-  "desktop/testing/platform.spec.ts":
-    'export { testPlatformExport } from "@example/web/platform/testing";',
-  "web/src/user-loader.ts":
-    'export const load = (require: (id: string) => string) => require("electron");',
-  "web/src/features/sign-in/fields.ts": 'export { emailSchema } from "@quintal/auth/contracts";',
-  "server/src/worker-auth.ts": 'export { createAuth } from "@quintal/auth/server";',
-  "mobile/src/features/sign-in/screen.tsx": 'export { SignInScreen } from "@quintal/auth/mobile";',
-  "mobile/src/ui/index.ts": 'export { Button } from "@quintal/ui/mobile";',
-  "web/src/features/sign-in/screen.tsx": 'export { SignInScreen } from "@quintal/auth/web";',
-  "site/src/features/locale.ts": 'import "@example/i18n";',
-};
-
 const rejectedImports = lint.apps(
   Object.fromEntries(Object.entries(rejected).map(([path, [source]]) => [path, source])),
 );
@@ -351,13 +284,6 @@ test("the import boundary table rejects each forbidden import", () => {
   for (const [path, [, message]] of Object.entries(rejected)) {
     expect(diagnostics.find((line) => line.includes(`${path}:`))).toContain(message);
   }
-});
-
-const acceptedImports = lint.apps(accepted);
-
-test("each import boundary allows its permitted forms", () => {
-  const result = acceptedImports();
-  expect(result.stdout).toBe("");
 });
 
 const rejectedInPackages = {

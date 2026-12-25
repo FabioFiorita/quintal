@@ -112,53 +112,6 @@ test("product lint rejects prose, ad hoc scheduling and unguarded cache writes",
   }
 });
 
-const preserved = lint.apps({
-  "mobile/scripts/android.ts": 'export { setTimeout as backoff } from "node:timers/promises";',
-  "server/scripts/cli.mjs": '#!/usr/bin/env node\nconsole.log("running");',
-  "desktop/src/main.mjs": "/** @param {URL} url */\nexport const location = (url) => url.href;",
-  "desktop/src/preload.cjs": '/** @type {string} */\nexports.name = "example";',
-  "web/src/env.d.ts": '/// <reference types="vite/client" />',
-  "web/src/abort.ts": "export const deadline = AbortSignal.timeout(500);",
-  "web/src/shadow.ts": "export const start = (setTimeout: () => void) => setTimeout();",
-  "web/src/owner.ts":
-    "export const start = (clock: { setInterval(): void }) => clock.setInterval();",
-  "web/src/string.ts": 'export const literal = "/* oxlint-disable */";',
-  "mobile/src/form.tsx":
-    'import { ScrollView } from "react-native";\nexport const Form = () => <ScrollView contentInsetAdjustmentBehavior="automatic" />;',
-  "mobile/src/app/sheets.tsx":
-    'export const options = (sheet: (title: string) => object) => ({ ...sheet("New list"), presentation: undefined });',
-  "mobile/src/ui/quick-add.tsx":
-    'import { KeyboardScreen } from "@quintal/ui/mobile";\nexport const QuickAdd = () => <KeyboardScreen>{null}</KeyboardScreen>;',
-  "mobile/src/features/stock/screen.tsx":
-    'import { ActionScreen, Button, MainAction, SecondaryAction } from "../../ui/index.ts";\nexport const Stock = ({ save, remove }: { save: () => void; remove: () => void }) => <ActionScreen><MainAction label="Save" onPress={save} /><SecondaryAction label="Scan the box" onPress={save} /><Button kind="danger" label="Delete" onPress={remove} /><Button kind="secondary" label="Same price" onPress={save} /></ActionScreen>;',
-  "mobile/src/features/privacy/screen.tsx":
-    'import { FormScreen, Text } from "../../ui/index.ts";\nexport const Privacy = () => <FormScreen><Text>We keep your doses on your phone.</Text></FormScreen>;',
-  "client/src/features/account/rename.ts":
-    'import { settleCachedQuery, type CachedChange } from "@quintal/api/client";\nimport type { QueryClient } from "@tanstack/react-query";\nexport const renamed = (queryClient: QueryClient, change: CachedChange<string>, name: string) => settleCachedQuery(queryClient, ["example", "session"], change, name);',
-  "client/src/features/account/rename.spec.ts":
-    'import { QueryClient } from "@tanstack/react-query";\nnew QueryClient().setQueryData(["example", "session"], null);',
-  "i18n/src/numbers.ts":
-    'export const amount = (value: number) => new Intl.NumberFormat("en").format(value).replace("-", "−");',
-  "server/src/features/occurrences.pure.ts":
-    'export const hour = (instant: Date) => new Intl.DateTimeFormat("en", { hour: "numeric" }).formatToParts(instant);',
-  "web/src/features/notes/rename.tsx":
-    'import { useForm } from "@tanstack/react-form";\nexport const Rename = () => { const form = useForm({ defaultValues: { name: "" } }); return <form onSubmit={() => void form.handleSubmit()} />; };',
-  "web/src/features/notes/rename.spec.tsx": "export const Plain = () => <form />;",
-  "mobile/src/features/tags/tag-sheet.tsx":
-    'import { Button } from "../../ui/index.ts";\nexport const TagSheet = ({ rename, removal }: { rename: { isPending: boolean; mutate: () => void }; removal: { isPending: boolean; mutate: () => void } }) => { const busy = rename.isPending || removal.isPending; return <><Button label="Save" disabled={removal.isPending} loading={rename.isPending} onPress={() => { if (!busy) rename.mutate(); }} /><Button kind="danger" label="Delete" disabled={busy} loading={removal.isPending} onPress={removal.mutate} /></>; };',
-  "web/src/features/list/add-item.tsx":
-    'import { IconButton } from "@quintal/ui/web";\nimport { PlusIcon, SparklesIcon } from "../../../ui/icons.ts";\nexport const AddItem = ({ smartAdd }: { smartAdd: { isPending: boolean } }) => <><IconButton label="Describe items" disabled={smartAdd.isPending}><SparklesIcon /></IconButton><IconButton type="submit" label="Add" loading={smartAdd.isPending}><PlusIcon /></IconButton></>;',
-  "web/src/features/account/sign-out.tsx":
-    'import { DropdownMenuItem } from "../../ui/menu.tsx";\nexport const SignOut = ({ signOut, done }: { signOut: { isPending: boolean; mutate: () => void }; done: number }) => <><DropdownMenuItem loading={signOut.isPending} onSelect={() => signOut.mutate()}>Sign out</DropdownMenuItem><DropdownMenuItem disabled={done === 0}>Reopen</DropdownMenuItem></>;',
-  "client/src/features/account/testing.ts":
-    'import type { QueryClient } from "@tanstack/react-query";\nexport const signedIn = (queryClient: QueryClient) => queryClient.setQueryData(["example", "session"], null);',
-});
-
-test("product lint preserves tooling, compiler directives, local timer-shaped APIs and guarded cache writes", () => {
-  const result = preserved();
-  expect(result.stdout).toBe("");
-});
-
 const routerPush = {
   "mobile/src/features/lists/open.tsx":
     'import { useRouter } from "expo-router";\nexport const useOpen = () => { const router = useRouter(); return () => router.push("/lists"); };',

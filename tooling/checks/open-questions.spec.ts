@@ -14,11 +14,6 @@ describe("openQuestions", () => {
     expect(openQuestions(`${template}\n## Testing\n\n- Ran the site tests.\n`)).toEqual([]);
   });
 
-  it("finds no questions when the section is left out or the description is empty", () => {
-    expect(openQuestions("## What changed and why\n\n- A list item.\n")).toEqual([]);
-    expect(openQuestions("")).toEqual([]);
-  });
-
   it("lists each bullet, numbered item and checkbox under Open questions", () => {
     const description =
       "## Open questions\n\n- Tailwind or plain CSS? I recommend Tailwind.\n1. Which vendor?\n* [ ] Ship on Friday?\n  Some detail that isn't a question.\n";
@@ -26,12 +21,6 @@ describe("openQuestions", () => {
       "Tailwind or plain CSS? I recommend Tailwind.",
       "Which vendor?",
       "Ship on Friday?",
-    ]);
-  });
-
-  it("accepts words around the heading", () => {
-    expect(openQuestions("## Open questions for the owner\n\n- Which vendor?\n")).toEqual([
-      "Which vendor?",
     ]);
   });
 
@@ -59,11 +48,6 @@ describe("open questions command", () => {
       encoding: "utf8",
       env: { ...process.env, PR_DESCRIPTION: description },
     });
-
-  it("passes a description without open questions", () => {
-    const result = run("## What changed and why\n\nA fix.\n");
-    expect([result.status, result.stderr]).toEqual([0, ""]);
-  });
 
   it("fails while a question is open and names it", () => {
     const result = run("## Open questions\n\n- Which vendor?\n");

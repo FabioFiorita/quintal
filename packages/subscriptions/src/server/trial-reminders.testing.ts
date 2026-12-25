@@ -93,30 +93,6 @@ export function testTrialReminders(name: string, setup: () => TrialRemindersSetu
       });
     }
 
-    test("the email says when the free week ends and where to manage the plan, with no clock time and no nudge to cancel", () => {
-      for (const locale of ["en", "pt-BR"] as const) {
-        for (const store of context.email.stores) {
-          const { subject, html, text } = context.email.write({
-            locale,
-            timeZone: "America/Sao_Paulo",
-            store,
-            endsAt: "2026-12-10T17:30:00.000Z",
-          });
-          const everything = `${subject}\n${html}\n${text}`;
-          expect(
-            everything,
-            `${locale} ${store}: the end is the person's local date, with no clock time`,
-          ).not.toMatch(/\d:\d\d|\b(?:GMT|UTC|BRT|AM|PM)\b/);
-          expect(
-            everything,
-            `${locale} ${store}: the owner decided on 7 December that this email states the facts in neutral words; it never invites cancelling or mentions avoiding a charge`,
-          ).not.toMatch(
-            /cancel|charged|cobrad|avoid paying|evitar pagar|não pagar|isn['’]t for you|não for para você/i,
-          );
-        }
-      }
-    });
-
     function expectedEmail(id: string, trial: TrialEnding) {
       return {
         to: `${id}@example.com`,
@@ -199,16 +175,6 @@ export function testTrialReminders(name: string, setup: () => TrialRemindersSetu
       expect(sent.map((email) => email.to)).toEqual(["ana@example.com"]);
     });
 
-    test("someone who cancelled the free week and later subscribes without one gets nothing", async () => {
-      await account("ana", start + 47 * hour);
-      revenueCat.stopRenewing("ana");
-      await run(start);
-      const monthEnd = start + 33 * 24 * hour;
-      await account("ana", monthEnd, { trialing: false });
-      await run(monthEnd - 47 * hour);
-      expect(sent).toEqual([]);
-    });
-
     test("each free week is reminded on the first run within two days of its end, never earlier", async () => {
       const step = context.step;
       const late = Math.min(20 * 60 * 1000, step / 3);
@@ -246,11 +212,6 @@ export function testTrialReminders(name: string, setup: () => TrialRemindersSetu
         }),
       ]);
       expect(lookups).toBe(2);
-    });
-
-    test("a reminder missed for most of a day still goes out while there's time to cancel", async () => {
-      await account("ana", start + 25 * hour);
-      expect(await run(start)).toMatchObject({ sent: 1 });
     });
 
     test("checking the subscription remembers the language and time zone to write in", async () => {

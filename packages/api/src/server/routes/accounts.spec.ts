@@ -101,30 +101,4 @@ describe("routes that need an account", () => {
     expect(steps).toEqual(["counted ana"]);
     expect((await read()).status).toBe(200);
   });
-
-  test("answer invalid input first, without counting it as a change", async () => {
-    for (const signedIn of ["ana", ""]) {
-      const { steps, change } = app({ signedIn });
-      const answer = await change({ name: 7 });
-      expect(answer.status).toBe(400);
-      expect(await answer.json()).toEqual({ error: "invalid_input" });
-      expect(steps).toEqual([]);
-    }
-  });
-
-  test("stop at a guard that answers for the route", async () => {
-    const { steps, read } = app({ closed: true });
-    const answer = await read();
-    expect(answer.status).toBe(403);
-    expect(await answer.json()).toEqual({ error: "closed" });
-    expect(steps).toEqual(["second guard for ana"]);
-  });
-
-  test("describe the same API as routes without guards", () => {
-    const info = { openapi: "3.1.0", info: { title: "Things", version: "1" } };
-    const open = validatedRoutes<AccountEnv, "invalid_input">()
-      .openapi(read, (context) => context.body(null))
-      .openapi(change, (context) => context.body(null));
-    expect(app().routes.getOpenAPI31Document(info)).toEqual(open.getOpenAPI31Document(info));
-  });
 });

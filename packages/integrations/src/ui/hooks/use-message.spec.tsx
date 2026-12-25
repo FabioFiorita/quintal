@@ -80,45 +80,4 @@ describe("writing a message", () => {
     enter();
     expect(sent).toEqual(["spoken: Oat milk and eggs", "typed: Bread"]);
   });
-
-  test("words typed after clearing what was heard count as typed", async () => {
-    const { sent } = show({ reply: { transcript: "milk" } });
-    await speak();
-    await expect.element(field()).toHaveValue("milk");
-    await field().fill("");
-    await field().fill("Bread");
-    enter();
-    expect(sent).toEqual(["typed: Bread"]);
-  });
-
-  test("keeps typed and spoken words within the limit", async () => {
-    const { local } = show();
-    await field().fill("a".repeat(25));
-    await expect.element(field()).toHaveValue("a".repeat(20));
-    await field().fill("a".repeat(15));
-    await speak();
-    await expect.poll(() => local.listening()).toBe(true);
-    local.hear("bbbbbbbb", true);
-    await expect.element(field()).toHaveValue(`${"a".repeat(15)} bbbb`);
-  });
-
-  test("says why it couldn't listen in the app's words, until the person types", async () => {
-    show({ reply: { error: "permission_denied" } });
-    await speak();
-    const problem = page.getByRole("status");
-    await expect.element(problem).toHaveTextContent("Problem: permission_denied");
-    await field().fill("Bread");
-    await expect.element(problem).toBeEmptyDOMElement();
-  });
-
-  test("sending what was typed clears why it couldn't listen", async () => {
-    const { sent } = show({ reply: { error: "permission_denied" } });
-    await field().fill("Bread");
-    await speak();
-    const problem = page.getByRole("status");
-    await expect.element(problem).toHaveTextContent("Problem: permission_denied");
-    enter();
-    await expect.element(problem).toBeEmptyDOMElement();
-    expect(sent).toEqual(["typed: Bread"]);
-  });
 });

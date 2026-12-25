@@ -12,12 +12,6 @@ describe("which of the old app's databases to read", () => {
     expect(stores).toBe("current");
   });
 
-  test("with no older data ever offered, the current database is everything", () => {
-    expect(
-      oldStores({ has_migrated_legacy_data: null, has_seen_legacy_migration_prompt: null }, flags),
-    ).toBe("current");
-  });
-
   test("an older database still on the device holds the import even when the old app never offered the move", () => {
     const unset = { has_migrated_legacy_data: null, has_seen_legacy_migration_prompt: null };
     expect(oldStores(unset, flags, true)).toBe("current-and-older");

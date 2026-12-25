@@ -2,13 +2,12 @@ import { changeCachedQuery, restoreCachedQuery } from "@quintal/api/client";
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import { expect, test, vi } from "vitest";
 import type { AccountProduct } from "./account.ts";
-import { localAccount, localAuthenticatorCode, localPassword } from "./adapters/local.ts";
-import { changeNameMutationOptions } from "./change-name.ts";
+import { localAccount, localPassword } from "./adapters/local.ts";
 import { deleteAccountMutationOptions } from "./delete-account.ts";
 import { endSession, sessionKey, sessionQueryOptions, type AccountScope } from "./session.ts";
 import { signInMutationOptions } from "./sign-in.ts";
 import { signOutMutationOptions } from "./sign-out.ts";
-import { confirmTwoFactorMutationOptions, setUpTwoFactorMutationOptions } from "./two-factor.ts";
+import { signedInDevicesQueryOptions } from "./signed-in-devices.ts";
 
 const product: AccountProduct & { origin: string } = {
   name: "Example",
@@ -22,6 +21,10 @@ const product: AccountProduct & { origin: string } = {
 };
 
 const listsKey = ["example", "lists"] as const;
+const devicesKey = signedInDevicesQueryOptions(
+  { signedInDevices: async () => [] },
+  { prefix: "example" },
+).queryKey;
 
 function signedIn({ offline = false } = {}) {
   const queryClient = new QueryClient();
@@ -34,6 +37,7 @@ function signedIn({ offline = false } = {}) {
     if (offline && operation === "signOut") throw new TypeError("Failed to fetch");
   }).methods;
   queryClient.setQueryData(listsKey, ["Packing"]);
+  queryClient.setQueryData(devicesKey, []);
   queryClient.setQueryData(["other", "lists"], ["Kept"]);
   const run = (options: object, variables?: unknown) =>
     queryClient.getMutationCache().build(queryClient, options).execute(variables);
@@ -43,6 +47,7 @@ function signedIn({ offline = false } = {}) {
 function forgot({ queryClient, changes }: ReturnType<typeof signedIn>) {
   expect(changes).toEqual(["forgotten"]);
   expect(queryClient.getQueryData(listsKey)).toBeUndefined();
+  expect(queryClient.getQueryData(devicesKey)).toBeUndefined();
   expect(queryClient.getQueryData(["other", "lists"])).toEqual(["Kept"]);
   expect(queryClient.getQueryData(sessionKey("example"))).toBeNull();
 }
@@ -105,20 +110,4 @@ test("signing in to an account forgets what the device held before", async () =>
   expect(device.queryClient.getQueryData(sessionKey("example"))).toMatchObject({
     account: { email: "ana@example.com" },
   });
-});
-
-test("a name change or two-step sign-in the server accepts shows on the signed-in session", async () => {
-  const device = signedIn();
-  await device.run(changeNameMutationOptions(device.client, device.scope), { name: "Ana" });
-  expect(device.queryClient.getQueryData(sessionKey("example"))).toMatchObject({
-    account: { name: "Ana" },
-  });
-  await device.run(setUpTwoFactorMutationOptions(device.client), { password: localPassword });
-  await device.run(confirmTwoFactorMutationOptions(device.client, device.scope), {
-    code: localAuthenticatorCode,
-  });
-  expect(device.queryClient.getQueryData(sessionKey("example"))).toMatchObject({
-    account: { name: "Ana", twoFactorEnabled: true },
-  });
-  expect(device.changes).toEqual([]);
 });

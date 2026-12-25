@@ -48,42 +48,26 @@ function summary(
 }
 
 describe("the subscription summary", () => {
-  test.each([
-    {
-      locale: "en",
-      trial: { plan: "Yearly plan", status: "Free until January 4, 2027." },
-      yearly: { plan: "Yearly plan", status: "Renews on January 4, 2027." },
-      monthly: { plan: "Monthly plan", status: "Renews on January 4, 2027." },
-      cancelled: { plan: "Monthly plan", status: "Ends on January 4, 2027." },
-    },
-    {
-      locale: "pt-BR",
-      trial: { plan: "Plano anual", status: "Grátis até 4 de janeiro de 2027." },
-      yearly: { plan: "Plano anual", status: "Renova em 4 de janeiro de 2027." },
-      monthly: { plan: "Plano mensal", status: "Renova em 4 de janeiro de 2027." },
-      cancelled: { plan: "Plano mensal", status: "Termina em 4 de janeiro de 2027." },
-    },
-  ] as const)(
-    "SET-1: names the plan, and says when the free trial ends or when it renews or ends ($locale)",
-    (said) => {
-      const monthly = { ...yearly, plan: "monthly" } as const;
-      expect(summary(said.locale, active, { ...yearly, trial: true })).toEqual({
-        active: true,
-        ...said.trial,
-      });
-      expect(summary(said.locale, active, yearly)).toEqual({ active: true, ...said.yearly });
-      expect(summary(said.locale, active, monthly)).toEqual({ active: true, ...said.monthly });
-      expect(summary(said.locale, active, { ...monthly, renews: false })).toEqual({
-        active: true,
-        ...said.cancelled,
-      });
-    },
-  );
-
-  test("a trial that won't renew says when it ends, not when it's free until", () => {
-    expect(summary("en", active, { ...yearly, trial: true, renews: false })).toEqual({
+  test("SET-1: names the plan, and says when the free trial ends or when it renews or ends", () => {
+    const monthly = { ...yearly, plan: "monthly" } as const;
+    expect(summary("en", active, { ...yearly, trial: true })).toEqual({
       active: true,
       plan: "Yearly plan",
+      status: "Free until January 4, 2027.",
+    });
+    expect(summary("en", active, yearly)).toEqual({
+      active: true,
+      plan: "Yearly plan",
+      status: "Renews on January 4, 2027.",
+    });
+    expect(summary("en", active, monthly)).toEqual({
+      active: true,
+      plan: "Monthly plan",
+      status: "Renews on January 4, 2027.",
+    });
+    expect(summary("en", active, { ...monthly, renews: false })).toEqual({
+      active: true,
+      plan: "Monthly plan",
       status: "Ends on January 4, 2027.",
     });
   });

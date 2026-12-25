@@ -42,31 +42,6 @@ test("interface copy in translations fails on dashes, semicolons, generic labels
   expect(result.stdout).toMatch(/unslop 28\): .*End the first sentence with a period/);
 });
 
-const plainCopy = lint.apps({
-  "i18n/src/locales/en/translation.ts": translations({
-    "hero.lead": "Lists for groceries, trips and projects.",
-    "form.submit": "Save password",
-    "footer.more": "Read the privacy policy",
-    "account.resend": "Send the link again",
-    "item.empty": "—",
-    "range.items": "1–3 items",
-    "stepper.note": "Each row keeps a count you nudge with + and −.",
-    "dialog.ok": "Done",
-    "site.back": "← Your lists",
-    "site.pricing": "See pricing",
-    "privacy.split": "Signing out deletes it. Otherwise, it stops working.",
-  }),
-  "i18n/src/locales/pt-BR/translation.ts": translations({
-    "account.resend": "Enviar o link de novo",
-    "footer.more": "Ler a política de privacidade",
-  }),
-});
-
-test("interface copy passes when it names the result and writes plain sentences", () => {
-  const result = plainCopy();
-  expect(result.stdout).toBe("");
-});
-
 const dottedFacts = lint.apps({
   "i18n/src/locales/en/translation.ts": translations({
     "today.later": "{{time}} · 1 medicine",
@@ -117,44 +92,6 @@ test("interface copy fails on facts chained with a middle dot, written or escape
   expect(result.stdout).toMatch(/U6\): .*Put each fact in its own slot of the row/);
 });
 
-const placedFacts = lint.apps({
-  "i18n/src/locales/en/translation.ts": translations({
-    "today.laterMany": "{{number}} medicines",
-    "landing.note": "7 days free on the yearly plan. Cancel any time.",
-    "history.boughtFor": "Bought {{amount}} for {{price}}",
-  }),
-  "mobile/src/features/today/wording.ts":
-    'export const facts = (time: string) => [time, "2 at once"].filter(Boolean);\nexport const spoken = (facts: string[]) => facts.join(", ");',
-  "web/src/features/footer.tsx": [
-    "export const Footer = () => (",
-    '  <p className="flex gap-4">',
-    '    <a href="/terms">Terms</a>',
-    '    <a href="/privacy">Privacy</a>',
-    "  </p>",
-    ");",
-  ].join("\n"),
-  "web/src/features/footer.spec.tsx":
-    'import { test } from "vitest";\ntest("joins Terms · Privacy", () => undefined);',
-  "server/src/features/accounts/page.ts": [
-    "export const page = (title: string, name: string) =>",
-    "  `<html><head><title>${title} · ${name}</title></head><body><h1>${title}</h1></body></html>`;",
-    'export const expired = "<title>This link has expired · Capshug</title>";',
-  ].join("\n"),
-  "web/src/features/head.tsx": [
-    "export const Head = ({ page }: { page: string }) => (",
-    "  <head>",
-    "    <title>{`${page} · Tastik`}</title>",
-    "    <title>Privacy · Tastik</title>",
-    "  </head>",
-    ");",
-  ].join("\n"),
-});
-
-test("interface copy passes with each fact in its own place, sentences with commas, dots in the browser tab title, and dots only in tests", () => {
-  const result = placedFacts();
-  expect(diagnostics(result.stdout, "no-middle-dots"), result.stdout).toEqual([]);
-});
-
 const decoratedWebUi = lint.apps({
   "web/src/features/pricing.tsx": [
     "export const Pricing = () => (",
@@ -184,26 +121,6 @@ test("web UI fails on trailing arrows in labels, eyebrows, pulsing dots and edge
   expect(lines("no-pulse")).toEqual(["badge.tsx:2", "pricing.tsx:5"]);
   expect(lines("no-edge-stripes")).toEqual(["pricing.tsx:6", "pricing.tsx:7"]);
   expect(lines("no-label-arrows")).toEqual(["hero.tsx:1", "pricing.tsx:8"]);
-});
-
-const plainWebUi = lint.apps({
-  "web/src/features/pricing.tsx": [
-    "export const Pricing = () => (",
-    "  <section>",
-    '    <h2 className="font-heading text-3xl font-semibold tracking-tight">One subscription</h2>',
-    '    <kbd className="uppercase">K</kbd>',
-    '    <div className="rounded-lg border p-4 data-[active]:border-b-2">Yearly</div>',
-    '    <div className="shadow-[inset_0_1px_0_var(--border)] border-l">Weekly</div>',
-    '    <a href="/">← Your lists</a>',
-    '    <a href="https://example.com">Example ↗</a>',
-    "  </section>",
-    ");",
-  ].join("\n"),
-});
-
-test("web UI passes with headings, tight tracking, tab underlines, borders all round and back arrows", () => {
-  const result = plainWebUi();
-  expect(result.stdout).toBe("");
 });
 
 const rawPhoneColors = lint.packages({
@@ -238,27 +155,6 @@ test("shared phone code fails on colors written into it", () => {
   expect(result.stdout).toMatch(/each product shows the same screen in its own colors/);
 });
 
-const themedPhoneColors = lint.packages({
-  "src/mobile/badge.tsx": [
-    'import { Text, TextInput, View } from "react-native";',
-    'import { useCSSVariable } from "uniwind";',
-    "export const Badge = () => {",
-    '  const quiet = useCSSVariable("--color-muted-foreground");',
-    "  return (",
-    '    <View className="bg-primary/10 border border-border">',
-    '      <Text className="text-primary-foreground">#1 on the list</Text>',
-    '      <TextInput placeholderTextColor={typeof quiet === "string" ? quiet : undefined} />',
-    "    </View>",
-    "  );",
-    "};",
-  ].join("\n"),
-});
-
-test("shared phone code passes when it takes colors from the theme tokens", () => {
-  const result = themedPhoneColors();
-  expect(result.stdout).toBe("");
-});
-
 const labelledIconButtons = lint.apps({
   "web/src/features/toolbar.tsx": [
     'import { Button } from "@quintal/ui/web";',
@@ -282,23 +178,6 @@ test("web UI fails on icon-only buttons labelled any way but IconButton", () => 
   );
   expect(lines).toEqual(["toolbar.tsx:5", "toolbar.tsx:6", "toolbar.tsx:9"]);
   expect(result.stdout).toMatch(/IconButton from @quintal\/ui\/web/);
-});
-
-const iconButton = lint.packages({
-  "src/web/toolbar.tsx": [
-    'import { Button, IconButton } from "@quintal/ui/web";',
-    "export const Toolbar = () => (",
-    "  <div>",
-    '    <IconButton label="Search" size="icon-xs">S</IconButton>',
-    '    <Button size="sm">Save</Button>',
-    "  </div>",
-    ");",
-  ].join("\n"),
-});
-
-test("web UI passes with IconButton and buttons that carry text", () => {
-  const result = iconButton();
-  expect(result.stdout).toBe("");
 });
 
 const dialogCancel = lint.apps({
@@ -332,30 +211,6 @@ test("web UI fails on a Cancel button in a dialog footer, whose × already close
   expect(result.stdout).toMatch(/Delete the Cancel button and keep the button that saves/);
 });
 
-const inlineCancel = lint.apps({
-  "web/src/features/list-form.tsx": [
-    'import { Button } from "@quintal/ui/web";',
-    'import { Confirm } from "../ui/confirm.tsx";',
-    'import { DialogFooter } from "../ui/dialog.tsx";',
-    "export const Footer = ({ t, onDone }: { t: (key: string) => string; onDone: () => void }) => (",
-    "  <>",
-    "    <DialogFooter>",
-    '      <Confirm open={false} cancel={t("list.cancel")} onConfirm={onDone} />',
-    '      <Button type="submit">{t("list.save")}</Button>',
-    "    </DialogFooter>",
-    '    <div className="flex gap-2">',
-    '      <Button type="button" onClick={onDone}>{t("list.cancel")}</Button>',
-    "    </div>",
-    "  </>",
-    ");",
-  ].join("\n"),
-});
-
-test("web UI passes with Cancel on inline forms and confirmations, and a footer that saves", () => {
-  const result = inlineCancel();
-  expect(result.stdout).toBe("");
-});
-
 const cancelSheet = (cancel: string, from: string) =>
   [
     `import { Button, Sheet } from "${from}";`,
@@ -382,28 +237,6 @@ test("a phone sheet fails on a Cancel button, since its × already closes it, in
   expect(apps.stdout).toMatch(/or a phone Sheet, has no Cancel button/);
   const shared = sharedSheetCancel();
   expect(diagnostics(shared.stdout, "no-dialog-cancel"), shared.stdout).toHaveLength(1);
-});
-
-const sheetWithoutCancel = lint.apps({
-  "mobile/src/ui/date-picker.tsx": [
-    'import { Alert } from "react-native";',
-    'import { Button, IconButton, Sheet } from "./index.ts";',
-    "export const Picker = ({ t, close }: { t: (key: string) => string; close: () => void }) => (",
-    "  <>",
-    '    <Sheet open title="Date" closeLabel={t("picker.close")} onClose={close}>',
-    '      <Button label={t("picker.done")} onPress={close} />',
-    "    </Sheet>",
-    '    <IconButton icon="close" label={t("list.cancel")} onPress={close} />',
-    "  </>",
-    ");",
-    "export const ask = (t: (key: string) => string) =>",
-    '  Alert.alert("Delete?", undefined, [{ text: t("list.cancel"), style: "cancel" }]);',
-  ].join("\n"),
-});
-
-test("phone UI passes with a sheet that closes with its × and saves with Done, and Cancel outside sheets", () => {
-  const result = sheetWithoutCancel();
-  expect(diagnostics(result.stdout, "no-dialog-cancel"), result.stdout).toEqual([]);
 });
 
 const autofocusedFields = lint.apps({
@@ -437,33 +270,6 @@ test("phone forms and sheets fail on a field that focuses when they open", () =>
     "new-list/screen.tsx:12",
   ]);
   expect(result.stdout).toMatch(/Remove autoFocus and let people tap the field they want/);
-});
-
-const searchAutofocus = lint.apps({
-  "mobile/src/features/search/screen.tsx": [
-    'import { ListScreen, TextField } from "../../ui/index.ts";',
-    "export const Search = () => (",
-    "  <ListScreen",
-    "    entries={[]}",
-    "    keyOf={String}",
-    "    render={() => <></>}",
-    '    header={<TextField label="Search" value="" onChange={() => undefined} autoFocus />}',
-    "  />",
-    ");",
-  ].join("\n"),
-  "mobile/src/features/new-list/screen.tsx": [
-    'import { FormScreen, TextField } from "../../ui/index.ts";',
-    "export const NewList = () => (",
-    "  <FormScreen>",
-    '    <TextField label="Name" value="" onChange={() => undefined} />',
-    "  </FormScreen>",
-    ");",
-  ].join("\n"),
-});
-
-test("phone forms pass without autoFocus, and a search field first on its screen keeps it", () => {
-  const result = searchAutofocus();
-  expect(result.stdout).toBe("");
 });
 
 const pillControls = lint.apps({

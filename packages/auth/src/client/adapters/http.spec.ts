@@ -1,0 +1,18 @@
+import { expect, test } from "vitest";
+import { memorySessionStore } from "../session-store.ts";
+import { httpAccount } from "./http.ts";
+import { exampleProduct as product } from "./testing.ts";
+
+test("signing out offline still removes the session from the device", async () => {
+  const session = memorySessionStore("token");
+  const account = httpAccount({
+    baseUrl: product.origin,
+    fetch: async () => {
+      throw new TypeError("offline");
+    },
+    session,
+    product,
+  });
+  await expect(account.signOut()).rejects.toThrow("offline");
+  expect(await session.get()).toBeNull();
+});

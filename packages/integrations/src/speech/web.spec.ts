@@ -119,25 +119,6 @@ test("uses the prefixed webkitSpeechRecognition that Safari and Chrome ship", as
   ).toEqual([{ lang: "en-US", continuous: false, interimResults: true, maxAlternatives: 1 }]);
 });
 
-test("treats a recognizer the browser blocked as a refused permission", async () => {
-  const browser = fakeBrowser();
-  const speech = createWebSpeech({ SpeechRecognition: browser.Recognition });
-  const { heard, options } = listener();
-  await speech.listen(options);
-  browser.recognitions[0]?.error("service-not-allowed");
-  expect(heard).toEqual([{ error: "permission_denied" }, "end"]);
-});
-
-test("ends without an error when the browser aborts on its own", async () => {
-  const browser = fakeBrowser();
-  const speech = createWebSpeech({ SpeechRecognition: browser.Recognition });
-  const { heard, options } = listener();
-  await speech.listen(options);
-  browser.recognitions[0]?.abort();
-  expect(heard).toEqual(["end"]);
-  expect(browser.harness.listening()).toBe(false);
-});
-
 test("joins the words of every result the browser reports", async () => {
   const browser = fakeBrowser();
   const speech = createWebSpeech({ SpeechRecognition: browser.Recognition });

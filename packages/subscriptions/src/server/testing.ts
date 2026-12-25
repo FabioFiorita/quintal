@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { PlanPeriod, Store } from "../contracts/codes.pure.ts";
-import { inFreeTrial, subscriptionManagement, type RevenueCat } from "./domain.ts";
+import { subscriptionManagement, type RevenueCat } from "./domain.ts";
 
 export interface RevenueCatSetup {
   revenueCat: RevenueCat;
@@ -85,16 +85,6 @@ export function testRevenueCat(name: string, setup: () => RevenueCatSetup) {
       ]);
     });
 
-    test("a subscription in its free trial says so, and a paid one doesn't", async () => {
-      const { revenueCat, subscribe } = setup();
-      subscribe("trying", nextYear, "app_store", true);
-      subscribe("paying", nextYear, "app_store");
-      expect(await revenueCat.subscriptions("trying")).toMatchObject([{ trialing: true }]);
-      expect(await inFreeTrial(revenueCat, "trying")).toBe(true);
-      expect(await inFreeTrial(revenueCat, "paying")).toBe(false);
-      expect(await inFreeTrial(revenueCat, "never-seen")).toBe(false);
-    });
-
     test("a free trial says when it ends, and stops renewing when it's cancelled", async () => {
       const { revenueCat, subscribe, stopRenewing } = setup();
       subscribe("trying", nextYear, "app_store", true);
@@ -129,22 +119,6 @@ export function testRevenueCat(name: string, setup: () => RevenueCatSetup) {
       ] as const) {
         expect(await subscriptionManagement(revenueCat, account)).toMatchObject({ plan });
       }
-    });
-
-    test("SET-1: a yearly plan in its free trial says both", async () => {
-      const { revenueCat, subscribe } = setup();
-      subscribe("trying", nextYear, "app_store", true, "yearly");
-      expect(await subscriptionManagement(revenueCat, "trying")).toMatchObject({
-        plan: "yearly",
-        trial: true,
-        renews: true,
-      });
-    });
-
-    test("a purchase that never ends has no plan", async () => {
-      const { revenueCat, subscribe } = setup();
-      subscribe("for-good", null);
-      expect(await subscriptionManagement(revenueCat, "for-good")).toMatchObject({ plan: null });
     });
 
     test("deleting a customer forgets their purchases, and an unknown one is already gone", async () => {

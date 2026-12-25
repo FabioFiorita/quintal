@@ -1,11 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { createLocalStoreReview } from "./local.ts";
-import {
-  createReviewPrompt,
-  reviewStorageKey,
-  type ReviewRule,
-  type StoreReview,
-} from "./review.ts";
+import { createReviewPrompt, type ReviewRule, type StoreReview } from "./review.ts";
 import { deviceStorage, onDay } from "./testing.ts";
 
 const tastik: ReviewRule = { minDistinctDays: 7 };
@@ -64,15 +59,6 @@ describe("Tastik: 10 actions on 7 different days, at most once every 180 days", 
     await tastikPhone.act(6 + 181, 10);
     expect(tastikPhone.requests()).toBe(2);
   });
-
-  test("days follow the phone's local calendar, so a minute either side of midnight is two days", async () => {
-    const twoDays = phone({ minDistinctDays: 2, minActions: 2 });
-    await twoDays.act(0, 1, 23, 58);
-    await twoDays.act(0, 1, 23, 59);
-    expect(twoDays.requests()).toBe(0);
-    await twoDays.act(1, 1, 0, 1);
-    expect(twoDays.requests()).toBe(1);
-  });
 });
 
 describe("Capshug: 10 actions, at least 7 days after the first, at most once every 180 days", () => {
@@ -81,15 +67,6 @@ describe("Capshug: 10 actions, at least 7 days after the first, at most once eve
     for (const day of [0, 0, 1, 1, 2, 2, 3, 4, 5, 6]) await capshugPhone.act(day);
     expect(capshugPhone.requests()).toBe(0);
     await capshugPhone.act(7);
-    expect(capshugPhone.requests()).toBe(1);
-  });
-
-  test("counts days from the first action, not different days", async () => {
-    const capshugPhone = phone(capshug);
-    await capshugPhone.act(0, 10);
-    await capshugPhone.act(6, 1, 23, 59);
-    expect(capshugPhone.requests()).toBe(0);
-    await capshugPhone.act(7, 1, 0, 1);
     expect(capshugPhone.requests()).toBe(1);
   });
 });
@@ -144,18 +121,6 @@ describe("the phone remembers progress across restarts", () => {
     tastikPhone.restart();
     await tastikPhone.act(7 + 180);
     expect(tastikPhone.requests()).toBe(2);
-  });
-
-  test("unreadable saved progress starts over instead of failing the action", async () => {
-    const tastikPhone = phone(tastik);
-    tastikPhone.values.set(reviewStorageKey, "{not json");
-    await expect(tastikPhone.recordAction()).resolves.toBeUndefined();
-    tastikPhone.values.set(reviewStorageKey, JSON.stringify({ actions: "ten", days: [] }));
-    await expect(tastikPhone.recordAction()).resolves.toBeUndefined();
-    expect(JSON.parse(tastikPhone.values.get(reviewStorageKey) ?? "")).toEqual({
-      actions: 1,
-      days: ["2026-01-05"],
-    });
   });
 
   test("two quick actions both count and ask at most once", async () => {

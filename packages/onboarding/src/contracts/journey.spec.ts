@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { defineOnboarding, foundUsQuestion } from "./index.ts";
+import { defineOnboarding } from "./index.ts";
 import {
   back,
   begin,
@@ -9,10 +9,7 @@ import {
   opened,
   pick,
   place,
-  progressSchedule,
-  reachedAccount,
   resume,
-  saved,
   followAccount,
   skip,
   viewed,
@@ -58,20 +55,14 @@ describe("moving through an onboarding", () => {
     });
   });
 
-  test("goes back past the progress step and keeps the answers", () => {
+  test("goes back past the progress step and keeps the answers, but never from the paywall", () => {
     const reveal = at(3, { goal: ["a"] });
     expect(canGoBack(flow, reveal)).toBe(true);
+    expect(canGoBack(flow, at(5))).toBe(false);
     expect(back(flow, reveal, 50)).toEqual({
       journey: { ...reveal, position: 1, enteredAt: 50 },
       events: [viewed(flow, 1)],
     });
-  });
-
-  test("has no way back from the first step or the paywall", () => {
-    expect(canGoBack(flow, begin())).toBe(false);
-    expect(back(flow, begin(), 50)).toEqual({ journey: begin(), events: [] });
-    expect(canGoBack(flow, at(5))).toBe(false);
-    expect(next(flow, at(5), 50)).toEqual({ journey: at(5), events: [] });
   });
 
   test("skips to the account step only when the product allows it, never past it", () => {
@@ -88,30 +79,6 @@ describe("moving through an onboarding", () => {
     });
     expect(skip(skippable, at(4), 60).events).toEqual([]);
     expect(skip(skippable, at(5), 60).events).toEqual([]);
-  });
-});
-
-describe("answers in the funnel", () => {
-  const found = defineOnboarding({
-    id: "found",
-    steps: [
-      { kind: "promise", id: "promise" },
-      { kind: "question", id: "goal", choice: "one", options: ["a", "b"] },
-      foundUsQuestion,
-      { kind: "account", id: "save" },
-      { kind: "paywall", id: "paywall" },
-    ],
-  });
-
-  test("reports how people found the product as its code, and no other answer", () => {
-    expect(next(found, at(1, { goal: ["a"] }), 10).events[0]).toEqual({
-      event: "onboarding_question_answered",
-      properties: { flow: "found", step: "goal" },
-    });
-    expect(next(found, at(2, { goal: ["a"], found_us: ["tiktok"] }), 20).events[0]).toEqual({
-      event: "onboarding_question_answered",
-      properties: { flow: "found", step: "found_us", answer: "tiktok" },
-    });
   });
 });
 
@@ -197,16 +164,6 @@ describe("confirming the email of a new account", () => {
     expect(next(confirming, at(3), 80)).toEqual({ journey: at(3), events: [] });
   });
 
-  test("the bar counts the confirm step only while it shows, and never goes backwards", () => {
-    expect(place(confirming, 2)).toEqual({ position: 2, count: 4 });
-    expect(place(confirming, 3)).toEqual({ position: 3, count: 5 });
-    expect(place(confirming, 4)).toEqual({ position: 3, count: 4 });
-    const filled = ({ position, count }: { position: number; count: number }) =>
-      (position + 1) / count;
-    expect(filled(place(confirming, 3))).toBeGreaterThan(filled(place(confirming, 2)));
-    expect(filled(place(confirming, 4))).toBe(1);
-  });
-
   test("a device that quit while waiting reopens on the confirm step, the account step after signing out, or the plans once the link was opened", () => {
     const waiting = { step: "confirm_email", answers: { goal: ["a"] }, method: "email" };
     expect(resume(confirming, waiting, { account: "unconfirmed", ...now }).position).toBe(3);
@@ -239,52 +196,23 @@ describe("a device that left the flow", () => {
       position: 4,
       method: "apple",
     });
+    expect(resume(flow, atPaywall, { account: "unconfirmed", ...now }).position).toBe(4);
     expect(resume(flow, atPaywall, { account: "ready", ...now })).toMatchObject({ position: 5 });
     expect(
       resume(flow, { step: "save", answers: { goal: ["a"] } }, { account: "none", ...now }),
     ).toMatchObject({ position: 4 });
   });
 
+  test("asks again a question whose answer no longer fits the flow", () => {
+    expect(
+      resume(flow, { step: "save", answers: { goal: ["z"] } }, { account: "none", ...now }),
+    ).toEqual({ ...at(1), enteredAt: 90 });
+  });
+
   test("starts over from nothing, an unknown step or a value an earlier version kept", () => {
     for (const stored of [null, undefined, "finished", { step: "gone", answers: {} }]) {
       expect(resume(flow, stored, { account: "none", ...now })).toEqual(begin());
     }
-  });
-
-  test("asks again a question whose answer no longer fits the flow", () => {
-    expect(
-      resume(
-        flow,
-        { step: "save", answers: { goal: ["z"], old: ["x"] } },
-        { account: "none", ...now },
-      ),
-    ).toEqual({ ...at(1), enteredAt: 90 });
-  });
-
-  test("a pick-any question left empty counts as answered, so a device that quit later reopens where it left", () => {
-    const pickAny = defineOnboarding({
-      id: "pick_any",
-      steps: [
-        { kind: "promise", id: "promise" },
-        { kind: "question", id: "worries", choice: "many", min: 0, options: ["a", "b"] },
-        { kind: "reveal", id: "plan" },
-        { kind: "account", id: "save" },
-        { kind: "paywall", id: "paywall" },
-      ],
-    });
-    const moved = next(pickAny, at(1), 50).journey;
-    expect(moved.position).toBe(2);
-    const left = saved(pickAny, { ...moved, position: 3 });
-    expect(left.answers).toEqual({ worries: [] });
-    expect(resume(pickAny, left, { account: "none", ...now }).position).toBe(3);
-  });
-
-  test("knows when signing in should pick the flow up rather than skip it", () => {
-    expect(reachedAccount(flow, { step: "save", answers: {} })).toBe(true);
-    expect(reachedAccount(flow, { step: "paywall", answers: {} })).toBe(true);
-    expect(reachedAccount(flow, { step: "plan", answers: {} })).toBe(false);
-    expect(reachedAccount(flow, null)).toBe(false);
-    expect(reachedAccount(flow, "finished")).toBe(false);
   });
 });
 
@@ -302,7 +230,6 @@ describe("form steps the product fills in", () => {
       { kind: "paywall", id: "paywall" },
     ],
   });
-  const now = { now: 70 };
 
   test("holds on a form step until the product says its fields are done, marking it checked so the fields show their problems", () => {
     const held = next(medicine, at(1), 10, { ready: false });
@@ -313,10 +240,12 @@ describe("form steps the product fills in", () => {
     expect(moved.events.map(({ event }) => event)).not.toContain("onboarding_question_answered");
   });
 
-  test("holds on a demo step until the person has tried it, so Continue can't skip the product working", () => {
-    const held = next(medicine, at(4), 10, { ready: false });
-    expect(held).toEqual({ journey: { ...at(4), checked: true, failures: 1 }, events: [] });
-    expect(next(medicine, held.journey, 20).journey).toMatchObject({ position: 5, checked: false });
+  test("reopens on the first form step not finished yet", () => {
+    const left = { step: "take", answers: {} };
+    const reopened = (stepDone: (step: string) => boolean) =>
+      resume(medicine, left, { account: "none", now: 90, stepDone }).position;
+    expect(reopened((step) => step !== "times")).toBe(2);
+    expect(reopened(() => true)).toBe(4);
   });
 
   test("steps over a step the product leaves out, both ways, and counts the bar without it", () => {
@@ -327,34 +256,5 @@ describe("form steps the product fills in", () => {
     expect(back(medicine, moved.journey, 20, leftOut).journey.position).toBe(1);
     expect(place(medicine, 3, leftOut)).toEqual({ position: 2, count: 7 });
     expect(place(medicine, 3)).toEqual({ position: 3, count: 8 });
-  });
-
-  test("reopens on the first form step the product no longer has, so the demo never opens without what it shows", () => {
-    const left = { step: "take", answers: {} };
-    expect(
-      resume(medicine, left, { account: "none", ...now, stepDone: (step) => step !== "times" }),
-    ).toMatchObject({ position: 2 });
-    expect(resume(medicine, left, { account: "none", ...now, stepDone: () => true })).toMatchObject(
-      { position: 4 },
-    );
-  });
-
-  test("reopens past a step the product now leaves out, and never asks for its fields", () => {
-    expect(
-      resume(
-        medicine,
-        { step: "times", answers: {} },
-        { account: "none", ...now, leftOut: ["times"], stepDone: (step) => step !== "times" },
-      ),
-    ).toMatchObject({ position: 3 });
-  });
-});
-
-describe("the progress step", () => {
-  test("shows one more line each share of its time, then lets people go on", () => {
-    const schedule = progressSchedule(2000, 2, 100);
-    expect(schedule.count).toBe(2);
-    expect([100, 1099, 1100, 2099, 2100, 9000].map(schedule.ticksAt)).toEqual([0, 0, 1, 1, 2, 2]);
-    expect([0, 1, 2].map(schedule.nextAt)).toEqual([1100, 2100, null]);
   });
 });

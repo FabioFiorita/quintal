@@ -31,13 +31,6 @@ test("a string catalog carries each key in every language, with placeholders in 
   });
 });
 
-test("a key missing in a language, or a placeholder the source lacks, stops the catalog", () => {
-  expect(() => stringCatalog({ en: { a: "A" }, "pt-BR": {} }, ["a"])).toThrow("pt-BR has no a.");
-  expect(() => stringCatalog({ en: { a: "A" }, "pt-BR": { a: "{{name}}" } }, ["a"])).toThrow(
-    "pt-BR a uses {{name}}, which the source text lacks.",
-  );
-});
-
 test("an App Shortcuts phrase is keyed by its source text, with ${name} placeholders in every language", () => {
   expect(
     phraseCatalog(

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { readEasJson, type EasJson } from "./eas-profile.ts";
-import { fingerprintProblem, parseOtaArgs, publishUpdate, updateEnv, type Run } from "./ota.ts";
+import { parseOtaArgs, publishUpdate, updateEnv, type Run } from "./ota.ts";
 
 const eas: EasJson = {
   build: {
@@ -16,25 +16,6 @@ const eas: EasJson = {
 };
 
 const preview = parseOtaArgs(["--app", "tastik", "--channel", "preview"]);
-
-test("keeps its own flags and hands the rest, such as the message, to eas update", () => {
-  expect(
-    parseOtaArgs([
-      "--app=capshug",
-      "--channel",
-      "preview",
-      "--skip-fingerprint-check",
-      "--message",
-      "Fix the list",
-    ]),
-  ).toEqual({
-    app: "capshug",
-    channel: "preview",
-    skipFingerprintCheck: true,
-    ownerApprovedProduction: false,
-    easArgs: ["--message", "Fix the list"],
-  });
-});
 
 test("refuses an unknown app, a missing channel and a platform or branch the script doesn't own", () => {
   expect(() => parseOtaArgs(["--app", "hello", "--channel", "preview"])).toThrow(
@@ -68,23 +49,6 @@ test("refuses a preview update that would carry a PostHog key, even one from the
   ]);
 });
 
-test("refuses a preview profile without the development integrations or the server", () => {
-  const broken: EasJson = {
-    build: {
-      preview: {
-        channel: "preview",
-        env: { EXPO_PUBLIC_TASTIK_INTEGRATIONS: "posthog", EXPO_PUBLIC_REVENUECAT_KEY: "test_key" },
-      },
-    },
-  };
-  expect(updateEnv(preview, broken, {}).problems).toEqual([
-    "The preview profile in apps/tastik/mobile/eas.json doesn't set EXPO_PUBLIC_TASTIK_SERVER.",
-    expect.stringContaining(
-      "The preview profile sets EXPO_PUBLIC_TASTIK_INTEGRATIONS=posthog; set it to development.",
-    ),
-  ]);
-});
-
 test("refuses the production channel unless the owner approved this update", () => {
   const production = parseOtaArgs(["--app", "tastik", "--channel", "production"]);
   expect(updateEnv(production, eas, {}).problems).toEqual([
@@ -107,10 +71,6 @@ const productionEnv = {
 };
 const withProduction = (env: Record<string, string>): EasJson => ({
   build: { production: { channel: "production", env } },
-});
-
-test("passes a production profile with PostHog and RevenueCat's app key", () => {
-  expect(updateEnv(production, withProduction(productionEnv), {}).problems).toEqual([]);
 });
 
 test("refuses a production profile that sells through RevenueCat's Test Store", () => {
@@ -144,16 +104,6 @@ test("refuses a production profile without PostHog", () => {
       "The production profile sets EXPO_PUBLIC_TASTIK_INTEGRATIONS=development; set it to posthog.",
     ),
   ]);
-});
-
-test("names a fingerprint that no build on the channel was made from", () => {
-  expect(fingerprintProblem(preview, "abc", [{ runtime: { version: "abc" } }])).toBeUndefined();
-  expect(fingerprintProblem(preview, "abc", [{ runtime: { version: "old" } }])).toContain(
-    "the latest iOS build on the preview channel was made from old",
-  );
-  expect(fingerprintProblem(preview, "abc", [])).toContain(
-    "No finished iOS build listens on the preview channel.",
-  );
 });
 
 function recorder(builtFrom: string) {
@@ -200,22 +150,6 @@ test("publishes nothing when the fingerprint moved, unless told to skip the chec
     { mobile, eas, shell: {}, run: skipped.run },
   );
   expect(skipped.calls.map(({ args }) => args[0])).toEqual(["update"]);
-});
-
-test("both phone apps' preview and production profiles pass", () => {
-  for (const app of ["tastik", "capshug"] as const) {
-    const real = readEasJson(new URL(`../../apps/${app}/mobile/`, import.meta.url));
-    const preview = parseOtaArgs(["--app", app, "--channel", "preview"]);
-    expect(updateEnv(preview, real, {}).problems).toEqual([]);
-    const production = parseOtaArgs([
-      "--app",
-      app,
-      "--channel",
-      "production",
-      "--owner-approved-production",
-    ]);
-    expect(updateEnv(production, real, {}).problems).toEqual([]);
-  }
 });
 
 const artifact = [

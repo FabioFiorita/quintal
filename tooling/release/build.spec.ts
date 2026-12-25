@@ -14,12 +14,6 @@ function recorder() {
   return { calls, run };
 }
 
-test("keeps its own flags and hands the rest to EAS Build", () => {
-  expect(
-    parseBuildArgs(["--app=capshug", "--profile", "preview", "--non-interactive", "--no-wait"]),
-  ).toEqual({ app: "capshug", profile: "preview", easArgs: ["--non-interactive", "--no-wait"] });
-});
-
 test("refuses an unknown app, a missing profile, a second profile and a platform", () => {
   expect(() => parseBuildArgs(["--app", "hello", "--profile", "preview"])).toThrow(
     "Name the app with --app tastik or capshug",

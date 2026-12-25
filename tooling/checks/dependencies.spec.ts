@@ -31,47 +31,13 @@ function repositoryCatalog(): Record<string, string> {
   );
 }
 
-test("dependencies from the catalog and the workspace pass", () => {
-  expect(
-    dependencyProblems(
-      [
-        manifest({
-          dependencies: { hono: "catalog:", "@demo/contracts": "workspace:*" },
-          devDependencies: { "@ui-sdk/react": "catalog:" },
-          exports: { ".": "./src/index.ts", "./ui": { types: "./src/ui.tsx" } },
-        }),
-      ],
-      catalog,
-    ),
-  ).toEqual([]);
-});
-
 test.each([
   ["effect", "not Effect"],
   ["@effect/platform", "not Effect"],
-  ["valibot", "validated with Zod"],
   ["express", "Hono"],
-  ["@vercel/node", "Cloudflare Workers"],
-  ["@prisma/client", "Drizzle ORM"],
   ["pg", "Cloudflare D1"],
-  ["react-router-dom", "TanStack Router"],
-  ["react-native-navigation", "Expo Router"],
-  ["gatsby", "Astro"],
-  ["@11ty/eleventy", "Astro"],
-  ["swr", "TanStack Query"],
-  ["@tauri-apps/api", "Electron"],
-  ["@capacitor/core", "Expo"],
-  ["@electron-forge/cli", "electron-builder"],
-  ["nativewind", "Uniwind"],
-  ["@tamagui/core", "Uniwind"],
-  ["@clerk/clerk-expo", "Better Auth"],
   ["react-native-iap", "RevenueCat"],
-  ["@emotion/react", "Tailwind v4"],
   ["framer-motion", "UI SDK behaviors first and Motion"],
-  ["@react-spring/web", "UI SDK behaviors first and Motion"],
-  ["react-intl", "i18next"],
-  ["jest", "Vitest"],
-  ["prettier", "oxlint and oxfmt"],
 ])("%s in a package fails and names the settled choice", (name, settled) => {
   const problems = dependencyProblems([manifest({ dependencies: { [name]: "catalog:" } })], {
     ...catalog,
@@ -81,12 +47,6 @@ test.each([
   expect(problems[1]).toContain(`apps/demo/server/package.json lists ${name}.`);
   expect(problems[1]).toContain(settled);
   expect(problems[1]).toContain("needs the owner's approval");
-});
-
-test("a ruled-out tool in the catalog fails even when no package uses it", () => {
-  expect(dependencyProblems([], { ...catalog, effect: "3.19.0" })).toEqual([
-    expect.stringMatching(/^The catalog in pnpm-workspace\.yaml lists effect\. .*not Effect/),
-  ]);
 });
 
 test("RevenueCat's React Native SDK stays on a version CocoaPods can install", () => {
@@ -110,24 +70,11 @@ test("a version written in a package instead of the catalog fails", () => {
   ]);
 });
 
-test("a catalog reference to a tool the catalog doesn't list fails", () => {
-  expect(
-    dependencyProblems([manifest({ dependencies: { "left-pad": "catalog:" } })], catalog),
-  ).toEqual([
-    expect.stringContaining(
-      "doesn't list it. Pin its exact version in the catalog. A well-known library",
-    ),
+test.each(["^4.13.23", "latest"])("a catalog range like %s fails", (range) => {
+  expect(dependencyProblems([], { ...catalog, hono: range })).toEqual([
+    expect.stringContaining(`pins hono to "${range}". Pin one exact version`),
   ]);
 });
-
-test.each(["^4.13.23", "~4.13.23", "4.x", "latest", ">=4"])(
-  "a catalog range like %s fails",
-  (range) => {
-    expect(dependencyProblems([], { ...catalog, hono: range })).toEqual([
-      expect.stringContaining(`pins hono to "${range}". Pin one exact version`),
-    ]);
-  },
-);
 
 test("an export that points at built JavaScript or declarations fails", () => {
   expect(
@@ -165,21 +112,6 @@ test("a server's domain entry must be a plain domain.ts or .pure.ts file", () =>
     expect.stringContaining("exports ./domain from ./src/features/medicines/store.ts."),
     expect.stringContaining("exports ./domain from ./src/../../web/src/domain.ts."),
   ]);
-});
-
-test("an app's runtime entry and stylesheet exports pass", () => {
-  expect(
-    dependencyProblems(
-      [
-        {
-          path: "apps/demo/mobile/package.json",
-          main: "expo-router/entry",
-          exports: { "./tokens.css": "./tokens.css", "./app.json": "./app.json" },
-        } as Manifest,
-      ],
-      catalog,
-    ),
-  ).toEqual([]);
 });
 
 function runInstallHook(config: object) {

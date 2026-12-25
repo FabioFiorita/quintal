@@ -2,7 +2,7 @@ export { useLoop } from "../ui/hooks/use-loop.ts";
 export { Actions } from "./actions.tsx";
 export { ChoiceChips, type Choice } from "./choice-chips.tsx";
 export { FinalCall } from "./final-call.tsx";
-export { followCallsToAction, followStickyBar, playWhenSeen } from "./page.ts";
+export { followStickyBar, playWhenSeen } from "./page.ts";
 export { Plans } from "./plans.tsx";
 export { Questions } from "./questions.tsx";
 export { connectSite } from "./startup.ts";

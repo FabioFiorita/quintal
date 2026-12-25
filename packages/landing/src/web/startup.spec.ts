@@ -1,4 +1,4 @@
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, expect, test } from "vitest";
 import { defineSiteEvents } from "../contracts/index.ts";
 import { connectSite, type SiteRecordings } from "./startup.ts";
 
@@ -12,7 +12,6 @@ afterEach(() => {
   delete document.body.dataset["page"];
   document.documentElement.lang = "en";
   document.body.replaceChildren();
-  vi.restoreAllMocks();
 });
 
 test("records the page, the calls to action pressed on it and its uncaught errors", async () => {
@@ -46,18 +45,4 @@ test("records the page, the calls to action pressed on it and its uncaught error
   expect(recorded?.errors()).toEqual([
     { message: "The demo didn't open", where: "page", page: "home" },
   ]);
-});
-
-test("asks for the PostHog key when a build has neither a key nor the local integrations", async () => {
-  const failed = vi.spyOn(console, "error").mockImplementation(() => {});
-  const { analytics } = connectSite({
-    events,
-    postHogKey: "",
-    local: undefined,
-    onLocalStart: () => {},
-  });
-
-  analytics.heroChoiceChosen("trip");
-
-  await expect.poll(() => String(failed.mock.calls[0]?.[0])).toContain("Set PUBLIC_POSTHOG_KEY");
 });

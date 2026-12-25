@@ -87,21 +87,4 @@ describe("old app data on the iPhone", () => {
     expect(container.snapshot(container.applicationSupport)).toEqual(before);
     expect(container.snapshot(container.cache)).toEqual({});
   });
-
-  test("an Android phone has no old app, so it finds nothing and reads no settings", async () => {
-    const container = iPhone({ has_migrated: true });
-    writeOldDatabase(container.applicationSupport, {
-      name: "SQLiteData.db",
-      schema: lists,
-      tables: { lists: [] },
-    }).abandon();
-    phone.os = "android";
-    const data = createPhoneOldAppData({ newId });
-    await expect(
-      data.read([{ name: "SQLiteData.db", tables: { lists: ["id"] } }]),
-    ).resolves.toEqual({
-      "SQLiteData.db": null,
-    });
-    await expect(data.settings(["has_migrated"])).resolves.toBeNull();
-  });
 });

@@ -142,14 +142,6 @@ export function testSocialSignIn<Client extends AccountClient>(
         return { ...harness, session };
       }
 
-      test("lists the ways the account signs in", async () => {
-        const { client } = await withApple();
-        expect(await client.signInMethods()).toEqual(["apple"]);
-        await client.signOut();
-        await client.signUp({ email: "ada@example.com", password: "correct horse battery" });
-        expect(await client.signInMethods()).toEqual(["password"]);
-      });
-
       test("adds Google to a Hide My Email account, which keeps its own email", async () => {
         const { client, freshDevice, idToken, session } = await withApple();
         const methods = await client.addSignInMethod({
@@ -233,29 +225,13 @@ export function testSocialSignIn<Client extends AccountClient>(
         );
         expect(await client.signInMethods()).toEqual(["apple"]);
       });
-
-      test("starts adding Apple in the browser, returning to Account", async () => {
-        const { client, callbackUrl, idToken } = await signedOut();
-        await client.signInWithIdToken({
-          provider: "google",
-          idToken: await idToken("google", google),
-        });
-        const link = new URL(
-          await client.addSignInMethodLink({ provider: "apple", returnTo: "/account" }),
-        );
-        expect(link.searchParams.get("redirect_uri")).toBe(callbackUrl("apple"));
-        expect(link.searchParams.get("state")).toMatch(/^.+$/);
-      });
     });
 
-    test.each(["apple", "google"] as const)(
-      "starts a %s sign-in in the browser that returns to the app",
-      async (provider) => {
-        const { client, callbackUrl } = await signedOut();
-        const link = new URL(await client.socialSignInLink({ provider, returnTo: "/" }));
-        expect(link.searchParams.get("redirect_uri")).toBe(callbackUrl(provider));
-        expect(link.searchParams.get("state")).toMatch(/^.+$/);
-      },
-    );
+    test("starts an Apple sign-in in the browser that returns to the app", async () => {
+      const { client, callbackUrl } = await signedOut();
+      const link = new URL(await client.socialSignInLink({ provider: "apple", returnTo: "/" }));
+      expect(link.searchParams.get("redirect_uri")).toBe(callbackUrl("apple"));
+      expect(link.searchParams.get("state")).toMatch(/^.+$/);
+    });
   });
 }

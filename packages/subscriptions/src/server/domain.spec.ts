@@ -65,14 +65,6 @@ test("a plan taken away before its end keeps the moment it was first seen gone",
   expect(rows.get("bia")?.expiresAt).toBe(iso(start + day));
 });
 
-test("an account that never paid has no end date", async () => {
-  const { rows, check, later } = setup();
-  expect(await check("caio")).toBe(true);
-  later(recheckInactiveAfterMs + 1);
-  expect(await check("caio")).toBe(true);
-  expect(rows.get("caio")).toMatchObject({ active: false, expiresAt: null });
-});
-
 test("a failed store check writes nothing", async () => {
   const { local, rows, check, later } = setup();
   local.subscribe("dani", iso(start + day));

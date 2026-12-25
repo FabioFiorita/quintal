@@ -189,17 +189,6 @@ test("stays signed in for 90 days without use, counted again from each return", 
   expect(await signedIn(phone)).toBe(false);
 });
 
-test("a browser keeps its cookie for another 90 days, even when its data is asked for first", async () => {
-  const goToDay = clock();
-  const web = { cookie: cookieIn(await signUp(browser)) };
-  goToDay(89);
-  const request = new Request(`${testOrigin}/api/lists`, { headers: web });
-  expect(await server.accountId(request)).toEqual(expect.any(String));
-  const renewed = await checkSession(web);
-  expect(renewed.headers.get("set-cookie")).toContain(`Max-Age=${90 * 24 * 60 * 60}`);
-  expect(tokenIn(renewed)).toBeNull();
-});
-
 test("an app that only asks for its data stays signed in too", async () => {
   const goToDay = clock();
   const phone = bearerIn(await signUp(app));

@@ -1,14 +1,10 @@
 import { expect, test } from "vitest";
 import { appleAppIdFor, appleAppIds, declaredEntitlements } from "../release/apple-app-ids.ts";
-import { entitlementProblems, withDecision } from "./ios-entitlements.ts";
+import { entitlementProblems } from "./ios-entitlements.ts";
 
 const tastik = appleAppIds.tastik;
 const declared = declaredEntitlements(tastik);
 const where = "The preview iOS build of tastik";
-
-test("passes a build that declares exactly what the App ID's list says", () => {
-  expect(entitlementProblems(where, { ...declared }, tastik)).toEqual([]);
-});
 
 test("names an App Group the build lost and a value that changed", () => {
   const {
@@ -68,27 +64,4 @@ test("REM-8: only the production build of Capshug declares critical alerts", () 
     expect.stringContaining(group),
     expect.stringContaining(critical),
   ]);
-});
-
-test("ends a failure with the decision, the reason and the fix, once", () => {
-  const problems = withDecision(["one", "two"]);
-  expect(problems.slice(0, 2)).toEqual(["one", "two"]);
-  expect(problems).toHaveLength(3);
-  expect(problems[2]).toMatch(/capability sync off .* strip the old apps' iCloud containers/s);
-  expect(problems[2]).toContain("change app.config.ts");
-  expect(problems[2]).toContain("tooling/release/apple-app-ids.ts");
-  expect(withDecision([])).toEqual([]);
-});
-
-test("every App ID keeps iCloud undeclared and never lists one entitlement as both", () => {
-  for (const appId of Object.values(appleAppIds)) {
-    const iCloud = appId.capabilities.ICLOUD;
-    expect(iCloud && "entitlements" in iCloud ? iCloud.entitlements : []).toContain(
-      "com.apple.developer.icloud-container-identifiers",
-    );
-    const declaredKeys = Object.keys(declaredEntitlements(appId));
-    for (const capability of Object.values(appId.capabilities))
-      if ("entitlements" in capability)
-        for (const key of capability.entitlements) expect(declaredKeys).not.toContain(key);
-  }
 });

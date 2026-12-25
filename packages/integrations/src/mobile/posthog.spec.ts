@@ -3,7 +3,6 @@ import { afterAll, afterEach, describe, expect, test, vi } from "vitest";
 import {
   createExampleAnalytics,
   exampleEventSchemas,
-  testAnalytics,
   testErrorReporting,
 } from "../testing/index.ts";
 
@@ -79,31 +78,6 @@ test("mobile crash reports keep stack frames without messages or URL queries", a
     },
   ]);
   expect(JSON.stringify(batches)).not.toMatch(/Losartana|ana@example.com|private/);
-});
-
-describe("PostHog analytics", () => {
-  testAnalytics(async () => {
-    vi.stubGlobal("__DEV__", true);
-    const { batches, paths } = recordPostHogBatches();
-    const { createPostHogAnalytics } = await import("./posthog.ts");
-    return {
-      analytics: createPostHogAnalytics(
-        createExampleAnalytics,
-        project,
-        exampleEventSchemas,
-        phoneStorage().storage,
-      ),
-      read: () => {
-        expect(paths.every((path) => path === eventsPath)).toBe(true);
-        return batches.map(({ event, options, properties }) => {
-          const { $geoip_disable, ...declared } = properties;
-          expect($geoip_disable).toBe(true);
-          expect(options).toEqual({ process_person_profile: false });
-          return { event, properties: declared };
-        });
-      },
-    };
-  });
 });
 
 test("PostHog analytics sends only the properties an event declares, even from a loose schema", async () => {

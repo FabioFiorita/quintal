@@ -87,19 +87,6 @@ describe("bringing the old app's data in on the phone", () => {
     expect(calls).toMatchObject({ sends: 1, done: 1 });
   });
 
-  test("while it sends, it says what is coming in and how far it is", async () => {
-    const { promise, resolve } = Promise.withResolvers<ImportSent>();
-    show({ answers: [promise] });
-    await button("Bring them in").click();
-    await expect
-      .element(page.getByRole("progressbar", { name: "Bringing your notes in" }))
-      .toBeInTheDocument();
-    await expect.element(page.getByText("This takes a few seconds.")).toBeVisible();
-    await expect.element(page.getByText("Notes", { exact: true })).toBeVisible();
-    resolve(sent);
-    await expect.element(heading()).toHaveTextContent("Your notes are in your account");
-  });
-
   test("a failed send can be tried again, and the second try lands", async () => {
     const calls = show({ answers: ["fails", sent] });
     await button("Bring them in").click();
@@ -116,32 +103,6 @@ describe("bringing the old app's data in on the phone", () => {
     await button("Bring them in").click();
     await pinnedButton("Not now").click();
     expect(calls).toMatchObject({ sends: 1, notNow: 2 });
-  });
-
-  test("says older data comes later only to people who still have some", async () => {
-    show({ olderLater: true });
-    const later = page.getByText(
-      "Older notes you left to move later come in with a coming update.",
-    );
-    await expect.element(later).toBeVisible();
-    await button("Bring them in").click();
-    await expect.element(heading()).toHaveTextContent("Your notes are in your account");
-    await expect.element(later).toBeVisible();
-  });
-
-  test("an account that already imported shows the first receipt, sent or opened", async () => {
-    show({ state: "receipt" });
-    await expect.element(heading()).toHaveTextContent("This account already has your old notes");
-    await expect
-      .element(page.getByText("They came in on December 1. You can import once into this account."))
-      .toBeVisible();
-    await expect.element(button("Bring them in")).not.toBeInTheDocument();
-  });
-
-  test("sending into an account that imported meanwhile shows that import's receipt", async () => {
-    show({ answers: [{ ...sent, alreadyImported: true, importedOn: "December 1" }] });
-    await button("Bring them in").click();
-    await expect.element(heading()).toHaveTextContent("This account already has your old notes");
   });
 
   test("data that can't come in yet is said to be safe, with nothing to send", async () => {

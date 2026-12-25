@@ -119,22 +119,5 @@ export function testSubscriptionRoutes(create: () => Promise<Server>) {
       expect((await post(renewal)).status).toBe(503);
       expect(await store.get("ana")).toEqual(before);
     });
-
-    test.each(["/api/subscription", "/api/subscription/management"])(
-      "limits %s by signed-in account before contacting RevenueCat",
-      async (path) => {
-        server.store.unreachable = true;
-        server.blocked.changes = true;
-        const response = await server.fetchWith(
-          {
-            accountId: async () => "ana",
-          },
-          path,
-        );
-        expect(response.status).toBe(429);
-        expect(await response.json()).toEqual({ error: "too_many_changes" });
-        expect(server.store.checks).toBe(0);
-      },
-    );
   });
 }

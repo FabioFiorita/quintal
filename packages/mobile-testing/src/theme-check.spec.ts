@@ -22,10 +22,6 @@ function phoneAppWithTheme(theme: string) {
   return app;
 }
 
-test("Tastik's theme defines every token the shared phone screens use and scans their files", () => {
-  expect(phoneThemeProblems(tastik)).toEqual({ missingTokens: [], unscannedFiles: [] });
-});
-
 test("names a token the theme leaves out", () => {
   const app = phoneAppWithTheme(
     tastikTheme

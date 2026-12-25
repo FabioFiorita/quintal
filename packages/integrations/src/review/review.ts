@@ -32,7 +32,7 @@ export interface ReviewPrompt {
   recordAction(): Promise<void>;
 }
 
-export const reviewStorageKey = "store-review";
+const reviewStorageKey = "store-review";
 
 const localDayPattern = /^\d{4}-\d{2}-\d{2}$/;
 
