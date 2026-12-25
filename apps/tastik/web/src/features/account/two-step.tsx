@@ -1,3 +1,4 @@
+import { authenticatorKey } from "@quintal/auth/client";
 import {
   useConfirmTwoFactor,
   useSession,
@@ -102,10 +103,6 @@ export function TwoStepSignIn() {
       ) : null}
     </SettingsBlock>
   );
-}
-
-function authenticatorKey(link: string) {
-  return new URL(link).searchParams.get("secret") ?? "";
 }
 
 function PasswordStep({

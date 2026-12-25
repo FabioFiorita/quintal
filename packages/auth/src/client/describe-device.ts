@@ -1,3 +1,7 @@
+import type { TranslateWords } from "@quintal/i18n";
+import type { SignedInDevice } from "../contracts/schemas.ts";
+import type { AccountWords } from "../locales/index.ts";
+
 export interface DescribedDevice {
   kind: "app" | "desktop" | "browser" | "unknown";
   model: string | null;
@@ -51,17 +55,35 @@ export function describeDevice(userAgent: string): DescribedDevice {
   return { kind: "unknown", model: null, system, browser: null };
 }
 
-export interface DeviceNameWords {
-  browserOn: (browser: string, system: string) => string;
-  desktop: string;
-  unknown: string;
+function nameOf(t: TranslateWords<AccountWords>, userAgent: string) {
+  const { kind, model, system, browser } = describeDevice(userAgent);
+  if (kind === "browser" && browser) {
+    return system ? t("devices.browserOn", { browser, system }) : browser;
+  }
+  if (kind === "desktop") return t("devices.desktop");
+  return model ?? system ?? t("devices.unknown");
 }
 
-export function deviceName(userAgent: string, words: DeviceNameWords) {
-  const { kind, model, system, browser } = describeDevice(userAgent);
-  if (kind === "browser" && browser) return system ? words.browserOn(browser, system) : browser;
-  if (kind === "desktop") return words.desktop;
-  return model ?? system ?? words.unknown;
+function lastUsed(
+  t: TranslateWords<AccountWords>,
+  locale: string,
+  device: SignedInDevice,
+  now: Date,
+) {
+  if (device.thisDevice) return t("devices.thisDevice");
+  const at = new Date(device.lastActiveAt);
+  if (at.toDateString() === now.toDateString()) return t("devices.activeToday");
+  const date = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }).format(at);
+  return t("devices.active", { date });
+}
+
+export function deviceWords(
+  t: TranslateWords<AccountWords>,
+  locale: string,
+  device: SignedInDevice,
+  now: Date,
+) {
+  return { name: nameOf(t, device.userAgent), lastUsed: lastUsed(t, locale, device, now) };
 }
 
 const phoneSystems = new Set(["iPhone", "iPad", "Android"]);

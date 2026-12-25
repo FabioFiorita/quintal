@@ -2,11 +2,9 @@ import { Button, FormScreen, Loading, Row, Rows, Text } from "@quintal/ui/mobile
 import { Alert, View } from "react-native";
 import { useState } from "react";
 import type { SignedInDevice } from "../contracts/schemas.ts";
-import { deviceName } from "../client/describe-device.ts";
+import { deviceWords } from "../client/describe-device.ts";
 import type { SettingsApp } from "./settings-app.ts";
 import { useAccountLanguage } from "./language.ts";
-
-type Words = ReturnType<typeof useAccountLanguage>["t"];
 
 export function DevicesScreen({ app }: { app: SettingsApp }) {
   const { t } = useAccountLanguage();
@@ -61,27 +59,10 @@ export function DevicesScreen({ app }: { app: SettingsApp }) {
   );
 }
 
-function nameOf(t: Words, userAgent: string) {
-  return deviceName(userAgent, {
-    browserOn: (browser, system) => t("devices.browserOn", { browser, system }),
-    desktop: t("devices.desktop"),
-    unknown: t("devices.unknown"),
-  });
-}
-
-function lastActive(t: Words, locale: string, at: string, now: Date) {
-  const day = (date: Date) => date.toLocaleDateString(locale);
-  if (day(new Date(at)) === day(now)) return t("devices.activeToday");
-  const date = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }).format(
-    new Date(at),
-  );
-  return t("devices.active", { date });
-}
-
 function DeviceRow({ app, device }: { app: SettingsApp; device: SignedInDevice }) {
   const { t, locale } = useAccountLanguage();
-  const name = nameOf(t, device.userAgent);
   const [openedAt] = useState(() => new Date());
+  const { name, lastUsed } = deviceWords(t, locale, device, openedAt);
   const { signOutOne } = app.devices;
 
   function confirm() {
@@ -99,11 +80,7 @@ function DeviceRow({ app, device }: { app: SettingsApp; device: SignedInDevice }
     <Row>
       <View className="flex-1 gap-0.5 py-2">
         <Text>{name}</Text>
-        <Text variant="quiet">
-          {device.thisDevice
-            ? t("devices.thisDevice")
-            : lastActive(t, locale, device.lastActiveAt, openedAt)}
-        </Text>
+        <Text variant="quiet">{lastUsed}</Text>
       </View>
       {device.thisDevice ? null : (
         <Button
