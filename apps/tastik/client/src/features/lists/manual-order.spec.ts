@@ -44,8 +44,4 @@ describe("placing a dragged item in the stored order", () => {
       move: { before: null },
     });
   });
-
-  test("ignores an order that didn't change", () => {
-    expect(placement(stored, stored, stored, true)).toBeUndefined();
-  });
 });

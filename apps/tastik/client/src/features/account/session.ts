@@ -6,7 +6,6 @@ export const account = accountHooks(useTastikClient, accountScope);
 
 export const {
   changeNameMutationOptions,
-  deleteAccountMutationOptions,
   sessionKey,
   sessionQueryOptions,
   signOutMutationOptions,

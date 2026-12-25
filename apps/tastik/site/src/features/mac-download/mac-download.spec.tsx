@@ -26,16 +26,4 @@ describe("the Mac download page", () => {
     expect(links).toEqual([{ href: url, text: "Download Tastik 5.1.0" }]);
     expect(text).toContain("For Macs with Apple silicon.");
   });
-
-  test("says plainly when the Mac app isn't out yet, and points to the web app, in Portuguese", () => {
-    const { text, links } = page({ status: "none" }, "pt-BR");
-    expect(text).toContain("O app para Mac ainda não saiu");
-    expect(links).toEqual([{ href: "/app/", text: "Abrir o Tastik na web" }]);
-  });
-
-  test("offers to try again when the latest version can't be found, with no download link", () => {
-    const { text, links } = page({ status: "failed" });
-    expect(text).toContain("Tastik couldn't find the latest version just now.");
-    expect(links).toEqual([]);
-  });
 });

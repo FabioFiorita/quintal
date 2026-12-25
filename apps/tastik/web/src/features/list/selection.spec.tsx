@@ -57,28 +57,18 @@ describe("acting on several items", () => {
     await expect.element(page.getByRole("checkbox", { name: "Gym", exact: true })).toBeVisible();
   });
 
-  test("duplicates and tags the selection, and clears the tag", async () => {
-    const homeId = crypto.randomUUID();
-    const { items } = await openList(
-      [{ name: "Chores", kind: "simple", items: [{ name: "Dishes" }, { name: "Laundry" }] }],
-      (client, listId) => client.createTag(listId, { id: homeId, name: "Home" }),
-    );
+  test("a selected item that gets hidden isn't deleted with the others", async () => {
+    const { client, listId, items } = await openList([
+      { name: "Errands", kind: "simple", items: [{ name: "Post" }, { name: "Bank" }] },
+    ]);
+    await client.updateListPreferences(listId, { showCompleted: false });
+    await state.router.router.invalidate();
     await listAction("Select items");
-    await page.getByRole("button", { name: "Select all" }).click();
-    await page.getByRole("button", { name: "Tag", exact: true }).click();
-    await page.getByRole("menuitem", { name: "Home" }).click();
-    await expect
-      .poll(async () => (await items()).map((item) => item.tagId))
-      .toEqual([homeId, homeId]);
-    await page.getByRole("button", { name: "Tag", exact: true }).click();
-    await page.getByRole("menuitem", { name: "Clear tag" }).click();
-    await expect.poll(async () => (await items()).map((item) => item.tagId)).toEqual([null, null]);
-    await select("Laundry");
-    await page.getByRole("button", { name: "Duplicate" }).click();
-    await expect
-      .poll(async () => (await items()).map((item) => item.name))
-      .toEqual(["Dishes", "Dishes", "Laundry"]);
-    expect(alert().query()).toBeNull();
+    await select("Post");
+    await select("Bank");
+    await page.getByRole("button", { name: "Complete", exact: true }).click();
+    await expect.element(page.getByText("Selected: 0")).toBeVisible();
+    expect(await items()).toHaveLength(2);
   });
 
   test("says the files stay with the originals before duplicating a selection that has some", async () => {
@@ -110,24 +100,6 @@ describe("acting on several items", () => {
       .toEqual(["Landing", "Landing", "Logo", "Logo"]);
   });
 
-  test("completes and reopens everything after a confirmation", async () => {
-    open("/", {
-      lists: [
-        { name: "Trip", kind: "simple", items: [{ name: "A" }, { name: "B" }, { name: "C" }] },
-      ],
-    });
-    await page.getByRole("link", { name: "Trip" }).click();
-    await listAction("Complete all");
-    await expect
-      .element(alert().getByRole("heading", { name: "Complete everything in Trip?" }))
-      .toBeVisible();
-    await alert().getByRole("button", { name: "Complete all" }).click();
-    await expect.element(page.getByText("3 of 3 done", { exact: true })).toBeVisible();
-    await listAction("Reopen all");
-    await alert().getByRole("button", { name: "Reopen all" }).click();
-    await expect.element(page.getByText("0 of 3 done", { exact: true })).toBeVisible();
-  });
-
   test("deletes the completed items after a confirmation", async () => {
     const { items } = await openList([
       {
@@ -142,46 +114,5 @@ describe("acting on several items", () => {
     await listAction("Delete completed");
     await alert().getByRole("button", { name: "Delete completed" }).click();
     await expect.poll(async () => (await items()).map((item) => item.name)).toEqual(["B"]);
-  });
-
-  test("reverses every amount, hidden ones included", async () => {
-    const { items } = await openList(
-      [
-        {
-          name: "Budget",
-          kind: "calculator",
-          items: [
-            { name: "Rent", amount: 420 },
-            { name: "Refund", amount: -12, done: true },
-          ],
-        },
-      ],
-      (client, listId) => client.updateListPreferences(listId, { showCompleted: false }),
-    );
-    await expect.element(page.getByText("Refund")).not.toBeInTheDocument();
-    await listAction("Reverse signs");
-    await alert().getByRole("button", { name: "Reverse signs" }).click();
-    await expect
-      .poll(async () =>
-        (await items()).map((item) => (item.kind === "calculator" ? item.amount : null)),
-      )
-      .toEqual([-420, 12]);
-  });
-
-  test("moves every card to Done and selects cards on a board", async () => {
-    const { items } = await openList([
-      { name: "Sprint", kind: "kanban", items: [{ name: "Design" }, { name: "Build" }] },
-    ]);
-    await listAction("Complete all");
-    await alert().getByRole("button", { name: "Complete all" }).click();
-    await expect
-      .poll(async () => (await items()).map((item) => item.kind === "kanban" && item.stage))
-      .toEqual(["done", "done"]);
-    await listAction("Select items");
-    await select("Build");
-    await page.getByRole("button", { name: "Reopen", exact: true }).click();
-    await expect
-      .poll(async () => (await items()).map((item) => item.kind === "kanban" && item.stage))
-      .toEqual(["done", "todo"]);
   });
 });

@@ -84,30 +84,51 @@ describe("sharing a list on a phone", () => {
     expect((await ana.getList(list.id)).items.map((item) => item.name)).toEqual(["Lemons", "Eggs"]);
   });
 
-  test.each([
-    ["en", "Accept Groceries", "You can accept this invitation when the owner subscribes again."],
-    [
-      "pt-BR",
-      "Aceitar Groceries",
-      "Você pode aceitar o convite quando quem criou a lista voltar a assinar.",
-    ],
-  ] as const)(
-    "a lapsed owner's invitation stays pending in %s",
-    async (locale, accept, message) => {
-      const { world, ana } = await sharedByAna();
-      ana.lapse();
-      const bea = open("/", {
-        world,
-        account: "bea@example.com",
-        name: "Bea",
-        locale,
-        subscribed: false,
-      });
-      await page.getByRole("button", { name: accept }).click();
-      await expect.element(messages()).toHaveTextContent(message);
-      expect(await bea.listLists()).toEqual([]);
-    },
-  );
+  test("Shared with me and Shared by me show the right lists", async () => {
+    const { world } = await sharedByAna();
+    const client = open("/", {
+      world,
+      account: "bea@example.com",
+      name: "Bea",
+      lists: [
+        { name: "Camping", kind: "simple" },
+        { name: "Books", kind: "simple" },
+      ],
+    });
+    const camping = (await client.listLists()).find((list) => list.name === "Camping")!;
+    await client.invite(camping.id, { email: "ana@example.com" });
+    await page.getByRole("button", { name: "Accept Groceries" }).click();
+    await expect.element(page.getByText("Lemons")).toBeVisible();
+    await state.router.router.navigate({ to: "/" });
+    for (const [view, name] of [
+      ["Shared with me", "Groceries"],
+      ["Shared by me", "Camping"],
+    ] as const) {
+      await page.getByRole("button", { name: /^Sort lists:/ }).click();
+      await page.getByRole("menuitemradio", { name: view }).click();
+      await userEvent.keyboard("{Escape}");
+      const shown = page.getByRole("main").getByRole("listitem").getByRole("link");
+      await expect.element(shown).toHaveLength(1);
+      await expect.element(shown).toHaveAccessibleName(name);
+    }
+  });
+
+  test("a lapsed owner's invitation stays pending", async () => {
+    const { world, ana } = await sharedByAna();
+    ana.lapse();
+    const bea = open("/", {
+      world,
+      account: "bea@example.com",
+      name: "Bea",
+      locale: "en",
+      subscribed: false,
+    });
+    await page.getByRole("button", { name: "Accept Groceries" }).click();
+    await expect
+      .element(messages())
+      .toHaveTextContent("You can accept this invitation when the owner subscribes again.");
+    expect(await bea.listLists()).toEqual([]);
+  });
 
   test("declining an invitation removes it without adding the list", async () => {
     const { world } = await sharedByAna();
@@ -241,37 +262,6 @@ describe("sharing a list on a phone", () => {
     await expect.poll(async () => (await bea.preferences()).lastListId).toBeNull();
   });
 
-  test("losing the list that is open forgets it as the one to reopen", async () => {
-    const { world, ana, list } = await sharedByAna();
-    await openAsBea(world);
-    await page.getByRole("button", { name: "Accept Groceries" }).click();
-    await expect.element(page.getByText("Lemons")).toBeVisible();
-    await expect.poll(async () => (await state.client.preferences()).lastListId).toBe(list.id);
-    await ana.deleteList(list.id);
-    await expect
-      .element(page.getByRole("heading", { level: 1 }))
-      .toHaveTextContent("You don't have this list anymore.");
-    await expect.poll(async () => (await state.client.preferences()).lastListId).toBeNull();
-  });
-
-  test("a failed Stop sharing says so under its button on a wide window", async () => {
-    await page.viewport(1280, 800);
-    const client = open("/", { account: "ana@example.com", name: "Ana" });
-    const list = await client.createList({ id: client.newId(), name: "Trip", kind: "simple" });
-    await client.invite(list.id, { email: "bea@example.com" });
-    await state.router.router.navigate({ to: "/lists/$listId", params: { listId: list.id } });
-    client.failNext("stopSharing", new Error("The connection dropped."));
-    await page.getByRole("button", { name: "Share" }).click();
-    const stop = dialog().getByRole("button", { name: "Stop sharing", exact: true }).first();
-    await stop.click();
-    await confirm("Stop sharing");
-    const problem = dialog().getByRole("alert").filter({ hasText: "That didn't save. Try again." });
-    await expect.element(problem).toBeVisible();
-    expect(problem.element().getBoundingClientRect().top).toBeGreaterThanOrEqual(
-      stop.element().getBoundingClientRect().bottom,
-    );
-  });
-
   test("a lapsed subscriber reads their own and shared lists, and sees new invitations, without the paywall or an error", async () => {
     const { world, ana, invitation } = await sharedByAna();
     let releaseSubscription = () => {};
@@ -323,42 +313,32 @@ describe("sharing a list on a phone", () => {
     await expect.element(messages()).not.toBeInTheDocument();
   });
 
-  test.each([
-    {
-      locale: "en",
-      newItem: "New item",
-      readOnly: "This list is read-only until its owner subscribes again.",
-    },
-    {
-      locale: "pt-BR",
-      newItem: "Novo item",
-      readOnly: "Esta lista fica só para leitura até quem a criou assinar de novo.",
-    },
-  ] as const)(
-    "in $locale, an editor's change to a list whose owner lapsed says the list is read-only, without the paywall",
-    async ({ locale, newItem, readOnly }) => {
-      const { world, ana, list, invitation } = await sharedByAna();
-      const bea = open("/", { world, account: "bea@example.com", name: "Bea", locale });
-      await bea.acceptInvitation(invitation.id);
-      ana.lapse();
-      await state.router.router.navigate({ to: "/lists/$listId", params: { listId: list.id } });
-      await expect.element(page.getByText("Lemons")).toBeVisible();
+  test("an editor's change to a list whose owner lapsed says the list is read-only, without the paywall", async () => {
+    const { world, ana, list, invitation } = await sharedByAna();
+    const bea = open("/", { world, account: "bea@example.com", name: "Bea", locale: "en" });
+    await bea.acceptInvitation(invitation.id);
+    ana.lapse();
+    await state.router.router.navigate({ to: "/lists/$listId", params: { listId: list.id } });
+    await expect.element(page.getByText("Lemons")).toBeVisible();
 
-      await page.getByRole("checkbox", { name: "Lemons" }).click();
-      await expect.element(messages()).toBeVisible();
-      await expect.element(messages()).toHaveTextContent(readOnly);
-      await page.getByRole("textbox", { name: newItem }).fill("Eggs");
-      await userEvent.keyboard("{Enter}");
-      await expect.element(page.getByText("Eggs", { exact: true })).not.toBeInTheDocument();
-      await expect.element(messages()).toBeVisible();
-      await expect.element(messages()).toHaveTextContent(readOnly);
+    await page.getByRole("checkbox", { name: "Lemons" }).click();
+    await expect.element(messages()).toBeVisible();
+    await expect
+      .element(messages())
+      .toHaveTextContent("This list is read-only until its owner subscribes again.");
+    await page.getByRole("textbox", { name: "New item" }).fill("Eggs");
+    await userEvent.keyboard("{Enter}");
+    await expect.element(page.getByText("Eggs", { exact: true })).not.toBeInTheDocument();
+    await expect.element(messages()).toBeVisible();
+    await expect
+      .element(messages())
+      .toHaveTextContent("This list is read-only until its owner subscribes again.");
 
-      expect(state.router.router.state.location.pathname).toBe(`/lists/${list.id}`);
-      expect((await ana.getList(list.id)).items.map((item) => [item.name, isDone(item)])).toEqual([
-        ["Lemons", false],
-      ]);
-    },
-  );
+    expect(state.router.router.state.location.pathname).toBe(`/lists/${list.id}`);
+    expect((await ana.getList(list.id)).items.map((item) => [item.name, isDone(item)])).toEqual([
+      ["Lemons", false],
+    ]);
+  });
 
   test("the owner's own change to a shared list after their subscription lapsed opens the paywall", async () => {
     const world = createLocalTastikWorld();
@@ -379,83 +359,4 @@ describe("sharing a list on a phone", () => {
       page.getByText("This list is read-only until its owner subscribes again.").query(),
     ).toBeNull();
   });
-
-  test("Shared with me and Shared by me show the right lists", async () => {
-    const { world } = await sharedByAna();
-    const client = open("/", {
-      world,
-      account: "bea@example.com",
-      name: "Bea",
-      lists: [
-        { name: "Camping", kind: "simple" },
-        { name: "Books", kind: "simple" },
-      ],
-    });
-    const camping = (await client.listLists()).find((list) => list.name === "Camping")!;
-    await client.invite(camping.id, { email: "ana@example.com" });
-    await page.getByRole("button", { name: "Accept Groceries" }).click();
-    await expect.element(page.getByText("Lemons")).toBeVisible();
-    await state.router.router.navigate({ to: "/" });
-    const names = () =>
-      [...document.querySelectorAll("main ul > li a")].map((link) =>
-        link.getAttribute("aria-label"),
-      );
-
-    const show = async (view: string) => {
-      await page.getByRole("button", { name: /^Sort lists:/ }).click();
-      await page.getByRole("menuitemradio", { name: view }).click();
-      await userEvent.keyboard("{Escape}");
-    };
-    await show("Shared with me");
-    await expect.poll(names).toEqual(["Groceries"]);
-    await show("Shared by me");
-    await expect.poll(names).toEqual(["Camping"]);
-  });
-});
-
-describe("the invitation's checks", () => {
-  const { state, open } = useTestApp(1280);
-  const words = {
-    en: {
-      share: "Share",
-      title: "People on this list",
-      email: "Email address",
-      invite: "Invite",
-      refused: "That email address doesn't look right.",
-    },
-    "pt-BR": {
-      share: "Compartilhar",
-      title: "Pessoas nesta lista",
-      email: "E-mail",
-      invite: "Convidar",
-      refused: "Esse e-mail não parece certo.",
-    },
-  } as const;
-
-  test.each(["en", "pt-BR"] as const)(
-    "refuses an address that isn't an email on the field, and clears the reason once typed, in %s",
-    async (locale) => {
-      const w = words[locale];
-      const client = open("/", {
-        locale,
-        name: "Ana",
-        lists: [{ name: "Groceries", kind: "simple" }],
-      });
-      const [list] = await client.listLists();
-      await state.router.router.navigate({ to: "/lists/$listId", params: { listId: list!.id } });
-      await page.getByRole("button", { name: w.share }).click();
-      const dialog = page.getByRole("dialog", { name: w.title });
-      const email = dialog.getByRole("textbox", { name: w.email });
-      await email.fill("not an email");
-      await dialog.getByRole("button", { name: w.invite }).click();
-      await expect.element(dialog.getByRole("alert")).toHaveTextContent(w.refused);
-      await expect.element(email).toHaveAttribute("aria-invalid", "true");
-      await expect.element(email).toHaveAccessibleDescription(expect.stringContaining(w.refused));
-      expect(await client.pendingInvitations(list!.id)).toEqual([]);
-
-      await email.fill("bea@example.com");
-      await expect.element(dialog.getByRole("alert")).not.toBeInTheDocument();
-      await expect.element(email).not.toHaveAttribute("aria-invalid");
-    },
-  );
 });

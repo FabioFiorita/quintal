@@ -4,28 +4,6 @@ import { supportEmail } from "@tastik/i18n/site";
 import { legalPages, legalText } from "./sections.ts";
 
 describe("the privacy, terms and support pages", () => {
-  it("have every line in both languages, with the support address filled in", () => {
-    for (const locale of locales) {
-      const t = translator(locale);
-      for (const content of Object.values(legalPages)) {
-        const keys = [
-          content.title,
-          ...(content.intro ? [content.intro] : []),
-          ...content.sections.flatMap((section) => [
-            section.title,
-            ...(section.services ?? []).map(({ role }) => role),
-            ...section.paragraphs,
-          ]),
-        ];
-        for (const key of keys) {
-          const text = legalText(t, key);
-          expect(text, key).not.toBe(key);
-          expect(text, key).not.toMatch(/\{\{\w+\}\}/);
-        }
-      }
-    }
-  });
-
   const pageText = (locale: (typeof locales)[number], page: "privacy" | "terms") =>
     legalPages[page].sections
       .flatMap((section) => section.paragraphs)

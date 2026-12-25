@@ -67,7 +67,7 @@ function createTagMutationOptions(client: TastikClient) {
   });
 }
 
-export function renameTagMutationOptions(client: TastikClient) {
+function renameTagMutationOptions(client: TastikClient) {
   return mutationOptions({
     ...itemChange,
     ...showsItsOwnFailure,

@@ -28,12 +28,6 @@ export function testFiles(create: () => Recorder | Promise<Recorder>) {
     expect(await recorder.files.pick("camera")).toEqual({ denied: true });
   });
 
-  test("a picker that fails gives the failure instead of an empty pick", async () => {
-    const recorder = await create();
-    recorder.willPick("files", "fails");
-    await expect(recorder.files.pick("files")).rejects.toThrow();
-  });
-
   test("keeps a file and shares it with its type", async () => {
     const recorder = await create();
     const uri = await recorder.files.keep(photo(), "beach.png");

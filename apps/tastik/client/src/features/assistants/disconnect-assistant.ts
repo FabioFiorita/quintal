@@ -6,7 +6,7 @@ import { useTastikClient } from "../../provider.ts";
 import { removesItsRow } from "../lists/change-failure.ts";
 import { assistantsChange, connectedAssistantsKey } from "./keys.ts";
 
-export function disconnectAssistantMutationOptions(client: TastikClient) {
+function disconnectAssistantMutationOptions(client: TastikClient) {
   return mutationOptions({
     ...assistantsChange,
     ...removesItsRow,

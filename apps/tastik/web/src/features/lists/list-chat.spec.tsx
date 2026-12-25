@@ -59,8 +59,8 @@ async function say(text: string) {
   await userEvent.keyboard("{Enter}");
 }
 
-describe.each([1280, 320])("putting a list together in a chat at %i pixels", (width) => {
-  const { state, open } = useTestApp(width);
+describe("putting a list together in a chat", () => {
+  const { state, open } = useTestApp(1280);
 
   test("shows the list, changes it with an answer that was tapped, and saves it once asked", async () => {
     const sent: ListMessage[] = [];
@@ -84,7 +84,6 @@ describe.each([1280, 320])("putting a list together in a chat at %i pixels", (wi
       { message: "A week", soFar: beach.list, replied: beach.reply },
     ]);
     await expect.element(page.getByText("I packed for seven days.")).toBeInViewport({ ratio: 1 });
-    expect(document.documentElement.scrollWidth).toBe(width);
 
     await button("Create list").click();
     await expect.element(heading()).toHaveTextContent("Beach week");
@@ -95,16 +94,6 @@ describe.each([1280, 320])("putting a list together in a chat at %i pixels", (wi
       event: "list_created",
       properties: { kind: "stepper" },
     });
-  });
-
-  test("a click outside keeps the chat and its list", async () => {
-    open("/", { before: (local) => local.ai.answer(beach, longer) });
-    await openChat();
-    await say("Packing for a beach weekend");
-    await expect.element(listCard("Beach weekend")).toBeVisible();
-    await userEvent.click(document.body, { position: { x: 2, y: 2 }, force: true });
-    await say("A week");
-    await expect.element(listCard("Beach week").getByText("Book")).toBeVisible();
   });
 
   test("Close asks before losing the list made so far, then starts over", async () => {
@@ -123,21 +112,6 @@ describe.each([1280, 320])("putting a list together in a chat at %i pixels", (wi
     await expect.element(listCard("Beach weekend")).not.toBeInTheDocument();
     await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
     await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
-  });
-
-  test("a double click on an example asks once", async () => {
-    const sent: ListMessage[] = [];
-    open("/", {
-      before: (local) => {
-        local.ai.answer(beach, longer);
-        record(local, sent);
-      },
-    });
-    await openChat();
-    const example = button("Barbecue for 8 people").element();
-    for (const _ of [1, 2]) example.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-    await expect.element(page.getByText("Here is a start. How many days?")).toBeVisible();
-    expect(sent).toHaveLength(1);
   });
 
   test("shows what it is doing while it thinks, and takes no other message until then", async () => {

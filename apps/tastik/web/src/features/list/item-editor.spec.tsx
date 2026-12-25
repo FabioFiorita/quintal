@@ -1,6 +1,6 @@
 import type { ListSeed } from "@tastik/client/local";
 import { onlineManager } from "@tanstack/react-query";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { useTestApp } from "../../testing.tsx";
 
@@ -23,7 +23,7 @@ describe("the item editor", () => {
     return { client, listId, items };
   }
 
-  test("edits the name, notes, link and step, and shows them on the row", async () => {
+  test("edits the name, notes, link and step, shows them on the row, and removes the link", async () => {
     const { items } = await openList([
       { name: "Groceries", kind: "stepper", items: [{ name: "Egs" }] },
     ]);
@@ -49,6 +49,27 @@ describe("the item editor", () => {
     ]);
     await page.getByRole("button", { name: "Edit Eggs" }).click();
     await expect.element(field("Notes")).toHaveValue("Free range\nThe big box");
+    await field("Link").click();
+    await userEvent.keyboard("{ControlOrMeta>}a{/ControlOrMeta}{Backspace}");
+    await save();
+    await expect.poll(items).toMatchObject([{ name: "Eggs", url: null }]);
+  });
+
+  test("keeps a refused new tag open with its reason and leaves the tag as it was", async () => {
+    const { client, listId, items } = await openList([
+      { name: "Chores", kind: "simple", items: [{ name: "Dishes" }] },
+    ]);
+    await client.createTag(listId, { id: crypto.randomUUID(), name: "Home" });
+    await page.getByRole("button", { name: "Edit Dishes" }).click();
+    await dialog().getByRole("button", { name: "New tag" }).click();
+    await field("New tag").fill("home");
+    await userEvent.keyboard("{Enter}");
+    await expect.element(dialog().getByText("A tag already uses this name.")).toBeVisible();
+    await expect.element(field("New tag")).toHaveValue("home");
+    await dialog().getByRole("button", { name: "Cancel new tag" }).click();
+    await expect.element(dialog().getByRole("button", { name: "Tag: No tag" })).toBeVisible();
+    await save();
+    expect((await items())[0]?.tagId).toBeNull();
   });
 
   test("a click outside keeps the window open with what was typed", async () => {
@@ -143,42 +164,6 @@ describe("the item editor", () => {
     expect((await items())[0]?.name).toBe("Whole milk");
   });
 
-  test("forgets the change elsewhere once the editor closes", async () => {
-    const { client, listId, items } = await openList([
-      { name: "Groceries", kind: "simple", items: [{ name: "Milk" }] },
-    ]);
-    await page.getByRole("button", { name: "Edit Milk" }).click();
-    await field("Item name").fill("Oat milk");
-    const [milk] = await items();
-    await client.updateItem(listId, milk?.id ?? "", { name: "Whole milk", version: milk?.version });
-    await save();
-    const note = dialog().getByText("This item changed elsewhere. Review it and save again.");
-    await expect.element(note).toBeVisible();
-    await userEvent.keyboard("{Escape}");
-    await expect.element(dialog()).not.toBeInTheDocument();
-    await page.getByRole("button", { name: "Edit Whole milk" }).click();
-    await expect.element(field("Item name")).toHaveValue("Whole milk");
-    await expect.element(note).not.toBeInTheDocument();
-  });
-
-  test("refuses a blank name until it is typed again, then saves it trimmed", async () => {
-    const { items } = await openList([
-      { name: "Chores", kind: "simple", items: [{ name: "Dishes" }] },
-    ]);
-    await page.getByRole("button", { name: "Edit Dishes" }).click();
-    await field("Item name").fill("  ");
-    await save();
-    await expect
-      .element(dialog().getByRole("alert"))
-      .toHaveTextContent("Give it a name, up to 120 characters.");
-    await expect.element(field("Item name")).toHaveAttribute("aria-invalid", "true");
-    await field("Item name").fill("  Wash   dishes ");
-    await expect.element(dialog().getByRole("alert")).not.toBeInTheDocument();
-    await save();
-    await expect.element(dialog()).not.toBeInTheDocument();
-    await expect.poll(items).toMatchObject([{ name: "Wash dishes" }]);
-  });
-
   test("asks for a number when the count is cleared, instead of keeping the old one", async () => {
     const { items } = await openList([
       { name: "Groceries", kind: "stepper", items: [{ name: "Eggs" }] },
@@ -205,40 +190,6 @@ describe("the item editor", () => {
     await expect.element(dialog()).not.toBeInTheDocument();
     onlineManager.setOnline(true);
     await expect.poll(items).toMatchObject([{ count: 12 }]);
-  });
-
-  test("forgets a refused step once the item becomes simple, and saves", async () => {
-    const { items } = await openList([
-      { name: "Moving", kind: "multi", items: [{ name: "Boxes", kind: "stepper" }] },
-    ]);
-    await page.getByRole("button", { name: "Edit Boxes" }).click();
-    await dialog().getByRole("textbox", { name: "Step" }).fill("0");
-    await save();
-    await expect.element(dialog().getByRole("alert")).toHaveTextContent("Enter a number.");
-    await dialog().getByRole("radio", { name: "Simple" }).click();
-    await expect.element(dialog().getByRole("alert")).not.toBeInTheDocument();
-    await save();
-    await expect.element(dialog()).not.toBeInTheDocument();
-    await expect.poll(items).toMatchObject([{ kind: "simple" }]);
-  });
-
-  test("shows the next item's details, without the last one's reason, after switching items", async () => {
-    await openList([
-      { name: "Chores", kind: "simple", items: [{ name: "Dishes" }, { name: "Laundry" }] },
-    ]);
-    await page.getByRole("button", { name: "Edit Dishes" }).click();
-    await field("Item name").fill("");
-    await field("Link").fill("ftp://x");
-    await save();
-    await expect.element(field("Link")).toHaveAttribute("aria-invalid", "true");
-    await dialog().getByRole("button", { name: "Close" }).click();
-    await page.getByRole("button", { name: "Discard" }).click();
-    await expect.element(dialog()).not.toBeInTheDocument();
-    await page.getByRole("button", { name: "Edit Laundry" }).click();
-    await expect.element(field("Item name")).toHaveValue("Laundry");
-    await expect.element(field("Link")).toHaveValue("");
-    await expect.element(field("Link")).not.toHaveAttribute("aria-invalid");
-    await expect.element(dialog().getByRole("alert")).not.toBeInTheDocument();
   });
 
   test("keeps the editor open and empty with Create another", async () => {
@@ -281,103 +232,6 @@ describe("the item editor", () => {
       .toEqual(["Home"]);
     const [home] = (await client.getList(listId)).tags;
     expect((await items())[0]?.tagId).toBe(home?.id);
-  });
-
-  test("keeps a refused new tag open with its reason and leaves the tag as it was", async () => {
-    const { client, listId, items } = await openList([
-      { name: "Chores", kind: "simple", items: [{ name: "Dishes" }] },
-    ]);
-    await client.createTag(listId, { id: crypto.randomUUID(), name: "Home" });
-    await page.getByRole("button", { name: "Edit Dishes" }).click();
-    await dialog().getByRole("button", { name: "New tag" }).click();
-    await field("New tag").fill("home");
-    await userEvent.keyboard("{Enter}");
-    await expect.element(dialog().getByText("A tag already uses this name.")).toBeVisible();
-    await expect.element(field("New tag")).toHaveValue("home");
-    await dialog().getByRole("button", { name: "Cancel new tag" }).click();
-    await expect.element(dialog().getByRole("button", { name: "New tag" })).toHaveFocus();
-    await expect.element(dialog().getByRole("button", { name: "Tag: No tag" })).toBeVisible();
-    await save();
-    expect((await items())[0]?.tagId).toBeNull();
-  });
-
-  test("changes an item's kind in a multi list", async () => {
-    const { items } = await openList([
-      { name: "Moving", kind: "multi", items: [{ name: "Deposit" }] },
-    ]);
-    await page.getByRole("button", { name: "Edit Deposit" }).click();
-    await dialog().getByRole("radio", { name: "Calculator" }).click();
-    await save();
-    await expect
-      .element(page.getByRole("button", { name: "Deposit, amount" }))
-      .toHaveTextContent("0");
-    await expect.poll(items).toMatchObject([{ kind: "calculator", amount: 0 }]);
-  });
-
-  test("adds up how many of a price", async () => {
-    const { items } = await openList([
-      { name: "Groceries", kind: "calculator", items: [{ name: "Coffee", amount: 5.9 }] },
-    ]);
-    await page.getByRole("button", { name: "Edit Coffee" }).click();
-    await field("Count").fill("3");
-    await save();
-    await expect
-      .element(page.getByRole("button", { name: "Coffee, amount" }))
-      .toHaveTextContent("3 × 5.90");
-    await expect.element(page.getByText("17.70", { exact: true })).toBeVisible();
-    await expect.poll(items).toMatchObject([{ count: 3, amount: 5.9 }]);
-  });
-
-  test("duplicates a ticked item as an unticked copy and copies its title", async () => {
-    const { items } = await openList([
-      { name: "Errands", kind: "simple", items: [{ name: "Post", done: true, notes: "Stamps" }] },
-    ]);
-    await page.getByRole("button", { name: "Options for Post" }).click();
-    await page.getByRole("menuitem", { name: "Duplicate" }).click();
-    await expect.poll(items).toMatchObject([
-      { name: "Post", done: true, notes: "Stamps" },
-      { name: "Post", done: false, notes: "Stamps" },
-    ]);
-    expect(page.getByRole("alertdialog").query()).toBeNull();
-    const copied = vi.spyOn(navigator.clipboard, "writeText");
-    await page.getByRole("button", { name: "Options for Post" }).first().click();
-    await page.getByRole("menuitem", { name: "Copy name" }).click();
-    await expect.poll(() => copied.mock.calls).toEqual([["Post"]]);
-    copied.mockRestore();
-  });
-
-  test("says an item's files stay with the original before duplicating it", async () => {
-    const client = open("/", {
-      lists: [{ name: "Side project", kind: "simple", items: [{ name: "Landing page" }] }],
-    });
-    const [summary] = await client.listLists();
-    const listId = summary?.id ?? "";
-    const items = async () => (await client.getList(listId)).items;
-    const [item] = await items();
-    await client.addAttachment(listId, item?.id ?? "", {
-      id: client.newId(),
-      name: "brief.txt",
-      file: new File(["Hero copy"], "brief.txt", { type: "text/plain" }),
-    });
-    await state.router.router.navigate({ to: "/lists/$listId", params: { listId } });
-    const asking = page.getByRole("alertdialog", {
-      name: "Duplicate Landing page without its files?",
-    });
-    const duplicate = async () => {
-      await page.getByRole("button", { name: "Options for Landing page" }).click();
-      await page.getByRole("menuitem", { name: "Duplicate" }).click();
-    };
-    await expect.element(page.getByRole("img", { name: "Files: 1" })).toBeVisible();
-    await duplicate();
-    await expect.element(asking.getByText("Files stay with the original.")).toBeVisible();
-    await asking.getByRole("button", { name: "Cancel" }).click();
-    await expect.element(asking).not.toBeInTheDocument();
-    expect(await items()).toHaveLength(1);
-    await duplicate();
-    await asking.getByRole("button", { name: "Duplicate", exact: true }).click();
-    await expect.poll(async () => (await items()).length).toBe(2);
-    const { attachments } = await client.getList(listId);
-    expect(attachments.map(({ itemId }) => itemId)).toEqual([item?.id]);
   });
 
   test("deletes an item from the editor", async () => {

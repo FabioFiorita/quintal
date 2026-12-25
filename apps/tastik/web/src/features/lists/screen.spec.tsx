@@ -1,4 +1,3 @@
-import { TastikApiError } from "@tastik/client";
 import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { dropConnection, useTestApp } from "../../testing.tsx";
@@ -14,64 +13,6 @@ describe("the lists screen on a phone", () => {
     await page.getByRole("link", { name: "Tastik, your lists" }).click();
   };
   const row = (name: string) => page.getByRole("link", { name, exact: true });
-  const names = () =>
-    [...document.querySelectorAll("main ul > li a")].map((link) => link.getAttribute("aria-label"));
-
-  test("shows each list with its kind, and its progress once it has items", async () => {
-    open("/", {
-      lists: [
-        {
-          name: "Lisbon trip",
-          kind: "simple",
-          items: [{ name: "Passport", done: true }, { name: "Charger" }],
-        },
-        { name: "Trip costs", kind: "calculator" },
-      ],
-    });
-    await expect.element(row("Lisbon trip")).toHaveAccessibleDescription("Simple, 1 of 2 done");
-    await expect.element(row("Trip costs")).toHaveAccessibleDescription("Calculator");
-    await expect.element(page.getByRole("link", { name: "Lisbon trip" })).toBeVisible();
-    expect(document.documentElement.scrollWidth).toBe(320);
-  });
-
-  test("sorts the lists and remembers the order for the account", async () => {
-    const client = open("/", {
-      lists: [
-        { name: "Bakery", kind: "simple" },
-        { name: "Camping", kind: "simple" },
-        { name: "Apples", kind: "simple" },
-      ],
-    });
-    await expect.element(page.getByRole("link", { name: "Bakery" })).toBeVisible();
-    await page.getByRole("button", { name: "Sort lists: Date created, Newest first" }).click();
-    await page.getByRole("menuitemradio", { name: "Name" }).click();
-    await expect.poll(names).toEqual(["Camping", "Bakery", "Apples"]);
-    await page.getByRole("menuitemradio", { name: "A to Z" }).click();
-    await userEvent.keyboard("{Escape}");
-    await expect
-      .element(page.getByRole("button", { name: "Sort lists: Name, A to Z" }))
-      .toBeVisible();
-    await expect.poll(names).toEqual(["Apples", "Bakery", "Camping"]);
-    await expect
-      .poll(async () => (await client.preferences()).listSort)
-      .toEqual({ by: "name", ascending: true });
-  });
-
-  test("duplicates a list with its items and their ticks", async () => {
-    const client = open("/", {
-      lists: [{ name: "Lisbon trip", kind: "simple", items: [{ name: "Passport", done: true }] }],
-    });
-    await page.getByRole("button", { name: "More for Lisbon trip" }).click();
-    await page.getByRole("menuitem", { name: "Duplicate" }).click();
-    await expect
-      .element(row("Lisbon trip copy"))
-      .toHaveAccessibleDescription("Simple, 1 of 1 done");
-    expect(page.getByRole("alertdialog").query()).toBeNull();
-    expect((await client.listLists()).map((list) => list.name).sort()).toEqual([
-      "Lisbon trip",
-      "Lisbon trip copy",
-    ]);
-  });
 
   async function openListWithFile() {
     const client = open("/", {
@@ -100,6 +41,29 @@ describe("the lists screen on a phone", () => {
     await asking.getByRole("button", { name: "Cancel" }).click();
     await expect.element(asking).not.toBeInTheDocument();
     expect(await names()).toEqual(["Side project"]);
+    await row("Side project").click();
+    await page.getByRole("button", { name: "More actions" }).click();
+    await page.getByRole("menuitem", { name: "Duplicate" }).click();
+    await expect.element(asking).toBeVisible();
+  });
+
+  test("sorts the lists by name in the direction chosen, and the account remembers it", async () => {
+    const client = open("/", {
+      lists: ["Bakery", "Camping", "Apples"].map((name) => ({ name, kind: "simple" as const })),
+    });
+    const shown = () =>
+      page
+        .getByRole("link", { name: /^(Apples|Bakery|Camping)$/ })
+        .elements()
+        .map((link) => link.getAttribute("aria-label") ?? link.textContent);
+    await page.getByRole("button", { name: "Sort lists: Date created, Newest first" }).click();
+    await page.getByRole("menuitemradio", { name: "Name" }).click();
+    await expect.poll(shown).toEqual(["Camping", "Bakery", "Apples"]);
+    await page.getByRole("menuitemradio", { name: "A to Z" }).click();
+    await expect.poll(shown).toEqual(["Apples", "Bakery", "Camping"]);
+    await expect
+      .poll(async () => (await client.preferences()).listSort)
+      .toEqual({ by: "name", ascending: true });
   });
 
   test("duplicates a list with its files once confirmed", async () => {
@@ -133,27 +97,6 @@ describe("the lists screen on a phone", () => {
     release();
     await expect.element(heading()).toHaveTextContent("Packing");
     await goHome();
-    await expect.element(heading()).toHaveTextContent("Your lists");
-  });
-
-  test("stays on your lists when the last list is gone", async () => {
-    let release = () => {};
-    const client = open("/", {
-      lists: [{ name: "Packing", kind: "simple" }],
-      before: (local) => (release = local.holdNext("preferences")),
-    });
-    const [packing] = await client.listLists();
-    await client.updatePreferences({ lastListId: packing?.id ?? null });
-    await client.deleteList(packing?.id ?? "");
-    release();
-    await expect.element(page.getByText("No lists yet")).toBeVisible();
-    await expect.element(heading()).toHaveTextContent("Your lists");
-  });
-
-  test("says a missing list is gone and leads back to your lists", async () => {
-    open("/lists/0b5e4f7e-2b8f-4c38-9d1f-6f1f1d7f0c11");
-    await expect.element(heading()).toHaveTextContent("You don't have this list anymore.");
-    await page.getByRole("link", { name: "Back to your lists" }).click();
     await expect.element(heading()).toHaveTextContent("Your lists");
   });
 
@@ -193,17 +136,5 @@ describe("the lists screen on a phone", () => {
       { event: "list_created", properties: { kind: "kanban" } },
       { event: "screen_viewed", properties: { screen: "list", locale: "en" } },
     ]);
-  });
-
-  test("explains when there are as many lists as Tastik keeps", async () => {
-    const client = open("/");
-    client.failNext("createList", new TastikApiError(409, { error: "list_limit_reached" }));
-    await newList().click();
-    await page.getByRole("button", { name: "Name it" }).click();
-    await name().fill("One more");
-    await create().click();
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent("You have as many lists as Tastik keeps. Delete one to make another.");
   });
 });

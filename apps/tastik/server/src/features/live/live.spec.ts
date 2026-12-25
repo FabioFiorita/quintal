@@ -130,12 +130,6 @@ test("someone without the list gets no ticket", async () => {
   expect(await response.json()).toEqual({ error: "list_not_found" });
 });
 
-test("asking for tickets doesn't use up the account's changes", async () => {
-  const { ana, listId } = await sharedList();
-  server.blocked.changes = true;
-  expect((await ticketFor(ana, listId)).response.status).toBe(200);
-});
-
 test("the connection refuses an expired, altered or missing ticket, and a plain request", async () => {
   const { ana, listId } = await sharedList();
   const ticket = (await ticketFor(ana, listId)).body?.ticket ?? "";

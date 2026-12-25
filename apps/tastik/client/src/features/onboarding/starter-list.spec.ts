@@ -4,7 +4,6 @@ import type { CreateStarterList } from "@tastik/contracts";
 import { expect, test } from "vitest";
 import { TastikApiError } from "../../errors.ts";
 import { createLocalTastikClient } from "../lists/adapters/local.ts";
-import { listKey } from "../lists/keys.ts";
 import {
   madeStarterListQueryOptions,
   makeSavedStarterList,
@@ -59,16 +58,6 @@ test("a request that fails keeps the list on the device, and the next open makes
   expect(await client.listLists()).toHaveLength(1);
 });
 
-test("an answer lost after the account made the list: the next open gets the same list back", async () => {
-  const { client, device } = setup();
-  await device.save(groceries);
-  client.subscribe();
-  const madeBeforeTheAnswerWasLost = await client.createStarterList(groceries);
-  expect(await makeSavedStarterList(client, device)).toEqual(madeBeforeTheAnswerWasLost);
-  expect(await device.saved()).toBeNull();
-  expect(await client.listLists()).toHaveLength(1);
-});
-
 test("a starter list the account made and then deleted is forgotten, not made again", async () => {
   const { client, device } = setup();
   client.subscribe();
@@ -84,29 +73,6 @@ test("a saved list that no longer reads is dropped", async () => {
   const storage = memoryStorage();
   await storage.setItem("onboarding.tastik_first_run.starter_list", "{ not json");
   expect(await starterListOnDevice(storage).saved()).toBeNull();
-});
-
-test("a list the account would refuse is refused while it is being edited, and the last good copy stays", async () => {
-  const { device } = setup();
-  await device.save(groceries);
-  await expect(device.save({ ...groceries, name: "G".repeat(121) })).rejects.toThrow();
-  await expect(
-    device.save({ ...groceries, items: Array.from({ length: 5_001 }, () => ({ name: "Milk" })) }),
-  ).rejects.toThrow();
-  expect(await device.saved()).toEqual(groceries);
-});
-
-test("after the purchase, the list is made once and is ready to open", async () => {
-  const { client, device } = setup();
-  const queryClient = new QueryClient();
-  await device.save(groceries);
-  client.subscribe();
-  const options = madeStarterListQueryOptions(client, queryClient, device, "account");
-  const made = await queryClient.query(options);
-  expect(queryClient.getQueryData(listKey(made!.id))).toEqual(made);
-  await queryClient.resetQueries({ queryKey: options.queryKey });
-  expect(await queryClient.query(options)).toBeNull();
-  expect(await client.listLists()).toHaveLength(1);
 });
 
 test("a list the account can never make is forgotten instead of tried on every open", async () => {

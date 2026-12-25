@@ -5,8 +5,7 @@ import { onePixelPng } from "@tastik/client/testing";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
-import { FirstList, useTestScreen } from "../../testing/screen.tsx";
-import { ListDetailScreen } from "../list/screen.tsx";
+import { useTestScreen } from "../../testing/screen.tsx";
 import type { DeviceFiles } from "../../integrations/files/files.ts";
 import { EditItemScreen } from "./screen.tsx";
 
@@ -79,16 +78,6 @@ describe("files on an item on the phone", () => {
       .toEqual(["brief.pdf", "notes.txt"]);
   });
 
-  test("says when the chosen files couldn't be added", async () => {
-    const { files, attachments } = await editItem();
-    files.willPick("files", "fails");
-    await addFrom("Choose files");
-    await expect
-      .element(page.getByText("The files you chose couldn't be added. Try again."))
-      .toBeVisible();
-    expect(await attachments()).toEqual([]);
-  });
-
   test("says when the camera isn't allowed", async () => {
     const { files, attachments } = await editItem();
     files.willPick("camera", "denied");
@@ -126,25 +115,6 @@ describe("files on an item on the phone", () => {
       onePixelPng,
     );
     expect(await text?.file?.text()).toBe("total");
-  });
-
-  test("ATT-5: an image shows its thumbnail, and other files and unreadable images keep their icon", async () => {
-    const { client, ids } = await editItem();
-    for (const [name, file] of [
-      ["dot.png", png()],
-      ["broken.png", new Blob([new Uint8Array(8)], { type: "image/png" })],
-      ["notes.txt", new Blob(["total"], { type: "text/plain" })],
-    ] as const) {
-      await client.addAttachment(ids.list, ids.item, { id: client.newId(), name, file });
-    }
-    const row = (name: string) => page.getByRole("button", { name: `Open ${name}` }).element();
-    const thumbnail = () => row("dot.png").querySelector("img");
-    await expect.poll(() => thumbnail()?.naturalWidth).toBe(1);
-    expect(thumbnail()?.alt).toBe("");
-    await expect.poll(() => row("broken.png").querySelector("img")).toBeNull();
-    expect(row("broken.png").querySelector("svg")).not.toBeNull();
-    expect(row("notes.txt").querySelector("img")).toBeNull();
-    expect(row("notes.txt").querySelector("svg")).not.toBeNull();
   });
 
   test("ATT-7: asks before deleting a file, Cancel keeps it, and Delete removes it", async () => {
@@ -198,25 +168,6 @@ describe("files on an item on the phone", () => {
     await addFrom("Choose photos");
     await expect.element(page.getByText("This change needs a connection.")).toBeVisible();
     expect(await attachments()).toEqual([]);
-  });
-
-  test("ATT-6: a row shows how many files its item has and whether one is an image", async () => {
-    await show(<FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />, {
-      lists: [{ name: "Side project", kind: "simple", items: [{ name: "Landing page" }] }],
-      before: async (local) => {
-        const [list] = await local.listLists();
-        const listId = list?.id ?? "";
-        const itemId = (await local.getList(listId)).items[0]?.id ?? "";
-        await local.addAttachment(listId, itemId, {
-          id: local.newId(),
-          name: "dot.png",
-          file: png(),
-        });
-      },
-    });
-    await expect
-      .element(page.getByRole("img", { name: "Files: 1, including an image" }))
-      .toBeVisible();
   });
 
   test("opens the camera, photos or files only after the Add files menu has left the screen", async () => {

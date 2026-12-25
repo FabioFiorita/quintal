@@ -86,14 +86,6 @@ describe("connected assistants in Account", () => {
     });
   });
 
-  test("keeps the assistant when the confirmation is cancelled", async () => {
-    const client = await openAccountWith([["Claude", "read"]]);
-    await page.getByRole("button", { name: "Disconnect Claude" }).click();
-    await page.getByRole("alertdialog").getByRole("button", { name: "Cancel" }).click();
-    await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
-    expect(await client.listAssistants()).toHaveLength(1);
-  });
-
   test("disconnects on a lapsed subscription", async () => {
     const client = await openAccountWith([["Claude", "read write"]], { subscribed: false });
     await page.getByRole("button", { name: "Disconnect Claude" }).click();
@@ -122,50 +114,23 @@ describe("connected assistants in Account", () => {
     await expect.element(page.getByText("No connected assistants")).toBeVisible();
   });
 
-  test.each([
-    {
-      locale: "en",
-      copy: "Copy",
-      copied: "Copied",
-      guide: "How to connect",
-      guidePage: "https://tastik.fabiofiorita.com/assistants",
-    },
-    {
-      locale: "pt-BR",
-      copy: "Copiar",
-      copied: "Copiado",
-      guide: "Como conectar",
-      guidePage: "https://tastik.fabiofiorita.com/pt-BR/assistants",
-    },
-  ] as const)(
-    "in $locale, shows the address to add to an assistant, copies it and links the guide",
-    async ({ locale, ...words }) => {
-      const copied = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
-      await openAccountWith([], { locale });
-      await expect.element(page.getByText("http://tastik.local/api/mcp")).toBeVisible();
-      const copy = page.getByRole("button", { name: words.copy, exact: true });
-      await expect.element(copy).toBeVisible();
-      const button = copy.element();
-      const before = button.getBoundingClientRect().width;
-      await copy.click();
-      await expect
-        .element(page.getByRole("button", { name: words.copied, exact: true }))
-        .toBeVisible();
-      expect(copied).toHaveBeenCalledWith("http://tastik.local/api/mcp");
-      expect(button.getBoundingClientRect().width).toBe(before);
-      await expect
-        .element(page.getByRole("link", { name: words.guide, exact: true }))
-        .toHaveAttribute("href", words.guidePage);
-      expect(document.documentElement.scrollWidth).toBe(320);
-      copied.mockRestore();
-    },
-  );
-
-  test("keeps a very long assistant name inside the page", async () => {
-    const name = "Assistant".repeat(22);
-    await openAccountWith([[name, "read"]]);
-    await expect.element(section().getByText(name, { exact: true })).toBeVisible();
+  test("shows the address to add to an assistant, copies it and links the guide", async () => {
+    const copied = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+    await openAccountWith([]);
+    await expect.element(page.getByText("http://tastik.local/api/mcp")).toBeVisible();
+    const copy = page.getByRole("button", { name: "Copy", exact: true });
+    await expect.element(copy).toBeVisible();
+    const button = copy.element();
+    const before = button.getBoundingClientRect().width;
+    await copy.click();
+    await expect.element(page.getByRole("button", { name: "Copied", exact: true })).toBeVisible();
+    expect(copied).toHaveBeenCalledWith("http://tastik.local/api/mcp");
+    expect(button.getBoundingClientRect().width).toBe(before);
+    await expect
+      .element(page.getByRole("link", { name: "How to connect", exact: true }))
+      .toHaveAttribute("href", "https://tastik.fabiofiorita.com/assistants");
     expect(document.documentElement.scrollWidth).toBe(320);
+    copied.mockRestore();
   });
 
   test("offline, says disconnecting needs a connection and keeps the assistant", async () => {

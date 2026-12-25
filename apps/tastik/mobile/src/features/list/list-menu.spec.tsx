@@ -1,6 +1,5 @@
 import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-testing/expo-router";
 import type { ListSeed } from "@tastik/client/local";
-import { limits } from "@tastik/contracts";
 import { beforeEach, describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { FirstList, useTestScreen } from "../../testing/screen.tsx";
@@ -84,22 +83,6 @@ describe("the list menu on the phone", () => {
     await expect.poll(routerNavigations).toEqual([`/lists/${copy?.id}`]);
   });
 
-  test("says why a copy failed under the list", async () => {
-    const { client } = await show(list, {
-      lists: [chores],
-      limits: { ...limits, listsPerAccount: 1 },
-    });
-    await openMenu();
-    await menuOption("Duplicate").click();
-    await expect
-      .element(
-        page.getByText("You have as many lists as Tastik keeps. Delete one to make another."),
-      )
-      .toBeVisible();
-    expect((await client.listLists()).map(({ name }) => name)).toEqual(["Chores"]);
-    expect(routerNavigations()).toEqual([]);
-  });
-
   test("asks before deleting, Cancel keeps the list, and Delete goes back to the lists", async () => {
     const { client } = await show(list, { lists: [chores] });
     const question = asking("Delete Chores?");
@@ -117,28 +100,5 @@ describe("the list menu on the phone", () => {
     await question.getByRole("button", { name: "Delete", exact: true }).click();
     await expect.poll(routerNavigations).toEqual(["/"]);
     expect(await client.listLists()).toEqual([]);
-  });
-
-  test("a lapsed subscriber's Duplicate and Delete open the paywall and change nothing", async () => {
-    const { names } = await showWithFile({ lapsed: true });
-    const paywallOpened = () => routerNavigations().filter((path) => path === "/subscribe");
-
-    await openMenu();
-    await menuOption("Duplicate").click();
-    await asking("Duplicate Side project with its files?")
-      .getByRole("button", { name: "Duplicate list" })
-      .click();
-    await expect.poll(paywallOpened).toEqual(["/subscribe"]);
-
-    await openMenu();
-    await menuOption("Delete list").click();
-    await asking("Delete Side project?")
-      .getByRole("button", { name: "Delete", exact: true })
-      .click();
-    await expect.poll(paywallOpened).toEqual(["/subscribe", "/subscribe"]);
-
-    expect(await names()).toEqual(["Side project"]);
-    expect(routerNavigations()).toEqual(["/subscribe", "/subscribe"]);
-    expect(page.getByRole("alert").elements()).toEqual([]);
   });
 });

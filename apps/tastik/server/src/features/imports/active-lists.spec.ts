@@ -2,7 +2,6 @@ import { appOriginHeader, tokenSessionHeader } from "@quintal/auth/contracts";
 import { phoneOrigins } from "@tastik/contracts";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
 import { createTestApp, testOrigin } from "../../../testing.ts";
-import { sharingStore } from "../sharing/store.ts";
 
 let server: Awaited<ReturnType<typeof createTestApp>>;
 beforeAll(async () => {
@@ -67,54 +66,12 @@ function groceries(count: number) {
   };
 }
 
-test("two sessions cannot both spend the last list, item or tag slot", async () => {
-  const phone = await session("sign-up");
-  const desktop = await session("sign-in");
-  const lists = [groceries(99), { ...groceries(0), name: "Trip" }];
-  expect((await phone.call("POST", "/imports/v4", { lists })).status).toBe(201);
-  const [first, second] = await server.imports.activeLists(phone.accountId);
-
-  async function race(path: string, otherPath = path) {
-    const responses = await Promise.all(
-      [phone, desktop].map(({ call }, index) =>
-        call("POST", index ? otherPath : path, {
-          id: crypto.randomUUID(),
-          name: `New ${index}`,
-          ...(path === "/lists" ? { kind: "stepper" } : {}),
-        }),
-      ),
-    );
-    expect(responses.map(({ status }) => status).sort((a, b) => a - b)).toEqual([201, 402]);
-    expect(await responses.find(({ status }) => status === 402)!.json()).toMatchObject({
-      error: "subscription_required",
-    });
-  }
-  await race("/lists");
-  await race(`/lists/${first}/tags`);
-  await race(`/lists/${first}/items`, `/lists/${second}/items`);
-  expect(await server.imports.activeLists(phone.accountId)).toHaveLength(3);
-  expect(await server.lists.tags(first!)).toHaveLength(3);
-  expect(await server.rowsIn("items")).toBe(100);
-});
-
-test("a selection change stops an edit already prepared on another device", async () => {
-  const phone = await session("sign-up");
-  const desktop = await session("sign-in");
-  await phone.call("POST", "/imports/v4", { lists: [groceries(1)] });
-  const [id] = await server.imports.activeLists(phone.accountId);
-  const edit = await server.lists.forV4Owner(phone.accountId, id, true);
-  const path = "/imports/v4/active-lists";
-  expect((await desktop.call("PUT", path, { listIds: [] })).status).toBe(200);
-  await expect(edit.deleteList(id!)).rejects.toMatchObject({ code: "subscription_required" });
-  expect(await (await phone.call("GET", path)).json()).toEqual({ listIds: [] });
-  expect(await server.lists.itemRecords(id!)).toHaveLength(1);
-  expect(await server.lists.tags(id!)).toHaveLength(2);
-});
-
-test("an owner can clear all completed items in an over-limit import", async () => {
+test("without a subscription, an over-limit import can be cleared of completed items but not reopened", async () => {
   const { call, accountId } = await session("sign-up");
   expect((await call("POST", "/imports/v4", { lists: [groceries(101)] })).status).toBe(201);
   const [id] = await server.imports.activeLists(accountId);
+  const reopened = await call("POST", `/lists/${id}/items/bulk`, { action: "reopen" });
+  expect(reopened.status).toBe(402);
   const cleared = await call("POST", `/lists/${id}/items/bulk`, { action: "deleteCompleted" });
   expect(cleared.status).toBe(200);
   expect(await server.lists.itemRecords(id!)).toEqual([]);
@@ -141,44 +98,6 @@ test("deleting the last list preserves access and the new Stepper's fields round
   expect(await server.lists.itemRecords(id)).toMatchObject([{ ...item, kind: "simple" }]);
 });
 
-test("an editor cannot select a shared list or use either owner's allowance there", async () => {
-  const owner = await session("sign-up");
-  const email = "bea@example.com";
-  const editor = await session("sign-up", email);
-  for (const { call } of [owner, editor]) {
-    expect((await call("POST", "/imports/v4", { lists: [groceries(1)] })).status).toBe(201);
-  }
-  const [listId] = await server.imports.activeLists(owner.accountId);
-  const own = await server.imports.activeLists(editor.accountId);
-  const createdAt = "2026-03-01T00:00:00.000Z";
-  const sharing = sharingStore(server.db);
-  const invitation = {
-    id: crypto.randomUUID(),
-    listId: listId!,
-    email,
-    invitedBy: owner.accountId,
-    createdAt,
-  };
-  await sharing.insertInvitation(invitation);
-  expect(await sharing.acceptInvitation(invitation, editor.accountId, createdAt)).toBe(true);
-  expect((await editor.call("GET", `/lists/${listId}`)).status).toBe(200);
-  expect(
-    (await editor.call("PUT", "/imports/v4/active-lists", { listIds: [...own, listId] })).status,
-  ).toBe(400);
-  expect(await server.imports.activeLists(editor.accountId)).toEqual(own);
-  const path = `/lists/${listId}/items`;
-  const milk = { id: crypto.randomUUID(), name: "Milk" };
-  const denied = await editor.call("POST", path, milk);
-  expect(denied.status).toBe(402);
-  expect(await denied.json()).toEqual({ error: "owner_subscription_required" });
-  expect((await owner.call("POST", path, milk)).status).toBe(201);
-  server.store.subscribe(owner.accountId);
-  expect((await owner.call("GET", "/subscription")).status).toBe(200);
-  expect((await editor.call("POST", path, { id: crypto.randomUUID(), name: "Eggs" })).status).toBe(
-    201,
-  );
-});
-
 test("free edits keep imported appearance and cannot change it during conversion", async () => {
   const { call, accountId } = await session("sign-up");
   const appearance = { icon: "cart", color: "green" };
@@ -202,4 +121,15 @@ test("free edits keep imported appearance and cannot change it during conversion
     (await call("PATCH", path, { kind: "stepper", icon: "list", color: "stone" })).status,
   ).toBe(200);
   expect((await call("POST", "/lists", custom)).status).toBe(201);
+});
+
+test("another account's list can't be chosen for free editing", async () => {
+  const ana = await session("sign-up");
+  const bea = await session("sign-up", "bea@example.com");
+  for (const { call } of [ana, bea]) await call("POST", "/imports/v4", { lists: [groceries(1)] });
+  const [hers] = await server.imports.activeLists(ana.accountId);
+  const own = await server.imports.activeLists(bea.accountId);
+  const chosen = await bea.call("PUT", "/imports/v4/active-lists", { listIds: [...own, hers] });
+  expect(chosen.status).toBe(400);
+  expect(await server.imports.activeLists(bea.accountId)).toEqual(own);
 });

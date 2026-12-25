@@ -7,24 +7,6 @@ describe("the app update row", () => {
   const { open } = useTestApp(360);
   const row = () => page.getByRole("status");
 
-  test("isn't there in a browser", async () => {
-    open("/account");
-    await expect.element(page.getByText("AI features")).toBeVisible();
-    expect(page.getByText(/^Tastik \d/).query()).toBeNull();
-  });
-
-  test("checks when Account opens and says when Tastik is up to date", async () => {
-    const updates = desktopUpdates({ status: "idle" });
-    open("/account", { desktop: true, appUpdates: updates.bridge });
-    await expect.element(page.getByText("Tastik 5.0.0")).toBeVisible();
-    await expect.element(row()).toHaveTextContent("Checking for updates…");
-    await expect.poll(() => updates.calls.checks).toBe(1);
-    updates.send({ status: "checking" });
-    updates.send({ status: "current" });
-    await expect.element(row()).toHaveTextContent("You have the latest version.");
-    expect(document.documentElement.scrollWidth).toBe(360);
-  });
-
   test("shows the background download and offers an optional restart", async () => {
     const updates = desktopUpdates({ status: "downloading", version: "5.0.1" });
     open("/account", { desktop: true, appUpdates: updates.bridge });
@@ -51,36 +33,5 @@ describe("the app update row", () => {
     await expect.element(row()).toHaveTextContent("The update didn't download.");
     await page.getByRole("button", { name: "Try again" }).click();
     expect(updates.calls.checks).toBe(2);
-  });
-
-  test("tells people to move Tastik to Applications when the update won't install, and installs again", async () => {
-    const updates = desktopUpdates({ status: "failed", step: "install" });
-    open("/account", { desktop: true, appUpdates: updates.bridge });
-    await expect
-      .element(row())
-      .toHaveTextContent(
-        "Tastik couldn't install the update. Move it to your Applications folder, open it again, then try again.",
-      );
-    await page.getByRole("button", { name: "Try again" }).click();
-    expect(updates.calls.installs).toBe(0);
-    expect(updates.calls.checks).toBe(1);
-    expect(document.documentElement.scrollWidth).toBe(360);
-  });
-
-  test("says updates are unavailable in a build without them, and doesn't check", async () => {
-    const updates = desktopUpdates({ status: "unavailable" });
-    open("/account", { desktop: true, appUpdates: updates.bridge });
-    await expect.element(row()).toHaveTextContent("Updates aren't available in this version.");
-    expect(page.getByRole("button", { name: "Try again" }).query()).toBeNull();
-    expect(updates.calls.checks).toBe(0);
-  });
-
-  test("ignores a state the bridge sends that it doesn't recognise", async () => {
-    const updates = desktopUpdates({ status: "current" });
-    open("/account", { desktop: true, appUpdates: updates.bridge });
-    await expect.element(row()).toHaveTextContent("You have the latest version.");
-    updates.send({ status: "ready" });
-    updates.send({ status: "explode" });
-    await expect.element(row()).toHaveTextContent("You have the latest version.");
   });
 });

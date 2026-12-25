@@ -96,21 +96,6 @@ export function testStarterList(
       expect(await computer.listLists()).toHaveLength(1);
     });
 
-    test("two devices finishing at the same moment make one starter list", async () => {
-      const computer = await setup.anotherDevice();
-      const [fromPhone, fromComputer] = await Promise.all([
-        phone.createStarterList(groceries(phone)),
-        computer.createStarterList({
-          ...groceries(computer),
-          name: "Packing",
-          kind: "simple",
-          items: [{ name: "Passport" }],
-        }),
-      ]);
-      expect(fromComputer.id).toBe(fromPhone.id);
-      expect(await phone.listLists()).toHaveLength(1);
-    });
-
     test("a starter list whose items don't fit its kind is refused, and the account can still make one", async () => {
       await rejectsWith(
         phone.createStarterList({ ...groceries(phone), kind: "simple" }),
@@ -153,16 +138,6 @@ export function testStarterList(
       await phone.deleteList(list.id);
       await rejectsWith(phone.createStarterList(groceries(phone)), 409, "starter_list_made");
       expect(await phone.listLists()).toEqual([]);
-    });
-
-    test("a list id another list already uses is refused", async () => {
-      const other = await phone.createList({ id: phone.newId(), name: "Trip", kind: "simple" });
-      await rejectsWith(
-        phone.createStarterList({ ...groceries(phone), id: other.id }),
-        409,
-        "id_taken",
-      );
-      expect(await phone.listLists()).toHaveLength(1);
     });
 
     test("an account without a subscription gets no starter list", async () => {

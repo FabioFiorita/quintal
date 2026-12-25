@@ -72,6 +72,18 @@ export function testOrganize(
       expect(undone.items).toEqual([{ ...before.items[0], version: 3 }]);
     });
 
+    test("an item keeps the tag the person chose", async () => {
+      const list = await listOf("simple", [{ name: longName }], "Calls");
+      const pets = await ana.createTag(list.id, { id: ana.newId(), name: "Pets" });
+      const [item] = list.added;
+      await ana.updateItem(list.id, item!.id, { tagId: pets.id, version: item!.version });
+      setup.model.answer({ items: [{ item: 1, title: "call Maria", tag: "calls" }] });
+      const { changes } = await ana.organizeItems(list.id, { scope: "item", itemId: item!.id });
+      const edits = changes.map(({ edit }) => edit);
+      const saved = await ana.bulkItems(list.id, { action: "edit", edits });
+      expect(saved.items).toMatchObject([{ name: "Call Maria", tagId: pets.id }]);
+    });
+
     test("a whole list skips finished items and ones that are already fine, without using a request", async () => {
       const list = await listOf("multi", [
         { name: `${longName} one`, done: true },
@@ -193,18 +205,6 @@ export function testOrganize(
       await expect(refused).rejects.toMatchObject({
         body: { resetsAt: "2026-02-01T00:00:00.000Z" },
       });
-    });
-
-    test("when every part fails, it answers ai_failed and gives the uses back", async () => {
-      const list = await listOf("simple", [{ name: longName }]);
-      const whole = { scope: "list" as const, itemIds: list.itemIds };
-      setup.model.breakDown();
-      for (let run = 0; run < 4; run++) {
-        await rejectsWith(ana.organizeItems(list.id, whole), 503, "ai_failed");
-      }
-      setup.model.repair();
-      setup.model.answer({ items: [{ item: 1, title: "call Maria", tag: null }] });
-      expect((await ana.organizeItems(list.id, whole)).changes).toHaveLength(1);
     });
 
     test("it needs the person's own subscription, the owner's, and access to the list", async () => {

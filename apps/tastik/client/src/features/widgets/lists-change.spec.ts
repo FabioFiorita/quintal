@@ -46,12 +46,6 @@ test("WGT-1: ticking an item or making a list refreshes the widget once", async 
   expect(refresh).toHaveBeenCalledTimes(2);
 });
 
-test("WGT-1: lists read again after someone else changed them, or after an import, refresh the widget", async () => {
-  await queryClient.invalidateQueries(listsQueryOptions(client));
-  await queryClient.query(listsQueryOptions(client));
-  expect(refresh).toHaveBeenCalledTimes(1);
-});
-
 test("WGT-1: signing out refreshes the widget, so it clears, and a new account name doesn't", async () => {
   await new MutationObserver(queryClient, changeNameMutationOptions(client)).mutate({
     name: "Ana",

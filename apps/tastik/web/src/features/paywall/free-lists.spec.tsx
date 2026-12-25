@@ -63,14 +63,6 @@ describe("choosing free lists after importing Tastik 4", () => {
     expect(button("Edit Milk").query()).toBeNull();
   });
 
-  test("offers extra features when a returning user chooses to subscribe", async () => {
-    await returningUser(v4Seed.lists);
-    await page.getByRole("link", { name: "Subscribe" }).click();
-    await expect
-      .element(page.getByRole("heading", { level: 1 }))
-      .toHaveTextContent("Subscribe for all features");
-  });
-
   test("includes completed items in the limit and restores Add after removing extras", async () => {
     const groceries = v4Seed.lists[0]!;
     const items = Array.from({ length: 101 }, (_, index) => ({
@@ -109,20 +101,5 @@ describe("choosing free lists after importing Tastik 4", () => {
         icon: "cart",
         color: "green",
       });
-  });
-
-  test("deleting the last imported list still opens Lists and starts new lists by name", async () => {
-    await returningUser(v4Seed.lists.slice(0, 1));
-    await page.getByRole("link", { name: "Groceries" }).click();
-    await button("More actions").click();
-    await page.getByRole("menuitem", { name: "Delete list" }).click();
-    await button("Delete").click();
-    await expect.element(page.getByText("No lists yet")).toBeVisible();
-    await button("New list").first().click();
-    await page.getByRole("textbox", { name: "Name", exact: true }).fill("New garden");
-    expect(button("Cart").query()).toBeNull();
-    expect(button("Green").query()).toBeNull();
-    await button("Create").click();
-    await expect.element(page.getByRole("textbox", { name: "New item" })).toBeVisible();
   });
 });

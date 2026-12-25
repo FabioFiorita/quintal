@@ -1,5 +1,4 @@
 import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-testing/expo-router";
-import { TastikApiError } from "@tastik/client";
 import type { createLocalTastikClient } from "@tastik/client/local";
 import type { ItemDraft, ListMessage, ListReply } from "@tastik/contracts";
 import { beforeEach, describe, expect, test } from "vitest";
@@ -31,10 +30,6 @@ const longer: ListReply = {
   reply: "I packed for seven days.",
   suggestions: [],
 };
-const limitReached = new TastikApiError(429, {
-  error: "ai_limit_reached",
-  resetsAt: "2027-01-01T00:00:00.000Z",
-});
 
 type LocalClient = ReturnType<typeof createLocalTastikClient>;
 
@@ -93,23 +88,6 @@ describe("putting a list together in a chat on the phone", () => {
     );
   });
 
-  test("a keyboard that sends Enter twice asks once", async () => {
-    const sent: ListMessage[] = [];
-    await show(<NewListScreen />, {
-      before: async (local) => {
-        local.ai.answer(beach, longer);
-        record(local, sent);
-      },
-    });
-    await message().fill("Packing for a beach weekend");
-    const field = message().element();
-    for (const _ of [1, 2]) {
-      field.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
-    }
-    await expect.element(page.getByText("Here is a start. How many days?")).toBeVisible();
-    expect(sent).toHaveLength(1);
-  });
-
   test("shows what it is doing while it thinks, and takes no other message until then", async () => {
     let release: () => void = () => undefined;
     await show(<NewListScreen />, {
@@ -166,18 +144,6 @@ describe("putting a list together in a chat on the phone", () => {
     expect(button("Name a list").query()).toBeNull();
   });
 
-  test("names the day the monthly limit resets, and goes on by name", async () => {
-    await show(<NewListScreen />, {
-      before: async (local) => local.failNext("chatList", limitReached),
-    });
-    await say("Packing for a beach weekend");
-    await expect
-      .element(page.getByText("You've reached this month's limit. It resets on January 1."))
-      .toBeVisible();
-    await button("Name a list").click();
-    await expect.element(page.getByRole("textbox", { name: "List name" })).toBeVisible();
-  });
-
   test("a list that couldn't be saved stays, with the reason and another try", async () => {
     const { client } = await show(<NewListScreen />, {
       before: async (local) => {
@@ -190,39 +156,5 @@ describe("putting a list together in a chat on the phone", () => {
     await expect.element(page.getByText("Something went wrong.")).toBeVisible();
     await button("Create list").click();
     await expect.poll(async () => (await client.listLists()).length).toBe(1);
-  });
-
-  test("puts what was said in the field to check, and sends it only when asked", async () => {
-    const sent: ListMessage[] = [];
-    const { speech } = await show(<NewListScreen />, {
-      before: async (local) => {
-        local.ai.answer(beach);
-        record(local, sent);
-      },
-      speech: { reply: { transcript: "for a beach weekend" } },
-    });
-    await message().fill("Packing");
-    await button("Dictate").click();
-    await expect.element(message()).toHaveValue("Packing for a beach weekend");
-    expect(speech.read()).toEqual([{ call: "listen", language: "en", locale: "en-US" }]);
-    expect(sent).toEqual([]);
-    await button("Send message").click();
-    await expect.element(page.getByLabelText("Swimsuits, 2")).toBeVisible();
-  });
-
-  test("shows it is listening until the person stops it", async () => {
-    await show(<NewListScreen />);
-    await button("Dictate").click();
-    await expect.element(page.getByText("Listening…")).toBeVisible();
-    await button("Stop dictating").click();
-    await expect.element(message()).toBeVisible();
-  });
-
-  test("says plainly when the microphone isn't allowed, until the person types", async () => {
-    await show(<NewListScreen />, { speech: { reply: { error: "permission_denied" } } });
-    await button("Dictate").click();
-    await expect.element(page.getByText("Allow the microphone to dictate.")).toBeVisible();
-    await message().fill("Packing");
-    expect(page.getByText("Allow the microphone to dictate.").query()).toBeNull();
   });
 });

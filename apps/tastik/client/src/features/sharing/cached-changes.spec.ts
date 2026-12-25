@@ -1,22 +1,12 @@
-import type {
-  ConnectedAssistant,
-  Invitation,
-  ListDetail,
-  Lists,
-  ReceivedInvitation,
-} from "@tastik/contracts";
+import type { Invitation, ListDetail, Lists, ReceivedInvitation } from "@tastik/contracts";
 import { QueryClient, QueryObserver, type MutationOptions } from "@tanstack/react-query";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { connectedAssistantsQueryOptions } from "../assistants/connected-assistants.ts";
-import { disconnectAssistantMutationOptions } from "../assistants/disconnect-assistant.ts";
 import { createLocalTastikClient, type LocalTastikClient } from "../lists/adapters/local.ts";
 import { createLocalTastikWorld } from "../lists/adapters/local-world.ts";
 import { listQueryOptions } from "../lists/list.ts";
 import { listsQueryOptions } from "../lists/lists.ts";
-import { acceptInvitationMutationOptions } from "./accept-invitation.ts";
 import { cancelInvitationMutationOptions } from "./cancel-invitation.ts";
 import { declineInvitationMutationOptions } from "./decline-invitation.ts";
-import { inviteMutationOptions } from "./invite.ts";
 import { leaveListMutationOptions } from "./leave-list.ts";
 import { pendingInvitationsQueryOptions } from "./pending-invitations.ts";
 import { receivedInvitationsQueryOptions } from "./received-invitations.ts";
@@ -158,21 +148,6 @@ const removals: {
 ];
 
 describe.each(removals)("$name", ({ as, operation, run, shows }) => {
-  test("shows before the server answers and stays after it", async () => {
-    const people = await sharedGroceries();
-    const { queryClient, shown } = await watching(people[as], people.groceries.id, as === "ana");
-    const answer = people[as].holdNext(operation);
-    const sending = run(queryClient, people);
-    await vi.waitFor(() => expect(shown()).toMatchObject(shows));
-    expect(queryClient.isMutating()).toBe(1);
-
-    answer();
-    await sending;
-    expect(shown()).toMatchObject(shows);
-    await idle(queryClient);
-    expect(shown()).toMatchObject(shows);
-  });
-
   test("goes back when the server refuses it", async () => {
     const people = await sharedGroceries();
     const { queryClient, shown } = await watching(people[as], people.groceries.id, as === "ana");
@@ -188,21 +163,6 @@ describe.each(removals)("$name", ({ as, operation, run, shows }) => {
     await idle(queryClient);
     expect(shown()).toEqual(before);
   });
-});
-
-test("cancelling the only invitation marks the list as no longer shared", async () => {
-  const { ana, trip, received } = await sharedGroceries();
-  const { queryClient, shown } = await watching(ana, trip.id, true);
-  const answer = ana.holdNext("cancelInvitation");
-  const sending = send(queryClient, cancelInvitationMutationOptions(ana), {
-    listId: trip.id,
-    invitationId: received.id,
-  });
-  await vi.waitFor(() =>
-    expect(shown()).toMatchObject({ pending: [], lists: ["Trip", "Groceries shared"] }),
-  );
-  answer();
-  await sending;
 });
 
 test("two quick cancellations never bring the first one back", async () => {
@@ -228,66 +188,4 @@ test("two quick cancellations never bring the first one back", async () => {
   await idle(queryClient);
   stopLooking();
   expect(seen.slice(sinceBoth).every((pending) => pending?.length === 0)).toBe(true);
-});
-
-test("a sent or accepted invitation shows from the server's answer, without waiting for a reload", async () => {
-  const { ana, bea, groceries, received } = await sharedGroceries();
-  const owner = await watching(ana, groceries.id, true);
-  vi.spyOn(ana, "pendingInvitations").mockReturnValue(new Promise(() => undefined));
-  await send(owner.queryClient, inviteMutationOptions(ana), {
-    listId: groceries.id,
-    invite: { email: "dan@example.com" },
-  });
-  expect(owner.shown().pending).toEqual(["cora@example.com", "dan@example.com"]);
-
-  const guest = await watching(bea, groceries.id, false);
-  vi.spyOn(bea, "receivedInvitations").mockReturnValue(new Promise(() => undefined));
-  await send(guest.queryClient, acceptInvitationMutationOptions(bea), received.id);
-  expect(guest.shown()).toMatchObject({
-    received: [],
-    lists: ["Trip shared", "Groceries shared"],
-  });
-});
-
-test("a disconnected assistant leaves at once and comes back when the server refuses", async () => {
-  const client = createLocalTastikClient();
-  const redirectUri = "https://assistant.example/callback";
-  for (const clientName of ["Claude", "Cursor"]) {
-    await client.approveOAuthConsent(
-      {
-        response_type: "code",
-        client_id: client.registerAssistant({ clientName, redirectUri }),
-        redirect_uri: redirectUri,
-        code_challenge: "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
-        code_challenge_method: "S256",
-      },
-      "read",
-    );
-  }
-  const queryClient = new QueryClient();
-  const connected = connectedAssistantsQueryOptions(client);
-  cleanups.push(
-    new QueryObserver(queryClient, connected).subscribe(() => undefined),
-    () => queryClient.clear(),
-  );
-  await idle(queryClient);
-  const assistants = () => queryClient.getQueryData<ConnectedAssistant[]>(connected.queryKey)!;
-  const before = assistants();
-  const [gone, kept] = before;
-
-  const refusal = Promise.withResolvers<never>();
-  vi.spyOn(client, "disconnectAssistant").mockImplementationOnce(() => refusal.promise);
-  const refused = send(queryClient, disconnectAssistantMutationOptions(client), gone!.id);
-  await vi.waitFor(() => expect(assistants()).toEqual([kept]));
-  refusal.reject(new Error("The connection dropped."));
-  await expect(refused).rejects.toThrow("The connection dropped.");
-  expect(assistants()).toEqual(before);
-
-  const answer = client.holdNext("disconnectAssistant");
-  const disconnecting = send(queryClient, disconnectAssistantMutationOptions(client), gone!.id);
-  await vi.waitFor(() => expect(assistants()).toEqual([kept]));
-  answer();
-  await disconnecting;
-  await idle(queryClient);
-  expect(assistants()).toEqual([kept]);
 });

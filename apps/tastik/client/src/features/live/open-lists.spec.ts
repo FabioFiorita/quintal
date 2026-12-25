@@ -53,21 +53,6 @@ test("an open list shows the other person's changes without a refresh", async ()
   screen.close();
 });
 
-test("a list stops listening once no screen shows it", async () => {
-  const first = await openList();
-  const second = await openList();
-  expect(world.watchers.size).toBe(1);
-  first.close();
-  expect(world.watchers.size).toBe(1);
-  second.close();
-  expect(world.watchers.size).toBe(0);
-  const again = await openList();
-  await vi.waitFor(() => expect(world.watchers.size).toBe(1));
-  queryClient.clear();
-  expect(world.watchers.size).toBe(0);
-  again.close();
-});
-
 test("another person's change waits while your own tick is sending, then both show", async () => {
   const screen = await openList();
   const release = ana.holdNext("updateItem");

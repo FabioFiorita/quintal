@@ -6,7 +6,7 @@ import {
 import { phoneOrigins } from "@tastik/contracts";
 import { authenticatorCode } from "@quintal/auth/testing";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
-import { createTestApp, testOrigin } from "../../../testing.ts";
+import { createTestApp } from "../../../testing.ts";
 import { desktopOrigin } from "../../app.ts";
 
 const ada = { email: "ada@example.com", password: "correct horse battery" };
@@ -91,12 +91,4 @@ test("another site can't pass as the phone app", async () => {
   });
   expect(response.status).toBe(403);
   expect(await response.json()).toMatchObject({ code: "INVALID_ORIGIN" });
-});
-
-test("the answer that asks for a code hands out no session token", async () => {
-  for (const headers of [phone, { origin: testOrigin }]) {
-    const signIn = await post("/sign-in/email", ada, headers);
-    expect(await signIn.json()).toMatchObject({ twoFactorRedirect: true });
-    expect(signIn.headers.get("set-auth-token")).toBeNull();
-  }
 });

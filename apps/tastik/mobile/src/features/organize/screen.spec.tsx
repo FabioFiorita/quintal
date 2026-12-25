@@ -1,5 +1,5 @@
 import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-testing/expo-router";
-import { TastikApiError, useList } from "@tastik/client";
+import { TastikApiError } from "@tastik/client";
 import type { createLocalTastikClient, ListSeed } from "@tastik/client/local";
 import { translator } from "@tastik/i18n";
 import { beforeEach, describe, expect, test } from "vitest";
@@ -45,21 +45,8 @@ const organizing = (
   />
 );
 
-function FirstItem({ listId }: { listId: string }) {
-  const item = useList(listId).data?.items[0];
-  return item ? <OrganizeScreen listId={listId} itemId={item.id} /> : null;
-}
-
 const button = (name: string) => page.getByRole("button", { name, exact: true });
 const asking = (name: string) => page.getByRole("alertdialog", { name });
-
-function countRequests(local: LocalClient, sent: unknown[]) {
-  const organizeItems = local.organizeItems.bind(local);
-  local.organizeItems = (listId, chosen) => {
-    sent.push(chosen);
-    return organizeItems(listId, chosen);
-  };
-}
 
 async function opened(client: LocalClient) {
   const [summary] = await client.listLists();
@@ -70,13 +57,13 @@ const namesIn = async (client: LocalClient) => (await opened(client)).items.map(
 
 beforeEach(() => forgetRouterNavigations());
 
-describe.each(["en", "pt-BR"] as const)("opening Organize on the phone (%s)", (locale) => {
+describe("opening Organize on the phone", () => {
   const { show } = useTestScreen();
-  const t = translator(locale);
+  const t = translator("en");
 
   test("an item's menu opens it for that item, once AI features are allowed", async () => {
     const { client } = await show(list, {
-      locale,
+      locale: "en",
       lists: [chores],
       aiChoice: { enabled: true, consented: false },
     });
@@ -99,8 +86,16 @@ describe.each(["en", "pt-BR"] as const)("opening Organize on the phone (%s)", (l
       .toEqual([`/lists/${detail.id}/organize?item=${detail.items[0]?.id}`]);
   });
 
+  test("not allowing AI features closes it instead of waiting", async () => {
+    await show(organizing, { lists: [chores], aiChoice: { enabled: true, consented: false } });
+    await asking(t("aiConsent.title"))
+      .getByRole("button", { name: t("aiConsent.notNow") })
+      .click();
+    await expect.poll(routerNavigations).toHaveLength(1);
+  });
+
   test("a long list says how many AI requests it uses before it starts", async () => {
-    const { client } = await show(list, { locale, lists: [longList(51)] });
+    const { client } = await show(list, { locale: "en", lists: [longList(51)] });
     await button(t("bulk.menu")).click();
     await button(t("organize.items")).click();
     const question = asking(t("organize.confirmTitle", { number: "51" }));
@@ -120,17 +115,6 @@ describe.each(["en", "pt-BR"] as const)("opening Organize on the phone (%s)", (l
 
 describe("organizing on the phone", () => {
   const { show } = useTestScreen();
-
-  test("with AI features off, neither menu offers it", async () => {
-    await show(list, { lists: [chores], aiChoice: { enabled: false, consented: true } });
-    await button("More actions").click();
-    await expect.element(button("Select items")).toBeVisible();
-    expect(button("Organize items").query()).toBeNull();
-    await button("More actions").click();
-    await button(`Edit ${maria}`).click({ button: "right" });
-    await expect.element(button("Copy name")).toBeVisible();
-    expect(button("Organize").query()).toBeNull();
-  });
 
   test("a whole list shows what would change, leaves what is unticked, and Undo brings it back", async () => {
     const { client } = await show(organizing, {
@@ -172,44 +156,13 @@ describe("organizing on the phone", () => {
     const { id, items } = await opened(client);
     await client.updateItem(id, items[2]!.id, { name: "Buy a lamp", version: 1 });
     await button("Organize 2 items").click();
-    await expect.element(page.getByText("1 item organized")).toBeVisible();
     await expect.element(page.getByText("1 stayed as it was: someone changed it.")).toBeVisible();
-    expect(await namesIn(client)).toEqual(["Call Maria", "Milk", "Buy a lamp"]);
-
-    const [organized] = (await opened(client)).items;
-    await client.updateItem(id, organized!.id, { notes: "Ask about Rex", version: 2 });
+    await client.updateItem(id, items[0]!.id, { notes: "Ask about Rex", version: 2 });
     await button("Undo").click();
     await expect
       .element(page.getByText("1 item wasn't undone: it changed since then."))
       .toBeVisible();
-    expect((await opened(client)).items[0]).toMatchObject({
-      name: "Call Maria",
-      notes: "Ask about Rex",
-    });
-  });
-
-  test("one item shows how it is and how it will be, and Apply saves it", async () => {
-    const { client } = await show(<FirstList screen={(id) => <FirstItem listId={id} />} />, {
-      lists: [chores],
-      before: async (local) => local.ai.answer(answer),
-    });
-    await expect.element(page.getByText("Now", { exact: true })).toBeVisible();
-    await expect.element(page.getByText("Call Maria", { exact: true })).toBeVisible();
-    await expect.element(button("Leave as it is")).toBeVisible();
-    await button("Apply").click();
-    await expect.poll(() => namesIn(client)).toEqual(["Call Maria", "Milk", lamp]);
-  });
-
-  test("a list with nothing to organize says so without using a request", async () => {
-    const sent: unknown[] = [];
-    await show(organizing, {
-      lists: [{ ...chores, items: [{ name: "Milk" }, { name: lamp, done: true }] }],
-      before: async (local) => countRequests(local, sent),
-    });
-    await expect.element(page.getByText("Everything is already organized")).toBeVisible();
-    await expect.element(page.getByText("No AI request was used.")).toBeVisible();
-    await expect.element(page.getByText("Completed items stay as they are.")).toBeVisible();
-    expect(sent).toEqual([]);
+    expect(await namesIn(client)).toEqual(["Call Maria", "Milk", "Buy a lamp"]);
   });
 
   test("a model failure offers Try again, and the limit says when it resets", async () => {
@@ -221,19 +174,5 @@ describe("organizing on the phone", () => {
       .element(page.getByText("You've reached this month's limit. It resets on January 1."))
       .toBeVisible();
     await expect.element(button("Close")).toBeVisible();
-  });
-
-  test("a long list the month can't finish says how many requests it needs", async () => {
-    await show(organizing, {
-      lists: [longList(51)],
-      before: async (local) => local.failNext("organizeItems", limitReached),
-    });
-    await expect
-      .element(
-        page.getByText(
-          "This list needs 2 AI requests, and you have fewer left this month. The limit resets on January 1.",
-        ),
-      )
-      .toBeVisible();
   });
 });

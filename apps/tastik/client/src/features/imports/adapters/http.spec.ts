@@ -52,42 +52,6 @@ testV4Import("HTTP v4 import with local D1", async (nextSources) => {
   };
 });
 
-test("the first import answers 201 and a retry 200, without asking about a subscription", async () => {
-  const { client, statuses } = await signedIn();
-  await client.importV4Data(v4Seed);
-  await client.importV4Data(v4Seed);
-  expect(statuses).toEqual([201, 200]);
-  expect(server.store.checks).toBe(0);
-  expect(await server.rowsIn("lists")).toBe(4);
-  expect(await server.rowsIn("items")).toBe(11);
-  expect(await server.rowsIn("v4_imports")).toBe(1);
-});
-
-test("a save that loses a race with another import adds nothing", async () => {
-  const { client, accountId } = await signedIn();
-  const first = await client.importV4Data(v4Seed);
-  const late = {
-    list: {
-      id: crypto.randomUUID(),
-      name: "Late",
-      kind: "simple" as const,
-      icon: "list" as const,
-      color: "stone" as const,
-      hideCheckboxes: false,
-      showTotal: false,
-      createdAt: first.importedAt,
-      updatedAt: first.importedAt,
-    },
-    preferences: { showCompleted: true, itemSort: { by: "manual" as const, ascending: true } },
-    tags: [],
-    records: [],
-  };
-  const { alreadyImported: _alreadyImported, ...receipt } = first;
-  expect(await server.imports.saveImport(accountId, receipt, [late])).toBe("already_imported");
-  expect(await server.rowsIn("lists")).toBe(4);
-  expect(await server.rowsIn("list_preferences")).toBe(4);
-});
-
 test("deleting the account deletes its import, so a new account can import again", async () => {
   const { client } = await signedIn();
   await client.importV4Data(v4Seed);

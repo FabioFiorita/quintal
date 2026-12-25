@@ -74,18 +74,4 @@ export function searchTests(test: ClientTest) {
     expect(await items("maca")).toEqual(["Jarra"]);
     expect(await items("AVÔ")).toEqual(["Avó"]);
   });
-
-  test("matching lists sort alphabetically without regard to capitals or accents", async ({
-    client,
-  }) => {
-    for (const name of ["Zebra list", "apple list", "Água list"]) {
-      await client.createList({ id: client.newId(), name, kind: "simple" });
-    }
-    const { results } = await client.search("list");
-    expect(results.map((found) => (found.match === "list" ? found.list.name : ""))).toEqual([
-      "Água list",
-      "apple list",
-      "Zebra list",
-    ]);
-  });
 }

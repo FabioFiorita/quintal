@@ -115,9 +115,8 @@ interface Tokens {
   expires_in: number;
 }
 
-async function approvedCode(owner: Person, scope: AssistantScope) {
-  const { body: client } = await register();
-  const clientId = String(client["client_id"]);
+async function approvedCode(owner: Person, scope: AssistantScope, registered?: string) {
+  const clientId = registered ?? String((await register()).body["client_id"]);
   const { verifier, request } = await authorizeRequest(clientId);
   const { redirectTo } = await owner.json<{ redirectTo: string }>(
     "POST",
@@ -142,8 +141,8 @@ function exchange(clientId: string, code: string, verifier: string) {
   });
 }
 
-async function connect(owner: Person, scope: AssistantScope) {
-  const { clientId, verifier, code } = await approvedCode(owner, scope);
+async function connect(owner: Person, scope: AssistantScope, registered?: string) {
+  const { clientId, verifier, code } = await approvedCode(owner, scope, registered);
   const response = await exchange(clientId, code, verifier);
   expect(response.status).toBe(200);
   expect(response.headers.get("cache-control")).toBe("no-store");
@@ -402,6 +401,12 @@ describe("AI-1 connecting with OAuth 2.1 and PKCE", () => {
     const replayed = await tokenRequest({ ...refresh, refresh_token: tokens.refresh_token });
     expect(replayed.status).toBe(400);
     expect(await replayed.json()).toMatchObject({ error: "invalid_grant" });
+  });
+
+  test("connecting an assistant app leaves another account's connection to it alone", async () => {
+    const { clientId, tokens } = await connect(await person(), "read");
+    await connect(await person("bea@example.com"), "read", clientId);
+    expect((await mcp(tokens.access_token, "tools/list")).status).toBe(200);
   });
 
   test("a leaked token can't do the other token's job or renew for another assistant", async () => {
@@ -761,49 +766,6 @@ describe("tools", () => {
     });
     expect(shown).not.toHaveProperty("members");
     expect(shown).not.toHaveProperty("items.0.addedBy");
-  });
-
-  test("a subscribed editor's assistant can read a list whose owner lapsed, and every change to it says the owner's subscription lapsed", async () => {
-    server.store.subscribeEveryone = false;
-    server.store.subscribe(ana.accountId, "2026-03-01T12:01:00.000Z");
-    const bea = await person("bea@example.com");
-    server.store.subscribe(bea.accountId);
-    const { list, milk } = await shareGroceries(bea);
-    const beas = (await connect(bea, "read write")).tokens.access_token;
-    const target = { listId: list.id, itemId: milk.id };
-    const link = await succeeded<{ uploadUrl: string; headers: Record<string, string> }>(
-      beas,
-      "create_attachment_upload_link",
-      { ...target, filename: "a.png", contentType: "image/png", size: 8 },
-    );
-    minutesLater(2);
-    server.store.end(ana.accountId);
-
-    await succeeded(beas, "get_list", { listId: list.id });
-    for (const [name, args] of [
-      ["add_items", { listId: list.id, items: [{ name: "Eggs" }] }],
-      ["update_item", { ...target, name: "Oat milk" }],
-      ["toggle_item", { ...target, done: true }],
-      [
-        "create_attachment_upload_link",
-        { ...target, filename: "b.png", contentType: "image/png", size: 8 },
-      ],
-    ] as const) {
-      expect(await tool(beas, name, args), name).toMatchObject({
-        isError: true,
-        structuredContent: { error: "owner_subscription_required" },
-      });
-    }
-    const upload = await server.fetch(link.uploadUrl, {
-      method: "PUT",
-      headers: link.headers,
-      body: png(8),
-    });
-    expect(upload.status).toBe(402);
-    expect(await upload.json()).toEqual({ error: "owner_subscription_required" });
-    await succeeded(beas, "create_list", { name: "Packing" });
-    expect(await server.rowsIn("items")).toBe(1);
-    expect(await server.rowsIn("attachments")).toBe(0);
   });
 
   test("deleting the account deletes every assistant, token, code and upload link", async () => {

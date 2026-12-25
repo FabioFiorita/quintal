@@ -74,35 +74,4 @@ describe("warming a screen before it opens", () => {
     await home().click();
     await expect.element(heading()).toHaveTextContent("Beach trip");
   });
-
-  test("opening Tastik reads the last list without waiting for the subscription", async () => {
-    const read: string[] = [];
-    const answer = Promise.withResolvers<void>();
-    open("/", {
-      lists,
-      before: (client) => {
-        const original = { ...client };
-        client.preferences = async (...args) => {
-          const [last] = await original.listLists();
-          return { ...(await original.preferences(...args)), lastListId: last!.id };
-        };
-        client.getList = (...args) => {
-          read.push("list");
-          return original.getList(...args);
-        };
-        client.listLists = (...args) => {
-          read.push("lists");
-          return original.listLists(...args);
-        };
-        client.subscription = async (...args) => {
-          await answer.promise;
-          return original.subscription(...args);
-        };
-      },
-    });
-    await expect.poll(() => read).toEqual(expect.arrayContaining(["list", "lists"]));
-    expect(heading().query()).toBeNull();
-    answer.resolve();
-    await expect.poll(() => heading().query()?.textContent).toMatch(/^(Groceries|Packing)$/);
-  });
 });

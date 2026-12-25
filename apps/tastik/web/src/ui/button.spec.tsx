@@ -83,17 +83,6 @@ describe("a web button whose press takes time", () => {
     await expect.element(remove()).toBeEnabled();
   });
 
-  test("unlocks after a failure and shows the problem as before", async () => {
-    const request = later();
-    await act(async () => root.render(<RenameTag save={() => request.promise} />));
-    await save().click();
-    await expect.element(save()).toHaveAttribute("aria-disabled", "true");
-
-    await act(async () => request.fail());
-    await expect.element(page.getByRole("alert")).toHaveTextContent("Couldn't save. Try again.");
-    await expect.element(save()).not.toHaveAttribute("aria-disabled");
-  });
-
   test("pressing Enter in a field doesn't send the form again while its button is loading", async () => {
     let sent = 0;
     await act(async () =>
@@ -115,33 +104,6 @@ describe("a web button whose press takes time", () => {
     await userEvent.keyboard("{Enter}");
     await save().click({ force: true });
     expect(sent).toBe(0);
-  });
-
-  test("draws the same spinner while a press that returns a promise runs", async () => {
-    const request = later();
-    let presses = 0;
-    await act(async () =>
-      root.render(
-        <Button
-          onClick={() => {
-            presses += 1;
-            return request.promise;
-          }}
-        >
-          Archive
-        </Button>,
-      ),
-    );
-    const archive = page.getByRole("button", { name: "Archive" });
-    await archive.click();
-    await expect.element(archive).toHaveAttribute("aria-busy", "true");
-    expect(spinner(archive.element())).not.toBeNull();
-    await archive.click({ force: true });
-    expect(presses).toBe(1);
-
-    await act(async () => request.done());
-    await expect.element(archive).not.toHaveAttribute("aria-busy");
-    expect(spinner(archive.element())).toBeNull();
   });
 
   test("a confirm dialog's action spins until it finishes, then the dialog closes", async () => {

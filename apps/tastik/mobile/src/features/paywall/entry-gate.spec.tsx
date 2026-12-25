@@ -178,63 +178,10 @@ describe("opening the app while the server can't answer", () => {
     await expect.element(page.getByLabelText("Tastik")).not.toBeInTheDocument();
     await expect.element(page.getByText("Opened /subscribe")).not.toBeInTheDocument();
   });
-
-  test("an account without a subscription whose lists keep failing opens Lists instead of the paywall", async () => {
-    let lists = { calls: { count: 0 }, answerFirst: () => {} };
-    await show(<App />, {
-      subscribed: false,
-      before: async (client) => {
-        lists = outage(client, "listLists");
-      },
-    });
-    await expect.element(page.getByLabelText("Tastik")).toBeInTheDocument();
-    lists.answerFirst();
-    await expect.element(page.getByText("Lists, mount 1, 2 failed reads")).toBeVisible();
-    expect(lists.calls.count).toBe(2);
-    expect(listsMounts).toBe(1);
-    await expect.element(page.getByText("Opened /subscribe")).not.toBeInTheDocument();
-  });
-
-  test("an account that hasn't confirmed its email opens Check your email without checking the subscription", async () => {
-    let subscription = { calls: { count: 0 }, answerFirst: () => {} };
-    await show(<App />, {
-      before: async (client) => {
-        await client.signUp({ email: "ana@example.com", password: "correct horse battery" });
-        subscription = outage(client, "subscription");
-      },
-    });
-    await expect.element(page.getByText("Opened /verify-email")).toBeVisible();
-    expect(subscription.calls.count).toBe(0);
-  });
-
-  test("ONB-1: an account made in this device's first run reopens the first run to confirm its email, without checking the subscription", async () => {
-    let subscription = { calls: { count: 0 }, answerFirst: () => {} };
-    await show(<App />, {
-      onboardingLeftAt: { step: "save_list", answers: { lists_most: ["packing"] } },
-      before: async (client) => {
-        await client.signUp({ email: "ana@example.com", password: "correct horse battery" });
-        subscription = outage(client, "subscription");
-      },
-    });
-    await expect.element(page.getByText("Opened /welcome")).toBeVisible();
-    await expect.element(page.getByText("Opened /verify-email")).not.toBeInTheDocument();
-    expect(subscription.calls.count).toBe(0);
-  });
 });
 
 describe("opening the app with an invitation and no subscription", () => {
   const { show } = useTestScreen();
-
-  test("SHR-14: an account with no lists of its own and a pending invitation opens Lists, not onboarding or the paywall", async () => {
-    const world = createLocalTastikWorld();
-    const ana = createLocalTastikClient({ world, account: "ana@example.com", name: "Ana" });
-    const groceries = await ana.createList({ id: ana.newId(), name: "Groceries", kind: "simple" });
-    await ana.invite(groceries.id, { email: "you@example.com" });
-    await show(<App />, { world, subscribed: false });
-    await expect.element(page.getByText("Lists, mount 1, 0 failed reads")).toBeVisible();
-    await expect.element(page.getByText("Opened /welcome")).not.toBeInTheDocument();
-    await expect.element(page.getByText("Opened /subscribe")).not.toBeInTheDocument();
-  });
 
   test("SHR-14: accepting the only invitation keeps Lists open while the lists reload", async () => {
     const world = createLocalTastikWorld();

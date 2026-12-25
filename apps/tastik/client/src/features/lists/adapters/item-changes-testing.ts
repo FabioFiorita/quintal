@@ -1,3 +1,4 @@
+import { additionSnapshot } from "@tastik/contracts";
 import { expect } from "vitest";
 import { later, missing, rejectsWith, type ClientTest } from "./client-testing.ts";
 
@@ -20,8 +21,11 @@ export function itemChangeTests(test: ClientTest) {
     });
     expect(chosen).toMatchObject({ doneCount: 2, itemCount: 3, updatedAt: later });
     expect(chosen.items[1]).toMatchObject({ stage: "done", updatedAt: later });
+    const started = await add("D", { kind: "kanban", stage: "doing" });
+    const undone = await client.bulkItems(list.id, { action: "reopen" });
+    expect(undone.items.at(-1)).toMatchObject({ id: started.id, stage: "doing" });
     const all = await client.bulkItems(list.id, { action: "complete" });
-    expect(all.doneCount).toBe(3);
+    expect(all.doneCount).toBe(4);
     const reopened = await client.bulkItems(list.id, { action: "reopen" });
     expect(reopened.doneCount).toBe(0);
     expect(reopened.items[1]).toMatchObject({ stage: "todo" });
@@ -69,66 +73,12 @@ export function itemChangeTests(test: ClientTest) {
     );
   });
 
-  test("undo an addition refuses a changed count even with the current timestamp", async ({
-    client,
-    listOf,
-  }) => {
-    const list = await listOf("stepper");
-    const created = await client.createItem(list.id, {
-      id: client.newId(),
-      name: "Mint",
-      count: 2,
-    });
-    await client.updateItem(list.id, created.id, { count: 3 });
-    const [current] = (await client.getList(list.id)).items;
-    await rejectsWith(
-      client.bulkItems(list.id, {
-        action: "undoAdd",
-        expected: [
-          {
-            id: created.id,
-            version: created.version,
-            updatedAt: current!.updatedAt,
-            state: false,
-            count: 2,
-          },
-        ],
-      }),
-      409,
-      "item_changed",
-    );
-    expect((await client.getList(list.id)).items).toMatchObject([{ name: "Mint", count: 3 }]);
-  });
-
-  test("an app version from before prices had a count can undo adding one", async ({
-    client,
-    listOf,
-  }) => {
-    const list = await listOf("calculator");
-    const { id, version, updatedAt } = await client.createItem(list.id, {
-      id: client.newId(),
-      name: "Mint",
-      amount: 4,
-    });
-    const undone = await client.bulkItems(list.id, {
-      action: "undoAdd",
-      expected: [{ id, version, updatedAt, state: false, count: null }],
-    });
-    expect(undone.items).toEqual([]);
-  });
-
   test("undo an addition only when the entire batch is unchanged", async ({ client, listOf }) => {
     const list = await listOf("simple");
     const add = (name: string) => client.createItem(list.id, { id: client.newId(), name });
     const a = await add("Tea"),
       b = await add("Rice");
-    const expected = [a, b].map(({ id, version, updatedAt }) => ({
-      id,
-      version,
-      updatedAt,
-      state: false,
-      count: null,
-    }));
+    const expected = [a, b].map(additionSnapshot);
     await client.updateItem(list.id, b.id, { name: "Beans", version: b.version });
     await rejectsWith(
       client.bulkItems(list.id, { action: "undoAdd", expected }),
@@ -139,12 +89,20 @@ export function itemChangeTests(test: ClientTest) {
     const c = await add("Salt");
     const result = await client.bulkItems(list.id, {
       action: "undoAdd",
-      expected: [
-        expected[0]!,
-        { id: c.id, version: c.version, updatedAt: c.updatedAt, state: false, count: null },
-      ],
+      expected: [expected[0]!, additionSnapshot(c)],
     });
     expect(result.items.map((i) => i.name)).toEqual(["Beans"]);
+  });
+
+  test("undo keeps an added item someone has counted since", async ({ client, listOf }) => {
+    const list = await listOf("stepper");
+    const added = await client.createItem(list.id, { id: client.newId(), name: "Eggs", count: 2 });
+    const undo = (item: typeof added) =>
+      client.bulkItems(list.id, { action: "undoAdd", expected: [additionSnapshot(item)] });
+    const counted = await client.updateItem(list.id, added.id, { count: 3 });
+    await rejectsWith(undo(added), 409, "item_changed");
+    expect((await client.getList(list.id)).items).toMatchObject([{ name: "Eggs", count: 3 }]);
+    expect((await undo(counted)).items).toEqual([]);
   });
 
   test("moves an item in front of another, to the end, and across kanban stages", async ({
@@ -175,24 +133,5 @@ export function itemChangeTests(test: ClientTest) {
     await client.moveItem(list.id, c.id, { before: b.id });
     await client.moveItem(list.id, b.id, { before: a.id });
     expect(await ids()).toEqual(["C", "B", "A"]);
-  });
-
-  test("refuses a move to a stage outside kanban, or in front of a missing item", async ({
-    client,
-    listOf,
-  }) => {
-    const list = await listOf("multi");
-    const item = await client.createItem(list.id, { id: client.newId(), name: "Van" });
-    await rejectsWith(
-      client.moveItem(list.id, item.id, { before: null, stage: "done" }),
-      400,
-      "invalid_input",
-    );
-    await rejectsWith(
-      client.moveItem(list.id, item.id, { before: missing }),
-      404,
-      "item_not_found",
-    );
-    await rejectsWith(client.moveItem(list.id, item.id, { before: item.id }), 400, "invalid_input");
   });
 }

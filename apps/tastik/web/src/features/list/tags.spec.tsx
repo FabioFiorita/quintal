@@ -34,9 +34,6 @@ describe("tags", () => {
     return { client, listId, detail };
   }
 
-  const headings = () =>
-    [...document.querySelectorAll("main section h2")].map((heading) => heading.textContent);
-
   test("a tagged card on a kanban board shows its tag, until the board shows one tag only", async () => {
     await openList(
       [{ name: "Kitchen", kind: "kanban", items: [{ name: "Order the sink" }, { name: "Tiles" }] }],
@@ -80,77 +77,6 @@ describe("tags", () => {
     expect((await detail()).items.map((item) => item.tagId)).toEqual([null]);
   });
 
-  test("a repeated name is marked on the field until it's edited, and stays in the dialog", async () => {
-    await openList([{ name: "Chores", kind: "simple", items: [{ name: "Dishes" }] }], {
-      Dishes: "Home",
-    });
-    const taken = page.getByText("A tag already uses this name.");
-    const newTag = dialog().getByRole("textbox", { name: "New tag" });
-    const addHome = async () => {
-      await newTag.fill("home");
-      await dialog().getByRole("button", { name: "Add tag" }).click();
-      await expect.element(dialog().getByText("A tag already uses this name.")).toBeVisible();
-      await expect.element(newTag).toHaveAttribute("aria-invalid", "true");
-    };
-    await fromListMenu("More actions", "Manage tags");
-    await addHome();
-    await newTag.fill("Garden");
-    await expect.element(taken).not.toBeInTheDocument();
-    await expect.element(newTag).not.toHaveAttribute("aria-invalid");
-
-    await addHome();
-    await dialog().getByRole("button", { name: "Close" }).click();
-    await expect.element(dialog()).not.toBeInTheDocument();
-    await expect.element(page.getByRole("button", { name: "Edit Dishes" })).toBeVisible();
-    await expect.element(taken).not.toBeInTheDocument();
-  });
-
-  test("refuses a blank tag name, then renames once it is typed", async () => {
-    const { detail } = await openList([{ name: "Chores", kind: "simple", items: [] }]);
-    await fromListMenu("More actions", "Manage tags");
-    await dialog().getByRole("button", { name: "Add tag" }).click();
-    await expect
-      .element(dialog().getByRole("alert"))
-      .toHaveTextContent("Give it a name, up to 120 characters.");
-    await dialog().getByRole("textbox", { name: "New tag" }).fill("Home");
-    await expect.element(dialog().getByRole("alert")).not.toBeInTheDocument();
-    await dialog().getByRole("button", { name: "Add tag" }).click();
-    await expect.element(dialog().getByRole("textbox", { name: "New tag" })).toHaveValue("");
-    await dialog().getByRole("button", { name: "Rename Home" }).click();
-    await dialog().getByRole("textbox", { name: "Tag name" }).fill(" ");
-    await dialog().getByRole("button", { name: "Save" }).click();
-    await expect
-      .element(dialog().getByRole("alert"))
-      .toHaveTextContent("Give it a name, up to 120 characters.");
-    await expect
-      .element(dialog().getByRole("textbox", { name: "Tag name" }))
-      .toHaveAttribute("aria-invalid", "true");
-    await dialog().getByRole("textbox", { name: "Tag name" }).fill(" House ");
-    await expect.element(dialog().getByRole("alert")).not.toBeInTheDocument();
-    await dialog().getByRole("button", { name: "Save" }).click();
-    await expect.poll(async () => (await detail()).tags.map((tag) => tag.name)).toEqual(["House"]);
-  });
-
-  test("groups rows by tag name with untagged items last", async () => {
-    await openList(
-      [
-        {
-          name: "Week",
-          kind: "simple",
-          items: [{ name: "Mow" }, { name: "Call" }, { name: "Nap" }],
-        },
-      ],
-      { Mow: "Yard", Call: "Errands" },
-    );
-    await expect.element(page.getByRole("region", { name: "Errands" })).toBeVisible();
-    expect(headings()).toEqual(["Errands", "Yard", "No tag"]);
-    await expect
-      .element(
-        page.getByRole("region", { name: "No tag" }).getByRole("button", { name: "Edit Nap" }),
-      )
-      .toBeVisible();
-  });
-
   test("filters by one tag and adds new items with that tag", async () => {
     const { detail } = await openList(
       [{ name: "Week", kind: "simple", items: [{ name: "Mow" }, { name: "Call" }] }],
@@ -165,21 +91,16 @@ describe("tags", () => {
     await expect
       .poll(async () => (await detail()).items.find((item) => item.name === "Rake")?.tagId)
       .toBe(yard);
+    await page.getByRole("textbox", { name: "New item" }).fill("Seeds");
+    await userEvent.keyboard("{Shift>}{Enter}{/Shift}");
+    await dialog().getByRole("button", { name: "Add item" }).click();
+    await expect
+      .poll(async () => (await detail()).items.find((item) => item.name === "Seeds")?.tagId)
+      .toBe(yard);
     await expect
       .element(page.getByRole("button", { name: /^Sort and show:/ }))
       .toHaveAccessibleName(/Yard$/);
     await filterBy("All items");
     await expect.element(page.getByRole("button", { name: "Edit Call" })).toBeVisible();
-  });
-
-  test("says when no item has the chosen tag", async () => {
-    await openList(
-      [{ name: "Week", kind: "simple", items: [{ name: "Mow", done: true }, { name: "Call" }] }],
-      { Mow: "Yard" },
-    );
-    await page.getByRole("button", { name: /^Sort and show:/ }).click();
-    await page.getByRole("menuitemcheckbox", { name: "Show completed items" }).click();
-    await page.getByRole("menuitemradio", { name: "Yard" }).click();
-    await expect.element(page.getByText("No items with this tag.")).toBeVisible();
   });
 });

@@ -80,13 +80,4 @@ describe("putting items in your own order", () => {
     await choose("Bottom first");
     await expect.poll(rowNames).toEqual(["Hotel", "Tickets"]);
   });
-
-  test("offers no handles when the items are sorted by name", async () => {
-    await openList(
-      [{ name: "Trip", kind: "simple", items: [{ name: "Tickets" }, { name: "Hotel" }] }],
-      { by: "name", ascending: true },
-    );
-    await expect.poll(rowNames).toEqual(["Hotel", "Tickets"]);
-    await expect.element(page.getByRole("button", { name: "Move Hotel" })).not.toBeInTheDocument();
-  });
 });

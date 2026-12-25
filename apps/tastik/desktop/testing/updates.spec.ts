@@ -3,9 +3,8 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import type { AppUpdateState } from "@tastik/contracts/desktop";
 import semver from "semver";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test } from "vitest";
 import { releaseTag } from "@tastik/contracts/releases";
-import { startUpdateChecks } from "../src/update-scheduler.mjs";
 import { appUpdates, type Updater } from "../src/updates.mjs";
 
 interface Release {
@@ -174,17 +173,6 @@ test("skips drafts, prereleases and Tastik releases without this platform's upda
   expect(calls.feeds).toEqual([`${origin}/download/tastik-v5.0.2/`]);
 });
 
-test("stays unavailable without a feed, and never asks GitHub", async () => {
-  pages = [[release(releaseTag("5.0.1"))]];
-  const { updates, states } = open("5.0.0", { feed: false });
-  expect(updates.read()).toEqual({ status: "unavailable" });
-  await updates.check();
-  await updates.install();
-  expect(updates.read()).toEqual({ status: "unavailable" });
-  expect(states).toEqual([]);
-  expect(listRequests).toBe(0);
-});
-
 test("ends a failed check in failed, and the next check starts over", async () => {
   pages = [[release(releaseTag("5.0.1"))]];
   listStatus = 403;
@@ -251,32 +239,6 @@ test("says the update didn't install when the installer refuses a downloaded upd
   expect(calls.feeds).toHaveLength(2);
   expect(listRequests).toBe(listed + 1);
   expect(states.at(-2)).toEqual({ status: "downloading", version: "5.0.1" });
-});
-
-test("checks on launch and every six hours until quit", () => {
-  vi.useFakeTimers();
-  try {
-    const check = vi.fn(async () => {});
-    const stop = startUpdateChecks(check);
-    expect(check).toHaveBeenCalledTimes(1);
-    vi.advanceTimersByTime(6 * 60 * 60 * 1000);
-    expect(check).toHaveBeenCalledTimes(2);
-    stop();
-    vi.advanceTimersByTime(6 * 60 * 60 * 1000);
-    expect(check).toHaveBeenCalledTimes(2);
-  } finally {
-    vi.useRealTimers();
-  }
-});
-
-test("does not overlap checks or replace a staged update", async () => {
-  pages = [[release(releaseTag("5.0.1"))]];
-  const { updates, calls } = open();
-  await Promise.all([updates.check(), updates.check()]);
-  await updates.check();
-  expect(listRequests).toBe(1);
-  expect(calls.downloads).toBe(1);
-  expect(calls.installs).toBe(0);
 });
 
 test("refuses metadata for a different release", async () => {

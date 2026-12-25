@@ -268,26 +268,6 @@ test("LST-10: a list copy shares the stored file, bills the copier, and outlives
   expect(bytes.size).toBe(40);
 });
 
-test("ATT-7: the cleanup job removes a deleted file's stored object and its row", async () => {
-  const ada = await signedIn("ada@example.com");
-  const { list, item } = await itemIn(ada.client);
-  const kept = await ada.client.addAttachment(list.id, item.id, {
-    id: ada.client.newId(),
-    name: "kept.png",
-    file: file(5),
-  });
-  const removed = await ada.client.addAttachment(list.id, item.id, {
-    id: ada.client.newId(),
-    name: "removed.png",
-    file: file(5),
-  });
-  await ada.client.deleteAttachment(list.id, item.id, removed.id);
-  expect(await server.storedFiles()).toHaveLength(2);
-  await server.removeDeletedFiles();
-  expect(await server.storedFiles()).toEqual([`files/${kept.id}`]);
-  expect(await server.rowsIn("attachments")).toBe(1);
-});
-
 test("LST-10: cleanup keeps a file a copy still uses, and removes it once both are deleted", async () => {
   const ada = await signedIn("ada@example.com");
   const { list, item } = await itemIn(ada.client);

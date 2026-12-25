@@ -6,7 +6,7 @@ import { useTastikClient } from "../../provider.ts";
 import { settleCachedLists, withListAdded } from "../lists/keys.ts";
 import { receivedInvitationsKey, refreshSharing, sharingChange } from "./keys.ts";
 
-export function acceptInvitationMutationOptions(client: TastikClient) {
+function acceptInvitationMutationOptions(client: TastikClient) {
   return mutationOptions({
     ...sharingChange,
     mutationFn: (invitationId: string) => client.acceptInvitation(invitationId),

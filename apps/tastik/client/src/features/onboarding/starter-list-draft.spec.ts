@@ -73,5 +73,8 @@ describe("the starter list the person edits", () => {
     expect(fitsAnswers(saved, groceries)).toBe(true);
     const packing = starterList({ lists_most: ["packing"], shares_with: ["household"] });
     expect(fitsAnswers(saved, packing)).toBe(false);
+    const counts = starterList({ lists_most: ["counts"], shares_with: ["household"] });
+    expect(counts.kind).toBe(groceries.kind);
+    expect(fitsAnswers(saved, counts)).toBe(false);
   });
 });

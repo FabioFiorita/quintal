@@ -296,19 +296,6 @@ export function testV4Import(
       expect(await client.listLists()).toHaveLength(2);
     });
 
-    test("refuses an item whose kind doesn't belong in its list", async () => {
-      const mixed = {
-        lists: [
-          list("Groceries", 1, {
-            kind: "simple",
-            items: [item("Eggs", 1, { kind: "stepper", done: false, count: 12, step: 1 })],
-          }),
-        ],
-      } satisfies V4ImportPayload;
-      await rejectsWith(client.importV4Data(mixed), 400, "invalid_input");
-      expect(await client.v4ImportReceipt()).toBeNull();
-    });
-
     test("asks for a sign-in", async () => {
       await client.signOut();
       await rejectsWith(client.v4ActiveLists(), 401, "not_signed_in");

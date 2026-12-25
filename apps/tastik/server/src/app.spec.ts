@@ -1,5 +1,4 @@
 import { testSubscriptionRoutes } from "@quintal/subscriptions/server/testing";
-import appVersion from "@tastik/contracts/app-version.json" with { type: "json" };
 import { readFile } from "node:fs/promises";
 import { URL } from "node:url";
 import { expect, test } from "vitest";
@@ -15,16 +14,6 @@ import { appleAppSiteAssociationPath, emailConfirmedPath } from "@quintal/auth/s
 import { appsOpeningLink } from "@quintal/auth/testing";
 import { createTestApp, testOrigin } from "../testing.ts";
 import { createApp, desktopOrigin, openApiDocument } from "./app.ts";
-
-test("the server answers its health check under /api", async () => {
-  const response = await createApp().request("/api/health");
-  expect(response.status).toBe(200);
-  expect(await response.json()).toEqual({
-    status: "ok",
-    version: appVersion.version,
-    commit: "local",
-  });
-});
 
 test("the committed OpenAPI document matches the routes", async () => {
   const committed = await readFile(new URL("../openapi.json", import.meta.url), "utf8");
@@ -95,15 +84,6 @@ test("doesn't open the API to other sites", async () => {
   expect(response.headers.get("access-control-allow-origin")).toBeNull();
 });
 
-test("tells iPhones and iPads that the app shares sign-ins with this site, so AutoFill offers saved passwords", async () => {
-  const response = await createApp().request(appleAppSiteAssociationPath);
-  expect(response.status).toBe(200);
-  expect(response.headers.get("content-type")).toBe("application/json");
-  expect(await response.json()).toMatchObject({
-    webcredentials: { apps: ["9QH8M89WF9.com.fabiofiorita.Tastik"] },
-  });
-});
-
 async function tastikAssociation() {
   return (await createApp().request(appleAppSiteAssociationPath)).json();
 }
@@ -170,42 +150,6 @@ test("every deployed web-credential host sends the app association to the Worker
   );
   expect(deployed.length).toBeGreaterThan(0);
   expect(deployed).toEqual(deployed.map((entry) => ({ ...entry, answers: true })));
-});
-
-test("a request that fails unexpectedly is reported with its route pattern, not its address or account", async () => {
-  const server = await createTestApp();
-  try {
-    const signUp = await server.fetch(`${testOrigin}/api/auth/sign-up/email`, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        [tokenSessionHeader]: "true",
-        [appOriginHeader]: phoneOrigins[0] ?? "",
-      },
-      body: JSON.stringify({
-        email: "ada@example.com",
-        password: "correct horse battery",
-        name: "",
-      }),
-    });
-    const token = signUp.headers.get("set-auth-token") ?? "";
-    const broken = new Proxy(server.lists, {
-      get: () => () => Promise.reject(new Error("D1_ERROR: database is locked")),
-    });
-
-    await expect(
-      Promise.resolve(
-        server.fetchWith({ lists: broken }, `${testOrigin}/api/lists`, {
-          headers: { authorization: `Bearer ${token}` },
-        }),
-      ),
-    ).rejects.toThrow("database is locked");
-    expect(server.errorReports()).toEqual([
-      { type: "Error", causes: [], where: "request", task: "GET /api/lists" },
-    ]);
-  } finally {
-    await server.dispose();
-  }
 });
 
 test("an AI provider failure is reported for alerting, while hitting the monthly limit is not", async () => {

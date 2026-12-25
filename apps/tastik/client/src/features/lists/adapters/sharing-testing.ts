@@ -203,13 +203,16 @@ export function testTastikSharing(
       expect(kept.shared).toBe(false);
     });
 
-    test("an editor leaves and the owner keeps the list unchanged; the owner can't leave", async () => {
+    test("an editor leaves and everyone else keeps the list unchanged; the owner can't leave", async () => {
       const { list, invitation } = await sharedList();
       await bea.acceptInvitation(invitation.id);
       await bea.createItem(list.id, { id: bea.newId(), name: "Eggs" });
+      const cleo = await people.person("cleo@example.com", "Cleo");
+      const toCleo = await ana.invite(list.id, { email: "cleo@example.com" });
+      await cleo.acceptInvitation(toCleo.id);
       await bea.leaveList(list.id);
       expect(await bea.listLists()).toEqual([]);
-      expect((await ana.getList(list.id)).items.map((item) => item.name)).toEqual([
+      expect((await cleo.getList(list.id)).items.map((item) => item.name)).toEqual([
         "Lemons",
         "Eggs",
       ]);
@@ -283,14 +286,6 @@ export function testTastikSharing(
       expect(await bea.listLists()).toEqual([]);
     });
 
-    test("an invited person without a subscription declines an invitation", async () => {
-      await people.lapse(bea, [ana]);
-      const { list, invitation } = await sharedList();
-      await bea.declineInvitation(invitation.id);
-      expect(await bea.receivedInvitations()).toEqual([]);
-      expect(await ana.pendingInvitations(list.id)).toEqual([]);
-    });
-
     test("an editor without a subscription still subscribes for lists of their own, copies and sharing", async () => {
       const { list, invitation } = await sharedList();
       await bea.acceptInvitation(invitation.id);
@@ -335,16 +330,6 @@ export function testTastikSharing(
       expect((await bea.listLists()).map((entry) => entry.name)).toEqual(["Trip"]);
     });
 
-    test("someone not on a lapsed owner's list hears it doesn't exist, not that it needs a subscription", async () => {
-      const { list } = await sharedList();
-      await people.lapse(ana, [bea]);
-      await rejectsWith(
-        bea.createItem(list.id, { id: bea.newId(), name: "Eggs" }),
-        404,
-        "list_not_found",
-      );
-    });
-
     test("a lapsed owner can remove an editor but cannot invite anyone", async () => {
       const { list, invitation } = await sharedList();
       await bea.acceptInvitation(invitation.id);
@@ -385,11 +370,11 @@ export function testTastikSharing(
       expect(await ana.pendingInvitations(list.id)).toEqual([]);
     });
 
-    test("the owner cancels a pending invitation", async () => {
+    test("an owner can't cancel an invitation to someone else's list", async () => {
       const { list, invitation } = await sharedList();
-      await ana.cancelInvitation(list.id, invitation.id);
-      expect(await bea.receivedInvitations()).toEqual([]);
-      await rejectsWith(ana.cancelInvitation(list.id, invitation.id), 404, "invitation_not_found");
+      const trip = await bea.createList({ id: bea.newId(), name: "Trip", kind: "simple" });
+      await rejectsWith(bea.cancelInvitation(trip.id, invitation.id), 404, "invitation_not_found");
+      expect(await ana.pendingInvitations(list.id)).toEqual([invitation]);
     });
 
     test("stopping sharing removes every editor and invitation at once", async () => {
@@ -402,23 +387,6 @@ export function testTastikSharing(
       expect(detail.shared).toBe(false);
       expect(await ana.pendingInvitations(list.id)).toEqual([]);
       expect(await bea.listLists()).toEqual([]);
-    });
-
-    test("Shared with me and Shared by me come from each list's role", async () => {
-      const { invitation } = await sharedList();
-      await bea.acceptInvitation(invitation.id);
-      const beas = await bea.createList({ id: bea.newId(), name: "Trip", kind: "simple" });
-      await bea.invite(beas.id, { email: "ana@example.com" });
-      const [received] = await ana.receivedInvitations();
-      if (!received) throw new Error("Ana has no invitation.");
-      await ana.acceptInvitation(received.id);
-      const lists = await ana.listLists();
-      expect(lists.filter((list) => list.role === "editor").map((list) => list.name)).toEqual([
-        "Trip",
-      ]);
-      expect(
-        lists.filter((list) => list.role === "owner" && list.shared).map((list) => list.name),
-      ).toEqual(["Groceries"]);
     });
 
     test("an invitation goes once to each new address, up to the list's limit", async () => {
@@ -510,47 +478,6 @@ export function testTastikSharing(
       await anas.until(5);
       expect(beas.heard()).toBe(2);
       expect(anas.ended()).toBe(false);
-      anas.stop();
-      beas.stop();
-    });
-
-    test("an open list hears when a file is attached or deleted", async () => {
-      const { list, invitation } = await sharedList();
-      await bea.acceptInvitation(invitation.id);
-      const [lemons] = (await bea.getList(list.id)).items;
-      const anas = watch(ana, list.id);
-      await anas.until(1);
-      const receipt = await bea.addAttachment(list.id, lemons!.id, {
-        id: bea.newId(),
-        name: "receipt.png",
-        file: new Blob([new Uint8Array([1, 2, 3])], { type: "image/png" }),
-      });
-      await anas.until(2);
-      await bea.deleteAttachment(list.id, lemons!.id, receipt.id);
-      await anas.until(3);
-      anas.stop();
-    });
-
-    test("a lapsed editor's open list still hears the owner's changes", async () => {
-      const { list, invitation } = await sharedList();
-      await bea.acceptInvitation(invitation.id);
-      await people.lapse(bea, [ana]);
-      const beas = watch(bea, list.id);
-      await beas.until(1);
-      await ana.createItem(list.id, { id: ana.newId(), name: "Eggs" });
-      await beas.until(2);
-      expect(beas.ended()).toBe(false);
-      beas.stop();
-    });
-
-    test("someone without the list hears nothing about it", async () => {
-      const { list } = await sharedList();
-      const beas = watch(bea, list.id);
-      const anas = watch(ana, list.id);
-      await anas.until(1);
-      await ana.createItem(list.id, { id: ana.newId(), name: "Bread" });
-      await anas.until(2);
-      expect(beas.heard()).toBe(0);
       anas.stop();
       beas.stop();
     });

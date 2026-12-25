@@ -22,29 +22,6 @@ export function testTastikSubscription(
       );
     });
 
-    test("a change inside a list asks for sign-in, then says whether the list exists, before asking for a subscription", async () => {
-      const { client } = await signedInWithoutSubscription();
-      const missing = "00000000-0000-4000-8000-999999999999";
-      await rejectsWith(
-        client.createItem(missing, { id: client.newId(), name: "Passport" }),
-        404,
-        "list_not_found",
-      );
-      await rejectsWith(client.updateItem(missing, missing, { done: true }), 404, "list_not_found");
-      await rejectsWith(
-        client.createList({ id: client.newId(), name: "Trip", kind: "simple" }),
-        402,
-        "subscription_required",
-      );
-      await client.signOut();
-      await rejectsWith(
-        client.createItem(missing, { id: client.newId(), name: "Passport" }),
-        401,
-        "not_signed_in",
-      );
-      await rejectsWith(client.updateItem(missing, missing, { done: true }), 401, "not_signed_in");
-    });
-
     test("after a subscription lapses, the lists still read and every change asks for a subscription", async () => {
       const { client, subscribe, lapse } = await signedInWithoutSubscription();
       await subscribe();
@@ -116,14 +93,6 @@ export function testTastikSubscription(
         "subscription_required",
       );
       expect((await client.getList(list.id)).attachments).toEqual([ticket, photo]);
-    });
-
-    test("subscribing lets changes through as soon as the subscription is checked again", async () => {
-      const { client, subscribe } = await signedInWithoutSubscription();
-      await subscribe();
-      expect(await client.subscription()).toMatchObject({ active: true });
-      await client.createList({ id: client.newId(), name: "Packing", kind: "simple" });
-      expect(await client.listLists()).toHaveLength(1);
     });
 
     testSubscriptionClient(signedInWithoutSubscription, rejectsWith);

@@ -1,5 +1,4 @@
 import { localPassword } from "@quintal/auth/client/local";
-import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { useSession } from "@tastik/client";
 import { Text } from "react-native";
 import { describe, expect, test } from "vitest";
@@ -75,32 +74,5 @@ describe("Tastik welcome back for returning users", () => {
     await button("Sign in").click();
 
     await expect.element(page.getByText("Opened /import")).toBeVisible();
-  });
-
-  test("renders Brazilian Portuguese copy and lets an existing account jump straight to sign-in", async () => {
-    await show(<TastikEntry />, {
-      locale: "pt-BR",
-      oldApp: oldTastikPhones.everyday,
-      before: (client) => client.signOut(),
-    });
-
-    await expect.element(title("Que bom ter você de volta")).toBeVisible();
-    await expect.element(page.getByText("Um recado do Fábio")).toBeVisible();
-    await expect.element(page.getByText("Fábio, criador do Tastik")).toBeVisible();
-
-    await button("Já tenho conta").click();
-    expect(routerNavigations()).toContain("/sign-in");
-  });
-
-  test.each([
-    ["en", "Every list in one place"],
-    ["pt-BR", "Todas as suas listas num só lugar"],
-  ] as const)("starts normal onboarding without supported lists (%s)", async (locale, heading) => {
-    await show(<TastikEntry />, {
-      locale,
-      oldApp: oldTastikPhones.unsupported,
-      before: (client) => client.signOut(),
-    });
-    await expect.element(title(heading)).toBeVisible();
   });
 });

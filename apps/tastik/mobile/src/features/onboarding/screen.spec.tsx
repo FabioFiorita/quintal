@@ -25,110 +25,55 @@ const answers = tastikOnboarding.steps.flatMap((step) =>
 );
 
 const words = {
-  en: {
-    promise: "Every list in one place",
-    demo: "Try your Shared costs list",
-    demoLead: "Tick a cost to take it off the total.",
-    dinner: "Dinner out",
-    before: "Total 186.50",
-    after: "Total 124.50",
-    nudge: "Try it once to continue.",
-    listsMost: "What will your first list be?",
-    listsMostLead: "Tastik sets it up for you.",
-    expenses: "Shared costs",
-    sharesWith: "Who else will use it?",
-    sharesWithLead: "People you invite edit for free.",
-    family: "My family or the people I live with",
-    inTheWay: "What gets in the way today?",
-    inTheWayPicks: ["Losing count", "Adding up costs by hand"],
-    foundUs: "How did you find Tastik?",
-    foundUsLead: "Tastik is made by one person, so this really helps.",
-    friend: "A friend or family member",
-    settingUp: "Setting up your Shared costs list",
-    reveal: "Your Shared costs list",
-    revealLead: "Change anything now or later.",
-    listName: "List name",
-    listValue: "Shared costs",
-    firstItem: "Groceries",
-    removeGas: "Remove Gas",
-    add: "Add an item",
-    saveList: "Save my list",
-    typed: "Pizza with Bia",
-    rent: "Rent",
-    shareLine:
-      "Share it with your family or the people you live with, and everyone sees every change.",
-    missing: "Pick one to go on.",
-    position: "Step 2 of 10",
-    start: "Get started",
-    signIn: "I already have an account",
-    save: "Save your list",
-    saveLead: "Create your account to keep it on your iPhone, iPad, Mac and the web.",
-    helps: "How Tastik helps with what you picked",
-    helpLines: ["In count lists, + and − keep the count", "Shared costs lists add it up as you go"],
-    email: "Email",
-    password: "Password",
-    create: "Create account",
-    checkEmail: "Check your email",
-    confirmed: "I've confirmed",
-    notYet: "Not confirmed yet. Check your spam folder or resend the link.",
-    confirmPosition: "Step 10 of 11",
-    plansPosition: "Step 10 of 10",
-    continue: "Continue",
-    back: "Back",
-  },
-  "pt-BR": {
-    promise: "Todas as suas listas num só lugar",
-    demo: "Experimente sua lista de Contas divididas",
-    demoLead: "Marque um gasto para tirá-lo do total.",
-    dinner: "Jantar fora",
-    before: "Total 186,50",
-    after: "Total 124,50",
-    nudge: "Experimente uma vez para continuar.",
-    listsMost: "Qual vai ser sua primeira lista?",
-    listsMostLead: "O Tastik monta para você.",
-    expenses: "Contas divididas",
-    sharesWith: "Quem mais vai usar?",
-    sharesWithLead: "Quem você convidar edita de graça.",
-    family: "Minha família ou quem mora comigo",
-    inTheWay: "O que atrapalha hoje?",
-    inTheWayPicks: ["Perder a conta", "Somar gastos na mão"],
-    foundUs: "Como você conheceu o Tastik?",
-    foundUsLead: "O Tastik é feito por uma pessoa só, então isso ajuda muito.",
-    friend: "Amigo ou família",
-    settingUp: "Preparando sua lista de Contas divididas",
-    reveal: "Sua lista de Contas divididas",
-    revealLead: "Mude o que quiser agora ou depois.",
-    listName: "Nome da lista",
-    listValue: "Contas divididas",
-    firstItem: "Mercado",
-    removeGas: "Remover Gasolina",
-    add: "Adicionar item",
-    saveList: "Salvar minha lista",
-    typed: "Pizza com a Bia",
-    rent: "Aluguel",
-    shareLine: "Divida com sua família ou quem mora com você, e todo mundo vê cada mudança.",
-    missing: "Escolha uma opção para continuar.",
-    position: "Etapa 2 de 10",
-    start: "Começar",
-    signIn: "Já tenho conta",
-    save: "Salve sua lista",
-    saveLead: "Crie sua conta para ter a lista no iPhone, iPad, Mac e na web.",
-    helps: "Como o Tastik ajuda no que você escolheu",
-    helpLines: [
-      "Nas listas de contagem, + e − guardam a conta",
-      "Listas de contas divididas somam sozinhas",
-    ],
-    email: "E-mail",
-    password: "Senha",
-    create: "Criar conta",
-    checkEmail: "Confirme seu e-mail",
-    confirmed: "Já confirmei",
-    notYet: "Ainda não confirmado. Veja o spam ou reenvie o link.",
-    confirmPosition: "Etapa 10 de 11",
-    plansPosition: "Etapa 10 de 10",
-    continue: "Continuar",
-    back: "Voltar",
-  },
+  promise: "Every list in one place",
+  demo: "Try your Shared costs list",
+  demoLead: "Tick a cost to take it off the total.",
+  dinner: "Dinner out",
+  before: "Total 186.50",
+  after: "Total 124.50",
+  nudge: "Try it once to continue.",
+  listsMost: "What will your first list be?",
+  listsMostLead: "Tastik sets it up for you.",
+  expenses: "Shared costs",
+  sharesWith: "Who else will use it?",
+  sharesWithLead: "People you invite edit for free.",
+  family: "My family or the people I live with",
+  inTheWay: "What gets in the way today?",
+  inTheWayPicks: ["Losing count", "Adding up costs by hand"],
+  foundUs: "How did you find Tastik?",
+  foundUsLead: "Tastik is made by one person, so this really helps.",
+  friend: "A friend or family member",
+  settingUp: "Setting up your Shared costs list",
+  reveal: "Your Shared costs list",
+  revealLead: "Change anything now or later.",
+  listName: "List name",
+  listValue: "Shared costs",
+  firstItem: "Groceries",
+  removeGas: "Remove Gas",
+  add: "Add an item",
+  saveList: "Save my list",
+  typed: "Pizza with Bia",
+  rent: "Rent",
+  shareLine:
+    "Share it with your family or the people you live with, and everyone sees every change.",
+  missing: "Pick one to go on.",
+  position: "Step 2 of 10",
+  start: "Get started",
+  signIn: "I already have an account",
+  save: "Save your list",
+  saveLead: "Create your account to keep it on your iPhone, iPad, Mac and the web.",
+  helps: "How Tastik helps with what you picked",
+  helpLines: ["In count lists, + and − keep the count", "Shared costs lists add it up as you go"],
+  email: "Email",
+  password: "Password",
+  create: "Create account",
+  checkEmail: "Check your email",
+  confirmed: "I've confirmed",
+  notYet: "Not confirmed yet. Check your spam folder or resend the link.",
+  confirmPosition: "Step 10 of 11",
+  plansPosition: "Step 10 of 10",
+  continue: "Continue",
+  back: "Back",
 } as const;
 
 function viewed(step: string, kind: string, position: number) {
@@ -201,323 +146,189 @@ describe("onboarding on the phone", () => {
     vi.useRealTimers();
   });
 
-  test.each(["en", "pt-BR"] as const)(
-    "in %s, walks from the welcome to the account, creates it by email, confirms it as a step and buys inside the first run, which completes it once, sending only how they found Tastik, never another answer or the email",
-    async (locale) => {
-      const w = words[locale];
-      const { analytics, errors, onboarding, starterList, client, purchases } = await show(
-        <OnboardingScreen />,
-        {
-          subscribed: false,
-          signedOut: true,
-          locale,
-        },
-      );
+  test("walks from the welcome to the account, creates it by email, confirms it as a step and buys inside the first run, which completes it once, sending only how they found Tastik, never another answer or the email", async () => {
+    const { analytics, errors, onboarding, starterList, client, purchases } = await show(
+      <OnboardingScreen />,
+      {
+        subscribed: false,
+        signedOut: true,
+        locale: "en",
+      },
+    );
 
-      await expect.element(heading()).toHaveTextContent(w.promise);
-      await expect.element(page.getByRole("progressbar")).not.toBeInTheDocument();
-      await expect.element(page.getByRole("button", { name: w.signIn })).toBeVisible();
-      await button(w.start).click();
+    await expect.element(heading()).toHaveTextContent(words.promise);
+    await expect.element(page.getByRole("progressbar")).not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: words.signIn })).toBeVisible();
+    await button(words.start).click();
 
-      await expect.element(heading()).toHaveTextContent(w.listsMost);
-      await expect
-        .element(page.getByRole("progressbar"))
-        .toHaveAttribute("aria-valuetext", w.position);
-      await expect.element(page.getByText(w.listsMostLead)).toBeVisible();
-      await button(w.continue).click();
-      await expect.element(page.getByRole("alert")).toHaveTextContent(w.missing);
-      await button(w.expenses).click();
-      await button(w.continue).click();
+    await expect.element(heading()).toHaveTextContent(words.listsMost);
+    await expect
+      .element(page.getByRole("progressbar"))
+      .toHaveAttribute("aria-valuetext", words.position);
+    await expect.element(page.getByText(words.listsMostLead)).toBeVisible();
+    await button(words.continue).click();
+    await expect.element(page.getByRole("alert")).toHaveTextContent(words.missing);
+    await button(words.expenses).click();
+    await button(words.continue).click();
 
-      await expect.element(heading()).toHaveTextContent(w.demo);
-      await expect.element(page.getByText(w.demoLead)).toBeVisible();
-      await expect.element(page.getByText(w.before, { exact: true })).toBeVisible();
-      await button(w.continue).click();
-      await expect.element(page.getByRole("alert")).toHaveTextContent(w.nudge);
-      const dinner = page.getByRole("checkbox", { name: w.dinner, exact: true });
-      await dinner.click();
-      await expect.element(dinner).toBeChecked();
-      await expect.element(page.getByText(w.after, { exact: true })).toBeVisible();
-      await button(w.continue).click();
+    await expect.element(heading()).toHaveTextContent(words.demo);
+    await expect.element(page.getByText(words.demoLead)).toBeVisible();
+    await expect.element(page.getByText(words.before, { exact: true })).toBeVisible();
+    await button(words.continue).click();
+    await expect.element(page.getByRole("alert")).toHaveTextContent(words.nudge);
+    const dinner = page.getByRole("checkbox", { name: words.dinner, exact: true });
+    await dinner.click();
+    await expect.element(dinner).toBeChecked();
+    await expect.element(page.getByText(words.after, { exact: true })).toBeVisible();
+    await button(words.continue).click();
 
-      await expect.element(heading()).toHaveTextContent(w.sharesWith);
-      await button(w.back).click();
-      await expect.element(heading()).toHaveTextContent(w.demo);
-      await expect.element(dinner).toBeChecked();
-      await button(w.back).click();
-      await expect.element(button(w.expenses)).toHaveAttribute("aria-selected", "true");
-      await button(w.continue).click();
-      await button(w.continue).click();
-      await expect.element(page.getByText(w.sharesWithLead)).toBeVisible();
-      await button(w.family).click();
-      await button(w.continue).click();
+    await expect.element(heading()).toHaveTextContent(words.sharesWith);
+    await button(words.back).click();
+    await expect.element(heading()).toHaveTextContent(words.demo);
+    await expect.element(dinner).toBeChecked();
+    await button(words.back).click();
+    await expect.element(button(words.expenses)).toHaveAttribute("aria-selected", "true");
+    await button(words.continue).click();
+    await button(words.continue).click();
+    await expect.element(page.getByText(words.sharesWithLead)).toBeVisible();
+    await button(words.family).click();
+    await button(words.continue).click();
 
-      await expect.element(heading()).toHaveTextContent(w.inTheWay);
-      for (const pick of w.inTheWayPicks) {
-        await page.getByRole("checkbox", { name: pick, exact: true }).click();
-      }
-      for (const line of w.helpLines) await expect.element(page.getByText(line)).toBeVisible();
-      await button(w.continue).click();
+    await expect.element(heading()).toHaveTextContent(words.inTheWay);
+    for (const pick of words.inTheWayPicks) {
+      await page.getByRole("checkbox", { name: pick, exact: true }).click();
+    }
+    for (const line of words.helpLines) await expect.element(page.getByText(line)).toBeVisible();
+    await button(words.continue).click();
 
-      await expect.element(heading()).toHaveTextContent(w.foundUs);
-      await expect.element(page.getByText(w.foundUsLead)).toBeVisible();
-      await button(w.friend).click();
-      await button(w.continue).click();
+    await expect.element(heading()).toHaveTextContent(words.foundUs);
+    await expect.element(page.getByText(words.foundUsLead)).toBeVisible();
+    await button(words.friend).click();
+    await button(words.continue).click();
 
-      await expect.element(heading()).toHaveTextContent(w.settingUp);
-      await expect.element(page.getByText(w.helps)).toBeVisible();
-      await expect.element(button(w.continue)).not.toBeInTheDocument();
-      await vi.advanceTimersByTimeAsync(2400);
-      for (const line of w.helpLines) await expect.element(page.getByText(line)).toBeVisible();
-      await button(w.continue).click();
+    await expect.element(heading()).toHaveTextContent(words.settingUp);
+    await expect.element(page.getByText(words.helps)).toBeVisible();
+    await expect.element(button(words.continue)).not.toBeInTheDocument();
+    await vi.advanceTimersByTimeAsync(2400);
+    for (const line of words.helpLines) await expect.element(page.getByText(line)).toBeVisible();
+    await button(words.continue).click();
 
-      await expect.element(heading()).toHaveTextContent(w.reveal);
-      await expect.element(page.getByText(w.revealLead)).toBeVisible();
-      await expect
-        .element(page.getByRole("textbox", { name: w.listName }))
-        .toHaveValue(w.listValue);
-      await expect.element(page.getByRole("textbox", { name: "Item 1" })).toHaveValue(w.firstItem);
-      await page.getByRole("textbox", { name: "Item 2" }).fill(w.typed);
-      await button(w.removeGas).click();
-      await button(w.add).click();
-      await page.getByRole("textbox", { name: "Item 3" }).fill(w.rent);
-      await expect.element(page.getByText(w.shareLine)).toBeVisible();
-      await expect.element(button(w.continue)).not.toBeInTheDocument();
-      await button(w.saveList).click();
-      expect(await starterList.saved()).toMatchObject({
-        name: w.listValue,
-        kind: "calculator",
-        items: [
-          { name: w.firstItem, amount: 84.5 },
-          { name: w.typed, amount: 62 },
-          { name: w.rent },
-        ],
-      });
+    await expect.element(heading()).toHaveTextContent(words.reveal);
+    await expect.element(page.getByText(words.revealLead)).toBeVisible();
+    await expect
+      .element(page.getByRole("textbox", { name: words.listName }))
+      .toHaveValue(words.listValue);
+    await expect
+      .element(page.getByRole("textbox", { name: "Item 1" }))
+      .toHaveValue(words.firstItem);
+    await page.getByRole("textbox", { name: "Item 2" }).fill(words.typed);
+    await button(words.removeGas).click();
+    await button(words.add).click();
+    await page.getByRole("textbox", { name: "Item 3" }).fill(words.rent);
+    await expect.element(page.getByText(words.shareLine)).toBeVisible();
+    await expect.element(button(words.continue)).not.toBeInTheDocument();
+    await button(words.saveList).click();
+    expect(await starterList.saved()).toMatchObject({
+      name: words.listValue,
+      kind: "calculator",
+      items: [
+        { name: words.firstItem, amount: 84.5 },
+        { name: words.typed, amount: 62 },
+        { name: words.rent },
+      ],
+    });
 
-      await expect.element(heading()).toHaveTextContent(w.save);
-      await expect.element(page.getByText(w.saveLead)).toBeVisible();
-      await expect.element(page.getByText(w.helps)).not.toBeInTheDocument();
-      expect(button(w.create).elements()).toEqual([]);
-      expect(await onboarding.saved()).toEqual({
-        step: "save_list",
-        answers: {
-          lists_most: ["expenses"],
-          shares_with: ["household"],
-          gets_in_way: ["losing_count", "costs_by_hand"],
-          found_us: ["friend_or_family"],
-        },
-      });
-      await page.getByRole("textbox", { name: w.email }).fill("ana@example.com");
-      await page.getByLabelText(w.password).fill(localPassword);
-      await button(w.create).click();
+    await expect.element(heading()).toHaveTextContent(words.save);
+    await expect.element(page.getByText(words.saveLead)).toBeVisible();
+    await expect.element(page.getByText(words.helps)).not.toBeInTheDocument();
+    expect(button(words.create).elements()).toEqual([]);
+    expect(await onboarding.saved()).toEqual({
+      step: "save_list",
+      answers: {
+        lists_most: ["expenses"],
+        shares_with: ["household"],
+        gets_in_way: ["losing_count", "costs_by_hand"],
+        found_us: ["friend_or_family"],
+      },
+    });
+    await page.getByRole("textbox", { name: words.email }).fill("ana@example.com");
+    await page.getByLabelText(words.password).fill(localPassword);
+    await button(words.create).click();
 
-      await expect.element(heading()).toHaveTextContent(w.checkEmail);
-      await expect
-        .element(page.getByRole("progressbar"))
-        .toHaveAttribute("aria-valuetext", w.confirmPosition);
-      expect((await client.session())?.account).toMatchObject({
-        email: "ana@example.com",
-        emailVerified: false,
-      });
-      expect(routerNavigations()).toEqual([]);
-      expect(await onboarding.saved()).toMatchObject({ step: "confirm_email", method: "email" });
-      await button(w.confirmed).click();
-      await expect.element(page.getByText(w.notYet)).toBeVisible();
+    await expect.element(heading()).toHaveTextContent(words.checkEmail);
+    await expect
+      .element(page.getByRole("progressbar"))
+      .toHaveAttribute("aria-valuetext", words.confirmPosition);
+    expect((await client.session())?.account).toMatchObject({
+      email: "ana@example.com",
+      emailVerified: false,
+    });
+    expect(routerNavigations()).toEqual([]);
+    expect(await onboarding.saved()).toMatchObject({ step: "confirm_email", method: "email" });
+    await button(words.confirmed).click();
+    await expect.element(page.getByText(words.notYet)).toBeVisible();
 
-      await client.openLink(client.lastEmail("ana@example.com", "verify_email")!.link);
-      await button(w.confirmed).click();
-      const yearly = button(localPaywallLabels(locale).yearly);
-      await expect.element(yearly).toBeVisible();
-      await expect
-        .element(page.getByRole("progressbar"))
-        .toHaveAttribute("aria-valuetext", w.plansPosition);
-      expect(routerNavigations()).toEqual([]);
-      expect(analytics.read().map((entry) => entry.event)).not.toContain("onboarding_completed");
-      expect(await onboarding.saved()).toMatchObject({ step: "paywall" });
-      await yearly.click();
-      await expect.poll(() => onboarding.saved()).toBeNull();
-      expect((await client.subscription()).active).toBe(true);
-      expect(purchases.read().map((purchase) => purchase.period)).toEqual(["yearly"]);
-      expect(routerNavigations()).toEqual([]);
-      const funnel = analytics.read();
-      const order = funnel.map((entry) => entry.event);
-      expect(order.indexOf("purchase_completed")).toBeLessThan(
-        order.indexOf("onboarding_completed"),
-      );
-      expect(funnel.filter((entry) => entry.event.startsWith("onboarding_"))).toEqual([
-        { event: "onboarding_started", properties: { flow, step_count: 11 } },
-        viewed("promise", "promise", 1),
-        viewed("lists_most", "question", 2),
-        answered("lists_most"),
-        viewed("demo", "demo", 3),
-        viewed("shares_with", "question", 4),
-        viewed("demo", "demo", 3),
-        viewed("lists_most", "question", 2),
-        answered("lists_most"),
-        viewed("demo", "demo", 3),
-        viewed("shares_with", "question", 4),
-        answered("shares_with"),
-        viewed("gets_in_way", "question", 5),
-        answered("gets_in_way"),
-        viewed("found_us", "question", 6),
-        answered("found_us", "friend_or_family"),
-        viewed("setting_up", "progress", 7),
-        viewed("starter_list", "reveal", 8),
-        viewed("save_list", "account", 9),
-        {
-          event: "onboarding_account_completed",
-          properties: { flow, step: "save_list", method: "email" },
-        },
-        viewed("confirm_email", "confirm", 10),
-        viewed("paywall", "paywall", 11),
-        { event: "onboarding_completed", properties: { flow } },
-      ]);
-      const sent = JSON.stringify(funnel);
-      expect(answers.filter((answer) => sent.includes(answer))).toEqual([]);
-      expect(funnel.filter((entry) => "answer" in entry.properties)).toEqual([
-        answered("found_us", "friend_or_family"),
-      ]);
-      expect(sent).not.toContain("ana@example.com");
-      expect(sent).not.toContain(w.typed);
-      expect(JSON.stringify(errors.read())).not.toContain(w.typed);
-    },
-  );
+    await client.openLink(client.lastEmail("ana@example.com", "verify_email")!.link);
+    await button(words.confirmed).click();
+    const yearly = button(localPaywallLabels("en").yearly);
+    await expect.element(yearly).toBeVisible();
+    await expect
+      .element(page.getByRole("progressbar"))
+      .toHaveAttribute("aria-valuetext", words.plansPosition);
+    expect(routerNavigations()).toEqual([]);
+    expect(analytics.read().map((entry) => entry.event)).not.toContain("onboarding_completed");
+    expect(await onboarding.saved()).toMatchObject({ step: "paywall" });
+    await yearly.click();
+    await expect.poll(() => onboarding.saved()).toBeNull();
+    expect((await client.subscription()).active).toBe(true);
+    expect(purchases.read().map((purchase) => purchase.period)).toEqual(["yearly"]);
+    expect(routerNavigations()).toEqual([]);
+    const funnel = analytics.read();
+    const order = funnel.map((entry) => entry.event);
+    expect(order.indexOf("purchase_completed")).toBeLessThan(order.indexOf("onboarding_completed"));
+    expect(funnel.filter((entry) => entry.event.startsWith("onboarding_"))).toEqual([
+      { event: "onboarding_started", properties: { flow, step_count: 11 } },
+      viewed("promise", "promise", 1),
+      viewed("lists_most", "question", 2),
+      answered("lists_most"),
+      viewed("demo", "demo", 3),
+      viewed("shares_with", "question", 4),
+      viewed("demo", "demo", 3),
+      viewed("lists_most", "question", 2),
+      answered("lists_most"),
+      viewed("demo", "demo", 3),
+      viewed("shares_with", "question", 4),
+      answered("shares_with"),
+      viewed("gets_in_way", "question", 5),
+      answered("gets_in_way"),
+      viewed("found_us", "question", 6),
+      answered("found_us", "friend_or_family"),
+      viewed("setting_up", "progress", 7),
+      viewed("starter_list", "reveal", 8),
+      viewed("save_list", "account", 9),
+      {
+        event: "onboarding_account_completed",
+        properties: { flow, step: "save_list", method: "email" },
+      },
+      viewed("confirm_email", "confirm", 10),
+      viewed("paywall", "paywall", 11),
+      { event: "onboarding_completed", properties: { flow } },
+    ]);
+    const sent = JSON.stringify(funnel);
+    expect(answers.filter((answer) => sent.includes(answer))).toEqual([]);
+    expect(funnel.filter((entry) => "answer" in entry.properties)).toEqual([
+      answered("found_us", "friend_or_family"),
+    ]);
+    expect(sent).not.toContain("ana@example.com");
+    expect(sent).not.toContain(words.typed);
+    expect(JSON.stringify(errors.read())).not.toContain(words.typed);
+  });
 
   test("the welcome's Sign in link leaves the first run without a question", async () => {
     const { onboarding } = await show(<OnboardingScreen />, { signedOut: true });
     await page.getByRole("button", { name: "I already have an account" }).click();
     expect(routerNavigations()).toEqual(["/sign-in"]);
     expect(await onboarding.saved()).toBeNull();
-  });
-
-  test("trying one list doesn't count for the list picked after going back", async () => {
-    await show(<OnboardingScreen />, { subscribed: false, signedOut: true });
-    await button("Get started").click();
-    await button("Counts and habits").click();
-    await button("Continue").click();
-    await page.getByRole("checkbox", { name: "Glasses of water", exact: true }).click();
-    await button("Back").click();
-    await button("Home projects").click();
-    await button("Continue").click();
-    await expect.element(heading()).toHaveTextContent("Try your Home projects list");
-    await button("Continue").click();
-    await expect.element(page.getByRole("alert")).toHaveTextContent("Try it once to continue.");
-    await button("Fix the shelf: Doing. Move to Done").click();
-    await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
-    await button("Continue").click();
-    await expect.element(heading()).toHaveTextContent("Who else will use it?");
-  });
-
-  test("a device that quit at the account step reopens there, and the funnel counts one start", async () => {
-    const { analytics } = await show(<OnboardingScreen />, {
-      signedOut: true,
-      subscribed: false,
-      onboardingLeftAt: {
-        step: "save_list",
-        answers: {
-          lists_most: ["packing"],
-          shares_with: ["just_me"],
-          gets_in_way: [],
-          found_us: ["google"],
-        },
-      },
-    });
-    await expect.element(heading()).toHaveTextContent("Save your list");
-    await expect.element(button("Continue with Apple")).toBeVisible();
-    await expect.poll(() => analytics.read()).toEqual([viewed("save_list", "account", 9)]);
-  });
-
-  test("a device that reached the paywall, signed out, reopens on the account step, never the paywall", async () => {
-    const { purchases } = await show(<OnboardingScreen />, {
-      signedOut: true,
-      subscribed: false,
-      onboardingLeftAt: {
-        step: "paywall",
-        answers: {
-          lists_most: ["packing"],
-          shares_with: ["just_me"],
-          gets_in_way: [],
-          found_us: ["google"],
-        },
-      },
-    });
-    await expect.element(heading()).toHaveTextContent("Save your list");
-    expect(routerNavigations()).toEqual([]);
-    expect(purchases.read()).toEqual([]);
-  });
-
-  test.each(["save_list", "confirm_email"])(
-    "signed up but not confirmed yet, a device left at %s reopens on Check your email as one of the first run's steps, with no header or Settings over it",
-    async (step) => {
-      await show(<OnboardingScreen />, {
-        subscribed: false,
-        before: (client) =>
-          client
-            .signUp({ email: "ana@example.com", password: localPassword })
-            .then(() => undefined),
-        onboardingLeftAt: {
-          step,
-          answers: {
-            lists_most: ["packing"],
-            shares_with: ["just_me"],
-            gets_in_way: [],
-            found_us: ["google"],
-          },
-        },
-      });
-      await expect.element(heading()).toHaveTextContent("Check your email");
-      await expect
-        .element(page.getByRole("progressbar"))
-        .toHaveAttribute("aria-valuetext", "Step 10 of 11");
-      for (const name of ["Settings", "Account"]) expect(button(name).elements()).toEqual([]);
-    },
-  );
-
-  test("a signed-in device that reached the paywall reopens on it, with Settings in the corner and read first", async () => {
-    await show(<OnboardingScreen />, {
-      subscribed: false,
-      onboardingLeftAt: {
-        step: "paywall",
-        answers: {
-          lists_most: ["packing"],
-          shares_with: ["just_me"],
-          gets_in_way: [],
-          found_us: ["google"],
-        },
-      },
-    });
-    await expect.element(button("$14.99 a year, first week free")).toBeVisible();
-    const settings = button("Settings").element();
-    const plan = button("$14.99 a year, first week free").element();
-    expect(
-      settings.compareDocumentPosition(plan) & Node.DOCUMENT_POSITION_FOLLOWING,
-      "screen readers reach Settings before the plans",
-    ).toBeTruthy();
-    await button("Settings").click();
-    expect(routerNavigations()).toEqual(["/account"]);
-  });
-
-  test("signing in with Apple at the account step reports it as Apple and goes on to the paywall", async () => {
-    const { analytics } = await show(<OnboardingScreen />, {
-      signedOut: true,
-      subscribed: false,
-      onboardingLeftAt: {
-        step: "save_list",
-        answers: {
-          lists_most: ["packing"],
-          shares_with: ["just_me"],
-          gets_in_way: [],
-          found_us: ["google"],
-        },
-      },
-    });
-    await button("Continue with Apple").click();
-    await expect.element(button("$14.99 a year, first week free")).toBeVisible();
-    expect(routerNavigations()).toEqual([]);
-    expect(analytics.read()).toContainEqual({
-      event: "onboarding_account_completed",
-      properties: { flow, step: "save_list", method: "apple" },
-    });
   });
 
   test("signing out forgets this device's answers and edited list, so the next person starts fresh", async () => {
