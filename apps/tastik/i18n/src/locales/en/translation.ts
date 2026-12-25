@@ -463,7 +463,6 @@ export default {
   "account.manage": "Manage",
   "account.assistants": "Assistants",
   "account.legal": "Legal and support",
-  "account.noMailApp": "No email app found. Write to {{email}}.",
   "account.danger": "Danger zone",
   "account.deleteDetail": "Deletes your account and every list in it for good.",
   "list.addHint": "Enter adds the item. Shift+Enter opens it with more details.",

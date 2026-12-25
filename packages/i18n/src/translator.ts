@@ -3,8 +3,6 @@ import { locales, type Locale } from "./locales.ts";
 
 export type Translate = TFunction<"translation">;
 
-type Wording = Readonly<Record<string, string>>;
-
 type AppWording = CustomTypeOptions extends { resources: { translation: infer Words } }
   ? Words
   : unknown;
@@ -14,7 +12,7 @@ type Placeholders<Sentence> = Sentence extends `${string}{{${infer Name}}}${infe
   : never;
 
 export type WordsOfApp<Words> = unknown extends AppWording
-  ? Wording
+  ? { readonly [Key in keyof Words]: string }
   : {
       readonly [Key in keyof Words]: Key extends keyof AppWording
         ? Placeholders<AppWording[Key]> extends Placeholders<Words[Key]>

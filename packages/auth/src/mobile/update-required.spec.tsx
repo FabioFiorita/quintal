@@ -42,6 +42,16 @@ test("says where to update when the App Store link can't open", async () => {
   openURL.mockRestore();
 });
 
+test("a person asked to update can sign out, and the screen stays for the old build", async () => {
+  const { client } = await showUpdateRequired(await askedToUpdate());
+  await page.getByRole("button", { name: "Sign out" }).click();
+  const asked = page.getByRole("alertdialog", { name: "Sign out of you@example.com?" });
+  await asked.getByRole("button", { name: "Sign out" }).click();
+  await vi.waitFor(async () => expect(await client.session()).toBeNull());
+  await expect.element(page.getByRole("button", { name: "Sign out" })).not.toBeInTheDocument();
+  await expect.element(page.getByText("Update Example")).toBeVisible();
+});
+
 test("a person asked to update can delete the account through both confirmations, in Portuguese", async () => {
   const { client } = await showUpdateRequired(await askedToUpdate(), { locale: "pt-BR" });
   await page.getByRole("button", { name: "Apagar conta" }).click();

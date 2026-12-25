@@ -9,20 +9,19 @@ import {
 } from "@quintal/ui/mobile";
 import type { ReactNode } from "react";
 import { View } from "react-native";
-import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
+import type { AccountMutation } from "../client/screen-product.ts";
 import { useVerifyEmail, type SessionCheck } from "../client/verify-email.ts";
-import type { AccountScreenProduct } from "./wording.ts";
+import { useAccountLanguage } from "./language.ts";
 
 export function VerifyEmailScreen({
-  product,
   session,
   resendVerification,
   signOut,
   progress,
 }: VerifyEmailScreenProps) {
-  const t = wordsFor(product);
+  const { t, problemText } = useAccountLanguage();
   const { email, notice, checking, resending, check, resend } = useVerifyEmail(
-    product,
+    problemText,
     session,
     resendVerification,
   );
@@ -80,7 +79,6 @@ function unbrokenAddress(email: string) {
 }
 
 export interface VerifyEmailScreenProps {
-  product: AccountScreenProduct;
   session: SessionCheck;
   resendVerification: AccountMutation<void>;
   signOut: AccountMutation<void>;

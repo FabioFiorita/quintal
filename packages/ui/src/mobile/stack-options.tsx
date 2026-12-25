@@ -50,13 +50,14 @@ export function useNavigationTheme(): Theme {
   return navigationTheme({ dark, colors, base: dark ? DarkTheme : DefaultTheme });
 }
 
-export function useStackOptions({
-  headingFont,
-}: {
-  headingFont: string;
-}): NativeStackNavigationOptions {
+export function useStackOptions(): NativeStackNavigationOptions {
   const { colors } = useNavigationColors();
-  return stackOptions({ headingFont, colors, device: currentDevice() });
+  const headingFont = useCSSVariable("--font-heading");
+  return stackOptions({
+    headingFont: typeof headingFont === "string" ? headingFont : undefined,
+    colors,
+    device: currentDevice(),
+  });
 }
 
 function CloseSheet() {

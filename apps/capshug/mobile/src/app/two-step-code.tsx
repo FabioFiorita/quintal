@@ -1,1 +1,1 @@
-export { TwoStepCodeScreen as default } from "../features/sign-in/screen.tsx";
+export { TwoStepCodeScreen as default } from "../features/account/screens.tsx";

@@ -469,7 +469,6 @@ export default {
   "account.manage": "Gerenciar",
   "account.assistants": "Assistentes",
   "account.legal": "Termos e suporte",
-  "account.noMailApp": "Nenhum app de email encontrado. Escreva para {{email}}.",
   "account.danger": "Zona de perigo",
   "account.deleteDetail": "Apaga sua conta e todas as listas dela para sempre.",
   "list.addHint": "Enter adiciona o item. Shift+Enter abre com mais detalhes.",

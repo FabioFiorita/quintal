@@ -1,8 +1,7 @@
 import type { QueryObserverResult } from "@tanstack/react-query";
 import { useState } from "react";
 import type { Session } from "../contracts/schemas.ts";
-import type { AccountWordingKey } from "../locales/index.ts";
-import type { AccountMutation, ScreenProduct } from "./screen-product.ts";
+import type { AccountMutation } from "./screen-product.ts";
 
 export interface SessionCheck {
   data: Session | null | undefined;
@@ -13,13 +12,12 @@ export interface SessionCheck {
 type Notice = { kind: "notYet" } | { kind: "resent" } | { kind: "problem"; message: string };
 
 export function useVerifyEmail(
-  product: ScreenProduct<AccountWordingKey>,
+  problemText: (error: unknown) => string,
   session: SessionCheck,
   resendVerification: AccountMutation<void>,
 ) {
   const [notice, setNotice] = useState<Notice>();
-  const problem = (error: unknown) =>
-    setNotice({ kind: "problem", message: product.problem(error) });
+  const problem = (error: unknown) => setNotice({ kind: "problem", message: problemText(error) });
 
   function check() {
     if (session.isFetching) return;

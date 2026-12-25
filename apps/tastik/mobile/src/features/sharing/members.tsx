@@ -28,7 +28,7 @@ import {
 } from "../../ui/index.ts";
 import { useLeaveScreenOf } from "../lists/open-list.ts";
 import { changeProblem, problemMessage } from "../lists/problems.ts";
-import { NameForm } from "./display-name.tsx";
+import { NameForm } from "../account/screens.tsx";
 
 export function MembersScreen({ listId }: { listId: string }) {
   const { t } = useLanguage();

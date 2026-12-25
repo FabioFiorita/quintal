@@ -7,9 +7,9 @@ import type {
   SignedInDevice,
 } from "../contracts/schemas.ts";
 import type { AccountMutation } from "../client/screen-product.ts";
+import type { AccountExitOptions } from "./account-exit.tsx";
 import type { AccountSignInMethods } from "./sign-in-methods.tsx";
 import type { TwoStepScreenProps } from "./two-step.tsx";
-import type { AccountScreenProduct } from "./wording.ts";
 
 export type DevicesMutation<Input> = AccountMutation<Input> & {
   isError: boolean;
@@ -22,30 +22,22 @@ export interface SettingsDevices {
   signOutOthers: DevicesMutation<void>;
 }
 
-export interface SettingsApp {
-  product: AccountScreenProduct;
-  locale: string;
-  session: Session | null | undefined;
+export interface SettingsApp extends AccountExitOptions {
   signInMethods: AccountSignInMethods;
   changeName: AccountMutation<ChangeName, Session>;
   changePassword: AccountMutation<ChangePassword>;
   twoStep: Pick<TwoStepScreenProps, "setUpTwoFactor" | "confirmTwoFactor" | "turnOffTwoFactor">;
-  signOut: AccountMutation<void>;
   devices: SettingsDevices;
-  deleteAccount: AccountMutation<void>;
-  deleteNotice?: string | null;
-  deleteAlternative?: { label: string; onPress: () => void };
-  nameDetail?: string;
+  nameDetail?: string | undefined;
   help: HelpLinks;
 }
 
 export interface HelpLinks {
-  support: () => void;
-  rate: () => void;
-  share: () => void;
+  appStoreUrl: string;
+  supportEmail: string;
   privacy: () => void;
   terms: () => void;
-  systemSettings?: () => void;
+  systemSettings?: (() => void) | undefined;
 }
 
 export const settingsRoutes = {

@@ -3,7 +3,6 @@ import { Stack } from "expo-router";
 import { AddMedicineFlow } from "../../../features/ai-add/flow.tsx";
 import { useAccountAiChoice } from "../../../features/ai-add/notice.ts";
 import { useIntegrations } from "../../../integrations/provider.ts";
-import { headingFont } from "../../../ui/font.ts";
 import { useLanguage, useSheets, useStackOptions } from "../../../ui/index.ts";
 
 export const unstable_settings = { anchor: "index" };
@@ -13,7 +12,7 @@ export default function AddMedicineLayout() {
   const { analytics } = useIntegrations();
   const firstScreen =
     useAiChoice(useAccountAiChoice())?.enabled === false ? "add-medicine" : "ai-add";
-  const screenOptions = useStackOptions({ headingFont });
+  const screenOptions = useStackOptions();
   const { firstSheetStep } = useSheets();
   const first = firstSheetStep(t("medicineForm.newTitle"));
   const step = (title: string) => ({ ...first, title, headerLeft: undefined });

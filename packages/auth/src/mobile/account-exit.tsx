@@ -1,33 +1,38 @@
 import { Button, FormScreen, Text } from "@quintal/ui/mobile";
 import { useState } from "react";
 import { Alert, View } from "react-native";
-import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
-import type { AccountScreenProduct } from "./wording.ts";
+import type { AccountMutation } from "../client/screen-product.ts";
+import type { Session } from "../contracts/schemas.ts";
+import { useAccountLanguage } from "./language.ts";
 
-export interface AccountExitOptions {
-  product: AccountScreenProduct;
-  email: string;
-  signOut: AccountMutation<void>;
-  deleteAccount: AccountMutation<void>;
+export interface DeleteChoices {
   deleteNotice?: string | null;
   deleteAlternative?: { label: string; onPress: () => void };
 }
 
+export interface AccountExitOptions extends DeleteChoices {
+  session: Session | null | undefined;
+  signOut: AccountMutation<void>;
+  signOutDetail?: (() => string) | undefined;
+  deleteAccount: AccountMutation<void>;
+}
+
 export function useAccountExit({
-  product,
-  email,
+  session,
   signOut,
+  signOutDetail,
   deleteAccount,
   deleteNotice,
   deleteAlternative,
 }: AccountExitOptions) {
-  const t = wordsFor(product);
+  const email = session?.account.email ?? "";
+  const { t, problemText } = useAccountLanguage();
   const [problem, setProblem] = useState<string>();
   const [deleting, setDeleting] = useState(false);
-  const onError = (error: unknown) => setProblem(product.problem(error));
+  const onError = (error: unknown) => setProblem(problemText(error));
 
   function confirmSignOut() {
-    Alert.alert(t("signOut.confirm", { email }), t("signOut.detail"), [
+    Alert.alert(t("signOut.confirm", { email }), signOutDetail?.() ?? t("signOut.detail"), [
       { text: t("account.cancel"), style: "cancel" },
       { text: t("account.signOut"), style: "destructive", onPress: () => signOut.mutate() },
     ]);
@@ -85,14 +90,8 @@ export function useAccountExit({
 
 export type AccountExit = ReturnType<typeof useAccountExit>;
 
-export function AccountExitActions({
-  product,
-  exit,
-}: {
-  product: AccountScreenProduct;
-  exit: AccountExit;
-}) {
-  const t = wordsFor(product);
+export function AccountExitActions({ exit }: { exit: AccountExit }) {
+  const { t } = useAccountLanguage();
   return (
     <View className="gap-3">
       <Button kind="secondary" label={t("account.signOut")} onPress={exit.confirmSignOut} />

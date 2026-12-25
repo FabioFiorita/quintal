@@ -1,3 +1,4 @@
+import { routerNavigations, setRouterHistory } from "@quintal/mobile-testing/expo-router";
 import { screenReaderAnnouncements } from "@quintal/mobile-testing/react-native";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
@@ -9,8 +10,7 @@ import {
 } from "../client/adapters/local.ts";
 import type { AccountClient } from "../client/account.ts";
 import type { SocialProvider } from "../contracts/schemas.ts";
-import { AppleSignInUnfinished } from "../native-sign-in/native-sign-in.ts";
-import type { SocialCredential } from "./sign-in.tsx";
+import { AppleSignInUnfinished, type SocialCredential } from "../native-sign-in/native-sign-in.ts";
 import { useAccountTestScreen } from "./testing/screen.tsx";
 
 async function turnOnTwoStep(client: AccountClient) {
@@ -19,7 +19,7 @@ async function turnOnTwoStep(client: AccountClient) {
 }
 
 describe("sign-in on the phone", () => {
-  const { showSignIn, showForgotPassword } = useAccountTestScreen();
+  const { showSignIn } = useAccountTestScreen();
 
   async function signIn(
     password: string,
@@ -40,10 +40,10 @@ describe("sign-in on the phone", () => {
   }
 
   test("asks for the authenticator code after the password when two-step is on", async () => {
-    const { client, signedIn, steps, showNextStep } = await showSignIn({ before: turnOnTwoStep });
+    const { client, signedIn, showTwoStepCode } = await showSignIn({ before: turnOnTwoStep });
     await signIn(localPassword);
-    await expect.poll(() => steps).toEqual([{ screen: "two-step-code" }]);
-    showNextStep();
+    await expect.poll(() => routerNavigations()).toEqual(["/two-step-code"]);
+    showTwoStepCode();
     await expect.element(page.getByRole("heading")).toHaveTextContent("Two-step sign-in");
     expect(await client.session()).toBeNull();
     await enterCode("000000");
@@ -77,11 +77,11 @@ describe("sign-in on the phone", () => {
   });
 
   test("signs in and reports it once", async () => {
-    const { client, signedIn, steps } = await showSignIn();
+    const { client, signedIn } = await showSignIn();
     await signIn(localPassword);
     await expect.poll(() => client.session()).not.toBeNull();
     expect(signedIn).toEqual(["signed_in"]);
-    expect(steps).toEqual([]);
+    expect(routerNavigations()).toEqual([]);
   });
 
   test("shows an email that already has an account under the email field", async () => {
@@ -97,11 +97,13 @@ describe("sign-in on the phone", () => {
   });
 
   test("opens the reset screen with the email already typed", async () => {
-    const { steps, showNextStep } = await showSignIn();
+    const { showForgotPassword } = await showSignIn();
     await page.getByRole("textbox", { name: "Email" }).fill(" you@example.com ");
     await page.getByText("Forgot password?").click();
-    expect(steps).toEqual([{ screen: "forgot-password", email: "you@example.com" }]);
-    showNextStep();
+    const params = { email: "you@example.com" };
+    expect(routerNavigations()).toEqual([{ pathname: "/forgot-password", params }]);
+    setRouterHistory({ params });
+    showForgotPassword();
     await expect.element(page.getByRole("heading")).toHaveTextContent("Reset your password");
     await expect
       .element(page.getByRole("textbox", { name: "Email" }))
@@ -110,7 +112,8 @@ describe("sign-in on the phone", () => {
   });
 
   test("emails a reset link and says where it went", async () => {
-    await showForgotPassword();
+    const { showForgotPassword } = await showSignIn();
+    showForgotPassword();
     await expect.element(page.getByRole("heading")).toHaveTextContent("Reset your password");
     await page.getByRole("button", { name: "Email me a link" }).click();
     await expect
@@ -154,7 +157,7 @@ describe("sign-in on the phone", () => {
       const asked: SocialProvider[] = [];
       return {
         asked,
-        social: {
+        nativeSignIn: {
           providers: ["apple", "google"] as const,
           credential: async (provider: SocialProvider) => {
             asked.push(provider);
@@ -170,8 +173,8 @@ describe("sign-in on the phone", () => {
     });
 
     test("signs in with Apple's Hide My Email and reports it once", async () => {
-      const { social } = providers(signedInAs);
-      const { client, signedIn } = await showSignIn({ social });
+      const { nativeSignIn } = providers(signedInAs);
+      const { client, signedIn } = await showSignIn({ nativeSignIn });
       await page.getByRole("button", { name: "Continue with Apple" }).click();
       await expect.poll(() => signedIn).toEqual(["signed_in"]);
       expect((await client.session())?.account).toMatchObject({
@@ -182,8 +185,12 @@ describe("sign-in on the phone", () => {
     });
 
     test("signs in with Google, in Portuguese", async () => {
-      const { social, asked } = providers(signedInAs);
-      const { client, signedIn, started } = await showSignIn({ social, locale: "pt-BR" });
+      const { nativeSignIn, asked } = providers(signedInAs);
+      const { client, signedIn, started } = await showSignIn({
+        nativeSignIn,
+        startIn: "signIn",
+        locale: "pt-BR",
+      });
       await page.getByRole("button", { name: "Continuar com o Google" }).click();
       await expect.poll(() => signedIn).toEqual(["signed_in"]);
       expect(asked).toEqual(["google"]);
@@ -193,13 +200,13 @@ describe("sign-in on the phone", () => {
 
     test("locks Apple, Google and Sign in with Apple working from the tap, and keeps them locked once signed in", async () => {
       let answer: (credential: SocialCredential | null) => void = () => undefined;
-      const { social } = providers(
+      const { nativeSignIn } = providers(
         () =>
           new Promise((resolve) => {
             answer = resolve;
           }),
       );
-      const { signedIn } = await showSignIn({ social });
+      const { signedIn } = await showSignIn({ nativeSignIn, startIn: "signIn" });
       const apple = page.getByRole("button", { name: "Continue with Apple" });
       const google = page.getByRole("button", { name: "Continue with Google" });
       const submit = page.getByRole("button", { name: "Sign in", exact: true });
@@ -218,8 +225,8 @@ describe("sign-in on the phone", () => {
 
     test("stays quiet when the person cancels, and lets them try again", async () => {
       let answer: SocialCredential | null = null;
-      const { social, asked } = providers(async () => answer);
-      const { signedIn } = await showSignIn({ social });
+      const { nativeSignIn, asked } = providers(async () => answer);
+      const { signedIn } = await showSignIn({ nativeSignIn });
       const apple = page.getByRole("button", { name: "Continue with Apple" });
       await apple.click();
       await expect.poll(() => asked).toEqual(["apple"]);
@@ -232,10 +239,10 @@ describe("sign-in on the phone", () => {
     });
 
     test("says to check the Apple Account when Apple's sign-in doesn't finish", async () => {
-      const { social } = providers(async () => {
+      const { nativeSignIn } = providers(async () => {
         throw new AppleSignInUnfinished();
       });
-      const { signedIn } = await showSignIn({ social });
+      const { signedIn } = await showSignIn({ nativeSignIn });
       await page.getByRole("button", { name: "Continue with Apple" }).click();
       await expect
         .element(page.getByRole("alert"))
@@ -246,8 +253,8 @@ describe("sign-in on the phone", () => {
     });
 
     test("says when the sign-in doesn't go through", async () => {
-      const { social } = providers(async () => ({ idToken: "not-a-token" }));
-      const { client, signedIn } = await showSignIn({ social });
+      const { nativeSignIn } = providers(async () => ({ idToken: "not-a-token" }));
+      const { client, signedIn } = await showSignIn({ nativeSignIn });
       await page.getByRole("button", { name: "Continue with Google" }).click();
       await expect
         .element(page.getByRole("alert"))
@@ -278,9 +285,9 @@ describe("sign-in on the phone", () => {
       test.each(["Apple", "Google", "email"] as const)(
         "%s starts nothing until the box is ticked, says so on screen and to screen readers, then creates the account",
         async (way) => {
-          const { social, asked } = providers(signedInAs);
+          const { nativeSignIn, asked } = providers(signedInAs);
           const { client, signedIn, started } = await showSignIn({
-            social,
+            nativeSignIn,
             startIn: "signUp",
             agreement,
           });
@@ -309,8 +316,8 @@ describe("sign-in on the phone", () => {
       );
 
       test("signing in shows no box and needs none", async () => {
-        const { social } = providers(signedInAs);
-        const { signedIn } = await showSignIn({ social, startIn: "signUp", agreement });
+        const { nativeSignIn } = providers(signedInAs);
+        const { signedIn } = await showSignIn({ nativeSignIn, startIn: "signUp", agreement });
         await page.getByRole("button", { name: "I already have an account" }).click();
         await expect.element(agree()).not.toBeInTheDocument();
         await expect

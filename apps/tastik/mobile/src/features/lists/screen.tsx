@@ -1,3 +1,4 @@
+import { AccountButton } from "@quintal/auth/mobile";
 import {
   sortedLists,
   useIsOffline,
@@ -25,7 +26,6 @@ import {
   useWhenReady,
   useWideScreen,
 } from "../../ui/index.ts";
-import { AccountButton } from "../account/button.tsx";
 import { NotSavedYet, OfflineNote } from "../offline/note.tsx";
 import { useMadeStarterList } from "../onboarding/made-list.ts";
 import { ReadOnlyNote } from "../paywall/read-only-note.tsx";

@@ -24,11 +24,10 @@ import { EntryGate } from "../features/paywall/entry-gate.tsx";
 import { OpenPaywallOnRefusal } from "../features/paywall/open-on-refusal.tsx";
 import { AskForReview } from "../features/review-prompt/ask-for-review.tsx";
 import { UnexpectedErrorScreen } from "../features/unexpected-error/screen.tsx";
-import { UpdateRequiredScreen } from "../features/update-required/screen.tsx";
+import { UpdateRequiredScreen } from "../features/account/screens.tsx";
 import { OpenRequestedPages } from "../features/widgets/open-requested-pages.tsx";
 import { startWidgets } from "../features/widgets/start.ts";
 import { startClient } from "../server.ts";
-import { fontFamily } from "../ui/font.ts";
 import {
   AppRoot,
   KeepFirstScreenUnder,
@@ -80,7 +79,7 @@ function Navigator() {
   const session = useSession();
   const signedIn = session.data != null;
   const verified = session.data?.account.emailVerified === true;
-  const screenOptions = useStackOptions({ headingFont: fontFamily });
+  const screenOptions = useStackOptions();
   const { screenLayout, sheet, sheetOnTablet } = useSheets();
   const wide = useWideScreen();
   if (session.isPending) return <Loading label={t("app.title")} />;

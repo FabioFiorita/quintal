@@ -2,7 +2,7 @@ import { useSession } from "@tastik/client";
 import type { ComponentProps } from "react";
 import { LoadingWhile, useLanguage } from "../../ui/index.ts";
 import { useEntry } from "../paywall/entry-gate.tsx";
-import { CreateAccountForm } from "../sign-in/screen.tsx";
+import { CreateAccountForm } from "../account/screens.tsx";
 
 type FormProps = ComponentProps<typeof CreateAccountForm>;
 

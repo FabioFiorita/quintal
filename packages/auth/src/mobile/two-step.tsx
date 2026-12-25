@@ -9,14 +9,13 @@ import type {
   TwoFactorCode,
   TwoFactorSetup,
 } from "../contracts/schemas.ts";
-import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
+import type { AccountMutation } from "../client/screen-product.ts";
 import { useCreatePassword } from "./sign-in-methods.tsx";
-import type { AccountScreenProduct } from "./wording.ts";
+import { useAccountLanguage } from "./language.ts";
 
 type Step = "status" | "password" | "add" | "backup";
 
 export function TwoStepScreen({
-  product,
   session,
   setUpTwoFactor,
   confirmTwoFactor,
@@ -24,10 +23,9 @@ export function TwoStepScreen({
   password: passwordMethod,
   onDone,
 }: TwoStepScreenProps) {
-  const t = wordsFor(product);
+  const { t, problemText } = useAccountLanguage();
   const enabled = session?.account.twoFactorEnabled ?? false;
   const createPassword = useCreatePassword({
-    product,
     email: session?.account.email ?? "",
     addPassword: passwordMethod.addPassword,
   });
@@ -36,7 +34,7 @@ export function TwoStepScreen({
   const [code, setCode] = useState("");
   const [setup, setSetup] = useState<TwoFactorSetup>();
   const [problem, setProblem] = useState<string>();
-  const onError = (error: unknown) => setProblem(product.problem(error));
+  const onError = (error: unknown) => setProblem(problemText(error));
   const showingBackupCodes = step === "backup";
   const allowLeaving = usePreventRemove(step !== "status", () => {
     const back = previousStep[step];
@@ -181,7 +179,6 @@ function authenticatorKey(link: string) {
 }
 
 export interface TwoStepScreenProps {
-  product: AccountScreenProduct;
   session: Session | null | undefined;
   setUpTwoFactor: AccountMutation<PasswordCheck, TwoFactorSetup>;
   confirmTwoFactor: AccountMutation<TwoFactorCode, Session>;

@@ -1,7 +1,7 @@
-import { CapshugOfflineError, refusal } from "@capshug/client";
+import { refusal } from "@capshug/client";
 import { limits, scheduleErrorCodes, type ScheduleErrorCode } from "@capshug/contracts";
 import type { Translate } from "@capshug/i18n";
-import { problemMessage as accountProblem } from "../account/problems.ts";
+import { problemMessage as sharedProblem } from "../account/problems.ts";
 
 export function scheduleProblem(t: Translate, code: ScheduleErrorCode): string {
   return code === "schedule_every_too_large"
@@ -13,7 +13,6 @@ const isScheduleCode = (code: string): code is ScheduleErrorCode =>
   (scheduleErrorCodes as readonly string[]).includes(code);
 
 export function problemMessage(t: Translate, error: unknown): string {
-  if (error instanceof CapshugOfflineError) return t("medicines.needsConnection");
   const code = refusal(error)?.error;
   if (code !== undefined && isScheduleCode(code)) return scheduleProblem(t, code);
   switch (code) {
@@ -32,7 +31,7 @@ export function problemMessage(t: Translate, error: unknown): string {
     case "course_end_needs_stock":
       return t("medicines.needsStock");
     default:
-      return accountProblem(t, error);
+      return sharedProblem(t, error);
   }
 }
 

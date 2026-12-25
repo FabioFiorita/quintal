@@ -5,6 +5,7 @@ export {
   CapshugOfflineError,
   refusal,
   refusedWith,
+  capshug,
   useCapshugClient,
 } from "./product.ts";
 export type { CapshugClient } from "./client.ts";
@@ -108,26 +109,14 @@ export const {
   sessionQueryOptions,
   signOutMutationOptions,
   subscriptionQueryOptions,
-  useAddSignInMethod,
-  useChangeName,
-  useChangePassword,
-  useConfirmTwoFactor,
-  useDeleteAccount,
+
   useNewId,
   useRefreshSubscription,
-  useRequestPasswordReset,
-  useResendVerification,
+
   useSession,
-  useSetUpTwoFactor,
-  useSignedInDevices,
+
   useSignIn,
-  useSignInMethods,
-  useSignInWithIdToken,
-  useSignOutDevice,
-  useSignOutOtherDevices,
-  useSignUp,
+
   useSubscription,
   useSubscriptionManagement,
-  useTurnOffTwoFactor,
-  useVerifyTwoFactor,
 } = capshug;

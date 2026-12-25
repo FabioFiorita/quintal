@@ -3,12 +3,11 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 import { changeNameSchema, type ChangeName, type Session } from "../contracts/schemas.ts";
-import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
+import type { AccountMutation } from "../client/screen-product.ts";
 import type { SettingsApp } from "./settings-app.ts";
-import type { AccountScreenProduct } from "./wording.ts";
+import { useAccountLanguage } from "./language.ts";
 
 export interface NameFormProps {
-  product: AccountScreenProduct;
   session: Session | null | undefined;
   changeName: AccountMutation<ChangeName, Session>;
   detail?: string;
@@ -16,8 +15,8 @@ export interface NameFormProps {
   onSaved: () => void;
 }
 
-export function NameForm({ product, session, changeName, detail, submit, onSaved }: NameFormProps) {
-  const t = wordsFor(product);
+export function NameForm({ session, changeName, detail, submit, onSaved }: NameFormProps) {
+  const { t, problemText } = useAccountLanguage();
   const [name, setName] = useState(session?.account.name ?? "");
   const [problem, setProblem] = useState<string>();
 
@@ -30,7 +29,7 @@ export function NameForm({ product, session, changeName, detail, submit, onSaved
     setProblem(undefined);
     changeName.mutate(parsed.data, {
       onSuccess: onSaved,
-      onError: (error) => setProblem(product.problem(error)),
+      onError: (error) => setProblem(problemText(error)),
     });
   }
 
@@ -54,11 +53,10 @@ export function NameForm({ product, session, changeName, detail, submit, onSaved
 
 export function NameScreen({ app }: { app: SettingsApp }) {
   const router = useRouter();
-  const t = wordsFor(app.product);
+  const { t } = useAccountLanguage();
   return (
     <ActionScreen>
       <NameForm
-        product={app.product}
         session={app.session}
         changeName={app.changeName}
         detail={app.nameDetail}

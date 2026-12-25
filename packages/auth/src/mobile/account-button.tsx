@@ -1,8 +1,9 @@
+import { IconButton } from "@quintal/ui/mobile";
 import { useRouter } from "expo-router";
-import { IconButton, useLanguage } from "../../ui/index.ts";
+import { useAccountLanguage } from "./language.ts";
 
 export function AccountButton() {
-  const { t } = useLanguage();
+  const { t } = useAccountLanguage();
   const router = useRouter();
   return (
     <IconButton

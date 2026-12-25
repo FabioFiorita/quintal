@@ -1,16 +1,20 @@
-import { Button, FormScreen, LinkRow, Rows, Text } from "@quintal/ui/mobile";
+import {
+  Button,
+  FormScreen,
+  LinkRow,
+  Rows,
+  Text,
+  useSheets,
+  useStackOptions,
+} from "@quintal/ui/mobile";
 import { Stack, useRouter } from "expo-router";
-import type { ComponentProps, ReactNode } from "react";
-import { View } from "react-native";
-import { wordsFor } from "../client/screen-product.ts";
+import type { ReactNode } from "react";
+import { Alert, Linking, Share, View } from "react-native";
 import { useAccountExit } from "./account-exit.tsx";
 import { settingsRoutes, type SettingsApp } from "./settings-app.ts";
 import { SignInMethodsSection } from "./sign-in-methods.tsx";
-import { ChangePasswordScreen } from "./change-password.tsx";
-import { DevicesScreen } from "./devices.tsx";
-import { NameScreen } from "./name.tsx";
 import { TwoStepScreen } from "./two-step.tsx";
-import type { AccountScreenProduct } from "./wording.ts";
+import { useAccountLanguage } from "./language.ts";
 
 export interface SettingsScreenProps {
   app: SettingsApp;
@@ -27,16 +31,10 @@ export function SettingsScreen({
   preferences,
   developer,
 }: SettingsScreenProps) {
-  const t = wordsFor(app.product);
+  const { t } = useAccountLanguage();
   const router = useRouter();
-  const email = app.session?.account.email ?? "";
-  const name = app.session?.account.name ?? "";
-  const exit = useAccountExit({
-    product: app.product,
-    email,
-    signOut: app.signOut,
-    deleteAccount: app.deleteAccount,
-  });
+  const { email = "", name = "" } = app.session?.account ?? {};
+  const exit = useAccountExit(app);
   return (
     <FormScreen>
       <Rows>
@@ -67,18 +65,10 @@ export function SettingsScreen({
 }
 
 export function SignInSecurityScreen({ app }: { app: SettingsApp }) {
-  const t = wordsFor(app.product);
+  const { t } = useAccountLanguage();
   const router = useRouter();
-  const email = app.session?.account.email ?? "";
-  const name = app.session?.account.name ?? "";
-  const exit = useAccountExit({
-    product: app.product,
-    email,
-    signOut: app.signOut,
-    deleteAccount: app.deleteAccount,
-    deleteNotice: app.deleteNotice,
-    deleteAlternative: app.deleteAlternative,
-  });
+  const { email = "", name = "" } = app.session?.account ?? {};
+  const exit = useAccountExit(app);
 
   const devices = app.devices.list.data;
   if (exit.finalStep) return exit.finalStep;
@@ -93,7 +83,6 @@ export function SignInSecurityScreen({ app }: { app: SettingsApp }) {
         />
       </Rows>
       <SignInMethodsSection
-        product={app.product}
         email={email}
         signInMethods={app.signInMethods}
         onChangePassword={() => router.navigate(settingsRoutes.password)}
@@ -132,7 +121,6 @@ export function SettingsTwoStepScreen({ app }: { app: SettingsApp }) {
   const methods = app.signInMethods.methods;
   return (
     <TwoStepScreen
-      product={app.product}
       session={app.session}
       {...app.twoStep}
       password={{
@@ -145,30 +133,40 @@ export function SettingsTwoStepScreen({ app }: { app: SettingsApp }) {
 }
 
 export function HelpScreen({ app }: { app: SettingsApp }) {
-  const t = wordsFor(app.product);
-  const { help } = app;
+  const { t } = useAccountLanguage();
+  const { appStoreUrl, supportEmail, privacy, terms, systemSettings } = app.help;
   return (
     <FormScreen>
       <Rows>
-        <LinkRow label={t("help.support")} onPress={help.support} />
-        <LinkRow label={t("help.rate")} onPress={help.rate} />
-        <LinkRow label={t("help.share")} onPress={help.share} />
+        <LinkRow
+          label={t("help.support")}
+          onPress={() =>
+            void Linking.openURL(`mailto:${supportEmail}`).catch(() =>
+              Alert.alert(t("account.noMailApp", { email: supportEmail })),
+            )
+          }
+        />
+        <LinkRow
+          label={t("help.rate")}
+          onPress={() => void Linking.openURL(`${appStoreUrl}?action=write-review`)}
+        />
+        <LinkRow
+          label={t("help.share")}
+          onPress={() =>
+            void Share.share({ message: t("help.shareMessage", { url: appStoreUrl }) })
+          }
+        />
       </Rows>
       <Rows>
-        <LinkRow label={t("help.privacy")} onPress={help.privacy} />
-        <LinkRow label={t("help.terms")} onPress={help.terms} />
-        {help.systemSettings ? (
-          <LinkRow label={t("help.systemSettings")} onPress={help.systemSettings} />
+        <LinkRow label={t("help.privacy")} onPress={privacy} />
+        <LinkRow label={t("help.terms")} onPress={terms} />
+        {systemSettings ? (
+          <LinkRow label={t("help.systemSettings")} onPress={systemSettings} />
         ) : null}
       </Rows>
     </FormScreen>
   );
 }
-
-type StackOptions = Exclude<
-  ComponentProps<typeof Stack.Screen>["options"],
-  ((...args: never[]) => unknown) | undefined
->;
 
 export interface SettingsStackScreen {
   name: string;
@@ -177,19 +175,14 @@ export interface SettingsStackScreen {
 }
 
 export function SettingsStack({
-  product,
-  screenOptions,
-  sheet,
   onFocus,
   screens,
 }: {
-  product: AccountScreenProduct;
-  screenOptions: StackOptions;
-  sheet: (title: string) => StackOptions;
   onFocus?: () => void;
   screens: readonly SettingsStackScreen[];
 }) {
-  const t = wordsFor(product);
+  const { t } = useAccountLanguage();
+  const { sheet } = useSheets();
   const first = { ...sheet(t("settings.title")), presentation: "card" as const };
   const pushed = (title: string) => ({ ...first, title, headerLeft: undefined });
   const all: SettingsStackScreen[] = [
@@ -202,7 +195,7 @@ export function SettingsStack({
     ...screens,
   ];
   return (
-    <Stack screenOptions={screenOptions}>
+    <Stack screenOptions={useStackOptions()}>
       <Stack.Screen name="index" options={first} listeners={{ focus: () => onFocus?.() }} />
       {all.map((screen) => (
         <Stack.Screen
@@ -214,26 +207,4 @@ export function SettingsStack({
       ))}
     </Stack>
   );
-}
-
-export function settingsViews(useSettingsApp: () => SettingsApp) {
-  function SecurityView() {
-    return <SignInSecurityScreen app={useSettingsApp()} />;
-  }
-  function NameView() {
-    return <NameScreen app={useSettingsApp()} />;
-  }
-  function TwoStepView() {
-    return <SettingsTwoStepScreen app={useSettingsApp()} />;
-  }
-  function HelpView() {
-    return <HelpScreen app={useSettingsApp()} />;
-  }
-  function DevicesView() {
-    return <DevicesScreen app={useSettingsApp()} />;
-  }
-  function PasswordView() {
-    return <ChangePasswordScreen app={useSettingsApp()} />;
-  }
-  return { SecurityView, NameView, TwoStepView, HelpView, DevicesView, PasswordView };
 }

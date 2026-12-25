@@ -4,8 +4,8 @@ import { useState } from "react";
 import { View } from "react-native";
 import { changePasswordSchema } from "../contracts/schemas.ts";
 import { accountFailure } from "../client/account-failure.ts";
-import { wordsFor } from "../client/screen-product.ts";
 import type { SettingsApp } from "./settings-app.ts";
+import { useAccountLanguage } from "./language.ts";
 
 interface Problem {
   field: "current" | "new";
@@ -14,7 +14,7 @@ interface Problem {
 
 export function ChangePasswordScreen({ app }: { app: SettingsApp }) {
   const router = useRouter();
-  const t = wordsFor(app.product);
+  const { t, problemText } = useAccountLanguage();
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [problem, setProblem] = useState<Problem>();
@@ -36,7 +36,7 @@ export function ChangePasswordScreen({ app }: { app: SettingsApp }) {
         setProblem(
           accountFailure(error) === "invalid_password"
             ? { field: "new", message: t("signUp.passwordHint") }
-            : { field: "current", message: app.product.problem(error) },
+            : { field: "current", message: problemText(error) },
         );
       },
     });

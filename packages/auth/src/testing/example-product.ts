@@ -3,24 +3,27 @@ import type { Locale } from "@quintal/i18n/locales";
 import type { AccountFailures, AccountProduct } from "../client/account.ts";
 import type { ScreenProduct } from "../client/screen-product.ts";
 import { accountWording } from "../locales/index.ts";
-import type { AccountScreenKey } from "../mobile/wording.ts";
 import type { WebAccountScreenKey } from "../web/wording.ts";
+import { screenWording } from "@quintal/ui/wording";
 
 export type ExampleLocale = Locale;
 
-type ExampleKey = AccountScreenKey | WebAccountScreenKey;
-
 const shared = accountWording("Example");
 
-const wording: Record<Locale, Record<ExampleKey, string>> = {
+export const exampleWording = {
   en: {
+    ...screenWording.en,
     ...shared.en,
+    "app.title": "Example",
     "deleteAccount.detail": "Example deletes {{email}}. This can't be undone.",
     "deleteAccount.finalDetail":
       "Everything in {{email}} will be gone. Example can't bring it back.",
     "devices.signOutOneDetail": "Your things stay in your account.",
     "devices.signOutOthersDetail": "This device stays signed in.",
+    "error.notSignedIn": "Sign in again.",
+    "help.shareMessage": "Example keeps your things: {{url}}",
     "help.systemSettings": "Device settings",
+    "offline.needsConnection": "This change needs a connection.",
     "signInMethods.inUseApple":
       "This Apple account already has its own Example account. To use it here, sign in with Apple, delete that account in Settings, then come back and add it.",
     "signInMethods.inUseGoogle":
@@ -36,12 +39,17 @@ const wording: Record<Locale, Record<ExampleKey, string>> = {
     "signUp.title": "Create your account",
   },
   "pt-BR": {
+    ...screenWording["pt-BR"],
     ...shared["pt-BR"],
+    "app.title": "Example",
     "deleteAccount.detail": "O Example exclui {{email}}. Não dá para desfazer.",
     "deleteAccount.finalDetail": "Tudo em {{email}} vai sumir. O Example não consegue recuperar.",
     "devices.signOutOneDetail": "Suas coisas continuam na sua conta.",
     "devices.signOutOthersDetail": "Este aparelho continua conectado.",
+    "error.notSignedIn": "Entre de novo.",
+    "help.shareMessage": "O Example guarda suas coisas: {{url}}",
     "help.systemSettings": "Ajustes do aparelho",
+    "offline.needsConnection": "Esta mudança precisa de conexão.",
     "signInMethods.inUseApple":
       "Esta conta Apple já tem sua própria conta no Example. Para usá-la aqui, entre com a Apple, apague aquela conta em Ajustes e depois volte para adicioná-la.",
     "signInMethods.inUseGoogle":
@@ -56,7 +64,7 @@ const wording: Record<Locale, Record<ExampleKey, string>> = {
     "signIn.inBrowserFailed": "Não deu para entrar. Tente de novo.",
     "signUp.title": "Crie sua conta",
   },
-};
+} as const satisfies Record<Locale, Record<string, string>>;
 
 const somethingWentWrong: Record<Locale, string> = {
   en: "Something went wrong. Try again.",
@@ -77,15 +85,15 @@ export const exampleAccount: AccountProduct & { origin: string } = {
   },
 };
 
-export function exampleProduct<Key extends ExampleKey>(locale: ExampleLocale): ScreenProduct<Key> {
+export function exampleProduct(locale: ExampleLocale): ScreenProduct<WebAccountScreenKey> {
   return {
     translate: (key, values) =>
-      wording[locale][key].replace(
+      exampleWording[locale][key].replace(
         /{{(\w+)}}/g,
         (match, name: string) => values[name as keyof typeof values] ?? match,
       ),
     problem: (error) => {
-      const words: Partial<Record<string, string>> = wording[locale];
+      const words: Partial<Record<string, string>> = exampleWording[locale];
       return words[`signIn.error.${refusal(error)?.error}`] ?? somethingWentWrong[locale];
     },
   };
