@@ -16,11 +16,11 @@ export function useAiNotice() {
     const ask = () =>
       askOnPhone(
         {
-          title: t("aiNotice.title"),
-          detail: t("aiNotice.detail"),
-          privacyPolicy: t("aiNotice.privacy"),
-          notNow: t("aiNotice.notNow"),
-          allow: t("aiNotice.allow"),
+          title: t("aiConsent.title"),
+          detail: t("aiConsent.detailOnPhone"),
+          privacyPolicy: t("aiConsent.privacy"),
+          notNow: t("aiConsent.notNow"),
+          allow: t("aiConsent.allow"),
         },
         () => router.navigate("/medicines/add/privacy"),
       );

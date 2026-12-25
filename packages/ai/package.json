@@ -7,7 +7,8 @@
     "./client": "./src/client/index.ts",
     "./contracts": "./src/contracts/index.ts",
     "./mobile": "./src/mobile/index.ts",
-    "./server": "./src/server/index.ts"
+    "./server": "./src/server/index.ts",
+    "./wording": "./src/locales/index.ts"
   },
   "scripts": {
     "typecheck": "tsc && tsc -p tsconfig.mobile.json",

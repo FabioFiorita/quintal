@@ -9,7 +9,8 @@
     "./pages": "./src/pages/index.ts",
     "./web": "./src/web/index.ts",
     "./web/local": "./src/web/local.ts",
-    "./web/site-layout.astro": "./src/web/site-layout.astro"
+    "./web/site-layout.astro": "./src/web/site-layout.astro",
+    "./wording": "./src/locales/index.ts"
   },
   "scripts": {
     "typecheck": "tsc && tsc -p tsconfig.web.json",

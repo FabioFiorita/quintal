@@ -1,21 +1,10 @@
+import type { SubscriptionWordingKey } from "../locales/index.ts";
+
 export type SubscriptionScreenKey =
-  | "account.subscription"
+  | Exclude<SubscriptionWordingKey, "paywall.monthly" | "paywall.yearlyTrial">
   | "app.retry"
-  | "app.title"
   | "deleteAccount.cancelsWeb"
-  | "deleteAccount.keepsRenewing"
-  | "paywall.checkAgain"
-  | "paywall.loadFailure"
-  | "paywall.notYet"
-  | "paywall.purchaseFailed"
-  | "paywall.restoreFailed"
-  | "subscription.ends"
-  | "subscription.forGood"
-  | "subscription.manage"
-  | "subscription.monthly"
-  | "subscription.renews"
-  | "subscription.trialEnds"
-  | "subscription.yearly";
+  | "paywall.notYet";
 
 export type TranslateSubscriptionScreen = (
   key: SubscriptionScreenKey,

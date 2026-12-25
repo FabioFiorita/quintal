@@ -267,7 +267,7 @@ describe("adding a medicine with AI on the phone", () => {
 
 describe("asking before the first AI use", () => {
   const { show } = useTestScreen();
-  const notice = () => page.getByRole("alertdialog", { name: t("aiNotice.title") });
+  const notice = () => page.getByRole("alertdialog", { name: t("aiConsent.title") });
   const notAllowed = { enabled: true, consented: false };
 
   function countDrafts(local: LocalCapshugClient, sent: unknown[]) {
@@ -287,7 +287,7 @@ describe("asking before the first AI use", () => {
     photos.willPick("camera", { base64: boxPhoto });
     await button(t("aiAdd.takePhoto")).click();
     await notice()
-      .getByRole("button", { name: t("aiNotice.privacy") })
+      .getByRole("button", { name: t("aiConsent.privacy") })
       .click();
     expect(routerNavigations()).toEqual(["/medicines/add/privacy"]);
     expect(aiChoice.current()).toEqual(notAllowed);
@@ -325,7 +325,7 @@ describe("AI features in Account", () => {
     await textbox(t("medicineChat.message")).fill(sentence);
     await button(t("medicineChat.send")).click();
     await expect
-      .element(page.getByRole("alertdialog", { name: t("aiNotice.title") }))
+      .element(page.getByRole("alertdialog", { name: t("aiConsent.title") }))
       .toBeVisible();
   });
 });

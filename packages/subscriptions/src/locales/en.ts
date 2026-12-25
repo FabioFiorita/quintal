@@ -1,0 +1,31 @@
+export function en<const Name extends string>(name: Name) {
+  return {
+    "account.subscription": "Subscription",
+    "app.title": `${name}`,
+    "deleteAccount.keepsRenewing": "Your subscription keeps renewing until you cancel it.",
+    "paywall.checkAgain": "I already subscribed",
+    "paywall.loadFailure": "The plans didn't load.",
+    "paywall.monthly": "{{price}} a month",
+    "paywall.purchaseFailed": "The purchase didn't go through. Try again.",
+    "paywall.restore": "Restore purchases",
+    "paywall.restoreFailed": `${name} couldn't restore your purchases. Try again.`,
+    "paywall.subscribe": "Subscribe",
+    "paywall.yearlyTrial": "{{price}} a year, first week free",
+    "subscription.checkFailed": `${name} couldn't check your subscription just now. Try again.`,
+    "subscription.ends": "Your subscription ends on {{date}}.",
+    "subscription.forGood": "Your subscription has no end date.",
+    "subscription.manage": "Manage subscription",
+    "subscription.monthly": "Monthly plan",
+    "subscription.renews": "Your subscription renews on {{date}}.",
+    "subscription.trialEnds": "Your free week ends on {{date}}, and your plan starts then.",
+    "subscription.yearly": "Yearly plan",
+    "trialEmail.heading": "Your free week ends soon",
+    "trialEmail.intro": `Your free week of ${name} ends on {{date}}, and your plan starts then.`,
+    "trialEmail.keep": `If you'd like to keep ${name}, there's nothing to do.`,
+    "trialEmail.manageOnPhone":
+      "You can manage your subscription in Settings on your iPhone or iPad: tap your name, then Subscriptions.",
+    "trialEmail.openSubscriptions": "Open Subscriptions",
+    "trialEmail.preheader": "Your plan starts on {{date}}.",
+    "trialEmail.subject": `Your ${name} free week ends on {{date}}`,
+  } as const;
+}

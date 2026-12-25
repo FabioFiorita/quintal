@@ -30,6 +30,10 @@ export const allowedCopies: readonly { path: string; reason: string }[] = [
       "Types i18next with the product's own keys; only a product's i18n package imports i18next.",
   },
   {
+    path: "i18n/src/shared-wording.ts",
+    reason: "Names the product and lists the packages whose words it takes.",
+  },
+  {
     path: "mobile/src/features/sign-in/screen.spec.tsx",
     reason: "Checks that each product's own sign-in route leads to its two-step code route.",
   },

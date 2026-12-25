@@ -113,7 +113,7 @@ describe("signing in on the web", () => {
       await apple.click();
       await expect
         .element(page.getByRole("alert"))
-        .toHaveTextContent("Something went wrong. Try again.");
+        .toHaveTextContent("Too many tries at once. Wait a minute and try again.");
       expect(opened).toEqual([]);
       await apple.click();
       await expect.poll(() => opened).toHaveLength(1);

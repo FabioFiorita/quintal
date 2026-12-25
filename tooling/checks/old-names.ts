@@ -16,7 +16,7 @@ export function oldNamesIn(path: string, source: string) {
 }
 
 export function capshugCopy(root: string) {
-  const copy = ["apps/capshug/i18n/src", "apps/capshug/*.xcstrings"];
+  const copy = ["apps/capshug/i18n/src", "packages/*/src/locales/*", "apps/capshug/*.xcstrings"];
   return execFileSync(
     "git",
     ["ls-files", "--cached", "--others", "--exclude-standard", "--", ...copy],

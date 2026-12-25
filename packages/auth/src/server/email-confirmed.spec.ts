@@ -2,7 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest"
 import { tokenSessionHeader } from "../contracts/schemas.ts";
 import { emailConfirmedPage } from "./email-confirmed.ts";
 import { exampleUserAgents } from "../testing/user-agents.ts";
-import { createAuthTestServer, exampleEmailConfirmedWording, testOrigin } from "./testing.ts";
+import { createAuthTestServer, exampleWording, testOrigin } from "./testing.ts";
 
 const ana = { email: "ana@example.com", password: "correct horse battery", name: "" };
 
@@ -10,7 +10,7 @@ const browsers = exampleUserAgents;
 
 describe("the email confirmed page", () => {
   const page = emailConfirmedPage({
-    wording: exampleEmailConfirmedWording,
+    wording: exampleWording,
     brand: { name: "Example", accent: "#0f766e", onAccent: "#ffffff" },
     appLink: "example://",
   });

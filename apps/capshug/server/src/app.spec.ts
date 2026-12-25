@@ -25,5 +25,5 @@ test("answers the link of the reset email with Capshug's page", async () => {
   const page = await createApp().request("/reset-password?token=abc", {
     headers: { "accept-language": "pt-BR" },
   });
-  expect(await page.text()).toContain(wording["pt-BR"]["resetPage.title"]);
+  expect(await page.text()).toContain(wording["pt-BR"]["reset.title"]);
 });

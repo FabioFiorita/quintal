@@ -119,7 +119,11 @@ describe("sign-in on the phone", () => {
     await page.getByRole("textbox", { name: "Email" }).fill("you@example.com");
     await page.getByRole("button", { name: "Email me a link" }).click();
     await expect
-      .element(page.getByText("If you@example.com has an Example account, a link is on its way."))
+      .element(
+        page.getByText(
+          "If you@example.com has a Example account, a link is on its way. It works for 1 hour.",
+        ),
+      )
       .toBeVisible();
   });
 

@@ -4,17 +4,18 @@
   "license": "PolyForm-Strict-1.0.0",
   "type": "module",
   "exports": {
-    "./contracts": "./src/contracts/index.ts",
-    "./server": "./src/server/index.ts",
     "./client": "./src/client/index.ts",
     "./client/local": "./src/client/local.ts",
     "./client/testing": "./src/client/testing.ts",
+    "./contracts": "./src/contracts/index.ts",
     "./mobile": "./src/mobile/index.ts",
     "./mobile/dev-tools": "./src/mobile/dev-tools.tsx",
     "./mobile/purchases/local": "./src/mobile/purchases/local.tsx",
     "./mobile/purchases/revenuecat": "./src/mobile/purchases/revenuecat.ts",
     "./mobile/purchases/testing": "./src/mobile/purchases/testing.ts",
-    "./server/testing": "./src/server/routes.testing.ts"
+    "./server": "./src/server/index.ts",
+    "./server/testing": "./src/server/routes.testing.ts",
+    "./wording": "./src/locales/index.ts"
   },
   "scripts": {
     "typecheck": "tsc && tsc -p tsconfig.mobile.json",

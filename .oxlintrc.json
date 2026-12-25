@@ -34,6 +34,7 @@
       "excludeFiles": [
         "**/*.spec.{ts,tsx}",
         "apps/*/i18n/src/locales/**",
+        "packages/*/src/locales/**",
         "packages/ui/src/ui/shadcn/**",
         "**/*.gen.ts",
         "packages/api/src/testing/d1.ts"
@@ -47,6 +48,7 @@
       "excludeFiles": [
         "**/*.spec.{ts,tsx}",
         "apps/*/i18n/src/locales/**",
+        "packages/*/src/locales/**",
         "packages/ui/src/ui/shadcn/**",
         "**/*.gen.ts"
       ],
@@ -59,6 +61,7 @@
       "excludeFiles": [
         "**/*.spec.{ts,tsx}",
         "apps/*/i18n/src/locales/**",
+        "packages/*/src/locales/**",
         "packages/ui/src/ui/shadcn/**",
         "**/*.gen.ts",
         "apps/tastik/contracts/src/lists/schemas.ts"
@@ -543,6 +546,7 @@
         "apps/*/{mobile,client,contracts,i18n}/src/**/*.{ts,tsx}",
         "apps/*/server/**/{domain,*.pure}.ts",
         "packages/i18n/src/**/*.{ts,tsx}",
+        "packages/*/src/locales/**/*.ts",
         "packages/*/src/contracts/**/*.{ts,tsx}",
         "packages/*/src/models/**/*.{ts,tsx}",
         "packages/*/src/client/**/*.{ts,tsx}",
@@ -613,7 +617,7 @@
       }
     },
     {
-      "files": ["apps/*/i18n/src/**/*.ts"],
+      "files": ["apps/*/i18n/src/**/*.ts", "packages/*/src/locales/**/*.ts"],
       "excludeFiles": ["**/*.spec.ts"],
       "rules": {
         "ui-rules/no-dashes": "error",

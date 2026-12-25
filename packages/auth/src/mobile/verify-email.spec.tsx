@@ -48,7 +48,7 @@ describe("confirming the email on the phone", () => {
     await resend().click();
     await expect
       .element(page.getByRole("alert"))
-      .toHaveTextContent("Something went wrong. Try again.");
+      .toHaveTextContent("Too many tries at once. Wait a minute and try again.");
     await expect.element(page.getByText("A new link is on its way.")).not.toBeInTheDocument();
   });
 

@@ -162,7 +162,7 @@ describe("settings on the phone", () => {
     await page.getByRole("button", { name: "Save" }).click();
     await expect
       .element(page.getByRole("alert"))
-      .toHaveTextContent("Use 1 to 60 characters for the name.");
+      .toHaveTextContent("Use a name with 1 to 60 characters.");
     await page.getByRole("textbox", { name: "Name" }).fill("  Ada   Lovelace ");
     await page.getByRole("button", { name: "Save" }).click();
     await expect.poll(done).toEqual(["back"]);
@@ -227,7 +227,7 @@ describe("settings on the phone", () => {
     const openURL = vi.spyOn(Linking, "openURL");
     const { client, showAgain } = await showTwoStep();
     await expect.element(page.getByRole("heading")).toHaveTextContent("Two-step sign-in");
-    await expect.element(page.getByText("It's off.")).toBeVisible();
+    await expect.element(page.getByText(/^It's off\./)).toBeVisible();
     await page.getByRole("button", { name: "Turn on two-step sign-in" }).click();
     await page.getByLabelText("Your password").fill("not the password");
     await page.getByRole("button", { name: "Continue" }).click();
@@ -253,7 +253,7 @@ describe("settings on the phone", () => {
     expect((await client.session())?.account.twoFactorEnabled).toBe(true);
 
     showAgain();
-    await expect.element(page.getByText("It's on.")).toBeVisible();
+    await expect.element(page.getByText(/^It's on\./)).toBeVisible();
     await page.getByRole("button", { name: "Turn off two-step sign-in" }).click();
     await page.getByLabelText("Your password").fill(localPassword);
     await page.getByRole("button", { name: "Turn off two-step sign-in" }).click();
@@ -269,6 +269,6 @@ describe("settings on the phone", () => {
     await expect.element(page.getByText(/^Or type this key: \S+$/)).toBeVisible();
     showAgain();
     expect((await client.session())?.account.twoFactorEnabled).toBe(false);
-    await expect.element(page.getByText("It's off.")).toBeVisible();
+    await expect.element(page.getByText(/^It's off\./)).toBeVisible();
   });
 });

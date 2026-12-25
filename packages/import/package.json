@@ -11,7 +11,8 @@
     "./device/mobile": "./src/device/mobile.ts",
     "./device/testing": "./src/device/testing.ts",
     "./mobile": "./src/mobile/index.ts",
-    "./mobile/dev-tools": "./src/mobile/dev-tools.tsx"
+    "./mobile/dev-tools": "./src/mobile/dev-tools.tsx",
+    "./wording": "./src/locales/index.ts"
   },
   "scripts": {
     "typecheck": "tsc && tsc -p tsconfig.mobile.json",
