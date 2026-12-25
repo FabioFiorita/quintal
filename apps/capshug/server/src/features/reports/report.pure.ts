@@ -62,12 +62,16 @@ function noOutcomes(): OutcomeCounts {
   return { onTime: 0, late: 0, missed: 0, skipped: 0, asNeeded: 0 };
 }
 
+export function onTimePercent(onTime: number, total: number) {
+  return Math.round((onTime / total) * 100);
+}
+
 function outcomesOf(counts: OutcomeCounts): ReportOutcomes {
   const total = counts.onTime + counts.late + counts.missed + counts.skipped;
   return {
     ...counts,
     total,
-    onTimePercent: total === 0 ? null : Math.round((counts.onTime / total) * 100),
+    onTimePercent: total === 0 ? null : onTimePercent(counts.onTime, total),
   };
 }
 

@@ -1,7 +1,7 @@
 import type { Locale } from "@quintal/i18n/locales";
 import type { MonthSummary, RhythmStore } from "@capshug/server/domain";
 
-export function localRhythm(takenTimes: RhythmStore["takenTimes"]) {
+export function localRhythm() {
   let chapters: Awaited<ReturnType<RhythmStore["chapters"]>> = [];
   let chapterSentencesKept: { milestone: number; language: Locale; sentences: string[] }[] = [];
 
@@ -9,7 +9,6 @@ export function localRhythm(takenTimes: RhythmStore["takenTimes"]) {
   let monthSentencesKept: { month: string; language: Locale; sentences: string[] }[] = [];
 
   const rhythmStore: RhythmStore = {
-    takenTimes,
     chapters: async () => [...chapters].sort((a, b) => b.milestone - a.milestone),
     async unlock(_accountId, chapter) {
       if (chapters.some(({ milestone }) => milestone === chapter.milestone)) return false;
