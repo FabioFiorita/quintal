@@ -29,6 +29,10 @@ const ofEachApp = {
   "import.row": "Bring in your notes",
   "import.rowDetail": "Notes from before the update.",
   "import.rowImported": "Notes brought in",
+  "import.willAdjust": "{{number}} will change to fit.",
+  "import.willAdjustOne": "1 will change to fit.",
+  "import.willLeaveBehind": "{{number}} won't come in.",
+  "import.willLeaveBehindOne": "1 won't come in.",
   "onboarding.back": "Back",
   "onboarding.position": "Step {{position}} of {{total}}",
   "onboarding.signIn": "I already have an account",
@@ -129,7 +133,7 @@ describe("bringing the old app's data in on the phone", () => {
     const { sent, continued, events } = open("ImportScreen");
     await expect.element(heading()).toHaveTextContent("Bring your notes in");
     await expect.element(page.getByText("1,200")).toBeVisible();
-    await expect.element(page.getByText("2 changed to fit.")).toBeVisible();
+    await expect.element(page.getByText("2 will change to fit.")).toBeVisible();
     await pinnedButton("Bring them in").click();
     await expect.element(heading()).toHaveTextContent("Your notes are in your account");
     await expect.element(page.getByText("2 changed to fit.")).toBeVisible();

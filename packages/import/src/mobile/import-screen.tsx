@@ -12,7 +12,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import type { ImportReport, ImportScreenState } from "../client/offer.ts";
 import { useImportLanguage } from "./language.ts";
-import type { ChangesInWords, ImportCount, LaterWords } from "./old-app.ts";
+import type { ImportCount, LaterWords } from "./old-app.ts";
 
 export interface ImportReceiptView {
   readonly counts: readonly ImportCount[];
@@ -25,7 +25,6 @@ export interface ImportSent extends ImportReceiptView {
 
 export function ImportScreen({
   state,
-  beforeSending,
   later,
   summary,
   report,
@@ -37,7 +36,6 @@ export function ImportScreen({
   onDone,
 }: {
   state: ImportScreenState;
-  beforeSending?: ChangesInWords;
   later?: LaterWords;
   summary: readonly ImportCount[];
   report?: ImportReport;
@@ -48,21 +46,9 @@ export function ImportScreen({
   onNotNow: () => void;
   onDone: () => void;
 }) {
-  const { t, locale } = useImportLanguage();
-  const number = new Intl.NumberFormat(locale);
+  const { t } = useImportLanguage();
   const older = olderLater ? later?.olderLater : undefined;
   const [step, setStep] = useState<Step>({ kind: "asking" });
-  const changed: ChangesInWords = {
-    adjusted: (count) =>
-      count === 1
-        ? t("import.adjustedOne")
-        : t("import.adjusted", { number: number.format(count) }),
-    leftBehind: (count) =>
-      count === 1
-        ? t("import.leftBehindOne")
-        : t("import.leftBehind", { number: number.format(count) }),
-  };
-
   function bringIn() {
     setStep({ kind: "sending" });
     send().then(
@@ -94,9 +80,7 @@ export function ImportScreen({
           <Message title={t("import.doneTitle")} body={t("import.doneBody")} />
         )}
         <Counts counts={sent.counts} />
-        {sent.alreadyImported ? null : (
-          <Notes words={changed} report={report} note={note} older={older} />
-        )}
+        {sent.alreadyImported ? null : <Notes sent report={report} note={note} older={older} />}
         <MainAction label={t("import.continue")} onPress={onDone} />
       </ActionScreen>
     );
@@ -142,7 +126,7 @@ export function ImportScreen({
     <ActionScreen>
       <Message title={t("import.offerTitle")} body={t("import.offerBody")} />
       <Counts counts={summary} />
-      <Notes words={beforeSending ?? changed} report={report} note={note} older={older} />
+      <Notes report={report} note={note} older={older} />
       <MainAction label={t("import.bringIn")} onPress={bringIn} />
       <SecondaryAction label={t("import.notNow")} onPress={onNotNow} />
     </ActionScreen>
@@ -163,23 +147,35 @@ export function Counts({ counts }: { counts: readonly ImportCount[] }) {
 }
 
 function Notes({
-  words,
+  sent = false,
   report,
   note,
   older,
 }: {
-  words: ChangesInWords;
+  sent?: boolean;
   report: ImportReport | undefined;
   note: string | undefined;
   older: string | undefined;
 }) {
+  const { t, locale } = useImportLanguage();
   const adjusted = report?.adjusted ?? 0;
   const leftBehind = report?.leftBehind ?? 0;
   if (adjusted === 0 && leftBehind === 0 && !note && !older) return null;
+  const number = new Intl.NumberFormat(locale);
+  function adjustedText() {
+    const values = { number: number.format(adjusted) };
+    if (sent) return adjusted === 1 ? t("import.adjustedOne") : t("import.adjusted", values);
+    return adjusted === 1 ? t("import.willAdjustOne") : t("import.willAdjust", values);
+  }
+  function leftBehindText() {
+    const values = { number: number.format(leftBehind) };
+    if (sent) return leftBehind === 1 ? t("import.leftBehindOne") : t("import.leftBehind", values);
+    return leftBehind === 1 ? t("import.willLeaveBehindOne") : t("import.willLeaveBehind", values);
+  }
   return (
     <View className="gap-2">
-      {adjusted > 0 ? <Text variant="quiet">{words.adjusted(adjusted)}</Text> : null}
-      {leftBehind > 0 ? <Text variant="quiet">{words.leftBehind(leftBehind)}</Text> : null}
+      {adjusted > 0 ? <Text variant="quiet">{adjustedText()}</Text> : null}
+      {leftBehind > 0 ? <Text variant="quiet">{leftBehindText()}</Text> : null}
       {note ? <Text variant="quiet">{note}</Text> : null}
       {older ? <Text variant="quiet">{older}</Text> : null}
     </View>

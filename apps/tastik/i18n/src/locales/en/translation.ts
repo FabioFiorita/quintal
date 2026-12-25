@@ -842,6 +842,12 @@ export default {
   "import.receiptTitle": "Already imported",
   "import.receiptBody":
     "This account imported the lists shown here on {{date}}. Each account can import once.",
+  "import.willAdjustOne": "1 name, note or number will be changed to fit.",
+  "import.willAdjust": "{{number}} names, notes or numbers will be changed to fit.",
+  "import.willLeaveBehindOne":
+    "1 list, item or tag is past Tastik's limits, so it won't be brought in.",
+  "import.willLeaveBehind":
+    "{{number}} lists, items or tags are past Tastik's limits, so they won't be brought in.",
   "import.adjustedOne": "1 name, note or number was changed to fit.",
   "import.adjusted": "{{number}} names, notes or numbers were changed to fit.",
   "import.leftBehindOne": "1 list, item or tag went past Tastik's limits and wasn't brought in.",

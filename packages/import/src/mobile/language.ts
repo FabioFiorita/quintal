@@ -19,6 +19,10 @@ interface WordsOfEachApp {
   "import.row": string;
   "import.rowDetail": string;
   "import.rowImported": string;
+  "import.willAdjust": "{{number}}";
+  "import.willAdjustOne": string;
+  "import.willLeaveBehind": "{{number}}";
+  "import.willLeaveBehindOne": string;
   "onboarding.back": string;
   "onboarding.position": "{{position}} {{total}}";
   "onboarding.signIn": string;

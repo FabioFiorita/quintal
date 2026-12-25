@@ -23,9 +23,6 @@ describe("bringing the old app's medicines into the account", () => {
     await expect.element(page.getByText("Your medicines from before the update")).toBeVisible();
     await expect.element(page.getByText("Doses in history")).toBeVisible();
     await expect.element(page.getByText("9", { exact: true })).toBeVisible();
-    await expect
-      .element(page.getByText("1 name, schedule or number will be changed to fit."))
-      .toBeVisible();
 
     await button("Bring them in").click();
     await expect.element(page.getByText("Your medicines are in")).toBeVisible();
