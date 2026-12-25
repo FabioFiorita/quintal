@@ -28,20 +28,8 @@ struct NextMedicineView: View {
   }
 }
 
-private func time(_ timeZone: TimeZone) -> Date.FormatStyle {
-  Date.FormatStyle(date: .omitted, time: .shortened, timeZone: timeZone)
-}
-
-private func problemText(_ problem: TakeProblem) -> LocalizedStringKey {
-  switch problem {
-  case .subscribe: "widget.subscribe"
-  case .offline: "widget.offline"
-  case .failed: "widget.failed"
-  }
-}
-
 private func inlineText(_ open: OpenDoses) -> String {
-  [open.next.dueAt.formatted(time(open.timeZone)), open.next.person, open.next.name]
+  [open.next.dueAt.formatted(shortTime(open.timeZone)), open.next.person, open.next.name]
     .compactMap { $0 }
     .joined(separator: " · ")
 }
@@ -72,7 +60,7 @@ private struct NextDoseSmall: View {
             .font(.caption)
             .foregroundStyle(.secondary)
         }
-        Text(dose.dueAt, format: time(open.timeZone))
+        Text(dose.dueAt, format: shortTime(open.timeZone))
           .font(.title2.bold())
         Text(dose.name)
           .font(.headline)
@@ -84,19 +72,7 @@ private struct NextDoseSmall: View {
         }
       }
       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-      if let problem = open.problem {
-        Text(problemText(problem))
-          .font(.caption2)
-          .lineLimit(3)
-      }
-      if open.canTake(dose) {
-        Button(intent: TakeDoseIntent(doseId: dose.id, version: dose.version)) {
-          Text("widget.take")
-            .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.borderedProminent)
-        .tint(Capshug.violet)
-      }
+      TakeNext(open: open)
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
   }
@@ -121,7 +97,7 @@ private struct DoseAgenda: View {
         }
       }
       if let problem = open.problem {
-        Text(problemText(problem))
+        Text(problemKey(problem))
           .font(.caption)
           .lineLimit(2)
       }
@@ -157,7 +133,7 @@ private struct DoseRow: View {
   var body: some View {
     let dueNext = dose.dueAt == open.next.dueAt
     HStack(spacing: 10) {
-      Text(dose.dueAt, format: time(open.timeZone))
+      Text(dose.dueAt, format: shortTime(open.timeZone))
         .font(.subheadline.weight(.semibold).monospacedDigit())
         .foregroundStyle(dueNext ? Capshug.violet : Color.secondary)
         .lineLimit(1)
@@ -198,7 +174,7 @@ private struct NextDoseRectangular: View {
     let more = open.dueNext.count - 1
     VStack(alignment: .leading, spacing: 0) {
       HStack(spacing: 4) {
-        Text(dose.dueAt, format: time(open.timeZone))
+        Text(dose.dueAt, format: shortTime(open.timeZone))
           .font(.headline)
           .widgetAccentable()
         if let detail = detailText(dose, in: open) {
