@@ -2,7 +2,7 @@ import babel from "@rolldown/plugin-babel";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig, mergeConfig } from "vitest/config";
-import shared from "../../tooling/vitest.shared.ts";
+import shared, { webBrowsers } from "../../tooling/vitest.shared.ts";
 
 export default mergeConfig(
   shared,
@@ -21,7 +21,7 @@ export default mergeConfig(
         enabled: true,
         headless: true,
         provider: playwright(),
-        instances: [{ browser: "chromium" }, { browser: "webkit" }],
+        instances: webBrowsers,
       },
     },
   }),

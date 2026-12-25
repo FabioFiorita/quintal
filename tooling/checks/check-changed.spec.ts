@@ -166,7 +166,9 @@ test.each(workspacePackages.map((pkg) => [pkg.name, pkg] as const))(
     };
     const scripts = shardsOf(pkg).flatMap(({ scripts }) => scripts);
     expect(scripts.filter((script) => script === "typecheck")).toEqual(["typecheck"]);
-    const testSteps = scripts.filter((script) => script !== "typecheck");
+    const testSteps = scripts.filter(
+      (script) => script !== "typecheck" && !script.startsWith("test:webkit"),
+    );
     if (testSteps.join() === "test") return;
     expect(manifest.scripts?.test).toBe(
       testSteps.map((script) => `pnpm run ${script}`).join(" && "),
