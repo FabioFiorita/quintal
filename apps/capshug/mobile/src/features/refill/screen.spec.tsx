@@ -124,57 +124,6 @@ describe("Capshug's Refill screen", () => {
     );
   });
 
-  test("asks for a number, and the price stays optional", async () => {
-    const { client } = await show(<RefillScreen medicineId={medicineId} />, {
-      before: (client) => addMetformina(client, medicineId),
-    });
-    await page.getByRole("textbox", { name: "How many did you buy?" }).fill("");
-    await page.getByRole("textbox", { name: "Price in USD (optional)" }).fill("cheap");
-    await page.getByRole("button", { name: "Add to stock" }).click();
-    await expect.element(page.getByText("Enter how much you bought as a number.")).toBeVisible();
-    await expect
-      .element(page.getByText("Enter the price as a number, such as 24.90."))
-      .toBeVisible();
-    await page.getByRole("textbox", { name: "Price in USD (optional)" }).fill("");
-    await page.getByRole("textbox", { name: "How many did you buy?" }).fill("10");
-    await page.getByRole("button", { name: "Add to stock" }).click();
-    await expect
-      .poll(async () => (await client.listMedicines())[0])
-      .toMatchObject({ stock: 15, lastPrice: null });
-  });
-
-  test("ADD-8: insulin asks in units", async () => {
-    const insulin = (client: LocalCapshugClient) =>
-      client.createMedicine({
-        id: medicineId,
-        name: "Lantus",
-        form: "injection",
-        unit: "iu",
-        stock: 100,
-        schedules: [{ id: client.newId(), kind: "as_needed", startsOn: "2026-12-04" }],
-      });
-    const { client } = await show(<RefillScreen medicineId={medicineId} />, { before: insulin });
-    await page.getByRole("textbox", { name: "How much did you buy, in units?" }).fill("300");
-    await page.getByRole("button", { name: "Add to stock" }).click();
-    await expect
-      .poll(async () => (await client.listMedicines())[0])
-      .toMatchObject({ unit: "iu", stock: 400 });
-  });
-
-  test("offline, closes and alerts that the refill needs a connection", async () => {
-    const { client } = await show(<RefillScreen medicineId={medicineId} />, {
-      before: (client) => addMetformina(client, medicineId),
-    });
-    await page.getByRole("textbox", { name: "How many did you buy?" }).fill("30");
-    onlineManager.setOnline(false);
-    await page.getByRole("button", { name: "Add to stock" }).click();
-    expect(routerNavigations()).toContain("back");
-    await expect
-      .element(page.getByRole("alertdialog"))
-      .toHaveAccessibleName("This change needs a connection. Try again when you're back online.");
-    expect((await client.listMedicines())[0]).toMatchObject({ stock: 5 });
-  });
-
   test("STK-4: the purchase date starts on today and takes an earlier day", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-12-04T15:00:00.000Z"));

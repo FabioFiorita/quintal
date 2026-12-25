@@ -231,7 +231,7 @@ const fiveZeroZeroMedicines = {
   earned_achievements: everydayMedicines.earned_achievements,
 };
 
-export const untidyMedicines = {
+const untidyMedicines = {
   medications: [
     medication(1, { name: "   ", form: "lozenge", remaining_quantity: -4, status: "on_hold" }),
     medication(2, { name: "x".repeat(130), strength: "  ", notes: "n".repeat(2_050) }),
@@ -294,17 +294,6 @@ export const capshug4EmptyStore: OldAppFixture = {
 export const skippedMoveNothingYet: OldAppFixture = {
   ...oldCapshugPhones.skippedMove,
   files: { [oldCapshugDatabase]: {} },
-};
-
-export const asNeededPhone: OldAppFixture = {
-  files: {
-    [oldCapshugDatabase]: {
-      medications: everydayMedicines.medications.filter(
-        ({ schedule_type }) => schedule_type === "asNeeded",
-      ),
-    },
-  },
-  settings: settled,
 };
 
 export const weeklyPhone: OldAppFixture = {

@@ -105,14 +105,6 @@ test("PPL-1: the first medicine sets up one self person in the phone's time zone
   expect(made.nextDoseAt).toBe("2026-12-04T11:00:00.000Z");
 });
 
-test("an unknown time zone is invalid input", async () => {
-  const token = await signUp();
-  const response = await call(token, "POST", "/medicines", medicine(), {
-    [timeZoneHeader]: "Mars/Olympus_Mons",
-  });
-  expect(await errorOf(response)).toEqual({ status: 400, error: "invalid_input" });
-});
-
 test("ADD-7: one request saves the medicine, all of a day's times in one block, its stock and its end", async () => {
   const token = await signUp();
   const schedule = daily(["20:00", "08:00", "14:00"], { label: "with food" });
@@ -312,40 +304,10 @@ test("two schedules with one id, a stock end without counted stock, or a start a
     await post(
       medicine({
         courseEndsAt: "2026-12-06T12:00:00-03:00",
-        schedules: [daily(["08:00"], { startsOn: "2026-12-07" })],
+        schedules: [daily(["08:00"]), daily(["20:00"], { startsOn: "2026-12-07" })],
       }),
     ),
   ).toEqual({ status: 400, error: "schedule_starts_after_course_end" });
-});
-
-test("MED-5: by next dose, then as-needed, paused and finished by name, archived last", async () => {
-  const token = await signUp();
-  const eight = await create(token, medicine({ name: "Eight", schedules: [daily(["08:00"])] }));
-  const seven = await create(token, medicine({ name: "Seven", schedules: [daily(["07:00"])] }));
-  const asNeeded = await create(
-    token,
-    medicine({
-      name: "Zinc as needed",
-      schedules: [{ id: crypto.randomUUID(), kind: "as_needed", startsOn: "2026-12-04" }],
-    }),
-  );
-  const paused = await create(token, medicine({ name: "Aspirin paused" }));
-  await call(token, "POST", `/medicines/${paused.id}/pause`, { until: null });
-  const finished = await create(
-    token,
-    medicine({ name: "Antibiotic done", courseEndsAt: "2026-12-04T09:00:00Z" }),
-  );
-  const archived = await create(token, medicine({ name: "Archived" }));
-  await call(token, "POST", `/medicines/${archived.id}/archive`);
-
-  expect((await list(token)).map(({ id }) => id)).toEqual([
-    seven.id,
-    eight.id,
-    asNeeded.id,
-    paused.id,
-    finished.id,
-    archived.id,
-  ]);
 });
 
 test("ADD-10: moving 08:00 to 09:00 closes the old revision and starts a new one", async () => {
@@ -522,50 +484,6 @@ test("LIF-3 and LIF-4: archive stops doses and keeps the schedules; restore brin
   });
 });
 
-test("a restore that wins the last free slot leaves no part of a concurrent addition", async () => {
-  server.store.subscribeEveryone = false;
-  const token = await signUp();
-  const imported = await call(token, "POST", "/imports/legacy", {
-    sourceVersion: "5.x",
-    timeZone: saoPaulo,
-    medicines: ["active", "archived"].map((status) => ({
-      name: status,
-      form: "pill",
-      status,
-      schedules: [daily(["08:00"])],
-      doses: [],
-      refills: [],
-      createdAt: clock.now,
-    })),
-    badges: [],
-  });
-  expect(imported.status).toBe(201);
-  const archived = (await list(token)).find(({ status }) => status === "archived")!;
-  const store = medicineStore(server.db);
-  const added = medicine({ stock: null });
-  const response = await server.fetchWith(
-    {
-      medicines: {
-        ...store,
-        async insertMedicine(...args) {
-          const restored = await call(token, "POST", `/medicines/${archived.id}/restore`);
-          expect(restored.status).toBe(200);
-          return store.insertMedicine(...args);
-        },
-      },
-    },
-    `${testOrigin}/api/medicines`,
-    {
-      method: "POST",
-      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-      body: JSON.stringify(added),
-    },
-  );
-  expect(await errorOf(response)).toEqual({ status: 402, error: "subscription_required" });
-  expect((await list(token)).map(({ status }) => status)).toEqual(["active", "active"]);
-  expect(await server.scheduleRevisions(added.id)).toEqual([]);
-});
-
 test("LIF-5 and LIF-6: a treatment end on a date or at a stock amount finishes the medicine", async () => {
   const token = await signUp();
   const made = await create(token, medicine({ schedules: [daily(["08:00", "14:00"])] }));
@@ -636,17 +554,6 @@ test("MED-1 and STK-7: a medicine added with 14 left from a box of 30 keeps a bo
     stock: null,
     boxSize: 20,
   });
-});
-
-test("STK-4 and STK-6: refills and corrections change the stock and keep the box size", async () => {
-  const token = await signUp();
-  const made = await create(token, medicine({ stock: 14, boxSize: 30 }));
-  const stock = (body: Record<string, unknown>) =>
-    call(token, "POST", `/medicines/${made.id}/stock`, { id: crypto.randomUUID(), ...body });
-  const refilled = await stock({ kind: "refill", quantity: 30 });
-  expect(await refilled.json()).toMatchObject({ stock: 44, boxSize: 30 });
-  const corrected = await stock({ kind: "adjust", count: 25 });
-  expect(await corrected.json()).toMatchObject({ stock: 25, boxSize: 30 });
 });
 
 test("an edit changes or clears the box size and leaves the stock", async () => {

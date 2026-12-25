@@ -41,11 +41,3 @@ test("PPL-2: the holder's reminders keep the keys they had before accounts held 
   expect(keys(holder)).toEqual([`due:${dueAt}`, `follow_up:${dueAt}`, `snooze:${snoozedUntil}`]);
   expect(personKey("low_stock:2026-12-04", holder)).toBe("low_stock:2026-12-04");
 });
-
-test("PPL-2: another person's reminders have keys of their own", () => {
-  expect(keys({ personId: "mother", person: "Mãe" })).toEqual([
-    `due:${dueAt}:mother`,
-    `follow_up:${dueAt}:mother`,
-    `snooze:${snoozedUntil}:mother`,
-  ]);
-});

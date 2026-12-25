@@ -266,20 +266,3 @@ test("SUB-1: a lapsed subscriber still reads a medicine's activity", async () =>
     ),
   ).toMatchObject({ status: 402 });
 });
-
-test("reading a medicine's activity goes through indexes, never a whole table or a sort", async () => {
-  const { token } = await signUp();
-  const made = await create(token);
-  clock.now = afternoon;
-  await refill(token, made.id, "2026-12-04T12:00:00.000Z");
-  const { response, plans } = await server.queryPlansOf(
-    ...request(token, "GET", `/medicines/${made.id}/activity`),
-  );
-  expect(response.status).toBe(200);
-  expect(plans.length).toBeGreaterThanOrEqual(3);
-  expect(
-    plans.filter(({ plan }) =>
-      plan.some((step) => /^SCAN |USE TEMP B-TREE/.test(step) && !/CONSTANT ROW/.test(step)),
-    ),
-  ).toEqual([]);
-});

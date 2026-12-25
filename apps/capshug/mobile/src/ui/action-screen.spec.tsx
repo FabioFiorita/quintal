@@ -1,27 +1,11 @@
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
-import { Component, useState, type ReactNode } from "react";
+import { useState } from "react";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { ActionScreen, Button, MainAction, Sheet, Text } from "./index.ts";
 
-class Stopped extends Component<{ children: ReactNode }, { message?: string }> {
-  override state: { message?: string } = {};
-
-  static getDerivedStateFromError(error: Error) {
-    return { message: error.message };
-  }
-
-  override render() {
-    return this.state.message ? <p>{this.state.message}</p> : this.props.children;
-  }
-}
-
 const pinned = () => page.getByTestId("keyboard-sticky");
 const scrolled = () => page.getByTestId("keyboard-aware-scroll");
-
-function SaveInAnotherFile() {
-  return <Button label="Save" onPress={() => undefined} />;
-}
 
 function TwoSteps() {
   const [first, setFirst] = useState(true);
@@ -50,16 +34,11 @@ describe("a screen whose job ends in one main action", () => {
     expect(scrolled().getByRole("button", { name: "Save" }).elements()).toHaveLength(0);
   });
 
-  test("a primary Button among the fields, even from another component, stops the screen and says to use MainAction", async () => {
-    render(
-      <Stopped>
-        <ActionScreen>
-          <Text>Name</Text>
-          <SaveInAnotherFile />
-        </ActionScreen>
-      </Stopped>,
-    );
-    await expect.element(page.getByText(/goes in MainAction/)).toBeVisible();
+  test("when the first of two main actions leaves, the other stays pinned", async () => {
+    render(<TwoSteps />);
+    await page.getByRole("button", { name: "Skip" }).click();
+    await expect.element(page.getByRole("button", { name: "Continue" })).not.toBeInTheDocument();
+    await expect.element(pinned().getByRole("button", { name: "Add by hand" })).toBeVisible();
   });
 
   test("a sheet opened over the screen keeps its own buttons, and the screen's action stays pinned", async () => {
@@ -76,12 +55,5 @@ describe("a screen whose job ends in one main action", () => {
     await expect.element(page.getByRole("button", { name: "Done" })).toBeVisible();
     await expect.element(pinned().getByRole("button", { name: "Save" })).toBeVisible();
     expect(pinned().getByRole("button", { name: "Done" }).elements()).toHaveLength(0);
-  });
-
-  test("when one of two main actions leaves, the other stays pinned", async () => {
-    render(<TwoSteps />);
-    await expect.element(pinned().getByRole("button", { name: "Add by hand" })).toBeVisible();
-    await page.getByRole("button", { name: "Skip" }).click();
-    await expect.element(pinned().getByRole("button", { name: "Add by hand" })).toBeVisible();
   });
 });

@@ -12,14 +12,14 @@ function restored(medicine: Medicine): Medicine {
   return { ...medicine, status: "active" };
 }
 
-export function archiveMedicineMutationOptions(client: CapshugClient) {
+function archiveMedicineMutationOptions(client: CapshugClient) {
   return medicineChangeOptions(
     (medicineId: string) => client.archiveMedicine(medicineId),
     (medicineId) => ({ medicineId, change: archived }),
   );
 }
 
-export function restoreMedicineMutationOptions(client: CapshugClient) {
+function restoreMedicineMutationOptions(client: CapshugClient) {
   return medicineChangeOptions(
     (medicineId: string) => client.restoreMedicine(medicineId),
     (medicineId) => ({ medicineId, change: restored }),

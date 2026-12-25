@@ -3,8 +3,6 @@ import { clientTest, type FreshClient } from "./client-testing.ts";
 import { medicineTests } from "./medicines-testing.ts";
 import { readingTests } from "./reading-testing.ts";
 import { stockTests } from "./stock-testing.ts";
-
-export { testCapshugCatalog } from "./catalog-testing.ts";
 export {
   asNeeded,
   daily,

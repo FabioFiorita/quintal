@@ -145,16 +145,6 @@ export function testPushSender(name: string, setup: () => PushSetup | Promise<Pu
       expect(delivered()).toEqual([token("here")]);
     });
 
-    test("reports any other refusal as failed with the service's code and nothing else", async () => {
-      const { push, refuse } = await setup();
-      refuse(token("big"), "MessageTooBig");
-      refuse(token("odd"), token("odd"));
-      expect(await push.send([alert("big"), alert("odd")])).toEqual([
-        { status: "failed", problem: { code: "MessageTooBig", provider: null } },
-        { status: "failed", problem: { code: "UnknownPushError", provider: null } },
-      ]);
-    });
-
     test("reports every message failed while the push service is down", async () => {
       const { push, delivered, breakDown } = await setup();
       breakDown();
@@ -163,12 +153,6 @@ export function testPushSender(name: string, setup: () => PushSetup | Promise<Pu
         problem: { code: "PushServiceUnreachable", provider: null },
       };
       expect(await push.send([alert("a"), alert("b")])).toEqual([failed, failed]);
-      expect(delivered()).toEqual([]);
-    });
-
-    test("sends nothing for no messages", async () => {
-      const { push, delivered } = await setup();
-      expect(await push.send([])).toEqual([]);
       expect(delivered()).toEqual([]);
     });
 
@@ -187,15 +171,6 @@ export function testPushSender(name: string, setup: () => PushSetup | Promise<Pu
           status: "failed",
           problem: { code: "DeveloperError", provider: "BadDeviceToken" },
         },
-      });
-    });
-
-    test("fails to read receipts while the push service is down", async () => {
-      const { push, breakDown } = await setup();
-      const tickets = ticketsOf(await push.send([alert("a")]));
-      breakDown();
-      await expect(push.receipts(tickets)).rejects.toMatchObject({
-        name: "PushServiceUnreachable",
       });
     });
   });

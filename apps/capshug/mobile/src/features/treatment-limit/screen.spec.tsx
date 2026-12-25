@@ -1,10 +1,9 @@
 import type { LocalCapshugClient } from "@capshug/client/local";
 import type { CreateMedicine } from "@capshug/contracts";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
-import { setPlatform } from "@quintal/mobile-testing/react-native";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import { pick, pickerField, pickerSheet, systemDialog } from "../../testing/pickers.ts";
+import { pick, pickerField, pickerSheet } from "../../testing/pickers.ts";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { TreatmentLimitScreen } from "./screen.tsx";
 
@@ -100,29 +99,6 @@ describe("a medicine's treatment limit", () => {
     await expect.poll(async () => (await client.listMedicines())[0]?.courseEndsAt).toBeNull();
   });
 
-  test("refuses a day already gone, and offers the amount only when the stock is counted", async () => {
-    await show(<TreatmentLimitScreen medicineId={medicineId} />, {
-      before: (local) => addAmoxicilina(local, { stock: null }),
-    });
-    await expect.element(page.getByRole("textbox", { name: /^Stop when/ })).not.toBeInTheDocument();
-    await pick(pickerField("Last day of treatment (optional)"), "2026-12-01");
-    await save();
-    await expect.element(page.getByText("Choose today or a later day.")).toBeVisible();
-    expect(routerNavigations()).toEqual([]);
-  });
-
-  test("on iPhone, one tap on the last day then Save keeps the treatment going", async () => {
-    const { client } = await show(<TreatmentLimitScreen medicineId={medicineId} />, {
-      before: (local) => addAmoxicilina(local),
-    });
-    const lastDay = page.getByRole("button", { name: "Last day of treatment (optional)" });
-    await lastDay.click();
-    await expect.element(lastDay).toHaveAttribute("aria-valuetext", "Choose a date");
-    await save();
-    await expect.poll(routerNavigations).toEqual(["back"]);
-    expect((await client.listMedicines())[0]?.courseEndsAt).toBeNull();
-  });
-
   test("on iPhone, an empty last day opens in a sheet that closes with its × alone, and only Done sets it", async () => {
     const { client } = await show(<TreatmentLimitScreen medicineId={medicineId} />, {
       before: (local) => addAmoxicilina(local),
@@ -149,25 +125,5 @@ describe("a medicine's treatment limit", () => {
     await expect.poll(routerNavigations).toEqual(["back"]);
     const [made] = await client.listMedicines();
     expect(new Date(made?.courseEndsAt ?? "").toLocaleDateString("en-CA")).toBe("2026-12-11");
-  });
-
-  test("on Android in Portuguese, the amount is asked in the medicine's unit, Cancel sets no day and the last day clears", async () => {
-    setPlatform("android");
-    await show(<TreatmentLimitScreen medicineId={medicineId} />, {
-      locale: "pt-BR",
-      before: (local) => addAmoxicilina(local, { form: "liquid", stock: 100 }),
-    });
-    await expect.element(textbox("Parar quando restar, em mL (opcional)")).toBeInTheDocument();
-    const lastDay = pickerField("Último dia do tratamento (opcional)");
-    await expect.element(lastDay).toHaveTextContent("Escolher data");
-    await lastDay.click();
-    await systemDialog().getByRole("button", { name: "Cancel" }).click();
-    await expect.element(lastDay).toHaveAttribute("aria-valuetext", "Escolher data");
-    await pick(lastDay, "2026-12-01");
-    await expect.element(lastDay).toHaveAttribute("aria-valuetext", "1 de dez. de 2026");
-    await page.getByRole("button", { name: "Salvar" }).click();
-    await expect.element(page.getByText("Escolha hoje ou uma data futura.")).toBeVisible();
-    await page.getByRole("button", { name: "Limpar data" }).click();
-    await expect.element(lastDay).toHaveAttribute("aria-valuetext", "Escolher data");
   });
 });

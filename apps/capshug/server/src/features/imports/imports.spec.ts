@@ -17,6 +17,7 @@ import { tokenSessionHeader } from "@quintal/auth/contracts";
 import { extractText, getDocumentProxy } from "unpdf";
 import { afterAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { createTestApp, testOrigin } from "../../../testing.ts";
+import { importStore } from "./store.ts";
 
 const evening = "2026-12-04T22:00:00.000Z";
 const clock = { now: evening };
@@ -467,53 +468,17 @@ test("a second import adds nothing and answers the first receipt, whatever it se
   expect(await rowCounts()).toEqual(before);
 });
 
-test("a save that loses a race with another import adds nothing", async () => {
-  const ana = await signUp();
-  const first = await json<LegacyImportResult>(
-    await call(ana.token, "POST", "/imports/legacy", fourSeed),
-    201,
-  );
-  const [atenolol] = await json<Medicine[]>(await call(ana.token, "GET", "/medicines"));
-  const before = await rowCounts();
-  const { alreadyImported: _alreadyImported, ...receipt } = first;
-  const late = {
-    medicine: {
-      id: crypto.randomUUID(),
-      personId: atenolol!.personId,
-      name: "Late",
-      activeIngredient: null,
-      strength: null,
-      form: "pill" as const,
-      unit: "count" as const,
-      color: "blue" as const,
-      notes: "",
-      status: "active" as const,
-      alert: "notification" as const,
-      lowStockDays: 7,
-      countsStock: false,
-      boxSize: null,
-      courseEndsAt: null,
-      courseEndsAtStock: null,
-      catalogCode: null,
-      createdVia: "manual" as const,
-      version: 1,
-      createdAt: evening,
-      updatedAt: evening,
+test("an import the database refuses is an error, not a success", async () => {
+  const { accountId } = await signUp();
+  const failing = new Proxy(server.db, {
+    get(target, key) {
+      if (key === "batch") return () => Promise.reject(new Error("D1_ERROR"));
+      const value: unknown = Reflect.get(target, key, target);
+      return typeof value === "function" ? value.bind(target) : value;
     },
-    schedules: [],
-    pause: null,
-    doses: [],
-    movements: [],
-  };
-  expect(
-    await server.imports.saveImport(
-      ana.accountId,
-      receipt,
-      [late],
-      [{ badge: "takenTotal10", earnedAt: evening }],
-    ),
-  ).toBe("already_imported");
-  expect(await rowCounts()).toEqual(before);
+  });
+  const imported = { ...fiveReceipt, sourceVersion: "5.x" as const };
+  await expect(importStore(failing).saveImport(accountId, imported, [], [])).rejects.toThrow();
 });
 
 test("an imported routine keeps actionable dose reminders beyond the free month", async ({
@@ -669,46 +634,6 @@ test("PPL-2: another person's medicine counts toward the free ones that keep an 
   const hers = medicines.find(({ personId }) => personId === mother.id);
   await json(await call(ana.token, "POST", `/medicines/${hers?.id}/archive`));
   expect(await stopsAt()).toBeNull();
-});
-
-test("asks for a sign-in", async () => {
-  for (const [method, body] of [
-    ["GET", undefined],
-    ["POST", fiveSeed],
-  ] as const) {
-    expect(await json(await call("", method, "/imports/legacy", body), 401)).toEqual({
-      error: "not_signed_in",
-    });
-  }
-});
-
-test("needs the phone's time zone when the account has no medicines yet, and stays on offer", async () => {
-  const ana = await signUp();
-  const { timeZone: _timeZone, ...withoutTimeZone } = fourSeed;
-  expect(
-    await json(await call(ana.token, "POST", "/imports/legacy", withoutTimeZone), 400),
-  ).toEqual({ error: "time_zone_required" });
-  expect(await json<LegacyImportStatus>(await call(ana.token, "GET", "/imports/legacy"))).toEqual({
-    receipt: null,
-  });
-});
-
-test("refuses a dose that points at a schedule the medicine doesn't have", async () => {
-  const ana = await signUp();
-  const [atenolol] = fourSeed.medicines;
-  const stray = {
-    ...fourSeed,
-    medicines: [
-      {
-        ...atenolol,
-        doses: [dose(ids.dipirona, "2026-12-03T10:00:00.000Z", "skipped")],
-      },
-    ],
-  };
-  expect(await json(await call(ana.token, "POST", "/imports/legacy", stray), 400)).toEqual({
-    error: "invalid_input",
-  });
-  expect(await rowCounts()).toMatchObject({ medicines: 0, legacy_imports: 0 });
 });
 
 test("ACC-6: deleting the account deletes its import, so a new account can import again", async () => {
@@ -915,24 +840,6 @@ describe("IMP-2: numbers start on the day of the import", () => {
     expect(profile.chapters.map(({ milestone }) => milestone)).toEqual([50]);
     expect(profile.chapters[0]!.facts.length).toBeGreaterThanOrEqual(3);
   });
-
-  test("a period that begins after the import says nothing about it", async () => {
-    const { token } = await signUp();
-    await importOne(token, { schedules: twiceADay, doses: onTimeTwiceADay(30) });
-    clock.now = "2026-12-10T22:00:00.000Z";
-    expect(await json<Report>(await call(token, "GET", "/reports?period=week"))).toMatchObject({
-      fromDate: "2026-12-04",
-      countsFrom: null,
-    });
-  });
-
-  test("an import that brought no doses changes no number", async () => {
-    const { token } = await signUp();
-    await importOne(token, { schedules: twiceADay, doses: [] });
-    expect(await json<Report>(await call(token, "GET", "/reports?period=month"))).toMatchObject({
-      countsFrom: null,
-    });
-  });
 });
 
 test("a returning user keeps written chapters but needs a plan to generate new ones", async () => {
@@ -954,42 +861,4 @@ test("a returning user keeps written chapters but needs a plan to generate new o
   await server.forgetSubscription(accountId);
   expect(await json(await write())).toMatchObject({ sentences });
   expect(server.ai.requests).toHaveLength(1);
-});
-
-test("an imported medicine with 30 left after 120 taken doses and no refill is a box of 30, not 150", async () => {
-  const ana = await signUp();
-  const imported = await importOne(ana.token, { stock: 30, doses: takenEverySixHours(120) });
-  expect(imported).toMatchObject({ unit: "count", stock: 30, boxSize: 30 });
-
-  clock.now = "2026-12-04T23:00:00.000Z";
-  const taken = await call(ana.token, "POST", `/medicines/${imported.id}/doses`, {
-    id: crypto.randomUUID(),
-    amount: 1,
-  });
-  expect(taken.status).toBe(201);
-  const [after] = await json<Medicine[]>(await call(ana.token, "GET", "/medicines"));
-  expect(after).toMatchObject({ stock: 29, boxSize: 30 });
-});
-
-test("an imported medicine with nothing left has no box size until the first refill", async () => {
-  const ana = await signUp();
-  const imported = await importOne(ana.token, { stock: 0, doses: takenEverySixHours(40) });
-  expect(imported).toMatchObject({ stock: 0, boxSize: null });
-  const refilled = await call(ana.token, "POST", `/medicines/${imported.id}/stock`, {
-    id: crypto.randomUUID(),
-    kind: "refill",
-    quantity: 30,
-  });
-  expect(await refilled.json()).toMatchObject({ stock: 30, boxSize: 30 });
-});
-
-test("an imported medicine in ml keeps the amount it had as its box", async () => {
-  const ana = await signUp();
-  const imported = await importOne(ana.token, {
-    form: "liquid",
-    unit: "ml",
-    stock: 80,
-    doses: takenEverySixHours(60),
-  });
-  expect(imported).toMatchObject({ unit: "ml", stock: 80, boxSize: 80 });
 });

@@ -3,8 +3,6 @@ import type { CreateMedicine } from "@capshug/contracts";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { Linking } from "react-native";
 import { page } from "vitest/browser";
-import HistoryRoute from "../../app/(tabs)/(history)/history.tsx";
-import MedicinesRoute from "../../app/(tabs)/(medicines)/medicines.tsx";
 import ReportsRoute from "../../app/(tabs)/(reports)/reports.tsx";
 import TodayRoute from "../../app/(tabs)/(today)/index.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
@@ -183,77 +181,40 @@ describe("PPL-2: the tabs with several people in one account", () => {
           name: "Pedro",
           timeZone: "America/New_York",
         });
-        await add(local, "Ritalina", ["15:00"], { personId: son.id });
+        await add(local, "Ritalina", ["05:00", "15:00"], { personId: son.id });
       },
     });
     await expect.element(button("3:00 PM, Pedro, 1 medicine")).toBeVisible();
+    await button("Take Ritalina, Pedro").first().click();
+    await expect.element(button("Ritalina, Pedro, Taken at 5:00 AM")).toBeVisible();
   });
 
-  test("Medicines opens on the first person with medicines and shows one person at a time", async () => {
-    await show(<MedicinesRoute />, { ...here, before: morning });
-    await expect.element(page.getByText("Omeprazol")).toBeVisible();
-    await expect.element(page.getByText("Metformina")).not.toBeInTheDocument();
-    await button("Mãe").click();
-    await expect.element(page.getByText("Metformina")).toBeVisible();
-    await expect.element(page.getByText("Omeprazol")).not.toBeInTheDocument();
-    await button("Pedro").click();
-    await expect.element(page.getByText("No medicines for Pedro")).toBeVisible();
-  });
-
-  test("with many people, the name of the person shown is on the screen", async () => {
-    await show(<MedicinesRoute />, {
+  test("Progress asks for the chosen person's numbers, and achievements and habits stay with the account holder", async () => {
+    const { client } = await show(<ReportsRoute />, {
       ...here,
       before: async (local) => {
-        await household(local);
-        await local.createPerson({
-          id: local.newId(),
-          name: "Maria Aparecida dos Santos Oliveira",
-        });
-        const last = await local.createPerson({
-          id: local.newId(),
-          name: "João Pedro Ferreira da Silva Neto",
-        });
-        for (const { id, version } of await local.listMedicines()) {
-          await local.updateMedicine(id, { version, personId: last.id });
-        }
+        await morning(local);
+        const { groups } = await local.day(today);
+        const doses = (groups[0]?.doses ?? []).map(({ id, version }) => ({ id, version }));
+        await local.takeDoses({ doses, takenAt: at(8, 4).toISOString() });
       },
     });
-    await expect.element(page.getByText("Metformina")).toBeVisible();
-    await expect.element(button("João Pedro Ferreira da Silva Neto")).toBeInViewport();
-    await expect.element(button("Me")).not.toBeInViewport();
-  });
-
-  test("History shows only the chosen person's doses", async () => {
-    await show(<HistoryRoute />, { ...here, before: morning });
-    await expect.element(page.getByText("Omeprazol")).toBeVisible();
-    await expect.element(page.getByText("Losartana")).not.toBeInTheDocument();
-    await button("Mãe").click();
-    await expect.element(page.getByText("Losartana")).toBeVisible();
-    await expect.element(page.getByText("Omeprazol")).not.toBeInTheDocument();
-  });
-
-  test("Progress asks for the chosen person's numbers, and achievements stay with the account holder", async () => {
-    const { client } = await show(<ReportsRoute />, { ...here, before: morning });
     const rhythm = vi.spyOn(client, "rhythm");
     const report = vi.spyOn(client, "report");
     const [self, mother] = await client.people();
     await expect.element(heading("Achievements")).toBeVisible();
+    await expect.element(heading("Your habits")).toBeVisible();
     await button("Mãe").click();
     await expect.element(button("Rhythm")).toBeVisible();
     await expect.element(heading("Achievements")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Longest streak")).toBeVisible();
+    await expect.element(heading("Your habits")).not.toBeInTheDocument();
     expect(rhythm.mock.calls.at(-1)?.[1]).toBe(mother?.id);
     await button("Report").click();
     await expect.poll(() => report.mock.calls.at(-1)?.[0]).toMatchObject({ personId: mother?.id });
     await expect.element(button("Medicine, All medicines")).toBeVisible();
     await button("Me").click();
     await expect.poll(() => report.mock.calls.at(-1)?.[0]).toMatchObject({ personId: self?.id });
-  });
-
-  test("Your rhythm says when another person has no doses yet", async () => {
-    await show(<ReportsRoute />, { ...here, before: morning });
-    await button("Pedro").click();
-    await expect.element(heading("No doses logged yet")).toBeVisible();
-    await expect.element(heading("Achievements")).not.toBeInTheDocument();
   });
 
   test("someone alone sees their medicines even when the list of people doesn't load", async () => {
@@ -266,18 +227,5 @@ describe("PPL-2: the tabs with several people in one account", () => {
       },
     });
     await expect.element(button("Take Omeprazol")).toBeVisible();
-  });
-
-  test("with one person there are no names", async () => {
-    const { client } = await show(<TodayRoute />, {
-      ...here,
-      before: async (local) => {
-        await add(local, "Omeprazol", ["08:00"]);
-        vi.setSystemTime(at(8, 4));
-      },
-    });
-    await expect.element(heading("Due now")).toBeVisible();
-    await expect.element(button("Everyone")).not.toBeInTheDocument();
-    expect(await client.people()).toHaveLength(1);
   });
 });

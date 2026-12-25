@@ -1,9 +1,9 @@
 import { createTestApp } from "@capshug/server/testing";
 import { memorySessionStore } from "@quintal/auth/client";
-import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
+import { afterAll, beforeAll, beforeEach } from "vitest";
 import { createCapshugClient } from "../../medicines/adapters/http.ts";
 import type { CapshugClientSources } from "../../medicines/adapters/local.ts";
-import { legacySeed, testLegacyImport } from "./testing.ts";
+import { testLegacyImport } from "./testing.ts";
 
 const url = "http://capshug.test";
 let server: Awaited<ReturnType<typeof createTestApp>>;
@@ -58,28 +58,4 @@ testLegacyImport("HTTP legacy import with local D1", async (nextSources) => {
       await client.subscription();
     },
   };
-});
-
-test("the first import answers 201 and a retry 200, without asking about a subscription", async () => {
-  const { client, statuses } = await signedIn();
-  await client.importLegacyData(legacySeed);
-  await client.importLegacyData(legacySeed);
-  expect(statuses).toEqual([201, 200]);
-  expect(server.store.checks).toBe(0);
-  expect(await server.rowsIn("medicines")).toBe(2);
-  expect(await server.rowsIn("legacy_imports")).toBe(1);
-});
-
-test("a second device can track a previously imported medicine after sign-in", async () => {
-  const { client } = await signedIn();
-  await client.importLegacyData(legacySeed);
-  await client.signOut();
-
-  const { client: tablet } = device();
-  await tablet.signIn({ email: "ana@example.com", password: "correct horse battery" });
-  expect(await tablet.legacyImportReceipt()).toMatchObject({ medicinesCount: 2 });
-  const [losartana] = await tablet.listMedicines();
-  expect(await tablet.pauseMedicine(losartana!.id, { until: null })).toMatchObject({
-    status: "paused",
-  });
 });

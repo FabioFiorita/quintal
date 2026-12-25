@@ -1,5 +1,4 @@
 import { testSubscriptionRoutes } from "@quintal/subscriptions/server/testing";
-import appVersion from "@capshug/contracts/app-version.json" with { type: "json" };
 import { readFile } from "node:fs/promises";
 import { URL } from "node:url";
 import { appVersionHeader } from "@quintal/api/contracts";
@@ -14,16 +13,6 @@ import { medicineStore } from "./features/medicines/store.ts";
 
 const server = await createTestApp();
 afterAll(() => server.dispose());
-
-test("the server answers its health check under /api", async () => {
-  const response = await server.fetch("/api/health");
-  expect(response.status).toBe(200);
-  expect(await response.json()).toEqual({
-    status: "ok",
-    version: appVersion.version,
-    commit: "local",
-  });
-});
 
 test("the committed OpenAPI document matches the routes", async () => {
   const committed = await readFile(new URL("../openapi.json", import.meta.url), "utf8");

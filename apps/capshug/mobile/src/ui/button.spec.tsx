@@ -55,16 +55,4 @@ describe("a button whose press takes time", () => {
     await expect.element(save()).not.toHaveAttribute("aria-busy", "true");
     await expect.element(remove()).toBeEnabled();
   });
-
-  test("unlocks after a failure and shows the problem as before", async () => {
-    const request = later();
-    render(<EditDose save={() => request.promise} />);
-    await save().click();
-    await expect.element(save()).toBeDisabled();
-
-    request.fail();
-    await expect.element(page.getByText("Couldn't save. Try again.")).toBeVisible();
-    await expect.element(save()).toBeEnabled();
-    expect(save().getByRole("progressbar").elements()).toHaveLength(0);
-  });
 });

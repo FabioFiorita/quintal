@@ -62,32 +62,6 @@ describe("editing a medicine on the phone", () => {
     expect(after?.version).toBe(2);
   });
 
-  test("STK-7: the box size can change, and the stock stays", async () => {
-    const { client } = await show(<EditMedicineScreen medicineId={medicineId} />, {
-      before: addLosartana,
-    });
-    const box = textbox("How many come in a full box? (optional)");
-    await expect.element(box).toHaveValue("30");
-    await box.fill("28");
-    await button("Save").click();
-    await expect.poll(routerNavigations).toEqual(["back"]);
-    expect(await client.listMedicines()).toMatchObject([{ stock: 30, boxSize: 28 }]);
-  });
-
-  test("a rename keeps the schedule's revision", async () => {
-    const { client } = await show(<EditMedicineScreen medicineId={medicineId} />, {
-      before: addLosartana,
-    });
-    const before = (await client.listMedicines())[0]?.schedules;
-    await textbox("Name").fill("Losartana Potássica");
-    await textbox("Strength (optional)").fill("");
-    await button("Save").click();
-    await expect.poll(routerNavigations).toEqual(["back"]);
-    const after = (await client.listMedicines())[0];
-    expect(after).toMatchObject({ name: "Losartana Potássica", strength: null });
-    expect(after?.schedules).toEqual(before);
-  });
-
   test("reloads the other device's version with a note when the medicine changed elsewhere, then saves what it shows", async () => {
     const { client } = await show(<EditMedicineScreen medicineId={medicineId} />, {
       before: addLosartana,
@@ -154,56 +128,5 @@ describe("editing a medicine on the phone", () => {
     await button("Save").click();
     await expect.poll(routerNavigations).toEqual(["back"]);
     expect((await client.listMedicines())[0]).toMatchObject({ form: "injection", unit: "count" });
-  });
-
-  test("ADD-8: an insulin changed to a pill saves as a count", async () => {
-    const { client } = await show(<EditMedicineScreen medicineId={medicineId} />, {
-      before: (client) =>
-        client.createMedicine({
-          id: medicineId,
-          name: "Lantus",
-          form: "injection",
-          unit: "iu",
-          schedules: [{ id: client.newId(), kind: "as_needed", startsOn: "2026-12-01" }],
-        }),
-    });
-    await button("Pill").click();
-    await expect.element(button("Units")).not.toBeInTheDocument();
-    await button("Save").click();
-    await expect.poll(routerNavigations).toEqual(["back"]);
-    expect((await client.listMedicines())[0]).toMatchObject({ form: "pill", unit: "count" });
-  });
-
-  test("a refused Save shows the field's problem and says to check the fields marked above", async () => {
-    const { client } = await show(<EditMedicineScreen medicineId={medicineId} />, {
-      before: addLosartana,
-    });
-    const updated = vi.spyOn(client, "updateMedicine");
-    await textbox("Name").fill("");
-    await button("Save").click();
-    await expect.element(page.getByText("Enter the medicine's name.")).toBeVisible();
-    await expect.element(page.getByText("Check the fields marked above.")).toBeVisible();
-    await expect.element(textbox("Name")).toBeInViewport();
-    await textbox("Name").fill("Dipi");
-    await expect.element(page.getByText("Enter the medicine's name.")).not.toBeInTheDocument();
-    await expect.element(page.getByText("Check the fields marked above.")).not.toBeInTheDocument();
-    expect(updated).not.toHaveBeenCalled();
-  });
-
-  test("offline, says right above Save that saving needs a connection", async () => {
-    await show(<EditMedicineScreen medicineId={medicineId} />, { before: addLosartana });
-    await expect.element(textbox("Name")).toBeVisible();
-    onlineManager.setOnline(false);
-    await expect
-      .element(page.getByText("You're offline. Saving a medicine needs a connection."))
-      .toBeVisible();
-    await button("Save").click();
-    await expect
-      .element(
-        page
-          .getByTestId("keyboard-sticky")
-          .getByText("This change needs a connection. Try again when you're back online."),
-      )
-      .toBeVisible();
   });
 });

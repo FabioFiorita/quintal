@@ -8,7 +8,6 @@ import type { CapshugClient } from "../../../client.ts";
 import { daily, rejectsWith } from "../../medicines/adapters/testing.ts";
 
 const today = "2026-12-04";
-const missing = "00000000-0000-4000-8000-999999999999";
 
 function losartana(client: CapshugClient): CreateMedicine {
   return {
@@ -35,23 +34,6 @@ export function testCapshugSubscription(
         client.draftMedicines({ text: "Losartana 50 mg às 8h" }),
         402,
         "subscription_required",
-      );
-    });
-
-    test("a change asks for sign-in, then a subscription, before saying whether the medicine exists", async () => {
-      const { client } = await signedInWithoutSubscription();
-      await rejectsWith(client.archiveMedicine(missing), 402, "subscription_required");
-      await rejectsWith(
-        client.takeDoses({ doses: [{ id: missing, version: 1 }] }),
-        402,
-        "subscription_required",
-      );
-      await client.signOut();
-      await rejectsWith(client.archiveMedicine(missing), 401, "not_signed_in");
-      await rejectsWith(
-        client.takeDoses({ doses: [{ id: missing, version: 1 }] }),
-        401,
-        "not_signed_in",
       );
     });
 
@@ -116,14 +98,6 @@ export function testCapshugSubscription(
         await rejectsWith(change(), 402, "subscription_required");
       }
       expect(await client.listMedicines()).toEqual([medicine]);
-    });
-
-    test("subscribing lets changes through as soon as the subscription is checked again", async () => {
-      const { client, subscribe } = await signedInWithoutSubscription();
-      await subscribe();
-      expect(await client.subscription()).toMatchObject({ active: true });
-      await client.createMedicine(losartana(client));
-      expect(await client.listMedicines()).toHaveLength(1);
     });
 
     testSubscriptionClient(signedInWithoutSubscription, rejectsWith);

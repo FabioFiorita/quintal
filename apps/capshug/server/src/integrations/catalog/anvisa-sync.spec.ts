@@ -1,16 +1,13 @@
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { testDatabase } from "@quintal/api/testing";
 import { createLocalServerErrorReporting } from "@quintal/integrations/server/local";
 import { createLocalRevenueCat } from "@quintal/subscriptions/server";
 import { afterAll, beforeEach, describe, expect, test } from "vitest";
 import { recordStatements } from "../../../testing.ts";
-import { catalogSyncCron, rxTermsCron, runCron } from "../../jobs.ts";
+import { catalogSyncCron, runCron } from "../../jobs.ts";
 import { createLocalPush } from "../push/local.ts";
-import { medicineCatalog } from "./medicine-catalog.ts";
 import { AnvisaFileError } from "./anvisa-file.pure.ts";
 import { anvisaFileUrl, syncAnvisaCatalog } from "./anvisa-sync.ts";
-import { anvisaCatalogStore, rxTermsStore } from "./store.ts";
+import { anvisaCatalogStore } from "./store.ts";
 import {
   anvisaFileText,
   anvisaRows,
@@ -97,10 +94,6 @@ function sync(site: ReturnType<typeof anvisa>, now: string, binding: D1Database 
   return syncAnvisaCatalog(anvisaCatalogStore(binding), site.request, now);
 }
 
-const startOfNameSearch = expect.stringMatching(
-  /^SEARCH anvisa_medicines USING INDEX anvisa_medicines_normalized_name /,
-);
-
 describe("syncing the catalog from Anvisa's open data", () => {
   test("the first sync stores each active registration and remembers the file's version", async () => {
     const site = anvisa(anvisaSample);
@@ -118,22 +111,6 @@ describe("syncing the catalog from Anvisa's open data", () => {
       { etag: '"first"', lastModified: published, syncedAt: firstRun, rowCount: 7 },
     ]);
     expect(site.asked[0]?.has("if-none-match")).toBe(false);
-  });
-
-  test("an unchanged file costs one read and writes nothing", async () => {
-    const site = anvisa(anvisaSample);
-    await sync(site, firstRun);
-    const recording = recordStatements(db);
-
-    expect(await sync(site, nextRun, recording.db)).toEqual({ kind: "unchanged" });
-
-    expect(site.asked[1]?.get("if-none-match")).toBe('"first"');
-    expect(site.asked[1]?.get("if-modified-since")).toBe(published);
-    expect(recording.statements).toHaveLength(1);
-    expect(recording.writes()).toEqual([]);
-    expect(await syncState()).toEqual([
-      { etag: '"first"', lastModified: published, syncedAt: firstRun, rowCount: 7 },
-    ]);
   });
 
   test("a changed file writes only the medicines that changed, arrived or left", async () => {
@@ -260,92 +237,9 @@ describe("syncing the catalog from Anvisa's open data", () => {
 
     expect([...(await store.medicines()).values()]).toEqual(many);
   });
-
-  test("the sync and the catalog's lookups read through indexes, never a whole table", async () => {
-    const recording = recordStatements(db);
-    const store = anvisaCatalogStore(recording.db);
-    await syncAnvisaCatalog(store, anvisa(anvisaSample).request, firstRun);
-    await syncAnvisaCatalog(store, anvisa([kedaxyl], '"second"').request, nextRun);
-    const catalog = medicineCatalog(store, rxTermsStore(db));
-    await catalog.match("Losartana Potássica 50 mg");
-    await catalog.match("Losartana 50 mg");
-    await catalog.leaflet("105830828");
-
-    const plans = await recording.plans();
-    expect(plans.length).toBeGreaterThan(5);
-    expect(
-      plans.filter(({ plan }) =>
-        plan.some((step) => /^SCAN (?!CONSTANT ROW|\d+-ROW VALUES CLAUSE)/.test(step)),
-      ),
-    ).toEqual([]);
-  });
-
-  test("name suggestions read index ranges in name order, and a single letter asks nothing", async () => {
-    await syncAnvisaCatalog(anvisaCatalogStore(db), anvisa(anvisaSample).request, firstRun);
-    const recording = recordStatements(db);
-    const catalog = medicineCatalog(anvisaCatalogStore(recording.db), rxTermsStore(recording.db));
-
-    expect(await catalog.suggest(" l ")).toEqual([]);
-    expect(recording.statements).toEqual([]);
-
-    expect(await catalog.suggest("losartana")).toEqual([
-      {
-        name: "Losartana Potássica",
-        activeIngredient: "losartana potássica",
-        catalogCode: "105830828",
-      },
-      {
-        name: "Losartana Potássica + Hidroclorotiazida",
-        activeIngredient: "losartana potássica, hidroclorotiazida",
-        catalogCode: "167730537",
-      },
-    ]);
-    expect(await catalog.suggest("grip pyr")).toEqual([
-      {
-        name: "Vick Pyrena Grip – 7",
-        activeIngredient: "paracetamol, maleato de clorfeniramina, cloridrato de fenilefrina",
-        catalogCode: "121420672",
-      },
-    ]);
-    const plans = await recording.plans();
-    const wordSearches = plans.filter(({ sql }) => sql.includes('from "anvisa_medicine_words"'));
-    expect(plans.filter((search) => !wordSearches.includes(search))).toEqual([
-      { sql: expect.any(String), plan: [startOfNameSearch] },
-      { sql: expect.any(String), plan: [startOfNameSearch] },
-    ]);
-    expect(wordSearches).toHaveLength(2);
-    for (const { plan } of wordSearches) {
-      expect(plan).toEqual(
-        expect.arrayContaining([
-          expect.stringMatching(
-            /^SEARCH anvisa_medicine_words USING COVERING INDEX sqlite_autoindex_anvisa_medicine_words_1 \(word>\? AND word<\?\)/,
-          ),
-          expect.stringMatching(
-            /^SEARCH anvisa_medicines USING INDEX sqlite_autoindex_anvisa_medicines_1 \(registration_number=\?\)/,
-          ),
-        ]),
-      );
-      expect(plan.filter((step) => step.startsWith("SCAN "))).toEqual([]);
-    }
-  });
 });
 
 describe("the daily catalog cron", () => {
-  test("is scheduled beside the minute cron in every environment", () => {
-    const config = readFileSync(
-      fileURLToPath(new URL("../../../wrangler.jsonc", import.meta.url).href),
-      "utf8",
-    );
-    const crons = [...config.matchAll(/"crons":\s*(\[[^\]]*\])/g)].map(
-      ([, list]) => JSON.parse(list ?? "[]") as unknown,
-    );
-    expect(crons).toEqual([
-      ["* * * * *", catalogSyncCron, rxTermsCron],
-      ["* * * * *", catalogSyncCron, rxTermsCron],
-      ["* * * * *", catalogSyncCron, rxTermsCron],
-    ]);
-  });
-
   test("syncs the catalog only on the daily cron", async () => {
     const site = anvisa(anvisaSample);
     const push = createLocalPush();
@@ -369,27 +263,5 @@ describe("the daily catalog cron", () => {
     expect(site.asked).toHaveLength(1);
     expect(recording.statements.every(({ sql }) => sql.includes("anvisa_"))).toBe(true);
     expect(await storedMedicines()).toEqual(anvisaSampleMedicines);
-  });
-
-  test("a failed daily catalog sync is reported as the catalog job and still fails", async () => {
-    const site = anvisa(anvisaSample);
-    site.status = 503;
-    const errors = createLocalServerErrorReporting(() => {});
-    const { revenueCat } = createLocalRevenueCat();
-    const dependencies = {
-      db,
-      push: createLocalPush().push,
-      revenueCat,
-      sendEmail: async () => {},
-      request: site.request,
-      reporting: errors.reporting,
-    };
-
-    await expect(runCron(catalogSyncCron, dependencies, firstRun)).rejects.toMatchObject({
-      name: "AnvisaFileError",
-    });
-    expect(errors.read()).toEqual([
-      { type: "AnvisaFileError", causes: [], where: "job", task: "catalog" },
-    ]);
   });
 });

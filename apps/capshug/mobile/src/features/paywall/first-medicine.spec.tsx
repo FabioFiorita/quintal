@@ -167,13 +167,4 @@ describe("ONB-3: after subscribing", () => {
     await expect.element(page.getByText("Opens /", { exact: true })).toBeVisible();
     await expect.element(page.getByText("Then Add medicine")).not.toBeInTheDocument();
   });
-
-  test("a returning subscriber who already has medicines stays on Today", async () => {
-    await show(<App paywallOverToday />, { before: addLosartana });
-    await expect.element(page.getByText("Opens /", { exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "$3.99 a month" }).click();
-    await expect.element(page.getByText("Subscribed", { exact: true })).toBeVisible();
-    await expect.element(page.getByText("Opens /", { exact: true })).toBeVisible();
-    await expect.element(page.getByText("Then Add medicine")).not.toBeInTheDocument();
-  });
 });

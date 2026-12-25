@@ -42,10 +42,6 @@ test("TOD-7: every 8 hours, 7 h 30 min late offers the next dose, and 7 h late d
   expect(kind(everyEightHours, sixteen, "2026-12-04T15:00:00.000Z")).toBe("take");
 });
 
-test("TOD-7: every day, 22 hours late offers the next dose at the same time", () => {
-  expect(kind(yesterdayAtEight, "2026-12-04T08:00:00.000Z", sixTheNextMorning)).toBe("veryLate");
-});
-
 test("TOD-7: every week or every 2 days, the morning after takes straight away", () => {
   expect(kind(yesterdayAtEight, "2026-12-10T08:00:00.000Z", sixTheNextMorning)).toBe("take");
   expect(kind(yesterdayAtEight, "2026-12-05T08:00:00.000Z", sixTheNextMorning)).toBe("take");

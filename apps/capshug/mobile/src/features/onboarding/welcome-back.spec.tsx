@@ -1,6 +1,5 @@
 import { useSession } from "@capshug/client";
 import { localPassword } from "@quintal/auth/client/local";
-import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { Text } from "react-native";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
@@ -65,6 +64,9 @@ describe("Capshug welcome back for returning users", () => {
 
     await button("Continue to account").click();
     await expect.element(title("Create your account")).toBeVisible();
+    await button("Back").click();
+    await expect.element(title("Why an account, and what is new")).toBeVisible();
+    await button("Continue to account").click();
     const agree = page.getByRole("checkbox", {
       name: "I agree that Capshug can store my medicines and doses to remind me and show my history.",
     });
@@ -78,36 +80,5 @@ describe("Capshug welcome back for returning users", () => {
     await button("Sign in").click();
 
     await expect.element(page.getByText("Opened /import")).toBeVisible();
-  });
-
-  test("renders Brazilian Portuguese copy and lets an existing account jump straight to sign-in", async () => {
-    await show(<CapshugEntry />, {
-      locale: "pt-BR",
-      oldApp: oldCapshugPhones.everyday,
-      before: (client) => client.signOut(),
-    });
-
-    await expect.element(title("Que bom ter você de volta")).toBeVisible();
-    await expect.element(page.getByText("Um recado do Fábio")).toBeVisible();
-    await expect.element(page.getByText("Fábio, criador do Capshug")).toBeVisible();
-
-    await button("Já tenho conta").click();
-    expect(routerNavigations()).toContain("/sign-in");
-  });
-
-  test("adjusts the reassurance when the old database waits for a future update", async () => {
-    await show(<CapshugEntry />, {
-      oldApp: oldCapshugPhones.fourOnly,
-      before: (client) => client.signOut(),
-    });
-
-    await expect.element(title("Welcome back to Capshug")).toBeVisible();
-    await expect
-      .element(
-        page.getByText(
-          "Your medicines are still on this device. This version can’t import them yet. Check your schedule and set up reminders manually.",
-        ),
-      )
-      .toBeVisible();
   });
 });

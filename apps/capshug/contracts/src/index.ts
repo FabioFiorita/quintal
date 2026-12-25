@@ -74,7 +74,6 @@ export {
   type ScheduleKind,
   type StockMovementKind,
   type StockUnit,
-  stockUnits,
 } from "./medicines/values.pure.ts";
 export {
   createPersonSchema,

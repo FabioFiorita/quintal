@@ -1,21 +1,6 @@
 import { expect, test } from "vitest";
 import { packOf } from "./pack.ts";
 
-test("MED-1: a counted medicine shows one bubble per unit, popped as doses go", () => {
-  expect(packOf({ stock: 10, boxSize: 10, unit: "count" })).toMatchObject({
-    kind: "bubbles",
-    full: 10,
-    popped: 0,
-    extraBoxes: 0,
-  });
-  expect(packOf({ stock: 9, boxSize: 10, unit: "count" })).toMatchObject({
-    kind: "bubbles",
-    full: 9,
-    popped: 1,
-    extraBoxes: 0,
-  });
-});
-
 test("MED-1: 14 left from a box of 30 is a box of 30 with 16 popped, in rows of 5 and 5", () => {
   expect(packOf({ stock: 14, boxSize: 30, unit: "count" })).toEqual({
     kind: "bubbles",

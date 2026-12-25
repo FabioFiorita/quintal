@@ -27,7 +27,7 @@ export function nextMilestone(takenTotal: number): ChapterMilestone | null {
   return chapterMilestones.find((milestone) => milestone > takenTotal) ?? null;
 }
 
-export function partOfDay(time: string): PartOfDay {
+function partOfDay(time: string): PartOfDay {
   const hour = Number(time.slice(0, 2));
   if (hour >= 5 && hour < 12) return "morning";
   if (hour >= 12 && hour < 18) return "afternoon";

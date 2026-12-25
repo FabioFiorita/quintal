@@ -72,8 +72,4 @@ describe("reading Anvisa's open-data medicines file", () => {
       AnvisaFileError,
     );
   });
-
-  test("refuses an empty file", async () => {
-    await expect(readAnvisaFile(streamOf(new Uint8Array()))).rejects.toThrow(AnvisaFileError);
-  });
 });

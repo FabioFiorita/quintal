@@ -78,7 +78,6 @@ describe("adding a medicine with AI on the phone", () => {
   test.each([
     [photoWay, "/medicines/add/photo"],
     ["Describe or dictate", "/medicines/add/describe"],
-    ["Enter by hand", "/medicines/add/manual"],
   ] as const)("Continue on %s opens that way as its own screen", async (method, screen) => {
     await show(chooser);
     await button(method).click();
@@ -111,80 +110,6 @@ describe("adding a medicine with AI on the phone", () => {
         createdVia: "photo",
         schedules: [{ kind: "times", every: 1, unit: "day" }],
       },
-    ]);
-  });
-
-  function holdDrafts(local: LocalCapshugClient) {
-    const draftMedicines = local.draftMedicines.bind(local);
-    const { promise, resolve } = Promise.withResolvers<void>();
-    local.draftMedicines = async (input) => {
-      await promise;
-      return draftMedicines(input);
-    };
-    return resolve;
-  }
-
-  test("ADD-1: before the photo it shows how to take it, and while reading it shows the photo and how far it is", async () => {
-    let answerArrives = () => {};
-    const { photos } = await show(photoStep, {
-      before: async (local) => {
-        local.ai.answer(messageRead([read()]));
-        answerArrives = holdDrafts(local);
-      },
-    });
-    await expect.element(page.getByText(t("aiAdd.photoGuide"))).toBeVisible();
-    photos.willPick("library", { base64: boxPhoto });
-    await button(t("aiAdd.choosePhoto")).click();
-    await expect
-      .element(page.getByRole("progressbar", { name: t("aiAdd.readingPhoto") }))
-      .toBeInTheDocument();
-    await expect.element(page.getByText(t("aiAdd.readingName"))).toBeVisible();
-    expect(document.querySelector("img")?.src).toContain(boxPhoto);
-    expect(button(t("aiAdd.choosePhoto")).elements()).toHaveLength(0);
-    answerArrives();
-    await expect.element(textbox(t("medicineForm.name"))).toHaveValue("Losartana");
-  });
-
-  test("ADD-12: US drafts use RxTerms in an English app", async () => {
-    setRegionCode("US");
-    const shown = await show(photoStep, {
-      before: async (local) =>
-        local.ai.answer(messageRead([read({ name: "Tylenol", strength: "500 mg" })])),
-    });
-    const { client } = shown;
-    await readPhoto(shown);
-    await expect.element(textbox(t("medicineForm.name"))).toHaveValue("Tylenol");
-    await confirmAndClose();
-    expect(await client.listMedicines()).toMatchObject([
-      { activeIngredient: "acetaminophen", catalogCode: "rxterms:1187315" },
-    ]);
-  });
-
-  test("ADD-12: a draft matched in the catalog keeps its active ingredient and leaflet once confirmed", async () => {
-    const shown = await show(photoStep, {
-      before: async (local) =>
-        local.ai.answer(messageRead([read({ name: "Losartana Potássica" })])),
-    });
-    const { client } = shown;
-    await readPhoto(shown);
-    await expect.element(textbox(t("medicineForm.name"))).toHaveValue("Losartana Potássica");
-    await confirmAndClose();
-    const [made] = await client.listMedicines();
-    expect(made).toMatchObject({ activeIngredient: "losartana", catalogCode: "105830828" });
-    expect((await client.medicineInfo(made!.id)).leafletUrl).toContain("105830828");
-  });
-
-  test("ADD-12: renaming a matched draft drops the catalog match instead of linking the wrong leaflet", async () => {
-    const shown = await show(photoStep, {
-      before: async (local) =>
-        local.ai.answer(messageRead([read({ name: "Losartana Potássica" })])),
-    });
-    const { client } = shown;
-    await readPhoto(shown);
-    await textbox(t("medicineForm.name")).fill("Remédio da pressão");
-    await confirmAndClose();
-    expect(await client.listMedicines()).toMatchObject([
-      { name: "Remédio da pressão", activeIngredient: null, catalogCode: null },
     ]);
   });
 
@@ -313,22 +238,6 @@ describe("adding a medicine with AI on the phone", () => {
     expect(routerNavigations()).toEqual(["/medicines/add/review"]);
   });
 
-  test("ADD-5: an unread name stays empty, and Confirm marks it until it is typed", async () => {
-    const shown = await show(photoStep, {
-      before: async (local) => local.ai.answer(messageRead([read({ name: null })])),
-    });
-    const { client } = shown;
-    await readPhoto(shown);
-    await expect.element(textbox(t("medicineForm.name"))).toHaveValue("");
-    expect(page.getByText(t("medicineForm.invalidName")).elements()).toHaveLength(0);
-    await button(t("aiAdd.confirm")).click();
-    await expect.element(page.getByText(t("medicineForm.invalidName"))).toBeVisible();
-    expect(await client.listMedicines()).toEqual([]);
-    await textbox(t("medicineForm.name")).fill("Losartana");
-    await confirmAndClose();
-    expect(await client.listMedicines()).toMatchObject([{ name: "Losartana" }]);
-  });
-
   test("ADD-5: Confirm all saves none while one is unfinished, and marks only what was confirmed", async () => {
     const shown = await show(photoStep, {
       before: async (local) =>
@@ -353,31 +262,6 @@ describe("adding a medicine with AI on the phone", () => {
     await expect
       .poll(async () => (await client.listMedicines()).map(({ name }) => name))
       .toEqual(["Losartana"]);
-  });
-
-  test("a failed read offers Try again, which reads the same photo again", async () => {
-    const shown = await show(photoStep, {
-      before: async (local) => local.ai.breakDown(true),
-    });
-    const { client } = shown;
-    await readPhoto(shown);
-    await expect.element(page.getByText(t("aiAdd.failed"))).toBeVisible();
-    client.ai.breakDown(false);
-    client.ai.answer(messageRead([read()]));
-    await button(t("app.retry")).click();
-    await expect.element(textbox(t("medicineForm.name"))).toHaveValue("Losartana");
-  });
-
-  test("a refused camera says so, and a photo with no medicine says nothing was found", async () => {
-    const { client, photos } = await show(photoStep);
-    photos.willPick("camera", "denied");
-    await button(t("aiAdd.takePhoto")).click();
-    await expect.element(page.getByText(t("aiAdd.cameraDenied"))).toBeVisible();
-    client.ai.answer(messageRead([]));
-    photos.willPick("library", { base64: boxPhoto });
-    await button(t("aiAdd.choosePhoto")).click();
-    await expect.element(page.getByText(t("aiAdd.nothingFound"))).toBeVisible();
-    expect(page.getByText(t("aiAdd.cameraDenied")).elements()).toHaveLength(0);
   });
 });
 

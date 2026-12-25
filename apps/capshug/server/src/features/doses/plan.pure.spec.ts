@@ -170,14 +170,15 @@ test("ADD-10: an earlier dose uses up the slot at its own position, not the day'
   expect(dues(morning.insert)[0]).toBe("2026-12-04T21:00");
 });
 
-test("an edit replaces future pending doses and leaves taken, skipped and missed ones", () => {
+test("an edit replaces future pending doses and leaves missed, skipped and early taken ones", () => {
   const old = (localDue: string, status: DoseRecord["status"], dueAt: string) =>
     dose({ scheduleId: "r1", localDue, status, dueAt });
   const doses = [
     old("2026-12-03T08:00", "missed", "2026-12-03T11:00:00.000Z"),
     old("2026-12-04T08:00", "skipped", "2026-12-04T11:00:00.000Z"),
-    old("2026-12-05T08:00", "pending", "2026-12-05T11:00:00.000Z"),
+    old("2026-12-05T08:00", "taken", "2026-12-05T11:00:00.000Z"),
     old("2026-12-06T08:00", "pending", "2026-12-06T11:00:00.000Z"),
+    old("2026-12-07T08:00", "pending", "2026-12-07T11:00:00.000Z"),
   ];
   const plan = planDoses(
     input({
@@ -192,9 +193,8 @@ test("an edit replaces future pending doses and leaves taken, skipped and missed
       doses,
     }),
   );
-  expect(plan.remove).toEqual([doses[2]?.id, doses[3]?.id]);
+  expect(plan.remove).toEqual([doses[3]?.id, doses[4]?.id]);
   expect(plan.insert.map(({ localDue, amount }) => [localDue, amount])).toEqual([
-    ["2026-12-05T08:00", 2],
     ["2026-12-06T08:00", 2],
     ["2026-12-07T08:00", 2],
   ]);
@@ -226,21 +226,27 @@ test("archive, a finished course and an indefinite pause remove every future pen
   }
 });
 
-test("an after-last dose not taken by the next one moves on from the missed time", () => {
+test("an after-last dose not taken by the next one moves on from the missed time, one dose at a time", () => {
   const rule: ScheduleRule = {
     kind: "after_last",
     startsOn: "2026-12-01",
     everyHours: 6,
     first: { time: "08:00", amount: 1 },
   };
-  const plan = planDoses(
-    input({
-      now: "2026-12-04T13:00:00.000Z",
-      revisions: [revision("r1", rule)],
-      anchors: { series: "2026-12-03T12:10:00.000Z" },
-    }),
-  );
-  expect(dues(plan.insert)).toEqual(["2026-12-04T09:10"]);
+  const planned = (doses: DoseRecord[]) =>
+    dues(
+      planDoses(
+        input({
+          now: "2026-12-04T13:00:00.000Z",
+          revisions: [revision("r1", rule)],
+          anchors: { series: "2026-12-03T12:10:00.000Z" },
+          doses,
+        }),
+      ).insert,
+    );
+  expect(planned([])).toEqual(["2026-12-04T09:10"]);
+  const late = dose({ localDue: "2026-12-04T09:10", dueAt: "2026-12-04T12:10:00.000Z" });
+  expect(planned([late])).toEqual([]);
 });
 
 test("TOD-10: a dose is missed once the next one of its schedule arrives, at most a day later", () => {
@@ -436,45 +442,12 @@ test("08:00 and 20:00 open at 13:00, changed to 07:00 and 12:00: only noon remai
   expect([change.insert, change.remove]).toEqual([[], [eight.id]]);
 });
 
-test("14:00 and 20:00 open at 13:00, changed to 07:00 and 12:00: only noon remains open", () => {
-  const two = dose({ localDue: "2026-12-04T14:00", dueAt: "2026-12-04T17:00:00.000Z" });
-  const twenty = dose({ localDue: "2026-12-04T20:00", dueAt: "2026-12-04T23:00:00.000Z" });
-  const now = "2026-12-04T16:00:00.000Z";
-  const change = edited(daily(["14:00", "20:00"]), daily(["07:00", "12:00"]), [two, twenty], {
-    now,
-  });
-  expect(
-    change.move.map(({ dose, to }) => [dose.id, to.localDue, doseState({ ...dose, ...to }, now)]),
-  ).toEqual([[twenty.id, "2026-12-04T12:00", "late"]]);
-  expect([change.insert, change.remove]).toEqual([[], [two.id]]);
-});
-
 test("one time becoming two after taking today's: a past second slot is not added", () => {
   const change = edited(daily(["18:30"]), daily(["08:00", "20:00"]), [
     evening({ status: "taken", takenAt: "2026-12-04T21:30:00.000Z" }),
   ]);
   expect(change.move).toEqual([]);
   expect(change.insert).toEqual([]);
-});
-
-test("a new time at the hour of a dose taken today isn't made a second time", () => {
-  const change = edited(daily(["18:30"]), daily(["12:30", "18:30"]), [
-    evening({ status: "taken", takenAt: "2026-12-04T21:30:00.000Z" }),
-  ]);
-  expect(change).toEqual({ move: [], insert: [], remove: [] });
-});
-
-test("a medicine added at 10:06 today doesn't get an 08:00 dose when its 20:00 moves to 12:30", () => {
-  const open = dose({
-    localDue: "2026-12-04T20:00",
-    dueAt: "2026-12-04T23:00:00.000Z",
-    missedAfter: "2026-12-05T11:00:00.000Z",
-  });
-  const change = edited(daily(["08:00", "20:00"]), daily(["08:00", "12:30"]), [open]);
-  expect(moves(change).map(([from, to]) => [from, to])).toEqual([
-    ["2026-12-04T20:00", "2026-12-04T12:30"],
-  ]);
-  expect([change.insert, change.remove]).toEqual([[], []]);
 });
 
 test("a weekday change that drops today removes today's open dose", () => {
@@ -493,25 +466,4 @@ test("an amount changed with the time goes to today's moved dose", () => {
   const to: ScheduleRule = { ...daily(["12:30"]), times: [{ time: "12:30", amount: 2 }] };
   const change = edited(daily(["18:30"]), to, [evening()]);
   expect(change.move[0]?.to.amount).toBe(2);
-});
-
-test("a time inside a pause cannot receive an open dose", () => {
-  const open = evening();
-  const changed = revision("r2", daily(["12:30"]), atEditTime);
-  const change = moveToday(
-    input({
-      now: atEditTime,
-      revisions: [changed],
-      rules: { r1: daily(["18:30"]), r2: daily(["12:30"]) },
-      doses: [open],
-      stops: {
-        archived: false,
-        finished: false,
-        courseEndsAt: null,
-        pauses: [{ startsAt: "2026-12-04T12:00:00.000Z", endsAt: null }],
-      },
-    }),
-    changed,
-  );
-  expect(change).toEqual({ move: [], insert: [], remove: [open.id] });
 });

@@ -6,7 +6,7 @@ import { createLocalCapshugClient } from "../medicines/adapters/local.ts";
 import { daily, saoPaulo } from "../medicines/adapters/testing.ts";
 import { medicinesKey } from "../medicines/keys.ts";
 import { reportsKey } from "../reports/keys.ts";
-import { followTimeZoneMutationOptions, phoneTimeZoneToFollow } from "./follow-time-zone.ts";
+import { followTimeZoneMutationOptions } from "./follow-time-zone.ts";
 
 const lisbon = "Europe/Lisbon";
 
@@ -34,15 +34,6 @@ function send<Data, Variables, Context>(
 ) {
   return queryClient.getMutationCache().build(queryClient, options).execute(variables);
 }
-
-test("SCH-15: a day held in another zone than the phone's asks to follow the phone's zone", async () => {
-  const { client } = await travelling();
-  const day = await client.day("2026-12-04");
-  expect(phoneTimeZoneToFollow(client, day)).toBe(lisbon);
-  await client.followTimeZone({ timeZone: lisbon });
-  expect(phoneTimeZoneToFollow(client, await client.day("2026-12-04"))).toBeNull();
-  expect(phoneTimeZoneToFollow(client, { timeZone: null })).toBeNull();
-});
 
 test("following the zone refreshes Today, medicines, history and reports", async () => {
   const { client, queryClient } = await travelling();

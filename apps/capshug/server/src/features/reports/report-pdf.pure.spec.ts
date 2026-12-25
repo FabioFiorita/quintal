@@ -64,6 +64,26 @@ test("many medicines flow onto more pages, each with the table header and its nu
   expect(pages[0]).toContain("A cada 8 horas a partir das 06:00 (0,375 mL)");
 });
 
+test("a long name keeps every word, and days on and off are told the right way round", async () => {
+  const name = "Ethinylestradiol with levonorgestrel extended release film coated";
+  const pill = medicine(1, name);
+  const cycle: ReportMedicineFacts["schedules"][number] = {
+    id: "series-1",
+    kind: "times",
+    startsOn: "2026-12-01",
+    times: [{ time: "08:00", amount: 1 }],
+    every: 1,
+    unit: "day",
+    weekdays: null,
+    cycle: { onDays: 21, offDays: 7 },
+    label: null,
+    effectiveFrom: "2026-12-01T09:00:00.000Z",
+  };
+  const [page] = await pagesOf(pdfIn("en", reportWith([{ ...pill, schedules: [cycle] }])));
+  expect(page).toMatch(/21 days on and 7 off/);
+  for (const word of name.split(" ")) expect(page).toContain(word);
+});
+
 test("letters the PDF's font lacks lose their accent, and anything else becomes a question mark", async () => {
   expect(winAnsi("Ação — 💊 ő")).toEqual([
     0x41, 0xe7, 0xe3, 0x6f, 0x20, 0x97, 0x20, 0x3f, 0x20, 0x6f,

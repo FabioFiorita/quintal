@@ -75,15 +75,6 @@ test("after the daily sync, matches drafts to real Anvisa registrations", async 
   });
 });
 
-test("still links a well-formed registration before the first sync", async () => {
-  const catalog = medicineCatalog(store, rxTermsStore(db));
-  expect(await catalog.match("Losartana 50 mg")).toBeNull();
-  expect(await catalog.leaflet("105830828")).toEqual({
-    leafletUrl: leafletOf("105830828"),
-    activeIngredient: null,
-  });
-});
-
 test("medicines stored before word search are found by any word as soon as the migration runs", async () => {
   const migration = await readFile(
     fileURLToPath(

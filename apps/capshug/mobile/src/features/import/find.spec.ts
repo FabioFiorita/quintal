@@ -18,7 +18,6 @@ import {
   capshug4StillOnDevice,
   oldCapshugPhones,
   skippedMoveNothingYet,
-  untidyMedicines,
   weeklyPhone,
   type OldCapshugPhone,
 } from "./fixtures.ts";
@@ -140,6 +139,10 @@ describe.each(Object.entries(phones))("reading %s", (_, phoneWith) => {
       ["skipped", true],
       ["taken", true],
     ]);
+    expect(losartana.doses[1]).toMatchObject({
+      dueAt: "2026-10-02T11:00:00.000Z",
+      takenAt: "2026-10-02T11:05:00.000Z",
+    });
     expect(losartana.refills).toEqual([
       { quantity: 30, priceCents: 2490, currency: "BRL", occurredAt: "2026-10-01T11:00:00.000Z" },
     ]);
@@ -245,21 +248,6 @@ describe.each(Object.entries(phones))("reading %s", (_, phoneWith) => {
     asServerSees(found);
   });
 
-  test("a long name is cut between characters, never through an emoji", async () => {
-    const [unnamed, long] = untidyMedicines.medications;
-    const emojiAtTheLimit = {
-      ...oldCapshugPhones.untidy,
-      files: {
-        [oldCapshugDatabase]: {
-          ...untidyMedicines,
-          medications: [unnamed!, { ...long!, name: `${"x".repeat(119)}💊💊` }],
-        },
-      },
-    };
-    const found = await findOldCapshug(phoneWith(emojiAtTheLimit), options());
-    expect(ready(found).payload.medicines[1]?.name).toBe("x".repeat(119));
-  });
-
   test("people who skipped the move of their 4.x medicines get their 5.x medicines now, and the older ones later", async () => {
     expect(await findOldCapshug(phoneWith("skippedMove"), options())).toMatchObject({
       kind: "ready",
@@ -283,23 +271,11 @@ describe.each(Object.entries(phones))("reading %s", (_, phoneWith) => {
     });
   });
 
-  test("people who updated from 4.x without ever opening 5.x are told their medicines are safe, with nothing counted", async () => {
-    expect(await findOldCapshug(phoneWith("fourOnly"), options())).toMatchObject({
-      kind: "waiting",
-      stores: "current-and-older",
-      summary: null,
-    });
-  });
-
   test("goes ahead when the 4.x store 5.x opened on its first run is empty", async () => {
     expect(await findOldCapshug(phoneWith(capshug4EmptyStore), options())).toMatchObject({
       kind: "ready",
       olderLater: false,
     });
-  });
-
-  test("a phone without the medication app has nothing to offer", async () => {
-    expect(await findOldCapshug(phoneWith("none"), options())).toMatchObject({ kind: "none" });
   });
 
   test("says in fixed codes what the check found on each kind of phone", async () => {

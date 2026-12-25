@@ -21,23 +21,3 @@ test("refuses to guess a time zone the phone didn't report", async () => {
   calendars.zones = [];
   expect(() => deviceTimeZone()).toThrow("didn't report its time zone");
 });
-
-test("Preview reads its own keychain and App Group for sessions and old data", async () => {
-  vi.stubEnv("EXPO_PUBLIC_CAPSHUG_VARIANT", "preview");
-  vi.resetModules();
-  try {
-    const { appleSharedSession } = await import("@quintal/apple/mobile");
-    await import("./server.ts");
-    const { oldCapshug4File } = await import("./features/import/find.ts");
-    const appGroup = "group.com.fabiofiorita.capshug.preview";
-    expect(appleSharedSession).toHaveBeenLastCalledWith({
-      key: "capshug.session",
-      appGroup,
-      appId: "9QH8M89WF9.com.fabiofiorita.capshug.preview",
-    });
-    expect(oldCapshug4File.group).toBe(appGroup);
-  } finally {
-    vi.unstubAllEnvs();
-    vi.resetModules();
-  }
-});

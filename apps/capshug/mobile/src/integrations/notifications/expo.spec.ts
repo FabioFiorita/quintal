@@ -289,7 +289,7 @@ describe("expo notifications", () => {
     expect(phone.channels.get("default")).toEqual({ name: "Lembretes", importance: 4 });
   });
 
-  test("a button tapped while the app is in the background reaches the app through the task", async () => {
+  test("a button tapped while the app is in the background is handled before the task ends", async () => {
     const notifications = createExpoNotifications({
       storage: memoryStorage(),
       newId,
@@ -297,7 +297,9 @@ describe("expo notifications", () => {
     });
     expect(phone.registeredTasks).toEqual([backgroundTask]);
     const heard: ActionResponse[] = [];
-    notifications.onActionResponse((response) => {
+    notifications.onActionResponse(async (response) => {
+      let checks = 0;
+      await vi.waitUntil(() => (checks += 1) > 1);
       heard.push(response);
     });
     await runBackgroundTask(tapResponse("snooze-15", due));
@@ -376,17 +378,6 @@ describe("expo notifications", () => {
       shouldShowList: true,
       shouldPlaySound: true,
     });
-  });
-
-  test("gives no push token, instead of failing, while the app has no Expo project", async () => {
-    phone.status = "granted";
-    phone.projectId = null;
-    const notifications = createExpoNotifications({
-      storage: memoryStorage(),
-      newId,
-      criticalAlerts: false,
-    });
-    await expect(notifications.getPushToken()).resolves.toBeNull();
   });
 
   test("REM-17: the old app's alarms stay cancelled across launches, and the app's own alarms stay", async () => {

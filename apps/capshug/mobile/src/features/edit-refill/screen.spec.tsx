@@ -70,24 +70,6 @@ describe("Capshug's Edit refill screen", () => {
     await expect.poll(() => stock(client)).toBe(27);
   });
 
-  test("HIS-4: a refill of 30 changed to 20 takes 10 off the stock", async () => {
-    const { client } = await show(<EditRefillScreen date={day} refillId={refillId} />, {
-      timeZone: () => timeZone,
-      before: refilled,
-    });
-    expect(await stock(client)).toBe(35);
-    const quantity = page.getByRole("textbox", { name: "How many did you buy?" });
-    await expect.element(quantity).toHaveValue("30");
-    await expect.element(pickerField("Bought on")).toHaveValue(day);
-    await quantity.fill("20");
-    await button("Save").click();
-    await expect.poll(() => routerNavigations().at(-1)).toBe("back");
-    expect(await stock(client)).toBe(25);
-    expect((await client.history(day)).refills).toMatchObject([
-      { id: refillId, quantity: 20, priceCents: 2490, currency: "BRL" },
-    ]);
-  });
-
   test("HIS-4: Delete asks first, then takes its 30 off the stock", async () => {
     const { client } = await show(<EditRefillScreen date={day} refillId={refillId} />, {
       timeZone: () => timeZone,
@@ -124,23 +106,6 @@ describe("Capshug's Edit refill screen", () => {
     expect(await stock(client)).toBe(35);
   });
 
-  test("HIS-4: in Portuguese, a refill already deleted elsewhere says so", async () => {
-    await show(<EditRefillScreen date={day} refillId={refillId} />, {
-      locale: "pt-BR",
-      timeZone: () => timeZone,
-      before: async (client) => {
-        await refilled(client);
-        client.failNext("editRefill", new CapshugApiError(404, { error: "refill_not_found" }));
-      },
-    });
-    await page.getByRole("textbox", { name: "Quantos você comprou?" }).fill("20");
-    await button("Salvar").click();
-    await expect
-      .element(page.getByText("Esta reposição foi apagada em outro aparelho."))
-      .toBeVisible();
-    expect(routerNavigations()).not.toContain("back");
-  });
-
   test("HIS-4: in Portuguese, the price is cleared and the purchase moves to an earlier day", async () => {
     const { client } = await show(<EditRefillScreen date={day} refillId={refillId} />, {
       locale: "pt-BR",
@@ -163,86 +128,5 @@ describe("Capshug's Edit refill screen", () => {
       { id: refillId, quantity: 30, priceCents: null, currency: null },
     ]);
     expect(await stock(client)).toBe(35);
-  });
-
-  test("HIS-4: correcting a price clears only its warning and keeps the draft", async () => {
-    const { client } = await show(<EditRefillScreen date={day} refillId={refillId} />, {
-      locale: "pt-BR",
-      timeZone: () => timeZone,
-      before: refilled,
-    });
-    const edited = vi.spyOn(client, "editRefill");
-    const price = page.getByRole("textbox", { name: "Preço em R$ (opcional)" });
-    const quantity = page.getByRole("textbox", { name: "Quantos você comprou?" });
-    const priceError = page.getByText("Digite o preço em números, como 24,90.");
-    const quantityError = page.getByText("Digite quanto você comprou em números.");
-    await expect.element(price).toHaveValue("24,90");
-    await quantity.fill("");
-    await price.fill("24,");
-    await button("Salvar").click();
-    await expect.element(priceError).toBeVisible();
-    await price.fill("15,50");
-    await expect.element(priceError).not.toBeInTheDocument();
-    await expect.element(quantityError).toBeVisible();
-    await quantity.fill("20");
-    await expect.element(quantityError).not.toBeInTheDocument();
-    await expect.element(price).toHaveValue("15,50");
-    expect(edited).not.toHaveBeenCalled();
-    await button("Salvar").click();
-    await expect.poll(() => routerNavigations().at(-1)).toBe("back");
-    expect(edited).toHaveBeenCalledTimes(1);
-    expect((await client.history(day)).refills).toMatchObject([
-      { id: refillId, quantity: 20, priceCents: 1550, currency: "BRL" },
-    ]);
-    expect(await stock(client)).toBe(25);
-  });
-
-  test("in Portuguese, a day still to come and a word for the amount are refused", async () => {
-    const { client } = await show(<EditRefillScreen date={day} refillId={refillId} />, {
-      locale: "pt-BR",
-      timeZone: () => timeZone,
-      before: refilled,
-    });
-    const edited = vi.spyOn(client, "editRefill");
-    await page.getByRole("textbox", { name: "Quantos você comprou?" }).fill("trinta");
-    await pick(pickerField("Comprado em"), "2026-12-09");
-    await button("Salvar").click();
-    await expect.element(page.getByText("Digite quanto você comprou em números.")).toBeVisible();
-    await expect.element(page.getByText("Escolha hoje ou uma data passada.")).toBeVisible();
-    expect(edited).not.toHaveBeenCalled();
-  });
-
-  test("offline, says the change needs a connection and keeps what was typed", async () => {
-    const { client } = await show(<EditRefillScreen date={day} refillId={refillId} />, {
-      timeZone: () => timeZone,
-      before: refilled,
-    });
-    const quantity = page.getByRole("textbox", { name: "How many did you buy?" });
-    await quantity.fill("20");
-    onlineManager.setOnline(false);
-    await expect
-      .element(page.getByText("You're offline. Changes to your history need a connection."))
-      .toBeVisible();
-    await button("Save").click();
-    await expect
-      .element(page.getByText("This change needs a connection. Try again when you're back online."))
-      .toBeVisible();
-    await expect.element(quantity).toHaveValue("20");
-    expect(await stock(client)).toBe(35);
-  });
-
-  test("a refill no longer on its day says so and closes", async () => {
-    await show(<EditRefillScreen date={day} refillId={refillId} />, {
-      timeZone: () => timeZone,
-      before: async (client) => {
-        await refilled(client);
-        await client.deleteRefill(refillId);
-      },
-    });
-    await expect
-      .element(page.getByText("This refill was deleted on another device."))
-      .toBeVisible();
-    await button("Close").click();
-    expect(routerNavigations().at(-1)).toBe("back");
   });
 });

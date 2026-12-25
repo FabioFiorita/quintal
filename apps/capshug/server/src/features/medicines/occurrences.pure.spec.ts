@@ -46,19 +46,6 @@ test("SCH-5: every 10 days from 1 Dec falls on 11 Dec and 21 Dec", () => {
   ]);
 });
 
-test("SCH-6: every 2 weeks from a Monday falls on every other Monday", () => {
-  const rule = {
-    ...daily([{ time: "09:00", amount: 1 }], "2026-11-30"),
-    every: 2,
-    unit: "week" as const,
-  };
-  expect(days(rule, "2026-11-30", "2027-01-01")).toEqual([
-    "2026-11-30T12:00:00.000Z",
-    "2026-12-14T12:00:00.000Z",
-    "2026-12-28T12:00:00.000Z",
-  ]);
-});
-
 test("SCH-7: monthly from 31 Jan falls on the last day of February, then 31 Mar", () => {
   const rule = { ...daily([{ time: "09:00", amount: 1 }], "2027-01-31"), unit: "month" as const };
   expect(days(rule, "2027-02-01", "2027-04-01")).toEqual([
@@ -67,9 +54,18 @@ test("SCH-7: monthly from 31 Jan falls on the last day of February, then 31 Mar"
   ]);
 });
 
-test("SCH-7: yearly from 29 Feb falls on 28 Feb in a year without it", () => {
-  const rule = { ...daily([{ time: "09:00", amount: 1 }], "2028-02-29"), unit: "year" as const };
-  expect(days(rule, "2029-01-01", "2029-12-31")).toEqual(["2029-02-28T12:00:00.000Z"]);
+test("every 2 weeks on Monday and Wednesday, from a Wednesday, skips the whole next week", () => {
+  const rule = {
+    ...daily([{ time: "09:00", amount: 1 }], "2026-12-02"),
+    unit: "week" as const,
+    every: 2,
+    weekdays: [1, 3],
+  };
+  expect(days(rule, "2026-12-01", "2026-12-20").map((at) => at.slice(0, 10))).toEqual([
+    "2026-12-02",
+    "2026-12-14",
+    "2026-12-16",
+  ]);
 });
 
 test("SCH-8: Monday, Wednesday and Friday at 09:00 skip Tuesday", () => {

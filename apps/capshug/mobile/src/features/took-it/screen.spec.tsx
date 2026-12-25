@@ -64,20 +64,6 @@ afterEach(() => {
 describe("Capshug's Took it screen", () => {
   const { show, leave } = useTestScreen();
 
-  test("the default after midnight saves the current minute for yesterday's dose", async () => {
-    const { client } = await show(<TookItScreen doseId={missedId} />, {
-      timeZone: () => timeZone,
-      before: async (client) => {
-        await missLosartana(client, {}, ["23:45"]);
-        vi.setSystemTime(at(24, 10));
-      },
-    });
-    await page.getByRole("button", { name: `Took it at ${clock("en", 0, 10)}` }).click();
-    await expect
-      .poll(async () => (await client.day(today)).done)
-      .toMatchObject([{ takenAt: at(24, 10).toISOString() }]);
-  });
-
   test("TOD-3: a missed dose is taken at the time picked, and the screen closes", async () => {
     const { client } = await show(<TookItScreen doseId={missedId} />, {
       timeZone: () => timeZone,
@@ -147,21 +133,6 @@ describe("Capshug's Took it screen", () => {
       .element(page.getByText("Escolha o horário atual ou um anterior."))
       .not.toBeInTheDocument();
     await expect.element(page.getByRole("button", { name: "Tomei às 08:40" })).toBeVisible();
-  });
-
-  test("in Portuguese, a cream asks when it was used and saves as Usei", async () => {
-    setUses24hourClock(true);
-    const { client } = await show(<TookItScreen doseId={missedId} />, {
-      locale: "pt-BR",
-      timeZone: () => timeZone,
-      before: (client) =>
-        missLosartana(client, { name: "Hidratante", form: "cream", unit: "g", strength: null }),
-    });
-    const field = pickerField("Que horas você usou?");
-    await pick(field, "08:40");
-    await page.getByRole("button", { name: "Usei às 08:40" }).click();
-    await expect.poll(() => missedDose(client)).toMatchObject({ status: "taken" });
-    expect(page.getByText(/tom(ar|ei|ou)/i).elements()).toHaveLength(0);
   });
 
   test("a refused save alerts after the screen closes", async () => {

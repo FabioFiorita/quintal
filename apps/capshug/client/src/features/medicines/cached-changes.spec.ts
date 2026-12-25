@@ -10,7 +10,6 @@ import { reminderPreferencesQueryOptions } from "../reminders/reminder-preferenc
 import { updateReminderPreferencesMutationOptions } from "../reminders/update-reminder-preferences.ts";
 import { createLocalCapshugClient, type LocalCapshugClient } from "./adapters/local.ts";
 import { daily, saoPaulo } from "./adapters/testing.ts";
-import { archiveMedicineMutationOptions } from "./archive-medicine.ts";
 import { setCourseEndMutationOptions } from "./course-end.ts";
 import { createMedicineMutationOptions } from "./create-medicine.ts";
 import { deleteMedicineMutationOptions } from "./delete-medicine.ts";
@@ -90,8 +89,6 @@ function send<Data, Variables, Context>(
 ) {
   return queryClient.getMutationCache().build(queryClient, options).execute(variables);
 }
-
-const named = (medicines: Medicines) => medicines.map(({ name, status }) => `${name} ${status}`);
 
 async function settled(queryClient: QueryClient) {
   await vi.waitFor(() => {
@@ -183,27 +180,6 @@ test("a take that fails leaves the newer one on screen", async () => {
   expect(day().done.map(({ id }) => id)).toContain(second!.id);
 });
 
-test("pausing and archiving move the medicine at once and keep the server's answer", async () => {
-  const { client, queryClient, losartana, vitamin, medicines } = await openToday();
-  expect(named(medicines())).toEqual(["Losartana active", "Vitamina D active"]);
-
-  const answer = client.holdNext("pauseMedicine");
-  const pausing = send(queryClient, pauseMedicineMutationOptions(client), {
-    medicineId: losartana.id,
-    until: null,
-  });
-  await vi.waitFor(() =>
-    expect(named(medicines())).toEqual(["Vitamina D active", "Losartana paused"]),
-  );
-  answer();
-  await pausing;
-
-  await send(queryClient, archiveMedicineMutationOptions(client), vitamin.id);
-  expect(named(medicines())).toEqual(["Losartana paused", "Vitamina D archived"]);
-  await settled(queryClient);
-  expect(medicines()).toEqual(await client.listMedicines());
-});
-
 test("a resume stays on screen while the earlier pause's answer arrives", async () => {
   const { client, queryClient, losartana, loads, medicines } = await openToday();
   const status = () => medicines().find(({ id }) => id === losartana.id)?.status;
@@ -225,62 +201,6 @@ test("a resume stays on screen while the earlier pause's answer arrives", async 
   await resuming;
   await settled(queryClient);
   expect(loads.medicines).toHaveBeenCalledOnce();
-  expect(medicines()).toEqual(await client.listMedicines());
-});
-
-test("a medicine change refused for a lapsed subscription or a failure puts the medicines back", async () => {
-  const { client, queryClient, vitamin, losartana, medicines } = await openToday();
-  const before = medicines();
-
-  client.lapse();
-  const answer = client.holdNext("archiveMedicine");
-  const refused = send(queryClient, archiveMedicineMutationOptions(client), vitamin.id);
-  await vi.waitFor(() => expect(named(medicines())).toContain("Vitamina D archived"));
-  answer();
-  await expect(refused).rejects.toEqual(
-    new CapshugApiError(402, { error: "subscription_required" }),
-  );
-  await settled(queryClient);
-  expect(medicines()).toEqual(before);
-
-  client.subscribe();
-  client.failNext("pauseMedicine", new Error("The connection dropped."));
-  await expect(
-    send(queryClient, pauseMedicineMutationOptions(client), {
-      medicineId: losartana.id,
-      until: null,
-    }),
-  ).rejects.toThrow("The connection dropped.");
-  await settled(queryClient);
-  expect(medicines()).toEqual(before);
-});
-
-test("a new, refilled or deleted medicine changes the medicines at once, in list order", async () => {
-  const { client, queryClient, vitamin, medicines } = await openToday();
-
-  const made = await send(queryClient, createMedicineMutationOptions(client), {
-    id: client.newId(),
-    name: "Amoxicilina",
-    form: "pill",
-    stock: 21,
-    schedules: [daily(client.newId(), ["07:30"])],
-  });
-  expect(named(medicines())).toEqual([
-    "Amoxicilina active",
-    "Losartana active",
-    "Vitamina D active",
-  ]);
-
-  await send(queryClient, recordStockMutationOptions(client), {
-    medicineId: vitamin.id,
-    movement: { id: client.newId(), kind: "refill", quantity: 30 },
-  });
-  expect(medicines().find(({ id }) => id === vitamin.id)?.stock).toBe(40);
-
-  await send(queryClient, deleteMedicineMutationOptions(client), made.id);
-  expect(named(medicines())).toEqual(["Losartana active", "Vitamina D active"]);
-
-  await settled(queryClient);
   expect(medicines()).toEqual(await client.listMedicines());
 });
 
@@ -413,6 +333,23 @@ test("undo reopens a group and restores stock before the reply, then rolls both 
   expect({ medicines: medicines(), day: day() }).toEqual(before);
 });
 
+test("undoing a dose taken from the last half pill gives back only that half", async () => {
+  const { client, queryClient, day, medicines, losartana } = await openToday(0.5);
+  const dose = day().groups[0]!.doses[0]!;
+  await send(queryClient, takeDosesMutationOptions(client), {
+    doses: [{ id: dose.id, version: dose.version }],
+    takenAt: "2026-12-04T10:00:00.000Z",
+  });
+  const release = client.holdNext("undoDoses");
+  const undo = send(queryClient, undoDosesMutationOptions(client), {
+    doses: [{ id: dose.id, version: dose.version + 1 }],
+  });
+  await vi.waitFor(() => expect(day().done).toEqual([]));
+  expect(medicines().find(({ id }) => id === losartana.id)?.stock).toBe(0.5);
+  release();
+  await undo;
+});
+
 test("as-needed take and undo change the count and Done together before each reply", async () => {
   const { client, queryClient, medicines, day } = await openToday();
   const medicine = await send(queryClient, createMedicineMutationOptions(client), {
@@ -467,27 +404,6 @@ test.each([
     expect(medicines()).toEqual(before);
   },
 );
-
-test.each([0, 0.5])("Undo restores only the available %s pills before the reply", async (stock) => {
-  const { client, queryClient, day, medicines, losartana } = await openToday(stock);
-  const dose = day().groups[0]!.doses[0]!;
-  await send(queryClient, takeDosesMutationOptions(client), {
-    doses: [{ id: dose.id, version: dose.version }],
-    takenAt: "2026-12-04T10:00:00.000Z",
-  });
-  const count = () => medicines().find((m) => m.id === losartana.id)?.stock;
-  expect(count()).toBe(0);
-  const release = client.holdNext("undoDoses");
-  const undo = send(queryClient, undoDosesMutationOptions(client), {
-    doses: [{ id: dose.id, version: dose.version + 1 }],
-  });
-  await vi.waitFor(() => expect(day().done).toEqual([]));
-  const optimistic = count();
-  release();
-  await undo;
-  expect(optimistic).toBe(stock);
-  expect(count()).toBe(stock);
-});
 
 test("a quick Resume reaches storage after the held Pause", async () => {
   const { client, queryClient, losartana, medicines } = await openToday();

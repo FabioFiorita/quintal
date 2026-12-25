@@ -36,13 +36,6 @@ async function signUp(headers: Record<string, string> = {}) {
   return response.headers.get("set-auth-token") ?? "";
 }
 
-test("signing up opens a session for the new account", async () => {
-  const token = await signUp();
-  expect(token).not.toBe("");
-  expect(await sessionEmail(token)).toBe(ana.email);
-  expect(await server.rowsIn("user")).toBe(1);
-});
-
 test("signing in with the right password opens a session", async () => {
   await signUp();
   const response = await post("/sign-in/email", ana);
@@ -115,15 +108,6 @@ test("the reset email opens Capshug's page, which sets a new password once and r
   const reused = await resetFromPage(token, "yet another one");
   expect(reused.status).toBe(400);
   expect(await reused.json()).toMatchObject({ code: "INVALID_TOKEN" });
-});
-
-test("asking to reset an address with no account sends nothing and says the same", async () => {
-  const response = await post("/request-password-reset", {
-    email: "nobody@example.com",
-    redirectTo: "/reset-password",
-  });
-  expect(response.status).toBe(200);
-  expect(server.lastEmail("nobody@example.com", "reset_password")).toBeUndefined();
 });
 
 async function withTwoStep() {

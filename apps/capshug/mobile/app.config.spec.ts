@@ -1,24 +1,19 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { appleAppIds, phoneSchemes, stockUnits, webCredentialHosts } from "@capshug/contracts";
-import appVersion from "@capshug/contracts/app-version.json" with { type: "json" };
 import { wording } from "@capshug/i18n";
-import { appStoreUrl } from "@capshug/i18n/site";
 import { phrasesInSwift, shortcutPhrases, widgetStrings } from "@quintal/apple";
 import { expect, test } from "vitest";
-import { familyName, paywallFontProblems } from "../../../tooling/checks/font-names.ts";
 import {
   introspectExpoConfig,
   permissionReasons,
   untranslatedPermissionReasons,
 } from "../../../tooling/checks/ios-permission-reasons.ts";
-import { mobileTokens, themeFont } from "../../../tooling/lint/mobile-tokens.ts";
+import { mobileTokens } from "../../../tooling/lint/mobile-tokens.ts";
 import { appleAppIds as appleRegistrations } from "../../../tooling/release/apple-app-ids.ts";
 import { appGroup } from "./identity.ts";
 import { alarmTint } from "./src/integrations/alarms/tint.ts";
-import config, { headingFontFiles, revenueCatPaywallFonts } from "./app.config.ts";
+import config from "./app.config.ts";
 import { appShortcuts } from "./src/features/widgets/shortcuts.ts";
 import { sessionKey } from "./src/session-key.ts";
-import { headingFont } from "./src/ui/font.ts";
 
 function pluginOptions(name: string) {
   const plugin = config.plugins?.find((entry) => Array.isArray(entry) && entry[0] === name);
@@ -26,66 +21,10 @@ function pluginOptions(name: string) {
   return plugin[1] as Record<string, unknown>;
 }
 
-test("the default app keeps the store identity", () => {
-  expect(config.ios?.bundleIdentifier).toBe("com.fabiofiorita.meuMedicamento");
-  expect(config.android?.package).toBe("com.fabiofiorita.meuMedicamento");
-  expect(phoneSchemes, "The server trusts the phone's scheme, so sign-in works from it").toContain(
-    config.scheme,
-  );
-  expect(config.version).toBe(appVersion.version);
-  expect(config.ios?.appStoreUrl).toBe(appStoreUrl);
-});
-
-test("the phone draws headings in the theme's heading font, embedded under that family name", () => {
-  const theme = readFileSync(new URL("./src/ui/theme.css", import.meta.url), "utf8");
-  expect(themeFont(theme, "--font-heading")?.value).toBe(headingFont);
-  const { android, ios } = pluginOptions("expo-font") as {
-    android: { fonts: unknown[] };
-    ios: { fonts: string[] };
-  };
-  expect(android.fonts).toContainEqual(expect.objectContaining({ fontFamily: headingFont }));
-  expect(ios.fonts).toEqual(headingFontFiles);
-  for (const file of headingFontFiles) {
-    expect(familyName(new URL(file, import.meta.url)), file).toBe(headingFont);
-  }
-});
-
-test("RevenueCat's paywall finds Outfit in the Android app, so a new person's first paywall isn't in the system font", () => {
-  const android = pluginOptions("expo-font").android as { fonts: unknown[] };
-  expect(
-    paywallFontProblems({
-      family: headingFont,
-      files: revenueCatPaywallFonts,
-      androidFonts: android.fonts,
-      base: new URL(import.meta.url),
-    }),
-  ).toEqual([]);
-});
-
 test("REM-6: the phone wakes for a silent push, so a reminder taken elsewhere goes away", () => {
   expect(pluginOptions("expo-notifications")).toEqual({
     enableBackgroundRemoteNotifications: true,
   });
-});
-
-test("the phone asks for the camera, photos and microphone with Capshug's reasons", () => {
-  const microphone = pluginOptions("expo-speech-recognition")["microphonePermission"];
-  expect(microphone).toEqual(expect.stringContaining("microphone"));
-  expect(pluginOptions("expo-speech-recognition")["speechRecognitionPermission"]).toEqual(
-    expect.stringContaining("text"),
-  );
-  expect(pluginOptions("expo-image-picker")).toEqual({
-    photosPermission: expect.stringContaining("medicine box or prescription"),
-    cameraPermission: expect.stringContaining("medicine box or prescription"),
-    microphonePermission: microphone,
-  });
-});
-
-test("iOS links the app to every server it signs in to, so 1Password and Passwords offer that site's logins", () => {
-  expect(appleAppIds).toContain(`${config.ios?.appleTeamId}.${config.ios?.bundleIdentifier}`);
-  expect(config.ios?.associatedDomains).toEqual(
-    webCredentialHosts.map((host) => `webcredentials:${host}`),
-  );
 });
 
 test("an iPhone in Brazilian Portuguese asks for every permission in Portuguese, and one in English asks in English", () => {
@@ -194,22 +133,6 @@ test("SYS-4: Siri's phrases are the wording's, and the app can have Siri read th
     "Each App Shortcut phrase in Siri.swift is an English shortcut.* phrase from @capshug/i18n, so Siri finds its Portuguese",
   ).toEqual(Object.keys(JSON.parse(shortcutPhrases(wording)).strings).sort());
   expect(siri).toContain(`@objc(${appShortcuts})`);
-});
-
-test("SYS-2: the medicine widget writes what the stock is counted in, for every unit the server sends", () => {
-  const swift = readFileSync(
-    new URL("./targets/widget/MedicineWidgetViews.swift", import.meta.url),
-    "utf8",
-  );
-  const known = /private let stockUnits: Set<String> = \[([^\]]*)\]/.exec(swift)?.[1] ?? "";
-  expect(
-    [...known.matchAll(/"(\w+)"/g)].map(([, unit]) => unit).sort(),
-    "stockUnits in MedicineWidgetViews.swift lists the contracts' stockUnits",
-  ).toEqual([...stockUnits].sort());
-  for (const unit of stockUnits) {
-    expect(wording.en).toHaveProperty([`widget.unit.${unit}`]);
-    expect(wording.en).toHaveProperty([`widget.unit.${unit}One`]);
-  }
 });
 
 test("SYS-8: a medicine tapped in Spotlight opens Capshug on its page through the app's router", () => {

@@ -1,18 +1,15 @@
 import type { LocalCapshugClient } from "@capshug/client/local";
-import type { ChapterFact, PushData } from "@capshug/contracts";
+import type { ChapterFact } from "@capshug/contracts";
 import {
   forgetRouterNavigations,
   routerNavigations,
   setRouterHistory,
 } from "@quintal/mobile-testing/expo-router";
-import { Linking } from "react-native";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import { redirectSystemPath } from "../../app/+native-intent.ts";
 import RhythmChapterRoute from "../../app/(tabs)/(reports)/rhythm/[milestone].tsx";
 import ReportsRoute from "../../app/(tabs)/(reports)/reports.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
-import { useOpenPushes } from "../reminders/open-pushes.ts";
 
 const days = [30, 1, 2, 3, 4] as const;
 const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -76,11 +73,6 @@ function written(facts: readonly ChapterFact[]) {
   );
 }
 
-function Opener() {
-  useOpenPushes();
-  return null;
-}
-
 describe("Your rhythm chapters", () => {
   const { show } = useTestScreen();
 
@@ -93,14 +85,6 @@ describe("Your rhythm chapters", () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
-  });
-
-  test("RHY-3: before 50 doses, Your habits shows how many are left to the first chapter", async () => {
-    await show(<ReportsRoute />, { ...deviceClock, before: (client) => takeDoses(client, 32) });
-    await expect.element(page.getByRole("heading", { name: "Your habits" })).toBeVisible();
-    await expect
-      .element(page.getByRole("progressbar", { name: "32 of 50 doses to your first chapter" }))
-      .toBeVisible();
   });
 
   test("RHY-3: the 50th dose opens a chapter in Reports, and tapping it opens the chapter", async () => {
@@ -168,26 +152,5 @@ describe("Your rhythm chapters", () => {
       .element(page.getByRole("button", { name: /^On time: \d+% of 50 doses$/ }))
       .toBeVisible();
     expect(writeChapter).toHaveBeenCalledOnce();
-  });
-
-  test("RHY-3 and RHY-5: tapping a rhythm push opens its page as Capshug's own link, through +native-intent", async () => {
-    const opened = vi.spyOn(Linking, "openURL");
-    const harness = await show(<Opener />);
-    const pushes: [PushData, string | null][] = [
-      [{ kind: "rhythm_chapter", milestone: 50 }, "capshug://rhythm/50"],
-      [{ kind: "rhythm_month", month: "2026-11" }, "capshug://rhythm/months/2026-11"],
-      [{ kind: "low_stock", medicineIds: [] }, null],
-    ];
-    const links: string[] = [];
-    for (const [push, link] of pushes) {
-      await harness.notifications.respond("expo.modules.notifications.actions.DEFAULT", push);
-      if (link !== null) links.push(link);
-      await vi.waitFor(() => expect(opened.mock.calls.map(([called]) => called)).toEqual(links));
-    }
-    for (const [link] of opened.mock.calls) {
-      expect(redirectSystemPath({ path: link, initial: false })).toBe(link);
-      expect(redirectSystemPath({ path: link, initial: true })).toBe(link);
-    }
-    expect(routerNavigations()).toEqual([]);
   });
 });

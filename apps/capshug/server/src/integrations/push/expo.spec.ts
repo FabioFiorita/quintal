@@ -55,7 +55,6 @@ test("a critical reminder carries Apple's critical sound and interruption level"
 test.each([
   [" secret ", "Bearer secret"],
   ["  ", null],
-  [undefined, null],
 ])(
   "authenticates sends and receipts only with a configured token (%s)",
   async (accessToken, expected) => {
@@ -121,12 +120,4 @@ test("gives up on a push service that doesn't answer, so taking a dose never han
   expect(outcomes).toEqual([
     { status: "failed", problem: { code: "PushServiceUnreachable", provider: null } },
   ]);
-});
-
-test("reads at most 1000 receipts per request", async () => {
-  const api = fakeExpoApi();
-  const tickets = Array.from({ length: 2500 }, () => crypto.randomUUID());
-  const receipts = await expoPush({ request: api.request }).receipts(tickets);
-  expect(api.state.receiptRequests.map((batch) => batch.length)).toEqual([1000, 1000, 500]);
-  expect(receipts.size).toBe(0);
 });

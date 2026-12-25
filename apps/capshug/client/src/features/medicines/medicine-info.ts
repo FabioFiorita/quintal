@@ -3,7 +3,7 @@ import type { CapshugClient } from "../../client.ts";
 import { useCapshugClient } from "../../provider.ts";
 import { medicineInfoKey } from "./keys.ts";
 
-export function medicineInfoQueryOptions(client: CapshugClient, medicineId: string) {
+function medicineInfoQueryOptions(client: CapshugClient, medicineId: string) {
   return queryOptions({
     queryKey: medicineInfoKey(medicineId),
     queryFn: ({ signal }) => client.medicineInfo(medicineId, signal),

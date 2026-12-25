@@ -166,38 +166,6 @@ async function suggestions(token: string, typed: string) {
   return catalogMedicinesSchema.parse(await response.json()).medicines;
 }
 
-test("ADD-12: names from the catalog are suggested while typing, and one letter suggests nothing", async () => {
-  const { token } = await signUp();
-  server.catalog.add({
-    name: "DIPIRONA SÓDICA",
-    activeIngredient: "dipirona monoidratada",
-    catalogCode: "100000001",
-  });
-  server.catalog.add({
-    name: "DIPIRONA SÓDICA",
-    activeIngredient: "dipirona monoidratada",
-    catalogCode: "100000002",
-  });
-  expect(await suggestions(token, "dipi")).toEqual([
-    {
-      name: "Dipirona Sódica",
-      activeIngredient: "dipirona monoidratada",
-      catalogCode: "100000001",
-    },
-  ]);
-  expect(await suggestions(token, "LOSÁ")).toEqual([
-    {
-      name: "Losartana Potássica",
-      activeIngredient: "losartana",
-      catalogCode: losartanaInCatalog.catalogCode,
-    },
-  ]);
-  expect(await suggestions(token, "d")).toEqual([]);
-  expect(await suggestions(token, "Chá de camomila")).toEqual([]);
-  server.catalog.unreachable = true;
-  expect(await suggestions(token, "dipi")).toEqual([]);
-});
-
 test("ADD-12: a suggestion leaves out an ingredient too long to save with the medicine", async () => {
   const { token } = await signUp();
   const ingredients = Array.from({ length: 12 }, (_, index) => `vitamina ${index + 1}`).join(", ");

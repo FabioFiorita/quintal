@@ -58,7 +58,7 @@ const oldCapshugFile: OldDatabaseFile = {
   },
 };
 
-export const oldCapshug4File: OldDatabaseFile = {
+const oldCapshug4File: OldDatabaseFile = {
   name: oldCapshug4Store,
   group: appGroup,
   tables: { ZMEDICATION: ["Z_PK"], ZHISTORIC: ["Z_PK"], ZPRICERECORD: ["Z_PK"] },

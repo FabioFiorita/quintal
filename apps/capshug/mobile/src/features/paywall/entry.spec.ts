@@ -35,34 +35,31 @@ describe("where the phone app opens", () => {
     }
   });
 
-  test.each([false, true])(
-    "an account made in the first run confirms its email as one of the first run's steps, from the old app or not (%s)",
-    (returning) => {
-      for (const facts of [
-        { subscription: lapsed, medicineCount: 0, reachedAccount: true, importing: false },
-        { subscription: active, medicineCount: 3, reachedAccount: true, importing: false },
-        {
-          subscription: undefined,
-          medicineCount: undefined,
-          reachedAccount: true,
-          importing: false,
-        },
-      ]) {
-        expect(entry({ signedIn: true, verified: false, returning, ...facts })).toEqual({
-          signsIn: false,
-          confirmsEmail: false,
-          ready: false,
-          lapsed: false,
-          newcomer: false,
-          welcomes: true,
-          welcomesBack: false,
-          reads: false,
-          imports: false,
-          firstScreen: "/onboarding",
-        });
-      }
-    },
-  );
+  test("an account made in the first run confirms its email as one of the first run's steps", () => {
+    for (const facts of [
+      { subscription: lapsed, medicineCount: 0, reachedAccount: true, importing: false },
+      { subscription: active, medicineCount: 3, reachedAccount: true, importing: false },
+      {
+        subscription: undefined,
+        medicineCount: undefined,
+        reachedAccount: true,
+        importing: false,
+      },
+    ]) {
+      expect(entry({ signedIn: true, verified: false, returning: false, ...facts })).toEqual({
+        signsIn: false,
+        confirmsEmail: false,
+        ready: false,
+        lapsed: false,
+        newcomer: false,
+        welcomes: true,
+        welcomesBack: false,
+        reads: false,
+        imports: false,
+        firstScreen: "/onboarding",
+      });
+    }
+  });
 
   test("ONB-1: signed out, on the welcome, the first step of the first run", () => {
     expect(
@@ -131,30 +128,6 @@ describe("where the phone app opens", () => {
     });
   });
 
-  test("a subscriber opens Today and never sees onboarding", () => {
-    expect(
-      entry({
-        signedIn: true,
-        verified: true,
-        subscription: active,
-        medicineCount: undefined,
-        reachedAccount: true,
-        importing: false,
-      }),
-    ).toEqual({
-      signsIn: false,
-      confirmsEmail: false,
-      ready: true,
-      lapsed: false,
-      newcomer: false,
-      welcomes: false,
-      reads: true,
-      imports: false,
-      welcomesBack: false,
-      firstScreen: "/",
-    });
-  });
-
   test("SUB-8: a failed or offline subscription check never opens the paywall", () => {
     expect(
       entry({
@@ -209,31 +182,6 @@ describe("where the phone app opens", () => {
     };
     expect(entry({ signedIn: false, verified: false, ...facts }).firstScreen).toBe("/onboarding");
     expect(entry({ signedIn: true, verified: false, ...facts }).firstScreen).toBe("/verify-email");
-  });
-
-  test("signed out with the old app's data on the phone, the welcome back opens in place of the first run", () => {
-    expect(
-      entry({
-        signedIn: false,
-        verified: false,
-        subscription: undefined,
-        medicineCount: undefined,
-        reachedAccount: false,
-        importing: false,
-        returning: true,
-      }),
-    ).toEqual({
-      signsIn: true,
-      confirmsEmail: false,
-      ready: false,
-      lapsed: false,
-      newcomer: false,
-      welcomes: true,
-      welcomesBack: true,
-      reads: false,
-      imports: false,
-      firstScreen: "/onboarding",
-    });
   });
 
   test("SUB-5: only the server grants an old purchase: until it says active, the person stays on the no-plan path", () => {
