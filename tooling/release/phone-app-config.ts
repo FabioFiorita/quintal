@@ -1,0 +1,184 @@
+import { readFileSync } from "node:fs";
+import { backgroundColors, mobileTokens } from "../lint/mobile-tokens.ts";
+
+/** Why the app asks for a permission, as iOS shows it. Android takes the English one. */
+interface Reason {
+  readonly en: string;
+  readonly "pt-BR": string;
+}
+
+interface PhoneAppSettings {
+  /** The app's own folder, whose src/ui/theme.css gives the launch screen its background. */
+  readonly mobile: URL;
+  readonly name: string;
+  readonly slug: string;
+  readonly version: string;
+  readonly scheme: string;
+  readonly bundleId: string;
+  readonly appGroup: string;
+  /** Expo's ID for the project, which its builds and updates belong to. */
+  readonly projectId: string;
+  readonly appStoreId: string;
+  /** What the app's own site does on an iPhone: offer saved passwords, open links in the app. */
+  readonly siteServices: readonly ("webcredentials" | "applinks")[];
+  readonly reasons: {
+    readonly photos: Reason;
+    readonly camera: Reason;
+    readonly microphone: Reason;
+    readonly speech: Reason;
+    /** Only for an app that rings alarms. */
+    readonly alarms?: Reason;
+  };
+  /** A family of @expo-google-fonts. RevenueCat's paywall draws with its own copies in assets/fonts. */
+  readonly font: { readonly family: string; readonly paywallStyles: readonly string[] };
+  readonly iconBackground: string;
+  readonly darkSplash: string;
+  /** What the app is allowed beyond its App Group. */
+  readonly entitlements?: Readonly<Record<string, unknown>>;
+  /** What only this app uses. */
+  readonly plugins: (string | [string, unknown])[];
+}
+
+const weights = ["400Regular", "500Medium", "600SemiBold", "700Bold"];
+
+export function googleIosUrlScheme(iosClientId: string | undefined) {
+  const id = iosClientId?.trim().replace(".apps.googleusercontent.com", "");
+  return `com.googleusercontent.apps.${id || "not-configured"}`;
+}
+
+export function phoneAppConfig({
+  mobile,
+  name,
+  slug,
+  version,
+  scheme,
+  bundleId,
+  appGroup,
+  projectId,
+  appStoreId,
+  siteServices,
+  reasons,
+  font,
+  iconBackground,
+  darkSplash,
+  entitlements,
+  plugins,
+}: PhoneAppSettings) {
+  const backgrounds = backgroundColors(
+    mobileTokens(readFileSync(new URL("src/ui/theme.css", mobile), "utf8")),
+    "src/ui/theme.css",
+  );
+  const fontFile = (weight: string) =>
+    `node_modules/@expo-google-fonts/${font.family.toLowerCase()}/${weight}/${font.family}_${weight}.ttf`;
+  const sites = [`${slug}.fabiofiorita.com`, `dev.${slug}.fabiofiorita.com`];
+  return {
+    name,
+    slug,
+    owner: "fabiofiorita",
+    version,
+    scheme,
+    platforms: ["ios" as const, "android" as const],
+    userInterfaceStyle: "automatic" as const,
+    icon: "./assets/icon.png",
+    backgroundColor: backgrounds.light,
+    ios: {
+      bundleIdentifier: bundleId,
+      appleTeamId: "9QH8M89WF9",
+      infoPlist: {
+        CFBundleAllowMixedLocalizations: true,
+        ...(reasons.alarms && { NSAlarmKitUsageDescription: reasons.alarms.en }),
+      },
+      appStoreUrl: `https://apps.apple.com/app/id${appStoreId}`,
+      deploymentTarget: "27.0",
+      supportsTablet: true,
+      associatedDomains: siteServices.flatMap((service) =>
+        sites.map((site) => `${service}:${site}`),
+      ),
+      config: { usesNonExemptEncryption: false },
+      entitlements: { "com.apple.security.application-groups": [appGroup], ...entitlements },
+    },
+    android: {
+      package: bundleId,
+      adaptiveIcon: {
+        foregroundImage: "./assets/adaptive-foreground.png",
+        monochromeImage: "./assets/adaptive-foreground.png",
+        backgroundColor: iconBackground,
+      },
+    },
+    plugins: [
+      "expo-router",
+      ["expo-localization", { supportedLocales: { ios: ["en", "pt-BR"] } }],
+      "expo-secure-store",
+      "expo-dev-client",
+      "@bacons/apple-targets",
+      "expo-apple-authentication",
+      [
+        "@react-native-google-signin/google-signin",
+        { iosUrlScheme: googleIosUrlScheme(process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID) },
+      ],
+      ...plugins,
+      [
+        "expo-image-picker",
+        {
+          photosPermission: reasons.photos.en,
+          cameraPermission: reasons.camera.en,
+          // `false` here would take the microphone away from dictation on both phones.
+          microphonePermission: reasons.microphone.en,
+        },
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          microphonePermission: reasons.microphone.en,
+          speechRecognitionPermission: reasons.speech.en,
+        },
+      ],
+      [
+        "expo-font",
+        {
+          android: {
+            fonts: [
+              {
+                fontFamily: font.family,
+                fontDefinitions: weights.map((weight) => ({
+                  path: fontFile(weight),
+                  weight: Number(weight.slice(0, 3)),
+                })),
+              },
+              ...font.paywallStyles.map((style) => `./assets/fonts/${font.family}-${style}.ttf`),
+            ],
+          },
+          ios: { fonts: weights.map(fontFile) },
+        },
+      ],
+      [
+        "expo-splash-screen",
+        {
+          image: "./assets/splash.png",
+          imageWidth: 160,
+          resizeMode: "contain",
+          backgroundColor: backgrounds.light,
+          dark: { image: darkSplash, backgroundColor: backgrounds.dark },
+        },
+      ],
+    ] as (string | [string, unknown])[],
+    locales: {
+      "pt-BR": {
+        ios: {
+          NSMicrophoneUsageDescription: reasons.microphone["pt-BR"],
+          NSSpeechRecognitionUsageDescription: reasons.speech["pt-BR"],
+          NSPhotoLibraryUsageDescription: reasons.photos["pt-BR"],
+          NSCameraUsageDescription: reasons.camera["pt-BR"],
+          NSFaceIDUsageDescription: `Permita que o ${name} use o Face ID.`,
+          ...(reasons.alarms && { NSAlarmKitUsageDescription: reasons.alarms["pt-BR"] }),
+          NSLocalNetworkUsageDescription:
+            "O Expo Dev Launcher usa a rede local para encontrar os servidores de desenvolvimento no seu computador.",
+        },
+      },
+    },
+    experiments: { typedRoutes: true, reactCompiler: true },
+    runtimeVersion: { policy: "fingerprint" as const },
+    updates: { url: `https://u.expo.dev/${projectId}` },
+    extra: { eas: { projectId } },
+  };
+}

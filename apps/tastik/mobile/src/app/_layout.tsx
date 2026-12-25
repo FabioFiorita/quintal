@@ -12,7 +12,7 @@ import {
 import { appLink } from "@tastik/contracts";
 import { translator } from "@tastik/i18n";
 import { Stack } from "expo-router";
-import appGroup from "../../app-group.json";
+import { appGroup } from "../../identity.json";
 import { UpdateRequiredScreen } from "../features/account/screens.tsx";
 import { changeProblem } from "../features/lists/problems.ts";
 import { EntryGate } from "../features/paywall/entry-gate.tsx";
@@ -44,7 +44,7 @@ keepAppleWidgetsCurrent(
     snapshot: () => client.widgetSnapshot(),
     onChange: (refresh) => onListsChange(client, queryClient, refresh),
   },
-  { appGroup: appGroup.id, shortcuts: appShortcuts },
+  { appGroup, shortcuts: appShortcuts },
 );
 
 export const { ErrorBoundary } = phone;

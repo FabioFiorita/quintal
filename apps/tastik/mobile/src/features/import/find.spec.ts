@@ -6,7 +6,7 @@ import { createPhoneOldAppData } from "@quintal/import/device/mobile";
 import { phoneContainer, writeOldDatabase } from "@quintal/import/device/testing";
 import { normalizeV4Import, v4ImportPayloadSchema } from "@tastik/contracts";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import appGroup from "../../../app-group.json" with { type: "json" };
+import identity from "../../../identity.json" with { type: "json" };
 import {
   findOldTastik,
   oldTastikDatabase,
@@ -59,7 +59,9 @@ function iPhoneWith(fixture: OldAppFixture): OldAppData {
     }
     const database = { name, schema: schemas[name]!, tables };
     const folder =
-      name === oldTastik3Store ? container.appGroup(appGroup.id) : container.applicationSupport;
+      name === oldTastik3Store
+        ? container.appGroup(identity.appGroup)
+        : container.applicationSupport;
     writeOldDatabase(folder, database, {
       functions: oldTastikFunctions,
     }).abandon();
