@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { DatabaseSync } from "node:sqlite";
 import { parseArgs } from "node:util";
+import { products, type Product } from "../release/products.ts";
 import { readMigrations } from "./read.ts";
 
 /**
@@ -14,9 +15,6 @@ import { readMigrations } from "./read.ts";
  * build, not their SQL, because Drizzle rebuilds SQLite tables with DROP and RENAME as a matter of
  * course.
  */
-
-export const products = ["tastik", "capshug"] as const;
-export type Product = (typeof products)[number];
 
 interface Table {
   readonly columns: ReadonlyMap<string, { readonly required: boolean }>;

@@ -84,9 +84,7 @@
     "@rolldown/plugin-babel": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
-    "@types/semver": "catalog:",
     "lucide-react": "catalog:",
-    "semver": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

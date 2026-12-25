@@ -1,4 +1,4 @@
-import { isFunction } from "./code-shape.ts";
+import { isFunction, withoutProduct } from "./code-shape.ts";
 import { withoutTypeWrappers, type Node, type ParsedFile } from "./syntax.ts";
 
 const fewestWords = 60;
@@ -31,10 +31,9 @@ function declared(statement: Node | null): NamedNode[] {
 export const topLevelFunctions = ({ program }: ParsedFile) => program.body.flatMap(declared);
 
 const wordsOf = (text: string) =>
-  text
-    .replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "")
-    .replace(/tastik|capshug/gi, "product")
-    .match(/[\w$]+|"[^"\n]*"|[^\s\w]/g) ?? [];
+  withoutProduct(text.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "")).match(
+    /[\w$]+|"[^"\n]*"|[^\s\w]/g,
+  ) ?? [];
 
 export function longFunctions(file: ParsedFile): LongFunction[] {
   return topLevelFunctions(file)

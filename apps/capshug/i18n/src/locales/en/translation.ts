@@ -4,10 +4,6 @@ export default {
   ...sharedWording.en,
   "verifyEmail.intro":
     "Welcome to Capshug. Confirm that this email address is yours, and your account is ready.",
-  "resetPage.hint": "At least 8 characters.",
-  "resetPage.failed": "Something went wrong. Try again.",
-  "resetPage.doneTitle": "Password updated",
-  "resetPage.doneLead": "You can now sign in to Capshug.",
   "update.detail": "This version is too old to sync your medicines.",
   "picker.chooseDate": "Choose a date",
   "picker.done": "Done",

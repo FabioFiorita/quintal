@@ -133,8 +133,3 @@ export function useImportOffer<
     remember: (next: ImportAnswer) => remember.mutateAsync(next),
   };
 }
-
-export type OldDataOffer = Pick<
-  ReturnType<typeof useImportOffer>,
-  "checking" | "offer" | "oldDataOnPhone" | "seen"
->;
