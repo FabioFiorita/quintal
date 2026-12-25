@@ -171,7 +171,6 @@ export {
   hasAnswerIcon,
   isStarterList,
   settingUpBeat,
-  starterList,
   starterLists,
   tastikOnboarding,
   type SharedWith,
