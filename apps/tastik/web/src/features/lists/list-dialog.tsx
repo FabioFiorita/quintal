@@ -1,21 +1,19 @@
 import {
-  listEdits,
+  listChangesFrom,
+  listDraft,
+  newListFrom,
+  showsTotal,
   useCreateList,
   useNewId,
   useUpdateList,
   useV4ActiveLists,
 } from "@tastik/client";
 import {
-  createListSchema,
   listColors,
   listIcons,
   listKinds,
   listSettingsFor,
-  newListDefaults,
-  updateListSchema,
-  type ListColor,
   type ListDetail,
-  type ListIcon,
   type ListKind,
 } from "@tastik/contracts";
 import { useForm, useSelector } from "@tanstack/react-form";
@@ -89,58 +87,6 @@ export function ListDialog({
   );
 }
 
-const newListSchema = createListSchema.omit({ id: true });
-
-interface ListValues {
-  readonly name: string;
-  readonly kind: ListKind;
-  readonly icon: ListIcon;
-  readonly color: ListColor;
-  readonly hideCheckboxes: boolean;
-  readonly showTotal: boolean | null;
-}
-
-function startingValues(list: ListDetail | undefined): ListValues {
-  return {
-    name: list?.name ?? "",
-    kind: list?.kind ?? "simple",
-    icon: list?.icon ?? newListDefaults.icon,
-    color: list?.color ?? newListDefaults.color,
-    hideCheckboxes: list?.hideCheckboxes ?? newListDefaults.hideCheckboxes,
-    showTotal:
-      list && (list.showTotal || listSettingsFor(list.kind).showTotal) ? list.showTotal : null,
-  };
-}
-
-function newList(values: ListValues) {
-  const { name, kind, icon, color, hideCheckboxes, showTotal } = values;
-  const applies = listSettingsFor(kind);
-  return {
-    name,
-    kind,
-    icon,
-    color,
-    hideCheckboxes: applies.hideCheckboxes ? hideCheckboxes : undefined,
-    showTotal: applies.showTotal ? (showTotal ?? undefined) : undefined,
-  };
-}
-
-function editedList({ name, kind, icon, color, hideCheckboxes, showTotal }: ListValues) {
-  return {
-    name: name.trim(),
-    kind,
-    icon,
-    color,
-    hideCheckboxes,
-    showTotal: showTotal ?? (listSettingsFor(kind).showsTotalWhenNew ? true : undefined),
-  };
-}
-
-function checkList(values: ListValues, list: ListDetail | undefined) {
-  if (list !== undefined) return updateListSchema.safeParse(editedList(values));
-  return newListSchema.safeParse(newList(values));
-}
-
 function useShowCreated(onDone: () => void) {
   const { analytics } = useIntegrations();
   const navigate = useNavigate();
@@ -167,20 +113,20 @@ function useListForm({ list, setUnsaved, onDone }: Omit<ListFormProps, "field">)
   const update = useUpdateList();
   const [original] = useState(list);
   const form = useForm({
-    defaultValues: startingValues(list),
+    defaultValues: listDraft(list),
     validators: {
-      onSubmit: ({ value }) => fieldErrors(checkList(value, list)),
+      onSubmit: ({ value }) =>
+        fieldErrors(original ? listChangesFrom(original, value) : newListFrom(value)),
     },
     onSubmit: ({ value }) => {
       if (original === undefined) {
-        creation.mutate({ id: newId(), ...newList(value) }, { onSuccess: showCreated });
+        const { data } = newListFrom(value);
+        if (data) creation.mutate({ id: newId(), ...data }, { onSuccess: showCreated });
         return;
       }
-      const changes = listEdits(original, editedList(value));
+      const changes = listChangesFrom(original, value).data ?? {};
       onDone();
-      if (Object.values(changes).some((change) => change !== undefined)) {
-        update.mutate({ listId: original.id, changes });
-      }
+      if (Object.keys(changes).length > 0) update.mutate({ listId: original.id, changes });
     },
   });
   useUnsaved(
@@ -294,7 +240,8 @@ function LookFields({ form }: { form: ListFormApi }) {
 
 function SettingFields({ form }: { form: ListFormApi }) {
   const { t } = useLanguage();
-  const applies = listSettingsFor(useSelector(form.store, (state) => state.values.kind));
+  const kind = useSelector(form.store, (state) => state.values.kind);
+  const applies = listSettingsFor(kind);
   if (!applies.hideCheckboxes && !applies.showTotal) return null;
   return (
     <div className="grid gap-4">
@@ -314,7 +261,7 @@ function SettingFields({ form }: { form: ListFormApi }) {
           {(toggle) => (
             <SwitchField
               label={t("editList.showTotal")}
-              checked={toggle.state.value ?? applies.showsTotalWhenNew}
+              checked={showsTotal({ kind, showTotal: toggle.state.value })}
               onCheckedChange={toggle.handleChange}
             />
           )}

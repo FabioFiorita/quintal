@@ -7,7 +7,7 @@ import {
   useSession,
   type Selection,
 } from "@tastik/client";
-import { stages, type Item, type ListDetail } from "@tastik/contracts";
+import { byStage, type Item, type ListDetail } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
 import type { ReactNode } from "react";
 import { View } from "react-native";
@@ -45,25 +45,29 @@ function useTagTitles({ detail, items, filtered }: ShownItems) {
   }));
 }
 
+function useStageTitles({ items }: ShownItems) {
+  const { t, locale } = useLanguage();
+  if (items.length === 0) return [];
+  return byStage(items).map(({ stage, items: entries }) => ({
+    key: stage,
+    title: t(`try.stage.${stage}`),
+    count: numbers(locale)(entries.length),
+    entries,
+  }));
+}
+
 export function ReorderableItems(props: ShownItems) {
   const { detail, items, filtered, added, onAddedShown, header, footer, empty } = props;
-  const { t, locale } = useLanguage();
   const me = useSession().data?.account.id;
   const moveItem = useMoveItem();
   const refresh = useRefreshLists();
-  const number = numbers(locale);
+  const staged = useStageTitles(props);
   const tagged = useTagTitles(props);
   const board = detail.kind === "kanban";
   const manual = detail.preferences.itemSort.by === "manual";
   const wide = useWideScreen();
   const tagNames = new Map<string | null, string>(detail.tags.map((tag) => [tag.id, tag.name]));
-  const groups = board
-    ? stageGroups(items).map((group) => ({
-        ...group,
-        title: t(`try.stage.${group.key}`),
-        count: number(group.entries.length),
-      }))
-    : tagged;
+  const groups = board ? staged : tagged;
 
   function move(shown: readonly string[], from: number, to: number) {
     const moved = placement(
@@ -141,12 +145,4 @@ export function SortedItems({ selection, ...props }: ShownItems & { selection: S
       empty={empty}
     />
   );
-}
-
-function stageGroups(items: readonly Item[]) {
-  if (items.length === 0) return [];
-  return stages.map((stage) => ({
-    key: stage,
-    entries: items.filter((item) => item.kind === "kanban" && item.stage === stage),
-  }));
 }

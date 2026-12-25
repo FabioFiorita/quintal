@@ -5,7 +5,6 @@ import {
   compareNames,
   convertedRecord,
   isDone,
-  isEdit,
   type Item,
   type ItemKind,
   itemOf,
@@ -15,21 +14,6 @@ import {
   type Tag,
   type UpdateItem,
 } from "@tastik/contracts";
-
-type ItemFields = {
-  readonly [Field in Exclude<keyof UpdateItem, "version">]?: UpdateItem[Field] | null;
-};
-
-export function itemEdits<Fields extends ItemFields>(
-  editing: Item,
-  next: Fields,
-): Partial<Fields> & Pick<UpdateItem, "version"> {
-  const before: ItemFields = editing;
-  const changes = Object.fromEntries(
-    Object.entries(next).filter(([field, value]) => value !== before[field as keyof ItemFields]),
-  ) as Partial<Fields>;
-  return { ...changes, version: isEdit(changes) ? editing.version : undefined };
-}
 
 export function withKind(item: Item, kind: ItemKind): Item {
   return itemOf(convertedRecord(recordOf(item), kind));

@@ -1,4 +1,4 @@
-import { listEdits, useList, useUpdateList } from "@tastik/client";
+import { listChangesFrom, showsTotal, useList, useUpdateList } from "@tastik/client";
 import type { ListDetail } from "@tastik/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -28,8 +28,8 @@ function EditListForm({ list }: { list: ListDetail }) {
   const [original] = useState(list);
   const fields = useListFields(original);
   const form = useSaveForm({ problemText: (error) => changeProblem(t, error) });
-  const { name, kind, icon, color, hideCheckboxes, showTotal } = fields;
-  const changed = useChanged({ name, kind, icon, color, hideCheckboxes, showTotal });
+  const { draft } = fields;
+  const changed = useChanged({ ...draft, showTotal: showsTotal(draft) });
   const allowLeaving = useDiscardChanges(changed && !updateList.isPending);
 
   function close() {
@@ -38,20 +38,9 @@ function EditListForm({ list }: { list: ListDetail }) {
   }
 
   function save() {
-    const valid = fields.validateName();
-    if (!valid) return form.invalid();
-    const changes = listEdits(original, {
-      name: valid,
-      kind,
-      icon,
-      color,
-      hideCheckboxes,
-      showTotal,
-    });
-    if (Object.values(changes).every((change) => change === undefined)) {
-      close();
-      return;
-    }
+    const changes = fields.checked(listChangesFrom(original, draft));
+    if (!changes) return form.invalid();
+    if (Object.keys(changes).length === 0) return close();
     form.save(updateList, { listId: list.id, changes }, close);
   }
 
@@ -60,7 +49,7 @@ function EditListForm({ list }: { list: ListDetail }) {
       <ListFields
         fields={fields}
         kindNote={
-          fields.kind === list.kind ? t(`lists.kindHint.${fields.kind}`) : t("editList.kindChange")
+          draft.kind === list.kind ? t(`lists.kindHint.${draft.kind}`) : t("editList.kindChange")
         }
       />
       <MainAction

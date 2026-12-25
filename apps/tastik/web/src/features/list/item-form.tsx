@@ -1,17 +1,21 @@
 import {
   attachmentsOf,
+  itemChangesFrom,
+  itemDraft,
+  newItemDraft,
+  newItemFrom,
   useAttachFiles,
   useCreateItem,
   useDuplicateItem,
   useNewId,
   useUpdateItem,
   type EditConflict,
+  type ItemDraft,
 } from "@tastik/client";
 import { itemKinds, limits, stages, type Item, type ListDetail } from "@tastik/contracts";
 import { useForm, useSelector } from "@tanstack/react-form";
 import { useRef, useState } from "react";
 import { useLanguage } from "../../language.tsx";
-import { changesFrom, draftOf, parseNewItem, type Draft } from "./item-draft.ts";
 import { NewTagField } from "./new-tag-field.tsx";
 import { useDeleteWithUndo } from "./undo.tsx";
 import { attachable, ItemAttachments } from "./item-attachments.tsx";
@@ -177,18 +181,20 @@ function useItemForm({
   const creation = useCreateItem();
   const newId = useNewId();
   const [original] = useState(item);
-  const [before] = useState(() => draftOf(item, list, tagId, name));
-  const changes = (editing: Item, draft: Draft) => changesFrom(original ?? editing, draft);
+  const [before] = useState<ItemDraft>(() =>
+    item ? itemDraft(item) : newItemDraft(list, { name, tagId }),
+  );
+  const changes = (editing: Item, draft: ItemDraft) => itemChangesFrom(original ?? editing, draft);
 
   const form = useForm({
     defaultValues: before,
     validators: {
       onSubmit: ({ value }) =>
-        fieldErrors(item === undefined ? parseNewItem(list, value) : changes(item, value)),
+        fieldErrors(item === undefined ? newItemFrom(list, value) : changes(item, value)),
     },
     onSubmit: ({ value }) => {
       if (item === undefined) {
-        const parsed = parseNewItem(list, value);
+        const parsed = newItemFrom(list, value);
         if (!parsed.success) return;
         creation.mutate({ listId: list.id, item: { id: newId(), ...parsed.data } });
         if (another) onSaved();
