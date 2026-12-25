@@ -37,6 +37,22 @@ extension Siri {
   }
 }
 
+/// What Spotlight runs when someone taps a medicine: Capshug opens on its page. iOS opens the app
+/// first, then runs this inside it, so the page goes to the app's router through @quintal/apple.
+struct OpenMedicineIntent: OpenIntent {
+  static let title: LocalizedStringResource = "siri.openMedicine"
+
+  @Parameter(title: "widget.medicine")
+  var target: MedicineEntity
+
+  init() {}
+
+  func perform() async throws -> some IntentResult {
+    RequestedPages.open("/medicines/\(target.id)")
+    return .result()
+  }
+}
+
 /// "I took my Losartana in Capshug": records the medicine's dose for today through the same Take
 /// the widget uses, or, for an as-needed medicine with nothing scheduled, asks how much.
 struct LogDoseIntent: AppIntent {

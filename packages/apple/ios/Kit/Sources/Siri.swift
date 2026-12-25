@@ -7,20 +7,15 @@ public struct SiriReply: Error, CustomLocalizedStringResourceConvertible {
   public let text: String
 
   public init(_ key: String, _ arguments: String...) {
-    text = Siri.text(key, arguments)
+    text = words(key, arguments)
   }
 
   public var localizedStringResource: LocalizedStringResource { "\(text)" }
 }
 
-/// The words come from the app's own string catalog.
 public enum Siri {
-  public static func text(_ key: String, _ arguments: [String] = []) -> String {
-    String(format: String(localized: String.LocalizationValue(key)), arguments: arguments)
-  }
-
   public static func dialog(_ key: String, _ arguments: String...) -> IntentDialog {
-    IntentDialog("\(text(key, arguments))")
+    IntentDialog("\(words(key, arguments))")
   }
 
   public static func newId() -> String {

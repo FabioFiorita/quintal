@@ -54,7 +54,7 @@ private func detailText(_ dose: WidgetDose, in open: OpenDoses) -> String? {
 }
 
 private func moreText(_ more: Int) -> String {
-  String(format: String(localized: "widget.more"), String(more))
+  words("widget.more", [String(more)])
 }
 
 /// The small widget: the next dose, large, with its Take button.
