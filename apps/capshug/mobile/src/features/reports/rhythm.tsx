@@ -14,6 +14,7 @@ import {
 } from "../../ui/index.ts";
 import { Section } from "../today/dose-line.tsx";
 import type { ShownPerson } from "../people/people.ts";
+import { signed } from "../rhythm-month/wording.ts";
 import { Habits } from "./habits.tsx";
 
 const daysInWeek = 7;
@@ -29,8 +30,7 @@ const fillOf = new Map(shades.map(({ key, fill }) => [key, fill]));
 
 function differenceText(t: Translate, difference: number) {
   if (difference === 0) return t("rhythm.sameAsLastMonth");
-  const signed = difference > 0 ? `+${difference}` : `−${Math.abs(difference)}`;
-  return t("rhythm.fromLastMonth", { difference: signed });
+  return t("rhythm.fromLastMonth", { difference: signed(difference) });
 }
 
 function hasRhythm(rhythm: Rhythm) {

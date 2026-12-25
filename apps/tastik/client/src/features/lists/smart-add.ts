@@ -18,8 +18,8 @@ export interface SmartAddVariables extends AllowedNote {
 export function smartAddMutationOptions(client: TastikClient) {
   return mutationOptions({
     ...smartAddChange,
-    mutationFn: ({ listId, note, tagId }: SmartAddVariables) =>
-      client.smartAddItems(listId, { note, tagId }),
+    mutationFn: ({ listId, note, tagId, permission }: SmartAddVariables) =>
+      client.smartAddItems(listId, { note, tagId }, permission),
     onMutate: (_variables, { client: queryClient }) => startCachedChange(queryClient),
     onSuccess: async ({ items }, { listId }, started, { client: queryClient }) => {
       const detail = queryClient.getQueryData<ListDetail>(listKey(listId));
@@ -42,7 +42,8 @@ export const useSmartAddItems = tastik.change(smartAddMutationOptions);
 export function usePreviewItems(listId: string) {
   const client = useTastikClient();
   return useMutation({
-    mutationFn: ({ note, tagId }: AllowedNote) => client.previewItems(listId, { note, tagId }),
+    mutationFn: ({ note, tagId, permission }: AllowedNote) =>
+      client.previewItems(listId, { note, tagId }, permission),
     retry: false,
     networkMode: "always",
   });

@@ -66,11 +66,4 @@ export const copiesToRemove: readonly AllowedPair[] = [
     ],
     lines: 8,
   },
-  {
-    files: [
-      "apps/capshug/mobile/src/features/rhythm-chapter/screen.tsx",
-      "apps/capshug/mobile/src/features/rhythm-month/screen.tsx",
-    ],
-    lines: 27,
-  },
 ];

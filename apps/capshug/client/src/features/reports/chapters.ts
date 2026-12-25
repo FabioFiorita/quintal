@@ -1,4 +1,5 @@
-import type { RhythmChapter, RhythmProfile } from "@capshug/contracts";
+import type { ChapterMilestone, RhythmProfile } from "@capshug/contracts";
+import type { AiPermission } from "@quintal/ai/client";
 import { settleCachedQuery, startCachedChange } from "@quintal/api/client";
 import { mutationOptions } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
@@ -9,25 +10,17 @@ export const [, useRhythmProfile] = capshug.query(rhythmProfileKey, (client, sig
   client.rhythmProfile(signal),
 );
 
-async function writeChapterSentences(
-  client: CapshugClient,
-  chapter: RhythmChapter,
-): Promise<RhythmChapter> {
-  if (chapter.sentences !== null) return chapter;
-  return client.writeChapter(chapter.milestone);
-}
-
-function writeChapterMutationOptions(client: CapshugClient) {
+function writeChapterMutationOptions(client: CapshugClient, milestone: ChapterMilestone) {
   return mutationOptions({
-    mutationFn: (chapter: RhythmChapter) => writeChapterSentences(client, chapter),
-    onMutate: (_variables, { client: queryClient }) => startCachedChange(queryClient),
-    onSuccess: (written: RhythmChapter, _variables, before, { client: queryClient }) => {
+    mutationFn: (permission: AiPermission) => client.writeChapter(milestone, permission),
+    onMutate: (_permission, { client: queryClient }) => startCachedChange(queryClient),
+    onSuccess: (written, _permission, before, { client: queryClient }) => {
       const profile = queryClient.getQueryData<RhythmProfile>(rhythmProfileKey);
       if (profile === undefined) return;
       settleCachedQuery(queryClient, rhythmProfileKey, before, {
         ...profile,
         chapters: profile.chapters.map((chapter) =>
-          chapter.milestone === written.milestone ? written : chapter,
+          chapter.milestone === milestone ? written : chapter,
         ),
       });
     },

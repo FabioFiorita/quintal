@@ -1,7 +1,7 @@
 import { useAiChoice } from "@quintal/ai/client";
 import { Stack } from "expo-router";
 import { AddMedicineFlow } from "../../../features/ai-add/flow.tsx";
-import { useAccountAiChoice } from "../../../features/ai-add/notice.ts";
+import { useAccountAiChoice } from "../../../features/ai-add/consent.ts";
 import { useScreenViewed } from "../../../integrations/provider.ts";
 import { useLanguage, useSheets, useStackOptions } from "../../../ui/index.ts";
 

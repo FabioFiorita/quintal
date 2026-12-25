@@ -1,3 +1,4 @@
+import { aiAllowed } from "@quintal/ai/client/testing";
 import type { CreateMedicine } from "@capshug/contracts";
 import {
   testSubscriptionClient,
@@ -31,7 +32,7 @@ export function testCapshugSubscription(
       expect((await client.day(today)).groups).toEqual([]);
       await rejectsWith(client.createMedicine(losartana(client)), 402, "subscription_required");
       await rejectsWith(
-        client.draftMedicines({ text: "Losartana 50 mg às 8h" }),
+        client.draftMedicines({ text: "Losartana 50 mg às 8h" }, aiAllowed),
         402,
         "subscription_required",
       );
@@ -77,7 +78,7 @@ export function testCapshugSubscription(
       const eveningNow = { id: evening!.id, version: evening!.version };
       for (const change of [
         () => client.createMedicine(losartana(client)),
-        () => client.draftMedicines({ text: "Dipirona 500 mg" }),
+        () => client.draftMedicines({ text: "Dipirona 500 mg" }, aiAllowed),
         () => client.updateMedicine(made.id, { version: made.version, name: "Losartan" }),
         () => client.deleteMedicine(made.id),
         () => client.pauseMedicine(made.id, { until: null }),

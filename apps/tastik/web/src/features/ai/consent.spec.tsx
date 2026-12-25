@@ -27,13 +27,13 @@ const notAllowed = { enabled: true, consented: false };
 function countAiRequests(local: LocalClient, sent: string[]) {
   const smartAddItems = local.smartAddItems.bind(local);
   const chatList = local.chatList.bind(local);
-  local.smartAddItems = (listId, input) => {
+  local.smartAddItems = (listId, input, permission) => {
     sent.push(`smart add: ${input.note}`);
-    return smartAddItems(listId, input);
+    return smartAddItems(listId, input, permission);
   };
-  local.chatList = (input) => {
+  local.chatList = (input, permission) => {
     sent.push(`chat: ${input.message}`);
-    return chatList(input);
+    return chatList(input, permission);
   };
 }
 

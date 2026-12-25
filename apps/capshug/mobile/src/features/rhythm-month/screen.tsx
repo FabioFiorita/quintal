@@ -1,16 +1,11 @@
-import { useAccountAiChoice } from "../ai-add/notice.ts";
-import { useTrackingAccess } from "../paywall/gate.ts";
-import { useAiChoice } from "@quintal/ai/client";
 import { useRhythmMonth, useWriteMonth } from "@capshug/client";
 import type { RhythmMonth } from "@capshug/contracts";
 import { Stack } from "expo-router";
-import { useState } from "react";
 import { ScrollView, View } from "react-native";
-import { NotLoaded, readableWidth, Text, useLanguage, useWhenReady } from "../../ui/index.ts";
+import { NotLoaded, readableWidth, Text, useLanguage } from "../../ui/index.ts";
 import { badgeText, Medal } from "../reports/achievements.tsx";
 import { Stat } from "../reports/rhythm.tsx";
-import { FactLine } from "../rhythm-chapter/screen.tsx";
-import { factLine } from "../rhythm-chapter/wording.ts";
+import { Facts } from "../rhythm-chapter/facts.tsx";
 import { Section } from "../today/dose-line.tsx";
 import { monthDifference, monthTitle } from "./wording.ts";
 
@@ -31,23 +26,10 @@ export function RhythmMonthScreen({ month }: { month: string }) {
   return <Summary summary={summary.data} title={title} />;
 }
 
-function useWritten(summary: RhythmMonth) {
-  const { locale } = useLanguage();
-  const choice = useAiChoice(useAccountAiChoice());
-  const write = useWriteMonth();
-  const { canWriteSummary } = useTrackingAccess();
-  const unwritten =
-    canWriteSummary && choice?.consented && summary.sentences === null
-      ? `${summary.month}:${locale}`
-      : undefined;
-  useWhenReady(unwritten, () => write.mutate(summary));
-}
-
 function Summary({ summary, title }: { summary: RhythmMonth; title: string }) {
   const { t, locale } = useLanguage();
-  const [open, setOpen] = useState<number | null>(null);
-  useWritten(summary);
-  const lines = summary.sentences ?? summary.facts.map((fact) => factLine(t, locale, fact));
+  const { month, facts, sentences } = summary;
+  const write = useWriteMonth(month);
   return (
     <>
       <Stack.Screen options={{ title }} />
@@ -65,24 +47,11 @@ function Summary({ summary, title }: { summary: RhythmMonth; title: string }) {
             {t("rhythm.monthOnTime", { onTime: summary.onTime, due: summary.due })}
           </Text>
           {summary.difference === null ? null : (
-            <Text variant="quiet">
-              {monthDifference(t, locale, summary.month, summary.difference)}
-            </Text>
+            <Text variant="quiet">{monthDifference(t, locale, month, summary.difference)}</Text>
           )}
         </View>
-        {summary.facts.length > 0 ? (
-          <View className="overflow-hidden rounded-2xl border border-border bg-card">
-            {summary.facts.map((fact, index) => (
-              <FactLine
-                key={fact.kind}
-                line={lines[index] ?? factLine(t, locale, fact)}
-                days={fact.days}
-                first={index === 0}
-                open={open === index}
-                onPress={() => setOpen(open === index ? null : index)}
-              />
-            ))}
-          </View>
+        {facts.length > 0 ? (
+          <Facts id={month} facts={facts} sentences={sentences} onWrite={write.mutate} />
         ) : null}
         {summary.badges.length > 0 ? (
           <Section title={t("achievements.title")}>

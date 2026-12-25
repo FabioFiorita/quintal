@@ -220,7 +220,7 @@ const rejected = {
   ],
   "server/src/features/accounts/codes.ts": [
     'import { authenticatorCode } from "@quintal/auth/testing";',
-    "is for specs and testing.ts files",
+    "is for specs and the testing files they share",
   ],
   "jobs/rpc.ts": ['export * from "hono/client";', "apps/*/client"],
   "web/routes/transport.ts": ['import "hono";', "@<product>/client"],

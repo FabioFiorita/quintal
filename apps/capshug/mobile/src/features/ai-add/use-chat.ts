@@ -1,5 +1,6 @@
 import { useDraftMedicines, useNewId } from "@capshug/client";
 import type { CreatedVia, Medicine, MedicineDrafts, MedicineMessage } from "@capshug/contracts";
+import type { AiPermission } from "@quintal/ai/client";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useClock, useLanguage, useToday } from "../../ui/index.ts";
@@ -25,9 +26,13 @@ interface Chat {
   readonly limited: boolean;
 }
 
-interface Unread {
+interface Sent {
   readonly message: MedicineMessage;
   readonly via: CreatedVia;
+  readonly permission: AiPermission;
+}
+
+interface Unread extends Sent {
   readonly problem: ReadingProblem;
 }
 
@@ -93,51 +98,53 @@ export function useChat() {
     ];
   }
 
-  function read(message: MedicineMessage, via: CreatedVia) {
+  function read({ message, via, permission }: Sent) {
     setUnread(null);
-    draftMedicines.mutate(message, {
-      onSuccess: (answered) =>
-        setChat((before) => {
-          const applied = applyReading(
-            before.medicines,
-            message.soFar ?? [],
-            answered,
-            via,
-            reading,
-          );
-          const after = { ...before, medicines: applied.medicines };
-          const replies = says(...repliesTo(answered, before, after, applied.changed));
-          return withNextMessage({ ...after, entries: [...before.entries, ...replies] });
-        }),
-      onError: (error) => {
-        const problem = readingProblem(t, locale, error);
-        if (problem.kind !== "limit") return setUnread({ message, via, problem });
-        const { date } = problem;
-        setChat((before) => ({
-          ...before,
-          limited: true,
-          entries: [
-            ...before.entries,
-            ...says(t("medicineChat.limitReached", { date }), t("medicineChat.limitHere")),
-          ],
-        }));
+    draftMedicines.mutate(
+      { ...message, permission },
+      {
+        onSuccess: (answered) =>
+          setChat((before) => {
+            const applied = applyReading(
+              before.medicines,
+              message.soFar ?? [],
+              answered,
+              via,
+              reading,
+            );
+            const after = { ...before, medicines: applied.medicines };
+            const replies = says(...repliesTo(answered, before, after, applied.changed));
+            return withNextMessage({ ...after, entries: [...before.entries, ...replies] });
+          }),
+        onError: (error) => {
+          const problem = readingProblem(t, locale, error);
+          if (problem.kind !== "limit") return setUnread({ message, via, permission, problem });
+          const { date } = problem;
+          setChat((before) => ({
+            ...before,
+            limited: true,
+            entries: [
+              ...before.entries,
+              ...says(t("medicineChat.limitReached", { date }), t("medicineChat.limitHere")),
+            ],
+          }));
+        },
       },
-    });
+    );
   }
 
-  function send(text: string, via: CreatedVia) {
+  function send(text: string, via: CreatedVia, permission: AiPermission) {
     setChat((before) => ({
       ...before,
       entries: [...withoutCheck(before.entries), { from: "person", text }],
     }));
     saving.clearProblem();
     const asked = question && { medicine: question.number, about: question.about };
-    read(
+    const message =
       medicines.length === 0
         ? { text }
-        : { text, soFar: medicines.map(({ draft }) => soFarOf(draft, today)), asked },
-      via,
-    );
+        : { text, soFar: medicines.map(({ draft }) => soFarOf(draft, today)), asked };
+    read({ message, via, permission });
   }
 
   function answer(text: string, change: (medicine: ChatMedicine) => ChatMedicine) {
@@ -231,7 +238,7 @@ export function useChat() {
     saveProblem: saving.problem,
     send,
     answer,
-    retry: () => unread && read(unread.message, unread.via),
+    retry: () => unread && read(unread),
     remove,
     edit,
     confirm,

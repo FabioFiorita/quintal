@@ -6,6 +6,10 @@ import { useRef, useState } from "react";
 import { tastik, useTastikClient } from "../../product.ts";
 import { useCreateDraftedList } from "./drafted-list.ts";
 
+interface AllowedMessage extends ListMessage {
+  readonly permission: AiPermission;
+}
+
 type Turn =
   | { readonly from: "person"; readonly text: string }
   | ({ readonly from: "app"; readonly id: string } & ListReply);
@@ -63,13 +67,16 @@ export function useListChat() {
   const client = useTastikClient();
   const newId = tastik.useNewId();
   const [turns, setTurns] = useState<readonly Turn[]>([]);
-  const reading = useMutation({ mutationFn: (input: ListMessage) => client.chatList(input) });
+  const reading = useMutation({
+    mutationFn: ({ permission, ...message }: AllowedMessage) =>
+      client.chatList(message, permission),
+  });
   const creating = useCreateDraftedList();
   const waiting = useRef(false);
   const draft = draftOf(turns);
   const latest = turns.at(-1);
 
-  function read(input: ListMessage) {
+  function read(input: AllowedMessage) {
     waiting.current = true;
     reading.mutate(input, {
       onSuccess: (reply) =>
@@ -80,12 +87,12 @@ export function useListChat() {
     });
   }
 
-  function send(text: string, _permission: AiPermission) {
+  function send(text: string, permission: AiPermission) {
     const message = text.trim();
     if (message === "" || waiting.current || creating.isPending) return;
     creating.reset();
     setTurns((before) => [...before, { from: "person", text: message }]);
-    read({ message, soFar: draft?.list, replied: lastReply(turns)?.reply });
+    read({ message, soFar: draft?.list, replied: lastReply(turns)?.reply, permission });
   }
 
   function create(onCreated: (list: ListDetail) => void) {

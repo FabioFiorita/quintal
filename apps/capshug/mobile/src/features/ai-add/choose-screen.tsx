@@ -7,7 +7,7 @@ import { ActionScreen, OfflineNote, useLanguage } from "../../ui/index.ts";
 import { AddMedicineScreen } from "../add-medicine/screen.tsx";
 import { ForWhom } from "../people/person-choice.tsx";
 import { MethodChoice, type Method } from "./method-choice.tsx";
-import { useAccountAiChoice } from "./notice.ts";
+import { useAccountAiChoice } from "./consent.ts";
 
 const stepOf = {
   photo: "/medicines/add/photo",
