@@ -9,7 +9,7 @@ describe("resetting the password on the web", () => {
   const { show } = useAccountPagesTest();
   const heading = () => page.getByRole("heading", { level: 1 });
   const newPassword = () => page.getByLabelText("New password");
-  const save = () => page.getByRole("button", { name: "Save password" });
+  const save = () => page.getByRole("button", { name: "Save" });
 
   test("emails a link and says where it went", async () => {
     const { account, places } = await show("forgotPassword");
@@ -18,7 +18,9 @@ describe("resetting the password on the web", () => {
     await page.getByRole("button", { name: "Email me a link" }).click();
     await expect
       .element(page.getByRole("status"))
-      .toHaveTextContent("If you@example.com has an Example account, a link is on its way.");
+      .toHaveTextContent(
+        "If you@example.com has a Example account, a link is on its way. It works for 1 hour.",
+      );
     expect(account.lastEmail("you@example.com", "reset_password")).toBeDefined();
     await page.getByRole("textbox", { name: "Email" }).fill("someone@example.com");
     await expect.element(page.getByRole("status")).not.toBeInTheDocument();
@@ -60,8 +62,8 @@ describe("resetting the password on the web", () => {
       token: (account) => resetToken(account.lastEmail("you@example.com", "reset_password")!.link),
       ...options,
     });
-    await page.getByLabelText(/^(New password|Nova senha)$/).fill("a brand new password");
-    await page.getByRole("button", { name: /^(Save password|Salvar senha)$/ }).click();
+    await page.getByLabelText(/^(New password|Senha nova)$/).fill("a brand new password");
+    await page.getByRole("button", { name: /^(Save|Salvar)$/ }).click();
     await expect.element(page.getByRole("status")).toBeVisible();
     return shown;
   }

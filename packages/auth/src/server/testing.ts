@@ -1,6 +1,8 @@
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { emptyTestDatabase, testRateLimits } from "@quintal/api/testing";
+import type { Locale } from "@quintal/i18n/locales";
+import { accountWording } from "../locales/index.ts";
 import { testAccountEmails } from "../testing/account-emails.ts";
 import { createAuth, type OnDevicesSignedOut, type SocialSignInOptions } from "./auth.ts";
 import type { AccountEmail } from "./email.ts";
@@ -38,70 +40,39 @@ export const testSocialProviders = {
   },
 } satisfies SocialSignInOptions;
 
-export const exampleEmailConfirmedWording = {
-  en: {
-    "emailConfirmed.title": "Email confirmed",
-    "emailConfirmed.lead": "You can go back to Example now.",
-    "emailExpired.title": "This link has expired",
-    "emailExpired.lead": "Go back to Example and request a new one.",
-    "accountPage.open": "Open Example",
-  },
-  "pt-BR": {
-    "emailConfirmed.title": "E-mail confirmado",
-    "emailConfirmed.lead": "Você já pode voltar para o Example.",
-    "emailExpired.title": "Este link expirou",
-    "emailExpired.lead": "Volte para o Example e peça um novo.",
-    "accountPage.open": "Abrir o Example",
-  },
-} satisfies Record<AccountEmail["locale"], Record<EmailConfirmedWording, string>>;
+const shared = accountWording("Example");
 
-const exampleDesktopSignInWording = {
+export const exampleWording: Record<
+  Locale,
+  Record<EmailConfirmedWording | ResetPasswordWording | DesktopSignInWording, string>
+> = {
   en: {
+    ...shared.en,
     "desktopSignIn.signedIn.title": "You're signed in",
     "desktopSignIn.signedIn.lead": "Go back to Example. You can close this tab.",
-    "accountPage.open": "Open Example",
     "desktopSignIn.failed.title": "Sign-in didn't finish",
     "desktopSignIn.failed.lead": "Go back to Example and try again.",
     "desktopSignIn.expired.title": "This sign-in has expired",
     "desktopSignIn.expired.lead": "Go back to Example and try again.",
+    "resetPage.hint": "At least 8 characters.",
+    "resetPage.failed": "Something went wrong. Try again.",
+    "resetPage.doneTitle": "Password updated",
+    "resetPage.doneLead": "You can now sign in to Example.",
   },
   "pt-BR": {
+    ...shared["pt-BR"],
     "desktopSignIn.signedIn.title": "Você entrou",
     "desktopSignIn.signedIn.lead": "Volte para o Example. Você pode fechar esta aba.",
-    "accountPage.open": "Abrir o Example",
     "desktopSignIn.failed.title": "Não deu para entrar",
     "desktopSignIn.failed.lead": "Volte para o Example e tente de novo.",
     "desktopSignIn.expired.title": "Este acesso expirou",
     "desktopSignIn.expired.lead": "Volte para o Example e tente de novo.",
-  },
-} satisfies Record<AccountEmail["locale"], Record<DesktopSignInWording, string>>;
-
-export const exampleResetPasswordWording = {
-  en: {
-    "resetPage.title": "Set a new password",
-    "resetPage.password": "New password",
-    "resetPage.hint": "At least 8 characters.",
-    "resetPage.submit": "Save",
-    "resetPage.failed": "Something went wrong. Try again.",
-    "resetPage.doneTitle": "Password updated",
-    "resetPage.doneLead": "You can now sign in to Example.",
-    "emailExpired.title": exampleEmailConfirmedWording.en["emailExpired.title"],
-    "emailExpired.lead": exampleEmailConfirmedWording.en["emailExpired.lead"],
-    "accountPage.open": exampleEmailConfirmedWording.en["accountPage.open"],
-  },
-  "pt-BR": {
-    "resetPage.title": "Criar uma senha nova",
-    "resetPage.password": "Senha nova",
     "resetPage.hint": "Pelo menos 8 caracteres.",
-    "resetPage.submit": "Salvar",
     "resetPage.failed": "Algo deu errado. Tente de novo.",
     "resetPage.doneTitle": "Senha atualizada",
     "resetPage.doneLead": "Agora você já pode entrar no Example.",
-    "emailExpired.title": exampleEmailConfirmedWording["pt-BR"]["emailExpired.title"],
-    "emailExpired.lead": exampleEmailConfirmedWording["pt-BR"]["emailExpired.lead"],
-    "accountPage.open": exampleEmailConfirmedWording["pt-BR"]["accountPage.open"],
   },
-} satisfies Record<AccountEmail["locale"], Record<ResetPasswordWording, string>>;
+};
 
 function authTables() {
   const tables = fileURLToPath(new URL("./tables.ts", import.meta.url));
@@ -138,7 +109,7 @@ export async function createAuthTestServer({
     trustedOrigins: [testOrigin, testPhoneOrigin],
     sendAccountEmail: emails.send,
     emailConfirmedPage: emailConfirmedPage({
-      wording: exampleEmailConfirmedWording,
+      wording: exampleWording,
       brand: { name: "Example", accent: "#0f766e", onAccent: "#ffffff" },
       appLink: testPhoneOrigin,
     }),
@@ -149,7 +120,7 @@ export async function createAuthTestServer({
     desktopSignIn: {
       returnTo: testDesktopReturn,
       page: desktopSignInPage({
-        wording: exampleDesktopSignInWording,
+        wording: exampleWording,
         brand: { name: "Example", accent: "#0f766e", onAccent: "#ffffff" },
       }),
     },

@@ -8,7 +8,7 @@ export function landing(locale: Locale, released = onAppStore) {
   const t = translator(locale);
   const price = pricing(locale);
   const download: LandingOffer<CallToAction> = released
-    ? { label: t("hero.download"), href: appStoreUrl, action: "app_store" }
+    ? { label: t("landing.appStore"), href: appStoreUrl, action: "app_store" }
     : { label: t("soon.appStore") };
   const plans = plansCopy({
     translate: t,

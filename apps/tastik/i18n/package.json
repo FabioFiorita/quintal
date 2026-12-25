@@ -12,7 +12,15 @@
     "test": "i18next-cli status && vitest run"
   },
   "dependencies": {
+    "@quintal/ai": "workspace:*",
+    "@quintal/apple": "workspace:*",
+    "@quintal/auth": "workspace:*",
     "@quintal/i18n": "workspace:*",
+    "@quintal/import": "workspace:*",
+    "@quintal/landing": "workspace:*",
+    "@quintal/onboarding": "workspace:*",
+    "@quintal/subscriptions": "workspace:*",
+    "@quintal/ui": "workspace:*",
     "i18next": "catalog:"
   },
   "devDependencies": {

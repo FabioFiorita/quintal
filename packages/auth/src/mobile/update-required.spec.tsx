@@ -44,13 +44,13 @@ test("says where to update when the App Store link can't open", async () => {
 
 test("a person asked to update can delete the account through both confirmations, in Portuguese", async () => {
   const { client } = await showUpdateRequired(await askedToUpdate(), { locale: "pt-BR" });
-  await page.getByRole("button", { name: "Excluir conta" }).click();
-  const asked = page.getByRole("alertdialog", { name: "Excluir sua conta?" });
-  await asked.getByRole("button", { name: "Excluir conta" }).click();
-  await expect.element(page.getByText("Excluir tudo de vez?")).toBeVisible();
+  await page.getByRole("button", { name: "Apagar conta" }).click();
+  const asked = page.getByRole("alertdialog", { name: "Apagar sua conta?" });
+  await asked.getByRole("button", { name: "Apagar conta" }).click();
+  await expect.element(page.getByText("Apagar tudo de vez?")).toBeVisible();
   expect(await client.session()).not.toBeNull();
-  await page.getByRole("button", { name: "Excluir de vez" }).click();
+  await page.getByRole("button", { name: "Apagar de vez" }).click();
   await vi.waitFor(async () => expect(await client.session()).toBeNull());
   await expect.element(page.getByText("Atualize o Example")).toBeVisible();
-  await expect.element(page.getByRole("button", { name: "Excluir conta" })).not.toBeInTheDocument();
+  await expect.element(page.getByRole("button", { name: "Apagar conta" })).not.toBeInTheDocument();
 });

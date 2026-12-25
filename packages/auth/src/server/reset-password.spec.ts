@@ -1,9 +1,9 @@
 import { describe, expect, test } from "vitest";
 import { resetPasswordPage } from "./reset-password.ts";
-import { exampleResetPasswordWording, testOrigin } from "./testing.ts";
+import { exampleWording, testOrigin } from "./testing.ts";
 
 const page = resetPasswordPage({
-  wording: exampleResetPasswordWording,
+  wording: exampleWording,
   brand: { name: "Example", accent: "#0f766e", onAccent: "#ffffff" },
   appLink: "example://",
 });

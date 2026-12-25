@@ -230,10 +230,10 @@ export function features() {
               systemSettings: t("help.systemSettings"),
             },
             aiNotice: {
-              title: t("aiNotice.title"),
-              notNow: t("aiNotice.notNow"),
-              allow: t("aiNotice.allow"),
-              privacyPolicy: t("aiNotice.privacy"),
+              title: t("aiConsent.title"),
+              notNow: t("aiConsent.notNow"),
+              allow: t("aiConsent.allow"),
+              privacyPolicy: t("aiConsent.privacy"),
             },
             privacy: {
               title: t("privacy.title"),

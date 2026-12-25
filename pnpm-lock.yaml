@@ -664,9 +664,33 @@ importers:
 
   apps/capshug/i18n:
     dependencies:
+      '@quintal/ai':
+        specifier: workspace:*
+        version: link:../../../packages/ai
+      '@quintal/apple':
+        specifier: workspace:*
+        version: link:../../../packages/apple
+      '@quintal/auth':
+        specifier: workspace:*
+        version: link:../../../packages/auth
       '@quintal/i18n':
         specifier: workspace:*
         version: link:../../../packages/i18n
+      '@quintal/import':
+        specifier: workspace:*
+        version: link:../../../packages/import
+      '@quintal/landing':
+        specifier: workspace:*
+        version: link:../../../packages/landing
+      '@quintal/onboarding':
+        specifier: workspace:*
+        version: link:../../../packages/onboarding
+      '@quintal/subscriptions':
+        specifier: workspace:*
+        version: link:../../../packages/subscriptions
+      '@quintal/ui':
+        specifier: workspace:*
+        version: link:../../../packages/ui
       i18next:
         specifier: 'catalog:'
         version: 27.2.16(typescript@7.1.2)
@@ -1171,9 +1195,33 @@ importers:
 
   apps/tastik/i18n:
     dependencies:
+      '@quintal/ai':
+        specifier: workspace:*
+        version: link:../../../packages/ai
+      '@quintal/apple':
+        specifier: workspace:*
+        version: link:../../../packages/apple
+      '@quintal/auth':
+        specifier: workspace:*
+        version: link:../../../packages/auth
       '@quintal/i18n':
         specifier: workspace:*
         version: link:../../../packages/i18n
+      '@quintal/import':
+        specifier: workspace:*
+        version: link:../../../packages/import
+      '@quintal/landing':
+        specifier: workspace:*
+        version: link:../../../packages/landing
+      '@quintal/onboarding':
+        specifier: workspace:*
+        version: link:../../../packages/onboarding
+      '@quintal/subscriptions':
+        specifier: workspace:*
+        version: link:../../../packages/subscriptions
+      '@quintal/ui':
+        specifier: workspace:*
+        version: link:../../../packages/ui
       i18next:
         specifier: 'catalog:'
         version: 27.2.16(typescript@7.1.2)

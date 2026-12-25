@@ -187,10 +187,12 @@ test("says when a purchase or a restore fails, and a restore asks the server aga
   await page.getByRole("button", { name: "Fail" }).click();
   await expect
     .element(page.getByRole("alert"))
-    .toHaveTextContent("The purchase didn't go through.");
+    .toHaveTextContent("The purchase didn't go through. Try again.");
   expect(screen.checks()).toBe(0);
   await page.getByRole("button", { name: "Restore fails" }).click();
-  await expect.element(page.getByRole("alert")).toHaveTextContent("Couldn't restore.");
+  await expect
+    .element(page.getByRole("alert"))
+    .toHaveTextContent("Example couldn't restore your purchases. Try again.");
   await page.getByRole("button", { name: "Restore", exact: true }).click();
   await expect.element(page.getByRole("alert")).toHaveTextContent("No subscription yet.");
   expect(screen.recorded).toEqual([["started", "monthly"], ["restored"]]);

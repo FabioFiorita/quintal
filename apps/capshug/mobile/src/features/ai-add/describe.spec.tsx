@@ -379,17 +379,17 @@ describe("the chat that adds a medicine", () => {
         local.ai.answer(messageRead([]), messageRead([read()]));
       },
     });
-    const notice = page.getByRole("alertdialog", { name: t("aiNotice.title") });
+    const notice = page.getByRole("alertdialog", { name: t("aiConsent.title") });
     await say(sentence);
     await expect.element(notice.getByText(/a third-party AI service/)).toBeVisible();
     for (const locale of ["en", "pt-BR"] as const)
-      expect(translator(locale)("aiNotice.detail")).not.toMatch(/Anthropic|Claude|OpenAI/);
-    await notice.getByRole("button", { name: t("aiNotice.notNow") }).click();
+      expect(translator(locale)("aiConsent.detailOnPhone")).not.toMatch(/Anthropic|Claude|OpenAI/);
+    await notice.getByRole("button", { name: t("aiConsent.notNow") }).click();
     await expect.element(message()).toHaveValue(sentence);
     expect(sent).toEqual([]);
     expect(aiChoice.current()).toEqual(notAllowed);
     await button(t("medicineChat.send")).click();
-    await notice.getByRole("button", { name: t("aiNotice.allow") }).click();
+    await notice.getByRole("button", { name: t("aiConsent.allow") }).click();
     await expect.element(said(t("medicineChat.nothingFound"))).toBeVisible();
     expect(sent).toEqual([{ text: sentence, region: "BR" }]);
     await say(sentence);

@@ -13,10 +13,10 @@ import {
 export const resetPasswordPath = "/reset-password";
 
 export type ResetPasswordWording =
-  | "resetPage.title"
-  | "resetPage.password"
+  | "reset.title"
+  | "reset.password"
   | "resetPage.hint"
-  | "resetPage.submit"
+  | "reset.submit"
   | "resetPage.failed"
   | "resetPage.doneTitle"
   | "resetPage.doneLead"
@@ -135,18 +135,18 @@ ${accountPageIcon("expired")}
       accountPage({
         locale,
         brand,
-        title: t("resetPage.title"),
+        title: t("reset.title"),
         styles: styles + open.styles,
         script: { nonce, source: script },
         body: `<div class="states">
 <div class="card" data-state="choose">
-<h1>${t("resetPage.title")}</h1>
+<h1>${t("reset.title")}</h1>
 <form id="reset" method="post">
-<label for="password">${t("resetPage.password")}</label>
+<label for="password">${t("reset.password")}</label>
 <input id="password" name="password" type="password" autocomplete="new-password" required minlength="${passwordLength.min}" maxlength="${passwordLength.max}" aria-describedby="password-hint" autofocus>
 <p class="hint" id="password-hint">${t("resetPage.hint")}</p>
 <p class="problem" id="problem" role="alert" hidden>${t("resetPage.failed")}</p>
-<button type="submit">${t("resetPage.submit")}</button>
+<button type="submit">${t("reset.submit")}</button>
 </form>
 </div>
 <div class="card" data-state="done" role="status" hidden>
