@@ -81,7 +81,7 @@ export function MedicinesScreen() {
             offline || people.length > 0 ? (
               <View className="mb-3 gap-3">
                 <PersonTabs people={people} person={person} onChange={choose} />
-                {offline ? <OfflineNote>{t("medicines.offline")}</OfflineNote> : null}
+                <OfflineNote>{t("medicines.offline")}</OfflineNote>
               </View>
             ) : undefined
           }

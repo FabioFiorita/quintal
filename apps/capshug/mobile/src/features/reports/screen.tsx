@@ -195,22 +195,18 @@ function MedicineFilter({
 function ReportBody({ query }: { query: ReportQuery }) {
   const { t } = useLanguage();
   const report = useReport(query);
-  const offline = useIsOffline();
   if (!report.data) return <NoReport load={report} />;
   const { outcomes, spending } = report.data;
   const empty = outcomes.total === 0 && outcomes.asNeeded === 0 && spending.length === 0;
   return (
     <>
-      {offline ? <OfflineNote>{t("reports.offline")}</OfflineNote> : null}
+      <OfflineNote>{t("reports.offline")}</OfflineNote>
       <CountsFrom report={report.data} />
       {empty ? (
         <EmptyState title={t("reports.empty")} />
       ) : (
         <>
-          <ReportSections
-            report={report.data}
-            share={<ShareReport query={query} offline={offline} />}
-          />
+          <ReportSections report={report.data} share={<ShareReport query={query} />} />
         </>
       )}
     </>
@@ -252,7 +248,8 @@ function ReportSections({ report, share }: { report: Report; share: ReactNode })
   );
 }
 
-function ShareReport({ query, offline }: { query: ReportQuery; offline: boolean }) {
+function ShareReport({ query }: { query: ReportQuery }) {
+  const offline = useIsOffline();
   const { t, locale } = useLanguage();
   const { sharing, analytics } = useIntegrations();
   const pdf = useReportPdf();

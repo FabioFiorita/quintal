@@ -1,5 +1,6 @@
 import { refusal } from "@capshug/client";
 import type { Translate } from "@capshug/i18n";
+import { loadProblemOf } from "../medicines/problems.ts";
 import { problemMessage as doseProblem } from "../today/problems.ts";
 
 export function problemMessage(t: Translate, error: unknown): string {
@@ -13,7 +14,4 @@ export function problemMessage(t: Translate, error: unknown): string {
   }
 }
 
-export function loadProblem(t: Translate, error: unknown): string {
-  const message = problemMessage(t, error);
-  return message === t("app.unexpectedError") ? t("history.didntLoad") : message;
-}
+export const loadProblem = loadProblemOf(problemMessage, "history.didntLoad");

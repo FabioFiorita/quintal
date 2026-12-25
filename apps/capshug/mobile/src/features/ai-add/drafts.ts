@@ -12,6 +12,7 @@ import {
 } from "@capshug/contracts";
 import { writeNumber } from "../../ui/numbers.ts";
 import {
+  catalogMatchOf,
   createInput,
   newMedicineDraft,
   withCatalogMatch,
@@ -95,12 +96,6 @@ export function reviewedDraftOf(
     schedules: blank.schedules.map((schedule) => scheduleOf(read, schedule, newId, locale)),
     courseEnd: { lastDay: lastDayOf(read.courseDays, today), stopAt: "" },
   };
-}
-
-export function catalogMatchOf(read: ReadMedicine): CatalogMedicine | null {
-  return read.name === null || read.catalogCode === null
-    ? null
-    : { name: read.name, activeIngredient: read.activeIngredient, catalogCode: read.catalogCode };
 }
 
 export function reviewedInput(medicine: UnsavedMedicine, today: string) {

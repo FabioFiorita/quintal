@@ -1,5 +1,4 @@
 import { useTrackingAccess } from "../paywall/gate.ts";
-import { useIsOffline } from "@capshug/client";
 import { useAiChoice } from "@quintal/ai/client";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -26,11 +25,10 @@ export function ChooseScreen() {
 function MethodScreen() {
   const { t } = useLanguage();
   const router = useRouter();
-  const offline = useIsOffline();
   const [method, setMethod] = useState<Method>("photo");
   return (
     <ActionScreen>
-      {offline ? <OfflineNote>{t("aiAdd.offline")}</OfflineNote> : null}
+      <OfflineNote>{t("aiAdd.offline")}</OfflineNote>
       <ForWhom />
       <MethodChoice
         method={method}

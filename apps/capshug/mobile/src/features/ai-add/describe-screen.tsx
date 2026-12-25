@@ -1,4 +1,4 @@
-import { useIsOffline, useNewId } from "@capshug/client";
+import { useNewId } from "@capshug/client";
 import { limits } from "@capshug/contracts";
 import { formatAmount, listText } from "@capshug/i18n/medicine-words";
 import { useMessage } from "@quintal/integrations/speech/message";
@@ -36,7 +36,6 @@ const mark = <CapsuleHeart width={30} />;
 
 export function DescribeScreen() {
   const { t, locale } = useLanguage();
-  const offline = useIsOffline();
   const router = useRouter();
   const clock = useClock();
   const newId = useNewId();
@@ -180,7 +179,7 @@ export function DescribeScreen() {
         </>
       }
     >
-      {offline ? <OfflineNote>{t("aiAdd.offline")}</OfflineNote> : null}
+      <OfflineNote>{t("aiAdd.offline")}</OfflineNote>
       {entries.map((entry, index) => (
         <Fragment key={index}>
           {index === latestReply ? <ReadFromHere /> : null}
