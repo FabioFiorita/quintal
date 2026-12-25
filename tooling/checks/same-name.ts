@@ -38,20 +38,6 @@ export const namesToSettle: readonly { name: string; files: readonly string[] }[
     ],
   },
   {
-    name: "reachedLimit",
-    files: [
-      "apps/tastik/mobile/src/features/organize/screen.tsx",
-      "apps/tastik/web/src/features/organize/dialog.tsx",
-    ],
-  },
-  {
-    name: "readingProblem",
-    files: [
-      "apps/tastik/mobile/src/features/organize/screen.tsx",
-      "apps/tastik/web/src/features/organize/dialog.tsx",
-    ],
-  },
-  {
     name: "sameName",
     files: [
       "apps/tastik/client/src/features/lists/typed-items.ts",

@@ -88,7 +88,7 @@ export const copiesToRemove: readonly AllowedPair[] = [
       "apps/tastik/mobile/src/features/organize/screen.tsx",
       "apps/tastik/web/src/features/organize/dialog.tsx",
     ],
-    lines: 31,
+    lines: 15,
   },
   {
     files: [

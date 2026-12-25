@@ -1076,6 +1076,9 @@ importers:
       '@quintal/auth':
         specifier: workspace:*
         version: link:../../../packages/auth
+      '@quintal/i18n':
+        specifier: workspace:*
+        version: link:../../../packages/i18n
       '@quintal/onboarding':
         specifier: workspace:*
         version: link:../../../packages/onboarding

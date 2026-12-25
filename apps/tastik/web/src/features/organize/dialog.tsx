@@ -1,18 +1,16 @@
 import type { AiPermission } from "@quintal/ai/client";
-import { dayAndMonth } from "@quintal/i18n/days";
 import { Badge } from "@quintal/ui/shadcn/badge";
 import { Checkbox } from "@quintal/ui/shadcn/checkbox";
 import { Button, useWhenReady } from "@quintal/ui/web";
 import {
-  refusal,
-  refusedWith,
-  TastikOfflineError,
   useOrganizing,
   type Organized,
   type OrganizedChange,
+  alreadyOrganized,
+  organizeProblem,
 } from "@tastik/client";
-import { isDone, type Item, type ListDetail, type Tag } from "@tastik/contracts";
-import { numbers, organizeCounts, type Locale, type Translate } from "@tastik/i18n";
+import { type Item, type ListDetail, type Tag } from "@tastik/contracts";
+import { organizeCounts } from "@tastik/i18n";
 import { FailureNote } from "../failure-note.tsx";
 import { useLanguage } from "../../language.tsx";
 import {
@@ -62,7 +60,8 @@ function Organizing({
 }: Opened & { organizing: ReturnType<typeof useOrganizing> }) {
   const { t, locale } = useLanguage();
   const counted = organizeCounts(t, locale);
-  const { items, changes, readingError, requests, unread } = organizing;
+  const { items, changes, readingError, limitReached, nothingToChange } = organizing;
+  const { requests, unread } = organizing;
   const oneItem = itemId !== undefined;
   const read = () => permission && organizing.read(permission);
   useWhenReady(items.length > 0 ? list.id : undefined, read);
@@ -83,20 +82,19 @@ function Organizing({
     return (
       <Outcome
         heading={heading}
-        title={readingProblem(t, locale, readingError, requests)}
-        action={reachedLimit(readingError) ? close : retry}
+        title={
+          organizeProblem(t, locale, readingError, requests) ??
+          aiFailure(t, locale, readingError, "organize.failed")
+        }
+        action={limitReached ? close : retry}
       />
     );
   }
-  if (items.length === 0 || (changes?.length === 0 && unread === 0)) {
+  if (nothingToChange) {
     return (
       <Outcome
         heading={heading}
-        title={t(oneItem ? "organize.itemFine" : "organize.allFine")}
-        details={[
-          ...(items.length === 0 ? [t("organize.noRequest")] : []),
-          ...(!oneItem && list.items.some(isDone) ? [t("organize.completedStay")] : []),
-        ]}
+        {...alreadyOrganized(t, list, items.length, itemId)}
         action={close}
       />
     );
@@ -184,22 +182,6 @@ function Preview({
       </DialogFooter>
     </>
   );
-}
-
-function reachedLimit(error: unknown) {
-  return refusedWith(error, "ai_limit_reached");
-}
-
-function readingProblem(t: Translate, locale: Locale, error: unknown, requests: number) {
-  const body = refusal(error);
-  if (requests > 1 && body?.error === "ai_limit_reached") {
-    return t("organize.notEnough", {
-      requests: numbers(locale)(requests),
-      date: dayAndMonth(locale, body.resetsAt),
-    });
-  }
-  if (!body && !(error instanceof TastikOfflineError)) return t("organize.failed");
-  return aiFailure(t, locale, error, "organize.failed");
 }
 
 function Outcome({
