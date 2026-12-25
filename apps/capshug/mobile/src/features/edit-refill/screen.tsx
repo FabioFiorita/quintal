@@ -29,7 +29,7 @@ import {
 import { localDate } from "../../ui/dates.ts";
 import { readNumber, writeNumber } from "../../ui/numbers.ts";
 import { loadProblem, problemMessage } from "../history/problems.ts";
-import { priceField, readPriceCents } from "../medicines/amounts.ts";
+import { priceField, readPriceCents, shownStock } from "../medicines/amounts.ts";
 import { howMuchLabel, quantityText } from "../medicines/wording.ts";
 import { deviceCurrency, priceCurrency } from "../refill/currency.ts";
 
@@ -179,7 +179,7 @@ function EditRefillForm({
         medicine.stock === null
           ? null
           : t("editRefill.deleteStock", {
-              amount: quantityText(t, locale, refill.quantity, medicine.unit),
+              amount: quantityText(t, locale, shownStock(refill.quantity), medicine.unit),
             }),
         t("history.cannotUndo"),
       ]

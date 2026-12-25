@@ -9,7 +9,7 @@ import {
   useLanguage,
 } from "../../ui/index.ts";
 import { readNumber } from "../../ui/numbers.ts";
-import { formatAmount } from "../medicines/amounts.ts";
+import { formatAmount, shownStock } from "../medicines/amounts.ts";
 import { doseAmountText, weekdayText } from "../medicines/wording.ts";
 import { onlyWhenNeeded, withAmount, withStock, type ChatMedicine, type Question } from "./chat.ts";
 
@@ -134,7 +134,7 @@ function StockAnswers({
     <ChatAnswers
       answers={[
         ...amounts.map((amount) => {
-          const label = formatAmount(amount, locale);
+          const label = formatAmount(shownStock(amount), locale);
           return {
             label,
             onPress: () => onAnswer(label, (asked) => withStock(asked, amount, locale)),
