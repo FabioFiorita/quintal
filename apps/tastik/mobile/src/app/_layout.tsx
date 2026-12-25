@@ -12,7 +12,6 @@ import {
 import { appLink } from "@tastik/contracts";
 import { translator } from "@tastik/i18n";
 import { Stack } from "expo-router";
-import { Alert } from "react-native";
 import appGroup from "../../app-group.json";
 import { UpdateRequiredScreen } from "../features/account/screens.tsx";
 import { changeProblem } from "../features/lists/problems.ts";
@@ -22,7 +21,7 @@ import { appShortcuts } from "../features/widgets/shortcuts.ts";
 import { useScreenViewed } from "../integrations/provider.ts";
 import { startIntegrations } from "../integrations/startup.ts";
 import { server } from "../server.ts";
-import { useLanguage, useSheets, useWideScreen } from "../ui/index.ts";
+import { tellProblem, useLanguage, useSheets, useWideScreen } from "../ui/index.ts";
 
 export const unstable_settings = { anchor: "index" };
 
@@ -37,9 +36,7 @@ const phone = startPhone({
 });
 const { t, client, queryClient } = phone;
 onUnseenRemovalFailure(queryClient, (error) =>
-  Alert.alert(changeProblem(t, error) ?? t("lists.saveFailure"), undefined, [
-    { text: t("app.close") },
-  ]),
+  tellProblem(t, changeProblem(t, error) ?? t("lists.saveFailure")),
 );
 keepAppleWidgetsCurrent(
   {

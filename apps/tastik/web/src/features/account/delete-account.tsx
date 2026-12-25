@@ -43,7 +43,7 @@ export function DeleteAccount({
             ) : undefined
           }
           confirm={t("deleteAccount.action")}
-          cancel={t("list.cancel")}
+          cancel={t("app.cancel")}
           onConfirm={async () => setFinalStep(true)}
         />,
       )}

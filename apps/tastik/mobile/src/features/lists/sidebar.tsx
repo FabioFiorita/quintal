@@ -57,7 +57,7 @@ export function ListsSidebar(opened: OpenedInPlace) {
         placeholder={t("search.everything")}
         trailing={
           searching ? (
-            <IconButton icon="close" label={t("list.cancel")} onPress={() => setText("")} />
+            <IconButton icon="close" label={t("app.cancel")} onPress={() => setText("")} />
           ) : (
             <View pointerEvents="none" className="size-10 items-center justify-center">
               <Icon name="search" tone="quiet" />

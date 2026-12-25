@@ -1,6 +1,6 @@
 import { useIsOffline, useRestoreMedicine } from "@capshug/client";
 import type { Medicine } from "@capshug/contracts";
-import { Alert, FlatList, View } from "react-native";
+import { FlatList, View } from "react-native";
 import {
   Button,
   EmptyState,
@@ -10,10 +10,10 @@ import {
   Text,
   useLanguage,
 } from "../../ui/index.ts";
+import { changeAlert } from "../medicines/change-alert.ts";
 import { loadProblem, problemMessage } from "../medicines/problems.ts";
 import { useNamedMedicines, type ShownPerson } from "../people/people.ts";
 import { useTrackingAccess } from "../paywall/gate.ts";
-import { requiresSubscription } from "@quintal/subscriptions/client";
 
 export function ArchivedMedicinesScreen() {
   const { t } = useLanguage();
@@ -22,10 +22,7 @@ export function ArchivedMedicinesScreen() {
   const restore = useRestoreMedicine();
   const access = useTrackingAccess();
   const archived = medicines.data?.filter(({ status }) => status === "archived");
-  const failed = (error: unknown) => {
-    if (requiresSubscription(error)) return;
-    Alert.alert(problemMessage(t, error), undefined, [{ text: t("app.close") }]);
-  };
+  const failed = changeAlert(t, problemMessage);
 
   if (archived === undefined) {
     return (

@@ -95,7 +95,7 @@ function TagRow({ listId, tag }: { listId: string; tag: Tag }) {
         title={t("tags.deleteTitle", { name: tag.name })}
         description={t("tags.deleteMessage")}
         confirm={t("list.deleteConfirm")}
-        cancel={t("list.cancel")}
+        cancel={t("app.cancel")}
         onConfirm={() => removal.mutateAsync({ listId, tagId: tag.id }).catch(() => undefined)}
       />
     </li>
@@ -153,7 +153,7 @@ function RenameTag({
           {t("list.save")}
         </Button>
         <Button variant="ghost" size="sm" type="button" onClick={onDone}>
-          {t("list.cancel")}
+          {t("app.cancel")}
         </Button>
       </form>
       {invalid ? (

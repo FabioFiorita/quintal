@@ -295,7 +295,6 @@ export default {
   "list.loading": "Opening the list…",
   "list.loadFailure": "This list didn't open.",
   "list.save": "Save",
-  "list.cancel": "Cancel",
   "list.delete": "Delete list",
   "list.deleteTitle": "Delete {{name}}?",
   "list.deleteDetail": "The list and everything in it are gone for good.",

@@ -6,6 +6,7 @@ import { useRouter } from "expo-router";
 import { Linking, Pressable, ScrollView, View } from "react-native";
 import {
   Button,
+  HeaderActions,
   Icon,
   NotLoaded,
   OfflineNote,
@@ -34,7 +35,6 @@ import { useOpenTakeAsNeeded } from "../take-as-needed/open.ts";
 import { statusText, stockWords } from "../medicines/wording.ts";
 import { Section } from "../today/dose-line.tsx";
 import { doseFacts } from "../today/wording.ts";
-import { HeaderMenu } from "./header-menu.tsx";
 
 export function MedicinePageScreen({ medicineId }: { medicineId: string }) {
   const { t } = useLanguage();
@@ -69,10 +69,20 @@ function MedicinePage({ medicine, actions }: { medicine: Medicine; actions: Medi
   const charts = <Charts medicineId={medicine.id} />;
   return (
     <>
-      <HeaderMenu
-        label={t("medicines.actions", { name: medicine.name })}
-        title={medicine.name}
-        options={medicineOptions(t, medicine, actions, { onGone: () => router.back() })}
+      <HeaderActions
+        actions={[
+          {
+            icon: "more",
+            label: t("medicines.actions", { name: medicine.name }),
+            about: medicine.name,
+            menu: [
+              {
+                key: "medicine",
+                options: medicineOptions(t, medicine, actions, { onGone: () => router.back() }),
+              },
+            ],
+          },
+        ]}
       />
       <ScrollView
         className="flex-1 bg-background"

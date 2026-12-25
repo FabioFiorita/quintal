@@ -107,7 +107,7 @@ function ChangePasswordForm({ onDone }: { onDone: () => void }) {
           {t("changePassword.title")}
         </Button>
         <Button variant="ghost" type="button" onClick={onDone}>
-          {t("list.cancel")}
+          {t("app.cancel")}
         </Button>
       </div>
     </form>

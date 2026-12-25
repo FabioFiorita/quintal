@@ -1,13 +1,13 @@
 import { numbers } from "@tastik/i18n";
 import { attachmentsOf, useDeleteItem, useDuplicateItem, useList, useNewId } from "@tastik/client";
 import { costOf, type Item } from "@tastik/contracts";
-import { Alert } from "react-native";
 import {
   MenuSheet,
   copyText,
   useLanguage,
   type MenuOption,
   type MenuSection,
+  useAskFirst,
 } from "../../ui/index.ts";
 import { useOpenOrganize } from "../organize/open.ts";
 
@@ -41,6 +41,7 @@ export function useItemMenu(
   { first = [], onDelete }: { first?: readonly MenuOption[]; onDelete?: () => void } = {},
 ): readonly MenuSection[] {
   const { t, locale } = useLanguage();
+  const askFirst = useAskFirst();
   const duplicateItem = useDuplicateItem();
   const deleteItem = useDeleteItem();
   const newId = useNewId();
@@ -68,13 +69,10 @@ export function useItemMenu(
       copy();
       return;
     }
-    Alert.alert(
+    askFirst(
       t("item.duplicateWithoutFilesTitle", { name: item.name }),
       t("item.duplicateWithoutFilesDetail"),
-      [
-        { text: t("list.cancel"), style: "cancel" },
-        { text: t("item.duplicate"), onPress: copy },
-      ],
+      { label: t("item.duplicate"), onPress: copy },
     );
   }
 

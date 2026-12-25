@@ -17,7 +17,7 @@ import {
   useLanguage,
   useLoop,
   type MarkForm,
-  type PackColor,
+  type MarkColor,
 } from "../../ui/index.ts";
 import type { Pack } from "../medicines/pack.ts";
 import { useFirstRun } from "./first-run.tsx";
@@ -26,8 +26,8 @@ import { useShowing } from "./showing.ts";
 function TakenBadge({ verb }: { verb: DoseVerb }) {
   const { t } = useLanguage();
   return (
-    <View className="min-h-9 flex-row items-center gap-1.5 rounded-full bg-medicine-green/15 px-3">
-      <View className="size-5 items-center justify-center rounded-full bg-medicine-green">
+    <View className="min-h-9 flex-row items-center gap-1.5 rounded-full bg-mark-green/15 px-3">
+      <View className="size-5 items-center justify-center rounded-full bg-mark-green">
         <Icon name="check" size={12} bold tone="onTick" />
       </View>
       <Text variant="label">{t("onboarding.taken", { context: verb })}</Text>
@@ -51,7 +51,7 @@ const welcomeRows = [
   time: string;
   name: "first" | "second" | "third";
   form: MarkForm;
-  color: PackColor;
+  color: MarkColor;
 }[];
 
 const beat = 1400;

@@ -131,7 +131,7 @@ export function useDoseActions(now: string, date: string) {
     take: access.track((row: DoseRow) => {
       const { dose, medicine } = row;
       const verb = doseVerb(medicine.form);
-      const cancel = { text: t("today.cancel"), style: "cancel" as const };
+      const cancel = { text: t("app.cancel"), style: "cancel" as const };
       const check = checkRow(row, new Date().toISOString());
       switch (check.kind) {
         case "early":
@@ -176,7 +176,7 @@ export function useDoseActions(now: string, date: string) {
         t("today.skipTitle", { name: spokenRow(row.medicine) }),
         detailFor(row, t("today.skipDetail", { context: doseVerb(row.medicine.form) })),
         [
-          { text: t("today.cancel"), style: "cancel" },
+          { text: t("app.cancel"), style: "cancel" },
           { text: t("today.skip"), style: "destructive", onPress: () => recordSkipped([row]) },
         ],
       );
@@ -194,7 +194,7 @@ export function useDoseActions(now: string, date: string) {
           text: t(`today.snooze${minutes}`),
           onPress: () => snoozeFor(minutes),
         })),
-        { text: t("today.cancel"), style: "cancel" as const },
+        { text: t("app.cancel"), style: "cancel" as const },
       ]);
     }),
     tookIt: access.track((row: DoseRow) => router.navigate(`/doses/${row.dose.id}/taken`)),

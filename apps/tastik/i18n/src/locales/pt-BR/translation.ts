@@ -299,7 +299,6 @@ export default {
   "list.loading": "Abrindo a lista…",
   "list.loadFailure": "Esta lista não abriu.",
   "list.save": "Salvar",
-  "list.cancel": "Cancelar",
   "list.delete": "Apagar lista",
   "list.deleteTitle": "Apagar {{name}}?",
   "list.deleteDetail": "A lista e tudo o que está nela somem para sempre.",

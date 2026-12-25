@@ -7,9 +7,10 @@ import {
   LinkRow,
   Rows,
   Text,
+  useAskFirst,
 } from "@quintal/ui/mobile";
 import { useState, type ReactNode } from "react";
-import { Alert, View } from "react-native";
+import { View } from "react-native";
 import { accountFailure } from "../client/account-failure.ts";
 import type { AccountMutation } from "../client/screen-product.ts";
 import { addPasswordWords, socialMethodWords } from "../client/sign-in-methods.ts";
@@ -46,20 +47,18 @@ export function useCreatePassword({
   addPassword: AccountMutation<RequestPasswordReset>;
 }) {
   const { t, problemText } = useAccountLanguage();
+  const askFirst = useAskFirst();
   const words = addPasswordWords(t, email);
   const [problem, setProblem] = useState<string>();
 
   function confirm() {
-    Alert.alert(t("signInMethods.passwordConfirm"), words.detail, [
-      { text: t("account.cancel"), style: "cancel" },
-      {
-        text: t("signInMethods.passwordSend"),
-        onPress: () => {
-          setProblem(undefined);
-          addPassword.mutate({ email }, { onError: (error) => setProblem(problemText(error)) });
-        },
+    askFirst(t("signInMethods.passwordConfirm"), words.detail, {
+      label: t("signInMethods.passwordSend"),
+      onPress: () => {
+        setProblem(undefined);
+        addPassword.mutate({ email }, { onError: (error) => setProblem(problemText(error)) });
       },
-    ]);
+    });
   }
 
   return {

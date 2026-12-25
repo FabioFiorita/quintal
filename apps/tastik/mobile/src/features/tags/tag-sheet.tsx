@@ -1,8 +1,8 @@
 import { useDeleteTag, useRenameTag } from "@tastik/client";
 import type { Tag } from "@tastik/contracts";
 import { useState } from "react";
-import { Alert, View } from "react-native";
-import { Button, Sheet, TextField, useLanguage } from "../../ui/index.ts";
+import { View } from "react-native";
+import { Button, Sheet, TextField, useLanguage, useAskFirst } from "../../ui/index.ts";
 import { changeProblem, validName } from "../lists/problems.ts";
 
 export function TagSheet({
@@ -15,6 +15,7 @@ export function TagSheet({
   onClose: () => void;
 }) {
   const { t } = useLanguage();
+  const askFirst = useAskFirst();
   const renameTag = useRenameTag();
   const deleteTag = useDeleteTag();
   const [name, setName] = useState(tag.name);
@@ -36,21 +37,18 @@ export function TagSheet({
   }
 
   function remove() {
-    Alert.alert(t("tags.deleteTitle", { name: tag.name }), t("tags.deleteMessage"), [
-      { text: t("list.cancel"), style: "cancel" },
-      {
-        text: t("list.deleteConfirm"),
-        style: "destructive",
-        onPress: () =>
-          deleteTag.mutate(
-            { listId, tagId: tag.id },
-            {
-              onSuccess: onClose,
-              onError: (error) => setProblem(changeProblem(t, error)),
-            },
-          ),
-      },
-    ]);
+    askFirst(t("tags.deleteTitle", { name: tag.name }), t("tags.deleteMessage"), {
+      label: t("list.deleteConfirm"),
+      danger: true,
+      onPress: () =>
+        deleteTag.mutate(
+          { listId, tagId: tag.id },
+          {
+            onSuccess: onClose,
+            onError: (error) => setProblem(changeProblem(t, error)),
+          },
+        ),
+    });
   }
 
   return (

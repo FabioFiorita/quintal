@@ -2,12 +2,12 @@ import { organizeRun } from "@tastik/client";
 import { limits, type ListDetail } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
 import { useRouter } from "expo-router";
-import { Alert } from "react-native";
-import { useLanguage } from "../../ui/index.ts";
+import { useLanguage, useAskFirst } from "../../ui/index.ts";
 import { useAiConsent, useAiFeatures } from "../ai/consent.ts";
 
 export function useOpenOrganize(detail: ListDetail | undefined) {
   const { t, locale } = useLanguage();
+  const askFirst = useAskFirst();
   const router = useRouter();
   const afterConsent = useAiConsent();
   const aiFeatures = useAiFeatures();
@@ -22,7 +22,7 @@ export function useOpenOrganize(detail: ListDetail | undefined) {
     if (requests === 0) open();
     else if (requests === 1) start();
     else {
-      Alert.alert(
+      askFirst(
         t(onlyFirst ? "organize.confirmFirst" : "organize.confirmTitle", {
           number: number(items.length),
         }),
@@ -30,10 +30,7 @@ export function useOpenOrganize(detail: ListDetail | undefined) {
           requests: number(requests),
           limit: number(limits.aiRequestsPerMonth),
         }),
-        [
-          { text: t("list.cancel"), style: "cancel" },
-          { text: t("capture.organize"), onPress: start },
-        ],
+        { label: t("capture.organize"), onPress: start },
       );
     }
   };

@@ -146,7 +146,7 @@ export function useItemActions({
         title={t("item.duplicateWithoutFilesTitle", { name: item.name })}
         description={t("item.duplicateWithoutFilesDetail")}
         confirm={t("item.duplicate")}
-        cancel={t("list.cancel")}
+        cancel={t("app.cancel")}
         destructive={false}
         onConfirm={() => duplicate().catch(() => undefined)}
       />

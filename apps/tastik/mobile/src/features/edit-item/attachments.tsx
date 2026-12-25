@@ -15,13 +15,23 @@ import { hasThumbnail, isImage, type Attachment } from "@tastik/contracts";
 import { fileSizes, type Translate } from "@tastik/i18n";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
-import { Alert, Image, Pressable, View } from "react-native";
+import { Image, Pressable, View } from "react-native";
 import type { FileSource, PickedFile } from "../../integrations/files/files.ts";
 import { useIntegrations } from "../../integrations/provider.ts";
-import { Button, Icon, IconButton, Sheet, SheetOption, Text, useLanguage } from "../../ui/index.ts";
+import {
+  Button,
+  Icon,
+  IconButton,
+  Sheet,
+  SheetOption,
+  Text,
+  useLanguage,
+  useAskFirst,
+} from "../../ui/index.ts";
 
 export function ItemAttachments({ listId, itemId }: { listId: string; itemId: string }) {
   const { t, locale } = useLanguage();
+  const askFirst = useAskFirst();
   const { files: device } = useIntegrations();
   const list = useList(listId);
   const session = useSession();
@@ -58,17 +68,10 @@ export function ItemAttachments({ listId, itemId }: { listId: string; itemId: st
   }
 
   function askToRemove(attachment: Attachment) {
-    Alert.alert(
+    askFirst(
       t("attachments.deleteTitle", { name: attachment.name }),
       t("attachments.deleteDetail"),
-      [
-        { text: t("list.cancel"), style: "cancel" },
-        {
-          text: t("list.deleteConfirm"),
-          style: "destructive",
-          onPress: () => remove(attachment),
-        },
-      ],
+      { label: t("list.deleteConfirm"), danger: true, onPress: () => remove(attachment) },
     );
   }
 

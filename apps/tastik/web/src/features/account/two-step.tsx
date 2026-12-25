@@ -172,7 +172,7 @@ function PasswordStep({
           {enabled ? t("account.turnOff") : t("twoStep.continue")}
         </Button>
         <Button variant="ghost" type="button" onClick={onCancel}>
-          {t("list.cancel")}
+          {t("app.cancel")}
         </Button>
       </div>
     </form>
@@ -237,7 +237,7 @@ function CodeStep({
           {t("twoStep.confirm")}
         </Button>
         <Button variant="ghost" type="button" onClick={onCancel}>
-          {t("list.cancel")}
+          {t("app.cancel")}
         </Button>
       </div>
     </form>

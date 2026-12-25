@@ -11,7 +11,7 @@ import {
 import { inviteSchema, type Invitation, type ListDetail, type Member } from "@tastik/contracts";
 import { Stack } from "expo-router";
 import { useState } from "react";
-import { Alert, View } from "react-native";
+import { View } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
 import {
   ActionScreen,
@@ -23,6 +23,7 @@ import {
   Text,
   TextField,
   useLanguage,
+  useAskFirst,
 } from "../../ui/index.ts";
 import { useLeaveScreenOf } from "../lists/open-list.ts";
 import { ListNotLoaded } from "../lists/list-not-loaded.tsx";
@@ -114,23 +115,21 @@ function InviteForm({ listId }: { listId: string }) {
 
 function MemberRow({ list, member }: { list: ListDetail; member: Member }) {
   const { t } = useLanguage();
+  const askFirst = useAskFirst();
   const me = useSession().data?.account.id;
   const removal = useRemoveCollaborator();
   const shown = member.name || member.email;
   const removable = list.role === "owner" && member.role === "editor";
 
   function remove() {
-    Alert.alert(
+    askFirst(
       t("sharing.removeTitle", { name: shown, list: list.name }),
       t("sharing.removeDetail"),
-      [
-        { text: t("list.cancel"), style: "cancel" },
-        {
-          text: t("sharing.removeConfirm"),
-          style: "destructive",
-          onPress: () => removal.mutate({ listId: list.id, accountId: member.id }),
-        },
-      ],
+      {
+        label: t("sharing.removeConfirm"),
+        danger: true,
+        onPress: () => removal.mutate({ listId: list.id, accountId: member.id }),
+      },
     );
   }
 
@@ -184,13 +183,15 @@ function PendingRow({ listId, invitation }: { listId: string; invitation: Invita
 
 function StopSharing({ list }: { list: ListDetail }) {
   const { t } = useLanguage();
+  const askFirst = useAskFirst();
   const stop = useStopSharing();
   if (!list.shared) return null;
   function confirm() {
-    Alert.alert(t("sharing.stopTitle", { list: list.name }), t("sharing.stopDetail"), [
-      { text: t("list.cancel"), style: "cancel" },
-      { text: t("sharing.stop"), style: "destructive", onPress: () => stop.mutate(list.id) },
-    ]);
+    askFirst(t("sharing.stopTitle", { list: list.name }), t("sharing.stopDetail"), {
+      label: t("sharing.stop"),
+      danger: true,
+      onPress: () => stop.mutate(list.id),
+    });
   }
   return (
     <View className="gap-2">
@@ -202,17 +203,15 @@ function StopSharing({ list }: { list: ListDetail }) {
 
 function LeaveList({ list }: { list: ListDetail }) {
   const { t } = useLanguage();
+  const askFirst = useAskFirst();
   const leaveScreen = useLeaveScreenOf(list.id);
   const leaving = useLeaveList();
   function confirm() {
-    Alert.alert(t("sharing.leaveTitle", { list: list.name }), t("sharing.leaveDetail"), [
-      { text: t("list.cancel"), style: "cancel" },
-      {
-        text: t("sharing.leave"),
-        style: "destructive",
-        onPress: () => leaving.mutate(list.id, { onSuccess: leaveScreen }),
-      },
-    ]);
+    askFirst(t("sharing.leaveTitle", { list: list.name }), t("sharing.leaveDetail"), {
+      label: t("sharing.leave"),
+      danger: true,
+      onPress: () => leaving.mutate(list.id, { onSuccess: leaveScreen }),
+    });
   }
   return (
     <View className="gap-2">

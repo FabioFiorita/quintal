@@ -9,7 +9,6 @@ import { type Person, personNameProblem } from "@capshug/contracts";
 import { spaced } from "@quintal/api/contracts/rules";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
-import { Alert } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
 import {
   ActionScreen,
@@ -23,6 +22,7 @@ import {
   Text,
   TextField,
   useLanguage,
+  useAskFirst,
 } from "../../ui/index.ts";
 import { loadProblem, problemMessage } from "../medicines/problems.ts";
 import { useTrackingAccess } from "../paywall/gate.ts";
@@ -121,6 +121,7 @@ export function PersonScreen({ personId }: { personId: string }) {
 
 function PersonForm({ person }: { person: Person }) {
   const { t, locale } = useLanguage();
+  const askFirst = useAskFirst();
   const { haptics } = useIntegrations();
   const router = useRouter();
   const update = useUpdatePerson();
@@ -159,24 +160,21 @@ function PersonForm({ person }: { person: Person }) {
 
   function confirmDelete() {
     setProblem(undefined);
-    Alert.alert(
+    askFirst(
       t("medicines.deleteConfirm", { name: person.name }),
       t("people.deleteDetail", { name: person.name }),
-      [
-        { text: t("medicines.cancel"), style: "cancel" },
-        {
-          text: t("medicines.delete"),
-          style: "destructive",
-          onPress: () =>
-            remove.mutate(person.id, {
-              onSuccess: () => {
-                haptics.tap("tick");
-                router.back();
-              },
-              onError: failed,
-            }),
-        },
-      ],
+      {
+        label: t("medicines.delete"),
+        danger: true,
+        onPress: () =>
+          remove.mutate(person.id, {
+            onSuccess: () => {
+              haptics.tap("tick");
+              router.back();
+            },
+            onError: failed,
+          }),
+      },
     );
   }
 

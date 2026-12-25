@@ -164,7 +164,7 @@ function ConsentForm({
             loading={cancelling}
             onClick={cancel}
           >
-            {t("list.cancel")}
+            {t("app.cancel")}
           </Button>
         </div>
       </CardContent>

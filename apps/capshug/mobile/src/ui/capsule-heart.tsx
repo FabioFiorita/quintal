@@ -17,7 +17,7 @@ export function CapsuleHeart({
 }) {
   const [cap, left, right] = useThemeColors([
     "--color-primary",
-    "--color-medicine-violet",
+    "--color-mark-violet",
     "--color-accent",
   ]);
 

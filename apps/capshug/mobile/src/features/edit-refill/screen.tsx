@@ -10,7 +10,6 @@ import {
 import type { EditRefill, Medicine, Refill } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Alert } from "react-native";
 import {
   MainAction,
   atWallClock,
@@ -26,6 +25,7 @@ import {
   useLanguage,
   useNow,
   useToday,
+  useAskFirst,
 } from "../../ui/index.ts";
 import { localDate } from "../../ui/dates.ts";
 import { readNumber, writeNumber } from "../../ui/numbers.ts";
@@ -107,6 +107,7 @@ function EditRefillForm({
   onDone: () => void;
 }) {
   const { t, locale } = useLanguage();
+  const askFirst = useAskFirst();
   const today = useToday();
   const now = useNow();
   const offline = useIsOffline();
@@ -167,7 +168,7 @@ function EditRefillForm({
   }
 
   function confirmDelete() {
-    Alert.alert(
+    askFirst(
       t("editRefill.deleteConfirm", { name: medicine.name }),
       [
         medicine.stock === null
@@ -179,14 +180,11 @@ function EditRefillForm({
       ]
         .filter(Boolean)
         .join(" "),
-      [
-        { text: t("medicines.cancel"), style: "cancel" },
-        {
-          text: t("medicines.delete"),
-          style: "destructive",
-          onPress: () => remove.mutate(refill.id, { onSuccess: onDone, onError: failed }),
-        },
-      ],
+      {
+        label: t("medicines.delete"),
+        danger: true,
+        onPress: () => remove.mutate(refill.id, { onSuccess: onDone, onError: failed }),
+      },
     );
   }
 

@@ -15,9 +15,8 @@ import { View } from "react-native";
 import {
   Button,
   Choice,
-  ColorDot,
+  ColorPicker,
   OptionalDateField,
-  SwatchPicker,
   Text,
   NumberField,
   TextField,
@@ -215,15 +214,13 @@ export function MedicineFields({
         onChange={(boxSize) => set({ boxSize })}
       />
       {afterForm}
-      <SwatchPicker
+      <ColorPicker
         label={t("medicineForm.color")}
         options={medicineColors}
         value={draft.color}
         optionLabel={(color) => t(`color.${color}`)}
         onChange={(color) => set({ color })}
-      >
-        {(color) => <ColorDot color={color} />}
-      </SwatchPicker>
+      />
       <Text variant="heading">
         {t("medicineForm.schedules", { context: doseVerb(draft.form) })}
       </Text>

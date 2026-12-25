@@ -1,7 +1,6 @@
 import { Button, Host, Image, Menu } from "@expo/ui/swift-ui";
 import { accessibilityLabel, contentShape, frame, shapes } from "@expo/ui/swift-ui/modifiers";
-import { useThemeColors } from "@quintal/ui/mobile";
-import type { MenuOption } from "./menu-button.tsx";
+import { useThemeColors, type MenuOption } from "@quintal/ui/mobile";
 
 export default function SystemMenu({
   label,

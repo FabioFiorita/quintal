@@ -1,12 +1,6 @@
-import { IconButton } from "@quintal/ui/mobile";
+import { IconButton, type MenuOption } from "@quintal/ui/mobile";
 import { lazy, Suspense } from "react";
 import { Platform, View } from "react-native";
-
-export interface MenuOption {
-  readonly label: string;
-  readonly danger?: boolean;
-  readonly onPress: () => void;
-}
 
 const SystemMenu = lazy(() => import("./system-menu.tsx"));
 

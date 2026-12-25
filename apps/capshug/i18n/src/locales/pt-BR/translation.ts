@@ -47,7 +47,6 @@ export default {
   "medicines.resume": "Retomar",
   "medicines.archive": "Arquivar",
   "medicines.delete": "Apagar",
-  "medicines.cancel": "Cancelar",
   "medicines.deleteConfirm": "Apagar {{name}}?",
   "medicines.deleteDetail":
     "As doses, reposições e o histórico dele também são apagados. Não dá para desfazer.",
@@ -194,7 +193,6 @@ export default {
   "today.takenMany_inject": "{{number}} doses aplicadas",
   "today.skippedOne": "Pulei {{name}}",
   "today.skippedOneFor": "{{person}} pulou {{name}}",
-  "today.cancel": "Cancelar",
   "today.earlyTitle": "Tomar {{name}} antes da hora?",
   "today.earlyTitle_use": "Usar {{name}} antes da hora?",
   "today.earlyTitle_apply": "Aplicar {{name}} antes da hora?",

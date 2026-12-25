@@ -187,7 +187,7 @@ export function ItemAttachments({
           title={t("attachments.deleteTitle", { name: deleting.attachment.name })}
           description={t("attachments.deleteDetail")}
           confirm={t("list.deleteConfirm")}
-          cancel={t("list.cancel")}
+          cancel={t("app.cancel")}
           onConfirm={() => remove(deleting.attachment)}
         />
       )}

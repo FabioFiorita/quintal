@@ -6,15 +6,15 @@ import {
 } from "@capshug/client";
 import type { Medicine } from "@capshug/contracts";
 import { useRouter } from "expo-router";
-import { Alert } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
-import { useLanguage } from "../../ui/index.ts";
+import { useLanguage, useAskFirst } from "../../ui/index.ts";
 import { useTrackingAccess } from "../paywall/gate.ts";
 import { changeAlert } from "./change-alert.ts";
 import { problemMessage } from "./problems.ts";
 
 export function useMedicineActions() {
   const { t } = useLanguage();
+  const askFirst = useAskFirst();
   const { haptics } = useIntegrations();
   const router = useRouter();
   const pause = usePauseMedicine();
@@ -44,20 +44,21 @@ export function useMedicineActions() {
         resume.mutate(medicine.id, { onError: failed });
         return;
       }
-      Alert.alert(t("medicines.pauseHow", { name: medicine.name }), undefined, [
-        { text: t("medicines.cancel"), style: "cancel" },
+      askFirst(
+        t("medicines.pauseHow", { name: medicine.name }),
+        undefined,
         {
-          text: t("medicines.pauseUntilResume"),
+          label: t("medicines.pauseUntilResume"),
           onPress: () => {
             haptics.tap("tick");
             pause.mutate({ medicineId: medicine.id, until: null }, { onError: failed });
           },
         },
         {
-          text: t("medicines.pauseUntilDate"),
+          label: t("medicines.pauseUntilDate"),
           onPress: () => router.navigate(`/medicines/${medicine.id}/pause`),
         },
-      ]);
+      );
     }),
     archive: access.archive((medicine: Medicine, onArchived?: () => void) => {
       haptics.tap("tick");
@@ -65,25 +66,18 @@ export function useMedicineActions() {
       onArchived?.();
     }),
     remove: access.track((medicine: Medicine, onDeleted?: () => void) =>
-      Alert.alert(
-        t("medicines.deleteConfirm", { name: medicine.name }),
-        t("medicines.deleteDetail"),
-        [
-          { text: t("medicines.cancel"), style: "cancel" },
-          {
-            text: t("medicines.delete"),
-            style: "destructive",
-            onPress: () =>
-              remove.mutate(medicine.id, {
-                onSuccess: () => {
-                  haptics.tap("tick");
-                  onDeleted?.();
-                },
-                onError: failed,
-              }),
-          },
-        ],
-      ),
+      askFirst(t("medicines.deleteConfirm", { name: medicine.name }), t("medicines.deleteDetail"), {
+        label: t("medicines.delete"),
+        danger: true,
+        onPress: () =>
+          remove.mutate(medicine.id, {
+            onSuccess: () => {
+              haptics.tap("tick");
+              onDeleted?.();
+            },
+            onError: failed,
+          }),
+      }),
     ),
   };
 }

@@ -1,15 +1,15 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
-import { Alert } from "react-native";
 import { useCapshugImport } from "../import/screens.ts";
 import { useIntegrations } from "../../integrations/provider.ts";
-import { Button, Notice, Text, useLanguage, useWhenReady } from "../../ui/index.ts";
+import { Button, Notice, Text, useLanguage, useWhenReady, useAskFirst } from "../../ui/index.ts";
 import { oldRemindersKey, useImportedHere } from "./old-reminders.ts";
 import { useRegistration } from "./device.ts";
 import { useNotificationPermission } from "./permission.ts";
 
 export function ReminderHandoff({ scheduled }: { scheduled: boolean }) {
   const { t } = useLanguage();
+  const askFirst = useAskFirst();
   const router = useRouter();
   const { offer } = useCapshugImport({ enabled: true });
   const { notifications, reporting } = useIntegrations();
@@ -30,10 +30,10 @@ export function ReminderHandoff({ scheduled }: { scheduled: boolean }) {
   useWhenReady(scheduled && imported.data ? ready : undefined, () => transfer.mutate());
 
   function confirm() {
-    Alert.alert(t("reminders.replaceTitle"), t("reminders.replaceDetail"), [
-      { text: t("today.cancel"), style: "cancel" },
-      { text: t("reminders.replace"), onPress: () => transfer.mutate() },
-    ]);
+    askFirst(t("reminders.replaceTitle"), t("reminders.replaceDetail"), {
+      label: t("reminders.replace"),
+      onPress: () => transfer.mutate(),
+    });
   }
 
   return (

@@ -442,6 +442,18 @@ export const importBoundaries: readonly Boundary[] = [
       "React Native's Animated and LayoutAnimation ignore reduced motion unless each screen checks it. Build the motion from DrawnStroke or Hug in @quintal/ui/mobile, or add the piece to packages/ui/src/mobile/motion.tsx with its reduced-motion case.",
   },
   {
+    files: `{apps/*/mobile,packages/*}/src/**/${source}`,
+    unless: {
+      files:
+        "{**/*.spec.tsx,packages/ui/**,packages/ai/src/mobile/ask-on-phone.ts,packages/auth/src/mobile/settings.tsx,apps/capshug/mobile/src/features/{alarms/start.ts,today/actions.ts}}",
+    },
+    mode: "deny",
+    modules: /^react-native$/,
+    names: ["Alert"],
+    message:
+      "Ask before doing something with useAskFirst, which writes Cancel, and say what went wrong with tellProblem, whose text Android never cuts. Both are in @quintal/ui/mobile and each app's src/ui. The files let through ask with buttons of their own.",
+  },
+  {
     files: "**/*",
     mode: "deny",
     modules: /^react-native$/,

@@ -75,7 +75,7 @@ export function OrganizeProvider({ list, children }: { list: ListDetail; childre
           limit: number(limits.aiRequestsPerMonth),
         })}
         confirm={t("capture.organize")}
-        cancel={t("list.cancel")}
+        cancel={t("app.cancel")}
         destructive={false}
         onConfirm={() => {
           void consent.afterConsent((permission) => show(undefined, permission));

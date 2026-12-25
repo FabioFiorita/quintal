@@ -142,7 +142,7 @@ export function ListRow({ list }: { list: List }) {
         title={t("lists.duplicateWithFilesTitle", { name: list.name })}
         description={t("lists.duplicateWithFilesDetail")}
         confirm={t("editList.duplicate")}
-        cancel={t("list.cancel")}
+        cancel={t("app.cancel")}
         destructive={false}
         onConfirm={() => copy().catch(() => undefined)}
       />
@@ -152,7 +152,7 @@ export function ListRow({ list }: { list: List }) {
         title={t("list.deleteTitle", { name: list.name })}
         description={t("list.deleteDetail")}
         confirm={t("list.deleteConfirm")}
-        cancel={t("list.cancel")}
+        cancel={t("app.cancel")}
         onConfirm={() => removal.mutateAsync(list.id).catch(() => undefined)}
       />
       {list.role === "owner" ? null : (
