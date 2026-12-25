@@ -7,13 +7,22 @@ import {
   type Stage,
   visibleItems,
 } from "@tastik/contracts";
+import { itemPrices, numbers, type Locale, type Translate } from "@tastik/i18n";
 
-export interface MarkdownWording {
-  readonly stages: Readonly<Record<Stage, string>>;
-  readonly tag: string;
-  readonly total: string;
-  readonly number: (value: number) => string;
-  readonly price: (item: { amount: number; count: number }) => string;
+type MarkdownWording = ReturnType<typeof wordingFor>;
+
+function wordingFor(t: Translate, locale: Locale) {
+  return {
+    stages: {
+      todo: t("try.stage.todo"),
+      doing: t("try.stage.doing"),
+      done: t("try.stage.done"),
+    } satisfies Record<Stage, string>,
+    tag: t("copyList.tag"),
+    total: t("try.total"),
+    number: numbers(locale),
+    price: itemPrices(locale),
+  };
 }
 
 function value(item: Item, wording: MarkdownWording): string | undefined {
@@ -43,7 +52,8 @@ function itemLines(item: Item, list: ListDetail, wording: MarkdownWording, onBoa
   return lines;
 }
 
-export function listAsMarkdown(list: ListDetail, wording: MarkdownWording): string {
+export function listAsMarkdown(list: ListDetail, t: Translate, locale: Locale): string {
+  const wording = wordingFor(t, locale);
   const items = visibleItems(list.items, list.preferences);
   const blocks = [[`# ${list.name}`]];
   if (list.kind === "kanban") {

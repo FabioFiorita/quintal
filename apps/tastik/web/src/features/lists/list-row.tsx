@@ -1,4 +1,3 @@
-import { cutBetweenCharacters } from "@quintal/api/contracts/rules";
 import {
   listQueryOptions,
   useDeleteList,
@@ -6,8 +5,9 @@ import {
   useIsOffline,
   useNewId,
   useTastikClient,
+  copyName,
 } from "@tastik/client";
-import { limits, type List } from "@tastik/contracts";
+import { type List } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -50,7 +50,7 @@ export function ListRow({ list }: { list: List }) {
       : t("try.progress", { done: number(list.doneCount), total: number(list.itemCount) });
 
   function copy() {
-    const name = cutBetweenCharacters(t("lists.copyName", { name: list.name }), limits.nameLength);
+    const name = copyName(t, list.name);
     return duplication.mutateAsync({ listId: list.id, copy: { id: newId(), name } });
   }
 

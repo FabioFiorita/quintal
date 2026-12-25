@@ -1,23 +1,10 @@
 import type { Item, ListDetail, ListKind, ListPreferences } from "@tastik/contracts";
-import { itemPrices } from "@tastik/i18n";
+import { translator } from "@tastik/i18n";
 import { describe, expect, test } from "vitest";
-import { listAsMarkdown, type MarkdownWording } from "./markdown.ts";
+import { listAsMarkdown } from "./markdown.ts";
 
-const english: MarkdownWording = {
-  stages: { todo: "To do", doing: "Doing", done: "Done" },
-  tag: "Tag",
-  total: "Total",
-  number: (value) => new Intl.NumberFormat("en", { maximumFractionDigits: 2 }).format(value),
-  price: itemPrices("en"),
-};
-
-const portuguese: MarkdownWording = {
-  stages: { todo: "A fazer", doing: "Fazendo", done: "Feito" },
-  tag: "Etiqueta",
-  total: "Total",
-  number: (value) => new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 }).format(value),
-  price: itemPrices("pt-BR"),
-};
+const english = (list: ListDetail) => listAsMarkdown(list, translator("en"), "en");
+const portuguese = (list: ListDetail) => listAsMarkdown(list, translator("pt-BR"), "pt-BR");
 
 const listId = "00000000-0000-4000-8000-000000000000";
 const errands = { id: "00000000-0000-4000-8000-0000000000aa", name: "Errands" };
@@ -93,9 +80,7 @@ describe("copying a list as Markdown", () => {
       item({ name: "Passport" }),
       item({ name: "Charger", done: true }),
     ]);
-    expect(listAsMarkdown(simple, english)).toBe(
-      ["# Weekend", "", "- [ ] Passport", "- [x] Charger"].join("\n"),
-    );
+    expect(english(simple)).toBe(["# Weekend", "", "- [ ] Passport", "- [x] Charger"].join("\n"));
   });
 
   test("leaves out completed items when Show completed is off", () => {
@@ -106,7 +91,7 @@ describe("copying a list as Markdown", () => {
         preferences: { showCompleted: false },
       },
     );
-    expect(listAsMarkdown(simple, english)).toBe(["# Weekend", "", "- [ ] Passport"].join("\n"));
+    expect(english(simple)).toBe(["# Weekend", "", "- [ ] Passport"].join("\n"));
   });
 
   test("a stepper list writes each count after the name", () => {
@@ -114,10 +99,10 @@ describe("copying a list as Markdown", () => {
       item({ kind: "stepper", name: "Eggs", count: 12 }),
       item({ kind: "stepper", name: "Flour", count: 1.5, done: true }),
     ]);
-    expect(listAsMarkdown(stepper, english)).toBe(
+    expect(english(stepper)).toBe(
       ["# Weekend", "", "- [ ] Eggs: 12", "- [x] Flour: 1.5"].join("\n"),
     );
-    expect(listAsMarkdown(stepper, portuguese)).toBe(
+    expect(portuguese(stepper)).toBe(
       ["# Weekend", "", "- [ ] Eggs: 12", "- [x] Flour: 1,5"].join("\n"),
     );
   });
@@ -128,7 +113,7 @@ describe("copying a list as Markdown", () => {
       item({ kind: "kanban", name: "Measure", stage: "done" }),
       item({ kind: "kanban", name: "Paint the ceiling", stage: "doing" }),
     ]);
-    expect(listAsMarkdown(kanban, english)).toBe(
+    expect(english(kanban)).toBe(
       [
         "# Weekend",
         "",
@@ -142,10 +127,10 @@ describe("copying a list as Markdown", () => {
         "- [x] Measure",
       ].join("\n"),
     );
-    expect(listAsMarkdown(kanban, portuguese)).toContain("## Fazendo");
-    expect(listAsMarkdown(kanban, portuguese)).toContain("## Feito");
+    expect(portuguese(kanban)).toContain("## Fazendo");
+    expect(portuguese(kanban)).toContain("## Feito");
     const open = { ...kanban, preferences: { ...kanban.preferences, showCompleted: false } };
-    expect(listAsMarkdown(open, portuguese)).toBe(
+    expect(portuguese(open)).toBe(
       ["# Weekend", "", "## Fazendo", "", "- [ ] Order the sink", "- [ ] Paint the ceiling"].join(
         "\n",
       ),
@@ -162,7 +147,7 @@ describe("copying a list as Markdown", () => {
       }),
       item({ name: "Bank", notes: "  " }),
     ]);
-    expect(listAsMarkdown(simple, english)).toBe(
+    expect(english(simple)).toBe(
       [
         "# Weekend",
         "",
@@ -175,6 +160,6 @@ describe("copying a list as Markdown", () => {
         "- [ ] Bank",
       ].join("\n"),
     );
-    expect(listAsMarkdown(simple, portuguese)).toContain("  - Etiqueta: Errands");
+    expect(portuguese(simple)).toContain("  - Etiqueta: Errands");
   });
 });
