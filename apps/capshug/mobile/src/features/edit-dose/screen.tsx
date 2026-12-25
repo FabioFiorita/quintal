@@ -11,7 +11,6 @@ import { deleteReopens, doseVerb, limits, type Dose, type Medicine } from "@caps
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert, View } from "react-native";
-import { readNumber, writeNumber } from "@quintal/ui/numbers";
 import { useIntegrations } from "../../integrations/provider.ts";
 import {
   Button,
@@ -34,6 +33,7 @@ import {
   detailList,
 } from "../../ui/index.ts";
 import { localDate, writeDay } from "../../ui/dates.ts";
+import { readNumber, writeNumber } from "../../ui/numbers.ts";
 import { loadProblem, problemMessage } from "../history/problems.ts";
 import { doseLabel } from "../medicines/wording.ts";
 import { doseFacts, dueTime } from "../today/wording.ts";

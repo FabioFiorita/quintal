@@ -9,8 +9,8 @@ import {
   type MedicineForm,
   type MedicineSoFar,
 } from "@capshug/contracts";
-import { writeNumber } from "@quintal/ui/numbers";
 import { addDays } from "../../ui/dates.ts";
+import { writeNumber } from "../../ui/numbers.ts";
 import {
   createInput,
   newMedicineDraft,

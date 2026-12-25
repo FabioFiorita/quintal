@@ -1,4 +1,3 @@
-/** Writes a number the way a field shows it, in the app's language and without thousands marks. */
 export function writeNumber(value: number, locale: string): string {
   return value.toLocaleString(locale, { useGrouping: false, maximumFractionDigits: 3 });
 }
@@ -16,10 +15,6 @@ function meanings(digits: string, locale: string): number[] {
   return [large, small].filter((value) => value !== null);
 }
 
-/**
- * What a typed number can mean. A comma and a point are both decimal marks or thousands marks, whatever
- * the app's language, so "1,500" has two meanings and "0,125" has one. What `writeNumber` wrote has one.
- */
 export function numberMeanings(
   text: string,
   locale: string,
@@ -30,7 +25,6 @@ export function numberMeanings(
   return meanings(digits, locale).map((value) => (sign === "" || sign === "+" ? value : -value));
 }
 
-/** Null when the text isn't a number, or when it can mean two and `NumberField` has to ask. */
 export function readNumber(
   text: string,
   locale: string,

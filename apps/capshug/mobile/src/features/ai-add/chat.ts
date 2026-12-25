@@ -8,8 +8,8 @@ import {
   type MedicineForm,
   type MedicineSoFar,
 } from "@capshug/contracts";
-import { readNumber, writeNumber } from "@quintal/ui/numbers";
 import { daysBetween } from "../../ui/dates.ts";
+import { readNumber, writeNumber } from "../../ui/numbers.ts";
 import type { NewMedicineDraft, ScheduleDraft } from "../medicine-form/draft.ts";
 import {
   catalogMatchOf,

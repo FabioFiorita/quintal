@@ -1,7 +1,7 @@
 import type { CreateMedicine } from "@capshug/contracts";
-import { readNumber } from "@quintal/ui/numbers";
 import { localTime } from "../../ui/dates.ts";
 import { useClock, useLanguage, useNow } from "../../ui/index.ts";
+import { readNumber } from "../../ui/numbers.ts";
 import { packOf, type Pack } from "../medicines/pack.ts";
 import { doseAmountText, leftText, scheduleText } from "../medicines/wording.ts";
 import type { Repetition } from "../medicine-form/draft.ts";

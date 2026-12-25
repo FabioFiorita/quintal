@@ -1,7 +1,7 @@
 import { type CreateMedicine, type DoseUnit, type MedicineForm } from "@capshug/contracts";
 import type { Locale, Translate } from "@capshug/i18n";
-import { readNumber } from "@quintal/ui/numbers";
 import { writeDay } from "../../ui/dates.ts";
+import { readNumber } from "../../ui/numbers.ts";
 import type { NewMedicineDraft } from "../medicine-form/draft.ts";
 import {
   countedIn,

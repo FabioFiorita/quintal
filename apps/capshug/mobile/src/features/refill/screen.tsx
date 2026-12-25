@@ -2,7 +2,6 @@ import { useNewId, useRecordStock } from "@capshug/client";
 import type { Medicine } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { readNumber, writeNumber } from "@quintal/ui/numbers";
 import { useIntegrations } from "../../integrations/provider.ts";
 import {
   Button,
@@ -14,6 +13,7 @@ import {
   useLanguage,
   useToday,
 } from "../../ui/index.ts";
+import { readNumber, writeNumber } from "../../ui/numbers.ts";
 import { formatPrice, priceField, readPriceCents } from "../medicines/amounts.ts";
 import { WithMedicine } from "../medicines/with-medicine.tsx";
 import { changeAlert } from "../medicines/change-alert.ts";

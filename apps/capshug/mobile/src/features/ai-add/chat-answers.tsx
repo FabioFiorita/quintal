@@ -1,6 +1,5 @@
 import type { MedicineForm } from "@capshug/contracts";
 import { View } from "react-native";
-import { readNumber } from "@quintal/ui/numbers";
 import {
   Button,
   ChatAnswers,
@@ -9,6 +8,7 @@ import {
   useClock,
   useLanguage,
 } from "../../ui/index.ts";
+import { readNumber } from "../../ui/numbers.ts";
 import { formatAmount } from "../medicines/amounts.ts";
 import { doseAmountText, weekdayText } from "../medicines/wording.ts";
 import { onlyWhenNeeded, withAmount, withStock, type ChatMedicine, type Question } from "./chat.ts";

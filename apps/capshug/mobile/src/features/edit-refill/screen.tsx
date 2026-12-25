@@ -11,7 +11,6 @@ import type { EditRefill, Medicine, Refill } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert } from "react-native";
-import { readNumber, writeNumber } from "@quintal/ui/numbers";
 import {
   MainAction,
   atWallClock,
@@ -28,6 +27,7 @@ import {
   useToday,
 } from "../../ui/index.ts";
 import { localDate } from "../../ui/dates.ts";
+import { readNumber, writeNumber } from "../../ui/numbers.ts";
 import { loadProblem, problemMessage } from "../history/problems.ts";
 import { priceField, readPriceCents } from "../medicines/amounts.ts";
 import { howMuchLabel, quantityText } from "../medicines/wording.ts";

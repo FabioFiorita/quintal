@@ -1,4 +1,4 @@
-import { readNumber } from "@quintal/ui/numbers";
+import { readNumber } from "../../ui/numbers.ts";
 
 export function readPriceCents(text: string, locale: string) {
   const amount = readNumber(text, locale);

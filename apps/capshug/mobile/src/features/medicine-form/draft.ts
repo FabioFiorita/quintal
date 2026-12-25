@@ -18,9 +18,9 @@ import {
   type ScheduleKind,
   type UpdateMedicine,
 } from "@capshug/contracts";
-import { readNumber, writeNumber } from "@quintal/ui/numbers";
 import type { ShownPerson } from "../people/people.ts";
 import { addDays, atWallClock, laterTime, localDate } from "../../ui/dates.ts";
+import { readNumber, writeNumber } from "../../ui/numbers.ts";
 
 export interface DoseTimeDraft {
   readonly key: string;
@@ -44,7 +44,6 @@ export interface ScheduleDraft {
 }
 
 export interface MedicineDraft {
-  /** The language its numbers are written in. */
   readonly locale: string;
   readonly name: string;
   readonly form: MedicineForm;

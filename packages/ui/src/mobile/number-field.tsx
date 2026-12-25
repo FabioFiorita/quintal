@@ -6,7 +6,6 @@ export interface NumberFieldProps {
   label: string;
   value: string;
   onChange: (value: string) => void;
-  /** Shown as it is, unless the number can mean two things. Then the field asks which one. */
   error?: string;
   hideLabel?: boolean;
   signed?: boolean;

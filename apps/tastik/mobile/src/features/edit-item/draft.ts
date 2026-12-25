@@ -7,7 +7,7 @@ import {
   type Stage,
 } from "@tastik/contracts";
 import { amountInput, type Locale } from "@tastik/i18n";
-import { readNumber, writeNumber } from "@quintal/ui/numbers";
+import { readNumber, writeNumber } from "../../ui/numbers.ts";
 import { validName } from "../lists/problems.ts";
 
 export interface ItemDraft {
