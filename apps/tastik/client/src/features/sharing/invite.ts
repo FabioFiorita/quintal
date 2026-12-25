@@ -10,7 +10,7 @@ export interface InviteVariables {
   readonly invite: Invite;
 }
 
-export function inviteMutationOptions(client: TastikClient) {
+function inviteMutationOptions(client: TastikClient) {
   return mutationOptions({
     ...sharingChange,
     mutationFn: ({ listId, invite }: InviteVariables) => client.invite(listId, invite),

@@ -19,7 +19,7 @@ export interface DuplicateItemVariables {
   readonly copy: DuplicateItem;
 }
 
-export function duplicateItemMutationOptions(client: TastikClient) {
+function duplicateItemMutationOptions(client: TastikClient) {
   return mutationOptions({
     ...itemChange,
     mutationFn: ({ listId, itemId, copy }: DuplicateItemVariables) =>

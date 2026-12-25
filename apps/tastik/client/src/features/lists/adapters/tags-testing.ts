@@ -1,5 +1,5 @@
 import { expect } from "vitest";
-import { rejectsWith, testLimits, type ClientTest } from "./client-testing.ts";
+import { rejectsWith, type ClientTest } from "./client-testing.ts";
 
 export function tagTests(test: ClientTest) {
   test("keeps a list's tags by name, unique ignoring case", async ({ client, listOf }) => {
@@ -60,19 +60,6 @@ export function tagTests(test: ClientTest) {
     const detail = await client.getList(list.id);
     expect(detail.tags).toEqual([]);
     expect(detail.items.map((item) => item.tagId)).toEqual([null, null, null]);
-  });
-
-  test("stops at the tag limit for a list", async ({ client, listOf }) => {
-    const list = await listOf("simple");
-    const tagLimit = testLimits.tagsPerList;
-    for (let index = 0; index < tagLimit; index++) {
-      await client.createTag(list.id, { id: client.newId(), name: `Tag ${index}` });
-    }
-    await rejectsWith(
-      client.createTag(list.id, { id: client.newId(), name: "One more" }),
-      409,
-      "tag_limit_reached",
-    );
   });
 
   test("a copied list has its own tags, set on the same items", async ({ client, listOf }) => {

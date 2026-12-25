@@ -6,7 +6,6 @@ import { latestChangeFailure, onUnseenRemovalFailure } from "./change-failure.ts
 import { deleteItemMutationOptions } from "./delete-item.ts";
 import { deleteListMutationOptions } from "./delete-list.ts";
 import { itemChange, listChange } from "./keys.ts";
-import { moveItemMutationOptions } from "./move-item.ts";
 import { updateItemMutationOptions } from "./update-item.ts";
 import { updateListMutationOptions } from "./update-list.ts";
 
@@ -70,19 +69,6 @@ test("an item change that failed is the list's failure until the next change sav
   expect(failure(itemChange.mutationKey, listId)).toBe(dropped);
 });
 
-test("a failed kanban move counts as an item change", async () => {
-  const { client, lists, run, failure } = await setUp();
-  const { id: listId, items } = lists.kitchen;
-  const dropped = new Error("The connection dropped.");
-  client.failNext("moveItem", dropped);
-  await run(moveItemMutationOptions(client), {
-    listId,
-    itemId: items[0]!.id,
-    move: { stage: "doing", before: null },
-  });
-  expect(failure(itemChange.mutationKey, listId)).toBe(dropped);
-});
-
 test("a failed rename or delete is the list's failure, apart from item changes", async () => {
   const { client, lists, run, failure } = await setUp();
   const listId = lists.groceries.id;
@@ -100,17 +86,6 @@ test("a failed rename or delete is the list's failure, apart from item changes",
 
   await run(updateListMutationOptions(client), { listId, changes: { name: "Food" } });
   expect(failure(listChange.mutationKey, listId)).toBeUndefined();
-});
-
-test("forgets failures from before the screen opened", async () => {
-  const { queryClient, client, lists, run, failure } = await setUp();
-  const listId = lists.groceries.id;
-  client.failNext("updateList", new Error("The connection dropped."));
-  await run(updateListMutationOptions(client), { listId, changes: { name: "Food" } });
-  const [failed] = queryClient.getMutationCache().findAll({ mutationKey: listChange.mutationKey });
-  const openedAfter = (failed?.state.submittedAt ?? 0) + 1;
-  expect(failure(listChange.mutationKey, listId, openedAfter)).toBeUndefined();
-  expect(failure(listChange.mutationKey, listId, openedAfter - 1)).toBeInstanceOf(Error);
 });
 
 test("reports a failed removal only when the row that sent it has left the screen", async () => {

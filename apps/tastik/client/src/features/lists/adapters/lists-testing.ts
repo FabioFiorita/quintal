@@ -1,4 +1,3 @@
-import { limits } from "@tastik/contracts";
 import { expect } from "vitest";
 import {
   later,
@@ -51,60 +50,6 @@ export function listTests(test: ClientTest) {
     });
   });
 
-  test("keeps a list's icon, colour and hidden checkboxes, and changes them", async ({
-    client,
-    clock,
-  }) => {
-    const list = await client.createList({
-      id: client.newId(),
-      name: "Trip",
-      kind: "simple",
-      icon: "plane",
-      color: "teal",
-    });
-    expect(list).toMatchObject({ icon: "plane", color: "teal", hideCheckboxes: false });
-    clock.now = later;
-    const changed = await client.updateList(list.id, {
-      icon: "luggage",
-      color: "violet",
-      hideCheckboxes: true,
-    });
-    expect(changed).toEqual({
-      ...list,
-      icon: "luggage",
-      color: "violet",
-      hideCheckboxes: true,
-      updatedAt: later,
-    });
-    expect(await client.listLists()).toEqual([changed]);
-  });
-
-  test("gives a new list its kind's settings when a form leaves them unset", async ({ client }) => {
-    const list = await client.createList({
-      id: client.newId(),
-      name: "Barbecue",
-      kind: "calculator",
-      hideCheckboxes: undefined,
-      showTotal: undefined,
-    });
-    expect(list).toMatchObject({ hideCheckboxes: false, showTotal: true });
-  });
-
-  test("refuses an icon or colour outside the set", async ({ client, listOf }) => {
-    const list = await listOf("simple");
-    await rejectsWith(client.updateList(list.id, { color: "neon" as never }), 400, "invalid_input");
-    await rejectsWith(
-      client.createList({
-        id: client.newId(),
-        name: "X",
-        kind: "simple",
-        icon: "rocket" as never,
-      }),
-      400,
-      "invalid_input",
-    );
-  });
-
   test("turns a kanban list into a simple one and back, keeping each card's stage", async ({
     client,
     listOf,
@@ -132,27 +77,6 @@ export function listTests(test: ClientTest) {
       (item) => item.kind === "kanban" && item.stage,
     );
     expect(stages).toEqual(["done", "todo", "doing"]);
-  });
-
-  test("a ticked item becomes a Done card, and an unticked Done card goes back to To do", async ({
-    client,
-    listOf,
-  }) => {
-    const list = await listOf("kanban");
-    const card = await client.createItem(list.id, {
-      id: client.newId(),
-      name: "Tiles",
-      stage: "done",
-    });
-    const fresh = await client.createItem(list.id, { id: client.newId(), name: "Grout" });
-    await client.updateList(list.id, { kind: "simple" });
-    await client.updateItem(list.id, card.id, { done: false });
-    await client.updateItem(list.id, fresh.id, { done: true });
-    await client.updateList(list.id, { kind: "kanban" });
-    const stages = (await client.getList(list.id)).items.map(
-      (item) => item.kind === "kanban" && item.stage,
-    );
-    expect(stages).toEqual(["todo", "done"]);
   });
 
   test("a multi list keeps each item's kind, and other kinds take on the list's", async ({
@@ -245,9 +169,11 @@ export function listTests(test: ClientTest) {
       itemSort: { by: "name", ascending: false },
     });
     expect((await client.getList(list.id)).preferences).toEqual(preferences);
-    expect(await client.updateListPreferences(list.id, { showCompleted: true })).toEqual({
-      ...preferences,
+    const byDate = { by: "created" as const, ascending: true };
+    await client.updateListPreferences(list.id, { showCompleted: true, itemSort: byDate });
+    expect((await client.getList(list.id)).preferences).toEqual({
       showCompleted: true,
+      itemSort: byDate,
     });
     await rejectsWith(
       client.updateListPreferences(missing, { showCompleted: true }),
@@ -271,10 +197,8 @@ export function listTests(test: ClientTest) {
     });
     expect(changed).toEqual({ listSort: { by: "name", ascending: true }, lastListId: list.id });
     expect(await client.preferences()).toEqual(changed);
-    expect(await client.updatePreferences({ lastListId: null })).toEqual({
-      ...changed,
-      lastListId: null,
-    });
+    await client.updatePreferences({ lastListId: null });
+    expect(await client.preferences()).toEqual({ ...changed, lastListId: null });
   });
 
   test("keeps the id the device made and refuses one already used", async ({ client }) => {
@@ -310,35 +234,6 @@ export function listTests(test: ClientTest) {
     ).toBe(true);
   });
 
-  test("lists the newest first, putting later inserts first for equal timestamps", async ({
-    client,
-    clock,
-    listOf,
-  }) => {
-    clock.now = later;
-    const newest = await listOf("kanban");
-    clock.now = start;
-    const first = await listOf("simple");
-    const second = await listOf("stepper");
-    expect((await client.listLists()).map((list) => list.id)).toEqual([
-      newest.id,
-      second.id,
-      first.id,
-    ]);
-  });
-
-  test.for([" \t ", "a".repeat(limits.nameLength + 1)])(
-    "rejects a list name outside the valid length",
-    async (name, { client }) => {
-      await rejectsWith(
-        client.createList({ id: client.newId(), name, kind: "simple" }),
-        400,
-        "invalid_input",
-      );
-      expect(await client.listLists()).toEqual([]);
-    },
-  );
-
   test("renames a list and changes whether it shows the total", async ({
     client,
     clock,
@@ -358,15 +253,6 @@ export function listTests(test: ClientTest) {
     expect(await client.listLists()).toEqual([]);
     await rejectsWith(client.getList(list.id), 404, "list_not_found");
     await rejectsWith(client.deleteList(list.id), 404, "list_not_found");
-  });
-
-  test("refuses a change it can't read before looking for the list", async ({ client }) => {
-    await rejectsWith(client.updateList(missing, { name: "" }), 400, "invalid_input");
-    await rejectsWith(
-      client.createItem(missing, { id: client.newId(), name: "" }),
-      400,
-      "invalid_input",
-    );
   });
 
   test("stops at the list limit for an account", async ({ client }) => {

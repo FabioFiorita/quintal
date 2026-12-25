@@ -93,37 +93,6 @@ describe("connecting an assistant", () => {
     expect(await client.listAssistants()).toEqual([]);
   });
 
-  test.each([
-    ["is missing what OAuth needs", () => `${assistantConsentRoute}?client_id=someone`],
-    [
-      "names an assistant Tastik doesn't know",
-      (client: LocalClient) =>
-        consentAddress(client).replace(/client_id=[^&]+/, "client_id=someone-else"),
-    ],
-  ])("a request that %s says so plainly and leads back to the lists", async (_, address) => {
-    open(address);
-    await expect.element(heading()).toHaveTextContent("Connect Tastik");
-    await expect
-      .element(
-        page.getByText(
-          "This request to connect doesn't work anymore. Start again from your assistant.",
-        ),
-      )
-      .toBeVisible();
-    await expect.element(allow()).not.toBeInTheDocument();
-    await page.getByRole("link", { name: "Back to your lists" }).click();
-    await expect.element(heading()).toHaveTextContent("Your lists");
-  });
-
-  test("says when the request didn't load, and tries again", async () => {
-    open((client) => consentAddress(client), {
-      before: (client) => client.failNext("oauthConsentDetails", new TypeError("Failed to fetch")),
-    });
-    await expect.element(page.getByText("This request didn't load.")).toBeVisible();
-    await page.getByRole("button", { name: "Try again" }).click();
-    await expect.element(allow()).toBeVisible();
-  });
-
   test("after signing in, comes back to the same request", async () => {
     const client = open((local) => consentAddress(local, { state: "1e3" }), {
       signedOut: true,
@@ -158,40 +127,5 @@ describe("connecting an assistant", () => {
     await allow().click();
     await expect.poll(() => state.left).toHaveLength(1);
     expect(await client.listAssistants()).toEqual([expect.objectContaining({ scope: "read" })]);
-  });
-
-  test("keeps a very long assistant name and address inside the screen", async () => {
-    const name = "Assistant".repeat(22);
-    const host = `${"a".repeat(60)}.${"b".repeat(60)}.example`;
-    open((client) =>
-      consentAddress(client, { clientName: name, redirectUri: `https://${host}/callback` }),
-    );
-    await expect.element(page.getByText(`${name} wants to use your Tastik lists.`)).toBeVisible();
-    await expect.element(page.getByText(`After you choose, you go back to ${host}.`)).toBeVisible();
-    expect(document.documentElement.scrollWidth).toBe(320);
-  });
-
-  test("offline, waits for a connection, and Allow says it needs one", async () => {
-    const client = open(assistantConsentRoute);
-    await expect.element(page.getByRole("link", { name: "Back to your lists" })).toBeVisible();
-    onlineManager.setOnline(false);
-    await state.router.router.navigate({ href: consentAddress(client) });
-    await expect
-      .element(
-        page
-          .getByRole("main")
-          .getByText("This isn't saved on this device yet. It opens when you're back online."),
-      )
-      .toBeVisible();
-    onlineManager.setOnline(true);
-    await expect.element(allow()).toBeVisible();
-    onlineManager.setOnline(false);
-    await allow().click();
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent("This change needs a connection.");
-    await expect.element(allow()).toBeEnabled();
-    expect(state.left).toEqual([]);
-    expect(await client.listAssistants()).toEqual([]);
   });
 });

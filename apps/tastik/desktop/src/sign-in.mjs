@@ -1,5 +1,5 @@
-export const signInProviders = ["apple", "google"];
-export const signInLifetimeMs = 10 * 60_000;
+const signInProviders = ["apple", "google"];
+const signInLifetimeMs = 10 * 60_000;
 
 const startPath = "/api/auth/desktop-sign-in/start";
 const tokenPath = "/api/auth/desktop-sign-in/token";

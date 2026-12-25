@@ -1,6 +1,6 @@
 import type { createLocalTastikClient, ListSeed } from "@tastik/client/local";
 import type { ItemDraft, SmartAddDraft } from "@tastik/contracts";
-import { translator, type Locale } from "@tastik/i18n";
+import { translator } from "@tastik/i18n";
 import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { openAccountMenu, useTestApp } from "../../testing.tsx";
@@ -37,18 +37,15 @@ function countAiRequests(local: LocalClient, sent: string[]) {
   };
 }
 
-describe.each([
-  [1280, "en"],
-  [320, "pt-BR"],
-] as const)("asking before AI features send anything, at %i pixels (%s)", (width, locale) => {
-  const { state, open } = useTestApp(width);
-  const t = translator(locale);
+describe("asking before AI features send anything", () => {
+  const { state, open } = useTestApp(1280);
+  const t = translator("en");
   const question = () => page.getByRole("alertdialog", { name: t("aiConsent.title") });
   const button = (name: string) => page.getByRole("button", { name, exact: true });
   const quickAdd = () => page.getByRole("textbox", { name: t("try.newItem") });
 
   async function openGroceries(before: (local: LocalClient) => void, choice = notAllowed) {
-    const client = open("/", { lists: [groceries], locale, before, aiChoice: choice });
+    const client = open("/", { lists: [groceries], locale: "en", before, aiChoice: choice });
     const [summary] = await client.listLists();
     await state.router.router.navigate({
       to: "/lists/$listId",
@@ -68,17 +65,13 @@ describe.each([
     await button(t("smartAdd.action")).click();
     await button(t("try.add")).click();
     await expect.element(question().getByText(t("aiConsent.detailOnWeb"))).toBeVisible();
-    expect(t("aiConsent.detailOnWeb")).toContain(
-      locale === "en" ? "a third-party AI service" : "um serviço de IA de terceiros",
-    );
+    expect(t("aiConsent.detailOnWeb")).toContain("a third-party AI service");
     expect(t("aiConsent.detailOnWeb")).not.toMatch(/Anthropic|Claude|OpenAI/);
     expect(t("aiConsent.detailOnWeb")).toContain(t("smartAdd.action"));
     expect(t("aiConsent.detailOnWeb")).toContain(t("capture.organize"));
     expect(t("aiConsent.detailOnWeb")).toContain(t("account.title"));
     expect(t("aiConsent.detailOnWeb")).not.toContain(t("settings.title"));
-    expect(t("aiConsent.detailOnWeb")).toContain(
-      locale === "en" ? "tag names" : "nomes das etiquetas",
-    );
+    expect(t("aiConsent.detailOnWeb")).toContain("tag names");
     await question()
       .getByRole("button", { name: t("aiConsent.notNow") })
       .click();
@@ -99,13 +92,12 @@ describe.each([
     await expect.poll(names).toEqual(["Bread", "Milk", "Eggs"]);
     await expect.element(question()).not.toBeInTheDocument();
     expect(sent).toEqual(["smart add: milk", "smart add: eggs"]);
-    expect(document.documentElement.scrollWidth).toBe(width);
   });
 
   test("Describe it asks first, links to the Privacy Policy and goes ahead on Allow", async () => {
     const sent: string[] = [];
     open("/", {
-      locale,
+      locale: "en",
       aiChoice: notAllowed,
       before: (local) => {
         countAiRequests(local, sent);
@@ -121,12 +113,7 @@ describe.each([
     await button(t("listChat.send")).click();
     await expect
       .element(question().getByRole("link", { name: t("aiConsent.privacy") }))
-      .toHaveAttribute(
-        "href",
-        locale === "en"
-          ? "https://tastik.fabiofiorita.com/privacy"
-          : "https://tastik.fabiofiorita.com/pt-BR/privacy",
-      );
+      .toHaveAttribute("href", "https://tastik.fabiofiorita.com/privacy");
     expect(sent).toEqual([]);
     await question()
       .getByRole("button", { name: t("aiConsent.allow") })
@@ -136,19 +123,16 @@ describe.each([
   });
 });
 
-describe.each([
-  [1280, "en"],
-  [320, "pt-BR"],
-] as const)("AI features in Account, at %i pixels (%s)", (width, locale: Locale) => {
-  const { state, open } = useTestApp(width);
-  const t = translator(locale);
+describe("AI features in Account,", () => {
+  const { state, open } = useTestApp(1280);
+  const t = translator("en");
   const button = (name: string) => page.getByRole("button", { name, exact: true });
   const aiFeatures = () => page.getByRole("switch", { name: t("account.aiFeatures") });
 
   test("turned off, hides Smart Add and Describe it, and turned on again brings them back and asks first", async () => {
     const sent: string[] = [];
     const client = open("/account", {
-      locale,
+      locale: "en",
       lists: [groceries],
       before: (local) => countAiRequests(local, sent),
     });

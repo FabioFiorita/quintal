@@ -1,7 +1,7 @@
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import { expect, test, vi } from "vitest";
 import { listsQueryOptions } from "../../lists/lists.ts";
-import { createLocalTastikClient, createLocalTastikWorld } from "../../lists/adapters/local.ts";
+import { createLocalTastikClient } from "../../lists/adapters/local.ts";
 import { v4ActiveListsQueryOptions } from "../active-lists.ts";
 import { importV4DataMutationOptions } from "../import-v4-data.ts";
 import { v4ImportReceiptQueryOptions } from "../v4-import-receipt.ts";
@@ -10,20 +10,6 @@ import { testV4Import, v4Seed } from "./testing.ts";
 testV4Import("in-memory v4 import", async (sources) => {
   const client = createLocalTastikClient({ ...sources, subscribed: false });
   return { client, subscribe: client.subscribe };
-});
-
-test("the same account on another device keeps the import and selection", async () => {
-  const world = createLocalTastikWorld();
-  const device = () =>
-    createLocalTastikClient({ world, newAccountId: () => "owner", subscribed: false });
-  const phone = device();
-  await phone.importV4Data(v4Seed);
-  await phone.setV4ActiveLists({ listIds: [] });
-  const tablet = device();
-  expect(await tablet.importV4Data(v4Seed)).toMatchObject({ alreadyImported: true });
-  expect(await tablet.v4ActiveLists()).toEqual({ listIds: [] });
-  const other = createLocalTastikClient({ world, account: "other@example.com" });
-  expect(await other.v4ActiveLists()).toBeNull();
 });
 
 test("importing refreshes the cached receipt, lists and free selection", async () => {

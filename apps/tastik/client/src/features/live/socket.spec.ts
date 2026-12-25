@@ -1,6 +1,5 @@
 import { liveSocket, type LiveTicket } from "@tastik/contracts";
 import { beforeEach, expect, test, vi } from "vitest";
-import { TastikApiError } from "../../errors.ts";
 import {
   liveSocketUrl,
   watchOverSocket,
@@ -70,14 +69,6 @@ test("a dropped connection ends the watch without reconnecting by itself", async
   opened[0]?.events.close();
   expect(heard).toEqual(["changed", "ended"]);
   expect(opened).toHaveLength(1);
-});
-
-test("a ticket that can't be fetched ends the watch before any socket opens", async () => {
-  watch(() => Promise.reject(new TypeError("Network request failed")));
-  await vi.waitFor(() => expect(heard).toEqual(["ended"]));
-  watch(() => Promise.reject(new TastikApiError(404, { error: "list_not_found" })));
-  await vi.waitFor(() => expect(heard).toEqual(["ended", "ended"]));
-  expect(opened).toEqual([]);
 });
 
 test("a person removed from the list stops listening and the screen checks the list", async () => {

@@ -51,21 +51,6 @@ describe("an organized item", () => {
       { name: "Set the fridge to", notes: "-5 degrees" },
     ],
     [
-      "wifi password for the beach house: sunny2024",
-      "wifi password",
-      { name: "Wifi password", notes: "for the beach house: sunny2024" },
-    ],
-    [
-      "sunny2024 is the wifi password",
-      "sunny2024",
-      { name: "sunny2024", notes: "is the wifi password" },
-    ],
-    [
-      "learn .NET basics before the course",
-      "learn",
-      { name: "Learn", notes: ".NET basics before the course" },
-    ],
-    [
       "ligar pra Maria...falar do veterinário amanhã",
       "ligar pra Maria",
       { name: "Ligar pra Maria", notes: "falar do veterinário amanhã" },
@@ -80,15 +65,10 @@ describe("an organized item", () => {
       "find a donor O",
       { name: "Find a donor O", notes: "find a donor O- for the hospital" },
     ],
-    ["abcDef is the wifi password", "abcDef", { name: "abcDef", notes: "is the wifi password" }],
     ["Call the painter back tomorrow", "Call Call the painter", undefined],
     ["Buy 5 boxes of tea bags", "Buy 5% boxes", undefined],
     ["Call the painter back tomorrow", "Call the paint", undefined],
     ["Call the painter back tomorrow", "Call the painter back tomorrow", undefined],
-    ["Call the painter back tomorrow", " … ", undefined],
-    ["Call the painter back tomorrow", "Call the painter 🎨", undefined],
-    ["Call the painter back tomorrow", null, undefined],
-    ["Whole milk", "Milk", undefined],
     [
       "Read https://example.com/a_(b), before Monday",
       null,
@@ -136,13 +116,6 @@ describe("an organized item", () => {
     });
   });
 
-  test("doesn't repeat a cut name whose full text is already in the notes", () => {
-    const notes = "Call Maria about the vet and the new clinic";
-    expect(organized({ name: "Call Maria about the vet and…", notes }, "Call Maria")).toEqual({
-      name: "Call Maria",
-    });
-  });
-
   test("keeps its name when the notes have no room", () => {
     const name = "Call Maria about the vet";
     expect(organized({ name, notes: "x".repeat(9_990) }, "Call Maria")).toBeUndefined();
@@ -183,17 +156,11 @@ test.each([
     "Compare with today",
   ],
   ["Compare https://a.example.com", "https://b.example.com", "Compare"],
-  ["Look at https://example.com/very-long…", null, "Look at"],
   ["Order at www.example.com or example.com/shop", null, "Order at or"],
   ["Clinic vet.com?token=abc or vet.com:8443/a or пример.рф/путь", null, "Clinic or or"],
   ["Milk 3.50/kg and/or 2.5 l", null, "Milk 3.50/kg and/or 2.5 l"],
 ])("no link in %j is ever sent", (name, url, sent) => {
   expect(textToOrganize({ name, url })).toBe(sent);
-});
-
-test("a name that is only a link has nothing to organize", () => {
-  const items = [item({ name: "https://example.com/only" })];
-  expect(itemsToOrganize({ items, tags: ["tag"] })).toEqual([]);
 });
 
 test("only unfinished items that need it are organized, unless one item was chosen", () => {

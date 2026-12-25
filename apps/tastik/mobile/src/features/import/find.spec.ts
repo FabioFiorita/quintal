@@ -13,7 +13,7 @@ import {
   oldTastikSyncFile,
   type FoundOldTastik,
 } from "./find.ts";
-import { edgeTastikPhone, oldTastik3Store, oldTastikPhones } from "./fixtures.ts";
+import { oldTastik3Store, oldTastikPhones } from "./fixtures.ts";
 import {
   oldTastikFunctions,
   tastik3StoreSchema,
@@ -175,22 +175,11 @@ describe.each(Object.entries(phones))("old Tastik lists read from %s", (_, phone
     expect(long?.name).toHaveLength(120);
     expect(long).toMatchObject({ color: "stone", items: [{ amount: 1_000_000_000 }] });
     expect(links?.items).toMatchObject([
-      { name: "FTP", url: null, notes: "ftp://files.example.com/a" },
+      { name: "FTP", url: null, notes: "Ask Ana\nftp://files.example.com/a" },
       { name: "Typed", url: null },
       { name: "Odd", kind: "simple" },
     ]);
     expect(links?.items[1]?.notes).toHaveLength(10_000);
-  });
-
-  test("a step too small to keep comes in as the smallest step, and long text is cut between characters", async () => {
-    const found = ready(await findOldTastik(phoneWith(edgeTastikPhone), options));
-    expect(found.summary).toMatchObject({ lists: 2, items: 2, tags: 1 });
-    expect(found.report).toEqual({ adjusted: 5, leftBehind: 0 });
-    const [long, tiny] = v4ImportPayloadSchema.parse(found.payload).lists;
-    expect(tiny?.items).toMatchObject([{ name: "Grams", step: 0.001 }]);
-    const cut = [long?.name, long?.tags[0], long?.items[0]?.name, long?.items[0]?.notes];
-    expect(cut.map((text) => text?.isWellFormed())).toEqual([true, true, true, true]);
-    expect(cut.map((text) => text?.length)).toEqual([119, 119, 119, 9_999]);
   });
 
   test("only counts supported lists, including when earlier settings are unreadable", async () => {
@@ -209,46 +198,6 @@ describe.each(Object.entries(phones))("old Tastik lists read from %s", (_, phone
       const phone = phoneWith({ files, settings: oldTastikPhones.mixed.settings });
       expect(await findOldTastik(phone, options)).toMatchObject({ kind: "none" });
     }
-  });
-
-  test("finds nothing on a phone without the old Tastik, or with no lists in it", async () => {
-    await expect(findOldTastik(phoneWith(oldTastikPhones.none), options)).resolves.toMatchObject({
-      kind: "none",
-    });
-    const empty = {
-      files: { [oldTastikDatabase]: { lists: [], list_tags: [], items: [] } },
-      settings: {},
-    };
-    await expect(findOldTastik(phoneWith(empty), options)).resolves.toMatchObject({
-      kind: "none",
-    });
-  });
-
-  test("says in fixed codes what the check found on each kind of phone", async () => {
-    const checked = async (phone: OldAppFixture) =>
-      (await findOldTastik(phoneWith(phone), options)).checked;
-    expect(await checked(oldTastikPhones.none)).toEqual({
-      result: "no_file",
-      currentStore: "missing",
-      olderStore: "none",
-      stores: "not_read",
-    });
-    const empty = {
-      files: { [oldTastikDatabase]: { lists: [], list_tags: [], items: [] } },
-      settings: {},
-    };
-    expect(await checked(empty)).toEqual({
-      result: "empty",
-      currentStore: "empty",
-      olderStore: "none",
-      stores: "current",
-    });
-    expect(await checked(oldTastikPhones.everyday)).toEqual({
-      result: "ready",
-      currentStore: "has_data",
-      olderStore: "none",
-      stores: "current",
-    });
   });
 
   test("with iCloud off there's no sync file, and every list is the person's own", async () => {

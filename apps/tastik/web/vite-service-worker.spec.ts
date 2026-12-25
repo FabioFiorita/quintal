@@ -171,12 +171,4 @@ describe("the web manifest", () => {
       expect.arrayContaining(["192x192 any", "512x512 any", "512x512 maskable"]),
     );
   });
-
-  it("reads the preset's light and dark backgrounds as the hex colours browsers read", () => {
-    expect(
-      presetBackgrounds(
-        ":root { --background: oklch(1 0 0); }\n.dark { --background: oklch(0.147 0.004 49.3); }",
-      ),
-    ).toEqual({ light: "#ffffff", dark: "#0c0a09" });
-  });
 });

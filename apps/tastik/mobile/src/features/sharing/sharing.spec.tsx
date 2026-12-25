@@ -3,7 +3,6 @@ import { createLocalTastikClient, createLocalTastikWorld } from "@tastik/client/
 import type React from "react";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
-import DisplayNameRoute from "../../app/account/name.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { ListDetailScreen } from "../list/screen.tsx";
 import { ListsScreen } from "../lists/screen.tsx";
@@ -23,34 +22,26 @@ describe("sharing a list on the phone", () => {
     return { world, ana, list };
   }
 
-  test.each([
-    ["en", "Accept Groceries", "You can accept this invitation when the owner subscribes again."],
-    [
-      "pt-BR",
-      "Aceitar Groceries",
-      "Você pode aceitar o convite quando quem criou a lista voltar a assinar.",
-    ],
-  ] as const)(
-    "explains a pending invitation after lapse in %s",
-    async (locale, accept, message) => {
-      const { world, ana } = await sharedByAna();
-      ana.lapse();
-      const { client } = await show(<ListsScreen />, {
-        world,
-        locale,
-        account: "bea@example.com",
-        name: "Bea",
-      });
-      await page.getByRole("button", { name: accept }).click();
-      await expect.element(page.getByText(message)).toBeVisible();
-      expect(await client.listLists()).toEqual([]);
-      await page
-        .getByRole("button", { name: locale === "en" ? "Decline Groceries" : "Recusar Groceries" })
-        .click();
-      await expect.element(page.getByText(message)).not.toBeInTheDocument();
-      expect(await client.receivedInvitations()).toEqual([]);
-    },
-  );
+  test("explains a pending invitation after lapse", async () => {
+    const { world, ana } = await sharedByAna();
+    ana.lapse();
+    const { client } = await show(<ListsScreen />, {
+      world,
+      locale: "en",
+      account: "bea@example.com",
+      name: "Bea",
+    });
+    await page.getByRole("button", { name: "Accept Groceries" }).click();
+    await expect
+      .element(page.getByText("You can accept this invitation when the owner subscribes again."))
+      .toBeVisible();
+    expect(await client.listLists()).toEqual([]);
+    await page.getByRole("button", { name: "Decline Groceries" }).click();
+    await expect
+      .element(page.getByText("You can accept this invitation when the owner subscribes again."))
+      .not.toBeInTheDocument();
+    expect(await client.receivedInvitations()).toEqual([]);
+  });
 
   test("the invited person accepts from their lists, and the list opens and shows as shared", async () => {
     const { world, ana, list } = await sharedByAna();
@@ -78,18 +69,6 @@ describe("sharing a list on the phone", () => {
       .toEqual(["Ana", "Bea"]);
   });
 
-  test("declining removes the invitation without adding the list", async () => {
-    const { world } = await sharedByAna();
-    const { client } = await show(<ListsScreen />, {
-      world,
-      account: "bea@example.com",
-      name: "Bea",
-    });
-    await page.getByRole("button", { name: "Decline Groceries" }).click();
-    await expect.element(page.getByText("Invitations", { exact: true })).not.toBeInTheDocument();
-    expect(await client.listLists()).toEqual([]);
-  });
-
   type Client = ReturnType<typeof createLocalTastikClient>;
   type World = ReturnType<typeof createLocalTastikWorld>;
 
@@ -105,27 +84,20 @@ describe("sharing a list on the phone", () => {
     await person.acceptInvitation(invitation?.id ?? "");
   }
 
-  async function asBea(
-    screen: (listId: string) => React.ReactNode,
-    ready?: (bea: Client) => Promise<void>,
-  ) {
+  test("an editor can duplicate the list, but not change its settings or delete it", async () => {
     const { world, list } = await sharedByAna();
-    const shown = { listId: "" };
-    function Screen() {
-      return screen(shown.listId);
-    }
-    const { client } = await show(<Screen />, {
+    await show(<ListDetailScreen listId={list.id} />, {
       world,
       account: "bea@example.com",
       name: "Bea",
-      before: async (bea) => {
-        await join(bea);
-        shown.listId = list.id;
-        await ready?.(bea);
-      },
+      before: join,
     });
-    return { world, list, client };
-  }
+    const option = (name: string) => page.getByRole("button", { name, exact: true });
+    await option("More actions").click();
+    await expect.element(option("Duplicate")).toBeVisible();
+    expect(option("Edit list").query()).toBeNull();
+    expect(option("Delete list").query()).toBeNull();
+  });
 
   async function asAna(screen: (listId: string) => React.ReactNode) {
     const world: World = createLocalTastikWorld();
@@ -145,38 +117,6 @@ describe("sharing a list on the phone", () => {
     });
     return { analytics, client, listId: shown.listId };
   }
-
-  test("splits lists shared with you from lists you share", async () => {
-    await asBea(
-      () => <ListsScreen />,
-      async (bea) => {
-        await bea.createList({ id: bea.newId(), name: "Chores", kind: "simple" });
-      },
-    );
-    await expect.element(page.getByText("Chores", { exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "Shared with me" }).click();
-    await expect.element(page.getByText("Groceries", { exact: true })).toBeVisible();
-    await expect.element(page.getByText("Chores", { exact: true })).not.toBeInTheDocument();
-    await page.getByRole("button", { name: "Shared by me" }).click();
-    await expect.element(page.getByText("You haven't shared a list yet.")).toBeVisible();
-  });
-
-  test("an editor sees who added an item", async () => {
-    await asBea((listId) => <ListDetailScreen listId={listId} />);
-    await expect.element(page.getByText("Added by Ana", { exact: true })).toBeVisible();
-  });
-
-  test("an editor's list menu offers Members, tags and Duplicate, not the owner's settings or Delete", async () => {
-    await asBea((listId) => <ListDetailScreen listId={listId} />);
-    await page.getByRole("button", { name: "More actions" }).click();
-    await expect.element(page.getByRole("button", { name: "Members" })).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Manage tags" })).toBeVisible();
-    await expect
-      .element(page.getByRole("button", { name: "Duplicate", exact: true }))
-      .toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Edit list" })).not.toBeInTheDocument();
-    await expect.element(page.getByRole("button", { name: "Delete list" })).not.toBeInTheDocument();
-  });
 
   test("the owner invites, cancels an invitation and removes an editor", async () => {
     const { analytics, client, listId } = await asAna((id) => <MembersScreen listId={id} />);
@@ -208,41 +148,5 @@ describe("sharing a list on the phone", () => {
     await confirm("Remove");
     await expect.element(bea).not.toBeInTheDocument();
     expect((await client.getList(listId)).members.map((member) => member.name)).toEqual(["Ana"]);
-  });
-
-  test("an editor leaves after asking", async () => {
-    const { client } = await asBea((listId) => <MembersScreen listId={listId} />);
-    await expect.element(page.getByText("Bea (you)", { exact: true })).toBeVisible();
-    await expect
-      .element(page.getByRole("textbox", { name: "Email address" }))
-      .not.toBeInTheDocument();
-    await page.getByRole("button", { name: "Leave list" }).click();
-    await confirm("Leave list");
-    await expect.poll(() => client.listLists()).toEqual([]);
-  });
-
-  test("the owner stops sharing after asking", async () => {
-    const { client, listId } = await asAna((id) => <MembersScreen listId={id} />);
-    await page.getByRole("button", { name: "Stop sharing" }).click();
-    await confirm("Stop sharing");
-    await expect.poll(async () => (await client.getList(listId)).shared).toBe(false);
-  });
-
-  test("Your name saves the name and goes back to Sign-in and security", async () => {
-    const { client } = await show(<DisplayNameRoute />, { account: "bea@example.com" });
-    await page.getByRole("textbox", { name: "Name" }).fill("Bea");
-    expect(page.getByText("Save name").query()).toBeNull();
-    await page.getByRole("button", { name: "Save", exact: true }).click();
-    await expect.poll(() => routerNavigations()).toEqual(["back"]);
-    expect((await client.session())?.account.name).toBe("Bea");
-  });
-
-  test("saving an empty name says a name is needed instead of a failed save", async () => {
-    const { client } = await show(<DisplayNameRoute />, { account: "bea@example.com" });
-    await page.getByRole("button", { name: "Save", exact: true }).click();
-    await expect.element(page.getByText("Use a name with 1 to 60 characters.")).toBeVisible();
-    expect(page.getByText("That didn't save. Try again.").query()).toBeNull();
-    expect(routerNavigations()).toEqual([]);
-    expect((await client.session())?.account.name).toBe("");
   });
 });

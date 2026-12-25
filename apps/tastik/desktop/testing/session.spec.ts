@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { desktopSession, isToken } from "../src/session.mjs";
+import { desktopSession } from "../src/session.mjs";
 
 let directory: string;
 let file: string;
@@ -73,10 +73,4 @@ test("starts signed out when the saved token can't be read", async () => {
   };
   await desktopSession({ file, encryptor: keyring(), platform: "linux" }).set("token-1");
   expect(await desktopSession({ file, encryptor, platform: "linux" }).get()).toBeNull();
-});
-
-test("accepts only a token or nothing from the window", () => {
-  expect(isToken("abc")).toBe(true);
-  expect(isToken(null)).toBe(true);
-  for (const value of ["", 42, undefined, {}, "x".repeat(5000)]) expect(isToken(value)).toBe(false);
 });

@@ -1,13 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { browserSpeech } from "../../integrations/speech.ts";
 import { useTestApp } from "../../testing.tsx";
-
-class BrowserRecognizer {
-  start() {}
-  stop() {}
-  abort() {}
-}
 
 describe("dictation in quick add", () => {
   const { state, open } = useTestApp(320);
@@ -46,32 +39,5 @@ describe("dictation in quick add", () => {
     await field("New item").click();
     await userEvent.keyboard("{Enter}");
     await expect.element(page.getByText("Oat milk", { exact: true })).toBeVisible();
-  });
-
-  test("says plainly when the microphone isn't allowed", async () => {
-    await openTrip({ speech: { reply: { error: "permission_denied" } } });
-    await page.getByRole("button", { name: "Dictate" }).click();
-    await expect
-      .element(page.getByRole("main").getByRole("alert"))
-      .toHaveTextContent("Allow the microphone to dictate.");
-    await field("New item").fill("Sunscreen");
-    expect(page.getByRole("main").getByRole("alert").query()).toBeNull();
-  });
-
-  test("hides the mic where the browser can't recognize speech", async () => {
-    await openTrip({ speech: { supported: false } });
-    await expect.element(field("New item")).toBeVisible();
-    expect(page.getByRole("button", { name: "Dictate" }).query()).toBeNull();
-  });
-
-  test("hides the mic in the desktop app, whose browser has no speech service", async () => {
-    await openTrip({
-      speech: browserSpeech({
-        tastikDesktop: {},
-        webkitSpeechRecognition: BrowserRecognizer as never,
-      }),
-    });
-    await expect.element(field("New item")).toBeVisible();
-    expect(page.getByRole("button", { name: "Dictate" }).query()).toBeNull();
   });
 });

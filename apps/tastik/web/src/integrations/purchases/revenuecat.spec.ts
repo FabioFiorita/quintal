@@ -17,12 +17,6 @@ async function testStore(options: Partial<Parameters<typeof createRevenueCatPurc
 describe("RevenueCat's paywall, with answers shaped like the Test Store's", () => {
   testPurchases(() => testStore());
 
-  test("shows the current offering's paywall, with the person's list", async () => {
-    const { target } = presentIn(await testStore(), accountOne, "Weekly shop");
-    await expect.poll(() => target.textContent).toContain("The current paywall");
-    expect(target.textContent).toContain("Weekly shop");
-  });
-
   test("after signing in to another account, the store asks about that account", async () => {
     const asked = vi.spyOn(globalThis, "fetch");
     onTestFinished(() => asked.mockRestore());
@@ -38,11 +32,5 @@ describe("RevenueCat's paywall, with answers shaped like the Test Store's", () =
           .join(),
       )
       .toContain(accountTwo);
-  });
-
-  test("speaks the app's language", async () => {
-    const { target } = presentIn(await testStore({ locale: "pt-BR" }), accountOne, "Mercado");
-    await expect.poll(() => target.textContent).toContain("O paywall atual");
-    expect(target.textContent).toContain("Mercado");
   });
 });

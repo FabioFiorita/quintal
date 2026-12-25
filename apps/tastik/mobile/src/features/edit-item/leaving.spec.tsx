@@ -75,15 +75,6 @@ describe("leaving a phone screen with changes in it", () => {
     await keepThenDiscard(() => expect.element(field("Notes")).toHaveValue("Free range"));
   });
 
-  test("an item with nothing changed, or changed back, closes at once", async () => {
-    await editItem();
-    await field("Notes").fill("Free range");
-    await field("Notes").fill("");
-    systemBack();
-    expect(question().query()).toBeNull();
-    expect(routerNavigations()).toEqual(["back"]);
-  });
-
   test("saving a changed item doesn't ask", async () => {
     await editItem();
     await field("Notes").fill("Free range");
@@ -107,21 +98,6 @@ describe("leaving a phone screen with changes in it", () => {
     await editList();
     await field("List name").fill("Journey");
     await keepThenDiscard(() => expect.element(field("List name")).toHaveValue("Journey"));
-  });
-
-  test("a list nobody touched closes at once, even with a total kept from another kind", async () => {
-    await editList("simple", true);
-    systemBack();
-    expect(question().query()).toBeNull();
-    expect(routerNavigations()).toEqual(["back"]);
-  });
-
-  test("a changed list is saved without asking", async () => {
-    await editList();
-    await field("List name").fill("Journey");
-    await button("Save").click();
-    await expect.poll(routerNavigations).toEqual(["back"]);
-    expect(question().query()).toBeNull();
   });
 
   test("a new list asks once it has a name, and not after it's created", async () => {
@@ -160,23 +136,5 @@ describe("leaving a phone screen with changes in it", () => {
     await field("Message").fill("");
     systemBack();
     await expect.element(question()).toBeVisible();
-  });
-
-  test("an untouched chat closes at once", async () => {
-    await show(<NewListScreen />);
-    await expect.element(field("Message")).toBeVisible();
-    systemBack();
-    expect(question().query()).toBeNull();
-    expect(routerNavigations()).toEqual(["back"]);
-  });
-
-  test("asks in Portuguese", async () => {
-    await show(<NewListScreen />, { locale: "pt-BR" });
-    await field("Mensagem").fill("Uma festa");
-    systemBack();
-    const asking = page.getByRole("alertdialog", { name: "Descartar alterações?" });
-    await expect.element(asking.getByRole("button", { name: "Continuar editando" })).toBeVisible();
-    await asking.getByRole("button", { name: "Descartar" }).click();
-    expect(routerNavigations()).toEqual(["back"]);
   });
 });

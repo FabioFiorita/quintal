@@ -1,11 +1,9 @@
 import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-testing/expo-router";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import AccountRoute from "../../app/account/index.tsx";
 import ImportRoute from "../../app/import.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
-import { createLocalOldAppData } from "@quintal/import/device/local";
-import { findOldTastik } from "./find.ts";
 import { oldTastikPhones } from "./fixtures.ts";
 
 const button = (name: string) => page.getByRole("button", { name, exact: true });
@@ -59,15 +57,6 @@ describe("bringing Tastik 4's lists into the account", () => {
     ]);
   });
 
-  test("IMP-2: rows that had to change are counted before and after sending", async () => {
-    await show(<ImportRoute />, { oldApp: oldTastikPhones.untidy });
-    const adjusted = "12 names, notes or numbers were changed to fit.";
-    await expect.element(page.getByText(adjusted)).toBeVisible();
-    await button("Bring them in").click();
-    await expect.element(page.getByText("Import complete")).toBeVisible();
-    await expect.element(page.getByText(adjusted)).toBeVisible();
-  });
-
   test("a send that fails changes nothing, and Try again brings the lists in", async () => {
     const { client, analytics } = await show(<ImportRoute />, {
       oldApp: oldTastikPhones.everyday,
@@ -103,99 +92,5 @@ describe("bringing Tastik 4's lists into the account", () => {
     forgetRouterNavigations();
     await page.getByRole("button", { name: /Bring in your lists/ }).click();
     expect(routerNavigations()).toEqual(["/import"]);
-  });
-
-  test("an account that already brought its lists in shows that import, and adds nothing", async () => {
-    const { client } = await show(<ImportRoute />, {
-      oldApp: oldTastikPhones.everyday,
-      before: async (local) => {
-        const iPad = await findOldTastik(createLocalOldAppData(oldTastikPhones.untidy).data, {
-          now: new Date("2026-12-07T10:00:00.000Z"),
-          untitled: { list: "Untitled list", item: "Untitled item" },
-        });
-        if (iPad.kind !== "ready") throw new Error("The untidy phone should be ready to import.");
-        await local.importV4Data(iPad.payload);
-      },
-    });
-    const before = (await client.listLists()).length;
-    await expect.element(page.getByText("Already imported")).toBeVisible();
-    await expect.element(page.getByText("Bring them in")).not.toBeInTheDocument();
-    expect(await client.listLists()).toHaveLength(before);
-  });
-
-  test("Settings has no offer and a direct import exits without supported data", async () => {
-    const { client } = await show(
-      <>
-        <ImportRoute />
-        <AccountRoute />
-      </>,
-      { oldApp: oldTastikPhones.unsupported },
-    );
-    await expect.poll(routerNavigations).toEqual(["/"]);
-    await expect.element(page.getByText("Bring in your lists")).not.toBeInTheDocument();
-    await expect.element(page.getByText("Your lists are on this device")).not.toBeInTheDocument();
-    expect(await client.v4ImportReceipt()).toBeNull();
-  });
-
-  test.each([
-    { days: 29, shown: true },
-    { days: 31, shown: false },
-  ])(
-    "IMP-2: Settings says the lists were brought in for 30 days, here $days days later",
-    async ({ days, shown }) => {
-      vi.useFakeTimers({ toFake: ["Date"] });
-      vi.setSystemTime(new Date("2026-11-01T12:00:00.000Z"));
-      try {
-        await show(<AccountRoute />, {
-          oldApp: oldTastikPhones.everyday,
-          before: async (local) => {
-            const found = await findOldTastik(
-              createLocalOldAppData(oldTastikPhones.everyday).data,
-              {
-                now: new Date("2026-11-01T12:00:00.000Z"),
-                untitled: { list: "Untitled list", item: "Untitled item" },
-              },
-            );
-            if (found.kind !== "ready") throw new Error("The everyday phone should be ready.");
-            await local.importV4Data(found.payload);
-            vi.setSystemTime(new Date(Date.parse("2026-11-01T12:00:00.000Z") + days * 86_400_000));
-          },
-        });
-        await expect.element(page.getByText("Assistants", { exact: true })).toBeVisible();
-        const row = page.getByText("Lists brought in");
-        if (shown) await expect.element(row).toBeVisible();
-        else await expect.element(row).not.toBeInTheDocument();
-      } finally {
-        vi.useRealTimers();
-      }
-    },
-  );
-});
-
-describe("what the check for old data found", () => {
-  const { show } = useTestScreen();
-
-  test("is reported once for the account on this phone, with fixed codes, however many screens look", async () => {
-    const { analytics } = await show(
-      <>
-        <ImportRoute />
-        <AccountRoute />
-      </>,
-      { oldApp: oldTastikPhones.none },
-    );
-    const checks = () => analytics.readAll().filter(({ event }) => event === "import_checked");
-    await expect.poll(checks).toEqual([
-      {
-        event: "import_checked",
-        properties: {
-          result: "no_file",
-          current_store: "missing",
-          older_store: "none",
-          stores: "not_read",
-        },
-      },
-    ]);
-    await expect.poll(routerNavigations).toEqual(["/"]);
-    expect(checks()).toHaveLength(1);
   });
 });

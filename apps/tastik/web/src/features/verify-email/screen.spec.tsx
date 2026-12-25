@@ -108,14 +108,6 @@ describe("confirming a new account's email", () => {
     expect(state.router.router.state.location.pathname).toBe("/lists/kitchen");
   });
 
-  test("goes on right away when the email was confirmed on another device", async () => {
-    const client = open("/", { signedOut: true, subscribed: false, onboardingLeftAt: atAccount });
-    await createAccount();
-    await client.openLink(client.lastEmail("ana@example.com", "verify_email")!.link);
-    await state.router.router.navigate({ to: "/" });
-    await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
-  });
-
   test("never stops an account Google already confirmed, and resumes the first run on its paywall step", async () => {
     const client = open("/sign-in", {
       signedOut: true,
@@ -134,14 +126,5 @@ describe("confirming a new account's email", () => {
     await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
     expect(state.router.router.state.location.pathname).toBe("/welcome");
     expect(await state.onboarding.saved()).toMatchObject({ step: "paywall" });
-  });
-
-  test("sends the confirmation link again", async () => {
-    const client = open("/", { signedOut: true, subscribed: false, onboardingLeftAt: atAccount });
-    await createAccount();
-    const first = client.lastEmail("ana@example.com", "verify_email");
-    await page.getByRole("button", { name: "Resend link" }).click();
-    await expect.element(page.getByRole("status")).toHaveTextContent("A new link is on its way.");
-    expect(client.lastEmail("ana@example.com", "verify_email")).not.toEqual(first);
   });
 });

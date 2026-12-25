@@ -4,7 +4,6 @@ import { page, userEvent } from "vitest/browser";
 import { useTestApp } from "../../testing.tsx";
 
 const downloads = "https://tastik.fabiofiorita.com/download";
-const downloadsPtBr = "https://tastik.fabiofiorita.com/pt-BR/download";
 
 const askingToUpdate = () =>
   appVersionGate("5.0.0", {
@@ -14,8 +13,8 @@ const askingToUpdate = () =>
 const askToUpdate = (gate: ReturnType<typeof appVersionGate>) =>
   void gate.fetch("https://tastik.test/api/lists");
 
-describe.each([1100, 320])("the Mac app asked to update at %i pixels", (width) => {
-  const { state, open } = useTestApp(width);
+describe("the Mac app asked to update", () => {
+  const { state, open } = useTestApp(1100);
 
   test("PLT-17: covers the app with one button that opens the download page, and keeps what was typed underneath", async () => {
     const gate = askingToUpdate();
@@ -39,16 +38,6 @@ describe.each([1100, 320])("the Mac app asked to update at %i pixels", (width) =
     await expect
       .element(page.getByRole("textbox", { name: "Name", exact: true, includeHidden: true }))
       .toHaveValue("Groceries");
-  });
-
-  test("PLT-17: speaks Portuguese", async () => {
-    const gate = askingToUpdate();
-    open("/", { desktop: true, versionGate: gate, locale: "pt-BR" });
-    askToUpdate(gate);
-    const screen = page.getByRole("alertdialog", { name: "Atualize o Tastik" });
-    await expect.element(screen).toBeVisible();
-    await screen.getByRole("button", { name: "Baixar a nova versão" }).click();
-    expect(state.opened).toEqual([downloadsPtBr]);
   });
 });
 

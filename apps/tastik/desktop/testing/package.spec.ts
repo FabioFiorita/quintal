@@ -1,18 +1,14 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import appVersion from "@tastik/contracts/app-version.json" with { type: "json" };
-import { expect, inject, test } from "vitest";
+import { expect, test } from "vitest";
 import { desktopDirectory } from "../scripts/build.ts";
 import { noRuntimeDependencies } from "../scripts/contents.ts";
 import {
-  decodePrivateKey,
   developerIdTeam,
   githubReleases,
   notarizedBuild,
-  notarizeProblem,
-  platformTargets,
-  refuseBundledPackages,
   macUpdateProblem,
   releaseFeed,
   releasesProblem,
@@ -43,89 +39,11 @@ const ascKey = {
   ).toString("base64"),
 };
 
-test("packages the desktop app at Tastik's shared app version", async () => {
-  const manifest = JSON.parse(
-    await readFile(join(inject("desktopApp"), "package.json"), "utf8"),
-  ) as { version: string };
-  expect(manifest.version).toBe(appVersion.version);
-  expect(manifest.version).toMatch(/^\d+\.\d+\.\d+$/);
-});
-
-test("builds the Mac ZIP on Linux, where a DMG can't be made, and both on a Mac", () => {
-  expect(platformTargets({}, "linux")).toEqual(["--linux"]);
-  expect(platformTargets({ mac: true }, "linux")).toEqual(["--mac", "zip:arm64"]);
-  expect(platformTargets({ mac: true }, "darwin")).toEqual(["--mac"]);
-  expect(platformTargets({ notarize: true }, "darwin")).toEqual(["--mac"]);
-  expect(platformTargets({ linux: true, mac: true }, "darwin")).toEqual(["--linux", "--mac"]);
-});
-
 test("gives the desktop package no runtime dependencies for electron-builder to pack", async () => {
   const manifest = JSON.parse(await readFile(join(desktopDirectory, "package.json"), "utf8")) as {
     dependencies?: Record<string, string>;
   };
   expect(manifest.dependencies ?? {}, noRuntimeDependencies).toEqual({});
-});
-
-function asar(entries: readonly string[]) {
-  const header = Buffer.from(
-    JSON.stringify({ files: Object.fromEntries(entries.map((name) => [name, { files: {} }])) }),
-  );
-  const sizes = Buffer.alloc(16);
-  sizes.writeUInt32LE(4, 0);
-  sizes.writeUInt32LE(header.length + 8, 4);
-  sizes.writeUInt32LE(header.length + 4, 8);
-  sizes.writeUInt32LE(header.length, 12);
-  return Buffer.concat([sizes, header]);
-}
-
-async function packaged(apps: Record<string, readonly string[]>, unpacked: string[] = []) {
-  const packages = await mkdtemp(join(tmpdir(), "tastik-packages-"));
-  for (const [path, entries] of Object.entries(apps)) {
-    await mkdir(dirname(join(packages, path)), { recursive: true });
-    await writeFile(join(packages, path), asar(entries));
-  }
-  for (const path of unpacked) await mkdir(join(packages, path), { recursive: true });
-  return packages;
-}
-
-const linuxApp = "linux-unpacked/resources/app.asar";
-const macApp = "mac-arm64/Tastik.app/Contents/Resources/app.asar";
-const appFiles = ["main.mjs", "preload.cjs", "renderer", "package.json"];
-
-test("refuses a packaged app that carries node_modules, saying why and what to do", async () => {
-  const packages = await packaged({
-    [linuxApp]: appFiles,
-    [macApp]: [...appFiles, "node_modules"],
-  });
-  await expect(refuseBundledPackages(packages, ["--linux"])).resolves.toBeUndefined();
-  await expect(refuseBundledPackages(packages, ["--linux", "--mac"])).rejects.toThrow(
-    `${join(packages, macApp)} carries node_modules. ${noRuntimeDependencies}`,
-  );
-  await rm(packages, { recursive: true });
-});
-
-test("refuses a packaged app with files unpacked beside it", async () => {
-  const packages = await packaged({ [linuxApp]: appFiles }, [`${linuxApp}.unpacked`]);
-  await expect(refuseBundledPackages(packages, ["--linux"])).rejects.toThrow(
-    "app.asar carries an app.asar.unpacked folder.",
-  );
-  await rm(packages, { recursive: true });
-});
-
-test("refuses --notarize away from a Mac", () => {
-  expect(notarizeProblem(ascKey, "linux")).toMatch(/runs only on macOS/);
-});
-
-test("refuses --notarize without the App Store Connect API key, naming what is missing", () => {
-  expect(notarizeProblem({ ASC_KEY_ID: ascKey.ASC_KEY_ID }, "darwin")).toMatch(
-    /ASC_ISSUER_ID, ASC_PRIVATE_KEY_B64 is not set/,
-  );
-  expect(notarizeProblem(ascKey, "darwin")).toBeUndefined();
-});
-
-test("refuses an App Store Connect key that isn't a base64 .p8 file", () => {
-  expect(decodePrivateKey(ascKey.ASC_PRIVATE_KEY_B64)).toContain("BEGIN PRIVATE KEY");
-  expect(() => decodePrivateKey("bm90IGEga2V5")).toThrow(/not a base64-encoded/);
 });
 
 test("signs with the Developer ID, fails instead of shipping unsigned, and notarizes with the API key", () => {

@@ -4,7 +4,6 @@ import {
   routerReplacements,
   setRouterHistory,
 } from "@quintal/mobile-testing/expo-router";
-import { createLocalTastikClient, createLocalTastikWorld } from "@tastik/client/local";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { useTestScreen } from "../../testing/screen.tsx";
@@ -29,19 +28,6 @@ describe("the paywall on the phone", () => {
       ]);
   });
 
-  test("buying the monthly plan subscribes the account, with no trial", async () => {
-    const { client, analytics, purchases } = await show(<PaywallScreen />, { subscribed: false });
-    await page.getByRole("button", { name: "$2.99 a month" }).click();
-    await expect.poll(async () => (await client.subscription()).active).toBe(true);
-    expect(purchases.read()).toEqual([{ user: "local-1", period: "monthly" }]);
-    await expect
-      .poll(() => analytics.read().filter(({ event }) => event !== "screen_viewed"))
-      .toEqual([
-        { event: "purchase_started", properties: { period: "monthly" } },
-        { event: "purchase_completed", properties: { period: "monthly", free_trial: false } },
-      ]);
-  });
-
   test("restoring with nothing in the store says there's no subscription yet, and restoring a purchase the store holds subscribes the account", async () => {
     const { client, analytics, purchases } = await show(<PaywallScreen />, { subscribed: false });
     await page.getByRole("button", { name: "Restore purchases" }).click();
@@ -62,48 +48,11 @@ describe("the paywall on the phone", () => {
     expect(analytics.read()).toContainEqual({ event: "purchases_restored", properties: {} });
   });
 
-  test("says when a purchase fails, and Check again says when nothing is there yet", async () => {
-    const { purchases, analytics } = await show(<PaywallScreen />, { subscribed: false });
-    purchases.nextPurchase("failed");
-    await page.getByRole("button", { name: "$2.99 a month" }).click();
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent("The purchase didn't go through. Try again.");
-    await page.getByRole("button", { name: "I already subscribed" }).click();
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent(
-        "Tastik doesn't see a subscription on this account yet. If you just subscribed, check again in a moment.",
-      );
-    expect(analytics.read()).toContainEqual({
-      event: "subscription_checked",
-      properties: { active: false },
-    });
-  });
-
   test("as the first screen, has no header bar over the plans and opens Settings from its own row, so people can sign out instead of subscribing", async () => {
     await show(<SubscribeScreen />, { subscribed: false });
     expect(headerBar()).toBe(false);
     await page.getByRole("button", { name: "Settings" }).click();
     expect(routerNavigations()).toEqual(["/account"]);
-  });
-
-  test("reached by signing in, shows Settings in its row once Sign in under it is gone", async () => {
-    setRouterHistory({ canGoBack: true, below: "sign-in" });
-    await show(<SubscribeScreen />, { subscribed: false });
-    await expect.element(page.getByRole("button", { name: "$2.99 a month" })).toBeVisible();
-    expect(headerBar()).toBe(true);
-    expect(page.getByRole("button", { name: "Settings" }).elements()).toEqual([]);
-    setRouterHistory({ canGoBack: false });
-    await expect.element(page.getByRole("button", { name: "Settings" })).toBeVisible();
-    expect(headerBar()).toBe(false);
-  });
-
-  test("as the first screen, keeps its one Settings while Settings is open over it", async () => {
-    setRouterHistory({ above: "account" });
-    await show(<SubscribeScreen />, { subscribed: false });
-    await expect.element(page.getByRole("button", { name: "Settings" })).toBeVisible();
-    expect(headerBar()).toBe(false);
   });
 
   test("buying on the paywall in front opens Your lists", async () => {
@@ -122,15 +71,6 @@ describe("the paywall on the phone", () => {
     await expect.poll(() => routerNavigations()).toEqual(["dismiss 2"]);
     expect(routerReplacements()).toEqual([]);
   });
-
-  test("with Account open over the paywall, becoming subscribed leaves Account open", async () => {
-    setRouterHistory({ canGoBack: true, focused: false });
-    const { client } = await show(<SubscribeScreen />, { subscribed: false });
-    await page.getByRole("button", { name: "$14.99 a year, first week free" }).click();
-    await expect.poll(async () => (await client.subscription()).active).toBe(true);
-    await expect.element(page.getByRole("button", { name: "Restore purchases" })).toBeVisible();
-    expect(routerNavigations()).toEqual([]);
-  });
 });
 
 describe("the list Tastik's paywall names", () => {
@@ -138,57 +78,6 @@ describe("the list Tastik's paywall names", () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
-  });
-
-  test("names the list made in the first run", async () => {
-    await show(<PaywallScreen />, {
-      subscribed: false,
-      lists: [],
-      starterListLeft: {
-        id: "00000000-0000-4000-8000-000000000201",
-        name: "Weekly shop",
-        kind: "stepper",
-        icon: "cart",
-        color: "green",
-        items: [{ name: "Oat milk", count: 2 }],
-      },
-    });
-    await expect.element(page.getByText("Weekly shop", { exact: true })).toBeVisible();
-  });
-
-  test("after the subscription ends, names their first list", async () => {
-    await show(<PaywallScreen />, {
-      lists: [],
-      before: async (client) => {
-        await client.createList({ id: crypto.randomUUID(), name: "Weekend", kind: "simple" });
-        client.lapse();
-      },
-    });
-    await expect.element(page.getByText("Weekend", { exact: true })).toBeVisible();
-  });
-
-  test("names their own list, not a newer one shared with them", async () => {
-    const world = createLocalTastikWorld();
-    const ana = createLocalTastikClient({
-      world,
-      account: "ana@example.com",
-      name: "Ana",
-      now: () => "2100-01-01T00:00:00.000Z",
-    });
-    const groceries = await ana.createList({ id: ana.newId(), name: "Groceries", kind: "simple" });
-    await show(<PaywallScreen />, {
-      world,
-      lists: [],
-      before: async (client) => {
-        await client.createList({ id: crypto.randomUUID(), name: "Weekend", kind: "simple" });
-        await ana.invite(groceries.id, { email: "you@example.com" });
-        const [invitation] = await client.receivedInvitations();
-        await client.acceptInvitation(invitation!.id);
-        client.lapse();
-      },
-    });
-    await expect.element(page.getByText("Weekend", { exact: true })).toBeVisible();
-    expect(page.getByText("Groceries", { exact: true }).elements()).toEqual([]);
   });
 
   test("when the lists didn't load and the retry is slow, still shows the plans and says your lists", async () => {

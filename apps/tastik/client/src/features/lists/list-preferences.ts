@@ -10,7 +10,7 @@ export interface UpdateListPreferencesVariables {
   readonly changes: UpdateListPreferences;
 }
 
-export function updateListPreferencesMutationOptions(client: TastikClient) {
+function updateListPreferencesMutationOptions(client: TastikClient) {
   return mutationOptions({
     ...listChange,
     scope: { id: "tastik-list-preferences" },

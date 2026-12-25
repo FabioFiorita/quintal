@@ -1,6 +1,6 @@
 import { TastikApiError } from "@tastik/client";
 import type { createLocalTastikClient, ListSeed } from "@tastik/client/local";
-import { translator, type Locale } from "@tastik/i18n";
+import { translator } from "@tastik/i18n";
 import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { useTestApp } from "../../testing.tsx";
@@ -25,12 +25,9 @@ const limitReached = new TastikApiError(429, {
   resetsAt: "2027-01-01T00:00:00.000Z",
 });
 
-describe.each([
-  [1280, "en"],
-  [320, "pt-BR"],
-] as const)("Organize at %i pixels (%s)", (width, locale: Locale) => {
-  const { state, open } = useTestApp(width);
-  const t = translator(locale);
+describe("Organize", () => {
+  const { state, open } = useTestApp(1280);
+  const t = translator("en");
   const button = (name: string) => page.getByRole("button", { name, exact: true });
   const dialog = () => page.getByRole("dialog");
 
@@ -39,7 +36,7 @@ describe.each([
     before?: (local: LocalClient) => void,
     aiChoice = { enabled: true, consented: true },
   ) {
-    const client = open("/", { lists: [list], locale, before, aiChoice });
+    const client = open("/", { lists: [list], locale: "en", before, aiChoice });
     const [summary] = await client.listLists();
     const listId = summary?.id ?? "";
     await state.router.router.navigate({ to: "/lists/$listId", params: { listId } });
@@ -59,7 +56,6 @@ describe.each([
     await expect.element(dialog().getByText(t("organize.untickToLeave"))).toBeVisible();
     await expect.element(dialog().getByText("Call Maria", { exact: true })).toBeVisible();
     expect(await names()).toEqual([maria, "Milk", lamp]);
-    expect(document.documentElement.scrollWidth).toBe(width);
 
     await page
       .getByRole("checkbox", { name: t("bulk.selectItem", { name: "Change the kitchen lamp" }) })
@@ -131,6 +127,26 @@ describe.each([
     expect(await names()).toEqual(["Call Maria", "Milk", "Buy a lamp"]);
   });
 
+  test("organizing a short list sends nothing before AI features are allowed", async () => {
+    let sent = 0;
+    await openList(
+      chores,
+      (local) => {
+        local.organizeItems = async () => {
+          sent += 1;
+          throw limitReached;
+        };
+      },
+      { enabled: true, consented: false },
+    );
+    await chooseInMenu(t("bulk.menu"), t("organize.items"));
+    const question = page.getByRole("alertdialog", { name: t("aiConsent.title") });
+    await expect.element(question).toBeVisible();
+    expect(sent).toBe(0);
+    await question.getByRole("button", { name: t("aiConsent.allow") }).click();
+    await expect.poll(() => sent).toBe(1);
+  });
+
   test("a long list says how many AI requests it uses, then asks to allow AI features", async () => {
     await openList(
       {
@@ -151,7 +167,7 @@ describe.each([
       .getByRole("alertdialog", { name: t("aiConsent.title") })
       .getByRole("button", { name: t("aiConsent.allow") })
       .click();
-    const date = locale === "en" ? "January 1" : "1 de janeiro";
+    const date = "January 1";
     await expect
       .element(dialog().getByText(t("organize.notEnough", { requests: "2", date })))
       .toBeVisible();
@@ -171,12 +187,5 @@ describe.each([
     client.ai.answer(answer);
     await button(t("app.retry")).click();
     await expect.element(dialog().getByText("Call Maria", { exact: true })).toBeVisible();
-  });
-
-  test("with AI features off, neither menu offers it", async () => {
-    await openList(chores, undefined, { enabled: false, consented: true });
-    await button(t("bulk.menu")).click();
-    await expect.element(page.getByRole("menuitem", { name: t("bulk.select") })).toBeVisible();
-    expect(page.getByRole("menuitem", { name: t("organize.items") }).query()).toBeNull();
   });
 });

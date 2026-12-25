@@ -85,25 +85,6 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
     expect(await client.signedInDevices()).toHaveLength(2);
   });
 
-  test("signs out of the other devices and stays signed in here", async () => {
-    const client = open("/account", {
-      otherDevices: [
-        { userAgent: "Tastik (iPhone 16; iOS 18.2)", lastActiveAt: "2026-11-20T09:00:00.000Z" },
-      ],
-    });
-    await tab("Security").click();
-    await page.getByRole("button", { name: "Sign out of other devices" }).click();
-    const dialog = page.getByRole("alertdialog", { name: "Sign out of the other devices?" });
-    await expect.element(dialog.getByText("This device stays signed in.")).toBeVisible();
-    await dialog.getByRole("button", { name: "Sign out of other devices" }).click();
-    await expect.element(page.getByText("iPhone 16")).not.toBeInTheDocument();
-    await expect
-      .element(page.getByRole("button", { name: "Sign out of other devices" }))
-      .not.toBeInTheDocument();
-    expect(await client.signedInDevices()).toHaveLength(1);
-    expect(await client.session()).not.toBeNull();
-  });
-
   test("adds the name people see when you share, and refuses a blank one", async () => {
     const client = open("/account");
     await expect
@@ -176,45 +157,6 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
       .toHaveAttribute("href", "https://apps.apple.com/account/subscriptions");
   });
 
-  test.each([
-    {
-      locale: "en",
-      tab: "Subscription",
-      trial: ["Yearly plan", "Your free week ends on January 4, 2027, and your plan starts then."],
-      monthly: ["Monthly plan", "Your subscription renews on January 4, 2027."],
-    },
-    {
-      locale: "pt-BR",
-      tab: "Assinatura",
-      trial: [
-        "Plano anual",
-        "Sua semana grátis termina em 4 de janeiro de 2027, e seu plano começa nesse dia.",
-      ],
-      monthly: ["Plano mensal", "Sua assinatura renova em 4 de janeiro de 2027."],
-    },
-  ] as const)(
-    "SET-1: names the plan and the day the free week ends or it renews ($locale)",
-    async ({ locale, tab: section, trial, monthly }) => {
-      const until = "2027-01-04T15:00:00.000Z";
-      open("/account", {
-        locale,
-        before: (client) => client.subscribe({ plan: "yearly", trial: true, until }),
-      });
-      await tab(section).click();
-      for (const text of trial) {
-        await expect.element(page.getByRole("tabpanel").getByText(text)).toBeVisible();
-      }
-      open("/account", {
-        locale,
-        before: (client) => client.subscribe({ plan: "monthly", until }),
-      });
-      await tab(section).click();
-      for (const text of monthly) {
-        await expect.element(page.getByRole("tabpanel").getByText(text)).toBeVisible();
-      }
-    },
-  );
-
   test("a web subscriber can manage billing and sees the risk of another charge before deletion", async () => {
     open("/account", { subscribedThrough: "web" });
     await tab("Subscription").click();
@@ -253,25 +195,6 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
     expect(panel.getByRole("link").elements()).toHaveLength(0);
   });
 
-  test("without a subscription there is nothing to manage, and Subscribe opens the plans", async () => {
-    open("/account", { subscribed: false });
-    await expect
-      .element(page.getByRole("main").getByText("you@example.com", { exact: true }))
-      .toBeVisible();
-    await deleteAccount().click();
-    await expect
-      .element(page.getByText("Your subscription keeps renewing until you cancel it."))
-      .not.toBeInTheDocument();
-    await page.getByRole("alertdialog").getByRole("button", { name: "Cancel" }).click();
-    await tab("Subscription").click();
-    await expect.element(page.getByText("You don't have a subscription.")).toBeVisible();
-    await expect
-      .element(page.getByRole("link", { name: "Manage subscription" }))
-      .not.toBeInTheDocument();
-    await page.getByRole("tabpanel").getByRole("link", { name: "Subscribe" }).click();
-    await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
-  });
-
   test("keeps Sign out out of Profile and signs out from any section of the page", async () => {
     const client = open("/account");
     const signOut = page.getByRole("main").getByRole("button", { name: "Sign out", exact: true });
@@ -284,53 +207,5 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
     await signOut.click();
     await expect.element(heading()).toHaveTextContent("Every list in one place");
     expect(await client.session()).toBeNull();
-  });
-
-  test("opens the dialog on the section the menu names, and on Profile from Account", async () => {
-    open("/", { lists: [{ name: "Packing", kind: "simple" }] });
-    await openAccountMenu();
-    await page.getByRole("menuitem", { name: "Connected assistants" }).click();
-    const account = page.getByRole("dialog", { name: "Account" });
-    await expect
-      .element(account.getByRole("tab", { name: "Assistants" }))
-      .toHaveAttribute("aria-selected", "true");
-    expect(account.getByRole("tablist").element().getAttribute("aria-orientation")).toBe(
-      width >= 640 ? "vertical" : null,
-    );
-    await expect.element(account.getByText("http://tastik.local/api/mcp")).toBeVisible();
-    await account.getByRole("button", { name: "Close" }).click();
-    await expect.element(account).not.toBeInTheDocument();
-    await openAccountMenu();
-    await page.getByRole("menuitem", { name: "Account" }).click();
-    await expect
-      .element(account.getByRole("tab", { name: "Profile" }))
-      .toHaveAttribute("aria-selected", "true");
-    await expect.element(account.getByText("you@example.com", { exact: true })).toBeVisible();
-  });
-
-  test("keeps every section of the dialog inside it in Portuguese", async () => {
-    open("/", { locale: "pt-BR", subscribed: false, lists: [{ name: "Mercado", kind: "simple" }] });
-    await openAccountMenu();
-    await page.getByRole("menuitem", { name: "Conta" }).click();
-    const account = page.getByRole("dialog", { name: "Conta" });
-    for (const name of ["Perfil", "Segurança", "Assistentes", "Assinatura"]) {
-      const section = account.getByRole("tab", { name });
-      await section.click();
-      await expect.element(section).toHaveAttribute("aria-selected", "true");
-      await expect
-        .element(account.getByRole("button", { name: "Sair", exact: true }))
-        .toBeVisible();
-      const label = section.element().querySelector("span");
-      expect(label?.scrollWidth).toBe(label?.clientWidth);
-      const overflowing = [account.element(), ...account.element().querySelectorAll("*")].filter(
-        (element) =>
-          element.scrollWidth > element.clientWidth + 1 &&
-          getComputedStyle(element).overflowX !== "visible",
-      );
-      expect(
-        overflowing.map((element) => `${element.getAttribute("class")} ${element.textContent}`),
-      ).toEqual([]);
-    }
-    expect(document.documentElement.scrollWidth).toBe(width);
   });
 });

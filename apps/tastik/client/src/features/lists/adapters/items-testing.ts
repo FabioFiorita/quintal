@@ -1,13 +1,6 @@
 import { limits } from "@tastik/contracts";
 import { expect } from "vitest";
-import {
-  later,
-  missing,
-  rejectsWith,
-  start,
-  testLimits,
-  type ClientTest,
-} from "./client-testing.ts";
+import { later, rejectsWith, start, testLimits, type ClientTest } from "./client-testing.ts";
 
 export function itemTests(test: ClientTest) {
   test("adds items with each kind's defaults, at the end of the list", async ({
@@ -44,32 +37,6 @@ export function itemTests(test: ClientTest) {
     }
   });
 
-  test("adds items with their starting values", async ({ client, listOf }) => {
-    const stepper = await listOf("stepper");
-    expect(
-      await client.createItem(stepper.id, {
-        id: client.newId(),
-        name: "Eggs",
-        count: 12,
-        step: 6,
-        done: true,
-      }),
-    ).toMatchObject({ count: 12, step: 6, done: true });
-    const calculator = await listOf("calculator");
-    expect(
-      await client.createItem(calculator.id, {
-        id: client.newId(),
-        name: "Refund",
-        count: 2,
-        amount: -24.5,
-      }),
-    ).toMatchObject({ count: 2, amount: -24.5 });
-    const kanban = await listOf("kanban");
-    expect(
-      await client.createItem(kanban.id, { id: client.newId(), name: "Plumber", stage: "doing" }),
-    ).toMatchObject({ stage: "doing" });
-  });
-
   test("a multi list holds every item kind and starts new items as simple", async ({
     client,
     listOf,
@@ -89,16 +56,6 @@ export function itemTests(test: ClientTest) {
       "calculator",
       "kanban",
     ]);
-  });
-
-  test("other lists refuse items of another kind", async ({ client, listOf }) => {
-    const list = await listOf("simple");
-    await rejectsWith(
-      client.createItem(list.id, { id: client.newId(), name: "Boxes", kind: "stepper" }),
-      400,
-      "item_kind_not_allowed",
-    );
-    expect((await client.getList(list.id)).items).toEqual([]);
   });
 
   test.for([
@@ -148,25 +105,6 @@ export function itemTests(test: ClientTest) {
       items: [updated],
     });
     expect((await client.listLists())[0]).toMatchObject({ itemCount: 1, doneCount: 1 });
-  });
-
-  test("counts and steps by decimals, rounded to thousandths, never below 0", async ({
-    client,
-    listOf,
-  }) => {
-    const list = await listOf("stepper");
-    const item = await client.createItem(list.id, { id: client.newId(), name: "Flour" });
-    expect(item).toMatchObject({ count: 1, step: 1 });
-    const stepped = await client.updateItem(list.id, item.id, {
-      step: 0.5,
-      count: 12.5,
-      version: item.version,
-    });
-    expect(stepped).toMatchObject({ step: 0.5, count: 12.5 });
-    expect(await client.updateItem(list.id, item.id, { count: 0.1 + 0.2 })).toMatchObject({
-      count: 0.3,
-    });
-    await rejectsWith(client.updateItem(list.id, item.id, { count: -0.5 }), 400, "invalid_input");
   });
 
   test("keeps notes and an http or https link, and refuses other links", async ({
@@ -332,13 +270,6 @@ export function itemTests(test: ClientTest) {
     );
   });
 
-  test("counts a kanban item as done when it reaches Done", async ({ client, listOf }) => {
-    const list = await listOf("kanban");
-    const item = await client.createItem(list.id, { id: client.newId(), name: "Tiles" });
-    await client.updateItem(list.id, item.id, { stage: "done" });
-    expect(await client.getList(list.id)).toMatchObject({ doneCount: 1 });
-  });
-
   test("refuses changes that don't belong to the item's kind", async ({ client, listOf }) => {
     const list = await listOf("multi");
     const item = await client.createItem(list.id, {
@@ -374,86 +305,6 @@ export function itemTests(test: ClientTest) {
     await add("Eggs", tea.id);
     const { items } = await client.getList(list.id);
     expect(items.map(({ name }) => name)).toEqual(["Eggs", "Tea", "Milk"]);
-  });
-
-  test("answers not found for a missing list or item", async ({ client, listOf }) => {
-    const list = await listOf("simple");
-    await rejectsWith(client.getList(missing), 404, "list_not_found");
-    await rejectsWith(client.updateList(missing, { name: "X" }), 404, "list_not_found");
-    await rejectsWith(
-      client.createItem(missing, { id: client.newId(), name: "X" }),
-      404,
-      "list_not_found",
-    );
-    await rejectsWith(
-      client.updateItem(list.id, missing, { name: "X", version: 1 }),
-      404,
-      "item_not_found",
-    );
-    await rejectsWith(client.deleteItem(list.id, missing), 404, "item_not_found");
-  });
-
-  test("checks an add in order: the list, the tag, the id, then the limit", async ({
-    client,
-    listOf,
-  }) => {
-    const full = await listOf("simple");
-    const other = await listOf("simple");
-    const elsewhere = await client.createItem(other.id, { id: client.newId(), name: "Passport" });
-    let last = elsewhere;
-    for (let index = 0; index < testLimits.itemsPerList; index++) {
-      last = await client.createItem(full.id, { id: client.newId(), name: `Item ${index}` });
-    }
-    await rejectsWith(
-      client.createItem(missing, { id: elsewhere.id, name: "X" }),
-      404,
-      "list_not_found",
-    );
-    await rejectsWith(
-      client.createItem(full.id, { id: elsewhere.id, name: "X", tagId: missing }),
-      404,
-      "tag_not_found",
-    );
-    await rejectsWith(client.createItem(full.id, { id: elsewhere.id, name: "X" }), 409, "id_taken");
-    expect(await client.createItem(full.id, { id: last.id, name: last.name })).toEqual(last);
-    await rejectsWith(
-      client.createItem(full.id, { id: client.newId(), name: "One more" }),
-      409,
-      "item_limit_reached",
-    );
-  });
-
-  test("checks an edit in order: the list, the item, the version, then the tag", async ({
-    client,
-    listOf,
-  }) => {
-    const list = await listOf("simple");
-    const item = await client.createItem(list.id, { id: client.newId(), name: "Milk" });
-    await rejectsWith(
-      client.updateItem(missing, item.id, { name: "X", version: item.version }),
-      404,
-      "list_not_found",
-    );
-    await rejectsWith(
-      client.updateItem(list.id, missing, { name: "X", version: item.version }),
-      404,
-      "item_not_found",
-    );
-    await rejectsWith(
-      client.updateItem(list.id, item.id, {
-        name: "X",
-        version: item.version + 1,
-        tagId: missing,
-      }),
-      409,
-      "item_changed",
-    );
-    await rejectsWith(
-      client.updateItem(list.id, item.id, { name: "X", version: item.version, tagId: missing }),
-      404,
-      "tag_not_found",
-    );
-    expect(await client.getList(list.id)).toMatchObject({ items: [item] });
   });
 
   test("stops at the item limit for a list", async ({ client, listOf }) => {

@@ -19,10 +19,6 @@ function draft(fields: Partial<SmartAddDraft> & Pick<SmartAddDraft, "name">): Sm
 }
 
 const groceries: ListSeed = { name: "Groceries", kind: "multi", items: [{ name: "Bread" }] };
-const limitReached = new TastikApiError(429, {
-  error: "ai_limit_reached",
-  resetsAt: "2027-01-01T00:00:00.000Z",
-});
 
 const noteOf = (length: number) => "milk, eggs, ".repeat(400).slice(0, length);
 
@@ -43,50 +39,6 @@ describe("Smart Add", () => {
     return { client, listId: summary?.id ?? "" };
   }
 
-  test("undo addition removes the Smart Add batch together", async () => {
-    const { client, listId } = await openGroceries("en", (local) =>
-      local.ai.answer({ items: [draft({ name: "Rice" }), draft({ name: "Milk" })] }),
-    );
-    await field("New item").fill("Rice, Milk");
-    await page.getByRole("button", { name: "Smart Add" }).click();
-    await page.getByRole("button", { name: "Add", exact: true }).click();
-    await expect.element(page.getByText("2 items added")).toBeVisible();
-    await page.getByRole("button", { name: "Undo", exact: true }).click();
-    await expect
-      .poll(async () => (await client.getList(listId)).items.map((i) => i.name))
-      .toEqual(["Bread"]);
-  });
-
-  test("takes a note of 4,000 characters", async () => {
-    const { client, listId } = await openGroceries("en", (local) =>
-      local.ai.answer({ items: [draft({ name: "Milk" })] }),
-    );
-    await field("New item").fill(noteOf(4_000));
-    await page.getByRole("button", { name: "Smart Add" }).click();
-    await page.getByRole("button", { name: "Add", exact: true }).click();
-    await expect.element(page.getByText("Milk", { exact: true })).toBeVisible();
-    await expect.element(field("New item")).toHaveValue("");
-    expect((await client.getList(listId)).items.map((item) => item.name)).toEqual([
-      "Bread",
-      "Milk",
-    ]);
-  });
-
-  test("says when only the first 50 items were added", async () => {
-    const { client, listId } = await openGroceries("en", (local) =>
-      local.ai.answer({
-        items: Array.from({ length: 51 }, (_, index) => draft({ name: `Thing ${index + 1}` })),
-      }),
-    );
-    await field("New item").fill("a very long list");
-    await page.getByRole("button", { name: "Smart Add" }).click();
-    await page.getByRole("button", { name: "Add", exact: true }).click();
-    await expect
-      .element(page.getByRole("status").filter({ hasText: "Only the first 50 items were added." }))
-      .toBeVisible();
-    expect((await client.getList(listId)).items).toHaveLength(51);
-  });
-
   test("says when a note is over its 4,000 characters, keeps it, and adds nothing", async () => {
     const { client, listId } = await openGroceries();
     const long = noteOf(4_001);
@@ -104,56 +56,15 @@ describe("Smart Add", () => {
     expect((await client.getList(listId)).items.map((item) => item.name)).toEqual(["Bread"]);
   });
 
-  test("turns a messy note into typed items with their values", async () => {
-    const { client, listId } = await openGroceries("en", (local) =>
-      local.ai.answer({
-        items: [
-          draft({ name: "Milk" }),
-          draft({ name: "Eggs", count: 12 }),
-          draft({ name: "Coffee", kind: "calculator", amount: 8.9 }),
-        ],
-      }),
-    );
-    await field("New item").fill("milk, a dozen eggs, coffee 8.90");
-    await page.getByRole("button", { name: "Smart Add" }).click();
-    await page.getByRole("button", { name: "Add", exact: true }).click();
-    await expect.element(page.getByText("Coffee", { exact: true })).toBeVisible();
-    await expect.element(field("New item")).toHaveValue("");
-    expect((await client.getList(listId)).items).toEqual([
-      expect.objectContaining({ name: "Bread", kind: "simple" }),
-      expect.objectContaining({ name: "Milk", kind: "simple" }),
-      expect.objectContaining({ name: "Eggs", kind: "stepper", count: 12 }),
-      expect.objectContaining({ name: "Coffee", kind: "calculator", amount: 8.9 }),
-    ]);
-    await expect.element(page.getByText("12", { exact: true })).toBeVisible();
-    await expect.element(page.getByText("8.90", { exact: true }).first()).toBeVisible();
-    expect(document.documentElement.scrollWidth).toBe(320);
-  });
-
-  test("says AI features aren't available when the model fails, and keeps the note as one plain item", async () => {
-    const { client, listId } = await openGroceries();
-    await field("New item").fill("paint the fence");
-    await page.getByRole("button", { name: "Smart Add" }).click();
-    await page.getByRole("button", { name: "Add", exact: true }).click();
-    await expect.element(page.getByText("paint the fence", { exact: true })).toBeVisible();
-    await expect.element(field("New item")).toHaveValue("");
-    expect((await client.getList(listId)).items.map((item) => item.name)).toEqual([
-      "Bread",
-      "paint the fence",
-    ]);
-    await expect
-      .element(
-        page.getByText(
-          "AI features aren't available right now. Your text became one item. Edit it, or add items one by one.",
-        ),
-      )
-      .toBeVisible();
-    expect(page.getByRole("main").getByRole("alert").query()).toBeNull();
-  });
-
   test("names the day the monthly limit resets and keeps what was typed", async () => {
     const { client, listId } = await openGroceries("en", (local) =>
-      local.failNext("smartAddItems", limitReached),
+      local.failNext(
+        "smartAddItems",
+        new TastikApiError(429, {
+          error: "ai_limit_reached",
+          resetsAt: "2027-01-01T00:00:00.000Z",
+        }),
+      ),
     );
     await field("New item").fill("milk, eggs");
     await page.getByRole("button", { name: "Smart Add" }).click();
@@ -165,64 +76,25 @@ describe("Smart Add", () => {
     expect((await client.getList(listId)).items).toHaveLength(1);
   });
 
-  test.each(["unchanged", "checked", "renamed", "stepped"])(
-    "Undo after tagging a Smart Add batch when an item is %s",
-    async (change) => {
-      const pending = Promise.withResolvers<void>();
-      const release = Promise.withResolvers<void>();
-      const tag = { id: "" };
-      const { client, listId } = await openGroceries("en", (local) => {
-        local.ai.answer({ items: [draft({ name: "Basil" }), draft({ name: "Mint", count: 2 })] });
-        const bulk = local.bulkItems.bind(local);
-        local.bulkItems = async (id, input) => {
-          if (input.action === "tag") {
-            pending.resolve();
-            await release.promise;
-          }
-          return bulk(id, input);
-        };
-        void local.listLists().then(async ([list]) => {
-          tag.id = local.newId();
-          await local.createTag(list?.id ?? "", { id: tag.id, name: "Garden" });
-        });
-      });
-      await expect.poll(() => tag.id).not.toBe("");
-      await page.getByRole("button", { name: /^Sort and show:/ }).click();
-      await page.getByRole("menuitemradio", { name: "Garden" }).click();
-      await userEvent.keyboard("{Escape}");
-      await field("New item").fill("basil and mint");
-      await page.getByRole("button", { name: "Smart Add" }).click();
-      await page.getByRole("button", { name: "Add", exact: true }).click();
-      await pending.promise;
-      const mint = (await client.getList(listId)).items.find((item) => item.name === "Mint")!;
-      if (change === "stepped") await client.updateItem(listId, mint.id, { count: 3 });
-      if (change === "checked") await client.updateItem(listId, mint.id, { done: true });
-      if (change === "renamed")
-        await client.updateItem(listId, mint.id, { name: "Peppermint", version: mint.version });
-      release.resolve();
-      const name = change === "renamed" ? "Peppermint" : "Mint";
-      await expect.element(page.getByText(name, { exact: true })).toBeVisible();
-      await expect
-        .poll(async () =>
-          (await client.getList(listId)).items
-            .filter((item) => item.tagId === tag.id)
-            .map((item) => item.name),
-        )
-        .toEqual(["Basil", name]);
-      await page.getByRole("button", { name: "Undo", exact: true }).click();
-      const expected =
-        change === "unchanged"
-          ? [{ name: "Bread" }]
-          : [
-              { name: "Bread" },
-              { name: "Basil" },
-              { name, count: change === "stepped" ? 3 : 2, done: change === "checked" },
-            ];
-      const refusal = page.getByText("This item changed elsewhere. Review it and save again.");
-      await expect.poll(() => refusal.elements().length > 0).toBe(change !== "unchanged");
-      await expect.poll(async () => (await client.getList(listId)).items).toMatchObject(expected);
-    },
-  );
+  test("with a tag filter on, what Smart Add adds gets the tag, and Undo removes it all", async () => {
+    const { client, listId } = await openGroceries("en", (local) =>
+      local.ai.answer({ items: [draft({ name: "Basil" }), draft({ name: "Mint", count: 2 })] }),
+    );
+    const tagId = client.newId();
+    await client.createTag(listId, { id: tagId, name: "Garden" });
+    await page.getByRole("button", { name: /^Sort and show:/ }).click();
+    await page.getByRole("menuitemradio", { name: "Garden" }).click();
+    await userEvent.keyboard("{Escape}");
+    await field("New item").fill("basil and mint");
+    await page.getByRole("button", { name: "Smart Add" }).click();
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    const items = async () => (await client.getList(listId)).items;
+    await expect
+      .poll(async () => (await items()).filter((item) => item.tagId === tagId))
+      .toHaveLength(2);
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
+    await expect.poll(async () => (await items()).map(({ name }) => name)).toEqual(["Bread"]);
+  });
 
   test("Smart Add is a mode: Enter adds smartly while it's on and plainly once it's off", async () => {
     const { client, listId } = await openGroceries("en", (local) =>

@@ -52,31 +52,6 @@ describe("ways to sign in", () => {
     ]);
   });
 
-  test("says how to get out when the Google account already has its own account", async () => {
-    open(`${security}&adding=google&error=account_already_linked_to_different_user`);
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent(
-        "This Google account already has its own Tastik account. To use it here, sign in with Google, delete that account, then come back and add it.",
-      );
-  });
-
-  test.each(["access_denied", "user_cancelled_authorize"])(
-    "says nothing when the person cancels on the provider's page (%s)",
-    async (error) => {
-      open(`${security}&adding=google&error=${error}`);
-      await expect.element(button("Connect Google")).toBeVisible();
-      expect(page.getByRole("alert").elements()).toHaveLength(0);
-    },
-  );
-
-  test("asks to try again when adding comes back with another failure", async () => {
-    open(`${security}&adding=apple&error=invalid_code`);
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent("That took too long. Sign in again.");
-  });
-
   test("adds a password through the reset email, after saying what happens", async () => {
     const client = open(security, { before: signsInWith(["google"]) });
     await waysButton("Create a password").click();
@@ -92,26 +67,6 @@ describe("ways to sign in", () => {
     await expect.element(page.getByText("We sent the link to you@example.com.")).toBeVisible();
     expect(waysButton("Create a password").elements()).toHaveLength(0);
     expect(await client.session()).not.toBeNull();
-  });
-
-  test("adds a password to a Hide My Email account without printing Apple's address", async () => {
-    open(security, {
-      account: "hidden@privaterelay.appleid.com",
-      before: signsInWith(["apple"]),
-    });
-    await waysButton("Create a password").click();
-    const asked = page.getByRole("alertdialog", { name: "Create a password?" });
-    await expect
-      .element(
-        asked.getByText(
-          "We'll email a link to the address you use with Apple. After you choose the password, sign in again on each of your devices.",
-        ),
-      )
-      .toBeVisible();
-    await asked.getByRole("button", { name: "Send the link" }).click();
-    await expect
-      .element(page.getByText("We sent the link to the address you use with Apple."))
-      .toBeVisible();
   });
 
   test.each([

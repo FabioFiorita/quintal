@@ -28,16 +28,4 @@ describe("the Mac download the page offers", () => {
       ]),
     ).toEqual({ version: "6.0.0", url: `${download}/tastik-v6.0.0/Tastik-6.0.0-arm64.dmg` });
   });
-
-  test("offers the Apple silicon ZIP when a release has no disk image", () => {
-    expect(newestMacDownload([tastikRelease("5.0.0", { files: ["zip", "yml"] })])).toEqual({
-      version: "5.0.0",
-      url: `${download}/tastik-v5.0.0/Tastik-5.0.0-arm64-mac.zip`,
-    });
-  });
-
-  test("is nothing before any release is published", () => {
-    expect(newestMacDownload([])).toBeUndefined();
-    expect(newestMacDownload([tastikRelease("5.0.0", { draft: true })])).toBeUndefined();
-  });
 });

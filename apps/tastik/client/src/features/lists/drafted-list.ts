@@ -5,7 +5,7 @@ import type { TastikClient } from "../../client.ts";
 import { useTastikClient } from "../../provider.ts";
 import { listKey, newListChange, settleCachedLists, summaryOf, withListAdded } from "./keys.ts";
 
-export function createDraftedListMutationOptions(client: TastikClient) {
+function createDraftedListMutationOptions(client: TastikClient) {
   return mutationOptions({
     ...newListChange,
     mutationFn: (input: CreateDraftedList) => client.createDraftedList(input),

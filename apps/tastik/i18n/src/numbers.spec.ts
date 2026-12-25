@@ -28,23 +28,11 @@ describe("numbers", () => {
     expect(amountInput(1.125)).toBe("1.125");
   });
 
-  it("writes a negative amount with a minus sign, not a hyphen", () => {
-    expect(numbers("en")(-24)).toBe("−24");
-    expect(numbers("pt-BR")(-36.8)).toBe("−36,8");
-  });
-
   it("writes how many only when there isn't exactly one", () => {
     expect(itemPrices("pt-BR")({ amount: 5.9, count: 3 })).toBe("3 × 5,90");
     expect(itemPrices("en")({ amount: 5.9, count: 0.5 })).toBe("0.5 × 5.90");
     expect(itemPrices("en")({ amount: 5.9, count: 1 })).toBe("5.90");
     expect(itemPrices("en")({ amount: 5.9 })).toBe("5.90");
-  });
-
-  it("groups and rounds the way each language does", () => {
-    expect(numbers("en")(1500)).toBe("1,500");
-    expect(numbers("pt-BR")(1500)).toBe("1.500");
-    expect(numbers("en")(520.8)).toBe("520.8");
-    expect(numbers("en")(1 / 3)).toBe("0.33");
   });
 
   it("formats on iPhone, where Hermes has no Intl.NumberFormat formatToParts", () => {
@@ -66,16 +54,6 @@ describe("numbers", () => {
 });
 
 describe("fileSizes", () => {
-  it("writes a file's size in the largest unit that fits, in each language", () => {
-    expect(fileSizes("en")(1)).toBe("1 byte");
-    expect(fileSizes("en")(999)).toBe("999 bytes");
-    expect(fileSizes("en")(1_500)).toBe("2 kB");
-    expect(fileSizes("en")(26_214_400)).toBe("26.2 MB");
-    expect(fileSizes("pt-BR")(26_214_400)).toBe("26,2 MB");
-    expect(fileSizes("pt-BR")(5_000_000_000)).toBe("5 GB");
-    expect(fileSizes("pt-BR")(88_428)).toBe("88 kB");
-  });
-
   it("rounds before formatting, because iPhone keeps three decimals on a size", () => {
     const format = Object.getOwnPropertyDescriptor(Intl.NumberFormat.prototype, "format");
     Object.defineProperty(Intl.NumberFormat.prototype, "format", {

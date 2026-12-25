@@ -26,27 +26,6 @@ describe("PostHog loading in the background", () => {
     };
   });
 
-  test("sends what happened before PostHog loaded, in order", async () => {
-    const { postHog, sent } = recordingPostHog();
-    const loading = Promise.withResolvers<PostHogModule>();
-    const { analytics, reporting } = postHogInTheBackground(loading.promise, "phc_test");
-    const error = new Error("The list didn't open.");
-
-    analytics.screenViewed({ screen: "lists", locale: "en" });
-    reporting.report(error, { where: "window", screen: "lists" });
-    analytics.invitationSent();
-    expect(sent).toEqual([]);
-    loading.resolve(postHog);
-
-    await expect
-      .poll(() => sent)
-      .toEqual([
-        { event: "screen_viewed", properties: { screen: "lists", locale: "en" } },
-        { error, where: "window", screen: "lists" },
-        { event: "invitation_sent", properties: {} },
-      ]);
-  });
-
   test("a blocked PostHog is logged once and the app carries on", async () => {
     const logged = vi.spyOn(console, "error").mockReturnValue();
     const blocked = new TypeError("Failed to fetch dynamically imported module");

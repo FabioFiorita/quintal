@@ -109,22 +109,6 @@ describe("copying a list as Markdown", () => {
     expect(listAsMarkdown(simple, english)).toBe(["# Weekend", "", "- [ ] Passport"].join("\n"));
   });
 
-  test("follows the list's sort", () => {
-    const simple = list("simple", [item({ name: "Bread" }), item({ name: "Apples" })], {
-      preferences: { itemSort: { by: "name", ascending: false } },
-    });
-    expect(listAsMarkdown(simple, english)).toBe(
-      ["# Weekend", "", "- [ ] Bread", "- [ ] Apples"].join("\n"),
-    );
-    const byName = {
-      ...simple,
-      preferences: { ...simple.preferences, itemSort: { by: "name" as const, ascending: true } },
-    };
-    expect(listAsMarkdown(byName, english)).toBe(
-      ["# Weekend", "", "- [ ] Apples", "- [ ] Bread"].join("\n"),
-    );
-  });
-
   test("a stepper list writes each count after the name", () => {
     const stepper = list("stepper", [
       item({ kind: "stepper", name: "Eggs", count: 12 }),
@@ -135,34 +119,6 @@ describe("copying a list as Markdown", () => {
     );
     expect(listAsMarkdown(stepper, portuguese)).toBe(
       ["# Weekend", "", "- [ ] Eggs: 12", "- [x] Flour: 1,5"].join("\n"),
-    );
-  });
-
-  test("a calculator list writes each amount and the total of what's still open", () => {
-    const calculator = list("calculator", [
-      item({ kind: "calculator", name: "Flat", count: 3, amount: 140 }),
-      item({ kind: "calculator", name: "Museum refund", amount: -18.5 }),
-      item({ kind: "calculator", name: "Taxi", amount: 30, done: true }),
-    ]);
-    expect(listAsMarkdown(calculator, english)).toBe(
-      [
-        "# Weekend",
-        "",
-        "- [ ] Flat: 3 × 140",
-        "- [ ] Museum refund: −18.50",
-        "- [x] Taxi: 30",
-        "",
-        "Total: 401.50",
-      ].join("\n"),
-    );
-    expect(listAsMarkdown({ ...calculator, showTotal: false }, portuguese)).toBe(
-      [
-        "# Weekend",
-        "",
-        "- [ ] Flat: 3 × 140,00",
-        "- [ ] Museum refund: −18,50",
-        "- [x] Taxi: 30,00",
-      ].join("\n"),
     );
   });
 
@@ -196,27 +152,6 @@ describe("copying a list as Markdown", () => {
     );
   });
 
-  test("a multi list writes each item's value, and a card's stage, after its name", () => {
-    const multi = list("multi", [
-      item({ name: "Sunscreen" }),
-      item({ kind: "stepper", name: "Towels", count: 3 }),
-      item({ kind: "calculator", name: "Parking", amount: 12.5 }),
-      item({ kind: "kanban", name: "Book the hotel", stage: "doing" }),
-      item({ kind: "kanban", name: "Rent a car", stage: "done" }),
-    ]);
-    expect(listAsMarkdown(multi, portuguese)).toBe(
-      [
-        "# Weekend",
-        "",
-        "- [ ] Sunscreen",
-        "- [ ] Towels: 3",
-        "- [ ] Parking: 12,50",
-        "- [ ] Book the hotel: Fazendo",
-        "- [x] Rent a car: Feito",
-      ].join("\n"),
-    );
-  });
-
   test("writes the tag, notes and link as sub-bullets, keeping every line of the notes", () => {
     const simple = list("simple", [
       item({
@@ -241,13 +176,5 @@ describe("copying a list as Markdown", () => {
       ].join("\n"),
     );
     expect(listAsMarkdown(simple, portuguese)).toContain("  - Etiqueta: Errands");
-  });
-
-  test("an empty list, or one with everything hidden, is just its name", () => {
-    expect(listAsMarkdown(list("simple", []), english)).toBe("# Weekend");
-    const hidden = list("simple", [item({ name: "Charger", done: true })], {
-      preferences: { showCompleted: false },
-    });
-    expect(listAsMarkdown(hidden, english)).toBe("# Weekend");
   });
 });

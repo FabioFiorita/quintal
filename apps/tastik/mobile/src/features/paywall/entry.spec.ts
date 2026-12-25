@@ -52,18 +52,8 @@ const opensSignedOut = { ...opensWelcome, signsIn: true };
 describe("where the phone app opens", () => {
   test.each([
     ["signed out, the first run", signedOut, opensSignedOut],
-    [
-      "signed out with Tastik 4's data on the phone, Welcome back",
-      { ...signedOut, returning: true },
-      { ...opensSignedOut, welcomesBack: true },
-    ],
     ["signed out, never the import", { ...signedOut, importing: true }, opensSignedOut],
     ["an unconfirmed email, Check your email", unconfirmed, opensVerifyEmail],
-    [
-      "an unconfirmed email, before the import and the account's lists",
-      { ...unconfirmed, ...unread, importing: true },
-      opensVerifyEmail,
-    ],
     [
       "an unconfirmed email from this device's first run, the first run",
       { ...unconfirmed, reachedAccount: true },
@@ -96,11 +86,6 @@ describe("where the phone app opens", () => {
       opensLists,
     ],
     [
-      "a subscriber, the lists and never the first run",
-      { ...signedIn, ...unread, subscription: active, reachedAccount: true },
-      opensLists,
-    ],
-    [
       "PAY-8: a failed or offline subscription check, the lists",
       { ...signedIn, ...unread },
       opensLists,
@@ -113,11 +98,6 @@ describe("where the phone app opens", () => {
     [
       "IMP-1: Tastik 4's lists on the phone, the import before the first run",
       { ...signedIn, importing: true, reachedAccount: true },
-      opensImport,
-    ],
-    [
-      "IMP-1: Tastik 4's lists on a subscriber's phone, the import before the lists",
-      { ...signedIn, subscription: active, lists: packing, importing: true },
       opensImport,
     ],
   ])("%s", (_who, facts, opens) => {

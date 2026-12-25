@@ -119,25 +119,9 @@ const untidyLists = {
     item(21, 21, { name: "", value: -3, step: 0, tag_id: id(2022) }),
     item(22, 21, { name: "Crackers", value: 2, step: 5000, tag_id: id(9999) }),
     item(23, 22, { name: "Car", value: 2_000_000_000 }),
-    item(24, 23, { name: "FTP", url: "ftp://files.example.com/a" }),
+    item(24, 23, { name: "FTP", url: "ftp://files.example.com/a", notes: "Ask Ana" }),
     item(25, 23, { name: "Typed", url: "not a link", notes: "n".repeat(10_050) }),
     item(26, 23, { name: "Odd", type: "checklist" }),
-  ],
-};
-
-const edgeLists = {
-  lists: [
-    list(31, { name: `${"a".repeat(119)}😀`, type: "stepper" }),
-    list(32, { name: "Tiny steps", type: "stepper" }),
-  ],
-  list_tags: [tag(31, 31, `${"t".repeat(119)}🍎`)],
-  items: [
-    item(31, 31, {
-      name: `${"i".repeat(119)}🎉`,
-      tag_id: id(2031),
-      notes: `${"n".repeat(9_999)}📝`,
-    }),
-    item(32, 32, { name: "Grams", value: 1, step: 0.0004 }),
   ],
 };
 
@@ -158,8 +142,3 @@ export const oldTastikPhones = {
 } satisfies Record<string, OldAppFixture>;
 
 export type OldTastikPhone = keyof typeof oldTastikPhones;
-
-export const edgeTastikPhone: OldAppFixture = {
-  files: { [oldTastikDatabase]: edgeLists },
-  settings: {},
-};

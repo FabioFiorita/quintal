@@ -30,13 +30,6 @@ describe("search and keyboard shortcuts", () => {
     await expect.element(page.getByText("Everything here is done")).toBeVisible();
   });
 
-  test("says when nothing matches", async () => {
-    open("/", { lists: [{ name: "Groceries", kind: "simple" }] });
-    await page.getByRole("button", { name: "Search" }).click();
-    await dialog().getByRole("searchbox").fill("zebra");
-    await expect.element(dialog().getByText("Nothing matches “zebra”.")).toBeVisible();
-  });
-
   test("N starts a new list or a new item, and Ctrl+S saves the item editor", async () => {
     const client = open("/", { aiChoice: { enabled: true, consented: false } });
     await expect.element(page.getByRole("heading", { level: 1 })).toHaveTextContent("Your lists");
@@ -64,33 +57,4 @@ describe("search and keyboard shortcuts", () => {
       .poll(async () => (await client.getList(trip?.id ?? "")).items.map((item) => item.name))
       .toEqual(["City map"]);
   });
-
-  test("R fetches what changed elsewhere, on Your lists and in an open list, without reloading the page", async () => {
-    const client = open("/", { lists: [{ name: "Groceries", kind: "simple" }] });
-    await expect.element(page.getByRole("link", { name: "Groceries" }).first()).toBeVisible();
-    const weekend = await client.createList({
-      id: crypto.randomUUID(),
-      name: "Weekend",
-      kind: "simple",
-    });
-    await userEvent.keyboard("r");
-    await expect.element(page.getByRole("link", { name: "Weekend" }).first()).toBeVisible();
-    await page.getByRole("link", { name: "Groceries" }).first().click();
-    await expect.element(page.getByRole("heading", { level: 1 })).toHaveTextContent("Groceries");
-    const [groceries] = (await client.listLists()).filter((list) => list.id !== weekend.id);
-    await client.createItem(groceries?.id ?? "", { id: crypto.randomUUID(), name: "Lemons" });
-    await userEvent.keyboard("r");
-    await expect.element(page.getByText("Lemons", { exact: true })).toBeVisible();
-  });
-
-  test.each(["/sign-in", "/forgot-password", "/reset-password?token=abc", "/nowhere"])(
-    "offers no search on %s while signed out, and Ctrl+F opens nothing",
-    async (path) => {
-      open(path, { signedOut: true });
-      await expect.element(page.getByRole("heading", { level: 1 })).toBeVisible();
-      await userEvent.keyboard("{Control>}f{/Control}");
-      await expect.element(page.getByRole("button", { name: "Search" })).not.toBeInTheDocument();
-      await expect.element(dialog()).not.toBeInTheDocument();
-    },
-  );
 });

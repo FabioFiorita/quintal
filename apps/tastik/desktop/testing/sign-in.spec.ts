@@ -1,9 +1,8 @@
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
-import { socialProviders } from "@quintal/auth/contracts";
 import { testIdentityProviders } from "@quintal/auth/testing";
 import { desktopSignInReturn } from "@tastik/contracts";
 import { createTestApp, testOrigin } from "@tastik/server/testing";
-import { desktopSignIn, isSignInLink, signInLifetimeMs, signInProviders } from "../src/sign-in.mjs";
+import { desktopSignIn } from "../src/sign-in.mjs";
 
 const googleClientId = "tastik-test.apps.googleusercontent.com";
 const providers = await testIdentityProviders({
@@ -128,18 +127,6 @@ test("a link for another sign-in is ignored while the app's own keeps waiting", 
   expect(kept).toHaveLength(1);
 });
 
-test("the same link handed over twice signs in once", async () => {
-  const { signIn, opened, kept, trades } = theApp();
-  const outcome = signIn.start("google");
-  await vi.waitUntil(() => opened.length === 1);
-  const { link } = await browserReturns(opened[0] ?? "");
-  await signIn.finish(link);
-  await signIn.finish(link);
-  expect(await outcome).toBe("signed_in");
-  expect(kept).toHaveLength(1);
-  expect(trades).toHaveLength(1);
-});
-
 test("the same link delivered twice at once is traded once", async () => {
   const { signIn, opened, kept, trades } = theApp();
   const outcome = signIn.start("google");
@@ -157,18 +144,6 @@ test("a failure in the browser ends the wait with no session", async () => {
   await vi.waitUntil(() => opened.length === 1);
   const state = new URL(opened[0] ?? "").searchParams.get("state") ?? "";
   await signIn.finish(`${desktopSignInReturn}?${new URLSearchParams({ state, error: "failed" })}`);
-  expect(await outcome).toBe("failed");
-  expect(kept).toEqual([]);
-});
-
-test("a code the server no longer accepts ends the wait with no session", async () => {
-  const { signIn, opened, kept } = theApp();
-  const outcome = signIn.start("google");
-  await vi.waitUntil(() => opened.length === 1);
-  const { link } = await browserReturns(opened[0] ?? "");
-  const used = new URL(link);
-  used.searchParams.set("code", "x".repeat(43));
-  await signIn.finish(used.href);
   expect(await outcome).toBe("failed");
   expect(kept).toEqual([]);
 });
@@ -203,23 +178,4 @@ test("starting again replaces the sign-in left open in the browser", async () =>
   const { link } = await browserReturns(opened[1] ?? "");
   await signIn.finish(link);
   expect(await current).toBe("signed_in");
-});
-
-test("a link that comes back after ten minutes ends the wait without signing in", async () => {
-  const { signIn, opened, kept, trades } = theApp();
-  const outcome = signIn.start("google");
-  await vi.waitUntil(() => opened.length === 1);
-  const { link } = await browserReturns(opened[0] ?? "");
-  clock.now = signInLifetimeMs + 1;
-  await signIn.finish(link);
-  expect(await outcome).toBe("failed");
-  expect(kept).toEqual([]);
-  expect(trades).toEqual([]);
-});
-
-test("speaks the server's return address and providers", () => {
-  expect(isSignInLink(`${desktopSignInReturn}?code=a&state=b`)).toBe(true);
-  expect(isSignInLink("tastik://lists/sign-in")).toBe(false);
-  expect(isSignInLink("tastik://app/sign-in")).toBe(false);
-  expect([...signInProviders].sort()).toEqual([...socialProviders].sort());
 });

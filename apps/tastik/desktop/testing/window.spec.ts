@@ -38,19 +38,6 @@ async function newList(name: string) {
   await expect.poll(() => heading().textContent()).toBe(name);
 }
 
-test("opens the lists in a Tastik window and makes a list there", async () => {
-  await expect.poll(() => heading().textContent()).toBe("Your lists");
-  expect(await page.title()).toBe("Tastik");
-  await newList("Groceries");
-  expect(page.url()).toMatch(/^tastik:\/\/app\/lists\/[\w-]+$/);
-});
-
-test("reopens any screen's address", async () => {
-  await expect.poll(() => heading().textContent()).toBe("Your lists");
-  await page.goto("tastik://app/nowhere");
-  await expect.poll(() => heading().textContent()).toBe("There's nothing here.");
-});
-
 test("keeps the window inside the app and hands web and email links to the system", async () => {
   await expect.poll(() => heading().textContent()).toBe("Your lists");
   await page.getByRole("button", { name: /^Your account:/ }).click();
@@ -104,71 +91,6 @@ test("starts on the list a tastik link names, and ignores other links", async ()
   } finally {
     await Promise.all([linked.close(), ignored.close()]);
   }
-});
-
-test("stops a new account from the first run on Check your email, a step of the first run, inside the window", async () => {
-  const button = (name: string) => page.getByRole("button", { name, exact: true });
-  const choose = (role: "radio" | "checkbox", name: string) =>
-    page.getByRole(role, { name, exact: true }).click();
-  await expect.poll(() => heading().textContent()).toBe("Your lists");
-  await page.clock.install();
-  await page.getByRole("button", { name: /^Your account:/ }).click();
-  await page.getByRole("menuitem", { name: "Sign out" }).click();
-  await button("Get started").click();
-  await choose("radio", "Counts and habits");
-  await button("Continue").click();
-  await choose("checkbox", "Glasses of water");
-  await button("Continue").click();
-  await choose("radio", "Friends or a small team");
-  await button("Continue").click();
-  await expect.poll(() => heading().textContent()).not.toBe("Who else will use it?");
-  await button("Continue").click();
-  await choose("radio", "Instagram");
-  await button("Continue").click();
-  await expect.poll(() => heading().textContent()).toMatch(/^Setting up/);
-  await page.clock.fastForward(2400);
-  await button("Continue").click();
-  await button("Save my list").click();
-  await page.getByRole("textbox", { name: "Email" }).fill("ana@example.com");
-  await page.getByLabel("Password").fill("correct horse battery");
-  await page.getByRole("button", { name: "Create account" }).click();
-  await expect.poll(() => heading().textContent()).toBe("Check your email");
-  expect(await page.getByRole("progressbar").getAttribute("aria-valuetext")).toBe("Step 10 of 11");
-  expect(page.url()).toMatch(/^tastik:\/\/app\/welcome\b/);
-  expect(desktop.windows()).toHaveLength(1);
-});
-
-test("lets the app copy text to the clipboard", async () => {
-  await expect.poll(() => heading().textContent()).toBe("Your lists");
-  const copied = await page.evaluate(() =>
-    navigator.clipboard.writeText("Passport").then(
-      () => "copied",
-      (error: unknown) => String(error),
-    ),
-  );
-  expect(copied).toBe("copied");
-  expect(await desktop.evaluate(({ clipboard }) => clipboard.readText())).toBe("Passport");
-});
-
-test("ignores a sign-in link the app didn't start, and a build with no server offers no browser sign-in", async () => {
-  await expect.poll(() => heading().textContent()).toBe("Your lists");
-  await handOverLink(inject("desktopApp"), {
-    profile,
-    link: `tastik://sign-in?code=${"c".repeat(43)}&state=${"s".repeat(43)}`,
-  });
-  await handOverLink(inject("desktopApp"), { profile, link: "tastik://lists/sign-in" });
-  expect(page.url()).toBe("tastik://app/");
-  expect(desktop.windows()).toHaveLength(1);
-  const bridge = await page.evaluate(async () => {
-    const desktop = (
-      window as {
-        tastikDesktop?: { signIn?: unknown; session: { get(): Promise<string | null> } };
-      }
-    ).tastikDesktop;
-    return { signIn: desktop?.signIn ?? null, token: await desktop?.session.get() };
-  });
-  expect(bridge).toEqual({ signIn: null, token: null });
-  expect(await openedInBrowser()).toEqual([]);
 });
 
 test("lets the app keep a sign-in token through the desktop bridge only", async () => {

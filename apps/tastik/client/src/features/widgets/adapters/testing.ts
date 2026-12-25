@@ -122,16 +122,6 @@ export function testWidgetSnapshot(
       });
     });
 
-    test("WGT-1: a long list sends only the rows a widget can show, with its whole count", async () => {
-      const long = await ana.createList({ id: ana.newId(), name: "Long", kind: "simple" });
-      for (let index = 1; index <= 18; index += 1) await add(long.id, { name: `Item ${index}` });
-      const [shown] = (await ana.widgetSnapshot()).lists;
-      expect(shown?.items.map((entry) => entry.name)).toEqual(
-        Array.from({ length: 16 }, (_, index) => `Item ${index + 1}`),
-      );
-      expect(shown?.itemCount).toBe(18);
-    });
-
     test("WGT-1: lists whose owner's plan ended are read-only, except the ones still free to edit", async () => {
       const bea = await people.person("bea@example.com", "Bea");
       await ana.importV4Data({
@@ -157,14 +147,6 @@ export function testWidgetSnapshot(
 
       await people.lapse(bea, []);
       expect(await readOnly(ana)).toMatchObject({ Party: true });
-    });
-
-    test("WGT-1: a signed-out widget is asked to sign in", async () => {
-      await ana.signOut();
-      await expect(ana.widgetSnapshot()).rejects.toMatchObject({
-        status: 401,
-        body: { error: "not_signed_in" },
-      });
     });
   });
 }

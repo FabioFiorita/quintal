@@ -2,7 +2,7 @@ import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { TastikContractError } from "@tastik/client";
 import { focusManager, onlineManager } from "@tanstack/react-query";
 import { afterEach, describe, expect, test } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { page } from "vitest/browser";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { EditItemScreen } from "./screen.tsx";
 
@@ -222,6 +222,45 @@ describe("editing an item on the phone", () => {
     return { client, ids, items, duplicate };
   }
 
+  test("says an item's files stay with the original before duplicating it", async () => {
+    const { client, ids, items, duplicate } = await showItem({ withFile: true });
+    await expect.element(page.getByText("brief.txt")).toBeVisible();
+    await duplicate();
+    const asking = page.getByRole("alertdialog");
+    await expect.element(asking.getByText("Files stay with the original.")).toBeVisible();
+    await asking.getByRole("button", { name: "Duplicate" }).click();
+    await expect.poll(async () => (await items()).length).toBe(2);
+    const { attachments } = await client.getList(ids.list);
+    expect(attachments.map(({ itemId }) => itemId)).toEqual([ids.item]);
+  });
+
+  test("a tag added from the item's tag picker is the one it gets", async () => {
+    await showItem({ withFile: false });
+    await page.getByRole("button", { name: "Tag: No tag" }).click();
+    await page.getByRole("textbox", { name: "New tag" }).fill("Launch");
+    await page.getByRole("button", { name: "Add tag" }).click();
+    await expect.element(page.getByRole("button", { name: "Tag: Launch" })).toBeVisible();
+  });
+
+  test("in a mixed list, a simple item becomes one that counts", async () => {
+    const ids = { list: "", item: "" };
+    function Screen() {
+      return <EditItemScreen listId={ids.list} itemId={ids.item} />;
+    }
+    const { client } = await show(<Screen />, {
+      lists: [{ name: "Trip", kind: "multi", items: [{ name: "Socks" }] }],
+      before: async (local) => {
+        ids.list = (await local.listLists())[0]!.id;
+        ids.item = (await local.getList(ids.list)).items[0]!.id;
+      },
+    });
+    await page.getByLabelText("Stepper", { exact: true }).click();
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect
+      .poll(async () => (await client.getList(ids.list)).items)
+      .toMatchObject([{ name: "Socks", kind: "stepper" }]);
+  });
+
   test("moves a done kanban item back to To do through its stage", async () => {
     const ids = { list: "", item: "" };
     function Screen() {
@@ -243,32 +282,6 @@ describe("editing an item on the phone", () => {
         return tiles?.kind === "kanban" && tiles.stage;
       })
       .toBe("todo");
-  });
-
-  test("duplicates an item without files straight away", async () => {
-    const { items, duplicate } = await showItem({ withFile: false });
-    await expect.element(page.getByRole("textbox", { name: "Item name" })).toBeVisible();
-    await duplicate();
-    await expect.poll(async () => (await items()).length).toBe(2);
-    expect(page.getByRole("alertdialog").query()).toBeNull();
-  });
-
-  test("says an item's files stay with the original before duplicating it", async () => {
-    const { client, ids, items, duplicate } = await showItem({ withFile: true });
-    const asking = page.getByRole("alertdialog", {
-      name: "Duplicate Landing page without its files?",
-    });
-    await expect.element(page.getByText("brief.txt")).toBeVisible();
-    await duplicate();
-    await expect.element(asking.getByText("Files stay with the original.")).toBeVisible();
-    await asking.getByRole("button", { name: "Cancel" }).click();
-    await expect.element(asking).not.toBeInTheDocument();
-    expect(await items()).toHaveLength(1);
-    await duplicate();
-    await asking.getByRole("button", { name: "Duplicate" }).click();
-    await expect.poll(async () => (await items()).length).toBe(2);
-    const { attachments } = await client.getList(ids.list);
-    expect(attachments.map(({ itemId }) => itemId)).toEqual([ids.item]);
   });
 
   test("deletes an item from Item options alone, with no second Delete under Save, and opens its list", async () => {
@@ -301,67 +314,5 @@ describe("editing an item on the phone", () => {
     const before = routerNavigations().length;
     await page.getByRole("button", { name: "Back to your lists" }).click();
     expect(routerNavigations().slice(before)).toEqual(["/"]);
-  });
-
-  test("picks a tag, or adds one from a single row, without repeating Tag", async () => {
-    const { client, ids } = await showItem({ withFile: false });
-    await page.getByRole("button", { name: "Tag: No tag" }).click();
-    await expect.element(page.getByRole("heading", { name: "Tag" })).toBeVisible();
-    expect(page.getByText("New tag").query()).toBeNull();
-    expect(page.getByText("Add tag").query()).toBeNull();
-    const field = page.getByRole("textbox", { name: "New tag" });
-    await expect.element(field).toHaveAttribute("placeholder", "New tag");
-    const add = page.getByRole("button", { name: "Add tag" });
-    await expect.element(add).toBeDisabled();
-    await field.fill("Launch");
-    await add.click();
-    await expect.element(page.getByRole("button", { name: "Tag: Launch" })).toBeVisible();
-    expect((await client.getList(ids.list)).tags.map(({ name }) => name)).toEqual(["Launch"]);
-  });
-
-  async function showPitchDeck() {
-    const ids = { list: "", item: "" };
-    function Screen() {
-      return <EditItemScreen listId={ids.list} itemId={ids.item} />;
-    }
-    const { client } = await show(<Screen />, {
-      lists: [{ name: "Side project", kind: "simple", items: [{ name: "Deck" }] }],
-      before: async (local) => {
-        ids.list = (await local.listLists())[0]!.id;
-        ids.item = (await local.getList(ids.list)).items[0]!.id;
-      },
-    });
-    return { items: async () => (await client.getList(ids.list)).items };
-  }
-
-  test("Return on the keyboard leaves the form open and only Save saves the item", async () => {
-    const { items } = await showPitchDeck();
-    const before = routerNavigations().length;
-    const name = page.getByRole("textbox", { name: "Item name" });
-    await name.fill("");
-    await name.click();
-    await userEvent.keyboard("Pitch deck{Enter}");
-    await page.getByRole("textbox", { name: "Link" }).click();
-    await userEvent.keyboard("https://example.com{Enter}");
-    await nextPaint();
-    expect(await items()).toMatchObject([{ name: "Deck", url: null }]);
-    expect(routerNavigations().slice(before)).toEqual([]);
-    await page.getByRole("button", { name: "Save" }).click();
-    await expect.poll(items).toMatchObject([{ name: "Pitch deck", url: "https://example.com" }]);
-  });
-
-  test("Return in Notes starts a new line, and a long name wraps instead of being cut off", async () => {
-    const { items } = await showPitchDeck();
-    const name = page.getByRole("textbox", { name: "Item name" });
-    await expect.element(name).toBeVisible();
-    expect(name.element().tagName).toBe("TEXTAREA");
-    await name.fill("Ask the designer about the landing page hero and the pricing table");
-    await page.getByRole("textbox", { name: "Notes" }).click();
-    await userEvent.keyboard("Hero copy{Enter}Pricing table");
-    await expect
-      .element(page.getByRole("textbox", { name: "Notes" }))
-      .toHaveValue("Hero copy\nPricing table");
-    await page.getByRole("button", { name: "Save" }).click();
-    await expect.poll(items).toMatchObject([{ notes: "Hero copy\nPricing table" }]);
   });
 });

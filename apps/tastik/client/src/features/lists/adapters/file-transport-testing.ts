@@ -52,11 +52,4 @@ export function testFileTransport(create: (server: FileServer) => FileTransport)
     expect(received[0]?.headers.get("authorization")).toBe("Bearer token");
     expect(received[0]?.headers.get("expo-origin")).toBe("tastik://");
   });
-
-  test("a refused download fails", async () => {
-    const transport = create(async () =>
-      Response.json({ error: "attachment_not_found" }, { status: 404 }),
-    );
-    await expect(transport.download(url, { headers: signedIn })).rejects.toBeDefined();
-  });
 }

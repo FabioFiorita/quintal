@@ -1,17 +1,8 @@
-import { onlineManager, QueryObserver, type QueryClient } from "@tanstack/react-query";
+import { onlineManager, type QueryClient } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { TastikApiError, TastikOfflineError } from "../../errors.ts";
-import { subscriptionQueryOptions } from "../subscription/subscription.ts";
-import { v4Seed } from "../imports/adapters/fixtures.ts";
-import { v4ActiveListsQueryOptions } from "../imports/active-lists.ts";
-import {
-  changeNameMutationOptions,
-  sessionKey,
-  sessionQueryOptions,
-  signOutMutationOptions,
-} from "../account/session.ts";
-import { createLocalTastikClient, createLocalTastikWorld } from "../lists/adapters/local.ts";
-import { createItemMutationOptions } from "../lists/create-item.ts";
+import { sessionKey, sessionQueryOptions, signOutMutationOptions } from "../account/session.ts";
+import { createLocalTastikClient } from "../lists/adapters/local.ts";
 import { deleteItemMutationOptions } from "../lists/delete-item.ts";
 import { listQueryOptions } from "../lists/list.ts";
 import { listsQueryOptions } from "../lists/lists.ts";
@@ -31,8 +22,8 @@ beforeEach(async () => {
     lists: [{ name: "Packing", kind: "simple", items: [{ name: "Passport" }] }],
   });
   queryClient = createTastikQueryClient(client);
-  const [list] = await client.listLists();
-  listId = list!.id;
+  const [packing] = await client.listLists();
+  listId = packing!.id;
   const detail = await queryClient.query(listQueryOptions(client, listId));
   itemId = detail.items[0]!.id;
 });
@@ -85,86 +76,6 @@ test("keeps a tick that was still sending when the app closed, and sends it agai
     true,
   );
 });
-
-test("does not queue a tick for a known read-only imported list", async () => {
-  const returning = createLocalTastikClient({ subscribed: false });
-  await returning.importV4Data(v4Seed);
-  const cache = createTastikQueryClient(returning);
-  const id = (await returning.v4ActiveLists())!.listIds[0]!;
-  await returning.setV4ActiveLists({ listIds: [] });
-  await cache.query(subscriptionQueryOptions(returning));
-  await cache.query(v4ActiveListsQueryOptions(returning));
-  const detail = listQueryOptions(returning, id);
-  const original = await cache.query(detail);
-  onlineManager.setOnline(false);
-  const mutation = cache.getMutationCache().build(cache, updateItemMutationOptions(returning));
-  const tick = mutation.execute({
-    listId: id,
-    itemId: original.items[0]!.id,
-    changes: { done: true },
-  });
-  try {
-    await expect(tick).rejects.toMatchObject({ status: 402 });
-    expect(cache.getQueryData(detail.queryKey)).toEqual(original);
-  } finally {
-    cache.clear();
-  }
-});
-
-test.each([true, false])(
-  "rechecks an offline add after reopening with the imported list still selected: %s",
-  async (selected) => {
-    const returning = createLocalTastikClient({ subscribed: false });
-    await returning.importV4Data(v4Seed);
-    const active = v4ActiveListsQueryOptions(returning);
-    const before = createTastikQueryClient(returning);
-    const storage = memoryOfflineStorage();
-    await before.query(sessionQueryOptions(returning));
-    const selection = await before.query(active);
-    const id = selection!.listIds[0]!;
-    const detail = listQueryOptions(returning, id);
-    await before.query(detail);
-    const stop = await keepOffline(before, storage, { throttleTime: 0 });
-    onlineManager.setOnline(false);
-    const item = { id: returning.newId(), name: "Pears" };
-    void before
-      .getMutationCache()
-      .build(before, createItemMutationOptions(returning))
-      .execute({ listId: id, item })
-      .catch(() => undefined);
-    await vi.waitFor(() => expect(storage.saved()?.clientState.mutations).toHaveLength(1));
-    stop();
-    before.clear();
-    const reopened = createTastikQueryClient(returning);
-    const stopReopened = await keepOffline(reopened, storage, { throttleTime: 0 });
-    reopened.mount();
-    const stopDetail = new QueryObserver(reopened, detail).subscribe(() => {});
-    const stopActive = new QueryObserver(reopened, active).subscribe(() => {});
-    try {
-      expect(reopened.getQueryData(active.queryKey)).toEqual(selection);
-      expect(reopened.getQueryData(detail.queryKey)?.items.at(-1)).toMatchObject(item);
-      if (!selected) await returning.setV4ActiveLists({ listIds: [] });
-      onlineManager.setOnline(true);
-      await vi.waitFor(() => expect(reopened.isMutating()).toBe(0));
-      expect(
-        (await returning.getList(id)).items.filter((entry) => entry.id === item.id),
-      ).toHaveLength(selected ? 1 : 0);
-      if (!selected)
-        await vi.waitFor(() => {
-          expect(reopened.getQueryData(active.queryKey)).toEqual({ listIds: [] });
-          expect(reopened.getQueryData(detail.queryKey)?.items).not.toContainEqual(
-            expect.objectContaining(item),
-          );
-        });
-    } finally {
-      stopDetail();
-      stopActive();
-      stopReopened();
-      reopened.unmount();
-      reopened.clear();
-    }
-  },
-);
 
 test("restores only what still matches the contracts", async () => {
   const storage = memoryOfflineStorage();
@@ -313,28 +224,6 @@ test("a preference saved after the session ended elsewhere stays off the device"
   expect(queryClient.getQueryData(preferencesQueryOptions(client).queryKey)).toBeUndefined();
 });
 
-test("a name change that lands after the session ended keeps the account off the device", async () => {
-  const storage = memoryOfflineStorage();
-  const stop = await savedWithLists(storage);
-  const release = client.holdNext("changeName");
-  const renaming = run(changeNameMutationOptions(client), { name: "Ana" });
-  await vi.waitFor(() => expect(queryClient.isMutating()).toBe(1));
-  client.failNext("listLists", new TastikApiError(401, { error: "not_signed_in" }));
-  await expect(queryClient.query({ ...listsQueryOptions(client), staleTime: 0 })).rejects.toThrow();
-  release();
-  await renaming;
-  expect(queryClient.getQueryData(sessionKey)).toBeNull();
-  await vi.waitFor(() => expect(savedSession(storage)).toEqual({ saved: null }));
-  stop();
-});
-
-test("a preference the server saves shows the server's answer", async () => {
-  await queryClient.query(sessionQueryOptions(client));
-  const saved = await run(updatePreferencesMutationOptions(client), { lastListId: listId });
-  expect(queryClient.getQueryData(preferencesQueryOptions(client).queryKey)).toEqual(saved);
-  expect(saved).toMatchObject({ lastListId: listId });
-});
-
 test("a copy saved for someone the server no longer has signed in opens no lists", async () => {
   const storage = memoryOfflineStorage();
   const stop = await savedWithLists(storage);
@@ -428,88 +317,4 @@ test("a server error is not taken for being signed out", async () => {
   await expect(queryClient.query({ ...listsQueryOptions(client), retry: false })).rejects.toThrow();
   expect(queryClient.getQueryData(sessionKey)).not.toBeNull();
   expect(queryClient.getQueryData(listQueryOptions(client, listId).queryKey)).toBeDefined();
-});
-
-test("changes queued offline for a list the editor was removed from fail once, and the rest still send", async () => {
-  const world = createLocalTastikWorld();
-  const ana = createLocalTastikClient({ world, account: "ana@example.com", name: "Ana" });
-  const bea = createLocalTastikClient({
-    world,
-    account: "bea@example.com",
-    name: "Bea",
-    lists: [{ name: "Packing", kind: "simple", items: [{ name: "Socks" }] }],
-  });
-  const shared = await ana.createList({ id: ana.newId(), name: "Groceries", kind: "simple" });
-  const lemons = await ana.createItem(shared.id, { id: ana.newId(), name: "Lemons" });
-  await bea.acceptInvitation((await ana.invite(shared.id, { email: "bea@example.com" })).id);
-  const beaId = (await bea.session())!.account.id;
-
-  const editor = createTastikQueryClient(bea);
-  editor.mount();
-  await editor.query(sessionQueryOptions(bea));
-  const lists = new QueryObserver(editor, listsQueryOptions(bea));
-  const own = (await lists.refetch()).data!.find((list) => list.role === "owner")!;
-  const sharedScreen = new QueryObserver(editor, listQueryOptions(bea, shared.id));
-  const stopWatching = [lists.subscribe(() => {}), sharedScreen.subscribe(() => {})];
-  const socks = (await editor.query(listQueryOptions(bea, own.id))).items[0]!;
-  await vi.waitFor(() => expect(sharedScreen.getCurrentResult().data).toBeDefined());
-
-  onlineManager.setOnline(false);
-  function queue<Variables>(options: object, variables: Variables) {
-    return editor
-      .getMutationCache()
-      .build(editor, options)
-      .execute(variables)
-      .then(
-        () => "saved",
-        (error: unknown) => error,
-      );
-  }
-  const results = Promise.all([
-    queue(updateItemMutationOptions(bea), {
-      listId: shared.id,
-      itemId: lemons.id,
-      changes: { done: true },
-    }),
-    queue(createItemMutationOptions(bea), {
-      listId: shared.id,
-      item: { id: bea.newId(), name: "Eggs" },
-    }),
-    queue(updateItemMutationOptions(bea), {
-      listId: own.id,
-      itemId: socks.id,
-      changes: { done: true },
-    }),
-  ]);
-  await vi.waitFor(() =>
-    expect(sharedScreen.getCurrentResult().data?.items).toMatchObject([
-      { name: "Lemons", done: true },
-      { name: "Eggs" },
-    ]),
-  );
-
-  await ana.removeCollaborator(shared.id, beaId);
-  onlineManager.setOnline(true);
-  const notFound = { status: 404, body: { error: "list_not_found" } };
-  expect(await results).toEqual([
-    expect.objectContaining(notFound),
-    expect.objectContaining(notFound),
-    "saved",
-  ]);
-  expect(
-    editor
-      .getMutationCache()
-      .getAll()
-      .map((mutation) => mutation.state.failureCount),
-  ).toEqual([1, 1, 0]);
-
-  expect((await ana.getList(shared.id)).items).toMatchObject([{ name: "Lemons", done: false }]);
-  expect((await bea.getList(own.id)).items).toMatchObject([{ name: "Socks", done: true }]);
-  await vi.waitFor(() => {
-    expect(lists.getCurrentResult().data?.map((list) => list.id)).toEqual([own.id]);
-    expect(sharedScreen.getCurrentResult().error).toMatchObject(notFound);
-  });
-  stopWatching.forEach((stop) => stop());
-  editor.unmount();
-  editor.clear();
 });

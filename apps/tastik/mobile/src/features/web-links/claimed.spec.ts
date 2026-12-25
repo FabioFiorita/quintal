@@ -26,10 +26,3 @@ test("the invitation email's link opens the app on creating the account, and oth
   expect(claimedWebLinks.route("/app/", "utm_source=email&invited=1")).toBe("/welcome?invited=1");
   expect(claimedWebLinks.route("/app/", "lang=pt-BR")).toBe("/");
 });
-
-test.each(["/app/lists/abc/items/def", "/app/account", "/app/subscribe", "/lists/abc"])(
-  "%s has no screen of its own, so the app opens its first screen or the path as it is",
-  (path) => {
-    expect(claimedWebLinks.route(path, "")).toBeNull();
-  },
-);

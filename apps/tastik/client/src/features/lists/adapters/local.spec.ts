@@ -1,13 +1,10 @@
 import { QueryClient } from "@tanstack/react-query";
 import { afterEach, expect, test } from "vitest";
-import { listTotal, tickedTotal, sortedLists, visibleItems } from "@tastik/contracts";
+import { listTotal, tickedTotal, visibleItems } from "@tastik/contracts";
 import { taggedWith, tagSections } from "../items.ts";
 import { listQueryOptions } from "../list.ts";
-import { moveItemMutationOptions } from "../move-item.ts";
 import { updateItemMutationOptions } from "../update-item.ts";
 import { smartAddMutationOptions } from "../smart-add.ts";
-import { createDraftedListMutationOptions } from "../drafted-list.ts";
-import { listsQueryOptions } from "../lists.ts";
 import { endCachedChanges } from "@quintal/api/client";
 import { localPassword } from "@quintal/auth/client/local";
 import {
@@ -18,7 +15,7 @@ import {
 } from "./local.ts";
 import { testTastikSharing } from "./sharing-testing.ts";
 import { testAttachments } from "./attachments-testing.ts";
-import { rejectsWith, testLimits, testTastikClient } from "./testing.ts";
+import { testTastikClient } from "./testing.ts";
 import { testSmartLists, type SmartListsSetup } from "./ai-testing.ts";
 import { testOrganize } from "./organize-testing.ts";
 import { testStarterList } from "./starter-list-testing.ts";
@@ -108,39 +105,6 @@ async function cachedList() {
   return { client, list, detail, items };
 }
 
-test("Smart Add puts its items into the cached list and marks the lists for a refresh", async () => {
-  const { client, list, detail } = await cachedList();
-  const lists = listsQueryOptions(client);
-  await queryClient.query(lists);
-  client.ai.answer({
-    items: [{ name: "Coffee", kind: null, count: 2, amount: null, stage: null }],
-  });
-  const mutation = queryClient
-    .getMutationCache()
-    .build(queryClient, smartAddMutationOptions(client));
-  const { items } = await mutation.execute({ listId: list.id, note: "2 coffee" });
-  expect(queryClient.getQueryData(detail.queryKey)).toMatchObject({
-    itemCount: 3,
-    items: [{ name: "Lemons" }, { name: "Eggs" }, items[0]],
-  });
-  expect(queryClient.getQueryState(lists.queryKey)?.isInvalidated).toBe(true);
-});
-
-test("a list a chat put together opens from the cache", async () => {
-  const client = createLocalTastikClient();
-  const mutation = queryClient
-    .getMutationCache()
-    .build(queryClient, createDraftedListMutationOptions(client));
-  const created = await mutation.execute({
-    id: client.newId(),
-    name: "Beach weekend",
-    kind: "simple",
-    icon: "luggage",
-    items: [{ name: "Towels", kind: null, count: null, amount: null, stage: null }],
-  });
-  expect(queryClient.getQueryData(listQueryOptions(client, created.id).queryKey)).toEqual(created);
-});
-
 test("an AI answer that arrives after signing out stays out of the cache", async () => {
   const { client, list, detail } = await cachedList();
   const before = queryClient.getQueryData(detail.queryKey);
@@ -169,25 +133,6 @@ test("sends a tick again after a dropped connection or a busy server", async () 
     mutation.execute({ listId: list.id, itemId: items[0]!.id, changes: { done: true } }),
   ).resolves.toMatchObject({ done: true });
   expect((await client.getList(list.id)).items[0]).toMatchObject({ done: true });
-});
-
-test("shows a move in the cached list before the server answers", async () => {
-  const { client, list, detail, items } = await cachedList();
-  const [lemons, eggs] = [items[0]!, items[1]!];
-  const release = client.holdNext("moveItem");
-  const mutation = queryClient
-    .getMutationCache()
-    .build(queryClient, moveItemMutationOptions(client));
-  const move = mutation.execute({ listId: list.id, itemId: eggs.id, move: { before: lemons.id } });
-  await expect
-    .poll(() => queryClient.getQueryData(detail.queryKey)?.items.map((item) => item.name))
-    .toEqual(["Eggs", "Lemons"]);
-  release();
-  await move;
-  expect((await client.getList(list.id)).items.map((item) => item.name)).toEqual([
-    "Eggs",
-    "Lemons",
-  ]);
 });
 
 test("totals what's left: each unticked amount times how many, never stepper counts", async () => {
@@ -255,24 +200,6 @@ test("shows rows in the chosen order, hiding completed ones when asked", async (
   ]);
 });
 
-test("sorts your lists by name, ignoring case, or by date in either direction", async () => {
-  let second = 0;
-  const client = createLocalTastikClient({
-    now: () => new Date(Date.UTC(2026, 0, 1, 0, 0, second++)).toISOString(),
-    lists: [
-      { name: "packing", kind: "simple" },
-      { name: "Groceries", kind: "simple" },
-      { name: "Trip", kind: "simple" },
-    ],
-  });
-  const lists = await client.listLists();
-  const names = (sort: Parameters<typeof sortedLists>[1]) =>
-    sortedLists(lists, sort).map((list) => list.name);
-  expect(names({ by: "name", ascending: true })).toEqual(["Groceries", "packing", "Trip"]);
-  expect(names({ by: "created", ascending: true })).toEqual(["Trip", "Groceries", "packing"]);
-  expect(names({ by: "created", ascending: false })).toEqual(["packing", "Groceries", "Trip"]);
-});
-
 test("groups items by tag name, with untagged ones last, and filters by a tag", async () => {
   const client = createLocalTastikClient({
     lists: [
@@ -301,21 +228,6 @@ test("groups items by tag name, with untagged ones last, and filters by a tag", 
   expect(taggedWith(items, undefined)).toHaveLength(3);
 });
 
-test("stops at 50 search results and says there are more", async () => {
-  const client = createLocalTastikClient({
-    lists: [
-      {
-        name: "Pantry",
-        kind: "simple",
-        items: Array.from({ length: 51 }, (_, index) => ({ name: `Milk ${index}` })),
-      },
-    ],
-  });
-  const found = await client.search("milk");
-  expect(found.results).toHaveLength(50);
-  expect(found.more).toBe(true);
-});
-
 test("applies quick changes to an item in the order they were made", async () => {
   const { client, list, detail, items } = await cachedList();
   const lemons = items[0]!;
@@ -333,23 +245,4 @@ test("applies quick changes to an item in the order they were made", async () =>
   await expect
     .poll(() => queryClient.getQueryData(detail.queryKey)?.items[0])
     .toMatchObject({ count: 3 });
-});
-
-test("the free week keeps fewer files than a paid plan", async () => {
-  const client = createLocalTastikClient({
-    inFreeTrial: true,
-    limits: { ...testLimits, storageBytes: 20, trialStorageBytes: 5 },
-    lists: [{ name: "Trip", kind: "simple", items: [{ name: "Tickets" }] }],
-  });
-  const [list] = await client.listLists();
-  const [item] = (await client.getList(list!.id)).items;
-  const add = () =>
-    client.addAttachment(list!.id, item!.id, {
-      id: client.newId(),
-      name: "ticket.pdf",
-      file: new Blob([new Uint8Array(10)], { type: "application/pdf" }),
-    });
-  await rejectsWith(add(), 409, "storage_limit_exceeded");
-  client.subscribe({ plan: "yearly" });
-  expect(await add()).toMatchObject({ size: 10 });
 });

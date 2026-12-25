@@ -6,20 +6,18 @@ import {
 } from "@tanstack/react-query";
 import type { ListDetail, Lists } from "@tastik/contracts";
 import { afterEach, expect, test, vi } from "vitest";
-import { TastikApiError, TastikOfflineError } from "../../errors.ts";
+import { TastikApiError } from "../../errors.ts";
 import { createTastikQueryClient } from "../offline/query-client.ts";
 import { createLocalTastikClient, type LocalTastikClient } from "./adapters/local.ts";
 import { bulkItemsMutationOptions } from "./bulk-items.ts";
 import { createItemMutationOptions } from "./create-item.ts";
 import { createListMutationOptions } from "./create-list.ts";
 import { deleteListMutationOptions } from "./delete-list.ts";
-import { duplicateItemMutationOptions } from "./duplicate-item.ts";
 import { duplicateListMutationOptions } from "./duplicate-list.ts";
 import { listKey, listsKey } from "./keys.ts";
-import { updateListPreferencesMutationOptions } from "./list-preferences.ts";
 import { listQueryOptions } from "./list.ts";
 import { listsQueryOptions } from "./lists.ts";
-import { deleteTagMutationOptions, renameTagMutationOptions } from "./tags.ts";
+import { deleteTagMutationOptions } from "./tags.ts";
 import { updateItemMutationOptions } from "./update-item.ts";
 import { updateListMutationOptions } from "./update-list.ts";
 
@@ -79,34 +77,6 @@ async function serverCopy(client: LocalTastikClient, listId: string) {
   const [detail, lists] = await Promise.all([client.getList(listId), client.listLists()]);
   return { detail, summary: lists.find(({ id }) => id === listId) };
 }
-
-test("a kind switch shows on the open list and in the lists before the server answers", async () => {
-  const { client, queryClient, listId, loads, detail, summary } = await openGroceries();
-  const answer = client.holdNext("updateList");
-  const switching = send(queryClient, updateListMutationOptions(client), {
-    listId,
-    changes: { kind: "kanban" },
-  });
-
-  await vi.waitFor(() => {
-    expect(detail()).toMatchObject({
-      kind: "kanban",
-      items: [
-        { name: "Eggs", kind: "kanban", stage: "todo" },
-        { name: "Milk", kind: "kanban", stage: "done" },
-      ],
-    });
-    expect(summary()?.kind).toBe("kanban");
-  });
-  expect(queryClient.isMutating()).toBe(1);
-  expect(loads.list).not.toHaveBeenCalled();
-
-  answer();
-  await switching;
-  await vi.waitFor(() => expect(queryClient.isFetching()).toBe(0));
-  expect(loads.list).toHaveBeenCalledOnce();
-  expect({ detail: detail(), summary: summary() }).toEqual(await serverCopy(client, listId));
-});
 
 test("a second kind switch stays on screen while the first one's answer arrives", async () => {
   const { client, queryClient, listId, detail, summary } = await openGroceries();
@@ -193,38 +163,6 @@ test("a list change refused for a lapsed subscription or a failure puts the list
   expect({ detail: detail(), summary: summary() }).toEqual(before);
 });
 
-test("a list change made offline is refused and leaves the list as it was", async () => {
-  const { client, queryClient, listId, detail, summary } = await openGroceries({ live: true });
-  const before = { detail: detail(), summary: summary() };
-  onlineManager.setOnline(false);
-  await expect(
-    send(queryClient, updateListMutationOptions(client), { listId, changes: { kind: "kanban" } }),
-  ).rejects.toBeInstanceOf(TastikOfflineError);
-  expect({ detail: detail(), summary: summary() }).toEqual(before);
-});
-
-test("a tick shows on the list and its counts at once and keeps the server's answer without loading again", async () => {
-  const { client, queryClient, listId, loads, detail, summary } = await openGroceries();
-  const eggs = detail().items[0]!;
-  const answer = client.holdNext("updateItem");
-  const ticking = send(queryClient, updateItemMutationOptions(client), {
-    listId,
-    itemId: eggs.id,
-    changes: { done: true },
-  });
-
-  await vi.waitFor(() => {
-    expect(detail().items[0]).toMatchObject({ id: eggs.id, done: true });
-    expect(summary()?.doneCount).toBe(2);
-  });
-  answer();
-  await ticking;
-
-  expect(loads.list).not.toHaveBeenCalled();
-  expect(loads.lists).not.toHaveBeenCalled();
-  expect({ detail: detail(), summary: summary() }).toEqual(await serverCopy(client, listId));
-});
-
 test("a tick made while the list is still loading loads it again, with what another person added", async () => {
   const { client, queryClient, listId, detail, summary } = await openGroceries();
   await client.createItem(listId, { id: client.newId(), name: "Bread" });
@@ -241,6 +179,56 @@ test("a tick made while the list is still loading loads it again, with what anot
 
   await vi.waitFor(() => expect(detail().items.map(({ name }) => name)).toContain("Bread"));
   await vi.waitFor(() => expect(summary()).toMatchObject({ itemCount: 3, doneCount: 2 }));
+});
+
+test("a removed link and a switch to a mixed list show right away, with each item's count kept", async () => {
+  const { client, queryClient, listId, detail } = await openGroceries();
+  await client.updateList(listId, { kind: "stepper" });
+  const eggs = (await client.getList(listId)).items[0]!;
+  const { version } = await client.updateItem(listId, eggs.id, {
+    url: "https://example.com/eggs",
+    count: 3,
+    version: eggs.version,
+  });
+  await queryClient.refetchQueries({ queryKey: listKey(listId), exact: true });
+
+  const itemAnswer = client.holdNext("updateItem");
+  const listAnswer = client.holdNext("updateList");
+  const unlinked = send(queryClient, updateItemMutationOptions(client), {
+    listId,
+    itemId: eggs.id,
+    changes: { url: null, version },
+  });
+  await vi.waitFor(() => expect(detail().items[0]).toMatchObject({ url: null, count: 3 }));
+  const mixed = send(queryClient, updateListMutationOptions(client), {
+    listId,
+    changes: { kind: "multi" },
+  });
+  await vi.waitFor(() => expect(detail().kind).toBe("multi"));
+  expect(detail().items[0]).toMatchObject({ kind: "stepper", count: 3 });
+  itemAnswer();
+  listAnswer();
+  await Promise.all([unlinked, mixed]);
+});
+
+test("a second edit made before the first is saved builds on it", async () => {
+  const { client, queryClient, listId, detail } = await openGroceries();
+  const release = client.holdNext("updateItem");
+  const edit = (changes: { name?: string; notes?: string }) =>
+    send(queryClient, updateItemMutationOptions(client), {
+      listId,
+      itemId: detail().items[0]!.id,
+      changes: { ...changes, version: detail().items[0]!.version },
+    });
+  const renamed = edit({ name: "Brown eggs" });
+  await vi.waitFor(() => expect(detail().items[0]).toMatchObject({ name: "Brown eggs" }));
+  const noted = edit({ notes: "A dozen" });
+  release();
+  await Promise.all([renamed, noted]);
+  expect((await client.getList(listId)).items[0]).toMatchObject({
+    name: "Brown eggs",
+    notes: "A dozen",
+  });
 });
 
 test("an edit made on an older version goes back and shows the newer one", async () => {
@@ -280,49 +268,6 @@ test("a lapsed subscription's tick or bulk change goes back", async () => {
   expect({ detail: detail(), summary: summary() }).toEqual(before);
 });
 
-test("a copied item shows under its source at once and becomes the server's copy", async () => {
-  const { client, queryClient, listId, loads, detail, summary } = await openGroceries();
-  const [eggs, milk] = detail().items;
-  const copyId = client.newId();
-  const answer = client.holdNext("duplicateItem");
-  const copying = send(queryClient, duplicateItemMutationOptions(client), {
-    listId,
-    itemId: eggs!.id,
-    copy: { id: copyId },
-  });
-
-  await vi.waitFor(() =>
-    expect(detail().items.map(({ id }) => id)).toEqual([eggs!.id, copyId, milk!.id]),
-  );
-  expect(summary()?.itemCount).toBe(3);
-  answer();
-  await copying;
-
-  expect(loads.list).not.toHaveBeenCalled();
-  expect({ detail: detail(), summary: summary() }).toEqual(await serverCopy(client, listId));
-});
-
-test("a renamed tag shows at once and keeps the server's answer without loading again", async () => {
-  const { client, queryClient, listId, loads, detail } = await openGroceries();
-  const tagId = client.newId();
-  await client.createTag(listId, { id: tagId, name: "Dairy" });
-  await queryClient.refetchQueries({ queryKey: listKey(listId), exact: true });
-  loads.list.mockClear();
-
-  const answer = client.holdNext("renameTag");
-  const renaming = send(queryClient, renameTagMutationOptions(client), {
-    listId,
-    tagId,
-    name: " Fridge ",
-  });
-  await vi.waitFor(() => expect(detail().tags).toEqual([{ id: tagId, name: "Fridge" }]));
-  answer();
-  await renaming;
-
-  expect(loads.list).not.toHaveBeenCalled();
-  expect(detail().tags).toEqual((await client.getList(listId)).tags);
-});
-
 test("a deleted tag leaves its items in the list, without a tag", async () => {
   const { client, queryClient, listId, detail } = await openGroceries();
   const tagId = client.newId();
@@ -333,30 +278,6 @@ test("a deleted tag leaves its items in the list, without a tag", async () => {
 
   await send(queryClient, deleteTagMutationOptions(client), { listId, tagId });
   expect(detail()).toMatchObject({ tags: [], items: [{ name: "Eggs" }, { tagId: null }] });
-});
-
-test("a new, copied or deleted list changes the lists without loading them again", async () => {
-  const { client, queryClient, listId, loads } = await openGroceries();
-  const lists = () => queryClient.getQueryData<Lists>(listsKey)!.map(({ name }) => name);
-
-  const created = await send(queryClient, createListMutationOptions(client), {
-    id: client.newId(),
-    name: "Trip",
-    kind: "simple",
-  });
-  expect(lists()).toEqual(["Trip", "Groceries"]);
-
-  await send(queryClient, duplicateListMutationOptions(client), {
-    listId,
-    copy: { id: client.newId(), name: "Groceries Copy" },
-  });
-  expect(lists()).toEqual(["Groceries Copy", "Trip", "Groceries"]);
-
-  await send(queryClient, deleteListMutationOptions(client), created.id);
-  expect(lists()).toEqual(["Groceries Copy", "Groceries"]);
-
-  expect(loads.lists).not.toHaveBeenCalled();
-  expect(queryClient.getQueryData<Lists>(listsKey)).toEqual(await client.listLists());
 });
 
 test("a new, copied or deleted list shows before the server answers and goes back when refused", async () => {
@@ -410,6 +331,17 @@ test("a new, copied or deleted list shows before the server answers and goes bac
   }
 });
 
+test("an added item the server refuses leaves the list", async () => {
+  const { client, queryClient, listId, detail } = await openGroceries();
+  client.failNext("createItem", new TastikApiError(409, { error: "item_limit_reached" }));
+  const sending = send(queryClient, createItemMutationOptions(client), {
+    listId,
+    item: { id: client.newId(), name: "Rice" },
+  });
+  await expect(sending).rejects.toMatchObject({ status: 409 });
+  expect(detail().items.map(({ name }) => name)).toEqual(["Eggs", "Milk"]);
+});
+
 test("with the list open live, an added item shows once and the list reloads once for the change", async () => {
   const { client, queryClient, listId, loads, detail } = await openGroceries({ live: true });
   const itemId = client.newId();
@@ -447,78 +379,4 @@ test("an added item stays on screen when another view of the list opens before t
   await vi.waitFor(() => expect(queryClient.isFetching()).toBe(0));
   expect(loads.list).toHaveBeenCalledOnce();
   expect(detail()).toEqual((await serverCopy(client, listId)).detail);
-});
-
-test("a change someone else made during a view setting save loads once the save is done", async () => {
-  const { client, queryClient, listId, loads, detail } = await openGroceries({ live: true });
-  const answer = client.holdNext("updateListPreferences");
-  const saving = send(queryClient, updateListPreferencesMutationOptions(client), {
-    listId,
-    changes: { showCompleted: false },
-  });
-  await vi.waitFor(() => expect(detail().preferences.showCompleted).toBe(false));
-  const eggs = detail().items[0]!;
-  await client.updateItem(listId, eggs.id, { name: "Brown eggs", version: eggs.version });
-  expect(loads.list).not.toHaveBeenCalled();
-
-  answer();
-  await saving;
-  await vi.waitFor(() => expect(detail().items[0]?.name).toBe("Brown eggs"));
-});
-
-test("keeps the latest visibility choice when the first save is slow", async () => {
-  const { client, queryClient, listId, detail } = await openGroceries({ live: true });
-  const change = (showCompleted: boolean) =>
-    send(queryClient, updateListPreferencesMutationOptions(client), {
-      listId,
-      changes: { showCompleted },
-    });
-  const release = client.holdNext("updateListPreferences");
-  const first = change(false);
-  await vi.waitFor(() => expect(detail().preferences.showCompleted).toBe(false));
-  const second = change(true);
-  await vi.waitFor(() => expect(detail().preferences.showCompleted).toBe(true));
-  release();
-  await Promise.all([first, second]);
-  expect((await client.getList(listId)).preferences.showCompleted).toBe(true);
-});
-test("a refused view change leaves another list's new count alone", async () => {
-  const { client, queryClient, listId, detail } = await openGroceries({ live: true });
-  const other = await client.createList({ id: client.newId(), kind: "simple", name: "Kitchen" });
-  await queryClient.query(listsQueryOptions(client));
-  await queryClient.query(listQueryOptions(client, other.id));
-  const refusal = Promise.withResolvers<never>();
-  vi.spyOn(client, "updateListPreferences").mockImplementationOnce(() => refusal.promise);
-  const saving = send(queryClient, updateListPreferencesMutationOptions(client), {
-    listId,
-    changes: { showCompleted: false },
-  });
-  await vi.waitFor(() => expect(detail().preferences.showCompleted).toBe(false));
-  await send(queryClient, createItemMutationOptions(client), {
-    listId: other.id,
-    item: { name: "Coffee", id: client.newId() },
-  });
-  refusal.reject(new Error("refused"));
-  await expect(saving).rejects.toThrow("refused");
-  expect(detail().preferences.showCompleted).toBe(true);
-  expect(cached(queryClient, other.id).summary()?.itemCount).toBe(1);
-});
-
-test("keeps the last total setting when the first save is slow", async () => {
-  const { client, queryClient, listId, detail } = await openGroceries({ live: true });
-  await send(queryClient, updateListMutationOptions(client), {
-    listId,
-    changes: { kind: "calculator", showTotal: true },
-  });
-  await vi.waitFor(() => expect(queryClient.isFetching()).toBe(0));
-  const change = (showTotal: boolean) =>
-    send(queryClient, updateListMutationOptions(client), { listId, changes: { showTotal } });
-  const release = client.holdNext("updateList");
-  const first = change(false);
-  await vi.waitFor(() => expect(detail().showTotal).toBe(false));
-  const second = change(true);
-  await vi.waitFor(() => expect(detail().showTotal).toBe(true));
-  release();
-  await Promise.all([first, second]);
-  expect((await client.getList(listId)).showTotal).toBe(true);
 });

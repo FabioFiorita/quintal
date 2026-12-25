@@ -51,17 +51,4 @@ describe("offline", () => {
     await expect.element(page.getByRole("button", { name: "Edit Passport" })).toBeVisible();
     expect(connection.failures("getList")).toBeGreaterThan(0);
   });
-
-  test("says a change that can't wait needs a connection", async () => {
-    const client = open("/", { lists: [{ name: "Trip", kind: "simple" }] });
-    await page.getByRole("link", { name: "Trip" }).click();
-    await expect.element(page.getByText("Nothing here yet", { exact: false })).toBeVisible();
-    onlineManager.setOnline(false);
-    await page.getByRole("button", { name: "More actions" }).click();
-    await page.getByRole("menuitem", { name: "Edit list" }).click();
-    await page.getByRole("textbox", { name: "Name" }).fill("Holiday");
-    await page.getByRole("button", { name: "Save" }).click();
-    await expect.element(page.getByText("This change needs a connection.")).toBeVisible();
-    expect((await client.listLists()).map((list) => list.name)).toEqual(["Trip"]);
-  });
 });

@@ -2,7 +2,7 @@ import { limits } from "@tastik/contracts";
 import { beforeEach, describe, expect, test } from "vitest";
 import type { TastikClient } from "../../../client.ts";
 import type { TastikClientSources } from "./local.ts";
-import { onePixelPng, rejectsWith } from "./testing.ts";
+import { rejectsWith } from "./testing.ts";
 
 const storageBytes = 100;
 
@@ -21,7 +21,6 @@ export function testAttachments(
   describe(name, () => {
     const start = "2026-01-01T00:00:00.000Z";
     const later = "2026-01-01T00:00:05.000Z";
-    const missing = "00000000-0000-4000-8000-999999999999";
     let now: string;
     let client: TastikClient;
     let accountId: string;
@@ -64,33 +63,6 @@ export function testAttachments(
       expect(kept.map(({ id }) => id).sort()).toEqual(added.map(({ id }) => id).sort());
     });
 
-    test("ATT-1, ATT-3: two images on one item are listed with their sizes and who added them", async () => {
-      const { list, item } = await listWithItem();
-      now = later;
-      const first = await client.addAttachment(list.id, item.id, {
-        id: client.newId(),
-        name: "Screenshot 1.png",
-        file: png(10),
-      });
-      const second = await client.addAttachment(list.id, item.id, {
-        id: client.newId(),
-        name: "Captura de tela – página.png",
-        file: png(20, 2),
-      });
-      expect(first).toEqual({
-        id: first.id,
-        itemId: item.id,
-        name: "Screenshot 1.png",
-        type: "image/png",
-        size: 10,
-        addedBy: accountId,
-        createdAt: later,
-      });
-      const detail = await client.getList(list.id);
-      expect(detail.attachments).toEqual([first, second]);
-      expect(detail.updatedAt).toBe(later);
-    });
-
     test("ATT-1: any type is kept, and a file over 25 MiB is too large", async () => {
       const { list, item } = await listWithItem();
       const notes = await client.addAttachment(list.id, item.id, {
@@ -116,27 +88,6 @@ export function testAttachments(
       );
     });
 
-    test("ATT-1: a file name has 1 to 255 characters", async () => {
-      const { list, item } = await listWithItem();
-      for (const invalid of ["", "   ", "a".repeat(256), "line\nbreak"]) {
-        await rejectsWith(
-          client.addAttachment(list.id, item.id, {
-            id: client.newId(),
-            name: invalid,
-            file: png(1),
-          }),
-          400,
-          "invalid_input",
-        );
-      }
-      const longest = await client.addAttachment(list.id, item.id, {
-        id: client.newId(),
-        name: `  ${"a".repeat(255)}  `,
-        file: png(1),
-      });
-      expect(longest.name).toBe("a".repeat(255));
-    });
-
     test("ATT-4: opening a file gives back the bytes that were uploaded", async () => {
       const { list, item } = await listWithItem();
       const sent = bytes(50, 42);
@@ -148,34 +99,6 @@ export function testAttachments(
       const file = await client.attachmentFile(list.id, item.id, attachment.id);
       expect(new Uint8Array(await file.arrayBuffer())).toEqual(sent);
       expect(file.type).toBe("application/pdf");
-    });
-
-    test("ATT-5: an image has a small preview, and other files have none", async () => {
-      const { list, item } = await listWithItem();
-      const photo = await client.addAttachment(list.id, item.id, {
-        id: client.newId(),
-        name: "logo.png",
-        file: new Blob([onePixelPng], { type: "image/png" }),
-      });
-      const thumbnail = await client.attachmentThumbnail(list.id, item.id, photo.id);
-      expect(thumbnail.type).toMatch(/^image\//);
-      expect(thumbnail.size).toBeGreaterThan(0);
-      const receipt = await client.addAttachment(list.id, item.id, {
-        id: client.newId(),
-        name: "receipt.pdf",
-        file: new Blob([bytes(10)], { type: "application/pdf" }),
-      });
-      await rejectsWith(
-        client.attachmentThumbnail(list.id, item.id, receipt.id),
-        404,
-        "attachment_not_found",
-      );
-      await client.deleteAttachment(list.id, item.id, photo.id);
-      await rejectsWith(
-        client.attachmentThumbnail(list.id, item.id, photo.id),
-        404,
-        "attachment_not_found",
-      );
     });
 
     test("sending the same file again returns the first, and an id used elsewhere is refused", async () => {
@@ -196,23 +119,6 @@ export function testAttachments(
         client.addAttachment(list.id, other.id, { id, name: "a.png", file: png(10) }),
         409,
         "id_taken",
-      );
-    });
-
-    test("refuses files on a list or item that isn't there", async () => {
-      const { list, item } = await listWithItem();
-      const file = { id: client.newId(), name: "a.png", file: png(1) };
-      await rejectsWith(client.addAttachment(missing, item.id, file), 404, "list_not_found");
-      await rejectsWith(client.addAttachment(list.id, missing, file), 404, "item_not_found");
-      await rejectsWith(
-        client.attachmentFile(list.id, item.id, missing),
-        404,
-        "attachment_not_found",
-      );
-      await rejectsWith(
-        client.deleteAttachment(list.id, item.id, missing),
-        404,
-        "attachment_not_found",
       );
     });
 

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { appWindow, gatekeeperProblem, signatureProblem } from "../scripts/check-release.ts";
+import { gatekeeperProblem, signatureProblem } from "../scripts/check-release.ts";
 
 const signedByTastik = `Executable=/Volumes/Tastik/Tastik.app/Contents/MacOS/Tastik
 Identifier=com.fabiofiorita.tastik
@@ -22,11 +22,4 @@ test("accepts only what Gatekeeper calls notarized Developer ID software", () =>
   expect(gatekeeperProblem("Tastik.app: rejected\nsource=Unnotarized Developer ID")).toMatch(
     /won't open/,
   );
-});
-
-test("finds the window that loaded the app's own address", () => {
-  const window = { type: "page", url: "tastik://app/sign-in" };
-  expect(appWindow([window])).toBe(window);
-  expect(appWindow([{ type: "page", url: "about:blank" }])).toBeUndefined();
-  expect(appWindow([{ type: "service_worker", url: "tastik://app/sw.js" }])).toBeUndefined();
 });

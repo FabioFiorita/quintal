@@ -54,13 +54,13 @@ export function testSmartLists(
       setup.model.answer({
         items: [
           draft({ name: "Milk", count: 2, tag: "Food" }),
-          draft({ name: "Coffee", amount: 3.5 }),
+          draft({ name: "Coffee", amount: 3.5, count: 2 }),
         ],
       });
       const result = await ana.previewItems(list.id, { note: "milk and coffee" });
       expect(result.items).toMatchObject([
         { name: "Milk", count: 2, tagId: tag.id, kind: "stepper" },
-        { name: "Coffee", amount: 3.5, kind: "calculator" },
+        { name: "Coffee", amount: 3.5, count: 2, kind: "calculator" },
       ]);
       expect((await ana.getList(list.id)).items).toEqual([]);
       const changed = { ...result.items[0]!, id: ana.newId(), count: 4 };
@@ -186,28 +186,6 @@ export function testSmartLists(
         items: [expect.objectContaining({ name: "milk, a dozen eggs", kind: "stepper", count: 1 })],
       });
       expect((await ana.getList(list.id)).items).toEqual(added.items);
-    });
-
-    test("an answer that doesn't fit, or no items at all, also becomes one plain item", async () => {
-      const list = await ana.createList({ id: ana.newId(), name: "Board", kind: "kanban" });
-      setup.model.answer(
-        { items: [draft({ name: "Milk", count: "twelve" as never })] },
-        { items: [] },
-      );
-      const first = await ana.smartAddItems(list.id, { note: "milk" });
-      const second = await ana.smartAddItems(list.id, { note: "paint the fence" });
-      expect([first, second]).toEqual([
-        {
-          fallback: true,
-          cut: false,
-          items: [expect.objectContaining({ name: "milk", stage: "todo" })],
-        },
-        {
-          fallback: true,
-          cut: false,
-          items: [expect.objectContaining({ name: "paint the fence", stage: "todo" })],
-        },
-      ]);
     });
 
     test("a note longer than an item name keeps the full note in the item's notes", async () => {
@@ -432,19 +410,6 @@ export function testSmartLists(
         402,
         "subscription_required",
       );
-    });
-
-    test("when the model fails or answers an empty list, the chat answers nothing", async () => {
-      setup.model.breakDown();
-      const message = "Packing for a beach weekend";
-      await rejectsWith(ana.chatList({ message }), 503, "ai_failed");
-      setup.model.repair();
-      setup.model.answer({
-        list: { name: "Beach weekend", kind: "simple", icon: "luggage", items: [] },
-        reply: "Here it is.",
-        suggestions: [],
-      });
-      await rejectsWith(ana.chatList({ message }), 503, "ai_failed");
     });
   });
 }

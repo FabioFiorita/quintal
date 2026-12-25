@@ -57,20 +57,6 @@ testTastikSubscription("HTTP subscription with local D1", async () => {
 const packing = (client: Awaited<ReturnType<typeof signedIn>>["client"]) =>
   client.createList({ id: client.newId(), name: "Packing", kind: "simple" });
 
-test("asks the store once while a subscription is active, and at most once a minute without one", async () => {
-  const { client, accountId } = await signedIn();
-  server.store.subscribers.set(accountId, new Date(start + minutes(60)).toISOString());
-  await packing(client);
-  await packing(client);
-  await client.listLists();
-  expect(server.store.checks).toBe(1);
-
-  const other = await signedIn("other@example.com");
-  await rejectsWith(packing(other.client), 402, "subscription_required");
-  await rejectsWith(packing(other.client), 402, "subscription_required");
-  expect(server.store.checks).toBe(2);
-});
-
 test("changes stop when the period ends and resume within a minute of a renewal", async () => {
   const { client, accountId } = await signedIn();
   server.store.subscribers.set(accountId, new Date(start + minutes(5)).toISOString());

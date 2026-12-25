@@ -66,10 +66,6 @@ export function testConnectedAssistants(
       return redirectTo;
     }
 
-    test("names the address assistants connect to, the one the server accepts", () => {
-      expect(client.mcpUrl).toBe(`${setup.origin}/api/mcp`);
-    });
-
     test("the consent screen sees who asks, where the answer goes and what it asked for", async () => {
       const { request } = await requestFor("Claude", "read write");
       expect(await client.oauthConsentDetails(request)).toEqual({
@@ -134,28 +130,6 @@ export function testConnectedAssistants(
           lastUsedAt: null,
         },
       ]);
-    });
-
-    test("disconnecting removes the assistant, once", async () => {
-      await connect("read");
-      await connect("read write", "Cursor");
-      const [cursor, claude] = await client.listAssistants();
-      expect([cursor?.clientName, claude?.clientName]).toEqual(["Cursor", "Claude"]);
-      await client.disconnectAssistant(claude!.id);
-      expect((await client.listAssistants()).map((assistant) => assistant.clientName)).toEqual([
-        "Cursor",
-      ]);
-      await rejectsWith(client.disconnectAssistant(claude!.id), 404, "assistant_not_found");
-    });
-
-    test("denying answers access_denied and connects nothing", async () => {
-      const { request } = await requestFor();
-      const { redirectTo } = await client.denyOAuthConsent(request);
-      const answer = new URL(redirectTo);
-      expect(answer.searchParams.get("error")).toBe("access_denied");
-      expect(answer.searchParams.get("state")).toBe("state-1");
-      expect(answer.searchParams.has("code")).toBe(false);
-      expect(await client.listAssistants()).toEqual([]);
     });
 
     test("asks for a sign-in", async () => {

@@ -37,10 +37,6 @@ export const allowedCopies: readonly { path: string; reason: string }[] = [
     reason:
       "Types i18next with the product's own keys; only a product's i18n package imports i18next.",
   },
-  {
-    path: "server/src/features/accounts/email.spec.ts",
-    reason: "Checks each product's own account email wording, sender and colour.",
-  },
 ];
 
 export function normalizedLines(source: string, products: readonly string[]) {

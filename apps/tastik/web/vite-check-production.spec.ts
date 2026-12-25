@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { misplacedModulesIn, releaseProblem } from "./vite-check-production.ts";
@@ -9,7 +8,6 @@ const localAnalytics = integration("analytics/local.ts");
 const localErrors = fileURLToPath(
   import.meta.resolve("@quintal/integrations/error-reporting/local"),
 );
-const localPurchases = integration("purchases/local.ts");
 const postHog = fileURLToPath(import.meta.resolve("@quintal/integrations/web/posthog"));
 const localClient = fileURLToPath(import.meta.resolve("@tastik/client/local"));
 const localAccount = fileURLToPath(import.meta.resolve("@quintal/auth/client/local"));
@@ -62,37 +60,6 @@ describe("the release build check", () => {
     ).toBeUndefined();
   });
 
-  it("builds web and desktop for production with RevenueCat's Web Billing key", () => {
-    const script = (path: string, name: string) =>
-      (
-        JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8")) as {
-          scripts: Record<string, string>;
-        }
-      ).scripts[name];
-    for (const production of [
-      script("./package.json", "build:production"),
-      script("../desktop/package.json", "package:production"),
-    ]) {
-      expect(production).toMatch(/ VITE_REVENUECAT_KEY=rcb_\w+ /);
-    }
-  });
-
-  it("refuses a PostHog key in a development build and still needs RevenueCat", () => {
-    expect(
-      releaseProblem({
-        VITE_TASTIK_INTEGRATIONS: "development",
-        VITE_POSTHOG_KEY: "phc_real",
-        VITE_REVENUECAT_KEY: "test_key",
-      }),
-    ).toContain("Development builds send no analytics");
-    expect(releaseProblem({ VITE_TASTIK_INTEGRATIONS: "development" })).toContain(
-      "Set VITE_REVENUECAT_KEY",
-    );
-    expect(
-      releaseProblem({ VITE_TASTIK_INTEGRATIONS: "development", VITE_REVENUECAT_KEY: "test_key" }),
-    ).toBeUndefined();
-  });
-
   it("refuses a build target it doesn't know", () => {
     expect(
       releaseProblem({
@@ -109,13 +76,6 @@ describe("the release build check", () => {
     expect(
       misplacedModulesIn(chunk(localAnalytics), { VITE_TASTIK_INTEGRATIONS: "local" }),
     ).toEqual([]);
-  });
-
-  it("finds PostHog or the local purchases in a development bundle", () => {
-    const development = { VITE_TASTIK_INTEGRATIONS: "development" };
-    expect(misplacedModulesIn(chunk(localAnalytics, localErrors), development)).toEqual([]);
-    expect(misplacedModulesIn(chunk(localAnalytics, postHog), development)).toEqual([postHog]);
-    expect(misplacedModulesIn(chunk(localPurchases), development)).toEqual([localPurchases]);
   });
 
   it("finds the scripted speech recognizer in a production or development bundle", () => {

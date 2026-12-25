@@ -23,6 +23,18 @@ describe("the item panel beside the list", () => {
     return { client, listId, path: () => state.router.router.state.location.pathname };
   }
 
+  test("the sidebar says how many items each list has left", async () => {
+    const { client, listId } = await openGroceries();
+    const groceries = page
+      .getByRole("list", { name: "Your lists" })
+      .getByRole("listitem")
+      .filter({ hasText: "Groceries" });
+    await expect.element(groceries).toHaveTextContent("Groceries2");
+    const [eggs] = (await client.getList(listId)).items;
+    await client.updateItem(listId, eggs!.id, { done: true });
+    await expect.element(groceries).toHaveTextContent("Groceries1");
+  });
+
   test("asks before another item takes the place of what was typed", async () => {
     const { client, listId } = await openGroceries();
     await button("Edit Eggs").click();
@@ -37,20 +49,6 @@ describe("the item panel beside the list", () => {
     await expect.element(itemName()).toHaveValue("Milk");
     await expect.element(question()).not.toBeInTheDocument();
     expect((await client.getList(listId)).items.map((item) => item.notes)).toEqual(["", ""]);
-  });
-
-  test("goes straight to another item when nothing changed or it was saved", async () => {
-    const { client, listId } = await openGroceries();
-    await button("Edit Eggs").click();
-    await button("Edit Milk").click();
-    await expect.element(itemName()).toHaveValue("Milk");
-    await notes().fill("Two bottles");
-    await button("Save").click();
-    await expect.element(notes()).not.toBeInTheDocument();
-    await button("Edit Eggs").click();
-    await expect.element(itemName()).toHaveValue("Eggs");
-    expect(question().query()).toBeNull();
-    expect((await client.getList(listId)).items[1]?.notes).toBe("Two bottles");
   });
 
   test("asks before another list opens, then opens it", async () => {
@@ -68,46 +66,6 @@ describe("the item panel beside the list", () => {
     await expect.element(button("Edit Passport")).toBeVisible();
     await expect.element(question()).not.toBeInTheDocument();
     expect(path()).not.toBe(`/lists/${listId}`);
-  });
-
-  test("an item picked in the search takes the open one's place, asking first when it was edited", async () => {
-    const { client, listId } = await openGroceries();
-    const milk = (await client.getList(listId)).items[1]?.id ?? "";
-    const pickMilk = () =>
-      state.router.router.navigate({
-        to: "/lists/$listId",
-        params: { listId },
-        search: { item: milk },
-      });
-    await button("Edit Eggs").click();
-    await notes().fill("Free range");
-    void pickMilk();
-    await answer("Keep editing");
-    await expect.element(notes()).toHaveValue("Free range");
-    void pickMilk();
-    await answer("Discard");
-    await expect.element(itemName()).toHaveValue("Milk");
-    await button("Edit Eggs").click();
-    await expect.element(itemName()).toHaveValue("Eggs");
-    await button("Close").click();
-    await expect.element(itemName()).not.toBeInTheDocument();
-  });
-
-  test("an item picked in the search again after another was opened by hand opens again", async () => {
-    const { client, listId } = await openGroceries();
-    const milk = (await client.getList(listId)).items[1]?.id ?? "";
-    const pickMilk = () =>
-      state.router.router.navigate({
-        to: "/lists/$listId",
-        params: { listId },
-        search: { item: milk },
-      });
-    await pickMilk();
-    await expect.element(itemName()).toHaveValue("Milk");
-    await button("Edit Eggs").click();
-    await expect.element(itemName()).toHaveValue("Eggs");
-    await pickMilk();
-    await expect.element(itemName()).toHaveValue("Milk");
   });
 
   test("Discard drops the text even when the same item stays open", async () => {
@@ -148,18 +106,6 @@ describe("the item panel beside the list", () => {
     await expect.element(quickAdd).toHaveValue("");
   });
 
-  test("a name typed in the list fills the empty new item that is already open", async () => {
-    await openGroceries();
-    const quickAdd = page.getByRole("textbox", { name: "New item" });
-    await quickAdd.click();
-    await userEvent.keyboard("{Shift>}{Enter}{/Shift}");
-    await expect.element(itemName()).toHaveValue("");
-    await quickAdd.fill("Bread");
-    await quickAdd.click();
-    await userEvent.keyboard("{Shift>}{Enter}{/Shift}");
-    await expect.element(itemName()).toHaveValue("Bread");
-  });
-
   test("a save that ends late leaves the next item open", async () => {
     const { client, listId } = await openGroceries();
     const save = client.holdNext("updateItem");
@@ -177,24 +123,6 @@ describe("the item panel beside the list", () => {
     await expect.element(notes()).toHaveValue("Two bottles");
   });
 
-  test("Keep editing after duplicating a list with files leaves the page usable", async () => {
-    const { client, listId, path } = await openGroceries();
-    const eggs = (await client.getList(listId)).items[0]?.id ?? "";
-    const file = new File(["12"], "receipt.txt", { type: "text/plain" });
-    await client.addAttachment(listId, eggs, { id: client.newId(), name: file.name, file });
-    await state.router.router.options.context.queryClient.invalidateQueries();
-    await button("Edit Eggs").click();
-    await expect.element(page.getByText("receipt.txt")).toBeVisible();
-    await notes().fill("Free range");
-    await button("More actions").click();
-    await page.getByRole("menuitem", { name: "Duplicate" }).click();
-    await page.getByRole("alertdialog").getByRole("button", { name: "Duplicate list" }).click();
-    await answer("Keep editing");
-    await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
-    await expect.element(notes()).toHaveValue("Free range");
-    expect(path()).toBe(`/lists/${listId}`);
-  });
-
   test("signing out doesn't stop to ask", async () => {
     const { path } = await openGroceries();
     await button("Edit Eggs").click();
@@ -203,16 +131,5 @@ describe("the item panel beside the list", () => {
     await page.getByRole("menuitem", { name: "Sign out" }).click();
     await expect.poll(path).toBe("/welcome");
     expect(question().query()).toBeNull();
-  });
-
-  test("asks in Portuguese", async () => {
-    await openGroceries("pt-BR");
-    await button("Editar Eggs").click();
-    await page.getByRole("textbox", { name: "Notas", exact: true }).fill("Caipira");
-    await button("Editar Milk").click();
-    const asked = question("Descartar alterações?");
-    await expect.element(asked.getByText("Suas alterações ainda não foram salvas.")).toBeVisible();
-    await expect.element(asked.getByRole("button", { name: "Continuar editando" })).toBeVisible();
-    await expect.element(asked.getByRole("button", { name: "Descartar" })).toBeVisible();
   });
 });

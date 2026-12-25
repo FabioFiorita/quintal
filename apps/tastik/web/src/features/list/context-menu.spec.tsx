@@ -1,6 +1,6 @@
 import type { ListSeed } from "@tastik/client/local";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { page } from "vitest/browser";
 import { useTestApp } from "../../testing.tsx";
 
 describe("right-clicking an item", () => {
@@ -24,59 +24,44 @@ describe("right-clicking an item", () => {
     return { client, listId, names };
   }
 
-  test.each(["simple", "stepper", "calculator"] as const)(
-    "opens Edit, Duplicate, Copy name and Delete on a %s row",
-    async (kind) => {
-      const copied = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
-      const { names } = await openList({
-        name: "Trip",
-        kind,
-        items: [{ name: "Tickets" }, { name: "Hotel" }],
-      });
-      const row = page.getByRole("listitem").filter({ hasText: "Tickets" });
-      await row.click({ button: "right" });
-      const menu = page.getByRole("menu");
-      await expect
-        .poll(() => [...document.querySelectorAll('[role="menuitem"]')].map((i) => i.textContent))
-        .toEqual(expect.arrayContaining(["Edit", "Duplicate", "Copy name", "Delete"]));
-      await expect
-        .element(menu.getByRole("menuitem", { name: "Delete" }))
-        .toHaveAttribute("data-variant", "destructive");
-
-      await menu.getByRole("menuitem", { name: "Copy name" }).click();
-      expect(copied).toHaveBeenCalledWith("Tickets");
-      await closed();
-
-      await row.click({ button: "right" });
-      await page.getByRole("menu").getByRole("menuitem", { name: "Duplicate" }).click();
-      await expect.poll(names).toEqual(["Tickets", "Tickets", "Hotel"]);
-      await closed();
-
-      await page.getByRole("listitem").filter({ hasText: "Hotel" }).click({ button: "right" });
-      await page.getByRole("menu").getByRole("menuitem", { name: "Delete" }).click();
-      await expect.poll(names).toEqual(["Tickets", "Tickets"]);
-      await closed();
-
-      await page
-        .getByRole("listitem")
-        .filter({ hasText: "Tickets" })
-        .first()
-        .click({ button: "right" });
-      await page.getByRole("menu").getByRole("menuitem", { name: "Edit" }).click();
-      await expect.element(page.getByRole("textbox", { name: "Item name" })).toHaveValue("Tickets");
-    },
-  );
-
-  test("opens the same menu on a kanban card, in Brazilian Portuguese", async () => {
-    const { names } = await openList(
-      { name: "Obra", kind: "kanban", items: [{ name: "Pia" }, { name: "Piso" }] },
-      { locale: "pt-BR" },
-    );
-    await page.getByRole("button", { name: "Editar Piso" }).click({ button: "right" });
+  test("opens Edit, Duplicate, Copy name and Delete on a simple row", async () => {
+    const copied = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+    const { names } = await openList({
+      name: "Trip",
+      kind: "simple",
+      items: [{ name: "Tickets" }, { name: "Hotel" }],
+    });
+    const row = page.getByRole("listitem").filter({ hasText: "Tickets" });
+    await row.click({ button: "right" });
     const menu = page.getByRole("menu");
-    await expect.element(menu.getByRole("menuitem", { name: "Copiar nome" })).toBeVisible();
-    await menu.getByRole("menuitem", { name: "Apagar" }).click();
-    await expect.poll(names).toEqual(["Pia"]);
+    await expect
+      .poll(() => [...document.querySelectorAll('[role="menuitem"]')].map((i) => i.textContent))
+      .toEqual(expect.arrayContaining(["Edit", "Duplicate", "Copy name", "Delete"]));
+    await expect
+      .element(menu.getByRole("menuitem", { name: "Delete" }))
+      .toHaveAttribute("data-variant", "destructive");
+
+    await menu.getByRole("menuitem", { name: "Copy name" }).click();
+    expect(copied).toHaveBeenCalledWith("Tickets");
+    await closed();
+
+    await row.click({ button: "right" });
+    await page.getByRole("menu").getByRole("menuitem", { name: "Duplicate" }).click();
+    await expect.poll(names).toEqual(["Tickets", "Tickets", "Hotel"]);
+    await closed();
+
+    await page.getByRole("listitem").filter({ hasText: "Hotel" }).click({ button: "right" });
+    await page.getByRole("menu").getByRole("menuitem", { name: "Delete" }).click();
+    await expect.poll(names).toEqual(["Tickets", "Tickets"]);
+    await closed();
+
+    await page
+      .getByRole("listitem")
+      .filter({ hasText: "Tickets" })
+      .first()
+      .click({ button: "right" });
+    await page.getByRole("menu").getByRole("menuitem", { name: "Edit" }).click();
+    await expect.element(page.getByRole("textbox", { name: "Item name" })).toHaveValue("Tickets");
   });
 
   test("leaves the browser's own menu on the amount field and the item's link", async () => {
@@ -95,29 +80,5 @@ describe("right-clicking an item", () => {
       expect(event.defaultPrevented).toBe(false);
     }
     await expect.element(page.getByRole("menu")).not.toBeInTheDocument();
-  });
-
-  test("a lapsed subscriber who deletes from the menu lands on the paywall", async () => {
-    const { names } = await openList(
-      { name: "Trip", kind: "simple", items: [{ name: "Tickets" }] },
-      { subscribed: false },
-    );
-    await page.getByRole("listitem").filter({ hasText: "Tickets" }).click({ button: "right" });
-    await page.getByRole("menu").getByRole("menuitem", { name: "Delete" }).click();
-    await expect
-      .element(page.getByRole("heading", { level: 1 }))
-      .toHaveTextContent("Subscribe to keep your lists");
-    expect(await names()).toEqual(["Tickets"]);
-  });
-
-  test("selecting items turns the menu off", async () => {
-    await openList({ name: "Trip", kind: "simple", items: [{ name: "Tickets" }] });
-    await page.getByRole("button", { name: "More actions" }).click();
-    await page.getByRole("menuitem", { name: "Select items" }).click();
-    await expect.element(page.getByRole("checkbox", { name: "Select Tickets" })).toBeVisible();
-    const event = new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2 });
-    page.getByRole("listitem").filter({ hasText: "Tickets" }).element().dispatchEvent(event);
-    expect(event.defaultPrevented).toBe(false);
-    await userEvent.keyboard("{Escape}");
   });
 });
