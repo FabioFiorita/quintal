@@ -8,7 +8,7 @@
     "./mobile": "./src/mobile/index.ts",
     "./numbers": "./src/mobile/numbers.ts",
     "./queries": "./src/queries/index.ts",
-    "./web/motion.css": "./src/web/motion.css",
+    "./web/base.css": "./src/web/base.css",
     "./shadcn/*": "./src/ui/shadcn/*.tsx",
     "./theme": "./src/mobile/theme.ts",
     "./web": "./src/web/index.ts",
@@ -20,7 +20,10 @@
   },
   "dependencies": {
     "class-variance-authority": "catalog:",
-    "cn": "catalog:"
+    "cn": "catalog:",
+    "shadcn": "catalog:",
+    "tailwindcss": "catalog:",
+    "tw-animate-css": "catalog:"
   },
   "devDependencies": {
     "@tanstack/react-query": "catalog:",
@@ -43,7 +46,6 @@
     "react-native-reanimated": "catalog:",
     "react-native-safe-area-context": "catalog:",
     "react-native-svg": "catalog:",
-    "shadcn": "catalog:",
     "typescript": "catalog:",
     "uniwind": "catalog:",
     "vitest": "catalog:"

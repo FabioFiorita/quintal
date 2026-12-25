@@ -68,8 +68,7 @@
     },
     "packages/ui": {
       "includeEntryExports": true,
-      // pnpm shadcn:add runs the CLI here, and its files keep every part shadcn wrote.
-      "ignoreDependencies": ["shadcn"],
+      // shadcn's files keep every part it wrote.
       "ignoreIssues": { "src/ui/shadcn/*.tsx": ["exports"] },
     },
   },

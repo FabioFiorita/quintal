@@ -1036,12 +1036,6 @@ importers:
       react-dom:
         specifier: 'catalog:'
         version: 19.3.1(react@19.3.1)
-      shadcn:
-        specifier: 'catalog:'
-        version: 4.24.1(supports-color@10.2.2)
-      tailwindcss:
-        specifier: 'catalog:'
-        version: 4.3.5
     devDependencies:
       '@types/node':
         specifier: 'catalog:'
@@ -1670,12 +1664,6 @@ importers:
       react-dom:
         specifier: 'catalog:'
         version: 19.3.1(react@19.3.1)
-      shadcn:
-        specifier: 'catalog:'
-        version: 4.24.1(supports-color@10.2.2)
-      tw-animate-css:
-        specifier: 'catalog:'
-        version: 1.5.0
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -1716,9 +1704,6 @@ importers:
       playwright:
         specifier: 'catalog:'
         version: 1.66.1
-      tailwindcss:
-        specifier: 'catalog:'
-        version: 4.3.5
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
@@ -2397,6 +2382,15 @@ importers:
       cn:
         specifier: 'catalog:'
         version: 0.5.2
+      shadcn:
+        specifier: 'catalog:'
+        version: 4.24.1(supports-color@10.2.2)
+      tailwindcss:
+        specifier: 'catalog:'
+        version: 4.3.5
+      tw-animate-css:
+        specifier: 'catalog:'
+        version: 1.5.0
     devDependencies:
       '@tanstack/react-query':
         specifier: 'catalog:'
@@ -2458,9 +2452,6 @@ importers:
       react-native-svg:
         specifier: 'catalog:'
         version: 15.16.0(react-native@0.88.2(@babel/core@7.29.16(supports-color@10.2.2))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.4)(react@19.3.1)(supports-color@10.2.2))(react@19.3.1)
-      shadcn:
-        specifier: 'catalog:'
-        version: 4.24.1(supports-color@10.2.2)
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
