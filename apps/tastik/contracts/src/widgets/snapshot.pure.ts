@@ -1,4 +1,4 @@
-import { costOf, isDone, listTotal, type ItemValues } from "../lists/items.pure.ts";
+import { costOf, hasTotal, isDone, listTotal, type ItemValues } from "../lists/items.pure.ts";
 import { visibleItems } from "../lists/order.pure.ts";
 import { byStage } from "../lists/stages.pure.ts";
 
@@ -50,7 +50,7 @@ export function widgetList<Kind extends string, Icon extends string, Color exten
     icon: list.icon,
     color: list.color,
     hideCheckboxes: list.hideCheckboxes && list.kind !== "kanban",
-    total: list.showTotal ? listTotal(items) : null,
+    total: hasTotal({ showTotal: list.showTotal, items }) ? listTotal(items) : null,
     itemCount: items.length,
     doneCount: items.filter(isDone).length,
     readOnly,

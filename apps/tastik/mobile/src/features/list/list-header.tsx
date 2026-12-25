@@ -1,4 +1,4 @@
-import { listTotal, tickedTotal, type Item, type ListDetail } from "@tastik/contracts";
+import { hasTotal, listTotal, tickedTotal, type Item, type ListDetail } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
 import { Stack } from "expo-router";
 import type { ReactNode } from "react";
@@ -47,7 +47,7 @@ export function ListHeader({
       <ReadOnlyNote detail={detail} />
       {started ? <MadeListNote /> : null}
       {wide ? null : progress}
-      {detail.showTotal ? <ListTotal items={detail.items} /> : null}
+      {hasTotal(detail) ? <ListTotal items={detail.items} /> : null}
       {detail.tags.length > 0 ? (
         <ScrollView
           horizontal

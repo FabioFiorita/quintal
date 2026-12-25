@@ -142,6 +142,7 @@ export {
   convertedRecord,
   costOf,
   duplicatedItem,
+  hasTotal,
   isDone,
   isEdit,
   itemOf,

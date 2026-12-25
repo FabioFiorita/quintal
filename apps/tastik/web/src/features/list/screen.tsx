@@ -14,7 +14,7 @@ import {
   useListChangeFailure,
   type Selection,
 } from "@tastik/client";
-import type { ListDetail } from "@tastik/contracts";
+import { hasTotal, type ListDetail } from "@tastik/contracts";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { numbers } from "@tastik/i18n";
 import { useState, type ComponentProps } from "react";
@@ -88,7 +88,6 @@ function ListCanvas({ listId }: { listId: string }) {
   if (isListGone(list.error)) return <MissingList />;
   if (detail === undefined) return <UnloadedList list={list} />;
 
-  const showTotal = detail.showTotal && detail.items.some((item) => item.kind === "calculator");
   const filter = detail.tags.some((tag) => tag.id === filterId) ? filterId : undefined;
   const pool = taggedWith(
     detail.kind === "kanban" ? detail.items : visibleItems(detail.items, detail.preferences),
@@ -168,7 +167,7 @@ function ListCanvas({ listId }: { listId: string }) {
               selectedId={selectedId}
               onEdit={edit}
             />
-            {showTotal ? (
+            {hasTotal(detail) ? (
               <ListTotal
                 items={detail.items}
                 locale={locale}

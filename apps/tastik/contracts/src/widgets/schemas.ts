@@ -39,7 +39,9 @@ const widgetListSchema = listSchema
     total: z
       .number()
       .nullable()
-      .describe("What the unticked amounts add up to; null when the list hides its total."),
+      .describe(
+        "What the unticked amounts add up to; null when the list hides its total or no item has an amount.",
+      ),
     readOnly: z
       .boolean()
       .describe(

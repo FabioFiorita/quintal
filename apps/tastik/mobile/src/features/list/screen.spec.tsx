@@ -29,6 +29,25 @@ describe("a list on the phone", () => {
     await expect.element(page.getByText("Lawn")).toBeVisible();
   });
 
+  test("a list that shows its total writes one only when an item has an amount", async () => {
+    const { client } = await show(
+      <FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />,
+      { lists: [{ name: "Weekend", kind: "multi", showTotal: true, items: [{ name: "Tent" }] }] },
+    );
+    await expect.element(page.getByText("Tent")).toBeVisible();
+    await expect.element(page.getByText("Total")).not.toBeInTheDocument();
+    const [list] = await client.listLists();
+    await client.createItem(list!.id, {
+      id: crypto.randomUUID(),
+      name: "Refund",
+      kind: "calculator",
+      amount: 0,
+    });
+    const control = page.getByTestId("refresh-control").element();
+    (control as unknown as { pull: () => void }).pull();
+    await expect.element(page.getByText("Total")).toBeVisible();
+  });
+
   async function changedElsewhere(change: (client: LocalTastikClient, listId: string) => unknown) {
     const { client } = await show(
       <FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />,

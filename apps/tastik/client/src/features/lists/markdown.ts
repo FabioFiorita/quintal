@@ -1,5 +1,6 @@
 import {
   byStage,
+  hasTotal,
   isDone,
   listTotal,
   type Item,
@@ -65,7 +66,7 @@ export function listAsMarkdown(list: ListDetail, t: Translate, locale: Locale): 
   } else if (items.length > 0) {
     blocks.push(items.flatMap((item) => itemLines(item, list, wording, false)));
   }
-  if (list.showTotal && list.items.some((item) => item.kind === "calculator")) {
+  if (hasTotal(list)) {
     blocks.push([
       `${wording.total}: ${wording.price({ amount: listTotal(list.items), count: 1 })}`,
     ]);
