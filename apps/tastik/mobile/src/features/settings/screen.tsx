@@ -4,7 +4,7 @@ import { useConnectedAssistants } from "@tastik/client";
 import { useRouter } from "expo-router";
 import { LinkRow, Rows, useLanguage } from "../../ui/index.ts";
 import { useAccountAiChoice } from "../ai/consent.ts";
-import { ImportSection } from "../import/screen.tsx";
+import { ImportSection } from "../import/screens.ts";
 import { SubscriptionSection } from "../paywall/screens.ts";
 import { SettingsScreen } from "../account/screens.tsx";
 

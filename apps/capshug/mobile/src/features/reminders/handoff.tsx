@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { Alert } from "react-native";
-import { useCapshugImport } from "../import/offer.ts";
+import { useCapshugImport } from "../import/screens.ts";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { Button, Notice, Text, useLanguage, useWhenReady } from "../../ui/index.ts";
 import { oldRemindersKey, useImportedHere } from "./old-reminders.ts";

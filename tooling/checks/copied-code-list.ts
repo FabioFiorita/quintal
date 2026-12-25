@@ -89,13 +89,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
   },
   {
     files: [
-      "apps/capshug/mobile/src/features/import/screen.tsx",
-      "apps/tastik/mobile/src/features/import/screen.tsx",
-    ],
-    lines: 33,
-  },
-  {
-    files: [
       "apps/tastik/web/src/features/list/manual-rows.tsx",
       "apps/tastik/web/src/features/list/screen.tsx",
     ],
@@ -141,7 +134,7 @@ export const copiesToRemove: readonly AllowedPair[] = [
       "apps/capshug/mobile/src/features/onboarding/welcome-back.tsx",
       "apps/tastik/mobile/src/features/onboarding/welcome-back.tsx",
     ],
-    lines: 53,
+    lines: 26,
   },
   {
     files: [
@@ -191,13 +184,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
       "apps/capshug/mobile/src/features/people/screen.tsx",
     ],
     lines: 11,
-  },
-  {
-    files: [
-      "packages/import/src/mobile/import-screen.tsx",
-      "packages/import/src/mobile/welcome-back.tsx",
-    ],
-    lines: 10,
   },
   {
     files: [

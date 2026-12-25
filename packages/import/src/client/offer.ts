@@ -20,14 +20,16 @@ export type FoundOldData<Payload, Summary> =
       readonly summary: Summary | null;
       readonly checked: OldDataChecked;
     }
-  | {
-      readonly kind: "ready";
-      readonly payload: Payload;
-      readonly summary: Summary;
-      readonly report: ImportReport;
-      readonly olderLater: boolean;
-      readonly checked: OldDataChecked;
-    };
+  | ReadyOldData<Payload, Summary>;
+
+export interface ReadyOldData<Payload, Summary> {
+  readonly kind: "ready";
+  readonly payload: Payload;
+  readonly summary: Summary;
+  readonly report: ImportReport;
+  readonly olderLater: boolean;
+  readonly checked: OldDataChecked;
+}
 
 export function noOldDatabase(olderStoreHasData: boolean): FoundOldData<never, never> {
   if (olderStoreHasData) {
