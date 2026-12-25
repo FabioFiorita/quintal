@@ -1,3 +1,4 @@
+import { renewalAfterDeleting } from "@quintal/subscriptions/client";
 import { useDeleteAccount, useSession, useSubscriptionManagement } from "@tastik/client";
 import { useState, type ReactNode } from "react";
 import { useLanguage } from "../../language.tsx";
@@ -19,10 +20,7 @@ export function DeleteAccount({
   const deletion = useDeleteAccount();
   const { leave, failed } = useLeave(afterLeaving);
   const [finalStep, setFinalStep] = useState(false);
-  const management = useSubscriptionManagement().data;
-  const renewal = management?.renews
-    ? t(management.store === "web" ? "deleteAccount.cancelsWeb" : "deleteAccount.keepsRenewing")
-    : null;
+  const renewal = renewalAfterDeleting(t, useSubscriptionManagement().data);
 
   return (
     <>
@@ -35,10 +33,8 @@ export function DeleteAccount({
           aside={
             renewal ? (
               <div className="grid justify-items-start gap-2">
-                <p className="font-medium">{renewal}</p>
-                {management?.store === "web" || !management?.url ? null : (
-                  <ManageSubscription url={management.url} />
-                )}
+                <p className="font-medium">{renewal.warning}</p>
+                {renewal.manageUrl ? <ManageSubscription url={renewal.manageUrl} /> : null}
               </div>
             ) : undefined
           }

@@ -1,3 +1,4 @@
+import { useSubscriptionCheck } from "@quintal/subscriptions/client";
 import {
   purchasesUserId,
   usePaywallList,
@@ -30,26 +31,15 @@ const included = [
 function useCheckSubscription(onSubscribed: () => void) {
   const { t } = useLanguage();
   const { analytics } = useIntegrations();
-  const refresh = useRefreshSubscription();
-
-  function checkSubscription(onChecked?: (active: boolean) => void) {
-    refresh.mutate(undefined, {
-      onSuccess: (subscription) => {
-        onChecked?.(subscription.active);
-        if (subscription.active) onSubscribed();
-      },
-    });
-  }
-
+  const check = useSubscriptionCheck(useRefreshSubscription(), onSubscribed);
   return {
-    checkSubscription,
+    ...check,
     checkAgain: () =>
-      checkSubscription((active) => analytics.record("subscription_checked", { active })),
-    checking: refresh.isPending,
-    problem: refresh.isError
-      ? t(checkFailure(refresh.error))
-      : refresh.data?.active === false
-        ? t("paywall.notYet")
+      void check.ask((active) => analytics.record("subscription_checked", { active })),
+    message: check.problem
+      ? t(`paywall.${check.problem}`)
+      : check.error
+        ? t(checkFailure(check.error))
         : undefined,
   };
 }
@@ -93,8 +83,6 @@ function PaywallHere({
   const subscription = useCheckSubscription(onSubscribed);
   const [attempt, setAttempt] = useState(0);
   const [failed, setFailed] = useState(false);
-  const [purchaseFailed, setPurchaseFailed] = useState(false);
-  const problem = purchaseFailed ? t("paywall.purchaseFailed") : subscription.problem;
   const present =
     user === undefined || list === undefined || failed
       ? undefined
@@ -105,10 +93,10 @@ function PaywallHere({
               target,
               list,
               onPurchaseStarted: (plan) => {
-                setPurchaseFailed(false);
+                subscription.clear();
                 analytics.record("purchase_started", { period: plan.period });
               },
-              onPurchaseFailed: () => setPurchaseFailed(true),
+              onPurchaseFailed: () => subscription.say("purchaseFailed"),
             })
             .then(
               (plan) => {
@@ -118,7 +106,7 @@ function PaywallHere({
                     free_trial: plan.freeTrial,
                   });
                 }
-                subscription.checkSubscription();
+                void subscription.ask();
               },
               () => setFailed(true),
             );
@@ -156,7 +144,7 @@ function PaywallHere({
           )}
         </div>
       )}
-      <FormProblem message={problem} className="text-center" />
+      <FormProblem message={subscription.message} className="text-center" />
       <CheckAgain checking={subscription.checking} onCheck={subscription.checkAgain} />
     </section>
   );
@@ -208,8 +196,8 @@ function SubscribeInBrowser({
       >
         {t("paywall.subscribe")}
       </Button>
-      {subscription.problem ? (
-        <FormProblem message={subscription.problem} className="text-center" />
+      {subscription.message ? (
+        <FormProblem message={subscription.message} className="text-center" />
       ) : opened ? (
         <Alert role="status">
           <AlertDescription>{t("paywall.continueInBrowser")}</AlertDescription>
