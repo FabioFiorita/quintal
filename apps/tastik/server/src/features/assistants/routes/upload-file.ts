@@ -1,16 +1,14 @@
-import { AccountRefused } from "@quintal/api/contracts/rules";
 import { createRoute, z } from "@hono/zod-openapi";
 import { attachmentSchema, attachmentTypeSchema } from "@tastik/contracts";
-import { requireSubscription, subscriptionsContext } from "@quintal/subscriptions/server";
 import { addAttachment } from "../../attachments/domain.ts";
-import { requireListPlan } from "../../lists/domain.ts";
-import {
-  accountAttachmentsContext,
-  accountListsContext,
-  declaredSize,
-} from "../../lists/routes/shared.ts";
+import { accountAttachmentsContext, declaredSize } from "../../lists/routes/shared.ts";
 import { takeUploadLink, withoutAttribution } from "../domain.ts";
-import { assistantErrors, assistantRoutes, assistantsContext } from "./shared.ts";
+import {
+  assistantErrors,
+  assistantRoutes,
+  assistantsContext,
+  requireAssistantChange,
+} from "./shared.ts";
 
 const route = createRoute({
   method: "put",
@@ -40,10 +38,7 @@ export const uploadFileRoute = assistantRoutes().openapi(route, async (context) 
     type: attachmentTypeSchema.parse(context.req.header("content-type")),
     size: declaredSize(context.req.header("content-length")),
   });
-  await requireSubscription(subscriptionsContext(context.env), link.accountId);
-  await requireListPlan(accountListsContext(context.env, link.accountId), link.listId);
-  if (!(await context.env.allowChange(link.accountId)))
-    throw new AccountRefused("too_many_changes");
+  await requireAssistantChange(context.env, link.accountId, link.listId);
   const attachment = await addAttachment(
     accountAttachmentsContext(context.env, link.accountId),
     link.listId,
