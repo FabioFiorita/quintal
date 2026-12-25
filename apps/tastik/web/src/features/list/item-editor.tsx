@@ -1,4 +1,4 @@
-import { addedByName, useEditConflict, useUpdateItem } from "@tastik/client";
+import { addedByName, refusedWith, useEditConflict, useUpdateItem } from "@tastik/client";
 import type { Item, ListDetail } from "@tastik/contracts";
 import { useState, type ComponentProps } from "react";
 import { useLanguage } from "../../language.tsx";
@@ -107,12 +107,11 @@ export function ItemEditor({
 function EditedItem({
   item,
   ...props
-}: Omit<
-  ComponentProps<typeof ItemForm>,
-  "update" | "changedElsewhere" | "onChangedElsewhere" | "onSaved"
-> & { item: Item | undefined }) {
+}: Omit<ComponentProps<typeof ItemForm>, "update" | "conflict" | "onSaved"> & {
+  item: Item | undefined;
+}) {
   const update = useUpdateItem();
-  const conflict = useEditConflict();
+  const conflict = useEditConflict((error) => refusedWith(error, "item_changed"));
   const [added, setAdded] = useState(0);
   return (
     <ItemForm
@@ -120,8 +119,7 @@ function EditedItem({
       key={`${added}-${conflict.formKey(item?.version ?? 0)}`}
       update={update}
       item={item}
-      changedElsewhere={conflict.changedElsewhere}
-      onChangedElsewhere={conflict.reload}
+      conflict={conflict}
       onSaved={() => setAdded((current) => current + 1)}
     />
   );

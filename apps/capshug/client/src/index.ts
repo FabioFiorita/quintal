@@ -14,7 +14,7 @@ export {
   createCapshugClient,
   type CapshugClientOptions,
 } from "./features/medicines/adapters/http.ts";
-export { endsSession, useEditConflict, useIsOffline } from "@quintal/api/client";
+export { endsSession, useEditConflict, useIsOffline, type EditConflict } from "@quintal/api/client";
 export { createCapshugQueryClient, keepOffline } from "./features/offline/query-client.ts";
 export { useArchiveMedicine, useRestoreMedicine } from "./features/medicines/archive-medicine.ts";
 export { useSetCourseEnd, type SetCourseEndVariables } from "./features/medicines/course-end.ts";

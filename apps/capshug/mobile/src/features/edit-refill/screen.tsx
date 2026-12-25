@@ -1,6 +1,7 @@
 import {
   refusedWith,
   useEditConflict,
+  type EditConflict,
   useDeleteRefill,
   useEditRefill,
   useHistory,
@@ -24,6 +25,7 @@ import {
   useFreshAnswer,
   useLanguage,
   useNow,
+  useSaveForm,
   useToday,
   useAskFirst,
 } from "../../ui/index.ts";
@@ -36,7 +38,7 @@ import { deviceCurrency, priceCurrency } from "../refill/currency.ts";
 
 export function EditRefillScreen({ date, refillId }: { date: string; refillId: string }) {
   const { t } = useLanguage();
-  const conflict = useEditConflict();
+  const conflict = useEditConflict((error) => refusedWith(error, "medicine_changed"));
   const router = useRouter();
   const history = useFreshAnswer(useHistory(date));
   const medicines = useMedicines();
@@ -100,7 +102,7 @@ function EditRefillForm({
   timeZone,
   onDone,
 }: {
-  conflict: ReturnType<typeof useEditConflict>;
+  conflict: EditConflict;
   refill: Refill;
   medicine: Medicine;
   timeZone: string | null;
@@ -117,24 +119,20 @@ function EditRefillForm({
   const [boughtBefore] = useState(() =>
     localDate(Date.parse(refill.occurredAt), timeZone ?? undefined),
   );
-  const [quantity, setQuantity] = useState(() => writeNumber(refill.quantity, locale));
-  const [boughtOn, setBoughtOn] = useState(boughtBefore);
-  const [price, setPrice] = useState(() =>
-    refill.priceCents === null ? "" : priceField(refill.priceCents, locale),
-  );
-  const [saveProblem, setSaveProblem] = useState<string>();
-  const [failedSaves, setFailedSaves] = useState(0);
+  const [draft, setDraft] = useState(() => ({
+    quantity: writeNumber(refill.quantity, locale),
+    boughtOn: boughtBefore,
+    price: refill.priceCents === null ? "" : priceField(refill.priceCents, locale),
+  }));
+  const form = useSaveForm({ conflict, problemText: (error) => problemMessage(t, error) });
   const currency = refill.currency ?? medicine.lastPrice?.currency ?? deviceCurrency();
-  const failed = (error: unknown) =>
-    refusedWith(error, "medicine_changed")
-      ? conflict.reload()
-      : setSaveProblem(problemMessage(t, error));
 
-  const amount = readNumber(quantity, locale);
+  const { boughtOn, price } = draft;
+  const amount = readNumber(draft.quantity, locale);
   const cents = price.trim() === "" ? undefined : readPriceCents(price, locale);
   const futureDate = boughtOn > today;
   const problems: Problems =
-    failedSaves > 0
+    form.failedSaves > 0
       ? {
           quantity: amount === null || amount <= 0 ? t("refill.invalidQuantity") : undefined,
           date: futureDate ? t("refill.invalidDate") : undefined,
@@ -146,11 +144,7 @@ function EditRefillForm({
       : {};
 
   function save() {
-    setSaveProblem(undefined);
-    if (amount === null || amount <= 0 || cents === null || futureDate) {
-      setFailedSaves(failedSaves + 1);
-      return;
-    }
+    if (amount === null || amount <= 0 || cents === null || futureDate) return form.invalid();
     const changes: EditRefill = {
       ...(amount === refill.quantity
         ? {}
@@ -164,7 +158,7 @@ function EditRefillForm({
       onDone();
       return;
     }
-    edit.mutate({ refillId: refill.id, changes }, { onSuccess: onDone, onError: failed });
+    form.save(edit, { refillId: refill.id, changes }, onDone);
   }
 
   function confirmDelete() {
@@ -183,33 +177,33 @@ function EditRefillForm({
       {
         label: t("medicines.delete"),
         danger: true,
-        onPress: () => remove.mutate(refill.id, { onSuccess: onDone, onError: failed }),
+        onPress: () => form.save(remove, refill.id, onDone),
       },
     );
   }
 
   return (
-    <ActionScreen failedSaves={failedSaves}>
+    <ActionScreen failedSaves={form.failedSaves}>
       {conflict.changedElsewhere ? <Text variant="error">{t("medicines.changed")}</Text> : null}
       {offline ? <OfflineNote>{t("history.offline")}</OfflineNote> : null}
       <Text variant="name">{medicine.name}</Text>
       <NumberField
         label={howMuchLabel(t, medicine.unit, { many: "refill.howMany", much: "refill.howMuch" })}
-        value={quantity}
-        onChange={setQuantity}
+        value={draft.quantity}
+        onChange={(quantity) => setDraft({ ...draft, quantity })}
         error={problems.quantity}
       />
       <DateField
         label={t("refill.boughtOn")}
         value={boughtOn}
-        onChange={setBoughtOn}
+        onChange={(day) => setDraft({ ...draft, boughtOn: day })}
         error={problems.date}
       />
       {currency === null ? null : (
         <NumberField
           label={t("refill.price", { currency: priceCurrency(currency, locale) })}
           value={price}
-          onChange={setPrice}
+          onChange={(typed) => setDraft({ ...draft, price: typed })}
           error={problems.price}
         />
       )}
@@ -217,7 +211,7 @@ function EditRefillForm({
         label={t("editRefill.save")}
         disabled={remove.isPending}
         loading={edit.isPending}
-        problem={saveProblem}
+        problem={form.problem}
         onPress={save}
       />
       <Button

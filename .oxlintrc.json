@@ -93,9 +93,6 @@
       "files": ["apps/*/*/src/**/*.tsx", "packages/*/src/**/*.tsx"],
       "excludeFiles": [
         "**/*.spec.tsx",
-        "apps/capshug/mobile/src/features/edit-dose/screen.tsx",
-        "apps/capshug/mobile/src/features/edit-medicine/screen.tsx",
-        "apps/capshug/mobile/src/features/edit-refill/screen.tsx",
         "apps/tastik/mobile/src/features/list/add-item.tsx",
         "apps/tastik/mobile/src/features/list/screen.tsx"
       ],

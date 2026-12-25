@@ -8,6 +8,7 @@ import {
   useChanged,
   useDiscardChanges,
   useLanguage,
+  useSaveForm,
 } from "../../ui/index.ts";
 import { ListFields, useListFields } from "../lists/list-fields.tsx";
 import { ListNotLoaded } from "../lists/list-not-loaded.tsx";
@@ -26,8 +27,7 @@ function EditListForm({ list }: { list: ListDetail }) {
   const updateList = useUpdateList();
   const [original] = useState(list);
   const fields = useListFields(original);
-  const [saveProblem, setSaveProblem] = useState<string>();
-  const [failedSaves, setFailedSaves] = useState(0);
+  const form = useSaveForm({ problemText: (error) => changeProblem(t, error) });
   const { name, kind, icon, color, hideCheckboxes, showTotal } = fields;
   const changed = useChanged({ name, kind, icon, color, hideCheckboxes, showTotal });
   const allowLeaving = useDiscardChanges(changed && !updateList.isPending);
@@ -39,11 +39,7 @@ function EditListForm({ list }: { list: ListDetail }) {
 
   function save() {
     const valid = fields.validateName();
-    if (!valid) {
-      setFailedSaves(failedSaves + 1);
-      return;
-    }
-    setSaveProblem(undefined);
+    if (!valid) return form.invalid();
     const changes = listEdits(original, {
       name: valid,
       kind,
@@ -56,20 +52,11 @@ function EditListForm({ list }: { list: ListDetail }) {
       close();
       return;
     }
-    updateList.mutate(
-      {
-        listId: list.id,
-        changes,
-      },
-      {
-        onSuccess: close,
-        onError: (error) => setSaveProblem(changeProblem(t, error)),
-      },
-    );
+    form.save(updateList, { listId: list.id, changes }, close);
   }
 
   return (
-    <ActionScreen failedSaves={failedSaves}>
+    <ActionScreen failedSaves={form.failedSaves}>
       <ListFields
         fields={fields}
         kindNote={
@@ -80,7 +67,7 @@ function EditListForm({ list }: { list: ListDetail }) {
         label={t("list.save")}
         onPress={save}
         loading={updateList.isPending}
-        problem={saveProblem}
+        problem={form.problem}
       />
     </ActionScreen>
   );

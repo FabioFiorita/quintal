@@ -9,6 +9,7 @@ import {
   MainAction,
   useDiscardChanges,
   useLanguage,
+  useSaveForm,
 } from "../../ui/index.ts";
 import { useAiFeatures } from "../ai/consent.ts";
 import { ListFields, useListFields } from "../lists/list-fields.tsx";
@@ -79,14 +80,16 @@ function NameList({
 }) {
   const { t } = useLanguage();
   const newId = useNewId();
-  const [problem, setProblem] = useState<string>();
+  const form = useSaveForm({
+    problemText: (error) => changeProblem(t, error, "app.unexpectedError"),
+  });
 
   function create() {
     if (createList.isPending) return;
     const valid = fields.validateName();
-    if (!valid) return;
-    setProblem(undefined);
-    createList.mutate(
+    if (!valid) return form.invalid();
+    form.save(
+      createList,
       {
         id: newId(),
         name: valid,
@@ -95,19 +98,16 @@ function NameList({
         color: fields.color,
         ...fields.newListSettings,
       },
-      {
-        onSuccess: onCreated,
-        onError: (error) => setProblem(changeProblem(t, error, "app.unexpectedError")),
-      },
+      onCreated,
     );
   }
 
   return (
-    <ActionScreen>
+    <ActionScreen failedSaves={form.failedSaves}>
       {wayChoice}
       <ListFields
         fields={fields}
-        nameProblem={problem}
+        nameProblem={form.problem}
         namePlaceholder={t("lists.namePlaceholder")}
         kindNote={t(`lists.kindHint.${fields.kind}`)}
       />
