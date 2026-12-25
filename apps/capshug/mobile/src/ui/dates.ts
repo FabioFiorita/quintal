@@ -21,7 +21,7 @@ export function localTime(instant: Date) {
   return `${pad(instant.getHours())}:${pad(instant.getMinutes())}`;
 }
 
-export function wallClock(date: string, time = "00:00") {
+export function phoneDate(date: string, time = "00:00") {
   const [year = 0, month = 1, day = 1] = date.split("-").map(Number);
   const [hours = 0, minutes = 0] = time.split(":").map(Number);
   return new Date(year, month - 1, day, hours, minutes);
@@ -38,7 +38,7 @@ function inTimeZone(date: string, time: string, timeZone: string) {
 }
 
 export function atWallClock(date: string, time = "00:00", timeZone?: string) {
-  return timeZone ? inTimeZone(date, time, timeZone) : wallClock(date, time).toISOString();
+  return timeZone ? inTimeZone(date, time, timeZone) : phoneDate(date, time).toISOString();
 }
 
 export function writeDay(date: string, locale: string) {

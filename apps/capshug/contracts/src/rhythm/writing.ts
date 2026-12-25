@@ -28,7 +28,7 @@ const weekdayNames = [
   "Saturday",
 ] as const;
 
-function factLine(fact: ChapterFact) {
+function promptLine(fact: ChapterFact) {
   switch (fact.kind) {
     case "longestStreak":
       return `The longest run of days with every dose on time: ${fact.streakDays} days.`;
@@ -58,7 +58,7 @@ export function chapterWritingRequest(facts: readonly ChapterFact[], language: R
     prompt: [
       `Write in ${languageNames[language]}.`,
       "",
-      ...facts.map((fact, index) => `${index + 1}. ${factLine(fact)}`),
+      ...facts.map((fact, index) => `${index + 1}. ${promptLine(fact)}`),
     ].join("\n"),
   };
 }

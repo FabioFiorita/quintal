@@ -18,6 +18,7 @@
     "lint:cross-app-copies": "node tooling/checks/cross-app-copies.ts",
     "lint:copied-code": "node tooling/checks/copied-code.ts",
     "lint:contracts-again": "node tooling/checks/contracts-again.ts",
+    "lint:same-name": "node tooling/checks/same-name.ts",
     "lint:dose-verb": "node tooling/checks/dose-verb.ts",
     "lint:old-names": "node tooling/checks/old-names.ts",
     "lint:agent-text": "node tooling/checks/agent-text.ts",

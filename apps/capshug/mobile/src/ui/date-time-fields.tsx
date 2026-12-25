@@ -3,7 +3,7 @@ import { Button, IconButton, Sheet, Text } from "@quintal/ui/mobile";
 import { useState } from "react";
 import { Platform, Pressable, Text as NativeText, View } from "react-native";
 import { useCSSVariable } from "uniwind";
-import { localDate, localTime, wallClock, writeDay } from "./dates.ts";
+import { localDate, localTime, phoneDate, writeDay } from "./dates.ts";
 import { useClock } from "./hooks/use-clock.ts";
 import { useToday } from "./hooks/use-today.ts";
 import { useLanguage } from "./language.ts";
@@ -34,7 +34,7 @@ function usePickerValue(mode: Mode, value: string | null) {
   return {
     locale,
     uses24hourClock: clock.uses24hourClock,
-    shown: date ? wallClock(value ?? today) : wallClock(today, value ?? "08:00"),
+    shown: date ? phoneDate(value ?? today) : phoneDate(today, value ?? "08:00"),
     read: (picked: Date) => (date ? localDate(picked.getTime()) : localTime(picked)),
     text:
       value === null
@@ -109,7 +109,7 @@ export function MonthCalendar({ label, value, latest, onChange }: FieldProps & {
       mode="date"
       display="inline"
       value={picker.shown}
-      maximumDate={wallClock(latest)}
+      maximumDate={phoneDate(latest)}
       locale={picker.locale}
       accentColor={accent}
       accessibilityLabel={label}
