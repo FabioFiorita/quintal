@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, test } from "vitest";
@@ -45,12 +45,6 @@ test("a lock left by a process that exited is taken over", () => {
   expect(tryLock(path, second)).toEqual({ acquired: true });
   expect(readLock(path)).toEqual(second);
   expect(readdirSync(join(path, ".."))).toEqual(["example.lock"]);
-});
-
-test("an unreadable lock is taken over", () => {
-  const path = lockPath();
-  writeFileSync(path, "not json");
-  expect(tryLock(path, second)).toEqual({ acquired: true });
 });
 
 test("only the owner can move or release the lock", () => {

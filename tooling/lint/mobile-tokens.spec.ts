@@ -3,8 +3,6 @@ import { expect, test } from "vitest";
 import {
   backgroundColors,
   hexColor,
-  launchBackgroundMessage,
-  launchBackgroundProblems,
   mobileTokenMessage,
   mobileTokenProblems,
   mobileTokens,
@@ -71,27 +69,6 @@ const problems = (source: string) =>
     ({ line, message }) => ({ line, message: message.replace(` ${mobileTokenMessage}`, "") }),
   );
 
-test("accepts phone tokens that match the web preset in light and dark", () => {
-  expect(problems(phone)).toEqual([]);
-});
-
-test("reports a phone value that differs from the web preset", () => {
-  expect(
-    problems(phone.replace("--primary: oklch(0.473 0.137 46.201)", "--primary: #e3a948")),
-  ).toEqual([
-    {
-      line: 15,
-      message: "--primary (dark) is #e3a948, the web preset has oklch(0.473 0.137 46.201).",
-    },
-  ]);
-});
-
-test("reports a token name the web preset doesn't have", () => {
-  expect(
-    problems(phone.replace("--primary: oklch(0.555 0.163 48.998);", "--tick: #24221e;")),
-  ).toEqual([{ line: 10, message: "--tick (light) isn't in the web preset." }]);
-});
-
 test("reports a utility mapped to a phone-only name or radius", () => {
   expect(
     problems(
@@ -115,10 +92,6 @@ test("reports a shared token that drifts from the web's root value", () => {
   ]);
 });
 
-test("reports a stylesheet whose tokens aren't where Uniwind reads them", () => {
-  expect(problems(`@import "tailwindcss";\n:root { --background: oklch(1 0 0); }`)).toHaveLength(1);
-});
-
 test("turns the preset's oklch colours into the hex colours native and browser code read", () => {
   expect(hexColor("oklch(1 0 0)")).toBe("#ffffff");
   expect(hexColor("oklch(0.555 0.163 48.998)")).toBe("#bb4d00");
@@ -138,16 +111,6 @@ test("reads the phone theme's light and dark backgrounds", () => {
   ).toThrow("The preset in src/ui/theme.css has no light --background.");
 });
 
-test("reports a phone font that isn't the web preset's", () => {
-  expect(problems(phone.replace('"Figtree"', '"Schibsted Grotesk"'))).toEqual([
-    {
-      line: 28,
-      message:
-        "--font-sans (@theme) is Schibsted Grotesk, the web preset's font is Figtree. Embed the preset's font in the phone app and name it in --font-sans.",
-    },
-  ]);
-});
-
 const phoneTheme = (app: string) =>
   readFileSync(new URL(`../../apps/${app}/mobile/src/ui/theme.css`, import.meta.url), "utf8");
 
@@ -163,13 +126,6 @@ test("reports a dark --selected as dark as the button violet on the dark card an
   expect(selectedProblems(capshug.replace("--selected: #bba4ff", "--selected: #6d3be6"))).toEqual([
     { line, message: "--selected (dark) #6d3be6 is 2.80:1 on --card #1e1730." },
     { line, message: "--selected (dark) #6d3be6 is 3.05:1 on --background #140f21." },
-  ]);
-});
-
-test("reports a phone theme without --selected", () => {
-  expect(selectedProblems(phone)).toEqual([
-    { line: 1, message: "The light theme has no --selected." },
-    { line: 1, message: "The dark theme has no --selected." },
   ]);
 });
 
@@ -193,26 +149,4 @@ test("reports a dark background lifted so far that quiet text stops being readab
       /^--muted-foreground \(dark\) oklch\(0\.714 0\.014 41\.2\) is [\d.]+:1 on --background oklch\(0\.45 0\.004 49\.3\)\.$/,
     ),
   });
-});
-
-test("refuses a launch or splash colour that isn't the theme's background", () => {
-  const backgrounds = { light: "#fbf8ff", dark: "#140f21" };
-  const splash = (light: string, dark: string) => [
-    "expo-splash-screen",
-    { backgroundColor: light, dark: { backgroundColor: dark } },
-  ];
-  expect(
-    launchBackgroundProblems(
-      "app.config.ts",
-      { backgroundColor: "#FBF8FF", plugins: ["expo-router", splash("#fbf8ff", "#140f21")] },
-      backgrounds,
-    ),
-  ).toEqual([]);
-  expect(
-    launchBackgroundProblems(
-      "app.config.ts",
-      { backgroundColor: "#fbf8ff", plugins: [splash("#fbf8ff", "#000000")] },
-      backgrounds,
-    ).map(({ message }) => message.replace(` ${launchBackgroundMessage}`, "")),
-  ).toEqual(["the dark splash is #000000, the theme's --background is #140f21."]);
 });

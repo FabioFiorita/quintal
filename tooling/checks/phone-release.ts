@@ -160,7 +160,7 @@ export function podPaths(podsRb: string, target: string) {
   });
 }
 
-export function podsInsideTargets(files: readonly string[]) {
+function podsInsideTargets(files: readonly string[]) {
   const targets = new Set(
     files.flatMap((file) =>
       /^targets\/[^/]+\/expo-target\.config\.(json|js)$/.test(file) ? [posix.dirname(file)] : [],

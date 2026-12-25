@@ -24,7 +24,7 @@ export function localModulesIn(
   );
 }
 
-export function releaseProblem(
+function releaseProblem(
   env: Record<string, string | undefined>,
   integrationsVariable: string,
 ): string | undefined {

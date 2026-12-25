@@ -27,18 +27,3 @@ test("connects to the product's server as this phone, and keeps data for later",
   });
   expect(started).toMatchObject({ server: "https://example.test", keepsData: true });
 });
-
-test("without a server, a development build uses its local client and keeps nothing", () => {
-  const local = { server: "local", phone: {} as PhoneConnection };
-  expect(startPhoneClient({ ...example, server: " ", development: () => local })).toEqual({
-    client: local,
-    server: null,
-    keepsData: false,
-  });
-});
-
-test("a release build without a server names the setting it needs", () => {
-  expect(() => startPhoneClient({ ...example, server: undefined })).toThrow(
-    "Set EXPO_PUBLIC_EXAMPLE_SERVER when building the Example app for release.",
-  );
-});

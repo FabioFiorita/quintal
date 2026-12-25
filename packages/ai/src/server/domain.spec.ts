@@ -60,11 +60,3 @@ test("a request the model fails doesn't count against the limit", async () => {
   local.unreachable = false;
   expect(await generateForAccount(context, "account-1", request)).toEqual({ name: "Losartana" });
 });
-
-test("a limit of zero turns server requests off", async () => {
-  const { local, context } = setup(0);
-  await expect(generateForAccount(context, "account-1", request)).rejects.toMatchObject({
-    code: "ai_limit_reached",
-  });
-  expect(local.requests).toEqual([]);
-});

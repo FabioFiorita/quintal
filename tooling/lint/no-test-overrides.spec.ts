@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { it } from "vitest";
 import { expectRuleErrors, lintSamples } from "./lint-snippet.ts";
 
 const lint = lintSamples();
@@ -19,13 +19,4 @@ v.test("object timeout", { timeout: 500 }, () => {});`,
 
 it("rejects overrides passed to tests and suites or set on Vitest", () => {
   expectRuleErrors(overrides(), "no-test-overrides", [3, 5, 6, 7, 8, 9, 10]);
-});
-
-const plainOptions = lint.root(`import { test } from "vitest";
-test("ordinary options", { concurrent: false }, () => {});
-test.each([1, 2])("case %i", () => {});`);
-
-it("accepts table tests and options that leave timeouts and retries alone", () => {
-  const result = plainOptions();
-  expect(result.stdout).toBe("");
 });

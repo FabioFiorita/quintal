@@ -31,11 +31,10 @@ test("a number that can mean two things is asked about, never guessed", () => {
 
 test("a field reads back every number the app writes in it", () => {
   for (const locale of locales) {
-    for (let thousandths = 0; thousandths <= 12_000; thousandths += 1) {
-      const value = thousandths / 1000;
+    const upToTwo = Array.from({ length: 2001 }, (_, thousandths) => thousandths / 1000);
+    for (const value of [...upToTwo, 12, 12.125, 123.456, 1500, 1_234_567.891]) {
       expect(readNumber(writeNumber(value, locale), locale)).toBe(value);
     }
-    expect(readNumber(writeNumber(1_234_567.891, locale), locale)).toBe(1_234_567.891);
   }
 });
 

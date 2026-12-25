@@ -2,7 +2,7 @@ import { OpenAPIHono } from "@hono/zod-openapi";
 
 export const appleAppSiteAssociationPath = "/.well-known/apple-app-site-association";
 
-export function appleAppSiteAssociation({
+function appleAppSiteAssociation({
   appIds,
   appLinkPaths = [],
 }: {

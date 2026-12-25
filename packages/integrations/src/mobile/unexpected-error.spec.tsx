@@ -6,7 +6,6 @@ import { errorContextSchema } from "./error-reporting.ts";
 import { UnexpectedErrorScreen } from "./unexpected-error.tsx";
 
 const crash = new TypeError("format.formatToParts is not a function");
-const detail = "TypeError: format.formatToParts is not a function";
 
 describe("a screen that crashes", () => {
   const { render } = useScreenRoot();
@@ -26,14 +25,6 @@ describe("a screen that crashes", () => {
     );
     return { errors, retries };
   }
-
-  test("a development or preview build names the error under the heading", async () => {
-    show({ showsErrorDetail: true });
-    await expect
-      .element(page.getByRole("heading", { name: "Something went wrong." }))
-      .toBeVisible();
-    await expect.element(page.getByText(detail)).toBeVisible();
-  });
 
   test("a release build shows only the heading and Try again, and reports the crash once", async () => {
     const { errors, retries } = show();

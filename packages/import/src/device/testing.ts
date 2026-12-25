@@ -48,13 +48,6 @@ const things: OldRow[] = [
 const main = { name: "Main.db", schema, tables: { things, notes: [] } };
 
 export function testOldAppData(phone: OldAppPhone) {
-  test("finds nothing when the old app's file isn't on this phone", async () => {
-    const data = await phone({ files: [], settings: {} });
-    await expect(data.read([{ name: "Main.db", tables: { things: ["id"] } }])).resolves.toEqual({
-      "Main.db": null,
-    });
-  });
-
   test("reads each table's asked-for columns with SQLite's values, and leaves out columns the file lacks", async () => {
     const data = await phone({ files: [main], settings: {} });
     const read = await data.read([

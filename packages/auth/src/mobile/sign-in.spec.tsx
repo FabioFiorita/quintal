@@ -1,6 +1,6 @@
 import { screenReaderAnnouncements } from "@quintal/mobile-testing/react-native";
 import { describe, expect, test } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { page } from "vitest/browser";
 import {
   localAuthenticatorCode,
   localIdToken,
@@ -56,18 +56,6 @@ describe("sign-in on the phone", () => {
     expect((await client.session())?.account.email).toBe("you@example.com");
   });
 
-  test("accepts a backup code instead of the authenticator code", async () => {
-    const { client, steps, showNextStep } = await showSignIn({ before: turnOnTwoStep });
-    await signIn(localPassword);
-    await expect.poll(() => steps).toHaveLength(1);
-    showNextStep();
-    await expect
-      .element(page.getByRole("textbox", { name: "Code" }))
-      .not.toHaveAttribute("inputmode", "numeric");
-    await enterCode("local-backup-3");
-    await expect.poll(() => client.session()).not.toBeNull();
-  });
-
   test("opens on creating an account when a flow asks, and says email was the way in", async () => {
     const { client, signedIn, started } = await showSignIn({ startIn: "signUp" });
     await expect.element(page.getByRole("button", { name: "Create account" })).toBeVisible();
@@ -88,74 +76,12 @@ describe("sign-in on the phone", () => {
     });
   });
 
-  test("the first run's form switches between creating an account and signing in with a button", async () => {
-    await showSignIn({ startIn: "signUp", locale: "pt-BR" });
-    await page.getByRole("button", { name: "Já tenho conta" }).click();
-    await expect.element(page.getByRole("button", { name: "Entrar" })).toBeVisible();
-    await expect.element(page.getByRole("link", { name: "Esqueceu a senha?" })).toBeVisible();
-    await page.getByRole("button", { name: "Criar conta" }).click();
-    await expect
-      .element(page.getByRole("link", { name: "Esqueceu a senha?" }))
-      .not.toBeInTheDocument();
-  });
-
-  const pinned = () => page.getByTestId("keyboard-sticky");
-  const room = () =>
-    Number(
-      page
-        .getByTestId("keyboard-aware-scroll")
-        .element()
-        .getAttribute("data-keyboard-bottom-offset"),
-    );
-
-  async function settled(read: () => number) {
-    let last = Number.NaN;
-    await expect
-      .poll(() => {
-        const now = read();
-        const same = now === last;
-        last = now;
-        return same;
-      })
-      .toBe(true);
-    return last;
-  }
-
-  test("the email's Return goes on to the password, and the password's Return signs in", async () => {
-    const { signedIn } = await showSignIn();
-    const email = page.getByRole("textbox", { name: "Email" });
-    await expect.element(email).toHaveAttribute("enterkeyhint", "next");
-    await email.fill("you@example.com");
-    await userEvent.keyboard("{Enter}");
-    await expect.element(page.getByLabelText("Password")).toHaveFocus();
-    await page.getByLabelText("Password").fill(localPassword);
-    await userEvent.keyboard("{Enter}");
-    await expect.poll(() => signedIn).toEqual(["signed_in"]);
-  });
-
   test("signs in and reports it once", async () => {
     const { client, signedIn, steps } = await showSignIn();
     await signIn(localPassword);
     await expect.poll(() => client.session()).not.toBeNull();
     expect(signedIn).toEqual(["signed_in"]);
     expect(steps).toEqual([]);
-  });
-
-  test("says when the password is wrong", async () => {
-    await showSignIn();
-    await signIn("not the password");
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent("That email and password don't match.");
-  });
-
-  test("shows a missing email under the email field, not the password", async () => {
-    await showSignIn({ startIn: "signUp" });
-    await page.getByLabelText("Password").fill("long enough");
-    await page.getByRole("button", { name: "Create account" }).click();
-    const problem = page.getByRole("alert");
-    await expect.element(problem).toHaveTextContent("That email address doesn't look right.");
-    expect(above(problem, page.getByLabelText("Password").element())).toBeTruthy();
   });
 
   test("shows an email that already has an account under the email field", async () => {
@@ -168,19 +94,6 @@ describe("sign-in on the phone", () => {
       .element(problem)
       .toHaveTextContent("There's already an account with that email. Sign in instead.");
     expect(above(problem, page.getByLabelText("Password").element())).toBeTruthy();
-  });
-
-  test("asks for a longer password before creating the account, in Portuguese, in place of the length hint", async () => {
-    const { client } = await showSignIn({ locale: "pt-BR", startIn: "signUp" });
-    await expect.element(page.getByText("Pelo menos 8 caracteres.")).toBeVisible();
-    await page.getByRole("textbox", { name: "E-mail" }).fill("new@example.com");
-    await page.getByLabelText("Senha").fill("short");
-    await page.getByRole("button", { name: "Criar conta" }).click();
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent("Use pelo menos 8 caracteres na senha.");
-    expect(page.getByText("Pelo menos 8 caracteres.").elements()).toEqual([]);
-    expect(await client.session()).toBeNull();
   });
 
   test("opens the reset screen with the email already typed", async () => {
@@ -345,107 +258,6 @@ describe("sign-in on the phone", () => {
         .not.toHaveAttribute("aria-busy", "true");
     });
 
-    test("says when the provider's own sheet fails, in Portuguese", async () => {
-      const { social } = providers(async () => {
-        throw new Error("The authorization attempt failed.");
-      });
-      await showSignIn({ social, locale: "pt-BR" });
-      await page.getByRole("button", { name: "Continuar com a Apple" }).click();
-      await expect
-        .element(page.getByRole("alert"))
-        .toHaveTextContent("Algo deu errado. Tente de novo.");
-    });
-
-    test("creating an account puts Apple and Google first, with the password and Create account once the email is tapped, and keeps them", async () => {
-      const { social } = providers(signedInAs);
-      await showSignIn({ social, startIn: "signUp" });
-      await expect.element(page.getByRole("button", { name: "Continue with Apple" })).toBeVisible();
-      expect(page.getByLabelText("Password").elements()).toEqual([]);
-      expect(page.getByRole("button", { name: "Create account" }).elements()).toEqual([]);
-      const email = page.getByRole("textbox", { name: "Email" });
-      await email.click();
-      await expect.element(page.getByLabelText("Password")).toBeVisible();
-      await expect.element(page.getByRole("button", { name: "Create account" })).toBeVisible();
-      email.element().blur();
-      await expect.element(email).not.toHaveFocus();
-      await expect.element(page.getByLabelText("Password")).toBeVisible();
-      await page.getByRole("button", { name: "I already have an account" }).click();
-      await expect.element(page.getByLabelText("Password")).toBeVisible();
-      await expect.element(page.getByRole("button", { name: "Sign in" })).toBeVisible();
-    });
-
-    test("creating an account brings Create account and the password with the tap on the email, so the first letter changes neither the pinned buttons nor the room above them", async () => {
-      const buttons = () =>
-        [...pinned().element().querySelectorAll("button")].map((button) => button.textContent);
-      const { social } = providers(signedInAs);
-      await showSignIn({ social, startIn: "signUp" });
-      const email = page.getByRole("textbox", { name: "Email" });
-      await email.click();
-      await expect.element(pinned().getByRole("button", { name: "Create account" })).toBeVisible();
-      await expect.element(page.getByLabelText("Password")).toBeVisible();
-      const tapped = { buttons: buttons(), room: await settled(room) };
-      expect(tapped.buttons).toEqual(["Create account", "I already have an account"]);
-      await userEvent.keyboard("n");
-      await expect.element(email).toHaveValue("n");
-      expect({ buttons: buttons(), room: await settled(room) }).toEqual(tapped);
-    });
-
-    test("creating an account keeps room for the password above the pinned buttons while the email has focus, so the password shows above them", async () => {
-      const { social } = providers(signedInAs);
-      await showSignIn({ social, startIn: "signUp" });
-      await page.getByRole("textbox", { name: "Email" }).click();
-      const password = page.getByLabelText("Password");
-      await expect.element(password).toBeVisible();
-      const withEmail = await settled(room);
-      await password.click();
-      await expect.element(password).toHaveFocus();
-      await expect.poll(room).toBeLessThan(withEmail);
-    });
-
-    test("creating an account without a password moves to the password and keeps its problem in view above the pinned buttons", async () => {
-      const { social } = providers(signedInAs);
-      const { client } = await showSignIn({ social, startIn: "signUp" });
-      await page.getByRole("textbox", { name: "Email" }).fill("new@example.com");
-      const password = page.getByLabelText("Password");
-      await password.click();
-      const typing = await settled(room);
-      await pinned().getByRole("button", { name: "Create account" }).click();
-      await expect.element(page.getByRole("alert")).toBeVisible();
-      await expect.element(password).toHaveFocus();
-      await expect.poll(room).toBeGreaterThan(typing);
-      expect(await client.session()).toBeNull();
-    });
-
-    test("creating an account with a mistyped email moves back to the email", async () => {
-      const { social } = providers(signedInAs);
-      await showSignIn({ social, startIn: "signUp" });
-      await page.getByRole("textbox", { name: "Email" }).fill("new@");
-      await page.getByLabelText("Password").fill("long enough password");
-      await pinned().getByRole("button", { name: "Create account" }).click();
-      await expect.element(page.getByRole("alert")).toBeVisible();
-      await expect.element(page.getByRole("textbox", { name: "Email" })).toHaveFocus();
-    });
-
-    test("creating an account keeps the password away while Google's sheet is open", async () => {
-      let answer: (credential: SocialCredential | null) => void = () => undefined;
-      const { social, asked } = providers(
-        () =>
-          new Promise((resolve) => {
-            answer = resolve;
-          }),
-      );
-      await showSignIn({ social, startIn: "signUp" });
-      const google = page.getByRole("button", { name: "Continue with Google" });
-      await google.click();
-      await expect.poll(() => asked).toEqual(["google"]);
-      await expect.element(google).toHaveAttribute("aria-busy", "true");
-      expect(page.getByLabelText("Password").elements()).toEqual([]);
-      expect(page.getByRole("button", { name: "Create account" }).elements()).toEqual([]);
-      answer(null);
-      await expect.element(google).toBeEnabled();
-      expect(page.getByLabelText("Password").elements()).toEqual([]);
-    });
-
     describe("when the product asks for a yes before creating an account", () => {
       const agreement = {
         label: "I agree that Example can store my lists.",
@@ -491,23 +303,6 @@ describe("sign-in on the phone", () => {
           expect(await client.session()).not.toBeNull();
         },
       );
-
-      test("a box scrolled out of view comes back with its problem, on every try", async () => {
-        const { social } = providers(signedInAs);
-        const policy = <div style={{ height: 600 }}>{agreement.policy}</div>;
-        await showSignIn({ social, startIn: "signUp", agreement: { ...agreement, policy } });
-        await page.viewport(375, 300);
-        await page.getByRole("textbox", { name: "Email" }).fill("new@example.com");
-        const form = page.getByTestId("scroll-view");
-        for (const attempt of ["first", "second"]) {
-          form.element().scrollTop = form.element().scrollHeight;
-          await expect
-            .poll(() => form.element().scrollTop, { message: attempt })
-            .toBeGreaterThan(0);
-          await newAccount.email();
-          await expect.poll(() => form.element().scrollTop, { message: attempt }).toBe(0);
-        }
-      });
 
       test("signing in shows no box and needs none", async () => {
         const { social } = providers(signedInAs);

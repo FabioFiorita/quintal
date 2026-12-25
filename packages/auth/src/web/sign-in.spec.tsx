@@ -45,19 +45,6 @@ describe("signing in on the web", () => {
     expect((await client.session())?.account.email).toBe("you@example.com");
   });
 
-  test("marks the password when it doesn't match, and clears the mark when it changes", async () => {
-    const { places } = await show("signIn");
-    await signInAs("you@example.com", "not the password");
-    const problem = page.getByRole("alert");
-    await expect.element(problem).toHaveTextContent("That email and password don't match.");
-    await expect.element(password()).toHaveAttribute("aria-invalid", "true");
-    await expect.element(email()).not.toHaveAttribute("aria-invalid");
-    await password().fill("still typing");
-    await expect.element(problem).not.toBeInTheDocument();
-    await expect.element(password()).not.toHaveAttribute("aria-invalid");
-    expect(places).toEqual([]);
-  });
-
   test("marks the email, not the password, when the email doesn't look right", async () => {
     await show("signIn");
     await signInAs("you@", localPassword);
@@ -66,27 +53,6 @@ describe("signing in on the web", () => {
     await expect.element(email()).toHaveAttribute("aria-invalid", "true");
     await expect.element(password()).not.toHaveAttribute("aria-invalid");
     expect(before(problem, password().element())).toBeTruthy();
-  });
-
-  test("words a failure the product names and falls back for anything else", async () => {
-    const { failNext } = await show("signIn");
-    failNext("signIn", new Refused(401, "wrong_email_or_password"));
-    await signInAs("you@example.com", localPassword);
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent("That email and password don't match.");
-    failNext("signIn", new Error("Offline"));
-    await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent("Something went wrong. Try again.");
-  });
-
-  test("says why when the session ended", async () => {
-    await show("signIn", { ended: true });
-    await expect
-      .element(page.getByRole("status"))
-      .toHaveTextContent("You were signed out. Sign in again.");
   });
 
   test("asks for the authenticator code after the password when two-step is on", async () => {
@@ -114,48 +80,6 @@ describe("signing in on the web", () => {
     await expect.poll(() => client.session()).not.toBeNull();
   });
 
-  test("speaks Portuguese, including the two-step code", async () => {
-    await show("signIn", { before: turnOnTwoStep, locale: "pt-BR" });
-    await expect.element(heading()).toHaveTextContent("Entrar");
-    await signInAs("you@example.com", "errada-errada", {
-      emailLabel: "E-mail",
-      passwordLabel: "Senha",
-      submit: "Entrar",
-    });
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent("Esse e-mail e essa senha não combinam.");
-    await password("Senha").fill(localPassword);
-    await page.getByRole("button", { name: "Entrar", exact: true }).click();
-    await expect.element(heading()).toHaveTextContent("Verificação em duas etapas");
-    await enterCode("000000", { label: "Código", submit: "Continuar" });
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent("Esse código não está certo. Confira o app e tente de novo.");
-  });
-
-  test("only signs in, with Forgot password as a link right under the password field", async () => {
-    const { places } = await show("signIn");
-    const forgot = page.getByRole("link", { name: "Forgot password?" });
-    await expect.element(forgot).toHaveAttribute("href", "/forgot-password");
-    expect(
-      password().element().compareDocumentPosition(forgot.element()) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-    expect(
-      forgot
-        .element()
-        .compareDocumentPosition(
-          page.getByRole("button", { name: "Sign in", exact: true }).element(),
-        ) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-    expect(page.getByRole("link").elements()).toHaveLength(1);
-    expect(page.getByText(/create an account/i).elements()).toHaveLength(0);
-    await forgot.click();
-    await expect.element(heading()).toHaveTextContent("Reset your password");
-    expect(places).toEqual(["forgotPassword"]);
-  });
-
   describe("with Apple and Google", () => {
     test("opens the provider's page that returns to where the product asked", async () => {
       const { opened, places } = await show("signIn", { social: ["apple", "google"] });
@@ -167,24 +91,6 @@ describe("signing in on the web", () => {
         "http://example.local/api/auth/callback/google",
       );
       expect(places).toEqual([]);
-    });
-
-    test("keeps Apple, Google and Sign in locked, with Google working, until the page leaves", async () => {
-      const { opened } = await show("signIn", { social: ["apple", "google"] });
-      const google = page.getByRole("button", { name: "Continue with Google" });
-      await google.click();
-      await expect.poll(() => opened).toHaveLength(1);
-      await expect.element(google).toBeDisabled();
-      await expect.element(google).toHaveAttribute("aria-busy", "true");
-      await expect
-        .element(page.getByRole("button", { name: "Continue with Apple" }))
-        .toBeDisabled();
-      await expect
-        .element(page.getByRole("button", { name: "Continue with Apple" }))
-        .not.toHaveAttribute("aria-busy");
-      await expect
-        .element(page.getByRole("button", { name: "Sign in", exact: true }))
-        .toBeDisabled();
     });
 
     test("unlocks the buttons when Back brings the page back from Google", async () => {

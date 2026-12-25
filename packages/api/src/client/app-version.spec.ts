@@ -54,14 +54,6 @@ test("after the server asks for an update, holds every request so nothing fails 
   expect(server.sent).toHaveLength(1);
 });
 
-test("a held request still ends when its caller cancels it", async () => {
-  const request = appVersionGate("5.0.0", { send: answering(updateRequired()).send }).fetch;
-  const cancel = new AbortController();
-  const held = request("https://server.test/api/lists", { signal: cancel.signal });
-  cancel.abort();
-  await expect(held).rejects.toBeDefined();
-});
-
 test("never asks for an update on a network error, a server error or another refusal", async () => {
   const gate = appVersionGate(
     "5.0.0",

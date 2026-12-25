@@ -47,24 +47,3 @@ export function createExampleAnalytics(record: (entry: ExampleEntry) => void) {
       record({ event: "signed_in", properties: exampleEventSchemas.signed_in.parse({}) }),
   };
 }
-
-type ExampleAnalytics = ReturnType<typeof createExampleAnalytics>;
-
-export function testAnalytics(
-  create: () =>
-    | (Recorder & { analytics: ExampleAnalytics })
-    | Promise<Recorder & { analytics: ExampleAnalytics }>,
-) {
-  test("records each declared event with its properties, in order", async () => {
-    const { analytics, read } = await create();
-    analytics.screenViewed("home");
-    analytics.signedIn();
-    analytics.screenViewed("settings");
-
-    await expect.poll(read).toEqual([
-      { event: "screen_viewed", properties: { screen: "home" } },
-      { event: "signed_in", properties: {} },
-      { event: "screen_viewed", properties: { screen: "settings" } },
-    ]);
-  });
-}

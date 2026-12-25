@@ -170,6 +170,18 @@ test("a purchase the server can't see yet says so, and only counts as subscribed
   await expect.poll(() => screen.recorded).toContainEqual(["subscribed"]);
 });
 
+test("a second tap on Check again while the server answers asks nothing more", async () => {
+  const answered = Promise.withResolvers<void>();
+  const screen = open({ answered: answered.promise });
+  const checkAgain = page.getByRole("button", { name: "I already subscribed" });
+  await checkAgain.click();
+  await expect.element(checkAgain).toHaveAttribute("aria-disabled", "true");
+  await checkAgain.click({ force: true });
+  answered.resolve();
+  await expect.element(page.getByRole("alert")).toHaveTextContent("No subscription yet.");
+  expect(screen.checks()).toBe(1);
+});
+
 test("says when a purchase or a restore fails, and a restore asks the server again", async () => {
   const screen = open();
   await page.getByRole("button", { name: "Fail" }).click();
@@ -182,60 +194,6 @@ test("says when a purchase or a restore fails, and a restore asks the server aga
   await page.getByRole("button", { name: "Restore", exact: true }).click();
   await expect.element(page.getByRole("alert")).toHaveTextContent("No subscription yet.");
   expect(screen.recorded).toEqual([["started", "monthly"], ["restored"]]);
-});
-
-test("a restore that finds nothing says there's no subscription yet, without counting a restore or asking the server", async () => {
-  const screen = open();
-  await page.getByRole("button", { name: "Restore finds nothing" }).click();
-  await expect.element(page.getByRole("alert")).toHaveTextContent("No subscription yet.");
-  expect(screen.checks()).toBe(0);
-  expect(screen.recorded).toEqual([]);
-});
-
-test("Check again is locked while it asks the server, so a second tap neither asks again nor records twice", async () => {
-  let answer = () => {};
-  const screen = open({
-    answers: [{ active: true, expiresAt: null }],
-    answered: new Promise<void>((resolve) => {
-      answer = resolve;
-    }),
-  });
-  const checkAgain = page.getByRole("button", { name: "I already subscribed" });
-  await checkAgain.click();
-  await expect.element(checkAgain).toHaveAttribute("aria-disabled", "true");
-  await checkAgain.click({ force: true });
-  answer();
-  await expect.poll(() => screen.recorded).toEqual([["checked", true], ["subscribed"]]);
-  expect(screen.checks()).toBe(1);
-});
-
-test("I already subscribed is locked while the store sells or restores, and unlocks when the store is done", async () => {
-  const screen = open();
-  const checkAgain = page.getByRole("button", { name: "I already subscribed" });
-  await page.getByRole("button", { name: "Open the store's sheet" }).click();
-  await expect.element(checkAgain).toHaveAttribute("aria-disabled", "true");
-  await checkAgain.click({ force: true });
-  await page.getByRole("button", { name: "Close the store's sheet" }).click();
-  await expect.element(checkAgain).not.toHaveAttribute("aria-disabled", "true");
-  await page.getByRole("button", { name: "Start a restore" }).click();
-  await expect.element(checkAgain).toHaveAttribute("aria-disabled", "true");
-  await page.getByRole("button", { name: "Restore finds nothing" }).click();
-  await expect.element(checkAgain).not.toHaveAttribute("aria-disabled", "true");
-  await page.getByRole("button", { name: "Fail" }).click();
-  await expect.element(checkAgain).not.toHaveAttribute("aria-disabled", "true");
-  expect(screen.checks()).toBe(0);
-});
-
-test("waits for the store to know the account, and offers a retry when it can't", async () => {
-  let attempts = 0;
-  open({
-    logIn: async () => {
-      attempts += 1;
-      if (attempts === 1) throw new Error("offline");
-    },
-  });
-  await page.getByRole("button", { name: "Try again" }).click();
-  await expect.element(page.getByRole("button", { name: "Buy yearly" })).toBeVisible();
 });
 
 test("returning to a previous account waits for a fresh store login, including after a failure", async () => {

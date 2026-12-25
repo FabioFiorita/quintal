@@ -271,4 +271,9 @@ test("SET-1: when RevenueCat can't name the plan, Account still learns the store
     plan: null,
     trial: false,
   });
+  const old = { ...subscription!, id: "old", store: "rc_billing", gives_access: false };
+  api.customers.get("unnamed")?.subscriptions.unshift(old);
+  expect(await subscriptionManagement(api.revenueCat, "unnamed")).toMatchObject({
+    store: "app_store",
+  });
 });

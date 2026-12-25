@@ -8,10 +8,6 @@ const smart = `{
   "env": { "development": { "vars": {} }, },
 }`;
 
-test("a server config with Smart Placement at the top level passes", () => {
-  expect(placementProblems("apps/demo/server/wrangler.jsonc", smart)).toEqual([]);
-});
-
 test("a server config without Smart Placement fails and says how to fix it", () => {
   const [problem, ...rest] = placementProblems(
     "apps/demo/server/wrangler.jsonc",

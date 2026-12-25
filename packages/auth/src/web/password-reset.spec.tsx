@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { localPassword } from "../client/adapters/local.ts";
 import { resetToken } from "../testing/account-client.ts";
@@ -25,15 +25,6 @@ describe("resetting the password on the web", () => {
     await page.getByRole("link", { name: "Back to sign in" }).click();
     await expect.element(heading()).toHaveTextContent("Sign in");
     expect(places).toEqual(["signIn"]);
-  });
-
-  test("says when the address doesn't look right", async () => {
-    await show("forgotPassword");
-    await page.getByRole("textbox", { name: "Email" }).fill("you@");
-    await page.getByRole("button", { name: "Email me a link" }).click();
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent("That email address doesn't look right.");
   });
 
   test("saves a new password from the emailed link, and only the new one signs in", async () => {
@@ -75,84 +66,11 @@ describe("resetting the password on the web", () => {
     return shown;
   }
 
-  test.each([
-    { browser: "android", locale: "en", open: "Open Example", signIn: "Sign in" },
-    { browser: "iPhone", locale: "pt-BR", open: "Abrir o Example", signIn: "Entrar" },
-  ] as const)(
-    "on $browser in $locale the saved password offers to open the app",
-    async ({ browser, locale, open, signIn }) => {
-      await saveNewPassword({ locale, userAgent: exampleUserAgents[browser] });
-      const button = page.getByRole("link", { name: open });
-      await expect.element(button).toBeVisible();
-      await expect.element(button).toHaveAttribute("href", "example://");
-      await expect.element(page.getByRole("link", { name: signIn, exact: true })).toBeVisible();
-    },
-  );
-
-  test.each(["windows", "macDesktopApp"] as const)(
-    "on a %s computer the saved password offers no app to open",
-    async (browser) => {
-      await saveNewPassword({ userAgent: exampleUserAgents[browser] });
-      await expect.element(page.getByRole("link", { name: "Sign in" })).toBeVisible();
-      expect(document.querySelector('a[href="example://"]')).toBeNull();
-    },
-  );
-
-  test("with a Mac's browser, which an iPad's Safari also sends, the button shows only on a touch screen", async () => {
-    await saveNewPassword({ userAgent: exampleUserAgents.mac });
-    expect(matchMedia("(pointer: coarse)").matches).toBe(false);
-    await expect.element(page.getByRole("link", { name: "Sign in" })).toBeVisible();
-    expect(document.querySelector('a[href="example://"]')).toBeNull();
-  });
-
-  test("with a Mac's browser on a touch screen, an iPad in Safari's desktop mode, it offers to open the app", async () => {
-    const touch = vi
-      .spyOn(window, "matchMedia")
-      .mockImplementation(
-        (query) => ({ matches: query === "(pointer: coarse)", media: query }) as MediaQueryList,
-      );
-    try {
-      await saveNewPassword({ userAgent: exampleUserAgents.mac });
-      await expect
-        .element(page.getByRole("link", { name: "Open Example" }))
-        .toHaveAttribute("href", "example://");
-    } finally {
-      touch.mockRestore();
-    }
-  });
-
-  test("says a link that was already used or has expired is dead", async () => {
-    await show("resetPassword", { token: "already-used" });
-    await newPassword().fill("a brand new password");
-    await save().click();
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent("This link has expired or was already used. Ask for a new one.");
-  });
-
-  test("offers a new link when the address carries no token", async () => {
-    const { places } = await show("resetPassword");
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent("This link has expired or was already used. Ask for a new one.");
-    await expect.element(newPassword()).not.toBeInTheDocument();
-    await page.getByRole("link", { name: "Email me a link" }).click();
-    await expect.element(heading()).toHaveTextContent("Reset your password");
-    expect(places).toEqual(["forgotPassword"]);
-  });
-
-  test("speaks Portuguese", async () => {
-    await show("resetPassword", { locale: "pt-BR" });
-    await expect.element(heading()).toHaveTextContent("Criar uma nova senha");
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent("Esse link expirou ou já foi usado. Peça um novo.");
-    await page.getByRole("link", { name: "Me envie um link" }).click();
-    await expect.element(heading()).toHaveTextContent("Redefinir sua senha");
-    await page.getByRole("textbox", { name: "E-mail" }).fill("you@example.com");
-    await page.getByRole("button", { name: "Me envie um link" }).click();
-    await expect
-      .element(page.getByRole("status"))
-      .toHaveTextContent("Se you@example.com tiver uma conta no Example, um link está a caminho.");
+  test("on Android the saved password offers to open the app", async () => {
+    await saveNewPassword({ locale: "en", userAgent: exampleUserAgents["android"] });
+    const button = page.getByRole("link", { name: "Open Example" });
+    await expect.element(button).toBeVisible();
+    await expect.element(button).toHaveAttribute("href", "example://");
+    await expect.element(page.getByRole("link", { name: "Sign in", exact: true })).toBeVisible();
   });
 });

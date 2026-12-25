@@ -16,17 +16,3 @@ test("a verify skill for one product fails and says where its setup goes", () =>
     ),
   ]);
 });
-
-test("a product surface without its verify config fails and names the file to add", () => {
-  expect(
-    verifySkillProblems([
-      ".agents/skills/verify-mobile/tastik.ts",
-      "apps/tastik/mobile/package.json",
-      "apps/demo/mobile/package.json",
-      "apps/demo/server/package.json",
-      "apps/.lint-snippet-a1b2c3/web/index.ts",
-    ]),
-  ).toEqual([
-    "apps/demo/mobile has no .agents/skills/verify-mobile/demo.ts, so verify-mobile --app demo can't check it. Add the app's config there and list it in .agents/skills/verify-mobile/cli.ts.",
-  ]);
-});

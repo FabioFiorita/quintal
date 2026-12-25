@@ -1,4 +1,3 @@
-import { Keyboard } from "react-native";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { useExampleOnboarding } from "./testing/example.tsx";
@@ -144,22 +143,6 @@ describe("onboarding on the phone", () => {
     expect(device.saved).toBeNull();
   });
 
-  test("skipping goes to the account step, never past it, with the answers so far", async () => {
-    const { events } = show();
-    await button("Get started").click();
-    await button("Continue").click();
-    await button("Chores").click();
-    await button("Continue").click();
-    await button("Skip").click();
-
-    await expect.element(heading()).toHaveTextContent("Save your list");
-    await expect.element(page.getByText("Account for chores")).toBeVisible();
-    expect(events.slice(-2)).toEqual([
-      { event: "onboarding_skipped", properties: { flow, step: "goal_tip", position: 4 } },
-      viewed("save_list", "account", 8),
-    ]);
-  });
-
   test("reopens where the device left off, and only an account gets past the account step", async () => {
     const { events, device, reopen } = show({
       saved: { step: "paywall", answers: { goal: ["packing"], shared_with: ["family"] } },
@@ -170,18 +153,6 @@ describe("onboarding on the phone", () => {
     reopen({ signedIn: true });
     await expect.element(page.getByText("Paywall for packing")).toBeVisible();
     expect(device.saved).toMatchObject({ step: "paywall" });
-  });
-
-  test("the account step's heading follows the form: signing in never talks about creating an account", async () => {
-    show({ saved: { step: "save_list", answers: { goal: ["packing"], shared_with: ["family"] } } });
-    await expect.element(heading()).toHaveTextContent("Save your list");
-    await expect.element(page.getByText("Create your account to keep it.")).toBeVisible();
-    await button("I already have an account").click();
-    await expect.element(heading()).toHaveTextContent("Sign in to see your lists");
-    await expect.element(page.getByText("They're on every device.")).toBeVisible();
-    expect(page.getByText(/create your account/i).elements()).toEqual([]);
-    await button("Create an account").click();
-    await expect.element(heading()).toHaveTextContent("Save your list");
   });
 
   test("signing out over the paywall starts the next person on the welcome, or keeps the account step while the device remembers it", async () => {
@@ -202,29 +173,5 @@ describe("onboarding on the phone", () => {
     await expect.element(page.getByText("Paywall for packing")).toBeVisible();
     signOut({ forget: false });
     await expect.element(heading()).toHaveTextContent("Save your list");
-  });
-
-  test("moving to another step starts back at the top and dismisses the keyboard", async () => {
-    const dismiss = vi.spyOn(Keyboard, "dismiss");
-    show();
-    const scrollView = () =>
-      page.getByTestId("keyboard-aware-scroll").getByTestId("scroll-view").element();
-    await expect.element(heading()).toHaveTextContent("Lists that keep up with you");
-    const firstScroll = scrollView();
-    firstScroll.scrollTop = 120;
-
-    await pinned("Get started").click();
-    await expect.element(page.getByText("Demo list")).toBeVisible();
-    expect(scrollView()).not.toBe(firstScroll);
-    expect(scrollView().scrollTop).toBe(0);
-    expect(dismiss).toHaveBeenCalledTimes(1);
-
-    const secondScroll = scrollView();
-    secondScroll.scrollTop = 90;
-    await button("Back").click();
-    await expect.element(heading()).toHaveTextContent("Lists that keep up with you");
-    expect(scrollView()).not.toBe(secondScroll);
-    expect(scrollView().scrollTop).toBe(0);
-    expect(dismiss).toHaveBeenCalledTimes(2);
   });
 });

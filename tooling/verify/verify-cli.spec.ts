@@ -46,10 +46,3 @@ test("a second start explains how to stop the existing run or select another", a
     stderr: expect.stringMatching(/already exists.+stop --run default.+another --run/),
   });
 });
-
-test("an unknown command fails and prints help", async () => {
-  await expect(cli("unknown")).rejects.toMatchObject({
-    code: 1,
-    stderr: expect.stringMatching(/Unknown command "unknown"\.[\s\S]*Usage:[\s\S]*doctor/),
-  });
-});

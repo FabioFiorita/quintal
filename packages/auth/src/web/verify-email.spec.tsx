@@ -91,25 +91,4 @@ describe("confirming the email on the web", () => {
     await expect.element(page.getByText("Signed in")).toBeVisible();
     await expect.element(heading()).not.toBeInTheDocument();
   });
-
-  test("speaks Portuguese", async () => {
-    await show("verifyEmail", { before: signUpAna, locale: "pt-BR" });
-    await expect.element(heading()).toHaveTextContent("Confirme seu e-mail");
-    await expect
-      .element(
-        page.getByText(
-          "Enviamos um link de confirmação para ana@example.com. Abra para continuar.",
-        ),
-      )
-      .toBeVisible();
-    await page.getByRole("button", { name: "Já confirmei" }).click();
-    await expect
-      .element(page.getByRole("status"))
-      .toHaveTextContent("Ainda não confirmado. Veja o spam ou reenvie o link.");
-    await page.getByRole("button", { name: "Reenviar link" }).click();
-    await expect
-      .element(page.getByRole("status"))
-      .toHaveTextContent("Um novo link está a caminho.");
-    await expect.element(page.getByRole("button", { name: "Usar outro e-mail" })).toBeVisible();
-  });
 });

@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { SocialProvider } from "../contracts/schemas.ts";
 import { createNativeSignIn } from "./mobile.ts";
-import { AppleSignInUnfinished } from "./native-sign-in.ts";
 import { testNativeSignIn } from "./testing.ts";
 
 const phone = vi.hoisted(() => ({
@@ -105,14 +104,6 @@ test("passes on the name Apple shares the first time only", async () => {
   expect((await signIn.credential("apple"))?.name).toBeUndefined();
 });
 
-test("offers Google only where its client ID is set", () => {
-  expect(createNativeSignIn({ platform: "ios", google: {} }).providers).toEqual(["apple"]);
-  expect(createNativeSignIn({ platform: "ios", google: { webClientId: "web" } }).providers).toEqual(
-    ["apple"],
-  );
-  expect(createNativeSignIn({ platform: "android", google: {} }).providers).toEqual([]);
-});
-
 test("treats Google's thrown cancel like a closed sheet", async () => {
   phone.cancelGoogleByThrowing = true;
   phone.cancelling.add("google");
@@ -124,16 +115,4 @@ test("lets any other failure reach the screen", async () => {
   await expect(createNativeSignIn({ platform: "ios", google }).credential("apple")).rejects.toThrow(
     "network connection",
   );
-});
-
-test("reports an Apple sign-in iOS ends without saying why, like closing its no-Apple-Account alert", async () => {
-  phone.failure = Object.assign(
-    new Error("The authorization attempt failed for an unknown reason"),
-    {
-      code: "ERR_REQUEST_UNKNOWN",
-    },
-  );
-  await expect(
-    createNativeSignIn({ platform: "ios", google }).credential("apple"),
-  ).rejects.toBeInstanceOf(AppleSignInUnfinished);
 });

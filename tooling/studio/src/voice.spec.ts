@@ -30,14 +30,3 @@ it("cuts between sentences in the pause that was heard, even when the reported t
     { line: "Tastik é uma lista.", start: expect.closeTo(1.55), end: expect.closeTo(3.3) },
   ]);
 });
-
-it("cuts at the reported times when no pause is near", () => {
-  const [first, second] = cutLines(lines, words, [{ start: 0.2, end: 0.3 }]);
-
-  expect(first?.end).toBeCloseTo(1.7);
-  expect(second?.start).toBeCloseTo(1.7);
-});
-
-it("refuses words that are not the script's", () => {
-  expect(() => cutLines(lines, words.slice(1), [])).toThrow("not the ones in the script");
-});

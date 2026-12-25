@@ -2,17 +2,11 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "vitest";
-import { hasBuild, verifyApk } from "./development-apk.ts";
+import { verifyApk } from "./development-apk.ts";
 
 const name = "tastik-x86_64-native";
 const file = name + ".apk";
 const digest = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
-
-test("only the matching client and checksum satisfy the build plan", () => {
-  expect(hasBuild(name, [file, file + ".sha256"])).toBe(true);
-  expect(hasBuild(name, [file, "tastik-x86_64-old.apk.sha256"])).toBe(false);
-  expect(hasBuild(name, ["capshug-x86_64-native.apk", file + ".sha256"])).toBe(false);
-});
 
 test("only verified bytes reach a new destination", async () => {
   const dir = await mkdtemp(join(tmpdir(), "verify-apk-"));

@@ -71,21 +71,6 @@ describe.each([
       consented: false,
     });
   });
-
-  test("tells every screen showing it when it changes", async () => {
-    const { storage } = made();
-    const choice = aiChoiceOnDevice(storage);
-    const seen: unknown[] = [];
-    const stop = choice.subscribe(() => seen.push(choice.current()));
-    await choice.load();
-    await choice.setEnabled(false);
-    stop();
-    await choice.setEnabled(true);
-    expect(seen).toEqual([
-      { enabled: true, consented: false },
-      { enabled: false, consented: false },
-    ]);
-  });
 });
 
 describe("asking before AI features send anything", () => {

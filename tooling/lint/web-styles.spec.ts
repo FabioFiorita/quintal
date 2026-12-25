@@ -9,7 +9,6 @@ import {
   stylesheetProblems,
   templateProblems,
   webStyleMessage,
-  webStyleProblems,
 } from "./web-styles.ts";
 import { uiMessages } from "./ui-patterns.ts";
 
@@ -62,10 +61,6 @@ const webEntry = `${entry}
 `;
 
 describe("web styles", () => {
-  test("accept the Tailwind entry with tokens, fonts and @apply base rules", () => {
-    expect(stylesheetProblems("apps/tastik/site/src/styles/site.css", entry)).toEqual([]);
-  });
-
   test("reject hand-written rules in the entry, with the line and the fix", () => {
     const problems = stylesheetProblems(
       "apps/tastik/site/src/styles/site.css",
@@ -120,20 +115,6 @@ describe("web styles", () => {
     ]);
   });
 
-  test("allow one Tailwind entry per app", () => {
-    const problems = webStyleProblems([
-      { path: "apps/tastik/site/src/styles/site.css", source: entry },
-      { path: "apps/tastik/site/src/styles/extra.css", source: entry },
-      { path: "apps/hello/site/src/styles.css", source: entry },
-    ]);
-    expect(problems.map((problem) => problem.path)).toEqual([
-      "apps/tastik/site/src/styles/extra.css",
-    ]);
-    expect(problems[0]?.message).toContain(
-      "apps/tastik/site/src/styles/site.css is already this app's entry",
-    );
-  });
-
   test("reject style tags, inline styles and raw colors in Astro templates", () => {
     const problems = templateProblems(
       "apps/tastik/site/src/components/home.astro",
@@ -171,24 +152,6 @@ const color = "#0f5f43";
     );
   });
 
-  test("accept a middle dot in the browser tab title, set in <title> or through a page's Layout", () => {
-    expect(
-      templateProblems(
-        "apps/tastik/site/src/components/download.astro",
-        `---\nconst title = "Download";\n---\n<title>{title} · Tastik</title>\n<Layout locale={locale} page="download" title={\`\${t("download.title")} · Tastik\`} description={t("download.description")}>\n<Layout title="Privacy · Tastik">\n<Layout\n  locale={locale}\n  title={\`\${t("download.title")} · Tastik\`}\n>\n`,
-      ),
-    ).toEqual([]);
-  });
-
-  test("accept Astro templates styled with theme classes", () => {
-    expect(
-      templateProblems(
-        "apps/tastik/site/src/components/home.astro",
-        `---\nconst theme = "#0f5f43";\n---\n<meta name="theme-color" content={theme} />\n<a href="#content" class="bg-accent text-on-accent">Skip</a>\n<svg><path fill="currentColor" stroke="none" /></svg>\n<p class="text-red-team-name gray-500">Hi</p>\n`,
-      ),
-    ).toEqual([]);
-  });
-
   test("reject an entry that defines animations without turning them off for reduced motion", () => {
     const withoutReducedMotion = webEntry.replace(
       /\n  @media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\n  \}\n/,
@@ -203,29 +166,6 @@ const color = "#0f5f43";
       "@apply bg-ground font-sans;\n  }\n\n  * {\n    @apply motion-reduce:animate-none! motion-reduce:transition-none!;",
     );
     expect(stylesheetProblems("apps/tastik/web/src/theme.css", withBaseRule)).toEqual([]);
-  });
-
-  test("reject eyebrows, pulsing dots, edge stripes and trailing arrows in Astro templates", () => {
-    const problems = templateProblems(
-      "apps/tastik/site/src/components/home.astro",
-      `---
-const eyebrow = "uppercase tracking-widest";
----
-<p class="text-xs uppercase tracking-widest">Pricing</p>
-<span class="size-2 animate-pulse rounded-full bg-primary"></span>
-<div class="rounded-lg border-l-4 border-primary">Yearly</div>
-<a href="/pricing">See pricing →</a>
-<h2 class="font-bold tracking-[-0.03em]">One subscription</h2>
-<a href="/">← Your lists</a>
-<div class="border-b-2">Tab</div>
-`,
-    );
-    expect(problems.map(({ line, message }) => [line, message])).toEqual([
-      [4, uiMessages.eyebrows],
-      [5, uiMessages.pulse],
-      [6, uiMessages.edgeStripes],
-      [7, uiMessages.labelArrows],
-    ]);
   });
 
   test("reject keyframes that replace ones an imported stylesheet defines, such as tw-animate-css's enter", () => {

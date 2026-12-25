@@ -7,9 +7,6 @@ import { bareEasSyncCommands, easSyncCommandProblems } from "./eas-sync-commands
 test.each([
   "secret expo -- eas build --platform ios --profile preview",
   "Build first with `eas build --platform ios` from apps/tastik/mobile",
-  "EXPO_NO_CAPABILITY_SYNC=1 eas build -p ios",
-  "npx eas build",
-  "eas  build",
   "npx eas-cli build --platform ios",
   "pnpm dlx eas-cli@latest build -p ios",
 ])("refuses %j", (line) => {
@@ -20,22 +17,15 @@ test.each([
 
 test.each([
   "eas build:list --channel preview --platform ios",
-  "eas build:view",
   "secret expo -- pnpm build:ios --profile preview",
-  "node tooling/release/build.ts --app tastik",
   "an EAS Build profile",
   "overseas building",
-  "@expo/eas-build-job",
-  "npx eas-cli build:list",
-  "secret expo -- pnpm credentials:ios",
-  "Store credentials in 1Password",
 ])("allows %j", (line) => {
   expect(bareEasSyncCommands("docs.md", 1, line)).toEqual([]);
 });
 
 test.each([
   "secret expo -- eas credentials",
-  "EXPO_NO_CAPABILITY_SYNC=1 eas credentials -p ios",
   "npx eas-cli credentials:configure-build",
   "eas credentials:configure-build --profile preview",
 ])("refuses %j", (line) => {

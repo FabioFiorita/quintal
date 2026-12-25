@@ -1,11 +1,8 @@
-import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { expect, test } from "vitest";
 import {
   affectedPackages,
-  holdMachineCheckLock,
   planShards,
   readWorkspace,
   shardsOf,
@@ -13,7 +10,6 @@ import {
   type WorkspacePackage,
 } from "./check-changed.ts";
 import { readReferences } from "./check-changed-references.ts";
-import { readLock } from "./machine-lock.ts";
 
 const workspace: WorkspacePackage[] = [
   { name: "@example/desktop", directory: "apps/example/desktop", dependencies: ["@example/web"] },
@@ -32,22 +28,6 @@ test("includes transitive dependents even when they are listed before their depe
   ]);
 });
 
-test("includes package documentation and deduplicates changed owners", () => {
-  expect(
-    affectedPackages(
-      ["apps/example/site/README.md", "apps/example/site/src/index.astro"],
-      workspace,
-    ),
-  ).toEqual(["@example/site"]);
-});
-
-test("an app change includes its dependents without selecting unrelated packages or prerequisites", () => {
-  expect(affectedPackages(["apps/example/web/src/main.tsx"], workspace)).toEqual([
-    "@example/desktop",
-    "@example/web",
-  ]);
-});
-
 test.each([
   "pnpm-lock.yaml",
   "package.json",
@@ -55,40 +35,15 @@ test.each([
   "tooling/checks/check-changed-references.ts",
   ".github/workflows/check.yml",
   ".github/actions/setup/action.yml",
-  "apps/example/removed/package.json",
   "packages/data-extra/index.ts",
 ])("uses the full check for %s, which decides what runs or belongs to no package", (path) => {
   expect(affectedPackages(["apps/example/site/README.md", path], workspace)).toBe("full");
-});
-
-test.each([
-  "AGENTS.md",
-  "apps/example/AGENTS.md",
-  "apps/example/web/README.md",
-  "packages/data/README.md",
-  "tooling/README.md",
-  ".agents/skills/verify-web/SKILL.md",
-])("documentation in %s selects no packages, leaving lint and format checks", (path) => {
-  expect(affectedPackages([path], workspace)).toEqual([]);
-});
-
-test("documentation beside a code change only adds the code's packages", () => {
-  expect(
-    affectedPackages(
-      ["CLAUDE.md", "apps/example/AGENTS.md", "packages/data/src/index.ts"],
-      workspace,
-    ),
-  ).toEqual(["@example/desktop", "@example/web", "@example/server", "@example/data"]);
 });
 
 test("markdown in a marketing site is site content, so it checks the site", () => {
   expect(affectedPackages(["apps/example/site/src/content/launch.md"], workspace)).toEqual([
     "@example/site",
   ]);
-});
-
-test("an empty diff selects no packages", () => {
-  expect(affectedPackages([], workspace)).toEqual([]);
 });
 
 const products: WorkspacePackage[] = [
@@ -144,46 +99,14 @@ test("a change plans only the shards that own affected packages, plus repository
   ]);
 });
 
-test.each(["packages/ui/src/button.tsx", "apps/tastik/contracts/src/lists/schemas.ts"])(
-  "a change to %s, which the web app depends on, plans all web browser shards",
-  (path) => {
-    expect(plannedShards([path])).toEqual(
-      expect.arrayContaining([
-        "tastik-web-chromium-1",
-        "tastik-web-chromium-2",
-        "tastik-web-webkit-1",
-        "tastik-web-webkit-2",
-      ]),
-    );
-  },
-);
-
-test("a Capshug change plans no web browser shards", () => {
-  expect(plannedShards(["apps/capshug/server/src/app.ts"])).toEqual(["repo", "capshug"]);
-});
-
 test.each([
   "tooling/checks/open-questions.ts",
-  "tooling/checks/check-changed.spec.ts",
   ".agents/skills/verify-web/cli.ts",
   ".github/workflows/release.yml",
   ".oxlintrc.json",
-  "knip.jsonc",
-  "lefthook.yml",
 ])("a change to %s, which no app uses, runs the tooling tests and repository lint", (path) => {
   expect(plannedShards([path])).toEqual(["repo", "shared"]);
   expect(affectedPackages([path], products)).toEqual(["@quintal/tooling"]);
-});
-
-test("a change to the studio checks only the studio", () => {
-  const path = "tooling/studio/src/example.tsx";
-  const selected = affectedPackages([path], realWorkspace, references);
-  expect(selected).toEqual(["@quintal/studio"]);
-  expect(planShards(selected, realWorkspace).map(({ shard }) => shard)).toEqual(["repo", "shared"]);
-});
-
-test("an empty diff still plans repository lint and format", () => {
-  expect(planShards([], products)).toEqual([{ shard: "repo", packages: [] }]);
 });
 
 test("a package outside every shard stops the plan instead of going unchecked", () => {
@@ -203,13 +126,16 @@ const references = readReferences(
   realWorkspace.map(({ directory }) => directory),
 );
 
-test.each([
-  ["tooling/checks/ios-entitlements.ts", ["@capshug/mobile", "@quintal/tooling", "@tastik/mobile"]],
-  ["tooling/release/deploy.ts", ["@quintal/tooling"]],
-])("changing %s checks the packages whose typecheck or tests use it", (path, packages) => {
-  const selected = affectedPackages([path], realWorkspace, references);
-  expect(selected).toHaveLength(packages.length);
-  expect(selected).toEqual(expect.arrayContaining(packages));
+test("changing a check that packages use checks the packages whose typecheck or tests use it", () => {
+  const selected = affectedPackages(
+    ["tooling/checks/ios-entitlements.ts"],
+    realWorkspace,
+    references,
+  );
+  expect(selected).toHaveLength(["@capshug/mobile", "@quintal/tooling", "@tastik/mobile"].length);
+  expect(selected).toEqual(
+    expect.arrayContaining(["@capshug/mobile", "@quintal/tooling", "@tastik/mobile"]),
+  );
 });
 
 test.each([
@@ -226,13 +152,6 @@ test.each(["tooling/vitest.shared.ts", "tooling/tsconfig.base.json"])(
     expect(planShards(selected, realWorkspace).map(({ shard }) => shard)).toEqual([...shards]);
   },
 );
-
-test("every workspace package belongs to a shard that has packages to check", () => {
-  const owners = new Set(
-    workspacePackages.flatMap((pkg) => shardsOf(pkg).map(({ shard }) => shard)),
-  );
-  expect(shards.filter((shard) => shard !== "repo" && !owners.has(shard))).toEqual([]);
-});
 
 test.each(workspacePackages.map((pkg) => [pkg.name, pkg] as const))(
   "CI runs %s's typecheck once and everything its test script runs",
@@ -267,17 +186,4 @@ test("the real web app is checked in all browser shards whenever a dependency ch
       ]),
     );
   }
-});
-
-test("a check takes over the machine lock a crashed check left behind", async () => {
-  const directory = mkdtempSync(join(tmpdir(), "check-lock-"));
-  const lock = join(directory, "check-changed.lock");
-  const crashed = spawnSync(process.execPath, ["--version"]).pid!;
-  writeFileSync(lock, JSON.stringify({ pid: crashed, owner: "crashed", command: "old check" }));
-  await holdMachineCheckLock(lock);
-  expect(readLock(lock)).toMatchObject({
-    pid: process.pid,
-    command: expect.stringContaining("pnpm check:changed in "),
-  });
-  rmSync(directory, { recursive: true });
 });

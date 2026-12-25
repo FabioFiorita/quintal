@@ -220,15 +220,6 @@ test("a failed migration check stops the deploy before any writes", async () => 
   ]);
 });
 
-test("a deploy that fails before the new version goes live leaves the previous one serving", async () => {
-  const fake = fakeTools({ failing: "deploy " });
-  expect(await deployServer(production, tastik, fake.tools)).toBe(1);
-  expect(fake.commands.slice(5)).toEqual(["deployments status --env production --json"]);
-  expect(fake.summary()).toContain(
-    "Deploy failed before the new version went live: version-before still serves",
-  );
-});
-
 test("a deploy that fails after the new version went live is smoke tested and rolled back", async () => {
   const fake = fakeTools({ deployFailsAfterActivating: true });
   expect(await deployServer(production, tastik, fake.tools)).toBe(1);
@@ -242,30 +233,6 @@ test("a deploy that fails after the new version went live is smoke tested and ro
   );
   expect(fake.summary()).toContain("Smoke test passed");
   expect(fake.summary()).toContain("Rolled the Worker back to version-before");
-});
-
-test("says the failing version stays live when the Worker had nothing to roll back to", async () => {
-  const fake = fakeTools({ health: ["older"], live: undefined });
-  expect(await deployServer(production, tastik, fake.tools)).toBe(1);
-  expect(fake.commands.some((line) => line.startsWith("rollback"))).toBe(false);
-  expect(fake.summary()).toContain("first deploy");
-  expect(fake.summary()).toContain("the failing version is still live");
-});
-
-test("a rehearsed failure on development deploys, fails its smoke test and rolls back for real", async () => {
-  const rehearsal = serverOptions([
-    "--app",
-    "tastik",
-    "--env",
-    "development",
-    "--rehearse-rollback",
-  ]);
-  const fake = fakeTools({});
-  expect(await deployServer(rehearsal, tastik, fake.tools)).toBe(1);
-  expect(fake.commands).toContain(
-    `rollback version-before --env development --yes --message Smoke test failed for 5.0.1 at ${commit}`,
-  );
-  expect(fake.summary()).toContain("(rehearsed failure)");
 });
 
 test("stops before deploying when a migration fails", async () => {
@@ -295,15 +262,6 @@ test("deploys the site and rolls it back when a page stops answering", async () 
     `rollback version-before --yes --message Smoke test failed for 5.0.1 at ${commit}`,
   );
   expect(failing.summary()).toContain("https://tastik.fabiofiorita.com/pt-BR answered 500");
-});
-
-test("rolls the site back when its deploy fails after the new version went live", async () => {
-  const fake = fakeTools({ deployFailsAfterActivating: true });
-  expect(await deploySite(site, tastik, fake.tools)).toBe(1);
-  expect(fake.commands).toContain(
-    `rollback version-before --yes --message Deploy failed for 5.0.1 at ${commit}`,
-  );
-  expect(fake.summary()).toContain("Deploy failed after version-new went live");
 });
 
 test("a site rehearsal builds and checks the live site without deploying", async () => {

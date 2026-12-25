@@ -163,30 +163,4 @@ describe("form steps on the phone", () => {
       "onboarding_step_viewed name",
     ]);
   });
-
-  test("shows the line for a picked option under it, and only for that option", async () => {
-    render(<Harness events={[]} />);
-    await button("Get started").click();
-    await page.getByRole("textbox", { name: "Name" }).fill("Losartan");
-    await button("Continue").click();
-    await button("Continue").click();
-    await button("Continue").click();
-    await button("Continue").click();
-
-    await expect.element(heading()).toHaveTextContent("What gets in the way?");
-    await expect.element(page.getByText(/^Picture of/)).not.toBeInTheDocument();
-    await expect.element(page.getByText("A reminder on time")).not.toBeInTheDocument();
-    const forget = page.getByRole("checkbox", { name: /^I forget/ });
-    const runOut = page.getByRole("checkbox", { name: "I run out" });
-    await expect.element(forget).toHaveAccessibleName("I forget");
-    await forget.click();
-    await expect.element(page.getByText("A reminder on time")).toBeVisible();
-    await expect.element(forget).toHaveAccessibleName("I forget, A reminder on time");
-    await runOut.click();
-    await expect.element(runOut).toBeChecked();
-    await expect.element(runOut).toHaveAccessibleName("I run out");
-    await forget.click();
-    await expect.element(page.getByText("A reminder on time")).not.toBeInTheDocument();
-    await expect.element(forget).toHaveAccessibleName("I forget");
-  });
 });

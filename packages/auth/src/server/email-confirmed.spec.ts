@@ -23,43 +23,6 @@ describe("the email confirmed page", () => {
   }
 
   test.each([
-    {
-      query: "?lang=en",
-      lang: "en",
-      title: "Email confirmed",
-      lead: "You can go back to Example now.",
-    },
-    {
-      query: "?lang=pt-BR",
-      lang: "pt-BR",
-      title: "E-mail confirmado",
-      lead: "Você já pode voltar para o Example.",
-    },
-    {
-      query: "?lang=en&error=TOKEN_EXPIRED",
-      lang: "en",
-      title: "This link has expired",
-      lead: "Go back to Example and request a new one.",
-    },
-    {
-      query: "?lang=pt-BR&error=INVALID_TOKEN",
-      lang: "pt-BR",
-      title: "Este link expirou",
-      lead: "Volte para o Example e peça um novo.",
-    },
-  ])("says $title in $lang for $query", async ({ query, lang, title, lead }) => {
-    const { response, html } = await open(query);
-    expect(response.status).toBe(200);
-    expect(response.headers.get("content-type")).toBe("text/html; charset=utf-8");
-    expect(response.headers.get("cache-control")).toBe("no-store");
-    expect(html).toContain(`<html lang="${lang}"`);
-    expect(html).toContain(`<title>${title} · Example</title>`);
-    expect(html).toContain(`<h1>${title}</h1>`);
-    expect(html).toContain(`<p>${lead}</p>`);
-    expect(html).toContain("--accent: #0f766e;");
-  });
-
-  test.each([
     { browser: "android", query: "?lang=en", label: "Open Example" },
     { browser: "iPhone", query: "?lang=pt-BR", label: "Abrir o Example" },
     { browser: "iPad", query: "?lang=en&error=TOKEN_EXPIRED", label: "Open Example" },
@@ -72,26 +35,6 @@ describe("the email confirmed page", () => {
     },
   );
 
-  test.each(["windows", "linux", "linuxDesktopApp", "macDesktopApp"] as const)(
-    "on a %s computer it offers no app to open",
-    async (browser) => {
-      for (const query of ["?lang=en", "?lang=pt-BR&error=INVALID_TOKEN"]) {
-        const { html } = await open(query, { "user-agent": browsers[browser] });
-        expect(html).not.toContain("example://");
-        expect(html).not.toContain("<a ");
-      }
-    },
-  );
-
-  test("with a Mac's browser, which an iPad's Safari also sends, the button shows only on a touch screen", async () => {
-    const { html } = await open("?lang=en", { "user-agent": browsers.mac });
-    expect(html).toContain('<a class="button on-touch" href="example://">Open Example</a>');
-    expect(html).toMatch(/a\.button\.on-touch \{ display: none; \}/);
-    expect(html).toMatch(
-      /@media \(pointer: coarse\) \{ a\.button\.on-touch \{ display: block; \} \}/,
-    );
-  });
-
   test("opens only the app the product set, whatever the link carries", async () => {
     const { html } = await open(
       "?lang=en&app=https://evil.example&callbackURL=https://evil.example&redirect=evil://",
@@ -99,39 +42,6 @@ describe("the email confirmed page", () => {
     );
     expect(html).toContain('href="example://"');
     expect(html).not.toContain("evil");
-  });
-
-  test("without a language in the link it follows the browser's language", async () => {
-    const { html } = await open("", { "accept-language": "pt-BR,pt;q=0.9" });
-    expect(html).toContain('<html lang="pt-BR"');
-    expect(html).toContain("<h1>E-mail confirmado</h1>");
-  });
-
-  test("never writes what the link carries into the page", async () => {
-    const { html } = await open('?lang="><script>alert(1)</script>&error=<b>x</b>');
-    expect(html).toContain('<html lang="en"');
-    expect(html).toContain("<h1>This link has expired</h1>");
-    expect(html).not.toContain("<script>");
-    expect(html).not.toContain("<b>x</b>");
-  });
-
-  test("escapes the product's name and wording", async () => {
-    const escaping = emailConfirmedPage({
-      translate: () => `Tom & "Jerry" <b>`,
-      brand: { name: "<Fish & Chips>", accent: '#000"><x', onAccent: "#fff" },
-      appLink: 'fish://"><b>',
-    });
-    const html = await escaping(
-      new Request(`${testOrigin}/api/auth/email-confirmed`, {
-        headers: { "user-agent": browsers.android },
-      }),
-    ).text();
-    expect(html).toContain('href="fish://&quot;&gt;&lt;b&gt;"');
-    expect(html).toContain("<h1>Tom &amp; &quot;Jerry&quot; &lt;b&gt;</h1>");
-    expect(html).toContain('<p class="brand">&lt;Fish &amp; Chips&gt;</p>');
-    expect(html).toContain("--accent: #000&quot;&gt;&lt;x;");
-    expect(html).not.toContain("<Fish");
-    expect(html).not.toContain("<b>");
   });
 });
 

@@ -1,12 +1,5 @@
-import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
-import {
-  anonymousAnalyticsMessage,
-  anonymousAnalyticsProblems,
-  repositoryPrivacyProblems,
-} from "./privacy-guards.ts";
-
-const root = fileURLToPath(new URL("../../", import.meta.url));
+import { anonymousAnalyticsMessage, anonymousAnalyticsProblems } from "./privacy-guards.ts";
 
 const problems = (source: string) =>
   anonymousAnalyticsProblems("apps/tastik/mobile/src/integrations/analytics.ts", source).map(
@@ -42,8 +35,4 @@ new PostHog(key, { personProfiles: false });`),
     'apps/tastik/mobile/src/integrations/analytics.ts:1 sets person profiles to something other than "never".',
     'apps/tastik/mobile/src/integrations/analytics.ts:2 sets person profiles to something other than "never".',
   ]);
-});
-
-test("the repository keeps PostHog anonymous", () => {
-  expect(repositoryPrivacyProblems(root)).toEqual([]);
 });

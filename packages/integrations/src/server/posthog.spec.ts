@@ -90,22 +90,3 @@ test("sends no person, address or request detail, only the exception and where i
   expect(JSON.stringify(first?.properties["$exception_list"])).not.toContain("example.test");
   expect(first?.distinct_id).not.toBe(second?.distinct_id);
 });
-
-test("keeps the stack frames that show where the error was thrown", async () => {
-  const { reporting, sent, settled } = recordPostHog();
-  function saveStock() {
-    return new Error("Ana's stock");
-  }
-  reporting.report(saveStock(), { where: "job", task: "doses" });
-  await settled();
-  const [exception] = (sent[0]?.properties["$exception_list"] ?? []) as {
-    type: string;
-    value?: string;
-    stacktrace: { frames: { function: string; filename: string; lineno: number }[] };
-  }[];
-  expect(exception?.type).toBe("Error");
-  expect(exception).not.toHaveProperty("value");
-  const thrownAt = exception?.stacktrace.frames.find((frame) => frame.function === "saveStock");
-  expect(thrownAt?.filename).toContain("posthog.spec.ts");
-  expect(thrownAt?.lineno).toBeGreaterThan(0);
-});

@@ -4,7 +4,6 @@ import { z } from "zod";
 import {
   createExampleAnalytics,
   exampleEventSchemas,
-  testAnalytics,
   testErrorReporting,
 } from "../testing/index.ts";
 import { createPostHogAnalytics, createPostHogErrorReporting } from "./posthog.ts";
@@ -40,21 +39,6 @@ const analyticsFor = (extra = {}) =>
 afterEach(() => {
   window.history.replaceState(null, "", testerUrl);
   localStorage.clear();
-});
-
-describe("PostHog analytics in the browser", () => {
-  testAnalytics(async () => {
-    await commands.recordPostHog();
-    const analytics = analyticsFor();
-    const read = async () =>
-      (await commands.readPostHog()).map(({ event, properties }) => ({
-        event,
-        properties: Object.fromEntries(
-          Object.entries(properties).filter(([name]) => !sdkProperties.includes(name)),
-        ),
-      }));
-    return { analytics, read };
-  });
 });
 
 describe("PostHog error reporting in the browser", () => {

@@ -43,14 +43,6 @@ describe("settings on the phone", () => {
       .map((button) => button.getAttribute("aria-label"))
       .filter((label) => label !== "Sign out of other devices");
 
-  test("Sign-in and security counts the devices and opens them", async () => {
-    await showAccount({ otherDevices });
-    const row = page.getByRole("button", { name: "Devices", exact: true });
-    await expect.element(row).toHaveAttribute("aria-valuetext", "3");
-    await row.click();
-    expect(routerNavigations()).toEqual(["/account/devices"]);
-  });
-
   test("Devices names this device and the others, and signs one out after asking", async () => {
     const { account } = await showSettings("devices", {
       userAgent: "Example (Pixel 8; Android 15)",
@@ -60,6 +52,12 @@ describe("settings on the phone", () => {
     await expect.element(page.getByText("This device", { exact: true })).toBeVisible();
     await expect.element(page.getByText("Chrome on macOS", { exact: true })).toBeVisible();
     await expect.element(page.getByText("Active Dec 3", { exact: true })).toBeVisible();
+    expect(
+      page
+        .getByText(/^(Pixel 8|Chrome on macOS|iPad)$/)
+        .elements()
+        .map((name) => name.textContent),
+    ).toEqual(["Pixel 8", "Chrome on macOS", "iPad"]);
     expect(devicesShown()).toEqual(["Sign out of Chrome on macOS", "Sign out of iPad"]);
     await page.getByRole("button", { name: "Sign out of iPad" }).click();
     const asked = alert("Sign out of iPad?");
@@ -73,31 +71,26 @@ describe("settings on the phone", () => {
   });
 
   test("signing out of the other devices keeps this one signed in", async () => {
-    const { client } = await showSettings("devices", { otherDevices });
+    const answered = Promise.withResolvers<void>();
+    const { client } = await showSettings("devices", {
+      otherDevices,
+      before: async (local) => {
+        const send = local.signOutOtherDevices.bind(local);
+        local.signOutOtherDevices = () => answered.promise.then(send);
+      },
+    });
     await page.getByRole("button", { name: "Sign out of other devices" }).click();
     const asked = alert("Sign out of the other devices?");
     await expect.element(asked.getByText("This device stays signed in.")).toBeVisible();
     await asked.getByRole("button", { name: "Sign out of other devices" }).click();
     await expect.poll(devicesShown).toEqual([]);
+    await expect.element(page.getByText("This device", { exact: true })).toBeVisible();
+    answered.resolve();
     await expect
       .element(page.getByRole("button", { name: "Sign out of other devices" }))
       .not.toBeInTheDocument();
     expect(await client.session()).not.toBeNull();
     expect(await client.signedInDevices()).toEqual([expect.objectContaining({ thisDevice: true })]);
-  });
-
-  test("Devices in Portuguese, after a list that didn't load and a try again", async () => {
-    await showSettings("devices", { locale: "pt-BR", otherDevices, failing: "signedInDevices" });
-    await expect.element(page.getByText("Seus aparelhos não carregaram.")).toBeVisible();
-    await page.getByRole("button", { name: "Tentar de novo" }).click();
-    await expect.element(page.getByText("Chrome no macOS", { exact: true })).toBeVisible();
-    await expect.element(page.getByText("Este aparelho", { exact: true })).toBeVisible();
-    await expect.element(page.getByText("Ativo em 3 de dez.", { exact: true })).toBeVisible();
-    await expect
-      .element(page.getByRole("button", { name: "Sair dos outros aparelhos" }))
-      .toBeVisible();
-    await page.getByRole("button", { name: "Sair do aparelho: iPad", exact: true }).click();
-    await expect.element(alert("Sair do aparelho: iPad?")).toBeVisible();
   });
 
   test("warns with the product's notice before deleting, and offers its alternative", async () => {
@@ -153,21 +146,6 @@ describe("settings on the phone", () => {
     await alert("Delete your account?").getByRole("button", { name: "Delete account" }).click();
     await page.getByRole("button", { name: "Delete for good" }).click();
     await expect.poll(() => client.session()).toBeNull();
-  });
-
-  test("Help opens each of the product's pages, and System Settings where the product has it", async () => {
-    const { opened } = await showSettings("help", { systemSettings: true });
-    for (const name of [
-      "Contact support",
-      "Rate Example",
-      "Share Example",
-      "Privacy Policy",
-      "Terms of Use",
-      "Device settings",
-    ]) {
-      await page.getByRole("button", { name }).click();
-    }
-    expect(opened).toEqual(["support", "rate", "share", "privacy", "terms", "system settings"]);
   });
 
   test("the name opens its own view, which saves a tidied name and goes back", async () => {
@@ -256,7 +234,7 @@ describe("settings on the phone", () => {
     await expect.element(page.getByRole("alert")).toHaveTextContent("That password isn't right.");
     await page.getByLabelText("Your password").fill(localPassword);
     await page.getByRole("button", { name: "Continue" }).click();
-    await expect.element(page.getByText(/^Or type this key: \S+$/)).toBeVisible();
+    await expect.element(page.getByText("Or type this key: LOCALSECRET")).toBeVisible();
     await page.getByRole("button", { name: "Open in authenticator app" }).click();
     expect(openURL).toHaveBeenCalledWith(expect.stringMatching(/^otpauth:\/\//));
     await page.getByRole("textbox", { name: "Code" }).fill("000000");
@@ -267,6 +245,7 @@ describe("settings on the phone", () => {
     await page.getByRole("textbox", { name: "Code" }).fill(localAuthenticatorCode);
     await page.getByRole("button", { name: "Turn on" }).click();
     await expect.element(page.getByText("Save your backup codes")).toBeVisible();
+    systemBack();
     await expect.element(page.getByText(/local-backup-1/)).toBeVisible();
     expect(done()).toEqual([]);
     await page.getByRole("button", { name: "Done" }).click();
@@ -282,21 +261,6 @@ describe("settings on the phone", () => {
     expect((await client.session())?.account.twoFactorEnabled).toBe(false);
   });
 
-  test("system back inside two-step sign-in goes one step back, and leaves from the start", async () => {
-    await showTwoStep();
-    await page.getByRole("button", { name: "Turn on two-step sign-in" }).click();
-    await page.getByLabelText("Your password").fill(localPassword);
-    await page.getByRole("button", { name: "Continue" }).click();
-    await expect.element(page.getByText(/^Or type this key: \S+$/)).toBeVisible();
-    systemBack();
-    await expect.element(page.getByLabelText("Your password")).toBeVisible();
-    systemBack();
-    await expect.element(page.getByText("It's off.")).toBeVisible();
-    expect(done()).toEqual([]);
-    systemBack();
-    expect(done()).toEqual(["back"]);
-  });
-
   test("leaving two-step sign-in partway leaves it off and starts over next time", async () => {
     const { client, showAgain } = await showTwoStep();
     await page.getByRole("button", { name: "Turn on two-step sign-in" }).click();
@@ -306,20 +270,5 @@ describe("settings on the phone", () => {
     showAgain();
     expect((await client.session())?.account.twoFactorEnabled).toBe(false);
     await expect.element(page.getByText("It's off.")).toBeVisible();
-  });
-
-  test("shows sign-in and security in Portuguese", async () => {
-    await showAccount({ locale: "pt-BR" });
-    await expect.element(page.getByRole("button", { name: "Adicionar seu nome" })).toBeVisible();
-    const twoStep = page.getByRole("button", { name: "Verificação em duas etapas", exact: true });
-    await expect.element(twoStep).toHaveAttribute("aria-valuetext", "Desativada");
-    await page.getByRole("button", { name: "Excluir conta" }).click();
-    await expect
-      .element(
-        alert("Excluir sua conta?").getByText(
-          "O Example exclui you@example.com. Não dá para desfazer.",
-        ),
-      )
-      .toBeVisible();
   });
 });

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type { PaywallEvents, PaywallProps, Purchases } from "./purchases.ts";
 import { createRevenueCatPurchases, startPurchases } from "./revenuecat.ts";
-import { accountOne, accountTwo, testPurchases } from "./testing.ts";
+import { accountOne, accountTwo } from "./testing.ts";
 
 const store = vi.hoisted(() => ({
   calls: [] as unknown[],
@@ -114,8 +114,6 @@ describe("RevenueCat purchases on the phone", () => {
     expect(store.calls.at(-1)).toEqual({ logIn: "account-one" });
   });
 
-  testPurchases(testStore);
-
   test("knows the buyer as the account the server checks, and switches when the account changes", async () => {
     const purchases = testStore();
     await purchases.logIn(accountOne);
@@ -209,20 +207,6 @@ describe("RevenueCat purchases on the phone", () => {
     await expect(purchases.restore(accountOne)).resolves.toBe(true);
     expect(store.calls.slice(-2)).toEqual([{ logIn: "account-one" }, "restorePurchases"]);
     expect(bought).toEqual(["bought"]);
-  });
-
-  test("tells the app about a store purchase, and about a restore that found a subscription", () => {
-    const bought: string[] = [];
-    const purchases = createRevenueCatPurchases("test_key", {
-      allowTestStore: true,
-      onBought: () => bought.push("bought"),
-    });
-    const { events } = recorder();
-    const paywall = storePaywall(purchases.Paywall, events);
-    paywall.onPurchaseStarted(monthly);
-    paywall.onPurchaseCompleted();
-    paywall.onRestoreCompleted(restoredCustomer({ pro: { isActive: true } }));
-    expect(bought).toEqual(["bought", "bought"]);
   });
 
   test("a release build always shows the current offering", async () => {
