@@ -1,7 +1,8 @@
+import { dayMonthAndYear } from "@quintal/i18n/days";
 import { ImportRoute, ImportRow, type ImportCount, type ImportWords } from "@quintal/import/mobile";
 import { importV4DataMutationOptions, refusal, useTastikClient } from "@tastik/client";
 import type { V4ImportReceipt } from "@tastik/contracts";
-import { calendarDays, numbers, type Translate } from "@tastik/i18n";
+import { numbers, type Translate } from "@tastik/i18n";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useIntegrations } from "../../integrations/provider.ts";
@@ -63,7 +64,6 @@ export function ImportScreen() {
   const importing = useTastikImport({ enabled: true });
   const send = useMutation({ ...importV4DataMutationOptions(client), networkMode: "always" });
   const number = numbers(locale);
-  const day = calendarDays(locale);
   return (
     <ImportRoute
       importing={importing}
@@ -72,14 +72,17 @@ export function ImportScreen() {
       note={(summary) => (summary.shared > 0 ? t("import.sharedNote") : undefined)}
       receiptView={(receipt) =>
         receipt
-          ? { counts: receiptCounts(t, number, receipt), importedOn: day(receipt.importedAt) }
+          ? {
+              counts: receiptCounts(t, number, receipt),
+              importedOn: dayMonthAndYear(locale, receipt.importedAt),
+            }
           : undefined
       }
       send={async (payload) => {
         const result = await send.mutateAsync(payload);
         return {
           alreadyImported: result.alreadyImported,
-          importedOn: day(result.importedAt),
+          importedOn: dayMonthAndYear(locale, result.importedAt),
           counts: receiptCounts(t, number, result),
         };
       }}
@@ -102,7 +105,7 @@ export function ImportSection() {
         offerDetail: t("import.rowDetail"),
         imported: t("import.rowImported"),
       }}
-      importedOn={importedAt ? calendarDays(locale)(importedAt) : undefined}
+      importedOn={importedAt ? dayMonthAndYear(locale, importedAt) : undefined}
       onOpen={() => router.navigate("/import")}
     />
   );

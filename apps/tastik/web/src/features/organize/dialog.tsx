@@ -1,3 +1,4 @@
+import { dayAndMonth } from "@quintal/i18n/days";
 import { Badge } from "@quintal/ui/shadcn/badge";
 import { Checkbox } from "@quintal/ui/shadcn/checkbox";
 import { Button, useWhenReady } from "@quintal/ui/web";
@@ -10,7 +11,7 @@ import {
   type OrganizedChange,
 } from "@tastik/client";
 import { isDone, type Item, type ListDetail, type Tag } from "@tastik/contracts";
-import { numbers, organizeCounts, resetDays, type Locale, type Translate } from "@tastik/i18n";
+import { numbers, organizeCounts, type Locale, type Translate } from "@tastik/i18n";
 import { useLanguage } from "../../language.tsx";
 import {
   Dialog,
@@ -193,7 +194,7 @@ function readingProblem(t: Translate, locale: Locale, error: unknown, requests: 
   if (requests > 1 && body?.error === "ai_limit_reached") {
     return t("organize.notEnough", {
       requests: numbers(locale)(requests),
-      date: resetDays(locale)(body.resetsAt),
+      date: dayAndMonth(locale, body.resetsAt),
     });
   }
   if (!body && !(error instanceof TastikOfflineError)) return t("organize.failed");

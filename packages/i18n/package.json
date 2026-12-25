@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./days": "./src/days.ts",
     "./language": "./src/language.tsx",
     "./locales": "./src/locales.ts"
   },

@@ -1,5 +1,5 @@
+import { dayMonthAndYear } from "@quintal/i18n/days";
 import { useSession, useSignOut, useSubscription, useSubscriptionManagement } from "@tastik/client";
-import { calendarDays } from "@tastik/i18n";
 import { legalLinks } from "@quintal/landing/contracts/site";
 import { siteOrigin, supportMail } from "@tastik/i18n/site";
 import { subscriptionSummary } from "@quintal/subscriptions/client";
@@ -247,7 +247,7 @@ function SubscriptionPanel() {
       forGood: t("subscription.forGood"),
       none: t("account.notSubscribed"),
     },
-    writeDate: calendarDays(locale),
+    writeDate: (instant) => dayMonthAndYear(locale, instant),
   });
   const manageUrl = management?.url ?? null;
   if (active === undefined) return null;

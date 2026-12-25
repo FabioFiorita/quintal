@@ -746,10 +746,11 @@ export default {
   "aiAdd.cameraDenied":
     "O Capshug não pode usar a câmera. Permita nos ajustes do aparelho ou escolha uma foto.",
   "aiAdd.photoUnusable": "Não dá para ler essa foto. Tente outra.",
-  "aiAdd.micDenied":
+  "dictation.error.permission_denied":
     "O Capshug não pode usar o microfone. Permita nos ajustes do aparelho ou digite.",
-  "aiAdd.noSpeech": "Nada foi ouvido. Tente de novo ou digite.",
-  "aiAdd.speechFailed": "Parou de ouvir. Tente de novo ou digite.",
+  "dictation.error.no_speech": "Nada foi ouvido. Tente de novo ou digite.",
+  "dictation.error.not_supported": "Parou de ouvir. Tente de novo ou digite.",
+  "dictation.error.failed": "Parou de ouvir. Tente de novo ou digite.",
   "aiAdd.check": "Confira antes de adicionar",
   "aiAdd.checkPackage":
     "Confira os dados com a embalagem. Em caso de dúvida, pergunte a um médico ou farmacêutico.",

@@ -1,3 +1,4 @@
+import { dayAndMonth } from "@quintal/i18n/days";
 import {
   doseCategories,
   doseVerb,
@@ -19,14 +20,6 @@ function names(notices: readonly { name: string }[]) {
   return [...new Set(notices.map(({ name }) => name))].sort((a, b) =>
     a.localeCompare(b, undefined, { sensitivity: "base" }),
   );
-}
-
-function dayAndMonth(date: string, device: ReminderDevice) {
-  return new Intl.DateTimeFormat(device.language, {
-    day: "numeric",
-    month: "long",
-    timeZone: "UTC",
-  }).format(Date.parse(date));
 }
 
 function listed(t: Translate, items: readonly string[]) {
@@ -109,7 +102,9 @@ export function doseNotice(
     title: doseTitle(t, group, oneMedicine ? only.name : null, verb),
     body: [
       ...what,
-      ...(stopsOn === null ? [] : [t("reminders.stopsOn", { date: dayAndMonth(stopsOn, device) })]),
+      ...(stopsOn === null
+        ? []
+        : [t("reminders.stopsOn", { date: dayAndMonth(device.language, stopsOn) })]),
     ].join("\n"),
     level: interruptionLevel(
       notices.map(({ alert }) => alert),

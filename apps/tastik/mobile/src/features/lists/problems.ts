@@ -1,7 +1,8 @@
+import { dayAndMonth } from "@quintal/i18n/days";
 import { requiresSubscription } from "@quintal/subscriptions/client";
 import { refusal, TastikOfflineError } from "@tastik/client";
 import { nameSchema, type ApiErrorCode } from "@tastik/contracts";
-import { resetDays, type Locale, type Translate, type TranslationKey } from "@tastik/i18n";
+import { type Locale, type Translate, type TranslationKey } from "@tastik/i18n";
 
 const messages = {
   list_limit_reached: "lists.limitReached",
@@ -70,7 +71,7 @@ export function aiProblemMessage(
 ): string | undefined {
   const body = refusal(error);
   if (body?.error === "ai_limit_reached") {
-    return t("ai.limitReached", { date: resetDays(locale)(body.resetsAt) });
+    return t("ai.limitReached", { date: dayAndMonth(locale, body.resetsAt) });
   }
   if (body?.error === "ai_failed") return t(modelFailed);
   return changeProblem(t, error);

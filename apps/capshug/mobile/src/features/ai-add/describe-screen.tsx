@@ -30,7 +30,6 @@ import { AddedCard, MedicineCards } from "./chat-card.tsx";
 import { typedNumber, withAmount, withStock, withTimes, withWeekdays } from "./chat.ts";
 import { useAddMedicineFlow } from "./flow.tsx";
 import { useAiNotice } from "./notice.ts";
-import { speechProblem } from "./problems.ts";
 import { useChat, type ChatEntry } from "./use-chat.ts";
 
 const mark = <CapsuleHeart width={30} />;
@@ -242,7 +241,7 @@ function useMedicineMessage() {
     speech,
     language: locale,
     limit: limits.draftTextLength,
-    problemText: (code) => speechProblem(t, code),
+    problemText: (code) => t(`dictation.error.${code}`),
   });
 }
 
