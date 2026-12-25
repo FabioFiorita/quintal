@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { shapesOf } from "./code-shape.ts";
 import { copiesToRemove, copiesWithAReason } from "./copied-code-list.ts";
-import { mostlyTheSame, namedFunctions } from "./same-name.ts";
+import { mostlyTheSame, longFunctions } from "./named-functions.ts";
 import { lineAt, parsed, type Node, type ParsedFile } from "./syntax.ts";
 
 export const minimumRun = 12;
@@ -119,7 +119,7 @@ function almostCopied(sources: readonly Source[]): Copy[] {
   const functions = sources
     .filter(({ path }) => !path.includes("/pages/"))
     .flatMap((source) =>
-      namedFunctions(source).map((each) => ({
+      longFunctions(source).map((each) => ({
         ...each,
         place: {
           path: source.path,

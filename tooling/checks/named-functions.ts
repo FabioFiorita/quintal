@@ -4,12 +4,31 @@ import { withoutTypeWrappers, type Node, type ParsedFile } from "./syntax.ts";
 const fewestWords = 60;
 const alike = 0.8;
 
-export interface NamedFunction {
+interface NamedNode {
+  name: string;
+  node: Node;
+}
+
+export interface LongFunction {
   name: string;
   start: number;
   end: number;
   words: string[];
 }
+
+function declared(statement: Node | null): NamedNode[] {
+  if (statement?.type === "ExportNamedDeclaration") return declared(statement.declaration);
+  if (statement?.type === "FunctionDeclaration")
+    return statement.id ? [{ name: statement.id.name, node: statement }] : [];
+  if (statement?.type !== "VariableDeclaration") return [];
+  return statement.declarations.flatMap((node) =>
+    node.id.type === "Identifier" && node.init && isFunction(withoutTypeWrappers(node.init))
+      ? [{ name: node.id.name, node }]
+      : [],
+  );
+}
+
+const topLevelFunctions = ({ program }: ParsedFile) => program.body.flatMap(declared);
 
 const wordsOf = (text: string) =>
   text
@@ -17,24 +36,10 @@ const wordsOf = (text: string) =>
     .replace(/tastik|capshug/gi, "product")
     .match(/[\w$]+|"[^"\n]*"|[^\s\w]/g) ?? [];
 
-function declaredFunctions(node: Node | null): { name: string; node: Node }[] {
-  if (node?.type === "ExportNamedDeclaration") return declaredFunctions(node.declaration);
-  if (node?.type === "FunctionDeclaration") return node.id ? [{ name: node.id.name, node }] : [];
-  if (node?.type !== "VariableDeclaration") return [];
-  return node.declarations.flatMap((declaration) =>
-    declaration.id.type === "Identifier" &&
-    declaration.init &&
-    isFunction(withoutTypeWrappers(declaration.init))
-      ? [{ name: declaration.id.name, node: declaration }]
-      : [],
-  );
-}
-
-export function namedFunctions({ program, source }: ParsedFile): NamedFunction[] {
-  return program.body
-    .flatMap(declaredFunctions)
+export function longFunctions(file: ParsedFile): LongFunction[] {
+  return topLevelFunctions(file)
     .map(({ name, node: { start, end } }) => {
-      return { name, start, end, words: wordsOf(source.slice(start, end)) };
+      return { name, start, end, words: wordsOf(file.source.slice(start, end)) };
     })
     .filter(({ words }) => words.length >= fewestWords);
 }
@@ -51,7 +56,7 @@ function sharedWords(one: readonly string[], other: readonly string[]) {
   return previous[other.length]!;
 }
 
-export function mostlyTheSame({ words: one }: NamedFunction, { words: other }: NamedFunction) {
+export function mostlyTheSame({ words: one }: LongFunction, { words: other }: LongFunction) {
   const half = (one.length + other.length) / 2;
   return (
     Math.min(one.length, other.length) >= alike * half && sharedWords(one, other) >= alike * half
