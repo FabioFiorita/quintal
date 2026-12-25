@@ -1,4 +1,4 @@
-import { askBeforeAi, useAiChoice } from "@quintal/ai/client";
+import { accountAiChoiceHook, askBeforeAi, useAiChoice } from "@quintal/ai/client";
 import { askOnPhone } from "@quintal/ai/mobile";
 import { useSession } from "@tastik/client";
 import { siteOrigin, sitePath } from "@tastik/i18n/site";
@@ -6,11 +6,7 @@ import { Linking } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { useLanguage } from "../../ui/index.ts";
 
-export function useAccountAiChoice() {
-  const { aiChoice } = useIntegrations();
-  const accountId = useSession().data?.account.id;
-  return aiChoice(accountId ?? "");
-}
+export const useAccountAiChoice = accountAiChoiceHook(useIntegrations, useSession);
 
 export function useAiFeatures() {
   const aiChoice = useAccountAiChoice();

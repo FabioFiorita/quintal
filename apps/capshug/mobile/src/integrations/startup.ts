@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { AlarmClock } from "@quintal/apple";
-import { aiChoiceOnDevice, type AiChoiceOnDevice } from "@quintal/ai/client";
+import { aiChoices, type AiChoices } from "@quintal/ai/client";
 import { importOnDevice, type ImportOnDevice } from "@quintal/import/client";
 import type { OldAppData } from "@quintal/import/device";
 import { createPhoneOldAppData } from "@quintal/import/device/mobile";
@@ -45,7 +45,7 @@ export interface Integrations {
   nativeSignIn: NativeSignIn;
   onboarding: OnboardingOnDevice;
   firstMedicine: FirstMedicineOnDevice;
-  aiChoice: AiChoiceOnDevice;
+  aiChoice: AiChoices;
   notifications: Notifications;
   alarms: AlarmClock;
   reviewPrompt: ReviewPrompt;
@@ -101,7 +101,7 @@ export function startIntegrations(locale: Locale): Integrations {
     }),
     onboarding,
     firstMedicine,
-    aiChoice: aiChoiceOnDevice(AsyncStorage),
+    aiChoice: aiChoices(AsyncStorage),
     oldAppData: createPhoneOldAppData({ newId: () => randomUUID() }),
     importDevice: importOnDevice(AsyncStorage, "capshug"),
   };

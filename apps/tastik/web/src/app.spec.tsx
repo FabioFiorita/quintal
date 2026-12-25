@@ -1,10 +1,6 @@
+import { aiChoices } from "@quintal/ai/client";
 import { memoryStorage, onboardingOnDevice } from "@quintal/onboarding/client";
-import {
-  aiChoices,
-  createTastikQueryClient,
-  starterListOnDevice,
-  tastikOnboarding,
-} from "@tastik/client";
+import { createTastikQueryClient, starterListOnDevice, tastikOnboarding } from "@tastik/client";
 import { createLocalTastikClient } from "@tastik/client/local";
 import type { Locale } from "@tastik/i18n";
 import { createMemoryHistory } from "@tanstack/react-router";

@@ -1,6 +1,7 @@
 import { useAiChoice } from "@quintal/ai/client";
 import { Stack } from "expo-router";
 import { AddMedicineFlow } from "../../../features/ai-add/flow.tsx";
+import { useAccountAiChoice } from "../../../features/ai-add/notice.ts";
 import { useIntegrations } from "../../../integrations/provider.ts";
 import { headingFont } from "../../../ui/font.ts";
 import { useLanguage, useSheets, useStackOptions } from "../../../ui/index.ts";
@@ -9,8 +10,9 @@ export const unstable_settings = { anchor: "index" };
 
 export default function AddMedicineLayout() {
   const { t, locale } = useLanguage();
-  const { analytics, aiChoice } = useIntegrations();
-  const firstScreen = useAiChoice(aiChoice)?.enabled === false ? "add-medicine" : "ai-add";
+  const { analytics } = useIntegrations();
+  const firstScreen =
+    useAiChoice(useAccountAiChoice())?.enabled === false ? "add-medicine" : "ai-add";
   const screenOptions = useStackOptions({ headingFont });
   const { firstSheetStep } = useSheets({ closeLabel: t("medicines.close") });
   const first = firstSheetStep(t("medicineForm.newTitle"));
