@@ -4,6 +4,8 @@ import {
   limits,
   medicineSchema,
   scheduleErrorCodes,
+  timeZoneHeader,
+  timeZoneSchema,
   type ApiErrorCode,
 } from "@capshug/contracts";
 import { z } from "@hono/zod-openapi";
@@ -56,6 +58,13 @@ export type MedicinesEnv = {
 };
 
 export const medicineParams = z.object({ medicineId: z.uuid() });
+export const phoneTimeZone = z.object({
+  [timeZoneHeader]: timeZoneSchema
+    .optional()
+    .describe(
+      "The phone's time zone. Required before the account's first medicine, to set up the person it belongs to.",
+    ),
+});
 export const refillParams = z.object({ refillId: z.uuid() });
 
 export const errors = errorAnswers(apiErrorSchema, {

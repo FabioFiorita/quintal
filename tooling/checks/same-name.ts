@@ -9,13 +9,6 @@ import { lineAt, parsed, walk, type Node } from "./syntax.ts";
  */
 export const namesToSettle: readonly { name: string; files: readonly string[] }[] = [
   {
-    name: "isMissedBy",
-    files: [
-      "apps/capshug/mobile/src/features/today/plan.ts",
-      "apps/capshug/server/src/features/doses/status.pure.ts",
-    ],
-  },
-  {
     name: "attachProblem",
     files: [
       "apps/tastik/mobile/src/features/edit-item/attachments.tsx",
@@ -35,20 +28,6 @@ export const namesToSettle: readonly { name: string; files: readonly string[] }[
     files: [
       "apps/tastik/mobile/src/features/edit-item/attachments.tsx",
       "apps/tastik/web/src/features/list/item-attachments.tsx",
-    ],
-  },
-  {
-    name: "reachedLimit",
-    files: [
-      "apps/tastik/mobile/src/features/organize/screen.tsx",
-      "apps/tastik/web/src/features/organize/dialog.tsx",
-    ],
-  },
-  {
-    name: "readingProblem",
-    files: [
-      "apps/tastik/mobile/src/features/organize/screen.tsx",
-      "apps/tastik/web/src/features/organize/dialog.tsx",
     ],
   },
   {

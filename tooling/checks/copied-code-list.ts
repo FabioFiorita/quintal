@@ -78,21 +78,7 @@ export const copiesToRemove: readonly AllowedPair[] = [
       "apps/tastik/mobile/src/features/organize/screen.tsx",
       "apps/tastik/web/src/features/organize/dialog.tsx",
     ],
-    lines: 31,
-  },
-  {
-    files: [
-      "apps/capshug/server/src/features/achievements/store.ts",
-      "apps/capshug/server/src/features/rhythm/store.ts",
-    ],
-    lines: 14,
-  },
-  {
-    files: [
-      "apps/tastik/web/src/features/list/manual-rows.tsx",
-      "apps/tastik/web/src/features/list/screen.tsx",
-    ],
-    lines: 13,
+    lines: 15,
   },
   {
     files: [
@@ -121,13 +107,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
       "apps/tastik/web/src/features/lists/list-chat.tsx",
     ],
     lines: 5,
-  },
-  {
-    files: [
-      "apps/capshug/client/src/features/medicines/adapters/local-models.ts",
-      "packages/ai/src/contracts/month.pure.ts",
-    ],
-    lines: 4,
   },
   {
     files: [
@@ -205,13 +184,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
       "apps/capshug/mobile/src/features/took-it/screen.tsx",
     ],
     lines: 7,
-  },
-  {
-    files: [
-      "apps/capshug/server/src/integrations/d1/store.ts",
-      "apps/capshug/server/src/integrations/push/expo.ts",
-    ],
-    lines: 5,
   },
   {
     files: [

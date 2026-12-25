@@ -122,6 +122,8 @@ export {
   type SmartAddVariables,
 } from "./features/lists/smart-add.ts";
 export {
+  alreadyOrganized,
+  organizeProblem,
   organizeRun,
   useLastOrganized,
   useOrganizing,

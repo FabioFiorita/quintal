@@ -1,17 +1,10 @@
 import type { Achievements, Badge, DoseChanges, EarnedBadge } from "@capshug/contracts";
 import { localDateOf } from "@capshug/contracts/rules";
 import type { DosesContext } from "../doses/domain.ts";
-import {
-  doseScope,
-  streakDays,
-  takenOutcome,
-  withImportedDays,
-  type TakenDose,
-} from "../reports/domain.ts";
+import { doseScope, streakDays, takenOutcome, withImportedDays } from "../reports/domain.ts";
 import { achievementsOf, badgesReached, type AchievementCounts } from "./achievements.pure.ts";
 
 export interface AchievementStore {
-  takenDoses(accountId: string): Promise<TakenDose[]>;
   earned(accountId: string): Promise<EarnedBadge[]>;
   award(accountId: string, badges: Badge[], earnedAt: string): Promise<void>;
 }
@@ -29,7 +22,7 @@ async function countsOf(
   const counted = await doseScope(context, person.timeZone, person.id);
   const scope = importedDays ? withImportedDays(counted) : counted;
   const [taken, onTimeStreak] = await Promise.all([
-    context.achievements.takenDoses(context.accountId),
+    context.doses.takenDoses(context.accountId),
     streakDays(context, scope, localDateOf(scope.now, scope.timeZone)),
   ]);
   const onTime = taken.filter((dose) => takenOutcome(dose) === "onTime");

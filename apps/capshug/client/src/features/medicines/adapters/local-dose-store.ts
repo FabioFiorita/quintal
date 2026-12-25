@@ -4,6 +4,7 @@ import type { isMissedBy as missedBy, DoseRecord, DoseStore } from "@capshug/ser
 import {
   localAccountId,
   medicinesOf,
+  selfOf,
   withLabel,
   type LocalTables,
   type StoredDose,
@@ -233,6 +234,16 @@ export function localDoseStore(
     async insertAsNeeded({ label: _label, ...dose }, movementId, quantity) {
       if (!tables.doses.some(({ id }) => id === dose.id)) tables.doses = [...tables.doses, dose];
       recordDoseMovement(dose.id, movementId, quantity, 1);
+    },
+    async takenDoses() {
+      const own = new Set(medicinesOf(tables, selfOf(tables)?.id).map(({ id }) => id));
+      return tables.doses
+        .flatMap(({ medicineId, status, source, dueAt, takenAt }) =>
+          status === "taken" && takenAt !== null && own.has(medicineId)
+            ? [{ source, dueAt, takenAt }]
+            : [],
+        )
+        .sort((a, b) => a.takenAt.localeCompare(b.takenAt));
     },
     historyImportedAt: async () =>
       tables.receipt?.dosesCount ? tables.receipt.importedAt : undefined,
