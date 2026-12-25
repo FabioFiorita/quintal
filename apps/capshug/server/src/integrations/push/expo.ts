@@ -1,3 +1,4 @@
+import { chunks } from "../chunks.pure.ts";
 import {
   pushProblem,
   pushServiceUnreachable,
@@ -24,12 +25,6 @@ interface ExpoTicket extends ExpoResult {
 }
 
 const notRegistered = "DeviceNotRegistered";
-
-function inBatches<Item>(items: readonly Item[], size: number) {
-  return Array.from({ length: Math.ceil(items.length / size) }, (_, index) =>
-    items.slice(index * size, (index + 1) * size),
-  );
-}
 
 function problemOf(result: ExpoResult | undefined) {
   return pushProblem(result?.details?.error, result?.details?.apns?.reason);
@@ -130,13 +125,13 @@ export function expoPush({
   return {
     async send(messages) {
       const outcomes = await Promise.all(
-        inBatches(messages, expoMessagesPerRequest).map((batch) => sendBatch(post, batch)),
+        chunks(messages, expoMessagesPerRequest).map((batch) => sendBatch(post, batch)),
       );
       return outcomes.flat();
     },
     async receipts(tickets) {
       const read = await Promise.all(
-        inBatches(tickets, expoReceiptsPerRequest).map((batch) => receiptBatch(post, batch)),
+        chunks(tickets, expoReceiptsPerRequest).map((batch) => receiptBatch(post, batch)),
       );
       return new Map(read.flat());
     },

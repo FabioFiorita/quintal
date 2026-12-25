@@ -9,22 +9,10 @@ import { localDevices } from "./local-devices.ts";
 import { localDoseStore } from "./local-dose-store.ts";
 import { localMedicineStore } from "./local-medicine-store.ts";
 import { localRhythm } from "./local-rhythm.ts";
-import {
-  countNonArchived,
-  emptyTables,
-  isTakenBySelf,
-  selfOf,
-  type LocalTables,
-} from "./local-tables.ts";
+import { countNonArchived, emptyTables, selfOf, type LocalTables } from "./local-tables.ts";
 
 function localAchievements(tables: LocalTables): AchievementStore {
   return {
-    takenDoses: async () =>
-      tables.doses
-        .filter(isTakenBySelf(tables))
-        .flatMap(({ source, dueAt, takenAt }) =>
-          takenAt === null ? [] : [{ source, dueAt, takenAt }],
-        ),
     earned: async () => tables.earned,
     async award(_accountId, badges, earnedAt) {
       const known = new Set(tables.earned.map(({ badge }) => badge));
@@ -70,12 +58,7 @@ function localImports(tables: LocalTables): ImportStore {
 
 export function inMemoryDatabase(newId: () => string, isMissedBy: typeof missedBy) {
   const tables = emptyTables();
-  const { rhythmStore, forgetRhythm } = localRhythm(async () =>
-    tables.doses
-      .filter(isTakenBySelf(tables))
-      .flatMap(({ status, takenAt }) => (status === "taken" && takenAt ? [takenAt] : []))
-      .sort(),
-  );
+  const { rhythmStore, forgetRhythm } = localRhythm();
   const preferenceStore: PreferenceStore = {
     preferences: async () => (selfOf(tables) ? tables.preferences : undefined),
     async setPreferences(_accountId, changes) {

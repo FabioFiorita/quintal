@@ -1,26 +1,19 @@
 import {
   reminderPreferencesSchema,
   timeZoneHeader,
-  timeZoneSchema,
   updateReminderPreferencesSchema,
 } from "@capshug/contracts";
-import { createRoute, z } from "@hono/zod-openapi";
+import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { updateReminderPreferences } from "../domain.ts";
-import { errors, medicineRoutes } from "../../medicines/routes/shared.ts";
+import { errors, medicineRoutes, phoneTimeZone } from "../../medicines/routes/shared.ts";
 import { preferencesContext } from "./shared.ts";
 
 const route = createRoute({
   method: "patch",
   path: "/reminders/preferences",
   request: {
-    headers: z.object({
-      [timeZoneHeader]: timeZoneSchema
-        .optional()
-        .describe(
-          "The phone's time zone. Required when the account has no medicine yet, which sets up the person the preference belongs to.",
-        ),
-    }),
+    headers: phoneTimeZone,
     body: jsonBody(updateReminderPreferencesSchema),
   },
   responses: {

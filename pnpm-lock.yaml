@@ -593,6 +593,9 @@ importers:
       '@capshug/server':
         specifier: workspace:*
         version: link:../server
+      '@quintal/ai':
+        specifier: workspace:*
+        version: link:../../../packages/ai
       '@quintal/api':
         specifier: workspace:*
         version: link:../../../packages/api
@@ -1076,6 +1079,9 @@ importers:
       '@quintal/auth':
         specifier: workspace:*
         version: link:../../../packages/auth
+      '@quintal/i18n':
+        specifier: workspace:*
+        version: link:../../../packages/i18n
       '@quintal/onboarding':
         specifier: workspace:*
         version: link:../../../packages/onboarding

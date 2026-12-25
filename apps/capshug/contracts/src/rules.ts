@@ -15,7 +15,7 @@ export {
   wallTimeOn,
   weekdayOfDayNumber,
 } from "./calendar.pure.ts";
-export { deleteReopens, doseTiming, doseWindows, takeWindow } from "./doses/timing.pure.ts";
+export { deleteReopens, doseTiming, openDoseState, takeWindow } from "./doses/timing.pure.ts";
 export {
   basicMedicineLimit,
   hasBasicTracking,

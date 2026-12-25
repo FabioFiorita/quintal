@@ -74,11 +74,6 @@ export function medicinesOf(tables: LocalTables, personId: string | undefined) {
   return tables.medicines.filter((medicine) => !personId || medicine.personId === personId);
 }
 
-export function isTakenBySelf(tables: LocalTables) {
-  const own = new Set(medicinesOf(tables, selfOf(tables)?.id).map(({ id }) => id));
-  return ({ medicineId }: { medicineId: string }) => own.has(medicineId);
-}
-
 export function countNonArchived(tables: LocalTables) {
   return tables.medicines.filter(({ status }) => status !== "archived").length;
 }
