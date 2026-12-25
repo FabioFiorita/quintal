@@ -179,9 +179,15 @@ export {
   chapterWritingRequest,
   chapterWritingSchema,
 } from "./rhythm/writing.ts";
-export { dailyUse, isRunningLow, runsOut, type RunsOut, type Supply } from "./medicines/supply.ts";
-export { doseVerb, doseVerbs, type DoseVerb } from "./medicines/verbs.ts";
-export { blisterRows, boxesOf, mostBubbles, type Boxes } from "./medicines/pack.ts";
+export {
+  dailyUse,
+  isRunningLow,
+  runsOut,
+  type RunsOut,
+  type Supply,
+} from "./medicines/supply.pure.ts";
+export { doseVerb, doseVerbs, type DoseVerb } from "./medicines/verbs.pure.ts";
+export { blisterRows, boxesOf, mostBubbles, type Boxes } from "./medicines/pack.pure.ts";
 export {
   alarmCoverageSchema,
   deviceLanguages,

@@ -1,21 +1,11 @@
 import { z } from "zod";
-
-export const assistantScopes = ["read", "read write"] as const;
-export type AssistantScope = (typeof assistantScopes)[number];
-
-export const assistantErrorCodes = [
-  "assistant_not_found",
-  "oauth_request_invalid",
-  "upload_link_expired",
-] as const;
+import { assistantScopes, pkceText, type AssistantScope } from "./values.pure.ts";
 
 export const assistantConsentRoute = "/connect";
 
 const assistantScopeSchema = z
   .enum(assistantScopes)
   .describe("read lets the assistant read lists; read write also lets it change them.");
-
-const pkceText = /^[A-Za-z0-9._~-]{43,128}$/;
 
 export const oauthAuthorizeRequestSchema = z.object({
   response_type: z.literal("code"),

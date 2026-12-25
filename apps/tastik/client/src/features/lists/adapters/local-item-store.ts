@@ -1,4 +1,5 @@
-import type { Item, ItemRecord, ListStore } from "@tastik/server/domain";
+import type { Item } from "@tastik/contracts";
+import type { ItemRecord, ListStore } from "@tastik/server/domain";
 import { fail } from "./local-answers.ts";
 import { touchList, type LocalTables, type StoredItem } from "./local-world.ts";
 

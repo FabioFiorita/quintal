@@ -1,20 +1,18 @@
+import type {
+  AccountPreferences,
+  List,
+  ListColor,
+  ListDetail,
+  ListIcon,
+  ListKind,
+  ListPreferences,
+  NewItem,
+  Tag,
+} from "@tastik/contracts";
+import { listSettingsFor, newAccountPreferences, newListDefaults } from "@tastik/contracts/rules";
 import { accessibleList, getList, listSummary, ownersList } from "./access/domain.ts";
 import { convertedRecord, freshItems, recordOf } from "./items/records.pure.ts";
-import {
-  ListsError,
-  type AccountPreferences,
-  type List,
-  type ListColor,
-  type ListDetail,
-  type ListIcon,
-  type ListKind,
-  type ListPreferences,
-  type ListsContext,
-  type ListSettings,
-  type ListSummary,
-  type NewItem,
-  type Tag,
-} from "./model.pure.ts";
+import { ListsError, type ListRecord, type ListsContext, type ListSettings } from "./model.pure.ts";
 import { sameName } from "./tags/domain.ts";
 
 export { accessibleList, getList, listOwner, listSummary, ownersList } from "./access/domain.ts";
@@ -31,25 +29,14 @@ export {
 export {
   ListsError,
   statusFor,
-  type Item,
   type ItemRecord,
-  type List,
   type ListAccess,
-  type ListColor,
-  type ListDetail,
-  type ListIcon,
-  type ListKind,
-  type ListPreferences,
+  type ListLimits,
+  type ListRecord,
   type ListReference,
-  type ListRules,
   type ListsContext,
-  type ListsErrorCode,
   type ListStore,
-  type ListSummary,
-  type NewItem,
   type RecentList,
-  type Stage,
-  type Tag,
 } from "./model.pure.ts";
 export { search } from "./search/domain.ts";
 export { createTag, deleteTag, renameTag, sameName, tagIdNamed } from "./tags/domain.ts";
@@ -61,19 +48,19 @@ export function listLists({ store, accountId }: ListsContext) {
 export async function createList(
   context: ListsContext,
   input: { id: string; name: string; kind: ListKind; showTotal?: boolean } & Partial<ListSettings>,
-): Promise<ListSummary> {
-  const { store, rules, accountId } = context;
+): Promise<List> {
+  const { store, accountId } = context;
   if (await store.listIdTaken(input.id)) throw new ListsError("id_taken");
   await ensureRoomForList(context);
   const createdAt = context.now();
-  const list: List = {
+  const list: ListRecord = {
     id: input.id,
     name: input.name,
     kind: input.kind,
-    icon: input.icon ?? rules.newListDefaults.icon,
-    color: input.color ?? rules.newListDefaults.color,
-    hideCheckboxes: input.hideCheckboxes ?? rules.newListDefaults.hideCheckboxes,
-    showTotal: input.showTotal ?? rules.listSettingsFor(input.kind).showsTotalWhenNew,
+    icon: input.icon ?? newListDefaults.icon,
+    color: input.color ?? newListDefaults.color,
+    hideCheckboxes: input.hideCheckboxes ?? newListDefaults.hideCheckboxes,
+    showTotal: input.showTotal ?? listSettingsFor(input.kind).showsTotalWhenNew,
     createdAt,
     updatedAt: createdAt,
   };
@@ -85,10 +72,10 @@ export async function updateList(
   context: ListsContext,
   listId: string,
   changes: { name?: string; kind?: ListKind; showTotal?: boolean } & Partial<ListSettings>,
-): Promise<ListSummary> {
+): Promise<List> {
   const { role: _role, shared: _shared, ...list } = await ownersList(context, listId);
   const updatedAt = context.now();
-  const next: List = {
+  const next: ListRecord = {
     ...list,
     name: changes.name ?? list.name,
     kind: changes.kind ?? list.kind,
@@ -108,7 +95,7 @@ export async function updateList(
         ? []
         : records
             .filter((record) => record.kind !== kind)
-            .map((record) => ({ ...convertedRecord(context.rules, record, kind), updatedAt }));
+            .map((record) => ({ ...convertedRecord(record, kind), updatedAt }));
     await context.store.updateList(next, converted);
   }
   return listSummary(context, listId);
@@ -118,13 +105,19 @@ export async function duplicateList(
   context: ListsContext,
   listId: string,
   input: { id: string; name: string },
-): Promise<ListSummary> {
+): Promise<List> {
   const { store, accountId } = context;
   const { role: _role, shared: _shared, ...source } = await accessibleList(context, listId);
   if (await store.listIdTaken(input.id)) throw new ListsError("id_taken");
   await ensureRoomForList(context);
   const createdAt = context.now();
-  const copy: List = { ...source, id: input.id, name: input.name, createdAt, updatedAt: createdAt };
+  const copy: ListRecord = {
+    ...source,
+    id: input.id,
+    name: input.name,
+    createdAt,
+    updatedAt: createdAt,
+  };
   const sourceTags = await store.tags(listId);
   const tagIds = new Map(sourceTags.map((tag) => [tag.id, context.newId()]));
   const tags = sourceTags.map((tag) => ({ ...tag, id: tagIds.get(tag.id)! }));
@@ -176,10 +169,7 @@ export async function updateListPreferences(
 }
 
 export async function accountPreferences(context: ListsContext): Promise<AccountPreferences> {
-  return (
-    (await context.store.accountPreferences(context.accountId)) ??
-    context.rules.newAccountPreferences
-  );
+  return (await context.store.accountPreferences(context.accountId)) ?? newAccountPreferences;
 }
 
 export async function updateAccountPreferences(
@@ -206,8 +196,8 @@ export async function existingListFrom(
   return getList(context, listId);
 }
 
-export async function ensureRoomForList({ store, rules, accountId }: ListsContext) {
-  if ((await store.countLists(accountId)) >= rules.limits.listsPerAccount) {
+export async function ensureRoomForList({ store, limits, accountId }: ListsContext) {
+  if ((await store.countLists(accountId)) >= limits.listsPerAccount) {
     throw new ListsError("list_limit_reached");
   }
 }
@@ -218,9 +208,9 @@ function newListWithItems(
   newItems: NewItem[],
   tags: Tag[],
 ) {
-  const { rules } = context;
-  if (newItems.length > rules.limits.itemsPerList) throw new ListsError("item_limit_reached");
-  if (tags.length > rules.limits.tagsPerList) throw new ListsError("tag_limit_reached");
+  const { limits } = context;
+  if (newItems.length > limits.itemsPerList) throw new ListsError("item_limit_reached");
+  if (tags.length > limits.tagsPerList) throw new ListsError("tag_limit_reached");
   const firstNamed = (tag: Tag) => tags.findIndex((other) => sameName(other.name, tag.name));
   if (tags.some((tag, index) => firstNamed(tag) !== index)) throw new ListsError("tag_name_taken");
   const tagIds = new Set(tags.map((tag) => tag.id));
@@ -228,11 +218,11 @@ function newListWithItems(
     throw new ListsError("tag_not_found");
   }
   const createdAt = context.now();
-  const list: List = {
+  const list: ListRecord = {
     ...input,
-    color: input.color ?? rules.newListDefaults.color,
-    hideCheckboxes: rules.newListDefaults.hideCheckboxes,
-    showTotal: rules.listSettingsFor(input.kind).showsTotalWhenNew,
+    color: input.color ?? newListDefaults.color,
+    hideCheckboxes: newListDefaults.hideCheckboxes,
+    showTotal: listSettingsFor(input.kind).showsTotalWhenNew,
     createdAt,
     updatedAt: createdAt,
   };
@@ -266,12 +256,12 @@ export async function createStarterList(
   input: { id: string; name: string; kind: ListKind; icon?: ListIcon; color?: ListColor },
   newItems: NewItem[],
 ): Promise<ListDetail> {
-  const { store, accountId, rules } = context;
+  const { store, accountId } = context;
   const made = await store.starterListId(accountId);
   if (made !== undefined) return madeStarterList(context, made);
   const { list, records } = newListWithItems(
     context,
-    { ...input, icon: input.icon ?? rules.newListDefaults.icon },
+    { ...input, icon: input.icon ?? newListDefaults.icon },
     newItems,
     [],
   );

@@ -1,16 +1,9 @@
+import type { SearchResult, SearchResults } from "@tastik/contracts";
 import { itemOf } from "../items/records.pure.ts";
-import type { Item, ListReference, ListsContext, Tag } from "../model.pure.ts";
+import type { ListsContext } from "../model.pure.ts";
 
-type SearchResult =
-  | { match: "list"; list: ListReference }
-  | { match: "item"; list: ListReference; item: Item }
-  | { match: "tag"; list: ListReference; tag: Tag };
-
-export async function search(
-  context: ListsContext,
-  text: string,
-): Promise<{ results: SearchResult[]; more: boolean }> {
-  const limit = context.rules.limits.searchResults;
+export async function search(context: ListsContext, text: string): Promise<SearchResults> {
+  const limit = context.limits.searchResults;
   const found = await context.store.search(context.accountId, text, limit + 1);
   const all: SearchResult[] = [
     ...found.lists.map((list) => ({ match: "list" as const, list })),

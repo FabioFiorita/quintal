@@ -1,6 +1,7 @@
+import type { ListPreferences } from "@tastik/contracts";
 import { and, eq } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
-import type { ListPreferences, ListStore } from "../model.pure.ts";
+import type { ListStore } from "../model.pure.ts";
 import { accountPreferences, listPreferences } from "../tables.ts";
 
 export function preferencesOf(row: typeof listPreferences.$inferSelect | undefined) {

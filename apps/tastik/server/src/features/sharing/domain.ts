@@ -1,30 +1,16 @@
+import type { Invitation, List, ReceivedInvitation } from "@tastik/contracts";
 import {
   accessibleList,
   ListsError,
   listSummary,
   ownersList,
-  type ListReference,
   type ListsContext,
-  type ListSummary,
 } from "../lists/domain.ts";
 import type { ListRooms } from "../live/domain.ts";
-
-export interface Invitation {
-  id: string;
-  email: string;
-  createdAt: string;
-}
 
 export interface InvitationRecord extends Invitation {
   listId: string;
   invitedBy: string;
-}
-
-export interface ReceivedInvitation {
-  id: string;
-  list: ListReference;
-  from: { name: string; email: string };
-  createdAt: string;
 }
 
 export interface SharingAccount {
@@ -95,7 +81,7 @@ export async function invite(
   const invitations = await context.sharing.invitations(listId);
   const existing = invitations.find((entry) => entry.email === email);
   if (existing) return existing;
-  if (members.length + invitations.length >= context.rules.limits.collaboratorsPerList) {
+  if (members.length + invitations.length >= context.limits.collaboratorsPerList) {
     throw new ListsError("collaborator_limit_reached");
   }
   const invitation = {
@@ -149,7 +135,7 @@ async function invitationFor(context: SharingContext, invitationId: string) {
 export async function acceptInvitation(
   context: SharingContext,
   invitationId: string,
-): Promise<ListSummary> {
+): Promise<List> {
   const { account, invitation } = await invitationFor(context, invitationId);
   if (!account.emailVerified) throw new ListsError("email_not_verified");
   await context.requireOwnerSubscription(invitation.invitedBy);
