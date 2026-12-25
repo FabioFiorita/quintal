@@ -1,11 +1,11 @@
 import { useNewId } from "@capshug/client";
 import type { FirstMedicine } from "@capshug/client";
 import {
-  limits,
   type CatalogMedicine,
   type CreateMedicine,
   type CreatePerson,
   isoWeekday,
+  personNameProblem,
 } from "@capshug/contracts";
 import { createContext, use, useState, type ReactNode } from "react";
 import { useIntegrations } from "../../integrations/provider.ts";
@@ -51,11 +51,8 @@ type Owner = CreatePerson | null | undefined;
 
 function personProblems(person: Owner): Problems {
   if (person === null) return {};
-  const typed = person?.name.trim() ?? "";
-  if (typed === "") return { person: { kind: "missingName" } };
-  return typed.length > limits.personNameLength
-    ? { person: { kind: "tooLong", max: limits.personNameLength } }
-    : {};
+  const problem = personNameProblem(person?.name ?? "");
+  return problem ? { person: problem } : {};
 }
 
 export interface FirstRun {

@@ -1,5 +1,5 @@
 import { createLocalCapshugClient } from "@capshug/client/local";
-import type { ScheduleInput } from "@capshug/contracts";
+import { limits, personNameProblem, type ScheduleInput } from "@capshug/contracts";
 import { describe, expect, test } from "vitest";
 import {
   courseEndDraftOf,
@@ -226,6 +226,13 @@ describe("what the form refuses before it sends", () => {
         "schedules.0.times.0.amount": { kind: "dose" },
       },
     });
+  });
+
+  test("two spaces in a name count as the one that is kept", () => {
+    const name = `${"a".repeat(limits.nameLength - 2)}  b`;
+    const kept = { name: name.replace("  ", " ") };
+    expect(createInput(draft({ name }), id, today)).toMatchObject({ ok: true, input: kept });
+    expect(personNameProblem("Maria  das Dores Aparecida Conceicao Reis")).toBeNull();
   });
 
   test("ADD-5: a dose with no time yet, or a schedule with no times, is marked to add a time", () => {

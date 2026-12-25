@@ -20,6 +20,7 @@ import {
   addDays,
   lastCourseDayOf,
 } from "@capshug/contracts";
+import { spaced } from "@quintal/api/contracts/rules";
 import type { ShownPerson } from "../people/people.ts";
 import { atWallClock, laterTime, localDate } from "../../ui/dates.ts";
 import { readNumber, writeNumber } from "../../ui/numbers.ts";
@@ -308,7 +309,7 @@ class Checker {
 
 function scheduleInput(check: Checker, schedule: ScheduleDraft, index: number): ScheduleInput {
   const field = (name: string) => fieldOf.schedule(index, name);
-  const label = check.text(field("label"), schedule.label, limits.labelLength, false);
+  const label = check.text(field("label"), spaced(schedule.label), limits.labelLength, false);
   const base = {
     id: schedule.id,
     startsOn: schedule.startsOn,
@@ -369,10 +370,10 @@ function scheduleInput(check: Checker, schedule: ScheduleDraft, index: number): 
 
 function medicineFields(check: Checker, draft: MedicineDraft) {
   return {
-    name: check.text("name", draft.name, limits.nameLength, true) ?? "",
+    name: check.text("name", spaced(draft.name), limits.nameLength, true) ?? "",
     form: draft.form,
     unit: draft.unit,
-    strength: check.text("strength", draft.strength, limits.strengthLength, false),
+    strength: check.text("strength", spaced(draft.strength), limits.strengthLength, false),
     boxSize: boxSizeOf(check, draft.boxSize),
     color: draft.color,
     alert: draft.alert,
@@ -473,7 +474,7 @@ export function withCatalogMatch(
   input: CreateMedicine,
   match: CatalogMedicine | null,
 ): CreateMedicine {
-  if (match === null || match.name.trim() !== input.name) return input;
+  if (match === null || spaced(match.name) !== input.name) return input;
   return { ...input, activeIngredient: match.activeIngredient, catalogCode: match.catalogCode };
 }
 
