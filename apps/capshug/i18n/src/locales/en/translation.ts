@@ -66,7 +66,7 @@ export default {
   "medicines.runsOutToday": "Stock runs out today",
   "medicines.runsOutTomorrow": "Stock runs out tomorrow",
   "medicines.runsOutInDays": "Stock runs out in {{days}} days",
-  "medicines.needsConnection": "This change needs a connection. Try again when you're back online.",
+  "offline.needsConnection": "This change needs a connection. Try again when you're back online.",
   "medicines.didntLoad": "Your medicines didn't load.",
   "medicines.gone": "This medicine was deleted on another device.",
   "people.title": "People",

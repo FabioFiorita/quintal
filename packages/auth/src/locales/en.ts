@@ -1,5 +1,6 @@
 export function en<const Name extends string>(name: Name) {
   return {
+    "account.noMailApp": "No email app found. Write to {{email}}.",
     "account.cancel": "Cancel",
     "account.signOut": "Sign out",
     "accountPage.open": `Open ${name}`,

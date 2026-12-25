@@ -25,7 +25,7 @@ export function VerifyEmailScreen({
 }: VerifyEmailScreenProps) {
   const t = wordsFor(product);
   const { email, notice, checking, resending, check, resend } = useVerifyEmail(
-    product,
+    product.problem,
     session,
     resendVerification,
   );

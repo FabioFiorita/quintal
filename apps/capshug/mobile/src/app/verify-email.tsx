@@ -1,1 +1,1 @@
-export { VerifyEmailScreen as default } from "../features/verify-email/screen.tsx";
+export { VerifyEmailScreen as default } from "../features/account/screens.tsx";

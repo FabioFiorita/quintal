@@ -6,6 +6,7 @@ export {
   TastikOfflineError,
   refusal,
   refusedWith,
+  tastik,
   useTastikClient,
 } from "./product.ts";
 export type { NewAttachment, TastikClient } from "./client.ts";
@@ -186,7 +187,7 @@ export const {
   ClientProvider: TastikClientProvider,
   sessionQueryOptions,
   subscriptionQueryOptions,
-  useAddSignInMethod,
+
   useAddSignInMethodLink,
   useChangeName,
   useChangePassword,
@@ -202,7 +203,7 @@ export const {
   useSignedInDevices,
   useSignIn,
   useSignInMethods,
-  useSignInWithIdToken,
+
   useSignOut,
   useSignOutDevice,
   useSignOutOtherDevices,

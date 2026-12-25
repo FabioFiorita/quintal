@@ -1,22 +1,6 @@
-import { NameForm as SharedNameForm } from "@quintal/auth/mobile";
-import { useChangeName, useSession } from "@tastik/client";
 import { View } from "react-native";
 import { Sheet, useLanguage } from "../../ui/index.ts";
-import { useAccountScreenProduct } from "../account/product.ts";
-
-export function NameForm({ submit, onSaved }: { submit: string; onSaved: () => void }) {
-  const { t } = useLanguage();
-  return (
-    <SharedNameForm
-      product={useAccountScreenProduct()}
-      session={useSession().data}
-      changeName={useChangeName()}
-      detail={t("displayName.detail")}
-      submit={submit}
-      onSaved={onSaved}
-    />
-  );
-}
+import { NameForm } from "../account/screens.tsx";
 
 export function NameSheet({
   open,

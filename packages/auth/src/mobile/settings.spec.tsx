@@ -271,4 +271,33 @@ describe("settings on the phone", () => {
     expect((await client.session())?.account.twoFactorEnabled).toBe(false);
     await expect.element(page.getByText(/^It's off\./)).toBeVisible();
   });
+
+  test("Help writes to support, and says where to write on a phone with no email app", async () => {
+    const openURL = vi.spyOn(Linking, "openURL").mockRejectedValue(new Error("No Activity found"));
+    await showSettings("help");
+    await page.getByRole("button", { name: "Contact support", exact: true }).click();
+    expect(openURL).toHaveBeenCalledWith("mailto:help@example.com");
+    await expect
+      .element(
+        page.getByRole("alertdialog", {
+          name: "No email app found. Write to help@example.com.",
+        }),
+      )
+      .toBeVisible();
+    openURL.mockRestore();
+  });
+
+  test("Help opens the store's review page, the policy, the terms and the phone's settings", async () => {
+    const openURL = vi.spyOn(Linking, "openURL").mockResolvedValue(undefined);
+    const systemSettings = vi.fn();
+    const { opened } = await showSettings("help", { systemSettings });
+    await page.getByRole("button", { name: "Rate Example" }).click();
+    expect(openURL).toHaveBeenCalledWith("https://apps.apple.com/app/example?action=write-review");
+    await page.getByRole("button", { name: "Privacy Policy" }).click();
+    await page.getByRole("button", { name: "Terms of Use" }).click();
+    expect(opened).toEqual(["privacy", "terms"]);
+    await page.getByRole("button", { name: "Device settings" }).click();
+    expect(systemSettings).toHaveBeenCalledOnce();
+    openURL.mockRestore();
+  });
 });

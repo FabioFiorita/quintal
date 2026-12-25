@@ -27,7 +27,7 @@ export function stackOptions({
   colors,
   device,
 }: {
-  headingFont: string;
+  headingFont: string | undefined;
   colors: NavigationColors;
   device: Device;
 }): NativeStackNavigationOptions {

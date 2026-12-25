@@ -1,3 +1,1 @@
-import { views } from "../../features/settings/app.ts";
-
-export default views.DevicesView;
+export { DevicesScreen as default } from "../../features/account/screens.tsx";

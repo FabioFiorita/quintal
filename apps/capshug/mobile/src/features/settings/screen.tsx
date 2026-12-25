@@ -1,5 +1,4 @@
 import { AiFeaturesRow } from "@quintal/ai/mobile";
-import { SettingsScreen } from "@quintal/auth/mobile";
 import { SubscriptionSection } from "@quintal/subscriptions/mobile";
 import { useMedicines, usePeople } from "@capshug/client";
 import { useRouter } from "expo-router";
@@ -10,7 +9,7 @@ import { ImportSection } from "../import/screen.tsx";
 import { useManageSubscription } from "../paywall/manage-subscription.ts";
 import { useNotificationPermission } from "../reminders/permission.ts";
 import { remindersStatusText } from "../reminders/settings.tsx";
-import { useSettingsApp } from "./app.ts";
+import { SettingsScreen } from "../account/screens.tsx";
 
 export function SettingsHome() {
   const { t } = useLanguage();
@@ -19,7 +18,6 @@ export function SettingsHome() {
   const aiChoice = useAccountAiChoice();
   return (
     <SettingsScreen
-      app={useSettingsApp()}
       subscription={
         <SubscriptionSection
           subscription={useManageSubscription()}

@@ -11,7 +11,7 @@ import {
 import { useState, type ReactNode } from "react";
 import { Alert, View } from "react-native";
 import { accountFailure } from "../client/account-failure.ts";
-import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
+import type { AccountMutation } from "../client/screen-product.ts";
 import {
   isAppleRelayEmail,
   socialProviders,
@@ -21,8 +21,8 @@ import {
   type SocialProvider,
 } from "../contracts/schemas.ts";
 import type { NativeSignIn } from "../native-sign-in/native-sign-in.ts";
-import type { AccountScreenProduct } from "./wording.ts";
-import { nativeSignInProblem } from "./native-problem.ts";
+import { useNativeSignInProblem } from "./native-problem.ts";
+import { useAccountLanguage } from "./language.ts";
 
 export interface AccountSignInMethods {
   methods: readonly SignInMethod[] | undefined;
@@ -54,15 +54,13 @@ const logos = {
 } as const satisfies Record<SocialProvider, () => ReactNode>;
 
 export function useCreatePassword({
-  product,
   email,
   addPassword,
 }: {
-  product: AccountScreenProduct;
   email: string;
   addPassword: AccountMutation<RequestPasswordReset>;
 }) {
-  const t = wordsFor(product);
+  const { t, problemText } = useAccountLanguage();
   const hidden = isAppleRelayEmail(email);
   const [problem, setProblem] = useState<string>();
 
@@ -76,10 +74,7 @@ export function useCreatePassword({
           text: t("signInMethods.passwordSend"),
           onPress: () => {
             setProblem(undefined);
-            addPassword.mutate(
-              { email },
-              { onError: (error) => setProblem(product.problem(error)) },
-            );
+            addPassword.mutate({ email }, { onError: (error) => setProblem(problemText(error)) });
           },
         },
       ],
@@ -98,20 +93,18 @@ export function useCreatePassword({
 
 function ProviderCard({
   provider,
-  product,
   connected,
   disabled,
   loading,
   onConnect,
 }: {
   provider: SocialProvider;
-  product: AccountScreenProduct;
   connected: boolean;
   disabled: boolean;
   loading: boolean;
   onConnect: () => void;
 }) {
-  const t = wordsFor(product);
+  const { t } = useAccountLanguage();
   return (
     <View className="flex-1 items-center gap-3 rounded-2xl border border-border bg-card px-3 py-4">
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -138,18 +131,17 @@ function ProviderCard({
 }
 
 export function SignInMethodsSection({
-  product,
   email,
   signInMethods: { methods, nativeSignIn, add, addPassword },
   onChangePassword,
 }: {
-  product: AccountScreenProduct;
   email: string;
   signInMethods: AccountSignInMethods;
   onChangePassword: () => void;
 }) {
-  const t = wordsFor(product);
-  const createPassword = useCreatePassword({ product, email, addPassword });
+  const { t, problemText } = useAccountLanguage();
+  const nativeProblem = useNativeSignInProblem();
+  const createPassword = useCreatePassword({ email, addPassword });
   const [problem, setProblem] = useState<string>();
   const [asking, setAsking] = useState(false);
   const [connecting, setConnecting] = useState<SocialProvider>();
@@ -167,7 +159,7 @@ export function SignInMethodsSection({
     const credential = await nativeSignIn
       .credential(provider)
       .catch((error: unknown) => {
-        setProblem(nativeSignInProblem(product, error));
+        setProblem(nativeProblem(error));
         return null;
       })
       .finally(() => setAsking(false));
@@ -179,7 +171,7 @@ export function SignInMethodsSection({
           setProblem(
             accountFailure(error) === "sign_in_method_taken"
               ? t(inUse[provider])
-              : product.problem(error),
+              : problemText(error),
           );
         },
       },
@@ -198,7 +190,6 @@ export function SignInMethodsSection({
             <ProviderCard
               key={provider}
               provider={provider}
-              product={product}
               connected={methods.includes(provider)}
               disabled={busy}
               loading={(asking || add.isPending) && connecting === provider}

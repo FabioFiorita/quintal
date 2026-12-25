@@ -1,5 +1,6 @@
 import { createTranslator } from "@quintal/i18n";
 import { createLanguage } from "@quintal/i18n/language";
+import type { Locale } from "@quintal/i18n/locales";
 import { screenWording } from "@quintal/ui/wording";
 import type { ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -45,7 +46,7 @@ export function useScreenRoot(wording: Parameters<typeof createTranslator>[0] = 
   });
 
   return {
-    render: (screen: ReactNode) =>
-      state.root.render(<LanguageProvider locale="en">{screen}</LanguageProvider>),
+    render: (screen: ReactNode, locale: Locale = "en") =>
+      state.root.render(<LanguageProvider locale={locale}>{screen}</LanguageProvider>),
   };
 }

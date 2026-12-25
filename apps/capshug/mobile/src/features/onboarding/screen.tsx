@@ -1,3 +1,4 @@
+import { AccountButton } from "@quintal/auth/mobile";
 import { firstRunFlow, useSession, type FirstRunFlow } from "@capshug/client";
 import { doseVerb } from "@capshug/contracts";
 import { useSignOuts } from "@quintal/onboarding/client";
@@ -12,10 +13,8 @@ import { useRouter } from "expo-router";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { Loading, LoadingWhile, useLanguage } from "../../ui/index.ts";
 import { useEntry } from "../paywall/entry-gate.tsx";
-import { AccountButton } from "../account/tab-header.tsx";
+import { CreateAccountForm, VerifyEmailScreen } from "../account/screens.tsx";
 import { PaywallScreen } from "../paywall/screen.tsx";
-import { CreateAccountForm } from "../sign-in/screen.tsx";
-import { VerifyEmailScreen } from "../verify-email/screen.tsx";
 import { onboardingCopy } from "./copy.ts";
 import { useSavedOnboarding } from "./device.ts";
 import { useFirstMedicineKept } from "./first-medicine.ts";

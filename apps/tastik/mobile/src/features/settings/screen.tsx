@@ -1,5 +1,4 @@
 import { AiFeaturesRow } from "@quintal/ai/mobile";
-import { SettingsScreen } from "@quintal/auth/mobile";
 import { SubscriptionSection } from "@quintal/subscriptions/mobile";
 import { useConnectedAssistants } from "@tastik/client";
 import { useRouter } from "expo-router";
@@ -8,7 +7,7 @@ import { LinkRow, Rows, useLanguage } from "../../ui/index.ts";
 import { useAccountAiChoice } from "../ai/consent.ts";
 import { ImportSection } from "../import/screen.tsx";
 import { useManageSubscription } from "../paywall/manage-subscription.ts";
-import { useSettingsApp } from "./app.ts";
+import { SettingsScreen } from "../account/screens.tsx";
 
 export function SettingsHome() {
   const { t } = useLanguage();
@@ -17,7 +16,6 @@ export function SettingsHome() {
   const aiChoice = useAccountAiChoice();
   return (
     <SettingsScreen
-      app={useSettingsApp()}
       subscription={
         <SubscriptionSection
           subscription={useManageSubscription()}

@@ -26,13 +26,12 @@ import { AskForReview } from "../features/review-prompt/ask-for-review.tsx";
 import { ChosenPersonProvider } from "../features/people/chosen.tsx";
 import { OpenRequestedPages } from "../features/spotlight/open-requested-pages.tsx";
 import { UnexpectedErrorScreen } from "../features/unexpected-error/screen.tsx";
-import { UpdateRequiredScreen } from "../features/update-required/screen.tsx";
+import { UpdateRequiredScreen } from "../features/account/screens.tsx";
 import { startAlarms } from "../features/alarms/start.ts";
 import { startWidgets } from "../features/widgets/start.ts";
 import { IntegrationsProvider, useIntegrations } from "../integrations/provider.ts";
 import { startIntegrations } from "../integrations/startup.ts";
 import { startClient } from "../server.ts";
-import { headingFont } from "../ui/font.ts";
 import {
   AppRoot,
   ErrorState,
@@ -91,7 +90,7 @@ function Navigator() {
   const { analytics } = useIntegrations();
   const session = useSession();
   const verified = session.data?.account.emailVerified === true;
-  const screenOptions = useStackOptions({ headingFont });
+  const screenOptions = useStackOptions();
   const { screenLayout, sheet } = useSheets();
   if (session.isPending) return <Loading label={t("app.title")} />;
   if (session.isError && session.data === undefined) {

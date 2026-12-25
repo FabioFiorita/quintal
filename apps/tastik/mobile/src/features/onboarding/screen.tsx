@@ -1,3 +1,4 @@
+import { AccountButton } from "@quintal/auth/mobile";
 import type { SavedJourney } from "@quintal/onboarding/contracts";
 import {
   OnboardingFlow,
@@ -18,11 +19,10 @@ import type { ReactNode } from "react";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { Loading, useLanguage } from "../../ui/index.ts";
 import { useEntry } from "../paywall/entry-gate.tsx";
-import { AccountButton } from "../account/button.tsx";
+import { VerifyEmailScreen } from "../account/screens.tsx";
 import { PaywallScreen } from "../paywall/screen.tsx";
 import { OnboardingAccount } from "./account.tsx";
 import { AnswerMark } from "./answer-mark.tsx";
-import { VerifyEmailScreen } from "../verify-email/screen.tsx";
 import { useSavedOnboarding } from "./device.ts";
 import { InvitedScreen } from "./invited.tsx";
 import { onboardingScene } from "./scenes.tsx";

@@ -1,0 +1,244 @@
+import type { AppVersionGate } from "@quintal/api/client";
+import { LoadingWhile } from "@quintal/ui/mobile";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import type { ReactNode } from "react";
+import type { accountHooks } from "../client/account-hooks.ts";
+import type { AccountClient } from "../client/account.ts";
+import type { AccountMutation } from "../client/screen-product.ts";
+import type { NativeSignIn } from "../native-sign-in/native-sign-in.ts";
+import type { DeleteChoices } from "./account-exit.tsx";
+import { ChangePasswordScreen } from "./change-password.tsx";
+import { DevicesScreen } from "./devices.tsx";
+import { useAccountLanguage } from "./language.ts";
+import { NameForm, NameScreen } from "./name.tsx";
+import type { HelpLinks, SettingsApp } from "./settings-app.ts";
+import {
+  HelpScreen,
+  SettingsScreen,
+  SettingsTwoStepScreen,
+  SignInSecurityScreen,
+  type SettingsScreenProps,
+} from "./settings.tsx";
+import {
+  ForgotPasswordScreen,
+  SignInForm,
+  SignInScreen,
+  TwoStepCodeScreen,
+  type SignInFormProps,
+  type SignUpAgreement,
+} from "./sign-in.tsx";
+import { UpdateRequiredScreen } from "./update-required.tsx";
+import { VerifyEmailScreen } from "./verify-email.tsx";
+
+export interface AccountScreensOptions extends Pick<HelpLinks, "appStoreUrl" | "supportEmail"> {
+  account: Omit<
+    ReturnType<typeof accountHooks<AccountClient, string>>,
+    "sessionKey" | "sessionQueryOptions"
+  >;
+  useAccountApp: () => AccountApp;
+  useDeleteChoices: () => DeleteChoices;
+  useSignOut?: () => AccountMutation<void>;
+}
+
+export interface AccountApp extends Pick<HelpLinks, "privacy" | "terms" | "systemSettings"> {
+  nativeSignIn: NativeSignIn;
+  onSignedIn: () => void;
+  agreement?: SignUpAgreement;
+  nameDetail?: string;
+  signOutDetail?: () => string;
+}
+
+export function accountScreens({
+  account,
+  appStoreUrl,
+  supportEmail,
+  useAccountApp,
+  useDeleteChoices,
+  useSignOut = account.useSignOut,
+}: AccountScreensOptions) {
+  function useSignInForm() {
+    const { nativeSignIn, onSignedIn } = useAccountApp();
+    const router = useRouter();
+    const signInWithIdToken = account.useSignInWithIdToken();
+    return {
+      signIn: account.useSignIn(),
+      onSignedIn,
+      onForgotPassword: (email: string) =>
+        router.navigate({ pathname: "/forgot-password", params: { email } }),
+      onCodeNeeded: () => router.navigate("/two-step-code"),
+      social:
+        nativeSignIn.providers.length > 0
+          ? { ...nativeSignIn, signIn: signInWithIdToken }
+          : undefined,
+    };
+  }
+
+  function useAccountExitOptions() {
+    return {
+      session: account.useSession().data,
+      signOut: useSignOut(),
+      signOutDetail: useAccountApp().signOutDetail,
+      deleteAccount: account.useDeleteAccount(),
+      ...useDeleteChoices(),
+    };
+  }
+
+  function useSettingsApp(): SettingsApp {
+    const { nativeSignIn, nameDetail, privacy, terms, systemSettings } = useAccountApp();
+    return {
+      ...useAccountExitOptions(),
+      signInMethods: {
+        methods: account.useSignInMethods().data,
+        nativeSignIn,
+        add: account.useAddSignInMethod(),
+        addPassword: account.useRequestPasswordReset(),
+      },
+      changeName: account.useChangeName(),
+      changePassword: account.useChangePassword(),
+      twoStep: {
+        setUpTwoFactor: account.useSetUpTwoFactor(),
+        confirmTwoFactor: account.useConfirmTwoFactor(),
+        turnOffTwoFactor: account.useTurnOffTwoFactor(),
+      },
+      devices: {
+        list: account.useSignedInDevices(),
+        signOutOne: account.useSignOutDevice(),
+        signOutOthers: account.useSignOutOtherDevices(),
+      },
+      nameDetail,
+      help: { appStoreUrl, supportEmail, privacy, terms, systemSettings },
+    };
+  }
+
+  function UntilSignedIn({ children }: { children: ReactNode }) {
+    const { t } = useAccountLanguage();
+    return (
+      <LoadingWhile waiting={account.useSession().data != null} label={t("app.title")}>
+        {children}
+      </LoadingWhile>
+    );
+  }
+
+  function SignInFields() {
+    return <SignInScreen {...useSignInForm()} />;
+  }
+
+  function TwoStepCodeFields() {
+    return (
+      <TwoStepCodeScreen
+        verifyTwoFactor={account.useVerifyTwoFactor()}
+        onSignedIn={useAccountApp().onSignedIn}
+      />
+    );
+  }
+
+  function SignInView() {
+    return (
+      <UntilSignedIn>
+        <SignInFields />
+      </UntilSignedIn>
+    );
+  }
+
+  function TwoStepCodeView() {
+    return (
+      <UntilSignedIn>
+        <TwoStepCodeFields />
+      </UntilSignedIn>
+    );
+  }
+
+  function CreateAccountView(props: Pick<SignInFormProps, "mode" | "onModeChange" | "onStart">) {
+    return (
+      <SignInForm
+        {...useSignInForm()}
+        signUp={account.useSignUp()}
+        agreement={useAccountApp().agreement}
+        {...props}
+      />
+    );
+  }
+
+  function ForgotPasswordView() {
+    const { email } = useLocalSearchParams<{ email?: string }>();
+    return (
+      <ForgotPasswordScreen
+        requestPasswordReset={account.useRequestPasswordReset()}
+        email={email}
+      />
+    );
+  }
+
+  function VerifyEmailView({ progress }: { progress?: ReactNode }) {
+    return (
+      <VerifyEmailScreen
+        progress={progress}
+        session={account.useSession()}
+        resendVerification={account.useResendVerification()}
+        signOut={useSignOut()}
+      />
+    );
+  }
+
+  function UpdateRequiredView({ gate }: { gate?: AppVersionGate }) {
+    return (
+      <UpdateRequiredScreen gate={gate} appStoreUrl={appStoreUrl} {...useAccountExitOptions()} />
+    );
+  }
+
+  function NameView(props: { submit: string; onSaved: () => void }) {
+    return (
+      <NameForm
+        session={account.useSession().data}
+        changeName={account.useChangeName()}
+        detail={useAccountApp().nameDetail}
+        {...props}
+      />
+    );
+  }
+
+  function SettingsView(props: Omit<SettingsScreenProps, "app">) {
+    return <SettingsScreen app={useSettingsApp()} {...props} />;
+  }
+
+  function SecurityView() {
+    return <SignInSecurityScreen app={useSettingsApp()} />;
+  }
+
+  function NameScreenView() {
+    return <NameScreen app={useSettingsApp()} />;
+  }
+
+  function TwoStepView() {
+    return <SettingsTwoStepScreen app={useSettingsApp()} />;
+  }
+
+  function PasswordView() {
+    return <ChangePasswordScreen app={useSettingsApp()} />;
+  }
+
+  function DevicesView() {
+    return <DevicesScreen app={useSettingsApp()} />;
+  }
+
+  function HelpView() {
+    return <HelpScreen app={useSettingsApp()} />;
+  }
+
+  return {
+    SignInScreen: SignInView,
+    TwoStepCodeScreen: TwoStepCodeView,
+    CreateAccountForm: CreateAccountView,
+    ForgotPasswordScreen: ForgotPasswordView,
+    VerifyEmailScreen: VerifyEmailView,
+    UpdateRequiredScreen: UpdateRequiredView,
+    NameForm: NameView,
+    SettingsScreen: SettingsView,
+    SecurityScreen: SecurityView,
+    NameScreen: NameScreenView,
+    TwoStepScreen: TwoStepView,
+    PasswordScreen: PasswordView,
+    DevicesScreen: DevicesView,
+    HelpScreen: HelpView,
+  };
+}

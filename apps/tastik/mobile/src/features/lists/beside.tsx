@@ -1,3 +1,4 @@
+import { AccountButton } from "@quintal/auth/mobile";
 import { Stack } from "expo-router";
 import { createContext, use, useState, type ReactNode } from "react";
 import { Pressable, View } from "react-native";
@@ -8,7 +9,6 @@ import {
   SideDrawer,
   useWideScreen,
 } from "../../ui/index.ts";
-import { AccountButton } from "../account/button.tsx";
 import { useNewList } from "./new-list.ts";
 import { ListsSidebar } from "./sidebar.tsx";
 

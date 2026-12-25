@@ -5,7 +5,6 @@ import { Linking } from "react-native";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import AssistantsRoute from "../../app/account/assistants.tsx";
-import HelpRoute from "../../app/account/help.tsx";
 import AccountRoute from "../../app/account/index.tsx";
 import SecurityRoute from "../../app/account/security.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
@@ -88,19 +87,5 @@ describe("Tastik's Settings", () => {
       "Cursor",
     ]);
     expect(analytics.read().at(-1)).toEqual({ event: "assistant_disconnected", properties: {} });
-  });
-
-  test("PLT-13: with no email app, Support says where to write", async () => {
-    const openURL = vi.spyOn(Linking, "openURL").mockRejectedValue(new Error("No Activity found"));
-    await show(<HelpRoute />, { locale: "en" });
-    await page.getByRole("button", { name: "Contact support", exact: true }).click();
-    await expect
-      .element(
-        page.getByRole("alertdialog", {
-          name: "No email app found. Write to support@tastik.fabiofiorita.com.",
-        }),
-      )
-      .toBeVisible();
-    openURL.mockRestore();
   });
 });

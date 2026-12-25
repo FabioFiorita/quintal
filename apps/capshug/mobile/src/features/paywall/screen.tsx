@@ -1,9 +1,9 @@
+import { AccountButton } from "@quintal/auth/mobile";
 import { useMedicines, useRefreshSubscription, useSession, useSubscription } from "@capshug/client";
 import { StorePaywall } from "@quintal/subscriptions/mobile";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { useCloseWhenSubscribed, useFirstInStack, useLanguage } from "../../ui/index.ts";
 import { problemMessage } from "../account/problems.ts";
-import { AccountButton } from "../account/tab-header.tsx";
 import { useFirstMedicineKept } from "../onboarding/first-medicine.ts";
 import { useEntry, useNoteFirstPlanBought } from "./entry-gate.tsx";
 

@@ -10,14 +10,6 @@ interface AllowedPair {
  */
 export const copiesWithAReason: readonly (AllowedPair & { reason: string })[] = [
   {
-    files: [
-      "apps/capshug/mobile/src/features/sign-in/screen.tsx",
-      "apps/tastik/mobile/src/features/sign-in/screen.tsx",
-    ],
-    lines: 102,
-    reason: "Passes each product's hooks and wording to @quintal/auth/mobile's sign-in screens.",
-  },
-  {
     files: ["apps/capshug/i18n/src/index.ts", "apps/tastik/i18n/src/index.ts"],
     lines: 16,
     reason: "Types i18next with each product's own keys.",
@@ -79,13 +71,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
   },
   {
     files: [
-      "apps/capshug/mobile/src/features/settings/app.ts",
-      "apps/tastik/mobile/src/features/settings/app.ts",
-    ],
-    lines: 39,
-  },
-  {
-    files: [
       "apps/capshug/mobile/src/features/edit-refill/screen.tsx",
       "apps/capshug/mobile/src/features/refill/screen.tsx",
     ],
@@ -96,7 +81,7 @@ export const copiesToRemove: readonly AllowedPair[] = [
       "apps/capshug/mobile/src/features/settings/screen.tsx",
       "apps/tastik/mobile/src/features/settings/screen.tsx",
     ],
-    lines: 30,
+    lines: 29,
   },
   {
     files: [
@@ -118,20 +103,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
       "apps/tastik/mobile/src/features/import/screen.tsx",
     ],
     lines: 33,
-  },
-  {
-    files: [
-      "apps/capshug/mobile/src/features/sign-in/screen.tsx",
-      "apps/capshug/mobile/src/features/sign-in/screen.tsx",
-    ],
-    lines: 13,
-  },
-  {
-    files: [
-      "apps/tastik/mobile/src/features/sign-in/screen.tsx",
-      "apps/tastik/mobile/src/features/sign-in/screen.tsx",
-    ],
-    lines: 13,
   },
   {
     files: [
@@ -164,13 +135,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
       "apps/tastik/web/src/features/onboarding/scenes.tsx",
     ],
     lines: 12,
-  },
-  {
-    files: [
-      "apps/capshug/mobile/src/features/account/tab-header.tsx",
-      "apps/tastik/mobile/src/features/account/button.tsx",
-    ],
-    lines: 11,
   },
   {
     files: [
@@ -247,13 +211,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
     files: [
       "packages/onboarding/src/mobile/onboarding-flow.tsx",
       "packages/onboarding/src/web/onboarding-flow.tsx",
-    ],
-    lines: 13,
-  },
-  {
-    files: [
-      "apps/capshug/mobile/src/features/update-required/screen.tsx",
-      "apps/tastik/mobile/src/features/update-required/screen.tsx",
     ],
     lines: 13,
   },

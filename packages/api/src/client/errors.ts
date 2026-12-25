@@ -30,6 +30,10 @@ class OfflineChangeError extends Error {
   }
 }
 
+export function isOfflineError(error: unknown) {
+  return error instanceof OfflineChangeError;
+}
+
 export function refusedWith(error: unknown, ...codes: readonly string[]) {
   return error instanceof RefusedError && codes.includes(error.body.error);
 }

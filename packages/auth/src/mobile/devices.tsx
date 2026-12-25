@@ -3,14 +3,13 @@ import { Alert, View } from "react-native";
 import { useState } from "react";
 import type { SignedInDevice } from "../contracts/schemas.ts";
 import { deviceName } from "../client/describe-device.ts";
-import { wordsFor } from "../client/screen-product.ts";
 import type { SettingsApp } from "./settings-app.ts";
-import type { AccountScreenKey } from "./wording.ts";
+import { useAccountLanguage } from "./language.ts";
 
-type Words = ReturnType<typeof wordsFor<AccountScreenKey>>;
+type Words = ReturnType<typeof useAccountLanguage>["t"];
 
 export function DevicesScreen({ app }: { app: SettingsApp }) {
-  const t = wordsFor(app.product);
+  const { t } = useAccountLanguage();
   const { list, signOutOthers, signOutOne } = app.devices;
   const devices = list.data;
   const others = devices?.filter(({ thisDevice }) => !thisDevice) ?? [];
@@ -80,7 +79,7 @@ function lastActive(t: Words, locale: string, at: string, now: Date) {
 }
 
 function DeviceRow({ app, device }: { app: SettingsApp; device: SignedInDevice }) {
-  const t = wordsFor(app.product);
+  const { t, locale } = useAccountLanguage();
   const name = nameOf(t, device.userAgent);
   const [openedAt] = useState(() => new Date());
   const { signOutOne } = app.devices;
@@ -103,7 +102,7 @@ function DeviceRow({ app, device }: { app: SettingsApp; device: SignedInDevice }
         <Text variant="quiet">
           {device.thisDevice
             ? t("devices.thisDevice")
-            : lastActive(t, app.locale, device.lastActiveAt, openedAt)}
+            : lastActive(t, locale, device.lastActiveAt, openedAt)}
         </Text>
       </View>
       {device.thisDevice ? null : (

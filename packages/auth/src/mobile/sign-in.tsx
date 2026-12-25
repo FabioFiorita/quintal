@@ -25,10 +25,10 @@ import {
   type TwoFactorCode,
 } from "../contracts/schemas.ts";
 import { refusedForEmail } from "../client/account-failure.ts";
-import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
+import type { AccountMutation } from "../client/screen-product.ts";
 import type { NativeSignIn } from "../native-sign-in/native-sign-in.ts";
-import type { AccountScreenProduct } from "./wording.ts";
-import { nativeSignInProblem } from "./native-problem.ts";
+import { useNativeSignInProblem } from "./native-problem.ts";
+import { useAccountLanguage } from "./language.ts";
 
 export type SignInMode = "signIn" | "signUp";
 
@@ -46,17 +46,12 @@ const socialLabels = {
 } as const satisfies Record<SocialProvider, string>;
 
 interface EmailSignInProps {
-  product: AccountScreenProduct;
   signIn: AccountMutation<Credentials, SignInResult>;
   onSignedIn: () => void;
   onForgotPassword: (email: string) => void;
   onCodeNeeded: () => void;
   social?: SocialSignIn;
   onStart?: (method: SignInStart) => void;
-}
-
-export interface SignInScreenProps extends EmailSignInProps {
-  brand?: { name: string; logo: ReactNode };
 }
 
 export interface SignUpAgreement {
@@ -72,8 +67,8 @@ export interface SignInFormProps extends EmailSignInProps {
   agreement?: SignUpAgreement;
 }
 
-function useEmailField(product: AccountScreenProduct, initial = "") {
-  const t = wordsFor(product);
+function useEmailField(initial = "") {
+  const { t } = useAccountLanguage();
   const [email, setEmail] = useState(initial);
   const [emailProblem, setEmailProblem] = useState<string>();
 
@@ -127,11 +122,9 @@ function Agreement({
   );
 }
 
-function useProviderSignIn(
-  product: AccountScreenProduct,
-  social: SocialSignIn | undefined,
-  onSignedIn: () => void,
-) {
+function useProviderSignIn(social: SocialSignIn | undefined, onSignedIn: () => void) {
+  const { problemText } = useAccountLanguage();
+  const nativeProblem = useNativeSignInProblem();
   const [working, setWorking] = useState<SocialProvider>();
   const [problem, setProblem] = useState<string>();
 
@@ -153,11 +146,11 @@ function useProviderSignIn(
         { provider, ...credential },
         {
           onSuccess: () => onSignedIn(),
-          onError: (error) => stop(product.problem(error)),
+          onError: (error) => stop(problemText(error)),
         },
       );
     } catch (error) {
-      stop(nativeSignInProblem(product, error));
+      stop(nativeProblem(error));
     }
   }
 
@@ -171,17 +164,15 @@ function useProviderSignIn(
 }
 
 function ProviderButtons({
-  product,
   withProvider: { providers, working, problem },
   disabled,
   onPress,
 }: {
-  product: AccountScreenProduct;
   withProvider: ReturnType<typeof useProviderSignIn>;
   disabled: boolean;
   onPress: (provider: SocialProvider) => void;
 }) {
-  const t = wordsFor(product);
+  const { t } = useAccountLanguage();
   if (providers.length === 0) return null;
   return (
     <>
@@ -205,17 +196,12 @@ function ProviderButtons({
   );
 }
 
-export function SignInScreen({ brand, ...form }: SignInScreenProps) {
-  const t = wordsFor(form.product);
+export function SignInScreen(props: EmailSignInProps) {
+  const { t } = useAccountLanguage();
   return (
     <ActionScreen>
       <Stack.Screen options={{ title: t("signIn.title") }} />
-      {brand ? (
-        <View accessible accessibilityRole="image" accessibilityLabel={brand.name}>
-          {brand.logo}
-        </View>
-      ) : null}
-      <EmailSignIn {...form} mode="signIn" />
+      <EmailSignIn {...props} mode="signIn" />
     </ActionScreen>
   );
 }
@@ -225,14 +211,12 @@ export function SignInForm(props: SignInFormProps) {
 }
 
 function PasswordPart({
-  product,
   problem,
   isNew,
   keepRoom,
   onForgot,
   ...input
 }: {
-  product: AccountScreenProduct;
   value: string;
   onChange: (password: string) => void;
   onSubmit: () => void;
@@ -242,7 +226,7 @@ function PasswordPart({
   keepRoom: boolean;
   onForgot: () => void;
 }) {
-  const t = wordsFor(product);
+  const { t } = useAccountLanguage();
   const field = { ...input, label: t("signIn.password"), error: problem };
   return (
     <View className="gap-5">
@@ -261,7 +245,6 @@ function PasswordPart({
 }
 
 function EmailSignIn({
-  product,
   signIn,
   signUp,
   onSignedIn,
@@ -275,17 +258,17 @@ function EmailSignIn({
 }: EmailSignInProps & { mode: SignInMode } & Partial<
     Pick<SignInFormProps, "signUp" | "onModeChange" | "agreement">
   >) {
-  const t = wordsFor(product);
+  const { t, problemText } = useAccountLanguage();
   const emailInput = useRef<TextInputInstance>(null);
   const passwordInput = useRef<TextInputInstance>(null);
-  const { email, setEmail, emailProblem, setEmailProblem, validEmail } = useEmailField(product);
+  const { email, setEmail, emailProblem, setEmailProblem, validEmail } = useEmailField();
   const [password, setPassword] = useState("");
   const [problem, setProblem] = useState<string>();
   const [emailFocused, setEmailFocused] = useState(false);
   const [emailTapped, setEmailTapped] = useState(false);
   const signingUp = signUp !== undefined && mode === "signUp";
   const agreeing = useAgreement(signingUp ? agreement : undefined);
-  const withProvider = useProviderSignIn(product, social, onSignedIn);
+  const withProvider = useProviderSignIn(social, onSignedIn);
   const sending = signIn.isPending || signUp?.isPending === true;
   const busy = sending || withProvider.working !== undefined;
 
@@ -322,7 +305,7 @@ function EmailSignIn({
       return;
     }
     const onError = (error: unknown) => {
-      showProblem(product.problem(error), refusedForEmail(error));
+      showProblem(problemText(error), refusedForEmail(error));
     };
     if (mode === "signUp" && password.length < passwordLength.min) {
       showProblem(t("signIn.error.invalid_password"));
@@ -347,7 +330,6 @@ function EmailSignIn({
   const passwordWaits = steersToProviders && email.trim() === "" && !emailTapped;
   const passwordPart = (
     <PasswordPart
-      product={product}
       value={password}
       onChange={setPassword}
       onSubmit={submit}
@@ -361,12 +343,7 @@ function EmailSignIn({
   return (
     <View className="gap-5">
       {signingUp && agreement ? <Agreement agreement={agreement} agreeing={agreeing} /> : null}
-      <ProviderButtons
-        product={product}
-        withProvider={withProvider}
-        disabled={busy}
-        onPress={continueWith}
-      />
+      <ProviderButtons withProvider={withProvider} disabled={busy} onPress={continueWith} />
       <TextField
         label={t("signIn.email")}
         value={email}
@@ -403,21 +380,17 @@ function EmailSignIn({
 }
 
 export interface ForgotPasswordScreenProps {
-  product: AccountScreenProduct;
   requestPasswordReset: AccountMutation<RequestPasswordReset>;
   email?: string;
 }
 
 export function ForgotPasswordScreen({
-  product,
   requestPasswordReset,
   email: initialEmail,
 }: ForgotPasswordScreenProps) {
-  const t = wordsFor(product);
-  const { email, setEmail, emailProblem, setEmailProblem, validEmail } = useEmailField(
-    product,
-    initialEmail,
-  );
+  const { t, problemText } = useAccountLanguage();
+  const { email, setEmail, emailProblem, setEmailProblem, validEmail } =
+    useEmailField(initialEmail);
   const [problem, setProblem] = useState<string>();
   const [resetSentTo, setResetSentTo] = useState<string>();
 
@@ -433,7 +406,7 @@ export function ForgotPasswordScreen({
         onSuccess: () => setResetSentTo(address),
         onError: (error) => {
           const show = refusedForEmail(error) ? setEmailProblem : setProblem;
-          show(product.problem(error));
+          show(problemText(error));
         },
       },
     );
@@ -463,17 +436,12 @@ export function ForgotPasswordScreen({
 }
 
 export interface TwoStepCodeScreenProps {
-  product: AccountScreenProduct;
   verifyTwoFactor: AccountMutation<TwoFactorCode, Session>;
   onSignedIn: () => void;
 }
 
-export function TwoStepCodeScreen({
-  product,
-  verifyTwoFactor,
-  onSignedIn,
-}: TwoStepCodeScreenProps) {
-  const t = wordsFor(product);
+export function TwoStepCodeScreen({ verifyTwoFactor, onSignedIn }: TwoStepCodeScreenProps) {
+  const { t, problemText } = useAccountLanguage();
   const [code, setCode] = useState("");
   const [problem, setProblem] = useState<string>();
 
@@ -484,7 +452,7 @@ export function TwoStepCodeScreen({
       { code },
       {
         onSuccess: () => onSignedIn(),
-        onError: (error) => setProblem(product.problem(error)),
+        onError: (error) => setProblem(problemText(error)),
       },
     );
   }

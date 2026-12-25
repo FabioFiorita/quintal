@@ -13,12 +13,9 @@ export {
   type AccountFetchOptions,
   type HttpAccountOptions,
 } from "./adapters/http.ts";
-export { accountFailure } from "./account-failure.ts";
+export { accountFailure, accountProblem } from "./account-failure.ts";
 export { accountHooks } from "./account-hooks.ts";
-export { changeNameMutationOptions } from "./change-name.ts";
-export { changePasswordMutationOptions } from "./change-password.ts";
 export { phoneUserAgent, type PhonePlatform } from "./phone-user-agent.ts";
-export { deleteAccountMutationOptions } from "./delete-account.ts";
 export {
   requestPasswordResetMutationOptions,
   resetPasswordMutationOptions,
@@ -27,22 +24,8 @@ export { resendVerificationMutationOptions } from "./resend-verification.ts";
 export { checkSession, endSession, sessionQueryOptions } from "./session.ts";
 export { memorySessionStore, type SessionStore } from "./session-store.ts";
 export { signInMutationOptions } from "./sign-in.ts";
-export { addSignInMethodMutationOptions, signInMethodsQueryOptions } from "./sign-in-methods.ts";
-export {
-  signInWithIdTokenMutationOptions,
-  socialSignInLinkMutationOptions,
-} from "./social-sign-in.ts";
-export {
-  signOutDeviceMutationOptions,
-  signOutOtherDevicesMutationOptions,
-  signedInDevicesQueryOptions,
-} from "./signed-in-devices.ts";
+export { socialSignInLinkMutationOptions } from "./social-sign-in.ts";
 export { deviceName, type DescribedDevice, type DeviceNameWords } from "./describe-device.ts";
 export { signOutMutationOptions } from "./sign-out.ts";
 export { signUpMutationOptions } from "./sign-up.ts";
-export {
-  confirmTwoFactorMutationOptions,
-  setUpTwoFactorMutationOptions,
-  turnOffTwoFactorMutationOptions,
-  verifyTwoFactorMutationOptions,
-} from "./two-factor.ts";
+export { verifyTwoFactorMutationOptions } from "./two-factor.ts";

@@ -1,1 +1,1 @@
-export { SignInScreen as default } from "../features/sign-in/screen.tsx";
+export { SignInScreen as default } from "../features/account/screens.tsx";

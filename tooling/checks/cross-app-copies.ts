@@ -16,10 +16,6 @@ export const copyMessage =
  */
 export const allowedCopies: readonly { path: string; reason: string }[] = [
   {
-    path: "mobile/src/features/sign-in/screen.tsx",
-    reason: "Passes the product's hooks and wording to @quintal/auth/mobile's sign-in screens.",
-  },
-  {
     path: "i18n/src/index.ts",
     reason:
       "Types i18next with the product's own keys; only a product's i18n package imports i18next.",
@@ -27,10 +23,6 @@ export const allowedCopies: readonly { path: string; reason: string }[] = [
   {
     path: "i18n/src/shared-wording.ts",
     reason: "Names the product and lists the packages whose words it takes.",
-  },
-  {
-    path: "mobile/src/features/sign-in/screen.spec.tsx",
-    reason: "Checks that each product's own sign-in route leads to its two-step code route.",
   },
 ];
 

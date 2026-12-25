@@ -28,7 +28,6 @@ import { SignInScreen } from "../sign-in.tsx";
 import { SignUpForm } from "../sign-up.tsx";
 import type { BrowserSignIn } from "../social.tsx";
 import { VerifyEmailScreen } from "../verify-email.tsx";
-import type { WebAccountScreenKey } from "../wording.ts";
 
 export type ExamplePlace =
   | AccountPageName
@@ -79,7 +78,7 @@ function ExampleAccountPages({
       setPlace(next);
     };
     return {
-      product: exampleProduct<WebAccountScreenKey>(options.locale),
+      product: exampleProduct(options.locale),
       Page: ({ title, children }) => (
         <main>
           <h1>{title}</h1>

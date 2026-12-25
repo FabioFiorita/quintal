@@ -1,3 +1,4 @@
+import { AccountButton } from "@quintal/auth/mobile";
 import { StorePaywall } from "@quintal/subscriptions/mobile";
 import {
   usePaywallList,
@@ -7,7 +8,6 @@ import {
 } from "@tastik/client";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { useCloseWhenSubscribed, useLanguage } from "../../ui/index.ts";
-import { AccountButton } from "../account/button.tsx";
 import { problemMessage } from "../lists/problems.ts";
 
 export function SubscribeScreen() {

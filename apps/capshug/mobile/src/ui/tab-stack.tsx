@@ -3,7 +3,6 @@ import { Stack } from "expo-router";
 import type { ReactNode } from "react";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
-import { headingFont } from "./font.ts";
 import { tabColors } from "./tab-colors.ts";
 
 const PageArea = withUniwind(SafeAreaView);
@@ -21,7 +20,7 @@ export function TabStack({
 }) {
   return (
     <Stack
-      screenOptions={useStackOptions({ headingFont })}
+      screenOptions={useStackOptions()}
       screenLayout={({ children: page }) => <BesideSidebar>{page}</BesideSidebar>}
     >
       <Stack.Screen name={screen} options={{ title }} listeners={{ focus: onFocus }} />

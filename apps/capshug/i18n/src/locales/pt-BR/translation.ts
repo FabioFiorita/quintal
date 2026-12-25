@@ -70,7 +70,7 @@ export default {
   "medicines.runsOutToday": "O estoque acaba hoje",
   "medicines.runsOutTomorrow": "O estoque acaba amanhã",
   "medicines.runsOutInDays": "O estoque acaba em {{days}} dias",
-  "medicines.needsConnection":
+  "offline.needsConnection":
     "Essa mudança precisa de conexão. Tente de novo quando estiver online.",
   "medicines.didntLoad": "Seus remédios não carregaram.",
   "medicines.gone": "Este remédio foi apagado em outro aparelho.",

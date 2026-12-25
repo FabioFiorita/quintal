@@ -1,24 +1,14 @@
+import { accountProblem } from "@quintal/auth/client";
 import { dayAndMonth } from "@quintal/i18n/days";
 import { requiresSubscription } from "@quintal/subscriptions/client";
-import { refusal, TastikOfflineError } from "@tastik/client";
+import { refusal } from "@tastik/client";
 import { nameSchema, type ApiErrorCode } from "@tastik/contracts";
 import { type Locale, type Translate, type TranslationKey } from "@tastik/i18n";
 
 const messages = {
   list_limit_reached: "lists.limitReached",
   item_limit_reached: "list.itemLimitReached",
-  invalid_email: "signIn.error.invalid_email",
-  invalid_password: "signIn.error.invalid_password",
-  email_taken: "signIn.error.email_taken",
-  wrong_email_or_password: "signIn.error.wrong_email_or_password",
-  invalid_reset_link: "signIn.error.invalid_reset_link",
-  wrong_password: "signIn.error.wrong_password",
-  wrong_code: "signIn.error.wrong_code",
-  sign_in_expired: "signIn.error.sign_in_expired",
-  sign_in_method_taken: "signIn.error.sign_in_method_taken",
-  too_many_requests: "signIn.error.too_many_requests",
   too_many_changes: "lists.tooManyChanges",
-  not_signed_in: "error.notSignedIn",
   list_not_found: "error.notFound",
   item_not_found: "error.itemNotFound",
   item_changed: "list.itemChanged",
@@ -45,9 +35,10 @@ export function problemMessage(
   error: unknown,
   fallback: "app.unexpectedError" | "lists.saveFailure" = "app.unexpectedError",
 ): string {
-  if (error instanceof TastikOfflineError) return t("offline.needsConnection");
   const code = refusal(error)?.error;
-  return t(code !== undefined && hasMessage(code) ? messages[code] : fallback);
+  if (code !== undefined && hasMessage(code)) return t(messages[code]);
+  const problem = accountProblem(error);
+  return t(problem === "app.unexpectedError" ? fallback : problem);
 }
 
 export function changeProblem(

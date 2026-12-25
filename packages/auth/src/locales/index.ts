@@ -5,4 +5,6 @@ export function accountWording<const Name extends string>(name: Name) {
   return { en: en(name), "pt-BR": ptBR(name) };
 }
 
-export type AccountWordingKey = keyof ReturnType<typeof en>;
+export type AccountWords = ReturnType<typeof en<"App">>;
+
+export type AccountWordingKey = keyof AccountWords;
