@@ -34,7 +34,7 @@ import {
   type DeviceStorage,
 } from "@quintal/onboarding/client";
 import type { SavedJourney } from "@quintal/onboarding/contracts";
-import { focusManager, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { capshugDevTools } from "../development-tools.ts";
 import { EntryGate } from "../features/paywall/entry-gate.tsx";
@@ -185,10 +185,6 @@ export function useTestScreen() {
       deviceId: () => notifications.notifications.deviceId(),
       ready: Promise.resolve(),
       reporting,
-      appReturns: (onReturn) =>
-        focusManager.subscribe((focused) => {
-          if (focused) onReturn();
-        }),
       onSwitchedToNotifications: (names) => switched.push([...names]),
     });
     listenForReminders({

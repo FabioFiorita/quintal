@@ -7,7 +7,7 @@ import {
 } from "@capshug/client";
 import type { DoseVerb, Person } from "@capshug/contracts";
 import type { Translate } from "@capshug/i18n";
-import { isTransient } from "@quintal/api/client";
+import { keepCurrent } from "@quintal/api/client";
 import type { AlarmClock, PhoneAlarm } from "@quintal/apple";
 import type { ErrorReporting } from "@quintal/integrations/mobile";
 import { matchQuery, MutationObserver, type QueryClient } from "@tanstack/react-query";
@@ -79,7 +79,6 @@ export function keepAlarmsCurrent({
   deviceId,
   ready,
   reporting,
-  appReturns,
   onSwitchedToNotifications,
   now = () => Date.now(),
 }: {
@@ -91,12 +90,9 @@ export function keepAlarmsCurrent({
   deviceId: () => Promise<string>;
   ready: Promise<unknown>;
   reporting: ErrorReporting;
-  appReturns: (onReturn: () => void) => () => void;
   onSwitchedToNotifications: (names: readonly string[]) => void;
   now?: () => number;
 }) {
-  let running: Promise<void> | null = null;
-  let again = false;
   let reported: string | null = null;
 
   async function schedule() {
@@ -162,49 +158,29 @@ export function keepAlarmsCurrent({
     }
   }
 
-  async function writeUntilSettled() {
-    await ready;
-    do {
-      again = false;
-      await write().catch((error: unknown) => {
-        if (!isTransient(error)) reporting.report(error, { where: "app", fatal: false });
-      });
-    } while (again);
-  }
-
-  function refresh() {
-    if (running) {
-      again = true;
-      return running;
-    }
-    running = writeUntilSettled().finally(() => {
-      running = null;
-    });
-    return running;
-  }
-
-  const stopChanges = onScheduleChange(client, queryClient, () => void refresh(), fallback);
-  const stopAccess = queryClient.getQueryCache().subscribe((event) => {
-    if (event.type !== "updated" || event.action.type !== "success") return;
-    if (
-      matchQuery({ queryKey: alarmAccessKey, exact: true }, event.query) ||
-      (event.query.state.data === false &&
-        matchQuery({ queryKey: oldRemindersKey, exact: true }, event.query))
-    )
-      void refresh();
+  const { refresh, stop } = keepCurrent(write, {
+    ready,
+    follow: [
+      (refresh) => onScheduleChange(client, queryClient, refresh, fallback),
+      (refresh) =>
+        queryClient.getQueryCache().subscribe((event) => {
+          if (event.type !== "updated" || event.action.type !== "success") return;
+          if (
+            matchQuery({ queryKey: alarmAccessKey, exact: true }, event.query) ||
+            (event.query.state.data === false &&
+              matchQuery({ queryKey: oldRemindersKey, exact: true }, event.query))
+          )
+            refresh();
+        }),
+    ],
+    report: (error) => reporting.report(error, { where: "app", fatal: false }),
   });
-  const stopReturns = appReturns(() => void refresh());
-  void refresh();
   return {
     refresh,
     async resolved(doseIds: readonly string[]) {
       await clock.cancel(doseIds);
       await refresh();
     },
-    stop() {
-      stopChanges();
-      stopAccess();
-      stopReturns();
-    },
+    stop,
   };
 }

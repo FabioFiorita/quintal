@@ -1,13 +1,11 @@
 import { takeAsNeededMutationOptions } from "../doses/take-as-needed.ts";
 import { undoDosesMutationOptions } from "../doses/undo-doses.ts";
-import type { Medicines, ReminderPreferences, Today } from "@capshug/contracts";
+import type { Medicines, Today } from "@capshug/contracts";
 import { QueryClient, QueryObserver, type MutationOptions } from "@tanstack/react-query";
 import { afterEach, expect, test, vi } from "vitest";
 import { CapshugApiError } from "../../product.ts";
 import { dayQueryOptions } from "../doses/day.ts";
 import { takeDosesMutationOptions } from "../doses/take-doses.ts";
-import { reminderPreferencesQueryOptions } from "../reminders/reminder-preferences.ts";
-import { updateReminderPreferencesMutationOptions } from "../reminders/update-reminder-preferences.ts";
 import { createLocalCapshugClient, type LocalCapshugClient } from "./adapters/local.ts";
 import { daily, saoPaulo } from "./adapters/testing.ts";
 import { setCourseEndMutationOptions } from "./course-end.ts";
@@ -49,23 +47,16 @@ async function openToday(stock = 30) {
   cleanups.push(
     new QueryObserver(queryClient, medicinesQueryOptions(client)).subscribe(() => undefined),
     new QueryObserver(queryClient, dayQueryOptions(client, today)).subscribe(() => undefined),
-    new QueryObserver(queryClient, reminderPreferencesQueryOptions(client)).subscribe(
-      () => undefined,
-    ),
     () => queryClient.clear(),
   );
   await vi.waitFor(() => {
     expect(queryClient.getQueryData(medicinesQueryOptions(client).queryKey)).toBeDefined();
     expect(queryClient.getQueryData(dayQueryOptions(client, today).queryKey)).toBeDefined();
-    expect(
-      queryClient.getQueryData(reminderPreferencesQueryOptions(client).queryKey),
-    ).toBeDefined();
   });
   await vi.waitFor(() => expect(queryClient.isFetching()).toBe(0));
   const loads = {
     medicines: vi.spyOn(client, "listMedicines"),
     day: vi.spyOn(client, "day"),
-    preferences: vi.spyOn(client, "reminderPreferences"),
   };
   return {
     client,
@@ -75,10 +66,6 @@ async function openToday(stock = 30) {
     loads,
     medicines: () => queryClient.getQueryData<Medicines>(medicinesQueryOptions(client).queryKey)!,
     day: () => queryClient.getQueryData<Today>(dayQueryOptions(client, today).queryKey)!,
-    preferences: () =>
-      queryClient.getQueryData<ReminderPreferences>(
-        reminderPreferencesQueryOptions(client).queryKey,
-      )!,
   };
 }
 
@@ -284,30 +271,6 @@ test("an edit and a treatment limit show at once, keep the server's answer and g
   for (const { run } of changes) await run();
   await settled(queryClient);
   expect(medicines()).toEqual(await client.listMedicines());
-});
-
-test("the low-stock switch shows at once, keeps the server's answer without loading again, and goes back on a failure", async () => {
-  const { client, queryClient, loads, preferences } = await openToday();
-  expect(preferences()).toEqual({ lowStockAlerts: true, progressNotifications: true });
-
-  const answer = client.holdNext("updateReminderPreferences");
-  const turningOff = send(queryClient, updateReminderPreferencesMutationOptions(client), {
-    lowStockAlerts: false,
-  });
-  await vi.waitFor(() =>
-    expect(preferences()).toEqual({ lowStockAlerts: false, progressNotifications: true }),
-  );
-  answer();
-  await turningOff;
-  await settled(queryClient);
-  expect(loads.preferences).not.toHaveBeenCalled();
-  expect(preferences()).toEqual(await client.reminderPreferences());
-
-  client.failNext("updateReminderPreferences", new Error("The connection dropped."));
-  await expect(
-    send(queryClient, updateReminderPreferencesMutationOptions(client), { lowStockAlerts: true }),
-  ).rejects.toThrow("The connection dropped.");
-  expect(preferences()).toEqual({ lowStockAlerts: false, progressNotifications: true });
 });
 
 test("undo reopens a group and restores stock before the reply, then rolls both back on refusal", async () => {

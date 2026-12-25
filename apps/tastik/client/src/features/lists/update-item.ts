@@ -8,7 +8,6 @@ import {
   changeCachedList,
   isLastChangeToItem,
   settleListChange,
-  undoListChange,
   updateItemChange,
 } from "./keys.ts";
 
@@ -34,8 +33,6 @@ export function updateItemMutationOptions(client: TastikClient) {
         }),
       );
     },
-    onError: (_error, { listId }, before, { client: queryClient }) =>
-      undoListChange(queryClient, listId, before),
     onSuccess: (saved, { listId, itemId }, before, { client: queryClient }) => {
       if (isLastChangeToItem(queryClient, listId, itemId)) {
         settleListChange(queryClient, listId, before, (detail) => withSavedItem(detail, saved));

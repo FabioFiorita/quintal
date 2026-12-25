@@ -6,7 +6,7 @@ import {
   changeCachedMedicine,
   medicineChange,
   placeMedicines,
-  refreshAfterChanges,
+  reloadsWhenSettled,
   restoreMedicines,
 } from "./keys.ts";
 
@@ -23,6 +23,7 @@ export function medicineChangeOptions<Variables>(
   return mutationOptions({
     mutationKey: change.mutationKey,
     scope: doseChange.scope,
+    ...reloadsWhenSettled,
     mutationFn: send,
     onMutate: (variables: Variables, { client: queryClient }) => {
       if (!foresee) return startCachedChange(queryClient);
@@ -33,7 +34,5 @@ export function medicineChangeOptions<Variables>(
       placeMedicines(queryClient, before, [medicine]),
     onError: (_error, _variables: Variables, before, { client: queryClient }) =>
       restoreMedicines(queryClient, before),
-    onSettled: async (_medicine, _error, _variables, _before, { client: queryClient }) =>
-      refreshAfterChanges(queryClient),
   });
 }

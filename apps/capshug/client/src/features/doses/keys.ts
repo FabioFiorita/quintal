@@ -11,32 +11,15 @@ export const doseChange = {
   scope: { id: "capshug-dose-change" },
 } as const;
 
-export const takeDosesChange = {
-  mutationKey: [...doseChange.mutationKey, "take"],
-  scope: doseChange.scope,
-  retry: retryTransient,
-} as const;
+const recorded = <const Name extends string>(name: Name) =>
+  ({
+    mutationKey: [...doseChange.mutationKey, name],
+    scope: doseChange.scope,
+    retry: retryTransient,
+  }) as const;
 
-export const takeAsNeededChange = {
-  mutationKey: [...doseChange.mutationKey, "as-needed"],
-  scope: doseChange.scope,
-  retry: retryTransient,
-} as const;
-
-export const snoozeDosesChange = {
-  mutationKey: [...doseChange.mutationKey, "snooze"],
-  scope: doseChange.scope,
-  retry: retryTransient,
-} as const;
-
-export const skipDosesChange = {
-  mutationKey: [...doseChange.mutationKey, "skip"],
-  scope: doseChange.scope,
-  retry: retryTransient,
-} as const;
-
-export const undoDosesChange = {
-  mutationKey: [...doseChange.mutationKey, "undo"],
-  scope: doseChange.scope,
-  retry: retryTransient,
-} as const;
+export const takeDosesChange = recorded("take");
+export const takeAsNeededChange = recorded("as-needed");
+export const snoozeDosesChange = recorded("snooze");
+export const skipDosesChange = recorded("skip");
+export const undoDosesChange = recorded("undo");

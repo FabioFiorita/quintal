@@ -3,12 +3,12 @@ import { mutationOptions } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
 import { capshug } from "../../product.ts";
 import { skipDosesChange } from "./keys.ts";
-import { refreshAfterChanges } from "../medicines/keys.ts";
-import { resolveCachedDoses, restoreCachedDoses } from "./resolved.ts";
+import { resolveCachedDoses, undoneWhenItFails } from "./resolved.ts";
 
 export function skipDosesMutationOptions(client: CapshugClient) {
   return mutationOptions({
     ...skipDosesChange,
+    ...undoneWhenItFails,
     mutationFn: (input: DoseVersions) => client.skipDoses(input),
     onMutate: ({ doses }, { client: queryClient }) =>
       resolveCachedDoses(
@@ -16,10 +16,6 @@ export function skipDosesMutationOptions(client: CapshugClient) {
         doses.map(({ id }) => id),
         { status: "skipped" },
       ),
-    onError: (_error, _variables, resolved, { client: queryClient }) =>
-      restoreCachedDoses(queryClient, resolved),
-    onSettled: async (_changes, _error, _variables, _resolved, { client: queryClient }) =>
-      refreshAfterChanges(queryClient),
   });
 }
 

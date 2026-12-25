@@ -3,13 +3,7 @@ import { mutationOptions } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { tastik } from "../../product.ts";
 import { counted, moved } from "./items.ts";
-import {
-  changeCachedList,
-  isLastChangeTo,
-  moveItemChange,
-  settleListChange,
-  undoListChange,
-} from "./keys.ts";
+import { changeCachedList, isLastChangeTo, moveItemChange, settleListChange } from "./keys.ts";
 
 export interface MoveItemVariables {
   readonly listId: string;
@@ -26,8 +20,6 @@ export function moveItemMutationOptions(client: TastikClient) {
       changeCachedList(queryClient, listId, (detail) =>
         counted({ ...detail, items: moved(detail.items, itemId, move) }),
       ),
-    onError: (_error, { listId }, before, { client: queryClient }) =>
-      undoListChange(queryClient, listId, before),
     onSuccess: (detail, { listId }, before, { client: queryClient }) => {
       if (isLastChangeTo(queryClient, listId)) {
         settleListChange(queryClient, listId, before, () => detail);

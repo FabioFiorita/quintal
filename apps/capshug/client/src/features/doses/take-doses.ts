@@ -3,8 +3,7 @@ import { mutationOptions } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
 import { capshug } from "../../product.ts";
 import { takeDosesChange } from "./keys.ts";
-import { refreshAfterChanges } from "../medicines/keys.ts";
-import { resolveCachedDoses, restoreCachedDoses } from "./resolved.ts";
+import { resolveCachedDoses, undoneWhenItFails } from "./resolved.ts";
 
 export interface TakeDosesVariables extends DoseVersions {
   readonly takenAt: string;
@@ -13,6 +12,7 @@ export interface TakeDosesVariables extends DoseVersions {
 export function takeDosesMutationOptions(client: CapshugClient) {
   return mutationOptions({
     ...takeDosesChange,
+    ...undoneWhenItFails,
     mutationFn: (input: TakeDosesVariables) => client.takeDoses(input),
     onMutate: ({ doses, takenAt }, { client: queryClient }) =>
       resolveCachedDoses(
@@ -20,10 +20,6 @@ export function takeDosesMutationOptions(client: CapshugClient) {
         doses.map(({ id }) => id),
         { status: "taken", takenAt },
       ),
-    onError: (_error, _variables, resolved, { client: queryClient }) =>
-      restoreCachedDoses(queryClient, resolved),
-    onSettled: async (_changes, _error, _variables, _resolved, { client: queryClient }) =>
-      refreshAfterChanges(queryClient),
   });
 }
 

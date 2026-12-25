@@ -1,4 +1,3 @@
-import { focusManager } from "@tanstack/react-query";
 import { requireNativeModule } from "expo";
 import * as SecureStore from "expo-secure-store";
 import { Linking, Platform } from "react-native";
@@ -66,14 +65,7 @@ export function keepAppleWidgetsCurrent(
   { appGroup, shortcuts }: { appGroup: string; shortcuts?: string },
 ) {
   if (Platform.OS !== "ios") return;
-  keepWidgetsCurrent({
-    ...source,
-    shelf: createAppleWidgetShelf(appGroup, { shortcuts }),
-    appReturns: (onReturn) =>
-      focusManager.subscribe((focused) => {
-        if (focused) onReturn();
-      }),
-  });
+  keepWidgetsCurrent({ ...source, shelf: createAppleWidgetShelf(appGroup, { shortcuts }) });
 }
 
 export function openRequestedPages(linkTo: (path: string) => string): () => void {

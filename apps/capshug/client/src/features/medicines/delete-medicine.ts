@@ -9,13 +9,14 @@ import {
   deleteMedicineChange,
   forgetMedicine,
   medicinesKey,
-  refreshAfterChanges,
+  reloadsWhenSettled,
   restoreMedicines,
 } from "./keys.ts";
 
 export function deleteMedicineMutationOptions(client: CapshugClient) {
   return mutationOptions({
     ...deleteMedicineChange,
+    ...reloadsWhenSettled,
     scope: doseChange.scope,
     mutationFn: (medicineId: string) => client.deleteMedicine(medicineId),
     onMutate: async (medicineId, { client: queryClient }) => {
@@ -33,8 +34,6 @@ export function deleteMedicineMutationOptions(client: CapshugClient) {
       if (queryClient.isMutating(doseChange) === 0) restoreCachedDays(queryClient, before);
       restoreMedicines(queryClient, before?.medicines);
     },
-    onSettled: async (_nothing, _error, _medicineId, _before, { client: queryClient }) =>
-      refreshAfterChanges(queryClient),
   });
 }
 

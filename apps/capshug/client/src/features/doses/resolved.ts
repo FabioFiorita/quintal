@@ -1,7 +1,7 @@
 import { doseTiming, type Dose, type Medicines, type Today } from "@capshug/contracts";
 import { changeCachedQuery, restoreCachedQuery, type CachedChange } from "@quintal/api/client";
 import type { QueryClient, QueryKey } from "@tanstack/react-query";
-import { medicinesKey, restoreMedicines } from "../medicines/keys.ts";
+import { medicinesKey, reloadsWhenSettled, restoreMedicines } from "../medicines/keys.ts";
 import { daysKey, doseChange } from "./keys.ts";
 
 export type Resolution = { status: "taken"; takenAt: string } | { status: "skipped" };
@@ -280,8 +280,16 @@ export function restoreCachedDays(
   }
 }
 
-export function restoreCachedDoses(queryClient: QueryClient, resolved: ResolvedDoses | undefined) {
-  if (queryClient.isMutating(doseChange) > 1) return;
-  restoreCachedDays(queryClient, resolved);
-  restoreMedicines(queryClient, resolved?.medicines);
-}
+export const undoneWhenItFails = {
+  ...reloadsWhenSettled,
+  onError: (
+    _error: unknown,
+    _variables: unknown,
+    before: ResolvedDoses | undefined,
+    { client }: { client: QueryClient },
+  ) => {
+    if (client.isMutating(doseChange) > 1) return;
+    restoreCachedDays(client, before);
+    restoreMedicines(client, before?.medicines);
+  },
+};

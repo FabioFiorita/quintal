@@ -1,5 +1,4 @@
 import type { AlarmClock } from "@quintal/apple";
-import { focusManager } from "@tanstack/react-query";
 import { Alert } from "react-native";
 import type { Notifications } from "../../integrations/notifications/notifications.ts";
 import { keepAlarmsCurrent } from "./keep-current.ts";
@@ -7,7 +6,7 @@ import { switchedNotice } from "./switched.ts";
 
 type StartOptions = Omit<
   Parameters<typeof keepAlarmsCurrent>[0],
-  "preserveOld" | "clock" | "deviceId" | "appReturns" | "now" | "onSwitchedToNotifications"
+  "preserveOld" | "clock" | "deviceId" | "now" | "onSwitchedToNotifications"
 > & { alarms: AlarmClock; notifications: Notifications };
 
 export function startAlarms({ alarms, notifications, ...options }: StartOptions) {
@@ -26,10 +25,6 @@ export function startAlarms({ alarms, notifications, ...options }: StartOptions)
       ]);
     },
     deviceId: () => notifications.deviceId(),
-    appReturns: (onReturn) =>
-      focusManager.subscribe((focused) => {
-        if (focused) onReturn();
-      }),
   });
   notifications.onSilentClear((doseIds) =>
     keeping

@@ -1,7 +1,7 @@
 import { mutationOptions } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { tastik } from "../../product.ts";
-import { keepCachedPeople, refreshSharing, restoreCachedPeople, sharingChange } from "./keys.ts";
+import { keepCachedPeople, restoreCachedPeople, sharingChange } from "./keys.ts";
 
 export function stopSharingMutationOptions(client: TastikClient) {
   return mutationOptions({
@@ -14,8 +14,6 @@ export function stopSharingMutationOptions(client: TastikClient) {
       }),
     onError: (_error, listId, before, { client: queryClient }) =>
       restoreCachedPeople(queryClient, listId, before),
-    onSettled: (_nothing, _error, _listId, _before, { client: queryClient }) =>
-      refreshSharing(queryClient),
   });
 }
 

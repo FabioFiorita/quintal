@@ -10,7 +10,6 @@ import {
   listChange,
   refreshListLater,
   settleCachedList,
-  undoListChange,
 } from "./keys.ts";
 
 export interface UpdateListVariables {
@@ -58,8 +57,6 @@ export function updateListMutationOptions(client: TastikClient) {
         (detail) => changedList(convertedItems(detail, changes.kind), changes),
         (list) => changedList(list, changes),
       ),
-    onError: (_error, { listId }, before, { client: queryClient }) =>
-      undoListChange(queryClient, listId, before),
     onSuccess: (updated, { listId }, before, { client: queryClient }) => {
       const last = isLastChangeTo(queryClient, listId);
       if (last) {
