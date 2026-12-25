@@ -48,7 +48,7 @@ async function takeDoses(client: LocalCapshugClient, count: number) {
   });
   let left = count;
   for (const day of days) {
-    vi.setSystemTime(on(day, 9));
+    vi.setSystemTime(on(day, 22));
     await client.day(localDay(on(day, 9)));
     const { doses } = await client.history(localDay(on(day, 9)));
     const due = doses.filter(({ medicineId }) => medicineId === losartana.id).slice(0, left);
@@ -60,7 +60,7 @@ async function takeDoses(client: LocalCapshugClient, count: number) {
       });
     }
   }
-  vi.setSystemTime(on(4, 20));
+  vi.setSystemTime(on(4, 23));
 }
 
 function written(facts: readonly ChapterFact[]) {

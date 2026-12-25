@@ -3,6 +3,7 @@ import type { RhythmProfile } from "@capshug/contracts";
 import { calendarDay } from "@capshug/i18n/dates";
 import { useRouter } from "expo-router";
 import { Pressable, View } from "react-native";
+import { localDate } from "../../ui/dates.ts";
 import { Icon, Text, useLanguage } from "../../ui/index.ts";
 import { dosesCount } from "../rhythm-chapter/wording.ts";
 import { Section } from "../today/dose-line.tsx";
@@ -15,7 +16,11 @@ export function Habits() {
     <Section title={t("rhythm.habits")}>
       <Progress profile={profile.data} />
       {profile.data.chapters.map(({ milestone, unlockedAt }) => (
-        <ChapterRow key={milestone} milestone={milestone} unlockedOn={unlockedAt.slice(0, 10)} />
+        <ChapterRow
+          key={milestone}
+          milestone={milestone}
+          unlockedOn={localDate(Date.parse(unlockedAt))}
+        />
       ))}
     </Section>
   );
