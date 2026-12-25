@@ -26,6 +26,7 @@ import {
 } from "../../ui/dialog.tsx";
 import { XIcon } from "../../ui/icons.ts";
 import { Button, hasError, IconButton, TextField } from "@quintal/ui/web";
+import { FailureNote } from "../failure-note.tsx";
 
 export function Members({
   list,
@@ -169,11 +170,7 @@ function MemberRow({ list, member }: { list: ListDetail; member: Member }) {
           </IconButton>
         ) : null}
       </div>
-      {removal.isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t(saveFailure(removal.error))}
-        </p>
-      ) : null}
+      <FailureNote failure={removal.error} />
       {removable ? (
         <Confirm
           open={removing}
@@ -217,11 +214,7 @@ function PendingRow({ listId, invitation }: { listId: string; invitation: Invita
           <XIcon />
         </IconButton>
       </div>
-      {cancellation.isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t(saveFailure(cancellation.error))}
-        </p>
-      ) : null}
+      <FailureNote failure={cancellation.error} />
     </li>
   );
 }
@@ -240,11 +233,7 @@ function StopSharing({ list }: { list: ListDetail }) {
         cancel={t("list.cancel")}
         onConfirm={() => stop.mutateAsync(list.id).catch(() => undefined)}
       />
-      {stop.isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t(saveFailure(stop.error))}
-        </p>
-      ) : null}
+      <FailureNote failure={stop.error} />
     </>
   );
 }
@@ -279,11 +268,7 @@ export function LeaveList({
           if (left) await navigate({ to: "/", ignoreBlocker: true });
         }}
       />
-      {leaving.isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t(saveFailure(leaving.error))}
-        </p>
-      ) : null}
+      <FailureNote failure={leaving.error} />
     </>
   );
 }

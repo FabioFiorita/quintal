@@ -1,9 +1,17 @@
 import { z } from "zod";
 import { deviceIdSchema } from "@quintal/api/contracts";
+import { spaced } from "@quintal/api/contracts/rules";
 import { text, timeZoneSchema } from "../medicines/schemas.ts";
 import { limits } from "../medicines/values.pure.ts";
 
 const personName = text(limits.personNameLength).describe("What the account holder calls them.");
+
+export function personNameProblem(name: string) {
+  const { length } = spaced(name);
+  if (length === 0) return { kind: "missingName" } as const;
+  const max = limits.personNameLength;
+  return length > max ? ({ kind: "tooLong", max } as const) : null;
+}
 
 export const personSchema = z.object({
   id: z.uuid(),

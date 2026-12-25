@@ -80,13 +80,13 @@ test("the first medicine of someone else is made for that person, added once eve
 test("an account that already has that person and takes the same medicine gets it for the person, not a second one of them", async () => {
   const { client, device } = setup();
   client.subscribe();
-  const known = await client.createPerson({ id: crypto.randomUUID(), name: "mom" });
+  const known = await client.createPerson({ id: crypto.randomUUID(), name: "ana maria" });
   await client.createMedicine({
     ...losartana,
     id: "00000000-0000-4000-8000-0000000000c1",
     schedules: [{ ...losartana.schedules[0]!, id: "00000000-0000-4000-8000-0000000000c2" }],
   });
-  await device.save({ ...losartana, person: mother });
+  await device.save({ ...losartana, person: { ...mother, name: "Ana  Maria" } });
   const made = await makeSavedFirstMedicine(client, device, "2026-12-08");
   expect(made?.personId).toBe(known.id);
   expect(await client.people()).toHaveLength(2);

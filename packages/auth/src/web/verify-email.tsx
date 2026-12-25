@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
 import { useVerifyEmail, type SessionCheck } from "../client/verify-email.ts";
 import type { AccountPages } from "./pages.ts";
-import { FormProblem } from "./problem.tsx";
+import { FormProblem } from "@quintal/ui/web";
 
 export interface VerifyEmailScreenProps {
   pages: Pick<AccountPages, "product" | "Page">;

@@ -11,7 +11,6 @@ import { itemKinds, limits, stages, type Item, type ListDetail } from "@tastik/c
 import { useForm, useSelector } from "@tanstack/react-form";
 import { useRef, useState } from "react";
 import { useLanguage } from "../../language.tsx";
-import { saveFailure } from "../saving.ts";
 import { changesFrom, draftOf, parseNewItem, type Draft } from "./item-draft.ts";
 import { NewTagField } from "./new-tag-field.tsx";
 import { useDeleteWithUndo } from "./undo.tsx";
@@ -23,10 +22,11 @@ import { RadioChoice } from "../../ui/radio-choice.tsx";
 import { useShortcut } from "../../ui/shortcuts.ts";
 import { Confirm } from "../../ui/confirm.tsx";
 import { CopyIcon, Trash2Icon } from "../../ui/icons.ts";
-import { Button, fieldErrors, hasError, IconButton, TextField } from "@quintal/ui/web";
+import { Button, fieldErrors, hasError, IconButton, TextField, FormProblem } from "@quintal/ui/web";
 import { DialogFooter } from "../../ui/dialog.tsx";
 import { Field, FieldLabel } from "@quintal/ui/shadcn/field";
 import { Textarea } from "@quintal/ui/shadcn/textarea";
+import { FailureNote } from "../failure-note.tsx";
 import { SwitchField } from "../../ui/switch-field.tsx";
 import { useUnsaved, type SetUnsaved } from "../../ui/hooks/unsaved.ts";
 
@@ -72,11 +72,7 @@ export function ItemForm(props: ItemFormProps) {
       }}
       className="grid gap-5"
     >
-      {changedElsewhere ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t("list.itemChanged")}
-        </p>
-      ) : null}
+      {changedElsewhere ? <FormProblem message={t("list.itemChanged")} /> : null}
       <form.Field name="name">
         {(field) => (
           <TextField
@@ -143,11 +139,7 @@ export function ItemForm(props: ItemFormProps) {
           onCheckedChange={onAnotherChange}
         />
       ) : null}
-      {failure && !changedElsewhere ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t(saveFailure(failure))}
-        </p>
-      ) : null}
+      <FailureNote failure={changedElsewhere ? null : failure} />
       <DialogFooter className="flex-row items-center">
         {item === undefined ? null : (
           <CopyOrDelete
@@ -307,11 +299,7 @@ function KindFields({ form }: { form: ItemFormApi }) {
           </>
         )}
       </div>
-      {invalidNumber ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t("error.invalidNumber")}
-        </p>
-      ) : null}
+      {invalidNumber ? <FormProblem message={t("error.invalidNumber")} /> : null}
     </>
   );
 }

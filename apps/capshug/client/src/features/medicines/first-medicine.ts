@@ -8,6 +8,7 @@ import {
 } from "@capshug/contracts";
 import { startCachedChange, type KeptOnDevice } from "@quintal/api/client";
 import { queryOptions, type QueryClient } from "@tanstack/react-query";
+import { spaced } from "@quintal/api/contracts/rules";
 import type { CapshugClient } from "../../client.ts";
 import { refusedWith } from "../../product.ts";
 import { peopleKey } from "../people/keys.ts";
@@ -40,7 +41,7 @@ const isNeverMade = (error: unknown) =>
     ...scheduleErrorCodes,
   );
 
-const nameKey = (name: string) => name.trim().toLocaleLowerCase();
+const nameKey = (name: string) => spaced(name).toLocaleLowerCase();
 
 async function ownerOf(client: CapshugClient, person: CreatePerson | undefined) {
   const people = await client.people();

@@ -5,9 +5,9 @@ import { useState } from "react";
 import { useIntegrations } from "../../integrations/index.tsx";
 import { useLanguage } from "../../language.tsx";
 import { Confirm } from "../../ui/confirm.tsx";
-import { saveFailure } from "../saving.ts";
-import { Alert, AlertAction, AlertDescription } from "@quintal/ui/shadcn/alert";
 import { Button } from "@quintal/ui/web";
+import { RetryNote } from "../../retry-note.tsx";
+import { FailureNote } from "../failure-note.tsx";
 
 export function ConnectedAssistants() {
   const { t } = useLanguage();
@@ -22,14 +22,7 @@ export function ConnectedAssistants() {
     );
   } else if (assistants.data === undefined) {
     content = (
-      <Alert variant="destructive">
-        <AlertDescription>{t("assistants.loadFailure")}</AlertDescription>
-        <AlertAction>
-          <Button size="sm" type="button" onClick={() => void assistants.refetch()}>
-            {t("app.retry")}
-          </Button>
-        </AlertAction>
-      </Alert>
+      <RetryNote message={t("assistants.loadFailure")} onRetry={() => void assistants.refetch()} />
     );
   } else if (assistants.data.length === 0) {
     content = <p className="text-sm text-muted-foreground">{t("assistants.empty")}</p>;
@@ -81,11 +74,7 @@ function AssistantRow({ assistant }: { assistant: ConnectedAssistant }) {
           {t("assistants.disconnect")}
         </Button>
       </div>
-      {disconnection.isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t(saveFailure(disconnection.error))}
-        </p>
-      ) : null}
+      <FailureNote failure={disconnection.error} />
       <Confirm
         open={confirming}
         onOpenChange={setConfirming}

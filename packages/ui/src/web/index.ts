@@ -5,6 +5,7 @@ export { useWhenReady } from "../ui/hooks/use-when-ready.ts";
 export { Button } from "./button.tsx";
 export { CopyField } from "./copy-field.tsx";
 export { fieldErrors, hasError } from "./form.ts";
+export { FormProblem } from "./form-problem.tsx";
 export { IconButton } from "./icon-button.tsx";
 export { BackButton, StepHeading, StepRow } from "./step.tsx";
 export { TextField } from "./text-field.tsx";

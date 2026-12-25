@@ -1,5 +1,5 @@
 import { deviceName } from "@quintal/auth/client";
-import { Button } from "@quintal/ui/web";
+import { Button, FormProblem } from "@quintal/ui/web";
 import { useSignOutDevice, useSignOutOtherDevices, useSignedInDevices } from "@tastik/client";
 import { useLanguage } from "../../language.tsx";
 import { Confirm } from "../../ui/confirm.tsx";
@@ -82,11 +82,7 @@ export function SignedInDevices() {
           />
         </SettingsBlock>
       ) : null}
-      {failed ? (
-        <p role="alert" className="px-4 py-3.5 text-sm text-destructive">
-          {t("devices.signOutFailed")}
-        </p>
-      ) : null}
+      {failed ? <FormProblem message={t("devices.signOutFailed")} className="px-4 py-3.5" /> : null}
     </SettingsSection>
   );
 }
