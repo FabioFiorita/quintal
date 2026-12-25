@@ -211,6 +211,7 @@ describe("Capshug's first run on the phone", () => {
     await expect
       .element(page.getByRole("progressbar"))
       .toHaveAttribute("aria-valuetext", "Step 12 of 12");
+    await expect.element(button("Settings")).toBeVisible();
     await page.getByRole("button", { name: "$19.99 a year, first week free" }).click();
     await expect.poll(async () => (await client.subscription()).active).toBe(true);
     expect(await onboarding.saved()).toBeNull();

@@ -46,16 +46,17 @@ export function phoneOnboarding({
     return <PaywallScreen accountHeader={false} onSubscribed={complete} />;
   }
 
-  return function PhoneOnboarding<const Of extends Flow>(
-    props: { flow: Of; settings?: ReactNode } & Omit<OnboardingFlowProps<Of>, DoneHere>,
-  ) {
+  return function PhoneOnboarding<const Of extends Flow>({
+    settings = <AccountButton />,
+    ...props
+  }: { flow: Of; settings?: ReactNode } & Omit<OnboardingFlowProps<Of>, DoneHere | "settings">) {
     const { analytics, onboarding } = useSharedIntegrations();
     const router = useRouter();
     const { ready, signsIn } = useEntry();
     return (
       <OnboardingFlow
-        settings={<AccountButton />}
         {...props}
+        settings={settings}
         Account={Account}
         Confirm={VerifyEmailScreen}
         confirming={!signsIn && !ready}
