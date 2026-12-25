@@ -175,7 +175,7 @@ New customers need a subscription. The yearly plan offers a free week to eligibl
 
 ### ADD-4 Several medicines at once
 
-- Does: A prescription photo or a message that names several medicines gives one draft per medicine. After a photo the user confirms them one by one or all together. The chat shows a card for each, with Edit and a way to remove it, and one button confirms the rest; it doesn't ask how many are left.
+- Does: A prescription photo or a message that names several medicines gives one draft per medicine. After a photo the user confirms them one by one or all together. A complete one is closed and says its strength, amount, days, times, breaks and last day, as the chat's cards do. The chat shows a card for each, with Edit and a way to remove it, and one button confirms the rest; it doesn't ask how many are left.
 - Surfaces: ios, server
 - Check: phone: a three-medicine prescription fixture → three drafts → Confirm all → three medicines with their times. In the chat, a message with three → three cards → remove one → Confirm both → two medicines.
 
