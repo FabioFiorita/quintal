@@ -28,11 +28,36 @@ import { iosReleaseBuild, iosUpdateProblems } from "./ios-update.ts";
 
 export interface PhoneRelease {
   readonly mobile: URL;
-  readonly env: Readonly<Record<string, string>>;
-  readonly includes: readonly string[];
-  readonly excludes: readonly string[];
   readonly config: LaunchConfig;
+  /** The app's own files that must reach a store build, named by how their paths end. */
+  readonly includes: readonly string[];
 }
+
+const inEveryRelease = [
+  "node_modules/posthog-react-native/dist/posthog-rn.js",
+  "apple/src/mobile/native.ts",
+  "auth/src/client/adapters/http.ts",
+  "import/src/device/mobile.ts",
+  "integrations/src/error-reporting/reports.ts",
+  "integrations/src/haptics/mobile.ts",
+  "integrations/src/mobile/error-reporting.ts",
+  "integrations/src/mobile/posthog.ts",
+  "integrations/src/review/mobile.ts",
+  "integrations/src/speech/mobile.ts",
+  "onboarding/src/client/device.ts",
+  "subscriptions/src/mobile/purchases/revenuecat.ts",
+];
+
+/** The local adapters, samples and developer pages, and the server's rules the local adapters run. */
+export const developmentFiles = [
+  "development*.ts",
+  "dev-tools.tsx",
+  "domain.ts",
+  "fixtures.ts",
+  "local.ts",
+  "local.tsx",
+  "local-*.ts",
+];
 
 const platforms = [
   { name: "ios", label: "iOS" },
@@ -51,44 +76,26 @@ function bundledSources(output: string, platform: Platform["name"]) {
   });
 }
 
-function endsWithName(paths: readonly string[], name: string) {
-  return paths.some((path) => path.endsWith(name));
-}
-
-export function unknownExcludes(excludes: readonly string[], files: readonly string[]) {
-  return excludes
-    .filter((name) => !endsWithName(files, name))
-    .map(
-      (name) =>
-        `The release check excludes ${name}, but no file in this product or packages/ ends with it, so it guards nothing. Name the file as it is on disk, extension included.`,
-    );
-}
-
-function productAndPackageFiles(mobile: URL) {
-  const root = fileURLToPath(new URL("../../../", mobile));
-  const product = relative(root, fileURLToPath(new URL("../", mobile)));
-  return execFileSync(
-    "git",
-    ["ls-files", "--cached", "--others", "--exclude-standard", "--", product, "packages"],
-    { cwd: root, encoding: "utf8" },
-  )
-    .split("\n")
-    .filter(Boolean);
+function isDevelopmentFile(path: string) {
+  return (
+    !path.includes("node_modules/") &&
+    developmentFiles.some((name) => posix.matchesGlob(posix.basename(path), name))
+  );
 }
 
 export function releaseProblems(
   sources: readonly string[],
-  { includes, excludes }: Pick<PhoneRelease, "includes" | "excludes">,
+  includes: readonly string[],
   platform: Platform["label"],
 ) {
   if (sources.length === 0) return [`The ${platform} export wrote no source map to check.`];
   return [
     ...includes
-      .filter((name) => !endsWithName(sources, name))
+      .filter((name) => !sources.some((path) => path.endsWith(name)))
       .map((name) => `The ${platform} release bundle is missing ${name}.`),
-    ...excludes
-      .filter((name) => endsWithName(sources, name))
-      .map((name) => `The ${platform} release bundle includes development code from ${name}.`),
+    ...sources
+      .filter(isDevelopmentFile)
+      .map((path) => `The ${platform} release bundle includes development code from ${path}.`),
   ];
 }
 
@@ -211,7 +218,16 @@ export function unhashedNativeSources(
   ];
 }
 
-function checkFingerprint({ mobile, env }: Pick<PhoneRelease, "mobile" | "env">) {
+function releaseEnv(mobile: URL) {
+  const app = phoneApp(mobile);
+  return {
+    EXPO_PUBLIC_POSTHOG_KEY: "phc_bundle_contract_test",
+    EXPO_PUBLIC_REVENUECAT_KEY: "test_bundle_contract",
+    [`EXPO_PUBLIC_${app.toUpperCase()}_SERVER`]: `https://${app}.invalid`,
+  };
+}
+
+function checkFingerprint(mobile: URL) {
   const root = fileURLToPath(new URL("../../../", mobile));
   // Updates ship to iOS only (tooling/release/ota.ts), and both platforms load the same config.
   const output = execFileSync(
@@ -221,7 +237,7 @@ function checkFingerprint({ mobile, env }: Pick<PhoneRelease, "mobile" | "env">)
       cwd: mobile,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "inherit"],
-      env: { ...process.env, EXPO_NO_TELEMETRY: "1", ...env },
+      env: { ...process.env, EXPO_NO_TELEMETRY: "1", ...releaseEnv(mobile) },
     },
   );
   const { fingerprintSources } = JSON.parse(output) as {
@@ -266,8 +282,7 @@ export function checkPhoneRelease(release: PhoneRelease) {
       phoneApp(release.mobile),
       iosReleaseBuild(phoneApp(release.mobile), release.mobile),
     ),
-    ...checkFingerprint(release),
-    ...unknownExcludes(release.excludes, productAndPackageFiles(release.mobile)),
+    ...checkFingerprint(release.mobile),
     ...podsInsideTargets(targetFiles(release.mobile)),
   ];
   if (before.length) throw new Error(before.join("\n"));
@@ -297,14 +312,21 @@ export function checkPhoneRelease(release: PhoneRelease) {
           EXPO_NO_DOTENV: "1",
           EXPO_NO_TELEMETRY: "1",
           EXPO_OFFLINE: "1",
-          ...release.env,
+          ...releaseEnv(release.mobile),
         },
       },
     );
     const problems = platforms.flatMap(({ name, label }) =>
-      releaseProblems(bundledSources(output, name), release, label),
+      releaseProblems(
+        bundledSources(output, name),
+        [...inEveryRelease, ...release.includes],
+        label,
+      ),
     );
     if (problems.length) throw new Error(problems.join("\n"));
+    console.log(
+      `Verified that the iOS and Android release bundles include ${[...inEveryRelease, ...release.includes].join(", ")}, and no development file; that the preview and production profiles and launch colours are right; that the native fingerprint covers no app code, contracts, wording or version number; and that every iOS build profile declares the entitlements tooling/release/apple-app-ids.ts lists.`,
+    );
   } finally {
     rmSync(output, { recursive: true, force: true });
   }

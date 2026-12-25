@@ -12,5 +12,5 @@ export type {
   SharedSessionOptions,
   SharedSessionStore,
 } from "./session.ts";
-export { phrasesInSwift, shortcutPhrases, widgetStrings } from "./strings.ts";
+export { shortcutPhrases, widgetStrings } from "./strings.ts";
 export type { SavedSnapshot, WidgetShelf } from "./widgets.ts";

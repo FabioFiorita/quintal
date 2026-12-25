@@ -1,45 +1,42 @@
+import { execFileSync } from "node:child_process";
+import { posix } from "node:path";
 import { expect, test } from "vitest";
 import {
   appleTargetSources,
+  developmentFiles,
   fingerprintProblems,
   podPaths,
   releaseProblems,
   unhashedNativeSources,
-  unknownExcludes,
 } from "./phone-release.ts";
-
-const tastik = {
-  includes: ["client/src/features/lists/adapters/http.ts"],
-  excludes: ["client/src/features/lists/adapters/local.ts"],
-};
 
 test("names a missing server client and a bundled local adapter for the platform", () => {
   expect(
     releaseProblems(
-      ["../../apps/tastik/client/src/features/lists/adapters/local.ts"],
-      tastik,
+      [
+        "../../apps/tastik/client/src/features/lists/adapters/local.ts",
+        "../../packages/i18n/src/locales.ts",
+        "../../node_modules/a-library/src/local.ts",
+      ],
+      ["client/src/features/lists/adapters/http.ts"],
       "iOS",
     ),
   ).toEqual([
     "The iOS release bundle is missing client/src/features/lists/adapters/http.ts.",
-    "The iOS release bundle includes development code from client/src/features/lists/adapters/local.ts.",
+    "The iOS release bundle includes development code from ../../apps/tastik/client/src/features/lists/adapters/local.ts.",
   ]);
 });
 
-test("refuses an excluded path that matches no file, so a wrong extension can't switch a guard off", () => {
-  const files = [
-    "apps/tastik/mobile/src/integrations/purchases/local.tsx",
-    "packages/integrations/src/analytics/local.ts",
-  ];
+test("every name kept out of a release is a file's name, so a rename can't switch a guard off", () => {
+  const files = execFileSync("git", ["ls-files", "--", "../apps", "../packages"], {
+    cwd: new URL("../", import.meta.url),
+    encoding: "utf8",
+  })
+    .split("\n")
+    .map((path) => posix.basename(path));
   expect(
-    unknownExcludes(
-      ["mobile/src/integrations/purchases/local.ts", "integrations/src/analytics/local.ts"],
-      files,
-    ),
-  ).toEqual([
-    "The release check excludes mobile/src/integrations/purchases/local.ts, but no file in this product or packages/ ends with it, so it guards nothing. Name the file as it is on disk, extension included.",
-  ]);
-  expect(unknownExcludes(["mobile/src/integrations/purchases/local.tsx"], files)).toEqual([]);
+    developmentFiles.filter((name) => !files.some((file) => posix.matchesGlob(file, name))),
+  ).toEqual([]);
 });
 
 const expoConfig = { type: "contents", id: "expoConfig", reasons: ["expoConfig"] };

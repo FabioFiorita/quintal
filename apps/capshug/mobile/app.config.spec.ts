@@ -1,69 +1,33 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { wording } from "@capshug/i18n";
-import { phrasesInSwift, shortcutPhrases, widgetStrings } from "@quintal/apple";
+import { shortcutPhrases, widgetStrings } from "@quintal/apple";
 import { expect, test } from "vitest";
-import {
-  introspectExpoConfig,
-  permissionReasons,
-  untranslatedPermissionReasons,
-} from "../../../tooling/checks/ios-permission-reasons.ts";
+import { phoneConfigTests, pluginOptions } from "../../../tooling/checks/phone-config-testing.ts";
 import { mobileTokens } from "../../../tooling/lint/mobile-tokens.ts";
-import { appleAppIds as appleRegistrations } from "../../../tooling/release/apple-app-ids.ts";
 import { appGroup } from "./identity.ts";
 import { alarmTint } from "./src/integrations/alarms/tint.ts";
 import config from "./app.config.ts";
 import { appShortcuts } from "./src/features/widgets/shortcuts.ts";
 import { sessionKey } from "./src/session-key.ts";
 
-function pluginOptions(name: string) {
-  const plugin = config.plugins?.find((entry) => Array.isArray(entry) && entry[0] === name);
-  if (!Array.isArray(plugin)) throw new Error(`app.config.ts has no ${name} plugin.`);
-  return plugin[1] as Record<string, unknown>;
-}
+phoneConfigTests({
+  app: "capshug",
+  mobile: new URL("./", import.meta.url),
+  config,
+  strings: {
+    "Localizable.xcstrings": widgetStrings(wording),
+    "AppShortcuts.xcstrings": shortcutPhrases(wording),
+  },
+  shortcuts: appShortcuts,
+});
 
 test("REM-6: the phone wakes for a silent push, so a reminder taken elsewhere goes away", () => {
-  expect(pluginOptions("expo-notifications")).toEqual({
+  expect(pluginOptions(config, "expo-notifications")).toEqual({
     enableBackgroundRemoteNotifications: true,
   });
 });
 
-test("an iPhone in Brazilian Portuguese asks for every permission in Portuguese, and one in English asks in English", () => {
-  const introspected = introspectExpoConfig(new URL("./", import.meta.url));
-  expect(Object.keys(permissionReasons(introspected.ios?.infoPlist))).toContain(
-    "NSCameraUsageDescription",
-  );
-  expect(untranslatedPermissionReasons(introspected, "pt-BR")).toEqual([]);
-  expect(introspected.ios?.infoPlist).toMatchObject({
-    CFBundleAllowMixedLocalizations: true,
-    CFBundleLocalizations: ["en", "pt-BR"],
-  });
-});
-
-test("the native app can sign in with Apple and return from Google's sign-in", () => {
-  expect(config.plugins).toContain("expo-apple-authentication");
-  expect(pluginOptions("@react-native-google-signin/google-signin").iosUrlScheme).toMatch(
-    /^com\.googleusercontent\.apps\.[\w-]+$/,
-  );
-});
-
-test("SYS-1: the Next medicine widget takes the old widget's bundle ID and shares the app's App Group, session and wording", async () => {
-  const target = JSON.parse(
-    readFileSync(new URL("./targets/widget/expo-target.config.json", import.meta.url), "utf8"),
-  ) as { type: string; bundleIdentifier: string; entitlements: Record<string, unknown> };
-  expect(config.plugins).toContain("@bacons/apple-targets");
-  expect(target.type).toBe("widget");
-  expect(
-    appleRegistrations.capshug.extensions.map(({ bundleIdentifier }) => bundleIdentifier),
-    "The widget builds under the old widget extension's registered ID",
-  ).toEqual([`${config.ios?.bundleIdentifier}${target.bundleIdentifier}`]);
-  expect(
-    target.entitlements,
-    "With no App Groups of its own, the widget gets the app's, so the two read one folder",
-  ).toEqual({});
-  expect(
-    config.ios?.entitlements,
-    "The session moves out of the app's default keychain group, its app ID; a keychain-access-groups entitlement would change that group and leave the old session behind",
-  ).not.toHaveProperty("keychain-access-groups");
+test("SYS-1: the Next medicine widget reads the app's App Group and session, and wears its colours", async () => {
   const swift = readFileSync(
     new URL("./targets/widget/_shared/Capshug.swift", import.meta.url),
     "utf8",
@@ -112,27 +76,6 @@ test("SYS-1: the Next medicine widget takes the old widget's bundle ID and share
     (luminance(alarmTint) + 0.05) / 0.05,
     "The alarm's tint must read on the Dynamic Island's black at 4.5:1 or more",
   ).toBeGreaterThanOrEqual(4.5);
-  expect(
-    readFileSync(
-      new URL("./targets/widget/_shared/Localizable.xcstrings", import.meta.url),
-      "utf8",
-    ),
-    "Run pnpm --filter @capshug/mobile widget:strings after changing the widget's or Siri's wording. It lives in _shared, so the intents the app runs for Siri find it too",
-  ).toBe(widgetStrings(wording));
-});
-
-test("SYS-4: Siri's phrases are the wording's, and the app can have Siri read the medicines again", () => {
-  const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
-  expect(
-    read("./targets/widget/_shared/AppShortcuts.xcstrings"),
-    "Run pnpm --filter @capshug/mobile widget:strings after changing a shortcut.* phrase",
-  ).toBe(shortcutPhrases(wording));
-  const siri = read("./targets/widget/_shared/Siri.swift");
-  expect(
-    phrasesInSwift(siri),
-    "Each App Shortcut phrase in Siri.swift is an English shortcut.* phrase from @capshug/i18n, so Siri finds its Portuguese",
-  ).toEqual(Object.keys(JSON.parse(shortcutPhrases(wording)).strings).sort());
-  expect(siri).toContain(`@objc(${appShortcuts})`);
 });
 
 test("SYS-8: a medicine tapped in Spotlight opens Capshug on its page through the app's router", () => {
@@ -141,15 +84,6 @@ test("SYS-8: a medicine tapped in Spotlight opens Capshug on its page through th
     read("./targets/widget/_shared/MedicineEntity.swift"),
     "OpenMedicineIntent hands /medicines/<id> to the app's router with RequestedPages from @quintal/apple",
   ).toContain('RequestedPages.open("/medicines/\\(target.id)")');
-  const targets = readdirSync(new URL("./targets/widget/", import.meta.url), { recursive: true })
-    .map(String)
-    .filter((file) => file.endsWith(".swift"));
-  for (const file of targets) {
-    expect(
-      read(`./targets/widget/${file}`),
-      `${file}: iOS refuses OpenURLIntent with the app's own scheme ("launch is prohibited"); open a page with RequestedPages.open from @quintal/apple instead`,
-    ).not.toContain("OpenURLIntent");
-  }
   expect(
     existsSync(new URL("./src/app/(tabs)/(medicines)/medicines/[medicineId].tsx", import.meta.url)),
     "Spotlight opens /medicines/<id>; keep the medicine page at that route or change OpenMedicineIntent with it",
