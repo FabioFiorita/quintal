@@ -1,13 +1,11 @@
 "use client";
 
-import { around } from "@quintal/landing/contracts";
 import { ChoiceChips, type Choice } from "@quintal/landing/web";
 import { isDone, limits } from "@tastik/contracts";
-import { translator, type Locale, itemPrices, numbers } from "@tastik/i18n";
+import { translator, type Locale, itemPrices } from "@tastik/i18n";
 import { AmountInput } from "@tastik/web/amount-input";
 import { BoardCard } from "@tastik/web/board";
 import { ListTotal } from "@tastik/web/list-total";
-import { RollingNumber } from "@tastik/web/rolling-number";
 import { StageBoard } from "@tastik/web/stage-board";
 import { StageCircle } from "@tastik/web/stage-circle";
 import { Stepper } from "@tastik/web/stepper";
@@ -24,6 +22,7 @@ import {
   ShoppingCartIcon,
   SquareKanbanIcon,
 } from "../../ui/icons.ts";
+import { Progress } from "../../ui/progress.tsx";
 import { analytics } from "../../integrations/startup.ts";
 import { choiceKinds, examples, listChoices, type ListChoice } from "./examples.ts";
 import {
@@ -38,8 +37,6 @@ import {
   type Item,
   type List,
 } from "./list.ts";
-
-const doneMarker = "\u2060\u2063\u2060";
 
 const rowDelays = [
   "[animation-delay:0ms]",
@@ -70,12 +67,6 @@ export function TryAList({ locale }: { locale: Locale }) {
   const [draft, setDraft] = useState("");
   const [fresh, setFresh] = useState<string>();
   const list = lists[choice];
-  const done = progress(list);
-  const number = numbers(locale);
-  const progressParts = around(
-    t("try.progress", { done: doneMarker, total: done.total }),
-    doneMarker,
-  );
 
   function change(next: List) {
     setLists((current) => ({ ...current, [choice]: next }));
@@ -166,15 +157,7 @@ export function TryAList({ locale }: { locale: Locale }) {
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm text-muted-foreground">
               <p>{t(`try.kind.${list.type}`)}</p>
               <p aria-live="polite">
-                {progressParts ? (
-                  <>
-                    {progressParts[0]}
-                    <RollingNumber value={done.done} text={number(done.done)} />
-                    {progressParts[1]}
-                  </>
-                ) : (
-                  t("try.progress", done)
-                )}
+                <Progress locale={locale} {...progress(list)} />
               </p>
             </div>
           </header>
