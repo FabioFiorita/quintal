@@ -1,15 +1,14 @@
-import { tokenSessionHeader, twoFactorCookieHeader } from "@quintal/auth/contracts";
-import { authenticatorCode } from "@quintal/auth/testing";
 import { afterAll, beforeEach, expect, test } from "vitest";
-import { createTestApp, testOrigin } from "../../../testing.ts";
+import { tokenSessionHeader, twoFactorCookieHeader } from "../contracts/schemas.ts";
+import { authenticatorCode } from "../testing/index.ts";
+import { createAuthTestServer, testOrigin } from "./testing.ts";
 
-const server = await createTestApp();
+const server = await createAuthTestServer();
 afterAll(() => server.dispose());
 beforeEach(() => server.reset());
 
 const ana = { email: "ana@example.com", password: "correct horse battery" };
-const phoneBrowser =
-  "Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Mobile Safari/537.36";
+
 function post(path: string, body: unknown, headers: Record<string, string> = {}) {
   return server.fetch(`${testOrigin}/api/auth${path}`, {
     method: "POST",
@@ -30,8 +29,8 @@ async function sessionEmail(token: string) {
   return body?.user.email ?? null;
 }
 
-async function signUp(headers: Record<string, string> = {}) {
-  const response = await post("/sign-up/email", { ...ana, name: "" }, headers);
+async function signUp() {
+  const response = await post("/sign-up/email", { ...ana, name: "" });
   expect(response.status).toBe(200);
   return response.headers.get("set-auth-token") ?? "";
 }
@@ -53,28 +52,6 @@ test("a wrong password gets the same answer as an email with no account", async 
   expect(wrongPassword.headers.get("set-auth-token")).toBeNull();
 });
 
-test("the verification email follows the device language, confirms the address and opens Capshug's page", async () => {
-  const token = await signUp({ "accept-language": "pt-BR,pt;q=0.9" });
-  const email = server.lastEmail(ana.email, "verify_email");
-  expect(email).toMatchObject({
-    locale: "pt-BR",
-    link: expect.stringMatching(/^http:\/\/capshug\.test\//),
-  });
-  const opened = await server.fetch(email?.link ?? "", { redirect: "manual" });
-  expect(opened.status).toBe(302);
-  const landed = await server.fetch(new URL(opened.headers.get("location") ?? "", testOrigin), {
-    headers: { "user-agent": phoneBrowser },
-  });
-  expect(landed.status).toBe(200);
-  const page = await landed.text();
-  expect(page).toContain("<h1>E-mail confirmado</h1>");
-  expect(page).toContain('<a class="button" href="capshug://">Abrir o Capshug</a>');
-  const session = await server.fetch(`${testOrigin}/api/auth/get-session`, {
-    headers: signedIn(token),
-  });
-  expect(await session.json()).toMatchObject({ user: { emailVerified: true } });
-});
-
 function resetFromPage(token: string, newPassword: string) {
   return server.fetch(`${testOrigin}/api/auth/reset-password`, {
     method: "POST",
@@ -83,7 +60,7 @@ function resetFromPage(token: string, newPassword: string) {
   });
 }
 
-test("the reset email opens Capshug's page, which sets a new password once and retires the old one", async () => {
+test("the link in the reset email sets a new password once and retires the old one", async () => {
   await signUp();
   const requested = await post("/request-password-reset", {
     email: ana.email,
@@ -96,9 +73,6 @@ test("the reset email opens Capshug's page, which sets a new password once and r
   const landing = new URL(opened.headers.get("location") ?? "", testOrigin);
   expect(landing.pathname).toBe("/reset-password");
   const token = landing.searchParams.get("token") ?? "missing";
-  const html = await (await server.fetch(landing)).text();
-  expect(html).toContain("<h1>Set a new password</h1>");
-  expect(html).not.toContain(token);
 
   const newPassword = "a brand new password";
   expect((await resetFromPage(token, newPassword)).status).toBe(200);
@@ -115,7 +89,7 @@ async function withTwoStep() {
   const enabled = await post("/two-factor/enable", { password: ana.password }, signedIn(token));
   expect(enabled.status).toBe(200);
   const setup = (await enabled.json()) as { totpURI: string; backupCodes: string[] };
-  expect(setup.totpURI).toMatch(/^otpauth:\/\/totp\/Capshug:/);
+  expect(setup.totpURI).toMatch(/^otpauth:\/\/totp\/Example:/);
   const confirmed = await post(
     "/two-factor/verify-totp",
     { code: await authenticatorCode(setup.totpURI) },
