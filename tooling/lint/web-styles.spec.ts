@@ -5,17 +5,16 @@ import { describe, expect, test } from "vitest";
 import {
   importedKeyframes,
   keyframesCollisionMessage,
-  sharedSourceMessage,
   stylesheetProblems,
   templateProblems,
   webStyleMessage,
 } from "./web-styles.ts";
 import { uiMessages } from "./ui-patterns.ts";
 
-const entry = `@layer ui-sdk;
+const entry = `@import "@quintal/ui/web/base.css";
+@import "@fontsource-variable/figtree";
 
-@import "tailwindcss";
-@custom-variant dark (&:is(.dark *));
+@custom-variant print (@media print);
 
 @font-face {
   font-family: "Instrument Sans";
@@ -56,10 +55,6 @@ const entry = `@layer ui-sdk;
 }
 `;
 
-const webEntry = `${entry}
-@source "../../../../packages/*/src/web/**/*.tsx";
-`;
-
 describe("web styles", () => {
   test("reject hand-written rules in the entry, with the line and the fix", () => {
     const problems = stylesheetProblems(
@@ -86,25 +81,12 @@ describe("web styles", () => {
     expect(webStyleMessage).toMatch(/Tailwind classes and theme tokens/);
   });
 
-  test("require a web app's entry to scan the shared web screens in packages", () => {
-    const source = "../../../../packages/*/src/web/**/*.tsx";
-    expect(stylesheetProblems("apps/tastik/web/src/theme.css", webEntry)).toEqual([]);
-    expect(stylesheetProblems("apps/tastik/web/src/theme.css", entry)).toEqual([
-      { path: "apps/tastik/web/src/theme.css", line: 1, message: sharedSourceMessage(source) },
+  test("require the shared base, which scans the shared web parts", () => {
+    const tailwindAlone = entry.replace("@quintal/ui/web/base.css", "tailwindcss");
+    expect(stylesheetProblems("apps/tastik/web/src/theme.css", entry)).toEqual([]);
+    expect(stylesheetProblems("apps/tastik/web/src/theme.css", tailwindAlone)).toEqual([
+      { path: "apps/tastik/web/src/theme.css", line: 1, message: webStyleMessage },
     ]);
-    const folderOnly = entry.replace(
-      '@import "tailwindcss";',
-      '@import "tailwindcss";\n@source "../../../../packages/*/src/web";',
-    );
-    expect(stylesheetProblems("apps/tastik/web/src/theme.css", folderOnly)).toHaveLength(1);
-    expect(stylesheetProblems("apps/capshug/web/src/styles/app.css", webEntry)).toEqual([
-      {
-        path: "apps/capshug/web/src/styles/app.css",
-        line: 1,
-        message: sharedSourceMessage("../../../../../packages/*/src/web/**/*.tsx"),
-      },
-    ]);
-    expect(stylesheetProblems("apps/tastik/site/src/styles/site.css", entry)).toEqual([]);
   });
 
   test("accept a site entry that imports its product's web theme instead of Tailwind", () => {
@@ -153,7 +135,7 @@ const color = "#0f5f43";
   });
 
   test("reject an entry that defines animations without turning them off for reduced motion", () => {
-    const withoutReducedMotion = webEntry.replace(
+    const withoutReducedMotion = entry.replace(
       /\n  @media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\n  \}\n/,
       "\n",
     );
@@ -175,7 +157,7 @@ const color = "#0f5f43";
       ["exit", "tw-animate-css"],
       ["spin", "tailwindcss"],
     ]);
-    const planted = webEntry.replace(
+    const planted = entry.replace(
       "  @keyframes arrive {",
       "  @keyframes enter {\n    from { opacity: 0; }\n  }\n\n  @keyframes arrive {",
     );

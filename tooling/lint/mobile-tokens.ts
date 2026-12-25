@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { parseStylesheet, type Node, type Problem } from "./web-styles.ts";
 
 export const mobileTokenMessage =
-  "The phone app uses the web app's shadcn preset tokens with the same names and values, so both look alike and share one vocabulary. Copy the token from the web app's src/theme.css instead of adding a phone-only name or value.";
+  "The phone app uses the web app's shadcn preset tokens with the same names and values, so both look alike and share one vocabulary. Copy the token from the web app's src/theme.css, or its name from packages/ui/src/web/base.css, instead of adding a phone-only name or value.";
 
 interface Token {
   readonly value: string;
@@ -250,6 +250,7 @@ export function launchBackgroundProblems(
 
 const mobileTheme = "mobile/src/ui/theme.css";
 const webTheme = "web/src/theme.css";
+const webBase = "packages/ui/src/web/base.css";
 
 if (import.meta.main) {
   const problems = readdirSync("apps")
@@ -264,7 +265,7 @@ if (import.meta.main) {
           ? mobileTokenProblems(
               `${app}/${mobileTheme}`,
               phone,
-              readFileSync(`${app}/${webTheme}`, "utf8"),
+              [webBase, `${app}/${webTheme}`].map((path) => readFileSync(path, "utf8")).join("\n"),
             )
           : []),
       ];

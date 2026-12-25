@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, realpathSync } from "node:fs";
-import { dirname, join, relative } from "node:path/posix";
+import { dirname, join } from "node:path/posix";
 import { browserParts, webUiParts } from "./app-parts.ts";
 import {
   classProblems,
@@ -32,10 +32,10 @@ export interface Block {
 export type Node = Statement | Block;
 
 export const webStyleMessage =
-  "Style web UI with Tailwind classes and theme tokens in the markup. The only stylesheet is the app's Tailwind entry, as shadcn writes it: imports, the layer order, @theme tokens, light and dark token values, @font-face, and base rules that only @apply classes. A product's theme lives in its web app's src/theme.css, and the product's other web parts import it as @<product>/web/theme.css instead of Tailwind.";
+  "Style web UI with Tailwind classes and theme tokens in the markup. The only stylesheet is the app's Tailwind entry, as shadcn writes it: imports, the layer order, @theme tokens, light and dark token values, @font-face, and base rules that only @apply classes. It starts with the import of @quintal/ui/web/base.css, which brings Tailwind, the names of the colours and the classes of every shared web part. A product's theme lives in its web app's src/theme.css, and the product's other web parts import it as @<product>/web/theme.css instead.";
 
 const webStylePath = new RegExp(
-  `^(?:apps/[^/]+/(?:(?:${webUiParts.join("|")})/src/.*\\.css|(?:${browserParts.join("|")})/src/.*\\.astro)|packages/[^/]+/src/web/.*\\.astro)$`,
+  `^(?:apps/[^/]+/(?:(?:${webUiParts.join("|")})/src/.*\\.css|(?:${browserParts.join("|")})/src/.*\\.astro)|packages/[^/]+/src/web/.*\\.(?:astro|css))$`,
 );
 
 function isWebStylePath(path: string): boolean {
@@ -125,9 +125,14 @@ function allowedEntryNode(node: Node): boolean {
   return isTokenBlock(node);
 }
 
-function importsTailwind(path: string, nodes: Node[]) {
+const baseStyles = "packages/ui/src/web/base.css";
+
+function importsBase(path: string, nodes: Node[]) {
+  if (path === baseStyles) return true;
   const product = path.split("/")[1] ?? "";
-  const entryImport = new RegExp(`^@import\\s+["'](?:tailwindcss|@${product}/web/theme\\.css)["']`);
+  const entryImport = new RegExp(
+    `^@import\\s+["'](?:@quintal/ui/web/base\\.css|@${product}/web/theme\\.css)["']`,
+  );
   return nodes.some((node) => node.kind === "statement" && entryImport.test(node.text));
 }
 
@@ -137,27 +142,6 @@ function reducedMotionProblems(path: string, source: string): Problem[] {
   if (/motion-reduce:animate-none|prefers-reduced-motion:\s*reduce/.test(source)) return [];
   const line = source.slice(0, animation.index).split("\n").length;
   return [{ path, line, message: uiMessages.reducedMotion }];
-}
-
-export const sharedWebScreens = "packages/*/src/web/**/*.tsx";
-
-export function sharedSourceMessage(source: string) {
-  return `Add @source "${source}"; to this web app's Tailwind entry. Tailwind scans only the app's own files, so without it the shared web screens in packages/*/src/web, like @quintal/auth/web, lose the classes they use. A bare folder glob such as packages/*/src/web matches nothing.`;
-}
-
-function sharedSourceProblems(path: string, nodes: Node[]): Problem[] {
-  if (!/^apps\/[^/]+\/web\/src\//.test(path)) return [];
-  const tailwind = nodes.some(
-    (node) => node.kind === "statement" && /^@import\s+["']tailwindcss["']/.test(node.text),
-  );
-  if (!tailwind) return [];
-  const source = relative(dirname(path), sharedWebScreens);
-  const covered = nodes.some(
-    (node) =>
-      node.kind === "statement" &&
-      (node.text === `@source "${source}"` || node.text === `@source '${source}'`),
-  );
-  return covered ? [] : [{ path, line: 1, message: sharedSourceMessage(source) }];
 }
 
 export function keyframesCollisionMessage(name: string, specifier: string) {
@@ -256,9 +240,8 @@ export function stylesheetProblems(
   imported: ReadonlyMap<string, string> = new Map(),
 ): Problem[] {
   const nodes = parseStylesheet(source);
-  if (!importsTailwind(path, nodes)) return [{ path, line: 1, message: webStyleMessage }];
+  if (!importsBase(path, nodes)) return [{ path, line: 1, message: webStyleMessage }];
   return [
-    ...sharedSourceProblems(path, nodes),
     ...nodes
       .filter((node) => !allowedEntryNode(node))
       .map((node) => ({ path, line: node.line, message: webStyleMessage })),
