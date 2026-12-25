@@ -24,18 +24,8 @@ export function useDictationField({
       dictation.stop();
       return;
     }
-    const typed = text.trim();
     onStart?.();
-    let said = "";
-    dictation.start(
-      (heard) => {
-        said = typed === "" ? heard : `${typed} ${heard}`;
-        onText(said);
-      },
-      () => {
-        if (said !== "") onHeard?.(said);
-      },
-    );
+    dictation.start(text, onText, onHeard);
   }
 
   return {

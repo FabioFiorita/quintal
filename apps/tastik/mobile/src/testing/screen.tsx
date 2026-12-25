@@ -44,11 +44,7 @@ type LocalClient = ReturnType<typeof createLocalTastikClient>;
 function DecidedEntry({ children }: { children: ReactNode }) {
   const session = useSession();
   if (session.isPending) return session.fetchStatus === "paused" ? children : null;
-  return (
-    <EntryGate account={session.data?.account}>
-      {() => children}
-    </EntryGate>
-  );
+  return <EntryGate account={session.data?.account}>{() => children}</EntryGate>;
 }
 
 export function useTestScreen() {

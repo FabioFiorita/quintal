@@ -1,12 +1,7 @@
 import "../ui/theme.css";
 import { keepAppleWidgetsCurrent } from "@quintal/apple/mobile";
-import {
-  AskForReview,
-  OpenRequestedPages,
-  PhoneStack,
-  startPhone,
-  type EntryGateProps,
-} from "@quintal/phone";
+import { AskForReview, PhoneStack, type EntryGateProps } from "@quintal/phone";
+import { OpenRequestedPages, startPhone } from "@quintal/phone/start";
 import {
   isListWork,
   keepOffline,
@@ -26,7 +21,7 @@ import { createAppQueryClient } from "../features/paywall/query-client.ts";
 import { appShortcuts } from "../features/widgets/shortcuts.ts";
 import { useScreenViewed } from "../integrations/provider.ts";
 import { startIntegrations } from "../integrations/startup.ts";
-import { startClient } from "../server.ts";
+import { server } from "../server.ts";
 import { useLanguage, useSheets, useWideScreen } from "../ui/index.ts";
 
 export const unstable_settings = { anchor: "index" };
@@ -35,7 +30,7 @@ const phone = startPhone({
   product: tastik,
   translator,
   startIntegrations,
-  startClient,
+  server,
   createQueryClient: createAppQueryClient,
   keepOffline,
   UpdateRequiredScreen,
@@ -55,8 +50,14 @@ keepAppleWidgetsCurrent(
   { appGroup: appGroup.id, shortcuts: appShortcuts },
 );
 
-function organizesOneItem(params: object | undefined) {
-  return params !== undefined && "item" in params && params.item !== undefined;
+export const { ErrorBoundary } = phone;
+
+export default function RootLayout() {
+  return (
+    <phone.Root>
+      <phone.SessionGate>{(account) => <Navigator account={account} />}</phone.SessionGate>
+    </phone.Root>
+  );
 }
 
 function Navigator({ account }: Pick<EntryGateProps, "account">) {
@@ -75,66 +76,66 @@ function Navigator({ account }: Pick<EntryGateProps, "account">) {
             home="index"
             paywall={{ title: "", headerLargeTitleEnabled: false }}
           >
-        <Stack.Screen
-          name="index"
-          options={{ title: t("lists.title"), gestureEnabled: false }}
-          listeners={{ focus: viewed("lists") }}
-        />
-        <Stack.Screen
-          name="lists/[listId]/index"
-          options={{
-            title: "",
-            headerLargeTitleEnabled: false,
-            animation: wide ? "none" : "default",
-          }}
-          listeners={{ focus: viewed("list") }}
-        />
-        <Stack.Screen
-          name="search"
-          options={{ title: t("search.title"), headerLargeTitleEnabled: false }}
-          listeners={{ focus: viewed("search") }}
-        />
-        <Stack.Screen
-          name="first-list"
-          options={{ headerShown: false, title: "", headerLargeTitleEnabled: false }}
-          listeners={{
-            focus: viewed("onboarding"),
-          }}
-        />
-        <Stack.Screen
-          name="new-list"
-          options={sheet(t("lists.new"))}
-          listeners={{ focus: viewed("new-list") }}
-        />
-        <Stack.Screen
-          name="lists/[listId]/edit"
-          options={sheet(t("editList.title"))}
-          listeners={{ focus: viewed("edit-list") }}
-        />
-        <Stack.Screen
-          name="lists/[listId]/tags"
-          options={sheetOnTablet(t("tags.title"))}
-          listeners={{ focus: viewed("tags") }}
-        />
-        <Stack.Screen
-          name="lists/[listId]/members"
-          options={sheetOnTablet(t("sharing.title"))}
-          listeners={{ focus: viewed("members") }}
-        />
-        <Stack.Screen
-          name="lists/[listId]/organize"
-          options={({ route }) =>
-            organizesOneItem(route.params)
-              ? sheet(t("capture.organize"), { height: "content" })
-              : sheet(t("organize.items"))
-          }
-          listeners={{ focus: viewed("organize") }}
-        />
-        <Stack.Screen
-          name="lists/[listId]/items/[itemId]"
-          options={sheet(t("editItem.title"))}
-          listeners={{ focus: viewed("edit-item") }}
-        />
+            <Stack.Screen
+              name="index"
+              options={{ title: t("lists.title"), gestureEnabled: false }}
+              listeners={{ focus: viewed("lists") }}
+            />
+            <Stack.Screen
+              name="lists/[listId]/index"
+              options={{
+                title: "",
+                headerLargeTitleEnabled: false,
+                animation: wide ? "none" : "default",
+              }}
+              listeners={{ focus: viewed("list") }}
+            />
+            <Stack.Screen
+              name="search"
+              options={{ title: t("search.title"), headerLargeTitleEnabled: false }}
+              listeners={{ focus: viewed("search") }}
+            />
+            <Stack.Screen
+              name="first-list"
+              options={{ headerShown: false, title: "", headerLargeTitleEnabled: false }}
+              listeners={{
+                focus: viewed("onboarding"),
+              }}
+            />
+            <Stack.Screen
+              name="new-list"
+              options={sheet(t("lists.new"))}
+              listeners={{ focus: viewed("new-list") }}
+            />
+            <Stack.Screen
+              name="lists/[listId]/edit"
+              options={sheet(t("editList.title"))}
+              listeners={{ focus: viewed("edit-list") }}
+            />
+            <Stack.Screen
+              name="lists/[listId]/tags"
+              options={sheetOnTablet(t("tags.title"))}
+              listeners={{ focus: viewed("tags") }}
+            />
+            <Stack.Screen
+              name="lists/[listId]/members"
+              options={sheetOnTablet(t("sharing.title"))}
+              listeners={{ focus: viewed("members") }}
+            />
+            <Stack.Screen
+              name="lists/[listId]/organize"
+              options={({ route }) =>
+                organizesOneItem(route.params)
+                  ? sheet(t("capture.organize"), { height: "content" })
+                  : sheet(t("organize.items"))
+              }
+              listeners={{ focus: viewed("organize") }}
+            />
+            <Stack.Screen
+              name="lists/[listId]/items/[itemId]"
+              options={sheet(t("editItem.title"))}
+              listeners={{ focus: viewed("edit-item") }}
+            />
           </PhoneStack>
         </>
       )}
@@ -142,12 +143,6 @@ function Navigator({ account }: Pick<EntryGateProps, "account">) {
   );
 }
 
-export default function RootLayout() {
-  return (
-    <phone.Root>
-      <phone.SessionGate>{(account) => <Navigator account={account} />}</phone.SessionGate>
-    </phone.Root>
-  );
+function organizesOneItem(params: object | undefined) {
+  return params !== undefined && "item" in params && params.item !== undefined;
 }
-
-export const { ErrorBoundary } = phone;

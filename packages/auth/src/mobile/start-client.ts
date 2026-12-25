@@ -1,4 +1,5 @@
 import { appVersionGate, type AppVersionGate } from "@quintal/api/client";
+import type { Locale } from "@quintal/i18n/locales";
 import { randomUUID } from "expo-crypto";
 import { createURL } from "expo-linking";
 import { Platform } from "react-native";
@@ -10,15 +11,15 @@ export interface PhoneConnection {
   readonly appOrigin: string;
   readonly userAgent: string;
   readonly newId: () => string;
+  readonly language: Locale;
 }
 
-export interface StartPhoneClientOptions<Client> {
-  readonly name: string;
-  readonly server: string | undefined;
+export interface PhoneServer<Client, Integrations = unknown> {
+  readonly address: string | undefined;
   readonly version: string;
   readonly openToOldVersions: readonly string[];
-  readonly connect: (server: string, phone: PhoneConnection) => Client;
-  readonly development?: (() => Client) | undefined;
+  readonly connect: (address: string, phone: PhoneConnection, integrations: Integrations) => Client;
+  readonly development: ((language: Locale) => Client) | undefined;
 }
 
 export interface StartedPhoneClient<Client> {
@@ -28,31 +29,33 @@ export interface StartedPhoneClient<Client> {
   readonly versionGate?: AppVersionGate;
 }
 
-export function startPhoneClient<Client>({
-  name,
-  server,
-  version,
-  openToOldVersions,
-  connect,
-  development,
-}: StartPhoneClientOptions<Client>): StartedPhoneClient<Client> {
-  const address = server?.trim();
+export function startPhoneClient<Client, Integrations>(
+  name: string,
+  language: Locale,
+  server: PhoneServer<Client, Integrations>,
+  integrations: Integrations,
+): StartedPhoneClient<Client> {
+  const address = server.address?.trim();
   if (!address) {
-    if (development) return { client: development(), server: null, keepsData: false };
+    if (server.development) {
+      return { client: server.development(language), server: null, keepsData: false };
+    }
     throw new Error(
       `Set EXPO_PUBLIC_${name.toUpperCase()}_SERVER when building the ${name} app for release.`,
     );
   }
-  const versionGate = appVersionGate(version, {
-    open: [...accountRecoveryPaths, ...openToOldVersions],
+  const versionGate = appVersionGate(server.version, {
+    open: [...accountRecoveryPaths, ...server.openToOldVersions],
   });
+  const phone = {
+    fetch: versionGate.fetch,
+    appOrigin: createURL(""),
+    userAgent: phoneUserAgent(name, Platform),
+    newId: randomUUID,
+    language,
+  };
   return {
-    client: connect(address, {
-      fetch: versionGate.fetch,
-      appOrigin: createURL(""),
-      userAgent: phoneUserAgent(name, Platform),
-      newId: randomUUID,
-    }),
+    client: server.connect(address, phone, integrations),
     server: address,
     keepsData: true,
     versionGate,

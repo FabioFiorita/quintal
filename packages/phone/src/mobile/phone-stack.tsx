@@ -1,10 +1,5 @@
 import { useAccountLanguage } from "@quintal/auth/mobile";
-import {
-  KeepFirstScreenUnder,
-  paywallRoute,
-  useSheets,
-  useStackOptions,
-} from "@quintal/ui/mobile";
+import { KeepFirstScreenUnder, paywallRoute, useSheets, useStackOptions } from "@quintal/ui/mobile";
 import { Stack, type NativeStackNavigationOptions } from "expo-router";
 import type { ReactNode } from "react";
 import type { Entry } from "./entry.ts";

@@ -3,7 +3,7 @@ import { localPassword } from "@quintal/auth/client/local";
 import { Text } from "react-native";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
-import OnboardingRoute from "../../app/onboarding.tsx";
+import OnboardingRoute from "../../app/welcome.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { oldCapshugPhones } from "../import/fixtures.ts";
 import { EntryGate } from "../paywall/entry-gate.tsx";

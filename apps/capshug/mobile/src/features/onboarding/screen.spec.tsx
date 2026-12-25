@@ -7,9 +7,8 @@ import { routerNavigations, setRouterHistory } from "@quintal/mobile-testing/exp
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import AccountRoute from "../../app/account/index.tsx";
-import OnboardingRoute from "../../app/onboarding.tsx";
+import OnboardingRoute from "../../app/welcome.tsx";
 import { EntryGate } from "../paywall/entry-gate.tsx";
-import { onboardingRoute } from "./route.ts";
 import { useTestScreen } from "../../testing/screen.tsx";
 
 const flow = "capshug_first_run";
@@ -94,7 +93,7 @@ afterEach(() => {
 
 describe("Capshug's first run on the phone", () => {
   const { show } = useTestScreen();
-  beforeEach(() => setRouterHistory({ routeHeaderShown: onboardingRoute.headerShown }));
+  beforeEach(() => setRouterHistory({ routeHeaderShown: false }));
   const signedOut = {
     subscribed: false,
     before: (client: { signOut(): Promise<unknown> }) => client.signOut(),

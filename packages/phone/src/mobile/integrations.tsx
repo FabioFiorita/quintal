@@ -1,6 +1,6 @@
 import { useLocale } from "@quintal/i18n/language";
 import type { Locale } from "@quintal/i18n/locales";
-import { createContext, use, type ReactNode } from "react";
+import { createIntegrationsContext } from "@quintal/integrations/provider";
 import type { PhoneEventSchemas } from "./events.ts";
 import type { FirstRunOnPhone, PhoneIntegrations } from "./start-integrations.ts";
 
@@ -10,13 +10,10 @@ interface RecordsScreens<Screen> {
   };
 }
 
-const IntegrationsContext = createContext<unknown>(undefined);
+const { IntegrationsProvider, useIntegrations } = createIntegrationsContext<unknown>();
+export { IntegrationsProvider };
 
-function useIntegrationsOf<Integrations>() {
-  const integrations = use(IntegrationsContext);
-  if (!integrations) throw new Error("Wrap the app in IntegrationsProvider.");
-  return integrations as Integrations;
-}
+const useIntegrationsOf = <Integrations,>() => useIntegrations() as Integrations;
 
 function useScreenViewedOf<Screen>() {
   const locale = useLocale();
@@ -30,16 +27,6 @@ export const useSharedIntegrations = useIntegrationsOf<
 export const useSharedScreenViewed = useScreenViewedOf<
   PhoneEventSchemas["screen_viewed"]["shape"]["screen"]["options"][number]
 >;
-
-export function IntegrationsProvider<Integrations>({
-  integrations,
-  children,
-}: {
-  integrations: Integrations;
-  children: ReactNode;
-}) {
-  return <IntegrationsContext value={integrations}>{children}</IntegrationsContext>;
-}
 
 export function integrationHooks<
   Integrations extends PhoneIntegrations<PhoneEventSchemas> & FirstRunOnPhone,

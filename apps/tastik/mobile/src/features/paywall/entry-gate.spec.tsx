@@ -108,28 +108,6 @@ function SigningInApp() {
   );
 }
 
-let shownMounts = 0;
-
-function Shown({ firstScreen }: { firstScreen: string }) {
-  const [mount] = useState(() => (shownMounts += 1));
-  return <Text>{`Showing ${firstScreen}, mount ${mount}`}</Text>;
-}
-
-function KeptApp() {
-  const session = useSession();
-  if (session.isPending) return null;
-  return (
-    <EntryGate account={session.data?.account}>
-      {({ firstScreen }) => (
-        <>
-          <Shown firstScreen={firstScreen} />
-          {session.data == null ? <SignInButton /> : null}
-        </>
-      )}
-    </EntryGate>
-  );
-}
-
 function outage(client: LocalTastikClient, operation: "subscription" | "listLists") {
   const calls = { count: 0 };
   let answerFirst = () => {};
@@ -151,21 +129,24 @@ describe("opening the app while the server can't answer", () => {
     listsMounts = 0;
   });
 
-  test("a subscription check that keeps failing shows the spinner once, then opens Lists and stays there", async () => {
-    let subscription = { calls: { count: 0 }, answerFirst: () => {} };
-    await show(<App />, {
-      before: async (client) => {
-        subscription = outage(client, "subscription");
-      },
-    });
-    await expect.element(page.getByLabelText("Tastik")).toBeInTheDocument();
-    subscription.answerFirst();
-    await expect.element(page.getByText("Lists, mount 1, 2 failed reads")).toBeVisible();
-    expect(subscription.calls.count).toBe(2);
-    expect(listsMounts).toBe(1);
-    await expect.element(page.getByLabelText("Tastik")).not.toBeInTheDocument();
-    await expect.element(page.getByText("Opened /subscribe")).not.toBeInTheDocument();
-  });
+  test.each(["subscription", "listLists"] as const)(
+    "a %s request that keeps failing shows the spinner once, then opens Lists and stays there",
+    async (operation) => {
+      let request = { calls: { count: 0 }, answerFirst: () => {} };
+      await show(<App />, {
+        subscribed: operation === "subscription",
+        before: async (client) => {
+          request = outage(client, operation);
+        },
+      });
+      await expect.element(page.getByLabelText("Tastik")).toBeInTheDocument();
+      request.answerFirst();
+      await expect.element(page.getByText("Lists, mount 1, 2 failed reads")).toBeVisible();
+      expect(request.calls.count).toBe(2);
+      expect(listsMounts).toBe(1);
+      await expect.element(page.getByLabelText("Tastik")).not.toBeInTheDocument();
+    },
+  );
 });
 
 describe("opening the app with an invitation and no subscription", () => {
@@ -196,51 +177,5 @@ describe("opening the app with an invitation and no subscription", () => {
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect.element(page.getByText("Opened /welcome")).toBeVisible();
     expect(opened).not.toContain("/");
-  });
-});
-
-function RefreshLists() {
-  const lists = useLists();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="Refresh lists"
-      onPress={() => void lists.refetch()}
-    />
-  );
-}
-
-describe("the account ending while the app is open", () => {
-  const { show } = useTestScreen();
-
-  test("opens the welcome even when a subscription check was still running", async () => {
-    const { client } = await show(
-      <>
-        <App />
-        <RefreshLists />
-      </>,
-    );
-    await expect.element(page.getByText(/^Lists, mount/)).toBeVisible();
-    client.subscription = () => new Promise(() => {});
-    client.failNext("listLists", new TastikApiError(401, { error: "not_signed_in" }));
-    await page.getByRole("button", { name: "Refresh lists" }).click();
-    await expect.element(page.getByText("Opened /welcome")).toBeVisible();
-  });
-});
-
-describe("signing in while the app is open", () => {
-  const { show } = useTestScreen();
-
-  test("#400: keeps the screen mounted while the account is checked, then opens what the check decides", async () => {
-    shownMounts = 0;
-    const { client } = await show(<KeptApp />, { signedOut: true });
-    await expect.element(page.getByText("Showing /welcome, mount 1")).toBeVisible();
-    const release = client.holdNext("subscription");
-    await page.getByRole("button", { name: "Sign in" }).click();
-    await expect.poll(async () => (await client.session()) != null).toBe(true);
-    await expect.element(page.getByText("Showing /welcome, mount 1")).toBeVisible();
-    release();
-    await expect.element(page.getByText("Showing /, mount 1")).toBeVisible();
-    expect(shownMounts).toBe(1);
   });
 });

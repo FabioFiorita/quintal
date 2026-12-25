@@ -10,7 +10,7 @@ export interface Dictation {
   readonly supported: boolean;
   readonly listening: boolean;
   readonly problem: SpeechErrorCode | undefined;
-  start(onText: (text: string) => void, onFinish?: () => void): void;
+  start(typed: string, onText: (text: string) => void, onHeard?: (text: string) => void): void;
   stop(): void;
   cancel(): void;
   dismiss(): void;
@@ -34,8 +34,10 @@ export function useDictation(speech: SpeechRecognition, language: SpeechLanguage
 
   useEffect(() => () => abandon(current), []);
 
-  function start(onText: (text: string) => void, onFinish?: () => void) {
+  function start(typed: string, onText: (text: string) => void, onHeard?: (text: string) => void) {
     if (listening) return;
+    const before = typed.trim();
+    let said = "";
     const attempt: Attempt = {};
     const ongoing = () => current.current === attempt;
     let ended = false;
@@ -45,8 +47,10 @@ export function useDictation(speech: SpeechRecognition, language: SpeechLanguage
     void speech
       .listen({
         language,
-        onTranscript: (text) => {
-          if (ongoing()) onText(text);
+        onTranscript: (heard) => {
+          if (!ongoing()) return;
+          said = before === "" ? heard : `${before} ${heard}`;
+          onText(said);
         },
         onError: (code) => {
           if (ongoing()) setProblem(code);
@@ -56,7 +60,7 @@ export function useDictation(speech: SpeechRecognition, language: SpeechLanguage
           if (!ongoing()) return;
           current.current = undefined;
           setListening(false);
-          onFinish?.();
+          if (said !== "") onHeard?.(said);
         },
       })
       .then((session) => {

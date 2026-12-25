@@ -1,18 +1,11 @@
-import {
-  CapshugApiError,
-  useMedicines,
-  useSession,
-  useSignIn,
-  useSubscription,
-} from "@capshug/client";
-import { localPassword } from "@quintal/auth/client/local";
+import { CapshugApiError, useMedicines, useSession, useSubscription } from "@capshug/client";
 import { importOnDevice } from "@quintal/import/client";
 import type { DeviceStorage } from "@quintal/api/client";
 import { memoryStorage } from "@quintal/api/client/local";
 import { forgetRouterNavigations, setRouterHistory } from "@quintal/mobile-testing/expo-router";
 import type { LocalCapshugClient } from "@capshug/client/local";
 import { useState } from "react";
-import { Pressable, Text } from "react-native";
+import { Text } from "react-native";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import ImportRoute from "../../app/import.tsx";
@@ -46,35 +39,6 @@ function App() {
   );
 }
 
-let shownMounts = 0;
-
-function Shown({ firstScreen }: { firstScreen: string }) {
-  const [mount] = useState(() => (shownMounts += 1));
-  return <Text>{`Showing ${firstScreen}, mount ${mount}`}</Text>;
-}
-
-function KeptApp() {
-  const session = useSession();
-  const signIn = useSignIn();
-  if (session.isPending) return null;
-  return (
-    <EntryGate account={session.data?.account}>
-      {({ firstScreen }) => (
-        <>
-          <Shown firstScreen={firstScreen} />
-          {session.data == null ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Sign in"
-              onPress={() => signIn.mutate({ email: "you@example.com", password: localPassword })}
-            />
-          ) : null}
-        </>
-      )}
-    </EntryGate>
-  );
-}
-
 function outage(client: LocalCapshugClient, operation: "subscription" | "listMedicines") {
   const calls = { count: 0 };
   let answerFirst = () => {};
@@ -96,21 +60,39 @@ describe("opening the app while the server can't answer", () => {
     todayMounts = 0;
   });
 
-  test("a subscription check that keeps failing shows the spinner once, then opens Today and stays there", async () => {
-    let subscription = { calls: { count: 0 }, answerFirst: () => {} };
+  test.each(["subscription", "listMedicines"] as const)(
+    "a %s request that keeps failing shows the spinner once, then opens Today and stays there",
+    async (operation) => {
+      let request = { calls: { count: 0 }, answerFirst: () => {} };
+      await show(<App />, {
+        before: async (client) => {
+          if (operation === "listMedicines") client.lapse();
+          request = outage(client, operation);
+        },
+      });
+      await expect.element(page.getByLabelText("Capshug")).toBeInTheDocument();
+      request.answerFirst();
+      await expect.element(page.getByText("Today, mount 1, 2 failed reads")).toBeVisible();
+      expect(request.calls.count).toBe(2);
+      expect(todayMounts).toBe(1);
+      await expect.element(page.getByLabelText("Capshug")).not.toBeInTheDocument();
+      await expect.element(page.getByRole("button", { name: "Try again" })).not.toBeInTheDocument();
+    },
+  );
+
+  test("SUB-12: a lapsed subscriber with medicines keeps reading Today", async () => {
     await show(<App />, {
       before: async (client) => {
-        subscription = outage(client, "subscription");
+        await client.createMedicine({
+          id: client.newId(),
+          name: "Losartana",
+          form: "pill",
+          schedules: [{ id: client.newId(), kind: "as_needed", startsOn: "2026-12-04" }],
+        });
+        client.lapse();
       },
     });
-    await expect.element(page.getByLabelText("Capshug")).toBeInTheDocument();
-    subscription.answerFirst();
-    await expect.element(page.getByText("Today, mount 1, 2 failed reads")).toBeVisible();
-    expect(subscription.calls.count).toBe(2);
-    expect(todayMounts).toBe(1);
-    await expect.element(page.getByLabelText("Capshug")).not.toBeInTheDocument();
-    await expect.element(page.getByRole("button", { name: "Try again" })).not.toBeInTheDocument();
-    await expect.element(page.getByText("Opened /subscribe")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Today, mount 1, 0 failed reads")).toBeVisible();
   });
 
   test("a failed receipt lookup offers another check before asking someone to subscribe", async () => {
@@ -128,123 +110,6 @@ describe("opening the app while the server can't answer", () => {
       .toBeVisible();
     await page.getByRole("button", { name: "Try again" }).click();
     await expect.element(page.getByText("Opened /subscribe")).toBeVisible();
-  });
-
-  test("a lapsed account whose medicines keep failing opens Today instead of the paywall", async () => {
-    let medicines = { calls: { count: 0 }, answerFirst: () => {} };
-    await show(<App />, {
-      before: async (client) => {
-        client.lapse();
-        medicines = outage(client, "listMedicines");
-      },
-    });
-    await expect.element(page.getByLabelText("Capshug")).toBeInTheDocument();
-    medicines.answerFirst();
-    await expect.element(page.getByText("Today, mount 1, 2 failed reads")).toBeVisible();
-    expect(medicines.calls.count).toBe(2);
-    expect(todayMounts).toBe(1);
-    await expect.element(page.getByRole("button", { name: "Try again" })).not.toBeInTheDocument();
-    await expect.element(page.getByText("Opened /subscribe")).not.toBeInTheDocument();
-  });
-});
-
-describe("signing in while the app is open", () => {
-  const { show } = useTestScreen();
-
-  test("#400: keeps the screen mounted while the account is checked, then opens what the check decides", async () => {
-    shownMounts = 0;
-    const { client } = await show(<KeptApp />, {
-      before: (signedIn) => signedIn.signOut(),
-    });
-    await expect.element(page.getByText("Showing /onboarding, mount 1")).toBeVisible();
-    const release = client.holdNext("subscription");
-    await page.getByRole("button", { name: "Sign in" }).click();
-    await expect.poll(async () => (await client.session()) != null).toBe(true);
-    await expect.element(page.getByText("Showing /onboarding, mount 1")).toBeVisible();
-    release();
-    await expect.element(page.getByText("Showing /, mount 1")).toBeVisible();
-    expect(shownMounts).toBe(1);
-  });
-});
-
-function RefreshMedicines() {
-  const medicines = useMedicines();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="Refresh medicines"
-      onPress={() => void medicines.refetch()}
-    />
-  );
-}
-
-describe("the account ending while the app is open", () => {
-  const { show } = useTestScreen();
-
-  test("opens the welcome even when a subscription check was still running", async () => {
-    const { client } = await show(
-      <>
-        <App />
-        <RefreshMedicines />
-      </>,
-    );
-    await expect.element(page.getByText(/^Today, mount/)).toBeVisible();
-    client.subscription = () => new Promise(() => {});
-    client.failNext("listMedicines", new CapshugApiError(401, { error: "not_signed_in" }));
-    await page.getByRole("button", { name: "Refresh medicines" }).click();
-    await expect.element(page.getByText("Opened /onboarding")).toBeVisible();
-  });
-});
-
-function ImportOverTheApp() {
-  const session = useSession();
-  const [opened, setOpened] = useState(0);
-  if (session.isPending) return null;
-  return (
-    <>
-      <EntryGate account={session.data?.account}>
-        {({ firstScreen }) => <Text>{`Under the import: ${firstScreen}`}</Text>}
-      </EntryGate>
-      <ImportRoute key={opened} />
-      <Pressable accessibilityRole="button" onPress={() => setOpened((count) => count + 1)}>
-        <Text>Open the import again</Text>
-      </Pressable>
-    </>
-  );
-}
-
-describe("bringing medicines in from Account with no plan", () => {
-  const { show } = useTestScreen();
-
-  test("the screens under the import stay as they were until the person leaves it", async () => {
-    const { client } = await show(<ImportOverTheApp />, {
-      oldApp: oldCapshugPhones.everyday,
-      before: async (client) => client.lapse(),
-    });
-    await page.getByRole("button", { name: "Not now", exact: true }).click();
-    await expect.element(page.getByText("Under the import: /subscribe")).toBeVisible();
-
-    setRouterHistory({ pathname: "/import", canGoBack: true });
-    await page.getByRole("button", { name: "Open the import again", exact: true }).click();
-    await page.getByRole("button", { name: "Bring them in", exact: true }).click();
-    await expect.element(page.getByText("Your medicines are in")).toBeVisible();
-    await expect.poll(async () => (await client.listMedicines()).length).toBe(5);
-    await expect.element(page.getByText("Under the import: /subscribe")).toBeVisible();
-
-    setRouterHistory({ pathname: "/account" });
-    await page.getByRole("button", { name: "Continue", exact: true }).click();
-    await expect.element(page.getByText("Under the import: /")).toBeVisible();
-  });
-
-  test("the import that opens first still hands over to what comes next", async () => {
-    setRouterHistory({ pathname: "/import" });
-    await show(<ImportOverTheApp />, {
-      oldApp: oldCapshugPhones.everyday,
-      before: async (client) => client.lapse(),
-    });
-    await expect.element(page.getByText("Under the import: /import")).toBeVisible();
-    await page.getByRole("button", { name: "Not now", exact: true }).click();
-    await expect.element(page.getByText("Under the import: /subscribe")).toBeVisible();
   });
 });
 

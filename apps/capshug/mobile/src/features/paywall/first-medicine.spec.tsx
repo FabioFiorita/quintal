@@ -40,7 +40,7 @@ function FirstRunApp() {
     <EntryGate account={session.data?.account}>
       {({ firstScreen, opensAddMedicine }) => {
         opened.push(firstScreen);
-        return firstScreen === "/onboarding" ? (
+        return firstScreen === "/welcome" ? (
           <OnboardingScreen />
         ) : (
           <Text>{`Opens ${firstScreen}${opensAddMedicine ? ", then Add medicine" : ""}`}</Text>

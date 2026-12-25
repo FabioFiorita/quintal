@@ -44,25 +44,29 @@ export function EntryGate({
   children,
 }: EntryGateProps & {
   flow: OnboardingFlow;
-  oldData: Pick<ReturnType<typeof useImportOffer>, "checking" | "offer" | "oldDataOnPhone" | "seen">;
+  oldData: Pick<
+    ReturnType<typeof useImportOffer>,
+    "checking" | "offer" | "oldDataOnPhone" | "seen"
+  >;
   newcomer: boolean | undefined;
   returningSkipsWelcome?: boolean;
 }) {
   const { t } = useAccountLanguage();
   const saved = useSavedOnboarding();
   const onImport = usePathname() === "/import";
-  const decided =
-    saved === undefined || oldData.checking || newcomer === undefined
-      ? undefined
-      : entry({
-          signedIn: account !== undefined,
-          verified: account?.emailVerified === true,
-          reachedAccount: reachedAccount(flow, saved),
-          importing: oldData.offer.opens !== null,
-          returning: oldData.oldDataOnPhone === true || oldData.seen,
-          newcomer,
-          returningSkipsWelcome,
-        });
+  const verified = account?.emailVerified === true;
+  const checking = saved === undefined || oldData.checking || (verified && newcomer === undefined);
+  const decided = checking
+    ? undefined
+    : entry({
+        signedIn: account !== undefined,
+        verified,
+        reachedAccount: reachedAccount(flow, saved),
+        importing: oldData.offer.opens !== null,
+        returning: oldData.oldDataOnPhone === true || oldData.seen,
+        newcomer: newcomer === true,
+        returningSkipsWelcome,
+      });
   const [last, setLast] = useState(decided);
   const held = last !== undefined && onImport && !last.imports;
   if (!held && decided !== undefined && changed(decided, last)) setLast(decided);

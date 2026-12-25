@@ -1,6 +1,6 @@
 import { capshug, firstRunOnDevice, type FirstRunOnDevice } from "@capshug/client";
 import type { Locale } from "@capshug/i18n";
-import { startPhoneIntegrations, type PhoneIntegrations } from "@quintal/phone";
+import { startPhoneIntegrations, type PhoneIntegrations } from "@quintal/phone/start";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { AlarmClock } from "@quintal/apple";
 import { randomUUID } from "expo-crypto";

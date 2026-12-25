@@ -1,6 +1,6 @@
 import type { KeepOffline } from "@quintal/api/client";
 import { followNetwork, restoreOffline } from "@quintal/api/mobile";
-import type { StartedPhoneClient } from "@quintal/auth/mobile/start-client";
+import { startPhoneClient, type PhoneServer } from "@quintal/auth/mobile/start-client";
 import { pickLocale, type Locale } from "@quintal/i18n/locales";
 import { reportUncaughtErrors } from "@quintal/integrations/mobile";
 import { refetchWhenAppReturns } from "@quintal/ui/mobile";
@@ -16,14 +16,14 @@ export function startPhone<
   Integrations extends PhoneIntegrations<PhoneEventSchemas> & FirstRunOnPhone,
 >({
   startIntegrations,
-  startClient,
+  server: phoneServer,
   createQueryClient,
   keepOffline,
   ...screens
 }: PhoneScreens<Client, Translate> & {
-  product: { readonly sessionKey: QueryKey };
+  product: { readonly name: string; readonly sessionKey: QueryKey };
   startIntegrations: (locale: Locale) => Integrations;
-  startClient: (locale: Locale, integrations: Integrations) => StartedPhoneClient<Client>;
+  server: PhoneServer<Client, Integrations>;
   createQueryClient: (client: Client) => QueryClient;
   keepOffline: KeepOffline;
 }) {
@@ -33,7 +33,12 @@ export function startPhone<
   reportUncaughtErrors(reporting);
   refetchWhenAppReturns();
   followNetwork();
-  const { client, server, keepsData, versionGate } = startClient(locale, integrations);
+  const { client, server, keepsData, versionGate } = startPhoneClient(
+    screens.product.name,
+    locale,
+    phoneServer,
+    integrations,
+  );
   const queryClient = createQueryClient(client);
   integrations.forgetOnSignOut(queryClient, screens.product.sessionKey);
   const ready = restoreOffline(queryClient, keepsData ? keepOffline : undefined);

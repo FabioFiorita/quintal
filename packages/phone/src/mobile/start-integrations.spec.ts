@@ -23,7 +23,7 @@ afterAll(() => hook.deregister());
 
 async function start(postHogKey: string | undefined, { keptOnDevice = false } = {}) {
   vi.stubGlobal("__DEV__", false);
-  const { startPhoneIntegrations } = await import("./index.ts");
+  const { startPhoneIntegrations } = await import("./start-integrations.ts");
   return startPhoneIntegrations({
     product: { name: "Example", prefix: "example" },
     locale: "en",

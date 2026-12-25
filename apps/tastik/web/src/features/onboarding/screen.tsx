@@ -20,7 +20,7 @@ import {
   type TastikOnboarding,
 } from "@tastik/client";
 import { getRouteApi, useRouter } from "@tanstack/react-router";
-import { useIntegrations } from "../../integrations/index.tsx";
+import { useIntegrations } from "../../integrations/provider.ts";
 import { useLanguage } from "../../language.tsx";
 import { AppHeader } from "../../ui/app-header.tsx";
 import { useAccountPages } from "../sign-in/pages.tsx";

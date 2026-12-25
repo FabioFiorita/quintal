@@ -85,10 +85,7 @@ export function phoneRoot<Client, Translate>(
     if (session.isPending) return <Starting />;
     if (session.isError && session.data === undefined) {
       return (
-        <ErrorState
-          title={problemText(session.error)}
-          onRetry={() => void session.refetch()}
-        />
+        <ErrorState title={problemText(session.error)} onRetry={() => void session.refetch()} />
       );
     }
     return children(session.data?.account);

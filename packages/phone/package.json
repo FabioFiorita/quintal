@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/mobile/index.ts",
     "./development": "./src/mobile/development.ts",
-    "./events": "./src/mobile/events.ts"
+    "./events": "./src/mobile/events.ts",
+    "./start": "./src/mobile/start.ts"
   },
   "scripts": {
     "typecheck": "tsc",

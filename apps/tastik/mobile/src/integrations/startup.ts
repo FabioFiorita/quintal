@@ -1,6 +1,6 @@
 import { tastik, firstRunOnDevice, type FirstRunOnDevice } from "@tastik/client";
 import type { Locale } from "@tastik/i18n";
-import { startPhoneIntegrations, type PhoneIntegrations } from "@quintal/phone";
+import { startPhoneIntegrations, type PhoneIntegrations } from "@quintal/phone/start";
 import { createExpoFiles } from "./files/expo.ts";
 import type { DeviceFiles } from "./files/files.ts";
 import { eventSchemas } from "./analytics/events.ts";
