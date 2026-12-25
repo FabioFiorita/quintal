@@ -117,6 +117,7 @@ export {
 export {
   deleteReopens,
   doseTiming,
+  openDoseState,
   takeWindow,
   doseWindows,
   type DoseState,

@@ -1,5 +1,12 @@
 import { isOnDay } from "@capshug/client";
-import { doseWindows, type Dose, type Medicine, type Today } from "@capshug/contracts";
+import {
+  doseTiming,
+  doseWindows,
+  openDoseState,
+  type Dose,
+  type Medicine,
+  type Today,
+} from "@capshug/contracts";
 
 const minute = 60_000;
 
@@ -28,12 +35,8 @@ export function nextScheduledDose(medicines: readonly Medicine[], now: string) {
   );
 }
 
-function isMissedBy(dose: Dose, now: string) {
-  return dose.missedAt !== null && Date.parse(dose.missedAt) <= Date.parse(now);
-}
-
 export function isLateBy(dose: Dose, now: string) {
-  return Date.parse(now) - Date.parse(dose.dueAt) > doseWindows.lateAfterMinutes * minute;
+  return doseTiming(dose, now) === "late";
 }
 
 function isDueBy(dose: Dose, now: string) {
@@ -56,7 +59,7 @@ export function dayWith(day: Today, shows: (dose: Dose) => boolean): Today {
 export function todayPlan(day: Today, now: string): TodayPlan {
   const open = day.groups.map((group) => ({
     ...group,
-    doses: group.doses.filter((dose) => !isMissedBy(dose, now)),
+    doses: group.doses.filter((dose) => openDoseState(dose, now) !== "missed"),
   }));
   const dueNow = open.flatMap(({ doses }) => doses.filter((dose) => isDueBy(dose, now)));
   const later = open
@@ -65,7 +68,7 @@ export function todayPlan(day: Today, now: string): TodayPlan {
   const missed = [
     ...day.missed,
     ...day.groups.flatMap(({ doses }) =>
-      doses.filter((dose) => isMissedBy(dose, now) && isOnDay(dose, day)),
+      doses.filter((dose) => openDoseState(dose, now) === "missed" && isOnDay(dose, day)),
     ),
   ].sort(byDue);
   return {

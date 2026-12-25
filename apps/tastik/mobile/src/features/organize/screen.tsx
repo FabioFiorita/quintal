@@ -1,14 +1,12 @@
-import { dayAndMonth } from "@quintal/i18n/days";
 import {
-  refusal,
-  refusedWith,
-  TastikOfflineError,
   useList,
   useOrganizing,
   type OrganizedChange,
+  alreadyOrganized,
+  organizeProblem,
 } from "@tastik/client";
-import { isDone, type Item, type ListDetail, type Tag } from "@tastik/contracts";
-import { numbers, organizeCounts, type Locale, type Translate } from "@tastik/i18n";
+import { type Item, type ListDetail, type Tag } from "@tastik/contracts";
+import { organizeCounts } from "@tastik/i18n";
 import { View } from "react-native";
 import {
   ActionScreen,
@@ -44,7 +42,8 @@ function Organizing({ detail, itemId }: { detail: ListDetail; itemId: string | u
   const afterConsent = useAiConsent();
   const organizing = useOrganizing(detail, itemId);
   const counted = organizeCounts(t, locale);
-  const { items, changes, readingError, requests, accepted, unread } = organizing;
+  const { items, changes, readingError, limitReached, nothingToChange } = organizing;
+  const { requests, accepted, unread } = organizing;
   const start = async () => {
     if (!(await afterConsent(organizing.read))) close();
   };
@@ -53,24 +52,23 @@ function Organizing({ detail, itemId }: { detail: ListDetail; itemId: string | u
   if (readingError) {
     return (
       <Outcome
-        title={readingProblem(t, locale, readingError, requests)}
+        title={
+          organizeProblem(t, locale, readingError, requests) ??
+          aiProblemMessage(t, locale, readingError, "organize.failed") ??
+          t("paywall.changeRequired")
+        }
         action={
-          reachedLimit(readingError)
+          limitReached
             ? { label: t("app.close"), onPress: close }
             : { label: t("app.retry"), onPress: () => void start() }
         }
       />
     );
   }
-  if (items.length === 0 || (changes?.length === 0 && unread === 0)) {
-    const completedStay = itemId === undefined && detail.items.some(isDone);
+  if (nothingToChange) {
     return (
       <Outcome
-        title={t(itemId === undefined ? "organize.allFine" : "organize.itemFine")}
-        details={[
-          items.length === 0 ? t("organize.noRequest") : undefined,
-          completedStay ? t("organize.completedStay") : undefined,
-        ]}
+        {...alreadyOrganized(t, detail, items.length, itemId)}
         action={{ label: t("app.close"), onPress: close }}
       />
     );
@@ -127,29 +125,13 @@ function Organizing({ detail, itemId }: { detail: ListDetail; itemId: string | u
   );
 }
 
-function reachedLimit(error: unknown) {
-  return refusedWith(error, "ai_limit_reached");
-}
-
-function readingProblem(t: Translate, locale: Locale, error: unknown, requests: number) {
-  const body = refusal(error);
-  if (requests > 1 && body?.error === "ai_limit_reached") {
-    return t("organize.notEnough", {
-      requests: numbers(locale)(requests),
-      date: dayAndMonth(locale, body.resetsAt),
-    });
-  }
-  if (!body && !(error instanceof TastikOfflineError)) return t("organize.failed");
-  return aiProblemMessage(t, locale, error, "organize.failed") ?? t("paywall.changeRequired");
-}
-
 function Outcome({
   title,
   details,
   action,
 }: {
   title: string;
-  details?: readonly (string | undefined)[];
+  details?: readonly string[];
   action: { label: string; onPress: () => void };
 }) {
   return (
@@ -158,13 +140,11 @@ function Outcome({
         <Text variant="heading" center>
           {title}
         </Text>
-        {details?.map((detail) =>
-          detail ? (
-            <Text key={detail} variant="quiet" center>
-              {detail}
-            </Text>
-          ) : null,
-        )}
+        {details?.map((detail) => (
+          <Text key={detail} variant="quiet" center>
+            {detail}
+          </Text>
+        ))}
       </View>
       <MainAction {...action} />
     </ActionScreen>

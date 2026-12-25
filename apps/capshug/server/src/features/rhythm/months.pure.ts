@@ -7,7 +7,7 @@ import {
   localDueOf,
   wallTimeOn,
 } from "@capshug/contracts/rules";
-import { longestStreak, type SettledDose } from "../reports/report.pure.ts";
+import { longestStreak, onTimePercent, type SettledDose } from "../reports/report.pure.ts";
 import { chapterFacts, type NamedMedicine } from "./chapters.pure.ts";
 import { monthComparisonMinimumDoses, type DateSpan } from "./rhythm.pure.ts";
 
@@ -52,10 +52,6 @@ function onTimeCount(doses: readonly SettledDose[]) {
   return doses.filter(({ outcome }) => outcome === "onTime").length;
 }
 
-function percentOf(part: number, whole: number) {
-  return Math.round((part / whole) * 100);
-}
-
 export function monthSummary(
   month: string,
   doses: readonly SettledDose[],
@@ -66,19 +62,19 @@ export function monthSummary(
   const scheduled = scheduledIn(doses, days);
   if (scheduled.length < fewestDosesForSummary) return null;
   const onTime = onTimeCount(scheduled);
-  const onTimePercent = percentOf(onTime, scheduled.length);
+  const share = onTimePercent(onTime, scheduled.length);
   const before = scheduledIn(doses, monthDays(monthBefore(month)));
   const inMonth = doses.filter(({ date }) => date >= days.fromDate && date <= days.toDate);
   return {
     month,
     due: scheduled.length,
     onTime,
-    onTimePercent,
+    onTimePercent: share,
     bestStreak: longestStreak(inMonth),
     difference:
       before.length < monthComparisonMinimumDoses
         ? null
-        : onTimePercent - percentOf(onTimeCount(before), before.length),
+        : share - onTimePercent(onTimeCount(before), before.length),
     badges,
     facts: chapterFacts(inMonth, medicines)
       .filter(({ kind }) => !shownInSummary.has(kind))

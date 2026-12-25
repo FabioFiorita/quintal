@@ -1,3 +1,4 @@
+import { spaced } from "@quintal/api/contracts/rules";
 import type { z } from "zod";
 import { isDone } from "./items.pure.ts";
 import type {
@@ -30,10 +31,6 @@ function wordsIn(text: string) {
   return (text.match(word) ?? []).map((found) => found.toLowerCase());
 }
 
-function onOneLine(text: string) {
-  return text.trim().replace(/\s+/g, " ");
-}
-
 function capitalized(text: string) {
   return /^(?:https?:|\S*[\p{Lu}\d])/u.test(text)
     ? text
@@ -62,7 +59,7 @@ function withoutLink({ name, url }: Pick<Item, "name" | "url">) {
 }
 
 export function textToOrganize(item: Pick<Item, "name" | "url">) {
-  return onOneLine(withoutLink(item).text.replace(anyLink, " "));
+  return spaced(withoutLink(item).text.replace(anyLink, " "));
 }
 
 function needsOrganizing(item: Pick<Item, "name" | "url" | "tagId">, hasTags: boolean) {
@@ -113,7 +110,7 @@ function holdsEvery(available: readonly string[], used: readonly string[]) {
 }
 
 function split(text: string, suggested: string) {
-  const title = onOneLine(suggested).replace(trailingMarks, "");
+  const title = spaced(suggested).replace(trailingMarks, "");
   const titleWords = wordsIn(title);
   const textWords = wordsIn(text);
   if (titleWords.length === 0 || titleWords.length >= textWords.length) return undefined;
@@ -125,7 +122,7 @@ function split(text: string, suggested: string) {
 
 function withDetails(notes: string, details: string, text: string) {
   const uncut = text.endsWith(cutMark) ? text.slice(0, -1).trimEnd() : text;
-  if (onOneLine(notes).includes(uncut)) return notes;
+  if (spaced(notes).includes(uncut)) return notes;
   return notes === "" ? details : `${details}\n\n${notes}`;
 }
 

@@ -415,10 +415,10 @@
             "schema": {
               "type": "string",
               "maxLength": 64,
-              "description": "The phone's time zone. Required before the account's first medicine."
+              "description": "The phone's time zone. Required before the account's first medicine, to set up the person it belongs to."
             },
             "required": false,
-            "description": "The phone's time zone. Required before the account's first medicine.",
+            "description": "The phone's time zone. Required before the account's first medicine, to set up the person it belongs to.",
             "name": "time-zone",
             "in": "header"
           }
@@ -2153,10 +2153,10 @@
             "schema": {
               "type": "string",
               "maxLength": 64,
-              "description": "The phone's time zone. Required on the account's first medicine, which sets up the person it belongs to."
+              "description": "The phone's time zone. Required before the account's first medicine, to set up the person it belongs to."
             },
             "required": false,
-            "description": "The phone's time zone. Required on the account's first medicine, which sets up the person it belongs to.",
+            "description": "The phone's time zone. Required before the account's first medicine, to set up the person it belongs to.",
             "name": "time-zone",
             "in": "header"
           }
@@ -22274,10 +22274,10 @@
             "schema": {
               "type": "string",
               "maxLength": 64,
-              "description": "The phone's time zone. Required when the account has no medicine yet, which sets up the person the preference belongs to."
+              "description": "The phone's time zone. Required before the account's first medicine, to set up the person it belongs to."
             },
             "required": false,
-            "description": "The phone's time zone. Required when the account has no medicine yet, which sets up the person the preference belongs to.",
+            "description": "The phone's time zone. Required before the account's first medicine, to set up the person it belongs to.",
             "name": "time-zone",
             "in": "header"
           }

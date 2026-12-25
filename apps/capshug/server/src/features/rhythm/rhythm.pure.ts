@@ -1,6 +1,10 @@
 import type { DayCompleteness, Rhythm, RhythmDay, RhythmMedicine } from "@capshug/contracts";
 import { addDays, firstDayMonthsAway } from "@capshug/contracts/rules";
-import type { ReportMedicineFacts, SettledDose } from "../reports/report.pure.ts";
+import {
+  onTimePercent,
+  type ReportMedicineFacts,
+  type SettledDose,
+} from "../reports/report.pure.ts";
 
 export const rhythmCalendarDays = 84;
 export const monthComparisonMinimumDoses = 10;
@@ -59,7 +63,7 @@ interface Share {
 }
 
 function onTimePercentOf({ total, onTime }: Share) {
-  return total === 0 ? null : Math.round((onTime / total) * 100);
+  return total === 0 ? null : onTimePercent(onTime, total);
 }
 
 export function onTimeShare(doses: readonly SettledDose[]) {
