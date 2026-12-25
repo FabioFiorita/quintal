@@ -26,10 +26,9 @@ export function useDictationField({
       dictation.stop();
       return;
     }
-    const typed = text.trim();
-    typedBefore.current = typed;
+    typedBefore.current = text.trim();
     onStart?.();
-    dictation.start((heard) => onText(typed === "" ? heard : `${typed} ${heard}`));
+    dictation.start(text, onText);
   }
 
   return {

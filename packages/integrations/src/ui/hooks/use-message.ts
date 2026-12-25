@@ -36,9 +36,8 @@ export function useMessage({
       if (typed.trim() === "") setSpoken(false);
     },
     listen: () => {
-      const before = text.trim();
-      dictation.start((heard) => {
-        write([before, heard].filter(Boolean).join(" "));
+      dictation.start(text, (said) => {
+        write(said);
         setSpoken(true);
       });
     },

@@ -26,8 +26,9 @@ function Dictating({ speech, heard }: { speech: SpeechRecognition; heard: string
         type="button"
         onClick={() =>
           dictation.start(
+            "Oat ",
             (text) => heard.push(text),
-            () => heard.push("finished"),
+            (text) => heard.push(`finished: ${text}`),
           )
         }
       >
@@ -75,7 +76,7 @@ describe("dictating while the phone still asks for the microphone", () => {
     allow();
     await status().toHaveTextContent("Quiet");
     expect(local.read().at(-1)).toEqual({ call: "stop" });
-    expect(heard).toEqual(["finished"]);
+    expect(heard).toEqual([]);
   });
 
   test("a cancelled start doesn't end the one after it", async () => {
@@ -91,6 +92,6 @@ describe("dictating while the phone still asks for the microphone", () => {
     local.hear("milk", true);
     local.finish();
     await status().toHaveTextContent("Quiet");
-    expect(heard).toEqual(["milk", "finished"]);
+    expect(heard).toEqual(["Oat milk", "finished: Oat milk"]);
   });
 });
