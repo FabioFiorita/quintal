@@ -1,9 +1,5 @@
-import {
-  cutBetweenCharacters,
-  nearestPaletteColor,
-  packedRgba,
-  type ImportReport,
-} from "@quintal/import/client";
+import { cutBetweenCharacters } from "@quintal/api/contracts/rules";
+import { nearestPaletteColor, packedRgba, type ImportReport } from "@quintal/import/client";
 import type { OldRow, OldValue } from "@quintal/import/device";
 import {
   alertKinds,

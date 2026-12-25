@@ -9,8 +9,7 @@ import type {
   ScheduleInput,
   StockMovementKind,
 } from "@capshug/contracts";
-import { CodedError } from "@quintal/api/contracts/rules";
-import { toThousandths } from "@capshug/contracts/rules";
+import { toThousandths, CodedError } from "@quintal/api/contracts/rules";
 import {
   missedAfter,
   planAheadDays,

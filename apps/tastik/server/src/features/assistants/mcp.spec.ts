@@ -1,4 +1,5 @@
 import { appOriginHeader, tokenSessionHeader } from "@quintal/auth/contracts";
+import { codeChallenge, randomToken } from "@quintal/auth/server";
 import { phoneOrigins, type AssistantScope, type SearchResults } from "@tastik/contracts";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
 import { createTestApp, testOrigin } from "../../../testing.ts";
@@ -60,19 +61,6 @@ async function person(email = "ana@example.com") {
 
 type Person = Awaited<ReturnType<typeof person>>;
 
-function base64Url(bytes: Uint8Array) {
-  return btoa(String.fromCharCode(...bytes))
-    .replaceAll("+", "-")
-    .replaceAll("/", "_")
-    .replace(/=+$/, "");
-}
-
-async function pkcePair() {
-  const verifier = base64Url(crypto.getRandomValues(new Uint8Array(48)));
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
-  return { verifier, challenge: base64Url(new Uint8Array(digest)) };
-}
-
 async function register(redirectUris = [callback], name: string | undefined = "Test Assistant") {
   const response = await server.fetch(`${testOrigin}/api/oauth/register`, {
     method: "POST",
@@ -83,14 +71,14 @@ async function register(redirectUris = [callback], name: string | undefined = "T
 }
 
 async function authorizeRequest(clientId: string, scope = "read write") {
-  const { verifier, challenge } = await pkcePair();
+  const verifier = randomToken();
   return {
     verifier,
     request: {
       response_type: "code",
       client_id: clientId,
       redirect_uri: callback,
-      code_challenge: challenge,
+      code_challenge: await codeChallenge(verifier),
       code_challenge_method: "S256",
       scope,
       state: "state-123",
@@ -328,7 +316,7 @@ describe("AI-1 connecting with OAuth 2.1 and PKCE", () => {
   test("a wrong PKCE verifier is refused, and the code works only once", async () => {
     const ana = await person();
     const wrong = await approvedCode(ana, "read write");
-    const refused = await exchange(wrong.clientId, wrong.code, (await pkcePair()).verifier);
+    const refused = await exchange(wrong.clientId, wrong.code, randomToken());
     expect(refused.status).toBe(400);
     expect(await refused.json()).toMatchObject({ error: "invalid_grant" });
     expect((await exchange(wrong.clientId, wrong.code, wrong.verifier)).status).toBe(400);

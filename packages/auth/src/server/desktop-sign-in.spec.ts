@@ -3,7 +3,7 @@ import type { SocialIdentity } from "../client/adapters/local.ts";
 import { appOriginHeader, tokenSessionHeader, type SocialProvider } from "../contracts/schemas.ts";
 import { testIdentityProviders } from "../testing/identity-providers.ts";
 import { escapeHtml } from "@quintal/email";
-import { codeChallenge, desktopSignInPaths } from "./desktop-sign-in.ts";
+import { desktopSignInPaths } from "./desktop-sign-in.ts";
 import {
   createAuthTestServer,
   testDesktopReturn,
@@ -11,6 +11,7 @@ import {
   testPhoneOrigin,
   testSocialProviders,
 } from "./testing.ts";
+import { codeChallenge, randomToken } from "./tokens.ts";
 
 let server: Awaited<ReturnType<typeof createAuthTestServer>>;
 const providers = await testIdentityProviders({
@@ -41,17 +42,9 @@ const relay: SocialIdentity = {
   privateEmail: true,
 };
 
-function randomValue() {
-  const bytes = crypto.getRandomValues(new Uint8Array(32));
-  return btoa(String.fromCodePoint(...bytes))
-    .replace(/=+$/, "")
-    .replaceAll("+", "-")
-    .replaceAll("/", "_");
-}
-
 async function macApp() {
-  const verifier = randomValue();
-  return { state: randomValue(), verifier, challenge: await codeChallenge(verifier) };
+  const verifier = randomToken();
+  return { state: randomToken(), verifier, challenge: await codeChallenge(verifier) };
 }
 
 const browserClock = () => vi.getMockedSystemTime()?.getTime() ?? 0;
@@ -303,7 +296,7 @@ describe("A code that reaches another app is worth nothing", () => {
 
   test("a code nobody issued signs nobody in", async () => {
     const app = await macApp();
-    expect((await exchange(randomValue(), app.verifier)).status).toBe(400);
+    expect((await exchange(randomToken(), app.verifier)).status).toBe(400);
   });
 });
 
@@ -344,5 +337,5 @@ test("slows down repeated desktop sign-ins and code trades", async () => {
   server.blocked.authAttempts = true;
   const app = await macApp();
   expect((await new Browser().fetch(startAddress("google", app))).status).toBe(429);
-  expect((await exchange(randomValue(), app.verifier)).status).toBe(429);
+  expect((await exchange(randomToken(), app.verifier)).status).toBe(429);
 });

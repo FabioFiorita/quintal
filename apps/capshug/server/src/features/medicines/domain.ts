@@ -1,3 +1,4 @@
+import { toThousandths } from "@quintal/api/contracts/rules";
 import type {
   CourseEnd,
   CreateMedicine,
@@ -10,13 +11,7 @@ import type {
   StockMovementInput,
   UpdateMedicine,
 } from "@capshug/contracts";
-import {
-  inListOrder,
-  newMedicineDefaults,
-  toThousandths,
-  unitFits,
-  unitForForm,
-} from "@capshug/contracts/rules";
+import { inListOrder, newMedicineDefaults, unitFits, unitForForm } from "@capshug/contracts/rules";
 import type { MedicineCatalog } from "../../integrations/catalog/catalog.pure.ts";
 import { dayNumber, localDay } from "./occurrences.pure.ts";
 

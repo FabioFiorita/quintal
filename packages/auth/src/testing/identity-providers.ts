@@ -1,5 +1,6 @@
 import { idTokenClaims, type SocialIdentity } from "../client/adapters/local.ts";
 import type { SocialProvider } from "../contracts/schemas.ts";
+import { toBase64Url } from "../contracts/base64-url.pure.ts";
 
 const keyUrls: Record<SocialProvider, string> = {
   apple: "https://appleid.apple.com/auth/keys",
@@ -16,13 +17,7 @@ export interface AppleRequest {
   form: Record<string, string>;
 }
 
-const base64url = (bytes: Uint8Array) =>
-  btoa(String.fromCodePoint(...bytes))
-    .replace(/=+$/, "")
-    .replaceAll("+", "-")
-    .replaceAll("/", "_");
-
-const encodeJson = (value: unknown) => base64url(new TextEncoder().encode(JSON.stringify(value)));
+const encodeJson = (value: unknown) => toBase64Url(JSON.stringify(value));
 
 export interface TestIdentityProvidersOptions {
   audiences: Record<SocialProvider, string>;
@@ -52,7 +47,7 @@ export async function testIdentityProviders({ audiences }: TestIdentityProviders
       privateKey,
       new TextEncoder().encode(unsigned),
     );
-    return `${unsigned}.${base64url(new Uint8Array(signature))}`;
+    return `${unsigned}.${toBase64Url(new Uint8Array(signature))}`;
   }
 
   const appleCodes = new Map<string, SocialIdentity>();

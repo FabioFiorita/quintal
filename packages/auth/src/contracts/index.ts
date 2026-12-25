@@ -31,3 +31,4 @@ export {
   type TwoFactorCode,
   type TwoFactorSetup,
 } from "./schemas.ts";
+export { fromBase64Url, toBase64Url } from "./base64-url.pure.ts";

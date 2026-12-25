@@ -145,6 +145,69 @@ export const refusalReaders = {
   },
 } satisfies Rule;
 
+const base64UrlSwaps = new Set(["+-", "-+", "/_", "_/"]);
+const replaceCall = /^replace(?:All)?$/;
+const cutCall = /^(?:slice|substring|substr)$/;
+
+function isNumber(node: Node | undefined, value: number) {
+  return node?.type === "Literal" && node.value === value;
+}
+
+function replacedText(node: Node | undefined) {
+  if (node?.type !== "Literal") return undefined;
+  if ("regex" in node) return node.regex.pattern.replace("\\", "");
+  return typeof node.value === "string" ? node.value : undefined;
+}
+
+function isTextLimit(node: Node | undefined): boolean {
+  if (node?.type === "BinaryExpression") return isTextLimit(node.left);
+  return (
+    node?.type === "MemberExpression" &&
+    /limits$/i.test(nodeName(node.object) ?? "") &&
+    (memberName(node) ?? "").endsWith("Length")
+  );
+}
+
+export const writtenByHand = {
+  create(context) {
+    const toThousandths =
+      "Use toThousandths from @quintal/api/contracts/rules, so every amount is rounded the same way.";
+    return {
+      BinaryExpression(node) {
+        const { left, operator, right } = node;
+        if (operator !== "/" || !isNumber(right, 1000)) return;
+        if (left.type !== "CallExpression" || memberName(left.callee) !== "round") return;
+        const [rounded] = left.arguments;
+        if (rounded?.type !== "BinaryExpression" || !isNumber(rounded.right, 1000)) return;
+        context.report({ node, message: toThousandths });
+      },
+      CallExpression(node) {
+        const called = memberName(node.callee) ?? "";
+        const [first, second] = node.arguments;
+        if (called === "toFixed" && isNumber(first, 3)) {
+          context.report({ node, message: toThousandths });
+        }
+        if (cutCall.test(called) && isNumber(first, 0) && isTextLimit(second)) {
+          context.report({
+            node,
+            message:
+              "This can cut an emoji in half. Use cutBetweenCharacters(text, limit) from @quintal/api/contracts/rules.",
+          });
+        }
+        if (
+          replaceCall.test(called) &&
+          base64UrlSwaps.has(`${replacedText(first)}${replacedText(second)}`)
+        ) {
+          context.report({
+            node,
+            message: "Use toBase64Url and fromBase64Url from @quintal/auth/contracts.",
+          });
+        }
+      },
+    };
+  },
+} satisfies Rule;
+
 export default {
   meta: { name: "structure-rules" },
   rules: {
@@ -153,5 +216,6 @@ export default {
     "no-version-math": noVersionMath,
     "errors-in-one-call": errorsInOneCall,
     "refusal-readers": refusalReaders,
+    "written-by-hand": writtenByHand,
   },
 };

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { toThousandths } from "@quintal/api/contracts/rules";
 import { itemValueSchemas, nameSchema } from "../lists/schemas.ts";
 import type { Stage } from "../lists/stages.pure.ts";
 import {
@@ -14,7 +15,7 @@ import {
   type ListKind,
 } from "../lists/values.pure.ts";
 
-const { toThousandths, step, notes, url, amount, stage, timestamp } = itemValueSchemas;
+const { step, notes, url, amount, stage, timestamp } = itemValueSchemas;
 
 const v4Count = z
   .number()

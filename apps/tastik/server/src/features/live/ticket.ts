@@ -1,18 +1,8 @@
+import { fromBase64Url, toBase64Url } from "@quintal/auth/contracts";
 import type { LiveAccess, LiveTickets, SignedLiveAccess } from "./domain.ts";
 
 const purpose = "tastik live ticket";
 const encoder = new TextEncoder();
-
-function base64Url(bytes: Uint8Array) {
-  let binary = "";
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
-}
-
-function fromBase64Url(value: string) {
-  const binary = atob(value.replaceAll("-", "+").replaceAll("_", "/"));
-  return Uint8Array.from(binary, (character) => character.charCodeAt(0));
-}
 
 function signingKey(secret: string) {
   return crypto.subtle.importKey(
@@ -25,15 +15,13 @@ function signingKey(secret: string) {
 }
 
 async function signTicket(secret: string, access: SignedLiveAccess) {
-  const payload = base64Url(
-    encoder.encode(JSON.stringify([access.listId, access.accountId, access.expiresAt])),
-  );
+  const payload = toBase64Url(JSON.stringify([access.listId, access.accountId, access.expiresAt]));
   const signature = await crypto.subtle.sign(
     "HMAC",
     await signingKey(secret),
     encoder.encode(payload),
   );
-  return `${payload}.${base64Url(new Uint8Array(signature))}`;
+  return `${payload}.${toBase64Url(new Uint8Array(signature))}`;
 }
 
 function accessIn(payload: string): SignedLiveAccess | undefined {

@@ -1,3 +1,4 @@
+import { cutBetweenCharacters } from "@quintal/api/contracts/rules";
 import { useRef, useState } from "react";
 import type { SpeechErrorCode, SpeechLanguage, SpeechRecognition } from "../../speech/speech.ts";
 import { useDictation } from "./use-dictation.ts";
@@ -19,7 +20,7 @@ export function useMessage({
   const unsent = useRef("");
 
   function write(next: string) {
-    unsent.current = next.slice(0, limit);
+    unsent.current = cutBetweenCharacters(next, limit);
     setText(unsent.current);
   }
 

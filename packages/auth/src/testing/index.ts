@@ -26,6 +26,7 @@ export async function authenticatorCode(link: string, at = Date.now()) {
   return String(value % 1_000_000).padStart(6, "0");
 }
 
+export { codeChallenge, randomToken } from "../server/tokens.ts";
 export { testAccountEmails } from "./account-emails.ts";
 export {
   testIdentityProviders,

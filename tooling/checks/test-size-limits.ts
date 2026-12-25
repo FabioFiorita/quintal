@@ -25,7 +25,7 @@ export const testLinesPerCodeLine: Readonly<Record<string, number>> = {
   "packages/auth": 0.88,
   "packages/email": 1.05,
   "packages/i18n": 0.46,
-  "packages/import": 0.61,
+  "packages/import": 0.6,
   "packages/integrations": 0.88,
   "packages/landing": 0.2,
   "packages/mobile-testing": 0.2,

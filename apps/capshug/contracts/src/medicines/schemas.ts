@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { toThousandths } from "@quintal/api/contracts/rules";
 import { deviceIdSchema, spacedTextSchema, versionSchema } from "@quintal/api/contracts";
 import { refusalSchemas, type SharedErrorCode } from "@quintal/subscriptions/contracts";
 import {
@@ -11,7 +12,6 @@ import {
   medicineForms,
   medicineStatuses,
   repeatUnits,
-  toThousandths,
   unitFits,
   type DoseUnit,
   type MedicineErrorCode,

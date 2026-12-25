@@ -145,13 +145,6 @@ export const namesToSettle: readonly { name: string; files: readonly string[] }[
     ],
   },
   {
-    name: "toThousandths",
-    files: [
-      "apps/tastik/contracts/src/lists/schemas.ts",
-      "apps/tastik/mobile/src/features/import/clean.ts",
-    ],
-  },
-  {
     name: "withChanges",
     files: [
       "apps/tastik/client/src/features/lists/items.ts",

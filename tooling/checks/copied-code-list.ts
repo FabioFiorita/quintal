@@ -224,13 +224,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
   },
   {
     files: [
-      "apps/tastik/server/src/features/assistants/secrets.ts",
-      "apps/tastik/server/src/features/live/ticket.ts",
-    ],
-    lines: 5,
-  },
-  {
-    files: [
       "apps/capshug/client/src/features/medicines/adapters/local-models.ts",
       "packages/ai/src/contracts/month.pure.ts",
     ],

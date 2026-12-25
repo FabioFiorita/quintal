@@ -1,3 +1,4 @@
+import { toThousandths } from "@quintal/api/contracts/rules";
 import { doseTiming, type Dose, type Medicines, type Today } from "@capshug/contracts";
 import { changeCachedQuery, restoreCachedQuery, type CachedChange } from "@quintal/api/client";
 import type { QueryClient, QueryKey } from "@tanstack/react-query";
@@ -130,15 +131,14 @@ function used(stock: number, doses: readonly StockDose[], medicineId: string) {
   return Math.min(asked, Math.max(stock, 0));
 }
 
-function rounded(stock: number) {
-  return Math.round(stock * 1000) / 1000;
-}
-
 function withStockUsed(medicines: Medicines, doses: readonly StockDose[]): Medicines {
   return medicines.map((medicine) =>
     medicine.stock === null
       ? medicine
-      : { ...medicine, stock: rounded(medicine.stock - used(medicine.stock, doses, medicine.id)) },
+      : {
+          ...medicine,
+          stock: toThousandths(medicine.stock - used(medicine.stock, doses, medicine.id)),
+        },
   );
 }
 
@@ -153,7 +153,7 @@ function withStockReturned(
       ? medicine
       : {
           ...medicine,
-          stock: rounded(
+          stock: toThousandths(
             medicine.stock + used(stockBefore.get(medicine.id) ?? Infinity, doses, medicine.id),
           ),
         },
