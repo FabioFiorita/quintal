@@ -38,6 +38,7 @@ export function workerEnvironments(fileInServer: string) {
     return {
       env,
       vars: worker.vars,
+      crons: worker.triggers.crons ?? [],
       hosts: [...new Set(routes.map(hostOf))],
       answers(host: string, path: string) {
         if (!routes.some((route) => routeTakes(route, host, path))) return false;

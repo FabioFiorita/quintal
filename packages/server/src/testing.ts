@@ -103,6 +103,7 @@ export function testServer<Database extends JobServices["db"], Own extends Accou
   const app = createApp({ appVersion: overrides.appVersion });
   return {
     db,
+    origin,
     services,
     store,
     ai,

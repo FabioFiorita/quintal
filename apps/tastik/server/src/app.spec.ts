@@ -1,45 +1,30 @@
-import { testSubscriptionRoutes } from "@quintal/subscriptions/server/testing";
 import { readFile } from "node:fs/promises";
 import { URL } from "node:url";
-import { expect, test } from "vitest";
-import { appleAppIds, webCredentialHosts } from "@tastik/contracts";
-import { appVersionHeader } from "@quintal/api/contracts";
-import { workerEnvironments } from "@quintal/api/testing";
-import { tokenSessionHeader, twoFactorCookieHeader } from "@quintal/auth/contracts";
+import { tokenSessionHeader } from "@quintal/auth/contracts";
 import { appleAppSiteAssociationPath, emailConfirmedPath } from "@quintal/auth/server";
 import { appsOpeningLink } from "@quintal/auth/testing";
+import { testServerRules } from "@quintal/server/rules/testing";
+import { appleAppIds, itemCreatedHeader, webCredentialHosts } from "@tastik/contracts";
+import { expect, test } from "vitest";
 import { createTestApp, testOrigin } from "../testing.ts";
 import { createApp, openApiDocument } from "./app.ts";
-import { desktopOrigin } from "./product.ts";
+import { desktopOrigin, tastik } from "./product.ts";
 
-test("the committed OpenAPI document matches the routes", async () => {
-  const committed = await readFile(new URL("../openapi.json", import.meta.url), "utf8");
-  expect(JSON.parse(committed), "Run pnpm openapi:generate").toEqual(openApiDocument());
+testServerRules(tastik, {
+  fileInServer: new URL("../testing.ts", import.meta.url).href,
+  openApiDocument,
+  credentialHosts: webCredentialHosts,
+  ownPages: ["/.well-known/oauth-protected-resource"],
+  jobsRunEvery: 60 * 60 * 1000,
+  createTestApp,
 });
 
-test("lets the desktop app call the API with its token from tastik://app", async () => {
-  const response = await createApp().request("/api/lists", {
-    method: "OPTIONS",
-    headers: {
-      origin: desktopOrigin,
-      "access-control-request-method": "POST",
-      "access-control-request-headers": `authorization, content-type, ${tokenSessionHeader}, ${twoFactorCookieHeader}, ${appVersionHeader}`,
-    },
+test("the desktop app may call the API and read whether an item was added", async () => {
+  const { headers } = await createApp().request("/api/health", {
+    headers: { origin: desktopOrigin },
   });
-  expect(response.headers.get("access-control-allow-origin")).toBe(desktopOrigin);
-  expect(response.headers.get("access-control-allow-methods")?.split(",")).toEqual(
-    expect.arrayContaining(["POST", "PUT", "DELETE"]),
-  );
-  expect(response.headers.get("access-control-allow-headers")?.split(",")).toEqual(
-    expect.arrayContaining([
-      "authorization",
-      tokenSessionHeader,
-      twoFactorCookieHeader,
-      appVersionHeader,
-    ]),
-  );
-  const signIn = await createApp().request("/api/health", { headers: { origin: desktopOrigin } });
-  expect(signIn.headers.get("access-control-expose-headers")).toContain("set-auth-token");
+  expect(headers.get("access-control-allow-origin")).toBe(desktopOrigin);
+  expect(headers.get("access-control-expose-headers")).toContain(itemCreatedHeader);
 });
 
 async function tastikAssociation() {
@@ -95,21 +80,6 @@ test("every web app screen other than Your lists and a list stays in the browser
   expect(opensApp).toEqual(["/", "/lists/$listId"]);
 });
 
-test("every deployed web-credential host sends the app association to the Worker, not to static assets", () => {
-  const environments = workerEnvironments(new URL("../wrangler.jsonc", import.meta.url).href);
-  const deployed = environments.flatMap((environment) =>
-    environment.hosts
-      .filter((host) => webCredentialHosts.some((credentialHost) => credentialHost === host))
-      .map((host) => ({
-        env: environment.env,
-        host,
-        answers: environment.answers(host, appleAppSiteAssociationPath),
-      })),
-  );
-  expect(deployed.length).toBeGreaterThan(0);
-  expect(deployed).toEqual(deployed.map((entry) => ({ ...entry, answers: true })));
-});
-
 test("an AI failure is reported even when what the person typed is kept without it", async () => {
   const server = await createTestApp();
   try {
@@ -151,5 +121,3 @@ test("an AI failure is reported even when what the person typed is kept without 
     await server.dispose();
   }
 });
-
-testSubscriptionRoutes(() => createTestApp({ appVersion: { version: "2.0.0", minimum: "2.0.0" } }));
