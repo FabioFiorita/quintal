@@ -89,6 +89,7 @@ export {
 export {
   createPersonSchema,
   peopleSchema,
+  personNameProblem,
   personQuerySchema,
   personSchema,
   updatePersonSchema,

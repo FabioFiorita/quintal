@@ -5,7 +5,8 @@ import {
   usePeople,
   useUpdatePerson,
 } from "@capshug/client";
-import { limits, type Person } from "@capshug/contracts";
+import { type Person, personNameProblem } from "@capshug/contracts";
+import { spaced } from "@quintal/api/contracts/rules";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert } from "react-native";
@@ -35,15 +36,14 @@ function useNameField(started: string) {
   const [problem, setProblem] = useState<string>();
 
   function read() {
-    const typed = name.trim().replace(/\s+/g, " ");
-    const found =
-      typed === ""
-        ? t("people.nameMissing")
-        : typed.length > limits.personNameLength
-          ? t("medicineForm.tooLong", { max: limits.personNameLength })
-          : undefined;
-    setProblem(found);
-    return found === undefined ? typed : null;
+    const found = personNameProblem(name);
+    if (found === null) return spaced(name);
+    setProblem(
+      found.kind === "tooLong"
+        ? t("medicineForm.tooLong", { max: found.max })
+        : t("people.nameMissing"),
+    );
+    return null;
   }
 
   const field = (
