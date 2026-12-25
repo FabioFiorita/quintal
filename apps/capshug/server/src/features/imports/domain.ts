@@ -5,6 +5,7 @@ import type {
   LegacyMedicine,
   StockMovementKind,
 } from "@capshug/contracts";
+import { localDateOf, localDueOf, startOfDay } from "@capshug/contracts/rules";
 import { doseMovement, type DosesContext } from "../doses/domain.ts";
 import { missedAfter, type DoseRecord } from "../doses/plan.pure.ts";
 import {
@@ -17,7 +18,6 @@ import {
   type Pause,
   type ScheduleRevision,
 } from "../medicines/domain.ts";
-import { localDateOf, localDueOf, startOfDay } from "../medicines/occurrences.pure.ts";
 
 export type ImportedDose = Omit<DoseRecord, "label">;
 

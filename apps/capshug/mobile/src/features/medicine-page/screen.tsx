@@ -1,5 +1,6 @@
 import { useIsOffline, useMedicineActivity, useMedicineInfo, useReport } from "@capshug/client";
 import { doseVerb, isRunningLow, type Medicine } from "@capshug/contracts";
+import { calendarDay } from "@capshug/i18n/dates";
 import { useRouter } from "expo-router";
 import { Linking, Pressable, ScrollView, View } from "react-native";
 import {
@@ -23,7 +24,6 @@ import { localDate, writeDay } from "../../ui/dates.ts";
 import { useTrackingAccess } from "../paywall/gate.ts";
 import { CountsFrom, OverTime, Outcomes, Spending } from "../reports/screen.tsx";
 import { doseStatusText, refillText } from "../history/wording.ts";
-import { formatDay } from "../medicines/course.ts";
 import { useMedicineActions, type MedicineActions } from "../medicines/actions.ts";
 import { medicineOptions } from "../medicines/options.ts";
 import { StockSummary } from "../medicines/medicine-pack.tsx";
@@ -191,7 +191,7 @@ function RecentActivity({ medicine }: { medicine: Medicine }) {
             return (
               <RecentLine
                 key={dose.id}
-                day={formatDay(date, locale)}
+                day={calendarDay(locale, date)}
                 facts={doseFacts(
                   t,
                   locale,
@@ -212,7 +212,7 @@ function RecentActivity({ medicine }: { medicine: Medicine }) {
             return (
               <RecentLine
                 key={refill.id}
-                day={formatDay(date, locale)}
+                day={calendarDay(locale, date)}
                 facts={{ text: refillText(t, locale, refill, medicine) }}
                 onPress={access.paid(() =>
                   router.navigate(`/history/${date}/refills/${refill.id}`),

@@ -44,7 +44,6 @@ export {
 } from "./src/features/rhythm/domain.ts";
 export type { MonthSummary } from "./src/features/rhythm/months.pure.ts";
 export { isMissedBy } from "./src/features/doses/status.pure.ts";
-export { localDateOf } from "./src/features/medicines/occurrences.pure.ts";
 export {
   archiveMedicine,
   createMedicine,

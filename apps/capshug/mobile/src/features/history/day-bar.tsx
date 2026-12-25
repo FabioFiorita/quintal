@@ -1,6 +1,7 @@
+import { addDays } from "@capshug/contracts";
 import { Pressable, View } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
-import { addDays, Button, DateField, Icon, useLanguage } from "../../ui/index.ts";
+import { Button, DateField, Icon, useLanguage } from "../../ui/index.ts";
 
 export function DayBar({
   date,

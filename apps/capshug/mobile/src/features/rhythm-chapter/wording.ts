@@ -1,5 +1,6 @@
 import type { ChapterFact, PartOfDay } from "@capshug/contracts";
 import type { Locale, Translate } from "@capshug/i18n";
+import { weekdayName } from "@capshug/i18n/dates";
 
 const partLabels = {
   morning: "rhythm.morning",
@@ -10,13 +11,6 @@ const partLabels = {
 
 export function dosesCount(locale: Locale, count: number) {
   return new Intl.NumberFormat(locale).format(count);
-}
-
-function weekdayName(locale: Locale, weekday: number) {
-  const sunday = Date.UTC(2026, 10, 29);
-  return new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" }).format(
-    new Date(sunday + weekday * 86_400_000),
-  );
 }
 
 export function factLine(t: Translate, locale: Locale, fact: ChapterFact) {
@@ -30,7 +24,7 @@ export function factLine(t: Translate, locale: Locale, fact: ChapterFact) {
       });
     case "hardestWeekday":
       return t("rhythm.factHardestWeekday", {
-        weekday: weekdayName(locale, fact.weekday),
+        weekday: weekdayName(locale, fact.weekday, "long"),
         percent: fact.onTimePercent,
       });
     case "mostMissed":

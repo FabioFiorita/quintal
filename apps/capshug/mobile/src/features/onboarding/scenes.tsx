@@ -1,5 +1,6 @@
-import { doseVerb, type DoseVerb } from "@capshug/contracts";
+import { doseVerb, type DoseVerb, isoWeekday } from "@capshug/contracts";
 import { ScenePanel } from "@quintal/onboarding/mobile";
+import { weekdayName } from "@capshug/i18n/dates";
 import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
@@ -19,7 +20,7 @@ import {
   type PackColor,
 } from "../../ui/index.ts";
 import type { Pack } from "../medicines/pack.ts";
-import { isoWeekday, useFirstRun } from "./first-run.tsx";
+import { useFirstRun } from "./first-run.tsx";
 import { useShowing } from "./showing.ts";
 
 function TakenBadge({ verb }: { verb: DoseVerb }) {
@@ -179,12 +180,6 @@ export function MedicineScene() {
 
 const weekdays = [1, 2, 3, 4, 5, 6, 7] as const;
 
-function weekdayLetter(day: number, locale: string) {
-  return new Intl.DateTimeFormat(locale, { weekday: "narrow", timeZone: "UTC" }).format(
-    Date.UTC(2024, 0, day),
-  );
-}
-
 export function ScheduleScene() {
   const { locale } = useLanguage();
   const { schedule } = useFirstRun();
@@ -201,7 +196,7 @@ export function ScheduleScene() {
               const on = daily || picked.includes(day);
               return (
                 <View key={day} className="items-center gap-1.5">
-                  <Text variant="section">{weekdayLetter(day, locale)}</Text>
+                  <Text variant="section">{weekdayName(locale, day, "narrow")}</Text>
                   <View
                     className={`size-7 rounded-full ${on ? "bg-selected" : "border-2 border-dashed border-border"}`}
                   />

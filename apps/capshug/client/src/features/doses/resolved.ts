@@ -1,5 +1,12 @@
 import { toThousandths } from "@quintal/api/contracts/rules";
-import { doseTiming, type Dose, type Medicines, type Today } from "@capshug/contracts";
+import {
+  doseTiming,
+  localDateOf,
+  localDueOf,
+  type Dose,
+  type Medicines,
+  type Today,
+} from "@capshug/contracts";
 import { changeCachedQuery, restoreCachedQuery, type CachedChange } from "@quintal/api/client";
 import type { QueryClient, QueryKey } from "@tanstack/react-query";
 import { medicinesKey, reloadsWhenSettled, restoreMedicines } from "../medicines/keys.ts";
@@ -22,7 +29,7 @@ function resolved(dose: Dose, resolution: Resolution): Dose {
 export function isOnDay({ localDue, dueAt }: Dose, { date, timeZone }: Today) {
   if (localDue.startsWith(date)) return true;
   if (timeZone === null) return false;
-  return new Intl.DateTimeFormat("en-CA", { timeZone }).format(Date.parse(dueAt)) === date;
+  return localDateOf(dueAt, timeZone) === date;
 }
 
 export function withDosesResolved(
@@ -62,12 +69,6 @@ export function withDosesSnoozed(
   };
 }
 
-function phoneWallMoment(instant: string) {
-  const at = new Date(instant);
-  const pad = (number: number) => String(number).padStart(2, "0");
-  return `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}T${pad(at.getHours())}:${pad(at.getMinutes())}`;
-}
-
 export interface AsNeededTaken {
   readonly id: string;
   readonly medicineId: string;
@@ -77,7 +78,7 @@ export interface AsNeededTaken {
 
 export function withAsNeededTaken(day: Today, taken: AsNeededTaken): Today {
   if (day.timeZone === null || day.done.some(({ id }) => id === taken.id)) return day;
-  const localDue = phoneWallMoment(taken.takenAt);
+  const localDue = localDueOf(taken.takenAt, undefined);
   if (!localDue.startsWith(day.date)) return day;
   const dose: Dose = {
     ...taken,

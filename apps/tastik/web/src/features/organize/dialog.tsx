@@ -1,3 +1,4 @@
+import type { AiPermission } from "@quintal/ai/client";
 import { dayAndMonth } from "@quintal/i18n/days";
 import { Badge } from "@quintal/ui/shadcn/badge";
 import { Checkbox } from "@quintal/ui/shadcn/checkbox";
@@ -30,6 +31,7 @@ const rows = "max-h-[50dvh] divide-y overflow-y-auto overscroll-contain rounded-
 interface Opened {
   readonly list: ListDetail;
   readonly itemId: string | undefined;
+  readonly permission: AiPermission | undefined;
   readonly onClose: () => void;
   readonly onOrganized: (organized: Omit<Organized, "at">) => void;
 }
@@ -52,6 +54,7 @@ export function OrganizeDialog({ open, ...opened }: Opened & { open: boolean }) 
 function Organizing({
   list,
   itemId,
+  permission,
   onClose,
   onOrganized,
   organizing,
@@ -60,7 +63,8 @@ function Organizing({
   const counted = organizeCounts(t, locale);
   const { items, changes, readingError, requests, unread } = organizing;
   const oneItem = itemId !== undefined;
-  useWhenReady(items.length > 0 ? list.id : undefined, organizing.read);
+  const read = () => permission && organizing.read(permission);
+  useWhenReady(items.length > 0 ? list.id : undefined, read);
 
   const heading = t(oneItem ? "capture.organize" : "organize.items");
   const close = (
@@ -69,7 +73,7 @@ function Organizing({
     </Button>
   );
   const retry = (
-    <Button type="button" onClick={organizing.read}>
+    <Button type="button" onClick={read}>
       {t("app.retry")}
     </Button>
   );
@@ -122,7 +126,7 @@ function Preview({
   changes,
   onClose,
   onOrganized,
-}: Omit<Opened, "itemId"> & {
+}: Omit<Opened, "itemId" | "permission"> & {
   heading: string;
   oneItem: boolean;
   organizing: ReturnType<typeof useOrganizing>;

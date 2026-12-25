@@ -374,6 +374,10 @@ export const smartAddSchema = z.object({
     .min(1)
     .max(limits.smartAddNoteLength)
     .describe('What the person typed or pasted, such as "milk, a dozen eggs, 2 coffee 8.90".'),
+  tagId: z
+    .uuid()
+    .optional()
+    .describe("The list's tag every item gets, whatever tag the note asks for."),
 });
 
 export const itemPreviewSchema = z.object({
@@ -659,25 +663,19 @@ export function itemFromDraft(
   return { ...kindFromDraft(listKind, draft), ...detailsFromDraft(draft, tagIdNamed) };
 }
 
-function firstSmartAddDrafts(drafts: readonly SmartAddDraft[]) {
-  return {
-    drafts: drafts.slice(0, limits.smartAddItems),
-    cut: drafts.length > limits.smartAddItems,
-  };
-}
-
 export function previewDrafts(
   kind: ListKind,
-  note: string,
+  { note, tagId }: SmartAdd,
   drafts: readonly SmartAddDraft[] | undefined,
   tagIdNamed: TagIdNamed,
 ): ItemPreview {
-  if (!drafts) return { items: [noteAsItem(kind, note)], fallback: true, cut: false };
-  const first = firstSmartAddDrafts(drafts);
+  const items = drafts
+    ? drafts.slice(0, limits.smartAddItems).map((draft) => itemFromDraft(kind, draft, tagIdNamed))
+    : [noteAsItem(kind, note)];
   return {
-    items: first.drafts.map((draft) => itemFromDraft(kind, draft, tagIdNamed)),
-    fallback: false,
-    cut: first.cut,
+    items: tagId === undefined ? items : items.map((item) => ({ ...item, tagId })),
+    fallback: drafts === undefined,
+    cut: drafts !== undefined && drafts.length > items.length,
   };
 }
 

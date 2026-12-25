@@ -1,4 +1,5 @@
 import type { MedicineForm } from "@capshug/contracts";
+import { weekdayName } from "@capshug/i18n/dates";
 import { View } from "react-native";
 import {
   Button,
@@ -10,7 +11,7 @@ import {
 } from "../../ui/index.ts";
 import { readNumber } from "../../ui/numbers.ts";
 import { formatAmount, shownStock } from "../medicines/amounts.ts";
-import { doseAmountText, weekdayText } from "../medicines/wording.ts";
+import { doseAmountText } from "../medicines/wording.ts";
 import { onlyWhenNeeded, withAmount, withStock, type ChatMedicine, type Question } from "./chat.ts";
 
 const usualTimes = ["06:00", "07:00", "08:00", "12:00", "18:00", "20:00", "22:00"];
@@ -43,7 +44,10 @@ export function QuestionAnswers({
           label={t("schedule.weekdays")}
           value={picked}
           onChange={(days) => onPick(days.sort())}
-          options={weekdays.map((day) => ({ value: day, label: weekdayText(locale, Number(day)) }))}
+          options={weekdays.map((day) => ({
+            value: day,
+            label: weekdayName(locale, Number(day), "short"),
+          }))}
         />
       );
     case "times":

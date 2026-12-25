@@ -1,13 +1,14 @@
-import { doseVerb, type Dose, type DoseVerb, type Medicine } from "@capshug/contracts";
-import type { Locale, Translate } from "@capshug/i18n";
 import {
   daysBetween,
-  isWeekend,
-  localDate,
-  wallTimeIn,
-  writeDay,
-  writeWeekdayName,
-} from "../../ui/dates.ts";
+  doseVerb,
+  isoWeekday,
+  type Dose,
+  type DoseVerb,
+  type Medicine,
+} from "@capshug/contracts";
+import type { Locale, Translate } from "@capshug/i18n";
+import { weekdayName } from "@capshug/i18n/dates";
+import { localDate, wallTimeIn, writeDay } from "../../ui/dates.ts";
 import { formatAmount } from "../medicines/amounts.ts";
 import { quantityText } from "../medicines/wording.ts";
 import { wallTimeOf } from "./clock-time.ts";
@@ -41,8 +42,8 @@ export function nextDoseText(
   if (days <= 0) return t("today.nextDoseToday", { time });
   if (days === 1) return t("today.nextDoseTomorrow", { time });
   if (days < 7) {
-    const weekday = writeWeekdayName(day, locale);
-    return isWeekend(day)
+    const weekday = weekdayName(locale, isoWeekday(day), "long");
+    return isoWeekday(day) > 5
       ? t("today.nextDoseOnWeekend", { day: weekday, time })
       : t("today.nextDoseOnWeekday", { day: weekday, time });
   }

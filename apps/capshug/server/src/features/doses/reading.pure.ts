@@ -1,7 +1,6 @@
 import type { Dose, History, MedicineActivity, Today } from "@capshug/contracts";
-import { takeWindow } from "@capshug/contracts/rules";
+import { takeWindow, addDays, localDateOf, localDueOf, startOfDay } from "@capshug/contracts/rules";
 import { dosesSince, MedicinesError, otherNames, personAsked } from "../medicines/domain.ts";
-import { addDays, localDateOf, localDueOf, startOfDay } from "../medicines/occurrences.pure.ts";
 import type { DosesContext } from "./domain.ts";
 import { settledStates } from "./planning.pure.ts";
 import { doseOf, takingRefused } from "./view.pure.ts";

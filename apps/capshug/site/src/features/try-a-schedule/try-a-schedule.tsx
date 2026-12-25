@@ -4,11 +4,11 @@ import { translator, type Locale } from "@capshug/i18n";
 import { ChoiceChips, type Choice } from "@quintal/landing/web";
 import { Button } from "@quintal/ui/shadcn/button";
 import { Card, CardContent } from "@quintal/ui/shadcn/card";
+import { writeTime, weekdayName } from "@capshug/i18n/dates";
 import { useState } from "react";
 import { analytics } from "../../integrations/startup.ts";
 import { Blister } from "../../ui/blister.tsx";
 import { CalendarDaysIcon, CheckIcon, ClockIcon, PillIcon, RepeatIcon } from "../../ui/icons.ts";
-import { timeFormat } from "../../text.ts";
 import { packState } from "../packs/pack.ts";
 import { moreBoxesText, stockText } from "../packs/stock.ts";
 import {
@@ -34,9 +34,7 @@ const isoWeek = [1, 2, 3, 4, 5, 6, 7] as const;
 
 export function TryASchedule({ locale }: { locale: Locale }) {
   const t = translator(locale);
-  const clock = timeFormat(locale);
-  const weekday = new Intl.DateTimeFormat(locale, { weekday: "narrow", timeZone: "UTC" });
-  const longWeekday = new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" });
+  const clock = (time: string) => writeTime(locale, time, null);
   const choices: Choice<ScheduleChoice>[] = scheduleChoices.map((choice) => ({
     value: choice,
     label: t(`try.${choice}`),
@@ -144,7 +142,6 @@ export function TryASchedule({ locale }: { locale: Locale }) {
             {chosenDays.length > 0 ? (
               <ol className="mt-3 flex animate-arrive gap-1.5 [animation-delay:120ms]">
                 {isoWeek.map((iso) => {
-                  const date = Date.UTC(2026, 0, 4 + iso);
                   const on = chosenDays.includes(iso);
                   return (
                     <li
@@ -152,8 +149,8 @@ export function TryASchedule({ locale }: { locale: Locale }) {
                       data-on={on ? "" : undefined}
                       className="grid size-8 place-content-center rounded-full text-sm font-semibold text-muted-foreground ring-1 ring-border data-on:bg-primary data-on:text-primary-foreground data-on:ring-primary"
                     >
-                      <span aria-hidden="true">{weekday.format(date)}</span>
-                      <span className="sr-only">{longWeekday.format(date)}</span>
+                      <span aria-hidden="true">{weekdayName(locale, iso, "narrow")}</span>
+                      <span className="sr-only">{weekdayName(locale, iso, "long")}</span>
                     </li>
                   );
                 })}

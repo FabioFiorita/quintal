@@ -8,6 +8,7 @@ import {
   ToastRegion,
   ToastTitle,
 } from "@quintal/ui/shadcn/toast";
+import type { AiPermission } from "@quintal/ai/client";
 import { organizeRun, useUndoOrganized, type Organized } from "@tastik/client";
 import { limits, type ListDetail } from "@tastik/contracts";
 import { numbers, organizeCounts } from "@tastik/i18n";
@@ -19,6 +20,13 @@ import { saveFailure } from "../saving.ts";
 import { OrganizeDialog } from "./dialog.tsx";
 
 type OrganizeRun = ReturnType<typeof organizeRun>;
+
+interface Chosen {
+  readonly itemId?: string | undefined;
+  readonly permission?: AiPermission | undefined;
+  readonly run: number;
+  readonly open: boolean;
+}
 
 interface Organize {
   readonly open?: (itemId?: string) => void;
@@ -37,22 +45,19 @@ export function OrganizeProvider({ list, children }: { list: ListDetail; childre
   const aiFeatures = useAiFeatures();
   const consent = useAiConsent();
   const undo = useOrganizedUndo(list.id);
-  const [chosen, setChosen] = useState<{ itemId?: string; run: number; open: boolean }>({
-    run: 0,
-    open: false,
-  });
+  const [chosen, setChosen] = useState<Chosen>({ run: 0, open: false });
   const [asking, setAsking] = useState<{ open: boolean; run?: OrganizeRun }>({ open: false });
   const { run } = asking;
 
-  function show(itemId?: string) {
-    setChosen(({ run }) => ({ itemId, run: run + 1, open: true }));
+  function show(itemId?: string, permission?: AiPermission) {
+    setChosen(({ run }) => ({ itemId, permission, run: run + 1, open: true }));
   }
 
   function open(itemId?: string) {
     const run = organizeRun(list, itemId);
     const { requests } = run;
     if (requests === 0) show(itemId);
-    else if (requests === 1) void consent.afterConsent(() => show(itemId));
+    else if (requests === 1) void consent.afterConsent((permission) => show(itemId, permission));
     else setAsking({ open: true, run });
   }
 
@@ -73,7 +78,7 @@ export function OrganizeProvider({ list, children }: { list: ListDetail; childre
         cancel={t("list.cancel")}
         destructive={false}
         onConfirm={() => {
-          void consent.afterConsent(() => show());
+          void consent.afterConsent((permission) => show(undefined, permission));
           return Promise.resolve();
         }}
       />
@@ -82,6 +87,7 @@ export function OrganizeProvider({ list, children }: { list: ListDetail; childre
         key={chosen.run}
         list={list}
         itemId={chosen.itemId}
+        permission={chosen.permission}
         open={chosen.open}
         onClose={() => setChosen((shown) => ({ ...shown, open: false }))}
         onOrganized={undo.show}

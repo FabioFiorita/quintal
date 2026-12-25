@@ -1,5 +1,5 @@
 import type { DayCompleteness, Rhythm, RhythmDay, RhythmMedicine } from "@capshug/contracts";
-import { addDays } from "../medicines/occurrences.pure.ts";
+import { addDays, firstDayMonthsAway } from "@capshug/contracts/rules";
 import type { ReportMedicineFacts, SettledDose } from "../reports/report.pure.ts";
 
 export const rhythmCalendarDays = 84;
@@ -11,11 +11,6 @@ export interface DateSpan {
 }
 
 type MonthSpans = Omit<Rhythm["months"], "byMedicine">;
-
-export function firstDayMonthsAway(date: string, months: number) {
-  const [year = 1970, month = 1] = date.split("-").map(Number);
-  return new Date(Date.UTC(year, month - 1 + months, 1)).toISOString().slice(0, 10);
-}
 
 export function monthSpans(today: string): MonthSpans {
   const thisFrom = firstDayMonthsAway(today, 0);

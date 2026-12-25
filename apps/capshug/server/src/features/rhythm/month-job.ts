@@ -1,5 +1,6 @@
 import { limits } from "@capshug/contracts";
 import { translator } from "@capshug/i18n";
+import { monthName } from "@capshug/i18n/dates";
 import { reportJobError } from "@quintal/integrations/server";
 import { confirmedLapsed, type SubscriptionsContext } from "@quintal/subscriptions/server";
 import type { PushMessage } from "../../integrations/push/messages.ts";
@@ -25,19 +26,12 @@ export interface MonthJobContext extends DeliveryContext {
   subscriptions: SubscriptionsContext;
 }
 
-function monthName(month: string, language: ReminderDevice["language"]) {
-  const [year = 1970, number = 1] = month.split("-").map(Number);
-  return new Intl.DateTimeFormat(language, { month: "long", timeZone: "UTC" }).format(
-    Date.UTC(year, number - 1, 15),
-  );
-}
-
 function monthNotice(month: string, device: ReminderDevice): PushMessage {
   return {
     kind: "alert",
     token: device.pushToken,
     title: translator(device.language)("rhythm.monthReady", {
-      month: monthName(month, device.language),
+      month: monthName(device.language, month),
     }),
     body: null,
     level: "active",

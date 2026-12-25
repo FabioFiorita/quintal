@@ -6,7 +6,7 @@ import type {
   ReportPeriod,
   ReportSpending,
 } from "@capshug/contracts";
-import { addDays } from "../medicines/occurrences.pure.ts";
+import { addDays, firstDayMonthsAway } from "@capshug/contracts/rules";
 
 type OutcomeCounts = Omit<ReportOutcomes, "total" | "onTimePercent">;
 type BucketDates = Pick<ReportBucket, "startDate" | "endDate">;
@@ -34,11 +34,6 @@ const dailyDays: Partial<Record<ReportPeriod, number>> = { week: 7, month: 30 };
 const weeksInSixMonths = 26;
 const monthsInYear = 12;
 
-function firstOfMonth(date: string, monthsBack: number) {
-  const [year = 1970, month = 1] = date.split("-").map(Number);
-  return new Date(Date.UTC(year, month - 1 - monthsBack, 1)).toISOString().slice(0, 10);
-}
-
 function earlier(a: string, b: string) {
   return a < b ? a : b;
 }
@@ -58,9 +53,8 @@ export function reportBuckets(period: ReportPeriod, today: string): BucketDates[
     });
   }
   return Array.from({ length: monthsInYear }, (_, index) => {
-    const startDate = firstOfMonth(today, monthsInYear - 1 - index);
-    const nextMonth = firstOfMonth(addDays(startDate, 31), 0);
-    return { startDate, endDate: earlier(addDays(nextMonth, -1), today) };
+    const startDate = firstDayMonthsAway(today, index - monthsInYear + 1);
+    return { startDate, endDate: earlier(addDays(firstDayMonthsAway(startDate, 1), -1), today) };
   });
 }
 

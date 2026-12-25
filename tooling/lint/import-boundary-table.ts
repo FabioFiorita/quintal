@@ -251,10 +251,10 @@ export const importBoundaries: readonly Boundary[] = [
     files: `${servers}/**/{domain,*.pure}.ts`,
     mode: "allow-only",
     modules:
-      /^\.\.?\/(?:.*\/)?(?:domain|[^/]*\.pure)\.ts$|^@(?:quintal\/)?[^/]+\/contracts\/rules$/,
+      /^\.\.?\/(?:.*\/)?(?:domain|[^/]*\.pure)\.ts$|^@(?:quintal\/)?[^/]+\/contracts\/rules$|^@[^/]+\/i18n\/dates$/,
     types: /^@[^/]+\/contracts$|^@quintal\/i18n\/locales$/,
     message:
-      "domain.ts and .pure.ts helpers may import only other domain.ts files and .pure.ts helpers, any type from @<product>/contracts, Locale from @quintal/i18n/locales, and values from @<product>/contracts/rules or @quintal/api/contracts/rules, the entries without Zod. Don't type a list, a limit or a type again: when rules lacks a value, move it to a .pure.ts file in the contracts and export it from src/rules.ts. Use a route file in routes/ for schemas, store.ts for storage and worker.ts for Worker bindings.",
+      "domain.ts and .pure.ts helpers may import only other domain.ts files and .pure.ts helpers, any type from @<product>/contracts, Locale from @quintal/i18n/locales, how a date is written from @<product>/i18n/dates, and values from @<product>/contracts/rules or @quintal/api/contracts/rules, the entries without Zod. Don't type a list, a limit or a type again: when rules lacks a value, move it to a .pure.ts file in the contracts and export it from src/rules.ts. Use a route file in routes/ for schemas, store.ts for storage and worker.ts for Worker bindings.",
   },
   {
     files: "{apps/*/contracts/src,packages/*/src/contracts}/{rules,**/*.pure}.ts",
@@ -376,8 +376,9 @@ export const importBoundaries: readonly Boundary[] = [
     files: `${frontend}/src/ui/**/${source}`,
     mode: "deny",
     modules:
-      /^(?:@[^/]+\/(?:contracts|client)(?:\/|$)|(?:@\/|src\/|\.\.?\/(?:[^/]+\/)*)features(?:\/|$))/,
-    message: "Keep src/ui generic. Compose with contracts and clients in src/features.",
+      /^(?:@[^/]+\/(?:contracts(?!\/rules$)|client)(?:\/|$)|(?:@\/|src\/|\.\.?\/(?:[^/]+\/)*)features(?:\/|$))/,
+    message:
+      "Keep src/ui generic. Compose with contracts and clients in src/features. Plain functions from @<product>/contracts/rules, such as the calendar's, may be used here.",
   },
   {
     files: `${browser}/**/${source}`,
