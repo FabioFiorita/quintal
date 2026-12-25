@@ -18,6 +18,7 @@
     "lint:cross-app-copies": "node tooling/checks/cross-app-copies.ts",
     "lint:copied-code": "node tooling/checks/copied-code.ts",
     "lint:contracts-again": "node tooling/checks/contracts-again.ts",
+    "lint:unused-options": "node tooling/checks/unused-options.ts",
     "lint:same-name": "node tooling/checks/same-name.ts",
     "lint:test-size": "node tooling/checks/test-size.ts",
     "lint:shared-wording": "node tooling/checks/shared-wording.ts",

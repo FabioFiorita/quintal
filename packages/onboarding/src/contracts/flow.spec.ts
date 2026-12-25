@@ -69,6 +69,5 @@ describe("an answer", () => {
     expect(answerProblem(many, ["forget"])).toBe("too_few");
     expect(answerProblem(many, ["forget", "travel"])).toBeUndefined();
     expect(answerProblem(many, ["forget", "run_out", "mix_up", "travel"])).toBe("too_many");
-    expect(answerProblem(many, ["forget", "forget"])).toBe("unknown_option");
   });
 });

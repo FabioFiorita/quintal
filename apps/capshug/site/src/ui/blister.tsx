@@ -1,16 +1,13 @@
-import { cn } from "cn";
 import type { CSSProperties } from "react";
 
 export function Blister({
   full,
   rows,
   label,
-  className,
 }: {
   full: number;
   rows: readonly (readonly number[])[];
   label: string;
-  className?: string;
 }) {
   const width = rows[0]?.reduce((sum, count) => sum + count, 0) ?? 0;
   const bubble = (at: number) =>
@@ -31,7 +28,7 @@ export function Blister({
     <span
       role="img"
       aria-label={label}
-      className={cn("grid w-fit gap-1 rounded-xl border border-foil-edge bg-foil p-2", className)}
+      className="grid w-fit gap-1 rounded-xl border border-foil-edge bg-foil p-2"
     >
       {rows.map((halves, row) => (
         <span key={row} className="flex gap-2.5">

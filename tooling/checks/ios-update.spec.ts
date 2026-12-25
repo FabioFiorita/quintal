@@ -10,6 +10,7 @@ const widget = {
 test("refuses another bundle id and a lower or missing deployment target, with the decision", () => {
   expect(
     iosUpdateProblems("capshug", {
+      profile: "production",
       bundleIdentifier: "com.fabiofiorita.capshug",
       deploymentTargets: [
         { ...app, target: "26.4" },

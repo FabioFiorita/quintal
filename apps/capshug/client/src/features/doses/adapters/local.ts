@@ -30,14 +30,13 @@ import {
   takeDoses,
   undoDoses,
 } from "@capshug/server/domain";
-import { stopIfAborted } from "@quintal/api/client/local";
 import type { LocalSession } from "../../medicines/adapters/local.ts";
 import { checked, parse, refusing } from "../../medicines/adapters/local-answers.ts";
 
 export function localDoses({ awarding, begin, canTrack, context, reminderStop }: LocalSession) {
   return {
     async day(date: string, signal?: AbortSignal) {
-      stopIfAborted(signal);
+      signal?.throwIfAborted();
       await begin("day");
       const query = parse(todayQuerySchema, { date });
       const today = await refusing(() => readToday(context, query.date));
@@ -50,7 +49,7 @@ export function localDoses({ awarding, begin, canTrack, context, reminderStop }:
       });
     },
     async widgetSnapshot(signal?: AbortSignal) {
-      stopIfAborted(signal);
+      signal?.throwIfAborted();
       await begin("widgetSnapshot");
       return checked(widgetSnapshotSchema, {
         ...(await refusing(() => readUpcoming(context))),
@@ -93,7 +92,7 @@ export function localDoses({ awarding, begin, canTrack, context, reminderStop }:
       );
     },
     async history(date: string, signal?: AbortSignal) {
-      stopIfAborted(signal);
+      signal?.throwIfAborted();
       await begin("history");
       const query = parse(historyQuerySchema, { date });
       return checked(historySchema, await refusing(() => readHistory(context, query.date)));

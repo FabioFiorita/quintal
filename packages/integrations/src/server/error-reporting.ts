@@ -25,10 +25,10 @@ function errorType(error: Error) {
 function framesAfterMessage(error: Error) {
   const { stack, message } = error;
   if (typeof stack !== "string") return [];
-  const start = message === "" ? stack.indexOf("\n") : stack.indexOf(message);
+  const start = stack.indexOf(message);
   if (start < 0) return [];
   return stack
-    .slice(message === "" ? start : start + message.length)
+    .slice(start + message.length)
     .split("\n")
     .filter((line) => /^\s+at /.test(line));
 }

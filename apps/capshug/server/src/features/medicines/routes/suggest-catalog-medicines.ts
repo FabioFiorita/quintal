@@ -2,7 +2,6 @@ import {
   apiErrorSchema,
   catalogMedicinesSchema,
   catalogSearchSchema,
-  limits,
   type ApiErrorCode,
 } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
@@ -37,8 +36,5 @@ export const suggestCatalogMedicinesRoute = validatedRoutes<
     throw new MedicinesError("too_many_searches");
   }
   const { name, region } = context.req.valid("query");
-  return context.json(
-    await suggestCatalogMedicines(context.env.catalog, name, limits, region),
-    200,
-  );
+  return context.json(await suggestCatalogMedicines(context.env.catalog, name, region), 200);
 });

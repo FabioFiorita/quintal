@@ -15,14 +15,13 @@ describe("trying a schedule on the home page", () => {
     const taken = take(openDay("daily"), 1, "15:12");
     expect(taken.taken).toEqual(["08:00", "15:12"]);
     expect(dosesLeft(taken)).toBe(0);
-    expect(packState(taken.medicine)).toMatchObject({ left: 13, popped: 7, low: true });
+    expect(packState(taken.medicine)).toMatchObject({ left: 13, low: true });
     expect(stock(taken)).toBe("Stock runs out in 6 days");
 
     const refilled = refill(taken);
     expect(packState(refilled.medicine)).toMatchObject({
       left: 33,
       open: 13,
-      popped: 7,
       extraBoxes: 1,
       low: false,
     });

@@ -6,7 +6,7 @@ export {
 } from "./routes/accounts.ts";
 export { answerErrors } from "./routes/errors.ts";
 export { requireAppVersion } from "./routes/app-version.ts";
-export { perConnection, rateLimits, type RateLimiter } from "./rate-limits.ts";
+export { perAddress, rateLimits, type RateLimiter } from "./rate-limits.ts";
 export { guardedRoutes } from "./routes/guards.ts";
 export { healthRoute } from "./routes/health.ts";
 export { describeErrors, errorAnswers, jsonBody, validatedRoutes } from "./routes/shared.ts";

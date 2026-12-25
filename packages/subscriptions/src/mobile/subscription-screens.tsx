@@ -94,7 +94,7 @@ export function subscriptionScreens({
     const subscribed = product.useSubscription().data?.active === true;
     const first = useFirstInStack();
     const needsNoPaywall = useNeedsNoPaywall();
-    useCloseWhenSubscribed(subscribed || (first && needsNoPaywall), "account");
+    useCloseWhenSubscribed(subscribed || (first && needsNoPaywall));
     return <PaywallView />;
   }
 

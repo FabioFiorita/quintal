@@ -390,10 +390,10 @@ export function localAccount(
         const { token, password } = checked.newPassword(input);
         const email = resets.get(token);
         const account = email === undefined ? undefined : accounts.get(email);
-        if (!account) fail(400, "invalid_reset_link");
+        if (email === undefined || !account) fail(400, "invalid_reset_link");
         resets.delete(token);
         account.password = password;
-        if (email !== undefined) endSessionsOf(email);
+        endSessionsOf(email);
       },
       async resendVerification() {
         await runNext("resendVerification");
@@ -480,7 +480,7 @@ export function localAccount(
       if (now === null) fail(401, "not_signed_in");
       return session(now).account;
     },
-    anotherDevice: (userAgent = "") => device(userAgent).methods,
+    anotherDevice: () => device("").methods,
     accountFor(email: string) {
       const found = accounts.get(email);
       return found && session({ email, account: found }).account;

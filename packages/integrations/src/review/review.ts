@@ -10,16 +10,12 @@ export interface ReviewStorage {
   setItem(key: string, value: string): void | Promise<void>;
 }
 
-interface ReviewPacing {
-  readonly minActions?: number;
-  readonly cooldownDays?: number;
-}
+const minActions = 10;
+const cooldownDays = 180;
 
-export type ReviewRule = ReviewPacing &
-  (
-    | { readonly minDistinctDays: number; readonly minDaysSinceFirstAction?: never }
-    | { readonly minDaysSinceFirstAction: number; readonly minDistinctDays?: never }
-  );
+export type ReviewRule =
+  | { readonly minDistinctDays: number; readonly minDaysSinceFirstAction?: never }
+  | { readonly minDaysSinceFirstAction: number; readonly minDistinctDays?: never };
 
 export interface ReviewPromptOptions {
   readonly review: StoreReview;
@@ -76,8 +72,6 @@ export function createReviewPrompt({
   rule,
   now = () => new Date(),
 }: ReviewPromptOptions): ReviewPrompt {
-  const minActions = rule.minActions ?? 10;
-  const cooldownDays = rule.cooldownDays ?? 180;
   const daysKept = rule.minDistinctDays ?? 1;
 
   const engaged = ({ actions, days }: Progress, today: string) => {

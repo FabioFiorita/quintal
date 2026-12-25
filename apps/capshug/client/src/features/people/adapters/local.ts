@@ -7,16 +7,15 @@ import {
   type UpdatePerson,
 } from "@capshug/contracts";
 import { createPerson, deletePerson, listPeople, updatePerson } from "@capshug/server/domain";
-import { stopIfAborted } from "@quintal/api/client/local";
 import type { LocalSession } from "../../medicines/adapters/local.ts";
 import { checked, parse, refusing } from "../../medicines/adapters/local-answers.ts";
 
 export function localPeople({ begin, context, deviceTimeZone }: LocalSession) {
   return {
     async people(signal?: AbortSignal) {
-      stopIfAborted(signal);
+      signal?.throwIfAborted();
       await begin("people");
-      stopIfAborted(signal);
+      signal?.throwIfAborted();
       return checked(peopleSchema, await listPeople(context));
     },
     async createPerson(input: CreatePerson) {

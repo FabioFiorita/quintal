@@ -20,7 +20,6 @@ import {
   reportAlarms,
   updateReminderPreferences,
 } from "@capshug/server/domain";
-import { stopIfAborted } from "@quintal/api/client/local";
 import type { LocalSession } from "../../medicines/adapters/local.ts";
 import { checked, parse, refusing } from "../../medicines/adapters/local-answers.ts";
 
@@ -33,7 +32,7 @@ export function localReminders({
 }: LocalSession) {
   return {
     async listDevices(signal?: AbortSignal) {
-      stopIfAborted(signal);
+      signal?.throwIfAborted();
       await begin("listDevices");
       return checked(devicesSchema, await listDevices(devicesContext));
     },
@@ -52,7 +51,7 @@ export function localReminders({
       await refusing(() => reportAlarms(devicesContext, deviceId, doseIds));
     },
     async reminderPreferences(signal?: AbortSignal) {
-      stopIfAborted(signal);
+      signal?.throwIfAborted();
       await begin("reminderPreferences");
       return checked(reminderPreferencesSchema, await reminderPreferences(preferencesContext));
     },

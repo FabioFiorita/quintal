@@ -15,7 +15,6 @@ export const brands = {
       ink: "#24221e",
       quiet: "#75695c",
       accent: "#bb4d00",
-      highlight: "#b7791f",
     },
   },
   capshug: {
@@ -28,7 +27,6 @@ export const brands = {
       ink: "#1d1533",
       quiet: "#6b6385",
       accent: "#6d3be6",
-      highlight: "#ff6f61",
     },
   },
 } as const;

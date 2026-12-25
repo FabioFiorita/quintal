@@ -1,10 +1,11 @@
 import { useSavedChanges } from "@quintal/ui/mobile";
+import type { MutationKey } from "@tanstack/react-query";
 import { useSharedIntegrations } from "./integrations.tsx";
 
 export function AskForReview({
   counts,
 }: {
-  counts: (mutationKey: Parameters<Parameters<typeof useSavedChanges>[0]>[0]) => boolean;
+  counts: (mutationKey: MutationKey | undefined) => boolean;
 }) {
   const { reviewPrompt } = useSharedIntegrations();
   useSavedChanges((mutationKey) => {

@@ -31,11 +31,7 @@ function nativeClientId(apple: AppleSignInOptions) {
   return apple.appBundleIdentifier ?? apple.clientId;
 }
 
-export async function appleClientSecret(
-  apple: AppleSignInOptions,
-  clientId: string,
-  now = Date.now(),
-) {
+export async function appleClientSecret(apple: AppleSignInOptions, clientId: string) {
   const key = await crypto.subtle.importKey(
     "pkcs8",
     pkcs8(apple.privateKey),
@@ -43,7 +39,7 @@ export async function appleClientSecret(
     false,
     ["sign"],
   );
-  const issuedAt = Math.floor(now / 1000);
+  const issuedAt = Math.floor(Date.now() / 1000);
   const unsigned = `${encodeJson({ alg: "ES256", kid: apple.keyId })}.${encodeJson({
     iss: apple.teamId,
     iat: issuedAt,

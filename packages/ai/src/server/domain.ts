@@ -28,15 +28,6 @@ export interface AiAllowance {
   now: () => string;
 }
 
-export async function aiUsageThisMonth(allowance: AiAllowance, accountId: string) {
-  const now = allowance.now();
-  return {
-    used: await allowance.usage.used(accountId, usageMonth(now)),
-    limit: allowance.monthlyLimit,
-    resetsAt: monthlyResetAt(now),
-  };
-}
-
 export async function allWithinMonthlyLimit<Result>(
   allowance: AiAllowance,
   accountId: string,
@@ -44,9 +35,12 @@ export async function allWithinMonthlyLimit<Result>(
 ): Promise<PromiseSettledResult<Result>[]> {
   const now = allowance.now();
   const month = usageMonth(now);
-  const claimed =
-    runs.length <= allowance.monthlyLimit &&
-    (await allowance.usage.claim(accountId, month, allowance.monthlyLimit, runs.length));
+  const claimed = await allowance.usage.claim(
+    accountId,
+    month,
+    allowance.monthlyLimit,
+    runs.length,
+  );
   if (!claimed) throw new AiLimitReached(monthlyResetAt(now));
   return Promise.allSettled(
     runs.map(async (run) => {

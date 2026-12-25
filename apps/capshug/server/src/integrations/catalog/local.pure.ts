@@ -164,5 +164,3 @@ export function createLocalCatalog(entries: readonly CatalogEntry[] = [losartana
   };
   return local;
 }
-
-export type LocalCatalog = ReturnType<typeof createLocalCatalog>;

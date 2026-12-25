@@ -41,11 +41,11 @@ export function unknownAppParts(paths: readonly string[]): string[] {
     );
 }
 
-function repositoryAppPaths(cwd?: string): string[] {
+function repositoryAppPaths(): string[] {
   return execFileSync(
     "git",
     ["ls-files", "--cached", "--others", "--exclude-standard", "--", "apps"],
-    { cwd, encoding: "utf8" },
+    { encoding: "utf8" },
   )
     .split("\n")
     .filter(Boolean);

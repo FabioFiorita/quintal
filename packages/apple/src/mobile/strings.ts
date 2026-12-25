@@ -47,17 +47,11 @@ function formatOf(value: string, order: readonly string[], where: string) {
   });
 }
 
-export function stringCatalog(
-  languages: Readonly<Record<string, Wording>>,
-  keys: readonly string[],
-  sourceLanguage = "en",
-): StringCatalog {
-  const source = languages[sourceLanguage];
-  if (!source) throw new Error(`The wording has no ${sourceLanguage}, the source language.`);
+export function stringCatalog(languages: Languages, keys: readonly string[]): StringCatalog {
   const strings: Record<string, StringCatalog["strings"][string]> = {};
   for (const key of [...keys].sort()) {
-    const sourceValue = source[key];
-    if (sourceValue === undefined) throw new Error(`${sourceLanguage} has no ${key}.`);
+    const sourceValue = languages.en[key];
+    if (sourceValue === undefined) throw new Error(`en has no ${key}.`);
     const order = placeholdersOf(sourceValue);
     const localizations: Record<string, StringCatalog["strings"][string]["localizations"][string]> =
       {};
@@ -70,7 +64,7 @@ export function stringCatalog(
     }
     strings[key] = { extractionState: "manual", localizations };
   }
-  return { sourceLanguage, strings, version: "1.0" };
+  return { sourceLanguage: "en", strings, version: "1.0" };
 }
 
 function phraseOf(value: string, names: ReadonlySet<string>, where: string) {
@@ -81,17 +75,11 @@ function phraseOf(value: string, names: ReadonlySet<string>, where: string) {
   });
 }
 
-export function phraseCatalog(
-  languages: Readonly<Record<string, Wording>>,
-  keys: readonly string[],
-  sourceLanguage = "en",
-): StringCatalog {
-  const source = languages[sourceLanguage];
-  if (!source) throw new Error(`The wording has no ${sourceLanguage}, the source language.`);
+export function phraseCatalog(languages: Languages, keys: readonly string[]): StringCatalog {
   const strings: Record<string, StringCatalog["strings"][string]> = {};
   for (const key of keys) {
-    const sourceValue = source[key];
-    if (sourceValue === undefined) throw new Error(`${sourceLanguage} has no ${key}.`);
+    const sourceValue = languages.en[key];
+    if (sourceValue === undefined) throw new Error(`en has no ${key}.`);
     const names = new Set(placeholdersOf(sourceValue));
     const localizations: Record<string, StringCatalog["strings"][string]["localizations"][string]> =
       {};
@@ -102,13 +90,13 @@ export function phraseCatalog(
         stringUnit: { state: "translated", value: phraseOf(value, names, `${language} ${key}`) },
       };
     }
-    strings[phraseOf(sourceValue, names, `${sourceLanguage} ${key}`)] = {
+    strings[phraseOf(sourceValue, names, `en ${key}`)] = {
       extractionState: "manual",
       localizations,
     };
   }
   return {
-    sourceLanguage,
+    sourceLanguage: "en",
     strings: Object.fromEntries(Object.entries(strings).sort(([a], [b]) => a.localeCompare(b))),
     version: "1.0",
   };

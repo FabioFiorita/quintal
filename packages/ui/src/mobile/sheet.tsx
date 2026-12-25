@@ -146,23 +146,20 @@ export function SheetOption({
   label,
   selected,
   danger = false,
-  disabled = false,
   onPress,
 }: {
   label: string;
   selected?: boolean;
   danger?: boolean;
-  disabled?: boolean;
   onPress: () => void;
 }) {
   return (
     <Pressable
       accessibilityRole={selected === undefined ? "button" : "radio"}
       accessibilityLabel={label}
-      accessibilityState={{ selected, disabled }}
-      disabled={disabled}
+      accessibilityState={{ selected }}
       onPress={onPress}
-      className={`min-h-12 flex-row items-center justify-between gap-3 rounded-2xl px-3 active:bg-muted ${disabled ? "opacity-40" : ""}`}
+      className="min-h-12 flex-row items-center justify-between gap-3 rounded-2xl px-3 active:bg-muted"
     >
       <NativeText
         className={`font-sans text-[17px] ${danger ? "text-destructive" : "text-foreground"} ${selected ? "font-semibold" : ""}`}

@@ -1,4 +1,3 @@
-import { stopIfAborted } from "@quintal/api/client/local";
 import { localSession, type LocalSessionOptions } from "@quintal/subscriptions/client/local";
 import { limits as fairUseLimits } from "@tastik/contracts";
 import type { TastikClient } from "../../../client.ts";
@@ -48,11 +47,11 @@ export function localSignIn(options: LocalSignInOptions) {
   }
 
   async function begin(operation: Operation, signal?: AbortSignal) {
-    stopIfAborted(signal);
+    signal?.throwIfAborted();
     await session.runNext(operation);
     const { id } = signedIn();
     await world.seeded;
-    stopIfAborted(signal);
+    signal?.throwIfAborted();
     return id;
   }
 

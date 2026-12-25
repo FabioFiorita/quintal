@@ -35,9 +35,7 @@ export function achievementsOf(
   const earnedBadges = new Set(known.map(({ badge }) => badge));
   return {
     earned: [...known].sort(
-      (a, b) =>
-        a.earnedAt.localeCompare(b.earnedAt) ||
-        (order.get(a.badge) ?? 0) - (order.get(b.badge) ?? 0),
+      (a, b) => a.earnedAt.localeCompare(b.earnedAt) || order.get(a.badge)! - order.get(b.badge)!,
     ),
     progress: {
       onTimeTotal: progressOf(earnedBadges, "onTimeTotal", counts.onTimeTotal),

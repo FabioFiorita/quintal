@@ -44,7 +44,5 @@ export async function awardAchievements(context: AchievementsContext, changes: D
 
 export async function awardReachedBadges(context: AchievementsContext, importedDays = false) {
   const reached = badgesReached(await countsOf(context, importedDays));
-  if (reached.length > 0) {
-    await context.achievements.award(context.accountId, reached, context.now());
-  }
+  await context.achievements.award(context.accountId, reached, context.now());
 }

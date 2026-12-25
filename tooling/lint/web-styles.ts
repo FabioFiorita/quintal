@@ -199,16 +199,12 @@ export function resolveStylesheet(from: string, specifier: string): string | und
   }
 }
 
-export function importedKeyframes(
-  path: string,
-  source: string,
-  resolve: (from: string, specifier: string) => string | undefined = resolveStylesheet,
-): Map<string, string> {
+export function importedKeyframes(path: string, source: string): Map<string, string> {
   const names = new Map<string, string>();
   const visited = new Set<string>();
   const visit = (from: string, nodes: readonly Node[], specifier: string | undefined) => {
     for (const next of importSpecifiers(nodes)) {
-      const file = resolve(from, next);
+      const file = resolveStylesheet(from, next);
       if (file === undefined || visited.has(file)) continue;
       visited.add(file);
       const imported = parseStylesheet(readFileSync(file, "utf8"));

@@ -16,7 +16,7 @@ export function FirstListScreen() {
   const { t } = useLanguage();
   const goBack = useGoBack();
   const saved = useSavedOnboarding();
-  useCloseWhenSubscribed(useSubscription().data?.active === true, "account");
+  useCloseWhenSubscribed(useSubscription().data?.active === true);
   if (saved === undefined) return <Loading label={t("app.title")} />;
   return (
     <TryListProvider>

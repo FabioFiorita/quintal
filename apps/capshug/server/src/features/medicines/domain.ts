@@ -13,6 +13,7 @@ import type {
 } from "@capshug/contracts";
 import {
   inListOrder,
+  limits,
   newMedicineDefaults,
   unitFits,
   unitForForm,
@@ -450,25 +451,19 @@ export async function matchCatalog<Draft extends DraftToMatch>(
   );
 }
 
-export interface CatalogFits {
-  readonly nameLength: number;
-  readonly ingredientLength: number;
-}
-
 export async function suggestCatalogMedicines(
   catalog: MedicineCatalog,
   typed: string,
-  fits: CatalogFits,
   region?: string,
 ) {
   const found = await catalog.suggest(typed, region);
   return {
     medicines: found
-      .filter(({ name }) => name.length <= fits.nameLength)
+      .filter(({ name }) => name.length <= limits.nameLength)
       .map(({ name, activeIngredient, catalogCode }) => ({
         name,
         activeIngredient:
-          activeIngredient === "" || activeIngredient.length > fits.ingredientLength
+          activeIngredient === "" || activeIngredient.length > limits.ingredientLength
             ? null
             : activeIngredient,
         catalogCode,

@@ -30,7 +30,6 @@ export function useAccountExit({
   const askFirst = useAskFirst();
   const [problem, setProblem] = useState<string>();
   const [deleting, setDeleting] = useState(false);
-  const onError = (error: unknown) => setProblem(problemText(error));
 
   function confirmSignOut() {
     askFirst(t("signOut.confirm", { email }), signOutDetail?.() ?? t("signOut.detail"), {
@@ -71,7 +70,10 @@ export function useAccountExit({
           loading={deleteAccount.isPending}
           onPress={() => {
             setProblem(undefined);
-            deleteAccount.mutate(undefined, { onError, onSuccess: () => setDeleting(false) });
+            deleteAccount.mutate(undefined, {
+              onError: (error) => setProblem(problemText(error)),
+              onSuccess: () => setDeleting(false),
+            });
           }}
         />
       </View>
@@ -79,14 +81,7 @@ export function useAccountExit({
     </FormScreen>
   ) : null;
 
-  return {
-    confirmSignOut,
-    confirmDelete,
-    finalStep,
-    problem,
-    clearProblem: () => setProblem(undefined),
-    onError,
-  };
+  return { confirmSignOut, confirmDelete, finalStep, problem };
 }
 
 export type AccountExit = ReturnType<typeof useAccountExit>;

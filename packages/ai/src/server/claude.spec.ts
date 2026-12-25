@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { z } from "zod";
 import { aiImageSchema } from "../contracts/schemas.ts";
-import { aiUsageThisMonth } from "./domain.ts";
 import { memoryAiUsageStore } from "./local.ts";
 import { generateForAccount } from "./model.ts";
 import { createClaudeModel } from "./tanstack.ts";
@@ -154,7 +153,7 @@ describe("an answer Claude didn't finish, sent with HTTP 200", () => {
       code: "ai_failed",
     });
     expect(claude.fetch).toHaveBeenCalledOnce();
-    expect(await aiUsageThisMonth(context, "account-1")).toMatchObject({ used: 0 });
+    expect(await context.usage.used("account-1", "2026-12")).toBe(0);
   });
 
   test("a stream that ends before Claude says it stopped fails the request", async () => {

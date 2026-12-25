@@ -9,25 +9,23 @@ import {
 } from "@ui-sdk/core";
 import { createParts } from "@ui-sdk/react/primitive";
 import { cn } from "cn";
-import type { ComponentProps, ReactNode } from "react";
+import { useId, type ComponentProps, type ReactNode } from "react";
 
 type BoardOptions = {
-  lists?: TransferLists;
-  defaultLists?: TransferLists;
-  onListsChange?: (
+  lists: TransferLists;
+  onListsChange: (
     lists: TransferLists,
     details: ChangeDetails<"drag" | "move-key" | "imperative">,
   ) => void;
-  order?: readonly string[];
-  listLabel?: (list: string) => string | undefined;
-  message?: (message: TransferMessage) => string;
+  order: readonly string[];
+  listLabel: (list: string) => string;
+  message: (message: TransferMessage) => string;
 };
 
 const board = definePrimitive({
   name: "board",
   options: {
     lists: "value",
-    defaultLists: "value",
     onListsChange: "callback",
     order: "list",
     listLabel: "callback",
@@ -35,21 +33,19 @@ const board = definePrimitive({
   },
   controlled: ["lists"],
   state: (options: BoardOptions): { lists: TransferLists; moving: TransferDraft | null } => ({
-    lists: options.lists ?? options.defaultLists ?? {},
+    lists: options.lists,
     moving: null,
   }),
-  sync: (options) => (options.lists === undefined ? {} : { lists: options.lists }),
+  sync: (options) => ({ lists: options.lists }),
   api: (context) => {
     const change = createChange(context);
     const transfer = createTransfer(context, {
       key: "lists",
       draft: "moving",
       set: (value, details) => change("lists", value, details),
-      order: () => [...(context.options().order ?? Object.keys(context.store.get().lists))],
-      listLabel: (list) => context.options().listLabel?.(list),
-      ...(context.options().message === undefined
-        ? {}
-        : { message: (moved: TransferMessage) => context.options().message?.(moved) ?? "" }),
+      order: () => [...context.options().order],
+      listLabel: (list) => context.options().listLabel(list),
+      message: (moved) => context.options().message(moved),
     });
     return { transfer };
   },
@@ -117,14 +113,13 @@ export function Board({
 export function BoardColumn({
   value,
   title,
-  titleId,
   children,
 }: {
   value: string;
   title: string;
-  titleId: string;
   children: ReactNode;
 }) {
+  const titleId = useId();
   return (
     <section className="flex snap-start flex-col">
       <h3 id={titleId} className="mb-1.5 pl-1 text-sm font-medium text-muted-foreground">

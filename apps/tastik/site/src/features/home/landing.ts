@@ -9,7 +9,7 @@ import { appPath, appStoreUrl, sitePath } from "@tastik/i18n/site";
 import type { CallToAction } from "../../integrations/analytics/events.ts";
 import { onAppStore } from "../../site.ts";
 
-export function landing(locale: Locale, released = onAppStore) {
+export function landing(locale: Locale) {
   const t = translator(locale);
   const price = pricing(locale);
   const start: LandingAction<CallToAction> = {
@@ -18,7 +18,7 @@ export function landing(locale: Locale, released = onAppStore) {
     action: "start",
   };
   const elsewhere: LandingOffer<CallToAction>[] = [
-    released
+    onAppStore
       ? { label: t("landing.appStore"), href: appStoreUrl, action: "app_store" }
       : { label: t("soon.app") },
   ];
@@ -34,7 +34,10 @@ export function landing(locale: Locale, released = onAppStore) {
   });
   const questions: Question[] = [
     { question: t("faq.afterTrial"), answer: t("faq.afterTrial.answer", { price: price.yearly }) },
-    { question: t("faq.devices"), answer: released ? t("faq.devices.answer") : t("soon.devices") },
+    {
+      question: t("faq.devices"),
+      answer: onAppStore ? t("faq.devices.answer") : t("soon.devices"),
+    },
     { question: t("faq.offline"), answer: t("faq.offline.answer") },
     { question: t("faq.shared"), answer: t("faq.shared.answer") },
     {

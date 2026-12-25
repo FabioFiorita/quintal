@@ -23,7 +23,6 @@
     "@ui-sdk/core": "catalog:",
     "@ui-sdk/react": "catalog:",
     "astro": "catalog:",
-    "cn": "catalog:",
     "lucide-react": "catalog:",
     "posthog-js": "catalog:",
     "react": "catalog:",
