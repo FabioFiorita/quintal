@@ -3,7 +3,7 @@ import { resetPasswordPage } from "./reset-password.ts";
 import { exampleResetPasswordWording, testOrigin } from "./testing.ts";
 
 const page = resetPasswordPage({
-  translate: (locale, key) => exampleResetPasswordWording[locale][key],
+  wording: exampleResetPasswordWording,
   brand: { name: "Example", accent: "#0f766e", onAccent: "#ffffff" },
   appLink: "example://",
 });

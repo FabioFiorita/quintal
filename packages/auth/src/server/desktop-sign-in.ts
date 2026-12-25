@@ -2,9 +2,10 @@ import type { BetterAuthPlugin } from "better-auth";
 import { APIError, createAuthEndpoint, createAuthMiddleware } from "better-auth/api";
 import { deleteSessionCookie, setSessionCookie } from "better-auth/cookies";
 import { escapeHtml } from "@quintal/email";
-import { localeFrom, type Locale } from "@quintal/i18n/locales";
+import { localeFrom } from "@quintal/i18n/locales";
 import * as z from "zod";
 import { socialProviders, type SocialProvider } from "../contracts/schemas.ts";
+import type { ServerWording } from "./email.ts";
 import {
   accountPage,
   accountPageIcon,
@@ -213,8 +214,6 @@ export type DesktopSignInWording =
   | "desktopSignIn.expired.title"
   | "desktopSignIn.expired.lead";
 
-export type TranslateDesktopSignIn = (locale: Locale, key: DesktopSignInWording) => string;
-
 const pageWording = {
   signed_in: {
     title: "desktopSignIn.signedIn.title",
@@ -234,15 +233,15 @@ const pageWording = {
 } as const;
 
 export function desktopSignInPage({
-  translate,
+  wording,
   brand,
 }: {
-  translate: TranslateDesktopSignIn;
+  wording: ServerWording<DesktopSignInWording>;
   brand: AccountPageBrand;
 }): DesktopSignInPage {
   return (request, outcome, link) => {
     const locale = localeFrom(request.headers.get("accept-language"));
-    const t = (key: DesktopSignInWording) => escapeHtml(translate(locale, key));
+    const t = (key: DesktopSignInWording) => escapeHtml(wording[locale][key]);
     const title = t(pageWording[outcome].title);
     const href = link === undefined ? undefined : escapeHtml(link);
     const open = href ? `<a class="button" href="${href}">${t("accountPage.open")}</a>` : "";

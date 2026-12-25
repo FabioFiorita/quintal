@@ -7,7 +7,7 @@ import { phoneOrigins } from "@tastik/contracts";
 import { authenticatorCode } from "@quintal/auth/testing";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
 import { createTestApp } from "../../../testing.ts";
-import { desktopOrigin } from "../../app.ts";
+import { desktopOrigin } from "../../product.ts";
 
 const ada = { email: "ada@example.com", password: "correct horse battery" };
 const [phoneOrigin = ""] = phoneOrigins;

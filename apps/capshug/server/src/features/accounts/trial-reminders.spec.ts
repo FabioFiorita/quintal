@@ -1,7 +1,8 @@
 import { testDatabase } from "@quintal/api/testing";
 import { testTrialReminders } from "@quintal/subscriptions/server/testing";
 import { afterAll, beforeAll } from "vitest";
-import { capshugTrialEnding } from "./email.ts";
+import { productTrialEmail } from "@quintal/server";
+import { capshug } from "../../product.ts";
 
 let database: Awaited<ReturnType<typeof testDatabase<D1Database>>>;
 
@@ -17,7 +18,7 @@ testTrialReminders(
   "SUB-13: Capshug's reminder before the free week ends, run every minute",
   () => ({
     db: database.db,
-    email: capshugTrialEnding(),
+    email: productTrialEmail(capshug, "https://capshug.test"),
     step: 60 * 1000,
     clear: () => database.clear(),
   }),

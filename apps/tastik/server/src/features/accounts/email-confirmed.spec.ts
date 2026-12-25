@@ -2,7 +2,7 @@ import { appOriginHeader, tokenSessionHeader } from "@quintal/auth/contracts";
 import { phoneOrigins } from "@tastik/contracts";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
 import { createTestApp, testOrigin } from "../../../testing.ts";
-import { desktopOrigin } from "../../app.ts";
+import { desktopOrigin } from "../../product.ts";
 
 const ana = { email: "ana@example.com", password: "correct horse battery", name: "" };
 const [phoneOrigin = ""] = phoneOrigins;

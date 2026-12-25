@@ -13,7 +13,6 @@ import {
 import { organizeRequest } from "../ai.ts";
 import { getList, tagIdNamed } from "../domain.ts";
 import {
-  aiContext,
   aiErrors,
   errors,
   listParams,
@@ -45,7 +44,7 @@ export const organizeItemsRoute = listRoutes(requireListChange("paid"), requireS
     const parts = organizeParts(itemsToOrganize(list, context.req.valid("json")));
     if (parts.length === 0) return context.json({ changes: [], unread: 0 }, 200);
     const answers = await generateAllForAccount(
-      aiContext(context),
+      context.env.ai,
       lists.accountId,
       parts.map((part) => organizeRequest(list, list.tags, part)),
     );

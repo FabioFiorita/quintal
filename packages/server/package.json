@@ -4,7 +4,9 @@
   "license": "PolyForm-Strict-1.0.0",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./worker": "./src/worker.ts",
+    "./testing": "./src/testing.ts"
   },
   "scripts": {
     "typecheck": "tsc",
@@ -12,8 +14,10 @@
   },
   "dependencies": {
     "@hono/zod-openapi": "catalog:",
+    "@quintal/ai": "workspace:*",
     "@quintal/api": "workspace:*",
     "@quintal/auth": "workspace:*",
+    "@quintal/email": "workspace:*",
     "@quintal/integrations": "workspace:*",
     "@quintal/subscriptions": "workspace:*",
     "hono": "catalog:"

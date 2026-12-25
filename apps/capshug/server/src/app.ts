@@ -3,8 +3,8 @@ import { appleAppIds, capshugRecoveryPaths } from "@capshug/contracts";
 import capshugAppVersion from "@capshug/contracts/app-version.json" with { type: "json" };
 import type { AppVersionFile } from "@quintal/api/contracts";
 import { apiDocument, serverApp } from "@quintal/server";
-import { resetPasswordRoute, type AuthDependencies } from "@quintal/auth/server";
-import { capshugResetPassword } from "./features/accounts/email.ts";
+import { wording } from "@capshug/i18n";
+import { resetPasswordPage, resetPasswordRoute, type AuthDependencies } from "@quintal/auth/server";
 import { listAchievementsRoute } from "./features/achievements/routes/list-achievements.ts";
 import { deleteDosesRoute } from "./features/doses/routes/delete-doses.ts";
 import { editDoseRoute } from "./features/doses/routes/edit-dose.ts";
@@ -53,13 +53,14 @@ import { getRhythmProfileRoute } from "./features/rhythm/routes/get-profile.ts";
 import { writeChapterRoute } from "./features/rhythm/routes/write-chapter.ts";
 import { getRhythmMonthRoute } from "./features/rhythm/routes/get-month.ts";
 import { writeMonthRoute } from "./features/rhythm/routes/write-month.ts";
+import { capshug } from "./product.ts";
 
 export function createApp({
   appVersion = capshugAppVersion,
 }: { appVersion?: AppVersionFile } = {}) {
   const site = new OpenAPIHono<{ Bindings: MedicinesDependencies & AuthDependencies }>().route(
     "/",
-    resetPasswordRoute(capshugResetPassword),
+    resetPasswordRoute(resetPasswordPage({ ...capshug, wording })),
   );
   return serverApp(site, {
     appVersion,

@@ -1,9 +1,11 @@
 import { testDatabase } from "@quintal/api/testing";
 import { createLocalServerErrorReporting } from "@quintal/integrations/server/local";
+import { runJobs } from "@quintal/server";
 import { createLocalRevenueCat } from "@quintal/subscriptions/server";
 import { afterAll, beforeEach, describe, expect, test } from "vitest";
-import { recordStatements } from "../../../testing.ts";
-import { catalogSyncCron, runCron } from "../../jobs.ts";
+import { recordStatements, testOrigin } from "../../../testing.ts";
+import { capshugJobs, catalogSyncCron } from "../../jobs.ts";
+import { capshug } from "../../product.ts";
 import { createLocalPush } from "../push/local.ts";
 import { AnvisaFileError } from "./anvisa-file.pure.ts";
 import { anvisaFileUrl, syncAnvisaCatalog } from "./anvisa-sync.ts";
@@ -239,29 +241,28 @@ describe("syncing the catalog from Anvisa's open data", () => {
   });
 });
 
-describe("the daily catalog cron", () => {
-  test("syncs the catalog only on the daily cron", async () => {
-    const site = anvisa(anvisaSample);
-    const push = createLocalPush();
-    const { revenueCat } = createLocalRevenueCat();
-    const recording = recordStatements(db);
-    const dependencies = {
-      db: recording.db,
-      push: push.push,
-      revenueCat,
-      sendEmail: async () => {},
-      request: site.request,
-      reporting: createLocalServerErrorReporting(() => {}).reporting,
-    };
+test("syncs the catalog only at its own time of day", async () => {
+  const site = anvisa(anvisaSample);
+  const recording = recordStatements(db);
+  const services = {
+    db: recording.db,
+    origin: testOrigin,
+    push: createLocalPush().push,
+    revenueCat: createLocalRevenueCat().revenueCat,
+    sendEmail: async () => {},
+    request: site.request,
+    reporting: createLocalServerErrorReporting(() => {}).reporting,
+    now: () => firstRun,
+  };
+  const run = (cron: string) => runJobs(capshug, capshugJobs(services), { cron, ...services });
 
-    await runCron("* * * * *", dependencies, firstRun);
-    expect(site.asked).toEqual([]);
-    expect(recording.statements.some(({ sql }) => sql.includes("anvisa_"))).toBe(false);
+  await run("* * * * *");
+  expect(site.asked).toEqual([]);
+  expect(recording.statements.some(({ sql }) => sql.includes("anvisa_"))).toBe(false);
 
-    recording.statements.length = 0;
-    await runCron(catalogSyncCron, dependencies, firstRun);
-    expect(site.asked).toHaveLength(1);
-    expect(recording.statements.every(({ sql }) => sql.includes("anvisa_"))).toBe(true);
-    expect(await storedMedicines()).toEqual(anvisaSampleMedicines);
-  });
+  recording.statements.length = 0;
+  await run(catalogSyncCron);
+  expect(site.asked).toHaveLength(1);
+  expect(recording.statements.every(({ sql }) => sql.includes("anvisa_"))).toBe(true);
+  expect(await storedMedicines()).toEqual(anvisaSampleMedicines);
 });

@@ -26,7 +26,6 @@
     "@quintal/ai": "workspace:*",
     "@quintal/api": "workspace:*",
     "@quintal/auth": "workspace:*",
-    "@quintal/email": "workspace:*",
     "@quintal/i18n": "workspace:*",
     "@quintal/integrations": "workspace:*",
     "@quintal/server": "workspace:*",

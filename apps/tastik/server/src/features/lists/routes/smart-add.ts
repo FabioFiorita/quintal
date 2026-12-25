@@ -14,7 +14,6 @@ import { smartAddRequest } from "../ai.ts";
 import { addItems, listWithRoomForItems, tagIdNamed } from "../domain.ts";
 import {
   type ListsEnv,
-  aiContext,
   aiErrors,
   errors,
   listParams,
@@ -56,7 +55,7 @@ async function propose(context: Context<ListsEnv>, listId: string, note: string)
   const { lists } = context.var;
   const { list, tags } = await listWithRoomForItems(lists, listId);
   const answer = await generateForAccount(
-    aiContext(context),
+    context.env.ai,
     lists.accountId,
     smartAddRequest(list, tags, note),
   ).catch((error: unknown) => {

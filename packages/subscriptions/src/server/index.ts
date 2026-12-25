@@ -1,5 +1,4 @@
 export {
-  appStoreSubscriptionsUrl,
   confirmedLapsed,
   entitled,
   forgetCustomer,
@@ -23,6 +22,8 @@ export { subscriptionStore, trialReminderStore } from "./store.ts";
 export {
   remindTrialsEnding,
   trialEndingEmail,
+  type SoldOnWeb,
+  type TrialEmailWording,
   type TrialEnding,
   type TrialEndingEmail,
   type TrialReminderDependencies,

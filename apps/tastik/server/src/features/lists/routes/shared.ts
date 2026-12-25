@@ -53,10 +53,10 @@ export interface ListsDependencies extends SubscriptionsDependencies {
   files: FileStore;
   thumbnails: Thumbnailer;
   now: () => string;
-  limits: ListLimits & StorageRules & { thumbnailBytes: number; aiRequestsPerMonth: number };
+  limits: ListLimits & StorageRules & { thumbnailBytes: number };
   rooms: ListRooms;
   liveSecret: string;
-  ai: Pick<AiContext, "model" | "usage">;
+  ai: AiContext;
   reporting: ServerErrorReporting;
 }
 
@@ -110,11 +110,6 @@ function storageContext({ attachments, limits, revenueCat }: ListsDependencies):
     rules: limits,
     inFreeTrial: (accountId) => inFreeTrial(revenueCat, accountId),
   };
-}
-
-export function aiContext(context: Context<ListsEnv>): AiContext {
-  const { ai, limits, now } = context.env;
-  return { ...ai, monthlyLimit: limits.aiRequestsPerMonth, now };
 }
 
 export function accountListsContext(env: ListsDependencies, accountId: string): ListsContext {

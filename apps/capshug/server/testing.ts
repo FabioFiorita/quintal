@@ -1,25 +1,14 @@
-import type { AppVersionFile } from "@quintal/api/contracts";
-import { createLocalServerErrorReporting } from "@quintal/integrations/server/local";
-import { limits } from "@capshug/contracts";
-import { aiUsageStore, createLocalAiModel, type AiContext } from "@quintal/ai/server";
-import { accountStore, type AccountEmail } from "@quintal/auth/server";
-import type { Email } from "@quintal/email";
-import { testDatabase, testRateLimits } from "@quintal/api/testing";
-import { testAccountEmails } from "@quintal/auth/testing";
-import { createLocalRevenueCat, subscriptionStore } from "@quintal/subscriptions/server";
+import { testDatabase } from "@quintal/api/testing";
+import { testServer, type TestServerOverrides } from "@quintal/server/testing";
 import { createApp } from "./src/app.ts";
-import { capshugAuth } from "./src/features/accounts/auth.ts";
-import { achievementStore } from "./src/features/achievements/store.ts";
-import { rhythmStore } from "./src/features/rhythm/store.ts";
 import { deleteAccountData } from "./src/features/accounts/delete-account-data.ts";
 import { doseStore } from "./src/features/doses/store.ts";
-import { importStore } from "./src/features/imports/store.ts";
-import { reminderStore } from "./src/features/reminders/store.ts";
+import { medicineStore } from "./src/features/medicines/store.ts";
 import { createLocalCatalog } from "./src/integrations/catalog/local.pure.ts";
 import { createLocalPush } from "./src/integrations/push/local.ts";
-import { runScheduledJobs, type JobDependencies } from "./src/jobs.ts";
-import type { MedicinesDependencies } from "./src/features/medicines/routes/shared.ts";
-import { medicineStore } from "./src/features/medicines/store.ts";
+import { capshugJobs } from "./src/jobs.ts";
+import { capshug } from "./src/product.ts";
+import { capshugStores } from "./src/stores.ts";
 
 export const testOrigin = "http://capshug.test";
 
@@ -81,249 +70,141 @@ export function recordStatements(db: D1Database) {
   };
 }
 
-export async function createTestApp(
-  overrides: Partial<Pick<MedicinesDependencies, "now">> & {
-    onAccountEmail?: (message: AccountEmail) => void;
-    appVersion?: AppVersionFile;
-  } = {},
-) {
+export async function createTestApp(overrides: TestServerOverrides = {}) {
   const database = await testDatabase<D1Database>(import.meta.url);
-  const db = database.db;
-  try {
-    const emails = testAccountEmails(overrides.onAccountEmail);
-    const rateLimits = testRateLimits();
-    const app = createApp({ appVersion: overrides.appVersion });
-    const store = createLocalRevenueCat();
-    store.subscribeEveryone = true;
-    const medicines = medicineStore(db);
-    const doses = doseStore(db);
-    const push = createLocalPush();
-    const trialEmails: Email[] = [];
-    const catalog = createLocalCatalog();
-    const reminders = reminderStore(db);
-    const auth = capshugAuth({
-      database: accountStore(db),
-      secret: "a-test-secret-that-is-long-enough-for-better-auth",
-      origin: testOrigin,
-      sendAccountEmail: emails.send,
-      deleteAccountData: deleteAccountData(medicines, store.revenueCat),
-      onDevicesSignedOut: (devices) => reminders.removeSignedOutDevices(devices),
-    });
-    const now = overrides.now ?? (() => new Date().toISOString());
-    const ai = createLocalAiModel();
-    const aiAllowance: AiContext = {
-      model: ai.model,
-      usage: aiUsageStore(db),
-      monthlyLimit: limits.aiDraftsPerMonth,
-      now,
-    };
-    const errors = createLocalServerErrorReporting(() => {});
-    const pending: Promise<unknown>[] = [];
-    const flushBackground = () => Promise.all(pending.splice(0));
-    const dependencies = {
-      waitUntil(work: Promise<unknown>) {
-        pending.push(work);
-      },
-      auth,
-      allowAuthAttempt: rateLimits.allowAuthAttempt,
-      medicines,
-      doses,
-      reminders,
-      achievements: achievementStore(db),
-      rhythm: rhythmStore(db),
-      imports: importStore(db),
+  const { db } = database;
+  const push = createLocalPush();
+  const catalog = createLocalCatalog();
+  const stores = capshugStores(db);
+  let monthlyLimit = capshug.aiRequestsPerMonth;
+  const server = testServer(capshug, {
+    database,
+    origin: testOrigin,
+    overrides,
+    createApp,
+    aiRequestsPerMonth: () => monthlyLimit,
+    dependencies: ({ revenueCat, rateLimits }) => ({
+      ...stores,
+      deleteAccountData: deleteAccountData(stores.medicines, revenueCat),
+      onDevicesSignedOut: (devices) => stores.reminders.removeSignedOutDevices(devices),
       push: push.push,
       catalog: catalog.catalog,
       allowSearch: rateLimits.allowSearch,
-      now,
-      ai: aiAllowance,
-      accountId: auth.accountId,
-      allowChange: rateLimits.allowChange,
-      subscriptions: subscriptionStore(db),
-      revenueCatWebhookSecret: "test-webhook-secret",
-      revenueCat: store.revenueCat,
-      reporting: errors.reporting,
-    };
-    return {
-      app,
-      db,
-      errorReports: errors.read,
-      flushBackground,
-      fetchWith: (
-        changes: Partial<typeof dependencies>,
-        input: RequestInfo | URL,
-        init?: RequestInit,
-      ) => app.request(input, init, { ...dependencies, ...changes }),
-      store,
-      push,
-      catalog,
-      ai,
-      limitAiTo(monthlyLimit: number) {
-        aiAllowance.monthlyLimit = monthlyLimit;
-      },
-      achievements: dependencies.achievements,
-      rhythm: dependencies.rhythm,
-      imports: dependencies.imports,
-      blocked: rateLimits.blocked,
-      lastEmail: emails.last,
-      trialEmails,
-      async rowsIn(
-        table:
-          | "user"
-          | "session"
-          | "account"
-          | "two_factor"
-          | "people"
-          | "medicines"
-          | "schedules"
-          | "pauses"
-          | "stock_movements"
-          | "doses"
-          | "ai_usage"
-          | "subscriptions"
-          | "devices"
-          | "deliveries"
-          | "alarm_coverage"
-          | "achievements"
-          | "rhythm_chapters"
-          | "rhythm_chapter_sentences"
-          | "rhythm_months"
-          | "rhythm_month_sentences"
-          | "legacy_imports",
-      ) {
-        return database.rowsIn(table);
-      },
-      async forgetSubscription(accountId: string) {
-        await db.prepare("DELETE FROM subscriptions WHERE account_id = ?").bind(accountId).run();
-      },
-      async people() {
-        const { results } = await db
-          .prepare("SELECT is_self AS isSelf, time_zone AS timeZone FROM people ORDER BY sequence")
-          .all<{ isSelf: number; timeZone: string }>();
-        return results.map(({ isSelf, timeZone }) => ({ isSelf: isSelf === 1, timeZone }));
-      },
-      async stockRecord(medicineId: string) {
-        const { results } = await db
-          .prepare(
-            "SELECT kind, quantity, price_cents AS priceCents, currency FROM stock_movements WHERE medicine_id = ? ORDER BY sequence",
-          )
-          .bind(medicineId)
-          .all<{
-            kind: string;
-            quantity: number;
-            priceCents: number | null;
-            currency: string | null;
-          }>();
-        return results;
-      },
-      async scheduleRevisions(medicineId: string) {
-        const { results } = await db
-          .prepare(
-            "SELECT series_id AS seriesId, times, label, effective_until AS effectiveUntil FROM schedules WHERE medicine_id = ? ORDER BY sequence",
-          )
-          .bind(medicineId)
-          .all<{
-            seriesId: string;
-            times: string;
-            label: string | null;
-            effectiveUntil: string | null;
-          }>();
-        return results.map((row) => ({ ...row, times: JSON.parse(row.times) as unknown }));
-      },
-      async runJob(
-        at = dependencies.now(),
-        binding: D1Database = db,
-        instead: Partial<Pick<JobDependencies, "push" | "reporting">> = {},
-      ) {
-        await runScheduledJobs(
-          {
-            db: binding,
-            push: push.push,
-            revenueCat: store.revenueCat,
-            sendEmail: async (email) => void trialEmails.push(email),
-            reporting: errors.reporting,
-            ...instead,
-          },
-          at,
-        );
-      },
-      async jobQueryPlans(at = dependencies.now()) {
-        const recording = recordStatements(db);
-        await this.runJob(at, recording.db);
-        return recording.plans();
-      },
-      async doseRows(medicineId: string) {
-        const { results } = await db
-          .prepare(
-            "SELECT id, local_due AS localDue, due_at AS dueAt, amount, status, taken_at AS takenAt, next_notify_at AS nextNotifyAt FROM doses WHERE medicine_id = ? ORDER BY due_at, sequence",
-          )
-          .bind(medicineId)
-          .all<{
-            id: string;
-            localDue: string;
-            dueAt: string;
-            amount: number;
-            status: string;
-            takenAt: string | null;
-            nextNotifyAt: string | null;
-          }>();
-        return results;
-      },
-      async movementRows(medicineId: string) {
-        const { results } = await db
-          .prepare(
-            "SELECT id, kind, dose_id AS doseId, quantity, occurred_at AS occurredAt FROM stock_movements WHERE medicine_id = ? ORDER BY sequence",
-          )
-          .bind(medicineId)
-          .all<{
-            id: string;
-            kind: string;
-            doseId: string | null;
-            quantity: number;
-            occurredAt: string;
-          }>();
-        return results;
-      },
-      async doseMovements(medicineId: string) {
-        const { results } = await db
-          .prepare(
-            "SELECT dose_id AS doseId, quantity FROM stock_movements WHERE medicine_id = ? AND kind = 'dose' ORDER BY sequence",
-          )
-          .bind(medicineId)
-          .all<{ doseId: string; quantity: number }>();
-        return results;
-      },
-      async reset() {
-        await flushBackground();
-        emails.clear();
-        trialEmails.length = 0;
-        rateLimits.reset();
-        ai.reset();
-        push.reset();
-        catalog.reset();
-        store.reset();
-        store.subscribeEveryone = true;
-        aiAllowance.monthlyLimit = limits.aiDraftsPerMonth;
-        await database.clear();
-      },
-      fetch: async (input: RequestInfo | URL, init?: RequestInit) =>
-        app.request(input, init, dependencies),
-      async queryPlansOf(input: RequestInfo | URL, init?: RequestInit) {
-        const recording = recordStatements(db);
-        const response = await app.request(input, init, {
-          ...dependencies,
-          medicines: medicineStore(recording.db),
-          doses: doseStore(recording.db),
-        });
-        return { response, plans: await recording.plans() };
-      },
-      async dispose() {
-        await flushBackground();
-        await database.dispose();
-      },
-    };
-  } catch (error) {
-    await database.dispose();
-    throw error;
-  }
+    }),
+  });
+  return {
+    ...server,
+    achievements: stores.achievements,
+    push,
+    catalog,
+    limitAiTo(limit: number) {
+      monthlyLimit = limit;
+    },
+    async forgetSubscription(accountId: string) {
+      await db.prepare("DELETE FROM subscriptions WHERE account_id = ?").bind(accountId).run();
+    },
+    async people() {
+      const { results } = await db
+        .prepare("SELECT is_self AS isSelf, time_zone AS timeZone FROM people ORDER BY sequence")
+        .all<{ isSelf: number; timeZone: string }>();
+      return results.map(({ isSelf, timeZone }) => ({ isSelf: isSelf === 1, timeZone }));
+    },
+    async stockRecord(medicineId: string) {
+      const { results } = await db
+        .prepare(
+          "SELECT kind, quantity, price_cents AS priceCents, currency FROM stock_movements WHERE medicine_id = ? ORDER BY sequence",
+        )
+        .bind(medicineId)
+        .all<{
+          kind: string;
+          quantity: number;
+          priceCents: number | null;
+          currency: string | null;
+        }>();
+      return results;
+    },
+    async scheduleRevisions(medicineId: string) {
+      const { results } = await db
+        .prepare(
+          "SELECT series_id AS seriesId, times, label, effective_until AS effectiveUntil FROM schedules WHERE medicine_id = ? ORDER BY sequence",
+        )
+        .bind(medicineId)
+        .all<{
+          seriesId: string;
+          times: string;
+          label: string | null;
+          effectiveUntil: string | null;
+        }>();
+      return results.map((row) => ({ ...row, times: JSON.parse(row.times) as unknown }));
+    },
+    async runJob(
+      at = server.services.now(),
+      binding = db,
+      instead: Partial<Pick<Parameters<typeof capshugJobs>[0], "push" | "reporting">> = {},
+    ) {
+      const services = { ...server.services, now: () => at, ...instead, db: binding };
+      await server.runJobs(capshugJobs({ push: push.push, ...services }), services);
+    },
+    async jobQueryPlans(at = server.services.now()) {
+      const recording = recordStatements(db);
+      await this.runJob(at, recording.db);
+      return recording.plans();
+    },
+    async doseRows(medicineId: string) {
+      const { results } = await db
+        .prepare(
+          "SELECT id, local_due AS localDue, due_at AS dueAt, amount, status, taken_at AS takenAt, next_notify_at AS nextNotifyAt FROM doses WHERE medicine_id = ? ORDER BY due_at, sequence",
+        )
+        .bind(medicineId)
+        .all<{
+          id: string;
+          localDue: string;
+          dueAt: string;
+          amount: number;
+          status: string;
+          takenAt: string | null;
+          nextNotifyAt: string | null;
+        }>();
+      return results;
+    },
+    async movementRows(medicineId: string) {
+      const { results } = await db
+        .prepare(
+          "SELECT id, kind, dose_id AS doseId, quantity, occurred_at AS occurredAt FROM stock_movements WHERE medicine_id = ? ORDER BY sequence",
+        )
+        .bind(medicineId)
+        .all<{
+          id: string;
+          kind: string;
+          doseId: string | null;
+          quantity: number;
+          occurredAt: string;
+        }>();
+      return results;
+    },
+    async doseMovements(medicineId: string) {
+      const { results } = await db
+        .prepare(
+          "SELECT dose_id AS doseId, quantity FROM stock_movements WHERE medicine_id = ? AND kind = 'dose' ORDER BY sequence",
+        )
+        .bind(medicineId)
+        .all<{ doseId: string; quantity: number }>();
+      return results;
+    },
+    async reset() {
+      await server.reset();
+      push.reset();
+      catalog.reset();
+      monthlyLimit = capshug.aiRequestsPerMonth;
+    },
+    async queryPlansOf(input: RequestInfo | URL, init?: RequestInit) {
+      const recording = recordStatements(db);
+      const response = await server.fetchWith(
+        { medicines: medicineStore(recording.db), doses: doseStore(recording.db) },
+        input,
+        init,
+      );
+      return { response, plans: await recording.plans() };
+    },
+  };
 }

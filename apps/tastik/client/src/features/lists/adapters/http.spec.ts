@@ -21,7 +21,6 @@ beforeAll(async () => {
     now: () => sources.now(),
     limits: () => sources.limits,
   });
-  server.app.get("/broken/api/lists", (context) => context.json([{ name: "Packing" }]));
 });
 
 afterAll(async () => server?.dispose());
@@ -135,17 +134,16 @@ test("an invitation emails the invitee once, in the inviter's language, with the
   await portuguese.invite(list.id, { email: "bea@example.com" });
   await portuguese.invite(list.id, { email: "bea@example.com" });
   await ana.invite(list.id, { email: "cora@example.com" });
-  expect(server.invitationsTo("bea@example.com")).toEqual([
+  expect(server.emailsTo("bea@example.com")).toEqual([
     {
       to: "bea@example.com",
-      locale: "pt-BR",
       subject: 'Ana compartilhou "Feira" com você no Tastik',
       html: expect.stringContaining(`<a href="${url}/app/?invited=1"`),
       text: expect.stringContaining(`${url}/app/?invited=1`),
     },
   ]);
-  expect(server.invitationsTo("cora@example.com")).toEqual([
-    expect.objectContaining({ locale: "en", subject: 'Ana shared "Feira" with you on Tastik' }),
+  expect(server.emailsTo("cora@example.com")).toEqual([
+    expect.objectContaining({ subject: 'Ana shared "Feira" with you on Tastik' }),
   ]);
 });
 
