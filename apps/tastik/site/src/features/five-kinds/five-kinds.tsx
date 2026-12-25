@@ -2,13 +2,12 @@
 
 import { around } from "@quintal/landing/contracts";
 import { useLoop } from "@quintal/landing/web";
-import { stages, type Stage } from "@tastik/contracts";
+import { listKinds, stages, type ListKind, type Stage } from "@tastik/contracts";
 import { numbers, translator, type Locale } from "@tastik/i18n";
 import type { ReactNode } from "react";
 import { Count, Name, Panel, Row, Tick } from "../../ui/demo-parts.tsx";
 import { RollingNumber } from "../../ui/rolling-number.tsx";
 import { StepCircle } from "../../ui/step-circle.tsx";
-import { listTypes, type ListType } from "../try-a-list/list.ts";
 
 const doneMarker = "⁠⁣⁠";
 
@@ -16,7 +15,7 @@ export function FiveKinds({ locale }: { locale: Locale }) {
   const t = translator(locale);
   return (
     <ul className="-mx-[max(5vw,16px)] flex snap-x snap-mandatory scroll-px-[max(5vw,16px)] gap-3 overflow-x-auto px-[max(5vw,16px)] pb-2 md:mx-0 md:grid md:grid-flow-row-dense md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 md:pb-0 xl:grid-cols-3">
-      {listTypes.map((kind) => {
+      {listKinds.map((kind) => {
         const Demo = demos[kind];
         return (
           <li
@@ -256,7 +255,7 @@ function MultiDemo({ locale }: { locale: Locale }) {
   );
 }
 
-const demos: Record<ListType, (props: { locale: Locale }) => ReactNode> = {
+const demos: Record<ListKind, (props: { locale: Locale }) => ReactNode> = {
   simple: SimpleDemo,
   stepper: StepperDemo,
   calculator: CalculatorDemo,

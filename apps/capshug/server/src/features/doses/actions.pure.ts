@@ -1,4 +1,4 @@
-import type { DoseChanges } from "@capshug/contracts";
+import type { DoseChanges, DoseVersions, EditDose, TakeAsNeeded } from "@capshug/contracts";
 import { deleteReopens } from "@capshug/contracts/rules";
 import {
   dosesSince,
@@ -14,10 +14,7 @@ import type { DoseRecord } from "./plan.pure.ts";
 import { statesOf, syncDoses } from "./planning.pure.ts";
 import { doseOf, takingRefused } from "./view.pure.ts";
 
-interface DoseVersion {
-  id: string;
-  version: number;
-}
+type AskedDoses = DoseVersions["doses"];
 
 async function changesFor(
   context: DosesContext,
@@ -32,7 +29,7 @@ async function changesFor(
   };
 }
 
-async function loadAction(context: DosesContext, asked: DoseVersion[]) {
+async function loadAction(context: DosesContext, asked: AskedDoses) {
   const ids = asked.map(({ id }) => id);
   const records = await context.doses.dosesById(context.accountId, ids);
   if (records.length !== ids.length) throw new MedicinesError("dose_not_found");
@@ -81,7 +78,7 @@ export function doseMovement(stock: number | null, amount: number) {
 
 export async function takeDoses(
   context: DosesContext,
-  asked: DoseVersion[],
+  asked: AskedDoses,
   takenAt: string | undefined,
 ): Promise<DoseChanges> {
   const action = await loadAction(context, asked);
@@ -108,7 +105,7 @@ export async function takeDoses(
   );
 }
 
-export async function skipDoses(context: DosesContext, asked: DoseVersion[]) {
+export async function skipDoses(context: DosesContext, asked: AskedDoses) {
   const action = await loadAction(context, asked);
   const { now, doses } = action;
   const writes: DoseWrite[] = [];
@@ -133,7 +130,7 @@ export async function skipDoses(context: DosesContext, asked: DoseVersion[]) {
 
 export async function snoozeDoses(
   context: DosesContext,
-  asked: DoseVersion[],
+  asked: AskedDoses,
   minutes: number,
   snoozedAt: string | undefined,
 ) {
@@ -162,7 +159,7 @@ function reopened(dose: DoseRecord, now: string): DoseWrite {
   return { kind: "undo", dose, nextNotifyAt: nextNotifyAfterUndo(dose.dueAt, now) };
 }
 
-export async function undoDoses(context: DosesContext, asked: DoseVersion[]) {
+export async function undoDoses(context: DosesContext, asked: AskedDoses) {
   const action = await loadAction(context, asked);
   const { now, doses } = action;
   const writes: DoseWrite[] = [];
@@ -179,14 +176,7 @@ export async function undoDoses(context: DosesContext, asked: DoseVersion[]) {
   );
 }
 
-interface DoseEdit {
-  version: number;
-  status?: "taken" | "skipped" | "missed";
-  takenAt?: string;
-  amount?: number;
-}
-
-function editedStatus(dose: DoseRecord, edit: DoseEdit, now: string) {
+function editedStatus(dose: DoseRecord, edit: EditDose, now: string) {
   const status = edit.status ?? dose.status;
   const fits =
     dose.source === "as_needed"
@@ -201,7 +191,7 @@ function editedStatus(dose: DoseRecord, edit: DoseEdit, now: string) {
 export async function editDose(
   context: DosesContext,
   doseId: string,
-  edit: DoseEdit,
+  edit: EditDose,
 ): Promise<DoseChanges> {
   const action = await loadAction(context, [{ id: doseId, version: edit.version }]);
   const { now, doses } = action;
@@ -235,7 +225,7 @@ export async function editDose(
   return finish(context, action, [write], [doseId]);
 }
 
-export async function deleteDoses(context: DosesContext, asked: DoseVersion[]) {
+export async function deleteDoses(context: DosesContext, asked: AskedDoses) {
   const action = await loadAction(context, asked);
   const { now, doses } = action;
   const writes = doses.flatMap(({ dose, state, version }): DoseWrite[] => {
@@ -252,16 +242,10 @@ export async function deleteDoses(context: DosesContext, asked: DoseVersion[]) {
   );
 }
 
-interface AsNeededInput {
-  id: string;
-  amount: number;
-  takenAt?: string;
-}
-
 export async function takeAsNeeded(
   context: DosesContext,
   medicineId: string,
-  input: AsNeededInput,
+  input: TakeAsNeeded,
 ): Promise<DoseChanges> {
   const now = context.now();
   const state = await context.store.medicine(context.accountId, medicineId, dosesSince(now));

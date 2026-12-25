@@ -1,6 +1,5 @@
 import { isDone } from "./items.pure.ts";
-
-type SortField = "created" | "updated" | "name";
+import type { ItemSort, ListSort } from "./values.pure.ts";
 
 interface Sortable {
   readonly name: string;
@@ -10,7 +9,7 @@ interface Sortable {
 
 interface ItemOrder {
   readonly showCompleted: boolean;
-  readonly itemSort: { readonly by: "manual" | SortField; readonly ascending: boolean };
+  readonly itemSort: { readonly by: ItemSort; readonly ascending: boolean };
 }
 
 const collator = new Intl.Collator(undefined, { sensitivity: "base", numeric: true });
@@ -21,7 +20,7 @@ export function compareNames(a: { readonly name: string }, b: { readonly name: s
 
 function ordered<Entry extends Sortable>(
   entries: readonly Entry[],
-  by: "manual" | SortField,
+  by: ItemSort,
   ascending: boolean,
 ) {
   const sorted = [...entries];
@@ -33,7 +32,7 @@ function ordered<Entry extends Sortable>(
 
 export function sortedLists<Entry extends Sortable>(
   lists: readonly Entry[],
-  sort: { readonly by: SortField; readonly ascending: boolean },
+  sort: { readonly by: ListSort; readonly ascending: boolean },
 ): Entry[] {
   return ordered(lists, sort.by, sort.ascending);
 }

@@ -1,7 +1,14 @@
 import { z } from "zod";
 import { personQuerySchema } from "../people/schemas.ts";
 import { deviceIdSchema, versionSchema } from "@quintal/api/contracts";
-import { amount, instant, localDate, medicineSchema, timestamp } from "../medicines/schemas.ts";
+import {
+  amount,
+  instant,
+  localDate,
+  localDue,
+  medicineSchema,
+  timestamp,
+} from "../medicines/schemas.ts";
 import { doseSources, limits } from "../medicines/values.pure.ts";
 import { doseStates, doseTimings } from "./timing.pure.ts";
 
@@ -13,10 +20,7 @@ export const doseSchema = z.object({
     .nullable()
     .describe("The schedule this dose comes from; null for an as-needed dose."),
   label: z.string().nullable().describe("The schedule's label when the dose was planned."),
-  localDue: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/)
-    .describe("The due date and time on the person's wall clock, YYYY-MM-DDTHH:MM."),
+  localDue,
   dueAt: instant.describe("The due moment in UTC; for an as-needed dose, when it was taken."),
   amount: z.number(),
   status: z

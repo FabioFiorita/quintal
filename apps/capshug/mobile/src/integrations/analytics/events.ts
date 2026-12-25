@@ -2,6 +2,7 @@ import { createdVia, reportPeriods } from "@capshug/contracts";
 import { locales } from "@capshug/i18n/locales";
 import { importEventSchemas, type ImportEvent } from "@quintal/import/contracts";
 import { onboardingEventSchemas, type OnboardingEvent } from "@quintal/onboarding/contracts";
+import { planPeriods } from "@quintal/subscriptions/contracts";
 import { z } from "zod";
 
 export const screens = [
@@ -35,7 +36,6 @@ export const screens = [
 ] as const;
 export type ScreenName = (typeof screens)[number];
 
-const planPeriods = ["yearly", "monthly"] as const;
 const doseTakenTimings = ["on_time", "late"] as const;
 
 export const eventSchemas = {

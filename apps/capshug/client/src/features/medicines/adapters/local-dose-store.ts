@@ -1,3 +1,4 @@
+import { doseStatuses } from "@capshug/contracts";
 import type { isMissedBy as missedBy, DoseRecord, DoseStore } from "@capshug/server/domain";
 import {
   localAccountId,
@@ -193,7 +194,7 @@ export function localDoseStore(
             break;
           case "edit": {
             const before = tables.doses.find(({ id }) => id === dose.id);
-            changeDose(dose, ["pending", "taken", "skipped", "missed"], {
+            changeDose(dose, doseStatuses, {
               status: write.status,
               takenAt: write.takenAt,
               amount: write.amount,

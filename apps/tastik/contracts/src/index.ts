@@ -112,6 +112,7 @@ export {
 export {
   itemKinds,
   itemSorts,
+  isLink,
   limits,
   listColors,
   listIcons,

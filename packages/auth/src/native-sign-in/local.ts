@@ -1,5 +1,5 @@
 import { localIdToken, type SocialIdentity } from "../client/adapters/local.ts";
-import type { SocialProvider } from "../contracts/schemas.ts";
+import { socialProviders, type SocialProvider } from "../contracts/schemas.ts";
 import type { NativeSignIn, SocialCredential } from "./native-sign-in.ts";
 
 export interface LocalNativeSignInOptions {
@@ -21,7 +21,7 @@ const people: Record<SocialProvider, SocialIdentity> = {
 };
 
 export function createLocalNativeSignIn({
-  providers = ["apple", "google"],
+  providers = socialProviders,
   identities = {},
 }: LocalNativeSignInOptions = {}) {
   const asked: SocialProvider[] = [];

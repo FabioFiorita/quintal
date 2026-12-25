@@ -1,4 +1,5 @@
 import {
+  isLink,
   limits,
   newItemDefaults,
   updateItemSchema,
@@ -56,8 +57,7 @@ export function draftOf(item: Item, locale: Locale): ItemDraft {
 export function parseLink(value: string): string | null | undefined {
   const text = value.trim();
   if (text === "") return null;
-  const valid =
-    text.length <= limits.urlLength && /^https?:\/\/\S+$/i.test(text) && URL.canParse(text);
+  const valid = text.length <= limits.urlLength && isLink(text);
   return valid ? text : undefined;
 }
 

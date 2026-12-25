@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { versionSchema } from "@quintal/api/contracts";
-import { instant } from "../medicines/schemas.ts";
+import { instant, localDue } from "../medicines/schemas.ts";
 import { stockUnits } from "../medicines/values.pure.ts";
 
 const runsOutSchema = z.discriminatedUnion("kind", [
@@ -43,10 +43,7 @@ const widgetDoseSchema = z.object({
   medicineId: z.uuid(),
   name: z.string().describe("The medicine's name."),
   person: otherPerson,
-  localDue: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/)
-    .describe("The due date and time on the person's wall clock, YYYY-MM-DDTHH:MM."),
+  localDue,
   dueAt: instant,
   takeFrom: instant.describe("First instant Take needs no early confirmation."),
   takeUntil: instant

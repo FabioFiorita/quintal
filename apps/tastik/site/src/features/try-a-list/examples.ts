@@ -1,5 +1,6 @@
 import type { Translate } from "@tastik/i18n";
-import type { ListSeed, ListType } from "./list.ts";
+import type { ListKind } from "@tastik/contracts";
+import type { ListSeed } from "./list.ts";
 
 export const listChoices = ["groceries", "trip", "split", "project", "household"] as const;
 export type ListChoice = (typeof listChoices)[number];
@@ -10,7 +11,7 @@ export const choiceKinds = {
   split: "calculator",
   project: "kanban",
   household: "stepper",
-} as const satisfies Record<ListChoice, ListType>;
+} as const satisfies Record<ListChoice, ListKind>;
 
 export function examples(t: Translate): Record<ListChoice, ListSeed> {
   return {

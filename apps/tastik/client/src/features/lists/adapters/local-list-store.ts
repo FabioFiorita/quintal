@@ -1,4 +1,10 @@
-import { changesListAppearance, isDone, isV4FreeKind, searchText } from "@tastik/contracts";
+import {
+  changesListAppearance,
+  isDone,
+  isV4FreeKind,
+  searchText,
+  type Role,
+} from "@tastik/contracts";
 import type { AttachmentRecord, ListAccess, ListRecord, ListStore } from "@tastik/server/domain";
 import { itemOf } from "../items.ts";
 import { fail } from "./local-answers.ts";
@@ -32,7 +38,7 @@ function accessOf(tables: LocalTables, list: StoredList, accountId: string): Lis
 }
 
 function membersOf({ tables, people }: LocalTastikWorld, list: StoredList) {
-  const person = (accountId: string, role: "owner" | "editor") => {
+  const person = (accountId: string, role: Role) => {
     const found = people.get(accountId);
     return found ? [{ id: found.id, name: found.name, email: found.email, role }] : [];
   };
