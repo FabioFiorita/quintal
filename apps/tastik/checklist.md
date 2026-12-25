@@ -433,7 +433,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### KND-3 Calculator (site promises this)
 
-- Does: An amount per row, negatives allowed ("A refund is just a minus"), with a total (LST-13). A row can hold how many at that amount (1 when new): set the count in the editor, or type "coffee 3 x 5.90" on the phone, and it shows 3 × 5.90. The Home Screen widget shows the product.
+- Does: An amount per row, negatives allowed ("A refund is just a minus"), with a total (LST-13). In the phone's item editor, a number that can mean two things, such as "1.500", asks which one before it saves. A row can hold how many at that amount (1 when new): set the count in the editor, or type "coffee 3 x 5.90" on the phone, and it shows 3 × 5.90. The Home Screen widget shows the product.
 - Surfaces: web, ios, desktop, server
 - Check: 420, 35 and −12 → Total 443; an amount of 5.9 with a count of 3 → the row says 3 × 5.90 and the total grows by 17.70.
 
@@ -725,7 +725,7 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
 
 ### AI-10 Ask before AI, and turn it off
 
-- Does: The first Smart Add, Organize or Describe a list on a device asks first to allow AI features, saying that a third-party AI service gets what is sent (what was typed, for Smart Add the list's name, kind and tag names, and for Organize the names of the items, the list's name and its tag names), with a link to the Privacy Policy. Not now sends nothing. Allow sends it and isn't asked again on that device. AI features (Settings → Preferences on the phone, Account on the web) turns them all off: Smart Add, Organize and Describe a list disappear, and turning them back on asks again.
+- Does: An account's first Smart Add, Organize or Describe a list on a device asks first to allow AI features, saying that a third-party AI service gets what is sent (what was typed, for Smart Add the list's name, kind and tag names, and for Organize the names of the items, the list's name and its tag names), with a link to the Privacy Policy. Not now sends nothing. Allow sends it and that account isn't asked again on that device. AI features (Settings → Preferences on the phone, Account on the web) turns them all off: Smart Add, Organize and Describe a list disappear, and turning them back on asks again.
 - Surfaces: web, ios, desktop
 - Check: web and phone: with nothing allowed, Smart Add, Organize and Describe a list → the question; Not now → no AI request; Allow → the request goes and the next one doesn't ask. AI features off in Account → no Smart Add button, no Organize and no Describe a list; on again → they return and ask first.
 

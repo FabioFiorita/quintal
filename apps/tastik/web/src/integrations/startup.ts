@@ -1,5 +1,4 @@
-import type { AiChoiceOnDevice } from "@quintal/ai/client";
-import { aiChoices } from "@tastik/client";
+import { aiChoices, type AiChoices } from "@quintal/ai/client";
 import type { SpeechRecognition } from "@quintal/integrations/speech";
 import type { LocalSpeechReply } from "@quintal/integrations/speech/local";
 import type { Locale } from "@tastik/i18n";
@@ -15,7 +14,7 @@ export interface Integrations {
   reporting: ErrorReporting;
   purchases: Purchases;
   speech: SpeechRecognition;
-  aiChoice: (accountId: string) => AiChoiceOnDevice;
+  aiChoice: AiChoices;
 }
 
 declare global {

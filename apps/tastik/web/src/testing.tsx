@@ -1,11 +1,10 @@
 import type { BrowserSignIn } from "@quintal/auth/web";
 import type { AppVersionGate } from "@quintal/api/client";
-import type { AiChoice, AiChoiceOnDevice } from "@quintal/ai/client";
+import { aiChoices, type AiChoice, type AiChoiceOnDevice } from "@quintal/ai/client";
 import { socialProviders } from "@quintal/auth/contracts";
 import { memoryStorage, onboardingOnDevice } from "@quintal/onboarding/client";
 import type { SavedJourney } from "@quintal/onboarding/contracts";
 import {
-  aiChoices,
   createTastikQueryClient,
   starterListOnDevice,
   tastikOnboarding,
@@ -136,7 +135,7 @@ export function useTestApp(width: number) {
     const choices = aiChoices(memoryStorage());
     let firstAccount = true;
     const integrations = {
-      aiChoice: (accountId: string) => {
+      aiChoice: (accountId: string | undefined) => {
         const choice = choices(accountId);
         if (firstAccount) {
           if (aiChoice.consented) void choice.allow();

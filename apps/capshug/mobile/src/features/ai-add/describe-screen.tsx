@@ -64,7 +64,7 @@ export function DescribeScreen() {
   const retry = { label: t("app.retry"), onPress: chat.retry };
 
   function send() {
-    const number = typedNumber(question, written);
+    const number = typedNumber(question, written, locale);
     if (number !== null) {
       if (message.take() === "") return;
       chat.answer(formatAmount(number, locale), (medicine) =>

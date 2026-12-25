@@ -9,17 +9,12 @@ import {
   ActionScreen,
   MainAction,
   Text,
-  TextField,
+  NumberField,
   useLanguage,
   useToday,
 } from "../../ui/index.ts";
-import {
-  amountField,
-  formatPrice,
-  priceField,
-  readAmount,
-  readPriceCents,
-} from "../medicines/amounts.ts";
+import { readNumber, writeNumber } from "../../ui/numbers.ts";
+import { formatPrice, priceField, readPriceCents } from "../medicines/amounts.ts";
 import { WithMedicine } from "../medicines/with-medicine.tsx";
 import { changeAlert } from "../medicines/change-alert.ts";
 import { problemMessage } from "../medicines/problems.ts";
@@ -51,7 +46,7 @@ function RefillForm({ medicine }: { medicine: Medicine }) {
   const [refillId] = useState(newId);
   const today = useToday();
   const [quantity, setQuantity] = useState(() =>
-    medicine.boxSize === null ? "" : amountField(medicine.boxSize, locale),
+    medicine.boxSize === null ? "" : writeNumber(medicine.boxSize, locale),
   );
   const [boughtOn, setBoughtOn] = useState(today);
   const [price, setPrice] = useState("");
@@ -59,8 +54,8 @@ function RefillForm({ medicine }: { medicine: Medicine }) {
   const currency = medicine.lastPrice?.currency ?? deviceCurrency();
   const lastPrice = medicine.lastPrice ? priceField(medicine.lastPrice.priceCents, locale) : null;
 
-  const amount = readAmount(quantity);
-  const priceCents = price.trim() === "" ? undefined : readPriceCents(price);
+  const amount = readNumber(quantity, locale);
+  const priceCents = price.trim() === "" ? undefined : readPriceCents(price, locale);
   const futureDate = boughtOn > today;
   const problems: Problems = submitted
     ? {
@@ -96,11 +91,10 @@ function RefillForm({ medicine }: { medicine: Medicine }) {
   return (
     <ActionScreen>
       <Text variant="name">{medicine.name}</Text>
-      <TextField
+      <NumberField
         label={howMuchLabel(t, medicine.unit, { many: "refill.howMany", much: "refill.howMuch" })}
         value={quantity}
         onChange={setQuantity}
-        keyboard="decimal"
         error={problems.quantity}
       />
       <DateField
@@ -111,11 +105,10 @@ function RefillForm({ medicine }: { medicine: Medicine }) {
       />
       {currency === null ? null : (
         <>
-          <TextField
+          <NumberField
             label={t("refill.price", { currency: priceCurrency(currency, locale) })}
             value={price}
             onChange={setPrice}
-            keyboard="decimal"
             error={problems.price}
           />
           {medicine.lastPrice && lastPrice !== null && price !== lastPrice ? (

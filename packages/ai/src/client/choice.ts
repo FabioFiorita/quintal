@@ -36,6 +36,10 @@ function parseChoice(stored: string | null): AiChoice {
   }
 }
 
+export function isTurnedOff(stored: string) {
+  return !parseChoice(stored).enabled;
+}
+
 export function aiChoiceOnDevice(storage: AiChoiceStorage): AiChoiceOnDevice {
   const listeners = new Set<() => void>();
   let choice: AiChoice | undefined;

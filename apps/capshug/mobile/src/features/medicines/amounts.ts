@@ -1,13 +1,7 @@
-const decimal = /^\d+(?:[.,]\d+)?$/;
+import { readNumber } from "../../ui/numbers.ts";
 
-export function readAmount(text: string) {
-  const trimmed = text.trim();
-  if (!decimal.test(trimmed)) return null;
-  return Number(trimmed.replace(",", "."));
-}
-
-export function readPriceCents(text: string) {
-  const amount = readAmount(text);
+export function readPriceCents(text: string, locale: string) {
+  const amount = readNumber(text, locale);
   return amount === null ? null : Math.round(amount * 100);
 }
 
@@ -25,10 +19,4 @@ export function priceField(cents: number, locale: string) {
     maximumFractionDigits: 2,
     useGrouping: false,
   }).format(cents / 100);
-}
-
-export function amountField(value: number, locale: string) {
-  return new Intl.NumberFormat(locale, { maximumFractionDigits: 3, useGrouping: false }).format(
-    value,
-  );
 }

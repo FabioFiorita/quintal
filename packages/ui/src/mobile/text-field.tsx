@@ -80,6 +80,7 @@ type TextFieldProps = {
   placeholder?: string;
   onSubmit?: () => void;
   error?: string;
+  answers?: ReactNode;
   autoFocus?: boolean;
   hideLabel?: boolean;
   lines?: Lines;
@@ -104,6 +105,7 @@ export function TextField({
   placeholder,
   onSubmit,
   error,
+  answers,
   keyboard = "default",
   autoFocus = false,
   hideLabel = false,
@@ -156,7 +158,7 @@ export function TextField({
         ) : null}
         {trailing ? <View className="absolute right-1 flex-row">{trailing}</View> : null}
       </View>
-      {error ? <FieldProblem text={error} focused={focused} /> : null}
+      {error ? <FieldProblem text={error} answers={answers} focused={focused} /> : null}
       {forgotPassword ? (
         <View className="-mr-3 mt-0.5 items-end">
           <LinkLook label={forgotPassword.label} onPress={forgotPassword.onPress} padded />
@@ -191,12 +193,21 @@ function returnKey(
   } as const;
 }
 
-function FieldProblem({ text, focused }: { text: string; focused: boolean }) {
+function FieldProblem({
+  text,
+  answers,
+  focused,
+}: {
+  text: string;
+  answers: ReactNode;
+  focused: boolean;
+}) {
   const [height, setHeight] = useState(0);
   useKeepRoomAboveKeyboard(focused && height > 0 ? height + problemGap : 0);
   return (
-    <View onLayout={(event) => setHeight(event.nativeEvent.layout.height)}>
+    <View className="gap-2" onLayout={(event) => setHeight(event.nativeEvent.layout.height)}>
       <Text variant="error">{text}</Text>
+      {answers}
     </View>
   );
 }

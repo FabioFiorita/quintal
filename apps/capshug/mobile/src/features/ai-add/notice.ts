@@ -1,13 +1,16 @@
-import { askBeforeAi } from "@quintal/ai/client";
+import { accountAiChoiceHook, askBeforeAi } from "@quintal/ai/client";
 import { askOnPhone } from "@quintal/ai/mobile";
+import { useSession } from "@capshug/client";
 import { useRouter } from "expo-router";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { useLanguage } from "../../ui/index.ts";
 
+export const useAccountAiChoice = accountAiChoiceHook(useIntegrations, useSession);
+
 export function useAiNotice() {
   const { t } = useLanguage();
   const router = useRouter();
-  const { aiChoice } = useIntegrations();
+  const aiChoice = useAccountAiChoice();
 
   return async function afterNotice(proceed: () => void) {
     const ask = () =>
