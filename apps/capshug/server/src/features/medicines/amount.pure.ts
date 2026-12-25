@@ -63,7 +63,7 @@ export function amountWords(
 ) {
   const { form, unit } = medicine;
   const one = singularBelow[language](amount);
-  const value = new Intl.NumberFormat(language, { maximumFractionDigits: 2 }).format(amount);
+  const value = new Intl.NumberFormat(language, { maximumFractionDigits: 3 }).format(amount);
   if (unit !== "count")
     return `${value} ${measuredWord(t, unit, isNamed(unit) ? unit : null, one)}`;
   return `${value} ${countedWord(t, isCounted(form) ? form : "unit", one)}`;

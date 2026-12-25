@@ -200,7 +200,7 @@ New customers need a subscription. The yearly plan offers a free week to eligibl
 
 ### ADD-8 Forms and units
 
-- Does: Capsule, pill, liquid (mL), injection, inhaler (puffs), patch, suppository, drops, spray, cream and powder (g). The unit follows the form, except an injection, which counts injections by default or units (UI in Portuguese) for insulin.
+- Does: Capsule, pill, liquid (mL), injection, inhaler (puffs), patch, suppository, drops, spray, cream and powder (g). The unit follows the form, except an injection, which counts injections by default or units (UI in Portuguese) for insulin. A dose shows up to three decimals, as many as it is saved with, in the app, the reminder and the doctor's PDF. Stock shows two.
 - Surfaces: ios, server
 - Check: server: POST each form with each unit it allows → stored with that unit; a unit the form doesn't allow → 400.
   - phone: choose Liquid → the dose field says mL.

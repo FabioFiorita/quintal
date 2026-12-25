@@ -21,7 +21,7 @@ function medicine(index: number, name = `Remédio ${index}`): ReportMedicineFact
         kind: "interval",
         startsOn: "2026-12-01",
         everyHours: 8,
-        first: { time: "06:00", amount: 2.5 },
+        first: { time: "06:00", amount: 0.375 },
         label: null,
         effectiveFrom: "2026-12-01T09:00:00.000Z",
       },
@@ -61,7 +61,7 @@ test("many medicines flow onto more pages, each with the table header and its nu
     expect(page).toContain("Medicamento");
   });
   expect(pages.join("\n")).toContain("Remédio 60");
-  expect(pages[0]).toContain("A cada 8 horas a partir das 06:00 (2,5 mL)");
+  expect(pages[0]).toContain("A cada 8 horas a partir das 06:00 (0,375 mL)");
 });
 
 test("letters the PDF's font lacks lose their accent, and anything else becomes a question mark", async () => {
@@ -70,5 +70,5 @@ test("letters the PDF's font lacks lose their accent, and anything else becomes 
   ]);
   const [page] = await pagesOf(pdfIn("en", reportWith([medicine(1, "Vitamina 💊 Ő")])));
   expect(page).toContain("Vitamina ? O");
-  expect(page).toContain("Every 8 hours from 06:00 (2.5 mL)");
+  expect(page).toContain("Every 8 hours from 06:00 (0.375 mL)");
 });
