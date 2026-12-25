@@ -1,9 +1,9 @@
 import type { ChapterFact, ChapterMilestone, PartOfDay } from "@capshug/contracts";
 import { chapterMilestones, partsOfDay } from "@capshug/contracts/rules";
-import { longestStreakRun, type SettledDose } from "../reports/report.pure.ts";
+import { longestStreakRun, onTimePercent, type SettledDose } from "../reports/report.pure.ts";
 
 const factsPerChapter = { fewest: 3, most: 5 } as const;
-const daysPerFact = 60;
+export const daysPerFact = 60;
 
 const fewestDosesInPart = 5;
 const fewestDosesOnWeekday = 3;
@@ -46,7 +46,7 @@ interface Tally {
 }
 
 function percentOf({ total, onTime }: Tally) {
-  return Math.round((onTime / total) * 100);
+  return onTimePercent(onTime, total);
 }
 
 function tallyBy<Key>(
@@ -184,7 +184,7 @@ function onTimeShareFact(doses: readonly SettledDose[]): ChapterFact | null {
   const onTime = doses.filter(({ outcome }) => outcome === "onTime").length;
   return {
     kind: "onTimeShare",
-    onTimePercent: Math.round((onTime / doses.length) * 100),
+    onTimePercent: onTimePercent(onTime, doses.length),
     doses: doses.length,
     days: recentDays(new Set(doses.flatMap(({ date }) => (late.has(date) ? [] : [date])))),
   };

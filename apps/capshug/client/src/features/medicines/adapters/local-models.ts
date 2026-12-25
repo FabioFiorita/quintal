@@ -1,3 +1,4 @@
+import { monthlyResetAt, usageMonth } from "@quintal/ai/contracts";
 import {
   draftsFromReading,
   limits,
@@ -12,11 +13,6 @@ import {
 } from "@capshug/contracts";
 import { CapshugApiError } from "../../../product.ts";
 import type { ChapterModelControls } from "./local-options.ts";
-
-function startOfNextMonth(now: string) {
-  const today = new Date(now);
-  return new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 1, 1)).toISOString();
-}
 
 export function localDraftModel(now: () => string) {
   const answers: unknown[] = [];
@@ -41,12 +37,12 @@ export function localDraftModel(now: () => string) {
     },
     draft(source: MedicineSource) {
       const at = now();
-      const month = at.slice(0, 7);
+      const month = usageMonth(at);
       const used = usedByMonth.get(month) ?? 0;
       if (used >= monthlyLimit) {
         throw new CapshugApiError(429, {
           error: "ai_limit_reached",
-          resetsAt: startOfNextMonth(at),
+          resetsAt: monthlyResetAt(at),
         });
       }
       const scripted = "text" in source ? answerMessage?.(source) : undefined;

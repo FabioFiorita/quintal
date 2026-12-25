@@ -1,7 +1,5 @@
-import { and, eq, inArray, desc } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
-import { doses } from "../doses/tables.ts";
-import { medicines, people } from "../medicines/tables.ts";
 import type { RhythmStore } from "./domain.ts";
 import { chapterMilestones } from "@capshug/contracts/rules";
 import { factsFrom, monthFrom, sentencesFrom } from "./stored.ts";
@@ -16,25 +14,6 @@ export function rhythmStore(binding: D1Database): RhythmStore {
   const db = drizzle(binding);
 
   return {
-    async takenTimes(accountId) {
-      const rows = await db
-        .select({ takenAt: doses.takenAt })
-        .from(doses)
-        .where(
-          and(
-            inArray(
-              doses.medicineId,
-              db
-                .select({ id: medicines.id })
-                .from(medicines)
-                .innerJoin(people, eq(people.id, medicines.personId))
-                .where(and(eq(people.accountId, accountId), eq(people.isSelf, true))),
-            ),
-            eq(doses.status, "taken"),
-          ),
-        );
-      return rows.flatMap(({ takenAt }) => (takenAt === null ? [] : [takenAt])).sort();
-    },
     async chapters(accountId) {
       const rows = await db
         .select()
@@ -78,11 +57,9 @@ export function rhythmStore(binding: D1Database): RhythmStore {
       await db
         .insert(rhythmChapterSentences)
         .values({
+          ...written,
           accountId,
-          milestone: written.milestone,
-          language: written.language,
           sentences: JSON.stringify(written.sentences),
-          writtenAt: written.writtenAt,
         })
         .onConflictDoNothing();
     },
@@ -118,11 +95,9 @@ export function rhythmStore(binding: D1Database): RhythmStore {
       await db
         .insert(rhythmMonthSentences)
         .values({
+          ...written,
           accountId,
-          month: written.month,
-          language: written.language,
           sentences: JSON.stringify(written.sentences),
-          writtenAt: written.writtenAt,
         })
         .onConflictDoNothing();
     },

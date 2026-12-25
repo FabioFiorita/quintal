@@ -2,7 +2,8 @@ import type { RxTermsMedicine } from "./rxterms-file.pure.ts";
 import { and, asc, eq, exists, gt, gte, inArray, lt, sql, type AnyColumn } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { alias } from "drizzle-orm/sqlite-core";
-import { boundParametersPerQuery, chunks } from "../d1/store.ts";
+import { chunks } from "../chunks.pure.ts";
+import { boundParametersPerQuery } from "../d1/store.ts";
 import type { AnvisaMedicine, CatalogChanges } from "./anvisa-file.pure.ts";
 import { catalogWords } from "./catalog.pure.ts";
 import {

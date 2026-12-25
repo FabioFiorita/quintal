@@ -1,11 +1,8 @@
 import type { PersonTimeZone, Today } from "@capshug/contracts";
-import { mutationOptions, type QueryClient } from "@tanstack/react-query";
+import { mutationOptions } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
 import { capshug } from "../../product.ts";
-import { daysKey } from "../doses/keys.ts";
-import { historiesKey } from "../history/keys.ts";
-import { medicinesKey } from "../medicines/keys.ts";
-import { reportsKey } from "../reports/keys.ts";
+import { refreshMedicinesAndDays } from "../medicines/keys.ts";
 
 export const timeZoneChange = {
   mutationKey: ["capshug", "time-zone-change"],
@@ -17,20 +14,12 @@ export function phoneTimeZoneToFollow(client: CapshugClient, day: Pick<Today, "t
   return day.timeZone === null || day.timeZone === timeZone ? null : timeZone;
 }
 
-function refreshAfterTimeZoneChange(queryClient: QueryClient) {
-  return Promise.all(
-    [daysKey, medicinesKey, historiesKey, reportsKey].map((queryKey) =>
-      queryClient.invalidateQueries({ queryKey }),
-    ),
-  );
-}
-
 export function followTimeZoneMutationOptions(client: CapshugClient) {
   return mutationOptions({
     ...timeZoneChange,
     mutationFn: (input: PersonTimeZone) => client.followTimeZone(input),
     onSuccess: async (_followed, _input, _context, { client: queryClient }) =>
-      refreshAfterTimeZoneChange(queryClient),
+      refreshMedicinesAndDays(queryClient),
   });
 }
 

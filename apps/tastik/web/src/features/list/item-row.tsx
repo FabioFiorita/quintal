@@ -1,5 +1,5 @@
-import { useUpdateItem, type AttachmentBadge as Badge } from "@tastik/client";
-import { isDone, limits, type Item } from "@tastik/contracts";
+import { addedByName, attachmentBadge, useUpdateItem } from "@tastik/client";
+import { isDone, limits, type Item, type ListDetail } from "@tastik/contracts";
 import { itemPrices } from "@tastik/i18n";
 import { useLanguage } from "../../language.tsx";
 import { AmountInput } from "../../ui/amount-input.tsx";
@@ -13,18 +13,16 @@ import { StageCircle } from "./stage-circle.tsx";
 import { AddedBy } from "../sharing/added-by.tsx";
 
 export function ItemRow({
+  list,
+  me,
   item,
-  attachments,
-  addedBy,
-  hideCheckbox,
   reorderHint,
   selected,
   onEdit,
 }: {
+  list: ListDetail;
+  me: string | undefined;
   item: Item;
-  attachments: Badge | undefined;
-  addedBy: string | undefined;
-  hideCheckbox: boolean;
   reorderHint?: string;
   selected?: boolean;
   onEdit: () => void;
@@ -36,6 +34,7 @@ export function ItemRow({
   const done = isDone(item);
   const firstLine = item.notes.split("\n", 1)[0]?.trim() ?? "";
   const host = item.url === null ? undefined : URL.parse(item.url)?.host;
+  const attachments = attachmentBadge(list.attachments, item.id);
   const actions = useItemActions({ item, hasFiles: attachments !== undefined, onEdit });
 
   const content = (
@@ -47,7 +46,7 @@ export function ItemRow({
           stage={item.stage}
           onAdvance={(stage) => change({ stage })}
         />
-      ) : hideCheckbox ? null : (
+      ) : list.hideCheckboxes ? null : (
         <Checkbox
           className="size-5"
           checked={item.done}
@@ -68,7 +67,10 @@ export function ItemRow({
         {firstLine === "" ? null : (
           <span className="truncate text-sm text-muted-foreground">{firstLine}</span>
         )}
-        <AddedBy name={addedBy} className="truncate text-sm text-muted-foreground" />
+        <AddedBy
+          name={addedByName(list, item, me)}
+          className="truncate text-sm text-muted-foreground"
+        />
         {host === undefined || item.url === null ? null : (
           <a
             href={item.url}

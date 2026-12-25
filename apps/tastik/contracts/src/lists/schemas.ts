@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { cutBetweenCharacters, toThousandths } from "@quintal/api/contracts/rules";
+import { cutBetweenCharacters, spaced, toThousandths } from "@quintal/api/contracts/rules";
 import { deviceIdSchema, spacedTextSchema, versionSchema } from "@quintal/api/contracts";
 import { emailSchema } from "@quintal/auth/contracts";
 import { refusalSchemas, type SharedErrorCode } from "@quintal/subscriptions/contracts";
@@ -681,7 +681,7 @@ export function previewDrafts(
 
 export function noteAsItem(listKind: ListKind, note: string): NewItem {
   const kind = newItemKind(listKind);
-  const written = note.trim().replace(/\s+/g, " ");
+  const written = spaced(note);
   if (written.length <= limits.nameLength) return { name: written, kind };
   const name = `${cutBetweenCharacters(written, limits.nameLength - 1).trimEnd()}…`;
   return { name, kind, notes: note.trim() };
