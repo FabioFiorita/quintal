@@ -14,6 +14,7 @@ import { useAfterClosing } from "../ui/hooks/use-after-closing.ts";
 import { useWhenReady } from "../ui/hooks/use-when-ready.ts";
 import { Icon } from "./icon.tsx";
 import { KeyboardSheetArea } from "./keyboard-screen.tsx";
+import { useScreenLanguage } from "./language.ts";
 import { lastTouch } from "./last-touch.ts";
 import { menuPlace, type MenuPlace } from "./menu-place.ts";
 import { OutsidePinnedAction } from "./pinned-action.tsx";
@@ -28,7 +29,6 @@ export function Sheet({
   title,
   titleVariant = "heading",
   menu = false,
-  closeLabel,
   onClose,
   onClosed,
   children,
@@ -37,11 +37,11 @@ export function Sheet({
   title: string;
   titleVariant?: "heading" | "name";
   menu?: boolean;
-  closeLabel: string;
   onClose: () => void;
   onClosed?: () => void;
   children: ReactNode;
 }) {
+  const { t } = useScreenLanguage();
   const dismissReported = Platform.OS === "ios";
   useWhenReady(open ? "open" : undefined, () => Keyboard.dismiss());
   useAfterClosing(open, () => {
@@ -51,7 +51,7 @@ export function Sheet({
   const backdrop = (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={closeLabel}
+      accessibilityLabel={t("app.close")}
       onPress={onClose}
       className={`absolute inset-0 ${wide && menu ? "" : "bg-foreground/30 dark:bg-background/70"}`}
     />
@@ -65,9 +65,7 @@ export function Sheet({
       <OutsidePinnedAction>{children}</OutsidePinnedAction>
     </ScrollView>
   );
-  const heading = (
-    <SheetTitle title={title} variant={titleVariant} closeLabel={closeLabel} onClose={onClose} />
-  );
+  const heading = <SheetTitle title={title} variant={titleVariant} onClose={onClose} />;
   return (
     <Modal
       visible={open}

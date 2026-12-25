@@ -178,7 +178,6 @@ function RecentActivity({ medicine }: { medicine: Medicine }) {
     return (
       <ErrorState
         title={t("medicinePage.recentDidntLoad")}
-        retryLabel={t("app.retry")}
         onRetry={() => void activity.refetch()}
       />
     );
@@ -292,13 +291,7 @@ function Charts({ medicineId }: { medicineId: string }) {
   }
   if (report.isPending) return <Loading label={t("medicinePage.lastDays")} />;
   if (!report.data) {
-    return (
-      <ErrorState
-        title={t("reports.didntLoad")}
-        retryLabel={t("app.retry")}
-        onRetry={() => void report.refetch()}
-      />
-    );
+    return <ErrorState title={t("reports.didntLoad")} onRetry={() => void report.refetch()} />;
   }
   const { outcomes, spending, streakDays } = report.data;
   const empty = outcomes.total === 0 && outcomes.asNeeded === 0 && spending.length === 0;

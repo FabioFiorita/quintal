@@ -92,15 +92,11 @@ function Navigator() {
   const session = useSession();
   const verified = session.data?.account.emailVerified === true;
   const screenOptions = useStackOptions({ headingFont });
-  const { screenLayout, sheet } = useSheets({ closeLabel: t("medicines.close") });
+  const { screenLayout, sheet } = useSheets();
   if (session.isPending) return <Loading label={t("app.title")} />;
   if (session.isError && session.data === undefined) {
     return (
-      <ErrorState
-        title={problemMessage(t, session.error)}
-        retryLabel={t("app.retry")}
-        onRetry={() => void session.refetch()}
-      />
+      <ErrorState title={problemMessage(t, session.error)} onRetry={() => void session.refetch()} />
     );
   }
   return (

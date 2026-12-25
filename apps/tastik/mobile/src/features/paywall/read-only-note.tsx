@@ -62,12 +62,7 @@ function ChooseLists({ lists, active }: { lists: Lists; active: string[] }) {
           setDraft(active);
         }}
       />
-      <Sheet
-        open={draft !== undefined}
-        onClose={close}
-        title={t("v4Free.choose")}
-        closeLabel={t("app.close")}
-      >
+      <Sheet open={draft !== undefined} onClose={close} title={t("v4Free.choose")}>
         <Text variant="quiet">{t("v4Free.limits")}</Text>
         {lists.map(({ id, name, kind, itemCount, doneCount }) => (
           <SwitchRow

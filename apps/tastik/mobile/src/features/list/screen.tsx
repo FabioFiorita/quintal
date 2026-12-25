@@ -60,8 +60,9 @@ export function ListDetailScreen({ listId, ...openedWith }: OpenedWith & { listI
     return (
       <ErrorState
         title={problemMessage(t, list.error)}
-        retryLabel={gone ? t("app.backToLists") : t("app.retry")}
-        onRetry={() => (gone ? leaveScreen() : void list.refetch())}
+        {...(gone
+          ? { action: { label: t("app.backToLists"), onPress: leaveScreen } }
+          : { onRetry: () => void list.refetch() })}
       />
     );
   }

@@ -91,7 +91,6 @@ function NoRhythm({ rhythm, other }: { rhythm: ReturnType<typeof useRhythm>; oth
     return (
       <ErrorState
         title={t(other ? "reports.didntLoad" : "rhythm.didntLoad")}
-        retryLabel={t("app.retry")}
         onRetry={() => void rhythm.refetch()}
       />
     );

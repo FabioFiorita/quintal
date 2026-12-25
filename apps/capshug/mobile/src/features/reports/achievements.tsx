@@ -48,11 +48,7 @@ export function Achievements() {
   if (achievements.isPending) return <Loading label={t("achievements.title")} />;
   if (!achievements.data) {
     return (
-      <ErrorState
-        title={t("achievements.didntLoad")}
-        retryLabel={t("app.retry")}
-        onRetry={() => void achievements.refetch()}
-      />
+      <ErrorState title={t("achievements.didntLoad")} onRetry={() => void achievements.refetch()} />
     );
   }
   return <Badges achievements={achievements.data} />;

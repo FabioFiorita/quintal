@@ -12,7 +12,7 @@ describe("a sheet with a text field", () => {
     const screen = (open: boolean) => (
       <>
         <TextField label="Tag" value="" onChange={() => {}} />
-        <Sheet open={open} title="New tag" closeLabel="Close" onClose={() => {}}>
+        <Sheet open={open} title="New tag" onClose={() => {}}>
           <TextField label="Name" value="" onChange={() => {}} />
         </Sheet>
       </>

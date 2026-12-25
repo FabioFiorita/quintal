@@ -1,8 +1,7 @@
 import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
-import { Button, IconButton, Sheet, Text } from "@quintal/ui/mobile";
+import { Button, IconButton, Sheet, Text, useThemeColors } from "@quintal/ui/mobile";
 import { useState } from "react";
 import { Platform, Pressable, Text as NativeText, View } from "react-native";
-import { useCSSVariable } from "uniwind";
 import { localDate, phoneDate, wallTimeIn, writeDay } from "./dates.ts";
 import { useClock } from "./hooks/use-clock.ts";
 import { useToday } from "./hooks/use-today.ts";
@@ -45,11 +44,6 @@ function usePickerValue(mode: Mode, value: string | null) {
   };
 }
 
-function useAccent() {
-  const accent = useCSSVariable("--color-selected");
-  return typeof accent === "string" ? accent : undefined;
-}
-
 function FieldButton({
   label,
   text,
@@ -84,7 +78,7 @@ function FieldButton({
 
 function CompactPicker({ mode, label, value, onChange }: PickerProps) {
   const picker = usePickerValue(mode, value);
-  const accent = useAccent();
+  const [accent] = useThemeColors(["--color-selected"]);
   return (
     <View className="min-h-12 flex-1 flex-row items-center">
       <DateTimePicker
@@ -102,7 +96,7 @@ function CompactPicker({ mode, label, value, onChange }: PickerProps) {
 
 export function MonthCalendar({ label, value, latest, onChange }: FieldProps & { latest: string }) {
   const picker = usePickerValue("date", value);
-  const accent = useAccent();
+  const [accent] = useThemeColors(["--color-selected"]);
   if (Platform.OS !== "ios") return <DateField label={label} value={value} onChange={onChange} />;
   return (
     <DateTimePicker
@@ -121,7 +115,7 @@ export function MonthCalendar({ label, value, latest, onChange }: FieldProps & {
 function SheetPicker({ mode, label, value, onChange, error }: PickerProps) {
   const { t } = useLanguage();
   const picker = usePickerValue(mode, value);
-  const accent = useAccent();
+  const [accent] = useThemeColors(["--color-selected"]);
   const [pending, setPending] = useState<Date | null>(null);
   const close = () => setPending(null);
   return (
@@ -133,7 +127,7 @@ function SheetPicker({ mode, label, value, onChange, error }: PickerProps) {
         error={error !== undefined}
         onPress={() => setPending(picker.shown)}
       />
-      <Sheet open={pending !== null} title={label} closeLabel={t("picker.close")} onClose={close}>
+      <Sheet open={pending !== null} title={label} onClose={close}>
         {pending === null ? null : (
           <View className="gap-3">
             <DateTimePicker

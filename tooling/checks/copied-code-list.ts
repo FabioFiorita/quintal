@@ -27,9 +27,8 @@ export const copiesWithAReason: readonly (AllowedPair & { reason: string })[] = 
       "apps/capshug/mobile/src/features/unexpected-error/screen.tsx",
       "apps/tastik/mobile/src/features/unexpected-error/screen.tsx",
     ],
-    lines: 13,
-    reason:
-      "Passes each product's error reporting and wording to @quintal/integrations/mobile's crash screen.",
+    lines: 4,
+    reason: "Passes each product's error reporting to @quintal/integrations/mobile's crash screen.",
   },
   {
     files: [
@@ -62,7 +61,7 @@ export const copiesWithAReason: readonly (AllowedPair & { reason: string })[] = 
 export const copiesToRemove: readonly AllowedPair[] = [
   {
     files: ["apps/capshug/mobile/src/app/_layout.tsx", "apps/tastik/mobile/src/app/_layout.tsx"],
-    lines: 211,
+    lines: 207,
   },
   {
     files: [
@@ -263,28 +262,28 @@ export const copiesToRemove: readonly AllowedPair[] = [
       "apps/capshug/mobile/src/features/edit-dose/screen.tsx",
       "apps/capshug/mobile/src/features/history/screen.tsx",
     ],
-    lines: 12,
+    lines: 11,
   },
   {
     files: [
       "apps/capshug/mobile/src/features/edit-dose/screen.tsx",
       "apps/capshug/mobile/src/features/took-it/screen.tsx",
     ],
-    lines: 12,
+    lines: 11,
   },
   {
     files: [
       "apps/capshug/mobile/src/features/history/screen.tsx",
       "apps/capshug/mobile/src/features/took-it/screen.tsx",
     ],
-    lines: 12,
+    lines: 11,
   },
   {
     files: [
       "apps/capshug/mobile/src/features/edit-refill/screen.tsx",
       "apps/capshug/mobile/src/features/people/screen.tsx",
     ],
-    lines: 12,
+    lines: 11,
   },
   {
     files: [
@@ -309,31 +308,24 @@ export const copiesToRemove: readonly AllowedPair[] = [
   },
   {
     files: [
-      "apps/capshug/mobile/src/ui/number-field.tsx",
-      "apps/tastik/mobile/src/ui/number-field.tsx",
-    ],
-    lines: 10,
-  },
-  {
-    files: [
       "apps/capshug/mobile/src/features/edit-dose/screen.tsx",
       "apps/capshug/mobile/src/features/today/screen.tsx",
     ],
-    lines: 8,
+    lines: 7,
   },
   {
     files: [
       "apps/capshug/mobile/src/features/history/screen.tsx",
       "apps/capshug/mobile/src/features/today/screen.tsx",
     ],
-    lines: 8,
+    lines: 7,
   },
   {
     files: [
       "apps/capshug/mobile/src/features/today/screen.tsx",
       "apps/capshug/mobile/src/features/took-it/screen.tsx",
     ],
-    lines: 8,
+    lines: 7,
   },
   {
     files: [

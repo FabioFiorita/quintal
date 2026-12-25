@@ -1,6 +1,6 @@
+import { useThemeColors } from "@quintal/ui/mobile";
 import { View } from "react-native";
 import Svg, { Path } from "react-native-svg";
-import { useCSSVariable } from "uniwind";
 
 const corners = [
   "M4 40 V24 A20 20 0 0 1 24 4 H40",
@@ -10,7 +10,7 @@ const corners = [
 ];
 
 export function Viewfinder() {
-  const color = useCSSVariable("--color-selected");
+  const [color] = useThemeColors(["--color-selected"]);
   return (
     <View className="absolute inset-0 items-center">
       <Svg width="100%" height="100%" viewBox="0 0 256 208">
@@ -19,7 +19,7 @@ export function Viewfinder() {
             key={corner}
             d={corner}
             fill="none"
-            stroke={typeof color === "string" ? color : undefined}
+            stroke={color}
             strokeWidth={5}
             strokeLinecap="round"
           />

@@ -74,13 +74,7 @@ export function SelectBar({
           <Pill label={t("item.delete")} onPress={remove} />
         </View>
       ) : null}
-      <Sheet
-        menu
-        open={tagging}
-        title={t("editItem.tag")}
-        closeLabel={t("app.close")}
-        onClose={() => setTagging(false)}
-      >
+      <Sheet menu open={tagging} title={t("editItem.tag")} onClose={() => setTagging(false)}>
         <SheetOption
           label={t("tags.none")}
           onPress={() => {

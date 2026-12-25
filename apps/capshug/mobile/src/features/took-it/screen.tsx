@@ -36,7 +36,6 @@ export function TookItScreen({ doseId }: { doseId: string }) {
     return (
       <ErrorState
         title={loadProblem(t, day.error ?? medicines.error)}
-        retryLabel={t("app.retry")}
         onRetry={() => {
           if (day.isError) void day.refetch();
           if (medicines.isError) medicines.refetch();
@@ -52,13 +51,7 @@ export function TookItScreen({ doseId }: { doseId: string }) {
   ].find(({ id }) => id === doseId);
   const medicine = medicines.data.find(({ id }) => id === dose?.medicineId);
   if (!dose || !medicine) {
-    return (
-      <ErrorState
-        title={t("today.doseGone")}
-        retryLabel={t("app.retry")}
-        onRetry={() => void day.refetch()}
-      />
-    );
+    return <ErrorState title={t("today.doseGone")} onRetry={() => void day.refetch()} />;
   }
   const other = medicines.people.find(({ id, isSelf }) => id === medicine.personId && !isSelf);
   return (

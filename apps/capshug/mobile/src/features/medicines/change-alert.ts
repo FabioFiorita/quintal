@@ -6,7 +6,7 @@ export function changeAlert(t: Translate, message: (t: Translate, error: unknown
   return (error: unknown) => {
     if (requiresSubscription(error)) return;
     const detail = message(t, error);
-    const buttons = [{ text: t("medicines.close") }];
+    const buttons = [{ text: t("app.close") }];
     if (Platform.OS === "android") Alert.alert("", detail, buttons);
     else Alert.alert(detail, undefined, buttons);
   };

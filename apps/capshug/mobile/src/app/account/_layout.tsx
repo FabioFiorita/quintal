@@ -9,7 +9,7 @@ export const unstable_settings = { anchor: "index" };
 export default function SettingsLayout() {
   const { t, locale } = useLanguage();
   const { analytics } = useIntegrations();
-  const { sheet } = useSheets({ closeLabel: t("medicines.close") });
+  const { sheet } = useSheets();
   const viewed = (screen: "account" | "archived-medicines" | "privacy" | "terms") => () =>
     analytics.screenViewed({ screen, locale });
   return (

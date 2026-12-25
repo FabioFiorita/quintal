@@ -21,7 +21,9 @@ import {
   type NavigationColors,
   type SheetHeight,
 } from "./navigation.ts";
+import { useScreenLanguage } from "./language.ts";
 import { SheetTitle } from "./sheet-title.tsx";
+import { useThemeColors } from "./theme-colors.ts";
 
 export function currentDevice(): Device {
   return {
@@ -33,13 +35,13 @@ export function currentDevice(): Device {
 
 function useNavigationColors(): { dark: boolean; colors: NavigationColors } {
   const { theme } = useUniwind();
-  const [background, foreground, card, border, selected] = useCSSVariable([
+  const [background, foreground, card, border, selected] = useThemeColors([
     "--color-background",
     "--color-foreground",
     "--color-card",
     "--color-border",
     "--color-selected",
-  ]).map((value) => (typeof value === "string" ? value : undefined));
+  ]);
   return { dark: theme === "dark", colors: { background, foreground, card, border, selected } };
 }
 
@@ -57,9 +59,10 @@ export function useStackOptions({
   return stackOptions({ headingFont, colors, device: currentDevice() });
 }
 
-function CloseSheet({ label }: { label: string }) {
+function CloseSheet() {
+  const { t } = useScreenLanguage();
   const close = useGoBack();
-  return <IconButton icon="close" label={label} onPress={close} />;
+  return <IconButton icon="close" label={t("app.close")} onPress={close} />;
 }
 
 const InsideSheet = createContext(false);
@@ -84,15 +87,7 @@ export function useContentHeightSheet() {
   return use(ContentHeightSheet);
 }
 
-function ContentHeightSheetFrame({
-  title,
-  closeLabel,
-  children,
-}: {
-  title: string;
-  closeLabel: string;
-  children: ReactElement;
-}) {
+function ContentHeightSheetFrame({ title, children }: { title: string; children: ReactElement }) {
   const close = useGoBack();
   return (
     <View className="rounded-t-4xl border-x border-t border-border bg-background">
@@ -102,7 +97,7 @@ function ContentHeightSheetFrame({
         </View>
       )}
       <View className="px-4 pt-4">
-        <SheetTitle title={title} closeLabel={closeLabel} onClose={close} />
+        <SheetTitle title={title} onClose={close} />
       </View>
       <View className="min-h-48">
         <ContentHeightSheet value>{children}</ContentHeightSheet>
@@ -114,18 +109,14 @@ function ContentHeightSheetFrame({
 function sheetLayout({
   options,
   children,
-  closeLabel,
 }: {
   options: NativeStackNavigationOptions;
   children: ReactElement;
-  closeLabel: string;
 }) {
   if (options.sheetAllowedDetents === "fitToContents") {
     return (
       <SheetSurface sheet>
-        <ContentHeightSheetFrame title={options.title ?? ""} closeLabel={closeLabel}>
-          {children}
-        </ContentHeightSheetFrame>
+        <ContentHeightSheetFrame title={options.title ?? ""}>{children}</ContentHeightSheetFrame>
       </SheetSurface>
     );
   }
@@ -136,26 +127,20 @@ function sheetLayout({
   );
 }
 
-export function useSheets({ closeLabel }: { closeLabel: string }) {
+export function useSheets() {
   const surface = sheetSurface(useNavigationColors());
   const cornerRadius = pixels(useCSSVariable("--radius-4xl"));
   const sheet = (title: string, { height }: { height?: SheetHeight } = {}) =>
     sheetOptions({
       title,
       surface,
-      close: () => <CloseSheet label={closeLabel} />,
+      close: () => <CloseSheet />,
       device: currentDevice(),
       height,
       cornerRadius,
     });
   return {
-    screenLayout: ({
-      options,
-      children,
-    }: {
-      options: NativeStackNavigationOptions;
-      children: ReactElement;
-    }) => sheetLayout({ options, children, closeLabel }),
+    screenLayout: sheetLayout,
     sheet,
     firstSheetStep: (title: string) => sheetStepOptions(sheet(title), currentDevice()),
     sheetOnTablet: (title: string): NativeStackNavigationOptions =>

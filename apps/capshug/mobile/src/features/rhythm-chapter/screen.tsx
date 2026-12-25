@@ -26,11 +26,7 @@ export function RhythmChapterScreen({ milestone }: { milestone: number }) {
   if (profile.isPending) return <Loading label={title} />;
   if (!chapter) {
     return (
-      <ErrorState
-        title={t("rhythm.chapterDidntLoad")}
-        retryLabel={t("app.retry")}
-        onRetry={() => void profile.refetch()}
-      />
+      <ErrorState title={t("rhythm.chapterDidntLoad")} onRetry={() => void profile.refetch()} />
     );
   }
   return <Chapter chapter={chapter} title={title} />;

@@ -121,7 +121,6 @@ export function ItemAttachments({ listId, itemId }: { listId: string; itemId: st
       <Sheet
         open={viewing !== null}
         title={viewing?.attachment.name ?? ""}
-        closeLabel={t("app.close")}
         onClose={() => setViewing(null)}
       >
         {viewing === null ? null : (
@@ -228,7 +227,6 @@ function FilesSection({
         menu
         open={choosing}
         title={t("attachments.add")}
-        closeLabel={t("app.close")}
         onClose={() => setChoosing(false)}
         onClosed={() => void pickChosen()}
       >

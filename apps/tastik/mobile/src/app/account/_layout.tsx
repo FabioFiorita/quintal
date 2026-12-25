@@ -9,7 +9,7 @@ export const unstable_settings = { anchor: "index" };
 export default function SettingsLayout() {
   const { t, locale } = useLanguage();
   const { analytics } = useIntegrations();
-  const { sheet } = useSheets({ closeLabel: t("app.close") });
+  const { sheet } = useSheets();
   return (
     <SettingsStack
       product={useAccountScreenProduct()}

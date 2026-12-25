@@ -54,7 +54,7 @@ export function TagSheet({
   }
 
   return (
-    <Sheet open title={t("tags.rename")} closeLabel={t("app.close")} onClose={onClose}>
+    <Sheet open title={t("tags.rename")} onClose={onClose}>
       <View className="gap-3 px-2">
         <TextField
           label={t("tags.name")}

@@ -17,7 +17,7 @@ export function startAlarms({ alarms, notifications, ...options }: StartOptions)
     onSwitchedToNotifications(names) {
       const { title, body } = switchedNotice(options.t, names);
       Alert.alert(title, body, [
-        { text: options.t("medicines.close"), style: "cancel" },
+        { text: options.t("app.close"), style: "cancel" },
         {
           text: options.t("reminders.openSettings"),
           onPress: () => void notifications.openSystemSettings(),

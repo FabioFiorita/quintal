@@ -251,13 +251,17 @@ export function launchBackgroundProblems(
 const mobileTheme = "mobile/src/ui/theme.css";
 const webTheme = "web/src/theme.css";
 const webBase = "packages/ui/src/web/base.css";
+const mobileBase = "packages/ui/src/mobile/base.css";
+
+const stylesheet = (...paths: string[]) =>
+  paths.map((path) => readFileSync(path, "utf8")).join("\n");
 
 if (import.meta.main) {
   const problems = readdirSync("apps")
     .map((product) => `apps/${product}`)
     .filter((app) => existsSync(`${app}/${mobileTheme}`))
     .flatMap((app) => {
-      const phone = readFileSync(`${app}/${mobileTheme}`, "utf8");
+      const phone = stylesheet(`${app}/${mobileTheme}`, mobileBase);
       return [
         ...selectedContrastProblems(`${app}/${mobileTheme}`, phone),
         ...textContrastProblems(`${app}/${mobileTheme}`, phone),
@@ -265,7 +269,7 @@ if (import.meta.main) {
           ? mobileTokenProblems(
               `${app}/${mobileTheme}`,
               phone,
-              [webBase, `${app}/${webTheme}`].map((path) => readFileSync(path, "utf8")).join("\n"),
+              stylesheet(webBase, `${app}/${webTheme}`),
             )
           : []),
       ];

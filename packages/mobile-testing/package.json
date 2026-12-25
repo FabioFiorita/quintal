@@ -24,6 +24,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@quintal/i18n": "workspace:*",
     "@quintal/ui": "workspace:*",
     "@vitejs/plugin-react": "catalog:",
     "@vitest/browser-playwright": "catalog:",

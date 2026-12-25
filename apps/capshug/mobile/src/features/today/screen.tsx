@@ -146,7 +146,6 @@ function TodayContent() {
       <TodayPage date={today}>
         <ErrorState
           title={loadProblem(t, day.error ?? medicines.error)}
-          retryLabel={t("app.retry")}
           onRetry={() => {
             if (day.isError) void day.refetch();
             if (medicines.isError) medicines.refetch();
@@ -251,11 +250,7 @@ function TodayList({
         onScrollBeginDrag={actions.dismissUndo}
       >
         {access.retry ? (
-          <ErrorState
-            title={t("subscription.checkFailed")}
-            retryLabel={t("app.retry")}
-            onRetry={access.retry}
-          />
+          <ErrorState title={t("subscription.checkFailed")} onRetry={access.retry} />
         ) : access.readOnly ? (
           <SubscriptionEnded
             overLimit={access.overLimit}

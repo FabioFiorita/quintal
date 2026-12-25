@@ -1,12 +1,11 @@
 import { useState } from "react";
 import { RefreshControl } from "react-native";
-import { useCSSVariable } from "uniwind";
+import { useThemeColors } from "./theme-colors.ts";
 
 export function usePullToRefresh(refresh: (() => Promise<unknown>) | undefined) {
   const [refreshing, setRefreshing] = useState(false);
-  const [primary, card] = useCSSVariable(["--color-primary", "--color-card"]);
+  const [spinner, card] = useThemeColors(["--color-primary", "--color-card"]);
   if (refresh === undefined) return undefined;
-  const spinner = typeof primary === "string" ? primary : undefined;
   return (
     <RefreshControl
       refreshing={refreshing}
@@ -18,7 +17,7 @@ export function usePullToRefresh(refresh: (() => Promise<unknown>) | undefined) 
       }}
       tintColor={spinner}
       colors={spinner === undefined ? undefined : [spinner]}
-      progressBackgroundColor={typeof card === "string" ? card : undefined}
+      progressBackgroundColor={card}
     />
   );
 }

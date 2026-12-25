@@ -28,7 +28,6 @@ export function PeopleScreen() {
     return (
       <ErrorState
         title={loadProblem(t, people.error ?? medicines.error)}
-        retryLabel={t("app.retry")}
         onRetry={() => {
           if (people.isError) void people.refetch();
           if (medicines.isError) void medicines.refetch();

@@ -1,7 +1,6 @@
 import { View } from "react-native";
 import { Line, Path } from "react-native-svg";
-import { useCSSVariable } from "uniwind";
-import { Hug } from "@quintal/ui/mobile";
+import { Hug, useThemeColors } from "@quintal/ui/mobile";
 
 const box = { width: 580, height: 430 };
 const thickness = 280;
@@ -16,11 +15,11 @@ export function CapsuleHeart({
   delay?: number;
   apart?: boolean;
 }) {
-  const [cap, left, right] = useCSSVariable([
+  const [cap, left, right] = useThemeColors([
     "--color-primary",
     "--color-medicine-violet",
     "--color-accent",
-  ]).map((value) => (typeof value === "string" ? value : undefined));
+  ]);
 
   return (
     <View className="items-center" style={{ width }}>

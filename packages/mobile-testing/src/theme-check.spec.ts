@@ -24,18 +24,13 @@ function phoneAppWithTheme(theme: string) {
 
 test("names a token the theme leaves out", () => {
   const app = phoneAppWithTheme(
-    tastikTheme
-      .replace(/^\s*--color-muted-foreground:.*$/m, "")
-      .replace(/^\s*--radius-4xl:.*$/m, ""),
+    tastikTheme.replace(/^\s*--muted-foreground:.*$/gm, "").replace(/^\s*--radius-4xl:.*$/m, ""),
   );
-  expect(phoneThemeProblems(app).missingTokens).toEqual([
-    "--color-muted-foreground",
-    "--radius-4xl",
-  ]);
+  expect(phoneThemeProblems(app).missingTokens).toEqual(["--muted-foreground", "--radius-4xl"]);
 });
 
 test("names the shared phone files the theme doesn't scan", () => {
-  const app = phoneAppWithTheme(tastikTheme.replace(/^@source .*$/m, ""));
+  const app = phoneAppWithTheme(tastikTheme.replace(/^@import .*$/m, ""));
   expect(phoneThemeProblems(app).unscannedFiles).toEqual(
     expect.arrayContaining([
       "packages/auth/src/mobile/sign-in.tsx",

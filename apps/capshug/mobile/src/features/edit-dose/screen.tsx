@@ -84,7 +84,6 @@ function RecordedDose({ date, doseId }: { date: string; doseId: string }) {
     return (
       <ErrorState
         title={loadProblem(t, history.error ?? medicines.error)}
-        retryLabel={t("app.retry")}
         onRetry={() => {
           if (history.isError) void history.refetch();
           if (medicines.isError) medicines.refetch();
@@ -98,8 +97,7 @@ function RecordedDose({ date, doseId }: { date: string; doseId: string }) {
     return (
       <ErrorState
         title={t("history.doseGone")}
-        retryLabel={t("medicines.close")}
-        onRetry={() => router.back()}
+        action={{ label: t("app.close"), onPress: () => router.back() }}
       />
     );
   }

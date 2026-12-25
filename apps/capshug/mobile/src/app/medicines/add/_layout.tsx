@@ -14,7 +14,7 @@ export default function AddMedicineLayout() {
   const firstScreen =
     useAiChoice(useAccountAiChoice())?.enabled === false ? "add-medicine" : "ai-add";
   const screenOptions = useStackOptions({ headingFont });
-  const { firstSheetStep } = useSheets({ closeLabel: t("medicines.close") });
+  const { firstSheetStep } = useSheets();
   const first = firstSheetStep(t("medicineForm.newTitle"));
   const step = (title: string) => ({ ...first, title, headerLeft: undefined });
   return (

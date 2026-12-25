@@ -27,13 +27,7 @@ export function RhythmMonthScreen({ month }: { month: string }) {
   const title = monthTitle(locale, month);
   if (summary.isPending) return <Loading label={title} />;
   if (!summary.data) {
-    return (
-      <ErrorState
-        title={t("rhythm.monthDidntLoad")}
-        retryLabel={t("app.retry")}
-        onRetry={() => void summary.refetch()}
-      />
-    );
+    return <ErrorState title={t("rhythm.monthDidntLoad")} onRetry={() => void summary.refetch()} />;
   }
   return <Summary summary={summary.data} title={title} />;
 }

@@ -7,10 +7,10 @@ import {
   type TextInputInstance,
   type TextInputProps,
 } from "react-native";
-import { useCSSVariable } from "uniwind";
 import { useKeepRoomAboveKeyboard } from "./keyboard-room.ts";
 import { LinkLook } from "./text-link.tsx";
 import { Text } from "./text.tsx";
+import { useThemeColors } from "./theme-colors.ts";
 
 const keyboards = {
   default: {},
@@ -118,7 +118,7 @@ export function TextField({
   onAccessibilityEscape,
   onFocusChange,
 }: TextFieldProps) {
-  const quiet = useCSSVariable("--color-muted-foreground");
+  const [quiet] = useThemeColors(["--color-muted-foreground"]);
   const [focused, setFocused] = useState(false);
   const [height, setHeight] = useState(0);
   useKeepRoomAboveKeyboard(keepRoom && height > 0 ? height + fieldGap : 0);
@@ -144,7 +144,7 @@ export function TextField({
           onFocus={() => changeFocus(true)}
           onBlur={() => changeFocus(false)}
           placeholder={placeholder}
-          placeholderTextColor={typeof quiet === "string" ? quiet : undefined}
+          placeholderTextColor={quiet}
           {...returnKey(lines, onSubmit, next)}
           {...keyboards[keyboard]}
           autoFocus={autoFocus}

@@ -1,6 +1,6 @@
 import { Button, Host, Image, Menu } from "@expo/ui/swift-ui";
 import { accessibilityLabel, contentShape, frame, shapes } from "@expo/ui/swift-ui/modifiers";
-import { useCSSVariable } from "uniwind";
+import { useThemeColors } from "@quintal/ui/mobile";
 import type { MenuOption } from "./menu-button.tsx";
 
 export default function SystemMenu({
@@ -10,7 +10,7 @@ export default function SystemMenu({
   label: string;
   options: readonly MenuOption[];
 }) {
-  const color = useCSSVariable("--color-foreground");
+  const [color] = useThemeColors(["--color-foreground"]);
   return (
     <Host matchContents>
       <Menu
@@ -19,7 +19,7 @@ export default function SystemMenu({
           <Image
             systemName="ellipsis"
             size={18}
-            color={typeof color === "string" ? color : undefined}
+            color={color}
             modifiers={[frame({ width: 44, height: 44 }), contentShape(shapes.rectangle())]}
           />
         }

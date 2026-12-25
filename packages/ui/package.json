@@ -6,6 +6,7 @@
   "exports": {
     "./hooks/*": "./src/ui/hooks/*.ts",
     "./mobile": "./src/mobile/index.ts",
+    "./mobile/base.css": "./src/mobile/base.css",
     "./numbers": "./src/mobile/numbers.ts",
     "./queries": "./src/queries/index.ts",
     "./web/base.css": "./src/web/base.css",
@@ -19,6 +20,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@quintal/i18n": "workspace:*",
     "class-variance-authority": "catalog:",
     "cn": "catalog:",
     "shadcn": "catalog:",
