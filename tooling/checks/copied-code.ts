@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { shapesOf } from "./code-shape.ts";
-import { copiesToRemove, copiesWithAReason } from "./copied-code-list.ts";
+import { copiesWithAReason, type AllowedPair } from "./copied-code-list.ts";
 import { mostlyTheSame, longFunctions } from "./named-functions.ts";
 import { lineAt, parsed, type Node, type ParsedFile } from "./syntax.ts";
 
@@ -13,9 +13,7 @@ export const messages = {
   same: "Write it once and import it, so a fix can't miss the other copy. A rule about the product's data goes in apps/<product>/contracts, what the screens share in apps/<product>/client or i18n, web parts the site also shows in apps/<product>/web's exports, and what both products need in packages/<name>. Only code that must stay apart goes in copiesWithAReason in tooling/checks/copied-code-list.ts, with its reason.",
   almost:
     "These two functions share a name and most of their code. Keep one and pass what differs.",
-  grown: (allowed: number) =>
-    `The list allows ${allowed}. Give the new part one home instead of writing it twice.`,
-  grownWithAReason: (lines: number, reason: string) =>
+  grown: (lines: number, reason: string) =>
     `The list allows fewer: "${reason}" If that covers the new part, write \`lines: ${lines}\` in tooling/checks/copied-code-list.ts. If not, give the new part one home.`,
   shrunk: (lines: number) =>
     `Write \`lines: ${lines}\` for the pair in tooling/checks/copied-code-list.ts, so nobody can copy the rest back.`,
@@ -167,23 +165,14 @@ export function sharedCode(files: ReadonlyMap<string, string>): SharedCode[] {
     .sort((a, b) => b.lines - a.lines);
 }
 
-interface ListedPair {
-  files: readonly [string, string];
-  lines: number;
-  reason?: string;
-}
-
-function adviceOn({ lines, largest }: SharedCode, listed: ListedPair | undefined) {
+function adviceOn({ lines, largest }: SharedCode, listed: AllowedPair | undefined) {
   if (!listed) return largest.advice;
-  if (lines < listed.lines) return messages.shrunk(lines);
-  return listed.reason
-    ? messages.grownWithAReason(lines, listed.reason)
-    : messages.grown(listed.lines);
+  return lines < listed.lines ? messages.shrunk(lines) : messages.grown(lines, listed.reason);
 }
 
 export function copiedCodeProblems(
   files: ReadonlyMap<string, string>,
-  listed: readonly ListedPair[] = [...copiesWithAReason, ...copiesToRemove],
+  listed: readonly AllowedPair[] = copiesWithAReason,
 ): string[] {
   const found = sharedCode(files);
   const allowed = new Map(listed.map((pair) => [pairKey(pair.files), pair]));

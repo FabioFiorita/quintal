@@ -1,8 +1,30 @@
+import {
+  doseAmountSchema,
+  priceCentsSchema,
+  stockAddedSchema,
+  stockCountSchema,
+} from "@capshug/contracts";
 import { readNumber } from "../../ui/numbers.ts";
 
+function numberThatFits(schema: Pick<typeof doseAmountSchema, "safeParse">, number: number | null) {
+  return schema.safeParse(number).data ?? null;
+}
+
+export function readDose(text: string, locale: string) {
+  return numberThatFits(doseAmountSchema, readNumber(text, locale));
+}
+
+export function readAdded(text: string, locale: string) {
+  return numberThatFits(stockAddedSchema, readNumber(text, locale));
+}
+
+export function readStock(text: string, locale: string) {
+  return numberThatFits(stockCountSchema, readNumber(text, locale));
+}
+
 export function readPriceCents(text: string, locale: string) {
-  const amount = readNumber(text, locale);
-  return amount === null ? null : Math.round(amount * 100);
+  const price = readNumber(text, locale);
+  return numberThatFits(priceCentsSchema, price === null ? null : Math.round(price * 100));
 }
 
 export function shownStock(stock: number) {

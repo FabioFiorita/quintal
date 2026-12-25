@@ -4,13 +4,15 @@ import { copiedCodeProblems, messages, minimumRun } from "./copied-code.ts";
 const client = "apps/tastik/client/src/features/lists/items.ts";
 const server = "apps/tastik/server/src/features/lists/domain.ts";
 
-const problems = (one: string, other: string, listed: { lines: number; reason?: string }[] = []) =>
+const reason = "Binds a product.";
+
+const problems = (one: string, other: string, listedLines: readonly number[] = []) =>
   copiedCodeProblems(
     new Map([
       [client, one],
       [server, other],
     ]),
-    listed.map((pair) => ({ files: [client, server], ...pair })),
+    listedLines.map((lines) => ({ files: [client, server], lines, reason })),
   );
 
 const lines = (count: number, line: (index: number) => string) =>
@@ -80,17 +82,14 @@ test("accepts short code, the same imports and functions that do different thing
 });
 
 test("a listed pair can't grow, and its number goes down with the copy", () => {
-  expect(problems(streak, renamedStreak, [{ lines: 9 }])).toEqual([]);
-  expect(problems(streak, renamedStreak, [{ lines: 8 }])).toEqual([
-    `${client}:1 and ${server}:1 share 9 lines. ${messages.grown(8)}`,
+  expect(problems(streak, renamedStreak, [9])).toEqual([]);
+  expect(problems(streak, renamedStreak, [8])).toEqual([
+    `${client}:1 and ${server}:1 share 9 lines. ${messages.grown(9, reason)}`,
   ]);
-  expect(problems(streak, renamedStreak, [{ lines: 8, reason: "Binds a product." }])).toEqual([
-    `${client}:1 and ${server}:1 share 9 lines. ${messages.grownWithAReason(9, "Binds a product.")}`,
-  ]);
-  expect(problems(streak, renamedStreak, [{ lines: 10 }])).toEqual([
+  expect(problems(streak, renamedStreak, [10])).toEqual([
     `${client}:1 and ${server}:1 share 9 lines. ${messages.shrunk(9)}`,
   ]);
-  expect(problems(streak, "", [{ lines: 9 }])).toEqual([
+  expect(problems(streak, "", [9])).toEqual([
     `${client} and ${server} no longer share code. ${messages.gone}`,
   ]);
 });

@@ -1,5 +1,4 @@
 import {
-  limits,
   unitForForm,
   type AskedAbout,
   type CreatedVia,
@@ -10,6 +9,7 @@ import {
   daysBetween,
 } from "@capshug/contracts";
 import { readNumber, writeNumber } from "../../ui/numbers.ts";
+import { readDose, readStock } from "../medicines/amounts.ts";
 import type { NewMedicineDraft, ScheduleDraft } from "../medicine-form/draft.ts";
 import {
   catalogMatchOf,
@@ -37,11 +37,6 @@ export interface Reading {
   readonly locale: string;
 }
 
-function doseOf(amount: string, locale: string) {
-  const read = readNumber(amount, locale);
-  return read === null || read <= 0 || read > limits.amount ? null : read;
-}
-
 function missingFrom({ name, schedules, locale }: NewMedicineDraft): AskedAbout | undefined {
   if (name.trim() === "") return "name";
   const timed = schedules.filter(({ kind }) => kind !== "as_needed");
@@ -54,7 +49,7 @@ function missingFrom({ name, schedules, locale }: NewMedicineDraft): AskedAbout 
   }
   const doses = timed.flatMap(({ kind, times }) => (kind === "times" ? times : times.slice(0, 1)));
   if (doses.some(({ time }) => time === null)) return "times";
-  return doses.some(({ amount }) => doseOf(amount, locale) === null) ? "amount" : undefined;
+  return doses.some(({ amount }) => readDose(amount, locale) === null) ? "amount" : undefined;
 }
 
 export function nextQuestion(medicines: readonly ChatMedicine[]): Question | undefined {
@@ -92,7 +87,7 @@ export function soFarOf(draft: NewMedicineDraft, today: string): MedicineSoFar {
     strength: draft.strength.trim() || null,
     form: draft.form,
     unit: draft.unit,
-    amount: doseOf(schedule?.times[0]?.amount ?? "", draft.locale),
+    amount: readDose(schedule?.times[0]?.amount ?? "", draft.locale),
     times: asNeeded
       ? []
       : (schedule?.times ?? [])
@@ -266,7 +261,7 @@ export function withAmount(
   const dosed = withSchedules(medicine, (schedule) => ({
     ...schedule,
     times: schedule.times.map((row) =>
-      doseOf(row.amount, locale) === null ? { ...row, amount: writeNumber(amount, locale) } : row,
+      readDose(row.amount, locale) === null ? { ...row, amount: writeNumber(amount, locale) } : row,
     ),
   }));
   if (form === undefined) return dosed;
@@ -286,8 +281,6 @@ export function withStock(
 }
 
 export function typedNumber(question: Question | undefined, text: string, locale: string) {
-  const number = readNumber(text, locale);
-  if (number === null) return null;
-  if (question?.about === "amount") return doseOf(text, locale);
-  return question?.about === "stock" && number <= limits.stock ? number : null;
+  if (question?.about === "amount") return readDose(text, locale);
+  return question?.about === "stock" ? readStock(text, locale) : null;
 }

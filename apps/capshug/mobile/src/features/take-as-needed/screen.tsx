@@ -5,6 +5,8 @@ import { useState } from "react";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { ActionScreen, MainAction, Text, NumberField, useLanguage } from "../../ui/index.ts";
 import { readNumber, writeNumber } from "../../ui/numbers.ts";
+import { invalidDose } from "../medicine-form/problems.ts";
+import { readDose } from "../medicines/amounts.ts";
 import { WithMedicine } from "../medicines/with-medicine.tsx";
 import { changeAlert } from "../medicines/change-alert.ts";
 import { useOtherPerson } from "../people/people.ts";
@@ -44,9 +46,9 @@ function TakeAsNeededForm({ medicine }: { medicine: Medicine }) {
   }
 
   function save() {
-    const taken = readNumber(amount, locale);
-    setInvalid(taken === null || taken <= 0);
-    if (taken === null || taken <= 0) return;
+    const taken = readDose(amount, locale);
+    setInvalid(taken === null);
+    if (taken === null) return;
     haptics.tap("success");
     void take
       .mutateAsync({
@@ -55,6 +57,13 @@ function TakeAsNeededForm({ medicine }: { medicine: Medicine }) {
       })
       .catch(changeAlert(t, problemMessage));
     router.back();
+  }
+
+  function problem() {
+    if (readNumber(amount, locale)) return invalidDose(t, locale);
+    return t(person === undefined ? "takeAsNeeded.invalid" : "takeAsNeeded.invalidFor", {
+      context,
+    });
   }
 
   return (
@@ -68,13 +77,7 @@ function TakeAsNeededForm({ medicine }: { medicine: Medicine }) {
           setAmount(value);
           setInvalid(false);
         }}
-        error={
-          invalid
-            ? t(person === undefined ? "takeAsNeeded.invalid" : "takeAsNeeded.invalidFor", {
-                context,
-              })
-            : undefined
-        }
+        error={invalid ? problem() : undefined}
       />
       <MainAction label={t("today.take", { context })} onPress={save} />
     </ActionScreen>

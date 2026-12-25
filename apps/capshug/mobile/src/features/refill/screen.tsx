@@ -3,24 +3,14 @@ import type { Medicine } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useIntegrations } from "../../integrations/provider.ts";
-import {
-  Button,
-  DateField,
-  ActionScreen,
-  MainAction,
-  Text,
-  NumberField,
-  useLanguage,
-  useToday,
-} from "../../ui/index.ts";
-import { readNumber, writeNumber } from "../../ui/numbers.ts";
-import { formatPrice, priceField, readPriceCents } from "../medicines/amounts.ts";
+import { ActionScreen, Button, MainAction, useLanguage, useToday } from "../../ui/index.ts";
+import { writeNumber } from "../../ui/numbers.ts";
+import { formatPrice, priceField } from "../medicines/amounts.ts";
 import { WithMedicine } from "../medicines/with-medicine.tsx";
 import { changeAlert } from "../medicines/change-alert.ts";
 import { problemMessage } from "../medicines/problems.ts";
-import { howMuchLabel } from "../medicines/wording.ts";
-import { deviceCurrency, priceCurrency } from "./currency.ts";
-import { purchasedAt } from "./purchased-at.ts";
+import { deviceCurrency } from "./currency.ts";
+import { RefillFields, useRefillDraft } from "./fields.tsx";
 
 export function RefillScreen({ medicineId }: { medicineId: string }) {
   const { t } = useLanguage();
@@ -31,12 +21,6 @@ export function RefillScreen({ medicineId }: { medicineId: string }) {
   );
 }
 
-interface Problems {
-  quantity?: string;
-  date?: string;
-  price?: string;
-}
-
 function RefillForm({ medicine }: { medicine: Medicine }) {
   const { t, locale } = useLanguage();
   const { haptics } = useIntegrations();
@@ -45,41 +29,28 @@ function RefillForm({ medicine }: { medicine: Medicine }) {
   const recordStock = useRecordStock();
   const [refillId] = useState(newId);
   const today = useToday();
-  const [quantity, setQuantity] = useState(() =>
-    medicine.boxSize === null ? "" : writeNumber(medicine.boxSize, locale),
-  );
-  const [boughtOn, setBoughtOn] = useState(today);
-  const [price, setPrice] = useState("");
+  const form = useRefillDraft(() => ({
+    quantity: medicine.boxSize === null ? "" : writeNumber(medicine.boxSize, locale),
+    boughtOn: today,
+    price: "",
+  }));
   const [submitted, setSubmitted] = useState(false);
-  const currency = medicine.lastPrice?.currency ?? deviceCurrency();
-  const lastPrice = medicine.lastPrice ? priceField(medicine.lastPrice.priceCents, locale) : null;
-
-  const amount = readNumber(quantity, locale);
-  const priceCents = price.trim() === "" ? undefined : readPriceCents(price, locale);
-  const futureDate = boughtOn > today;
-  const problems: Problems = submitted
-    ? {
-        quantity: amount === null || amount <= 0 ? t("refill.invalidQuantity") : undefined,
-        date: futureDate ? t("refill.invalidDate") : undefined,
-        price:
-          priceCents === null
-            ? t("refill.invalidPrice", { example: priceField(2490, locale) })
-            : undefined,
-      }
-    : {};
+  const { lastPrice } = medicine;
+  const currency = lastPrice?.currency ?? deviceCurrency();
+  const { typed } = form;
 
   function save() {
     setSubmitted(true);
-    if (amount === null || amount <= 0 || priceCents === null || futureDate) return;
+    if (typed === null) return;
     haptics.tap("success");
-    const occurredAt = purchasedAt(boughtOn, today);
+    const { quantity, priceCents, occurredAt } = typed;
     void recordStock
       .mutateAsync({
         medicineId: medicine.id,
         movement: {
           id: refillId,
           kind: "refill",
-          quantity: amount,
+          quantity,
           ...(priceCents === undefined || currency === null ? {} : { priceCents, currency }),
           ...(occurredAt === undefined ? {} : { occurredAt }),
         },
@@ -90,43 +61,28 @@ function RefillForm({ medicine }: { medicine: Medicine }) {
 
   return (
     <ActionScreen>
-      <Text variant="name">{medicine.name}</Text>
-      <NumberField
-        label={howMuchLabel(t, medicine.unit, { many: "refill.howMany", much: "refill.howMuch" })}
-        value={quantity}
-        onChange={setQuantity}
-        error={problems.quantity}
-      />
-      <DateField
-        label={t("refill.boughtOn")}
-        value={boughtOn}
-        onChange={setBoughtOn}
-        error={problems.date}
-      />
-      {currency === null ? null : (
-        <>
-          <NumberField
-            label={t("refill.price", { currency: priceCurrency(currency, locale) })}
-            value={price}
-            onChange={setPrice}
-            error={problems.price}
-          />
-          {medicine.lastPrice && lastPrice !== null && price !== lastPrice ? (
-            <Button
-              kind="secondary"
-              label={t("refill.samePrice", {
-                price: formatPrice(
-                  medicine.lastPrice.priceCents,
-                  medicine.lastPrice.currency,
-                  locale,
-                ),
-              })}
-              onPress={() => setPrice(lastPrice)}
-            />
-          ) : null}
-        </>
-      )}
+      <RefillFields medicine={medicine} currency={currency} form={form} checked={submitted}>
+        {lastPrice ? <SamePrice lastPrice={lastPrice} form={form} /> : null}
+      </RefillFields>
       <MainAction label={t("refill.save")} onPress={save} />
     </ActionScreen>
+  );
+}
+
+function SamePrice({
+  lastPrice: { priceCents, currency },
+  form: { draft, change },
+}: {
+  lastPrice: NonNullable<Medicine["lastPrice"]>;
+  form: Pick<ReturnType<typeof useRefillDraft>, "draft" | "change">;
+}) {
+  const { t, locale } = useLanguage();
+  const price = priceField(priceCents, locale);
+  return draft.price === price ? null : (
+    <Button
+      kind="secondary"
+      label={t("refill.samePrice", { price: formatPrice(priceCents, currency, locale) })}
+      onPress={() => change({ price })}
+    />
   );
 }

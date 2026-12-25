@@ -23,7 +23,8 @@ import {
 import { spaced } from "@quintal/api/contracts/rules";
 import type { ShownPerson } from "../people/people.ts";
 import { atWallClock, laterTime, localDate } from "../../ui/dates.ts";
-import { readNumber, writeNumber } from "../../ui/numbers.ts";
+import { writeNumber } from "../../ui/numbers.ts";
+import { readAdded, readDose, readStock } from "../medicines/amounts.ts";
 
 export interface DoseTimeDraft {
   readonly key: string;
@@ -296,10 +297,9 @@ class Checker {
   }
 
   dose(field: string, value: string) {
-    const amount = readNumber(value, this.locale);
-    const valid = amount !== null && amount > 0 && amount <= limits.amount;
-    if (!valid) this.flag(field, { kind: "dose" });
-    return valid ? amount : 1;
+    const amount = readDose(value, this.locale);
+    if (amount === null) this.flag(field, { kind: "dose" });
+    return amount ?? 1;
   }
 
   get valid() {
@@ -384,21 +384,15 @@ function medicineFields(check: Checker, draft: MedicineDraft) {
 
 function stockOf(check: Checker, field: string, value: string, problem: FieldProblem) {
   if (value.trim() === "") return null;
-  const amount = readNumber(value, check.locale);
-  if (amount === null || amount > limits.stock) {
-    check.flag(field, problem);
-    return null;
-  }
+  const amount = readStock(value, check.locale);
+  if (amount === null) check.flag(field, problem);
   return amount;
 }
 
 function boxSizeOf(check: Checker, value: string) {
   if (value.trim() === "") return null;
-  const amount = readNumber(value, check.locale);
-  if (amount === null || amount <= 0 || amount > limits.stock) {
-    check.flag("boxSize", { kind: "boxSize" });
-    return null;
-  }
+  const amount = readAdded(value, check.locale);
+  if (amount === null) check.flag("boxSize", { kind: "boxSize" });
   return amount;
 }
 

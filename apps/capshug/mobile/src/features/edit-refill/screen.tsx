@@ -13,28 +13,25 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
   MainAction,
-  atWallClock,
   Button,
-  DateField,
   ErrorState,
   ActionScreen,
   NotLoaded,
   OfflineNote,
   Text,
-  NumberField,
   useFreshAnswer,
   useLanguage,
   useNow,
   useSaveForm,
-  useToday,
   useAskFirst,
 } from "../../ui/index.ts";
 import { localDate } from "../../ui/dates.ts";
-import { readNumber, writeNumber } from "../../ui/numbers.ts";
+import { writeNumber } from "../../ui/numbers.ts";
 import { loadProblem, problemMessage } from "../history/problems.ts";
-import { priceField, readPriceCents, shownStock } from "../medicines/amounts.ts";
-import { howMuchLabel, quantityText } from "../medicines/wording.ts";
-import { deviceCurrency, priceCurrency } from "../refill/currency.ts";
+import { priceField, shownStock } from "../medicines/amounts.ts";
+import { quantityText } from "../medicines/wording.ts";
+import { deviceCurrency } from "../refill/currency.ts";
+import { RefillFields, useRefillDraft } from "../refill/fields.tsx";
 
 export function EditRefillScreen({ date, refillId }: { date: string; refillId: string }) {
   const { t } = useLanguage();
@@ -79,12 +76,6 @@ export function EditRefillScreen({ date, refillId }: { date: string; refillId: s
   );
 }
 
-interface Problems {
-  quantity?: string;
-  date?: string;
-  price?: string;
-}
-
 function priceChange(refill: Refill, cents: number | undefined, currency: string | null) {
   if (cents === undefined) {
     return refill.priceCents === null ? {} : { priceCents: null, currency: null };
@@ -110,7 +101,6 @@ function EditRefillForm({
 }) {
   const { t, locale } = useLanguage();
   const askFirst = useAskFirst();
-  const today = useToday();
   const now = useNow();
   const offline = useIsOffline();
   const edit = useEditRefill();
@@ -119,7 +109,7 @@ function EditRefillForm({
   const [boughtBefore] = useState(() =>
     localDate(Date.parse(refill.occurredAt), timeZone ?? undefined),
   );
-  const [draft, setDraft] = useState(() => ({
+  const fields = useRefillDraft(() => ({
     quantity: writeNumber(refill.quantity, locale),
     boughtOn: boughtBefore,
     price: refill.priceCents === null ? "" : priceField(refill.priceCents, locale),
@@ -127,32 +117,15 @@ function EditRefillForm({
   const form = useSaveForm({ conflict, problemText: (error) => problemMessage(t, error) });
   const currency = refill.currency ?? medicine.lastPrice?.currency ?? deviceCurrency();
 
-  const { boughtOn, price } = draft;
-  const amount = readNumber(draft.quantity, locale);
-  const cents = price.trim() === "" ? undefined : readPriceCents(price, locale);
-  const futureDate = boughtOn > today;
-  const problems: Problems =
-    form.failedSaves > 0
-      ? {
-          quantity: amount === null || amount <= 0 ? t("refill.invalidQuantity") : undefined,
-          date: futureDate ? t("refill.invalidDate") : undefined,
-          price:
-            cents === null
-              ? t("refill.invalidPrice", { example: priceField(2490, locale) })
-              : undefined,
-        }
-      : {};
+  const { typed } = fields;
 
   function save() {
-    if (amount === null || amount <= 0 || cents === null || futureDate) return form.invalid();
+    if (typed === null) return form.invalid();
+    const { quantity, priceCents, occurredAt = now } = typed;
     const changes: EditRefill = {
-      ...(amount === refill.quantity
-        ? {}
-        : { quantity: amount, expectedQuantity: refill.quantity }),
-      ...(boughtOn === boughtBefore
-        ? {}
-        : { occurredAt: boughtOn === today ? now : atWallClock(boughtOn, "12:00") }),
-      ...priceChange(refill, cents, currency),
+      ...(quantity === refill.quantity ? {} : { quantity, expectedQuantity: refill.quantity }),
+      ...(fields.draft.boughtOn === boughtBefore ? {} : { occurredAt }),
+      ...priceChange(refill, priceCents, currency),
     };
     if (Object.keys(changes).length === 0) {
       onDone();
@@ -186,27 +159,12 @@ function EditRefillForm({
     <ActionScreen failedSaves={form.failedSaves}>
       {conflict.changedElsewhere ? <Text variant="error">{t("medicines.changed")}</Text> : null}
       {offline ? <OfflineNote>{t("history.offline")}</OfflineNote> : null}
-      <Text variant="name">{medicine.name}</Text>
-      <NumberField
-        label={howMuchLabel(t, medicine.unit, { many: "refill.howMany", much: "refill.howMuch" })}
-        value={draft.quantity}
-        onChange={(quantity) => setDraft({ ...draft, quantity })}
-        error={problems.quantity}
+      <RefillFields
+        medicine={medicine}
+        currency={currency}
+        form={fields}
+        checked={form.failedSaves > 0}
       />
-      <DateField
-        label={t("refill.boughtOn")}
-        value={boughtOn}
-        onChange={(day) => setDraft({ ...draft, boughtOn: day })}
-        error={problems.date}
-      />
-      {currency === null ? null : (
-        <NumberField
-          label={t("refill.price", { currency: priceCurrency(currency, locale) })}
-          value={price}
-          onChange={(typed) => setDraft({ ...draft, price: typed })}
-          error={problems.price}
-        />
-      )}
       <MainAction
         label={t("editRefill.save")}
         disabled={remove.isPending}
