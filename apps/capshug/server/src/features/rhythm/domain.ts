@@ -97,7 +97,6 @@ export interface WrittenMonth {
 }
 
 export interface RhythmStore {
-  takenTimes(accountId: string): Promise<string[]>;
   chapters(accountId: string): Promise<StoredChapter[]>;
   unlock(accountId: string, chapter: StoredChapter): Promise<boolean>;
   sentences(accountId: string, language: Locale): Promise<Map<number, string[]>>;
@@ -121,12 +120,12 @@ export async function unlockChapters(
 }
 
 export async function unlockReachedChapters(context: RhythmContext): Promise<ChapterMilestone[]> {
-  const [takenTimes, chapters] = await Promise.all([
-    context.rhythm.takenTimes(context.accountId),
+  const [taken, chapters] = await Promise.all([
+    context.doses.takenDoses(context.accountId),
     context.rhythm.chapters(context.accountId),
   ]);
   const reached = milestonesReached(
-    takenTimes.length,
+    taken.length,
     new Set(chapters.map(({ milestone }) => milestone)),
   );
   if (reached.length === 0) return [];
@@ -141,7 +140,7 @@ export async function unlockReachedChapters(context: RhythmContext): Promise<Cha
   const named = states.map(({ medicine }) => ({ medicineId: medicine.id, name: medicine.name }));
   const unlocked: ChapterMilestone[] = [];
   for (const milestone of reached) {
-    const reachedAt = takenTimes[milestone - 1] ?? now;
+    const reachedAt = taken[milestone - 1]?.takenAt ?? now;
     const reachedOn = localDateOf(reachedAt, timeZone);
     const reachedBeforeImport = scope.countsFrom !== null && reachedOn <= scope.countsFrom;
     const doses = reachedBeforeImport ? settled : countedDoses(scope, settled);
@@ -160,8 +159,8 @@ export async function readProfile(
   context: RhythmContext,
   language: Locale,
 ): Promise<RhythmProfile> {
-  const [takenTimes, stored, sentences] = await Promise.all([
-    context.rhythm.takenTimes(context.accountId),
+  const [taken, stored, sentences] = await Promise.all([
+    context.doses.takenDoses(context.accountId),
     context.rhythm.chapters(context.accountId),
     context.rhythm.sentences(context.accountId, language),
   ]);
@@ -169,7 +168,7 @@ export async function readProfile(
     ...chapter,
     sentences: sentences.get(chapter.milestone) ?? null,
   }));
-  const takenTotal = takenTimes.length;
+  const takenTotal = taken.length;
   const next = nextMilestone(takenTotal);
   return {
     takenTotal,

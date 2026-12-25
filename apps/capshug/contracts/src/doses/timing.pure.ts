@@ -40,6 +40,14 @@ export function doseTiming(
   return minutesLate > doseWindows.lateAfterMinutes ? "late" : "on_time";
 }
 
+export function openDoseState(
+  dose: Parameters<typeof doseTiming>[0] & { readonly missedAt: string | null },
+  now: string,
+) {
+  if (dose.missedAt !== null && Date.parse(dose.missedAt) <= Date.parse(now)) return "missed";
+  return doseTiming(dose, now) === "late" ? "late" : "pending";
+}
+
 export function deleteReopens(
   dose: { readonly source: DoseSource; readonly localDue: string },
   today: string,

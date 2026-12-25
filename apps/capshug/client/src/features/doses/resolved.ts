@@ -1,6 +1,7 @@
 import { toThousandths } from "@quintal/api/contracts/rules";
 import {
   doseTiming,
+  openDoseState,
   localDateOf,
   localDueOf,
   type Dose,
@@ -241,16 +242,16 @@ export function undoCachedDoses(
       const missed = [...day.missed];
       for (const dose of undone) {
         if (dose.source === "as_needed") continue;
-        const isMissed = dose.missedAt !== null && dose.missedAt <= now;
+        const status = openDoseState(dose, now);
         const reopened: Dose = {
           ...dose,
-          status: isMissed ? "missed" : doseTiming(dose, now) === "late" ? "late" : "pending",
+          status,
           takenAt: null,
           timing: null,
           snoozedUntil: null,
           version: dose.version + 1,
         };
-        if (isMissed) {
+        if (status === "missed") {
           missed.push(reopened);
           continue;
         }

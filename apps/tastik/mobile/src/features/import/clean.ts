@@ -1,4 +1,4 @@
-import { cutBetweenCharacters, toThousandths } from "@quintal/api/contracts/rules";
+import { cutBetweenCharacters, spaced, toThousandths } from "@quintal/api/contracts/rules";
 import { nearestPaletteColor, packedRgba, type ImportReport } from "@quintal/import/client";
 import type { OldRow } from "@quintal/import/device";
 import {
@@ -87,7 +87,7 @@ function isKind<Kind extends string>(kinds: readonly Kind[], value: string | nul
   return value !== null && (kinds as readonly string[]).includes(value);
 }
 
-const oneLine = (value: string | null) => (value ?? "").trim().replace(/\s+/g, " ");
+const oneLine = (value: string | null) => spaced(value ?? "");
 const createdFirst = (a: OldRow, b: OldRow) =>
   (number(a.created_at) ?? 0) - (number(b.created_at) ?? 0);
 
