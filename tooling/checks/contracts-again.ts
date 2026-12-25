@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { productSources } from "./copied-code.ts";
-import { lineOf, parsed, walk, withoutTypeWrappers, type Node, type ParsedFile } from "./syntax.ts";
+import { lineAt, parsed, walk, withoutTypeWrappers, type Node, type ParsedFile } from "./syntax.ts";
 
 const shortestPattern = 12;
 
@@ -73,7 +73,7 @@ function declarations({ program }: ParsedFile) {
 function typesIn(file: ParsedFile) {
   return declarations(file).flatMap(({ node, exported }) =>
     node.type === "TSTypeAliasDeclaration" || node.type === "TSInterfaceDeclaration"
-      ? [{ name: node.id.name, exported, path: file.path, line: lineOf(file, node) }]
+      ? [{ name: node.id.name, exported, path: file.path, line: lineAt(file, node.start) }]
       : [],
   );
 }
@@ -129,7 +129,7 @@ function listHits(files: readonly ParsedFile[], canImport: ReturnType<typeof imp
       const home = homes.find((list) => list.key === key && canImport(file.path, list.path));
       if (!home) return;
       const message = messages.list(home.name, home.path);
-      hits.push({ path: file.path, line: lineOf(file, node), name: home.name, message });
+      hits.push({ path: file.path, line: lineAt(file, node.start), name: home.name, message });
     });
     return hits;
   });
@@ -158,7 +158,7 @@ function patternHits(files: readonly ParsedFile[]): Hit[] {
       if (node.type !== "Literal" || !("regex" in node)) return;
       const { pattern } = node.regex;
       if (pattern.length < shortestPattern) return;
-      found.push({ path: file.path, line: lineOf(file, node), name: pattern });
+      found.push({ path: file.path, line: lineAt(file, node.start), name: pattern });
     });
     return found;
   });

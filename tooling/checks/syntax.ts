@@ -6,16 +6,19 @@ export interface ParsedFile {
   path: string;
   source: string;
   program: Program;
+  lineStarts: readonly number[];
 }
 
 export function parsed(path: string, source: string): ParsedFile {
   const { program, errors } = parseSync(path, source);
   if (errors[0]) throw new Error(`${path} can't be read: ${errors[0].message}`);
-  return { path, source, program };
+  const lineStarts = [0, ...[...source.matchAll(/\n/g)].map(({ index }) => index + 1)];
+  return { path, source, program, lineStarts };
 }
 
-export function lineOf({ source }: ParsedFile, { start }: { start: number }) {
-  return source.slice(0, start).split("\n").length;
+export function lineAt({ lineStarts }: ParsedFile, offset: number) {
+  const next = lineStarts.findIndex((start) => start > offset);
+  return next === -1 ? lineStarts.length : next;
 }
 
 function childrenOf(node: Node): Node[] {
