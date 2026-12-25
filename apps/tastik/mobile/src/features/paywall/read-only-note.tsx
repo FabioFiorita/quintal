@@ -3,11 +3,11 @@ import {
   useLists,
   useSubscription,
   useV4ActiveLists,
-  v4ItemCount,
   v4Editing,
   v4ListChoices,
+  v4TooManyItems,
 } from "@tastik/client";
-import { isV4FreeKind, v4FreeLimits, type ListDetail, type Lists } from "@tastik/contracts";
+import { isV4FreeKind, type ListDetail, type Lists } from "@tastik/contracts";
 import { useRouter } from "expo-router";
 import { View } from "react-native";
 import { Button, Notice, Sheet, SwitchRow, Text, useLanguage } from "../../ui/index.ts";
@@ -86,8 +86,7 @@ function FreeVersionNote({
   const choices = v4ListChoices(lists);
   const access = detail && v4Editing(active, lists, detail);
   if (access === "editing" || access === "full") return null;
-  const over =
-    access === "reduce" || (!detail && v4ItemCount(choices, active.listIds) > v4FreeLimits.items);
+  const over = access === "reduce" || (!detail && v4TooManyItems(choices, active.listIds));
   return (
     <View className="gap-2">
       <Text variant="quiet">

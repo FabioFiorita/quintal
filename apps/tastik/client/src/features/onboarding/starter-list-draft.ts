@@ -61,9 +61,15 @@ export function itemRemoved(draft: StarterListDraft, key: string): StarterListDr
   return { ...draft, items: draft.items.filter((item) => item.key !== key) };
 }
 
+const addedKey = (added: number) => `added-${added}`;
+
 export function itemAdded(draft: StarterListDraft): StarterListDraft {
   const added = draft.added + 1;
-  return { ...draft, items: [...draft.items, { key: `added-${added}`, name: "" }], added };
+  return { ...draft, items: [...draft.items, { key: addedKey(added), name: "" }], added };
+}
+
+export function isJustAdded(draft: StarterListDraft, { key, name }: DraftItem) {
+  return key === addedKey(draft.added) && name === "";
 }
 
 export function draftToSave(draft: StarterListDraft): CreateStarterList | undefined {

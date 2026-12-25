@@ -20,7 +20,7 @@ function clearAnnouncements() {
   document.querySelectorAll("[data-ui-sdk-announcer]").forEach((region) => region.remove());
 }
 
-const clearAnnouncementsOnLeaving = () => clearAnnouncements;
+const clearsAnnouncementsWhenGone = () => clearAnnouncements;
 
 function AccountWorkspace({ accountId }: { accountId: string }) {
   const { aiChoice, analytics } = useIntegrations();
@@ -52,7 +52,7 @@ function AccountWorkspace({ accountId }: { accountId: string }) {
         setListView,
       }}
     >
-      <SidebarProvider ref={clearAnnouncementsOnLeaving}>
+      <SidebarProvider ref={clearsAnnouncementsWhenGone}>
         <WorkspaceSidebar />
         <SidebarInset className="min-w-0">
           <Outlet />

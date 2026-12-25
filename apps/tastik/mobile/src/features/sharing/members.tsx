@@ -4,6 +4,7 @@ import {
   useLeaveList,
   useList,
   usePendingInvitations,
+  canRemoveMember,
   useRemoveCollaborator,
   useSession,
   useStopSharing,
@@ -109,7 +110,7 @@ function MemberRow({ list, member }: { list: ListDetail; member: Member }) {
   const me = useSession().data?.account.id;
   const removal = useRemoveCollaborator();
   const shown = member.name || member.email;
-  const removable = list.role === "owner" && member.role === "editor";
+  const removable = canRemoveMember(list, member);
 
   function remove() {
     askFirst(

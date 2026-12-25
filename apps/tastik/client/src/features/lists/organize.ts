@@ -16,7 +16,6 @@ import {
 } from "@tastik/contracts";
 import { numbers, type Locale, type Translate } from "@tastik/i18n";
 import { useState } from "react";
-import type { TastikClient } from "../../client.ts";
 import { refusal, refusedWith, TastikOfflineError, useTastikClient } from "../../product.ts";
 import { bulkItemsMutationOptions, type BulkItemsVariables } from "./bulk-items.ts";
 import { showsItsOwnFailure } from "./change-failure.ts";
@@ -80,11 +79,6 @@ function resultOf(detail: ListDetail, accepted: readonly OrganizedChange[]) {
   return { saved, left: accepted.length - saved.length };
 }
 
-function acceptOptions(client: TastikClient) {
-  const { mutationFn, onMutate, onSuccess, onError, ...options } = bulkItemsMutationOptions(client);
-  return { ...options, ...organizedChange, mutationFn, onMutate, onSuccess, onError };
-}
-
 export function useOrganizing(detail: ListDetail, itemId?: string) {
   const client = useTastikClient();
   const [run] = useState(() => organizeRun(detail, itemId));
@@ -95,7 +89,7 @@ export function useOrganizing(detail: ListDetail, itemId?: string) {
     retry: false,
     networkMode: "always",
   });
-  const accepting = useMutation(acceptOptions(client));
+  const accepting = useMutation({ ...bulkItemsMutationOptions(client), ...organizedChange });
   const changes = reading.data?.changes ?? [];
   const unread = reading.data?.unread ?? 0;
   const accepted = changes.filter(({ edit }) => !left.has(edit.id));

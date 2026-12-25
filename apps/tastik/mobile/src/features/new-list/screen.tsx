@@ -25,7 +25,7 @@ export function NewListScreen() {
   const router = useRouter();
   const { analytics } = useIntegrations();
   const fields = useListFields();
-  const aiFeatures = useAiFeatures() && !fields.free;
+  const aiFeatures = useAiFeatures() && fields.canCustomize;
   const [way, setWay] = useState<Way>("describe");
   const createList = useCreateList();
   const chat = useListChat();

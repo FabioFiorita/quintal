@@ -8,7 +8,7 @@ import {
 } from "@quintal/ui/shadcn/alert-dialog";
 import { Button } from "@quintal/ui/web";
 import { useSession, useSignOut } from "@tastik/client";
-import { macDownloads } from "@tastik/i18n/site";
+import { siteOrigin, sitePath } from "@tastik/i18n/site";
 import { useLanguage } from "../../language.tsx";
 import { DeleteAccount } from "../account/delete-account.tsx";
 
@@ -28,7 +28,10 @@ export function UpdateRequiredScreen({ gate, openInBrowser }: UpdateRequiredServ
             <AlertDialogTitle className="text-2xl">{t("update.title")}</AlertDialogTitle>
             <AlertDialogDescription>{t("update.detail")}</AlertDialogDescription>
           </div>
-          <AlertDialogAction size="lg" onClick={() => openInBrowser(macDownloads[locale])}>
+          <AlertDialogAction
+            size="lg"
+            onClick={() => openInBrowser(`${siteOrigin}${sitePath(locale, "download")}`)}
+          >
             {t("update.download")}
           </AlertDialogAction>
           {signedIn ? <WayOut /> : null}

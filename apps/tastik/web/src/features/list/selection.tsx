@@ -41,13 +41,11 @@ export function SelectionBar({
   const hasFiles = list.attachments.some((attachment) => itemIds.includes(attachment.itemId));
   const duplicate = () =>
     Promise.all(
-      pool
-        .filter(selection.has)
-        .map((item) =>
-          duplication
-            .mutateAsync({ listId: list.id, itemId: item.id, copy: { id: newId() } })
-            .catch(() => undefined),
-        ),
+      itemIds.map((itemId) =>
+        duplication
+          .mutateAsync({ listId: list.id, itemId, copy: { id: newId() } })
+          .catch(() => undefined),
+      ),
     );
 
   const selectAll = (

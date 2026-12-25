@@ -139,7 +139,6 @@ export async function moveItem(
 ): Promise<ListDetail> {
   const { records, record } = await accessibleItem(context, listId, itemId);
   if (move.stage !== undefined && record.kind !== "kanban") throw new ListsError("invalid_input");
-  if (move.before === itemId) throw new ListsError("invalid_input");
   if (move.before !== null && !records.some((entry) => entry.id === move.before)) {
     throw new ListsError("item_not_found");
   }

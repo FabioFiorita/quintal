@@ -1,5 +1,5 @@
 import { SubscriptionsError } from "@quintal/subscriptions/contracts/rules";
-import type { ListDetail, ListKind } from "@tastik/contracts";
+import type { BulkItems, ListDetail, ListKind, UpdateList } from "@tastik/contracts";
 import { isDone, isV4FreeKind, newListPreferences, summaryOf } from "@tastik/contracts/rules";
 import { attachmentOf } from "../../attachments/domain.ts";
 import { ListsError, type ListsContext } from "../model.pure.ts";
@@ -41,6 +41,14 @@ export async function contextToCreate(
 }
 
 export type ListChangeAccess = "edit" | "reduce" | "paid";
+
+export function accessToUpdate({ kind }: UpdateList): ListChangeAccess {
+  return kind && !isV4FreeKind(kind) ? "paid" : "edit";
+}
+
+export function accessToBulkChange({ action }: BulkItems): ListChangeAccess {
+  return action === "delete" || action === "deleteCompleted" ? "reduce" : "edit";
+}
 
 export async function contextToChange(
   context: ListsContext,
