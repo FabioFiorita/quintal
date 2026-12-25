@@ -5,14 +5,18 @@ import { ChoiceChips, type Choice } from "@quintal/landing/web";
 import { isDone, limits } from "@tastik/contracts";
 import { translator, type Locale, itemPrices, numbers } from "@tastik/i18n";
 import { AmountInput } from "@tastik/web/amount-input";
+import { BoardCard } from "@tastik/web/board";
 import { ListTotal } from "@tastik/web/list-total";
+import { RollingNumber } from "@tastik/web/rolling-number";
+import { StageBoard } from "@tastik/web/stage-board";
+import { StageCircle } from "@tastik/web/stage-circle";
+import { Stepper } from "@tastik/web/stepper";
+import { StruckText } from "@tastik/web/struck-text";
 import { useState, type SubmitEvent } from "react";
 import { Button } from "@quintal/ui/shadcn/button";
 import { Card, CardContent } from "@quintal/ui/shadcn/card";
 import { Checkbox } from "@quintal/ui/shadcn/checkbox";
 import { Input } from "@quintal/ui/shadcn/input";
-import { Stepper } from "../../ui/stepper.tsx";
-import { RollingNumber } from "../../ui/rolling-number.tsx";
 import {
   HouseIcon,
   LuggageIcon,
@@ -22,7 +26,6 @@ import {
 } from "../../ui/icons.ts";
 import { analytics } from "../../integrations/startup.ts";
 import { choiceKinds, examples, listChoices, type ListChoice } from "./examples.ts";
-import { Kanban } from "./kanban.tsx";
 import {
   addItem,
   advance,
@@ -35,7 +38,6 @@ import {
   type Item,
   type List,
 } from "./list.ts";
-import { StageCircle } from "./stage-circle.tsx";
 
 const doneMarker = "\u2060\u2063\u2060";
 
@@ -111,13 +113,11 @@ export function TryAList({ locale }: { locale: Locale }) {
           />
         )}
         <span className="flex-1 truncate">
-          <span className="bg-linear-to-r from-current to-current bg-size-[0%_1.5px] bg-position-[0_58%] bg-no-repeat transition-[background-size,color] duration-300 ease-(--ease-settle) group-data-done:bg-size-[100%_1.5px] group-data-done:text-muted-foreground">
-            {entry.name}
-          </span>
+          <StruckText>{entry.name}</StruckText>
         </span>
         {entry.kind === "stepper" ? (
           <Stepper
-            value={entry.value}
+            value={entry.count}
             step={entry.step}
             locale={locale}
             label={entry.name}
@@ -181,11 +181,20 @@ export function TryAList({ locale }: { locale: Locale }) {
 
           {list.type === "kanban" ? (
             <div className="animate-arrive">
-              <Kanban
-                list={list}
-                locale={locale}
-                fresh={fresh}
+              <StageBoard
+                t={t}
+                items={list.items}
+                className="max-lg:-mx-5 max-lg:scroll-px-5 max-lg:px-5 [&_ul]:rounded-2xl"
                 onArrange={(next) => change(arrange(list, next))}
+                renderCard={({ id, name }, hint) => (
+                  <BoardCard
+                    className="rounded-xl"
+                    value={id}
+                    label={name}
+                    hint={hint}
+                    arriving={id === fresh}
+                  />
+                )}
               />
             </div>
           ) : (

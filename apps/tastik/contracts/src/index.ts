@@ -134,7 +134,7 @@ export {
   type Role,
   type ListsErrorCode,
 } from "./lists/values.pure.ts";
-export { costOf, isDone, listTotal, tickedTotal } from "./lists/items.pure.ts";
+export { costOf, isDone, listTotal, tickedTotal, type ItemValues } from "./lists/items.pure.ts";
 export {
   itemsToOrganize,
   organizedItems,
@@ -147,7 +147,13 @@ export {
 } from "./lists/organize.ts";
 export { accentedLetters, searchText } from "./lists/search-text.pure.ts";
 export { compareNames, sortedLists, visibleItems } from "./lists/order.pure.ts";
-export { stageAfter, stages, type Stage } from "./lists/stages.pure.ts";
+export {
+  stageAfter,
+  stageColumns,
+  stages,
+  type Stage,
+  type StagedItem,
+} from "./lists/stages.pure.ts";
 export {
   eligibleV4Import,
   isV4FreeKind,

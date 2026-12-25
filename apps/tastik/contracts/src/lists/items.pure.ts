@@ -1,5 +1,21 @@
 import type { Stage } from "./stages.pure.ts";
 
+export type ItemValues =
+  | { readonly kind: "simple"; readonly done: boolean }
+  | {
+      readonly kind: "stepper";
+      readonly done: boolean;
+      readonly count: number;
+      readonly step: number;
+    }
+  | {
+      readonly kind: "calculator";
+      readonly done: boolean;
+      readonly count: number;
+      readonly amount: number;
+    }
+  | { readonly kind: "kanban"; readonly stage: Stage };
+
 type Ticked = { readonly kind: "simple" | "stepper" | "calculator"; readonly done: boolean };
 type Card = { readonly kind: "kanban"; readonly stage: Stage };
 interface Price {

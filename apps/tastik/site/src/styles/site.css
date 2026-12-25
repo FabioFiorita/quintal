@@ -1,6 +1,7 @@
 @import "@tastik/web/theme.css";
 
-@source "../../../web/src/ui/amount-input.tsx";
+@source "../../../web/src/features/list/{list-total,stage-board,stage-circle}.tsx";
+@source "../../../web/src/ui/{amount-input,board,rolling-number,stepper,struck-text}.tsx";
 
 @theme inline {
   --color-link: var(--primary);

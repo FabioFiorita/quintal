@@ -60,14 +60,6 @@ export const copiesWithAReason: readonly (AllowedPair & { reason: string })[] = 
  * one home. Never add one or raise its lines: the check asks for less as the copy shrinks.
  */
 export const copiesToRemove: readonly AllowedPair[] = [
-  { files: ["apps/tastik/site/src/ui/board.tsx", "apps/tastik/web/src/ui/board.tsx"], lines: 124 },
-  {
-    files: [
-      "apps/tastik/site/src/ui/rolling-number.tsx",
-      "apps/tastik/web/src/ui/rolling-number.tsx",
-    ],
-    lines: 30,
-  },
   {
     files: ["apps/capshug/mobile/src/app/_layout.tsx", "apps/tastik/mobile/src/app/_layout.tsx"],
     lines: 211,
@@ -85,10 +77,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
       "apps/tastik/web/src/features/list/item-attachments.tsx",
     ],
     lines: 21,
-  },
-  {
-    files: ["apps/tastik/site/src/ui/stepper.tsx", "apps/tastik/web/src/ui/stepper.tsx"],
-    lines: 44,
   },
   {
     files: [
@@ -194,20 +182,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
   },
   {
     files: [
-      "apps/tastik/mobile/src/features/list/stage-circle.tsx",
-      "apps/tastik/web/src/features/list/stage-circle.tsx",
-    ],
-    lines: 12,
-  },
-  {
-    files: [
-      "apps/tastik/mobile/src/features/list/stage-circle.tsx",
-      "apps/tastik/site/src/features/try-a-list/stage-circle.tsx",
-    ],
-    lines: 12,
-  },
-  {
-    files: [
       "apps/tastik/mobile/src/features/new-list/list-chat.tsx",
       "apps/tastik/web/src/features/lists/list-chat.tsx",
     ],
@@ -219,13 +193,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
       "apps/tastik/web/src/features/onboarding/scenes.tsx",
     ],
     lines: 12,
-  },
-  {
-    files: [
-      "apps/tastik/site/src/features/try-a-list/kanban.tsx",
-      "apps/tastik/web/src/features/list/kanban-board.tsx",
-    ],
-    lines: 23,
   },
   {
     files: [
@@ -386,13 +353,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
     files: [
       "apps/tastik/mobile/src/features/list/list-menu.tsx",
       "apps/tastik/web/src/features/list/list-actions.tsx",
-    ],
-    lines: 11,
-  },
-  {
-    files: [
-      "apps/tastik/site/src/ui/step-circle.tsx",
-      "apps/tastik/web/src/features/list/stage-circle.tsx",
     ],
     lines: 11,
   },

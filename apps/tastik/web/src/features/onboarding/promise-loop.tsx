@@ -5,7 +5,8 @@ import { useLanguage } from "../../language.tsx";
 import { useBeats, useLoop } from "../../ui/beats.ts";
 import { ListBadge } from "../../ui/list-badge.tsx";
 import { Tally } from "../../ui/tally.tsx";
-import { struck, tryRow, tryRows } from "./try-list.tsx";
+import { StruckText } from "../../ui/struck-text.tsx";
+import { tryRow, tryRows } from "./try-list.tsx";
 
 const packing = starterLists.packing;
 const beat = 900;
@@ -39,7 +40,7 @@ function PackingRound() {
             <li key={item} className={tryRow} data-done={done ? "" : undefined}>
               <Checkbox className="size-5" checked={done} />
               <span className="flex-1 truncate">
-                <span className={struck}>{words.items[item]}</span>
+                <StruckText>{words.items[item]}</StruckText>
               </span>
             </li>
           );

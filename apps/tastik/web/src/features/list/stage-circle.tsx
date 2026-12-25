@@ -1,5 +1,5 @@
 import { stageAfter, type Stage } from "@tastik/contracts";
-import { useLanguage } from "../../language.tsx";
+import type { Translate } from "@tastik/i18n";
 import { CheckIcon } from "../../ui/icons.ts";
 
 const circle = "relative flex size-5 shrink-0 items-center justify-center rounded-full border";
@@ -10,15 +10,16 @@ const fills = {
 } as const;
 
 export function StageCircle({
+  t,
   name,
   stage,
   onAdvance,
 }: {
+  t: Translate;
   name: string;
   stage: Stage;
   onAdvance?: (next: Stage) => void;
 }) {
-  const { t } = useLanguage();
   const next = stageAfter(stage);
   if (next === undefined || onAdvance === undefined) {
     return (

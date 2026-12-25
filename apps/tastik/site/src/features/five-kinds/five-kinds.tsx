@@ -4,10 +4,10 @@ import { around } from "@quintal/landing/contracts";
 import { useLoop } from "@quintal/landing/web";
 import { listKinds, stages, type ListKind, type Stage } from "@tastik/contracts";
 import { numbers, translator, type Locale } from "@tastik/i18n";
+import { RollingNumber } from "@tastik/web/rolling-number";
+import { StageCircle } from "@tastik/web/stage-circle";
 import type { ReactNode } from "react";
 import { Count, Name, Panel, Row, Tick } from "../../ui/demo-parts.tsx";
-import { RollingNumber } from "../../ui/rolling-number.tsx";
-import { StepCircle } from "../../ui/step-circle.tsx";
 
 const doneMarker = "⁠⁣⁠";
 
@@ -243,10 +243,7 @@ function MultiDemo({ locale }: { locale: Locale }) {
             <span className="font-semibold tabular-nums">{number(1500)}</span>
           </Row>
           <Row>
-            <StepCircle
-              fill={state.books === "done" ? "full" : "half"}
-              label={t(`try.stage.${state.books}`)}
-            />
+            <StageCircle t={t} name={t("example.multi.books")} stage={state.books} />
             <Name done={state.books === "done"}>{t("example.multi.books")}</Name>
           </Row>
         </ul>
