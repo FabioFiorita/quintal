@@ -1,12 +1,8 @@
-import { AccountRefused } from "@quintal/api/contracts/rules";
 import { Hono } from "hono";
-import { requireSubscription, subscriptionsContext } from "@quintal/subscriptions/server";
-
-import { requireListPlan } from "../../lists/domain.ts";
 import { accountAttachmentsContext, accountListsContext } from "../../lists/routes/shared.ts";
 import { assistantWithToken, mcpPath, protectedResourceMetadataPath } from "../domain.ts";
 import { answerMcp } from "../mcp.ts";
-import { assistantsContext, type AssistantsEnv } from "./shared.ts";
+import { assistantsContext, requireAssistantChange, type AssistantsEnv } from "./shared.ts";
 
 function challenge(origin: string, error?: { code: string; description: string }) {
   const parts = [
@@ -56,15 +52,7 @@ export const mcpRoute = new Hono<AssistantsEnv>()
           assistants: assistantsContext(env),
           rooms: env.rooms,
         }),
-        beforeChange: async (listId) => {
-          await requireSubscription(subscriptionsContext(env), assistant.accountId);
-          if (listId !== undefined) {
-            await requireListPlan(accountListsContext(env, assistant.accountId), listId);
-          }
-          if (!(await env.allowChange(assistant.accountId))) {
-            throw new AccountRefused("too_many_changes");
-          }
-        },
+        beforeChange: (listId) => requireAssistantChange(env, assistant.accountId, listId),
       },
       message,
     );

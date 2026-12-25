@@ -7,6 +7,7 @@ import {
   listRoutes,
 } from "../../lists/routes/shared.ts";
 import { attachmentThumbnail, thumbnailSide, thumbnailType } from "../domain.ts";
+import { fileHeaders } from "./shared.ts";
 
 const thumbnailMiB = limits.thumbnailBytes / 1024 / 1024;
 
@@ -35,11 +36,5 @@ export const attachmentThumbnailRoute = listRoutes().openapi(route, async (conte
     itemId,
     attachmentId,
   );
-  return context.body(thumbnail.body, 200, {
-    "content-type": thumbnailType,
-    "content-length": String(thumbnail.size),
-    "x-content-type-options": "nosniff",
-    "content-security-policy": "sandbox; default-src 'none'",
-    "cache-control": "private, max-age=31536000, immutable",
-  });
+  return context.body(thumbnail.body, 200, fileHeaders(thumbnailType, thumbnail.size));
 });
