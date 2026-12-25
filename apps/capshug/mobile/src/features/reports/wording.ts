@@ -1,5 +1,6 @@
 import type {
   DoseVerb,
+  Report,
   ReportBucket,
   ReportMedicine,
   ReportOutcomes,
@@ -11,6 +12,10 @@ import type { ChartPart } from "../../ui/index.ts";
 
 type Outcomes = Pick<ReportOutcomes, "onTime" | "late" | "missed" | "skipped">;
 
+export function isEmptyReport({ outcomes, spending }: Report) {
+  return outcomes.total === 0 && outcomes.asNeeded === 0 && spending.length === 0;
+}
+
 export const periodLabels = {
   week: "reports.week",
   month: "reports.month",
@@ -19,7 +24,7 @@ export const periodLabels = {
 } as const satisfies Record<ReportPeriod, string>;
 
 export const outcomeKinds = [
-  { key: "onTime", tone: "primary" },
+  { key: "onTime", tone: "selected" },
   { key: "late", tone: "running-low" },
   { key: "missed", tone: "destructive" },
   { key: "skipped", tone: "skipped" },

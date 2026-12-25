@@ -1,3 +1,4 @@
+import type { CreateMedicine } from "@capshug/contracts";
 import {
   basicMedicineLimit,
   hasBasicTracking,
@@ -8,6 +9,10 @@ import type { ImportStore } from "../imports/domain.ts";
 import type { MedicineStore } from "./domain.ts";
 
 export type MedicinesAccess = "read" | "change" | "track" | "archive" | "add" | "generate";
+
+export function accessToCreate({ stock }: Pick<CreateMedicine, "stock">): MedicinesAccess {
+  return stock == null ? "add" : "change";
+}
 
 export interface PlanContext {
   accountId: string;

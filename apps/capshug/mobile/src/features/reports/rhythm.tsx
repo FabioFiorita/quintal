@@ -2,7 +2,6 @@ import { useRhythm } from "@capshug/client";
 import type { DayCompleteness, Rhythm, RhythmDay } from "@capshug/contracts";
 import { calendarDay } from "@capshug/i18n/dates";
 import type { Translate } from "@capshug/i18n";
-import type { ReactNode } from "react";
 import { View } from "react-native";
 import {
   EmptyState,
@@ -15,6 +14,7 @@ import {
 import { Section } from "../today/dose-line.tsx";
 import type { ShownPerson } from "../people/people.ts";
 import { signed } from "../rhythm-month/wording.ts";
+import { Achievements } from "./achievements.tsx";
 import { Habits } from "./habits.tsx";
 
 const daysInWeek = 7;
@@ -40,13 +40,7 @@ function hasRhythm(rhythm: Rhythm) {
   );
 }
 
-export function YourRhythm({
-  person,
-  children,
-}: {
-  person: ShownPerson | undefined;
-  children: ReactNode;
-}) {
+export function YourRhythm({ person }: { person: ShownPerson | undefined }) {
   const rhythm = useRhythm(person?.id);
   const wide = useWideScreen();
   const other = person?.isSelf === false;
@@ -54,7 +48,7 @@ export function YourRhythm({
     return (
       <>
         <NoRhythm rhythm={rhythm} other={other} />
-        {children}
+        {other ? null : <Achievements />}
       </>
     );
   }
@@ -65,12 +59,13 @@ export function YourRhythm({
       {other ? null : <Habits />}
     </>
   );
-  return wide && children !== null ? (
-    <TwoColumns left={lately} right={children} />
+  if (other) return lately;
+  return wide ? (
+    <TwoColumns left={lately} right={<Achievements />} />
   ) : (
     <>
       {lately}
-      {children}
+      <Achievements />
     </>
   );
 }

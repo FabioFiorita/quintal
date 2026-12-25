@@ -14,7 +14,7 @@ import {
   useNow,
   useToday,
 } from "../../ui/index.ts";
-import { useNamedMedicines } from "../people/people.ts";
+import { useNamedMedicines, useOtherPerson } from "../people/people.ts";
 import { changeAlert } from "../medicines/change-alert.ts";
 import { takenAtFor, wallTimeOf } from "../today/clock-time.ts";
 import { DoseHeading } from "../today/dose-heading.tsx";
@@ -46,27 +46,16 @@ export function TookItScreen({ doseId }: { doseId: string }) {
   if (!dose || !medicine) {
     return <ErrorState title={t("today.doseGone")} onRetry={() => void day.refetch()} />;
   }
-  const other = medicines.people.find(({ id, isSelf }) => id === medicine.personId && !isSelf);
-  return (
-    <TookItForm
-      timeZone={other?.timeZone ?? day.data.timeZone}
-      person={other?.label}
-      dose={dose}
-      medicine={medicine}
-      take={take}
-    />
-  );
+  return <TookItForm ownZone={day.data.timeZone} dose={dose} medicine={medicine} take={take} />;
 }
 
 function TookItForm({
-  timeZone,
-  person,
+  ownZone,
   dose,
   medicine,
   take,
 }: {
-  timeZone: string | null;
-  person: string | undefined;
+  ownZone: string | null;
   dose: Dose;
   medicine: Medicine;
   take: ReturnType<typeof useTakeDoses>;
@@ -76,6 +65,9 @@ function TookItForm({
   const clock = useClock();
   const router = useRouter();
   const now = useNow();
+  const other = useOtherPerson(medicine.personId);
+  const person = other?.label;
+  const timeZone = other?.timeZone ?? ownZone;
   const [time, setTime] = useState(() => wallTimeOf(now, dose, timeZone));
   const [invalid, setInvalid] = useState(false);
   const takenAt = takenAtFor(time, dose, now, timeZone);

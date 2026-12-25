@@ -33,6 +33,7 @@ import { useOtherPerson } from "../people/people.ts";
 import { takesAsNeeded } from "../take-as-needed/eligible.ts";
 import { useOpenTakeAsNeeded } from "../take-as-needed/open.ts";
 import { statusText, stockWords } from "../medicines/wording.ts";
+import { isEmptyReport } from "../reports/wording.ts";
 import { Section } from "../today/dose-line.tsx";
 import { doseFacts } from "../today/wording.ts";
 
@@ -300,8 +301,7 @@ function Charts({ medicineId }: { medicineId: string }) {
       />
     );
   }
-  const { outcomes, spending, streakDays } = report.data;
-  const empty = outcomes.total === 0 && outcomes.asNeeded === 0 && spending.length === 0;
+  const { streakDays } = report.data;
   return (
     <>
       {streakDays > 0 ? (
@@ -317,7 +317,7 @@ function Charts({ medicineId }: { medicineId: string }) {
       <View className="gap-1 pt-2">
         {heading}
         <CountsFrom report={report.data} />
-        {empty ? <Text variant="quiet">{t("reports.empty")}</Text> : null}
+        {isEmptyReport(report.data) ? <Text variant="quiet">{t("reports.empty")}</Text> : null}
       </View>
       <Outcomes report={report.data} />
       <OverTime report={report.data} />

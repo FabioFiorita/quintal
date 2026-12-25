@@ -1,4 +1,4 @@
-import { cutBetweenCharacters } from "@quintal/api/contracts/rules";
+import { cutBetweenCharacters, spaced } from "@quintal/api/contracts/rules";
 import { nearestPaletteColor, packedRgba, type ImportReport } from "@quintal/import/client";
 import type { OldRow, OldValue } from "@quintal/import/device";
 import {
@@ -108,7 +108,7 @@ function instantOf(value: OldValue | undefined): string | null {
 }
 
 function text(value: OldValue | undefined) {
-  return typeof value === "string" ? value.replace(/\s+/g, " ").trim() : "";
+  return typeof value === "string" ? spaced(value) : "";
 }
 
 function numberOf(value: OldValue | undefined) {
@@ -141,9 +141,9 @@ function counted(setting: Setting) {
 }
 
 function limitedText({ changed }: Cleaning, value: OldValue | undefined, max: number) {
-  const spaced = text(value);
-  const kept = cutBetweenCharacters(spaced, max).trim();
-  if (kept !== spaced) changed();
+  const whole = text(value);
+  const kept = cutBetweenCharacters(whole, max).trim();
+  if (kept !== whole) changed();
   return kept;
 }
 

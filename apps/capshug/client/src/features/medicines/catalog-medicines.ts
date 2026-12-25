@@ -3,7 +3,7 @@ import type { CapshugClient } from "../../client.ts";
 import { refusedWith, useCapshugClient } from "../../product.ts";
 import { catalogMedicinesKey } from "./keys.ts";
 
-const catalogChangesDaily = 60 * 60 * 1000;
+const oneHour = 60 * 60 * 1000;
 
 async function suggestions(
   client: CapshugClient,
@@ -26,7 +26,7 @@ export function catalogMedicinesQueryOptions(client: CapshugClient, typed: strin
   return queryOptions({
     queryKey: catalogMedicinesKey(name, region),
     queryFn: name === "" ? skipToken : ({ signal }) => suggestions(client, name, signal, region),
-    staleTime: catalogChangesDaily,
+    staleTime: oneHour,
     retry: false,
     placeholderData: (previous, query) =>
       name && query?.queryKey[2] === region ? previous : undefined,

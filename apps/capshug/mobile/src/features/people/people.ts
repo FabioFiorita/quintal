@@ -91,3 +91,7 @@ export function belongsTo<Item extends { readonly personId: string }>(
 ) {
   return person ? items.filter(({ personId }) => personId === person.id) : items;
 }
+
+export function listedFor(medicines: readonly Medicine[], person: ShownPerson | undefined) {
+  return belongsTo(medicines, person).filter(({ status }) => status !== "archived");
+}

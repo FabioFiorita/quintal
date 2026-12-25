@@ -7,7 +7,7 @@ import {
 } from "@capshug/contracts";
 import { translator } from "@capshug/i18n";
 import { AiError } from "@quintal/ai/server";
-import { localeFrom } from "@quintal/i18n/locales";
+import { localeFrom, type Locale } from "@quintal/i18n/locales";
 import type { Context } from "hono";
 import { requestTask } from "@quintal/api/server";
 import type { PushMessage } from "../../../integrations/push/messages.ts";
@@ -29,7 +29,7 @@ export function chapterLanguage(context: Context<MedicinesEnv>) {
 export function sentencesWriter(
   accountId: string,
   context: Context<MedicinesEnv>,
-  language: ReturnType<typeof chapterLanguage>,
+  language: Locale,
 ) {
   return async (facts: ChapterFact[]) => {
     await medicineLimitFor(planContext(context.env, accountId), "generate");

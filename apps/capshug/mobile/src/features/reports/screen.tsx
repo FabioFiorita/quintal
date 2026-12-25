@@ -36,9 +36,8 @@ import { formatPrice } from "../medicines/amounts.ts";
 import { Section } from "../today/dose-line.tsx";
 import { TabHeader } from "../account/tab-header.tsx";
 import { useChosenPerson } from "../people/chosen.tsx";
-import { belongsTo, useNamedMedicines, usePersonShown } from "../people/people.ts";
+import { listedFor, useNamedMedicines, usePersonShown } from "../people/people.ts";
 import { PersonTabs } from "../people/person-choice.tsx";
-import { Achievements } from "./achievements.tsx";
 import { YourRhythm } from "./rhythm.tsx";
 import {
   asNeededText,
@@ -51,6 +50,7 @@ import {
   outcomeParts,
   outcomesText,
   periodLabels,
+  isEmptyReport,
 } from "./wording.ts";
 
 export function ReportsScreen() {
@@ -66,7 +66,7 @@ export function ReportsScreen() {
   const other = person?.isSelf === false;
   const [period, setPeriod] = useState<ReportPeriod>("week");
   const [chosen, setChosen] = useState<string | null>(null);
-  const choices = belongsTo(medicines ?? [], person).filter(({ status }) => status !== "archived");
+  const choices = listedFor(medicines ?? [], person);
   const medicine = choices.find((entry) => entry.id === chosen);
   const query: ReportQuery = {
     period,
@@ -98,7 +98,7 @@ export function ReportsScreen() {
         {named.naming || named.unnamed ? (
           <NoReport load={named} />
         ) : view === "rhythm" ? (
-          <YourRhythm person={person}>{other ? null : <Achievements />}</YourRhythm>
+          <YourRhythm person={person} />
         ) : (
           <>
             <View className={wide ? "flex-row items-center gap-4" : "gap-3"}>
@@ -196,18 +196,14 @@ function ReportBody({ query }: { query: ReportQuery }) {
   const { t } = useLanguage();
   const report = useReport(query);
   if (!report.data) return <NoReport load={report} />;
-  const { outcomes, spending } = report.data;
-  const empty = outcomes.total === 0 && outcomes.asNeeded === 0 && spending.length === 0;
   return (
     <>
       <OfflineNote>{t("reports.offline")}</OfflineNote>
       <CountsFrom report={report.data} />
-      {empty ? (
+      {isEmptyReport(report.data) ? (
         <EmptyState title={t("reports.empty")} />
       ) : (
-        <>
-          <ReportSections report={report.data} share={<ShareReport query={query} />} />
-        </>
+        <ReportSections report={report.data} share={<ShareReport query={query} />} />
       )}
     </>
   );
@@ -434,7 +430,7 @@ export function Spending({ report }: { report: Report }) {
                     <Text variant="amount">{price(entry.totalCents)}</Text>
                   </View>
                   <StackedBar
-                    parts={[{ value: entry.totalCents, tone: "primary" }]}
+                    parts={[{ value: entry.totalCents, tone: "selected" }]}
                     of={most}
                     label={`${name}: ${price(entry.totalCents)}`}
                   />
@@ -449,7 +445,7 @@ export function Spending({ report }: { report: Report }) {
                     when: bucketText(t, locale, report.period, bucket),
                     what: price(bucket.totalCents),
                   }),
-                  parts: [{ value: bucket.totalCents, tone: "primary" }],
+                  parts: [{ value: bucket.totalCents, tone: "selected" }],
                 }))}
                 {...edgeText(locale, report.period, money.timeline)}
               />
