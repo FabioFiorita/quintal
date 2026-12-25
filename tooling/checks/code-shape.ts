@@ -37,7 +37,12 @@ const leftOut = new Set([
 
 const withoutProduct = (text: string) => text.replace(/tastik|capshug/gi, "product");
 
-export const isFunction = (node: Node) =>
+type FunctionNode = Extract<
+  Node,
+  { type: "FunctionDeclaration" | "FunctionExpression" | "ArrowFunctionExpression" }
+>;
+
+export const isFunction = (node: Node): node is FunctionNode =>
   node.type === "FunctionDeclaration" ||
   node.type === "FunctionExpression" ||
   node.type === "ArrowFunctionExpression";
@@ -75,12 +80,7 @@ function localNames({ program }: ParsedFile) {
     if (node.type === "VariableDeclaration" && !topLevel.has(node))
       for (const { id } of node.declarations) add(id);
     if (node.type === "FunctionDeclaration" && !topLevel.has(node)) add(node.id);
-    if (
-      node.type === "FunctionDeclaration" ||
-      node.type === "FunctionExpression" ||
-      node.type === "ArrowFunctionExpression"
-    )
-      for (const param of node.params) add(param);
+    if (isFunction(node)) for (const param of node.params) add(param);
     if (node.type === "CatchClause") add(node.param);
   });
   return names;
