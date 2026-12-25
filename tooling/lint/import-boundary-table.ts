@@ -55,7 +55,7 @@ export const importBoundaries: readonly Boundary[] = [
     mode: "deny",
     modules: /^posthog-react-native(?:\/|$)/,
     message:
-      "Only packages/integrations/src/mobile/posthog.ts imports the PostHog React Native SDK, so both phone apps send the same privacy-filtered events. A phone app passes its key and event list to startReporting from @quintal/integrations/mobile/start-reporting.",
+      "Only packages/integrations/src/mobile/posthog.ts imports the PostHog React Native SDK, so both phone apps send the same privacy-filtered events. A phone app passes its key and event list to startPhoneIntegrations from @quintal/phone.",
   },
   {
     files: "**/*",
@@ -71,15 +71,15 @@ export const importBoundaries: readonly Boundary[] = [
     mode: "deny",
     modules: /^expo-speech-recognition(?:\/|$)/,
     message:
-      "Only packages/integrations/src/speech/mobile.ts imports expo-speech-recognition, so both phone apps ask for the microphone, keep recognition on the phone where it can, and report the same error codes. A phone app creates its recognizer with createExpoSpeech from @quintal/integrations/speech/mobile.",
+      "Only packages/integrations/src/speech/mobile.ts imports expo-speech-recognition, so both phone apps ask for the microphone, keep recognition on the phone where it can, and report the same error codes. startPhoneIntegrations from @quintal/phone creates the recognizer with createExpoSpeech.",
   },
   {
     files: "**/*",
-    unless: { files: "apps/*/mobile/**" },
+    unless: { files: "packages/phone/src/mobile/start-integrations.ts" },
     mode: "deny",
     modules: /^@quintal\/integrations\/speech\/mobile$/,
     message:
-      "@quintal/integrations/speech/mobile wraps the phone's own speech recognizer, so only phone apps (apps/*/mobile) import it. Web and desktop use @quintal/integrations/speech/web, and everything else takes the SpeechRecognition type from @quintal/integrations/speech.",
+      "Only packages/phone/src/mobile/start-integrations.ts creates the phone's own speech recognizer from @quintal/integrations/speech/mobile. A phone app takes speech from useIntegrations, web and desktop use @quintal/integrations/speech/web, and everything else takes the SpeechRecognition type from @quintal/integrations/speech.",
   },
   {
     files: "**/*",
@@ -95,7 +95,7 @@ export const importBoundaries: readonly Boundary[] = [
     mode: "deny",
     modules: /^expo-store-review(?:\/|$)/,
     message:
-      "Only packages/integrations/src/review/mobile.ts imports expo-store-review, so both phone apps ask for a store review by the same rule and the local adapter can record each request in development builds and tests. A phone app takes the store from startReporting in @quintal/integrations/mobile/start-reporting and asks through createReviewPrompt from @quintal/integrations/review.",
+      "Only packages/integrations/src/review/mobile.ts imports expo-store-review, so both phone apps ask for a store review by the same rule and the local adapter can record each request in development builds and tests. startPhoneIntegrations from @quintal/phone asks through createReviewPrompt from @quintal/integrations/review.",
   },
   {
     files: "**/*",
@@ -111,15 +111,15 @@ export const importBoundaries: readonly Boundary[] = [
     mode: "deny",
     modules: /^(?:expo-apple-authentication|@react-native-google-signin\/google-signin)(?:\/|$)/,
     message:
-      "Only packages/auth/src/native-sign-in/mobile.ts imports Sign in with Apple and Google Sign-In, so both phone apps hash Apple's nonce, pass on the authorization code the server revokes when an account is deleted, and treat a closed sheet the same way. A phone app creates it with createNativeSignIn from @quintal/auth/native-sign-in/mobile.",
+      "Only packages/auth/src/native-sign-in/mobile.ts imports Sign in with Apple and Google Sign-In, so both phone apps hash Apple's nonce, pass on the authorization code the server revokes when an account is deleted, and treat a closed sheet the same way. startPhoneIntegrations from @quintal/phone creates it with createNativeSignIn.",
   },
   {
     files: "**/*",
-    unless: { files: "apps/*/mobile/**" },
+    unless: { files: "packages/phone/src/mobile/start-integrations.ts" },
     mode: "deny",
     modules: /^@quintal\/auth\/native-sign-in\/mobile$/,
     message:
-      "@quintal/auth/native-sign-in/mobile opens the phone's own Apple and Google sign-in sheets, so only phone apps (apps/*/mobile) import it. Everything else takes the NativeSignIn type from @quintal/auth/native-sign-in, and tests use @quintal/auth/native-sign-in/local.",
+      "Only packages/phone/src/mobile/start-integrations.ts opens the phone's own Apple and Google sign-in sheets from @quintal/auth/native-sign-in/mobile. Everything else takes the NativeSignIn type from @quintal/auth/native-sign-in, and tests use @quintal/auth/native-sign-in/local.",
   },
   {
     files: `packages/*/src/error-reporting/**/${source}`,
@@ -143,7 +143,7 @@ export const importBoundaries: readonly Boundary[] = [
     mode: "deny",
     modules: /^react-native-purchases(?:-ui)?(?:\/|$)/,
     message:
-      "Only packages/subscriptions/src/mobile/purchases/revenuecat.ts imports RevenueCat's phone SDK, so both phone apps sell the same way, and it only sells. A phone app creates it with startPurchases from @quintal/subscriptions/mobile/purchases/revenuecat; screens read whether the account is subscribed from the product client (useSubscription), so the server stays the one answer.",
+      "Only packages/subscriptions/src/mobile/purchases/revenuecat.ts imports RevenueCat's phone SDK, so both phone apps sell the same way, and it only sells. startPhoneIntegrations from @quintal/phone creates it with startPurchases; screens read whether the account is subscribed from the product client (useSubscription), so the server stays the one answer.",
   },
   {
     files: "**/*",
@@ -160,15 +160,15 @@ export const importBoundaries: readonly Boundary[] = [
     mode: "deny",
     modules: /^expo-haptics(?:\/|$)/,
     message:
-      "Only packages/integrations/src/haptics/mobile.ts imports expo-haptics, so both phone apps trigger haptics the same way and the local adapter can record each tap in development builds and tests. A phone app creates it with createExpoHaptics from @quintal/integrations/haptics/mobile and screens call haptics.tap from the integrations.",
+      "Only packages/integrations/src/haptics/mobile.ts imports expo-haptics, so both phone apps trigger haptics the same way and the local adapter can record each tap in development builds and tests. startPhoneIntegrations from @quintal/phone creates it with createExpoHaptics, and screens call haptics.tap from the integrations.",
   },
   {
     files: "**/*",
-    unless: { files: "apps/*/mobile/**" },
+    unless: { files: "packages/phone/src/mobile/start-integrations.ts" },
     mode: "deny",
     modules: /^@quintal\/integrations\/haptics\/mobile$/,
     message:
-      "@quintal/integrations/haptics/mobile triggers the phone's haptics, so only phone apps (apps/*/mobile) import it. Everything else takes the Haptics type from @quintal/integrations/haptics, and tests use @quintal/integrations/haptics/local.",
+      "Only packages/phone/src/mobile/start-integrations.ts starts the phone's haptics from @quintal/integrations/haptics/mobile. Everything else takes the Haptics type from @quintal/integrations/haptics, and tests use @quintal/integrations/haptics/local.",
   },
   {
     files: "**/*",
@@ -215,11 +215,13 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: "**/*",
-    unless: { files: "apps/*/mobile/src/{integrations/startup.ts,**/*.spec.ts}" },
+    unless: {
+      files: "{packages/phone/src/mobile/start-integrations.ts,apps/*/mobile/src/**/*.spec.ts}",
+    },
     mode: "deny",
     modules: /^@quintal\/import\/device\/mobile$/,
     message:
-      "Only a phone app's src/integrations/startup.ts creates the phone's old-app reader from @quintal/import/device/mobile. Screens and features read the old app through the oldAppData integration, so tests and development builds can hand them a fixture instead; a spec may run the reader against files on disk.",
+      "Only packages/phone/src/mobile/start-integrations.ts creates the phone's old-app reader from @quintal/import/device/mobile. Screens and features read the old app through the oldAppData integration, so tests and development builds can hand them a fixture instead; a spec may run the reader against files on disk.",
   },
   {
     files: "**/*",
@@ -232,12 +234,13 @@ export const importBoundaries: readonly Boundary[] = [
   {
     files: "**/*",
     unless: {
-      files: "{packages/api/src/mobile/offline,apps/*/mobile/src/integrations/startup}.ts",
+      files:
+        "{packages/{api/src/mobile/offline,phone/src/mobile/start-integrations}{,.spec},apps/*/mobile/src/integrations/startup}.ts",
     },
     mode: "deny",
     modules: /^@react-native-async-storage\/async-storage(?:\/|$)/,
     message:
-      "Only packages/api/src/mobile/offline.ts and a phone app's src/integrations/startup.ts import AsyncStorage. offline.ts keeps the query cache on the device, and startup.ts hands the storage to PostHog analytics so the phone keeps one anonymous ID, to onboardingOnDevice from @quintal/onboarding/client so the phone remembers where it left the first run, and to the notifications integration so the phone keeps one device ID for reminders. A phone app calls restoreOffline from @quintal/api/mobile; screens read useIsOffline from the product client.",
+      "Only packages/api/src/mobile/offline.ts, packages/phone/src/mobile/start-integrations.ts and a phone app's src/integrations/startup.ts import AsyncStorage. offline.ts keeps the query cache on the device, and the others hand the storage to what remembers something between launches, such as PostHog's anonymous ID, the first run and the ID of the device for reminders. A phone app calls restoreOffline from @quintal/api/mobile; screens read useIsOffline from the product client.",
   },
   {
     files: "**/*",
@@ -300,9 +303,9 @@ export const importBoundaries: readonly Boundary[] = [
     files: "**/*",
     unless: { files: "{apps/*/mobile,packages/*/src/mobile}/**" },
     mode: "deny",
-    modules: /^@quintal\/[^/]+\/mobile(?:\/|$)/,
+    modules: /^@quintal\/(?:[^/]+\/mobile|phone)(?:\/|$)/,
     message:
-      "A shared package's mobile entry, like @quintal/auth/mobile, holds React Native screens and parts, so only phone apps (apps/*/mobile) and other shared phone code use it. Web apps use the package's web entry, like @quintal/auth/web, and servers and clients stay free of React Native.",
+      "A shared package's mobile entry, like @quintal/auth/mobile, and all of @quintal/phone hold React Native screens and parts, so only phone apps (apps/*/mobile) and other shared phone code use it. Web apps use the package's web entry, like @quintal/auth/web, and servers and clients stay free of React Native.",
   },
   {
     files: "**/*",

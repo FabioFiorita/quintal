@@ -33,7 +33,6 @@ import { aiChoices, type AiChoice } from "@quintal/ai/client";
 import type { SavedJourney } from "@quintal/onboarding/contracts";
 import { QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { capshugDevTools } from "../development-tools.ts";
 import { EntryGate } from "../features/paywall/entry-gate.tsx";
 import { createAppQueryClient } from "../features/paywall/query-client.ts";
 import { listenForReminders } from "../features/reminders/listen.ts";
@@ -80,7 +79,6 @@ export function useTestScreen() {
       onboardingLeftAt,
       firstMedicineKept,
       aiChoice = { enabled: true, consented: true },
-      devTools = false,
       nativeSignIn: nativeSignInOptions,
       notifications: notificationOptions,
       alarms: alarmOptions = { access: "unsupported" },
@@ -93,7 +91,6 @@ export function useTestScreen() {
       onboardingLeftAt?: SavedJourney;
       firstMedicineKept?: FirstMedicine;
       aiChoice?: AiChoice;
-      devTools?: boolean;
       nativeSignIn?: LocalNativeSignInOptions;
       notifications?: LocalNotificationsOptions;
       alarms?: Parameters<typeof createLocalAlarmClock>[0];
@@ -168,7 +165,6 @@ export function useTestScreen() {
           return review.recorded;
         },
       },
-      devTools: devTools ? capshugDevTools(() => client, onboarding, firstMedicine) : undefined,
     };
     const switched: string[][] = [];
     keepAlarmsCurrent({

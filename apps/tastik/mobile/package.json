@@ -26,6 +26,7 @@
     "@quintal/import": "workspace:*",
     "@quintal/integrations": "workspace:*",
     "@quintal/onboarding": "workspace:*",
+    "@quintal/phone": "workspace:*",
     "@quintal/subscriptions": "workspace:*",
     "@quintal/ui": "workspace:*",
     "@react-native-async-storage/async-storage": "catalog:",

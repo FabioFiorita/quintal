@@ -59,7 +59,7 @@ const rejected = {
   ],
   "mobile/src/integrations/startup.ts": [
     'import "posthog-react-native";',
-    "@quintal/integrations/mobile/start-reporting",
+    "startPhoneIntegrations from @quintal/phone",
   ],
   "server/src/worker.ts": [
     'import { PostHog } from "posthog-node";',
@@ -93,9 +93,10 @@ const rejected = {
     'import "expo-speech-recognition";',
     "packages/integrations/src/speech/mobile.ts",
   ],
+  "web/src/start.ts": ['import "@quintal/phone";', "React Native screens and parts"],
   "web/src/integrations/speech.ts": [
     'export { createExpoSpeech } from "@quintal/integrations/speech/mobile";',
-    "only phone apps (apps/*/mobile) import it",
+    "packages/phone/src/mobile/start-integrations.ts",
   ],
   "mobile/src/integrations/speech.ts": [
     'export { createWebSpeech } from "@quintal/integrations/speech/web";',
@@ -107,7 +108,7 @@ const rejected = {
   ],
   "web/src/integrations/sign-in.ts": [
     'export { createNativeSignIn } from "@quintal/auth/native-sign-in/mobile";',
-    "only phone apps (apps/*/mobile) import it",
+    "packages/phone/src/mobile/start-integrations.ts",
   ],
   "mobile/src/integrations/review/expo.ts": [
     'import "expo-store-review";',
@@ -127,7 +128,7 @@ const rejected = {
   ],
   "web/src/integrations/haptics.ts": [
     'export { createExpoHaptics } from "@quintal/integrations/haptics/mobile";',
-    "only phone apps (apps/*/mobile) import it",
+    "packages/phone/src/mobile/start-integrations.ts",
   ],
   "mobile/src/integrations/photo-picker/local.ts": [
     'import "expo-image-picker";',

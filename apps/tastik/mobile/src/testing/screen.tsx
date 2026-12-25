@@ -28,7 +28,6 @@ import type { CreateStarterList } from "@tastik/contracts";
 import { pricing, type Locale } from "@tastik/i18n";
 import { QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { tastikDevTools } from "../development-tools.ts";
 import { EntryGate } from "../features/paywall/entry-gate.tsx";
 import { createAppQueryClient } from "../features/paywall/query-client.ts";
 import { AskForReview } from "../features/review-prompt/ask-for-review.tsx";
@@ -65,7 +64,6 @@ export function useTestScreen() {
       signedOut = false,
       before,
       speech: speechOptions = {},
-      devTools = false,
       nativeSignIn: nativeSignInOptions,
       aiChoice = { enabled: true, consented: true },
       oldApp = noOldApp,
@@ -76,7 +74,6 @@ export function useTestScreen() {
       locale?: Locale;
       onboardingLeftAt?: SavedJourney;
       starterListLeft?: CreateStarterList;
-      devTools?: boolean;
       nativeSignIn?: LocalNativeSignInOptions;
       aiChoice?: AiChoice;
       oldApp?: OldAppFixture;
@@ -135,7 +132,6 @@ export function useTestScreen() {
           return review.recorded;
         },
       },
-      devTools: devTools ? tastikDevTools(() => client, onboarding) : undefined,
     };
     const queryClient = createAppQueryClient(client);
     const { queries } = queryClient.getDefaultOptions();
