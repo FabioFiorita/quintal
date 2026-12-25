@@ -761,7 +761,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O estoque acaba em %1$@ dias"
+            "value" : "Acaba em %1$@ dias"
           }
         }
       }
@@ -778,7 +778,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O estoque acaba hoje"
+            "value" : "Acaba hoje"
           }
         }
       }
@@ -795,7 +795,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O estoque acaba amanhã"
+            "value" : "Acaba amanhã"
           }
         }
       }

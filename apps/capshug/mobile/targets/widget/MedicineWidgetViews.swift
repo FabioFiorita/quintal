@@ -51,10 +51,6 @@ private struct PersonName: View {
   }
 }
 
-private func shortTime(_ timeZone: TimeZone) -> Date.FormatStyle {
-  Date.FormatStyle(date: .omitted, time: .shortened, timeZone: timeZone)
-}
-
 /// stockUnits in the contracts: each has a widget.unit wording.
 private let stockUnits: Set<String> = [
   "capsule", "pill", "injection", "patch", "suppository", "unit", "ml", "g", "puff", "drop", "spray",
@@ -135,39 +131,6 @@ private struct NextDoseTime: View {
   }
 }
 
-/// Take for the medicine's next dose, or the reason Take can't be offered.
-private struct TakeNext: View {
-  let open: OpenDoses?
-
-  var body: some View {
-    if let open {
-      VStack(alignment: .leading, spacing: 4) {
-        if let problem = open.problem {
-          Text(problemKey(problem))
-            .font(.caption2)
-            .lineLimit(3)
-        }
-        if open.canTake(open.next) {
-          Button(intent: TakeDoseIntent(doseId: open.next.id, version: open.next.version)) {
-            Text("widget.take")
-              .frame(maxWidth: .infinity)
-          }
-          .buttonStyle(.borderedProminent)
-          .tint(Capshug.violet)
-        }
-      }
-    }
-  }
-
-  private func problemKey(_ problem: TakeProblem) -> LocalizedStringKey {
-    switch problem {
-    case .subscribe: "widget.subscribe"
-    case .offline: "widget.offline"
-    case .failed: "widget.failed"
-    }
-  }
-}
-
 private struct MedicineSmall: View {
   let medicine: WidgetMedicine
   let open: OpenDoses?
@@ -183,7 +146,10 @@ private struct MedicineSmall: View {
         StockLines(medicine: medicine)
       }
       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-      TakeNext(open: open)
+      // Its own stack keeps a long problem from pushing the stock past the margins.
+      VStack(alignment: .leading, spacing: 4) {
+        TakeNext(open: open)
+      }
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
   }
