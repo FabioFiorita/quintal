@@ -5,6 +5,7 @@ import {
   useLists,
   usePreferences,
   useRefreshLists,
+  listToOpen,
 } from "@tastik/client";
 import type { List } from "@tastik/contracts";
 import { Stack, useIsFocused, useRouter } from "expo-router";
@@ -33,7 +34,7 @@ import { Invitations } from "../sharing/invitations.tsx";
 import { problemMessage } from "./problems.ts";
 import { ListsBeside } from "./beside.tsx";
 import { useNewList } from "./new-list.ts";
-import { listToOpenBeside, reopenOnLaunch } from "./reopen.ts";
+import { reopenOnLaunch } from "./reopen.ts";
 import { useListsInView } from "./shared-view.tsx";
 import { useListSort, useListSortMenu } from "./sort-menu.ts";
 
@@ -138,7 +139,7 @@ function useOpenFirst(made: StarterList) {
   });
   useWhenReady(
     ready && wide && inFront && !made.failed
-      ? listToOpenBeside(ready.lists, ready.preferences)
+      ? listToOpen(ready.lists, ready.preferences)
       : undefined,
     (listId) => router.navigate(`/lists/${listId}`),
   );

@@ -1,21 +1,4 @@
-import { isDone, type BulkItems, type Item } from "@tastik/contracts";
-
-export type ListAction = "completeAll" | "reopenAll" | "deleteCompleted" | "reverseSigns";
-
-export const listActionChanges = {
-  completeAll: { action: "complete" },
-  reopenAll: { action: "reopen" },
-  deleteCompleted: { action: "deleteCompleted" },
-  reverseSigns: { action: "reverseSigns" },
-} as const satisfies Record<ListAction, BulkItems>;
-
-export function listActions(items: readonly Item[]): ListAction[] {
-  const actions: ListAction[] = [];
-  if (items.some((item) => !isDone(item))) actions.push("completeAll");
-  if (items.some(isDone)) actions.push("reopenAll", "deleteCompleted");
-  if (items.some((item) => item.kind === "calculator")) actions.push("reverseSigns");
-  return actions;
-}
+import type { Item } from "@tastik/contracts";
 
 export function toggled(selected: ReadonlySet<string>, itemId: string): Set<string> {
   const next = new Set(selected);

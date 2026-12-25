@@ -1,7 +1,6 @@
-import { useLists, usePreferences } from "@tastik/client";
+import { listToOpen, useLists, usePreferences } from "@tastik/client";
 import { useRouter } from "expo-router";
 import { useWideScreen } from "../../ui/index.ts";
-import { listToOpenBeside } from "./reopen.ts";
 
 export function useOpenList() {
   const router = useRouter();
@@ -18,7 +17,7 @@ export function useLeaveScreenOf(goneId: string) {
   return () => {
     const next =
       wide && lists && preferences
-        ? listToOpenBeside(
+        ? listToOpen(
             lists.filter(({ id }) => id !== goneId),
             preferences,
           )

@@ -4,6 +4,10 @@ import type { PasswordCheck, TwoFactorCode } from "../contracts/schemas.ts";
 import type { AccountClient } from "./account.ts";
 import { sessionKey, signInWith } from "./session.ts";
 
+export function authenticatorKey(link: string) {
+  return decodeURIComponent(/[?&]secret=([^&]+)/.exec(link)?.[1] ?? "");
+}
+
 export function verifyTwoFactorMutationOptions(account: AccountClient, prefix: string) {
   return signInWith(prefix, (input: TwoFactorCode) => account.verifyTwoFactor(input));
 }

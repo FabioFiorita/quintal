@@ -1,5 +1,4 @@
-import { searchable, useSearch } from "@tastik/client";
-import type { SearchResult } from "@tastik/contracts";
+import { searchable, searchResultKey, searchResultWords, useSearch } from "@tastik/client";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useLanguage } from "../../language.tsx";
@@ -59,35 +58,26 @@ export function SearchDialog({
           ) : (
             <>
               <ul className="grid">
-                {found.results.map((result) => (
-                  <li key={keyOf(result)} className="border-b last:border-b-0">
-                    <Link
-                      to="/lists/$listId"
-                      params={{ listId: result.list.id }}
-                      search={result.match === "item" ? { item: result.item.id } : {}}
-                      onClick={() => setOpen(false)}
-                      className="flex min-h-12 items-center gap-3 rounded-sm px-2 py-2 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
-                    >
-                      <ListBadge glyph={result.list.icon} tone={result.list.color} />
-                      <span className="grid min-w-0">
-                        <span className="truncate">
-                          {result.match === "item"
-                            ? result.item.name
-                            : result.match === "tag"
-                              ? result.tag.name
-                              : result.list.name}
+                {found.results.map((result) => {
+                  const { title, detail } = searchResultWords(t, result);
+                  return (
+                    <li key={searchResultKey(result)} className="border-b last:border-b-0">
+                      <Link
+                        to="/lists/$listId"
+                        params={{ listId: result.list.id }}
+                        search={result.match === "item" ? { item: result.item.id } : {}}
+                        onClick={() => setOpen(false)}
+                        className="flex min-h-12 items-center gap-3 rounded-sm px-2 py-2 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+                      >
+                        <ListBadge glyph={result.list.icon} tone={result.list.color} />
+                        <span className="grid min-w-0">
+                          <span className="truncate">{title}</span>
+                          <span className="truncate text-sm text-muted-foreground">{detail}</span>
                         </span>
-                        <span className="truncate text-sm text-muted-foreground">
-                          {result.match === "item"
-                            ? result.list.name
-                            : result.match === "tag"
-                              ? t("search.tagIn", { list: result.list.name })
-                              : t("search.list")}
-                        </span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
               {found.more ? (
                 <p className="text-sm text-muted-foreground">{t("search.more")}</p>
@@ -98,10 +88,4 @@ export function SearchDialog({
       </DialogContent>
     </Dialog>
   );
-}
-
-function keyOf(result: SearchResult) {
-  if (result.match === "item") return `item-${result.item.id}`;
-  if (result.match === "tag") return `tag-${result.tag.id}`;
-  return `list-${result.list.id}`;
 }

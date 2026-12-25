@@ -1,10 +1,5 @@
-import { addSignInMethodProblem } from "@quintal/auth/client";
-import {
-  isAppleRelayEmail,
-  socialProviders,
-  type SignInMethod,
-  type SocialProvider,
-} from "@quintal/auth/contracts";
+import { addPasswordWords, addSignInMethodProblem, socialMethodWords } from "@quintal/auth/client";
+import { socialProviders, type SignInMethod, type SocialProvider } from "@quintal/auth/contracts";
 import { Apple } from "@quintal/ui/shadcn/apple";
 import { Button } from "@quintal/ui/web";
 import { Google } from "@quintal/ui/shadcn/google";
@@ -23,22 +18,6 @@ import { KeyRoundIcon } from "../../ui/icons.ts";
 import { SettingsRow, SettingsSection } from "../../ui/settings.tsx";
 import { accountProblem } from "../sign-in/failure.ts";
 import { PasswordRow } from "./change-password.tsx";
-
-const names = {
-  apple: "signInMethods.apple",
-  google: "signInMethods.google",
-  password: "signInMethods.password",
-} as const satisfies Record<SignInMethod, string>;
-
-const connectLabels = {
-  apple: "signInMethods.connectApple",
-  google: "signInMethods.connectGoogle",
-} as const satisfies Record<SocialProvider, string>;
-
-const inUse = {
-  apple: "signInMethods.inUseApple",
-  google: "signInMethods.inUseGoogle",
-} as const satisfies Record<SocialProvider, string>;
 
 const icons = {
   apple: <Apple aria-hidden fill="currentColor" />,
@@ -65,7 +44,9 @@ export function SignInMethods() {
     if (returned.adding !== provider) return undefined;
     const code = addSignInMethodProblem(returned.error ?? null);
     if (code === undefined) return undefined;
-    return code === "sign_in_method_taken" ? t(inUse[provider]) : t(`signIn.error.${code}`);
+    return code === "sign_in_method_taken"
+      ? t(socialMethodWords[provider].inUse)
+      : t(`signIn.error.${code}`);
   }
 
   function add(provider: SocialProvider) {
@@ -98,14 +79,14 @@ export function SignInMethods() {
           <SettingsRow
             key={provider}
             icon={icons[provider]}
-            title={t(names[provider])}
+            title={t(socialMethodWords[provider].name)}
             description={description}
             action={
               added ? undefined : (
                 <Button
                   variant="outline"
                   type="button"
-                  aria-label={t(connectLabels[provider])}
+                  aria-label={t(socialMethodWords[provider].connect)}
                   disabled={link.isPending}
                   loading={link.isPending && starting === provider}
                   onClick={() => add(provider)}
@@ -118,9 +99,13 @@ export function SignInMethods() {
         );
       })}
       {methods.includes("password") ? (
-        <PasswordRow icon={icons.password} title={t(names.password)} />
+        <PasswordRow icon={icons.password} title={t("signInMethods.password")} />
       ) : (
-        <CreatePasswordRow icon={icons.password} title={t(names.password)} email={email} />
+        <CreatePasswordRow
+          icon={icons.password}
+          title={t("signInMethods.password")}
+          email={email}
+        />
       )}
     </SettingsSection>
   );
@@ -140,12 +125,9 @@ export function CreatePasswordRow({
   const { t } = useLanguage();
   const send = useRequestPasswordReset();
   const [asking, setAsking] = useState(false);
-  const hidden = isAppleRelayEmail(email);
+  const words = addPasswordWords(t, email);
   let description: ReactNode = lead;
-  if (send.isSuccess)
-    description = t(hidden ? "signInMethods.passwordSentApple" : "signInMethods.passwordSent", {
-      email,
-    });
+  if (send.isSuccess) description = words.sent;
   else if (send.isError)
     description = (
       <span role="alert" className="text-destructive">
@@ -175,10 +157,7 @@ export function CreatePasswordRow({
         open={asking}
         onOpenChange={setAsking}
         title={t("signInMethods.passwordConfirm")}
-        description={t(
-          hidden ? "signInMethods.passwordDetailApple" : "signInMethods.passwordDetail",
-          { email },
-        )}
+        description={words.detail}
         confirm={t("signInMethods.passwordSend")}
         cancel={t("list.cancel")}
         destructive={false}

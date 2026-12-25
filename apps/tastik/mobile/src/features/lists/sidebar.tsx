@@ -1,4 +1,4 @@
-import { sortedLists, useLists } from "@tastik/client";
+import { sortedLists, useLists, searchResultKey, searchResultWords } from "@tastik/client";
 import type { List, SearchResult } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
 import { useRouter } from "expo-router";
@@ -14,7 +14,7 @@ import {
   useLanguage,
 } from "../../ui/index.ts";
 import { ReadOnlyNote } from "../paywall/read-only-note.tsx";
-import { resultKey, useResultText, useSearchResults } from "../search/results.ts";
+import { useSearchResults } from "../search/results.ts";
 import { Invitations } from "../sharing/invitations.tsx";
 import { useListsInView } from "./shared-view.tsx";
 import { useListSort, useListSortMenu } from "./sort-menu.ts";
@@ -77,7 +77,7 @@ export function ListsSidebar(opened: OpenedInPlace) {
   );
   const note = message ?? (more ? t("search.more") : undefined);
   const rows: SidebarEntry[] = searching
-    ? results.map((result) => ({ key: resultKey(result), result }))
+    ? results.map((result) => ({ key: searchResultKey(result), result }))
     : sortedLists(visible, sort).map((list) => ({ key: list.id, list }));
   return (
     <>
@@ -128,7 +128,8 @@ function useOpenInPlace({ openListId, onOpened }: OpenedInPlace) {
 }
 
 function FoundRow({ result, ...opened }: OpenedInPlace & { result: SearchResult }) {
-  const { title, detail } = useResultText(result);
+  const { t } = useLanguage();
+  const { title, detail } = searchResultWords(t, result);
   const router = useRouter();
   const open = useOpenInPlace(opened);
   const { list } = result;

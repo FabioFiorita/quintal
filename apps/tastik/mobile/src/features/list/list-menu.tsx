@@ -1,20 +1,21 @@
 import {
+  copyName,
+  listActionChanges,
+  listActions,
   listAsMarkdown,
   useBulkItems,
   useDeleteList,
   useDuplicateList,
   useNewId,
+  type ListAction,
 } from "@tastik/client";
 import type { ListDetail } from "@tastik/contracts";
-import { itemPrices, numbers } from "@tastik/i18n";
 import { useRouter, type Href } from "expo-router";
 import { Alert } from "react-native";
 import { copyText, useLanguage, type MenuSection } from "../../ui/index.ts";
-import { copyName } from "../lists/copy-name.ts";
 import { useLeaveScreenOf, useOpenList } from "../lists/open-list.ts";
 import { changeProblem } from "../lists/problems.ts";
 import { useOpenOrganize } from "../organize/open.ts";
-import { listActionChanges, listActions, type ListAction } from "./list-actions.ts";
 
 export function useListMenu(
   detail: ListDetail,
@@ -41,18 +42,7 @@ export function useListMenu(
   const actions = listActions(detail.items);
   const goTo = (path: Href) => () => router.navigate(path);
   function copyMarkdown() {
-    const markdown = listAsMarkdown(detail, {
-      stages: {
-        todo: t("try.stage.todo"),
-        doing: t("try.stage.doing"),
-        done: t("try.stage.done"),
-      },
-      tag: t("copyList.tag"),
-      total: t("try.total"),
-      number: numbers(locale),
-      price: itemPrices(locale),
-    });
-    void copyText(markdown);
+    void copyText(listAsMarkdown(detail, t, locale));
   }
   function confirm(action: ListAction) {
     Alert.alert(t(`bulk.${action}Title`, { name: detail.name }), t(`bulk.${action}Detail`), [
