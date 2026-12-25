@@ -18,7 +18,7 @@ import { Suspense, use, type ReactNode } from "react";
 import { problemMessage } from "../features/account/problems.ts";
 import { onboardingRoute } from "../features/onboarding/route.ts";
 import { EntryGate } from "../features/paywall/entry-gate.tsx";
-import { createAppQueryClient } from "../features/paywall/refusal.ts";
+import { createAppQueryClient } from "../features/paywall/query-client.ts";
 import { listenForReminders } from "../features/reminders/listen.ts";
 import { RecordMedicineAdded } from "../features/add-medicine/record-medicine-added.tsx";
 import { RecordDosesTaken } from "../features/doses-taken/record-doses-taken.tsx";

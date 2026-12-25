@@ -20,7 +20,7 @@ import { useIntegrations } from "../../integrations/provider.ts";
 import { Loading, useLanguage } from "../../ui/index.ts";
 import { useEntry } from "../paywall/entry-gate.tsx";
 import { VerifyEmailScreen } from "../account/screens.tsx";
-import { PaywallScreen } from "../paywall/screen.tsx";
+import { PaywallScreen } from "../paywall/screens.ts";
 import { OnboardingAccount } from "./account.tsx";
 import { AnswerMark } from "./answer-mark.tsx";
 import { useSavedOnboarding } from "./device.ts";

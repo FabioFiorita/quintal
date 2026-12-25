@@ -3,6 +3,7 @@ import { errorContextSchema } from "@quintal/integrations/mobile";
 import { unpromptedImportEvents } from "@quintal/import/contracts";
 import { createLocalAnalytics } from "@quintal/integrations/mobile/local";
 import { screenAnalytics } from "@quintal/mobile-testing/analytics";
+import { createReviewPrompt } from "@quintal/integrations/review";
 import { createLocalStoreReview } from "@quintal/integrations/review/local";
 import { createLocalSpeech, type LocalSpeechOptions } from "@quintal/integrations/speech/local";
 import {
@@ -16,7 +17,6 @@ import { memoryStorage } from "@quintal/api/client/local";
 import { createLocalOldAppData, noOldApp, type OldAppFixture } from "@quintal/import/device/local";
 import type { SavedJourney } from "@quintal/onboarding/contracts";
 import {
-  createTastikQueryClient,
   sessionQueryOptions,
   firstRunOnDevice,
   TastikClientProvider,
@@ -25,20 +25,19 @@ import {
 } from "@tastik/client";
 import { createLocalTastikClient, type LocalTastikClientOptions } from "@tastik/client/local";
 import type { CreateStarterList } from "@tastik/contracts";
-import type { Locale } from "@tastik/i18n";
+import { pricing, type Locale } from "@tastik/i18n";
 import { QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { tastikDevTools } from "../development-tools.ts";
 import { EntryGate } from "../features/paywall/entry-gate.tsx";
-import { OpenPaywallOnRefusal } from "../features/paywall/open-on-refusal.tsx";
+import { createAppQueryClient } from "../features/paywall/query-client.ts";
 import { AskForReview } from "../features/review-prompt/ask-for-review.tsx";
 import { createAnalytics } from "../integrations/analytics/events.ts";
 import { createLocalFiles } from "../integrations/files/local.ts";
 import { createLocalHaptics } from "@quintal/integrations/haptics/local";
 import { IntegrationsProvider } from "../integrations/provider.ts";
 import { createLocalPurchases } from "@quintal/subscriptions/mobile/purchases/local";
-import { localPaywallLabels } from "../integrations/purchases/local.ts";
-import { startReviewPrompt } from "../integrations/review/prompt.ts";
+import { reviewRule } from "../integrations/review.ts";
 import { LanguageProvider } from "../ui/index.ts";
 
 type LocalClient = ReturnType<typeof createLocalTastikClient>;
@@ -94,7 +93,7 @@ export function useTestScreen() {
       unpromptedImportEvents,
     );
     const purchases = createLocalPurchases({
-      labels: localPaywallLabels(locale),
+      prices: pricing(locale),
       onBought: client.subscribe,
     });
     const files = createLocalFiles();
@@ -109,7 +108,12 @@ export function useTestScreen() {
     if (!aiChoice.enabled) await deviceAiChoice.setEnabled(false);
     const storeReview = createLocalStoreReview();
     const clock = { today: new Date() };
-    const prompt = startReviewPrompt(storeReview.review, memoryStorage(), () => clock.today);
+    const prompt = createReviewPrompt({
+      review: storeReview.review,
+      storage: memoryStorage(),
+      rule: reviewRule,
+      now: () => clock.today,
+    });
     const review = { actions: 0, recorded: Promise.resolve() };
     const nativeSignIn = createLocalNativeSignIn(nativeSignInOptions);
     const errors = createLocalErrorReporting(errorContextSchema);
@@ -136,7 +140,7 @@ export function useTestScreen() {
       },
       devTools: devTools ? tastikDevTools(() => client, onboarding) : undefined,
     };
-    const queryClient = createTastikQueryClient(client);
+    const queryClient = createAppQueryClient(client);
     const { queries } = queryClient.getDefaultOptions();
     queryClient.setDefaultOptions({ queries: { ...queries, retry: false } });
     firstRun.forgetOnSignOut(queryClient, sessionQueryOptions(client).queryKey);
@@ -145,7 +149,6 @@ export function useTestScreen() {
         <IntegrationsProvider integrations={integrations}>
           <TastikClientProvider client={client}>
             <QueryClientProvider client={queryClient}>
-              <OpenPaywallOnRefusal />
               <AskForReview />
               <DecidedEntry>{screen}</DecidedEntry>
             </QueryClientProvider>

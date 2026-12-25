@@ -3,7 +3,6 @@ export * from "@quintal/ui/mobile";
 export { Card } from "./card.tsx";
 export { Checkbox, StepCircle, Tick } from "./checkbox.tsx";
 export { copyText } from "./clipboard.ts";
-export { useCacheFailures } from "./hooks/use-cache-failures.ts";
 export { LanguageProvider, useLanguage } from "./language.ts";
 export { AnswerGlyph } from "./answer-glyph.tsx";
 export { ListMark, type ListMarkColor, type ListMarkIcon } from "./list-mark.tsx";

@@ -64,6 +64,7 @@ export function productClient<
     const account = accountHooks(useClient, prefix);
 
     return {
+      prefix,
       ...errors,
       ...clientHooks<Client, readonly [Lowercase<Name>, keyof Queries & string, ...unknown[]]>(
         useClient,

@@ -12,7 +12,7 @@ import { Platform } from "react-native";
 import { firstRunOnDevice, type FirstRunOnDevice } from "@tastik/client";
 import type { Locale } from "@tastik/i18n";
 import type { ErrorReporting } from "@quintal/integrations/mobile";
-import type { ReviewPrompt } from "@quintal/integrations/review";
+import { createReviewPrompt, type ReviewPrompt } from "@quintal/integrations/review";
 import type { SpeechRecognition } from "@quintal/integrations/speech";
 import type { DevTools } from "@quintal/subscriptions/mobile/dev-tools";
 import { createExpoSpeech } from "@quintal/integrations/speech/mobile";
@@ -24,7 +24,7 @@ import type { Haptics } from "@quintal/integrations/haptics";
 import { createExpoHaptics } from "@quintal/integrations/haptics/mobile";
 import type { Purchases } from "@quintal/subscriptions/mobile";
 import { startPurchases } from "@quintal/subscriptions/mobile/purchases/revenuecat";
-import { startReviewPrompt } from "./review/prompt.ts";
+import { reviewRule } from "./review.ts";
 
 export interface Integrations extends FirstRunOnDevice {
   analytics: Analytics;
@@ -96,7 +96,7 @@ export function startIntegrations(locale: Locale): Integrations {
         onPhone.nativeSignIn,
         process.env.EXPO_PUBLIC_TASTIK_SERVER?.trim(),
       ),
-      reviewPrompt: startReviewPrompt(review, AsyncStorage),
+      reviewPrompt: createReviewPrompt({ review, storage: AsyncStorage, rule: reviewRule }),
       devTools: development().developmentDevTools(firstRun.onboarding),
     };
   }
@@ -115,6 +115,6 @@ export function startIntegrations(locale: Locale): Integrations {
     ...reporting,
     haptics: createExpoHaptics(),
     speech: createExpoSpeech(),
-    reviewPrompt: startReviewPrompt(review, AsyncStorage),
+    reviewPrompt: createReviewPrompt({ review, storage: AsyncStorage, rule: reviewRule }),
   };
 }

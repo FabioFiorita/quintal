@@ -14,7 +14,7 @@ import { useIntegrations } from "../../integrations/provider.ts";
 import { Loading, LoadingWhile, useLanguage } from "../../ui/index.ts";
 import { useEntry } from "../paywall/entry-gate.tsx";
 import { CreateAccountForm, VerifyEmailScreen } from "../account/screens.tsx";
-import { PaywallScreen } from "../paywall/screen.tsx";
+import { PaywallScreen } from "../paywall/screens.ts";
 import { onboardingCopy } from "./copy.ts";
 import { useSavedOnboarding } from "./device.ts";
 import { useFirstMedicineKept } from "./first-medicine.ts";

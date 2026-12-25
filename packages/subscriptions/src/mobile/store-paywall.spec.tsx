@@ -5,13 +5,9 @@ import { Pressable, Text } from "react-native";
 import { expect, test } from "vitest";
 import { page } from "vitest/browser";
 import type { Subscription } from "../contracts/schemas.ts";
-import {
-  StorePaywall,
-  type PaywallProps,
-  type PaywallVariables,
-  type PlanChoice,
-} from "./index.ts";
-import { exampleWords } from "./testing/wording.ts";
+import type { PaywallProps, PaywallVariables, PlanChoice } from "./index.ts";
+import { StorePaywall } from "./store-paywall.tsx";
+import { exampleWording } from "./testing/wording.ts";
 
 const yearly: PlanChoice = { period: "yearly", freeTrial: true };
 const monthly: PlanChoice = { period: "monthly", freeTrial: false };
@@ -85,7 +81,7 @@ function StandInPaywall(events: PaywallProps) {
   );
 }
 
-const { render } = useScreenRoot();
+const { render } = useScreenRoot(exampleWording);
 
 const sessionFor = (id: string) => ({
   account: {
@@ -130,8 +126,6 @@ function open({
         }}
         onPurchased={() => recorded.push(["purchased"])}
         onSubscribed={() => recorded.push(["subscribed"])}
-        translate={exampleWords}
-        checkFailure={() => "Couldn't check."}
       />
     );
   }

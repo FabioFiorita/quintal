@@ -11,7 +11,6 @@ import {
 import { Pressable, Text } from "react-native";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import { localPaywallLabels } from "../../integrations/purchases/local.ts";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { EntryGate } from "../paywall/entry-gate.tsx";
 import { useSavedOnboarding } from "./device.ts";
@@ -270,7 +269,7 @@ describe("onboarding on the phone", () => {
 
     await client.openLink(client.lastEmail("ana@example.com", "verify_email")!.link);
     await button(words.confirmed).click();
-    const yearly = button(localPaywallLabels("en").yearly);
+    const yearly = button("$14.99 a year, first week free");
     await expect.element(yearly).toBeVisible();
     await expect
       .element(page.getByRole("progressbar"))

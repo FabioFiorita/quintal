@@ -41,16 +41,21 @@
     "@rolldown/plugin-babel": "catalog:",
     "@types/react": "catalog:",
     "expo": "catalog:",
+    "expo-router": "catalog:",
     "react-native-purchases": "catalog:",
     "react-native-purchases-ui": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   },
   "peerDependencies": {
+    "expo-router": "catalog:",
     "react-native-purchases": "catalog:",
     "react-native-purchases-ui": "catalog:"
   },
   "peerDependenciesMeta": {
+    "expo-router": {
+      "optional": true
+    },
     "react-native-purchases": {
       "optional": true
     },

@@ -8,6 +8,7 @@ import { errorContextSchema } from "@quintal/integrations/mobile";
 import { unpromptedImportEvents } from "@quintal/import/contracts";
 import { createLocalAnalytics } from "@quintal/integrations/mobile/local";
 import { screenAnalytics } from "@quintal/mobile-testing/analytics";
+import { createReviewPrompt } from "@quintal/integrations/review";
 import { createLocalStoreReview } from "@quintal/integrations/review/local";
 import { createLocalSpeech, type LocalSpeechOptions } from "@quintal/integrations/speech/local";
 import {
@@ -22,7 +23,7 @@ import {
   type LocalCapshugClient,
   type LocalCapshugClientOptions,
 } from "@capshug/client/local";
-import { translator, type Locale } from "@capshug/i18n";
+import { pricing, translator, type Locale } from "@capshug/i18n";
 import {
   createLocalNativeSignIn,
   type LocalNativeSignInOptions,
@@ -34,7 +35,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { capshugDevTools } from "../development-tools.ts";
 import { EntryGate } from "../features/paywall/entry-gate.tsx";
-import { createAppQueryClient } from "../features/paywall/refusal.ts";
+import { createAppQueryClient } from "../features/paywall/query-client.ts";
 import { listenForReminders } from "../features/reminders/listen.ts";
 import { RecordMedicineAdded } from "../features/add-medicine/record-medicine-added.tsx";
 import { RecordDosesTaken } from "../features/doses-taken/record-doses-taken.tsx";
@@ -50,8 +51,7 @@ import { keepAlarmsCurrent } from "../features/alarms/keep-current.ts";
 import { createLocalPhotos } from "../integrations/photo-picker/local.ts";
 import { IntegrationsProvider } from "../integrations/provider.ts";
 import { createLocalPurchases } from "@quintal/subscriptions/mobile/purchases/local";
-import { localPaywallLabels } from "../integrations/purchases/local.ts";
-import { startReviewPrompt } from "../integrations/review/prompt.ts";
+import { reviewRule } from "../integrations/review.ts";
 import { createLocalSharing } from "../integrations/share/local.ts";
 import { LanguageProvider } from "../ui/index.ts";
 
@@ -117,7 +117,7 @@ export function useTestScreen() {
     const photos = createLocalPhotos();
     const sharing = createLocalSharing();
     const purchases = createLocalPurchases({
-      labels: localPaywallLabels(locale),
+      prices: pricing(locale),
       onBought: client.subscribe,
     });
     const firstRun = firstRunOnDevice(memoryStorage());
@@ -141,7 +141,12 @@ export function useTestScreen() {
     firstRun.forgetOnSignOut(queryClient, sessionQueryOptions(client).queryKey);
     const storeReview = createLocalStoreReview();
     const clock = { today: new Date() };
-    const prompt = startReviewPrompt(storeReview.review, memoryStorage(), () => clock.today);
+    const prompt = createReviewPrompt({
+      review: storeReview.review,
+      storage: memoryStorage(),
+      rule: reviewRule,
+      now: () => clock.today,
+    });
     const review = { actions: 0, recorded: Promise.resolve() };
     const nativeSignIn = createLocalNativeSignIn(nativeSignInOptions);
     const integrations = {

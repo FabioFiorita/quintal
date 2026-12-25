@@ -18,7 +18,7 @@ import { findOldTastik } from "../import/find.ts";
 import { oldTastikPhones } from "../import/fixtures.ts";
 import { ListDetailScreen } from "../list/screen.tsx";
 import { ListsScreen } from "../lists/screen.tsx";
-import { SubscribeScreen } from "./screen.tsx";
+import { SubscribeScreen } from "./screens.ts";
 
 const wording = {
   readOnly: "Your own lists are read-only until you subscribe.",
