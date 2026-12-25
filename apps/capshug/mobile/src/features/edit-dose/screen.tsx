@@ -8,7 +8,7 @@ import {
   useRecordingDose,
   type EditConflict,
 } from "@capshug/client";
-import { doseVerb, limits, type Dose, type Medicine } from "@capshug/contracts";
+import { doseVerb, type Dose, type Medicine } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useIntegrations } from "../../integrations/provider.ts";
@@ -31,8 +31,10 @@ import {
   useNow,
   useSaveForm,
 } from "../../ui/index.ts";
-import { readNumber, writeNumber } from "../../ui/numbers.ts";
+import { writeNumber } from "../../ui/numbers.ts";
 import { loadProblem, problemMessage } from "../history/problems.ts";
+import { invalidDose } from "../medicine-form/problems.ts";
+import { readDose } from "../medicines/amounts.ts";
 import { doseLabel } from "../medicines/wording.ts";
 import { useNamedMedicines, useOtherPerson } from "../people/people.ts";
 import { useAskToDelete } from "./ask-to-delete.ts";
@@ -124,8 +126,8 @@ function EditDoseForm({
   const other = useOtherPerson(medicine.personId);
   const askToDelete = useAskToDelete(dose, medicine);
   const taken = draft.status === "taken";
-  const typed = readNumber(draft.amount, locale);
-  const badAmount = taken && (typed === null || typed <= 0 || typed > limits.amount);
+  const typed = readDose(draft.amount, locale);
+  const badAmount = taken && typed === null;
 
   function save() {
     const edited = { ...draft, amount: typed ?? dose.amount };
@@ -191,11 +193,7 @@ function EditDoseForm({
             label={doseLabel(t, medicine.unit)}
             value={draft.amount}
             onChange={(amount) => setDraft({ ...draft, amount })}
-            error={
-              form.failedSaves > 0 && badAmount
-                ? t("schedule.invalidDose", { max: limits.amount })
-                : undefined
-            }
+            error={form.failedSaves > 0 && badAmount ? invalidDose(t, locale) : undefined}
           />
         </>
       ) : null}

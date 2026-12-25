@@ -4,6 +4,10 @@ import type { Locale, Translate } from "@capshug/i18n";
 import { scheduleProblem } from "../medicines/problems.ts";
 import type { FieldProblem, Problems } from "./draft.ts";
 
+export function invalidDose(t: Translate, locale: Locale) {
+  return t("schedule.invalidDose", { max: formatAmount(limits.amount, locale) });
+}
+
 function fieldMessage(t: Translate, locale: Locale, problem: FieldProblem): string {
   switch (problem.kind) {
     case "missingName":
@@ -15,7 +19,7 @@ function fieldMessage(t: Translate, locale: Locale, problem: FieldProblem): stri
     case "boxSize":
       return t("medicineForm.invalidBox");
     case "dose":
-      return t("schedule.invalidDose", { max: formatAmount(limits.amount, locale) });
+      return invalidDose(t, locale);
     case "missingTime":
       return t("schedule.missingTime", { context: problem.verb });
     case "whole":

@@ -17,6 +17,10 @@ export {
   wallTimeOn,
 } from "./calendar.pure.ts";
 export {
+  amount as doseAmountSchema,
+  priceCents as priceCentsSchema,
+  stockAdded as stockAddedSchema,
+  stockCount as stockCountSchema,
   apiErrorSchema,
   apiErrorWithAiSchema,
   courseEndSchema,

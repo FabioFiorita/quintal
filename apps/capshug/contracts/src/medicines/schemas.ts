@@ -66,7 +66,8 @@ export const localDue = z
   .describe("The due date and time on the person's wall clock, YYYY-MM-DDTHH:MM.");
 export const amount = z.number().overwrite(toThousandths).positive().max(limits.amount);
 export const stockCount = z.number().overwrite(toThousandths).min(0).max(limits.stock);
-const stockAdded = z.number().overwrite(toThousandths).positive().max(limits.stock);
+export const stockAdded = z.number().overwrite(toThousandths).positive().max(limits.stock);
+export const priceCents = z.int().min(0).max(limits.priceCents);
 const boxSize = stockAdded
   .nullable()
   .describe(
@@ -289,7 +290,7 @@ export const pauseMedicineSchema = z.object({
 });
 
 export const refillPrice = {
-  priceCents: z.int().min(0).max(limits.priceCents).nullable().optional(),
+  priceCents: priceCents.nullable().optional(),
   currency: z
     .string()
     .regex(/^[A-Z]{3}$/)

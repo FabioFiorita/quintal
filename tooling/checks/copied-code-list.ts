@@ -1,14 +1,15 @@
-interface AllowedPair {
+export interface AllowedPair {
   files: readonly [string, string];
   /** Lines of the pair's first file, in alphabetical order, that are also in the second. */
   lines: number;
+  reason: string;
 }
 
 /**
  * Files that share code on purpose: each one binds its product to shared code,
  * so there is nothing left to move. Keep this short.
  */
-export const copiesWithAReason: readonly (AllowedPair & { reason: string })[] = [
+export const copiesWithAReason: readonly AllowedPair[] = [
   {
     files: [
       "apps/capshug/mobile/src/integrations/startup.ts",
@@ -51,19 +52,5 @@ export const copiesWithAReason: readonly (AllowedPair & { reason: string })[] = 
     files: ["apps/capshug/site/src/pages/[page].md.ts", "apps/tastik/site/src/pages/[page].md.ts"],
     lines: 4,
     reason: "Astro makes a page only from a file in each site's own pages folder.",
-  },
-];
-
-/**
- * Copies that were here when the check arrived. Remove a pair by giving its code
- * one home. Never add one or raise its lines: the check asks for less as the copy shrinks.
- */
-export const copiesToRemove: readonly AllowedPair[] = [
-  {
-    files: [
-      "apps/capshug/mobile/src/features/edit-refill/screen.tsx",
-      "apps/capshug/mobile/src/features/refill/screen.tsx",
-    ],
-    lines: 8,
   },
 ];

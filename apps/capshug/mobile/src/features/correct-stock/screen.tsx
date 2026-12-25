@@ -4,7 +4,8 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { ActionScreen, MainAction, Text, NumberField, useLanguage } from "../../ui/index.ts";
-import { readNumber, writeNumber } from "../../ui/numbers.ts";
+import { writeNumber } from "../../ui/numbers.ts";
+import { readStock } from "../medicines/amounts.ts";
 import { WithMedicine } from "../medicines/with-medicine.tsx";
 import { changeAlert } from "../medicines/change-alert.ts";
 import { problemMessage } from "../medicines/problems.ts";
@@ -31,7 +32,7 @@ function CorrectStockForm({ medicine }: { medicine: Medicine }) {
     medicine.stock === null ? "" : writeNumber(Math.max(medicine.stock, 0), locale),
   );
   const [submitted, setSubmitted] = useState(false);
-  const amount = readNumber(count, locale);
+  const amount = readStock(count, locale);
 
   function save() {
     setSubmitted(true);
