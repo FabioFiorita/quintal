@@ -1,10 +1,8 @@
-import { escapeHtml, type EmailBrand } from "@quintal/email";
+import { escapeHtml, systemFont, type EmailBrand } from "@quintal/email";
 import type { Locale } from "@quintal/i18n/locales";
 import { phoneAppReach } from "../client/describe-device.ts";
 
 export type AccountPageBrand = EmailBrand & { darkAccent?: string };
-
-const font = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 
 const basePolicy = "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'";
 const framing = "form-action 'none'; frame-ancestors 'none'";
@@ -129,7 +127,7 @@ body {
   padding: 24px 16px;
   background: var(--canvas);
   color: var(--text);
-  font-family: ${font};
+  font-family: ${systemFont};
   -webkit-text-size-adjust: 100%;
 }
 main { width: 100%; max-width: 420px; text-align: center; }

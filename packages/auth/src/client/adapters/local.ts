@@ -1,19 +1,9 @@
 import { z } from "zod";
 import {
-  changeNameSchema,
-  changePasswordSchema,
-  credentialsSchema,
   displayNameSchema,
-  emailSchema,
-  idTokenSignInSchema,
-  passwordCheckSchema,
-  requestPasswordResetSchema,
-  resetPasswordSchema,
   signInMethods,
   signOutDeviceSchema,
-  socialSignInLinkSchema,
   thisDeviceFirst,
-  twoFactorCodeSchema,
   type ChangeName,
   type ChangePassword,
   type Credentials,
@@ -31,6 +21,7 @@ import {
   type TwoFactorCode,
   type TwoFactorSetup,
 } from "../../contracts/schemas.ts";
+import { accountInput } from "./account-input.ts";
 import { fromBase64Url, toBase64Url } from "../../contracts/base64-url.pure.ts";
 import type {
   AccountClient,
@@ -184,19 +175,7 @@ export function localAccount(
     throw product.failures.refused(status, { error: code });
   }
 
-  function twoFactorCode(input: TwoFactorCode) {
-    const parsed = twoFactorCodeSchema.safeParse(input);
-    if (!parsed.success) fail(400, "wrong_code");
-    return parsed.data.code.replace(/\s/g, "");
-  }
-
-  function credentials(input: Credentials) {
-    const email = emailSchema.safeParse(input.email);
-    if (!email.success) fail(400, "invalid_email");
-    const parsed = credentialsSchema.safeParse({ ...input, email: email.data });
-    if (!parsed.success) fail(400, "invalid_password");
-    return parsed.data;
-  }
+  const checked = accountInput(product.failures);
 
   const open = (email: string, password: string | null, verified = false) => {
     created += 1;
@@ -243,14 +222,10 @@ export function localAccount(
         : account.identities.some((identity) => identity.startsWith(`${method}:`)),
     );
   const browserSignIn = (input: SocialSignInLink) => {
-    const parsed = socialSignInLinkSchema.safeParse(input);
-    if (!parsed.success) fail(400, "sign_in_expired");
-    const link = new URL(`${product.origin}/local-sign-in/${parsed.data.provider}`);
+    const { provider } = checked.socialLink(input);
+    const link = new URL(`${product.origin}/local-sign-in/${provider}`);
     link.searchParams.set("state", newToken());
-    link.searchParams.set(
-      "redirect_uri",
-      `${product.origin}/api/auth/callback/${parsed.data.provider}`,
-    );
+    link.searchParams.set("redirect_uri", `${product.origin}/api/auth/callback/${provider}`);
     return link.href;
   };
   const sendVerification = (email: string) => {
@@ -281,7 +256,7 @@ export function localAccount(
     const methods: AccountClient = {
       async signUp(input: Credentials) {
         await runNext("signUp");
-        const { email, password } = credentials(input);
+        const { email, password } = checked.credentials(input);
         if (accounts.has(email)) fail(422, "email_taken");
         open(email, password);
         start(email);
@@ -290,7 +265,7 @@ export function localAccount(
       },
       async signIn(input: Credentials): Promise<SignInResult> {
         await runNext("signIn");
-        const { email, password } = credentials(input);
+        const { email, password } = checked.credentials(input);
         const account = accounts.get(email);
         if (!account || account.password !== password) fail(401, "wrong_email_or_password");
         if (account.twoFactor === "on") {
@@ -303,9 +278,7 @@ export function localAccount(
       },
       async signInWithIdToken(input: IdTokenSignIn) {
         await runNext("signInWithIdToken");
-        const parsed = idTokenSignInSchema.safeParse(input);
-        if (!parsed.success) fail(400, "sign_in_expired");
-        const { provider, idToken, name } = parsed.data;
+        const { provider, idToken, name } = checked.idToken(input);
         const claims = localIdTokenClaims(provider, idToken);
         if (!claims) fail(401, "sign_in_expired");
         const identity = `${provider}:${claims.subject}`;
@@ -332,19 +305,16 @@ export function localAccount(
       },
       async signInMethods() {
         await runNext("signInMethods");
-        const now = current();
-        if (!now) fail(401, "not_signed_in");
+        const now = signedInNow();
         return methodsOf(now.account);
       },
       async addSignInMethod(input: IdTokenSignIn) {
         await runNext("addSignInMethod");
-        const now = current();
-        if (!now) fail(401, "not_signed_in");
-        const parsed = idTokenSignInSchema.safeParse(input);
-        if (!parsed.success) fail(400, "sign_in_expired");
-        const claims = localIdTokenClaims(parsed.data.provider, parsed.data.idToken);
+        const now = signedInNow();
+        const { provider, idToken } = checked.idToken(input);
+        const claims = localIdTokenClaims(provider, idToken);
         if (!claims?.emailVerified) fail(401, "sign_in_expired");
-        const identity = `${parsed.data.provider}:${claims.subject}`;
+        const identity = `${provider}:${claims.subject}`;
         const holder = [...accounts.values()].find(({ identities }) =>
           identities.includes(identity),
         );
@@ -354,14 +324,14 @@ export function localAccount(
       },
       async addSignInMethodLink(input: SocialSignInLink) {
         await runNext("addSignInMethodLink");
-        if (!current()) fail(401, "not_signed_in");
+        signedInNow();
         return browserSignIn(input);
       },
       async verifyTwoFactor(input: TwoFactorCode) {
         await runNext("verifyTwoFactor");
         const account = challenged === null ? undefined : accounts.get(challenged);
         if (challenged === null || !account) fail(401, "sign_in_expired");
-        const code = twoFactorCode(input);
+        const code = checked.twoFactorCode(input);
         const backup = account.backupCodes.indexOf(code);
         if (code !== localAuthenticatorCode && backup === -1) fail(401, "wrong_code");
         if (backup !== -1) account.backupCodes.splice(backup, 1);
@@ -371,12 +341,8 @@ export function localAccount(
       },
       async setUpTwoFactor(input: PasswordCheck): Promise<TwoFactorSetup> {
         await runNext("setUpTwoFactor");
-        const now = current();
-        if (!now) fail(401, "not_signed_in");
-        const parsed = passwordCheckSchema.safeParse(input);
-        if (!parsed.success || parsed.data.password !== now.account.password) {
-          fail(400, "wrong_password");
-        }
+        const now = signedInNow();
+        if (checked.password(input) !== now.account.password) fail(400, "wrong_password");
         now.account.twoFactor = "pending";
         now.account.backupCodes = Array.from(
           { length: 10 },
@@ -390,9 +356,11 @@ export function localAccount(
       },
       async confirmTwoFactor(input: TwoFactorCode) {
         await runNext("confirmTwoFactor");
-        const now = current();
-        if (!now) fail(401, "not_signed_in");
-        if (now.account.twoFactor === "off" || twoFactorCode(input) !== localAuthenticatorCode) {
+        const now = signedInNow();
+        if (
+          now.account.twoFactor === "off" ||
+          checked.twoFactorCode(input) !== localAuthenticatorCode
+        ) {
           fail(401, "wrong_code");
         }
         now.account.twoFactor = "on";
@@ -400,64 +368,49 @@ export function localAccount(
       },
       async turnOffTwoFactor(input: PasswordCheck) {
         await runNext("turnOffTwoFactor");
-        const now = current();
-        if (!now) fail(401, "not_signed_in");
-        const parsed = passwordCheckSchema.safeParse(input);
-        if (!parsed.success || parsed.data.password !== now.account.password) {
-          fail(400, "wrong_password");
-        }
+        const now = signedInNow();
+        if (checked.password(input) !== now.account.password) fail(400, "wrong_password");
         now.account.twoFactor = "off";
         now.account.backupCodes = [];
       },
       async requestPasswordReset(input: RequestPasswordReset) {
         await runNext("requestPasswordReset");
-        const parsed = requestPasswordResetSchema.safeParse(input);
-        if (!parsed.success) fail(400, "invalid_email");
-        if (!accounts.has(parsed.data.email)) return;
+        const email = checked.resetEmail(input);
+        if (!accounts.has(email)) return;
         const token = newToken();
-        resets.set(token, parsed.data.email);
+        resets.set(token, email);
         send(
           "reset_password",
-          parsed.data.email,
+          email,
           `${product.origin}/api/auth/reset-password/${token}?callbackURL=${encodeURIComponent(product.resetPasswordPath)}`,
         );
       },
       async resetPassword(input: ResetPassword) {
         await runNext("resetPassword");
-        const parsed = resetPasswordSchema.safeParse(input);
-        if (!parsed.success)
-          fail(400, input.token === "" ? "invalid_reset_link" : "invalid_password");
-        const email = resets.get(parsed.data.token);
+        const { token, password } = checked.newPassword(input);
+        const email = resets.get(token);
         const account = email === undefined ? undefined : accounts.get(email);
         if (!account) fail(400, "invalid_reset_link");
-        resets.delete(parsed.data.token);
-        account.password = parsed.data.password;
+        resets.delete(token);
+        account.password = password;
         if (email !== undefined) endSessionsOf(email);
       },
       async resendVerification() {
         await runNext("resendVerification");
-        const now = current();
-        if (!now) fail(401, "not_signed_in");
+        const now = signedInNow();
         sendVerification(now.email);
       },
       async changePassword(input: ChangePassword) {
         await runNext("changePassword");
-        const now = current();
-        if (!now) fail(401, "not_signed_in");
-        const parsed = changePasswordSchema.safeParse(input);
-        if (!parsed.success) {
-          fail(400, input.currentPassword === "" ? "wrong_password" : "invalid_password");
-        }
-        if (parsed.data.currentPassword !== now.account.password) fail(400, "wrong_password");
-        now.account.password = parsed.data.newPassword;
+        const now = signedInNow();
+        const { currentPassword, newPassword } = checked.passwordChange(input);
+        if (currentPassword !== now.account.password) fail(400, "wrong_password");
+        now.account.password = newPassword;
       },
       async changeName(input: ChangeName) {
         await runNext("changeName");
-        const now = current();
-        if (!now) fail(401, "not_signed_in");
-        const parsed = changeNameSchema.safeParse(input);
-        if (!parsed.success) fail(400, "invalid_name");
-        now.account.name = parsed.data.name;
+        const now = signedInNow();
+        now.account.name = checked.name(input);
         return session(now);
       },
       async signOut() {
@@ -492,8 +445,7 @@ export function localAccount(
       },
       async deleteAccount() {
         await runNext("deleteAccount");
-        const now = current();
-        if (!now) fail(401, "not_signed_in");
+        const now = signedInNow();
         accounts.delete(now.email);
         endSessionsOf(now.email);
         signedIn = null;

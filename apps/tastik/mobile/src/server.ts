@@ -1,6 +1,5 @@
 import type { SessionStore } from "@quintal/auth/client";
 import { startPhoneClient } from "@quintal/auth/mobile/start-client";
-import { accountRecoveryPaths } from "@quintal/auth/contracts";
 import appVersion from "@tastik/contracts/app-version.json";
 import { appleAppIds } from "@tastik/contracts";
 import { createTastikClient, type TastikClient } from "@tastik/client";
@@ -20,7 +19,7 @@ export function startClient(language: string) {
     name: "Tastik",
     server: process.env.EXPO_PUBLIC_TASTIK_SERVER,
     version: appVersion.version,
-    recoveryPaths: accountRecoveryPaths,
+    openToOldVersions: [],
     connect: (server, phone) =>
       createTastikClient(server, {
         ...phone,

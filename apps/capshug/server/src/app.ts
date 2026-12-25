@@ -1,5 +1,5 @@
 import { OpenAPIHono } from "@hono/zod-openapi";
-import { appleAppIds, capshugRecoveryPaths } from "@capshug/contracts";
+import { appleAppIds, openToOldVersions } from "@capshug/contracts";
 import capshugAppVersion from "@capshug/contracts/app-version.json" with { type: "json" };
 import type { AppVersionFile } from "@quintal/api/contracts";
 import { apiDocument, serverApp } from "@quintal/server";
@@ -65,7 +65,7 @@ export function createApp({
   return serverApp(site, {
     appVersion,
     phoneApp: { appIds: appleAppIds },
-    openToOldVersions: capshugRecoveryPaths,
+    openToOldVersions,
   })
     .route("/", listPeopleRoute)
     .route("/", createPersonRoute)

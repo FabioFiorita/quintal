@@ -1,21 +1,11 @@
 import { z } from "zod";
 import {
   appOriginHeader,
-  changeNameSchema,
-  changePasswordSchema,
   deviceIdHeader,
-  credentialsSchema,
-  emailSchema,
-  idTokenSignInSchema,
-  passwordCheckSchema,
-  requestPasswordResetSchema,
-  resetPasswordSchema,
   signInMethods,
   signOutDeviceSchema,
   signedInDevicesSchema,
-  socialSignInLinkSchema,
   tokenSessionHeader,
-  twoFactorCodeSchema,
   twoFactorCookieHeader,
   type ChangeName,
   type ChangePassword,
@@ -34,8 +24,11 @@ import {
 } from "../../contracts/schemas.ts";
 import type { AccountClient, AccountFailureCode, AccountProduct } from "../account.ts";
 import type { SessionStore } from "../session-store.ts";
+import { accountInput } from "./account-input.ts";
 
-const betterAuthError = z.object({ code: z.string().optional() });
+const betterAuthError = z
+  .object({ code: z.string().catch(""), message: z.string().catch("") })
+  .catch({ code: "", message: "" });
 const betterAuthUser = z.object({
   id: z.string(),
   email: z.string(),
@@ -65,10 +58,11 @@ const accountErrors: Record<string, AccountFailureCode> = {
   INVALID_NAME: "invalid_name",
 };
 
-const emailHasPasswordAccount = z.object({
-  code: z.literal("OAUTH_LINK_ERROR"),
-  message: z.literal("account not linked"),
-});
+const addingErrors: Record<string, AccountFailureCode> = {
+  UNAUTHORIZED: "not_signed_in",
+  SOCIAL_ACCOUNT_ALREADY_LINKED: "sign_in_method_taken",
+};
+
 const socialSignInStarted = z.object({ url: z.url() });
 const linkedAccounts = z.array(z.object({ providerId: z.string() }));
 const methodOfProvider: Record<string, SignInMethod> = {
@@ -156,49 +150,48 @@ export function httpAccount({
   product,
 }: HttpAccountOptions): AccountClient {
   const { failures, afterVerificationPath } = product;
+  const checked = accountInput(failures);
   let pendingTwoFactor: string | null = null;
 
   function fail(status: number, code: AccountFailureCode): never {
     throw failures.refused(status, { error: code });
   }
 
-  function credentials(input: Credentials) {
-    const email = emailSchema.safeParse(input.email);
-    if (!email.success) fail(400, "invalid_email");
-    const parsed = credentialsSchema.safeParse({ ...input, email: email.data });
-    if (!parsed.success) fail(400, "invalid_password");
-    return parsed.data;
+  async function problemIn(response: Response) {
+    if (response.status === 429) fail(429, "too_many_requests");
+    return betterAuthError.parse(await response.json().catch(() => ({})));
   }
 
   async function refuse(response: Response, fallback: AccountFailureCode): Promise<never> {
-    if (response.status === 429) fail(429, "too_many_requests");
-    const body = betterAuthError.safeParse(await response.json().catch(() => ({})));
-    fail(response.status, accountErrors[body.data?.code ?? ""] ?? fallback);
+    const { code } = await problemIn(response);
+    fail(response.status, accountErrors[code] ?? fallback);
   }
 
   async function refuseAdding(response: Response): Promise<never> {
-    if (response.status === 429) fail(429, "too_many_requests");
-    const body = betterAuthError.safeParse(await response.json().catch(() => ({})));
-    const answers: Record<string, AccountFailureCode> = {
-      UNAUTHORIZED: "not_signed_in",
-      SOCIAL_ACCOUNT_ALREADY_LINKED: "sign_in_method_taken",
-    };
-    fail(response.status, answers[body.data?.code ?? ""] ?? "sign_in_expired");
+    const { code } = await problemIn(response);
+    fail(response.status, addingErrors[code] ?? "sign_in_expired");
+  }
+
+  async function refuseSocial(response: Response): Promise<never> {
+    const { code, message } = await problemIn(response);
+    const taken = code === "OAUTH_LINK_ERROR" && message === "account not linked";
+    fail(response.status, taken ? "email_taken" : "sign_in_expired");
+  }
+
+  function read<Schema extends z.ZodType>(
+    { status }: Response,
+    schema: Schema,
+    body: unknown,
+  ): z.output<Schema> {
+    const parsed = schema.safeParse(body);
+    if (!parsed.success) throw failures.malformed(status, parsed.error);
+    return parsed.data;
   }
 
   async function signInMethodsNow() {
     const response = await request(`${baseUrl}/api/auth/list-accounts`, {});
     if (!response.ok) await refuse(response, "not_signed_in");
-    const body = linkedAccounts.safeParse(await response.json());
-    if (!body.success) throw failures.malformed(response.status, body.error);
-    return methodsFrom(body.data);
-  }
-
-  async function refuseSocial(response: Response): Promise<never> {
-    if (response.status === 429) fail(429, "too_many_requests");
-    const body: unknown = await response.json().catch(() => ({}));
-    const taken = emailHasPasswordAccount.safeParse(body).success;
-    fail(response.status, taken ? "email_taken" : "sign_in_expired");
+    return methodsFrom(read(response, linkedAccounts, await response.json()));
   }
 
   const post = (path: string, body: unknown) =>
@@ -219,9 +212,7 @@ export function httpAccount({
 
   async function sessionFrom(response: Response, body: unknown) {
     await keepToken(response);
-    const parsed = z.object({ user: betterAuthUser }).safeParse(body);
-    if (!parsed.success) throw failures.malformed(response.status, parsed.error);
-    return asSession(parsed.data.user);
+    return asSession(read(response, z.object({ user: betterAuthUser }), body).user);
   }
 
   async function signedIn(response: Response, fallback: AccountFailureCode) {
@@ -232,14 +223,17 @@ export function httpAccount({
   async function session(signal?: AbortSignal) {
     const response = await request(`${baseUrl}/api/auth/get-session`, { signal });
     if (!response.ok) await refuse(response, "not_signed_in");
-    const body = betterAuthSession.safeParse(await response.json());
-    if (!body.success) throw failures.malformed(response.status, body.error);
-    return body.data && asSession(body.data.user);
+    const body = read(response, betterAuthSession, await response.json());
+    return body && asSession(body.user);
+  }
+
+  async function signedInSession() {
+    return (await session()) ?? fail(401, "not_signed_in");
   }
 
   return {
     async signUp(input: Credentials) {
-      const { email, password } = credentials(input);
+      const { email, password } = checked.credentials(input);
       return signedIn(
         await post("/sign-up/email", {
           email,
@@ -251,7 +245,7 @@ export function httpAccount({
       );
     },
     async signIn(input: Credentials): Promise<SignInResult> {
-      const { email, password } = credentials(input);
+      const { email, password } = checked.credentials(input);
       pendingTwoFactor = null;
       const response = await post("/sign-in/email", { email, password });
       if (!response.ok) await refuse(response, "wrong_email_or_password");
@@ -261,9 +255,7 @@ export function httpAccount({
       return { twoFactorRequired: true };
     },
     async signInWithIdToken(input: IdTokenSignIn) {
-      const parsed = idTokenSignInSchema.safeParse(input);
-      if (!parsed.success) fail(400, "sign_in_expired");
-      const { provider, idToken, nonce, authorizationCode, name } = parsed.data;
+      const { provider, idToken, nonce, authorizationCode, name } = checked.idToken(input);
       pendingTwoFactor = null;
       const response = await post("/sign-in/social", {
         provider,
@@ -279,24 +271,19 @@ export function httpAccount({
       return sessionFrom(response, await response.json());
     },
     async socialSignInLink(input: SocialSignInLink) {
-      const parsed = socialSignInLinkSchema.safeParse(input);
-      if (!parsed.success) fail(400, "sign_in_expired");
+      const { provider, returnTo, returnOnFailure } = checked.socialLink(input);
       const response = await post("/sign-in/social", {
-        provider: parsed.data.provider,
-        callbackURL: parsed.data.returnTo,
-        errorCallbackURL: parsed.data.returnOnFailure,
+        provider,
+        callbackURL: returnTo,
+        errorCallbackURL: returnOnFailure,
         disableRedirect: true,
       });
       if (!response.ok) await refuseSocial(response);
-      const body = socialSignInStarted.safeParse(await response.json());
-      if (!body.success) throw failures.malformed(response.status, body.error);
-      return body.data.url;
+      return read(response, socialSignInStarted, await response.json()).url;
     },
     signInMethods: signInMethodsNow,
     async addSignInMethod(input: IdTokenSignIn) {
-      const parsed = idTokenSignInSchema.safeParse(input);
-      if (!parsed.success) fail(400, "sign_in_expired");
-      const { provider, idToken, nonce, authorizationCode } = parsed.data;
+      const { provider, idToken, nonce, authorizationCode } = checked.idToken(input);
       const response = await post("/link-social", {
         provider,
         idToken: { token: idToken, nonce },
@@ -306,23 +293,18 @@ export function httpAccount({
       return signInMethodsNow();
     },
     async addSignInMethodLink(input: SocialSignInLink) {
-      const parsed = socialSignInLinkSchema.safeParse(input);
-      if (!parsed.success) fail(400, "sign_in_expired");
+      const { provider, returnTo, returnOnFailure } = checked.socialLink(input);
       const response = await post("/link-social", {
-        provider: parsed.data.provider,
-        callbackURL: parsed.data.returnTo,
-        errorCallbackURL: parsed.data.returnOnFailure,
+        provider,
+        callbackURL: returnTo,
+        errorCallbackURL: returnOnFailure,
         disableRedirect: true,
       });
       if (!response.ok) await refuseAdding(response);
-      const body = socialSignInStarted.safeParse(await response.json());
-      if (!body.success) throw failures.malformed(response.status, body.error);
-      return body.data.url;
+      return read(response, socialSignInStarted, await response.json()).url;
     },
     async verifyTwoFactor(input: TwoFactorCode) {
-      const parsed = twoFactorCodeSchema.safeParse(input);
-      if (!parsed.success) fail(400, "wrong_code");
-      const code = parsed.data.code.replace(/\s/g, "");
+      const code = checked.twoFactorCode(input);
       const path = backupCodePattern.test(code)
         ? "/two-factor/verify-backup-code"
         : "/two-factor/verify-totp";
@@ -331,71 +313,46 @@ export function httpAccount({
       return session;
     },
     async setUpTwoFactor(input: PasswordCheck): Promise<TwoFactorSetup> {
-      const parsed = passwordCheckSchema.safeParse(input);
-      if (!parsed.success) fail(400, "wrong_password");
-      const response = await post("/two-factor/enable", {
-        password: parsed.data.password,
-        issuer: product.name,
-      });
+      const password = checked.password(input);
+      const response = await post("/two-factor/enable", { password, issuer: product.name });
       if (!response.ok) await refuse(response, "wrong_password");
-      const body = twoFactorEnabled.safeParse(await response.json());
-      if (!body.success) throw failures.malformed(response.status, body.error);
-      return { authenticatorLink: body.data.totpURI, backupCodes: body.data.backupCodes };
+      const { totpURI, backupCodes } = read(response, twoFactorEnabled, await response.json());
+      return { authenticatorLink: totpURI, backupCodes };
     },
     async confirmTwoFactor(input: TwoFactorCode) {
-      const parsed = twoFactorCodeSchema.safeParse(input);
-      if (!parsed.success) fail(400, "wrong_code");
-      const response = await post("/two-factor/verify-totp", {
-        code: parsed.data.code.replace(/\s/g, ""),
-      });
+      const code = checked.twoFactorCode(input);
+      const response = await post("/two-factor/verify-totp", { code });
       await signedIn(response, "wrong_code");
-      const current = await session();
-      if (!current) fail(401, "not_signed_in");
-      return current;
+      return signedInSession();
     },
     async turnOffTwoFactor(input: PasswordCheck) {
-      const parsed = passwordCheckSchema.safeParse(input);
-      if (!parsed.success) fail(400, "wrong_password");
-      const response = await post("/two-factor/disable", { password: parsed.data.password });
+      const response = await post("/two-factor/disable", { password: checked.password(input) });
       if (!response.ok) await refuse(response, "wrong_password");
       await keepToken(response);
     },
     async requestPasswordReset(input: RequestPasswordReset) {
-      const parsed = requestPasswordResetSchema.safeParse(input);
-      if (!parsed.success) fail(400, "invalid_email");
       const response = await post("/request-password-reset", {
-        email: parsed.data.email,
+        email: checked.resetEmail(input),
         redirectTo: product.resetPasswordPath,
       });
       if (!response.ok) await refuse(response, "invalid_email");
     },
     async resetPassword(input: ResetPassword) {
-      const parsed = resetPasswordSchema.safeParse(input);
-      if (!parsed.success)
-        fail(400, input.token === "" ? "invalid_reset_link" : "invalid_password");
-      const response = await post("/reset-password", {
-        token: parsed.data.token,
-        newPassword: parsed.data.password,
-      });
+      const { token, password } = checked.newPassword(input);
+      const response = await post("/reset-password", { token, newPassword: password });
       if (!response.ok) await refuse(response, "invalid_reset_link");
     },
     async resendVerification() {
-      const current = await session();
-      if (!current) fail(401, "not_signed_in");
+      const { account } = await signedInSession();
       const response = await post("/send-verification-email", {
-        email: current.account.email,
+        email: account.email,
         callbackURL: afterVerificationPath,
       });
       if (!response.ok) await refuse(response, "not_signed_in");
     },
     async changePassword(input: ChangePassword) {
-      const parsed = changePasswordSchema.safeParse(input);
-      if (!parsed.success) {
-        fail(400, input.currentPassword === "" ? "wrong_password" : "invalid_password");
-      }
       const response = await post("/change-password", {
-        currentPassword: parsed.data.currentPassword,
-        newPassword: parsed.data.newPassword,
+        ...checked.passwordChange(input),
         revokeOtherSessions: false,
       });
       if (!response.ok) {
@@ -404,13 +361,9 @@ export function httpAccount({
       await keepToken(response);
     },
     async changeName(input: ChangeName) {
-      const parsed = changeNameSchema.safeParse(input);
-      if (!parsed.success) fail(400, "invalid_name");
-      const response = await post("/update-user", { name: parsed.data.name });
+      const response = await post("/update-user", { name: checked.name(input) });
       if (!response.ok) await refuse(response, "not_signed_in");
-      const current = await session();
-      if (!current) fail(401, "not_signed_in");
-      return current;
+      return signedInSession();
     },
     async signOut() {
       try {
@@ -422,9 +375,7 @@ export function httpAccount({
     async signedInDevices() {
       const response = await request(`${baseUrl}/api/auth/signed-in-devices`, {});
       if (!response.ok) await refuse(response, "not_signed_in");
-      const body = signedInDevicesSchema.safeParse(await response.json());
-      if (!body.success) throw failures.malformed(response.status, body.error);
-      return body.data;
+      return read(response, signedInDevicesSchema, await response.json());
     },
     async signOutDevice(input: SignOutDevice) {
       const parsed = signOutDeviceSchema.safeParse(input);

@@ -15,7 +15,6 @@
   "dependencies": {
     "@quintal/ai": "workspace:*",
     "@quintal/api": "workspace:*",
-    "@quintal/auth": "workspace:*",
     "@quintal/i18n": "workspace:*",
     "@quintal/subscriptions": "workspace:*",
     "zod": "catalog:"

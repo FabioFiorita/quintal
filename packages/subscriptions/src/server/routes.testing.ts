@@ -107,6 +107,22 @@ export function testSubscriptionRoutes(create: () => Promise<Server>) {
       expect(server.store.checks).toBe(2);
     });
 
+    test("asking the store is for the signed-in person, and every time counts towards their limit", async () => {
+      await account("ana");
+      server.store.subscribe("ana");
+      for (const path of ["/api/subscription", "/api/subscription/management"]) {
+        const ask = async (changes = {}) =>
+          (await server.fetchWith(changes, path, { headers: { [appVersionHeader]: "99.0.0" } }))
+            .status;
+        const ana = { accountId: async () => "ana" };
+        server.blocked.changes = false;
+        expect(await ask(), path).toBe(401);
+        expect(await ask(ana), path).toBe(200);
+        server.blocked.changes = true;
+        expect(await ask(ana), path).toBe(429);
+      }
+    });
+
     test("requests a retry during an outage without overwriting access", async () => {
       await account("ana");
       const store = subscriptionStore(server.db);

@@ -393,20 +393,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
   },
   {
     files: [
-      "packages/auth/src/client/adapters/http.ts",
-      "packages/auth/src/client/adapters/local.ts",
-    ],
-    lines: 7,
-  },
-  {
-    files: [
-      "packages/auth/src/client/adapters/local.ts",
-      "packages/auth/src/client/adapters/local.ts",
-    ],
-    lines: 6,
-  },
-  {
-    files: [
       "apps/capshug/server/src/integrations/d1/store.ts",
       "apps/capshug/server/src/integrations/push/expo.ts",
     ],
@@ -421,22 +407,8 @@ export const copiesToRemove: readonly AllowedPair[] = [
   },
   {
     files: [
-      "packages/subscriptions/src/server/routes/get-subscription-management.ts",
-      "packages/subscriptions/src/server/routes/get-subscription.ts",
-    ],
-    lines: 5,
-  },
-  {
-    files: [
       "apps/capshug/server/src/features/medicines/occurrences.pure.ts",
       "apps/capshug/site/src/features/try-a-schedule/schedule.ts",
-    ],
-    lines: 4,
-  },
-  {
-    files: [
-      "packages/auth/src/client/adapters/http.ts",
-      "packages/auth/src/client/adapters/http.ts",
     ],
     lines: 4,
   },

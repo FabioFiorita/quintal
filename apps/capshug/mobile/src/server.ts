@@ -1,7 +1,7 @@
 import type { SessionStore } from "@quintal/auth/client";
 import { startPhoneClient } from "@quintal/auth/mobile/start-client";
 import appVersion from "@capshug/contracts/app-version.json";
-import { capshugRecoveryPaths } from "@capshug/contracts";
+import { openToOldVersions } from "@capshug/contracts";
 import { createCapshugClient, type CapshugClient } from "@capshug/client";
 import { appleSharedSession } from "@quintal/apple/mobile";
 import { getCalendars } from "expo-localization";
@@ -29,7 +29,7 @@ export function startClient(deviceId: () => Promise<string>, language: string) {
     name: "Capshug",
     server: process.env.EXPO_PUBLIC_CAPSHUG_SERVER,
     version: appVersion.version,
-    recoveryPaths: capshugRecoveryPaths,
+    openToOldVersions,
     connect: (server, phone) =>
       createCapshugClient(server, {
         ...phone,
