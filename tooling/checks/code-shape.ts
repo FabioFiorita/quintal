@@ -1,3 +1,4 @@
+import type { ArrowFunctionExpression, Function } from "oxc-parser";
 import { walk, withoutTypeWrappers, type Node, type ParsedFile } from "./syntax.ts";
 
 const smallestFunction = 20;
@@ -37,12 +38,7 @@ const leftOut = new Set([
 
 const withoutProduct = (text: string) => text.replace(/tastik|capshug/gi, "product");
 
-type FunctionNode = Extract<
-  Node,
-  { type: "FunctionDeclaration" | "FunctionExpression" | "ArrowFunctionExpression" }
->;
-
-export const isFunction = (node: Node): node is FunctionNode =>
+export const isFunction = (node: Node): node is Function | ArrowFunctionExpression =>
   node.type === "FunctionDeclaration" ||
   node.type === "FunctionExpression" ||
   node.type === "ArrowFunctionExpression";
