@@ -5,6 +5,7 @@ import { useMedicines, usePeople } from "@capshug/client";
 import { useRouter } from "expo-router";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { LinkRow, Rows, useLanguage } from "../../ui/index.ts";
+import { useAccountAiChoice } from "../ai-add/notice.ts";
 import { ImportSection } from "../import/screen.tsx";
 import { useManageSubscription } from "../paywall/manage-subscription.ts";
 import { useNotificationPermission } from "../reminders/permission.ts";
@@ -14,7 +15,8 @@ import { useSettingsApp } from "./app.ts";
 export function SettingsHome() {
   const { t } = useLanguage();
   const router = useRouter();
-  const { devTools, importDevTools, aiChoice } = useIntegrations();
+  const { devTools, importDevTools } = useIntegrations();
+  const aiChoice = useAccountAiChoice();
   return (
     <SettingsScreen
       app={useSettingsApp()}

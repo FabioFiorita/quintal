@@ -1,6 +1,6 @@
 import { TastikApiError, useEditConflict, useList, useUpdateItem } from "@tastik/client";
 import { itemKinds, stages, type Item, type ListKind, type Tag } from "@tastik/contracts";
-import type { Translate } from "@tastik/i18n";
+import type { TranslationKey } from "@tastik/i18n";
 import { Stack, useRouter } from "expo-router";
 import { useState, type ReactNode } from "react";
 import { View } from "react-native";
@@ -11,6 +11,7 @@ import {
   HeaderActions,
   Loading,
   MainAction,
+  NumberField,
   Text,
   TextField,
   useLanguage,
@@ -22,11 +23,6 @@ import { ItemAttachments } from "./attachments.tsx";
 import { TagField } from "../tags/tag-field.tsx";
 import { changeProblem } from "../lists/problems.ts";
 import { draftFields, draftOf, type DraftProblem, type ItemDraft } from "./draft.ts";
-
-interface Problem {
-  readonly field: DraftProblem | "save";
-  readonly message: string;
-}
 
 export function EditItemScreen({ listId, itemId }: { listId: string; itemId: string }) {
   const { t } = useLanguage();
@@ -49,25 +45,13 @@ export function EditItemScreen({ listId, itemId }: { listId: string; itemId: str
   return <EditItemForm item={item} listKind={list.data.kind} tags={list.data.tags} />;
 }
 
-function draftProblem(t: Translate, field: DraftProblem): Problem {
-  switch (field) {
-    case "name":
-      return { field, message: t("lists.invalidName") };
-    case "url":
-      return { field, message: t("editItem.invalidUrl") };
-    case "number":
-      return { field, message: t("error.invalidNumber") };
-  }
-}
-
-function saveMessage(problem: Problem | undefined) {
-  return problem?.field === "save" ? problem.message : undefined;
-}
-
-function saveProblem(t: Translate, error: unknown): Problem | undefined {
-  const message = changeProblem(t, error);
-  return message === undefined ? undefined : { field: "save", message };
-}
+const problemKeys = {
+  name: "lists.invalidName",
+  url: "editItem.invalidUrl",
+  count: "error.invalidNumber",
+  step: "error.invalidNumber",
+  amount: "error.invalidNumber",
+} as const satisfies Record<DraftProblem, TranslationKey>;
 
 function SideBySide({ children }: { children: readonly [ReactNode, ReactNode] }) {
   const wide = useWideScreen();
@@ -92,13 +76,12 @@ function ItemFields({
   tags: readonly Tag[];
   draft: ItemDraft;
   listKind: ListKind;
-  problem?: Problem;
+  problem?: DraftProblem;
   onChange: (draft: ItemDraft) => void;
 }) {
   const { t } = useLanguage();
   const set = (changes: Partial<ItemDraft>) => onChange({ ...draft, ...changes });
-  const errorFor = (field: DraftProblem) =>
-    problem?.field === field ? problem.message : undefined;
+  const errorFor = (field: DraftProblem) => (problem === field ? t(problemKeys[field]) : undefined);
   return (
     <>
       <TextField
@@ -121,35 +104,34 @@ function ItemFields({
       ) : null}
       {draft.kind === "stepper" ? (
         <SideBySide>
-          <TextField
+          <NumberField
             label={t("editItem.count")}
             value={draft.count}
             onChange={(count) => set({ count })}
-            keyboard="decimal"
+            error={errorFor("count")}
           />
-          <TextField
+          <NumberField
             label={t("editItem.step")}
             value={draft.step}
             onChange={(step) => set({ step })}
-            keyboard="decimal"
-            error={errorFor("number")}
+            error={errorFor("step")}
           />
         </SideBySide>
       ) : null}
       {draft.kind === "calculator" ? (
         <SideBySide>
-          <TextField
+          <NumberField
             label={t("list.amountField")}
             value={draft.amount}
             onChange={(amount) => set({ amount })}
-            keyboard="decimal"
+            signed
+            error={errorFor("amount")}
           />
-          <TextField
+          <NumberField
             label={t("editItem.count")}
             value={draft.count}
             onChange={(count) => set({ count })}
-            keyboard="decimal"
-            error={errorFor("number")}
+            error={errorFor("count")}
           />
         </SideBySide>
       ) : null}
@@ -232,8 +214,9 @@ function ItemEditor({
   const [draft, setDraft] = useState(() => draftOf(item, locale));
   const changed = useChanged(draft);
   const [original] = useState(item);
-  const [problem, setProblem] = useState<Problem>();
+  const [saveProblem, setSaveProblem] = useState<string>();
   const [failedSaves, setFailedSaves] = useState(0);
+  const fields = draftFields(draft, locale);
   const allowLeaving = useDiscardChanges(changed && !updateItem.isPending);
   const menu = useItemMenu(item, { onDelete: close });
 
@@ -242,18 +225,12 @@ function ItemEditor({
     router.back();
   }
 
-  function refuse(found: Problem) {
-    setProblem(found);
-    setFailedSaves(failedSaves + 1);
-  }
-
   function save() {
-    const fields = draftFields(draft);
+    setSaveProblem(undefined);
     if (typeof fields === "string") {
-      refuse(draftProblem(t, fields));
+      setFailedSaves(failedSaves + 1);
       return;
     }
-    setProblem(undefined);
     const { kind, count, stage, ...rest } = fields;
     const changedKind = kind !== original.kind;
     updateItem.mutate(
@@ -275,7 +252,7 @@ function ItemEditor({
             onChangedElsewhere();
             return;
           }
-          setProblem(saveProblem(t, error));
+          setSaveProblem(changeProblem(t, error));
         },
       },
     );
@@ -291,7 +268,7 @@ function ItemEditor({
           tags={tags}
           draft={draft}
           listKind={listKind}
-          problem={problem}
+          problem={failedSaves > 0 && typeof fields === "string" ? fields : undefined}
           onChange={setDraft}
         />
         <ItemAttachments listId={item.listId} itemId={item.id} />
@@ -299,7 +276,7 @@ function ItemEditor({
           label={t("list.save")}
           onPress={save}
           loading={updateItem.isPending}
-          problem={saveMessage(problem)}
+          problem={saveProblem}
         />
       </ActionScreen>
     </>

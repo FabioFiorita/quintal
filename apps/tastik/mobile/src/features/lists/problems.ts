@@ -1,5 +1,5 @@
 import { TastikApiError, TastikOfflineError } from "@tastik/client";
-import { limits, nameSchema, type ApiErrorCode } from "@tastik/contracts";
+import { nameSchema, type ApiErrorCode } from "@tastik/contracts";
 import { resetDays, type Locale, type Translate, type TranslationKey } from "@tastik/i18n";
 
 const messages = {
@@ -82,22 +82,4 @@ export function aiProblemMessage(
 export function validName(value: string): string | undefined {
   const parsed = nameSchema.safeParse(value);
   return parsed.success ? parsed.data : undefined;
-}
-
-export function parseAmount(value: string): number | undefined {
-  const text = value.trim().replace(/−/g, "-").replace(/\s/g, "").replace(",", ".");
-  if (!/^[-+]?\d*\.?\d+$/.test(text)) return undefined;
-  const amount = Number(text);
-  return Math.abs(amount) <= limits.amount ? amount : undefined;
-}
-
-export function parseQuantity(
-  value: string,
-  { min, max, aboveZero = false }: { min: number; max: number; aboveZero?: boolean },
-): number | undefined {
-  const text = value.trim().replace(",", ".");
-  if (!/^\d*\.?\d+$/.test(text)) return undefined;
-  const number = Math.round(Number(text) * 1000) / 1000;
-  if (aboveZero && number <= 0) return undefined;
-  return number >= min && number <= max ? number : undefined;
 }

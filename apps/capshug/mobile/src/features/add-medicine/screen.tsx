@@ -25,7 +25,7 @@ export function AddMedicineScreen() {
   const offline = useIsOffline();
   const { saving, problem: saveProblem, save: saveMedicines, clearProblem } = useSaveMedicines();
   const [medicineId] = useState(newId);
-  const [draft, setDraft] = useState(() => newMedicineDraft(newId(), newId(), today));
+  const [draft, setDraft] = useState(() => newMedicineDraft(newId(), newId(), today, locale));
   const [failedSaves, setFailedSaves] = useState(0);
   const [picked, setPicked] = useState<CatalogMedicine | null>(null);
   const checked = createInput(draft, medicineId, today);

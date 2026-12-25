@@ -14,6 +14,7 @@ import {
   MultiChoice,
   SwitchRow,
   Text,
+  NumberField,
   TextField,
   TimeField,
   useLanguage,
@@ -74,12 +75,11 @@ export function DoseRows({
               />
             </View>
             <View className="flex-1">
-              <TextField
+              <NumberField
                 label={t("schedule.doseNumber", { number: row + 1 })}
                 hideLabel
                 value={dose.amount}
                 onChange={(amount) => change(row, { amount })}
-                keyboard="decimal"
                 error={problem(fieldOf.dose(index, row))}
               />
             </View>
@@ -168,13 +168,12 @@ export function IntervalFields({
             />
           </View>
           <View className="flex-1">
-            <TextField
+            <NumberField
               label={doseLabel(t, unit)}
               value={first.amount}
               onChange={(amount) =>
                 onChange({ times: [{ ...first, amount }, ...schedule.times.slice(1)] })
               }
-              keyboard="decimal"
               error={problem(fieldOf.dose(number - 1, 0))}
             />
           </View>

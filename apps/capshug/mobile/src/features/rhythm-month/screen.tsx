@@ -1,3 +1,4 @@
+import { useAccountAiChoice } from "../ai-add/notice.ts";
 import { useTrackingAccess } from "../paywall/gate.ts";
 import { useAiChoice } from "@quintal/ai/client";
 import { useRhythmMonth, useWriteMonth } from "@capshug/client";
@@ -5,7 +6,6 @@ import type { RhythmMonth } from "@capshug/contracts";
 import { Stack } from "expo-router";
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
-import { useIntegrations } from "../../integrations/provider.ts";
 import {
   ErrorState,
   Loading,
@@ -40,8 +40,7 @@ export function RhythmMonthScreen({ month }: { month: string }) {
 
 function useWritten(summary: RhythmMonth) {
   const { locale } = useLanguage();
-  const { aiChoice } = useIntegrations();
-  const choice = useAiChoice(aiChoice);
+  const choice = useAiChoice(useAccountAiChoice());
   const write = useWriteMonth();
   const { canWriteSummary } = useTrackingAccess();
   const unwritten =

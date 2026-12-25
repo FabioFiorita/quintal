@@ -175,7 +175,7 @@ New customers need a subscription. The yearly plan offers a free week to eligibl
 
 ### ADD-4 Several medicines at once
 
-- Does: A prescription photo or a message that names several medicines gives one draft per medicine. After a photo the user confirms them one by one or all together. The chat shows a card for each, with Edit and a way to remove it, and one button confirms the rest; it doesn't ask how many are left.
+- Does: A prescription photo or a message that names several medicines gives one draft per medicine. After a photo the user confirms them one by one or all together. A complete one is closed and says its strength, amount, days, times, breaks and last day, as the chat's cards do. The chat shows a card for each, with Edit and a way to remove it, and one button confirms the rest; it doesn't ask how many are left.
 - Surfaces: ios, server
 - Check: phone: a three-medicine prescription fixture → three drafts → Confirm all → three medicines with their times. In the chat, a message with three → three cards → remove one → Confirm both → two medicines.
 
@@ -580,7 +580,7 @@ New customers need a subscription. The yearly plan offers a free week to eligibl
 
 ### STK-4 Refill
 
-- Does: Quantity added, purchase date, and an optional price. The quantity starts at one box. The price is opt-in and offers the last price paid. A refill leaves the box size as it is.
+- Does: Quantity added, purchase date, and an optional price. The quantity starts at one box. The price is opt-in and offers the last price paid. A refill leaves the box size as it is. Here and in every other amount, a number that can mean two things, such as "1,000", asks which one before it saves.
 - Surfaces: ios, server
 - Check: phone: Refill +30 with R$ 24,90 → stock +30; the next refill offers R$ 24,90. A box of 30 with 14 left → Refill offers 30 → Add to stock → 44.
   - server: a box of 30 with 14 left, refill 30 → stock 44, and the box is still 30.
@@ -908,7 +908,7 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 
 ### SET-6 Privacy policy and terms
 
-- Does: A short policy that says what is kept, how AI is used and which companies help run Capshug, each linked to its own privacy page. The phone shows the same policy and terms as the website. Before the first AI use on a device, Capshug asks to allow AI features: it says the photo or the messages, with the details of the medicine being filled in, go to a third-party AI service, as do medicine names and dose statistics for rhythm chapters and monthly summaries, and links to the policy; Not now sends nothing, Allow goes ahead and isn't asked again. AI features in Settings → Preferences turns AI off, so Add medicine opens straight on the form, and turning it back on asks again. Capshug discards photos after reading them. Analytics never carry medicine names.
+- Does: A short policy that says what is kept, how AI is used and which companies help run Capshug, each linked to its own privacy page. The phone shows the same policy and terms as the website. Before an account's first AI use on a device, Capshug asks to allow AI features: it says the photo or the messages, with the details of the medicine being filled in, go to a third-party AI service, as do medicine names and dose statistics for rhythm chapters and monthly summaries, and links to the policy; Not now sends nothing, Allow goes ahead and isn't asked again. Each account answers for itself, so the next person to sign in on the phone is asked before their medicine names go anywhere. AI features in Settings → Preferences turns AI off, so Add medicine opens straight on the form, and turning it back on asks again. Capshug discards photos after reading them. Analytics never carry medicine names.
 - Surfaces: ios
 - Check: phone: open both pages in English and Portuguese → they mention what is kept, the AI service and analytics, and each company's name opens its privacy page. With nothing allowed, sending the first chat message → the question; Not now → no AI request and the text stays; Allow → the message is read and the next one doesn't ask. AI features off → `+` opens the form; on again → the three ways return and the next AI add asks.
 

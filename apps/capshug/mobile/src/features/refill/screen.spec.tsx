@@ -42,6 +42,22 @@ describe("Capshug's Refill screen", () => {
       .toMatchObject({ stock: 35, lastPrice: { priceCents: 1250, currency: "USD" } });
   });
 
+  test("STK-4: asks which number 1,000 is, and adds a thousand when that is the answer", async () => {
+    const { client } = await show(<RefillScreen medicineId={medicineId} />, {
+      before: (client) => addMetformina(client, medicineId),
+    });
+    const quantity = page.getByRole("textbox", { name: "How many did you buy?" });
+    const save = page.getByRole("button", { name: "Add to stock" });
+    await quantity.fill("1,000");
+    await save.click();
+    await expect.element(page.getByText("Did you mean 1,000 or 1?")).toBeVisible();
+    await page.getByRole("button", { name: "1,000" }).click();
+    await expect.element(quantity).toHaveValue("1000");
+    await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+    await save.click();
+    await expect.poll(async () => (await client.listMedicines())[0]).toMatchObject({ stock: 1005 });
+  });
+
   test("STK-4: offers one box, so a box of 30 adds 30 with one tap", async () => {
     const { client } = await show(<RefillScreen medicineId={medicineId} />, {
       before: (client) =>

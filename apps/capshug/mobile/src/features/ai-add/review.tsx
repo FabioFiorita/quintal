@@ -8,17 +8,18 @@ import {
   IconButton,
   MainAction,
   Text,
-  useClock,
   useLanguage,
   useShowProblems,
   useToday,
 } from "../../ui/index.ts";
-import type { NewMedicineDraft, ScheduleDraft } from "../medicine-form/draft.ts";
+import type { NewMedicineDraft } from "../medicine-form/draft.ts";
 import { NewMedicineFields } from "../medicine-form/fields.tsx";
 import { problemText } from "../medicine-form/problems.ts";
+import { shortFacts } from "./chat-wording.ts";
 import { reviewedInput, type Review, type ReviewedMedicine } from "./drafts.ts";
 import { useAddMedicineFlow } from "./flow.tsx";
 import { useSaveMedicines } from "./save.ts";
+import { useFacts } from "./use-facts.ts";
 
 export function DraftReview({
   review,
@@ -91,24 +92,6 @@ function titleOf(t: Translate, draft: NewMedicineDraft, number: number) {
   return draft.name.trim() || t("aiAdd.untitled", { number });
 }
 
-function useSummary() {
-  const { t } = useLanguage();
-  const clock = useClock();
-  function scheduleText(schedule: ScheduleDraft) {
-    const times = schedule.times.flatMap(({ time }) =>
-      time === null ? [] : [clock.writeTime(time)],
-    );
-    const [first] = times;
-    if (schedule.kind === "times" || first === undefined) return times.join(", ");
-    const hours = Number(schedule.everyHours);
-    return hours === 1
-      ? t("reportPdf.intervalOne", { first })
-      : t("reportPdf.intervalMany", { hours, first });
-  }
-  return (draft: NewMedicineDraft) =>
-    [draft.strength.trim(), ...draft.schedules.map(scheduleText)].filter(Boolean);
-}
-
 function ReviewedFields({
   medicine,
   number,
@@ -133,7 +116,7 @@ function ReviewedFields({
   const { t, locale } = useLanguage();
   const newId = useNewId();
   const today = useToday();
-  const summary = useSummary();
+  const facts = useFacts();
   const checked = reviewedInput(medicine, today);
   const problem = problemText(t, locale, marked && !checked.ok ? checked.problems : {});
   const title = titleOf(t, medicine.draft, number);
@@ -166,7 +149,7 @@ function ReviewedFields({
           <View className="gap-1">
             {heading}
             <View className="gap-0.5">
-              <Facts facts={summary(medicine.draft)} />
+              <Facts facts={shortFacts(t, facts(medicine))} />
             </View>
           </View>
           <Button

@@ -484,6 +484,7 @@ export default {
   "editItem.count": "Count",
   "editItem.step": "Step",
   "error.invalidNumber": "Enter a number.",
+  "error.whichNumber": "Did you mean {{one}} or {{other}}?",
   "error.notFound": "You don't have this list anymore.",
   "error.itemNotFound": "This item was deleted.",
   "error.notSignedIn": "Sign in to see your lists.",

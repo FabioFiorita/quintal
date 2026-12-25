@@ -42,6 +42,7 @@ export default {
   "update.appStore": "Open the App Store",
   "update.cannotOpen": "Open the App Store app and search for Capshug.",
   "app.unexpectedError": "Something went wrong.",
+  "app.whichNumber": "Did you mean {{one}} or {{other}}?",
   "picker.chooseDate": "Choose a date",
   "picker.done": "Done",
   "picker.close": "Close",

@@ -106,7 +106,7 @@ export function FirstRunProvider({
   const [personId] = useState(() => kept?.person?.id ?? newId());
   const [person, setPerson] = useState<Owner>(() => (kept ? (kept.person ?? null) : undefined));
   const [draft, setDraft] = useState(() =>
-    kept ? newMedicineDraftOf(kept, locale) : newMedicineDraft(newId(), newId(), today),
+    kept ? newMedicineDraftOf(kept, locale) : newMedicineDraft(newId(), newId(), today, locale),
   );
   const [picked, setPicked] = useState(() => catalogMatchOf(kept));
   const [taken, setTaken] = useState(false);

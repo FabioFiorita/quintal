@@ -2,12 +2,14 @@ import {
   isLink,
   limits,
   newItemDefaults,
+  updateItemSchema,
   type Item,
   type ItemKind,
   type Stage,
 } from "@tastik/contracts";
 import { amountInput, type Locale } from "@tastik/i18n";
-import { parseAmount, parseQuantity, validName } from "../lists/problems.ts";
+import { readNumber, writeNumber } from "../../ui/numbers.ts";
+import { validName } from "../lists/problems.ts";
 
 export interface ItemDraft {
   readonly name: string;
@@ -33,16 +35,16 @@ export interface DraftFields {
   readonly stage?: Stage;
 }
 
-export type DraftProblem = "name" | "number" | "url";
+export type DraftProblem = "name" | "count" | "step" | "amount" | "url";
 
-export function draftOf(item: Item, locale?: Locale): ItemDraft {
+export function draftOf(item: Item, locale: Locale): ItemDraft {
   return {
     name: item.name,
     notes: item.notes,
     url: item.url ?? "",
     kind: item.kind,
-    count: String("count" in item ? item.count : newItemDefaults.stepper.count),
-    step: String(item.kind === "stepper" ? item.step : newItemDefaults.stepper.step),
+    count: writeNumber("count" in item ? item.count : newItemDefaults.stepper.count, locale),
+    step: writeNumber(item.kind === "stepper" ? item.step : newItemDefaults.stepper.step, locale),
     amount:
       item.kind === "calculator"
         ? amountInput(item.amount, locale)
@@ -63,7 +65,12 @@ export function linkHost(url: string): string {
   return URL.canParse(url) ? new URL(url).host.replace(/^www\./, "") : url;
 }
 
-export function draftFields(draft: ItemDraft): DraftFields | DraftProblem {
+function numberIn(field: "count" | "step" | "amount", text: string, locale: Locale) {
+  const typed = readNumber(text, locale, { signed: field === "amount" });
+  return updateItemSchema.shape[field].safeParse(typed).data;
+}
+
+export function draftFields(draft: ItemDraft, locale: Locale): DraftFields | DraftProblem {
   const name = validName(draft.name);
   if (!name) return "name";
   const url = parseLink(draft.url);
@@ -77,15 +84,17 @@ export function draftFields(draft: ItemDraft): DraftFields | DraftProblem {
   };
   switch (draft.kind) {
     case "stepper": {
-      const count = parseQuantity(draft.count, { min: 0, max: limits.count });
-      const step = parseQuantity(draft.step, { min: 0, max: limits.step, aboveZero: true });
-      if (count === undefined || step === undefined) return "number";
+      const count = numberIn("count", draft.count, locale);
+      const step = numberIn("step", draft.step, locale);
+      if (count === undefined) return "count";
+      if (step === undefined) return "step";
       return { ...base, count, step };
     }
     case "calculator": {
-      const amount = parseAmount(draft.amount);
-      const count = parseQuantity(draft.count, { min: 0, max: limits.count });
-      if (amount === undefined || count === undefined) return "number";
+      const amount = numberIn("amount", draft.amount, locale);
+      const count = numberIn("count", draft.count, locale);
+      if (amount === undefined) return "amount";
+      if (count === undefined) return "count";
       return { ...base, amount, count };
     }
     case "kanban":

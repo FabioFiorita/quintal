@@ -30,7 +30,7 @@ function localClient() {
 }
 
 function draft(changes: Partial<NewMedicineDraft> = {}): NewMedicineDraft {
-  return { ...newMedicineDraft("s1", "t1", today), name: "Losartana", ...changes };
+  return { ...newMedicineDraft("s1", "t1", today, "en"), name: "Losartana", ...changes };
 }
 
 function schedule(changes: Partial<ScheduleDraft>): ScheduleDraft {
@@ -212,7 +212,7 @@ describe("PPL-2: the last day of someone in another time zone", () => {
         ...checked.input,
         schedules: [{ id, kind: "as_needed", startsOn: today }],
       });
-      expect(courseEndInput(courseEnd, medicine, today, timeZone)).toMatchObject({
+      expect(courseEndInput(courseEnd, medicine, today, "en", timeZone)).toMatchObject({
         input: { courseEndsAt: endsAt },
       });
     },
@@ -486,11 +486,11 @@ describe("editing a medicine", () => {
     });
     const end = courseEndDraftOf(made, "en");
     expect(end).toEqual({ lastDay: "2026-12-10", stopAt: "0" });
-    expect(courseEndInput(end, made, today)).toEqual({
+    expect(courseEndInput(end, made, today, "en")).toEqual({
       ok: true,
       input: { courseEndsAt: made.courseEndsAt, courseEndsAtStock: 0 },
     });
-    expect(courseEndInput({ lastDay: null, stopAt: "" }, made, today)).toEqual({
+    expect(courseEndInput({ lastDay: null, stopAt: "" }, made, today, "en")).toEqual({
       ok: true,
       input: { courseEndsAt: null, courseEndsAtStock: null },
     });

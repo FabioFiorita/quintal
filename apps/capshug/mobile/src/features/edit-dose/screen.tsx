@@ -24,7 +24,7 @@ import {
   MainAction,
   OfflineNote,
   Text,
-  TextField,
+  NumberField,
   TimeField,
   useClock,
   useLanguage,
@@ -33,8 +33,8 @@ import {
   detailList,
 } from "../../ui/index.ts";
 import { localDate, writeDay } from "../../ui/dates.ts";
+import { readNumber, writeNumber } from "../../ui/numbers.ts";
 import { loadProblem, problemMessage } from "../history/problems.ts";
-import { amountField, readAmount } from "../medicines/amounts.ts";
 import { doseLabel } from "../medicines/wording.ts";
 import { doseFacts, dueTime } from "../today/wording.ts";
 import { useNamedMedicines, useOtherPerson } from "../people/people.ts";
@@ -118,7 +118,6 @@ function RecordedDose({ date, doseId }: { date: string; doseId: string }) {
 
 interface Problems {
   time?: string;
-  amount?: string;
   save?: string;
 }
 
@@ -148,20 +147,21 @@ function EditDoseForm({
   const [status, setStatus] = useState<StatusChoice>(started.status);
   const [date, setDate] = useState(started.date);
   const [time, setTime] = useState(started.time);
-  const [amount, setAmount] = useState(() => amountField(dose.amount, locale));
+  const [amount, setAmount] = useState(() => writeNumber(dose.amount, locale));
   const [problems, setProblems] = useState<Problems>({});
   const [failedSaves, setFailedSaves] = useState(0);
   const choices = statusChoices(dose, now);
   const other = useOtherPerson(medicine.personId);
   const scheduled = dose.source === "schedule";
+  const taken = status === "taken";
+  const typed = readNumber(amount, locale);
+  const badAmount = taken && (typed === null || typed <= 0 || typed > limits.amount);
   const failed = (error: unknown) => {
     if (isChanged(error)) onChangedElsewhere();
     else setProblems({ save: problemMessage(t, error) });
   };
 
   function save() {
-    const typed = readAmount(amount);
-    const taken = status === "taken";
     const draft: DoseDraft = { status, date, time, amount: typed ?? dose.amount };
     const takenAt = takenAtOf(dose, draft);
     const found: Problems = {
@@ -169,13 +169,9 @@ function EditDoseForm({
         takenAt !== null && Date.parse(takenAt) > Date.parse(now)
           ? t("tookIt.afterNow")
           : undefined,
-      amount:
-        taken && (typed === null || typed <= 0 || typed > limits.amount)
-          ? t("schedule.invalidDose", { max: limits.amount })
-          : undefined,
     };
     setProblems(found);
-    if (found.time || found.amount) {
+    if (found.time || badAmount) {
       setFailedSaves(failedSaves + 1);
       return;
     }
@@ -289,12 +285,15 @@ function EditDoseForm({
             onChange={setTime}
             error={problems.time}
           />
-          <TextField
+          <NumberField
             label={doseLabel(t, medicine.unit)}
             value={amount}
             onChange={setAmount}
-            keyboard="decimal"
-            error={problems.amount}
+            error={
+              failedSaves > 0 && badAmount
+                ? t("schedule.invalidDose", { max: limits.amount })
+                : undefined
+            }
           />
         </>
       ) : null}

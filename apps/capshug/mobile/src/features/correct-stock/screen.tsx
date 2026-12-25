@@ -3,8 +3,8 @@ import type { Medicine } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useIntegrations } from "../../integrations/provider.ts";
-import { ActionScreen, MainAction, Text, TextField, useLanguage } from "../../ui/index.ts";
-import { amountField, readAmount } from "../medicines/amounts.ts";
+import { ActionScreen, MainAction, Text, NumberField, useLanguage } from "../../ui/index.ts";
+import { readNumber, writeNumber } from "../../ui/numbers.ts";
 import { WithMedicine } from "../medicines/with-medicine.tsx";
 import { changeAlert } from "../medicines/change-alert.ts";
 import { problemMessage } from "../medicines/problems.ts";
@@ -28,13 +28,13 @@ function CorrectStockForm({ medicine }: { medicine: Medicine }) {
   const [expectedStock] = useState(medicine.stock);
   const [correctionId] = useState(newId);
   const [count, setCount] = useState(
-    medicine.stock === null ? "" : amountField(Math.max(medicine.stock, 0), locale),
+    medicine.stock === null ? "" : writeNumber(Math.max(medicine.stock, 0), locale),
   );
-  const [problem, setProblem] = useState<string>();
+  const [submitted, setSubmitted] = useState(false);
+  const amount = readNumber(count, locale);
 
   function save() {
-    const amount = readAmount(count);
-    setProblem(amount === null ? t("correctStock.invalid") : undefined);
+    setSubmitted(true);
     if (amount === null) return;
     haptics.tap("success");
     void recordStock
@@ -49,15 +49,14 @@ function CorrectStockForm({ medicine }: { medicine: Medicine }) {
   return (
     <ActionScreen>
       <Text variant="name">{medicine.name}</Text>
-      <TextField
+      <NumberField
         label={howMuchLabel(t, medicine.unit, {
           many: "correctStock.howMany",
           much: "correctStock.howMuch",
         })}
         value={count}
         onChange={setCount}
-        keyboard="decimal"
-        error={problem}
+        error={submitted && amount === null ? t("correctStock.invalid") : undefined}
       />
       <MainAction label={t("correctStock.save")} onPress={save} />
     </ActionScreen>

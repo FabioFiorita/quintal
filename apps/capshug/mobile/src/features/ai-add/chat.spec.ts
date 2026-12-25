@@ -174,10 +174,11 @@ test("a medicine leaves only when the person takes it back, never because the AI
 
 test("a plain number answers the dose or the count on the phone, and nothing else does", () => {
   const asks = (topic: "amount" | "stock" | "times") => ({ key: "a", number: 1, about: topic });
-  expect(typedNumber(asks("amount"), "1,5")).toBe(1.5);
-  expect(typedNumber(asks("amount"), "0")).toBeNull();
-  expect(typedNumber(asks("stock"), "0")).toBe(0);
-  expect(typedNumber(asks("stock"), "uns 40")).toBeNull();
-  expect(typedNumber(asks("times"), "8")).toBeNull();
-  expect(typedNumber(undefined, "8")).toBeNull();
+  expect(typedNumber(asks("amount"), "1,5", "pt-BR")).toBe(1.5);
+  expect(typedNumber(asks("amount"), "0", "pt-BR")).toBeNull();
+  expect(typedNumber(asks("stock"), "1.000", "pt-BR")).toBeNull();
+  expect(typedNumber(asks("stock"), "0", "pt-BR")).toBe(0);
+  expect(typedNumber(asks("stock"), "uns 40", "pt-BR")).toBeNull();
+  expect(typedNumber(asks("times"), "8", "pt-BR")).toBeNull();
+  expect(typedNumber(undefined, "8", "pt-BR")).toBeNull();
 });
