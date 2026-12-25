@@ -1,6 +1,5 @@
 import { memoryOfflineStorage } from "@quintal/api/client/testing";
-import type { AccountOperation } from "@quintal/auth/client";
-import { localAccount, localPassword } from "@quintal/auth/client/local";
+import { localPassword } from "@quintal/auth/client/local";
 import {
   mutationOptions,
   onlineManager,
@@ -9,7 +8,7 @@ import {
 } from "@tanstack/react-query";
 import { afterEach, expect, test, vi } from "vitest";
 import { z } from "zod";
-import { localSubscription } from "./local.ts";
+import { localSession } from "./local.ts";
 import { productClient, type ProductClient } from "./product.ts";
 
 interface NotesClient extends ProductClient {
@@ -17,8 +16,16 @@ interface NotesClient extends ProductClient {
   addNote(note: string): Promise<string[]>;
 }
 
+const notesProduct = productClient<NotesClient, { readonly error: string }>()({
+  name: "Notes",
+  appPath: "/app",
+  offlineQueries: {
+    notes: { all: z.array(z.string().max(20)), each: z.string() },
+    drafts: null,
+  },
+});
+
 const {
-  accountProduct,
   ApiError,
   failures,
   offline,
@@ -29,14 +36,7 @@ const {
   sessionQueryOptions,
   signOutMutationOptions,
   subscriptionQueryOptions,
-} = productClient<NotesClient, { readonly error: string }>()({
-  name: "Notes",
-  appPath: "/app",
-  offlineQueries: {
-    notes: { all: z.array(z.string().max(20)), each: z.string() },
-    drafts: null,
-  },
-});
+} = notesProduct;
 
 const [notesQueryOptions] = query(["notes", "notes"], (client) => client.notes());
 const addNoteChange = { mutationKey: ["notes", "add"], scope: { id: "notes" } } as const;
@@ -54,37 +54,16 @@ function addNoteMutationOptions(client: NotesClient) {
 
 function signedIn() {
   const stored = ["Passport"];
-  const failNext = new Map<string, Error>();
-  const runNext = async (operation: AccountOperation | keyof NotesClient) => {
-    const failure = failNext.get(operation);
-    failNext.delete(operation);
-    if (failure) throw failure;
-  };
-  const accounts = localAccount(
-    { account: "ana@example.com" },
-    { ...accountProduct, origin: "http://notes.local" },
-    runNext,
-  );
-  const plan = localSubscription(
-    { subscribed: false },
-    {
-      refused: (status, code) => new ApiError(status, { error: code }),
-      runNext,
-      requireAccount: () => {},
-    },
-  );
-  const onlySignedIn = async () => {
-    if ((await accounts.methods.session()) === null) {
-      throw failures.refused(401, { error: "not_signed_in" });
-    }
-  };
+  const { account, methods, controls, runNext } = localSession<"notes" | "addNote">(notesProduct, {
+    account: "ana@example.com",
+    subscribed: false,
+  });
   const client: NotesClient = {
-    ...accounts.methods,
-    ...plan.methods,
+    ...methods,
     newId: () => crypto.randomUUID(),
     notes: async () => {
       await runNext("notes");
-      await onlySignedIn();
+      account.requireAccount();
       return [...stored];
     },
     addNote: async (note) => {
@@ -93,7 +72,7 @@ function signedIn() {
       return [...stored];
     },
   };
-  return { client, failNext, plan, stored };
+  return { client, stored, ...controls };
 }
 
 const notesKey = ["notes", "notes"] as const;
@@ -207,7 +186,7 @@ test.each(["notes", "addNote"] as const)(
   async (operation) => {
     const { client, failNext } = signedIn();
     const { storage, device, stop } = await savedNotes(client);
-    failNext.set(operation, failures.refused(401, { error: "not_signed_in" }));
+    failNext(operation, failures.refused(401, { error: "not_signed_in" }));
     await expect(
       operation === "notes"
         ? device.query({ ...notesQueryOptions(client), staleTime: 0 })
@@ -226,7 +205,7 @@ test.each([
 ])("%s is not taken for being signed out", async (_name, status, error) => {
   const { client, failNext } = signedIn();
   const { device, stop } = await savedNotes(client);
-  failNext.set("notes", failures.refused(status, { error }));
+  failNext("notes", failures.refused(status, { error }));
   await expect(
     device.query({ ...notesQueryOptions(client), staleTime: 0, retry: false }),
   ).rejects.toThrow(error);
@@ -274,7 +253,7 @@ test("a session check that fails to connect keeps the notes for the next launch"
   const { client, failNext } = signedIn();
   const { storage, stop } = await savedNotes(client);
   stop();
-  failNext.set("session", new TypeError("Failed to fetch"));
+  failNext("session", new TypeError("Failed to fetch"));
   await reopened(client, storage);
   onlineManager.setOnline(false);
   const device = await reopened(client, storage);
@@ -282,14 +261,14 @@ test("a session check that fails to connect keeps the notes for the next launch"
 });
 
 test("after a purchase, refreshing the subscription marks the account subscribed and loads the screen again", async () => {
-  const { client, plan } = signedIn();
+  const { client, subscribe } = signedIn();
   const device = createQueryClient(client);
   const screen = new QueryObserver(device, notesQueryOptions(client));
   const stop = screen.subscribe(() => {});
   await vi.waitFor(() => expect(screen.getCurrentResult().data).toEqual(["Passport"]));
   const loads = device.getQueryState(notesKey)?.dataUpdateCount ?? 0;
 
-  plan.subscribe();
+  subscribe();
   await run(device, refreshSubscriptionMutationOptions(client), undefined);
   expect(device.getQueryData(subscriptionQueryOptions(client).queryKey)).toEqual({
     active: true,

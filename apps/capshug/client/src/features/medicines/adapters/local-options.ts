@@ -1,6 +1,5 @@
 import type { CatalogEntry } from "@capshug/server/domain";
-import type { LocalAccountOptions } from "@quintal/auth/client/local";
-import type { LocalSubscriptionOptions } from "@quintal/subscriptions/client/local";
+import type { LocalSessionOptions } from "@quintal/subscriptions/client/local";
 
 export interface CapshugClientSources {
   now(): string;
@@ -12,8 +11,7 @@ export interface LocalCapshugClientOptions
   extends
     Partial<Omit<CapshugClientSources, "newId">>,
     Pick<CapshugClientSources, "newId">,
-    LocalAccountOptions,
-    LocalSubscriptionOptions {
+    LocalSessionOptions {
   readonly catalog?: readonly CatalogEntry[];
   readonly language?: () => string;
 }

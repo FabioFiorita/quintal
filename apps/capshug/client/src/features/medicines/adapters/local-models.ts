@@ -11,9 +11,6 @@ import {
   type MessageReading,
 } from "@capshug/contracts";
 import { CapshugApiError } from "../../../product.ts";
-
-import { fail } from "./local-validation.ts";
-
 import type { ChapterModelControls } from "./local-options.ts";
 
 function startOfNextMonth(now: string) {
@@ -53,10 +50,11 @@ export function localDraftModel(now: () => string) {
         });
       }
       const scripted = "text" in source ? answerMessage?.(source) : undefined;
-      if (broken || (!scripted && answers.length === 0)) fail(503, "ai_failed");
+      if (broken || (!scripted && answers.length === 0))
+        throw new CapshugApiError(503, { error: "ai_failed" });
       const schema = "text" in source ? messageReadingSchema : medicineReadingSchema;
       const reading = schema.safeParse(scripted ?? answers.shift());
-      if (!reading.success) fail(503, "ai_failed");
+      if (!reading.success) throw new CapshugApiError(503, { error: "ai_failed" });
       usedByMonth.set(month, used + 1);
       return draftsFromReading(reading.data, "text" in source ? source.soFar?.length : 0);
     },
@@ -76,10 +74,10 @@ export function localChapterModel() {
       },
     } satisfies ChapterModelControls,
     write(facts: ChapterFact[]) {
-      if (broken || writings.length === 0) fail(503, "ai_failed");
+      if (broken || writings.length === 0) throw new CapshugApiError(503, { error: "ai_failed" });
       const written = chapterWritingSchema.safeParse(writings.shift());
       const sentences = written.success ? chapterSentences(facts, written.data.sentences) : null;
-      if (sentences === null) fail(503, "ai_failed");
+      if (sentences === null) throw new CapshugApiError(503, { error: "ai_failed" });
       return sentences;
     },
   };

@@ -1,4 +1,6 @@
 import type { z } from "zod";
+import { CodedError } from "../contracts/rules.ts";
+import type { ResponseFailures } from "./http.ts";
 
 export function localControls<Operation extends string>() {
   const nextCall = new Map<Operation, () => Promise<void>>();
@@ -32,14 +34,30 @@ export function stopIfAborted(signal: AbortSignal | undefined) {
   if (signal?.aborted) throw signal.reason ?? new Error("The request was aborted.");
 }
 
-export function checkedOutput<Schema extends z.ZodType>(
-  schema: Schema,
-  value: unknown,
-  malformed: (cause: unknown) => Error,
-): z.output<Schema> {
-  const result = schema.safeParse(value);
-  if (!result.success) throw malformed(result.error);
-  return result.data;
+export function answersOf(
+  { refused, malformed }: Omit<ResponseFailures<{ readonly error: string }>, "errorSchema">,
+  inputCodes: readonly string[] = [],
+) {
+  return {
+    parse: <Schema extends z.ZodType>(schema: Schema, input: unknown): z.output<Schema> => {
+      const result = schema.safeParse(input);
+      if (result.success) return result.data;
+      const code = result.error.issues.find(({ message }) => inputCodes.includes(message))?.message;
+      throw refused(400, { error: code ?? "invalid_input" });
+    },
+    checked: <Schema extends z.ZodType>(schema: Schema, value: unknown): z.output<Schema> => {
+      const result = schema.safeParse(value);
+      if (!result.success) throw malformed(200, result.error);
+      return result.data;
+    },
+    refusing: async <Result>(work: () => Promise<Result>): Promise<Result> => {
+      try {
+        return await work();
+      } catch (error) {
+        throw error instanceof CodedError ? refused(error.status, error.body) : error;
+      }
+    },
+  };
 }
 
 export function memoryStorage(saved: Readonly<Record<string, string>> = {}) {

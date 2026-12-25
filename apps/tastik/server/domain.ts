@@ -1,6 +1,5 @@
 export {
   approveConsent,
-  AssistantsError,
   clientAsking,
   connectedAssistants,
   denyConsent,

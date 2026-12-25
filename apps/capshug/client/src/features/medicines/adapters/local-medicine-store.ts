@@ -19,7 +19,7 @@ import {
   type StoredMovement,
   type StoredRevision,
 } from "./local-tables.ts";
-import { fail } from "./local-validation.ts";
+import { CapshugApiError } from "../../../product.ts";
 
 const settled: readonly DoseRecord["status"][] = ["taken", "skipped", "missed"];
 
@@ -90,7 +90,7 @@ export function localMedicineStore(tables: LocalTables): MedicineStore {
 
   function requireSpace(limit: number | undefined) {
     if (limit !== undefined && countNonArchived(tables) >= limit) {
-      fail(402, "subscription_required");
+      throw new CapshugApiError(402, { error: "subscription_required" });
     }
   }
 
@@ -145,7 +145,8 @@ export function localMedicineStore(tables: LocalTables): MedicineStore {
     personAccount: async (personId) =>
       tables.people.some(({ id }) => id === personId) ? localAccountId : undefined,
     async insertPerson(person, _createdAt, limit) {
-      if (tables.people.length >= limit) fail(409, "person_limit_reached");
+      if (tables.people.length >= limit)
+        throw new CapshugApiError(409, { error: "person_limit_reached" });
       tables.people = [...tables.people, person];
     },
     async renamePerson(personId, name) {
@@ -220,7 +221,7 @@ export function localMedicineStore(tables: LocalTables): MedicineStore {
       ];
     },
     async savePause(medicineId, pause, updatedAt) {
-      if (archived(medicineId)) fail(409, "medicine_archived");
+      if (archived(medicineId)) throw new CapshugApiError(409, { error: "medicine_archived" });
       const saved = tables.pauses.some(({ id }) => id === pause.id);
       tables.pauses = saved
         ? tables.pauses.map((stored) =>
@@ -230,7 +231,8 @@ export function localMedicineStore(tables: LocalTables): MedicineStore {
       changeMedicine(medicineId, { status: "paused", updatedAt });
     },
     async activate(medicineId, action, at, limit) {
-      if (action === "resume" && archived(medicineId)) fail(409, "medicine_archived");
+      if (action === "resume" && archived(medicineId))
+        throw new CapshugApiError(409, { error: "medicine_archived" });
       if (action === "restore") requireSpace(limit);
       changeMedicine(medicineId, { status: "active", updatedAt: at });
       endOpenPauses(medicineId, at);

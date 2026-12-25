@@ -8,7 +8,6 @@ import {
 } from "@tastik/contracts";
 import {
   approveConsent,
-  AssistantsError,
   clientAsking,
   connectedAssistants,
   denyConsent,
@@ -17,31 +16,25 @@ import {
   type ConsentContext,
 } from "@tastik/server/domain";
 import type { TastikClient } from "../../../client.ts";
-import { checked, fail, parse } from "../../lists/adapters/local-answers.ts";
-import { localOrigin, type Operation } from "../../lists/adapters/local-session.ts";
+import { checked, parse, refusing } from "../../lists/adapters/local-answers.ts";
+import type { Operation } from "../../lists/adapters/local-session.ts";
 import type { LocalSession } from "../../lists/adapters/local.ts";
 import { localConsentStore } from "./local-store.ts";
 
-export function localAssistants({ world: { tables }, begin, now, newId }: LocalSession) {
+export function localAssistants({ world: { tables }, origin, begin, now, newId }: LocalSession) {
   const context: ConsentContext = {
     store: localConsentStore(tables, { now, newId }),
     secrets: { newSecret: newId, hash: async (secret) => secret },
-    origin: localOrigin,
+    origin,
     now,
   };
 
-  async function answer<Result>(
+  function answer<Result>(
     operation: Operation,
     work: (accountId: string) => Promise<Result>,
     signal?: AbortSignal,
   ) {
-    const accountId = await begin(operation, signal);
-    try {
-      return await work(accountId);
-    } catch (error) {
-      if (error instanceof AssistantsError) fail(error.status, error.code);
-      throw error;
-    }
+    return refusing(async () => work(await begin(operation, signal)));
   }
 
   const methods: Pick<
@@ -53,7 +46,7 @@ export function localAssistants({ world: { tables }, begin, now, newId }: LocalS
     | "listAssistants"
     | "disconnectAssistant"
   > = {
-    mcpUrl: mcpResource(localOrigin),
+    mcpUrl: mcpResource(origin),
     async oauthConsentDetails(input, signal) {
       const request = parse(oauthAuthorizeRequestSchema, input);
       return answer(

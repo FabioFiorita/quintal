@@ -1,6 +1,6 @@
 import type { Item } from "@tastik/contracts";
 import type { ItemRecord, ListStore } from "@tastik/server/domain";
-import { fail } from "./local-answers.ts";
+import { TastikApiError } from "../../../product.ts";
 import { touchList, type LocalTables, type StoredItem } from "./local-world.ts";
 
 export function recordsOf(tables: LocalTables, listId: string): ItemRecord[] {
@@ -87,7 +87,8 @@ export function localItemStore(tables: LocalTables, allow: (adding?: "item" | "t
         );
       });
       const attached = tables.attachments.some(({ itemId }) => ids.has(itemId));
-      if (ids.size !== expected.length || !unchanged || attached) fail(409, "item_changed");
+      if (ids.size !== expected.length || !unchanged || attached)
+        throw new TastikApiError(409, { error: "item_changed" });
       tables.items = tables.items.filter((item) => !ids.has(item.id));
       touchList(tables, listId, updatedAt);
     },

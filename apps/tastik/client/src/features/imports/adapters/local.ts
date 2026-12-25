@@ -13,7 +13,8 @@ import {
   type ListsContext,
 } from "@tastik/server/domain";
 import type { TastikClient } from "../../../client.ts";
-import { checked, fail, parse } from "../../lists/adapters/local-answers.ts";
+import { TastikApiError } from "../../../product.ts";
+import { checked, parse } from "../../lists/adapters/local-answers.ts";
 import type { LocalSession } from "../../lists/adapters/local.ts";
 import { localImportStore } from "./local-store.ts";
 
@@ -53,8 +54,10 @@ export function localV4Import({
     async setV4ActiveLists(input) {
       const { listIds } = parse(v4ActiveListsSchema, input);
       return answer("setV4ActiveLists", async ({ accountId }) => {
-        if (!eligibleV4Import(await store.receipt(accountId))) fail(402, "subscription_required");
-        if (!(await store.setActiveLists(accountId, listIds))) fail(400, "invalid_input");
+        if (!eligibleV4Import(await store.receipt(accountId)))
+          throw new TastikApiError(402, { error: "subscription_required" });
+        if (!(await store.setActiveLists(accountId, listIds)))
+          throw new TastikApiError(400, { error: "invalid_input" });
         return checked(v4ActiveListsSchema, { listIds });
       });
     },

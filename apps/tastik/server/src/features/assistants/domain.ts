@@ -20,7 +20,7 @@ const assistantsStatus: Record<AssistantErrorCode, 400 | 404 | 410> = {
   upload_link_expired: 410,
 };
 
-export class AssistantsError extends CodedError<AssistantErrorCode> {
+class AssistantsError extends CodedError<AssistantErrorCode> {
   override name = "AssistantsError";
   readonly status = assistantsStatus[this.code];
 }

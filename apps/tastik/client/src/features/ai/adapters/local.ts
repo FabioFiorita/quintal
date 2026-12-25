@@ -31,7 +31,8 @@ import {
 import type { z } from "zod";
 import type { TastikClient } from "../../../client.ts";
 import { generateAll } from "../../lists/adapters/local-ai.ts";
-import { checked, fail, parse } from "../../lists/adapters/local-answers.ts";
+import { TastikApiError } from "../../../product.ts";
+import { checked, parse } from "../../lists/adapters/local-answers.ts";
 import type { LocalSession } from "../../lists/adapters/local.ts";
 
 export function localAi({
@@ -89,7 +90,7 @@ export function localAi({
         const answers =
           parts.length === 0 ? [] : answersFrom(context, organizeAnswerSchema, parts.length);
         if (parts.length > 0 && answers.every((answer) => answer === undefined)) {
-          fail(503, "ai_failed");
+          throw new TastikApiError(503, { error: "ai_failed" });
         }
         return checked(organizedItemsSchema, organizedItems(parts, answers, tagIdNamed(list.tags)));
       });
@@ -98,7 +99,8 @@ export function localAi({
       parse(listMessageSchema, input);
       return answerSubscribed("chatList", async (context) => {
         await ensureRoomForList(context);
-        const answer = answerFrom(context, listAnswerSchema) ?? fail(503, "ai_failed");
+        const answer = answerFrom(context, listAnswerSchema);
+        if (answer === undefined) throw new TastikApiError(503, { error: "ai_failed" });
         return checked(listReplySchema, listReplyFrom(answer));
       });
     },

@@ -1,4 +1,7 @@
-import type { PlanPeriod, Store, SubscriptionErrorCode } from "../contracts/codes.pure.ts";
+import { localControls } from "@quintal/api/client/local";
+import type { AccountOperation, AccountProduct } from "@quintal/auth/client";
+import { localAccount, type LocalAccountOptions } from "@quintal/auth/client/local";
+import type { PlanPeriod, Store } from "../contracts/codes.pure.ts";
 import type { Subscription, SubscriptionManagement } from "../contracts/schemas.ts";
 
 export interface LocalPlan {
@@ -15,19 +18,18 @@ export interface LocalSubscriptionOptions {
   readonly inFreeTrial?: boolean;
 }
 
-export interface LocalSubscriptionProduct {
-  refused(status: 402, code: Extract<SubscriptionErrorCode, "subscription_required">): Error;
-  runNext(operation: "subscription" | "subscriptionManagement"): Promise<void>;
+type SubscriptionOperation = "subscription" | "subscriptionManagement";
+
+interface LocalSubscriptionProduct {
+  refused(status: 402, body: { readonly error: "subscription_required" }): Error;
+  runNext(operation: SubscriptionOperation): Promise<void>;
   requireAccount(): void;
 }
 
 const localPortalUrl = "https://portal.revenuecat.local/subscription";
 const appStoreUrl = "https://apps.apple.com/account/subscriptions";
 
-export function localSubscription(
-  options: LocalSubscriptionOptions,
-  product: LocalSubscriptionProduct,
-) {
+function localSubscription(options: LocalSubscriptionOptions, product: LocalSubscriptionProduct) {
   let active = options.subscribed ?? true;
   let current: Required<LocalPlan> = {
     plan: options.subscribedPlan ?? (options.subscribedUntil ? "yearly" : null),
@@ -37,8 +39,9 @@ export function localSubscription(
 
   return {
     active: () => active,
+    inFreeTrial: () => active && current.trial,
     requireSubscription() {
-      if (!active) throw product.refused(402, "subscription_required");
+      if (!active) throw product.refused(402, { error: "subscription_required" });
     },
     subscribe: (plan?: LocalPlan) => {
       active = true;
@@ -74,6 +77,45 @@ export function localSubscription(
           trial: current.trial,
         };
       },
+    },
+  };
+}
+
+interface LocalProduct {
+  readonly accountProduct: AccountProduct;
+  readonly failures: Pick<LocalSubscriptionProduct, "refused">;
+}
+
+export interface LocalSessionOptions extends LocalAccountOptions, LocalSubscriptionOptions {}
+
+export function localSession<Operation extends string>(
+  { accountProduct, failures }: LocalProduct,
+  options: LocalSessionOptions,
+) {
+  const origin = `http://${accountProduct.name.toLowerCase()}.local`;
+  const { runNext, holdNext, failNext } = localControls<
+    Operation | AccountOperation | SubscriptionOperation
+  >();
+  const account = localAccount(options, { ...accountProduct, origin }, runNext);
+  const subscription = localSubscription(options, {
+    refused: (status, body) => failures.refused(status, body),
+    runNext,
+    requireAccount: () => account.requireAccount(),
+  });
+  return {
+    origin,
+    account,
+    subscription,
+    runNext,
+    methods: { ...account.methods, ...subscription.methods },
+    controls: {
+      holdNext,
+      failNext,
+      lastEmail: account.lastEmail,
+      anotherDevice: account.anotherDevice,
+      openLink: account.openLink,
+      subscribe: subscription.subscribe,
+      lapse: subscription.lapse,
     },
   };
 }

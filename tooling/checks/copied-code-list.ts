@@ -426,13 +426,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
   },
   {
     files: [
-      "apps/capshug/client/src/features/medicines/adapters/local.ts",
-      "apps/tastik/client/src/features/lists/adapters/local.ts",
-    ],
-    lines: 8,
-  },
-  {
-    files: [
       "apps/capshug/mobile/src/integrations/review/prompt.ts",
       "apps/tastik/mobile/src/integrations/review/prompt.ts",
     ],

@@ -5,13 +5,13 @@
  * sets both again from what they hold after the move.
  */
 export const testLinesPerCodeLine: Readonly<Record<string, number>> = {
-  "apps/capshug/client": 0.92,
+  "apps/capshug/client": 0.93,
   "apps/capshug/contracts": 0.2,
   "apps/capshug/i18n": 0.43,
   "apps/capshug/mobile": 0.66,
   "apps/capshug/server": 0.96,
   "apps/capshug/site": 0.2,
-  "apps/tastik/client": 1.15,
+  "apps/tastik/client": 1.16,
   "apps/tastik/contracts": 0.2,
   "apps/tastik/desktop": 1.04,
   "apps/tastik/i18n": 0.64,
@@ -20,7 +20,7 @@ export const testLinesPerCodeLine: Readonly<Record<string, number>> = {
   "apps/tastik/site": 0.2,
   "apps/tastik/web": 0.51,
   "packages/ai": 1.22,
-  "packages/api": 0.9,
+  "packages/api": 0.92,
   "packages/apple": 0.6,
   "packages/auth": 0.88,
   "packages/email": 1.05,
@@ -31,7 +31,7 @@ export const testLinesPerCodeLine: Readonly<Record<string, number>> = {
   "packages/mobile-testing": 0.2,
   "packages/onboarding": 0.77,
   "packages/server": 1.48,
-  "packages/subscriptions": 0.97,
+  "packages/subscriptions": 0.94,
   "packages/ui": 0.2,
   tooling: 0.48,
   "tooling/studio": 0.22,

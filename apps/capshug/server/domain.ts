@@ -53,7 +53,6 @@ export {
   editRefill,
   listMedicines,
   matchCatalog,
-  MedicinesError,
   pauseMedicine,
   readMedicineInfo,
   suggestCatalogMedicines,
