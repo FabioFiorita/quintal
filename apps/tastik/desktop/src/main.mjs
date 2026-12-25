@@ -129,7 +129,6 @@ void app
         openInBrowser,
         send: (input, init) => net.fetch(input, init),
         keep: (token) => stored.set(token),
-        now: () => Date.now(),
       });
     }
     /** @param {Electron.IpcMainInvokeEvent} event */

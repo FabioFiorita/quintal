@@ -1,6 +1,7 @@
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { user } from "@quintal/auth/server";
+import { listReference } from "../lists/access/store.ts";
 import { listPreferences, lists } from "../lists/tables.ts";
 import type { SharingStore } from "./domain.ts";
 import { listInvitations, listMembers } from "./tables.ts";
@@ -59,13 +60,7 @@ export function sharingStore(binding: D1Database): SharingStore {
         .select({
           id: listInvitations.id,
           createdAt: listInvitations.createdAt,
-          list: {
-            id: lists.id,
-            name: lists.name,
-            kind: lists.kind,
-            icon: lists.icon,
-            color: lists.color,
-          },
+          list: listReference,
           from: { name: user.name, email: user.email },
         })
         .from(listInvitations)

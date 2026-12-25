@@ -1,4 +1,4 @@
-import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { testIdentityProviders } from "@quintal/auth/testing";
 import { desktopSignInReturn } from "@tastik/contracts";
 import { createTestApp, testOrigin } from "@tastik/server/testing";
@@ -25,11 +25,6 @@ afterAll(async () => {
 });
 
 beforeEach(async () => server.reset());
-afterEach(() => {
-  clock.now = 0;
-});
-
-const clock = { now: 0 };
 
 function theApp() {
   const opened: string[] = [];
@@ -45,7 +40,6 @@ function theApp() {
     keep: async (token) => {
       kept.push(token);
     },
-    now: () => clock.now,
   });
   return { signIn, opened, kept, trades };
 }

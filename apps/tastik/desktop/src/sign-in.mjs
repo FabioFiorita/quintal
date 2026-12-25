@@ -1,9 +1,9 @@
+import { isToken } from "./session.mjs";
+
 const signInProviders = ["apple", "google"];
-const signInLifetimeMs = 10 * 60_000;
 
 const startPath = "/api/auth/desktop-sign-in/start";
 const tokenPath = "/api/auth/desktop-sign-in/token";
-const longestToken = 4096;
 
 /** @typedef {"signed_in" | "failed" | "cancelled"} SignInOutcome */
 
@@ -34,9 +34,9 @@ export function isSignInProvider(provider) {
   return typeof provider === "string" && signInProviders.includes(provider);
 }
 
-/** @param {{ server: string, openInBrowser: (url: string) => unknown, send: (url: string, init: RequestInit) => Promise<Response>, keep: (token: string) => Promise<void>, now: () => number }} options */
-export function desktopSignIn({ server, openInBrowser, send, keep, now }) {
-  /** @type {{ state: string, verifier: string, startedAt: number, settle: (outcome: SignInOutcome) => void } | undefined} */
+/** @param {{ server: string, openInBrowser: (url: string) => unknown, send: (url: string, init: RequestInit) => Promise<Response>, keep: (token: string) => Promise<void> }} options */
+export function desktopSignIn({ server, openInBrowser, send, keep }) {
+  /** @type {{ state: string, verifier: string, settle: (outcome: SignInOutcome) => void } | undefined} */
   let pending;
 
   /** @param {string} code @param {string} verifier */
@@ -49,9 +49,7 @@ export function desktopSignIn({ server, openInBrowser, send, keep, now }) {
       });
       if (!answer.ok) return "failed";
       const { token } = /** @type {{ token?: unknown }} */ (await answer.json());
-      if (typeof token !== "string" || token.length === 0 || token.length > longestToken) {
-        return "failed";
-      }
+      if (typeof token !== "string" || !isToken(token)) return "failed";
       await keep(token);
       return "signed_in";
     } catch (error) {
@@ -80,7 +78,6 @@ export function desktopSignIn({ server, openInBrowser, send, keep, now }) {
         const flow = {
           state,
           verifier,
-          startedAt: now(),
           /** @param {SignInOutcome} result */
           settle(result) {
             if (pending === flow) pending = undefined;
@@ -107,8 +104,7 @@ export function desktopSignIn({ server, openInBrowser, send, keep, now }) {
       if (!url || !flow || url.searchParams.get("state") !== flow.state) return;
       pending = undefined;
       const code = url.searchParams.get("code");
-      const late = now() - flow.startedAt > signInLifetimeMs;
-      flow.settle(code && !late ? await trade(code, flow.verifier) : "failed");
+      flow.settle(code ? await trade(code, flow.verifier) : "failed");
     },
   };
 }

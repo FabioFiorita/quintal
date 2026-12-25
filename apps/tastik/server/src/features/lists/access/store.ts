@@ -5,12 +5,16 @@ import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { listInvitations, listMembers } from "../../sharing/tables.ts";
 import { lists } from "../tables.ts";
 
-export const listColumns = {
+export const listReference = {
   id: lists.id,
   name: lists.name,
   kind: lists.kind,
   icon: lists.icon,
   color: lists.color,
+};
+
+export const listColumns = {
+  ...listReference,
   hideCheckboxes: lists.hideCheckboxes,
   showTotal: lists.showTotal,
   createdAt: lists.createdAt,
